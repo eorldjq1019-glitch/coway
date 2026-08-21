@@ -1,0 +1,16 @@
+.lead-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px 9px; background: linear-gradient(180deg, #fbfeff, #fff); }
+.lead-search { display: flex; min-width: min(100%, 270px); flex: 1 1 270px; align-items: center; gap: 7px; border: 1px solid #d9e9ee; border-radius: 9px; background: #fff; padding: 0 10px; color: #4d9fc4; }
+.lead-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; padding: 10px 0; color: #2b424d; font: inherit; font-size: 12px; }
+.lead-search input::placeholder { color: #95a7ae; }
+.lead-search button { display: grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 50%; background: #e8f7fc; color: #2999c5; }
+.lead-filter-bar > label { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #d9e9ee; border-radius: 9px; background: #fff; padding: 0 8px; color: #329ac4; }
+.lead-filter-bar select { border: 0; outline: 0; background: transparent; padding: 10px 1px; color: #49626d; font: inherit; font-size: 11px; font-weight: 700; }
+.lead-filter-reset, .lead-empty-state button, .lead-empty-state a { border: 1px solid #b9e2f0; border-radius: 8px; background: #effaff; padding: 9px 10px; color: #148fbe; font: inherit; font-size: 11px; font-weight: 800; text-decoration: none; }
+.lead-filter-summary { margin: 0; border-bottom: 1px solid #e8f0f3; padding: 0 20px 13px; color: #83949a; font-size: 11px; }
+.lead-filter-summary strong { color: #1f9ed4; }
+.lead-empty-state { padding: 36px 20px; }
+.lead-empty-state svg { color: #1da3da; }
+.lead-empty-state strong { color: #496069; font-size: 14px; }
+.lead-empty-state p { max-width: 300px; margin: -2px auto 5px; color: #87979d; font-size: 12px; line-height: 1.55; }
+.lead-skeleton { min-height: 236px; padding: 22px; }.lead-skeleton .loading-skeleton { max-width: 100%; }.lead-skeleton .loading-skeleton i:nth-child(2) { width: 64%; height: 17px; }.lead-skeleton .loading-skeleton i:nth-child(3), .lead-skeleton .loading-skeleton i:nth-child(4), .lead-skeleton .loading-skeleton i:nth-child(5) { width: 100%; height: 48px; }
+@media (max-width: 720px) { .lead-filter-bar { padding: 13px; }.lead-search { flex-basis: 100%; }.lead-filter-bar > label { flex: 1; }.lead-filter-bar select { width: 100%; }.lead-filter-summary { padding: 0 13px 12px; } }
