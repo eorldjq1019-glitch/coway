@@ -85,6 +85,13 @@
       "when": 1787192661824,
       "tag": "0011_far_golden_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1787297946244,
+      "tag": "0012_puzzling_bishop",
+      "breakpoints": true
     }
   ]
 }

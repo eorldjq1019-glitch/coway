@@ -478,3 +478,59 @@ export const recoveryDrills = mysqlTable("recoveryDrills", {
 
 export type RecoveryDrill = typeof recoveryDrills.$inferSelect;
 export type InsertRecoveryDrill = typeof recoveryDrills.$inferInsert;
+
+/** Master product catalog table for home tour appliances and rental options. */
+export const products = mysqlTable("products", {
+  id: varchar("id", { length: 96 }).primaryKey(),
+  sceneId: varchar("sceneId", { length: 64 }).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  category: varchar("category", { length: 96 }).notNull(),
+  model: varchar("model", { length: 160 }).notNull(),
+  manufacturerModelNumber: varchar("manufacturerModelNumber", { length: 160 }),
+  powerConsumption: varchar("powerConsumption", { length: 96 }),
+  powerValue: int("powerValue"),
+  powerUnit: varchar("powerUnit", { length: 32 }),
+  installationConditions: varchar("installationConditions", { length: 255 }),
+  badge: varchar("badge", { length: 64 }),
+  image: varchar("image", { length: 1024 }).notNull(),
+  specsJson: json("specsJson").$type<string[]>().notNull(),
+  description: text("description"),
+  monthlyFee: int("monthlyFee").notNull(),
+  placementLabel: varchar("placementLabel", { length: 160 }),
+  size: varchar("size", { length: 128 }).notNull().default("clamp(130px, 17vw, 260px)"),
+  tagsJson: json("tagsJson").$type<string[]>(),
+  visible: int("visible").notNull().default(1),
+  sortOrder: int("sortOrder").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+
+/** Rental term agreement monthly pricing per product (e.g. 3년, 5년, 7년, 9년). */
+export const productRentalPlans = mysqlTable("productRentalPlans", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: varchar("productId", { length: 96 }).notNull(),
+  term: varchar("term", { length: 32 }).notNull(),
+  monthlyFee: int("monthlyFee").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ProductRentalPlan = typeof productRentalPlans.$inferSelect;
+export type InsertProductRentalPlan = typeof productRentalPlans.$inferInsert;
+
+/** Responsive viewport marker coordinates per product. */
+export const productPositions = mysqlTable("productPositions", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: varchar("productId", { length: 96 }).notNull(),
+  sceneId: varchar("sceneId", { length: 64 }).notNull(),
+  breakpoint: mysqlEnum("breakpoint", ["desktop", "tablet", "mobile"]).notNull(),
+  leftPercent: varchar("leftPercent", { length: 32 }).notNull(),
+  topPercent: varchar("topPercent", { length: 32 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ProductPosition = typeof productPositions.$inferSelect;
+export type InsertProductPosition = typeof productPositions.$inferInsert;
+

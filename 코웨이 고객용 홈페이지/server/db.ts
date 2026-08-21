@@ -1,6 +1,6 @@
-import { and, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertAuditLog, InsertCatalogTag, InsertMediaAsset, InsertOperationNote, InsertOperatorNotification, InsertPublicationVersion, InsertSceneProductOrder, InsertScheduledPublication, InsertScheduledPublicationRun, InsertSharedRentalPlan, InsertUser, InsertConsultationRequest, InsertConsultationActivity, InsertCustomerNotificationJob, InsertInstallationAssessment, InsertConsultationQuote, InsertPrivacyRequest, InsertPromotionRule, InsertProductCompatibilityRule, InsertConversionExperiment, InsertConsultationQualityReview, InsertOrganizationUnit, InsertBusinessAccount, InsertContractHandoff, InsertIntegrationSyncJob, InsertOperationalIncident, InsertRecoveryDrill, auditLogs, businessAccounts, catalogTags, consultationActivities, consultationQuotes, consultationQualityReviews, consultationRequests, contractHandoffs, conversionExperiments, customerNotificationJobs, installationAssessments, integrationSyncJobs, markerClickEvents, mediaAssets, operationNotes, operationalIncidents, operatorNotifications, organizationUnits, privacyRequests, productCompatibilityRules, promotionRules, publicationVersions, recoveryDrills, sceneProductOrders, scheduledPublicationRuns, scheduledPublications, sharedRentalPlans, users } from "../drizzle/schema";
+import { InsertAuditLog, InsertCatalogTag, InsertMediaAsset, InsertOperationNote, InsertOperatorNotification, InsertPublicationVersion, InsertSceneProductOrder, InsertScheduledPublication, InsertScheduledPublicationRun, InsertSharedRentalPlan, InsertUser, InsertConsultationRequest, InsertConsultationActivity, InsertCustomerNotificationJob, InsertInstallationAssessment, InsertConsultationQuote, InsertPrivacyRequest, InsertPromotionRule, InsertProductCompatibilityRule, InsertConversionExperiment, InsertConsultationQualityReview, InsertOrganizationUnit, InsertBusinessAccount, InsertContractHandoff, InsertIntegrationSyncJob, InsertOperationalIncident, InsertRecoveryDrill, InsertProduct, InsertProductRentalPlan, InsertProductPosition, auditLogs, businessAccounts, catalogTags, consultationActivities, consultationQuotes, consultationQualityReviews, consultationRequests, contractHandoffs, conversionExperiments, customerNotificationJobs, installationAssessments, integrationSyncJobs, markerClickEvents, mediaAssets, operationNotes, operationalIncidents, operatorNotifications, organizationUnits, privacyRequests, productCompatibilityRules, productPositions, productRentalPlans, products, promotionRules, publicationVersions, recoveryDrills, sceneProductOrders, scheduledPublicationRuns, scheduledPublications, sharedRentalPlans, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -201,3 +201,280 @@ export async function getConversionFunnelStats(period: "week" | "month" = "week"
   const [won] = await db.select({ count: sql<number>`count(*)` }).from(consultationRequests).where(and(gte(consultationRequests.createdAt, from), eq(consultationRequests.leadStage, "won")));
   return { markerClicks: Number(marker?.count ?? 0), savedPlans: Number(plans?.count ?? 0), consultations: Number(consultations?.count ?? 0), won: Number(won?.count ?? 0) };
 }
+
+export type DbCatalogProduct = {
+  id: string;
+  sceneId: string;
+  name: string;
+  category: string;
+  model: string;
+  manufacturerModelNumber?: string;
+  powerConsumption?: string;
+  powerValue?: number;
+  powerUnit?: "W" | "kWh/월" | "kWh/년";
+  installationConditions?: string;
+  badge?: "추천" | "베스트";
+  image: string;
+  specs: [string, string];
+  description?: string;
+  monthlyFee: number;
+  rentalPlans: Record<string, number>;
+  placementLabel?: string;
+  size: string;
+  tags?: string[];
+  visible: boolean;
+  sortOrder: number;
+  positions: {
+    desktop: { left: number; top: number };
+    tablet: { left: number; top: number };
+    mobile: { left: number; top: number };
+  };
+};
+
+export async function getPublishedProducts(): Promise<DbCatalogProduct[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const productRows = await db
+    .select()
+    .from(products)
+    .where(eq(products.visible, 1))
+    .orderBy(asc(products.sortOrder));
+
+  if (productRows.length === 0) return [];
+
+  const productIds = productRows.map((p) => p.id);
+
+  const [planRows, positionRows] = await Promise.all([
+    db.select().from(productRentalPlans).where(inArray(productRentalPlans.productId, productIds)),
+    db.select().from(productPositions).where(inArray(productPositions.productId, productIds)),
+  ]);
+
+  const plansByProduct = new Map<string, Record<string, number>>();
+  planRows.forEach((row) => {
+    const existing = plansByProduct.get(row.productId) || {};
+    existing[row.term] = row.monthlyFee;
+    plansByProduct.set(row.productId, existing);
+  });
+
+  const positionsByProduct = new Map<
+    string,
+    {
+      desktop: { left: number; top: number };
+      tablet: { left: number; top: number };
+      mobile: { left: number; top: number };
+    }
+  >();
+
+  positionRows.forEach((row) => {
+    const existing = positionsByProduct.get(row.productId) || {
+      desktop: { left: 50, top: 50 },
+      tablet: { left: 50, top: 50 },
+      mobile: { left: 50, top: 50 },
+    };
+    const left = parseFloat(row.leftPercent) || 50;
+    const top = parseFloat(row.topPercent) || 50;
+    existing[row.breakpoint] = { left, top };
+    positionsByProduct.set(row.productId, existing);
+  });
+
+  return productRows.map((p) => {
+    const plans = plansByProduct.get(p.id) || {
+      "3년": p.monthlyFee,
+      "5년": p.monthlyFee,
+      "7년": p.monthlyFee,
+      "9년": p.monthlyFee,
+    };
+    const positions = positionsByProduct.get(p.id) || {
+      desktop: { left: 50, top: 50 },
+      tablet: { left: 50, top: 50 },
+      mobile: { left: 50, top: 50 },
+    };
+
+    return {
+      id: p.id,
+      sceneId: p.sceneId,
+      name: p.name,
+      category: p.category,
+      model: p.model,
+      manufacturerModelNumber: p.manufacturerModelNumber ?? undefined,
+      powerConsumption: p.powerConsumption ?? undefined,
+      powerValue: p.powerValue ?? undefined,
+      powerUnit: (p.powerUnit as "W" | "kWh/월" | "kWh/년") ?? undefined,
+      installationConditions: p.installationConditions ?? undefined,
+      badge: (p.badge as "추천" | "베스트") ?? undefined,
+      image: p.image,
+      specs: (p.specsJson as [string, string]) || ["", ""],
+      description: p.description ?? undefined,
+      monthlyFee: p.monthlyFee,
+      rentalPlans: plans,
+      placementLabel: p.placementLabel ?? undefined,
+      size: p.size,
+      tags: (p.tagsJson as string[]) || [],
+      visible: Boolean(p.visible),
+      sortOrder: p.sortOrder,
+      positions,
+    };
+  });
+}
+
+export async function listAllAdminProducts(): Promise<DbCatalogProduct[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const productRows = await db.select().from(products).orderBy(asc(products.sortOrder));
+  if (productRows.length === 0) return [];
+
+  const productIds = productRows.map((p) => p.id);
+
+  const [planRows, positionRows] = await Promise.all([
+    db.select().from(productRentalPlans).where(inArray(productRentalPlans.productId, productIds)),
+    db.select().from(productPositions).where(inArray(productPositions.productId, productIds)),
+  ]);
+
+  const plansByProduct = new Map<string, Record<string, number>>();
+  planRows.forEach((row) => {
+    const existing = plansByProduct.get(row.productId) || {};
+    existing[row.term] = row.monthlyFee;
+    plansByProduct.set(row.productId, existing);
+  });
+
+  const positionsByProduct = new Map<
+    string,
+    {
+      desktop: { left: number; top: number };
+      tablet: { left: number; top: number };
+      mobile: { left: number; top: number };
+    }
+  >();
+
+  positionRows.forEach((row) => {
+    const existing = positionsByProduct.get(row.productId) || {
+      desktop: { left: 50, top: 50 },
+      tablet: { left: 50, top: 50 },
+      mobile: { left: 50, top: 50 },
+    };
+    const left = parseFloat(row.leftPercent) || 50;
+    const top = parseFloat(row.topPercent) || 50;
+    existing[row.breakpoint] = { left, top };
+    positionsByProduct.set(row.productId, existing);
+  });
+
+  return productRows.map((p) => {
+    const plans = plansByProduct.get(p.id) || {
+      "3년": p.monthlyFee,
+      "5년": p.monthlyFee,
+      "7년": p.monthlyFee,
+      "9년": p.monthlyFee,
+    };
+    const positions = positionsByProduct.get(p.id) || {
+      desktop: { left: 50, top: 50 },
+      tablet: { left: 50, top: 50 },
+      mobile: { left: 50, top: 50 },
+    };
+
+    return {
+      id: p.id,
+      sceneId: p.sceneId,
+      name: p.name,
+      category: p.category,
+      model: p.model,
+      manufacturerModelNumber: p.manufacturerModelNumber ?? undefined,
+      powerConsumption: p.powerConsumption ?? undefined,
+      powerValue: p.powerValue ?? undefined,
+      powerUnit: (p.powerUnit as "W" | "kWh/월" | "kWh/년") ?? undefined,
+      installationConditions: p.installationConditions ?? undefined,
+      badge: (p.badge as "추천" | "베스트") ?? undefined,
+      image: p.image,
+      specs: (p.specsJson as [string, string]) || ["", ""],
+      description: p.description ?? undefined,
+      monthlyFee: p.monthlyFee,
+      rentalPlans: plans,
+      placementLabel: p.placementLabel ?? undefined,
+      size: p.size,
+      tags: (p.tagsJson as string[]) || [],
+      visible: Boolean(p.visible),
+      sortOrder: p.sortOrder,
+      positions,
+    };
+  });
+}
+
+export async function upsertProductCatalogItem(
+  productData: InsertProduct,
+  rentalPlans?: Record<string, number>,
+  positions?: {
+    desktop?: { left: number; top: number };
+    tablet?: { left: number; top: number };
+    mobile?: { left: number; top: number };
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("데이터베이스에 연결할 수 없습니다.");
+
+  await db
+    .insert(products)
+    .values(productData)
+    .onDuplicateKeyUpdate({ set: productData });
+
+  if (rentalPlans) {
+    await db.delete(productRentalPlans).where(eq(productRentalPlans.productId, productData.id));
+    const planInserts: InsertProductRentalPlan[] = Object.entries(rentalPlans).map(
+      ([term, monthlyFee]) => ({
+        productId: productData.id,
+        term,
+        monthlyFee,
+      })
+    );
+    if (planInserts.length > 0) {
+      await db.insert(productRentalPlans).values(planInserts);
+    }
+  }
+
+  if (positions) {
+    await db.delete(productPositions).where(eq(productPositions.productId, productData.id));
+    const posInserts: InsertProductPosition[] = [];
+    if (positions.desktop) {
+      posInserts.push({
+        productId: productData.id,
+        sceneId: productData.sceneId,
+        breakpoint: "desktop",
+        leftPercent: String(positions.desktop.left),
+        topPercent: String(positions.desktop.top),
+      });
+    }
+    if (positions.tablet) {
+      posInserts.push({
+        productId: productData.id,
+        sceneId: productData.sceneId,
+        breakpoint: "tablet",
+        leftPercent: String(positions.tablet.left),
+        topPercent: String(positions.tablet.top),
+      });
+    }
+    if (positions.mobile) {
+      posInserts.push({
+        productId: productData.id,
+        sceneId: productData.sceneId,
+        breakpoint: "mobile",
+        leftPercent: String(positions.mobile.left),
+        topPercent: String(positions.mobile.top),
+      });
+    }
+    if (posInserts.length > 0) {
+      await db.insert(productPositions).values(posInserts);
+    }
+  }
+}
+
+export async function deleteProductCatalogItem(productId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("데이터베이스에 연결할 수 없습니다.");
+
+  await Promise.all([
+    db.delete(products).where(eq(products.id, productId)),
+    db.delete(productRentalPlans).where(eq(productRentalPlans.productId, productId)),
+    db.delete(productPositions).where(eq(productPositions.productId, productId)),
+  ]);
+}
+
