@@ -4,12 +4,13 @@ import { randomBytes } from "crypto";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
 import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const";
-import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem } from "./db";
+import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage } from "./db";
 import { storageGetSignedUrl, storagePut } from "./storage";
 import { generateImage } from "./_core/imageGeneration";
 import { assertRateLimit } from "./rateLimit";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { ENV } from "./_core/env";
 import { firebaseAdminProcedure, publicProcedure, router } from "./_core/trpc";
 
 export const appRouter = router({
@@ -333,6 +334,48 @@ export const appRouter = router({
         brandMessage: plan.brandMessage,
         expiresAt: plan.expiresAt,
       };
+    }),
+  }),
+  systemConfigs: router({
+    public: publicProcedure.query(async () => {
+      return listPublicSystemConfigs();
+    }),
+    list: firebaseAdminProcedure.query(async ({ ctx }) => {
+      const allConfigs = await listAllSystemConfigs();
+      const isSuperAdmin = ctx.user?.role === "admin" || ctx.user?.openId === ENV.ownerOpenId;
+      return allConfigs.map((cfg) => {
+        if (cfg.isSecret === 1 && !isSuperAdmin) {
+          return { ...cfg, valueJson: { masked: true, message: "최고 관리자만 열람할 수 있습니다." } };
+        }
+        return cfg;
+      });
+    }),
+    save: firebaseAdminProcedure.input(z.object({
+      key: z.string().min(1).max(64),
+      valueJson: z.unknown(),
+      isSecret: z.number().int().default(0),
+    })).mutation(async ({ input, ctx }) => {
+      const isSuperAdmin = ctx.user?.role === "admin" || ctx.user?.openId === ENV.ownerOpenId;
+      const isSecretConfig = input.isSecret === 1 || input.key.includes("api") || input.key.includes("sms") || input.key.includes("kakao");
+      if (isSecretConfig && !isSuperAdmin) {
+        throw new Error("[보안 차단] API 키 및 외부 서비스 연동 설정은 최고 관리자만 수정할 수 있습니다.");
+      }
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await setSystemConfig({
+        key: input.key,
+        valueJson: input.valueJson,
+        isSecret: input.isSecret,
+        updatedBy: actorId,
+      });
+      await createAuditLog({
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        action: "system_config.save",
+        entityType: "system_configuration",
+        entityId: input.key,
+        afterJson: { isSecret: input.isSecret, key: input.key },
+      });
+      return { success: true };
     }),
   }),
 });

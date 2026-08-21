@@ -1,0 +1,50 @@
+﻿import React from "react";
+import { Gift, CreditCard, Sparkles } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+
+interface DiscountBenefitBannerProps {
+  selectedProductCount: number;
+  totalMonthlyFee: number;
+}
+
+export function DiscountBenefitBanner({
+  selectedProductCount,
+  totalMonthlyFee,
+}: DiscountBenefitBannerProps) {
+  const publicConfigsQuery = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 60_000 });
+
+  if (!publicConfigsQuery.data || publicConfigsQuery.data.length === 0) return null;
+
+  const bundleCfg = publicConfigsQuery.data.find((c) => c.key === "bundle_discount")?.valueJson as any;
+  const cardCfg = publicConfigsQuery.data.find((c) => c.key === "affiliate_card")?.valueJson as any;
+
+  const isBundleActive = Boolean(bundleCfg?.enabled && selectedProductCount >= (bundleCfg.minCount ?? 2));
+  const isCardActive = Boolean(cardCfg?.enabled);
+
+  if (!isBundleActive && !isCardActive) return null;
+
+  const bundleDiscountAmount = isBundleActive ? Math.floor(totalMonthlyFee * ((bundleCfg.discountRate ?? 10) / 100)) : 0;
+  const cardDiscountAmount = isCardActive ? Number(cardCfg.discountAmount ?? 15000) : 0;
+
+  return (
+    <div style={{ background: "#fcf8f2", border: "1px solid #ebdccb", borderRadius: "6px", padding: "8px 12px", margin: "6px 0", fontSize: "11px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, color: "#8a644c", marginBottom: "4px" }}>
+        <Sparkles size={13} /> 적용 가능한 프로모션 혜택
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+        {isBundleActive && (
+          <div style={{ display: "flex", justifyContent: "space-between", color: "#4a3628" }}>
+            <span><Gift size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} /> {selectedProductCount}대 패키지 결합할인 ({bundleCfg.discountRate}%)</span>
+            <b>-월 {bundleDiscountAmount.toLocaleString("ko-KR")}원</b>
+          </div>
+        )}
+        {isCardActive && (
+          <div style={{ display: "flex", justifyContent: "space-between", color: "#4a3628" }}>
+            <span><CreditCard size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} /> {cardCfg.cardName ?? "제휴카드"} 최대 할인</span>
+            <b>-월 {cardDiscountAmount.toLocaleString("ko-KR")}원</b>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -534,3 +534,15 @@ export const productPositions = mysqlTable("productPositions", {
 export type ProductPosition = typeof productPositions.$inferSelect;
 export type InsertProductPosition = typeof productPositions.$inferInsert;
 
+/** System configurations for discounts, partner cards, and super-admin API credentials. */
+export const systemConfigurations = mysqlTable("systemConfigurations", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  valueJson: json("valueJson").notNull(),
+  isSecret: int("isSecret").notNull().default(0),
+  updatedBy: varchar("updatedBy", { length: 128 }).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SystemConfiguration = typeof systemConfigurations.$inferSelect;
+export type InsertSystemConfiguration = typeof systemConfigurations.$inferInsert;
+

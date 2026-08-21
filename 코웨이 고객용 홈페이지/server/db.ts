@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertAuditLog, InsertCatalogTag, InsertMediaAsset, InsertOperationNote, InsertOperatorNotification, InsertPublicationVersion, InsertSceneProductOrder, InsertScheduledPublication, InsertScheduledPublicationRun, InsertSharedRentalPlan, InsertUser, InsertConsultationRequest, InsertConsultationActivity, InsertCustomerNotificationJob, InsertInstallationAssessment, InsertConsultationQuote, InsertPrivacyRequest, InsertPromotionRule, InsertProductCompatibilityRule, InsertConversionExperiment, InsertConsultationQualityReview, InsertOrganizationUnit, InsertBusinessAccount, InsertContractHandoff, InsertIntegrationSyncJob, InsertOperationalIncident, InsertRecoveryDrill, InsertProduct, InsertProductRentalPlan, InsertProductPosition, auditLogs, businessAccounts, catalogTags, consultationActivities, consultationQuotes, consultationQualityReviews, consultationRequests, contractHandoffs, conversionExperiments, customerNotificationJobs, installationAssessments, integrationSyncJobs, markerClickEvents, mediaAssets, operationNotes, operationalIncidents, operatorNotifications, organizationUnits, privacyRequests, productCompatibilityRules, productPositions, productRentalPlans, products, promotionRules, publicationVersions, recoveryDrills, sceneProductOrders, scheduledPublicationRuns, scheduledPublications, sharedRentalPlans, users } from "../drizzle/schema";
+import { InsertAuditLog, InsertCatalogTag, InsertMediaAsset, InsertOperationNote, InsertOperatorNotification, InsertPublicationVersion, InsertSceneProductOrder, InsertScheduledPublication, InsertScheduledPublicationRun, InsertSharedRentalPlan, InsertUser, InsertConsultationRequest, InsertConsultationActivity, InsertCustomerNotificationJob, InsertInstallationAssessment, InsertConsultationQuote, InsertPrivacyRequest, InsertPromotionRule, InsertProductCompatibilityRule, InsertConversionExperiment, InsertConsultationQualityReview, InsertOrganizationUnit, InsertBusinessAccount, InsertContractHandoff, InsertIntegrationSyncJob, InsertOperationalIncident, InsertRecoveryDrill, InsertProduct, InsertProductRentalPlan, InsertProductPosition, InsertSystemConfiguration, auditLogs, businessAccounts, catalogTags, consultationActivities, consultationQuotes, consultationQualityReviews, consultationRequests, contractHandoffs, conversionExperiments, customerNotificationJobs, installationAssessments, integrationSyncJobs, markerClickEvents, mediaAssets, operationNotes, operationalIncidents, operatorNotifications, organizationUnits, privacyRequests, productCompatibilityRules, productPositions, productRentalPlans, products, promotionRules, publicationVersions, recoveryDrills, sceneProductOrders, scheduledPublicationRuns, scheduledPublications, sharedRentalPlans, systemConfigurations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -476,5 +476,64 @@ export async function deleteProductCatalogItem(productId: string) {
     db.delete(productRentalPlans).where(eq(productRentalPlans.productId, productId)),
     db.delete(productPositions).where(eq(productPositions.productId, productId)),
   ]);
+}
+
+export async function getSystemConfig(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(systemConfigurations).where(eq(systemConfigurations.key, key)).limit(1);
+  return result[0] ?? null;
+}
+
+export async function setSystemConfig(input: { key: string; valueJson: any; isSecret?: number; updatedBy: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("데이터베이스에 연결할 수 없습니다.");
+
+  const values: InsertSystemConfiguration = {
+    key: input.key,
+    valueJson: input.valueJson,
+    isSecret: input.isSecret ?? 0,
+    updatedBy: input.updatedBy,
+  };
+
+  await db.insert(systemConfigurations).values(values).onDuplicateKeyUpdate({
+    set: {
+      valueJson: input.valueJson,
+      isSecret: input.isSecret ?? 0,
+      updatedBy: input.updatedBy,
+    },
+  });
+  return values;
+}
+
+export async function listPublicSystemConfigs() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ key: systemConfigurations.key, valueJson: systemConfigurations.valueJson }).from(systemConfigurations).where(eq(systemConfigurations.isSecret, 0));
+}
+
+export async function listAllSystemConfigs() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(systemConfigurations);
+}
+
+export async function updateConsultationLeadStage(input: { id: number; status?: "new" | "contacted" | "scheduled" | "completed" | "cancelled"; leadStage: "new" | "qualified" | "consulting" | "quote_sent" | "installation_review" | "won" | "lost" | "on_hold"; actorId: string; note?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("데이터베이스에 연결할 수 없습니다.");
+
+  const updateFields: any = { leadStage: input.leadStage };
+  if (input.status) updateFields.status = input.status;
+  if (input.note) updateFields.operatorNote = input.note;
+
+  await db.update(consultationRequests).set(updateFields).where(eq(consultationRequests.id, input.id));
+
+  await db.insert(consultationActivities).values({
+    consultationId: input.id,
+    type: "stage_changed",
+    channel: "internal",
+    actorId: input.actorId,
+    body: `상태가 [${input.leadStage}] 단계로 변경되었습니다.${input.note ? ` (메모: ${input.note})` : ""}`,
+  });
 }
 
