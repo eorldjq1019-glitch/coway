@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 
 function copyDir(src, dest) {
@@ -17,9 +17,18 @@ function copyDir(src, dest) {
   }
 }
 
-const distPublic = path.resolve('dist', 'public');
-const dist = path.resolve('dist');
-if (fs.existsSync(distPublic)) {
-  copyDir(distPublic, dist);
-  console.log('[copy-dist] Successfully mirrored dist/public into dist root');
+// 1. Check if running inside subproject
+const localPublic = path.resolve('dist', 'public');
+const localDist = path.resolve('dist');
+if (fs.existsSync(localPublic)) {
+  copyDir(localPublic, localDist);
+  console.log('[copy-dist] Mirrored local dist/public to local dist');
+}
+
+// 2. Check if running from root
+const partnerDistPublic = path.resolve('코웨이 파트너스 리크루팅', 'dist', 'public');
+if (fs.existsSync(partnerDistPublic)) {
+  copyDir(partnerDistPublic, path.resolve('dist', 'public'));
+  copyDir(partnerDistPublic, path.resolve('dist'));
+  console.log('[copy-dist] Copied partner dist/public to root dist');
 }

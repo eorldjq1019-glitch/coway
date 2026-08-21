@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd \"코웨이 파트너스 리크루팅\" && npm install --legacy-peer-deps && npm run build && cd .. && node copy-dist.js",
+  "buildCommand": "cd \"코웨이 파트너스 리크루팅\" && npm install --legacy-peer-deps && npm run build && cd .. && node copy-dist.cjs",
   "outputDirectory": "dist",
   "rewrites": [
     {
