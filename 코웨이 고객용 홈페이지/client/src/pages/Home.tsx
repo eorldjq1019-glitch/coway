@@ -254,6 +254,10 @@ export default function Home() {
   const [consultSent, setConsultSent] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [consentAgreed, setConsentAgreed] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [portalToken, setPortalToken] = useState<string | null>(null);
+  const [copiedPortalLink, setCopiedPortalLink] = useState(false);
   const [showExteriorHints, setShowExteriorHints] = useState(false);
   const [sceneImageReady, setSceneImageReady] = useState(false);
   const [sceneImageSize, setSceneImageSize] = useState({ width: 0, height: 0 });
@@ -271,7 +275,12 @@ export default function Home() {
   const touchStartRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(null);
   const sharedPlanInput = useMemo(() => ({ token: sharedToken ?? "" }), [sharedToken]);
   const sharedPlanQuery = trpc.sharePlan.resolve.useQuery(sharedPlanInput, { enabled: Boolean(sharedToken), retry: false });
-  const createConsultation = trpc.consultations.create.useMutation({ onSuccess: () => setConsultSent(true) });
+  const createConsultation = trpc.consultations.create.useMutation({
+    onSuccess: (data) => {
+      setPortalToken(data.portalToken);
+      setConsultSent(true);
+    },
+  });
   const createShortLink = trpc.sharePlan.create.useMutation();
   const recordMarkerClick = trpc.analytics.markerClick.useMutation();
   const analyticsSessionId = useMemo(() => {
@@ -745,11 +754,26 @@ export default function Home() {
 
   const submitConsultation = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!bookingDate || !bookingTime || createConsultation.isPending) return;
+    if (!bookingDate || !bookingTime || !consentAgreed || createConsultation.isPending) return;
     const [hour, minute] = bookingTime.split(":").map(Number);
     const preferredAt = new Date(bookingDate);
     preferredAt.setHours(hour, minute, 0, 0);
-    createConsultation.mutate({ name: customerName.trim(), phone: customerPhone.trim(), preferredAt: preferredAt.toISOString(), timezone: "Asia/Seoul", planJson: { productIds: selectedProducts.map((product) => product.id), monthlyTotal: totalMonthlyFee, term, budget }, sourceToken: sharedToken || undefined, consent: true });
+    createConsultation.mutate({
+      name: customerName.trim(),
+      phone: customerPhone.trim(),
+      preferredAt: preferredAt.toISOString(),
+      timezone: "Asia/Seoul",
+      planJson: {
+        productIds: selectedProducts.map((product) => product.id),
+        monthlyTotal: totalMonthlyFee,
+        term,
+        budget,
+      },
+      sourceToken: sharedToken || undefined,
+      preferredChannel: "phone",
+      marketingConsent,
+      consent: true,
+    });
   };
 
   const transitionDuration = prefersReducedMotion ? 0 : isMobileViewport ? 0.36 : 0.56;
@@ -1009,9 +1033,62 @@ export default function Home() {
           {consultSent ? (
             bookingCancelled ? (
               <div className="sent-state"><div className="sent-check cancelled"><X size={29} /></div><DialogTitle>예약을 취소했어요.</DialogTitle><DialogDescription>선택하신 제품의 상담 통화 예약이 취소되었습니다. 필요할 때 다시 새로운 상담 시간을 선택할 수 있어요.</DialogDescription><div className="booking-confirm cancelled"><small>취소된 예약</small><b>{bookingDateLabel} · {bookingTime}</b></div><DialogClose asChild><button className="dialog-primary">홈 투어 계속하기 <ArrowRight size={17} /></button></DialogClose></div>
-            ) : <div className="sent-state"><div className="sent-check"><CircleCheck size={29} /></div><DialogTitle>상담 요청을 준비했어요.</DialogTitle><DialogDescription><b>{customerName}</b>님이 선택하신 {selectedProducts.length}개 제품과 조건을 확인한 뒤, 담당자가 연락드릴 예정입니다.</DialogDescription><div className="request-card"><span>{selectedProducts.map((product) => product.category).join(" · ")}</span><i /><span>{term}</span><i /><span>월 합산 {formattedTotalMonthlyFee}원~</span></div><div className="booking-confirm"><small>예약 통화 시간</small><b>{bookingDateLabel} · {bookingTime}</b></div><button className="manage-booking-button" onClick={() => setBookingManageOpen(true)}>예약 날짜·시간 관리 <ChevronRight size={16} /></button><DialogClose asChild><button className="dialog-primary">홈 투어 계속하기 <ArrowRight size={17} /></button></DialogClose></div>
+            ) : (
+              <div className="sent-state">
+                <div className="sent-check"><CircleCheck size={29} /></div>
+                <DialogTitle>상담 요청을 준비했어요.</DialogTitle>
+                <DialogDescription><b>{customerName}</b>님이 선택하신 {selectedProducts.length}개 제품과 조건을 확인한 뒤, 담당자가 연락드릴 예정입니다.</DialogDescription>
+                <div className="request-card"><span>{selectedProducts.map((product) => product.category).join(" · ")}</span><i /><span>{term}</span><i /><span>월 합산 {formattedTotalMonthlyFee}원~</span></div>
+                <div className="booking-confirm"><small>예약 통화 시간</small><b>{bookingDateLabel} · {bookingTime}</b></div>
+                
+                {portalToken && (
+                  <div style={{ marginTop: '10px', padding: '12px', background: '#f8f2e9', border: '1px solid #dfd2c2', textAlign: 'left' }}>
+                    <small style={{ display: 'block', color: '#8a644c', fontSize: '9px', fontWeight: 600, marginBottom: '5px' }}>나의 상담 및 설치 준비 현황 링크 (30일 유효)</small>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <input
+                        readOnly
+                        value={`${window.location.origin}/my-consultation/${portalToken}`}
+                        style={{ flex: 1, padding: '5px 8px', fontSize: '10px', background: '#fff', border: '1px solid #d8c6b4' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(`${window.location.origin}/my-consultation/${portalToken}`);
+                          setCopiedPortalLink(true);
+                          setTimeout(() => setCopiedPortalLink(false), 2500);
+                        }}
+                        style={{ padding: '5px 9px', background: '#d46f3a', color: '#fff', border: 'none', fontSize: '10px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      >
+                        {copiedPortalLink ? "복사완료" : "링크 복사"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <button className="manage-booking-button" onClick={() => setBookingManageOpen(true)}>예약 날짜·시간 관리 <ChevronRight size={16} /></button>
+                <DialogClose asChild><button className="dialog-primary">홈 투어 계속하기 <ArrowRight size={17} /></button></DialogClose>
+              </div>
+            )
           ) : (
-            <><DialogHeader className="consult-title"><p>RENTAL CONSULTATION</p><DialogTitle>선택한 {selectedProducts.length}개 제품의<br />상담을 신청할까요?</DialogTitle><DialogDescription>검토하신 조건을 바탕으로 렌탈 가능 상품과 월 요금을 안내해 드립니다.</DialogDescription></DialogHeader><div className="dialog-plan-summary"><span>{selectedProducts.map((product) => product.category).join(" · ")}</span><i /><span>{term}</span><i /><span>월 합산 {formattedTotalMonthlyFee}원~</span></div><button className="booking-summary-button" type="button" onClick={() => { setConsultOpen(false); setBookingOpen(true); }}><span><small>예약 통화 시간</small><b>{bookingDateLabel} · {bookingTime}</b></span><ChevronRight size={17} /></button><form onSubmit={submitConsultation} className="consult-form"><label>이름<input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="이름을 입력해 주세요" required /></label><label>연락처<input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="010-0000-0000" inputMode="tel" required /></label><label className="consent-line"><input type="checkbox" required /><span>상담 안내를 위한 개인정보 수집·이용에 동의합니다.</span></label>{createConsultation.error && <p className="booking-manage-notice" role="alert">상담 신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}<button type="submit" className="dialog-primary" disabled={createConsultation.isPending}>{createConsultation.isPending ? "저장 중..." : "상담 신청하기"} <ArrowUpRight size={17} /></button></form></>
+            <>
+              <DialogHeader className="consult-title"><p>RENTAL CONSULTATION</p><DialogTitle>선택한 {selectedProducts.length}개 제품의<br />상담을 신청할까요?</DialogTitle><DialogDescription>검토하신 조건을 바탕으로 렌탈 가능 상품과 월 요금을 안내해 드립니다.</DialogDescription></DialogHeader>
+              <div className="dialog-plan-summary"><span>{selectedProducts.map((product) => product.category).join(" · ")}</span><i /><span>{term}</span><i /><span>월 합산 {formattedTotalMonthlyFee}원~</span></div>
+              <button className="booking-summary-button" type="button" onClick={() => { setConsultOpen(false); setBookingOpen(true); }}><span><small>예약 통화 시간</small><b>{bookingDateLabel} · {bookingTime}</b></span><ChevronRight size={17} /></button>
+              <form onSubmit={submitConsultation} className="consult-form">
+                <label>이름<input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="이름을 입력해 주세요" required /></label>
+                <label>연락처<input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="010-0000-0000" inputMode="tel" required /></label>
+                <label className="consent-line" style={{ alignItems: 'flex-start', gap: '6px' }}>
+                  <input type="checkbox" checked={consentAgreed} onChange={(event) => setConsentAgreed(event.target.checked)} required style={{ marginTop: '3px' }} />
+                  <span style={{ fontSize: '10px', lineHeight: 1.4 }}>[필수] 상담 안내를 위한 개인정보 수집·이용 동의<br /><small style={{ color: '#887465', fontSize: '9px' }}>(수집항목: 성명, 연락처 / 목적: 렌탈 상담 및 일정 안내 / 보유기간: 30일)</small></span>
+                </label>
+                <label className="consent-line" style={{ alignItems: 'flex-start', gap: '6px' }}>
+                  <input type="checkbox" checked={marketingConsent} onChange={(event) => setMarketingConsent(event.target.checked)} style={{ marginTop: '3px' }} />
+                  <span style={{ fontSize: '10px', lineHeight: 1.4 }}>[선택] 맞춤 렌탈 프로모션 및 혜택 안내 수신 동의</span>
+                </label>
+                {createConsultation.error && <p className="booking-manage-notice" role="alert">상담 신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
+                <button type="submit" className="dialog-primary" disabled={!consentAgreed || createConsultation.isPending}>{createConsultation.isPending ? "저장 중..." : "상담 신청하기"} <ArrowUpRight size={17} /></button>
+              </form>
+            </>
           )}
         </DialogContent>
       </Dialog>

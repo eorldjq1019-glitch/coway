@@ -9,6 +9,18 @@ export function registerStorageProxy(app: Express) {
       return;
     }
 
+    // Security check: prevent path traversal
+    if (key.includes("..") || key.includes("\\") || key.startsWith("/")) {
+      res.status(400).send("Invalid storage key");
+      return;
+    }
+
+    // Disallow direct public access to sensitive admin asset keys
+    if (key.startsWith("admin-assets/") || key.startsWith("internal/")) {
+      res.status(403).send("Forbidden asset path");
+      return;
+    }
+
     if (!ENV.forgeApiUrl || !ENV.forgeApiKey) {
       res.status(500).send("Storage proxy not configured");
       return;
@@ -38,7 +50,7 @@ export function registerStorageProxy(app: Express) {
         return;
       }
 
-      res.set("Cache-Control", "no-store");
+      res.set("Cache-Control", "public, max-age=3600");
       res.redirect(307, url);
     } catch (err) {
       console.error("[StorageProxy] failed:", err);

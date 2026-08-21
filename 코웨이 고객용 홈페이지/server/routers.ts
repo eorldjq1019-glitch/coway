@@ -24,16 +24,95 @@ export const appRouter = router({
   }),
   analytics: router({
     markerClick: publicProcedure.input(z.object({ productId: z.string().min(1).max(96), sceneId: z.string().min(1).max(64), sessionId: z.string().min(8).max(128) })).mutation(async ({ input }) => {
+      assertRateLimit(`markerClick:${input.sessionId}`, { maxRequests: 60, windowMs: 60 * 1000 });
       await createMarkerClick(input);
       return { success: true } as const;
     }),
     markerStats: firebaseAdminProcedure.input(z.object({ period: z.enum(["day", "week", "month"]).default("week") })).query(({ input }) => getMarkerClickStats(input.period)),
   }),
   consultations: router({
-    create: publicProcedure.input(z.object({ name: z.string().trim().min(1).max(120), phone: z.string().trim().min(7).max(40), email: z.string().email().max(320).optional(), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul"), planJson: z.object({ productIds: z.array(z.string().max(96)).max(30), monthlyTotal: z.number().int().nonnegative(), term: z.string().max(16).optional(), budget: z.string().max(24).optional() }), sourceToken: z.string().max(32).optional(), preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"), marketingConsent: z.boolean().default(false), consent: z.literal(true) })).mutation(async ({ input, ctx }) => { const ip = String(ctx.req.ip || ctx.req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim(); assertRateLimit(`consultation:${ip}`); const preferredAt = new Date(input.preferredAt); if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다."); const now = new Date(); const portalToken = randomBytes(24).toString("base64url"); const id = await createConsultationRequest({ name: input.name, phone: input.phone.replace(/[^0-9+\-]/g, ""), email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone, planJson: input.planJson, sourceToken: input.sourceToken ?? null, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000), consentAt: now, status: "new", leadStage: "new", priority: "normal", preferredChannel: input.preferredChannel, marketingConsentAt: input.marketingConsent ? now : null, origin: "home_tour", contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000) }); await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent } }); return { id, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) }; }),
+    create: publicProcedure.input(z.object({
+      name: z.string().trim().min(1).max(120),
+      phone: z.string().trim().min(7).max(40),
+      email: z.string().email().max(320).optional(),
+      preferredAt: z.string().datetime(),
+      timezone: z.string().max(64).default("Asia/Seoul"),
+      planJson: z.object({
+        productIds: z.array(z.string().max(96)).max(30),
+        monthlyTotal: z.number().int().nonnegative(),
+        term: z.string().max(16).optional(),
+        budget: z.string().max(24).optional(),
+      }),
+      sourceToken: z.string().max(32).optional(),
+      preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
+      marketingConsent: z.boolean().default(false),
+      consent: z.literal(true),
+    })).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      const cleanedPhone = input.phone.replace(/[^0-9+\-]/g, "");
+      if (cleanedPhone.length < 7) throw new Error("올바른 전화번호를 입력해 주세요.");
+      const preferredAt = new Date(input.preferredAt);
+      if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
+      const now = new Date();
+      const portalToken = randomBytes(24).toString("base64url");
+      const id = await createConsultationRequest({
+        name: input.name,
+        phone: cleanedPhone,
+        email: input.email?.trim().toLowerCase() ?? null,
+        preferredAt,
+        timezone: input.timezone,
+        planJson: input.planJson,
+        sourceToken: input.sourceToken ?? null,
+        portalToken,
+        portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+        consentAt: now,
+        status: "new",
+        leadStage: "new",
+        priority: "normal",
+        preferredChannel: input.preferredChannel,
+        marketingConsentAt: input.marketingConsent ? now : null,
+        origin: "home_tour",
+        contractReadiness: "consultation",
+        slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      });
+      await createConsultationActivity({
+        consultationId: id,
+        type: "created",
+        channel: "internal",
+        body: "홈 투어에서 상담 신청이 접수되었습니다.",
+        metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
+      });
+      return { id, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) };
+    }),
     portal: router({
-      get: publicProcedure.input(z.object({ token: z.string().min(24).max(48) })).query(async ({ input }) => { const request = await getConsultationRequestByPortalToken(input.token); if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다."); await touchConsultationPortal(request.id); return request; }),
-      reschedule: publicProcedure.input(z.object({ token: z.string().min(24).max(48), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul") })).mutation(async ({ input }) => { const request = await getConsultationRequestByPortalToken(input.token); if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다."); const preferredAt = new Date(input.preferredAt); if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다."); await updateConsultationRequest(request.id, { preferredAt, timezone: input.timezone, status: "scheduled", leadStage: "consulting", nextActionAt: preferredAt }); await createConsultationActivity({ consultationId: request.id, type: "contact_attempt", channel: "internal", body: "고객 포털에서 상담 시간을 변경했습니다.", metadataJson: { preferredAt } }); return { success: true }; }),
+      get: publicProcedure.input(z.object({ token: z.string().min(24).max(48) })).query(async ({ input, ctx }) => {
+        const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+        assertRateLimit(`portal-view:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
+        const request = await getConsultationRequestByPortalToken(input.token);
+        if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
+        await touchConsultationPortal(request.id);
+        return {
+          id: request.id,
+          name: request.name,
+          leadStage: request.leadStage,
+          status: request.status,
+          preferredAt: request.preferredAt,
+          planJson: request.planJson,
+          preferredChannel: request.preferredChannel,
+        };
+      }),
+      reschedule: publicProcedure.input(z.object({ token: z.string().min(24).max(48), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul") })).mutation(async ({ input, ctx }) => {
+        const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+        assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
+        const request = await getConsultationRequestByPortalToken(input.token);
+        if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
+        const preferredAt = new Date(input.preferredAt);
+        if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
+        await updateConsultationRequest(request.id, { preferredAt, timezone: input.timezone, status: "scheduled", leadStage: "consulting", nextActionAt: preferredAt });
+        await createConsultationActivity({ consultationId: request.id, type: "contact_attempt", channel: "internal", body: "고객 포털에서 상담 시간을 변경했습니다.", metadataJson: { preferredAt } });
+        return { success: true };
+      }),
     }),
   }),
   adminOps: router({
@@ -51,7 +130,18 @@ export const appRouter = router({
     createConsultationQuote: firebaseAdminProcedure.input(z.object({ consultationId: z.number().int(), monthlyTotal: z.number().int().nonnegative(), quoteJson: z.record(z.string(), z.unknown()), expiresAt: z.string().datetime().optional() })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const id = await createConsultationQuote({ consultationId: input.consultationId, versionNo: Math.floor(Date.now() / 1000), status: "draft", quoteJson: input.quoteJson, monthlyTotal: input.monthlyTotal, expiresAt: input.expiresAt ? new Date(input.expiresAt) : null, createdBy: actorId }); await updateConsultationRequest(input.consultationId, { leadStage: "quote_sent", contractReadiness: "quote_ready" }); await createConsultationActivity({ consultationId: input.consultationId, type: "quote", actorId, body: "상담 견적 초안을 생성했습니다.", metadataJson: { quoteId: id, monthlyTotal: input.monthlyTotal } }); return { id }; }),
     updateConsultationQuote: firebaseAdminProcedure.input(z.object({ id: z.number().int(), status: z.enum(["draft", "sent", "accepted", "expired", "superseded"]) })).mutation(async ({ input }) => { await updateConsultationQuote(input.id, { status: input.status, ...(input.status === "sent" ? { sentAt: new Date() } : {}) }); return { success: true }; }),
     privacyRequests: firebaseAdminProcedure.query(() => listPrivacyRequests()),
-    createPrivacyRequest: publicProcedure.input(z.object({ consultationId: z.number().int().optional(), requestType: z.enum(["access", "delete", "anonymize", "marketing_opt_out"]), requesterEmail: z.string().email().max(320).optional(), requesterPhone: z.string().min(7).max(40).optional() })).mutation(async ({ input }) => { if (!input.requesterEmail && !input.requesterPhone) throw new Error("이메일 또는 전화번호를 입력해 주세요."); const id = await createPrivacyRequest({ consultationId: input.consultationId ?? null, requestType: input.requestType, requesterEmail: input.requesterEmail?.toLowerCase() ?? null, requesterPhone: input.requesterPhone ?? null, dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) }); return { id }; }),
+    createPrivacyRequest: publicProcedure.input(z.object({ consultationId: z.number().int().optional(), portalToken: z.string().min(24).max(48).optional(), requestType: z.enum(["access", "delete", "anonymize", "marketing_opt_out"]), requesterEmail: z.string().email().max(320).optional(), requesterPhone: z.string().min(7).max(40).optional() })).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      assertRateLimit(`privacy-request:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      if (!input.requesterEmail && !input.requesterPhone) throw new Error("이메일 또는 전화번호를 입력해 주세요.");
+      let targetConsultationId = input.consultationId ?? null;
+      if (input.portalToken) {
+        const req = await getConsultationRequestByPortalToken(input.portalToken);
+        if (req) targetConsultationId = req.id;
+      }
+      const id = await createPrivacyRequest({ consultationId: targetConsultationId, requestType: input.requestType, requesterEmail: input.requesterEmail?.toLowerCase() ?? null, requesterPhone: input.requesterPhone ?? null, dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) });
+      return { id };
+    }),
     updatePrivacyRequest: firebaseAdminProcedure.input(z.object({ id: z.number().int(), status: z.enum(["received", "verifying", "completed", "rejected"]) })).mutation(async ({ input, ctx }) => { await updatePrivacyRequest(input.id, { status: input.status, ...(input.status === "completed" ? { resolvedBy: ctx.user?.openId ?? "firebase-admin", resolvedAt: new Date() } : {}) }); return { success: true }; }),
     promotionRules: firebaseAdminProcedure.query(() => listPromotionRules()),
     createPromotionRule: firebaseAdminProcedure.input(z.object({ name: z.string().min(1).max(160), description: z.string().max(2000).optional(), priority: z.number().int().min(1).max(999).default(100), conditionsJson: z.record(z.string(), z.unknown()), benefitJson: z.record(z.string(), z.unknown()), startsAt: z.string().datetime().optional(), endsAt: z.string().datetime().optional() })).mutation(async ({ input, ctx }) => { const id = await createPromotionRule({ ...input, description: input.description ?? null, status: "draft", startsAt: input.startsAt ? new Date(input.startsAt) : null, endsAt: input.endsAt ? new Date(input.endsAt) : null, createdBy: ctx.user?.openId ?? "firebase-admin" }); return { id }; }),
@@ -105,7 +195,15 @@ export const appRouter = router({
   }),
   adminAssets: router({
     list: firebaseAdminProcedure.input(z.object({ entityId: z.string().max(96).optional() }).optional()).query(({ input }) => listMediaAssets(input?.entityId)),
-    upload: firebaseAdminProcedure.input(z.object({ assetType: z.enum(["product", "scene"]), entityId: z.string().min(1).max(96), fileName: z.string().min(1).max(255), mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]), byteSize: z.number().int().positive().max(8_000_000), base64: z.string().min(1), removeBackground: z.boolean().default(false) })).mutation(async ({ input, ctx }) => {
+    upload: firebaseAdminProcedure.input(z.object({
+      assetType: z.enum(["product", "scene"]),
+      entityId: z.string().min(1).max(96).regex(/^[A-Za-z0-9._-]+$/, "entityId에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
+      fileName: z.string().min(1).max(255).regex(/^[A-Za-z0-9._-]+$/, "파일명에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+      byteSize: z.number().int().positive().max(8_000_000),
+      base64: z.string().min(1),
+      removeBackground: z.boolean().default(false)
+    })).mutation(async ({ input, ctx }) => {
       const data = Buffer.from(input.base64, "base64");
       if (data.byteLength !== input.byteSize) throw new Error("업로드 파일 크기 검증에 실패했습니다.");
       const upload = await storagePut(`admin-assets/${input.assetType}/${input.entityId}/${input.fileName}`, data, input.mimeType);
