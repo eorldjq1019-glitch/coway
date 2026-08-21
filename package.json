@@ -1,0 +1,8 @@
+{
+  "name": "coway-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd \"코웨이 파트너스 리크루팅\" && npm install --legacy-peer-deps && npm run build && cd .. && node copy-dist.js"
+  }
+}
