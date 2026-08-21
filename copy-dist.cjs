@@ -17,11 +17,9 @@ function copyDir(src, dest) {
   }
 }
 
-const partnerDistPublic = path.resolve('코웨이 파트너스 리크루팅', 'dist', 'public');
-if (fs.existsSync(partnerDistPublic)) {
-  copyDir(partnerDistPublic, path.resolve('dist', 'public'));
-  copyDir(partnerDistPublic, path.resolve('dist'));
-  console.log('[copy-dist] Successfully copied partner build output to root dist and dist/public');
-} else {
-  console.error('[copy-dist] partner dist/public not found');
+const distPublic = path.resolve('dist', 'public');
+const dist = path.resolve('dist');
+if (fs.existsSync(distPublic)) {
+  copyDir(distPublic, dist);
+  console.log('[copy-dist] Successfully mirrored dist/public into dist root');
 }
