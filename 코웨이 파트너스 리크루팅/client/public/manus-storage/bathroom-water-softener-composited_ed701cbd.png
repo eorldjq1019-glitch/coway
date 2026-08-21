@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%">
+    <defs>
+      <linearGradient id="bathWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f1f5f9"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#64748b"/>
+      </linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#bathWall)"/>
+    <!-- Luxury Tiles -->
+    <polygon points="0,680 1920,680 1920,1080 0,1080" fill="url(#tile)"/>
+    <!-- Glass Shower Booth -->
+    <rect x="1100" y="160" width="620" height="620" rx="16" fill="#38bdf8" fill-opacity="0.1" stroke="#94a3b8" stroke-width="6"/>
+    <!-- Vanity & Mirror -->
+    <circle cx="600" cy="380" r="180" fill="#f8fafc" stroke="#94a3b8" stroke-width="8" filter="drop-shadow(0 10px 25px rgba(0,0,0,0.1))"/>
+    <rect x="360" y="580" width="480" height="180" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
+    <!-- Title -->
+    <g transform="translate(960, 80)" text-anchor="middle">
+      <rect x="-180" y="-30" width="360" height="60" rx="30" fill="rgba(255,255,255,0.95)" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.08))"/>
+      <text y="8" font-family="-apple-system, sans-serif" font-size="20" font-weight="700" fill="#334155">COWAY HOME TOUR · 05 욕실</text>
+    </g>
+  </svg>

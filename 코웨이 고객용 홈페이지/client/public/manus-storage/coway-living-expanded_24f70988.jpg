@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%">
+    <defs>
+      <linearGradient id="livingWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fdfcfb"/>
+        <stop offset="60%" stop-color="#f7f4ee"/>
+        <stop offset="100%" stop-color="#ede6db"/>
+      </linearGradient>
+      <linearGradient id="woodFloor" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ebd5be"/>
+        <stop offset="100%" stop-color="#cbb194"/>
+      </linearGradient>
+      <linearGradient id="sofa" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e2dad0"/>
+        <stop offset="100%" stop-color="#ccc0b2"/>
+      </linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#livingWall)"/>
+    <!-- Large Window with Garden View -->
+    <rect x="180" y="140" width="900" height="540" rx="16" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="8"/>
+    <!-- Curtains -->
+    <rect x="140" y="120" width="120" height="580" fill="#ffffff" opacity="0.75" rx="8"/>
+    <rect x="1000" y="120" width="120" height="580" fill="#ffffff" opacity="0.75" rx="8"/>
+    <!-- Flooring -->
+    <polygon points="0,680 1920,680 1920,1080 0,1080" fill="url(#woodFloor)"/>
+    <!-- Modern Cozy Sofa -->
+    <rect x="980" y="560" width="760" height="240" rx="32" fill="url(#sofa)" filter="drop-shadow(0 20px 40px rgba(80,60,40,0.15))"/>
+    <!-- Coffee Table -->
+    <ellipse cx="1200" cy="820" rx="200" ry="60" fill="#fdfcfb" stroke="#d5c8bb" stroke-width="4"/>
+    <!-- Title -->
+    <g transform="translate(960, 80)" text-anchor="middle">
+      <rect x="-200" y="-30" width="400" height="60" rx="30" fill="rgba(255,255,255,0.94)" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.08))"/>
+      <text y="8" font-family="-apple-system, sans-serif" font-size="20" font-weight="700" fill="#574232">COWAY HOME TOUR · 03 확장 거실</text>
+    </g>
+  </svg>

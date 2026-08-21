@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="100%" height="100%">
+    <defs>
+      <linearGradient id="ap" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="50%" stop-color="#f1f5f9"/>
+        <stop offset="100%" stop-color="#e2e8f0"/>
+      </linearGradient>
+    </defs>
+    <!-- Air Purifier Body -->
+    <rect x="80" y="80" width="240" height="460" rx="32" fill="url(#ap)" stroke="#cbd5e1" stroke-width="4" filter="drop-shadow(0 25px 40px rgba(0,0,0,0.18))"/>
+    <!-- 360 Air Grille Pattern -->
+    <g fill="#94a3b8" opacity="0.6">
+      <circle cx="130" cy="240" r="5"/><circle cx="175" cy="240" r="5"/><circle cx="220" cy="240" r="5"/><circle cx="265" cy="240" r="5"/><circle cx="130" cy="275" r="5"/><circle cx="175" cy="275" r="5"/><circle cx="220" cy="275" r="5"/><circle cx="265" cy="275" r="5"/><circle cx="130" cy="310" r="5"/><circle cx="175" cy="310" r="5"/><circle cx="220" cy="310" r="5"/><circle cx="265" cy="310" r="5"/>
+      <circle cx="130" cy="360" r="5"/><circle cx="175" cy="360" r="5"/><circle cx="220" cy="360" r="5"/><circle cx="265" cy="360" r="5"/><circle cx="130" cy="395" r="5"/><circle cx="175" cy="395" r="5"/><circle cx="220" cy="395" r="5"/><circle cx="265" cy="395" r="5"/><circle cx="130" cy="430" r="5"/><circle cx="175" cy="430" r="5"/><circle cx="220" cy="430" r="5"/><circle cx="265" cy="430" r="5"/>
+    </g>
+    <!-- Top Touch Panel / LED Ring -->
+    <ellipse cx="200" cy="120" rx="70" ry="20" fill="#0284c7" filter="drop-shadow(0 0 12px #38bdf8)"/>
+    <text x="200" y="126" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#ffffff">COWAY AIR</text>
+    <text x="200" y="510" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#64748b">아이콘 공기청정기</text>
+  </svg>
