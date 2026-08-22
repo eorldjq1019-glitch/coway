@@ -17,6 +17,7 @@ export * from "./db/partnerMessaging.js";
 export * from "./db/partnerAnalytics.js";
 export * from "./db/partnerSettings.js";
 export * from "./db/partnerContent.js";
+export * from "./db/partnerFrontendContent.js";
 
 
 
