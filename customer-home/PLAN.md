@@ -1,42 +1,25 @@
-# 파트너스 프론트엔드 콘텐츠 스키마 보정 (실제 필드에 맞추기)
+# 이미지 업로드 검증 추가 (크기 상한 + MIME 화이트리스트)
 
 ## 배경
-직전 작업(`server/db/partnerFrontendContent.ts`, `AdminPartnerHeroSection.tsx`,
-`AdminPartnerCareerSection.tsx`)에서 만든 스키마가 partners-recruiting의 실제
-공개 페이지 데이터 구조와 필드가 안 맞는다. 실제 원본 구조를 확인했으니 정확히
-맞춘다. 이 작업 후 partners-recruiting 쪽에서 이 데이터를 읽어 쓸 예정이므로
-필드명이 정확해야 한다.
+`server/routers.ts`의 `partnerAdmin.uploadImage` 프로시저(약 587번째 줄 근처)가
+클라이언트가 보낸 `base64` 문자열과 `mimeType`을 검증 없이 그대로
+`storagePut`으로 저장한다. `firebaseAdminProcedure`로 게이트돼 있어 관리자만
+접근 가능하지만, 그래도 크기 제한이 없으면 대용량 payload로 서버리스 함수
+메모리/타임아웃을 소모시킬 수 있고, mimeType이 임의 문자열이라 잘못된
+콘텐츠 타입으로 저장될 수 있다.
 
-## 실제 원본 구조 (partners-recruiting, 참고용, 수정하지 말 것)
-- `client/src/components/HomeHeroSwiper.tsx`의 `HeroSlide`:
-  `{ image, alt, eyebrow, headline, statLine }` — `statLine`은 수익 설정에서
-  동적으로 계산되는 값이라 이번 스키마에 포함하지 않는다(그대로 둠).
-- `client/src/pages/Home.tsx`의 `activityScenarios`:
-  `{ cls, pre, title, story, tag, image, alt }` — `cls`는 CSS 스타일용이라
-  스키마에 넣지 않고 프론트에서 순서 기반 순환(index % 3)으로 처리한다.
-
-## 수정할 스키마
-
-### `server/db/partnerFrontendContent.ts`
-- `PartnerHeroSlide`를 `{ id, imageUrl, alt, eyebrow, headline, order, enabled, createdAt, updatedAt }`로
-  변경 (`title`→`headline`, `subtitle`→`eyebrow`로 이름 변경, `alt` 신규 추가).
-- `PartnerCareerCard`를 `{ id, imageUrl, alt, pretext, title, story, tag, order, enabled, createdAt, updatedAt }`로
-  변경 (`icon`/`description` 필드 제거, `pretext`/`story`/`tag`/`imageUrl`/`alt` 신규 추가,
-  `title`은 유지).
-- `upsertHeroSlide`/`upsertCareerCard`의 저장 필드도 위 스키마에 맞게 수정.
-
-### `server/routers.ts`
-- `partnerAdmin.upsertHeroSlide`/`upsertCareerCard`의 zod input 스키마를 위 필드에
-  맞게 수정.
-
-### `client/src/components/admin/AdminPartnerHeroSection.tsx`
-- 입력 폼 필드를 `imageUrl`(업로드), `alt`, `eyebrow`, `headline`, `order`, `enabled`로 수정.
-
-### `client/src/components/admin/AdminPartnerCareerSection.tsx`
-- 입력 폼 필드를 `imageUrl`(업로드), `alt`, `pretext`, `title`, `story`, `tag`, `order`, `enabled`로 수정
-  (`icon`/`description` 필드 제거).
+## 작업
+`server/routers.ts`의 `uploadImage` mutation 핸들러 수정:
+1. Zod 입력 스키마에서 `mimeType`을 자유 문자열이 아니라
+   `z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"])`로 제한
+   (기본값 `image/jpeg` 유지).
+2. `Buffer.from(input.base64, "base64")` 변환 후 크기 체크 추가:
+   5MB(`5 * 1024 * 1024` 바이트) 초과 시 `TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." })` throw.
+3. 새 검증 로직을 위한 별도 유틸 파일을 만들지 말 것 — 기존 핸들러 안에 인라인으로
+   추가 (과설계 금지, 이 프로시저 하나에서만 쓰는 로직).
 
 ## 검증
 - `npx tsc --noEmit`, `npm run build` 통과
-- 새 필드명이 관리 UI 폼과 서버 스키마 양쪽에서 정확히 일치하는지 확인
-- 기존 커밋(428757f)에 이어지는 보정이므로 새로 커밋만 하고 푸시는 하지 말 것
+- 관리자 콘텐츠 업로드(히어로 슬라이드/커리어 카드 이미지)가 정상 크기 이미지에 대해
+  여전히 정상 동작하는지 확인 (기존 기능 회귀 없음)
+- Git 상태 확인 후 커밋(푸시는 하지 말 것)

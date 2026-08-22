@@ -64,10 +64,15 @@ export function AdminPartnerHeroSection() {
       const base64 = typeof reader.result === "string" ? reader.result.split(",")[1] : "";
       if (!base64) return;
       try {
+        const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+        type AllowedMimeType = typeof allowedMimeTypes[number];
+        const mimeType: AllowedMimeType = allowedMimeTypes.includes(file.type as AllowedMimeType)
+          ? (file.type as AllowedMimeType)
+          : "image/jpeg";
         const res = await upload.mutateAsync({
           folder: "hero-slides",
           fileName: file.name,
-          mimeType: file.type || "image/jpeg",
+          mimeType,
           base64,
         });
         setImageUrl(res.url);

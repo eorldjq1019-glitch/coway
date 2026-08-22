@@ -3,6 +3,7 @@ import { parse as parseCookie } from "cookie";
 import { randomBytes } from "crypto";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat.js";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { COOKIE_NAME } from "../shared/const.js";
 import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage, listOperationsLeads, listStaffUsers, getOperationsLead, updateOperationsLead, addOperationsNote, createLeadSurvey, approveConsultationAsPartner, rejectConsultationAsPartner, listReferralCodes, createReferralCode, setReferralCodeEnabled, listReferralUsages, listContent, upsertContent, listCampaigns, getCampaign, upsertCampaign, ensureMessageTemplates, upsertMessageTemplate, listMessageQueue, updateMessageJobStatus, getPartnerAnalytics, getPartnerAdvancedAnalytics, listPartnerAppNotifications, markPartnerAppNotificationRead, getPartnerSiteSettings, updatePartnerSiteSettings, listHeroSlides, upsertHeroSlide, deleteHeroSlide, listCareerCards, upsertCareerCard, deleteCareerCard } from "./db.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "./db/partnerTypes.js";
@@ -589,12 +590,18 @@ export const appRouter = router({
         z.object({
           folder: z.enum(["hero-slides", "career-cards"]),
           fileName: z.string().min(1),
-          mimeType: z.string().default("image/jpeg"),
+          mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"),
           base64: z.string().min(1),
         })
       )
       .mutation(async ({ input }) => {
         const data = Buffer.from(input.base64, "base64");
+        if (data.length > 5 * 1024 * 1024) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "이미지 크기는 5MB를 초과할 수 없습니다.",
+          });
+        }
         const upload = await storagePut(`partners-assets/${input.folder}/${input.fileName}`, data, input.mimeType);
         return upload;
       }),
