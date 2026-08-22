@@ -55,10 +55,56 @@ export default function Home() {
   const [badgeFilter, setBadgeFilter] = useState<"all" | "추천" | "베스트">("all");
   const [showExteriorHints, setShowExteriorHints] = useState(false);
   const [panelOffset, setPanelOffset] = useState({ x: 0, y: 0 });
-  const [panelScale] = useState(1);
-  const [panelSize] = useState({ width: 312, height: 0 });
+  const [panelScale, setPanelScale] = useState(1);
+  const [panelSize, setPanelSize] = useState({ width: 312, height: 0 });
   const [isPanelDragging, setIsPanelDragging] = useState(false);
-  const panelInteractionRef = useRef<{ mode: "drag" | "resize"; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number } | null>(null);
+  const panelInteractionRef = useRef<{ mode: "drag" | "resize"; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number; bounds?: { left: number; right: number; top: number; bottom: number } } | null>(null);
+
+  const beginPanelDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || (event.target instanceof HTMLElement && event.target.closest("button"))) return;
+    const panel = event.currentTarget.closest(".rental-panel");
+    const bounds = panel instanceof HTMLElement ? panel.getBoundingClientRect() : undefined;
+    panelInteractionRef.current = { mode: "drag", startX: event.clientX, startY: event.clientY, originX: panelOffset.x, originY: panelOffset.y, originWidth: panelSize.width, originHeight: panelSize.height, bounds: bounds ? { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom } : undefined };
+    setIsPanelDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const beginPanelResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const currentHeight = panelSize.height || Math.max(420, window.innerHeight - 192);
+    panelInteractionRef.current = { mode: "resize", startX: event.clientX, startY: event.clientY, originX: panelOffset.x, originY: panelOffset.y, originWidth: panelSize.width, originHeight: currentHeight };
+    setIsPanelDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const updatePanelDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const interaction = panelInteractionRef.current;
+    if (!interaction) return;
+    if (interaction.mode === "resize") {
+      const maxWidth = Math.max(320, Math.min(560, window.innerWidth - 24));
+      const maxHeight = Math.max(500, Math.min(820, window.innerHeight - 92));
+      setPanelSize({
+        width: Math.max(260, Math.min(maxWidth, interaction.originWidth + event.clientX - interaction.startX)),
+        height: Math.max(390, Math.min(maxHeight, interaction.originHeight + event.clientY - interaction.startY)),
+      });
+      return;
+    }
+    const bounds = interaction.bounds;
+    const rawDeltaX = event.clientX - interaction.startX;
+    const rawDeltaY = event.clientY - interaction.startY;
+    const keepVisible = window.innerWidth < 700 ? 16 : 24;
+    const deltaX = bounds ? Math.max(keepVisible - bounds.left, Math.min(window.innerWidth - keepVisible - bounds.right, rawDeltaX)) : rawDeltaX;
+    const deltaY = bounds ? Math.max(keepVisible - bounds.top, Math.min(window.innerHeight - keepVisible - bounds.bottom, rawDeltaY)) : rawDeltaY;
+    setPanelOffset({ x: interaction.originX + deltaX, y: interaction.originY + deltaY });
+  };
+
+  const endPanelDrag = () => { panelInteractionRef.current = null; setIsPanelDragging(false); };
+
+  const resetPanelLayout = () => {
+    setPanelOffset({ x: 0, y: 0 });
+    setPanelSize({ width: 312, height: 0 });
+    setPanelScale(1);
+  };
 
   const sharedPlanQuery = trpc.sharePlan.resolve.useQuery({ token: sharedToken ?? "" }, { enabled: Boolean(sharedToken), retry: false });
   const recordMarkerClick = trpc.analytics.markerClick.useMutation();
@@ -118,6 +164,20 @@ export default function Home() {
   const summaryProducts = useMemo(() => plan.selectedProducts.filter((p) => dlg.summaryRoom === "all" || p.room === dlg.summaryRoom), [plan.selectedProducts, dlg.summaryRoom]);
   const bookingDateLabel = dlg.bookingDate?.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" }) ?? "날짜 선택";
   const focusedProduct = useMemo(() => products.find((p) => p.id === focusProductId) ?? null, [products, focusProductId]);
+
+  useEffect(() => {
+    if (!focusedProduct || isPanelDragging) return;
+    const frame = window.requestAnimationFrame(() => {
+      const panel = document.querySelector(".rental-panel");
+      if (!(panel instanceof HTMLElement)) return;
+      const margin = window.innerWidth < 700 ? 12 : 20;
+      const rect = panel.getBoundingClientRect();
+      const correctionX = Math.max(margin - rect.left, Math.min(window.innerWidth - margin - rect.right, 0));
+      const correctionY = Math.max(margin - rect.top, Math.min(window.innerHeight - margin - rect.bottom, 0));
+      if (correctionX || correctionY) setPanelOffset((current) => ({ x: current.x + correctionX, y: current.y + correctionY }));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusedProduct, isPanelDragging, panelScale, panelSize.height, panelSize.width]);
   const comparableProducts = useMemo(() => focusedProduct ? products.filter((p) => p.category === focusedProduct.category) : [], [focusedProduct, products]);
 
   const sortedComparableProducts = useMemo(() => {
@@ -239,10 +299,13 @@ export default function Home() {
         panelScale={panelScale}
         panelSize={panelSize}
         isPanelDragging={isPanelDragging}
-        onBeginPanelDrag={(e) => { if (e.button === 0) { panelInteractionRef.current = { mode: "drag", startX: e.clientX, startY: e.clientY, originX: panelOffset.x, originY: panelOffset.y, originWidth: panelSize.width, originHeight: panelSize.height }; setIsPanelDragging(true); e.currentTarget.setPointerCapture(e.pointerId); } }}
-        onUpdatePanelDrag={(e) => { if (panelInteractionRef.current?.mode === "drag") { setPanelOffset({ x: panelInteractionRef.current.originX + e.clientX - panelInteractionRef.current.startX, y: panelInteractionRef.current.originY + e.clientY - panelInteractionRef.current.startY }); } }}
-        onEndPanelDrag={() => { panelInteractionRef.current = null; setIsPanelDragging(false); }}
-        onBeginPanelResize={(e) => { if (e.button === 0) { panelInteractionRef.current = { mode: "resize", startX: e.clientX, startY: e.clientY, originX: panelOffset.x, originY: panelOffset.y, originWidth: panelSize.width || 312, originHeight: panelSize.height || 420 }; e.currentTarget.setPointerCapture(e.pointerId); } }}
+        onBeginPanelDrag={beginPanelDrag}
+        onUpdatePanelDrag={updatePanelDrag}
+        onEndPanelDrag={endPanelDrag}
+        onBeginPanelResize={beginPanelResize}
+        onZoomOut={() => setPanelScale((value) => Math.max(.88, Number((value - .06).toFixed(2))))}
+        onZoomIn={() => setPanelScale((value) => Math.min(1.16, Number((value + .06).toFixed(2))))}
+        onResetPanel={resetPanelLayout}
         onToggleProduct={toggleProduct}
         onClosePanel={() => setFocusProductId(null)}
       />

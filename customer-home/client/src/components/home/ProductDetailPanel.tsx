@@ -1,5 +1,5 @@
-﻿import React, { type CSSProperties } from "react";
-import { ArrowUpRight, Check, Maximize2, Minimize2, Plus, Sparkles, X } from "lucide-react";
+import React, { type CSSProperties } from "react";
+import { ArrowUpRight, Check, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { Product, getRentalFee, formatRentalPrice } from "./types";
 
 interface ProductDetailPanelProps {
@@ -18,7 +18,10 @@ interface ProductDetailPanelProps {
   onBeginPanelDrag: (e: React.PointerEvent<HTMLDivElement>) => void;
   onUpdatePanelDrag: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEndPanelDrag: () => void;
-  onBeginPanelResize: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onBeginPanelResize: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onZoomOut: () => void;
+  onZoomIn: () => void;
+  onResetPanel: () => void;
   onToggleProduct: (product: Product) => void;
   onClosePanel: () => void;
 }
@@ -40,6 +43,9 @@ export function ProductDetailPanel({
   onUpdatePanelDrag,
   onEndPanelDrag,
   onBeginPanelResize,
+  onZoomOut,
+  onZoomIn,
+  onResetPanel,
   onToggleProduct,
   onClosePanel,
 }: ProductDetailPanelProps) {
@@ -68,14 +74,23 @@ export function ProductDetailPanel({
       aria-label="선택 제품 상세 정보"
     >
       <div
-        className="panel-drag-handle"
+        className="panel-head"
+        role="group"
+        aria-label="헤더를 드래그해서 제품 설계 보드 이동"
         onPointerDown={onBeginPanelDrag}
         onPointerMove={onUpdatePanelDrag}
         onPointerUp={onEndPanelDrag}
         onPointerCancel={onEndPanelDrag}
       >
-        <span className="drag-pill" />
-        <small>드래그하여 패널 위치 이동</small>
+        <div className="panel-drag-handle">
+          <span className="panel-kicker"><Sparkles size={14} /> 제품 설계 보드</span>
+        </div>
+        <div className="panel-head-actions" onPointerDown={(event) => { event.stopPropagation(); }}>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label="제품 설계 보드 축소"><Minimize2 size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomIn(); }} aria-label="제품 설계 보드 확대"><Maximize2 size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onResetPanel(); }} aria-label="제품 설계 보드 위치와 크기 초기화"><RotateCcw size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onClosePanel(); }} aria-label="제품 정보 닫기"><X size={17} /></button>
+        </div>
       </div>
 
       <div className="panel-header">
@@ -84,9 +99,6 @@ export function ProductDetailPanel({
           <h2>{focusedProduct.name}</h2>
           <small>{focusedProduct.model}</small>
         </div>
-        <button className="panel-close" onClick={onClosePanel} aria-label="제품 정보 닫기">
-          <X size={15} />
-        </button>
       </div>
 
       <div className="panel-body">
@@ -170,13 +182,17 @@ export function ProductDetailPanel({
         )}
       </div>
 
-      <button
+      <div
         className="panel-resize-handle"
         onPointerDown={onBeginPanelResize}
-        aria-label="패널 크기 조정"
-      >
-        <span />
-      </button>
+        onPointerMove={onUpdatePanelDrag}
+        onPointerUp={onEndPanelDrag}
+        onPointerCancel={onEndPanelDrag}
+        role="slider"
+        aria-label="제품 설계 보드 크기 조절"
+        aria-valuemin={260}
+        aria-valuemax={560}
+      />
     </aside>
   );
 }
