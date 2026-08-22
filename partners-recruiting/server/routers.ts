@@ -20,6 +20,7 @@ import {
   contentTypeSchema,
   trackingEventSchema,
 } from "./partnersSchemas.js";
+import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -64,6 +65,22 @@ export const appRouter = router({
     track: publicProcedure.input(trackingEventSchema).mutation(async ({ input }) => {
       await recordTrackingEvent(input);
       return { success: true };
+    }),
+    heroSlides: publicProcedure.query(async () => {
+      try {
+        return await listPublicHeroSlides();
+      } catch (error) {
+        console.error("[public.heroSlides error]", error);
+        return [];
+      }
+    }),
+    careerCards: publicProcedure.query(async () => {
+      try {
+        return await listPublicCareerCards();
+      } catch (error) {
+        console.error("[public.careerCards error]", error);
+        return [];
+      }
     }),
   }),
 });

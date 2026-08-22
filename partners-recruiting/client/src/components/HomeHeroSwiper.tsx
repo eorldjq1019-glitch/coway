@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { buildHeroStatLines, HeroEarningsConfig } from "@/constants/earnings";
+import { trpc } from "@/lib/trpc";
 
 export interface HeroSlide {
   image: string;
@@ -54,7 +55,23 @@ export function HomeHeroSwiper({ config }: HomeHeroSwiperProps = {}) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start" });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const slides = useMemo(() => buildHeroSlides(config), [config]);
+  const heroSlidesQuery = trpc.public.heroSlides.useQuery();
+
+  const slides = useMemo(() => {
+    const fallback = buildHeroSlides(config);
+    const data = heroSlidesQuery.data;
+    if (!data || data.length === 0) return fallback;
+
+    const statLines = buildHeroStatLines(config);
+    const statList = [statLines.slide1, statLines.slide2, statLines.slide3, statLines.slide4];
+    return data.map((item, index) => ({
+      image: item.imageUrl,
+      alt: item.alt,
+      eyebrow: item.eyebrow,
+      headline: item.headline,
+      statLine: statList[index % statList.length] ?? statLines.slide1,
+    }));
+  }, [config, heroSlidesQuery.data]);
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;

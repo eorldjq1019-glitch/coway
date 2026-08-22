@@ -1,0 +1,69 @@
+import { firestore } from "../_core/firestore.js";
+
+export type PublicHeroSlide = {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  eyebrow: string;
+  headline: string;
+  order: number;
+  enabled: boolean;
+};
+
+export type PublicCareerCard = {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  pretext: string;
+  title: string;
+  story: string;
+  tag: string;
+  order: number;
+  enabled: boolean;
+};
+
+export async function listPublicHeroSlides(): Promise<PublicHeroSlide[]> {
+  const snap = await firestore
+    .collection("partnerHeroSlides")
+    .where("enabled", "==", true)
+    .get();
+
+  return snap.docs
+    .map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        imageUrl: (data.imageUrl as string) ?? "",
+        alt: (data.alt as string) ?? "",
+        eyebrow: (data.eyebrow as string) ?? "",
+        headline: (data.headline as string) ?? "",
+        order: typeof data.order === "number" ? data.order : 0,
+        enabled: data.enabled === true,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+export async function listPublicCareerCards(): Promise<PublicCareerCard[]> {
+  const snap = await firestore
+    .collection("partnerCareerCards")
+    .where("enabled", "==", true)
+    .get();
+
+  return snap.docs
+    .map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        imageUrl: (data.imageUrl as string) ?? "",
+        alt: (data.alt as string) ?? "",
+        pretext: (data.pretext as string) ?? "",
+        title: (data.title as string) ?? "",
+        story: (data.story as string) ?? "",
+        tag: (data.tag as string) ?? "",
+        order: typeof data.order === "number" ? data.order : 0,
+        enabled: data.enabled === true,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}

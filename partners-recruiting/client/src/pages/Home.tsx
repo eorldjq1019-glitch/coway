@@ -58,6 +58,23 @@ export default function Home() {
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
   const config = trpc.public.config.useQuery();
+  const careerCardsQuery = trpc.public.careerCards.useQuery();
+
+  const scenarios = useMemo(() => {
+    const data = careerCardsQuery.data;
+    if (!data || data.length === 0) return activityScenarios;
+    const classes = ["card-a", "card-b", "card-c"];
+    return data.map((item, index) => ({
+      cls: classes[index % 3] ?? "card-a",
+      pre: item.pretext,
+      title: item.title,
+      story: item.story,
+      tag: item.tag,
+      image: item.imageUrl,
+      alt: item.alt,
+    }));
+  }, [careerCardsQuery.data]);
+
   useEffect(() => { track({ eventType: "page_view", path: "/", visitorId, ...attribution }); }, [attribution, track, visitorId]);
   const normalizedFaqQuery = faqQuery.trim().toLowerCase();
   const filteredFaqs = faqs.filter(({ category, question, answer }) => (faqCategory === "전체" || category === faqCategory) && `${question} ${answer}`.toLowerCase().includes(normalizedFaqQuery));
@@ -97,8 +114,8 @@ export default function Home() {
         <section className="career-section section-pad">
           <p className="eyeline">처음부터 혼자 고민하지 않도록</p><h2 className="section-title">내게 맞는<br />활동 시작 방식</h2>
           <div className="career-track" aria-label="코웨이 파트너스 활동 시나리오">
-            {activityScenarios.map((scenario) => (
-              <article key={scenario.tag} className={`career-card ${scenario.cls}`}>
+            {scenarios.map((scenario, index) => (
+              <article key={`${scenario.tag}-${index}`} className={`career-card ${scenario.cls}`}>
                 <div className="career-card-img-wrap">
                   <img
                     src={scenario.image}
