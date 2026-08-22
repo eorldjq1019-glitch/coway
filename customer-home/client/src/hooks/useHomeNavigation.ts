@@ -103,6 +103,7 @@ export function useHomeNavigation() {
     nextConnection,
     sceneMotion,
     markerFrame,
+    isMobileViewport,
     scenePan,
     setScenePan,
     scenePanLimits,

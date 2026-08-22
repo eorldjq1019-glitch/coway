@@ -1,4 +1,4 @@
-﻿import React, { type CSSProperties } from "react";
+import React, { type CSSProperties } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, Plus, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Product, Scene, formatRentalPrice } from "./types";
@@ -15,6 +15,7 @@ interface HomeTourStageProps {
   sceneImageReady: boolean;
   isScenePanning: boolean;
   markerFrame: { left: number; top: number; width: number; height: number };
+  isMobileViewport: boolean;
   sceneMotion: any;
   nextConnection: string;
   showExteriorHints: boolean;
@@ -29,27 +30,10 @@ interface HomeTourStageProps {
 }
 
 export function HomeTourStage({
-  currentScene,
-  roomProducts,
-  selectedIds,
-  focusProductId,
-  term,
-  scenePan,
-  scenePanLimits,
-  sceneImageReady,
-  isScenePanning,
-  markerFrame,
-  sceneMotion,
-  nextConnection,
-  showExteriorHints,
-  onBeginScenePan,
-  onUpdateScenePan,
-  onEndScenePan,
-  onToggleProduct,
-  onFocusProduct,
-  onMoveRoom,
-  onMoveSpatially,
-  onOpenRoomSheet,
+  currentScene, roomProducts, selectedIds, focusProductId, term, scenePan, scenePanLimits,
+  sceneImageReady, isScenePanning, markerFrame, isMobileViewport, sceneMotion, nextConnection,
+  showExteriorHints, onBeginScenePan, onUpdateScenePan, onEndScenePan, onToggleProduct,
+  onFocusProduct, onMoveRoom, onMoveSpatially, onOpenRoomSheet,
 }: HomeTourStageProps) {
   const spatialActions = (() => {
     const actions: Array<{ direction: SpatialDirection; label: string; hint: string }> = [];
@@ -140,9 +124,11 @@ export function HomeTourStage({
           >
             {roomProducts.map((product) => {
               const isSelected = selectedIds.includes(product.id);
+              const left = isMobileViewport && product.position.mobileLeft ? product.position.mobileLeft : product.position.left;
+              const top = isMobileViewport && product.position.mobileTop ? product.position.mobileTop : product.position.top;
               const positionStyle = {
-                left: product.position.left,
-                top: product.position.top,
+                left,
+                top,
                 "--product-size": product.size,
               } as CSSProperties;
               return (

@@ -178,6 +178,7 @@ export default function Home() {
         sceneImageReady={nav.sceneImageReady}
         isScenePanning={nav.isScenePanning}
         markerFrame={nav.markerFrame}
+        isMobileViewport={nav.isMobileViewport}
         sceneMotion={nav.sceneMotion}
         nextConnection={nav.nextConnection}
         showExteriorHints={showExteriorHints}
