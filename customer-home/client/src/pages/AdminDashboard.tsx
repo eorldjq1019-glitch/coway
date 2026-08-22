@@ -40,7 +40,7 @@ function DashboardContent() {
   const totalClicks = filteredStats.reduce((sum, item) => sum + Number(item.clicks), 0);
   const topProduct = filteredStats[0];
   const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
-  const [editingAsset, setEditingAsset] = useState<{ id: number; url: string; fileName: string; entityId: string; mimeType: string } | null>(null);
+  const [editingAsset, setEditingAsset] = useState<{ id: string; url: string; fileName: string; entityId: string; mimeType: string } | null>(null);
   const exportRows = filteredStats.map((item, index) => ({ rank: index + 1, product: productNames.get(item.productId) ?? item.productId, scene: sceneNames.get(item.sceneId) ?? item.sceneId, clicks: Number(item.clicks) }));
   const exportStats = async (format: "csv" | "xlsx") => { setExporting(format); await new Promise((resolve) => window.setTimeout(resolve, 120)); downloadMarkerStats(exportRows, format, period); setExporting(null); };
   const saveEditedAsset = (payload: { base64: string; fileName: string; mimeType: "image/png"; byteSize: number }) => { if (!editingAsset) return; uploadMutation.mutate({ assetType: "product", entityId: editingAsset.entityId, fileName: payload.fileName, mimeType: payload.mimeType, byteSize: payload.byteSize, base64: payload.base64, removeBackground: false }, { onSuccess: () => { setEditingAsset(null); assetsQuery.refetch(); setNotice("미세 편집한 이미지가 별도 자산으로 저장되었습니다."); setToast({ message: "미세 편집한 이미지를 저장했습니다.", tone: "success" }); }, onError: () => setToast({ message: "편집 이미지를 저장하지 못했습니다.", tone: "error" }) }); };

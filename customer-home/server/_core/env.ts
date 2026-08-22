@@ -1,7 +1,7 @@
 export const ENV = {
   appId: process.env.VITE_APP_ID ?? "",
   cookieSecret: process.env.JWT_SECRET ?? "",
-  databaseUrl: process.env.DATABASE_URL ?? "",
+  firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "",
   oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
   isProduction: process.env.NODE_ENV === "production",
@@ -14,8 +14,8 @@ export function validateCoreEnv() {
     if (!ENV.cookieSecret || ENV.cookieSecret.length < 32) {
       throw new Error("[SECURITY] JWT_SECRET must be at least 32 characters long in production.");
     }
-    if (!ENV.databaseUrl) {
-      throw new Error("[CONFIG] DATABASE_URL is required in production.");
+    if (!ENV.firebaseServiceAccountJson) {
+      throw new Error("[CONFIG] FIREBASE_SERVICE_ACCOUNT_JSON is required in production.");
     }
   } else {
     if (!ENV.cookieSecret) {

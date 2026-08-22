@@ -1,4 +1,4 @@
-import type { SharedRentalPlan } from "../drizzle/schema";
+import type { SharedRentalPlan } from "./db";
 
 const productNames: Record<string, string> = {
   "air-purifier": "공기청정기",
@@ -15,7 +15,7 @@ const productNames: Record<string, string> = {
 const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 export function buildSharedPlanHead(plan: Pick<SharedRentalPlan, "productIds" | "term" | "monthlyTotal" | "brandMessage">, token: string) {
-  const products = plan.productIds.map((id) => productNames[id] ?? "렌탈 가전").join(" · ");
+  const products = (plan.productIds as string[]).map((id: string) => productNames[id] ?? "렌탈 가전").join(" · ");
   const monthly = new Intl.NumberFormat("ko-KR").format(plan.monthlyTotal);
   const title = "우리집 렌탈 가이드 · 추천 플랜";
   const description = `${products} · ${plan.term} · 월 ${monthly}원~ | ${plan.brandMessage}`;

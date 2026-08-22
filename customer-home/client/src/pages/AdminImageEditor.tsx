@@ -3,7 +3,7 @@ import { Crop, Eye, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminImageEditor.css";
 
-type Asset = { id: number; url: string; fileName: string; entityId: string; mimeType: string };
+type Asset = { id: string; url: string; fileName: string; entityId: string; mimeType: string };
 
 export default function AdminImageEditor({ asset, onClose, onSave }: { asset: Asset; onClose: () => void; onSave: (payload: { base64: string; fileName: string; mimeType: "image/png"; byteSize: number }) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

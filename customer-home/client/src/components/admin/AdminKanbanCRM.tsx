@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { ArrowRight, Download, Filter, Phone, CheckCircle2, Clock, AlertCircle, UserCheck } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ export function AdminKanbanCRM() {
     },
   });
 
-  const handleStageChange = (id: number, nextStage: typeof STAGES[number]["id"]) => {
+  const handleStageChange = (id: string, nextStage: typeof STAGES[number]["id"]) => {
     updateMutation.mutate({
       id,
       leadStage: nextStage as any,

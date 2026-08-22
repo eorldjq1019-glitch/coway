@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { upsertProductCatalogItem, getDb } from "./db";
+import { upsertProductCatalogItem } from "./db";
 
 export const INITIAL_PRODUCTS = [
   {
@@ -22,11 +22,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(130px, 17vw, 260px)",
     tags: ["공기청정기", "노블", "거실"],
     sortOrder: 0,
-    positions: {
-      desktop: { left: 36.5, top: 59 },
-      tablet: { left: 36.5, top: 59 },
-      mobile: { left: 10, top: 63 },
-    },
+    positions: { desktop: { left: 36.5, top: 59 }, tablet: { left: 36.5, top: 59 }, mobile: { left: 10, top: 63 } },
   },
   {
     id: "massage-chair",
@@ -48,11 +44,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(180px, 24vw, 360px)",
     tags: ["안마의자", "비렉스", "거실"],
     sortOrder: 1,
-    positions: {
-      desktop: { left: 81, top: 54 },
-      tablet: { left: 81, top: 54 },
-      mobile: { left: 52, top: 57 },
-    },
+    positions: { desktop: { left: 81, top: 54 }, tablet: { left: 81, top: 54 }, mobile: { left: 52, top: 57 } },
   },
   {
     id: "water-purifier",
@@ -74,11 +66,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(120px, 15vw, 220px)",
     tags: ["정수기", "아이콘", "주방"],
     sortOrder: 2,
-    positions: {
-      desktop: { left: 47, top: 61 },
-      tablet: { left: 47, top: 61 },
-      mobile: { left: 24, top: 63 },
-    },
+    positions: { desktop: { left: 47, top: 61 }, tablet: { left: 47, top: 61 }, mobile: { left: 24, top: 63 } },
   },
   {
     id: "induction",
@@ -100,11 +88,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(140px, 18vw, 260px)",
     tags: ["인덕션", "노블", "주방"],
     sortOrder: 3,
-    positions: {
-      desktop: { left: 74, top: 68 },
-      tablet: { left: 74, top: 68 },
-      mobile: { left: 63, top: 69 },
-    },
+    positions: { desktop: { left: 74, top: 68 }, tablet: { left: 74, top: 68 }, mobile: { left: 63, top: 69 } },
   },
   {
     id: "bidet",
@@ -126,11 +110,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(120px, 15vw, 220px)",
     tags: ["비데", "룰루", "욕실"],
     sortOrder: 4,
-    positions: {
-      desktop: { left: 54, top: 59 },
-      tablet: { left: 54, top: 59 },
-      mobile: { left: 32, top: 61 },
-    },
+    positions: { desktop: { left: 54, top: 59 }, tablet: { left: 54, top: 59 }, mobile: { left: 32, top: 61 } },
   },
   {
     id: "water-softener",
@@ -152,11 +132,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(110px, 14vw, 210px)",
     tags: ["연수기", "욕실", "클린워셔"],
     sortOrder: 5,
-    positions: {
-      desktop: { left: 77, top: 52 },
-      tablet: { left: 77, top: 52 },
-      mobile: { left: 68, top: 53 },
-    },
+    positions: { desktop: { left: 77, top: 52 }, tablet: { left: 77, top: 52 }, mobile: { left: 68, top: 53 } },
   },
   {
     id: "styler",
@@ -178,11 +154,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(130px, 16vw, 240px)",
     tags: ["의류청정기", "스타일러", "침실"],
     sortOrder: 6,
-    positions: {
-      desktop: { left: 24, top: 48 },
-      tablet: { left: 24, top: 48 },
-      mobile: { left: 12, top: 51 },
-    },
+    positions: { desktop: { left: 24, top: 48 }, tablet: { left: 24, top: 48 }, mobile: { left: 12, top: 51 } },
   },
   {
     id: "dehumidifier",
@@ -204,11 +176,7 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(100px, 13vw, 190px)",
     tags: ["제습기", "침실"],
     sortOrder: 7,
-    positions: {
-      desktop: { left: 63, top: 62 },
-      tablet: { left: 63, top: 62 },
-      mobile: { left: 58, top: 64 },
-    },
+    positions: { desktop: { left: 63, top: 62 }, tablet: { left: 63, top: 62 }, mobile: { left: 58, top: 64 } },
   },
   {
     id: "matrix",
@@ -230,21 +198,11 @@ export const INITIAL_PRODUCTS = [
     size: "clamp(200px, 28vw, 420px)",
     tags: ["매트리스", "비렉스", "침실"],
     sortOrder: 8,
-    positions: {
-      desktop: { left: 78, top: 66 },
-      tablet: { left: 78, top: 66 },
-      mobile: { left: 72, top: 68 },
-    },
+    positions: { desktop: { left: 78, top: 66 }, tablet: { left: 78, top: 66 }, mobile: { left: 72, top: 68 } },
   },
 ];
 
 export async function seedProductCatalog() {
-  const db = await getDb();
-  if (!db) {
-    console.log("[Seed] Database not connected. Skipped seeding.");
-    return;
-  }
-
   console.log(`[Seed] Seeding ${INITIAL_PRODUCTS.length} products to database...`);
   for (const item of INITIAL_PRODUCTS) {
     const { rentalPlans, positions, specs, tags, ...base } = item;
@@ -271,3 +229,4 @@ if (process.argv[1] && process.argv[1].includes("seedProducts")) {
       process.exit(1);
     });
 }
+
