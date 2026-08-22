@@ -21,6 +21,7 @@ import {
   trackingEventSchema,
 } from "./partnersSchemas.js";
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
+import { assertRateLimit } from "./rateLimit.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -39,7 +40,9 @@ export const appRouter = router({
         heroOfficeWorkerAvg: heroOfficeWorkerAvg || "00만원",
       };
     }),
-    submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input }) => {
+    submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       const { consent: _consent, ...consultation } = input;
       const created = await createConsultation(consultation);
       await queueLeadAutomations(created.id);
@@ -62,7 +65,9 @@ export const appRouter = router({
     campaign: publicProcedure.input(z.object({ slug: z.string().min(3).max(80) })).query(({ input }) => getCampaign(input.slug)),
     survey: publicProcedure.input(z.object({ token: z.string().uuid() })).query(({ input }) => getLeadSurvey(input.token)),
     submitSurvey: publicProcedure.input(z.object({ token: z.string().uuid(), score: z.number().int().min(1).max(5), feedback: z.string().trim().max(1000).optional() })).mutation(({ input }) => submitLeadSurvey(input.token, input.score, input.feedback)),
-    track: publicProcedure.input(trackingEventSchema).mutation(async ({ input }) => {
+    track: publicProcedure.input(trackingEventSchema).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 });
       await recordTrackingEvent(input);
       return { success: true };
     }),

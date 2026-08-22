@@ -1,46 +1,29 @@
-# 관리자 편집 콘텐츠를 공개 홈페이지에 실제 연결
+# 공개 엔드포인트 Rate Limiting 추가
 
 ## 배경
-customer-home 관리자 페이지("파트너스 관리 > 프론트엔드 편집")에서 이제
-`partnerHeroSlides`/`partnerCareerCards` Firestore 컬렉션을 CRUD할 수 있다
-(필드: 히어로 `{id, imageUrl, alt, eyebrow, headline, order, enabled}`, 커리어
-카드 `{id, imageUrl, alt, pretext, title, story, tag, order, enabled}` — 같은
-Firebase 프로젝트라 이 앱에서 그대로 읽을 수 있음). 이 앱(partners-recruiting)의
-공개 홈페이지(`Home.tsx`, `HomeHeroSwiper.tsx`)가 지금은 하드코딩된
-`HERO_SLIDES`/`activityScenarios` 배열을 쓰는데, 이걸 Firestore에서 읽어오도록
-바꾼다.
+customer-home은 `server/rateLimit.ts`(in-memory sliding-window `assertRateLimit`
+함수)를 만들어서 상담 신청, 마커 클릭 등 공개 엔드포인트에 이미 적용 중이다.
+partners-recruiting은 같은 종류의 공개 엔드포인트(상담 신청, 트래킹)가 있는데
+rate limit이 전혀 없어서 스팸/남용에 노출돼 있다. customer-home 것을 그대로
+이식한다 (새로 설계하지 말 것).
 
-**중요 — 절대 화면이 비면 안 됨**: 관리자가 아직 아무것도 등록 안 했거나(컬렉션
-비어있음) API 호출이 실패하는 경우, 반드시 기존 하드코딩 배열로 폴백해야 한다.
-이 페이지는 실제 트래픽이 있는 마케팅 페이지이므로 로딩 실패로 빈 화면이 뜨면 안 됨.
+## 참고 원본
+`C:\Users\cs376\안티그래비티\코웨이\customer-home\server\rateLimit.ts` 파일을
+읽고 그대로(또는 거의 그대로) 이 앱에 복사해서 쓸 것. 테스트 파일
+(`customer-home/server/rateLimit.test.ts`)도 있으니 참고해서 이 앱에도
+동일하게 작성.
 
-## 서버
-- 신규 `server/db/frontendContent.ts`: `listPublicHeroSlides()`,
-  `listPublicCareerCards()` — `enabled === true`인 문서만, `order` 오름차순 정렬해서
-  반환. 컬렉션명(`partnerHeroSlides`, `partnerCareerCards`)과 필드명은 customer-home의
-  `server/db/partnerFrontendContent.ts`와 정확히 일치시킬 것(읽기 전용 함수라
-  customer-home 코드를 복사하지 말고 이 앱의 기존 db 파일 스타일에 맞춰 새로 작성).
-- `server/routers.ts`의 `public` 라우터에 `heroSlides`/`careerCards` 쿼리 추가
-  (publicProcedure, 인증 불필요). try/catch로 감싸서 에러 시 빈 배열 반환(폴백은
-  클라이언트에서 처리).
-
-## 클라이언트
-- `client/src/components/HomeHeroSwiper.tsx`:
-  - `trpc.public.heroSlides.useQuery()`로 데이터 조회.
-  - 데이터가 있으면 `{ image: imageUrl, alt, eyebrow, headline, statLine }`로 매핑해서
-    사용(`statLine`은 기존처럼 `buildHeroStatLines(config)`로 계산해서 index 순서대로
-    붙임 — Firestore에는 저장 안 하므로 그대로 로직 유지).
-  - 데이터가 비어있거나 로딩/에러 상태면 기존 `buildHeroSlides(config)` 하드코딩
-    배열을 그대로 사용(현재 동작 유지).
-- `client/src/pages/Home.tsx`:
-  - `trpc.public.careerCards.useQuery()`로 데이터 조회.
-  - 데이터가 있으면 `{ cls, pre: pretext, title, story, tag, image: imageUrl, alt }`로
-    매핑. `cls`는 기존처럼 `card-a`/`card-b`/`card-c`를 index % 3으로 순환 부여.
-  - 데이터가 비어있거나 로딩/에러 상태면 기존 하드코딩 `activityScenarios` 배열
-    그대로 사용.
+## 작업
+1. 신규 `server/rateLimit.ts` — customer-home 버전을 그대로 이식.
+2. `server/routers.ts`의 `public` 라우터에 적용:
+   - `consultations.create`(실제 프로시저 이름은 파일에서 확인 — `apply` 또는
+     유사한 이름일 수 있음): IP 기준 `assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 })`
+     (customer-home과 동일한 임계값 사용).
+   - `public.track`: `assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 })`.
+   - IP는 기존 코드에서 `ctx.req`로부터 어떻게 뽑는지 customer-home 패턴 참고
+     (예: `req.headers["x-forwarded-for"]` 또는 `req.ip`).
+3. `server/rateLimit.test.ts` 신규 — customer-home 테스트 그대로 이식.
 
 ## 검증
-- `npx tsc --noEmit`, `npm run build` 통과
-- 컬렉션이 비어있는 현재 상태에서 Home.tsx가 기존과 동일하게 하드코딩 콘텐츠로
-  정상 렌더링되는지 확인 (폴백 경로가 실제로 동작하는지가 핵심)
+- `npx tsc --noEmit`, `npm run build`, `npx vitest run` 통과
 - Git 상태 확인 후 커밋(푸시는 하지 말 것)
