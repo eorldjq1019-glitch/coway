@@ -36,6 +36,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Audit dependencies
+        run: |
+          pnpm audit --audit-level=high > audit-report.txt 2>&1 || audit_exit=$?
+          cat audit-report.txt
+          echo "### Dependency Security Audit" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat audit-report.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit ${audit_exit:-0}
+        continue-on-error: true
+
       - name: Type check
         run: pnpm run check
 
