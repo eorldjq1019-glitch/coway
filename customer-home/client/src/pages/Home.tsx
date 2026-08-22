@@ -317,14 +317,9 @@ export default function Home() {
 
       <PlannerBar
         selectedProductCount={plan.selectedProductCount}
+        selectedProducts={plan.selectedProducts}
         formattedTotalMonthlyFee={plan.formattedTotalMonthlyFee}
-        term={plan.term}
-        onTermChange={plan.setTerm}
-        budget={plan.budget}
-        onBudgetChange={plan.setBudget}
         onOpenSummary={() => dlg.setSummaryOpen(true)}
-        onOpenShare={() => dlg.setShareOpen(true)}
-        onClearPlan={() => plan.setSelectedIds([])}
         planNotice={plan.planNotice}
       />
 
