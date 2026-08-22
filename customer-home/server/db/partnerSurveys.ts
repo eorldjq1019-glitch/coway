@@ -79,3 +79,18 @@ export async function getCustomerPortal(customerToken: string) {
   return { lead, progress };
 }
 
+export async function toggleOnboardingTask(consultationId: string | number, taskKey: string, completed: boolean): Promise<void> {
+  const leadId = String(consultationId);
+  const snap = await firestore.collection("onboardingProgress").where("consultationId", "==", leadId).where("taskKey", "==", taskKey).limit(1).get();
+  const completedAt = completed ? Timestamp.fromDate(new Date()) : null;
+  if (!snap.empty) {
+    await snap.docs[0].ref.update({ completedAt });
+  } else {
+    await firestore.collection("onboardingProgress").add({
+      consultationId: leadId,
+      taskKey,
+      completedAt,
+      createdAt: Timestamp.fromDate(new Date()),
+    });
+  }
+}

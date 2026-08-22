@@ -6,11 +6,13 @@ import {
   type MessageTemplate,
   defaultTemplates,
   fromFirestoreDoc,
+  getAutomationSchedule,
+  renderMessageTemplate,
   toFirestoreDoc,
 } from "./partnerMessagingTypes.js";
 
 export type { MessageChannel, MessageJobStatus, MessageJob, MessageTemplate };
-export { defaultTemplates };
+export { defaultTemplates, renderMessageTemplate, getAutomationSchedule };
 
 export async function listMessageTemplates(): Promise<MessageTemplate[]> {
   const snapshot = await firestore.collection("messageTemplates").orderBy("name", "asc").get();
@@ -76,6 +78,50 @@ export async function upsertMessageTemplate(input: {
   }
 }
 
+export async function queueLeadAutomations(consultationId: string | number): Promise<void> {
+  const leadId = String(consultationId);
+  const leadDoc = await firestore.collection("consultations").doc(leadId).get();
+  if (!leadDoc.exists) return;
+  const lead = fromFirestoreDoc<{
+    name: string;
+    phone: string;
+    preferredTime: string;
+    preferredTimeSlot?: string | null;
+    preferredContactMethod?: string;
+  }>(leadDoc);
+  if (!lead) return;
+
+  const templates = await ensureMessageTemplates();
+  const now = new Date();
+
+  for (const template of templates) {
+    if (!template.enabled) continue;
+    const scheduledAt = getAutomationSchedule(template.templateKey, now);
+    await firestore.collection("messageJobs").add(
+      toFirestoreDoc({
+        consultationId: leadId,
+        templateKey: template.templateKey,
+        channel: template.channel,
+        recipient: lead.phone,
+        body: renderMessageTemplate(template.body, lead),
+        scheduledAt,
+        status: "scheduled",
+        attemptCount: 0,
+        lastError: null,
+        sentAt: null,
+        createdAt: now,
+      })
+    );
+  }
+  await firestore.collection("consultationEvents").add(
+    toFirestoreDoc({
+      consultationId: leadId,
+      eventType: "automations_queued",
+      detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.",
+      createdAt: now,
+    })
+  );
+}
 
 export async function listMessageQueue(limit = 250) {
   const snap = await firestore.collection("messageJobs").orderBy("scheduledAt", "asc").limit(limit).get();

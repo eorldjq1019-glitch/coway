@@ -80,4 +80,20 @@ export function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T 
   return { id: doc.id, ...(convert(data) as Record<string, unknown>) } as T;
 }
 
+export function renderMessageTemplate(
+  body: string,
+  lead: { name: string; preferredTimeSlot?: string | null; preferredTime: string }
+): string {
+  return body
+    .replaceAll("{{name}}", lead.name)
+    .replaceAll("{{time}}", lead.preferredTimeSlot ?? lead.preferredTime);
+}
 
+export function getAutomationSchedule(templateKey: string, now: Date): Date {
+  const offsets: Record<string, number> = {
+    thank_you: 0,
+    reminder: 60 * 60 * 1000,
+    no_response: 24 * 60 * 60 * 1000,
+  };
+  return new Date(now.getTime() + (offsets[templateKey] ?? 0));
+}
