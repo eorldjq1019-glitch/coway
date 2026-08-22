@@ -4,8 +4,9 @@ import { firestore } from "../_core/firestore.js";
 export interface PartnerHeroSlide {
   id: string;
   imageUrl: string;
-  title: string;
-  subtitle: string;
+  alt: string;
+  eyebrow: string;
+  headline: string;
   order: number;
   enabled: boolean;
   createdAt?: Date | null;
@@ -14,9 +15,12 @@ export interface PartnerHeroSlide {
 
 export interface PartnerCareerCard {
   id: string;
-  icon: string;
+  imageUrl: string;
+  alt: string;
+  pretext: string;
   title: string;
-  description: string;
+  story: string;
+  tag: string;
   order: number;
   enabled: boolean;
   createdAt?: Date | null;
@@ -58,8 +62,9 @@ export async function upsertHeroSlide(
 
   const dataToSave = {
     imageUrl: slide.imageUrl,
-    title: slide.title,
-    subtitle: slide.subtitle,
+    alt: slide.alt ?? "",
+    eyebrow: slide.eyebrow ?? "",
+    headline: slide.headline,
     order: slide.order ?? 0,
     enabled: slide.enabled ?? true,
     updatedAt: now,
@@ -89,9 +94,12 @@ export async function upsertCareerCard(
   const existing = card.id ? (await docRef.get()).data() : null;
 
   const dataToSave = {
-    icon: card.icon,
+    imageUrl: card.imageUrl ?? "",
+    alt: card.alt ?? "",
+    pretext: card.pretext ?? "",
     title: card.title,
-    description: card.description,
+    story: card.story ?? "",
+    tag: card.tag ?? "",
     order: card.order ?? 0,
     enabled: card.enabled ?? true,
     updatedAt: now,

@@ -554,8 +554,9 @@ export const appRouter = router({
         z.object({
           id: z.string().optional(),
           imageUrl: z.string().min(1),
-          title: z.string().min(1),
-          subtitle: z.string().default(""),
+          alt: z.string().default(""),
+          eyebrow: z.string().default(""),
+          headline: z.string().min(1),
           order: z.number().int().default(0),
           enabled: z.boolean().default(true),
         })
@@ -569,9 +570,12 @@ export const appRouter = router({
       .input(
         z.object({
           id: z.string().optional(),
-          icon: z.string().min(1),
+          imageUrl: z.string().default(""),
+          alt: z.string().default(""),
+          pretext: z.string().default(""),
           title: z.string().min(1),
-          description: z.string().default(""),
+          story: z.string().default(""),
+          tag: z.string().default(""),
           order: z.number().int().default(0),
           enabled: z.boolean().default(true),
         })

@@ -8,8 +8,9 @@ import type { PartnerHeroSlide } from "../../../../server/db/partnerFrontendCont
 export function AdminPartnerHeroSection() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState("");
-  const [title, setTitle] = useState("");
-  const [subtitle, setSubtitle] = useState("");
+  const [alt, setAlt] = useState("");
+  const [eyebrow, setEyebrow] = useState("");
+  const [headline, setHeadline] = useState("");
   const [order, setOrder] = useState(0);
   const [enabled, setEnabled] = useState(true);
 
@@ -38,8 +39,9 @@ export function AdminPartnerHeroSection() {
   const resetForm = () => {
     setEditingId(null);
     setImageUrl("");
-    setTitle("");
-    setSubtitle("");
+    setAlt("");
+    setEyebrow("");
+    setHeadline("");
     setOrder(0);
     setEnabled(true);
   };
@@ -47,8 +49,9 @@ export function AdminPartnerHeroSection() {
   const handleEdit = (item: PartnerHeroSlide) => {
     setEditingId(item.id);
     setImageUrl(item.imageUrl);
-    setTitle(item.title);
-    setSubtitle(item.subtitle);
+    setAlt(item.alt ?? "");
+    setEyebrow(item.eyebrow ?? "");
+    setHeadline(item.headline ?? "");
     setOrder(item.order);
     setEnabled(item.enabled);
   };
@@ -78,12 +81,13 @@ export function AdminPartnerHeroSection() {
   };
 
   const handleSave = () => {
-    if (!imageUrl.trim() || !title.trim()) return;
+    if (!imageUrl.trim() || !headline.trim()) return;
     save.mutate({
       id: editingId ?? undefined,
       imageUrl: imageUrl.trim(),
-      title: title.trim(),
-      subtitle: subtitle.trim(),
+      alt: alt.trim(),
+      eyebrow: eyebrow.trim(),
+      headline: headline.trim(),
       order,
       enabled,
     });
@@ -118,17 +122,21 @@ export function AdminPartnerHeroSection() {
 
         {imageUrl ? (
           <div style={{ margin: "8px 0", borderRadius: "6px", overflow: "hidden", maxWidth: "200px" }}>
-            <img src={imageUrl} alt="슬라이드 미리보기" style={{ width: "100%", height: "auto", display: "block" }} />
+            <img src={imageUrl} alt={alt || "슬라이드 미리보기"} style={{ width: "100%", height: "auto", display: "block" }} />
           </div>
         ) : null}
 
         <label>
-          제목 (Headline)
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="슬라이드 제목" />
+          대체 텍스트 (Alt)
+          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
         </label>
         <label>
-          부제 (Subtitle)
-          <input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="슬라이드 부제목/소개 문구" />
+          상단 소제목 (Eyebrow)
+          <input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
+        </label>
+        <label>
+          헤드라인 (Headline)
+          <input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
         </label>
 
         <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
@@ -142,7 +150,7 @@ export function AdminPartnerHeroSection() {
           </label>
         </div>
 
-        <button type="button" disabled={!imageUrl.trim() || !title.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
+        <button type="button" disabled={!imageUrl.trim() || !headline.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
           <Save size={15} /> {save.isPending ? "저장 중..." : editingId ? "수정 완료" : "슬라이드 등록"}
         </button>
       </section>
@@ -162,10 +170,10 @@ export function AdminPartnerHeroSection() {
           ) : slides.data && slides.data.length > 0 ? (
             slides.data.map((item: PartnerHeroSlide) => (
               <article key={item.id} style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-                <img src={item.imageUrl} alt={item.title} style={{ width: "64px", height: "48px", objectFit: "cover", borderRadius: "4px" }} />
+                <img src={item.imageUrl} alt={item.alt || item.headline} style={{ width: "64px", height: "48px", objectFit: "cover", borderRadius: "4px" }} />
                 <div style={{ flex: 1 }}>
-                  <strong>[{item.order}] {item.title}</strong>
-                  <p>{item.subtitle || "부제 없음"}</p>
+                  <strong>[{item.order}] {item.headline}</strong>
+                  <p>{item.eyebrow || "소제목 없음"}</p>
                   <small>{item.enabled ? "공개중" : "비공개"}</small>
                 </div>
                 <button type="button" onClick={() => handleEdit(item)} style={{ padding: "4px 8px" }}>

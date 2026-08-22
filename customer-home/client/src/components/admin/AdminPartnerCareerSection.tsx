@@ -7,9 +7,12 @@ import type { PartnerCareerCard } from "../../../../server/db/partnerFrontendCon
 
 export function AdminPartnerCareerSection() {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [icon, setIcon] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [alt, setAlt] = useState("");
+  const [pretext, setPretext] = useState("");
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [story, setStory] = useState("");
+  const [tag, setTag] = useState("");
   const [order, setOrder] = useState(0);
   const [enabled, setEnabled] = useState(true);
 
@@ -37,18 +40,24 @@ export function AdminPartnerCareerSection() {
 
   const resetForm = () => {
     setEditingId(null);
-    setIcon("");
+    setImageUrl("");
+    setAlt("");
+    setPretext("");
     setTitle("");
-    setDescription("");
+    setStory("");
+    setTag("");
     setOrder(0);
     setEnabled(true);
   };
 
   const handleEdit = (item: PartnerCareerCard) => {
     setEditingId(item.id);
-    setIcon(item.icon);
-    setTitle(item.title);
-    setDescription(item.description);
+    setImageUrl(item.imageUrl ?? "");
+    setAlt(item.alt ?? "");
+    setPretext(item.pretext ?? "");
+    setTitle(item.title ?? "");
+    setStory(item.story ?? "");
+    setTag(item.tag ?? "");
     setOrder(item.order);
     setEnabled(item.enabled);
   };
@@ -67,8 +76,8 @@ export function AdminPartnerCareerSection() {
           mimeType: file.type || "image/jpeg",
           base64,
         });
-        setIcon(res.url);
-        toast.success("아이콘 이미지가 업로드되었습니다.");
+        setImageUrl(res.url);
+        toast.success("이미지가 업로드되었습니다.");
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "업로드 실패";
         toast.error(msg);
@@ -81,9 +90,12 @@ export function AdminPartnerCareerSection() {
     if (!title.trim()) return;
     save.mutate({
       id: editingId ?? undefined,
-      icon: icon.trim() || "default",
+      imageUrl: imageUrl.trim(),
+      alt: alt.trim(),
+      pretext: pretext.trim(),
       title: title.trim(),
-      description: description.trim(),
+      story: story.trim(),
+      tag: tag.trim(),
       order,
       enabled,
     });
@@ -106,9 +118,9 @@ export function AdminPartnerCareerSection() {
         </div>
 
         <label>
-          아이콘 / 이미지 URL
+          이미지 URL
           <div style={{ display: "flex", gap: "8px" }}>
-            <input value={icon} onChange={(e) => setIcon(e.target.value)} placeholder="아이콘 이름 또는 이미지 URL" />
+            <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
             <button type="button" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
               <Upload size={14} /> {upload.isPending ? "업로드중..." : "업로드"}
             </button>
@@ -116,13 +128,31 @@ export function AdminPartnerCareerSection() {
           </div>
         </label>
 
+        {imageUrl ? (
+          <div style={{ margin: "8px 0", borderRadius: "6px", overflow: "hidden", maxWidth: "200px" }}>
+            <img src={imageUrl} alt={alt || "카드 미리보기"} style={{ width: "100%", height: "auto", display: "block" }} />
+          </div>
+        ) : null}
+
         <label>
-          제목 (Title)
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="카드 제목" />
+          대체 텍스트 (Alt)
+          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
         </label>
         <label>
-          설명 (Description)
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="특장점 또는 활동 카드 설명 문구" rows={3} />
+          상단 소제목 (Pretext)
+          <input value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: SCENARIO 01" />
+        </label>
+        <label>
+          제목 (Title)
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="카드 메인 타이틀" />
+        </label>
+        <label>
+          상세 스토리 (Story)
+          <textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="활동 설명 및 스토리 내용" rows={3} />
+        </label>
+        <label>
+          태그 (Tag)
+          <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: #라이프스타일 #자유근무" />
         </label>
 
         <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
@@ -156,10 +186,13 @@ export function AdminPartnerCareerSection() {
           ) : cards.data && cards.data.length > 0 ? (
             cards.data.map((item: PartnerCareerCard) => (
               <article key={item.id} style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt={item.alt || item.title} style={{ width: "64px", height: "48px", objectFit: "cover", borderRadius: "4px" }} />
+                ) : null}
                 <div style={{ flex: 1 }}>
                   <strong>[{item.order}] {item.title}</strong>
-                  <p>{item.description || "설명 없음"}</p>
-                  <small>{item.enabled ? "공개중" : "비공개"} · 아이콘: {item.icon}</small>
+                  <p>{item.story || "스토리 없음"}</p>
+                  <small>{item.enabled ? "공개중" : "비공개"}{item.tag ? ` · ${item.tag}` : ""}</small>
                 </div>
                 <button type="button" onClick={() => handleEdit(item)} style={{ padding: "4px 8px" }}>
                   <Edit3 size={14} />
