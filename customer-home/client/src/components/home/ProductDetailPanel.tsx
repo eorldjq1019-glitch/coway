@@ -1,5 +1,5 @@
 import React, { type CSSProperties } from "react";
-import { ArrowUpRight, Check, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, GripVertical, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { Product, getRentalFee, formatRentalPrice, terms, budgets, summaryRoomLabels } from "./types";
 
 interface ProductDetailPanelProps {
@@ -73,7 +73,7 @@ export function ProductDetailPanel({
         onLostPointerCapture={onEndPanelDrag}
       >
         <div className="panel-drag-handle">
-          <span className="panel-kicker"><Sparkles size={14} /> 제품 설계 보드</span>
+          <span className="panel-kicker"><Sparkles size={14} /> 제품 설계 보드 <GripVertical size={13} className="panel-grip-icon" /></span>
         </div>
         <div className="panel-head-actions" onPointerDown={(event) => { event.stopPropagation(); onEndPanelDrag(); }}>
           <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label="제품 설계 보드 축소"><Minimize2 size={15} /></button>
