@@ -69,12 +69,12 @@ export const scenes: Scene[] = [
   {
     id: "bathroom", number: "05", label: "욕실", title: "정돈된 아침은\n작은 기준에서 시작됩니다.",
     description: "욕실 위생과 물 관리에 어울리는 제품을 둘러보세요.",
-    image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.png", direction: "side",
+    image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.webp", direction: "side",
   },
   {
     id: "kitchen", number: "06", label: "주방", title: "매일의 식탁에\n필요한 선택을 더합니다.",
     description: "깨끗한 물과 간결한 조리 환경을 한 공간에서 살펴보세요.",
-    image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.png", direction: "side",
+    image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.webp", direction: "side",
   },
 ];
 

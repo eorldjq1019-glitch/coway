@@ -43,8 +43,8 @@ const sceneSeed: AdminCatalog["scenes"] = [
   { id: "entry", number: "02", label: "현관", image: "/manus-storage/rental-entry_407351a2.jpg" },
   { id: "living", number: "03", label: "확장 거실", image: "/manus-storage/coway-living-expanded_24f70988.jpg" },
   { id: "bedroom", number: "04", label: "큰방", image: "/manus-storage/rental-bedroom_2f55b638.jpg" },
-  { id: "bathroom", number: "05", label: "욕실", image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.png" },
-  { id: "kitchen", number: "06", label: "주방", image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.png" },
+  { id: "bathroom", number: "05", label: "욕실", image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.webp" },
+  { id: "kitchen", number: "06", label: "주방", image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.webp" },
 ];
 
 const p = (id: string, sceneId: CatalogSceneId, name: string, category: string, model: string, image: string, specs: [string, string], monthlyFee: number, desktop: [number, number], mobile: [number, number], size: string, placementLabel?: string, tags: string[] = []): CatalogProduct => ({
