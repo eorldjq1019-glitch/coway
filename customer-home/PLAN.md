@@ -1,38 +1,32 @@
-# 모바일 전용 제품 마커 위치(mobileLeft/mobileTop) 실제 적용
+# Firestore 보안 규칙 API 배포 (firebase-admin SDK, 대화형 로그인 없이)
 
 ## 배경
-관리자 제품 편집 폼(`AdminProductFormPlacement.tsx`)에 모바일 전용 마커 위치
-필드(`mobileLeft`/`mobileTop`)가 있고, 하드코딩 기본 데이터(`components/home/types.ts`)에도
-일부 제품은 데스크톱과 다른 모바일 좌표가 저장돼 있다(예: 공기청정기
-`left:36.5%` vs `mobileLeft:10%` — 큰 차이). 하지만 실제 렌더링 컴포넌트
-`HomeTourStage.tsx`는 뷰포트와 무관하게 항상 `product.position.left`/`top`
-(데스크톱 값)만 사용해서, 모바일에서 마커가 관리자가 의도한 위치가 아니라
-데스크톱 위치로 잘못 표시된다. 관리자 전수 검수 중 발견한 버그.
+`C:\Users\cs376\안티그래비티\코웨이\firestore.rules`(리포 루트, 이미 작성됨 —
+클라이언트 직접 접근 전면 차단하는 규칙)를 실제 Firebase 프로젝트에 배포해야
+한다. 이 디렉토리(`customer-home/`)에 `.env.local`로 `FIREBASE_SERVICE_ACCOUNT_JSON`
+서비스 계정 자격증명이 이미 준비되어 있다(project_id: coway-2026). `firebase login`
+같은 대화형 CLI 로그인은 쓰지 말고, 이미 설치된 `firebase-admin` 패키지의
+Security Rules API(`admin.securityRules()`)로 프로그래밍 방식 배포한다.
 
-**이미 완료된 부분(건드리지 말 것)**:
-- `client/src/hooks/useHomeNavigation.ts`: 반환 객체에 `isMobileViewport`
-  (기존 `useIsMobile()` 훅 결과, 768px 기준) 추가 완료.
-- `client/src/pages/Home.tsx`: `<HomeTourStage>`에 `isMobileViewport={nav.isMobileViewport}`
-  prop 전달 추가 완료.
-
-## 남은 작업 — `client/src/components/home/HomeTourStage.tsx`만 수정
-1. `HomeTourStageProps` 인터페이스에 `isMobileViewport: boolean;` 추가
-   (`markerFrame` 다음 줄, `sceneMotion` 전).
-2. 함수 시그니처의 destructured props에도 `isMobileViewport`를 받도록 추가.
-3. `positionStyle` 계산부(약 143~147줄 근처, `left: product.position.left, top: product.position.top`
-   부분)를 다음 로직으로 교체: `isMobileViewport`가 true이고
-   `product.position.mobileLeft`/`mobileTop`이 존재하면 그 값을 쓰고,
-   아니면 기존 desktop `left`/`top`을 그대로 쓰는 폴백.
-   예:
-   ```ts
-   const left = isMobileViewport && product.position.mobileLeft ? product.position.mobileLeft : product.position.left;
-   const top = isMobileViewport && product.position.mobileTop ? product.position.mobileTop : product.position.top;
-   ```
-4. 다른 로직(팬/줌, 마커 클릭, 툴팁 등)은 절대 건드리지 말 것 — 이 한 부분만
-   수정.
+## 작업
+1. `customer-home/` 안에 일회성 스크립트 `deployFirestoreRules.mjs`(또는 `.ts`,
+   임시 파일 — 작업 완료 후 삭제할 것, 커밋하지 말 것) 작성:
+   - `dotenv/config`로 `.env.local`의 `FIREBASE_SERVICE_ACCOUNT_JSON` 로드.
+   - `firebase-admin/app`의 `initializeApp({ credential: cert(serviceAccount) })`로 초기화
+     (이미 `server/_core/firestore.ts`에 같은 패턴이 있으니 그대로 참고할 것 —
+     단, 이 스크립트는 독립 실행이므로 새로 초기화).
+   - `../../firestore.rules`(리포 루트) 파일을 읽어서
+     `admin.securityRules().releaseFirestoreRulesetFromSource(rulesSource)`로 배포.
+   - 성공 시 콘솔에 성공 메시지와 project_id 출력, 실패 시 에러 메시지 그대로 출력
+     (에러를 삼키지 말 것).
+2. 스크립트 실행: `node deployFirestoreRules.mjs` (또는 tsx로).
+3. **배포 성공을 실제로 확인한 뒤 스크립트 파일을 삭제할 것** (일회성 배포
+   도구이지 이 앱의 일부가 아님 — 커밋 대상에 포함시키지 말 것).
+4. `.env.local` 파일은 그대로 두되(로컬 전용, 이미 gitignore됨) 절대 커밋하지 말 것.
 
 ## 검증
-- `npx tsc --noEmit`, `npm run build` 통과
-- 데스크톱 위치는 기존과 동일하게 동작하는지(회귀 없음), 모바일 뷰포트에서
-  `mobileLeft`/`mobileTop`이 있는 제품은 그 값을 쓰는지 코드 리뷰로 확인
-- Git 상태 확인 후 커밋(푸시는 하지 말 것 — 별도로 진행)
+- 스크립트 실행 로그에서 배포 성공 메시지 확인
+- `git status`로 `deployFirestoreRules.mjs`가 삭제되어 작업 트리에 안 남아있는지,
+  `.env.local`이 스테이징되지 않았는지 확인
+- 이 작업은 커밋할 코드 변경이 없다(일회성 배포 스크립트는 삭제됨) — 커밋하지
+  말고 결과만 보고할 것

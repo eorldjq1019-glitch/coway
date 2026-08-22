@@ -1,7 +1,8 @@
-﻿import express from "express";
+import express from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "../server/routers.js";
 import { createContext } from "../server/_core/context.js";
+import { captureServerError } from "../server/_core/monitoring.js";
 
 const app = express();
 app.use(express.json({ limit: "50mb" }));
@@ -12,6 +13,9 @@ app.use(
   createExpressMiddleware({
     router: appRouter,
     createContext,
+    onError({ error, path }) {
+      captureServerError(error, { path });
+    },
   })
 );
 

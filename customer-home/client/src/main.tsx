@@ -1,3 +1,4 @@
+import { initClientMonitoring } from "@/lib/monitoring";
 import { trpc } from "@/lib/trpc";
 import { COOKIE_NAME, UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -8,6 +9,8 @@ import App from "./App";
 import { startLogin } from "./const";
 import { firebaseAuth } from "./lib/firebase";
 import "./index.css";
+
+initClientMonitoring();
 
 const queryClient = new QueryClient();
 

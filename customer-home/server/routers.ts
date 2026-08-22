@@ -103,7 +103,7 @@ export const appRouter = router({
   }),
   analytics: router({
     markerClick: publicProcedure.input(z.object({ productId: z.string().min(1).max(96), sceneId: z.string().min(1).max(64), sessionId: z.string().min(8).max(128) })).mutation(async ({ input }) => {
-      assertRateLimit(`markerClick:${input.sessionId}`, { maxRequests: 60, windowMs: 60 * 1000 });
+      await assertRateLimit(`markerClick:${input.sessionId}`, { maxRequests: 60, windowMs: 60 * 1000 });
       await createMarkerClick(input);
       return { success: true } as const;
     }),
@@ -129,7 +129,7 @@ export const appRouter = router({
       consent: z.literal(true),
     })).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       const cleanedPhone = input.phone.replace(/[^0-9+\-]/g, "");
       if (cleanedPhone.length < 7) throw new Error("올바른 전화번호를 입력해 주세요.");
       const preferredAt = new Date(input.preferredAt);
@@ -186,7 +186,7 @@ export const appRouter = router({
     portal: router({
       get: publicProcedure.input(z.object({ token: z.string().min(24).max(48) })).query(async ({ input, ctx }) => {
         const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-        assertRateLimit(`portal-view:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
+        await assertRateLimit(`portal-view:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
         const request = await getConsultationRequestByPortalToken(input.token);
         if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
         await touchConsultationPortal(request.id);
@@ -202,7 +202,7 @@ export const appRouter = router({
       }),
       reschedule: publicProcedure.input(z.object({ token: z.string().min(24).max(48), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul") })).mutation(async ({ input, ctx }) => {
         const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-        assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
+        await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
         const request = await getConsultationRequestByPortalToken(input.token);
         if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
         const preferredAt = new Date(input.preferredAt);
@@ -230,7 +230,7 @@ export const appRouter = router({
     privacyRequests: firebaseAdminProcedure.query(() => listPrivacyRequests()),
     createPrivacyRequest: publicProcedure.input(z.object({ consultationId: z.string().min(1).optional(), portalToken: z.string().min(24).max(48).optional(), requestType: z.enum(["access", "delete", "anonymize", "marketing_opt_out"]), requesterEmail: z.string().email().max(320).optional(), requesterPhone: z.string().min(7).max(40).optional() })).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      assertRateLimit(`privacy-request:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      await assertRateLimit(`privacy-request:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       if (!input.requesterEmail && !input.requesterPhone) throw new Error("이메일 또는 전화번호를 입력해 주세요.");
       let targetConsultationId: string | null = input.consultationId ?? null;
       if (input.portalToken) {

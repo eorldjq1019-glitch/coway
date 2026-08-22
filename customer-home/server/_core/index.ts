@@ -15,6 +15,7 @@ import { deleteHeartbeatJob } from "./heartbeat.js";
 import { parse as parseCookie } from "cookie";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { createAuditLog, getScheduledPublicationByTaskUid, updateScheduledPublicationStatus, upsertSceneProductOrders } from "../db.js";
+import { captureServerError } from "./monitoring.js";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -69,6 +70,9 @@ async function startServer() {
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      onError({ error, path }) {
+        captureServerError(error, { path });
+      },
     })
   );
   // development mode uses Vite, production mode uses static files
