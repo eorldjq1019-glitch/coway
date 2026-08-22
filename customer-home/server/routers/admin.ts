@@ -1,0 +1,45 @@
+import { z } from "zod";
+import { firebaseAuthedProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import { createAuditLog, getUserByOpenId, listUsers, updateUserRole } from "../db.js";
+
+export const adminRouter = router({
+  me: firebaseAuthedProcedure.query(async ({ ctx }) => {
+    return {
+      openId: ctx.user?.openId ?? "",
+      email: ctx.user?.email ?? null,
+      role: ctx.user?.role ?? "pending",
+      name: ctx.user?.name ?? null,
+    };
+  }),
+  listUsers: superAdminProcedure.query(async () => {
+    return listUsers();
+  }),
+  setUserRole: superAdminProcedure
+    .input(
+      z.object({
+        openId: z.string().min(1),
+        role: z.enum(["agent", "manager", "rejected", "pending"]),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const existing = await getUserByOpenId(input.openId);
+      if (!existing) {
+        throw new Error("존재하지 않는 사용자입니다.");
+      }
+      if (existing.role === "super_admin") {
+        throw new Error("최고 관리자의 권한은 변경할 수 없습니다.");
+      }
+      await updateUserRole(input.openId, input.role);
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await createAuditLog({
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        action: "user.role_change",
+        entityType: "user",
+        entityId: input.openId,
+        beforeJson: { role: existing.role },
+        afterJson: { role: input.role },
+      });
+      return { success: true };
+    }),
+});

@@ -1,0 +1,125 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { firebaseAdminProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import {
+  addOperationsNote,
+  approveConsultationAsPartner,
+  createAuditLog,
+  createLeadSurvey,
+  createReferralCode,
+  deleteCareerCard,
+  deleteHeroSlide,
+  ensureMessageTemplates,
+  getCampaign,
+  getOperationsLead,
+  getPartnerAdvancedAnalytics,
+  getPartnerAnalytics,
+  getPartnerSiteSettings,
+  listCampaigns,
+  listCareerCards,
+  listContent,
+  listHeroSlides,
+  listMessageQueue,
+  listOperationsLeads,
+  listPartnerAppNotifications,
+  listReferralCodes,
+  listReferralUsages,
+  listStaffUsers,
+  markPartnerAppNotificationRead,
+  rejectConsultationAsPartner,
+  setReferralCodeEnabled,
+  updateMessageJobStatus,
+  updateOperationsLead,
+  updatePartnerSiteSettings,
+  upsertCampaign,
+  upsertCareerCard,
+  upsertContent,
+  upsertHeroSlide,
+  upsertMessageTemplate,
+} from "../db.js";
+import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
+import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
+import {
+  analyticsDaysInputSchema,
+  messageTemplateInputSchema,
+  partnerSiteSettingsInputSchema,
+  updateMessageJobInputSchema,
+} from "../partnerSchemas.js";
+import { storagePut } from "../storage.js";
+
+export const partnerAdminRouter = router({
+  leads: firebaseAdminProcedure.query(() => listOperationsLeads()),
+  staffUsers: firebaseAdminProcedure.query(() => listStaffUsers()),
+  leadDetail: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).query(({ input }) => getOperationsLead(input.id)),
+  updateLead: firebaseAdminProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
+  addLeadNote: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
+  createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
+  approvePartner: superAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    const result = await approveConsultationAsPartner(input.consultationId);
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true } });
+    return result;
+  }),
+  rejectPartner: superAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await rejectConsultationAsPartner(input.consultationId);
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
+    return { success: true };
+  }),
+  referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
+  createReferralCode: superAdminProcedure.input(referralCodeInputSchema).mutation(({ input }) => createReferralCode(input)),
+  setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
+    const result = await setReferralCodeEnabled(input.id, input.enabled);
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } });
+    return result;
+  }),
+  referralPerformance: firebaseAdminProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input }) => {
+    const [codes, usages] = await Promise.all([listReferralCodes(), listReferralUsages(input.code)]);
+    const usagesByCode = new Map<string, typeof usages>();
+    for (const u of usages) {
+      const list = usagesByCode.get(u.referralCode) ?? [];
+      list.push(u);
+      usagesByCode.set(u.referralCode, list);
+    }
+    const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;
+    const codeLookup = new Map(codes.map((c) => [c.code, c]));
+    const allKeys = Array.from(new Set([...targetCodes.map((c) => c.code), ...(input.code ? [input.code] : Array.from(usagesByCode.keys()))]));
+    return allKeys.map((codeKey) => {
+      const meta = codeLookup.get(codeKey);
+      const itemUsages = usagesByCode.get(codeKey) ?? [];
+      const totalMonthly = itemUsages.reduce((sum, u) => sum + (Number(u.monthlyTotal) || 0), 0);
+      return { code: codeKey, label: meta?.label ?? codeKey, ownerName: meta?.ownerName ?? null, enabled: meta?.enabled ?? true, usageCount: itemUsages.length, totalMonthly, recentUsages: itemUsages.slice(0, 5), createdAt: meta?.createdAt ?? null };
+    }).sort((a, b) => b.usageCount - a.usageCount || b.totalMonthly - a.totalMonthly);
+  }),
+  templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
+  upsertTemplate: firebaseAdminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),
+  messageQueue: firebaseAdminProcedure.query(() => listMessageQueue()),
+  updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
+  analytics: firebaseAdminProcedure.input(analyticsDaysInputSchema).query(({ input }) => getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))),
+  advancedAnalytics: firebaseAdminProcedure.query(() => getPartnerAdvancedAnalytics()),
+  notifications: firebaseAdminProcedure.query(({ ctx }) => {
+    const role = ctx.user?.role === "super_admin" ? "admin" : (ctx.user?.role ?? "agent");
+    return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
+  }),
+  readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
+  settings: firebaseAdminProcedure.query(() => getPartnerSiteSettings()),
+  updateSettings: firebaseAdminProcedure.input(partnerSiteSettingsInputSchema).mutation(({ input }) => updatePartnerSiteSettings(input)),
+  content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
+  upsertContent: firebaseAdminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
+  campaigns: firebaseAdminProcedure.query(() => listCampaigns()),
+  getCampaign: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getCampaign(input.slug)),
+  upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
+  heroSlides: firebaseAdminProcedure.query(() => listHeroSlides()),
+  upsertHeroSlide: firebaseAdminProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
+  deleteHeroSlide: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteHeroSlide(input.id)),
+  careerCards: firebaseAdminProcedure.query(() => listCareerCards()),
+  upsertCareerCard: firebaseAdminProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
+  deleteCareerCard: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
+  uploadImage: firebaseAdminProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
+    const data = Buffer.from(input.base64, "base64");
+    if (data.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
+    const upload = await storagePut(`partners-assets/${input.folder}/${input.fileName}`, data, input.mimeType);
+    return upload;
+  }),
+});
