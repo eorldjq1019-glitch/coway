@@ -60,7 +60,20 @@ export const appRouter = router({
     }),
   }),
   public: router({
-    config: publicProcedure.query(async () => ({ kakaoChannelUrl: await getSetting("kakaoChannelUrl") })),
+    config: publicProcedure.query(async () => {
+      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg] = await Promise.all([
+        getSetting("kakaoChannelUrl"),
+        getSetting("heroTopEarning"),
+        getSetting("heroAvgEarning"),
+        getSetting("heroOfficeWorkerAvg"),
+      ]);
+      return {
+        kakaoChannelUrl,
+        heroTopEarning: heroTopEarning || "000,000",
+        heroAvgEarning: heroAvgEarning || "00,000",
+        heroOfficeWorkerAvg: heroOfficeWorkerAvg || "00만원",
+      };
+    }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input }) => {
       const { consent: _consent, ...consultation } = input;
       const created = await createConsultation(consultation);
@@ -119,10 +132,41 @@ export const appRouter = router({
     upsertContent: adminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
     campaigns: adminProcedure.query(() => listCampaigns()),
     upsertCampaign: adminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
-    settings: adminProcedure.query(async () => ({ kakaoChannelUrl: await getSetting("kakaoChannelUrl"), messagingProvider: await getSetting("messagingProvider") })),
-    updateSettings: adminProcedure.input(z.object({ kakaoChannelUrl: z.string().trim().url("카카오 채널 URL 형식을 확인해 주세요.").or(z.literal("")), messagingProvider: z.enum(["unconfigured", "solapi", "aligo", "twilio", "webhook"]).default("unconfigured") })).mutation(async ({ input }) => {
-      await Promise.all([upsertSetting("kakaoChannelUrl", input.kakaoChannelUrl), upsertSetting("messagingProvider", input.messagingProvider)]);
+    settings: adminProcedure.query(async () => {
+      const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg] = await Promise.all([
+        getSetting("kakaoChannelUrl"),
+        getSetting("messagingProvider"),
+        getSetting("heroTopEarning"),
+        getSetting("heroAvgEarning"),
+        getSetting("heroOfficeWorkerAvg"),
+      ]);
+      return {
+        kakaoChannelUrl,
+        messagingProvider,
+        heroTopEarning,
+        heroAvgEarning,
+        heroOfficeWorkerAvg,
+      };
     }),
+    updateSettings: adminProcedure
+      .input(
+        z.object({
+          kakaoChannelUrl: z.string().trim().url("카카오 채널 URL 형식을 확인해 주세요.").or(z.literal("")),
+          messagingProvider: z.enum(["unconfigured", "solapi", "aligo", "twilio", "webhook"]).default("unconfigured"),
+          heroTopEarning: z.string().trim().default(""),
+          heroAvgEarning: z.string().trim().default(""),
+          heroOfficeWorkerAvg: z.string().trim().default(""),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await Promise.all([
+          upsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
+          upsertSetting("messagingProvider", input.messagingProvider),
+          upsertSetting("heroTopEarning", input.heroTopEarning),
+          upsertSetting("heroAvgEarning", input.heroAvgEarning),
+          upsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
+        ]);
+      }),
   }),
 });
 

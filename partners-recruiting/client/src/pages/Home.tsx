@@ -80,7 +80,7 @@ export default function Home() {
       <main id="top">
         <section id="about" className="intro">
           <div className="section-pad"><p className="eyeline">직장이 있어도 OK!</p><h1 className="section-title">코웨이 파트너스란?</h1></div>
-          <HomeHeroSwiper />
+          <HomeHeroSwiper config={config.data} />
           <div className="intro-copy"><p className="lead-copy">코웨이의 새로운 세일즈 플랫폼!</p><p className="body-copy">코웨이 제품 구매 또는 판매로 수익 창출을 할 수 있어요. 언제 어디서나 희망하는 주변 지인에게 추천 제품 링크를 보내고 상담하여 부수입을 만들어 보세요!</p></div>
         </section>
 
