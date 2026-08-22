@@ -76,6 +76,25 @@ export default function Home() {
     if (sharedToken && sharedPlanQuery.isFetched && !sharedPlanQuery.data) dlg.setExpiredShareOpen(true);
   }, [sharedToken, sharedPlanQuery.data, sharedPlanQuery.isFetched]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && /^(input|textarea|select)$/i.test(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); nav.moveSpatially("left"); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); nav.moveSpatially("right"); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); nav.moveSpatially("up"); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); nav.moveSpatially("down"); }
+      else if (e.key === "Home") { e.preventDefault(); nav.changeScene(0, "fade", "up"); }
+      else if (e.key === "Escape") {
+        if (focusProductId) setFocusProductId(null);
+        else if (dlg.roomSheetOpen) dlg.setRoomSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [nav.moveSpatially, nav.changeScene, focusProductId, dlg.roomSheetOpen]);
+
   const roomProducts = products.filter((p) => p.room === nav.currentScene.id);
   const summaryTabs = useMemo(() => (["all", "living", "kitchen", "bathroom", "bedroom"] as SummaryRoom[]).filter((r) => r === "all" || plan.selectedProducts.some((p) => p.room === r)), [plan.selectedProducts]);
   const summaryProducts = useMemo(() => plan.selectedProducts.filter((p) => dlg.summaryRoom === "all" || p.room === dlg.summaryRoom), [plan.selectedProducts, dlg.summaryRoom]);
@@ -144,9 +163,19 @@ export default function Home() {
         sceneMotion={nav.sceneMotion}
         nextConnection={nav.nextConnection}
         showExteriorHints={showExteriorHints}
-        onBeginScenePan={(e) => { if (e.button === 0 && (nav.scenePanLimits.x || nav.scenePanLimits.y)) { nav.scenePanRef.current = { startX: e.clientX, startY: e.clientY, originX: nav.scenePan.x, originY: nav.scenePan.y }; nav.setIsScenePanning(true); e.currentTarget.setPointerCapture(e.pointerId); } }}
-        onUpdateScenePan={(e) => { if (nav.scenePanRef.current) { nav.setScenePan({ x: Math.max(-nav.scenePanLimits.x, Math.min(nav.scenePanLimits.x, nav.scenePanRef.current.originX + e.clientX - nav.scenePanRef.current.startX)), y: Math.max(-nav.scenePanLimits.y, Math.min(nav.scenePanLimits.y, nav.scenePanRef.current.originY + e.clientY - nav.scenePanRef.current.startY)) }); } }}
-        onEndScenePan={() => { nav.scenePanRef.current = null; nav.setIsScenePanning(false); }}
+        onBeginScenePan={(e) => { if (e.button === 0 && !(e.target as HTMLElement).closest("button")) { nav.scenePanRef.current = { startX: e.clientX, startY: e.clientY, originX: nav.scenePan.x, originY: nav.scenePan.y, lastX: e.clientX, lastY: e.clientY }; nav.setIsScenePanning(true); e.currentTarget.setPointerCapture(e.pointerId); } }}
+        onUpdateScenePan={(e) => { const ref = nav.scenePanRef.current; if (ref) { ref.lastX = e.clientX; ref.lastY = e.clientY; nav.setScenePan({ x: Math.max(-nav.scenePanLimits.x, Math.min(nav.scenePanLimits.x, ref.originX + e.clientX - ref.startX)), y: Math.max(-nav.scenePanLimits.y, Math.min(nav.scenePanLimits.y, ref.originY + e.clientY - ref.startY)) }); } }}
+        onEndScenePan={() => {
+          const ref = nav.scenePanRef.current;
+          nav.scenePanRef.current = null;
+          nav.setIsScenePanning(false);
+          if (!ref) return;
+          const dx = ref.lastX - ref.startX;
+          const dy = ref.lastY - ref.startY;
+          const SWIPE_THRESHOLD = 70;
+          if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= SWIPE_THRESHOLD) nav.moveSpatially(dx < 0 ? "right" : "left");
+          else if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) >= SWIPE_THRESHOLD) nav.moveSpatially(dy < 0 ? "down" : "up");
+        }}
         onToggleProduct={toggleProduct}
         onFocusProduct={setFocusProductId}
         onMoveRoom={nav.moveRoom}

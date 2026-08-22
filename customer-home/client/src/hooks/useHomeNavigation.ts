@@ -22,7 +22,7 @@ export function useHomeNavigation() {
   const [sceneViewport, setSceneViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const [scenePan, setScenePan] = useState({ x: 0, y: 0 });
   const [isScenePanning, setIsScenePanning] = useState(false);
-  const scenePanRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
+  const scenePanRef = useRef<{ startX: number; startY: number; originX: number; originY: number; lastX: number; lastY: number } | null>(null);
 
   const currentScene = scenes[sceneIndex];
 
