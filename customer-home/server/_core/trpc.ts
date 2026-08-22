@@ -3,6 +3,8 @@ import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
 import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const.js";
+import { getUserByOpenId, upsertUser } from "../db.js";
+import { ENV } from "./env.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -28,28 +30,77 @@ const requireUser = t.middleware(async opts => {
 
 export const protectedProcedure = t.procedure.use(requireUser);
 
-export const firebaseAdminProcedure = t.procedure.use(
-  t.middleware(async opts => {
-    const token = getBearerToken(opts.ctx.req);
-    if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-    try {
-      const claims = await verifyFirebaseIdToken(token);
-      const isAdmin = claims.admin === true || claims.role === "admin" || claims.role === "super_admin";
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-      return opts.next();
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
+const requireFirebaseUser = t.middleware(async opts => {
+  const token = getBearerToken(opts.ctx.req);
+  if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  try {
+    const claims = await verifyFirebaseIdToken(token);
+    const openId = (claims.user_id || claims.sub) as string | undefined;
+    if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+
+    let user = await getUserByOpenId(openId);
+    if (!user) {
+      await upsertUser({
+        openId,
+        email: claims.email ?? null,
+        lastSignedIn: new Date(),
+      });
+      user = await getUserByOpenId(openId);
+    } else if (ENV.ownerOpenId && openId === ENV.ownerOpenId && user.role !== "super_admin") {
+      await upsertUser({
+        openId,
+        email: claims.email ?? user.email ?? null,
+        role: "super_admin",
+      });
+      user = await getUserByOpenId(openId);
+    }
+
+    if (!user) {
       throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
     }
+
+    return opts.next({
+      ctx: {
+        ...opts.ctx,
+        user,
+      },
+    });
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
+});
+
+export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
+
+export const firebaseAdminProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const role = opts.ctx.user?.role;
+    const allowed = role === "agent" || role === "manager" || role === "super_admin";
+    if (!allowed) {
+      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    }
+    return opts.next();
   }),
 );
 
+export const superAdminProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const role = opts.ctx.user?.role;
+    if (role !== "super_admin") {
+      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    }
+    return opts.next();
+  }),
+);
 
 export const adminProcedure = t.procedure.use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
+    const role = ctx.user?.role;
+    const allowed = role === "agent" || role === "manager" || role === "super_admin" || (role as any) === "admin";
 
-    if (!ctx.user || ctx.user.role !== 'admin') {
+    if (!ctx.user || !allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     }
 

@@ -4,14 +4,14 @@ import { randomBytes } from "crypto";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat.js";
 import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
-import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage } from "./db.js";
+import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId } from "./db.js";
 import { storageGetSignedUrl, storagePut } from "./storage.js";
 import { generateImage } from "./_core/imageGeneration.js";
 import { assertRateLimit } from "./rateLimit.js";
 import { getSessionCookieOptions } from "./_core/cookies.js";
 import { systemRouter } from "./_core/systemRouter.js";
 import { ENV } from "./_core/env.js";
-import { firebaseAdminProcedure, publicProcedure, router } from "./_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAuthedProcedure, publicProcedure, router, superAdminProcedure } from "./_core/trpc.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -336,13 +336,54 @@ export const appRouter = router({
       };
     }),
   }),
+  admin: router({
+    me: firebaseAuthedProcedure.query(async ({ ctx }) => {
+      return {
+        openId: ctx.user?.openId ?? "",
+        email: ctx.user?.email ?? null,
+        role: ctx.user?.role ?? "pending",
+        name: ctx.user?.name ?? null,
+      };
+    }),
+    listUsers: superAdminProcedure.query(async () => {
+      return listUsers();
+    }),
+    setUserRole: superAdminProcedure
+      .input(
+        z.object({
+          openId: z.string().min(1),
+          role: z.enum(["agent", "manager", "rejected", "pending"]),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const existing = await getUserByOpenId(input.openId);
+        if (!existing) {
+          throw new Error("존재하지 않는 사용자입니다.");
+        }
+        if (existing.role === "super_admin") {
+          throw new Error("최고 관리자의 권한은 변경할 수 없습니다.");
+        }
+        await updateUserRole(input.openId, input.role);
+        const actorId = ctx.user?.openId ?? "firebase-admin";
+        await createAuditLog({
+          actorId,
+          actorEmail: ctx.user?.email ?? null,
+          action: "user.role_change",
+          entityType: "user",
+          entityId: input.openId,
+          beforeJson: { role: existing.role },
+          afterJson: { role: input.role },
+        });
+        return { success: true };
+      }),
+  }),
   systemConfigs: router({
     public: publicProcedure.query(async () => {
       return listPublicSystemConfigs();
     }),
     list: firebaseAdminProcedure.query(async ({ ctx }) => {
       const allConfigs = await listAllSystemConfigs();
-      const isSuperAdmin = ctx.user?.role === "admin" || ctx.user?.openId === ENV.ownerOpenId;
+      const isSuperAdmin = ctx.user?.role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
       return allConfigs.map((cfg) => {
         if (cfg.isSecret === 1 && !isSuperAdmin) {
           return { ...cfg, valueJson: { masked: true, message: "최고 관리자만 열람할 수 있습니다." } };
@@ -355,7 +396,7 @@ export const appRouter = router({
       valueJson: z.unknown(),
       isSecret: z.number().int().default(0),
     })).mutation(async ({ input, ctx }) => {
-      const isSuperAdmin = ctx.user?.role === "admin" || ctx.user?.openId === ENV.ownerOpenId;
+      const isSuperAdmin = ctx.user?.role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
       const isSecretConfig = input.isSecret === 1 || input.key.includes("api") || input.key.includes("sms") || input.key.includes("kakao");
       if (isSecretConfig && !isSuperAdmin) {
         throw new Error("[보안 차단] API 키 및 외부 서비스 연동 설정은 최고 관리자만 수정할 수 있습니다.");

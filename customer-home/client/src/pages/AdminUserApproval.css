@@ -1,0 +1,219 @@
+.admin-approval-page {
+  display: grid;
+  gap: 20px;
+  padding-bottom: 40px;
+}
+
+.admin-approval-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24px;
+  background: #fffaf4;
+  border: 1px solid #e3d6c9;
+}
+
+.admin-approval-hero h1 {
+  margin: 7px 0 4px;
+  font: 600 27px Georgia, serif;
+  color: #3e322a;
+}
+
+.admin-approval-hero p {
+  max-width: 620px;
+  margin: 0;
+  color: #887669;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-approval-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.admin-approval-kpi {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid #e2d5c8;
+  background: #fffaf4;
+  color: #8e7a6b;
+  font-size: 11px;
+}
+
+.admin-approval-kpi strong {
+  color: #593f2d;
+  font: 600 26px Georgia, serif;
+}
+
+.admin-approval-section {
+  padding: 22px;
+  background: #fffaf4;
+  border: 1px solid #e1d5c8;
+  display: grid;
+  gap: 14px;
+}
+
+.admin-approval-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-approval-heading h2 {
+  margin: 0;
+  font: 600 18px Georgia, serif;
+  color: #4a382c;
+}
+
+.admin-user-list {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid #eadfd4;
+  background: #fffdf9;
+}
+
+.admin-user-info {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-user-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-user-main strong {
+  font-size: 14px;
+  color: #3a2e26;
+}
+
+.admin-user-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #98877b;
+  font-size: 11px;
+}
+
+.admin-user-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font: 700 10px ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.role-super_admin {
+  background: #fae4dc;
+  color: #ab4828;
+  border: 1px solid #eec4b6;
+}
+
+.role-manager {
+  background: #e8ebfa;
+  color: #3f55ab;
+  border: 1px solid #c9d2f2;
+}
+
+.role-agent {
+  background: #e2f2e7;
+  color: #2b7346;
+  border: 1px solid #c2e2cc;
+}
+
+.role-pending {
+  background: #fdf3df;
+  color: #946820;
+  border: 1px solid #fae2b8;
+}
+
+.role-rejected {
+  background: #fae3e0;
+  color: #a3443d;
+  border: 1px solid #f4c4bf;
+}
+
+.admin-empty-state {
+  padding: 36px 16px;
+  border: 1px dashed #ded0c3;
+  color: #98877b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.admin-no-access-card {
+  padding: 40px;
+  background: #fffaf4;
+  border: 1px solid #e4d7ca;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  place-items: center;
+}
+
+.admin-shell-dark .admin-approval-hero,
+.admin-shell-dark .admin-approval-kpi,
+.admin-shell-dark .admin-approval-section,
+.admin-shell-dark .admin-no-access-card {
+  background: #1f2329;
+  border-color: #3b414a;
+  color: #eef0f2;
+}
+
+.admin-shell-dark .admin-approval-hero h1,
+.admin-shell-dark .admin-approval-heading h2 {
+  color: #f0ddd0;
+}
+
+.admin-shell-dark .admin-approval-kpi strong {
+  color: #f3dfd2;
+}
+
+.admin-shell-dark .admin-user-card {
+  background: #272c33;
+  border-color: #444c56;
+}
+
+.admin-shell-dark .admin-user-main strong {
+  color: #f0f2f5;
+}
+
+.admin-shell-dark .admin-user-meta,
+.admin-shell-dark .admin-approval-hero p {
+  color: #aeb5bf;
+}
+
+@media (max-width: 800px) {
+  .admin-approval-kpis {
+    grid-template-columns: 1fr;
+  }
+  .admin-user-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .admin-user-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

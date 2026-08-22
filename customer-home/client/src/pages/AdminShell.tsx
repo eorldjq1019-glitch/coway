@@ -14,6 +14,7 @@ const items = [
   { href: "/admin/assets", label: "이미지 자산", icon: FileImage },
   { href: "/admin/tags", label: "태그 사전", icon: Tags },
   { href: "/admin/audit", label: "감사 로그", icon: ClipboardList },
+  { href: "/admin/approvals", label: "관리자 승인", icon: ShieldCheck },
   { href: "/admin/operations", label: "예약·태그 운영", icon: Timer },
   { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound },
   { href: "/admin/growth", label: "성장 운영", icon: Sparkles },

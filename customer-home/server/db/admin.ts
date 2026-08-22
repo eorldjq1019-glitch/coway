@@ -2,7 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 
-export type UserRole = "user" | "admin";
+export type UserRole = "pending" | "rejected" | "agent" | "manager" | "super_admin";
 export type User = {
   id: string; openId: string; name?: string | null; email?: string | null;
   loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date;
@@ -96,10 +96,15 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   const usersRef = firestore.collection("users");
   const snapshot = await usersRef.where("openId", "==", user.openId).limit(1).get();
   const now = new Date();
-  const role: UserRole = user.role ?? (user.openId === ENV.ownerOpenId ? "admin" : "user");
+  const isOwner = Boolean(ENV.ownerOpenId && user.openId === ENV.ownerOpenId);
 
   if (!snapshot.empty) {
     const doc = snapshot.docs[0];
+    const existing = doc.data() as { role?: UserRole };
+    const role: UserRole = isOwner
+      ? "super_admin"
+      : (user.role ?? existing.role ?? "pending");
+
     const updateData: Record<string, unknown> = {
       role,
       lastSignedIn: Timestamp.fromDate(user.lastSignedIn ?? now),
@@ -110,6 +115,9 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     if (user.loginMethod !== undefined) updateData.loginMethod = user.loginMethod ?? null;
     await doc.ref.update(updateData);
   } else {
+    const role: UserRole = isOwner
+      ? "super_admin"
+      : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
       openId: user.openId, name: user.name ?? null, email: user.email ?? null,
       loginMethod: user.loginMethod ?? null, role,
@@ -122,6 +130,20 @@ export async function getUserByOpenId(openId: string): Promise<User | undefined>
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
   if (snapshot.empty) return undefined;
   return fromFirestoreDoc<User>(snapshot.docs[0]);
+}
+
+export async function listUsers(): Promise<User[]> {
+  const snapshot = await firestore.collection("users").orderBy("createdAt", "desc").get();
+  return snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+}
+
+export async function updateUserRole(openId: string, role: UserRole): Promise<void> {
+  const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snapshot.empty) throw new Error("User not found");
+  await snapshot.docs[0].ref.update({
+    role,
+    updatedAt: Timestamp.fromDate(new Date()),
+  });
 }
 
 export async function createAuditLog(input: InsertAuditLog): Promise<void> {

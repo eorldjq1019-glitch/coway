@@ -17,6 +17,7 @@ const AdminEnterpriseCenter = lazy(() => import("./pages/AdminEnterpriseCenter")
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
 const AdminProductCatalog = lazy(() => import("./pages/AdminProductCatalog"));
+const AdminUserApproval = lazy(() => import("./pages/AdminUserApproval"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
@@ -43,6 +44,7 @@ function Router() {
         <Route path={"/admin/assets"} component={AdminDashboard} />
         <Route path={"/admin/audit"} component={AdminAuditLog} />
         <Route path={"/admin/tags"} component={AdminTagManager} />
+        <Route path={"/admin/approvals"} component={() => <AdminProtected><AdminUserApproval /></AdminProtected>} />
         <Route path={"/admin/operations"} component={() => <AdminProtected><AdminOperationsMonitor /></AdminProtected>} />
         <Route path={"/admin/enterprise"} component={() => <AdminProtected><AdminEnterpriseCenter /></AdminProtected>} />
         <Route path={"/admin/customers"} component={() => <AdminProtected><AdminCustomers /></AdminProtected>} />
