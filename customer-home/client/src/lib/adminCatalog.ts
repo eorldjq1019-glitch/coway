@@ -29,6 +29,7 @@ export type CatalogProduct = {
   size: string;
   visible: boolean;
   positions: CatalogPosition;
+  sortOrder?: number;
 };
 
 export type AdminCatalog = {
