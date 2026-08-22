@@ -44,7 +44,7 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       async headers() {
-        const firebaseToken = await firebaseAuth.currentUser?.getIdToken();
+        const firebaseToken = await firebaseAuth?.currentUser?.getIdToken();
         if (firebaseToken) return { Authorization: `Bearer ${firebaseToken}` };
         // Preview auto-login fallback: when the browser blocks iframe cookies
         // (Safari ITP / private browsing / WebView), the runtime mirrors the

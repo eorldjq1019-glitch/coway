@@ -1,6 +1,6 @@
 import { getAnalytics, isSupported as analyticsSupported } from "firebase/analytics";
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, type Auth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,7 +13,15 @@ const firebaseConfig = {
 };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const firebaseAuth = getAuth(firebaseApp);
+
+let auth: Auth | null = null;
+try {
+  auth = getAuth(firebaseApp);
+} catch {
+  // VITE_FIREBASE_* env vars not configured yet — public pages must still render.
+  // Admin login (the only firebaseAuth consumer) will fail until Firebase is set up.
+}
+export const firebaseAuth = auth as Auth;
 
 export async function initializeFirebaseAnalytics() {
   if (typeof window === "undefined" || !firebaseConfig.measurementId) return null;
