@@ -169,7 +169,9 @@ export function useAdminSceneEditorState() {
 
   const rollbackCatalog = () => {
     if (!publishedCatalogRef.current) return;
-    setCatalog(cloneCatalog(publishedCatalogRef.current));
+    const restored = cloneCatalog(publishedCatalogRef.current);
+    setCatalog(restored);
+    setDeletedProductIds((prev) => prev.filter((id) => !restored.products.some((p) => p.id === id)));
     recordWorkflow("rollback", publishedCatalogRef.current.version);
     setSaved(false);
   };
