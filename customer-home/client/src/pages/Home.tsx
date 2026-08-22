@@ -95,6 +95,24 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [nav.moveSpatially, nav.changeScene, focusProductId, dlg.roomSheetOpen]);
 
+  const wheelCooldownRef = useRef(false);
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (focusProductId || dlg.roomSheetOpen) return;
+      if (e.target instanceof Element && e.target.closest(".rental-panel, .room-sheet, button")) return;
+      if (wheelCooldownRef.current) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (Math.max(absX, absY) < 24) return;
+      wheelCooldownRef.current = true;
+      window.setTimeout(() => { wheelCooldownRef.current = false; }, 650);
+      if (absX >= absY) nav.moveSpatially(e.deltaX > 0 ? "right" : "left");
+      else nav.moveSpatially(e.deltaY > 0 ? "down" : "up");
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [nav.moveSpatially, focusProductId, dlg.roomSheetOpen]);
+
   const roomProducts = products.filter((p) => p.room === nav.currentScene.id);
   const summaryTabs = useMemo(() => (["all", "living", "kitchen", "bathroom", "bedroom"] as SummaryRoom[]).filter((r) => r === "all" || plan.selectedProducts.some((p) => p.room === r)), [plan.selectedProducts]);
   const summaryProducts = useMemo(() => plan.selectedProducts.filter((p) => dlg.summaryRoom === "all" || p.room === dlg.summaryRoom), [plan.selectedProducts, dlg.summaryRoom]);
