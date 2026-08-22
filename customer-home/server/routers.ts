@@ -4,7 +4,9 @@ import { randomBytes } from "crypto";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat.js";
 import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
-import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage } from "./db.js";
+import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage, listOperationsLeads, listStaffUsers, getOperationsLead, updateOperationsLead, addOperationsNote, createLeadSurvey, approveConsultationAsPartner, rejectConsultationAsPartner, listReferralCodes, createReferralCode, setReferralCodeEnabled, listReferralUsages, listContent, upsertContent, listCampaigns, getCampaign, upsertCampaign, ensureMessageTemplates, upsertMessageTemplate, listMessageQueue, updateMessageJobStatus, getPartnerAnalytics, getPartnerAdvancedAnalytics, listPartnerAppNotifications, markPartnerAppNotificationRead, getPartnerSiteSettings, updatePartnerSiteSettings } from "./db.js";
+import { leadUpdateSchema, referralCodeInputSchema } from "./db/partnerTypes.js";
+import { contentTypeSchema, contentInputSchema, campaignInputSchema } from "./db/partnerContentSchemas.js";
 import { storageGetSignedUrl, storagePut } from "./storage.js";
 import { generateImage } from "./_core/imageGeneration.js";
 import { assertRateLimit } from "./rateLimit.js";
@@ -12,6 +14,7 @@ import { getSessionCookieOptions } from "./_core/cookies.js";
 import { systemRouter } from "./_core/systemRouter.js";
 import { ENV } from "./_core/env.js";
 import { firebaseAdminProcedure, firebaseAuthedProcedure, publicProcedure, router, superAdminProcedure } from "./_core/trpc.js";
+import { messageTemplateInputSchema, updateMessageJobInputSchema, analyticsDaysInputSchema, partnerSiteSettingsInputSchema } from "./partnerSchemas.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -437,6 +440,114 @@ export const appRouter = router({
       });
       return { success: true };
     }),
+  }),
+  partnerAdmin: router({
+    leads: firebaseAdminProcedure.query(() => listOperationsLeads()),
+    staffUsers: firebaseAdminProcedure.query(() => listStaffUsers()),
+    leadDetail: firebaseAdminProcedure
+      .input(z.object({ id: z.string().min(1) }))
+      .query(({ input }) => getOperationsLead(input.id)),
+    updateLead: firebaseAdminProcedure
+      .input(leadUpdateSchema)
+      .mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
+    addLeadNote: firebaseAdminProcedure
+      .input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) }))
+      .mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
+    createSurvey: firebaseAdminProcedure
+      .input(z.object({ consultationId: z.string().min(1) }))
+      .mutation(({ input }) => createLeadSurvey(input.consultationId)),
+    approvePartner: superAdminProcedure
+      .input(z.object({ consultationId: z.string().min(1) }))
+      .mutation(({ input }) => approveConsultationAsPartner(input.consultationId)),
+    rejectPartner: superAdminProcedure
+      .input(z.object({ consultationId: z.string().min(1) }))
+      .mutation(async ({ input }) => {
+        await rejectConsultationAsPartner(input.consultationId);
+        return { success: true };
+      }),
+    referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
+    createReferralCode: superAdminProcedure
+      .input(referralCodeInputSchema)
+      .mutation(({ input }) => createReferralCode(input)),
+    setReferralCodeEnabled: superAdminProcedure
+      .input(z.object({ id: z.string().min(1), enabled: z.boolean() }))
+      .mutation(({ input }) => setReferralCodeEnabled(input.id, input.enabled)),
+    referralPerformance: firebaseAdminProcedure
+      .input(z.object({ code: z.string().optional() }))
+      .query(async ({ input }) => {
+        const [codes, usages] = await Promise.all([listReferralCodes(), listReferralUsages(input.code)]);
+        const usagesByCode = new Map<string, typeof usages>();
+        for (const u of usages) {
+          const list = usagesByCode.get(u.referralCode) ?? [];
+          list.push(u);
+          usagesByCode.set(u.referralCode, list);
+        }
+        const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;
+        const codeLookup = new Map(codes.map((c) => [c.code, c]));
+        const allKeys = Array.from(
+          new Set([...targetCodes.map((c) => c.code), ...(input.code ? [input.code] : Array.from(usagesByCode.keys()))])
+        );
+        return allKeys
+          .map((codeKey) => {
+            const meta = codeLookup.get(codeKey);
+            const itemUsages = usagesByCode.get(codeKey) ?? [];
+            const totalMonthly = itemUsages.reduce((sum, u) => sum + (Number(u.monthlyTotal) || 0), 0);
+            return {
+              code: codeKey,
+              label: meta?.label ?? codeKey,
+              ownerName: meta?.ownerName ?? null,
+              enabled: meta?.enabled ?? true,
+              usageCount: itemUsages.length,
+              totalMonthly,
+              recentUsages: itemUsages.slice(0, 5),
+              createdAt: meta?.createdAt ?? null,
+            };
+          })
+          .sort((a, b) => b.usageCount - a.usageCount || b.totalMonthly - a.totalMonthly);
+      }),
+    templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
+    upsertTemplate: firebaseAdminProcedure
+      .input(messageTemplateInputSchema)
+      .mutation(({ input }) => upsertMessageTemplate(input)),
+    messageQueue: firebaseAdminProcedure.query(() => listMessageQueue()),
+    updateMessageJob: firebaseAdminProcedure
+      .input(updateMessageJobInputSchema)
+      .mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
+    analytics: firebaseAdminProcedure
+      .input(analyticsDaysInputSchema)
+      .query(({ input }) =>
+        getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))
+      ),
+    advancedAnalytics: firebaseAdminProcedure.query(() => getPartnerAdvancedAnalytics()),
+    notifications: firebaseAdminProcedure.query(({ ctx }) => {
+      const role = ctx.user?.role === "super_admin" ? "admin" : (ctx.user?.role ?? "agent");
+      return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
+    }),
+    readNotification: firebaseAdminProcedure
+      .input(z.object({ id: z.string().min(1) }))
+      .mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
+    settings: firebaseAdminProcedure.query(() => getPartnerSiteSettings()),
+    updateSettings: firebaseAdminProcedure
+      .input(partnerSiteSettingsInputSchema)
+      .mutation(({ input }) => updatePartnerSiteSettings(input)),
+    content: firebaseAdminProcedure
+      .input(
+        z.object({
+          type: contentTypeSchema.optional(),
+          locale: z.string().min(2).max(8).default("ko"),
+        })
+      )
+      .query(({ input }) => listContent(input.type, input.locale)),
+    upsertContent: firebaseAdminProcedure
+      .input(contentInputSchema)
+      .mutation(({ input }) => upsertContent(input)),
+    campaigns: firebaseAdminProcedure.query(() => listCampaigns()),
+    getCampaign: publicProcedure
+      .input(z.object({ slug: z.string().min(1) }))
+      .query(({ input }) => getCampaign(input.slug)),
+    upsertCampaign: firebaseAdminProcedure
+      .input(campaignInputSchema)
+      .mutation(({ input }) => upsertCampaign(input)),
   }),
 });
 

@@ -1,0 +1,46 @@
+export const statuses = {
+  new: "신규",
+  contacted: "연락 완료",
+  qualified: "상담 진행",
+  closed: "완료",
+  archived: "보관",
+} as const;
+
+export const priorities = {
+  low: "낮음",
+  normal: "보통",
+  high: "높음",
+  urgent: "긴급",
+} as const;
+
+export type LeadFilterInput = {
+  name: string;
+  phone: string;
+  status: string;
+  priority: string;
+  assigneeName?: string | null;
+  referralCode?: string | null;
+};
+
+export function filterLeads<T extends LeadFilterInput>(
+  leads: T[],
+  query: string,
+  status: string,
+  priority: string
+): T[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return leads.filter((lead) => {
+    const matchesQuery =
+      !normalizedQuery ||
+      [lead.name, lead.phone, lead.assigneeName, lead.referralCode]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery);
+    return (
+      matchesQuery &&
+      (status === "all" || lead.status === status) &&
+      (priority === "all" || lead.priority === priority)
+    );
+  });
+}

@@ -18,6 +18,13 @@ const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
 const AdminProductCatalog = lazy(() => import("./pages/AdminProductCatalog"));
 const AdminUserApproval = lazy(() => import("./pages/AdminUserApproval"));
+const AdminPartnerLeads = lazy(() => import("./pages/AdminPartnerLeads"));
+const AdminReferralPerformance = lazy(() => import("./pages/AdminReferralPerformance"));
+const AdminPartnerContent = lazy(() => import("./pages/AdminPartnerContent"));
+const AdminPartnerCampaigns = lazy(() => import("./pages/AdminPartnerCampaigns"));
+const AdminPartnerMessages = lazy(() => import("./pages/AdminPartnerMessages"));
+const AdminPartnerAnalytics = lazy(() => import("./pages/AdminPartnerAnalytics"));
+const AdminPartnerSiteSettings = lazy(() => import("./pages/AdminPartnerSiteSettings"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
@@ -49,6 +56,13 @@ function Router() {
         <Route path={"/admin/enterprise"} component={() => <AdminProtected><AdminEnterpriseCenter /></AdminProtected>} />
         <Route path={"/admin/customers"} component={() => <AdminProtected><AdminCustomers /></AdminProtected>} />
         <Route path={"/admin/growth"} component={() => <AdminProtected><AdminGrowthStudio /></AdminProtected>} />
+        <Route path={"/admin/partner-leads"} component={() => <AdminProtected><AdminPartnerLeads /></AdminProtected>} />
+        <Route path={"/admin/partner-referrals"} component={() => <AdminProtected><AdminReferralPerformance /></AdminProtected>} />
+        <Route path={"/admin/partner-content"} component={() => <AdminProtected><AdminPartnerContent /></AdminProtected>} />
+        <Route path={"/admin/partner-campaigns"} component={() => <AdminProtected><AdminPartnerCampaigns /></AdminProtected>} />
+        <Route path={"/admin/partner-messages"} component={() => <AdminProtected><AdminPartnerMessages /></AdminProtected>} />
+        <Route path={"/admin/partner-analytics"} component={() => <AdminProtected><AdminPartnerAnalytics /></AdminProtected>} />
+        <Route path={"/admin/partner-settings"} component={() => <AdminProtected><AdminPartnerSiteSettings /></AdminProtected>} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
