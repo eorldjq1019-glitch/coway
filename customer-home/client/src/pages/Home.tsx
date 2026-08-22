@@ -192,8 +192,32 @@ export default function Home() {
           const dx = ref.lastX - ref.startX;
           const dy = ref.lastY - ref.startY;
           const SWIPE_THRESHOLD = 70;
-          if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= SWIPE_THRESHOLD) nav.moveSpatially(dx < 0 ? "right" : "left");
-          else if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) >= SWIPE_THRESHOLD) nav.moveSpatially(dy < 0 ? "down" : "up");
+          const OVERSHOOT_THRESHOLD = 40;
+          const limits = nav.scenePanLimits;
+          const rawX = ref.originX + dx;
+          const rawY = ref.originY + dy;
+
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            if (limits.x <= 0) {
+              if (Math.abs(dx) >= SWIPE_THRESHOLD) nav.moveSpatially(dx < 0 ? "right" : "left");
+            } else {
+              if (dx < 0 && rawX <= -limits.x - OVERSHOOT_THRESHOLD && Math.abs(nav.scenePan.x) >= limits.x - 2) {
+                nav.moveSpatially("right");
+              } else if (dx > 0 && rawX >= limits.x + OVERSHOOT_THRESHOLD && Math.abs(nav.scenePan.x) >= limits.x - 2) {
+                nav.moveSpatially("left");
+              }
+            }
+          } else {
+            if (limits.y <= 0) {
+              if (Math.abs(dy) >= SWIPE_THRESHOLD) nav.moveSpatially(dy < 0 ? "down" : "up");
+            } else {
+              if (dy < 0 && rawY <= -limits.y - OVERSHOOT_THRESHOLD && Math.abs(nav.scenePan.y) >= limits.y - 2) {
+                nav.moveSpatially("down");
+              } else if (dy > 0 && rawY >= limits.y + OVERSHOOT_THRESHOLD && Math.abs(nav.scenePan.y) >= limits.y - 2) {
+                nav.moveSpatially("up");
+              }
+            }
+          }
         }}
         onToggleProduct={toggleProduct}
         onFocusProduct={setFocusProductId}
