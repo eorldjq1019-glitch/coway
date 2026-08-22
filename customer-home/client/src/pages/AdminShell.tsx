@@ -1,4 +1,4 @@
-import { Bell, Boxes, ClipboardList, FileImage, KeyRound, LayoutDashboard, LogOut, Search, Settings2, ShieldCheck, Sparkles, Tags, UserRound } from "lucide-react";
+import { Bell, Boxes, ClipboardList, FileImage, KeyRound, LayoutDashboard, LogOut, Package, Search, Settings2, ShieldCheck, Sparkles, Tags, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Moon, Sun, Timer } from "lucide-react";
 import { useLocation } from "wouter";
@@ -9,6 +9,7 @@ import "./AdminShell.css";
 
 const items = [
   { href: "/admin", label: "운영 대시보드", icon: LayoutDashboard },
+  { href: "/admin/products", label: "제품 관리", icon: Package },
   { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes },
   { href: "/admin/assets", label: "이미지 자산", icon: FileImage },
   { href: "/admin/tags", label: "태그 사전", icon: Tags },
