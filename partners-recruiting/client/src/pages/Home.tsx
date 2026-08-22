@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUp, ChevronRight, MessageCircle, Search, Share2, X } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
+import { HomeHeroSwiper } from "@/components/HomeHeroSwiper";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -13,9 +14,33 @@ const faqs = [
 ];
 
 const activityScenarios = [
-  { cls: "card-a", pre: "평소 제품을 추천하는 일이 많다면", title: "필요한 정보를 더 쉽게 전달할 수 있어요.", story: "관심 있는 지인에게 제품 정보를 공유하고, 궁금한 내용은 상담 전담자와 함께 확인할 수 있습니다.", tag: "제품 정보 공유" },
-  { cls: "card-b", pre: "나만의 시간에 가볍게 시작하고 싶다면", title: "교육과 활동 도구를 순서대로 준비해 보세요.", story: "온라인 교육과 전용 도구를 통해 활동 방식과 기본 절차를 차근차근 익힐 수 있습니다.", tag: "교육·활동 도구" },
-  { cls: "card-c", pre: "상담 과정이 낯설게 느껴진다면", title: "운영팀의 안내에 따라 한 단계씩 진행해요.", story: "상담 신청부터 다음 준비 단계까지 현재 상태와 필요한 행동을 고객 포털에서 확인할 수 있습니다.", tag: "상태 확인·후속 안내" },
+  {
+    cls: "card-a",
+    pre: "평소 제품을 추천하는 일이 많다면",
+    title: "필요한 정보를 더 쉽게 전달할 수 있어요.",
+    story: "관심 있는 지인에게 제품 정보를 공유하고, 궁금한 내용은 상담 전담자와 함께 확인할 수 있습니다.",
+    tag: "제품 정보 공유",
+    image: "/manus-storage/coway-merit-income_db7096b6.jpg",
+    alt: "제품 정보를 공유하며 소통하는 모습",
+  },
+  {
+    cls: "card-b",
+    pre: "나만의 시간에 가볍게 시작하고 싶다면",
+    title: "교육과 활동 도구를 순서대로 준비해 보세요.",
+    story: "온라인 교육과 전용 도구를 통해 활동 방식과 기본 절차를 차근차근 익힐 수 있습니다.",
+    tag: "교육·활동 도구",
+    image: "/manus-storage/coway-merit-flexible-time_10ecbb24.jpg",
+    alt: "원하는 시간에 자유롭게 활동하는 모습",
+  },
+  {
+    cls: "card-c",
+    pre: "상담 과정이 낯설게 느껴진다면",
+    title: "운영팀의 안내에 따라 한 단계씩 진행해요.",
+    story: "상담 신청부터 다음 준비 단계까지 현재 상태와 필요한 행동을 고객 포털에서 확인할 수 있습니다.",
+    tag: "상태 확인·후속 안내",
+    image: "/manus-storage/coway-merit-support_1adb263d.jpg",
+    alt: "전담 매니저의 후속 지원을 받는 모습",
+  },
 ];
 
 const faqKeywords = ["지원 자격", "교육", "보험", "수수료"];
@@ -55,7 +80,7 @@ export default function Home() {
       <main id="top">
         <section id="about" className="intro">
           <div className="section-pad"><p className="eyeline">직장이 있어도 OK!</p><h1 className="section-title">코웨이 파트너스란?</h1></div>
-          <div className="intro-art"><img src="/manus-storage/coway-marquee_96e07e46.svg" alt="코웨이 제품 카테고리를 상징하는 그래픽" decoding="async" fetchPriority="high" /></div>
+          <HomeHeroSwiper />
           <div className="intro-copy"><p className="lead-copy">코웨이의 새로운 세일즈 플랫폼!</p><p className="body-copy">코웨이 제품 구매 또는 판매로 수익 창출을 할 수 있어요. 언제 어디서나 희망하는 주변 지인에게 추천 제품 링크를 보내고 상담하여 부수입을 만들어 보세요!</p></div>
         </section>
 
@@ -72,7 +97,28 @@ export default function Home() {
         <section className="career-section section-pad">
           <p className="eyeline">처음부터 혼자 고민하지 않도록</p><h2 className="section-title">내게 맞는<br />활동 시작 방식</h2>
           <div className="career-track" aria-label="코웨이 파트너스 활동 시나리오">
-            {activityScenarios.map((scenario) => <article key={scenario.tag} className={`career-card ${scenario.cls}`}><p className="career-pre">{scenario.pre}</p><h3 className="career-amount">{scenario.title}</h3><p className="career-story">{scenario.story}</p><div className="career-bottom"><p className="career-job">{scenario.tag}</p><p className="career-name">상담 신청 후 현재 단계에 맞는 안내를 받아보세요.</p></div></article>)}
+            {activityScenarios.map((scenario) => (
+              <article key={scenario.tag} className={`career-card ${scenario.cls}`}>
+                <div className="career-card-img-wrap">
+                  <img
+                    src={scenario.image}
+                    alt={scenario.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="career-card-img"
+                  />
+                </div>
+                <div className="career-card-body">
+                  <p className="career-pre">{scenario.pre}</p>
+                  <h3 className="career-amount">{scenario.title}</h3>
+                  <p className="career-story">{scenario.story}</p>
+                  <div className="career-bottom">
+                    <p className="career-job">{scenario.tag}</p>
+                    <p className="career-name">상담 신청 후 현재 단계에 맞는 안내를 받아보세요.</p>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 

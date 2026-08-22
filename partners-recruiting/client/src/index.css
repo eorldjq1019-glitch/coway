@@ -37,9 +37,22 @@
 .eyeline { margin: 0; color: #111; font-size: 14px; font-weight: 700; line-height: 1.65; letter-spacing: -1px; }
 .section-title { margin: 11px 0 0; color: #111; font-size: clamp(32px, 7vw, 46px); font-weight: 800; line-height: 1.14; letter-spacing: -3px; }
 .intro { position: relative; overflow: hidden; padding-top: 112px; }
-.intro-art { position: relative; height: 250px; margin-top: 45px; overflow: hidden; }
-.intro-art::before { content: ""; position: absolute; top: 45px; left: -13%; height: 120px; width: 126%; background: #68c8ef; border-radius: 100px; opacity: .95; }
-.intro-art img { position: relative; z-index: 1; width: 160%; max-width: none; height: 210px; object-fit: cover; object-position: left center; transform: translateX(-7%); }
+.hero-swiper-wrap { position: relative; margin-top: 36px; padding: 0 34px; }
+.hero-swiper-viewport { overflow: hidden; border-radius: 20px; box-shadow: 0 12px 32px rgba(38,169,224,.15); cursor: grab; }
+.hero-swiper-viewport:active { cursor: grabbing; }
+.hero-swiper-container { display: flex; touch-action: pan-y; }
+.hero-swiper-slide { flex: 0 0 100%; min-width: 0; position: relative; }
+.hero-slide-card { position: relative; height: 320px; width: 100%; border-radius: 20px; overflow: hidden; background: #26a9e0; }
+.hero-slide-card::before { content: ""; position: absolute; top: 18px; left: -8%; width: 116%; height: 75px; background: #68c8ef; border-radius: 80px; opacity: .4; z-index: 0; pointer-events: none; }
+.hero-slide-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.hero-slide-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,30,45,.08) 0%, rgba(10,30,45,.42) 48%, rgba(8,24,36,.90) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 24px 22px; color: #fff; z-index: 1; }
+.hero-slide-eyebrow { display: inline-block; width: fit-content; background: rgba(38,169,224,.95); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; margin-bottom: 8px; letter-spacing: -0.5px; }
+.hero-slide-title { margin: 0; color: #ffffff; font-size: 20px; font-weight: 800; line-height: 1.32; letter-spacing: -1.2px; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.hero-slide-stat { margin: 8px 0 0; color: #d7f1fc; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: -0.6px; word-break: keep-all; }
+.hero-swiper-pagination { position: absolute; right: 48px; bottom: 14px; z-index: 5; background: rgba(0,0,0,.62); backdrop-filter: blur(4px); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 14px; display: inline-flex; align-items: center; gap: 4px; pointer-events: none; }
+.hero-page-current { color: #4ed1ff; font-weight: 800; }
+.hero-page-divider { color: rgba(255,255,255,.45); font-size: 9px; }
+.hero-page-total { color: rgba(255,255,255,.8); }
 .intro-copy { padding: 10px 34px 0; }
 .lead-copy { margin: 58px 0 0; font-size: 21px; font-weight: 800; line-height: 1.45; letter-spacing: -1.7px; }
 .body-copy { margin: 20px 0 0; color: #333; font-size: 14px; font-weight: 500; line-height: 1.85; letter-spacing: -1px; }
@@ -59,19 +72,23 @@
 .career-section { padding-top: 136px; }
 .career-track { display: flex; gap: 14px; overflow-x: auto; margin: 49px -34px 0; padding: 0 34px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .career-track::-webkit-scrollbar { display: none; }
-.career-card { position: relative; flex: 0 0 min(390px, 84vw); min-height: 430px; overflow: hidden; border-radius: 16px; padding: 31px 28px; scroll-snap-align: start; }
+.career-card { position: relative; flex: 0 0 min(390px, 84vw); min-height: 470px; overflow: hidden; border-radius: 20px; padding: 0; display: flex; flex-direction: column; scroll-snap-align: start; box-shadow: 0 10px 28px rgba(0,0,0,.04); }
 .career-card.card-a { background: #dcf3fb; }
 .career-card.card-b { background: #f4efe9; }
 .career-card.card-c { background: #e9edf9; }
-.career-card::after { content: ""; position: absolute; right: -40px; bottom: -54px; width: 230px; height: 230px; border: 45px solid rgba(255,255,255,.45); border-radius: 50%; }
-.career-pre { position: relative; z-index: 1; margin: 0; color: #111; font-size: 15px; font-weight: 700; letter-spacing: -1px; }
-.career-amount { position: relative; z-index: 1; margin: 5px 0 0; color: #111; font-size: 26px; font-weight: 800; line-height: 1.32; letter-spacing: -2px; }
+.career-card-img-wrap { position: relative; height: 180px; width: 100%; overflow: hidden; border-radius: 20px 20px 0 0; z-index: 1; }
+.career-card-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform .4s ease; }
+.career-card:hover .career-card-img { transform: scale(1.03); }
+.career-card-body { position: relative; z-index: 2; padding: 26px 26px 30px; flex: 1; display: flex; flex-direction: column; }
+.career-card::after { content: ""; position: absolute; right: -40px; bottom: -54px; width: 230px; height: 230px; border: 45px solid rgba(255,255,255,.45); border-radius: 50%; z-index: 0; pointer-events: none; }
+.career-pre { position: relative; z-index: 1; margin: 0; color: #111; font-size: 14px; font-weight: 700; letter-spacing: -0.8px; }
+.career-amount { position: relative; z-index: 1; margin: 6px 0 0; color: #111; font-size: 22px; font-weight: 800; line-height: 1.32; letter-spacing: -1.5px; }
 .career-amount strong { color: #1baae3; }
-.career-story { position: relative; z-index: 1; margin: 28px 0 0; color: #333; font-size: 12px; font-weight: 500; line-height: 1.75; letter-spacing: -0.75px; }
+.career-story { position: relative; z-index: 1; margin: 18px 0 0; color: #444; font-size: 13px; font-weight: 500; line-height: 1.75; letter-spacing: -0.6px; }
 .career-story em { color: #178fc6; font-style: normal; font-weight: 800; }
-.career-bottom { position: absolute; z-index: 1; right: 28px; bottom: 31px; left: 28px; }
-.career-job { margin: 0; color: #159ed6; font-size: 14px; font-weight: 800; }
-.career-name { margin: 6px 0 0; color: #333; font-size: 11px; line-height: 1.55; letter-spacing: -0.7px; }
+.career-bottom { position: relative; z-index: 1; margin-top: auto; padding-top: 24px; }
+.career-job { margin: 0; color: #159ed6; font-size: 13px; font-weight: 800; }
+.career-name { margin: 5px 0 0; color: #555; font-size: 11px; line-height: 1.5; letter-spacing: -0.5px; }
 .faq-section { padding-top: 140px; padding-bottom: 124px; }
 .faq-list { margin-top: 47px; border-top: 1px solid #1d1d1d; }
 .faq-item { border-bottom: 1px solid #e2e2e2; }
@@ -81,7 +98,7 @@
 .faq-keywords button { border: 1px solid #d4e7ef; border-radius: 30px; background: #fff; padding: 7px 10px; color: #61727b; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: -0.7px; transition: border-color .18s ease, color .18s ease, background .18s ease; }
 .faq-keywords button:hover { border-color: #28a9df; background: #effaff; color: #188fc2; }
 .faq-search-wrap:focus-within { border-color: #28a9df; background: #fff; box-shadow: 0 0 0 4px rgba(40,169,223,.10); }
-.faq-search-wrap input { width: 100%; border: 0; outline: 0; background: transparent; color: #202020; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: -0.8px; }
+.faq-search-wrap input { width: 100%; border: 0; outline: 0; background: transparent; color: #202020; font: inherit; font-size: 16px; font-weight: 500; letter-spacing: -0.8px; }
 .faq-search-wrap input::placeholder { color: #95a2a9; }
 .faq-clear { display: grid; width: 25px; height: 25px; place-items: center; border: 0; border-radius: 50%; background: #e7f4f9; padding: 0; color: #3699c2; }
 .faq-clear:active { transform: scale(.92); }
@@ -118,7 +135,7 @@
 .consult-form > label { display: block; margin-top: 19px; }
 .consult-form > label:first-child { margin-top: 0; }
 .consult-form > label > span { display: block; margin-bottom: 8px; color: #26363c; font-size: 13px; font-weight: 800; }
-.consult-form input, .consult-form select { width: 100%; border: 1px solid #d8e6eb; border-radius: 8px; outline: 0; background: #fbfdfe; padding: 13px; color: #222; font: inherit; font-size: 14px; transition: border-color .2s ease, box-shadow .2s ease; }
+.consult-form input, .consult-form select { width: 100%; border: 1px solid #d8e6eb; border-radius: 8px; outline: 0; background: #fbfdfe; padding: 13px; color: #222; font: inherit; font-size: 16px; transition: border-color .2s ease, box-shadow .2s ease; }
 .consult-form input:focus, .consult-form select:focus { border-color: #2aa9df; box-shadow: 0 0 0 3px rgba(42,169,223,.11); }
 .consult-form input[aria-invalid="true"], .consult-form select[aria-invalid="true"] { border-color: #de7054; background: #fffaf9; box-shadow: 0 0 0 3px rgba(222,112,84,.10); }.field-error { display: block; margin-top: 6px; color: #c7573c; font-size: 11px; font-weight: 700; line-height: 1.45; }.apply-draft-note { margin: 14px 0 -6px; color: #87989e; font-size: 10px; line-height: 1.55; }
 .referral-note { display: flex; align-items: center; gap: 7px; margin-top: 18px; border-radius: 8px; background: #effaff; padding: 11px; color: #287b9f; font-size: 12px; }
@@ -185,11 +202,20 @@
   .coway-tabs { height: 48px; }
   .section-pad, .intro-copy { padding-right: 24px; padding-left: 24px; }
   .intro { padding-top: 82px; }
-  .intro-art { height: 220px; margin-top: 35px; }
+  .hero-swiper-wrap { padding: 0 20px; margin-top: 26px; }
+  .hero-slide-card { height: 280px; border-radius: 16px; }
+  .hero-slide-overlay { padding: 18px 16px; }
+  .hero-slide-title { font-size: 18px; }
+  .hero-slide-stat { font-size: 11px; }
+  .hero-swiper-pagination { right: 32px; bottom: 10px; }
   .lead-copy { margin-top: 43px; font-size: 19px; }
   .square-section { padding-top: 108px; }
   .career-section { padding-top: 98px; }
   .career-track { margin-right: -24px; margin-left: -24px; padding-right: 24px; padding-left: 24px; }
+  .career-card { flex: 0 0 min(320px, 86vw); min-height: 440px; border-radius: 16px; }
+  .career-card-img-wrap { height: 155px; border-radius: 16px 16px 0 0; }
+  .career-card-body { padding: 20px 20px 24px; }
+  .career-amount { font-size: 20px; }
   .faq-section { padding-top: 102px; padding-bottom: 96px; }
   .faq-search-wrap { margin-top: 25px; }
   .coway-link-banner { min-height: 290px; padding: 45px 24px; }
