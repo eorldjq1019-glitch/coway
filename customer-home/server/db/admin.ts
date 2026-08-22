@@ -1,6 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { ENV } from "../_core/env";
-import { firestore } from "../_core/firestore";
+import { ENV } from "../_core/env.js";
+import { firestore } from "../_core/firestore.js";
 
 export type UserRole = "user" | "admin";
 export type User = {

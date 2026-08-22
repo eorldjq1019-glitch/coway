@@ -1,4 +1,4 @@
-import type { SharedRentalPlan } from "./db";
+import type { SharedRentalPlan } from "./db.js";
 
 const productNames: Record<string, string> = {
   "air-purifier": "공기청정기",

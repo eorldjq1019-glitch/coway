@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore";
+import { firestore } from "../_core/firestore.js";
 export type ConsultationLeadStage = "new" | "qualified" | "consulting" | "quote_sent" | "installation_review" | "won" | "lost" | "on_hold";
 export type ConsultationStatus = "new" | "contacted" | "scheduled" | "completed" | "cancelled";
 export type ConsultationPriority = "low" | "normal" | "high" | "urgent";

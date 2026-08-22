@@ -1,6 +1,6 @@
 ﻿import { asc, eq, sql } from "drizzle-orm";
-import { consultations, messageJobs, messageTemplates, consultationEvents } from "../drizzle/schema";
-import { getDb } from "./db";
+import { consultations, messageJobs, messageTemplates, consultationEvents } from "../drizzle/schema.js";
+import { getDb } from "./db.js";
 
 export const defaultTemplates = [
   { templateKey: "thank_you", name: "접수 감사 안내", channel: "sms" as const, body: "[코웨이 파트너스] {{name}}님, 상담 신청이 접수되었습니다. 희망하신 {{time}}에 안내드리겠습니다." },

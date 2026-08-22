@@ -8,11 +8,11 @@ import {
   messageJobs,
   onboardingProgress,
   users,
-} from "../drizzle/schema";
-import { getDb } from "./db";
+} from "../drizzle/schema.js";
+import { getDb } from "./db.js";
 
-export * from "./analytics";
-export * from "./templates";
+export * from "./analytics.js";
+export * from "./templates.js";
 
 export const leadStatuses = ["new", "contacted", "qualified", "closed", "archived"] as const;
 export const leadPriorities = ["low", "normal", "high", "urgent"] as const;

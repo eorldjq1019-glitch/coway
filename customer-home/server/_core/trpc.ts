@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
-import type { TrpcContext } from "./context";
-import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken";
+import type { TrpcContext } from "./context.js";
+import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "@shared/const";
 
 const t = initTRPC.context<TrpcContext>().create({

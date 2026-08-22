@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore";
+import { firestore } from "../_core/firestore.js";
 import type {
   CatalogTag,
   InsertCatalogTag,
@@ -7,7 +7,7 @@ import type {
   InsertSceneProductOrder,
   MediaAsset,
   SceneProductOrder,
-} from "./catalogTypes";
+} from "./catalogTypes.js";
 
 function toDate(val: unknown): Date {
   if (!val) return new Date();

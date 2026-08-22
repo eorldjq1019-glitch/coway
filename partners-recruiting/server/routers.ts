@@ -1,6 +1,6 @@
 import { COOKIE_NAME } from "@shared/const";
 import { z } from "zod";
-import { createConsultation, createReferralCode, getAnalytics, getConsultationCompletion, getSetting, listReferralCodes, recordTrackingEvent, setReferralCodeEnabled, upsertSetting } from "./db";
+import { createConsultation, createReferralCode, getAnalytics, getConsultationCompletion, getSetting, listReferralCodes, recordTrackingEvent, setReferralCodeEnabled, upsertSetting } from "./db.js";
 import {
   addOperationsNote,
   createAppNotification,
@@ -31,10 +31,10 @@ import {
   upsertMessageTemplate,
   updateMessageJobStatus,
   updateOperationsLead,
-} from "./operations";
-import { getSessionCookieOptions } from "./_core/cookies";
-import { systemRouter } from "./_core/systemRouter";
-import { adminProcedure, publicProcedure, router, staffProcedure } from "./_core/trpc";
+} from "./operations.js";
+import { getSessionCookieOptions } from "./_core/cookies.js";
+import { systemRouter } from "./_core/systemRouter.js";
+import { adminProcedure, publicProcedure, router, staffProcedure } from "./_core/trpc.js";
 import {
   campaignInputSchema,
   consultationInputSchema,
@@ -45,7 +45,7 @@ import {
   messageTemplateInputSchema,
   referralCodeInputSchema,
   trackingEventSchema,
-} from "./partnersSchemas";
+} from "./partnersSchemas.js";
 
 const messageJobStatusSchema = z.enum(["draft", "scheduled", "ready", "sent", "failed", "cancelled"]);
 

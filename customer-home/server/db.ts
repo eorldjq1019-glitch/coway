@@ -1,6 +1,6 @@
-export * from "./db/catalog";
-export * from "./db/crm";
-export * from "./db/admin";
-export * from "./db/business";
+export * from "./db/catalog.js";
+export * from "./db/crm.js";
+export * from "./db/admin.js";
+export * from "./db/business.js";
 
 

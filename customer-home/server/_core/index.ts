@@ -4,17 +4,17 @@ import { createServer } from "http";
 import net from "net";
 import crypto from "crypto";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
-import { registerStorageProxy } from "./storageProxy";
-import { appRouter } from "../routers";
-import { createContext } from "./context";
-import { validateCoreEnv } from "./env";
-import { serveStatic, setupVite } from "./vite";
-import { sdk } from "./sdk";
-import { deleteHeartbeatJob } from "./heartbeat";
+import { registerOAuthRoutes } from "./oauth.js";
+import { registerStorageProxy } from "./storageProxy.js";
+import { appRouter } from "../routers.js";
+import { createContext } from "./context.js";
+import { validateCoreEnv } from "./env.js";
+import { serveStatic, setupVite } from "./vite.js";
+import { sdk } from "./sdk.js";
+import { deleteHeartbeatJob } from "./heartbeat.js";
 import { parse as parseCookie } from "cookie";
-import { COOKIE_NAME } from "../../shared/const";
-import { createAuditLog, getScheduledPublicationByTaskUid, updateScheduledPublicationStatus, upsertSceneProductOrders } from "../db";
+import { COOKIE_NAME } from "../../shared/const.js";
+import { createAuditLog, getScheduledPublicationByTaskUid, updateScheduledPublicationStatus, upsertSceneProductOrders } from "../db.js";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {

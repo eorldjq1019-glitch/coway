@@ -1,8 +1,8 @@
 import { count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { consultationEvents, consultations, InsertUser, referralCodes, siteSettings, trackingEvents, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import { consultationEvents, consultations, InsertUser, referralCodes, siteSettings, trackingEvents, users } from "../drizzle/schema.js";
+import { ENV } from './_core/env.js';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 

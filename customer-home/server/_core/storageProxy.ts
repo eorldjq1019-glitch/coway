@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import fs from "fs";
 import path from "path";
-import { ENV } from "./env";
+import { ENV } from "./env.js";
 
 export function registerStorageProxy(app: Express) {
   app.get("/manus-storage/*", async (req: Request, res: Response, next: NextFunction) => {

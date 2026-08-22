@@ -1,10 +1,10 @@
 import { FieldValue, QuerySnapshot, Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore";
-import type { DbCatalogProduct, InsertProduct } from "./catalogTypes";
+import { firestore } from "../_core/firestore.js";
+import type { DbCatalogProduct, InsertProduct } from "./catalogTypes.js";
 
-export * from "./catalogTypes";
-export * from "./catalogStats";
-export * from "./catalogMediaAndTags";
+export * from "./catalogTypes.js";
+export * from "./catalogStats.js";
+export * from "./catalogMediaAndTags.js";
 
 function buildCatalogMaps(planSnap: QuerySnapshot, posSnap: QuerySnapshot) {
   const plansByProduct = new Map<string, Record<string, number>>();

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { upsertProductCatalogItem } from "./db";
+import { upsertProductCatalogItem } from "./db.js";
 
 export const INITIAL_PRODUCTS = [
   {

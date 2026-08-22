@@ -5,8 +5,8 @@ import {
   consultations,
   contentItems,
   trackingEvents,
-} from "../drizzle/schema";
-import { getDb } from "./db";
+} from "../drizzle/schema.js";
+import { getDb } from "./db.js";
 
 export const contentTypes = ["education", "resource", "notice", "event", "region", "product", "comparison"] as const;
 export type ContentType = (typeof contentTypes)[number];

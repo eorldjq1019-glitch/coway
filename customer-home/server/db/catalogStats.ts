@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore";
+import { firestore } from "../_core/firestore.js";
 
 export async function createMarkerClick(input: {
   productId: string;
