@@ -1,52 +1,28 @@
-import { COOKIE_NAME } from "../shared/const.js";
 import { z } from "zod";
 import {
-  addOperationsNote,
   createAppNotification,
   createConsultation,
-  createLeadSurvey,
   getCampaign,
   getConsultationCompletion,
   getCustomerPortal,
   getLeadSurvey,
-  getOperationsLead,
   getSetting,
-  listAppNotifications,
   listContent,
-  listMessageQueue,
-  listOperationsLeads,
-  listStaffUsers,
-  markAppNotificationRead,
   queueLeadAutomations,
   recordTrackingEvent,
   submitLeadSurvey,
   toggleOnboardingTask,
-  updateMessageJobStatus,
-  updateOperationsLead,
 } from "./db.js";
-import { getSessionCookieOptions } from "./_core/cookies.js";
 import { systemRouter } from "./_core/systemRouter.js";
-import { publicProcedure, router, staffProcedure } from "./_core/trpc.js";
+import { publicProcedure, router } from "./_core/trpc.js";
 import {
   consultationInputSchema,
   contentTypeSchema,
-  leadUpdateSchema,
   trackingEventSchema,
 } from "./partnersSchemas.js";
-import { adminRouter } from "./routersAdmin.js";
-
-const messageJobStatusSchema = z.enum(["draft", "scheduled", "ready", "sent", "failed", "cancelled"]);
 
 export const appRouter = router({
   system: systemRouter,
-  auth: router({
-    me: publicProcedure.query((opts) => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return { success: true } as const;
-    }),
-  }),
   public: router({
     config: publicProcedure.query(async () => {
       const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg] = await Promise.all([
@@ -90,21 +66,7 @@ export const appRouter = router({
       return { success: true };
     }),
   }),
-  staff: router({
-    users: staffProcedure.query(() => listStaffUsers()),
-    leads: staffProcedure.query(() => listOperationsLeads()),
-    lead: staffProcedure.input(z.object({ id: z.string().min(1) })).query(({ input }) => getOperationsLead(input.id)),
-    updateLead: staffProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user.id)),
-    addNote: staffProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().trim().min(2).max(4000) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user.id, input.body)),
-    queueLeadAutomations: staffProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => queueLeadAutomations(input.consultationId)),
-    messageQueue: staffProcedure.query(() => listMessageQueue()),
-    updateMessageJob: staffProcedure.input(z.object({ id: z.string().min(1), status: messageJobStatusSchema, error: z.string().max(2000).optional() })).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
-    createSurvey: staffProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
-    onboardingToggle: staffProcedure.input(z.object({ consultationId: z.string().min(1), taskKey: z.string().min(2).max(48), completed: z.boolean() })).mutation(({ input }) => toggleOnboardingTask(input.consultationId, input.taskKey, input.completed)),
-    notifications: staffProcedure.query(({ ctx }) => listAppNotifications(ctx.user.role as "agent" | "manager" | "admin")),
-    readNotification: staffProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markAppNotificationRead(input.id)),
-  }),
-  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;
+

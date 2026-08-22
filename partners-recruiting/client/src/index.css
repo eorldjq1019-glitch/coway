@@ -2,7 +2,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./quality.css";
-@import "./admin-quality.css";
 
 @theme inline {
   --font-sans: "Noto Sans KR", sans-serif;
