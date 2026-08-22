@@ -245,11 +245,12 @@
   .spatial-link-icon { background: rgba(48,38,27,.42); box-shadow: 0 5px 16px rgba(38,27,16,.22); }
   .panel-interactive { transform: translate3d(var(--panel-x), var(--panel-y), 0) scale(var(--panel-scale)); transform-origin: bottom center; transition: transform .3s cubic-bezier(.23,1,.32,1); }
   .panel-interactive.panel-left { transform-origin: bottom center; }
+  .panel-head-actions button { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .panel-interactive { transition: none; } }
 
 /* Direct resize affordance and stronger spatial-navigation feedback. */
-.panel-resize-handle { position: absolute; z-index: 3; right: 4px; bottom: 4px; width: 22px; height: 22px; cursor: nwse-resize; touch-action: none; }
+.panel-resize-handle { position: absolute; z-index: 3; right: 4px; bottom: 4px; width: 26px; height: 26px; cursor: nwse-resize; touch-action: none; }
 .panel-resize-handle::before, .panel-resize-handle::after { position: absolute; right: 3px; bottom: 4px; width: 12px; height: 1px; background: #b46b4b; content: ""; transform: rotate(-45deg); transform-origin: right center; opacity: .72; }
 .panel-resize-handle::after { right: 2px; bottom: 8px; width: 8px; opacity: .45; }
 .panel-resize-handle:hover::before, .panel-resize-handle:hover::after { background: #d46f3a; opacity: 1; }
