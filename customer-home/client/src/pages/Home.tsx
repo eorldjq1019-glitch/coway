@@ -290,6 +290,11 @@ export default function Home() {
         focusedProduct={focusedProduct}
         selectedIds={plan.selectedIds}
         term={plan.term}
+        budget={plan.budget}
+        onTermChange={plan.setTerm}
+        onBudgetChange={plan.setBudget}
+        products={products}
+        onSelectCompareProduct={setFocusProductId}
         badgeFilter={badgeFilter}
         onBadgeFilterChange={setBadgeFilter}
         compareSort={compareSort}
