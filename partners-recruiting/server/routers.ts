@@ -5,62 +5,42 @@ import {
   createAppNotification,
   createConsultation,
   createLeadSurvey,
-  createReferralCode,
-  ensureMessageTemplates,
-  getAdvancedAnalytics,
-  getAnalytics,
   getCampaign,
   getConsultationCompletion,
   getCustomerPortal,
   getLeadSurvey,
   getOperationsLead,
   getSetting,
-  leadPriorities,
-  leadStatuses,
-  listAllUsersForAdmin,
   listAppNotifications,
-  listCampaigns,
   listContent,
   listMessageQueue,
-  listMessageTemplates,
   listOperationsLeads,
-  listReferralCodes,
   listStaffUsers,
   markAppNotificationRead,
   queueLeadAutomations,
   recordTrackingEvent,
-  setReferralCodeEnabled,
-  setUserRole,
   submitLeadSurvey,
   toggleOnboardingTask,
   updateMessageJobStatus,
   updateOperationsLead,
-  upsertCampaign,
-  upsertContent,
-  upsertMessageTemplate,
-  upsertSetting,
 } from "./db.js";
 import { getSessionCookieOptions } from "./_core/cookies.js";
 import { systemRouter } from "./_core/systemRouter.js";
-import { adminProcedure, publicProcedure, router, staffProcedure } from "./_core/trpc.js";
+import { publicProcedure, router, staffProcedure } from "./_core/trpc.js";
 import {
-  campaignInputSchema,
   consultationInputSchema,
-  consultationStatusSchema,
-  contentInputSchema,
   contentTypeSchema,
   leadUpdateSchema,
-  messageTemplateInputSchema,
-  referralCodeInputSchema,
   trackingEventSchema,
 } from "./partnersSchemas.js";
+import { adminRouter } from "./routersAdmin.js";
 
 const messageJobStatusSchema = z.enum(["draft", "scheduled", "ready", "sent", "failed", "cancelled"]);
 
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query((opts) => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
@@ -124,58 +104,7 @@ export const appRouter = router({
     notifications: staffProcedure.query(({ ctx }) => listAppNotifications(ctx.user.role as "agent" | "manager" | "admin")),
     readNotification: staffProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markAppNotificationRead(input.id)),
   }),
-  admin: router({
-    consultations: adminProcedure.query(() => listOperationsLeads()),
-    users: adminProcedure.query(() => listAllUsersForAdmin()),
-    setUserRole: adminProcedure.input(z.object({ id: z.string().min(1), role: z.enum(["user", "agent", "manager", "admin"]) })).mutation(({ input }) => setUserRole(input.id, input.role)),
-    updateConsultationStatus: adminProcedure.input(z.object({ id: z.string().min(1), status: z.enum(leadStatuses) })).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user.id)),
-    analytics: adminProcedure.input(z.object({ days: z.number().int().min(1).max(365).default(30) })).query(({ input }) => getAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))),
-    advancedAnalytics: adminProcedure.query(() => getAdvancedAnalytics()),
-    referralCodes: adminProcedure.query(() => listReferralCodes()),
-    createReferralCode: adminProcedure.input(referralCodeInputSchema).mutation(({ input }) => createReferralCode(input)),
-    setReferralCodeEnabled: adminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(({ input }) => setReferralCodeEnabled(input.id, input.enabled)),
-    templates: adminProcedure.query(() => ensureMessageTemplates()),
-    upsertTemplate: adminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),
-    content: adminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
-    upsertContent: adminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
-    campaigns: adminProcedure.query(() => listCampaigns()),
-    upsertCampaign: adminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
-    settings: adminProcedure.query(async () => {
-      const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg] = await Promise.all([
-        getSetting("kakaoChannelUrl"),
-        getSetting("messagingProvider"),
-        getSetting("heroTopEarning"),
-        getSetting("heroAvgEarning"),
-        getSetting("heroOfficeWorkerAvg"),
-      ]);
-      return {
-        kakaoChannelUrl,
-        messagingProvider,
-        heroTopEarning,
-        heroAvgEarning,
-        heroOfficeWorkerAvg,
-      };
-    }),
-    updateSettings: adminProcedure
-      .input(
-        z.object({
-          kakaoChannelUrl: z.string().trim().url("카카오 채널 URL 형식을 확인해 주세요.").or(z.literal("")),
-          messagingProvider: z.enum(["unconfigured", "solapi", "aligo", "twilio", "webhook"]).default("unconfigured"),
-          heroTopEarning: z.string().trim().default(""),
-          heroAvgEarning: z.string().trim().default(""),
-          heroOfficeWorkerAvg: z.string().trim().default(""),
-        })
-      )
-      .mutation(async ({ input }) => {
-        await Promise.all([
-          upsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
-          upsertSetting("messagingProvider", input.messagingProvider),
-          upsertSetting("heroTopEarning", input.heroTopEarning),
-          upsertSetting("heroAvgEarning", input.heroAvgEarning),
-          upsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
-        ]);
-      }),
-  }),
+  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

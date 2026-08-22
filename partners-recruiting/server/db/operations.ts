@@ -76,6 +76,8 @@ export async function listOperationsLeads(limit = 250) {
       preferredDays: (lead.preferredDays as string | null) ?? null,
       assignedToUserId: assignedId,
       assigneeName: assignedId ? (userNameMap.get(assignedId) ?? null) : null,
+      partnerApprovalStatus: (lead.partnerApprovalStatus as "pending" | "approved" | "rejected") ?? "pending",
+      issuedReferralCode: (lead.issuedReferralCode as string | null) ?? null,
       referralCode: (lead.referralCode as string | null) ?? null,
       utmSource: (lead.utmSource as string | null) ?? null,
       utmMedium: (lead.utmMedium as string | null) ?? null,

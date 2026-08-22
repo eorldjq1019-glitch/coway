@@ -1,4 +1,4 @@
-﻿import {
+import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ClipboardList, FileText, LayoutDashboard, Link2, LogOut, MailCheck, PanelLeft, Settings } from "lucide-react";
+import { Award, ClipboardList, FileText, LayoutDashboard, Link2, LogOut, MailCheck, PanelLeft, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -27,6 +27,7 @@ export const menuItems = [
   { icon: FileText, label: "콘텐츠 관리", path: "/admin/content", roles: ["manager", "admin"] as StaffRole[] },
   { icon: LayoutDashboard, label: "캠페인·분석", path: "/admin/campaigns", roles: ["manager", "admin"] as StaffRole[] },
   { icon: Link2, label: "추천인 코드", path: "/admin/referrals", roles: ["manager", "admin"] as StaffRole[] },
+  { icon: Award, label: "파트너스 실적", path: "/admin/referral-performance", roles: ["manager", "admin"] as StaffRole[] },
   { icon: Settings, label: "운영 설정", path: "/admin/settings", roles: ["admin"] as StaffRole[] },
 ];
 

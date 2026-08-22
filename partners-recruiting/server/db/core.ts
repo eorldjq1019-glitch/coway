@@ -11,16 +11,17 @@ export type Consultation = {
   id: string; name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null;
   preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null;
   status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent";
+  partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null;
   resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null;
   lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null;
   utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date;
 };
 
-export type ReferralCode = { id: string; code: string; label: string; ownerName?: string | null; enabled: boolean; createdAt: Date; };
+export * from "./referrals.js";
 export type TrackingEventType = "page_view" | "cta_click" | "form_started" | "form_submitted" | "kakao_click" | "referral_visit";
 export type TrackingEvent = { id: string; eventType: TrackingEventType; path: string; visitorId: string; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; createdAt: Date; };
 
-function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
+export function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(obj)) {
     if (val === undefined) continue;
@@ -32,7 +33,7 @@ function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<strin
   return result;
 }
 
-function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
+export function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data() ?? {};
   const convert = (val: unknown): unknown => {
     if (!val) return val;
@@ -101,6 +102,7 @@ export async function createConsultation(input: {
     preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
     referralCode: input.referralCode ?? null, utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
     assignedToUserId: assignedToUserId ?? null, completionToken, customerToken, status: "new", priority: "normal",
+    partnerApprovalStatus: "pending", issuedReferralCode: null,
     resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0, consentAgreedAt: createdAt, createdAt,
   }));
   const id = docRef.id;
@@ -141,19 +143,6 @@ export async function listConsultations(limit = 100): Promise<Consultation[]> {
 
 export async function updateConsultationStatus(id: string | number, status: "new" | "contacted" | "qualified" | "closed" | "archived"): Promise<void> {
   await firestore.collection("consultations").doc(String(id)).update({ status });
-}
-
-export async function listReferralCodes(): Promise<ReferralCode[]> {
-  const snap = await firestore.collection("referralCodes").orderBy("createdAt", "desc").get();
-  return snap.docs.map((doc) => fromFirestoreDoc<ReferralCode>(doc));
-}
-
-export async function createReferralCode(input: { code: string; label: string; ownerName?: string }): Promise<void> {
-  await firestore.collection("referralCodes").add(toFirestoreDoc({ code: input.code, label: input.label, ownerName: input.ownerName ?? null, enabled: true, createdAt: new Date() }));
-}
-
-export async function setReferralCodeEnabled(id: string | number, enabled: boolean): Promise<void> {
-  await firestore.collection("referralCodes").doc(String(id)).update({ enabled });
 }
 
 export async function getSetting(settingKey: string): Promise<string> {

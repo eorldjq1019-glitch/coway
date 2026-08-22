@@ -7,6 +7,7 @@ export const adminRouteRoles: Record<string, StaffRole[]> = {
   "/admin/content": ["manager", "admin"],
   "/admin/campaigns": ["manager", "admin"],
   "/admin/referrals": ["manager", "admin"],
+  "/admin/referral-performance": ["manager", "admin"],
   "/admin/settings": ["admin"],
 };
 
