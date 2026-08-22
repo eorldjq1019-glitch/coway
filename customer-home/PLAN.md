@@ -1,25 +1,35 @@
-# 이미지 업로드 검증 추가 (크기 상한 + MIME 화이트리스트)
+# 파트너스 승인/거절/코드 비활성화에 감사 로그 적용
 
 ## 배경
-`server/routers.ts`의 `partnerAdmin.uploadImage` 프로시저(약 587번째 줄 근처)가
-클라이언트가 보낸 `base64` 문자열과 `mimeType`을 검증 없이 그대로
-`storagePut`으로 저장한다. `firebaseAdminProcedure`로 게이트돼 있어 관리자만
-접근 가능하지만, 그래도 크기 제한이 없으면 대용량 payload로 서버리스 함수
-메모리/타임아웃을 소모시킬 수 있고, mimeType이 임의 문자열이라 잘못된
-콘텐츠 타입으로 저장될 수 있다.
+`server/db/admin.ts`의 `createAuditLog(input: InsertAuditLog)`와 `adminAuditLog`
+컬렉션 인프라는 이미 존재하고, `server/routers.ts`의 `admin.setUserRole`(374줄
+근처)과 `systemConfigs.save`(417줄 근처)에는 이미 적용돼 있다. 하지만 같은 파일의
+`partnerAdmin.approvePartner`(460줄 근처), `partnerAdmin.rejectPartner`(463줄
+근처), `partnerAdmin.setReferralCodeEnabled`(473줄 근처) — 이 3개 민감한
+super_admin 전용 액션에는 감사 로그가 없다. 기존 패턴 그대로 적용한다
+(새 로깅 시스템을 만들지 말 것).
 
 ## 작업
-`server/routers.ts`의 `uploadImage` mutation 핸들러 수정:
-1. Zod 입력 스키마에서 `mimeType`을 자유 문자열이 아니라
-   `z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"])`로 제한
-   (기본값 `image/jpeg` 유지).
-2. `Buffer.from(input.base64, "base64")` 변환 후 크기 체크 추가:
-   5MB(`5 * 1024 * 1024` 바이트) 초과 시 `TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." })` throw.
-3. 새 검증 로직을 위한 별도 유틸 파일을 만들지 말 것 — 기존 핸들러 안에 인라인으로
-   추가 (과설계 금지, 이 프로시저 하나에서만 쓰는 로직).
+`server/routers.ts`에서 아래 3개 핸들러에 `createAuditLog` 호출 추가
+(`setUserRole` 핸들러의 패턴을 그대로 따를 것 — `ctx.user?.openId ?? "firebase-admin"`을
+actorId로, `ctx.user?.email ?? null`을 actorEmail로 사용):
+
+1. `approvePartner`: `action: "partner.approve"`, `entityType: "consultation"`,
+   `entityId: input.consultationId`, `afterJson: { approved: true }`.
+2. `rejectPartner`: `action: "partner.reject"`, `entityType: "consultation"`,
+   `entityId: input.consultationId`, `afterJson: { rejected: true }`.
+3. `setReferralCodeEnabled`: `action: "referral_code.set_enabled"`,
+   `entityType: "referral_code"`, `entityId: input.id`,
+   `afterJson: { enabled: input.enabled }`.
+
+세 핸들러 모두 지금은 `({ input })`만 받고 `ctx`를 안 쓰므로, `ctx`를 추가로
+받도록 시그니처를 `({ input, ctx })`로 바꿔야 한다.
+
+`createAuditLog`는 이미 만들어진 함수이므로 새 필드나 새 컬렉션을 추가하지 말고
+기존 `InsertAuditLog` 타입 그대로 쓸 것.
 
 ## 검증
-- `npx tsc --noEmit`, `npm run build` 통과
-- 관리자 콘텐츠 업로드(히어로 슬라이드/커리어 카드 이미지)가 정상 크기 이미지에 대해
-  여전히 정상 동작하는지 확인 (기존 기능 회귀 없음)
-- Git 상태 확인 후 커밋(푸시는 하지 말 것)
+- `npx tsc --noEmit`, `npx vitest run`, `npm run build` 통과
+- 기존 `admin.setUserRole`/`systemConfigs.save`의 감사 로그 동작에 회귀 없는지 확인
+- Git 상태 확인 후 커밋(**push는 하지 말 것** — push는 별도 프로세스가 동시에
+  진행 중이니 이 작업에서는 로컬 커밋까지만)

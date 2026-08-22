@@ -459,11 +459,32 @@ export const appRouter = router({
       .mutation(({ input }) => createLeadSurvey(input.consultationId)),
     approvePartner: superAdminProcedure
       .input(z.object({ consultationId: z.string().min(1) }))
-      .mutation(({ input }) => approveConsultationAsPartner(input.consultationId)),
+      .mutation(async ({ input, ctx }) => {
+        const result = await approveConsultationAsPartner(input.consultationId);
+        const actorId = ctx.user?.openId ?? "firebase-admin";
+        await createAuditLog({
+          actorId,
+          actorEmail: ctx.user?.email ?? null,
+          action: "partner.approve",
+          entityType: "consultation",
+          entityId: input.consultationId,
+          afterJson: { approved: true },
+        });
+        return result;
+      }),
     rejectPartner: superAdminProcedure
       .input(z.object({ consultationId: z.string().min(1) }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         await rejectConsultationAsPartner(input.consultationId);
+        const actorId = ctx.user?.openId ?? "firebase-admin";
+        await createAuditLog({
+          actorId,
+          actorEmail: ctx.user?.email ?? null,
+          action: "partner.reject",
+          entityType: "consultation",
+          entityId: input.consultationId,
+          afterJson: { rejected: true },
+        });
         return { success: true };
       }),
     referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
@@ -472,7 +493,19 @@ export const appRouter = router({
       .mutation(({ input }) => createReferralCode(input)),
     setReferralCodeEnabled: superAdminProcedure
       .input(z.object({ id: z.string().min(1), enabled: z.boolean() }))
-      .mutation(({ input }) => setReferralCodeEnabled(input.id, input.enabled)),
+      .mutation(async ({ input, ctx }) => {
+        const result = await setReferralCodeEnabled(input.id, input.enabled);
+        const actorId = ctx.user?.openId ?? "firebase-admin";
+        await createAuditLog({
+          actorId,
+          actorEmail: ctx.user?.email ?? null,
+          action: "referral_code.set_enabled",
+          entityType: "referral_code",
+          entityId: input.id,
+          afterJson: { enabled: input.enabled },
+        });
+        return result;
+      }),
     referralPerformance: firebaseAdminProcedure
       .input(z.object({ code: z.string().optional() }))
       .query(async ({ input }) => {
