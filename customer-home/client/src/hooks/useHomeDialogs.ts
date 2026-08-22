@@ -49,7 +49,19 @@ export function useHomeDialogs({
   const [bookingManageNotice, setBookingManageNotice] = useState<string | null>(null);
   const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
   const [roomSheetOpen, setRoomSheetOpen] = useState(false);
-  const [consultOpen, setConsultOpen] = useState(false);
+  const [consultOpen, setConsultOpenState] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
+
+  const setConsultOpen = (open: boolean | ((prev: boolean) => boolean)) => {
+    setConsultOpenState((prev) => {
+      const next = typeof open === "function" ? open(prev) : open;
+      if (next && !prev) {
+        setIdempotencyKey(crypto.randomUUID());
+      }
+      return next;
+    });
+  };
+
   const [consultSent, setConsultSent] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -63,6 +75,7 @@ export function useHomeDialogs({
     onSuccess: (data) => {
       setPortalToken(data.portalToken);
       setConsultSent(true);
+      setIdempotencyKey(crypto.randomUUID());
     },
   });
   const createShortLink = trpc.sharePlan.create.useMutation();
@@ -99,6 +112,7 @@ export function useHomeDialogs({
     const preferredAt = new Date(bookingDate);
     preferredAt.setHours(hour, minute, 0, 0);
     createConsultation.mutate({
+      idempotencyKey,
       name: customerName.trim(),
       phone: customerPhone.trim(),
       preferredAt: preferredAt.toISOString(),

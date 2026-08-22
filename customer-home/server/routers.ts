@@ -5,7 +5,7 @@ import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_c
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { COOKIE_NAME } from "../shared/const.js";
-import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage, listOperationsLeads, listStaffUsers, getOperationsLead, updateOperationsLead, addOperationsNote, createLeadSurvey, approveConsultationAsPartner, rejectConsultationAsPartner, listReferralCodes, createReferralCode, setReferralCodeEnabled, listReferralUsages, listContent, upsertContent, listCampaigns, getCampaign, upsertCampaign, ensureMessageTemplates, upsertMessageTemplate, listMessageQueue, updateMessageJobStatus, getPartnerAnalytics, getPartnerAdvancedAnalytics, listPartnerAppNotifications, markPartnerAppNotificationRead, getPartnerSiteSettings, updatePartnerSiteSettings, listHeroSlides, upsertHeroSlide, deleteHeroSlide, listCareerCards, upsertCareerCard, deleteCareerCard } from "./db.js";
+import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConsultationRequestByIdempotencyKey, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage, listOperationsLeads, listStaffUsers, getOperationsLead, updateOperationsLead, addOperationsNote, createLeadSurvey, approveConsultationAsPartner, rejectConsultationAsPartner, listReferralCodes, createReferralCode, setReferralCodeEnabled, listReferralUsages, listContent, upsertContent, listCampaigns, getCampaign, upsertCampaign, ensureMessageTemplates, upsertMessageTemplate, listMessageQueue, updateMessageJobStatus, getPartnerAnalytics, getPartnerAdvancedAnalytics, listPartnerAppNotifications, markPartnerAppNotificationRead, getPartnerSiteSettings, updatePartnerSiteSettings, listHeroSlides, upsertHeroSlide, deleteHeroSlide, listCareerCards, upsertCareerCard, deleteCareerCard } from "./db.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "./db/partnerTypes.js";
 import { contentTypeSchema, contentInputSchema, campaignInputSchema } from "./db/partnerContentSchemas.js";
 import { storageGetSignedUrl, storagePut } from "./storage.js";
@@ -111,6 +111,7 @@ export const appRouter = router({
   }),
   consultations: router({
     create: publicProcedure.input(z.object({
+      idempotencyKey: z.string().uuid().optional(),
       name: z.string().trim().min(1).max(120),
       phone: z.string().trim().min(7).max(40),
       email: z.string().email().max(320).optional(),
@@ -130,6 +131,18 @@ export const appRouter = router({
     })).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+
+      if (input.idempotencyKey) {
+        const existing = await getConsultationRequestByIdempotencyKey(input.idempotencyKey);
+        if (existing) {
+          return {
+            id: existing.id,
+            portalToken: existing.portalToken ?? "",
+            portalExpiresAt: existing.portalExpiresAt ?? null,
+          };
+        }
+      }
+
       const cleanedPhone = input.phone.replace(/[^0-9+\-]/g, "");
       if (cleanedPhone.length < 7) throw new Error("올바른 전화번호를 입력해 주세요.");
       const preferredAt = new Date(input.preferredAt);
@@ -137,6 +150,7 @@ export const appRouter = router({
       const now = new Date();
       const portalToken = randomBytes(24).toString("base64url");
       const id = await createConsultationRequest({
+        idempotencyKey: input.idempotencyKey ?? null,
         name: input.name,
         phone: cleanedPhone,
         email: input.email?.trim().toLowerCase() ?? null,
