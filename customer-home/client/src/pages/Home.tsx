@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
@@ -165,19 +165,34 @@ export default function Home() {
   const bookingDateLabel = dlg.bookingDate?.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" }) ?? "날짜 선택";
   const focusedProduct = useMemo(() => products.find((p) => p.id === focusProductId) ?? null, [products, focusProductId]);
 
-  useEffect(() => {
+  const correctPanelPosition = useCallback(() => {
     if (!focusedProduct || isPanelDragging) return;
-    const frame = window.requestAnimationFrame(() => {
-      const panel = document.querySelector(".rental-panel");
-      if (!(panel instanceof HTMLElement)) return;
-      const margin = window.innerWidth < 700 ? 12 : 20;
-      const rect = panel.getBoundingClientRect();
-      const correctionX = Math.max(margin - rect.left, Math.min(window.innerWidth - margin - rect.right, 0));
-      const correctionY = Math.max(margin - rect.top, Math.min(window.innerHeight - margin - rect.bottom, 0));
-      if (correctionX || correctionY) setPanelOffset((current) => ({ x: current.x + correctionX, y: current.y + correctionY }));
+    setPanelSize((current) => {
+      if (!current.width && !current.height) return current;
+      const maxWidth = Math.max(260, Math.min(560, window.innerWidth - 24));
+      const maxHeight = Math.max(390, Math.min(820, window.innerHeight - 92));
+      const width = current.width ? Math.min(current.width, maxWidth) : current.width;
+      const height = current.height ? Math.min(current.height, maxHeight) : current.height;
+      return width === current.width && height === current.height ? current : { width, height };
     });
+    const panel = document.querySelector(".rental-panel");
+    if (!(panel instanceof HTMLElement)) return;
+    const margin = window.innerWidth < 700 ? 12 : 20;
+    const rect = panel.getBoundingClientRect();
+    const correctionX = Math.max(margin - rect.left, Math.min(window.innerWidth - margin - rect.right, 0));
+    const correctionY = Math.max(margin - rect.top, Math.min(window.innerHeight - margin - rect.bottom, 0));
+    if (correctionX || correctionY) setPanelOffset((current) => ({ x: current.x + correctionX, y: current.y + correctionY }));
+  }, [focusedProduct, isPanelDragging]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(correctPanelPosition);
     return () => window.cancelAnimationFrame(frame);
-  }, [focusedProduct, isPanelDragging, panelScale, panelSize.height, panelSize.width]);
+  }, [correctPanelPosition, panelScale, panelSize.height, panelSize.width]);
+
+  useEffect(() => {
+    window.addEventListener("resize", correctPanelPosition);
+    return () => window.removeEventListener("resize", correctPanelPosition);
+  }, [correctPanelPosition]);
   const comparableProducts = useMemo(() => focusedProduct ? products.filter((p) => p.category === focusedProduct.category) : [], [focusedProduct, products]);
 
   const sortedComparableProducts = useMemo(() => {
