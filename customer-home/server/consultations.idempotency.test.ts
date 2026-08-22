@@ -5,11 +5,17 @@ const {
   createConsultationActivity,
   getConsultationRequestByIdempotencyKey,
   validateReferralCode,
+  queueLeadAutomations,
+  createOperatorNotification,
+  listUsers,
 } = vi.hoisted(() => ({
   createConsultationRequest: vi.fn(),
   createConsultationActivity: vi.fn(),
   getConsultationRequestByIdempotencyKey: vi.fn(),
   validateReferralCode: vi.fn(),
+  queueLeadAutomations: vi.fn(),
+  createOperatorNotification: vi.fn(),
+  listUsers: vi.fn(),
 }));
 
 vi.mock("./db", () => ({
@@ -17,6 +23,9 @@ vi.mock("./db", () => ({
   createConsultationActivity,
   getConsultationRequestByIdempotencyKey,
   validateReferralCode,
+  queueLeadAutomations,
+  createOperatorNotification,
+  listUsers,
 }));
 
 import { appRouter } from "./routers";
@@ -37,6 +46,10 @@ describe("consultations.create idempotency test", () => {
   it("creates new consultation request when idempotencyKey is not found", async () => {
     getConsultationRequestByIdempotencyKey.mockResolvedValue(null);
     createConsultationRequest.mockResolvedValue("req-id-123");
+    listUsers.mockResolvedValue([
+      { openId: "user-1", role: "agent" },
+      { openId: "user-2", role: "pending" },
+    ]);
 
     const caller = appRouter.createCaller(createContext());
     const idempotencyKey = "123e4567-e89b-12d3-a456-426614174000";
@@ -56,6 +69,14 @@ describe("consultations.create idempotency test", () => {
       expect.objectContaining({
         idempotencyKey,
         name: "홍길동",
+      })
+    );
+    expect(queueLeadAutomations).toHaveBeenCalledWith("req-id-123");
+    expect(createOperatorNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientId: "user-1",
+        type: "new_consultation",
+        entityId: "req-id-123",
       })
     );
     expect(result.id).toBe("req-id-123");
@@ -99,6 +120,8 @@ describe("consultations.create idempotency test", () => {
 
     expect(getConsultationRequestByIdempotencyKey).toHaveBeenCalledWith(idempotencyKey);
     expect(createConsultationRequest).not.toHaveBeenCalled();
+    expect(queueLeadAutomations).not.toHaveBeenCalled();
+    expect(createOperatorNotification).not.toHaveBeenCalled();
     expect(result.id).toBe("req-id-123");
     expect(result.portalToken).toBe("existing-portal-token");
   });

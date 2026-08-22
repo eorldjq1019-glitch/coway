@@ -4,8 +4,11 @@ import { publicProcedure, router } from "../_core/trpc.js";
 import {
   createConsultationActivity,
   createConsultationRequest,
+  createOperatorNotification,
   getConsultationRequestByIdempotencyKey,
   getConsultationRequestByPortalToken,
+  listUsers,
+  queueLeadAutomations,
   recordReferralUsage,
   touchConsultationPortal,
   updateConsultationRequest,
@@ -85,6 +88,32 @@ export const consultationsRouter = router({
         body: "홈 투어에서 상담 신청이 접수되었습니다.",
         metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
       });
+
+      try {
+        await queueLeadAutomations(id);
+      } catch {
+        // Silently ignore so consultation creation is not blocked
+      }
+
+      try {
+        const users = await listUsers();
+        const userList = Array.isArray(users) ? users : [];
+        const operators = userList.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "super_admin");
+        await Promise.all(
+          operators.map((op) =>
+            createOperatorNotification({
+              recipientId: op.openId,
+              type: "new_consultation",
+              title: "새 상담 신청",
+              message: `${input.name}님이 상담을 신청했습니다.`,
+              entityType: "consultation",
+              entityId: String(id),
+            })
+          )
+        );
+      } catch {
+        // Silently ignore so consultation creation is not blocked
+      }
 
       if (input.referralCode) {
         try {
