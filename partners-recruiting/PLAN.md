@@ -1,62 +1,116 @@
-# 파트너스 히어로 수익 수치를 관리자 설정에서 편집 가능하게
+# Firestore 마이그레이션 — 파트너스 리크루팅 (MySQL/Drizzle → Firestore)
 
 ## 배경
-`client/src/constants/earnings.ts`의 `PLACEHOLDER_TOP_EARNING` 등은 지금 하드코딩된
-플레이스홀더 문자열이라 실제 수치를 정하면 코드를 수정하고 재배포해야 반영된다.
-이미 `kakaoChannelUrl`이 정확히 이 패턴(운영 설정 → systemConfig 저장 → 공개 페이지에서
-읽기)으로 구현돼 있으니, 그대로 따라서 확장한다. **새 추상화나 별도 테이블 만들지 말고
-기존 `getSetting`/`upsertSetting` key-value 패턴 그대로 재사용할 것.**
+customer-home과 동일한 이유(Vercel 서버리스 + MySQL 커넥션 풀 문제, Firestore 무료 티어,
+Firebase Auth와 통합)로 이 앱도 Firestore로 옮긴다. customer-home 마이그레이션에서 검증된
+설계를 그대로 재사용한다. 규모는 15개 테이블/약 46개 함수로 customer-home(30개 테이블)보다
+작다.
 
-## 참고할 기존 패턴 (그대로 모방)
-- `server/routers.ts:63` — `config: publicProcedure.query(...)`가 `getSetting("kakaoChannelUrl")` 반환
-- `server/routers.ts:122` — `settings: adminProcedure.query(...)`가 관리자 설정 조회
-- `server/routers.ts:123` — `updateSettings: adminProcedure.input(z.object({...})).mutation(...)`가
-  `upsertSetting`으로 저장
-- `client/src/pages/admin/AdminSettings.tsx`의 `SettingsContent` — `useState` + `useEffect`로
-  값 동기화, input에 바인딩, 저장 버튼에서 `save.mutate(...)` 호출
-- `client/src/pages/Home.tsx`가 `trpc.public.config.useQuery()`로 `config.data?.kakaoChannelUrl` 읽음
+## 핵심 설계 결정 (customer-home과 동일, 재확인만 할 것)
+1. **ID 전략**: 숫자 autoincrement PK → Firestore 문서 ID(string)로 전환. 이 앱은 `id: number`가
+   `consultationId`, `authorUserId`, `assignedToUserId`, `actorUserId` 등 여러 테이블에
+   FK처럼 쓰이므로(예: `consultationNotes.consultationId`), 전부 일관되게 string으로 바꿀 것.
+2. **날짜**: Firestore `Timestamp` 저장, 함수 입출력 경계에서 JS `Date`로 변환.
+3. **JSON/텍스트 컬럼**: 그대로 필드 저장 (이 스키마는 JSON 컬럼이 거의 없고 text가 많음 —
+   text는 그대로 string 필드로).
+4. **유니크 필드**(`users.openId`, `consultations.completionToken`/`customerToken`,
+   `referralCodes.code`, `siteSettings.settingKey`, `messageTemplates.templateKey`,
+   `campaigns.slug`, `leadSurveys.accessToken`): 쓰기 전 쿼리로 존재 확인 (트랜잭션 불필요,
+   customer-home과 동일한 판단).
+5. **role 체계는 이 앱에서 바꾸지 말 것**: customer-home에는 새 승인 워크플로(pending/rejected/
+   agent/manager/super_admin)를 만들었지만, 이 앱은 기존 `user/agent/manager/admin` 4단계
+   드롭다운 방식(이미 `AdminSettings.tsx`에 구현됨, 사용자가 승인 워크플로 적용 범위를
+   customer-home으로만 한정함)을 그대로 유지한다. `upsertUser`의 owner 자동 admin 로직만
+   Firestore로 옮기면 됨 — 새 role 값 추가하지 말 것.
+6. **복합 쿼리 인덱스**: `listOperationsLeads`(상태/우선순위/담당자 필터 + 정렬),
+   `listConsultations` 등에서 Firestore가 인덱스 생성 링크를 에러로 던질 수 있음 — Phase 2
+   검증 단계에서 실제 호출해보고 링크 수집.
+7. **Storage 키 네이밍 규칙(사용자 요청 — 대분류 폴더 구조 명확히)**: 이 앱이 향후 이미지
+   업로드 기능을 붙일 걸 대비해, `storagePut` 호출부는 전부 최상위 대분류 폴더로 구분되게
+   경로를 짤 것: `partners-assets/{category}/{entityId}/{fileName}` 형태
+   (예: `partners-assets/content/{contentItemId}/cover.jpg`,
+   `partners-assets/campaign/{campaignId}/banner.jpg`). 현재 `imageGeneration.ts`가 쓰는
+   `storagePut` 호출부가 있으면 이 규칙에 맞게 경로를 점검/정리할 것 (이번 마이그레이션
+   스코프에서 실제 업로드 UI를 새로 만들진 않되, 경로 컨벤션만 정리).
 
-## 작업 내용
+## Firebase Admin 초기화 (Phase 0, customer-home과 동일 코드 재사용)
+customer-home의 `server/_core/firestore.ts`를 그대로 복사해서 이 프로젝트의
+`server/_core/firestore.ts`로 생성 (내용 동일, 프로젝트별로 각자의
+`FIREBASE_SERVICE_ACCOUNT_JSON` 환경변수를 읽음 — 사용자가 이미 두 Vercel 프로젝트 모두에
+Firebase 환경변수를 넣어뒀음, 이미 확인됨).
+`server/_core/env.ts`에서 `databaseUrl` 검증을 `firebaseServiceAccountJson` 필수 검증으로 교체
+(customer-home의 env.ts 최종 버전 참고).
 
-### 1. 서버 (`server/routers.ts`)
-- `public.config` 쿼리에 3개 필드 추가: `heroTopEarning`, `heroAvgEarning`,
-  `heroOfficeWorkerAvg` — 각각 `getSetting("heroTopEarning")` 등으로 조회하되, 값이
-  비어있으면(`""`) 아래 플레이스홀더로 폴백:
-  - heroTopEarning 빈 값이면 `"000,000"`
-  - heroAvgEarning 빈 값이면 `"00,000"`
-  - heroOfficeWorkerAvg 빈 값이면 `"00만원"`
-- `admin.settings` 쿼리에도 같은 3개 필드 추가 (폴백 없이 원본값 그대로, 빈 문자열이면
-  입력창이 비어있는 게 맞음)
-- `admin.updateSettings`의 zod input 스키마에 3개 필드 추가
-  (`heroTopEarning: z.string().trim().default("")` 형태, 특별한 포맷 검증 불필요 —
-  운영자가 자유 텍스트로 입력, 콤마/원 단위 등은 문구에 그대로 들어감)
-  `mutation` 본문의 `Promise.all([...])`에 `upsertSetting("heroTopEarning", input.heroTopEarning)`
-  등 3줄 추가
+## Phase 0 — 순차 (agy 1개)
+1. `server/_core/firestore.ts` 생성
+2. `server/_core/env.ts` 수정
+3. `package.json`에 `firebase-admin` 추가, `npm install`
+4. 아직 `drizzle-orm`/`mysql2`/`drizzle-kit`은 지우지 말 것 (Phase 1 동안 기존 코드 계속 동작해야 함)
+5. 빌드가 기존 MySQL 경로 그대로 통과하는지만 확인
 
-### 2. 관리자 UI (`client/src/pages/admin/AdminSettings.tsx`)
-- 기존 "상담 채널·메시지 제공자" 섹션과 같은 스타일로 새 섹션 "히어로 수익 수치" 추가
-  (또는 같은 섹션에 필드만 추가해도 됨, 기존 UI 톤 유지)
-- 3개 input 필드: "최고 수익 (예: 249,694)", "월 평균 수익 (예: 18,819)",
-  "직장인 평균 (예: 95만원)" — placeholder 텍스트로 입력 형식 예시를 보여줄 것
-  (숫자만 입력받게 강제하지 말 것 — "249,694"처럼 콤마 포함 자유 텍스트로 저장)
-- `useState`/`useEffect`로 `settings.data`에서 동기화, 저장 버튼은 기존 저장 버튼에
-  같이 묶어도 되고 별도 버튼이어도 됨 — 기존 `save.mutate({...})` 호출부에 3개 필드 추가
+**Phase 0 완료 후에만 Phase 1(A~D) 병렬 시작.**
 
-### 3. 클라이언트 소비 측 (`client/src/components/HomeHeroSwiper.tsx`,
-   `client/src/constants/earnings.ts`, `client/src/pages/Home.tsx`)
-- `earnings.ts`의 `HERO_STAT_LINES`는 정적 상수라 관리자 값을 못 받는다 — 이 부분을
-  함수로 바꿔서 `public.config`에서 받은 값을 인자로 받게 리팩터링
-  (예: `export function buildHeroStatLines(config: { heroTopEarning: string; heroAvgEarning: string; heroOfficeWorkerAvg: string })`)
-- `HomeHeroSwiper` 컴포넌트가 `trpc.public.config.useQuery()` 결과를 props로 받거나 직접
-  호출해서, slide1/slide2의 `statLine`을 `buildHeroStatLines(config)`로 계산
-  (Home.tsx가 이미 `public.config`를 쓰고 있다면 그 쿼리 결과를 그대로 prop으로 내려주는 게
-  중복 쿼리 없이 깔끔함 — Home.tsx 확인 후 적절한 쪽으로 연결)
-- `PLACEHOLDER_TOP_EARNING` 등 상수는 서버 쪽 기본값과 동일한 값으로 클라이언트
-  로딩 중(쿼리 미완료 시) 폴백용으로만 남겨둘 것 (완전히 삭제하지 말 것 — 로딩 중 빈 텍스트
-  방지용)
+## Phase 1 — 병렬 4개 (서로 다른 신규 파일만 생성, 충돌 없음)
 
-## 검증
-- `npx tsc --noEmit` / `npm run build` 0 에러
-- 관리자 설정 페이지에서 값 입력 후 저장 → 홈페이지 새로고침 시 히어로 슬라이드 문구에
-  반영되는지 로컬에서 확인 (Firestore/DB 연결 없이도 빈 값 폴백이 정상 동작하는지 최소 확인)
-- 기존 `kakaoChannelUrl` 저장/조회 로직을 건드리거나 깨뜨리지 않았는지 diff로 재확인
+### A — `server/db/core.ts`
+대상: `server/db.ts`의 모든 함수(`upsertUser`, `getUserByOpenId`, `getRoundRobinAssignee`,
+`createConsultation`, `getConsultationCompletion`, `recordTrackingEvent`, `listConsultations`,
+`updateConsultationStatus`, `listReferralCodes`, `createReferralCode`,
+`setReferralCodeEnabled`, `getSetting`, `upsertSetting`, `getAnalytics`).
+관련 테이블: `users`, `consultations`, `referralCodes`(컬렉션명 `referralCodes`),
+`trackingEvents`, `siteSettings`. **주의**: `getRoundRobinAssignee`는 순수 함수(DB 접근 없음,
+그대로 복사). `upsertUser`의 role 기본값은 customer-home과 다르게 그냥 `"user"`
+(pending 개념 없음, 스키마 enum 그대로 `user/agent/manager/admin`), owner만
+자동 `"admin"`으로.
+
+### B — `server/db/content.ts`
+대상: `server/analytics.ts`의 모든 함수(`listContent`, `upsertContent`, `listCampaigns`,
+`getCampaign`, `upsertCampaign`, `listAppNotifications`, `createAppNotification`,
+`markAppNotificationRead`, `getAdvancedAnalytics`).
+관련 테이블: `contentItems`, `campaigns`, `appNotifications`. `getAdvancedAnalytics`는
+`consultations`/`trackingEvents` 등을 집계하는 함수라 Group A의 컬렉션도 읽어야 함 —
+`../_core/firestore.js`를 통해 직접 컬렉션 접근하면 되고 Group A 파일을 import할 필요는 없음
+(순환 의존 방지, 그냥 같은 컬렉션 이름 문자열로 직접 접근).
+
+### C — `server/db/operations.ts`
+대상: `server/operations.ts`의 모든 함수(`listStaffUsers`, `listAllUsersForAdmin`,
+`setUserRole`, `listOperationsLeads`, `getOperationsLead`, `updateOperationsLead`,
+`addOperationsNote`, `getCustomerPortal`, `createLeadSurvey`, `getLeadSurvey`,
+`submitLeadSurvey`, `toggleOnboardingTask`). 상수(`leadStatuses`, `leadPriorities`,
+`resultTypes`, `onboardingTasks`, 타입들)도 그대로 옮길 것.
+관련 테이블: `consultationNotes`, `consultationEvents`, `leadSurveys`,
+`onboardingProgress` + `users`/`consultations` 컬렉션 읽기(Group A와 동일하게 직접 접근).
+
+### D — `server/db/messaging.ts`
+대상: `server/templates.ts`의 모든 함수(`ensureMessageTemplates`, `listMessageTemplates`,
+`upsertMessageTemplate`, `renderMessageTemplate`, `getAutomationSchedule`,
+`queueLeadAutomations`, `listMessageQueue`, `updateMessageJobStatus`) + `defaultTemplates` 상수.
+관련 테이블: `messageTemplates`, `messageJobs`.
+`renderMessageTemplate`/`getAutomationSchedule`는 순수 함수(DB 접근 없음, 그대로 복사).
+
+각 그룹 완료 시 새 파일이 유효한 TypeScript인지만 확인 (아직 barrel에서 안 쓰이므로 전체
+빌드는 이 시점에 안 통과해도 정상).
+
+## Phase 2 — 순차 통합 (agy 1개, Phase 1 네 그룹 완료 후)
+1. `server/db.ts`를 barrel로 교체: `export * from "./db/core"`, `"./db/content"`,
+   `"./db/operations"`, `"./db/messaging"` (기존 `getDb()` 등 MySQL 전용 내부 함수 삭제)
+2. `npx tsc --noEmit` → 에러 목록(대부분 id number→string) 확인하고 `server/routers.ts`,
+   `client/src/**` 전부 고칠 것. tRPC 프로시저의 `z.number()` id 검증도 `z.string()`으로
+3. `drizzle/` 폴더, `drizzle.config.ts` 삭제, `drizzle-orm`/`drizzle-kit`/`mysql2` 의존성 제거
+4. Storage 관련 코드(`imageGeneration.ts` 등)의 `storagePut` 호출 경로가 위 6번 규칙
+   (`partners-assets/{category}/{entityId}/{fileName}`)을 따르는지 점검, 아니면 정리
+5. `npm run check`(tsc) / `npm run build` 0 에러 통과할 때까지 반복
+6. 로컬에서 vitest가 있다면 실행해서 기존 테스트가 깨지지 않았는지 확인 (customer-home 때
+   테스트 mocking이 실제 auth 미들웨어 경로와 안 맞아 거짓 실패했던 전례가 있으니, 실패하는
+   테스트가 있으면 프로덕션 코드가 잘못됐는지 테스트 mocking이 잘못됐는지부터 구분할 것 —
+   무작정 테스트를 스킵하거나 프로덕션 코드를 테스트에 맞춰 억지로 고치지 말 것)
+
+## 최종 검증 체크리스트
+- [x] `npx tsc --noEmit` 0 에러
+- [x] `npm run build` 성공
+- [x] `drizzle/`, `DATABASE_URL`, `drizzle-orm`/`drizzle-kit`/`mysql2` 참조가 코드베이스에
+      더 이상 없는지 grep 확인
+- [x] Storage 경로 컨벤션(`partners-assets/{category}/...`) 적용 확인
+- [x] 기존 role 체계(user/agent/manager/admin)가 그대로 유지됐는지, customer-home 스타일
+      승인 워크플로가 실수로 섞여 들어가지 않았는지 확인
+- [x] Git 상태 확인 (푸시는 분업 규칙에 따라 대기)

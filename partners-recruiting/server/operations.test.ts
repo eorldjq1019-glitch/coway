@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRoundRobinAssignee } from "./db";
-import { defaultTemplates, getAutomationSchedule, leadPriorities, leadStatuses, renderMessageTemplate } from "./operations";
+import { defaultTemplates, getAutomationSchedule, getRoundRobinAssignee, leadPriorities, leadStatuses, renderMessageTemplate } from "./db.js";
 
 describe("operations automation preparation", () => {
   it("renders the lead name and the most specific consultation time", () => {

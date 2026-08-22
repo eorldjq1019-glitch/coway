@@ -40,17 +40,17 @@ export const leadResultSchema = z.enum(["상담 예정", "관심 있음", "보�
 export const contentTypeSchema = z.enum(["education", "resource", "notice", "event", "region", "product", "comparison"]);
 
 export const leadUpdateSchema = z.object({
-  id: z.number().int().positive(),
+  id: z.string().min(1),
   status: consultationStatusSchema.optional(),
   priority: leadPrioritySchema.optional(),
   resultType: leadResultSchema.nullable().optional(),
-  assignedToUserId: z.number().int().positive().nullable().optional(),
+  assignedToUserId: z.string().nullable().optional(),
   nextFollowUpAt: z.date().nullable().optional(),
   preferredDays: z.string().trim().max(160).nullable().optional(),
 });
 
 export const contentInputSchema = z.object({
-  id: z.number().int().positive().optional(),
+  id: z.string().optional(),
   contentType: contentTypeSchema,
   locale: z.string().trim().min(2).max(8).default("ko"),
   title: z.string().trim().min(2).max(160),
@@ -66,7 +66,7 @@ export const contentInputSchema = z.object({
 });
 
 export const campaignInputSchema = z.object({
-  id: z.number().int().positive().optional(),
+  id: z.string().optional(),
   name: z.string().trim().min(2).max(100),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{3,80}$/),
   headline: z.string().trim().min(2).max(180),

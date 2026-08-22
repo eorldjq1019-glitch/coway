@@ -96,8 +96,9 @@ export async function generateImage(
   const buffer = Buffer.from(base64Data, "base64");
 
   // Save to S3
+  const timestamp = Date.now();
   const { url } = await storagePut(
-    `generated/${Date.now()}.png`,
+    `partners-assets/generated/${timestamp}/${timestamp}.png`,
     buffer,
     result.image.mimeType
   );
