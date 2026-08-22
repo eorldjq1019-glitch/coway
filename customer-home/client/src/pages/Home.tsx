@@ -329,7 +329,6 @@ export default function Home() {
         currentScene={nav.currentScene}
         roomProducts={roomProducts}
         selectedIds={plan.selectedIds}
-        term={plan.term}
         onToggleProduct={toggleProduct}
       />
 

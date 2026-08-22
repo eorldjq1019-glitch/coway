@@ -1,7 +1,7 @@
-﻿import React from "react";
-import { ArrowRight, Check, Plus, X } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Product, Scene, formatRentalPrice } from "./types";
+import React from "react";
+import { Check, ChevronRight, Plus } from "lucide-react";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Product, Scene } from "./types";
 
 interface RoomSheetProps {
   open: boolean;
@@ -9,7 +9,6 @@ interface RoomSheetProps {
   currentScene: Scene;
   roomProducts: Product[];
   selectedIds: string[];
-  term: string;
   onToggleProduct: (product: Product) => void;
 }
 
@@ -19,39 +18,33 @@ export function RoomSheet({
   currentScene,
   roomProducts,
   selectedIds,
-  term,
   onToggleProduct,
 }: RoomSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="room-product-sheet">
-        <SheetHeader>
-          <SheetTitle>{currentScene.label}의 렌탈 가전</SheetTitle>
-          <SheetDescription>이 공간에서 선택할 수 있는 제품 목록입니다.</SheetDescription>
+        <SheetHeader className="room-sheet-header">
+          <span>{currentScene.number} / {currentScene.label}</span>
+          <SheetTitle>이 공간의 가전을 살펴보세요.</SheetTitle>
+          <SheetDescription>원하는 제품을 탭해 플랜에 바로 담을 수 있습니다.</SheetDescription>
         </SheetHeader>
-        <div className="sheet-product-list">
+        <div className="room-sheet-products">
           {roomProducts.map((product) => {
             const isSelected = selectedIds.includes(product.id);
             return (
-              <div key={product.id} className="sheet-product-card">
-                <img src={product.image} alt={product.name} />
-                <div className="sheet-product-info">
-                  <span className="sheet-product-category">{product.category}</span>
-                  <b>{product.name}</b>
-                  <small>{product.specs[0]} · {product.specs[1]}</small>
-                  <em>{formatRentalPrice(product, term)}</em>
-                </div>
-                <button
-                  className={`sheet-product-toggle ${isSelected ? "selected" : ""}`}
-                  onClick={() => onToggleProduct(product)}
-                >
-                  {isSelected ? <Check size={14} /> : <Plus size={14} />}
-                  <span>{isSelected ? "선택됨" : "담기"}</span>
-                </button>
-              </div>
+              <button key={product.id} className={isSelected ? "is-selected" : ""} onClick={() => onToggleProduct(product)}>
+                <img src={product.image} alt="" />
+                <span><small>{product.category}</small><b>{product.name}</b><em>{product.price}</em></span>
+                <i>{isSelected ? <Check size={16} /> : <Plus size={16} />}</i>
+              </button>
             );
           })}
         </div>
+        <SheetFooter className="room-sheet-footer">
+          <SheetClose asChild>
+            <button>공간으로 돌아가기 <ChevronRight size={16} /></button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
