@@ -48,6 +48,22 @@ const faqCategories = ["전체", "지원", "활동", "교육", "보험"];
 
 function goTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
 
+export function resolveCareerScenarios(
+  data: Array<{ pretext: string; title: string; story: string; tag: string; imageUrl: string; alt: string }> | undefined
+) {
+  if (!data || data.length === 0) return activityScenarios;
+  const classes = ["card-a", "card-b", "card-c"];
+  return data.map((item, index) => ({
+    cls: classes[index % 3] ?? "card-a",
+    pre: item.pretext,
+    title: item.title,
+    story: item.story,
+    tag: item.tag,
+    image: item.imageUrl,
+    alt: item.alt,
+  }));
+}
+
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [faqQuery, setFaqQuery] = useState("");
@@ -61,18 +77,7 @@ export default function Home() {
   const careerCardsQuery = trpc.public.careerCards.useQuery();
 
   const scenarios = useMemo(() => {
-    const data = careerCardsQuery.data;
-    if (!data || data.length === 0) return activityScenarios;
-    const classes = ["card-a", "card-b", "card-c"];
-    return data.map((item, index) => ({
-      cls: classes[index % 3] ?? "card-a",
-      pre: item.pretext,
-      title: item.title,
-      story: item.story,
-      tag: item.tag,
-      image: item.imageUrl,
-      alt: item.alt,
-    }));
+    return resolveCareerScenarios(careerCardsQuery.data);
   }, [careerCardsQuery.data]);
 
   useEffect(() => { track({ eventType: "page_view", path: "/", visitorId, ...attribution }); }, [attribution, track, visitorId]);

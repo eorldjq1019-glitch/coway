@@ -47,6 +47,24 @@ export function buildHeroSlides(config?: HeroEarningsConfig): HeroSlide[] {
 
 export const HERO_SLIDES: HeroSlide[] = buildHeroSlides();
 
+export function resolveHeroSlides(
+  data: Array<{ imageUrl: string; alt: string; eyebrow: string; headline: string }> | undefined,
+  config?: HeroEarningsConfig
+): HeroSlide[] {
+  const fallback = buildHeroSlides(config);
+  if (!data || data.length === 0) return fallback;
+
+  const statLines = buildHeroStatLines(config);
+  const statList = [statLines.slide1, statLines.slide2, statLines.slide3, statLines.slide4];
+  return data.map((item, index) => ({
+    image: item.imageUrl,
+    alt: item.alt,
+    eyebrow: item.eyebrow,
+    headline: item.headline,
+    statLine: statList[index % statList.length] ?? statLines.slide1,
+  }));
+}
+
 export interface HomeHeroSwiperProps {
   config?: HeroEarningsConfig;
 }
@@ -58,19 +76,7 @@ export function HomeHeroSwiper({ config }: HomeHeroSwiperProps = {}) {
   const heroSlidesQuery = trpc.public.heroSlides.useQuery();
 
   const slides = useMemo(() => {
-    const fallback = buildHeroSlides(config);
-    const data = heroSlidesQuery.data;
-    if (!data || data.length === 0) return fallback;
-
-    const statLines = buildHeroStatLines(config);
-    const statList = [statLines.slide1, statLines.slide2, statLines.slide3, statLines.slide4];
-    return data.map((item, index) => ({
-      image: item.imageUrl,
-      alt: item.alt,
-      eyebrow: item.eyebrow,
-      headline: item.headline,
-      statLine: statList[index % statList.length] ?? statLines.slide1,
-    }));
+    return resolveHeroSlides(heroSlidesQuery.data, config);
   }, [config, heroSlidesQuery.data]);
 
   const onSelect = useCallback(() => {
