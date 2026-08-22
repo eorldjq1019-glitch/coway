@@ -1,8 +1,10 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
+import fs from "fs";
+import path from "path";
 import { ENV } from "./env";
 
 export function registerStorageProxy(app: Express) {
-  app.get("/manus-storage/*", async (req, res) => {
+  app.get("/manus-storage/*", async (req: Request, res: Response, next: NextFunction) => {
     const key = (req.params as Record<string, string>)[0];
     if (!key) {
       res.status(400).send("Missing storage key");
@@ -19,6 +21,13 @@ export function registerStorageProxy(app: Express) {
     if (key.startsWith("admin-assets/") || key.startsWith("internal/")) {
       res.status(403).send("Forbidden asset path");
       return;
+    }
+
+    // Check if local file exists in public/manus-storage or dist/manus-storage
+    const localPublicPath = path.join(process.cwd(), "client", "public", "manus-storage", key);
+    const localDistPath = path.join(process.cwd(), "dist", "manus-storage", key);
+    if (fs.existsSync(localPublicPath) || fs.existsSync(localDistPath)) {
+      return next();
     }
 
     if (!ENV.forgeApiUrl || !ENV.forgeApiKey) {
