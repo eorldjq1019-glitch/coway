@@ -1,4 +1,4 @@
-import { COOKIE_NAME } from "@shared/const";
+import { COOKIE_NAME } from "../shared/const.js";
 import { z } from "zod";
 import { createConsultation, createReferralCode, getAnalytics, getConsultationCompletion, getSetting, listReferralCodes, recordTrackingEvent, setReferralCodeEnabled, upsertSetting } from "./db.js";
 import {
