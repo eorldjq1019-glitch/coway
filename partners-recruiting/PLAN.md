@@ -1,29 +1,33 @@
-# 공개 엔드포인트 Rate Limiting 추가
+# 신규 공개 콘텐츠 연결(heroSlides/careerCards) vitest 테스트 추가
 
 ## 배경
-customer-home은 `server/rateLimit.ts`(in-memory sliding-window `assertRateLimit`
-함수)를 만들어서 상담 신청, 마커 클릭 등 공개 엔드포인트에 이미 적용 중이다.
-partners-recruiting은 같은 종류의 공개 엔드포인트(상담 신청, 트래킹)가 있는데
-rate limit이 전혀 없어서 스팸/남용에 노출돼 있다. customer-home 것을 그대로
-이식한다 (새로 설계하지 말 것).
+최근 세션에서 `server/db/frontendContent.ts`(신규: `listPublicHeroSlides`,
+`listPublicCareerCards`)와 `server/routers.ts`의 `public.heroSlides`/
+`public.careerCards` 쿼리, 그리고 `HomeHeroSwiper.tsx`/`Home.tsx`의 폴백 로직을
+추가했는데 테스트가 하나도 없다. 이 기능(특히 "데이터 없으면 하드코딩 폴백"
+로직)에 대한 최소한의 vitest를 추가한다.
 
-## 참고 원본
-`C:\Users\cs376\안티그래비티\코웨이\customer-home\server\rateLimit.ts` 파일을
-읽고 그대로(또는 거의 그대로) 이 앱에 복사해서 쓸 것. 테스트 파일
-(`customer-home/server/rateLimit.test.ts`)도 있으니 참고해서 이 앱에도
-동일하게 작성.
+**주의**: 이 저장소는 partners-recruiting의 `server/rateLimit.ts`/
+`rateLimit.test.ts` 작업이 이미 완료돼 있다(건드리지 말 것). 이 작업은
+`server/frontendContent.test.ts`와 (필요시) 클라이언트 폴백 로직 테스트만
+신규로 추가하는 것으로 범위를 한정한다.
 
 ## 작업
-1. 신규 `server/rateLimit.ts` — customer-home 버전을 그대로 이식.
-2. `server/routers.ts`의 `public` 라우터에 적용:
-   - `consultations.create`(실제 프로시저 이름은 파일에서 확인 — `apply` 또는
-     유사한 이름일 수 있음): IP 기준 `assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 })`
-     (customer-home과 동일한 임계값 사용).
-   - `public.track`: `assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 })`.
-   - IP는 기존 코드에서 `ctx.req`로부터 어떻게 뽑는지 customer-home 패턴 참고
-     (예: `req.headers["x-forwarded-for"]` 또는 `req.ip`).
-3. `server/rateLimit.test.ts` 신규 — customer-home 테스트 그대로 이식.
+1. 신규 `server/frontendContent.test.ts`:
+   - `listPublicHeroSlides()`가 `enabled === true`인 문서만 `order` 오름차순으로
+     반환하는지 (Firestore를 실제로 호출하지 않고, 기존 다른 테스트 파일들이
+     Firestore를 어떻게 모킹하는지 패턴을 찾아서 동일하게 모킹할 것 — 예:
+     `server/operations.test.ts`의 모킹 방식 참고).
+   - Firestore 조회가 예외를 던지면 `public.heroSlides`/`public.careerCards`
+     tRPC 프로시저가 빈 배열을 반환하는지(라우터 레벨 try/catch 검증).
+2. 신규 `client/src/components/HomeHeroSwiper.fallback.test.tsx` 또는
+   기존 client 테스트 컨벤션에 맞는 파일명으로: `heroSlidesQuery.data`가
+   `undefined`/빈 배열일 때 `buildHeroSlides(config)` 하드코딩 배열을 쓰는지
+   검증하는 순수 로직 테스트(컴포넌트 전체 렌더링 대신, 매핑 로직을 함수로
+   분리해서 테스트하기 어려우면 컴포넌트 테스트로 작성해도 됨 — 과설계 없이
+   실용적으로 판단).
 
 ## 검증
-- `npx tsc --noEmit`, `npm run build`, `npx vitest run` 통과
+- `npx vitest run` 전체 통과 (기존 테스트 회귀 없음)
+- `npx tsc --noEmit` 통과
 - Git 상태 확인 후 커밋(푸시는 하지 말 것)
