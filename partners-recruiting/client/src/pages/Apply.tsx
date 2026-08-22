@@ -39,6 +39,7 @@ export default function Apply() {
   const [preferredContactMethod, setPreferredContactMethod] = useState<ContactMethod | "">(savedPreferences.preferredContactMethod || "");
   const [preferredDays, setPreferredDays] = useState<string[]>(savedPreferences.preferredDays || []);
   const [consent, setConsent] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [privacyDialogOpen, setPrivacyDialogOpen] = useState(() => new URLSearchParams(window.location.search).get("privacy") === "open");
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
@@ -49,7 +50,8 @@ export default function Apply() {
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
       window.sessionStorage.removeItem(draftKey);
-      const query = new URLSearchParams({ token: result.completionToken, customer: result.customerToken });
+      setIdempotencyKey(crypto.randomUUID());
+      const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
       setLocation(`/apply/complete?${query.toString()}`);
     },
     onError: (error) => toast.error(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요."),
@@ -68,7 +70,7 @@ export default function Apply() {
     const nextErrors = validateConsultationForm(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) { toast.error("필수 입력 항목을 다시 확인해 주세요."); return; }
-    submit.mutate({ name: name.trim(), phone, preferredTime, preferredTimeSlot, preferredContactMethod: preferredContactMethod as ContactMethod, preferredDays: preferredDays.join(", ") || undefined, consent: true, ...attribution });
+    submit.mutate({ name: name.trim(), phone, preferredTime, preferredTimeSlot, preferredContactMethod: preferredContactMethod as ContactMethod, preferredDays: preferredDays.join(", ") || undefined, consent: true, idempotencyKey, ...attribution });
   };
   const trackFormStart = () => {
     if (hasTrackedFormStart) return;

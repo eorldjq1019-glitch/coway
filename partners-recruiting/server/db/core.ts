@@ -15,6 +15,7 @@ export type Consultation = {
   resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null;
   lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null;
   utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date;
+  idempotencyKey?: string | null;
 };
 
 export * from "./referrals.js";
@@ -85,10 +86,20 @@ export function getRoundRobinAssignee<T extends string | number>(staffIds: T[], 
   return staffIds[activeLeadCount % staffIds.length] ?? null;
 }
 
+export async function getConsultationByIdempotencyKey(key: string): Promise<Consultation | undefined> {
+  const snap = await firestore.collection("consultations").where("idempotencyKey", "==", key).limit(1).get();
+  const firstDoc = snap.docs[0];
+  return firstDoc ? fromFirestoreDoc<Consultation>(firstDoc) : undefined;
+}
+
 export async function createConsultation(input: {
   name: string; phone: string; preferredTime: string; preferredTimeSlot?: string; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡";
-  preferredDays?: string; referralCode?: string; utmSource?: string; utmMedium?: string; utmCampaign?: string;
+  preferredDays?: string; referralCode?: string; utmSource?: string; utmMedium?: string; utmCampaign?: string; idempotencyKey?: string;
 }) {
+  if (input.idempotencyKey) {
+    const existing = await getConsultationByIdempotencyKey(input.idempotencyKey);
+    if (existing) return { id: existing.id, createdAt: existing.createdAt, completionToken: existing.completionToken ?? null, customerToken: existing.customerToken ?? null, assignedToUserId: existing.assignedToUserId ?? null };
+  }
   const createdAt = new Date();
   const completionToken = randomUUID();
   const customerToken = randomUUID();
@@ -104,6 +115,7 @@ export async function createConsultation(input: {
     assignedToUserId: assignedToUserId ?? null, completionToken, customerToken, status: "new", priority: "normal",
     partnerApprovalStatus: "pending", issuedReferralCode: null,
     resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0, consentAgreedAt: createdAt, createdAt,
+    idempotencyKey: input.idempotencyKey ?? null,
   }));
   const id = docRef.id;
 

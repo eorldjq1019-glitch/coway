@@ -1,0 +1,138 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+type MockDoc = { id: string; data: Record<string, unknown> };
+const collections: Record<string, MockDoc[]> = {
+  users: [
+    { id: "user-1", data: { role: "agent", name: "상담원1" } },
+    { id: "user-2", data: { role: "agent", name: "상담원2" } },
+  ],
+  consultations: [],
+  consultationEvents: [],
+};
+
+let autoId = 1;
+
+vi.mock("./_core/firestore.js", () => {
+  return {
+    firestore: {
+      collection: (colName: string) => {
+        let filterField: string | null = null;
+        let filterVal: unknown = null;
+
+        const chain = {
+          where: (field: string, op: string, val: unknown) => {
+            filterField = field;
+            filterVal = val;
+            return chain;
+          },
+          limit: (_n: number) => chain,
+          count: () => ({
+            get: async () => {
+              let filtered = collections[colName] ?? [];
+              if (filterField && filterVal !== null) {
+                if (Array.isArray(filterVal)) {
+                  filtered = filtered.filter((d) => (filterVal as unknown[]).includes(d.data[filterField as string]));
+                } else {
+                  filtered = filtered.filter((d) => d.data[filterField as string] === filterVal);
+                }
+              }
+              return { data: () => ({ count: filtered.length }) };
+            },
+          }),
+          get: async () => {
+            let filtered = collections[colName] ?? [];
+            if (filterField && filterVal !== null) {
+              if (Array.isArray(filterVal)) {
+                filtered = filtered.filter((d) => (filterVal as unknown[]).includes(d.data[filterField as string]));
+              } else {
+                filtered = filtered.filter((d) => d.data[filterField as string] === filterVal);
+              }
+            }
+            return {
+              empty: filtered.length === 0,
+              size: filtered.length,
+              docs: filtered.map((d) => ({
+                id: d.id,
+                data: () => d.data,
+              })),
+            };
+          },
+          add: async (data: Record<string, unknown>) => {
+            const id = `doc-${autoId++}`;
+            const newDoc = { id, data };
+            if (!collections[colName]) collections[colName] = [];
+            collections[colName].push(newDoc);
+            return { id };
+          },
+        };
+        return chain;
+      },
+    },
+  };
+});
+
+import { createConsultation, getConsultationByIdempotencyKey } from "./db/core.js";
+
+describe("Consultation Idempotency", () => {
+  beforeEach(() => {
+    collections.consultations = [];
+    collections.consultationEvents = [];
+    autoId = 1;
+  });
+
+  it("creates consultation on first call with idempotencyKey", async () => {
+    const key = "123e4567-e89b-12d3-a456-426614174000";
+    const res1 = await createConsultation({
+      name: "홍길동",
+      phone: "010-1234-5678",
+      preferredTime: "오후 3시~6시",
+      preferredTimeSlot: "오후 4시~5시",
+      preferredContactMethod: "문자 메시지",
+      idempotencyKey: key,
+    });
+
+    expect(res1.id).toBe("doc-1");
+    expect(collections.consultations.length).toBe(1);
+    expect(collections.consultationEvents.length).toBe(2);
+  });
+
+  it("returns existing consultation on second call with the same idempotencyKey without creating duplicates", async () => {
+    const key = "123e4567-e89b-12d3-a456-426614174000";
+    const input = {
+      name: "홍길동",
+      phone: "010-1234-5678",
+      preferredTime: "오후 3시~6시",
+      preferredTimeSlot: "오후 4시~5시",
+      preferredContactMethod: "문자 메시지" as const,
+      idempotencyKey: key,
+    };
+
+    const res1 = await createConsultation(input);
+    const res2 = await createConsultation(input);
+
+    expect(res2.id).toBe(res1.id);
+    expect(res2.completionToken).toBe(res1.completionToken);
+    expect(res2.customerToken).toBe(res1.customerToken);
+    expect(res2.assignedToUserId).toBe(res1.assignedToUserId);
+
+    expect(collections.consultations.length).toBe(1);
+    expect(collections.consultationEvents.length).toBe(2);
+  });
+
+  it("finds consultation by getConsultationByIdempotencyKey", async () => {
+    const key = "987e6543-e21b-12d3-a456-426614174000";
+    await createConsultation({
+      name: "김철수",
+      phone: "010-9876-5432",
+      preferredTime: "오전 9시~12시",
+      preferredTimeSlot: "오전 10시~11시",
+      preferredContactMethod: "전화",
+      idempotencyKey: key,
+    });
+
+    const found = await getConsultationByIdempotencyKey(key);
+    expect(found).toBeDefined();
+    expect(found?.name).toBe("김철수");
+    expect(found?.idempotencyKey).toBe(key);
+  });
+});
