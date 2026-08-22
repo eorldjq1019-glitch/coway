@@ -20,7 +20,7 @@ export default function Home() {
   const sharedToken = sharedRouteParams?.token;
   const isAdminPreview = new URLSearchParams(window.location.search).get("adminPreview") === "1";
 
-  const { products } = useHomeProducts();
+  const { products } = useHomeProducts(isAdminPreview);
   const plan = useHomePlan(products, sharedToken);
   const nav = useHomeNavigation();
 
