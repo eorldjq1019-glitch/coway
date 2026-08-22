@@ -26,7 +26,7 @@ if (fs.existsSync(localPublic)) {
 }
 
 // 2. Check if running from root
-const partnerDistPublic = path.resolve('코웨이 파트너스 리크루팅', 'dist', 'public');
+const partnerDistPublic = path.resolve('partners-recruiting', 'dist', 'public');
 if (fs.existsSync(partnerDistPublic)) {
   copyDir(partnerDistPublic, path.resolve('dist', 'public'));
   copyDir(partnerDistPublic, path.resolve('dist'));
