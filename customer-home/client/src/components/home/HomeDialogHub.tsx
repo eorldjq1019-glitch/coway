@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { Product } from "./types";
 import { PlanSummaryDialog } from "./PlanSummaryDialog";
 import { PlanShareDialog } from "./PlanShareDialog";
@@ -93,6 +93,8 @@ export function HomeDialogHub({
         onCustomerNameChange={dlg.setCustomerName}
         customerPhone={dlg.customerPhone}
         onCustomerPhoneChange={dlg.setCustomerPhone}
+        referralCode={dlg.referralCode}
+        onReferralCodeChange={dlg.setReferralCode}
         consentAgreed={dlg.consentAgreed}
         onConsentAgreedChange={dlg.setConsentAgreed}
         marketingConsent={dlg.marketingConsent}

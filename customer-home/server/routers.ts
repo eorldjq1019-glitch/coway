@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import { createHeartbeatJob, deleteHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat.js";
 import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
-import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId } from "./db.js";
+import { createAuditLog, createCatalogTag, createMarkerClick, createMediaAsset, createScheduledPublication, getActiveSharedRentalPlan, getConsultationRequestByPortalToken, getConversionFunnelStats, getMarkerClickStats, getPublishedSceneProductOrders, getCatalogTagUsage, listAuditLogs, listCatalogTags, listMediaAssets, createPublicationVersion, listPublicationVersions, updatePublicationVersionStatus, listOperatorNotifications, listOperationNotes, createOperationNote, listScheduledPublicationRuns, listScheduledPublications, createConsultationRequest, listConsultationRequests, touchConsultationPortal, updateConsultationRequest, createConsultationActivity, listConsultationActivities, createCustomerNotificationJob, listCustomerNotificationJobs, updateCustomerNotificationJob, createInstallationAssessment, listInstallationAssessments, updateInstallationAssessment, createConsultationQuote, listConsultationQuotes, updateConsultationQuote, createPrivacyRequest, listPrivacyRequests, updatePrivacyRequest, createPromotionRule, listPromotionRules, updatePromotionRule, createProductCompatibilityRule, listProductCompatibilityRules, updateProductCompatibilityRule, createConversionExperiment, listConversionExperiments, updateConversionExperiment, createConsultationQualityReview, listConsultationQualityReviews, createOrganizationUnit, listOrganizationUnits, createBusinessAccount, listBusinessAccounts, createContractHandoff, listContractHandoffs, updateContractHandoff, createIntegrationSyncJob, listIntegrationSyncJobs, updateIntegrationSyncJob, createOperationalIncident, listOperationalIncidents, updateOperationalIncident, createRecoveryDrill, listRecoveryDrills, updateRecoveryDrill, addScheduledPublicationRun, getScheduledPublicationByTaskUid, updateScheduledPublicationRun, updateScheduledPublicationStatus, createSharedRentalPlan, upsertSceneProductOrders, updateCatalogTag, getPublishedProducts, listAllAdminProducts, upsertProductCatalogItem, deleteProductCatalogItem, getSystemConfig, setSystemConfig, listPublicSystemConfigs, listAllSystemConfigs, updateConsultationLeadStage, listUsers, updateUserRole, getUserByOpenId, validateReferralCode, recordReferralUsage } from "./db.js";
 import { storageGetSignedUrl, storagePut } from "./storage.js";
 import { generateImage } from "./_core/imageGeneration.js";
 import { assertRateLimit } from "./rateLimit.js";
@@ -118,6 +118,7 @@ export const appRouter = router({
         term: z.string().max(16).optional(),
         budget: z.string().max(24).optional(),
       }),
+      referralCode: z.string().trim().max(32).optional(),
       sourceToken: z.string().max(32).optional(),
       preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
       marketingConsent: z.boolean().default(false),
@@ -158,6 +159,24 @@ export const appRouter = router({
         body: "홈 투어에서 상담 신청이 접수되었습니다.",
         metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
       });
+
+      if (input.referralCode) {
+        try {
+          const validation = await validateReferralCode(input.referralCode);
+          if (validation.valid) {
+            await recordReferralUsage({
+              referralCode: input.referralCode,
+              consultationId: id,
+              customerName: input.name,
+              monthlyTotal: input.planJson.monthlyTotal,
+              productIds: input.planJson.productIds,
+            });
+          }
+        } catch {
+          // If referral tracking fails, silently ignore so consultation creation is not blocked
+        }
+      }
+
       return { id, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) };
     }),
     portal: router({

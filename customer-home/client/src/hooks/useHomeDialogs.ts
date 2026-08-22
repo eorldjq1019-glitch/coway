@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Product, SummaryRoom } from "@/components/home/types";
 
@@ -53,6 +53,7 @@ export function useHomeDialogs({
   const [consultSent, setConsultSent] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [consentAgreed, setConsentAgreed] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [portalToken, setPortalToken] = useState<string | null>(null);
@@ -104,6 +105,7 @@ export function useHomeDialogs({
       timezone: "Asia/Seoul",
       planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term, budget },
       sourceToken: sharedToken || undefined,
+      referralCode: referralCode.trim() || undefined,
       preferredChannel: "phone",
       marketingConsent,
       consent: true,
@@ -132,6 +134,7 @@ export function useHomeDialogs({
     consultSent, setConsultSent,
     customerName, setCustomerName,
     customerPhone, setCustomerPhone,
+    referralCode, setReferralCode,
     consentAgreed, setConsentAgreed,
     marketingConsent, setMarketingConsent,
     portalToken,
