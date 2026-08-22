@@ -1,4 +1,4 @@
-﻿import type { StoredRentalPlan } from "@/lib/planStorage";
+import type { StoredRentalPlan } from "@/lib/planStorage";
 
 export type SceneId = "exterior" | "entry" | "living" | "bedroom" | "bathroom" | "kitchen";
 export type TransitionMode = "slide" | "fade";
@@ -81,7 +81,7 @@ export const scenes: Scene[] = [
 export const defaultProducts: Product[] = [
   {
     id: "air-purifier", room: "living", name: "노블 공기청정기", category: "공기청정기", model: "Coway Air Care · 화이트",
-    image: "/manus-storage/air-purifier_7015fd9d.png", specs: ["360° 순환 관리", "거실용 케어"], price: "월 18,900원~", monthlyFee: 18900, position: { left: "36.5%", top: "59%", mobileLeft: "10%", mobileTop: "63%" }, size: "clamp(130px, 17vw, 260px)",
+    image: "/manus-storage/air-purifier_7015fd9d.png", specs: ["360° 순환 관리", "거실용 케어"], price: "월 18,900원~", monthlyFee: 18900, position: { left: "36.5%", top: "59%", mobileLeft: "35%", mobileTop: "63%" }, size: "clamp(130px, 17vw, 260px)",
   },
   {
     id: "massage-chair", room: "living", name: "리클라이닝 안마의자", category: "안마의자", model: "Coway Relax · 그레이", image: "/manus-storage/massage-chair_f201ba04.png",
@@ -89,7 +89,7 @@ export const defaultProducts: Product[] = [
   },
   {
     id: "dehumidifier", room: "living", name: "프리미엄 제습기", category: "제습기", model: "Coway Dry Care · 화이트", image: "/manus-storage/dehumidifier_a4afb4d0.png",
-    specs: ["사계절 습도 케어", "컴팩트 바디"], price: "월 14,900원~", monthlyFee: 14900, position: { left: "83.5%", top: "61.5%", mobileLeft: "88%", mobileTop: "68%" }, size: "clamp(105px, 13vw, 205px)",
+    specs: ["사계절 습도 케어", "컴팩트 바디"], price: "월 14,900원~", monthlyFee: 14900, position: { left: "83.5%", top: "61.5%", mobileLeft: "85%", mobileTop: "64%" }, size: "clamp(105px, 13vw, 205px)",
   },
   {
     id: "water-purifier", room: "kitchen", name: "아이콘 정수기", category: "정수기", model: "Coway Icon · 화이트", image: "/manus-storage/water-purifier_5bcf60f9.png",
