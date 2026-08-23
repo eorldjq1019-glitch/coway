@@ -22,7 +22,7 @@ interface HomeTourStageProps {
   onBeginScenePan: (e: React.PointerEvent<HTMLElement>) => void;
   onUpdateScenePan: (e: React.PointerEvent<HTMLElement>) => void;
   onEndScenePan: () => void;
-  onToggleProduct: (product: Product) => void;
+  onOpenProduct: (product: Product) => void;
   onFocusProduct: (id: string) => void;
   onMoveRoom: (target: "bedroom" | "bathroom" | "kitchen" | "living") => void;
   onMoveSpatially: (direction: SpatialDirection) => void;
@@ -32,7 +32,7 @@ interface HomeTourStageProps {
 export function HomeTourStage({
   currentScene, roomProducts, selectedIds, focusProductId, term, scenePan, scenePanLimits,
   sceneImageReady, isScenePanning, markerFrame, isMobileViewport, sceneMotion, nextConnection,
-  showExteriorHints, onBeginScenePan, onUpdateScenePan, onEndScenePan, onToggleProduct,
+  showExteriorHints, onBeginScenePan, onUpdateScenePan, onEndScenePan, onOpenProduct,
   onFocusProduct, onMoveRoom, onMoveSpatially, onOpenRoomSheet,
 }: HomeTourStageProps) {
   const spatialActions = (() => {
@@ -136,7 +136,7 @@ export function HomeTourStage({
                   key={product.id}
                   className={`appliance-card appliance-${product.id} ${isSelected ? "selected" : ""} ${focusProductId === product.id ? "focused" : ""}`}
                   style={positionStyle}
-                  onClick={() => onToggleProduct(product)}
+                  onClick={() => onOpenProduct(product)}
                   onFocus={() => onFocusProduct(product.id)}
                   aria-pressed={isSelected}
                   aria-label={`${product.name}: ${isSelected ? "선택 해제" : "렌탈 플랜에 담기"}`}

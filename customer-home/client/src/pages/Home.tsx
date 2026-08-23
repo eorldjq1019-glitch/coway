@@ -214,6 +214,11 @@ export default function Home() {
     recordMarkerClick.mutate({ productId: product.id, sceneId: nav.currentScene.id, sessionId: analyticsSessionId });
   };
 
+  const openProduct = (product: Product) => {
+    setFocusProductId(product.id);
+    recordMarkerClick.mutate({ productId: product.id, sceneId: nav.currentScene.id, sessionId: analyticsSessionId });
+  };
+
   return (
     <main className={`home-tour scene-is-${nav.currentScene.id}`}>
       <div className="paper-noise" aria-hidden="true" />
@@ -294,7 +299,7 @@ export default function Home() {
             }
           }
         }}
-        onToggleProduct={toggleProduct}
+        onOpenProduct={openProduct}
         onFocusProduct={setFocusProductId}
         onMoveRoom={nav.moveRoom}
         onMoveSpatially={nav.moveSpatially}
