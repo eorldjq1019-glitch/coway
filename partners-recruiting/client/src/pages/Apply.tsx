@@ -7,6 +7,7 @@ import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePhone, type ConsultationFormErrors } from "@/lib/consultationForm";
 import { privacyConsentSections, resolveConsentToggle } from "@/lib/privacyConsent";
 import { PrivacyConsentDialog } from "@/components/PrivacyConsentDialog";
+import { TextSizeControl } from "@/components/TextSizeControl";
 
 const timeOptions = [
   { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
@@ -87,7 +88,7 @@ export default function Apply() {
   const fieldError = (field: keyof ConsultationFormErrors) => errors[field] ? <small className="field-error" id={`${field}-error`} role="alert">{errors[field]}</small> : null;
 
   return <div className="apply-page">
-    <header className="apply-header"><button type="button" onClick={() => setLocation("/")} aria-label="소개 페이지로 돌아가기"><ChevronLeft size={20} /></button><span className="coway-logo"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></span></header>
+    <header className="apply-header"><button type="button" onClick={() => setLocation("/")} aria-label="소개 페이지로 돌아가기"><ChevronLeft size={20} /></button><span className="coway-logo"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></span><TextSizeControl /></header>
     <main className="apply-main">
       <p className="apply-eyebrow">PARTNERS CONSULTATION</p><h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1><p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 파트너스 활동 흐름을 안내해 드립니다.</p>
       <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}><div><span>상담 신청 준비</span><strong>{progress.completed}/{progress.total}</strong></div><div className="apply-progress-track"><i style={{ width: `${progress.percent}%` }} /></div><p>연락 정보와 상담 선호를 채우면 바로 신청할 수 있어요.</p></div>

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowUp, ChevronRight, Share2 } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
+import { TextSizeControl } from "@/components/TextSizeControl";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -80,6 +81,7 @@ export default function Strength() {
       <header className="coway-header">
         <div className="coway-topbar">
           <a className="coway-logo" href="/" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
+          <TextSizeControl />
           <button type="button" className="share-button" onClick={share}><Share2 size={12} />{shared ? "복사됨" : "공유"}</button>
         </div>
         <nav className="coway-tabs" aria-label="주요 메뉴"><a href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a className="active" href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>

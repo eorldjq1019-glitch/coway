@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUp, ChevronRight, MessageCircle, Search, Share2, X } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { HomeHeroSwiper } from "@/components/HomeHeroSwiper";
+import { TextSizeControl } from "@/components/TextSizeControl";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -94,6 +95,7 @@ export default function Home() {
       <header className="coway-header">
         <div className="coway-topbar">
           <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
+          <TextSizeControl />
           <button type="button" className="share-button" onClick={share}><Share2 size={12} />공유</button>
         </div>
         <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>

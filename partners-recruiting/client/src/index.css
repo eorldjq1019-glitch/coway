@@ -35,6 +35,12 @@
 .coway-logo { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; letter-spacing: -1.15px; color: #22a9df; }
 .coway-logo-mark { height: 24px; width: auto; object-fit: contain; }
 .coway-logo small { color: #777; font-size: 10px; font-weight: 600; letter-spacing: -0.7px; }
+.text-size-control { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px; border: 1px solid #d8e3e8; border-radius: 13px; background: #fff; color: #22a9df; }
+.text-size-control span { font-size: 9px; font-weight: 700; opacity: .7; }
+.text-size-control button { display: grid; place-items: center; width: 16px; height: 16px; border: 0; background: transparent; color: #22a9df; }
+.text-size-control button:disabled { opacity: .3; cursor: default; }
+.text-size-control button:not(:disabled):hover { opacity: .8; }
+.apply-header .text-size-control { margin-left: auto; }
 .share-button { display: inline-flex; height: 28px; align-items: center; gap: 3px; border: 1px solid #28abe0; border-radius: 20px; background: #fff; padding: 0 12px; color: #1a96ca; font-size: 11px; font-weight: 600; }
 .share-button:active { transform: scale(.96); }
 .coway-tabs { display: grid; grid-template-columns: 1fr 1fr; height: 54px; border-bottom: 1px solid #ececec; }

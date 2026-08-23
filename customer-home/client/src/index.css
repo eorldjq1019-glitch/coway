@@ -28,6 +28,11 @@
 .minimap-trigger { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: rgba(28,27,21,.16); color: #fff; backdrop-filter: blur(10px); transition: background .18s ease, transform .18s ease; }
 .minimap-trigger:hover { background: rgba(255,255,255,.18); }
 .minimap-trigger[data-state="open"] { background: #d46f3a; border-color: #d46f3a; }
+.text-size-control { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 6px; border: 1px solid rgba(255,255,255,.28); border-radius: 15px; background: rgba(28,27,21,.16); color: #fff; backdrop-filter: blur(10px); }
+.text-size-control span { font-size: 10px; font-weight: 700; opacity: .7; }
+.text-size-control button { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: #fff; }
+.text-size-control button:disabled { opacity: .3; cursor: default; }
+.text-size-control button:not(:disabled):hover { opacity: .8; }
 
 .minimap-popover { width: auto; padding: 16px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; background: rgba(38,32,24,.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
 .minimap-popover-title { margin: 0 0 12px; color: #ffc09b; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-align: center; }
