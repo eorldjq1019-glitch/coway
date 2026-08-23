@@ -309,3 +309,8 @@
   .contact-method-option small { font-size: 9px; }
   .lead-row > div:nth-child(3), .lead-row > div:nth-child(4) { grid-column: 1 / 2; }
 }
+
+@media (max-width: 700px) {
+  .text-size-control button { width: 36px; height: 36px; }
+  .share-button { min-height: 44px; }
+}
