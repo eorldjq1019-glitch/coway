@@ -11,6 +11,7 @@ import {
   LayoutTemplate,
   LogOut,
   Megaphone,
+  Menu,
   MessageSquare,
   Moon,
   Package,
@@ -24,6 +25,7 @@ import {
   Timer,
   UserCheck,
   UserRound,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
@@ -60,6 +62,8 @@ const partnerItems = [
 export default function AdminShell({ children, title, eyebrow }: { children: React.ReactNode; title: string; eyebrow: string }) {
   const [location, setLocation] = useLocation();
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("admin-theme") === "dark");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   useEffect(() => {
     document.documentElement.classList.toggle("admin-dark", darkMode);
     window.localStorage.setItem("admin-theme", darkMode ? "dark" : "light");
@@ -67,7 +71,7 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
 
   return (
     <div className={cn("admin-shell", darkMode && "admin-shell-dark")}>
-      <aside className="admin-shell-sidebar">
+      <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>
         <div className="admin-shell-logo">
           <span>01</span>
           <div>
@@ -81,7 +85,7 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
             <button
               key={item.href}
               className={cn("admin-shell-nav-item", location === item.href && "is-active")}
-              onClick={() => setLocation(item.href)}
+              onClick={() => { setLocation(item.href); setMobileNavOpen(false); }}
             >
               <item.icon size={16} />
               <span>{item.label}</span>
@@ -93,7 +97,7 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
             <button
               key={item.href}
               className={cn("admin-shell-nav-item", location === item.href && "is-active")}
-              onClick={() => setLocation(item.href)}
+              onClick={() => { setLocation(item.href); setMobileNavOpen(false); }}
             >
               <item.icon size={16} />
               <span>{item.label}</span>
@@ -109,8 +113,12 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
           </button>
         </div>
       </aside>
+      {mobileNavOpen && <div className="admin-shell-backdrop" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />}
       <div className="admin-shell-main">
         <header className="admin-shell-topbar">
+          <button className="admin-shell-menu-toggle" aria-label={mobileNavOpen ? "메뉴 닫기" : "메뉴 열기"} onClick={() => setMobileNavOpen((v) => !v)}>
+            {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
           <div className="admin-shell-mobile-brand">
             <ShieldCheck size={16} /> RENTAL OPS
           </div>
