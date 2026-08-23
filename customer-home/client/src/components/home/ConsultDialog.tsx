@@ -107,7 +107,7 @@ export function ConsultDialog({
               <b>{bookingDateLabel} · {bookingTime}</b>
             </div>
 
-            <form onSubmit={onSubmitConsultation}>
+            <form className="consult-form" onSubmit={onSubmitConsultation}>
               <label>
                 <span>이름</span>
                 <input
@@ -138,6 +138,18 @@ export function ConsultDialog({
                 />
               </label>
 
+              <label className="consent-line consent-all">
+                <input
+                  type="checkbox"
+                  checked={consentAgreed && marketingConsent}
+                  onChange={(e) => {
+                    onConsentAgreedChange(e.target.checked);
+                    onMarketingConsentChange(e.target.checked);
+                  }}
+                />
+                <span>전체 동의</span>
+              </label>
+
               <label className="consent-line">
                 <input
                   type="checkbox"
@@ -148,7 +160,7 @@ export function ConsultDialog({
                 <span>상담 안내를 위한 개인정보 수집·이용에 동의합니다.</span>
               </label>
 
-              <label className="consent-line" style={{ marginTop: "4px" }}>
+              <label className="consent-line">
                 <input
                   type="checkbox"
                   checked={marketingConsent}

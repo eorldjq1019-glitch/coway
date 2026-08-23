@@ -78,7 +78,13 @@
 .consult-form input:not([type="checkbox"]) { width: 100%; border: 1.5px solid #cbbba8; border-radius: 0; padding: 13px 14px; background: #fffdfa; color: #30291f; font-size: 13px; font-weight: 400; transition: border-color .16s ease, box-shadow .16s ease; }
 .consult-form input:not([type="checkbox"]):hover { border-color: #b6a189; }
 .consult-form input:not([type="checkbox"]):focus { outline: none; border-color: #d46f3a; box-shadow: 0 0 0 3px rgba(212,111,58,.14); }
-.consult-form input::placeholder { color: #b3a696; }.consent-line { display: flex; align-items: center; gap: 7px; margin-top: 2px; color: #756b5e; font-size: 9px; letter-spacing: -.04em; }.consent-line input { width: 13px; height: 13px; accent-color: #d46f3a; }.consult-form .dialog-primary { margin-top: 4px; }.sent-state { display: grid; justify-items: center; padding: 16px 6px 5px; text-align: center; }.sent-check { display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid #d46f3a; border-radius: 50%; background: #d46f3a; color: #fff; }.sent-state h2 { margin: 17px 0 8px; font-family: "Noto Serif KR", serif; font-size: 24px; font-weight: 600; letter-spacing: -.08em; }.sent-state p { max-width: 280px; margin: 0; color: #716758; font-size: 11px; line-height: 1.7; }.request-card { margin: 17px 0; padding: 11px 15px; background: #eee4d5; color: #56493b; font-size: 10px; }
+.consult-form input::placeholder { color: #b3a696; }
+.consent-line { display: flex; align-items: center; gap: 7px; margin-top: 2px; color: #756b5e; font-size: 9px; letter-spacing: -.04em; }
+.consult-form .consent-line { margin-top: 4px; }
+.consent-all { padding-bottom: 9px; margin-bottom: 5px !important; border-bottom: 1px solid #e4d8c9; font-weight: 700; color: #45382e; }
+.consent-all input { width: 15px !important; height: 15px !important; }
+.consent-line input { width: 13px; height: 13px; accent-color: #d46f3a; }
+.consult-form .dialog-primary { margin-top: 4px; }.sent-state { display: grid; justify-items: center; padding: 16px 6px 5px; text-align: center; }.sent-check { display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid #d46f3a; border-radius: 50%; background: #d46f3a; color: #fff; }.sent-state h2 { margin: 17px 0 8px; font-family: "Noto Serif KR", serif; font-size: 24px; font-weight: 600; letter-spacing: -.08em; }.sent-state p { max-width: 280px; margin: 0; color: #716758; font-size: 11px; line-height: 1.7; }.request-card { margin: 17px 0; padding: 11px 15px; background: #eee4d5; color: #56493b; font-size: 10px; }
 
 .sent-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .booking-manage-launch { display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #d46f3a; padding: 11px; background: transparent; color: #b6532e; font-size: 11px; font-weight: 700; }
