@@ -1,4 +1,4 @@
-.admin-approval-page {
+﻿.admin-approval-page {
   display: grid;
   gap: 20px;
   padding-bottom: 40px;
@@ -15,7 +15,7 @@
 
 .admin-approval-hero h1 {
   margin: 7px 0 4px;
-  font: 600 27px Georgia, serif;
+  font: 600 27px 'ChosunGu',Georgia,serif;
   color: #3e322a;
 }
 
@@ -45,7 +45,7 @@
 
 .admin-approval-kpi strong {
   color: #593f2d;
-  font: 600 26px Georgia, serif;
+  font: 600 26px 'ChosunGu',Georgia,serif;
 }
 
 .admin-approval-section {
@@ -64,7 +64,7 @@
 
 .admin-approval-heading h2 {
   margin: 0;
-  font: 600 18px Georgia, serif;
+  font: 600 18px 'ChosunGu',Georgia,serif;
   color: #4a382c;
 }
 
