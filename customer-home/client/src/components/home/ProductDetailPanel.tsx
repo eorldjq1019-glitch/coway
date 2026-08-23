@@ -1,5 +1,5 @@
-import React, { type CSSProperties } from "react";
-import { ArrowUpRight, Check, GripVertical, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import React, { useState, type CSSProperties } from "react";
+import { ArrowUpRight, Check, ChevronDown, GripVertical, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { Product, getRentalFee, formatRentalPrice, terms, budgets, summaryRoomLabels } from "./types";
 
 interface ProductDetailPanelProps {
@@ -39,6 +39,8 @@ export function ProductDetailPanel({
   onZoomIn, onResetPanel, onToggleProduct, onClosePanel,
 }: ProductDetailPanelProps) {
   if (!focusedProduct) return null;
+
+  const [expandedCompareId, setExpandedCompareId] = useState<string | null>(null);
 
   const isFocusedSelected = selectedIds.includes(focusedProduct.id);
   const panelStyle = {
@@ -127,25 +129,41 @@ export function ProductDetailPanel({
               <button type="button" className={compareSort === "power-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("power-desc")}>전력 ↓</button>
             </div>
             <div className="model-compare-grid">
-              {sortedComparableProducts.map((product) => (
-                <button type="button" key={product.id} className={`model-compare-card ${product.id === focusedProduct.id ? "is-current" : ""}`} onClick={() => onSelectCompareProduct(product.id)}>
-                  <span className="model-compare-image-wrap">
-                    <img src={product.image} alt="" />
-                    {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{product.badge}</b>}
-                  </span>
-                  <span>
-                    <small>{product.model}</small>
-                    <strong>{product.name}</strong>
-                    <em>{formatRentalPrice(product, term)}</em>
-                    {formatPower(product) && <small>소비전력 {formatPower(product)}</small>}
-                  </span>
-                  <span className="model-compare-details">
-                    <small>모델번호</small><b>{product.manufacturerModelNumber ?? "미등록"}</b>
-                    <small>설치 조건</small><b>{product.installationConditions ?? "상담 시 확인"}</b>
-                  </span>
-                  <i>{product.id === focusedProduct.id ? "현재" : "보기"}</i>
-                </button>
-              ))}
+              {sortedComparableProducts.map((product) => {
+                const isExpanded = expandedCompareId === product.id;
+                return (
+                  <div key={product.id} className={`model-compare-card ${product.id === focusedProduct.id ? "is-current" : ""} ${isExpanded ? "is-expanded" : ""}`}>
+                    <button
+                      type="button"
+                      className="model-compare-card-header"
+                      onClick={() => setExpandedCompareId((current) => (current === product.id ? null : product.id))}
+                      aria-expanded={isExpanded}
+                    >
+                      <span className="model-compare-image-wrap">
+                        <img src={product.image} alt="" />
+                        {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{product.badge}</b>}
+                      </span>
+                      <span>
+                        <small>{product.model}</small>
+                        <strong>{product.name}</strong>
+                        <em>{formatRentalPrice(product, term)}</em>
+                      </span>
+                      <ChevronDown size={14} className="model-compare-chevron" />
+                    </button>
+                    {isExpanded && (
+                      <div className="model-compare-card-expanded">
+                        {formatPower(product) && <p><small>소비전력</small><b>{formatPower(product)}</b></p>}
+                        <p><small>모델번호</small><b>{product.manufacturerModelNumber ?? "미등록"}</b></p>
+                        <p><small>설치 조건</small><b>{product.installationConditions ?? "상담 시 확인"}</b></p>
+                        {product.description && <p className="model-compare-description">{product.description}</p>}
+                        <button type="button" className="model-compare-switch" onClick={() => onSelectCompareProduct(product.id)}>
+                          {product.id === focusedProduct.id ? "현재 보는 중인 제품" : "이 모델로 자세히 보기"} <ArrowUpRight size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
