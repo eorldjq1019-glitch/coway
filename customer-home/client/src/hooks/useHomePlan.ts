@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Product, getRentalFee, terms, budgets, totalBudgetGuides } from "@/components/home/types";
 import { parseStoredRentalPlan, type StoredRentalPlan } from "@/lib/planStorage";
 
@@ -18,7 +18,8 @@ export function useHomePlan(products: Product[], sharedToken?: string) {
       if (!rawPlan) { setPlanPersistenceActive(true); return; }
       const parsedPlan = parseStoredRentalPlan(rawPlan, products.map((p) => p.id), terms, budgets);
       if (parsedPlan) { setSavedPlan(parsedPlan); setResumePlanOpen(true); }
-      else { window.localStorage.removeItem("rental-home-plan"); setPlanPersistenceActive(true); }
+      else { window.localStorage.removeItem("rental-home-plan"); }
+      setPlanPersistenceActive(true);
     } catch { window.localStorage.removeItem("rental-home-plan"); setPlanPersistenceActive(true); }
   }, [sharedToken, products.length]);
 
@@ -61,6 +62,8 @@ export function useHomePlan(products: Product[], sharedToken?: string) {
     setSavedPlan,
     resumePlanOpen,
     setResumePlanOpen,
+    planPersistenceActive,
+    setPlanPersistenceActive,
     planNotice,
     setPlanNotice,
     selectedProducts,
