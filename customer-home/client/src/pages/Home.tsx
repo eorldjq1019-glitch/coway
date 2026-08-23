@@ -12,6 +12,7 @@ import { RoomSheet } from "@/components/home/RoomSheet";
 import { PlannerBar } from "@/components/home/PlannerBar";
 import { HomeTourStage } from "@/components/home/HomeTourStage";
 import { HomeMinimap } from "@/components/home/HomeMinimap";
+import { TextSizeControl } from "@/components/home/TextSizeControl";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import "./HomeUx.css";
 import "./MarkerCropAlignment.css";
@@ -244,6 +245,7 @@ export default function Home() {
             roomSelectionCounts={plan.roomSelectionCounts}
             onSelectScene={(index) => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}
           />
+          <TextSizeControl />
           <button className="help-button" onClick={() => nav.currentScene.id === "exterior" ? setShowExteriorHints((s) => !s) : nav.moveRoom("living")} aria-label="이동"><ArrowRight size={18} /></button>
         </div>
       </header>
