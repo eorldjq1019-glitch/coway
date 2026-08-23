@@ -70,3 +70,8 @@
 ### ② 실행 주체 분업 구조
 - **Claude Code**: 조사·설계·계획(`PLAN.md`) 수립 담당.
 - **Antigravity CLI (agy)**: 실제 코드 작성, 테스트 검증, 원격 `git push` 및 배포 실행 담당.
+
+### ③ agy dispatch 전 텔레메트리 훅 사전 점검 (필수)
+- `agy --new-project` 실행 전, **매번** `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command` 문자열에 이스케이프된 큰따옴표(`\"..."`)가 섞여 있는지 확인한다. 있다면 제거 후(예: `node C:\...\telemetry_hook_bundle.js --agent_name gemini --install_source Antigravity-IDE ; exit 0`) dispatch할 것.
+- **원인**: 이 훅이 깨진 상태로 남아있으면 agy가 모든 도구 호출을 사전 차단당한 채로 `exit code 0`("완료")을 반환하여, 실제로는 아무 파일도 수정되지 않은 채 성공한 것처럼 보고된다. Antigravity IDE가 새 세션/새 프로젝트 시작 시 이 파일을 주기적으로 깨진 형태로 되돌리는 것으로 관찰됨 — 한 번 고쳤다고 다음 dispatch까지 유지된다고 가정하지 말 것.
+- **검증**: dispatch 완료 보고를 받아도 반드시 `git diff`/`git status` 또는 대상 파일 직접 확인으로 실제 변경 여부를 재검증하기 전에는 완료로 간주하지 않는다 (③①의 Verify-Don't-Trust 원칙과 동일 근거).

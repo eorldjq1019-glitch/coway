@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "customer-home",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd customer-home && NODE_ENV=development PORT=3000 npx tsx watch server/_core/index.ts"],
+      "port": 3000
+    },
+    {
+      "name": "partners-recruiting",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd partners-recruiting && NODE_ENV=development PORT=3001 npx tsx watch server/_core/index.ts"],
+      "port": 3001
+    }
+  ]
+}
