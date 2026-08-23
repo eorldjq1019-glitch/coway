@@ -138,8 +138,7 @@ export function HomeTourStage({
                   style={positionStyle}
                   onClick={() => onOpenProduct(product)}
                   onFocus={() => onFocusProduct(product.id)}
-                  aria-pressed={isSelected}
-                  aria-label={`${product.name}: ${isSelected ? "선택 해제" : "렌탈 플랜에 담기"}`}
+                  aria-label={`${product.name} 상세 정보 보기${isSelected ? " (플랜에 담긴 제품)" : ""}`}
                 >
                   <img src={product.image} alt="" className="appliance-image" />
                   <span className="appliance-marker"><Plus size={14} strokeWidth={2.7} /></span>
