@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bath, BedDouble, ChefHat, DoorOpen, Home as HomeIcon, Map, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -37,8 +38,10 @@ interface HomeMinimapProps {
 }
 
 export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSelectScene }: HomeMinimapProps) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" className="minimap-trigger" aria-label="집 평면도 미니맵 열기">
           <Map size={15} />
@@ -65,7 +68,10 @@ export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSel
                 type="button"
                 className={cn("home-minimap-room", scene.id === currentSceneId && "is-active")}
                 style={{ gridRow: position.row, gridColumn: position.col }}
-                onClick={() => onSelectScene(index)}
+                onClick={() => {
+                  onSelectScene(index);
+                  setOpen(false);
+                }}
                 aria-current={scene.id === currentSceneId ? "true" : undefined}
                 aria-label={`${scene.label}로 이동`}
               >
