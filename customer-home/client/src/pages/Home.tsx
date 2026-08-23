@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
 import { Product, SummaryRoom, budgetRanges, getRentalFee, scenes } from "@/components/home/types";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
+import { useWishlist } from "@/hooks/useWishlist";
 import { useHomePlan } from "@/hooks/useHomePlan";
 import { useHomeNavigation } from "@/hooks/useHomeNavigation";
 import { useHomeDialogs } from "@/hooks/useHomeDialogs";
@@ -24,6 +25,7 @@ export default function Home() {
   const isAdminPreview = new URLSearchParams(window.location.search).get("adminPreview") === "1";
 
   const { products } = useHomeProducts(isAdminPreview);
+  const { wishlistIds, toggleWishlist } = useWishlist();
   const plan = useHomePlan(products, sharedToken);
   const nav = useHomeNavigation();
 
@@ -323,6 +325,8 @@ export default function Home() {
 
       <ProductDetailPanel
         focusedProduct={focusedProduct}
+        isWishlisted={focusedProduct ? wishlistIds.includes(focusedProduct.id) : false}
+        onToggleWishlist={() => focusedProduct && toggleWishlist(focusedProduct.id)}
         selectedIds={plan.selectedIds}
         term={plan.term}
         budget={plan.budget}
@@ -380,6 +384,8 @@ export default function Home() {
         open={allProductsOpen}
         onOpenChange={setAllProductsOpen}
         products={products}
+        wishlistIds={wishlistIds}
+        onToggleWishlist={toggleWishlist}
         onSelectProduct={(product) => {
           setAllProductsOpen(false);
           const sceneIdx = scenes.findIndex((s) => s.id === product.room);

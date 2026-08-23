@@ -1,38 +1,26 @@
 import React, { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Check, ChevronDown, GripVertical, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, GripVertical, Heart, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { Product, getRentalFee, formatRentalPrice, terms, budgets, summaryRoomLabels } from "./types";
 
 interface ProductDetailPanelProps {
-  focusedProduct: Product | null;
-  selectedIds: string[];
-  term: string;
-  budget: string;
-  onTermChange: (term: string) => void;
-  onBudgetChange: (budget: string) => void;
-  products: Product[];
-  onSelectCompareProduct: (id: string) => void;
-  badgeFilter: "all" | "추천" | "베스트";
-  onBadgeFilterChange: (filter: "all" | "추천" | "베스트") => void;
+  focusedProduct: Product | null; isWishlisted: boolean; onToggleWishlist: () => void;
+  selectedIds: string[]; term: string; budget: string;
+  onTermChange: (term: string) => void; onBudgetChange: (budget: string) => void;
+  products: Product[]; onSelectCompareProduct: (id: string) => void;
+  badgeFilter: "all" | "추천" | "베스트"; onBadgeFilterChange: (filter: "all" | "추천" | "베스트") => void;
   compareSort: "default" | "price-asc" | "price-desc" | "power-asc" | "power-desc";
   onCompareSortChange: (sort: "default" | "price-asc" | "price-desc" | "power-asc" | "power-desc") => void;
-  sortedComparableProducts: Product[];
-  panelOffset: { x: number; y: number };
-  panelScale: number;
-  panelSize: { width: number; height: number };
-  isPanelDragging: boolean;
+  sortedComparableProducts: Product[]; panelOffset: { x: number; y: number };
+  panelScale: number; panelSize: { width: number; height: number }; isPanelDragging: boolean;
   onBeginPanelDrag: (e: React.PointerEvent<HTMLDivElement>) => void;
   onUpdatePanelDrag: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onEndPanelDrag: () => void;
-  onBeginPanelResize: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onZoomOut: () => void;
-  onZoomIn: () => void;
-  onResetPanel: () => void;
-  onToggleProduct: (product: Product) => void;
-  onClosePanel: () => void;
+  onEndPanelDrag: () => void; onBeginPanelResize: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onZoomOut: () => void; onZoomIn: () => void; onResetPanel: () => void;
+  onToggleProduct: (product: Product) => void; onClosePanel: () => void;
 }
 
 export function ProductDetailPanel({
-  focusedProduct, selectedIds, term, budget, onTermChange, onBudgetChange, products,
+  focusedProduct, isWishlisted, onToggleWishlist, selectedIds, term, budget, onTermChange, onBudgetChange, products,
   onSelectCompareProduct, badgeFilter, onBadgeFilterChange, compareSort, onCompareSortChange,
   sortedComparableProducts, panelOffset, panelScale, panelSize, isPanelDragging,
   onBeginPanelDrag, onUpdatePanelDrag, onEndPanelDrag, onBeginPanelResize, onZoomOut,
@@ -80,6 +68,7 @@ export function ProductDetailPanel({
         <div className="panel-head-actions" onPointerDown={(event) => { event.stopPropagation(); onEndPanelDrag(); }}>
           <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label="제품 설계 보드 축소"><Minimize2 size={15} /></button>
           <button type="button" onClick={(event) => { event.stopPropagation(); onZoomIn(); }} aria-label="제품 설계 보드 확대"><Maximize2 size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onToggleWishlist(); }} aria-label={isWishlisted ? "찜 해제" : "찜하기"}><Heart size={15} fill={isWishlisted ? "currentColor" : "none"} /></button>
           <button type="button" onClick={(event) => { event.stopPropagation(); onResetPanel(); }} aria-label="제품 설계 보드 위치와 크기 초기화"><RotateCcw size={15} /></button>
           <button type="button" onClick={(event) => { event.stopPropagation(); onClosePanel(); }} aria-label="제품 정보 닫기"><X size={17} /></button>
         </div>
@@ -133,12 +122,7 @@ export function ProductDetailPanel({
                 const isExpanded = expandedCompareId === product.id;
                 return (
                   <div key={product.id} className={`model-compare-card ${product.id === focusedProduct.id ? "is-current" : ""} ${isExpanded ? "is-expanded" : ""}`}>
-                    <button
-                      type="button"
-                      className="model-compare-card-header"
-                      onClick={() => setExpandedCompareId((current) => (current === product.id ? null : product.id))}
-                      aria-expanded={isExpanded}
-                    >
+                    <button type="button" className="model-compare-card-header" onClick={() => setExpandedCompareId((current) => (current === product.id ? null : product.id))} aria-expanded={isExpanded}>
                       <span className="model-compare-image-wrap">
                         <img src={product.image} alt="" loading="lazy" />
                         {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{product.badge}</b>}
@@ -188,17 +172,8 @@ export function ProductDetailPanel({
         </button>
       </div>
 
-      <div
-        className="panel-resize-handle"
-        onPointerDown={onBeginPanelResize}
-        onPointerMove={onUpdatePanelDrag}
-        onPointerUp={onEndPanelDrag}
-        onPointerCancel={onEndPanelDrag}
-        role="slider"
-        aria-label="제품 설계 보드 크기 조절"
-        aria-valuemin={260}
-        aria-valuemax={560}
-      />
+      <div className="panel-resize-handle" onPointerDown={onBeginPanelResize} onPointerMove={onUpdatePanelDrag} onPointerUp={onEndPanelDrag} onPointerCancel={onEndPanelDrag} role="slider" aria-label="제품 설계 보드 크기 조절" aria-valuemin={260} aria-valuemax={560} />
     </aside>
   );
 }
+

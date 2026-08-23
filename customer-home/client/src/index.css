@@ -269,3 +269,9 @@
   .scene-is-living .rental-planner:not(.has-product) .planner-title { display: flex; }
   .scene-is-living .rental-planner:not(.has-product) .planner-title p { display: flex; font-size: 8px; }
 }
+
+.all-products-wishlist-filter { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px; border: 1px solid rgba(133,101,79,.25); padding: 6px 10px; background: transparent; color: #896e5a; font-size: 10px; }
+.all-products-wishlist-filter.is-active { border-color: #d46f3a; background: #fdece0; color: #a25a31; }
+.all-products-card-media { position: relative; }
+.all-products-wishlist-toggle { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.85); color: #a25a31; cursor: pointer; }
+.all-products-wishlist-toggle:hover { background: #fff; }
