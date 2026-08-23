@@ -1,14 +1,33 @@
+import { Bath, BedDouble, ChefHat, DoorOpen, Home as HomeIcon, Map, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Scene, Product } from "./types";
 
 const MINIMAP_POSITIONS: Record<Scene["id"], { row: number; col: number }> = {
-  exterior: { row: 1, col: 2 },
-  entry: { row: 2, col: 2 },
-  bedroom: { row: 3, col: 1 },
-  living: { row: 3, col: 2 },
-  bathroom: { row: 3, col: 3 },
-  kitchen: { row: 4, col: 3 },
+  exterior: { row: 1, col: 3 },
+  entry: { row: 3, col: 3 },
+  bedroom: { row: 5, col: 1 },
+  living: { row: 5, col: 3 },
+  bathroom: { row: 5, col: 5 },
+  kitchen: { row: 7, col: 5 },
 };
+
+const ROOM_ICONS: Record<Scene["id"], React.ComponentType<{ size?: number }>> = {
+  exterior: Building2,
+  entry: DoorOpen,
+  living: HomeIcon,
+  bedroom: BedDouble,
+  bathroom: Bath,
+  kitchen: ChefHat,
+};
+
+const CONNECTORS: Array<{ row: number; col: number; orientation: "vertical" | "horizontal" }> = [
+  { row: 2, col: 3, orientation: "vertical" },   // exterior - entry
+  { row: 4, col: 3, orientation: "vertical" },   // entry - living
+  { row: 5, col: 2, orientation: "horizontal" }, // bedroom - living
+  { row: 5, col: 4, orientation: "horizontal" }, // living - bathroom
+  { row: 6, col: 5, orientation: "vertical" },   // bathroom - kitchen
+];
 
 interface HomeMinimapProps {
   scenes: Scene[];
@@ -19,24 +38,45 @@ interface HomeMinimapProps {
 
 export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSelectScene }: HomeMinimapProps) {
   return (
-    <nav className="home-minimap" aria-label="집 평면도 미니맵">
-      {scenes.map((scene, index) => {
-        const position = MINIMAP_POSITIONS[scene.id];
-        const count = scene.id in roomSelectionCounts ? roomSelectionCounts[scene.id as Product["room"]] : 0;
-        return (
-          <button
-            key={scene.id}
-            className={cn("home-minimap-room", scene.id === currentSceneId && "is-active")}
-            style={{ gridRow: position.row, gridColumn: position.col }}
-            onClick={() => onSelectScene(index)}
-            aria-current={scene.id === currentSceneId ? "true" : undefined}
-            aria-label={`${scene.label}로 이동`}
-          >
-            <span>{scene.label}</span>
-            {count > 0 && <i>{count}</i>}
-          </button>
-        );
-      })}
-    </nav>
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className="minimap-trigger" aria-label="집 평면도 미니맵 열기">
+          <Map size={15} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="minimap-popover" align="end" sideOffset={10}>
+        <p className="minimap-popover-title">공간 이동</p>
+        <nav className="home-minimap" aria-label="집 평면도 미니맵">
+          {CONNECTORS.map((connector, index) => (
+            <i
+              key={index}
+              className={cn("home-minimap-connector", `is-${connector.orientation}`)}
+              style={{ gridRow: connector.row, gridColumn: connector.col }}
+              aria-hidden="true"
+            />
+          ))}
+          {scenes.map((scene, index) => {
+            const position = MINIMAP_POSITIONS[scene.id];
+            const Icon = ROOM_ICONS[scene.id];
+            const count = scene.id in roomSelectionCounts ? roomSelectionCounts[scene.id as Product["room"]] : 0;
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                className={cn("home-minimap-room", scene.id === currentSceneId && "is-active")}
+                style={{ gridRow: position.row, gridColumn: position.col }}
+                onClick={() => onSelectScene(index)}
+                aria-current={scene.id === currentSceneId ? "true" : undefined}
+                aria-label={`${scene.label}로 이동`}
+              >
+                <Icon size={14} />
+                <span>{scene.label}</span>
+                {count > 0 && <i className="home-minimap-badge">{count}</i>}
+              </button>
+            );
+          })}
+        </nav>
+      </PopoverContent>
+    </Popover>
   );
 }

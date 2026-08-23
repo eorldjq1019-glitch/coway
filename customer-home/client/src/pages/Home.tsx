@@ -224,6 +224,12 @@ export default function Home() {
         </button>
         <div className="header-actions">
           <span className="visit-label"><MapPin size={14} /> TOUR {nav.currentScene.number} / {String(scenes.length).padStart(2, "0")} · {nav.currentScene.label}</span>
+          <HomeMinimap
+            scenes={scenes}
+            currentSceneId={nav.currentScene.id}
+            roomSelectionCounts={plan.roomSelectionCounts}
+            onSelectScene={(index) => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}
+          />
           <button className="help-button" onClick={() => nav.currentScene.id === "exterior" ? setShowExteriorHints((s) => !s) : nav.moveRoom("living")} aria-label="이동"><ArrowRight size={18} /></button>
         </div>
       </header>
@@ -233,13 +239,6 @@ export default function Home() {
         <div><i style={{ width: nav.progress }} /></div>
         <span>03</span>
       </div>
-
-      <HomeMinimap
-        scenes={scenes}
-        currentSceneId={nav.currentScene.id}
-        roomSelectionCounts={plan.roomSelectionCounts}
-        onSelectScene={(index) => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}
-      />
 
       <HomeTourStage
         currentScene={nav.currentScene}
