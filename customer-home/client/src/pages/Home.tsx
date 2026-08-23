@@ -218,7 +218,7 @@ export default function Home() {
       <header className="tour-header">
         {isAdminPreview && <span className="admin-preview-chip"><span /> 관리자 초안 미리보기</span>}
         <button className="brand-lockup" onClick={() => nav.changeScene(0, "fade", "up")} aria-label="처음으로 이동">
-          <img src="/manus-storage/rental-logo_40f77fff.png" alt="우리집 렌탈 가이드" className="brand-mark" />
+          <img src="/manus-storage/rental-guide-logo.webp" alt="우리집 렌탈 가이드" className="brand-mark" />
           <span><strong>우리집</strong><em>RENTAL GUIDE</em></span>
         </button>
         <div className="header-actions">
