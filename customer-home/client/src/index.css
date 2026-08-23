@@ -130,15 +130,22 @@
   .brand-lockup { border-left-width: 2px; }.brand-lockup strong { color: #fff8ee; }.brand-lockup em { color: #ffe3cf; }.rental-planner { background: rgba(246,238,223,.96); }.planner-selection { color: #6c5948; }.planner-action { color: #fffaf5; }.planner-notice { bottom: calc(100% + 10px); }
 }
 
+.home-minimap { position: fixed; z-index: 18; top: 50%; right: 24px; display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(4, 34px); gap: 4px; transform: translateY(-50%); }
+.home-minimap-room { display: grid; place-items: center; position: relative; border: 1px solid rgba(255,255,255,.35); background: rgba(246,238,223,.14); color: rgba(255,255,255,.7); font-size: 8px; font-weight: 700; letter-spacing: -.02em; text-align: center; padding: 2px; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.home-minimap-room:hover { background: rgba(246,238,223,.28); color: #fff; }
+.home-minimap-room.is-active { background: #d46f3a; border-color: #d46f3a; color: #fff; }
+.home-minimap-room i { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; min-width: 14px; height: 14px; border-radius: 50%; background: #2d4b3d; color: #fff; font-size: 8px; font-style: normal; font-weight: 700; }
+@media (max-width: 1000px) { .home-minimap { display: none; } }
+
 /* Exterior is an arrival photograph, not a dashboard: controls stay out of its way. */
-.scene-is-exterior .tour-map, .scene-is-exterior .scene-meter { opacity: 0; pointer-events: none; }
+.scene-is-exterior .home-minimap, .scene-is-exterior .scene-meter { opacity: 0; pointer-events: none; }
 .scene-is-exterior .rental-panel { opacity: 0; pointer-events: none; transform: translateX(20px); }
 .scene-is-exterior .rental-planner { right: 24px; bottom: 24px; left: auto; width: auto; min-height: 38px; padding: 0 13px; border: 1px solid rgba(91,72,53,.2); background: rgba(246,238,223,.74); color: #443629; box-shadow: 0 7px 20px rgba(48,35,22,.1); }
 .scene-is-exterior .rental-planner .planner-selection, .scene-is-exterior .rental-planner .planner-action { display: none; }
 .scene-is-exterior .rental-planner .planner-title::after { display: none; }
 .scene-is-exterior .rental-planner .planner-title p { color: #594838; font-size: 9px; }
 .scene-exterior .scene-description { display: inline-block; max-width: 370px; border-left: 2px solid rgba(212,111,58,.82); padding: 6px 10px; background: rgba(255,248,238,.73); color: #34291f !important; font-size: 12px; font-weight: 600; line-height: 1.65; text-shadow: none; }
-.scene-is-entry .rental-panel, .scene-is-entry .tour-map, .scene-is-entry .scene-meter { opacity: 0; pointer-events: none; transform: translateX(20px); }
+.scene-is-entry .rental-panel, .scene-is-entry .home-minimap, .scene-is-entry .scene-meter { opacity: 0; pointer-events: none; transform: translateX(20px); }
 .scene-is-entry .visit-label { display: none; }
 /* Tablet (777×477 user reference): purifier body centre = 35% / 63%; right-hand dehumidifier body centre = 85% / 64%. */
 @media (min-width: 701px) and (max-width: 1000px) {
@@ -156,7 +163,7 @@
 .scene-entry .scene-image { background-position: 43% center; }
 .scene-hall .scene-image { background-position: 83% center; filter: sepia(.08) saturate(.72) brightness(1.12); }
 .scene-hall .scene-wash { background: linear-gradient(90deg, rgba(255,249,238,.16), rgba(255,249,238,.02) 56%, transparent); }
-.scene-is-hall .rental-panel, .scene-is-hall .tour-map, .scene-is-hall .scene-meter { opacity: 0; pointer-events: none; }
+.scene-is-hall .rental-panel, .scene-is-hall .scene-meter { opacity: 0; pointer-events: none; }
 .scene-hall .scene-copy { top: auto; bottom: 116px; left: 48px; max-width: none; padding: 0; background: transparent; box-shadow: none; }
 .scene-hall .scene-copy h1, .scene-hall .scene-description, .scene-hall .scene-route-copy { display: none; }
 .scene-hall .scene-eyebrow { margin: 0; color: #4d3a2b; text-shadow: 0 1px 13px rgba(255,250,239,.95); }
@@ -167,9 +174,9 @@
 
 /* The living room is the product-discovery scene: do not show the same product both as a backdrop and as an interactive object. */
 .scene-is-living .rental-panel:not(.is-open) { opacity: 0; pointer-events: none; transform: translateX(20px); }
-.scene-is-living .tour-map, .scene-is-living .scene-meter { opacity: 0; pointer-events: none; }
+.scene-is-living .scene-meter { opacity: 0; pointer-events: none; }
 .scene-is-bedroom .rental-panel:not(.is-open), .scene-is-kitchen .rental-panel:not(.is-open), .scene-is-bathroom .rental-panel:not(.is-open) { opacity: 0; pointer-events: none; transform: translateX(20px); }
-.scene-is-bedroom .tour-map, .scene-is-kitchen .tour-map, .scene-is-bathroom .tour-map, .scene-is-bedroom .scene-meter, .scene-is-kitchen .scene-meter, .scene-is-bathroom .scene-meter { opacity: 0; pointer-events: none; }
+.scene-is-bedroom .scene-meter, .scene-is-kitchen .scene-meter, .scene-is-bathroom .scene-meter { opacity: 0; pointer-events: none; }
 .scene-living .scene-copy { top: auto; bottom: 104px; left: 48px; max-width: none; padding: 0; background: transparent; box-shadow: none; }
 .scene-living .scene-copy h1, .scene-living .scene-description, .scene-living .scene-route-copy { display: none; }
 .scene-living .scene-eyebrow { margin: 0; color: rgba(255,248,238,.86); text-shadow: 0 1px 12px rgba(31,25,19,.28); }

@@ -11,6 +11,7 @@ import { ProductDetailPanel } from "@/components/home/ProductDetailPanel";
 import { RoomSheet } from "@/components/home/RoomSheet";
 import { PlannerBar } from "@/components/home/PlannerBar";
 import { HomeTourStage } from "@/components/home/HomeTourStage";
+import { HomeMinimap } from "@/components/home/HomeMinimap";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import "./HomeUx.css";
 import "./MarkerCropAlignment.css";
@@ -233,14 +234,12 @@ export default function Home() {
         <span>03</span>
       </div>
 
-      <nav className="tour-map" aria-label="집 공간 탐색 지도">
-        {scenes.map((scene, index) => (
-          <button key={scene.id} className={scene.id === nav.currentScene.id ? "active" : ""} onClick={() => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}>
-            <span>{scene.number}</span><b>{scene.label}</b>
-            {scene.id in plan.roomSelectionCounts && plan.roomSelectionCounts[scene.id as Product["room"]] > 0 && <i>{plan.roomSelectionCounts[scene.id as Product["room"]]}</i>}
-          </button>
-        ))}
-      </nav>
+      <HomeMinimap
+        scenes={scenes}
+        currentSceneId={nav.currentScene.id}
+        roomSelectionCounts={plan.roomSelectionCounts}
+        onSelectScene={(index) => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}
+      />
 
       <HomeTourStage
         currentScene={nav.currentScene}
