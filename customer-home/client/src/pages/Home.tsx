@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, MapPin, LayoutGrid } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
 import { Product, SummaryRoom, budgetRanges, getRentalFee, scenes } from "@/components/home/types";
@@ -13,6 +13,7 @@ import { PlannerBar } from "@/components/home/PlannerBar";
 import { HomeTourStage } from "@/components/home/HomeTourStage";
 import { HomeMinimap } from "@/components/home/HomeMinimap";
 import { TextSizeControl } from "@/components/home/TextSizeControl";
+import { AllProductsDialog } from "@/components/home/AllProductsDialog";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import "./HomeUx.css";
 import "./MarkerCropAlignment.css";
@@ -53,6 +54,7 @@ export default function Home() {
   });
 
   const [focusProductId, setFocusProductId] = useState<string | null>(null);
+  const [allProductsOpen, setAllProductsOpen] = useState(false);
   const [compareSort, setCompareSort] = useState<"default" | "price-asc" | "price-desc" | "power-asc" | "power-desc">("default");
   const [badgeFilter, setBadgeFilter] = useState<"all" | "추천" | "베스트">("all");
   const [showExteriorHints, setShowExteriorHints] = useState(false);
@@ -242,10 +244,14 @@ export default function Home() {
           <HomeMinimap
             scenes={scenes}
             currentSceneId={nav.currentScene.id}
+            visitedSceneIds={nav.visitedSceneIds}
             roomSelectionCounts={plan.roomSelectionCounts}
             onSelectScene={(index) => nav.changeScene(index, "fade", index >= nav.sceneIndex ? "down" : "up")}
           />
           <TextSizeControl />
+          <button type="button" className="all-products-trigger" onClick={() => setAllProductsOpen(true)} aria-label="전체 제품 보기">
+            <LayoutGrid size={15} />
+          </button>
           <button className="help-button" onClick={() => nav.currentScene.id === "exterior" ? setShowExteriorHints((s) => !s) : nav.moveRoom("living")} aria-label="이동"><ArrowRight size={18} /></button>
         </div>
       </header>
@@ -369,6 +375,17 @@ export default function Home() {
         summaryTabs={summaryTabs}
         summaryProducts={summaryProducts}
         bookingDateLabel={bookingDateLabel}
+      />
+      <AllProductsDialog
+        open={allProductsOpen}
+        onOpenChange={setAllProductsOpen}
+        products={products}
+        onSelectProduct={(product) => {
+          setAllProductsOpen(false);
+          const sceneIdx = scenes.findIndex((s) => s.id === product.room);
+          if (sceneIdx >= 0) nav.changeScene(sceneIdx, "fade", sceneIdx >= nav.sceneIndex ? "down" : "up");
+          setFocusProductId(product.id);
+        }}
       />
     </main>
   );

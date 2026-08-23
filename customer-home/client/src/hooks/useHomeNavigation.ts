@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { getCoverFrame } from "@/lib/coverMarkerPosition";
 import { getSpatialTarget, type SpatialDirection } from "@/lib/spatialNavigation";
@@ -14,6 +14,7 @@ export function useHomeNavigation() {
 
   const [transitionMode, setTransitionMode] = useState<TransitionMode>("fade");
   const [transitionDirection, setTransitionDirection] = useState<TransitionDirection>("none");
+  const [visitedSceneIds, setVisitedSceneIds] = useState<Set<SceneId>>(() => new Set([scenes[sceneIndex].id]));
   const prefersReducedMotion = useReducedMotion();
   const isMobileViewport = useIsMobile();
 
@@ -67,6 +68,7 @@ export function useHomeNavigation() {
     setTransitionMode(mode);
     setTransitionDirection(direction);
     setSceneIndex(nextIndex);
+    setVisitedSceneIds((current) => new Set(current).add(scenes[nextIndex].id));
   };
 
   const moveRoom = (target: "bedroom" | "bathroom" | "kitchen" | "living") => {
@@ -99,6 +101,7 @@ export function useHomeNavigation() {
   return {
     sceneIndex,
     currentScene,
+    visitedSceneIds,
     progress,
     nextConnection,
     sceneMotion,

@@ -33,11 +33,12 @@ const CONNECTORS: Array<{ row: number; col: number; orientation: "vertical" | "h
 interface HomeMinimapProps {
   scenes: Scene[];
   currentSceneId: Scene["id"];
+  visitedSceneIds: Set<Scene["id"]>;
   roomSelectionCounts: Record<Product["room"], number>;
   onSelectScene: (index: number) => void;
 }
 
-export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSelectScene }: HomeMinimapProps) {
+export function HomeMinimap({ scenes, currentSceneId, visitedSceneIds, roomSelectionCounts, onSelectScene }: HomeMinimapProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -62,11 +63,12 @@ export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSel
             const position = MINIMAP_POSITIONS[scene.id];
             const Icon = ROOM_ICONS[scene.id];
             const count = scene.id in roomSelectionCounts ? roomSelectionCounts[scene.id as Product["room"]] : 0;
+            const isVisited = visitedSceneIds.has(scene.id) && scene.id !== currentSceneId;
             return (
               <button
                 key={scene.id}
                 type="button"
-                className={cn("home-minimap-room", scene.id === currentSceneId && "is-active")}
+                className={cn("home-minimap-room", scene.id === currentSceneId && "is-active", isVisited && "is-visited")}
                 style={{ gridRow: position.row, gridColumn: position.col }}
                 onClick={() => {
                   onSelectScene(index);
@@ -78,6 +80,7 @@ export function HomeMinimap({ scenes, currentSceneId, roomSelectionCounts, onSel
                 <Icon size={14} />
                 <span>{scene.label}</span>
                 {count > 0 && <i className="home-minimap-badge">{count}</i>}
+                {isVisited && <span className="home-minimap-visited-dot" aria-hidden="true" />}
               </button>
             );
           })}
