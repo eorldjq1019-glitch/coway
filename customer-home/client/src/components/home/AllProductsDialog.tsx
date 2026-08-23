@@ -25,7 +25,7 @@ export function AllProductsDialog({ open, onOpenChange, products, onSelectProduc
               <div className="all-products-grid">
                 {products.filter((p) => p.room === room).map((product) => (
                   <button type="button" key={product.id} className="all-products-card" onClick={() => onSelectProduct(product)}>
-                    <img src={product.image} alt="" />
+                    <img src={product.image} alt="" loading="lazy" />
                     <span>
                       <small>{product.category}</small>
                       <strong>{product.name}</strong>

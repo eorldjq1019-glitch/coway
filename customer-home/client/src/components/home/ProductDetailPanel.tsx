@@ -140,7 +140,7 @@ export function ProductDetailPanel({
                       aria-expanded={isExpanded}
                     >
                       <span className="model-compare-image-wrap">
-                        <img src={product.image} alt="" />
+                        <img src={product.image} alt="" loading="lazy" />
                         {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{product.badge}</b>}
                       </span>
                       <span>

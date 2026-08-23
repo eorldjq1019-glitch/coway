@@ -33,7 +33,7 @@ export function RoomSheet({
             const isSelected = selectedIds.includes(product.id);
             return (
               <button key={product.id} className={isSelected ? "is-selected" : ""} onClick={() => onToggleProduct(product)}>
-                <img src={product.image} alt="" />
+                <img src={product.image} alt="" loading="lazy" />
                 <span><small>{product.category}</small><b>{product.name}</b><em>{product.price}</em></span>
                 <i>{isSelected ? <Check size={16} /> : <Plus size={16} />}</i>
               </button>
