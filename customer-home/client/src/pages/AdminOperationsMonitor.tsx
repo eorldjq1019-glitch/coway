@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { RefreshCw, RotateCcw, Tag, Timer, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,11 +26,11 @@ function MonitorContent() {
   const versions = trpc.adminOps.publicationVersions.useQuery(undefined, { retry: false });
   const notes = trpc.adminOps.operationNotes.useQuery({ entityType: "workspace", entityId: "global" }, { retry: false });
   const utils = trpc.useUtils();
-  const cancel = trpc.adminOps.cancelScheduledPublication.useMutation({ onSuccess: () => { setMessage("예약 작업을 취소했습니다."); utils.adminOps.scheduledPublications.invalidate(); } });
-  const changeTime = trpc.adminOps.reschedulePublication.useMutation({ onSuccess: () => { setMessage("예약 시간을 변경했습니다."); utils.adminOps.scheduledPublications.invalidate(); } });
-  const retry = trpc.adminOps.retryScheduledPublication.useMutation({ onSuccess: () => { setMessage("실패 작업을 재시도 예약했습니다."); utils.adminOps.scheduledPublications.invalidate(); } });
-  const addNote = trpc.adminOps.addOperationNote.useMutation({ onSuccess: () => { setNote(""); setMessage("운영 메모를 저장했습니다."); notes.refetch(); } });
-  const readNotification = trpc.adminOps.readNotification.useMutation({ onSuccess: () => { utils.adminOps.notifications.invalidate(); } });
+  const cancel = trpc.adminOps.cancelScheduledPublication.useMutation({ onSuccess: () => { setMessage("예약 작업을 취소했습니다."); utils.adminOps.scheduledPublications.invalidate(); }, onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.") });
+  const changeTime = trpc.adminOps.reschedulePublication.useMutation({ onSuccess: () => { setMessage("예약 시간을 변경했습니다."); utils.adminOps.scheduledPublications.invalidate(); }, onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.") });
+  const retry = trpc.adminOps.retryScheduledPublication.useMutation({ onSuccess: () => { setMessage("실패 작업을 재시도 예약했습니다."); utils.adminOps.scheduledPublications.invalidate(); }, onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.") });
+  const addNote = trpc.adminOps.addOperationNote.useMutation({ onSuccess: () => { setNote(""); setMessage("운영 메모를 저장했습니다."); notes.refetch(); }, onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.") });
+  const readNotification = trpc.adminOps.readNotification.useMutation({ onSuccess: () => { utils.adminOps.notifications.invalidate(); }, onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.") });
   const catalog = getStoredCatalog() ?? initialCatalog;
   const products = catalog.products;
   const activeTags = (tags.data ?? []).filter((tag) => tag.active);

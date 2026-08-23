@@ -1,4 +1,5 @@
 import { BarChart3, BellRing, ClipboardCheck, MousePointerClick, Send, Users } from "lucide-react";
+import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
@@ -17,6 +18,7 @@ function AnalyticsContent() {
   const utils = trpc.useUtils();
   const readNotification = trpc.partnerAdmin.readNotification.useMutation({
     onSuccess: () => utils.partnerAdmin.notifications.invalidate(),
+    onError: (error) => toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요."),
   });
 
   const data = analytics.data;

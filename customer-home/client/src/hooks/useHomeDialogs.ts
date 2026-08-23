@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Product, SummaryRoom } from "@/components/home/types";
 
@@ -77,8 +78,15 @@ export function useHomeDialogs({
       setConsultSent(true);
       setIdempotencyKey(crypto.randomUUID());
     },
+    onError: (error) => {
+      toast.error(error.message || "상담 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    },
   });
-  const createShortLink = trpc.sharePlan.create.useMutation();
+  const createShortLink = trpc.sharePlan.create.useMutation({
+    onError: (error) => {
+      toast.error(error.message || "공유 링크 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    },
+  });
 
   const shareText = `우리집 렌탈 플랜: ${selectedProducts.map((p) => p.name).join(", ")} (${term} 약정, 월 ${formattedTotalMonthlyFee}원~)`;
   const planShareUrl = shortShareUrl || `${window.location.origin}/?plan=${selectedIds.join(",")}&term=${encodeURIComponent(term)}&budget=${encodeURIComponent(budget)}`;

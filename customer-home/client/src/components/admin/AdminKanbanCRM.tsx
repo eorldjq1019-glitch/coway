@@ -18,6 +18,9 @@ export function AdminKanbanCRM() {
       toast.success("상담 단계가 업데이트되었습니다.");
       requestsQuery.refetch();
     },
+    onError: (error) => {
+      toast.error(error.message || "요청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    },
   });
 
   const handleStageChange = (id: string, nextStage: typeof STAGES[number]["id"]) => {
