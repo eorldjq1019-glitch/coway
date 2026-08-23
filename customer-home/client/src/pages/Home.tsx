@@ -286,8 +286,8 @@ export default function Home() {
           if (!ref) return;
           const dx = ref.lastX - ref.startX;
           const dy = ref.lastY - ref.startY;
-          const SWIPE_THRESHOLD = 70;
-          const OVERSHOOT_THRESHOLD = 40;
+          const SWIPE_THRESHOLD = nav.isMobileViewport ? 120 : 70;
+          const OVERSHOOT_THRESHOLD = nav.isMobileViewport ? 64 : 40;
           const limits = nav.scenePanLimits;
           const rawX = ref.originX + dx;
           const rawY = ref.originY + dy;
