@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
-import { Product, SummaryRoom, scenes } from "@/components/home/types";
+import { Product, SummaryRoom, budgetRanges, getRentalFee, scenes } from "@/components/home/types";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { useHomePlan } from "@/hooks/useHomePlan";
 import { useHomeNavigation } from "@/hooks/useHomeNavigation";
@@ -197,16 +197,25 @@ export default function Home() {
   }, [correctPanelPosition]);
   const comparableProducts = useMemo(() => focusedProduct ? products.filter((p) => p.category === focusedProduct.category) : [], [focusedProduct, products]);
 
+  const budgetFilteredComparableProducts = useMemo(() => {
+    const [min, max] = budgetRanges[plan.budget] ?? [0, Number.POSITIVE_INFINITY];
+    const filtered = comparableProducts.filter((p) => {
+      const fee = getRentalFee(p, plan.term);
+      return fee >= min && fee <= max;
+    });
+    return filtered.length > 0 ? filtered : comparableProducts;
+  }, [comparableProducts, plan.budget, plan.term]);
+
   const sortedComparableProducts = useMemo(() => {
     const powerValue = (p: Product) => p.powerValue ?? (Number.parseFloat(p.powerConsumption?.replace(/,/g, ".") ?? "") || Number.POSITIVE_INFINITY);
-    return comparableProducts.filter((p) => badgeFilter === "all" || p.badge === badgeFilter).sort((a, b) => {
+    return budgetFilteredComparableProducts.filter((p) => badgeFilter === "all" || p.badge === badgeFilter).sort((a, b) => {
       if (compareSort === "price-asc") return (a.rentalPlans?.[plan.term] ?? a.monthlyFee) - (b.rentalPlans?.[plan.term] ?? b.monthlyFee);
       if (compareSort === "price-desc") return (b.rentalPlans?.[plan.term] ?? b.monthlyFee) - (a.rentalPlans?.[plan.term] ?? a.monthlyFee);
       if (compareSort === "power-asc") return powerValue(a) - powerValue(b);
       if (compareSort === "power-desc") return powerValue(b) - powerValue(a);
       return 0;
     });
-  }, [comparableProducts, compareSort, plan.term, badgeFilter]);
+  }, [budgetFilteredComparableProducts, compareSort, plan.term, badgeFilter]);
 
   const toggleProduct = (product: Product) => {
     plan.toggleProduct(product);

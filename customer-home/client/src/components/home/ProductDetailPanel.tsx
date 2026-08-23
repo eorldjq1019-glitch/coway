@@ -113,7 +113,7 @@ export function ProductDetailPanel({
         )}
         {sortedComparableProducts.length > 1 && (
           <section className="model-compare">
-            <div className="model-compare-heading"><span>같은 카테고리 모델 비교</span><small>{sortedComparableProducts.length}개 모델</small></div>
+            <div className="model-compare-heading"><span>같은 카테고리 모델 비교</span><small>{sortedComparableProducts.length}개 모델 · {budget} 기준</small></div>
             <div className="model-compare-filter" role="group" aria-label="추천 모델 필터">
               <button type="button" className={badgeFilter === "all" ? "is-active" : ""} onClick={() => onBadgeFilterChange("all")}>전체</button>
               <button type="button" className={badgeFilter === "추천" ? "is-active" : ""} onClick={() => onBadgeFilterChange("추천")}>추천만</button>

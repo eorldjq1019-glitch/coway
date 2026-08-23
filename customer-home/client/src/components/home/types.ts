@@ -119,6 +119,12 @@ export const defaultProducts: Product[] = [
 
 export const terms = ["3년", "5년", "7년", "9년"];
 export const budgets = ["1만원대", "2만원대", "3만원대", "4만원대+"];
+export const budgetRanges: Record<string, [number, number]> = {
+  "1만원대": [10000, 19999],
+  "2만원대": [20000, 29999],
+  "3만원대": [30000, 39999],
+  "4만원대+": [40000, Number.POSITIVE_INFINITY],
+};
 export const bookingTimes = ["09:30", "10:00", "10:30", "11:00", "13:00", "13:30", "14:00", "14:30", "15:00", "16:00", "16:30", "17:00"];
 export const verticalScenes = 3;
 export const summaryRoomLabels: Record<SummaryRoom, string> = { all: "전체", living: "거실", kitchen: "주방", bathroom: "욕실", bedroom: "큰방" };
