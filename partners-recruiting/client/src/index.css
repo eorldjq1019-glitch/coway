@@ -24,7 +24,8 @@
 @layer base {
   * { @apply border-border; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; min-width: 320px; background: #eeeeee; color: #151515; font-family: 'ChosunGu', "Noto Sans KR", sans-serif; word-break: keep-all; }
+  body { margin: 0; min-width: 320px; background: #eeeeee; color: #151515; font-family: 'ChosunGu', "Noto Sans KR", sans-serif; word-break: keep-all; user-select: none; -webkit-user-select: none; }
+  input, textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
   button, a { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), a[href] { cursor: pointer; }
 }

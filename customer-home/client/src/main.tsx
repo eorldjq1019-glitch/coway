@@ -75,6 +75,12 @@ const trpcClient = trpc.createClient({
   ],
 });
 
+document.addEventListener("contextmenu", (event) => {
+  const target = event.target as HTMLElement;
+  if (target.closest("input, textarea, [contenteditable]")) return;
+  event.preventDefault();
+});
+
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
