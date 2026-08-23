@@ -93,7 +93,7 @@ export default function Home() {
     <div className={`coway-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <header className="coway-header">
         <div className="coway-topbar">
-          <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><span>coway</span><small>파트너스</small></a>
+          <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
           <button type="button" className="share-button" onClick={share}><Share2 size={12} />공유</button>
         </div>
         <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
@@ -167,7 +167,7 @@ export default function Home() {
         </section>
 
         <section className="contact-panel section-pad"><span>ONE MORE WAY</span><h2>더 빠른 상담이 필요하다면</h2><p>카카오 채널을 통해 간편하게 문의하실 수 있어요.</p>{config.data?.kakaoChannelUrl ? <a onClick={() => track({ eventType: "kakao_click", path: "/", visitorId, ...attribution })} href={config.data.kakaoChannelUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> 카카오 상담하기</a> : <p className="contact-preparing">카카오 상담 채널은 곧 연결됩니다.</p>}<a className="tools-entry" href="/tools">활동 도구·교육 자료 둘러보기 <ChevronRight size={15} /></a></section>
-        <section className="coway-link-banner"><h2 className="banner-title">우리 집에 필요한<br /><strong>코웨이 제품을<br />더 알고 싶다면?</strong></h2><a href="https://www.coway.com/" target="_blank" rel="noreferrer" className="banner-button">홈페이지 방문하기 <ChevronRight size={14} /></a></section>
+        <section className="coway-link-banner"><h2 className="banner-title">우리 집에 필요한<br /><strong>코웨이 제품을<br />더 알고 싶다면?</strong></h2><a href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/" target="_blank" rel="noreferrer" className="banner-button">홈페이지 방문하기 <ChevronRight size={14} /></a></section>
       </main>
 
       <footer className="coway-footer"><button type="button">개인정보처리방침</button><p>Copyright © Coway Co.Ltd. All Rights Reserved.</p></footer>

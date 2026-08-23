@@ -79,7 +79,7 @@ export default function Strength() {
     <div className={`coway-page strength-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <header className="coway-header">
         <div className="coway-topbar">
-          <a className="coway-logo" href="/" aria-label="코웨이 파트너스 홈"><span>coway</span><small>파트너스</small></a>
+          <a className="coway-logo" href="/" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
           <button type="button" className="share-button" onClick={share}><Share2 size={12} />{shared ? "복사됨" : "공유"}</button>
         </div>
         <nav className="coway-tabs" aria-label="주요 메뉴"><a href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a className="active" href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
