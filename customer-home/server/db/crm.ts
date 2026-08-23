@@ -50,8 +50,11 @@ export async function getConsultationRequestByIdempotencyKey(key: string): Promi
   return snap.empty ? null : fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
 }
 export async function getConsultationRequestByPortalToken(portalToken: string): Promise<ConsultationRequest | null> {
-  const snap = await firestore.collection("consultationRequests").where("portalToken", "==", portalToken).where("portalExpiresAt", ">", Timestamp.fromDate(new Date())).limit(1).get();
-  return snap.empty ? null : fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
+  const snap = await firestore.collection("consultationRequests").where("portalToken", "==", portalToken).limit(1).get();
+  if (snap.empty) return null;
+  const request = fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
+  if (request.portalExpiresAt && request.portalExpiresAt.getTime() <= Date.now()) return null;
+  return request;
 }
 export async function touchConsultationPortal(id: string | number): Promise<void> {
   await firestore.collection("consultationRequests").doc(String(id)).update({ portalLastAccessAt: Timestamp.fromDate(new Date()), updatedAt: Timestamp.fromDate(new Date()) });
