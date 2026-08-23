@@ -89,13 +89,13 @@
 .career-card:hover .career-card-img { transform: scale(1.03); }
 .career-card-body { position: relative; z-index: 2; padding: 26px 26px 30px; flex: 1; display: flex; flex-direction: column; }
 .career-card::after { content: ""; position: absolute; right: -40px; bottom: -54px; width: 230px; height: 230px; border: 45px solid rgba(255,255,255,.45); border-radius: 50%; z-index: 0; pointer-events: none; }
-.career-pre { position: relative; z-index: 1; margin: 0; color: #111; font-size: 14px; font-weight: 700; letter-spacing: -0.8px; }
-.career-amount { position: relative; z-index: 1; margin: 6px 0 0; color: #111; font-size: 22px; font-weight: 800; line-height: 1.32; letter-spacing: -1.5px; }
+.career-pre { position: relative; z-index: 1; margin: 0; color: #111; font-size: 14px; font-weight: 700; letter-spacing: -0.8px; overflow-wrap: break-word; }
+.career-amount { position: relative; z-index: 1; margin: 6px 0 0; color: #111; font-size: 22px; font-weight: 800; line-height: 1.32; letter-spacing: -1.5px; overflow-wrap: break-word; }
 .career-amount strong { color: #1baae3; }
-.career-story { position: relative; z-index: 1; margin: 18px 0 0; color: #444; font-size: 13px; font-weight: 500; line-height: 1.75; letter-spacing: -0.6px; }
+.career-story { position: relative; z-index: 1; margin: 18px 0 0; color: #444; font-size: 13px; font-weight: 500; line-height: 1.75; letter-spacing: -0.6px; overflow-wrap: break-word; }
 .career-story em { color: #178fc6; font-style: normal; font-weight: 800; }
 .career-bottom { position: relative; z-index: 1; margin-top: auto; padding-top: 24px; }
-.career-job { margin: 0; color: #159ed6; font-size: 13px; font-weight: 800; }
+.career-job { margin: 0; color: #159ed6; font-size: 13px; font-weight: 800; overflow-wrap: break-word; }
 .career-name { margin: 5px 0 0; color: #555; font-size: 11px; line-height: 1.5; letter-spacing: -0.5px; }
 .faq-section { padding-top: 140px; padding-bottom: 124px; }
 .faq-list { margin-top: 47px; border-top: 1px solid #1d1d1d; }
