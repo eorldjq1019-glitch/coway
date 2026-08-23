@@ -1,4 +1,4 @@
-﻿.admin-approval-page {
+.admin-approval-page {
   display: grid;
   gap: 20px;
   padding-bottom: 40px;
@@ -217,3 +217,10 @@
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 700px) {
+  .admin-approval-hero { flex-direction: column; gap: 12px; }
+  .admin-approval-heading { flex-wrap: wrap; gap: 8px; }
+  .admin-user-actions button { min-height: 44px; }
+}
+

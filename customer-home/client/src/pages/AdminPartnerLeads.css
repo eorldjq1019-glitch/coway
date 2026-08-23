@@ -108,3 +108,9 @@
   .lead-ops-layout { grid-template-columns: 1fr; }
   .lead-table-head-advanced, .lead-row-advanced { min-width: 700px; }
 }
+
+@media (max-width: 700px) {
+  .admin-heading { flex-direction: column; gap: 12px; }
+  .btn-partner-approve, .btn-partner-reject { min-height: 44px; }
+}
+
