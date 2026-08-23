@@ -11,7 +11,12 @@ export default function CustomerPortal() {
   const [, params] = useRoute("/my-consultation/:token");
   const token = params?.token ?? "";
   const input = useMemo(() => ({ token }), [token]);
-  const request = trpc.consultations.portal.get.useQuery(input, { enabled: Boolean(token), retry: false });
+  const request = trpc.consultations.portal.get.useQuery(input, {
+    enabled: Boolean(token),
+    retry: false,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
+  });
   const [preferredAt, setPreferredAt] = useState("");
   const [message, setMessage] = useState("");
   const reschedule = trpc.consultations.portal.reschedule.useMutation({ onSuccess: () => { setMessage("상담 희망 시간을 변경했습니다. 담당자가 확인 후 안내드립니다."); request.refetch(); } });
