@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw, ChevronDown, ChevronRight, Users, Clock, Ban } from "lucide-react";
+import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw, ChevronDown, ChevronRight, Users, Clock, Ban, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -68,7 +68,7 @@ export default function AdminUserApproval() {
           <ShieldCheck size={32} />
         </header>
 
-        {/* Section 1: Pending */}
+        {/* Section 1: Pending (2 choices: Manager or Agent) */}
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenPending(!openPending)}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -111,7 +111,7 @@ export default function AdminUserApproval() {
           )}
         </section>
 
-        {/* Section 2: Active */}
+        {/* Section 2: Active (Can promote to President) */}
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenActive(!openActive)}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -135,6 +135,11 @@ export default function AdminUserApproval() {
                     </div>
                   </div>
                   <div className="admin-user-actions">
+                    {user.role !== "president" && (
+                      <Button size="sm" variant="outline" style={{ borderColor: "#d97706", color: "#b45309" }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}>
+                        <Crown size={13} className="mr-1" /> 사장으로 승격
+                      </Button>
+                    )}
                     {user.role === "agent" && (
                       <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}>
                         팀장으로 승격

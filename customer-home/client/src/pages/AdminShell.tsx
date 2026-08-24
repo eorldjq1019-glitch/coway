@@ -1,4 +1,4 @@
-﻿import { Bell, LogOut, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { firebaseAuth } from "@/lib/firebase";
@@ -91,9 +91,6 @@ export default function AdminShell({
               onClick={() => setDarkMode((value) => !value)}
             >
               {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-            <button aria-label="엔터프라이즈 설정 열기" onClick={() => setLocation("/admin/enterprise")}>
-              <Settings2 size={16} />
             </button>
           </div>
         </header>

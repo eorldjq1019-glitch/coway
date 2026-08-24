@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import "./AdminNavAccordion.css";
@@ -68,7 +68,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/approvals", label: "관리자 승인 센터", icon: ShieldCheck, minRole: "president" },
       { href: "/admin/audit", label: "감사 로그", icon: ClipboardList, minRole: "president" },
-      { href: "/admin/enterprise", label: "엔터프라이즈 센터", icon: KeyRound, minRole: "president" },
     ],
   },
 ];
