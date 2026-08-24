@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Sparkles, Filter } from "lucide-react";
+﻿import { useState, useMemo } from "react";
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Sparkles, Filter, Droplets, Wind, Bath, BedDouble, Armchair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
@@ -13,6 +13,14 @@ interface Props {
   onDeleteProduct: (productId: string, name: string) => void;
   isDeleting: boolean;
 }
+
+const CATEGORY_ICONS: Record<string, any> = {
+  "water-purifier": Droplets, "정수기": Droplets,
+  "air-purifier": Wind, "공기청정기": Wind,
+  "bidet": Bath, "비데": Bath,
+  "mattress": BedDouble, "매트리스": BedDouble,
+  "massage-chair": Armchair, "안마의자": Armchair,
+};
 
 export function AdminProductList({
   products,
@@ -34,6 +42,14 @@ export function AdminProductList({
   const sceneMap = useMemo(() => {
     return new Map<string, string>(SCENE_OPTIONS.map((s) => [s.id, s.label.split(" ")[0]]));
   }, []);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: products.length };
+    for (const p of products) {
+      if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
+    }
+    return counts;
+  }, [products]);
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
@@ -57,13 +73,40 @@ export function AdminProductList({
 
   return (
     <section className="admin-product-list-card">
+      <div className="product-category-tabs">
+        <button
+          type="button"
+          className={`product-category-tab ${categoryFilter === "all" ? "is-active" : ""}`}
+          onClick={() => setCategoryFilter("all")}
+        >
+          <Sparkles size={14} />
+          <span>전체 품목</span>
+          <span className="tab-count">{categoryCounts["all"] ?? 0}</span>
+        </button>
+        {categories.map((cat) => {
+          const Icon = CATEGORY_ICONS[cat] || Filter;
+          return (
+            <button
+              key={cat}
+              type="button"
+              className={`product-category-tab ${categoryFilter === cat ? "is-active" : ""}`}
+              onClick={() => setCategoryFilter(cat)}
+            >
+              <Icon size={14} />
+              <span>{cat}</span>
+              <span className="tab-count">{categoryCounts[cat] ?? 0}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="product-list-toolbar">
         <div className="product-list-search">
           <Search size={15} />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="제품명, 모델명, ID, 카테고리 검색..."
+            placeholder="제품명, 모델명, 카테고리 실시간 검색..."
             aria-label="제품 검색"
           />
         </div>
@@ -72,12 +115,6 @@ export function AdminProductList({
             <option value="all">전체 장면</option>
             {SCENE_OPTIONS.map((sc) => (
               <option key={sc.id} value={sc.id}>{sc.label}</option>
-            ))}
-          </select>
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} aria-label="카테고리 필터">
-            <option value="all">전체 카테고리</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
           <select
@@ -96,7 +133,7 @@ export function AdminProductList({
       </div>
 
       <div className="product-list-count">
-        <span>총 <strong>{filtered.length}</strong>개 제품 ({products.length}개 중)</span>
+        <span>선택된 카테고리 <strong>{filtered.length}</strong>개 제품 (전체 {products.length}개)</span>
       </div>
 
       <div className="product-table-wrapper">
@@ -108,7 +145,6 @@ export function AdminProductList({
               <th>장면 / 카테고리</th>
               <th>월 렌탈료</th>
               <th>상태</th>
-              <th>정렬순서</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -118,65 +154,52 @@ export function AdminProductList({
               return (
                 <tr key={product.id} className={isSelected ? "is-selected-row" : ""}>
                   <td className="product-img-col">
-                    <div className="product-mini-thumb">
-                      {product.image ? (
-                        <img src={product.image} alt={product.name} />
-                      ) : (
-                        <div className="product-no-img">No Img</div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="product-info-col">
-                    <div className="product-name-row">
-                      <strong>{product.name}</strong>
-                      {product.badge && <span className="product-badge-chip">{product.badge}</span>}
-                    </div>
-                    <small className="product-id-text">ID: {product.id} · {product.model}</small>
-                    {product.specs?.[0] && <div className="product-spec-chip">{product.specs[0]}</div>}
+                    <img src={product.imageUrl || "/images/placeholder.webp"} alt={product.name} className="product-thumb" />
                   </td>
                   <td>
-                    <span className="scene-chip">{sceneMap.get(product.sceneId) ?? product.sceneId}</span>
-                    <span className="category-chip">{product.category}</span>
-                  </td>
-                  <td className="product-fee-col">
-                    <strong>{Number(product.monthlyFee).toLocaleString("ko-KR")}원</strong>
-                    <small>/월</small>
+                    <div className="product-title-row">
+                      <strong className="product-name">{product.name}</strong>
+                      <span className="product-id-tag">{product.id}</span>
+                    </div>
+                    <div className="product-sub-info">
+                      <span>{product.model}</span>
+                      {product.badges?.length ? (
+                        <span className="badge-pill">{product.badges.join(", ")}</span>
+                      ) : null}
+                    </div>
                   </td>
                   <td>
-                    {product.visible ? (
-                      <span className="status-chip is-visible"><Eye size={12} /> 공개</span>
-                    ) : (
-                      <span className="status-chip is-hidden"><EyeOff size={12} /> 숨김</span>
-                    )}
+                    <span className="scene-tag">{sceneMap.get(product.sceneId) || product.sceneId}</span>
+                    <span className="category-tag">{product.category}</span>
                   </td>
-                  <td className="sort-order-col">{product.sortOrder ?? 0}</td>
-                  <td className="actions-col">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onSelectProduct(product)}
-                      className="edit-btn"
-                    >
-                      <Edit2 size={13} /> 수정
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDeleteProduct(product.id, product.name)}
-                      disabled={isDeleting}
-                      className="delete-btn"
-                    >
-                      <Trash2 size={13} />
-                    </Button>
+                  <td>
+                    <div className="price-tag">
+                      <span className="price-num">{product.rentalPrice5Yr?.toLocaleString() || product.rentalPrice?.toLocaleString() || "-"}</span>
+                      <span className="price-unit">원/월</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`status-pill ${product.visible ? "is-visible" : "is-hidden"}`}>
+                      {product.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                      {product.visible ? "공개" : "숨김"}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="table-actions">
+                      <Button size="sm" variant="outline" onClick={() => onSelectProduct(product)}>
+                        <Edit2 size={13} /> 수정
+                      </Button>
+                      <Button size="sm" variant="destructive" disabled={isDeleting} onClick={() => onDeleteProduct(product.id, product.name)}>
+                        <Trash2 size={13} />
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               );
             })}
             {!filtered.length && (
               <tr>
-                <td colSpan={7} className="product-table-empty">
-                  조건에 맞는 제품이 없습니다.
-                </td>
+                <td colSpan={6} className="empty-table-cell">해당 카테고리에 조건과 일치하는 제품이 없습니다.</td>
               </tr>
             )}
           </tbody>

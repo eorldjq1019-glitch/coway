@@ -1,0 +1,134 @@
+﻿import { useState, useMemo } from "react";
+import { FileImage, UploadCloud, Search, Trash2, Sparkles, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import AdminShell from "./AdminShell";
+import { AdminProtected } from "./AdminAuth";
+import "./AdminAssetsGallery.css";
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function AssetsGalleryContent() {
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"all" | "product" | "scene">("all");
+  const [assetType, setAssetType] = useState<"product" | "scene">("product");
+  const [entityId, setEntityId] = useState("water-purifier");
+  const [removeBackground, setRemoveBackground] = useState(true);
+
+  const assetsQuery = trpc.adminAssets.list.useQuery({}, { retry: false });
+  const uploadMutation = trpc.adminAssets.upload.useMutation({
+    onSuccess: () => {
+      assetsQuery.refetch();
+      toast.success("이미지가 성공적으로 등록되었습니다.");
+    },
+    onError: (err) => {
+      toast.error(err.message || "이미지 업로드에 실패했습니다.");
+    },
+  });
+
+  const uploadFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!/[.]?(jpeg|jpg|png|webp)$/i.test(file.name) || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("JPG, PNG, WEBP 이미지만 업로드할 수 있습니다.");
+      return;
+    }
+    if (file.size > 8_000_000) {
+      toast.error("이미지 크기는 8MB 이하로 제한됩니다.");
+      return;
+    }
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    uploadMutation.mutate({
+      assetType,
+      entityId,
+      fileName: file.name,
+      mimeType: file.type as "image/jpeg" | "image/png" | "image/webp",
+      byteSize: file.size,
+      base64,
+      removeBackground: assetType === "product" && removeBackground,
+    });
+    event.target.value = "";
+  };
+
+  const assets = assetsQuery.data ?? [];
+  const filtered = useMemo(() => {
+    return assets.filter((a) => {
+      const matchType = typeFilter === "all" || a.assetType === typeFilter;
+      const matchSearch =
+        !search.trim() ||
+        a.fileName.toLowerCase().includes(search.toLowerCase()) ||
+        a.entityId.toLowerCase().includes(search.toLowerCase());
+      return matchType && matchSearch;
+    });
+  }, [assets, typeFilter, search]);
+
+  return (
+    <AdminShell eyebrow="WORKSPACE" title="이미지 자산 라이브러리">
+      <div className="admin-assets-page">
+        <header className="admin-assets-hero">
+          <div>
+            <span className="admin-section-label">MEDIA LIBRARY</span>
+            <h1>이미지 자산 보관함</h1>
+            <p>제품 투명 PNG 및 3D 장면 배경 이미지를 한곳에서 관리합니다.</p>
+          </div>
+          <FileImage size={28} color="#a25530" />
+        </header>
+
+        <section style={{ background: "#fff", padding: "16px 20px", borderRadius: "8px", border: "1px solid #e7ded5", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ flex: 1, minWidth: "220px", display: "flex", alignItems: "center", gap: "8px" }}>
+            <Search size={15} color="#8c796d" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="파일명 또는 제품/장면 ID 검색..." />
+          </div>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d4c5b6", background: "#fcf9f5", fontSize: "12px" }}>
+            <option value="all">전체 유형 ({assets.length})</option>
+            <option value="product">제품 투명 이미지</option>
+            <option value="scene">장면 배경 이미지</option>
+          </select>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", background: "#a25530", color: "#fff", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
+            <UploadCloud size={14} /> {uploadMutation.isPending ? "업로드 중..." : "새 이미지 추가"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadFile} disabled={uploadMutation.isPending} style={{ display: "none" }} />
+          </label>
+        </section>
+
+        <div className="admin-assets-grid">
+          {filtered.map((asset) => (
+            <div className="admin-asset-card" key={asset.id}>
+              <div className="admin-asset-img-box">
+                <img src={asset.url} alt={asset.fileName} />
+              </div>
+              <div className="admin-asset-meta">
+                <strong className="admin-asset-name" title={asset.fileName}>{asset.fileName}</strong>
+                <span className="admin-asset-sub">{asset.assetType === "product" ? "제품 이미지" : "장면 배경"} · {formatBytes(asset.byteSize)}</span>
+                <span style={{ fontSize: "10px", color: "#a25530", fontWeight: 600 }}>ID: {asset.entityId}</span>
+              </div>
+            </div>
+          ))}
+          {!filtered.length && (
+            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "#8c796d", background: "#fff", borderRadius: "8px", border: "1px dashed #dcd1c5" }}>
+              등록된 이미지 자산이 없습니다.
+            </div>
+          )}
+        </div>
+      </div>
+    </AdminShell>
+  );
+}
+
+export default function AdminAssetsGallery() {
+  return (
+    <AdminProtected minRole="manager">
+      <AssetsGalleryContent />
+    </AdminProtected>
+  );
+}

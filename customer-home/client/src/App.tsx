@@ -16,6 +16,7 @@ const AdminOperationsMonitor = lazy(() => import("./pages/AdminOperationsMonitor
 const AdminEnterpriseCenter = lazy(() => import("./pages/AdminEnterpriseCenter"));
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
+const AdminAssetsGallery = lazy(() => import("./pages/AdminAssetsGallery"));
 const AdminProductCatalog = lazy(() => import("./pages/AdminProductCatalog"));
 const AdminUserApproval = lazy(() => import("./pages/AdminUserApproval"));
 const AdminPartnerLeads = lazy(() => import("./pages/AdminPartnerLeads"));
@@ -31,8 +32,8 @@ const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ def
 
 function PageLoading() {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", backgroundColor: "#f8f5f0" }}>
-      <div style={{ width: "32px", height: "32px", border: "2px solid #8a644c", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+    <div className="flex h-screen w-screen items-center justify-center bg-[#f7f2ea] text-sm text-[#7a6452]">
+      화면을 준비하고 있습니다...
     </div>
   );
 }
@@ -49,7 +50,7 @@ function Router() {
         <Route path={"/admin"} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />
         <Route path={"/admin/products"} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
         <Route path={"/admin/scenes"} component={() => <AdminProtected minRole="manager"><AdminSceneEditor /></AdminProtected>} />
-        <Route path={"/admin/assets"} component={() => <AdminProtected minRole="manager"><AdminDashboard /></AdminProtected>} />
+        <Route path={"/admin/assets"} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
         <Route path={"/admin/audit"} component={() => <AdminProtected minRole="president"><AdminAuditLog /></AdminProtected>} />
         <Route path={"/admin/tags"} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />
         <Route path={"/admin/approvals"} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
