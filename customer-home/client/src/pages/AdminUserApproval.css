@@ -243,3 +243,74 @@
   .admin-user-actions button { min-height: 44px; }
 }
 
+.admin-approval-accordion-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #fffaf4;
+  border: 1px solid #ebdcd0;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.admin-approval-accordion-head:hover {
+  background: #f7ede3;
+  border-color: #dfcdbf;
+}
+
+.admin-approval-accordion-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3b2c21;
+}
+
+.admin-pulse-badge {
+  background: #d46f3a;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 10px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.admin-btn-manager {
+  background: #4338ca !important;
+  color: #fff !important;
+  border-color: #3730a3 !important;
+}
+
+.admin-btn-manager:hover {
+  background: #3730a3 !important;
+}
+
+.admin-btn-manager-outline {
+  color: #4338ca !important;
+  border-color: #c7d2fe !important;
+}
+
+.admin-btn-manager-outline:hover {
+  background: #eef2ff !important;
+}
+
+.admin-requested-role-badge {
+  display: inline-block;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-left: 6px;
+}
