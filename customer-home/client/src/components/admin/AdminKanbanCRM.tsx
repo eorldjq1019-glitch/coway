@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { Download, Phone, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ const STAGES = [
 
 export function AdminKanbanCRM() {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const meQuery = trpc.admin.me.useQuery();
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery();
   const updateMutation = trpc.adminOps.updateConsultationRequest.useMutation({
     onSuccess: () => {
@@ -35,8 +36,13 @@ export function AdminKanbanCRM() {
   const totalLeads = requests.length;
   const contactingLeads = requests.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
   const closedLeads = requests.filter((r) => r.leadStage === "won").length;
+  const canExport = meQuery.data?.role === "president" || meQuery.data?.role === "manager" || meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
 
   const handleExportCsv = () => {
+    if (!canExport) {
+      toast.error("엑셀 다운로드는 지점장/대표 권한이 필요합니다.");
+      return;
+    }
     if (!requests.length) {
       toast.error("내보낼 상담 데이터가 없습니다.");
       return;
@@ -76,12 +82,14 @@ export function AdminKanbanCRM() {
               카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
             </p>
           </div>
-          <button
-            onClick={handleExportCsv}
-            style={{ display: "flex", alignItems: "center", gap: "6px", background: "#059669", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-          >
-            <Download size={14} /> 엑셀/CSV 내보내기
-          </button>
+          {canExport && (
+            <button
+              onClick={handleExportCsv}
+              style={{ display: "flex", alignItems: "center", gap: "6px", background: "#059669", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+            >
+              <Download size={14} /> 엑셀/CSV 내보내기
+            </button>
+          )}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${STAGES.length}, 1fr)`, gap: "10px" }}>

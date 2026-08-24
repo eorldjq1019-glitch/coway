@@ -1,4 +1,4 @@
-﻿import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw } from "lucide-react";
+import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
@@ -7,8 +7,10 @@ import AdminShell from "./AdminShell";
 import "./AdminUserApproval.css";
 
 const ROLE_LABELS: Record<string, string> = {
-  super_admin: "최고관리자",
-  manager: "관리자팀장",
+  developer: "개발자",
+  super_admin: "개발자",
+  president: "대표(사장님)",
+  manager: "지점장/팀장",
   agent: "상담원",
   pending: "승인 대기",
   rejected: "거절됨",
@@ -17,8 +19,10 @@ const ROLE_LABELS: Record<string, string> = {
 export default function AdminUserApproval() {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
+  const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
+
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, {
-    enabled: meQuery.data?.role === "super_admin",
+    enabled: isAuthorized,
   });
 
   const setUserRole = trpc.admin.setUserRole.useMutation({
@@ -33,19 +37,19 @@ export default function AdminUserApproval() {
 
   if (meQuery.isLoading) {
     return (
-      <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인">
+      <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
         <div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div>
       </AdminShell>
     );
   }
 
-  if (meQuery.data?.role !== "super_admin") {
+  if (!isAuthorized) {
     return (
-      <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인">
+      <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
         <div className="admin-no-access-card">
           <ShieldAlert size={32} color="#a3443d" />
-          <h2>최고관리자 전용 화면입니다</h2>
-          <p>관리자 계정 승인 및 역할 관리는 최고관리자(super_admin) 권한이 필요합니다.</p>
+          <h2>대표(사장님) 전용 화면입니다</h2>
+          <p>관리자 계정 승인 및 역할 관리는 대표(사장님) 권한이 필요합니다.</p>
         </div>
       </AdminShell>
     );
@@ -53,11 +57,11 @@ export default function AdminUserApproval() {
 
   const users = usersQuery.data ?? [];
   const pendingUsers = users.filter((u) => u.role === "pending");
-  const activeAdmins = users.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "super_admin");
+  const activeAdmins = users.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "president");
   const rejectedUsers = users.filter((u) => u.role === "rejected");
 
   return (
-    <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인">
+    <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
           <div>

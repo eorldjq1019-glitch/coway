@@ -2,7 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 
-export type UserRole = "pending" | "rejected" | "agent" | "manager" | "super_admin";
+export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = {
   id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
   requestedRole?: "agent" | "manager" | null;
@@ -104,7 +104,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     const doc = snapshot.docs[0];
     const existing = doc.data() as { role?: UserRole };
     const role: UserRole = isOwner
-      ? "super_admin"
+      ? "developer"
       : (user.role ?? existing.role ?? "pending");
 
     const updateData: Record<string, unknown> = {
@@ -120,7 +120,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     await doc.ref.update(updateData);
   } else {
     const role: UserRole = isOwner
-      ? "super_admin"
+      ? "developer"
       : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
       openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
@@ -137,14 +137,27 @@ export async function getUserByOpenId(openId: string): Promise<User | undefined>
   return fromFirestoreDoc<User>(snapshot.docs[0]);
 }
 
-export async function listUsers(): Promise<User[]> {
+export async function listUsers(includeHiddenDev = false): Promise<User[]> {
   const snapshot = await firestore.collection("users").orderBy("createdAt", "desc").get();
-  return snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+  const users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+  if (includeHiddenDev) return users;
+  // Stealth Mode: 일반 사장님/운영진에게는 developer/super_admin 계정 완전 은닉
+  return users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
 }
 
 export async function updateUserRole(openId: string, role: UserRole): Promise<void> {
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
   if (snapshot.empty) throw new Error("User not found");
+  const existing = snapshot.docs[0].data() as { role?: UserRole };
+  
+  // 개발자 계정 불변 락 (Immutable Guard)
+  if (existing.role === "developer" || existing.role === "super_admin") {
+    throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
+  }
+  if (role === "developer" || role === "super_admin") {
+    throw new Error("개발자 권한으로의 직접 승격은 허용되지 않습니다.");
+  }
+
   await snapshot.docs[0].ref.update({
     role,
     updatedAt: Timestamp.fromDate(new Date()),

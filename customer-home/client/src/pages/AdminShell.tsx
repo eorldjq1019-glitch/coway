@@ -32,37 +32,53 @@ import { useLocation } from "wouter";
 import { firebaseAuth } from "@/lib/firebase";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { trpc } from "@/lib/trpc";
 import "./AdminShell.css";
 
+const ROLE_RANK: Record<string, number> = {
+  developer: 4,
+  super_admin: 4,
+  president: 3,
+  manager: 2,
+  agent: 1,
+};
+
 const homeItems = [
-  { href: "/admin", label: "운영 대시보드", icon: LayoutDashboard },
-  { href: "/admin/products", label: "제품 관리", icon: Package },
-  { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes },
-  { href: "/admin/assets", label: "이미지 자산", icon: FileImage },
-  { href: "/admin/tags", label: "태그 사전", icon: Tags },
-  { href: "/admin/audit", label: "감사 로그", icon: ClipboardList },
-  { href: "/admin/approvals", label: "관리자 승인", icon: ShieldCheck },
-  { href: "/admin/operations", label: "예약·태그 운영", icon: Timer },
-  { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound },
-  { href: "/admin/growth", label: "성장 운영", icon: Sparkles },
-  { href: "/admin/enterprise", label: "엔터프라이즈 센터", icon: KeyRound },
+  { href: "/admin", label: "운영 대시보드", icon: LayoutDashboard, minRole: "agent" },
+  { href: "/admin/products", label: "제품 관리", icon: Package, minRole: "manager" },
+  { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes, minRole: "manager" },
+  { href: "/admin/assets", label: "이미지 자산", icon: FileImage, minRole: "manager" },
+  { href: "/admin/tags", label: "태그 사전", icon: Tags, minRole: "manager" },
+  { href: "/admin/audit", label: "감사 로그", icon: ClipboardList, minRole: "president" },
+  { href: "/admin/approvals", label: "관리자 승인", icon: ShieldCheck, minRole: "president" },
+  { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
+  { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
+  { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },
+  { href: "/admin/enterprise", label: "엔터프라이즈 센터", icon: KeyRound, minRole: "president" },
 ];
 
 const partnerItems = [
-  { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck },
-  { href: "/admin/partner-referrals", label: "추천인 실적", icon: Award },
-  { href: "/admin/partner-content", label: "파트너스 콘텐츠", icon: BookOpen },
-  { href: "/admin/partner-frontend", label: "프론트엔드 편집", icon: LayoutTemplate },
-  { href: "/admin/partner-campaigns", label: "파트너스 캠페인", icon: Megaphone },
-  { href: "/admin/partner-messages", label: "자동 발송 준비", icon: MessageSquare },
-  { href: "/admin/partner-analytics", label: "파트너스 분석", icon: BarChart3 },
-  { href: "/admin/partner-settings", label: "파트너스 설정", icon: Sliders },
+  { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
+  { href: "/admin/partner-referrals", label: "추천인 실적", icon: Award, minRole: "agent" },
+  { href: "/admin/partner-content", label: "파트너스 콘텐츠", icon: BookOpen, minRole: "manager" },
+  { href: "/admin/partner-frontend", label: "프론트엔드 편집", icon: LayoutTemplate, minRole: "president" },
+  { href: "/admin/partner-campaigns", label: "파트너스 캠페인", icon: Megaphone, minRole: "manager" },
+  { href: "/admin/partner-messages", label: "자동 발송 준비", icon: MessageSquare, minRole: "manager" },
+  { href: "/admin/partner-analytics", label: "파트너스 분석", icon: BarChart3, minRole: "manager" },
+  { href: "/admin/partner-settings", label: "파트너스 설정", icon: Sliders, minRole: "president" },
 ];
 
 export default function AdminShell({ children, title, eyebrow }: { children: React.ReactNode; title: string; eyebrow: string }) {
   const [location, setLocation] = useLocation();
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("admin-theme") === "dark");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const meQuery = trpc.admin.me.useQuery();
+
+  const userRole = meQuery.data?.role ?? "agent";
+  const userRank = ROLE_RANK[userRole] ?? 1;
+
+  const visibleHomeItems = homeItems.filter(item => userRank >= (ROLE_RANK[item.minRole] ?? 1));
+  const visiblePartnerItems = partnerItems.filter(item => userRank >= (ROLE_RANK[item.minRole] ?? 1));
 
   useEffect(() => {
     document.documentElement.classList.toggle("admin-dark", darkMode);
@@ -76,12 +92,12 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
           <span>01</span>
           <div>
             <strong>RENTAL OPS</strong>
-            <small>우리집 운영센터</small>
+            <small>우리집 운영센터 ({userRole === "president" ? "사장님" : userRole === "manager" ? "지점장" : "상담원"})</small>
           </div>
         </div>
         <nav className="admin-shell-nav" aria-label="관리자 메뉴">
           <span className="admin-shell-nav-label">WORKSPACE</span>
-          {homeItems.map((item) => (
+          {visibleHomeItems.map((item) => (
             <button
               key={item.href}
               className={cn("admin-shell-nav-item", location === item.href && "is-active")}
@@ -92,17 +108,21 @@ export default function AdminShell({ children, title, eyebrow }: { children: Rea
               {item.href === "/admin" && <i>LIVE</i>}
             </button>
           ))}
-          <span className="admin-shell-nav-label" style={{ marginTop: "16px" }}>파트너스 관리</span>
-          {partnerItems.map((item) => (
-            <button
-              key={item.href}
-              className={cn("admin-shell-nav-item", location === item.href && "is-active")}
-              onClick={() => { setLocation(item.href); setMobileNavOpen(false); }}
-            >
-              <item.icon size={16} />
-              <span>{item.label}</span>
-            </button>
-          ))}
+          {visiblePartnerItems.length > 0 && (
+            <>
+              <span className="admin-shell-nav-label" style={{ marginTop: "16px" }}>파트너스 관리</span>
+              {visiblePartnerItems.map((item) => (
+                <button
+                  key={item.href}
+                  className={cn("admin-shell-nav-item", location === item.href && "is-active")}
+                  onClick={() => { setLocation(item.href); setMobileNavOpen(false); }}
+                >
+                  <item.icon size={16} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </>
+          )}
         </nav>
         <div className="admin-shell-sidebar-footer">
           <div className="admin-health-dot">

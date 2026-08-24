@@ -82,10 +82,10 @@ const requireFirebaseUser = t.middleware(async opts => {
 
 export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
 
-export const firebaseAdminProcedure = firebaseAuthedProcedure.use(
+export const agentProcedure = firebaseAuthedProcedure.use(
   t.middleware(async opts => {
     const role = opts.ctx.user?.role;
-    const allowed = role === "agent" || role === "manager" || role === "super_admin";
+    const allowed = role === "agent" || role === "manager" || role === "president" || role === "developer" || role === "super_admin";
     if (!allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     }
@@ -93,21 +93,48 @@ export const firebaseAdminProcedure = firebaseAuthedProcedure.use(
   }),
 );
 
-export const superAdminProcedure = firebaseAuthedProcedure.use(
+export const firebaseAdminProcedure = agentProcedure;
+
+export const managerProcedure = firebaseAuthedProcedure.use(
   t.middleware(async opts => {
     const role = opts.ctx.user?.role;
-    if (role !== "super_admin") {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    const allowed = role === "manager" || role === "president" || role === "developer" || role === "super_admin";
+    if (!allowed) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "지점장/팀장 이상의 권한이 필요합니다." });
     }
     return opts.next();
   }),
 );
 
+export const presidentProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const role = opts.ctx.user?.role;
+    const allowed = role === "president" || role === "developer" || role === "super_admin";
+    if (!allowed) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
+    }
+    return opts.next();
+  }),
+);
+
+export const developerProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const role = opts.ctx.user?.role;
+    const allowed = role === "developer" || role === "super_admin";
+    if (!allowed) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "개발자(시스템 총괄) 권한이 필요합니다." });
+    }
+    return opts.next();
+  }),
+);
+
+export const superAdminProcedure = presidentProcedure;
+
 export const adminProcedure = t.procedure.use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
     const role = ctx.user?.role;
-    const allowed = role === "agent" || role === "manager" || role === "super_admin" || (role as any) === "admin";
+    const allowed = role === "agent" || role === "manager" || role === "president" || role === "developer" || role === "super_admin" || (role as any) === "admin";
 
     if (!ctx.user || !allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });

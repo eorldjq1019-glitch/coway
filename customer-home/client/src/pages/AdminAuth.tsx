@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { LockKeyhole, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,25 @@ export function AdminLoginPage() {
   );
 }
 
-function RoleGate({ user, children }: { user: User; children: React.ReactNode }) {
+const ROLE_RANK: Record<string, number> = {
+  developer: 4,
+  super_admin: 4,
+  president: 3,
+  manager: 2,
+  agent: 1,
+  pending: 0,
+  rejected: 0,
+};
+
+function RoleGate({
+  user,
+  minRole = "agent",
+  children,
+}: {
+  user: User;
+  minRole?: "agent" | "manager" | "president" | "developer";
+  children: React.ReactNode;
+}) {
   const meQuery = trpc.admin.me.useQuery(undefined, {
     retry: 1,
     refetchOnWindowFocus: true,
@@ -77,7 +95,7 @@ function RoleGate({ user, children }: { user: User; children: React.ReactNode })
     );
   }
 
-  const role = meQuery.data?.role;
+  const role = meQuery.data?.role ?? "pending";
 
   if (role === "pending") {
     return (
@@ -85,7 +103,7 @@ function RoleGate({ user, children }: { user: User; children: React.ReactNode })
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><ShieldCheck size={16} /> PENDING APPROVAL</div>
           <h1>승인 대기 중입니다</h1>
-          <p>관리자 계정 등록이 접수되었습니다. 최고관리자의 승인 후 대시보드를 이용하실 수 있습니다.</p>
+          <p>관리자 계정 등록이 접수되었습니다. 사장님의 승인 후 대시보드를 이용하실 수 있습니다.</p>
           <p style={{ fontSize: "11px", color: "#8a644c", margin: "10px 0 20px" }}>{meQuery.data?.email ?? user.email}</p>
           <Button variant="outline" onClick={() => signOut(firebaseAuth)}>다른 계정으로 로그인 / 로그아웃</Button>
         </section>
@@ -99,30 +117,43 @@ function RoleGate({ user, children }: { user: User; children: React.ReactNode })
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><LockKeyhole size={16} /> ACCESS REJECTED</div>
           <h1>관리자 접근이 거절되었습니다</h1>
-          <p>관리자 승인이 거절되었거나 권한이 회수되었습니다. 최고관리자에게 문의해 주세요.</p>
+          <p>관리자 승인이 거절되었거나 권한이 회수되었습니다. 사장님에게 문의해 주세요.</p>
           <Button variant="outline" onClick={() => signOut(firebaseAuth)}>다른 계정으로 로그인 / 로그아웃</Button>
         </section>
       </main>
     );
   }
 
-  if (role === "agent" || role === "manager" || role === "super_admin") {
+  const userRank = ROLE_RANK[role] ?? 0;
+  const requiredRank = ROLE_RANK[minRole] ?? 1;
+
+  if (userRank >= requiredRank) {
     return <>{children}</>;
   }
+
+  const targetLabel = minRole === "president" ? "사장님(대표)" : minRole === "manager" ? "지점장/팀장" : "관리자";
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
-        <div className="admin-auth-kicker"><LockKeyhole size={16} /> ACCESS DENIED</div>
-        <h1>접근 권한이 없습니다</h1>
-        <p>승인된 관리자 계정으로 로그인해 주세요.</p>
-        <Button onClick={() => signOut(firebaseAuth)}>다른 계정으로 로그인</Button>
+        <div className="admin-auth-kicker"><LockKeyhole size={16} /> INSUFFICIENT PERMISSIONS</div>
+        <h1>상위 관리자 전용 메뉴입니다</h1>
+        <p>이 메뉴는 {targetLabel} 이상의 권한이 필요합니다. (현재 직책: {role})</p>
+        <div style={{ marginTop: "16px" }}>
+          <Button onClick={() => (window.location.href = "/admin")}>대시보드로 돌아가기</Button>
+        </div>
       </section>
     </main>
   );
 }
 
-export function AdminProtected({ children }: { children: React.ReactNode }) {
+export function AdminProtected({
+  minRole = "agent",
+  children,
+}: {
+  minRole?: "agent" | "manager" | "president" | "developer";
+  children: React.ReactNode;
+}) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -141,5 +172,5 @@ export function AdminProtected({ children }: { children: React.ReactNode }) {
     return <AdminLoginPage />;
   }
 
-  return <RoleGate user={user}>{children}</RoleGate>;
+  return <RoleGate user={user} minRole={minRole}>{children}</RoleGate>;
 }
