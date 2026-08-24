@@ -1,6 +1,7 @@
-import { Eye, History, RotateCcw, Rocket, Save, Send } from "lucide-react";
+﻿import { Eye, History, RotateCcw, Rocket, Save, Send, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { trpc } from "@/lib/trpc";
 
 interface Props {
   workflowStatus: "draft" | "review" | "published" | "rollback";
@@ -37,6 +38,10 @@ export function AdminSceneEditorHeader({
   onScheduleChange,
   onScheduleSubmit,
 }: Props) {
+  const meQuery = trpc.admin.me.useQuery();
+  const userRole = meQuery.data?.role ?? "agent";
+  const canPublish = userRole === "president" || userRole === "manager" || userRole === "developer" || userRole === "super_admin";
+
   return (
     <>
       <header className="admin-editor-header">
@@ -66,11 +71,14 @@ export function AdminSceneEditorHeader({
               )}
             </div>
           </details>
-          <Button variant="outline" onClick={onOpenPreview}><Eye size={16} /> 사용자 화면 미리보기</Button>
+          <Button variant="outline" onClick={onOpenPreview}><Eye size={16} /> 미리보기</Button>
           <Button variant="outline" onClick={onRequestReview}><Send size={16} /> 검토 요청</Button>
-          <Button variant="outline" onClick={onRollback} disabled={!hasPublishedSnapshot}><RotateCcw size={16} /> 롤백</Button>
-          <Button onClick={onPublish} disabled={isSaving}><Rocket size={16} /> {isSaving ? "저장 중..." : "게시"}</Button>
-          <Button onClick={onSaveDraft} disabled={isSaving}><Save size={16} /> {saved ? "저장됨" : isSaving ? "저장 중..." : "초안 저장"}</Button>
+          <Button variant="outline" onClick={onRollback} disabled={!hasPublishedSnapshot || !canPublish}><RotateCcw size={16} /> 롤백</Button>
+          <Button onClick={onPublish} disabled={isSaving || !canPublish} title={!canPublish ? "게시는 팀장/대표 권한이 필요합니다." : "고객 화면에 즉시 게시"} style={!canPublish ? { opacity: 0.6, cursor: "not-allowed" } : undefined}>
+            {!canPublish ? <Lock size={15} className="mr-1" /> : <Rocket size={16} className="mr-1" />}
+            {isSaving ? "저장 중..." : "게시"}
+          </Button>
+          <Button onClick={onSaveDraft} disabled={isSaving}><Save size={16} className="mr-1" /> {saved ? "저장됨" : isSaving ? "저장 중..." : "초안 저장"}</Button>
         </div>
       </header>
       <div className="admin-schedule-bar">
@@ -79,7 +87,7 @@ export function AdminSceneEditorHeader({
           <small>지정 시간에 현재 장면 순서를 자동 게시합니다.</small>
         </span>
         <input type="datetime-local" value={scheduleAt} onChange={(e) => onScheduleChange(e.target.value)} aria-label="예약 게시 시간" />
-        <Button variant="outline" onClick={onScheduleSubmit} disabled={!scheduleAt || isSchedulePending}>
+        <Button variant="outline" onClick={onScheduleSubmit} disabled={!scheduleAt || isSchedulePending || !canPublish}>
           {isSchedulePending ? "예약 중..." : "예약 등록"}
         </Button>
       </div>
