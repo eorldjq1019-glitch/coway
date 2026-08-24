@@ -39,10 +39,12 @@ const requireFirebaseUser = t.middleware(async opts => {
     if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
 
     let user = await getUserByOpenId(openId);
+    const userName = (claims.name as string | undefined) ?? null;
     if (!user) {
       await upsertUser({
         openId,
         email: claims.email ?? null,
+        name: userName,
         lastSignedIn: new Date(),
       });
       user = await getUserByOpenId(openId);
@@ -50,7 +52,14 @@ const requireFirebaseUser = t.middleware(async opts => {
       await upsertUser({
         openId,
         email: claims.email ?? user.email ?? null,
+        name: userName ?? user.name ?? null,
         role: "super_admin",
+      });
+      user = await getUserByOpenId(openId);
+    } else if (userName && !user.name) {
+      await upsertUser({
+        openId,
+        name: userName,
       });
       user = await getUserByOpenId(openId);
     }

@@ -1,0 +1,112 @@
+﻿import { useState } from "react";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { UserPlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { firebaseAuth } from "@/lib/firebase";
+import { describeFirebaseAuthError } from "./adminAuthUtils";
+
+export function AdminSignUpForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      setError("담당자 성함을 2자 이상 입력해 주세요.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("비밀번호는 최소 6자 이상이어야 합니다.");
+      return;
+    }
+    if (password !== passwordConfirm) {
+      setError("비밀번호와 비밀번호 확인이 일치하지 않습니다.");
+      return;
+    }
+
+    setStatus("관리자 계정 등록 요청을 처리 중입니다...");
+    setLoading(true);
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(firebaseAuth, trimmedEmail, password);
+      if (userCredential.user) {
+        await updateProfile(userCredential.user, { displayName: trimmedName });
+        await userCredential.user.getIdToken(true);
+      }
+      setStatus("계정 신청이 완료되었습니다. 승인 대기 화면으로 전환합니다...");
+    } catch (reason) {
+      console.error("[AdminSignUp] Firebase sign-up failed", reason);
+      const detail = describeFirebaseAuthError(reason);
+      setError(`${detail.message} (오류 코드: ${detail.code})`);
+      setStatus(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <label>
+        담당자 이름
+        <Input
+          type="text"
+          placeholder="홍길동"
+          autoComplete="name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        관리자 이메일
+        <Input
+          type="email"
+          autoComplete="username"
+          placeholder="admin@coway.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        비밀번호 (6자 이상)
+        <Input
+          type="password"
+          autoComplete="new-password"
+          placeholder="비밀번호 6자 이상"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        비밀번호 확인
+        <Input
+          type="password"
+          autoComplete="new-password"
+          placeholder="비밀번호 다시 입력"
+          value={passwordConfirm}
+          onChange={(event) => setPasswordConfirm(event.target.value)}
+          required
+        />
+      </label>
+      {status && <div className="admin-auth-status" role="status">{status}</div>}
+      {error && <div className="admin-auth-error" role="alert">{error}</div>}
+      <Button type="submit" disabled={loading} className="admin-auth-submit">
+        <UserPlus size={16} />
+        {loading ? "신청 처리 중..." : "관리자 계정 신청하기"}
+      </Button>
+    </form>
+  );
+}

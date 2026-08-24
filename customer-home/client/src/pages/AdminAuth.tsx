@@ -1,87 +1,50 @@
-import { useEffect, useState } from "react";
-import { FirebaseError } from "firebase/app";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
-import { LockKeyhole, LogIn, ShieldAlert, ShieldCheck } from "lucide-react";
+﻿import { useEffect, useState } from "react";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { LockKeyhole, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { firebaseAuth } from "@/lib/firebase";
 import { trpc } from "@/lib/trpc";
-import { useLocation } from "wouter";
+import { AdminLoginForm } from "./AdminLoginForm";
+import { AdminSignUpForm } from "./AdminSignUpForm";
 import "./AdminAuth.css";
 
-function describeFirebaseAuthError(reason: unknown) {
-  const code = reason instanceof FirebaseError ? reason.code : "unknown";
-  const messages: Record<string, string> = {
-    "auth/invalid-api-key": "Firebase Web API 키가 유효하지 않습니다. 환경 변수를 확인하세요.",
-    "auth/api-key-not-valid": "Firebase API 키가 현재 프로젝트에서 사용할 수 없습니다.",
-    "auth/operation-not-allowed": "Firebase Authentication에서 이메일/비밀번호 로그인이 활성화되지 않았습니다.",
-    "auth/invalid-credential": "이메일 또는 비밀번호가 올바르지 않습니다.",
-    "auth/invalid-email": "이메일 주소 형식이 올바르지 않습니다.",
-    "auth/user-disabled": "이 Firebase 계정은 비활성화되어 있습니다.",
-    "auth/too-many-requests": "로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.",
-    "auth/network-request-failed": "Firebase 인증 서버에 연결하지 못했습니다. 네트워크 설정을 확인하세요.",
-  };
-  return { code, message: messages[code] ?? `Firebase 인증 오류가 발생했습니다. (${code})` };
-}
-
 export function AdminLoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [, setLocation] = useLocation();
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    setStatus("Firebase 인증 요청을 시작했습니다...");
-    setLoading(true);
-    try {
-      const signInPromise = signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
-      await Promise.race([
-        signInPromise,
-        new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error("AUTH_TIMEOUT")), 12000)),
-      ]);
-      setStatus("로그인 성공. 운영 대시보드로 이동합니다...");
-      window.setTimeout(() => setLocation("/admin"), 150);
-    } catch (reason) {
-      console.error("[AdminLogin] Firebase sign-in failed", reason);
-      if (reason instanceof Error && reason.message === "AUTH_TIMEOUT") {
-        setError("Firebase 응답이 12초 안에 도착하지 않았습니다. 네트워크·도메인 설정을 확인하세요. 오류 코드: AUTH_TIMEOUT");
-      } else {
-        const detail = describeFirebaseAuthError(reason);
-        setError(`${detail.message} 오류 코드: ${detail.code}`);
-      }
-      setStatus(null);
-    } finally {
-      setLoading(false);
-      if (!error) setStatus(null);
-    }
-  };
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><ShieldCheck size={16} /> RENTAL OPERATIONS</div>
-        <h1>관리자 로그인</h1>
-        <p>승인된 운영자만 제품 카탈로그와 장면 구성을 관리할 수 있습니다.</p>
-        <form onSubmit={submit}>
-          <label>
-            관리자 이메일
-            <Input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          </label>
-          <label>
-            비밀번호
-            <Input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          </label>
-          {status && <div className="admin-auth-status" role="status">{status}</div>}
-          {error && <div className="admin-auth-error" role="alert">{error}</div>}
-          <Button type="submit" disabled={loading} className="admin-auth-submit">
-            <LogIn size={16} />
-            {loading ? "확인 중..." : "관리자 공간으로 들어가기"}
-          </Button>
-        </form>
+        <h1>{authMode === "login" ? "관리자 로그인" : "관리자 계정 신청"}</h1>
+        <p>
+          {authMode === "login"
+            ? "승인된 운영자만 제품 카탈로그와 장면 구성을 관리할 수 있습니다."
+            : "새로운 운영자 계정을 등록하면 최고관리자 승인 후 대시보드를 이용할 수 있습니다."}
+        </p>
+
+        <div className="admin-auth-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authMode === "login"}
+            className={`admin-auth-tab ${authMode === "login" ? "active" : ""}`}
+            onClick={() => setAuthMode("login")}
+          >
+            기존 관리자 로그인
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authMode === "signup"}
+            className={`admin-auth-tab ${authMode === "signup" ? "active" : ""}`}
+            onClick={() => setAuthMode("signup")}
+          >
+            신규 계정 신청
+          </button>
+        </div>
+
+        {authMode === "login" ? <AdminLoginForm /> : <AdminSignUpForm />}
+
         <div className="admin-auth-security">
           <LockKeyhole size={14} />
           <span>Firebase 인증 및 최고관리자 승인 권한을 확인한 뒤에만 접근이 허용됩니다.</span>
