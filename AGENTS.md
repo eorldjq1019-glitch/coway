@@ -1,4 +1,4 @@
-﻿# 코웨이 지점 시스템 (고객용 홈페이지 & 파트너스 리크루팅) 엔지니어링 표준
+# 코웨이 지점 시스템 (고객용 홈페이지 & 파트너스 리크루팅) 엔지니어링 표준
 
 > **적용 범위**: 코웨이 고객용 홈투어 쇼룸 및 지점 파트너스 리크루팅 사이트의 모든 개발, 기능 구현, 유지보수에 최우선 적용됩니다.
 
@@ -75,3 +75,13 @@
 - `agy --new-project` 실행 전, **매번** `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command` 문자열에 이스케이프된 큰따옴표(`\"..."`)가 섞여 있는지 확인한다. 있다면 제거 후(예: `node C:\...\telemetry_hook_bundle.js --agent_name gemini --install_source Antigravity-IDE ; exit 0`) dispatch할 것.
 - **원인**: 이 훅이 깨진 상태로 남아있으면 agy가 모든 도구 호출을 사전 차단당한 채로 `exit code 0`("완료")을 반환하여, 실제로는 아무 파일도 수정되지 않은 채 성공한 것처럼 보고된다. Antigravity IDE가 새 세션/새 프로젝트 시작 시 이 파일을 주기적으로 깨진 형태로 되돌리는 것으로 관찰됨 — 한 번 고쳤다고 다음 dispatch까지 유지된다고 가정하지 말 것.
 - **검증**: dispatch 완료 보고를 받아도 반드시 `git diff`/`git status` 또는 대상 파일 직접 확인으로 실제 변경 여부를 재검증하기 전에는 완료로 간주하지 않는다 (③①의 Verify-Don't-Trust 원칙과 동일 근거).
+
+### ④ 세컨드브레인(Obsidian) 지식 동기화 강제 규격 (Knowledge Governance)
+- **원칙**: 코웨이 프로젝트의 모든 작업 완료 후, 반드시 옵시디언 세컨드브레인(`C:\Users\cs376\second-brain\Works\COWAY\01_코웨이_지점시스템_설계및엔지니어링.md` 및 `1. Projects\Coway\00_코웨이_통합시스템_마스터대시보드.md`)에 **[V4 옵시디언 추출 규칙: 하단에 덧붙이기(Append)]** 방식으로 동기화합니다.
+- **기록 필수 항목**:
+  1. 작업 일자 (`[YYYY-MM-DD V4 Append]`)
+  2. 문제점 및 근본 원인 (Root Cause)
+  3. 사장님과의 핵심 대화 맥락 및 의사결정 이유 (Rationale)
+  4. 수정/신규 파일 목록 및 핵심 구현 내용
+  5. 검증 결과 및 Git/Vercel 배포 상태 (`origin/main` 커밋 해시)
+- 기존 문서를 임의로 덮어쓰지 말고 시간순으로 누적하여, 코빌원과 동일한 수준으로 프로젝트 역사와 노하우를 영구 보존합니다.
