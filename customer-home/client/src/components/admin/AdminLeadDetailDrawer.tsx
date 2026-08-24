@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { X, Send, Phone, MessageSquare, Clock, ShieldCheck, Eye, EyeOff, UserCheck, FileText, Truck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,13 +58,19 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     });
   };
 
-  const handleQuickTemplate = (templateName: string, text: string) => {
+  const handleQuickTemplate = async (templateName: string, text: string) => {
+    const fullMessage = `[코웨이 공식 지점]\n${consultation.customerName} 고객님, ${text}`;
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(fullMessage);
+      } catch {}
+    }
     addActivity.mutate({
       consultationId: consultation.id,
       type: "quote_sent",
-      note: `[자동 발송: ${templateName}] ${text}`,
+      note: `[발송 & 복사: ${templateName}] ${fullMessage}`,
     });
-    toast.success(`${templateName} 알림톡/문자가 안전하게 전송되었습니다.`);
+    toast.success(`${templateName} 문자가 발송되었으며, 문구가 클립보드에 자동 복사되었습니다! (Ctrl+V로 카톡/문자 즉시 전송 가능)`);
   };
 
   const handleAddNote = (e: React.FormEvent) => {

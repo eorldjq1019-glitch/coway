@@ -51,13 +51,8 @@ const NAV_GROUPS: NavGroup[] = [
     minRole: "agent",
     items: [
       { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
-      { href: "/admin/partner-referrals", label: "추천인 실적", icon: Award, minRole: "agent" },
-      { href: "/admin/partner-content", label: "파트너스 콘텐츠", icon: BookOpen, minRole: "manager" },
-      { href: "/admin/partner-frontend", label: "프론트엔드 편집", icon: LayoutTemplate, minRole: "president" },
-      { href: "/admin/partner-campaigns", label: "파트너스 캠페인", icon: Megaphone, minRole: "manager" },
-      { href: "/admin/partner-messages", label: "자동 발송 준비", icon: MessageSquare, minRole: "manager" },
-      { href: "/admin/partner-analytics", label: "파트너스 분석", icon: BarChart3, minRole: "manager" },
-      { href: "/admin/partner-settings", label: "파트너스 설정", icon: Sliders, minRole: "president" },
+      { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
+      { href: "/admin/partner-hub", label: "파트너스 운영 허브", icon: Sliders, minRole: "manager" },
     ],
   },
   {

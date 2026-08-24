@@ -48,8 +48,8 @@ export function AdminSceneEditorCanvas({
         <div
           className="admin-canvas"
           ref={canvasRef}
-          style={{ backgroundImage: `url(${scene.image})` }}
-          onPointerMove={(e) => e.buttons === 1 && onPointerMove(e.clientX, e.clientY)}
+          style={{ backgroundImage: `url(${scene.image})`, touchAction: "none", userSelect: "none" }}
+          onPointerMove={(e) => (e.buttons === 1 || e.pointerType === "touch") && onPointerMove(e.clientX, e.clientY)}
           onPointerUp={(e) => selected && onPointerMove(e.clientX, e.clientY)}
         >
           <div className="admin-canvas-wash" />
@@ -59,10 +59,14 @@ export function AdminSceneEditorCanvas({
               return (
                 <button
                   key={product.id}
+                  type="button"
                   className={cn("admin-marker", selected?.id === product.id && "is-selected")}
-                  style={{ left: `${position.left}%`, top: `${position.top}%` }}
-                  onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setSelectedId(product.id); }}
-                  onPointerMove={(e) => e.buttons === 1 && onPointerMove(e.clientX, e.clientY)}
+                  style={{ left: `${position.left}%`, top: `${position.top}%`, touchAction: "none" }}
+                  onPointerDown={(e) => {
+                    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+                    setSelectedId(product.id);
+                  }}
+                  onPointerMove={(e) => (e.buttons === 1 || e.pointerType === "touch") && onPointerMove(e.clientX, e.clientY)}
                   onClick={() => setSelectedId(product.id)}
                 >
                   <Plus size={18} />

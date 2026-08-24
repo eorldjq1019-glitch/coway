@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { ClipboardList, Search, Download, ShieldCheck, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ function AuditContent() {
       action: action === "all" ? undefined : action,
       from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
       to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
-      limit: 200,
+      limit: from || to || actorId ? 5000 : 200,
     },
     { retry: false }
   );
