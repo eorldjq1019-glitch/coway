@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
-import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X } from "lucide-react";
+﻿import { useMemo, useState } from "react";
+import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Sparkles, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
-import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import AdminShell from "./AdminShell";
 import { filterLeads, statuses, priorities } from "@/components/admin/partner-leads/leadFilterUtils";
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
@@ -20,165 +19,105 @@ function PartnerLeadsContent() {
   const leads = trpc.partnerAdmin.leads.useQuery();
   const staff = trpc.partnerAdmin.staffUsers.useQuery();
   const utils = trpc.useUtils();
-  const detail = trpc.partnerAdmin.leadDetail.useQuery(
-    { id: selectedId ?? "" },
-    { enabled: Boolean(selectedId) }
-  );
+  const detail = trpc.partnerAdmin.leadDetail.useQuery({ id: selectedId ?? "" }, { enabled: Boolean(selectedId) });
 
-  const refresh = () =>
-    Promise.all([
-      utils.partnerAdmin.leads.invalidate(),
-      selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve(),
-    ]);
+  const refresh = () => Promise.all([
+    utils.partnerAdmin.leads.invalidate(),
+    selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve(),
+  ]);
 
   const update = trpc.partnerAdmin.updateLead.useMutation({ onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const addNote = trpc.partnerAdmin.addLeadNote.useMutation({
-    onSuccess: () => { setNote(""); refresh(); },
+    onSuccess: () => { setNote(""); refresh(); toast.success("상담 메모가 저장되었습니다."); },
     onError: (e) => toast.error(e.message),
   });
-  const survey = trpc.partnerAdmin.createSurvey.useMutation({
-    onSuccess: (token) => {
-      navigator.clipboard?.writeText(`${window.location.origin}/survey?token=${token}`);
-      toast.success("만족도 설문 링크를 복사했습니다.");
-    },
-    onError: (e) => toast.error(e.message),
-  });
+
   const approvePartner = trpc.partnerAdmin.approvePartner.useMutation({
     onSuccess: (data) => {
       refresh();
-      toast.success(`파트너스 허가 완료! 발급 코드: ${data.code}`);
+      toast.success(`파트너스 승인 완료! 발급 코드: ${data.code}`);
     },
     onError: (e) => toast.error(e.message),
   });
+
   const rejectPartner = trpc.partnerAdmin.rejectPartner.useMutation({
-    onSuccess: () => {
-      refresh();
-      toast.info("파트너스 신청을 거절했습니다.");
-    },
+    onSuccess: () => { refresh(); toast.info("파트너스 신청을 거절했습니다."); },
     onError: (e) => toast.error(e.message),
   });
 
-  const visibleLeads = useMemo(
-    () => filterLeads((leads.data ?? []) as PartnerLeadItem[], query, statusFilter, priorityFilter),
-    [leads.data, priorityFilter, query, statusFilter]
-  );
-  const grouped = useMemo(
-    () => ({
-      urgent: visibleLeads.filter((l) => l.priority === "urgent"),
-      rest: visibleLeads.filter((l) => l.priority !== "urgent"),
-    }),
-    [visibleLeads]
-  );
-  const hasFilters = Boolean(query || statusFilter !== "all" || priorityFilter !== "all");
-  const resetFilters = () => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); };
+  const items = (leads.data ?? []) as PartnerLeadItem[];
+  const counts = useMemo(() => ({
+    all: items.length,
+    new: items.filter((i) => i.status === "new").length,
+    approved: items.filter((i) => i.status === "approved" || i.status === "completed").length,
+    rejected: items.filter((i) => i.status === "rejected").length,
+  }), [items]);
 
-  const listContent = leads.isLoading ? (
-    <div className="lead-skeleton"><LoadingSkeleton lines={6} /></div>
-  ) : leads.isError ? (
-    <ExperienceState kind="error" title="상담 신청 목록을 불러오지 못했어요." description="네트워크 상태를 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => leads.refetch()} className="admin-state-inline" />
-  ) : visibleLeads.length ? (
-    <div className="lead-table">
-      <div className="lead-table-head lead-table-head-advanced">
-        <span>신청자</span><span>희망 시간</span><span>연락 방법</span><span>우선순위·담당</span><span>유입 정보</span><span>상태</span>
-      </div>
-      {grouped.urgent.map((lead) => (
-        <PartnerLeadRow
-          key={lead.id}
-          lead={lead}
-          isSelected={selectedId === lead.id}
-          onSelect={setSelectedId}
-          onStatusChange={(id, st) => update.mutate({ id, status: st })}
-          disabled={update.isPending}
-        />
-      ))}
-      {grouped.rest.map((lead) => (
-        <PartnerLeadRow
-          key={lead.id}
-          lead={lead}
-          isSelected={selectedId === lead.id}
-          onSelect={setSelectedId}
-          onStatusChange={(id, st) => update.mutate({ id, status: st })}
-          disabled={update.isPending}
-        />
-      ))}
-    </div>
-  ) : (
-    <div className="lead-empty-state">
-      <UserRoundCheck size={28} />
-      <strong>{hasFilters ? "조건에 맞는 상담 신청이 없습니다." : "아직 접수된 상담 신청이 없습니다."}</strong>
-      <p>{hasFilters ? "필터를 초기화하거나 다른 검색어를 입력해 보세요." : "새 신청이 접수되면 이곳에서 배정·메모·후속 안내를 관리할 수 있습니다."}</p>
-      {hasFilters ? <button type="button" onClick={resetFilters}>필터 초기화</button> : null}
-    </div>
-  );
+  const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
 
   return (
-    <div className="admin-screen">
-      <div className="admin-heading">
+    <div className="partner-screen">
+      <div className="partner-heading">
         <div>
-          <p>PARTNER LEAD OPERATIONS</p>
-          <h1>상담 신청 현황</h1>
-          <span>리드 우선순위, 파트너스 승인, 담당자, 후속 일정과 내부 기록을 함께 관리합니다.</span>
+          <p>PARTNER RECRUITING</p>
+          <h1>파트너스 지원자 관리</h1>
+          <span>지점 파트너스 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
         </div>
-        <button type="button" className="admin-outline" onClick={() => leads.refetch()}><RefreshCw size={15} /> 새로고침</button>
+        <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
       </div>
-      <section className="lead-ops-layout">
-        <div className="admin-section lead-section">
-          <div className="lead-filter-bar">
-            <div className="lead-search">
-              <Search size={15} />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이름·연락처·담당자·추천 코드 검색" aria-label="상담 신청 검색" />
-              {query ? <button type="button" onClick={() => setQuery("")} aria-label="검색어 지우기"><X size={14} /></button> : null}
-            </div>
-            <label>
-              <SlidersHorizontal size={14} /><span className="sr-only">상태 필터</span>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="all">전체 상태</option>
-                {Object.entries(statuses).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">우선순위 필터</span>
-              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
-                <option value="all">전체 우선순위</option>
-                {Object.entries(priorities).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-              </select>
-            </label>
-            {hasFilters ? <button type="button" className="lead-filter-reset" onClick={resetFilters}>필터 초기화</button> : null}
-          </div>
-          <p className="lead-filter-summary" aria-live="polite">전체 {leads.data?.length ?? 0}건 중 <strong>{visibleLeads.length}건</strong>을 표시하고 있습니다.</p>
-          {listContent}
+
+      {/* 상태별 원클릭 탭 바 */}
+      <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto" }}>
+        <button type="button" className={`product-category-tab ${statusFilter === "all" ? "is-active" : ""}`} onClick={() => setStatusFilter("all")}>
+          <Sparkles size={14} /> 전체 ({counts.all})
+        </button>
+        <button type="button" className={`product-category-tab ${statusFilter === "new" ? "is-active" : ""}`} onClick={() => setStatusFilter("new")}>
+          <Clock size={14} /> 신규 대기 ({counts.new})
+        </button>
+        <button type="button" className={`product-category-tab ${statusFilter === "approved" ? "is-active" : ""}`} onClick={() => setStatusFilter("approved")}>
+          <CheckCircle2 size={14} /> 승인 완료 ({counts.approved})
+        </button>
+        <button type="button" className={`product-category-tab ${statusFilter === "rejected" ? "is-active" : ""}`} onClick={() => setStatusFilter("rejected")}>
+          <Ban size={14} /> 거절됨 ({counts.rejected})
+        </button>
+      </div>
+
+      <div className="partner-toolbar">
+        <div className="partner-search-box">
+          <Search size={15} />
+          <input type="text" placeholder="이름, 연락처, 희망지역, 유입경로 실시간 검색..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          {query && <button onClick={() => setQuery("")}><X size={13} /></button>}
         </div>
-        <aside className="lead-detail-panel">
+      </div>
+
+      <div className="partner-split-layout">
+        <div className="partner-lead-list">
+          {filtered.map((lead) => (
+            <PartnerLeadRow key={lead.id} lead={lead} isSelected={selectedId === lead.id} onSelect={() => setSelectedId(lead.id)} />
+          ))}
+          {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 파트너스 지원자가 없습니다.</p></div>}
+        </div>
+
+        {selectedId && detail.data && (
           <PartnerLeadDetailPanel
-            selectedId={selectedId}
-            detailData={detail.data as any}
-            isLoading={detail.isLoading}
-            isError={detail.isError}
-            onRefetch={() => detail.refetch()}
-            staffList={staff.data}
-            staffError={staff.isError}
+            detail={detail.data as any}
+            staffUsers={staff.data ?? []}
             note={note}
-            setNote={setNote}
-            onAddNote={() => selectedId && addNote.mutate({ consultationId: selectedId, body: note })}
-            isAddingNote={addNote.isPending}
-            onUpdateLead={(params) => update.mutate(params as any)}
-            onApprovePartner={(id) => approvePartner.mutate({ consultationId: id })}
-            isApproving={approvePartner.isPending}
-            onRejectPartner={(id) => rejectPartner.mutate({ consultationId: id })}
-            isRejecting={rejectPartner.isPending}
-            onCreateSurvey={(id) => survey.mutate({ consultationId: id })}
-            isCreatingSurvey={survey.isPending}
+            onNoteChange={setNote}
+            onAddNote={() => addNote.mutate({ leadId: selectedId, body: note })}
+            onStatusChange={(status) => update.mutate({ id: selectedId, status })}
+            onPriorityChange={(priority) => update.mutate({ id: selectedId, priority })}
+            onAssigneeChange={(assigneeId) => update.mutate({ id: selectedId, assigneeId: assigneeId || null })}
+            onApprove={() => approvePartner.mutate({ id: selectedId })}
+            onReject={() => rejectPartner.mutate({ id: selectedId })}
+            onClose={() => setSelectedId(null)}
           />
-        </aside>
-      </section>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function AdminPartnerLeads() {
-  return (
-    <AdminShell eyebrow="PARTNERS" title="파트너스 리드 관리">
-      <PartnerLeadsContent />
-    </AdminShell>
-  );
+  return <AdminShell eyebrow="PARTNERS" title="파트너스 리드"><PartnerLeadsContent /></AdminShell>;
 }
