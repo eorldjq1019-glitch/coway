@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw } from "lucide-react";
+﻿import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
@@ -85,6 +85,11 @@ export default function AdminUserApproval() {
                   <div className="admin-user-main">
                     <strong>{user.name || user.email || "이름 미설정"}</strong>
                     <span className="admin-role-badge role-pending">대기 중</span>
+                    {user.requestedRole && (
+                      <span className={`admin-role-badge role-${user.requestedRole}`}>
+                        희망: {ROLE_LABELS[user.requestedRole] ?? user.requestedRole}
+                      </span>
+                    )}
                   </div>
                   <div className="admin-user-meta">
                     <span>이메일: {user.email || "미제공"}</span>
@@ -96,8 +101,8 @@ export default function AdminUserApproval() {
                   <Button size="sm" variant="default" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}>
                     <UserCheck size={14} className="mr-1" /> 상담원으로 승인
                   </Button>
-                  <Button size="sm" variant="secondary" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}>
-                    팀장으로 승인
+                  <Button size="sm" variant="secondary" className="admin-btn-manager" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}>
+                    <ShieldCheck size={14} className="mr-1" /> 팀장으로 승인
                   </Button>
                   <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}>
                     <UserX size={14} className="mr-1" /> 거절
@@ -122,6 +127,7 @@ export default function AdminUserApproval() {
                   </div>
                   <div className="admin-user-meta">
                     <span>이메일: {user.email || "미제공"}</span>
+                    {user.phone && <span>연락처: {user.phone}</span>}
                     <span>마지막 로그인: {new Date(user.lastSignedIn).toLocaleString("ko-KR")}</span>
                   </div>
                 </div>
@@ -161,14 +167,17 @@ export default function AdminUserApproval() {
                       <strong>{user.name || user.email || "사용자"}</strong>
                       <span className="admin-role-badge role-rejected">거절됨</span>
                     </div>
-                    <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span></div>
+                    <div className="admin-user-meta">
+                      <span>이메일: {user.email || "미제공"}</span>
+                      {user.phone && <span>연락처: {user.phone}</span>}
+                    </div>
                   </div>
                   <div className="admin-user-actions">
                     <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}>
                       <RotateCcw size={14} className="mr-1" /> 상담원으로 승인
                     </Button>
-                    <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}>
-                      팀장으로 승인
+                    <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}>
+                      <ShieldCheck size={14} className="mr-1" /> 팀장으로 승인
                     </Button>
                     <Button size="sm" variant="ghost" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "pending" })}>
                       대기 상태로 변경

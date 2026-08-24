@@ -1,6 +1,6 @@
 ﻿import { useState } from "react";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Shield, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { firebaseAuth } from "@/lib/firebase";
@@ -10,6 +10,7 @@ import { describeFirebaseAuthError } from "./adminAuthUtils";
 export function AdminSignUpForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [requestedRole, setRequestedRole] = useState<"agent" | "manager">("agent");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -66,7 +67,11 @@ export function AdminSignUpForm() {
         await updateProfile(userCredential.user, { displayName: trimmedName });
         await userCredential.user.getIdToken(true);
         try {
-          await registerProfile.mutateAsync({ name: trimmedName, phone: cleanPhone });
+          await registerProfile.mutateAsync({
+            name: trimmedName,
+            phone: cleanPhone,
+            requestedRole,
+          });
         } catch {
           // 백엔드 upsert fallback 유지
         }
@@ -105,6 +110,27 @@ export function AdminSignUpForm() {
           onChange={handlePhoneChange}
           required
         />
+      </label>
+      <label>
+        신청 직책 (희망 권한)
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "4px" }}>
+          <button
+            type="button"
+            className={`admin-auth-tab ${requestedRole === "agent" ? "active" : ""}`}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", border: "1px solid #d5c7b8" }}
+            onClick={() => setRequestedRole("agent")}
+          >
+            <UserCheck size={14} /> 상담원
+          </button>
+          <button
+            type="button"
+            className={`admin-auth-tab ${requestedRole === "manager" ? "active" : ""}`}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", border: "1px solid #d5c7b8" }}
+            onClick={() => setRequestedRole("manager")}
+          >
+            <Shield size={14} /> 관리자팀장
+          </button>
+        </div>
       </label>
       <label>
         관리자 이메일

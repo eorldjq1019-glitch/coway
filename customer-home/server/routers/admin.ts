@@ -17,6 +17,7 @@ export const adminRouter = router({
       z.object({
         name: z.string().min(2),
         phone: z.string().min(9),
+        requestedRole: z.enum(["agent", "manager"]).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -28,6 +29,7 @@ export const adminRouter = router({
         openId,
         name: input.name.trim(),
         phone: input.phone.trim(),
+        requestedRole: input.requestedRole ?? "agent",
       });
       return { success: true };
     }),
