@@ -1,0 +1,60 @@
+﻿import { Award, Users, PhoneCall, CheckCircle2, TrendingUp } from "lucide-react";
+
+interface BentoKpiProps {
+  totalLeads: number;
+  contactingLeads: number;
+  closedLeads: number;
+  conversionRate?: number;
+}
+
+export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, conversionRate }: BentoKpiProps) {
+  const rate = conversionRate ?? (totalLeads > 0 ? Math.round((closedLeads / totalLeads) * 100) : 0);
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px", marginBottom: "20px" }}>
+      <div style={{ background: "#fffaf4", border: "1px solid #e5d7ca", padding: "18px", borderRadius: "10px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "#8c796d", fontSize: "11px", fontWeight: 700 }}>
+          <span>전체 상담 접수</span>
+          <Users size={16} color="#d46f3a" />
+        </div>
+        <div style={{ font: "600 28px 'ChosunGu', Georgia, serif", color: "#3a2c22", marginTop: "8px" }}>
+          {totalLeads.toLocaleString("ko-KR")}건
+        </div>
+        <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>신규 유입 리드 포함</div>
+      </div>
+
+      <div style={{ background: "#fffaf4", border: "1px solid #e5d7ca", padding: "18px", borderRadius: "10px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "#8c796d", fontSize: "11px", fontWeight: 700 }}>
+          <span>상담 진행 중</span>
+          <PhoneCall size={16} color="#3f55ab" />
+        </div>
+        <div style={{ font: "600 28px 'ChosunGu', Georgia, serif", color: "#3f55ab", marginTop: "8px" }}>
+          {contactingLeads.toLocaleString("ko-KR")}건
+        </div>
+        <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>담당자 배정 및 통화 중</div>
+      </div>
+
+      <div style={{ background: "#fffaf4", border: "1px solid #e5d7ca", padding: "18px", borderRadius: "10px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "#8c796d", fontSize: "11px", fontWeight: 700 }}>
+          <span>계약 체결 완료</span>
+          <CheckCircle2 size={16} color="#2b7346" />
+        </div>
+        <div style={{ font: "600 28px 'ChosunGu', Georgia, serif", color: "#2b7346", marginTop: "8px" }}>
+          {closedLeads.toLocaleString("ko-KR")}건
+        </div>
+        <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>최종 렌탈 계약 성사</div>
+      </div>
+
+      <div style={{ background: "linear-gradient(135deg, #fff5eb 0%, #faede1 100%)", border: "1px solid #e2cfbd", padding: "18px", borderRadius: "10px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "#a25530", fontSize: "11px", fontWeight: 700 }}>
+          <span>계약 전환율</span>
+          <TrendingUp size={16} color="#d46f3a" />
+        </div>
+        <div style={{ font: "600 28px 'ChosunGu', Georgia, serif", color: "#a25530", marginTop: "8px" }}>
+          {rate}%
+        </div>
+        <div style={{ fontSize: "11px", color: "#8c796d", marginTop: "4px" }}>접수 대비 전환 효율</div>
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { adminAssetsRouter } from "./routers/adminAssets.js";
 import { adminOpsRouter } from "./routers/adminOps.js";
 import { consultationsRouter } from "./routers/consultations.js";
 import { analyticsRouter, authRouter } from "./routers/misc.js";
+import { crmActivitiesRouter } from "./routers/crmActivitiesRouter.js";
 import { partnerAdminRouter } from "./routers/partnerAdmin.js";
 import { productsRouter } from "./routers/products.js";
 import { sharePlanRouter } from "./routers/sharePlan.js";
@@ -16,6 +17,7 @@ export const appRouter = router({
   auth: authRouter,
   analytics: analyticsRouter,
   consultations: consultationsRouter,
+  crmActivities: crmActivitiesRouter,
   adminOps: adminOpsRouter,
   adminAssets: adminAssetsRouter,
   sharePlan: sharePlanRouter,
