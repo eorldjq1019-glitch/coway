@@ -1,4 +1,4 @@
-﻿import { ArrowRight, Clock, UserCheck, ShieldAlert, Sparkles, PhoneForwarded } from "lucide-react";
+﻿import { ArrowRight, Clock, UserCheck, ShieldAlert, Activity, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboardLiveFeed.css";
 
@@ -29,7 +29,6 @@ function formatTimeAgo(isoString: string) {
 export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }: Props) {
   const activeAgents = users.filter((u) => u.role === "agent" || u.role === "manager");
 
-  // 상담원별 처리 현황 집계
   const agentStats = activeAgents.map((agent) => {
     const assigned = requests.filter((r) => r.assigneeId === agent.openId || r.assigneeName === agent.name);
     const inProgress = assigned.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
@@ -52,7 +51,9 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
       {/* 1. 최근 인입 실시간 상담 피드 */}
       <div className="admin-live-card">
         <div className="admin-live-head">
-          <h3>⚡ 최근 접수된 상담 피드</h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <Activity size={16} color="#a25530" /> 최근 접수 상담 타임라인
+          </h3>
           <Button variant="ghost" size="sm" onClick={onNavigateCustomers}>
             전체 보기 <ArrowRight size={13} className="ml-1" />
           </Button>
@@ -92,7 +93,9 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
       {/* 2. 지점 상담원별 가동 현황 */}
       <div className="admin-live-card">
         <div className="admin-live-head">
-          <h3>👥 지점 상담원 가동 현황</h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <Users size={16} color="#2563eb" /> 상담원별 실시간 가동 현황
+          </h3>
           <span style={{ fontSize: "12px", color: "#6b7280" }}>총 {activeAgents.length}명 활동 중</span>
         </div>
         <div className="admin-feed-list">

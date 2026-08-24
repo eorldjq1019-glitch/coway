@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RefreshCw, RotateCcw, Tag, Timer, XCircle, MessageSquare, Send, Clock, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ function MonitorContent() {
         <section style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "10px", padding: "18px 20px", marginBottom: "20px", boxShadow: "0 2px 8px rgba(217, 119, 6, 0.08)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
             <strong style={{ fontSize: "14px", color: "#92400e", display: "flex", alignItems: "center", gap: "6px" }}>
-              <MessageSquare size={16} /> 📢 오늘 지점 인계 사항 & 업무 메모
+              <MessageSquare size={16} /> 오늘 지점 인계 사항 및 업무 메모
             </strong>
             <span style={{ fontSize: "11px", color: "#b45309" }}>총 {notes.data?.length ?? 0}건 등록됨</span>
           </div>

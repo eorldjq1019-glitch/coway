@@ -1,5 +1,5 @@
-﻿import { useState, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Sparkles, Filter, Droplets, Wind, Bath, BedDouble, Armchair, CreditCard } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Wind, Bath, BedDouble, Armchair, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
@@ -74,7 +74,7 @@ export function AdminProductList({
           className={`product-category-tab ${categoryFilter === "all" ? "is-active" : ""}`}
           onClick={() => setCategoryFilter("all")}
         >
-          <Sparkles size={14} />
+          <Layers size={14} />
           <span>전체 ({categoryCounts["all"] ?? 0})</span>
         </button>
         {categories.map((cat) => {

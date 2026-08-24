@@ -1,4 +1,4 @@
-﻿import { AlertTriangle, ArrowRight, DollarSign, PhoneCall, Trophy, Users, UserPlus } from "lucide-react";
+import { AlertTriangle, ArrowRight, DollarSign, PhoneCall, Trophy, Users, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboardSlaKpi.css";
 
@@ -38,7 +38,7 @@ export function AdminDashboardSlaKpi({ requests, partnerLeads, onNavigateCustome
 
   return (
     <div>
-      {/* 🚨 1. 골든타임 30분 긴급 경보 배너 */}
+      {/* 1. 골든타임 30분 긴급 경보 배너 */}
       {delayedLeads.length > 0 && (
         <div className="admin-sla-banner">
           <div className="admin-sla-left">
@@ -55,7 +55,7 @@ export function AdminDashboardSlaKpi({ requests, partnerLeads, onNavigateCustome
         </div>
       )}
 
-      {/* 💰 2. 지점 4대 핵심 매출 & 운영 KPI */}
+      {/* 2. 지점 4대 핵심 매출 & 운영 KPI */}
       <div className="admin-kpi-grid-4">
         <div className="admin-kpi-card" onClick={onNavigateCustomers} style={{ cursor: "pointer" }}>
           <div className="admin-kpi-info">

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, Send, Phone, MessageSquare, Clock, ShieldCheck, Eye, EyeOff, UserCheck, FileText, Truck, Sparkles } from "lucide-react";
+﻿import { useState } from "react";
+import { X, Send, Phone, MessageSquare, Clock, ShieldCheck, Eye, EyeOff, UserCheck, FileText, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -70,7 +70,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
       type: "quote_sent",
       note: `[발송 & 복사: ${templateName}] ${fullMessage}`,
     });
-    toast.success(`${templateName} 문자가 발송되었으며, 문구가 클립보드에 자동 복사되었습니다! (Ctrl+V로 카톡/문자 즉시 전송 가능)`);
+    toast.success(`${templateName} 문자가 처리되었으며, 문구가 클립보드에 자동 복사되었습니다.`);
   };
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -105,9 +105,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
           </section>
 
-          {/* 원클릭 3종 알림톡/문자 발송 버튼 */}
+          {/* 표준 안내 메시지 템플릿 */}
           <section className="admin-drawer-section">
-            <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738", marginBottom: "8px" }}>🚀 원클릭 안내 문자 / 알림톡 발송</h4>
+            <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738", marginBottom: "8px" }}>표준 안내 메시지 템플릿</h4>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px" }}>
               <Button size="sm" variant="outline" onClick={() => handleQuickTemplate("접수 안내", "코웨이 상담 신청이 정상 접수되었습니다. 곧 전문 상담원이 연락드립니다.")}>
                 <MessageSquare size={12} className="mr-1" /> 접수 안내

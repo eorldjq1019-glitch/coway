@@ -1,4 +1,4 @@
-﻿import { trpc } from "@/lib/trpc";
+import { trpc } from "@/lib/trpc";
 import { AdminProtected } from "./AdminAuth";
 import AdminShell from "./AdminShell";
 import { AdminDashboardSlaKpi } from "@/components/admin/AdminDashboardSlaKpi";
@@ -56,7 +56,7 @@ function DashboardContent() {
           </div>
         </header>
 
-        {/* 🚨 1. 골든타임 30분 긴급 경보 & 4대 핵심 매출 KPI */}
+        {/* 1. 골든타임 30분 긴급 경보 & 4대 핵심 매출 KPI */}
         <AdminDashboardSlaKpi
           requests={requests}
           partnerLeads={partnerLeads}
@@ -64,7 +64,7 @@ function DashboardContent() {
           onNavigatePartners={navigatePartners}
         />
 
-        {/* ⚡ 2. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
+        {/* 2. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
         <AdminDashboardLiveFeed
           requests={requests}
           users={users}

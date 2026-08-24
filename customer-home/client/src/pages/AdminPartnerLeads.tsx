@@ -1,5 +1,5 @@
-﻿import { useMemo, useState } from "react";
-import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Sparkles, Clock, CheckCircle2, Ban } from "lucide-react";
+import { useMemo, useState } from "react";
+import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -69,7 +69,7 @@ function PartnerLeadsContent() {
       {/* 상태별 원클릭 탭 바 */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto" }}>
         <button type="button" className={`product-category-tab ${statusFilter === "all" ? "is-active" : ""}`} onClick={() => setStatusFilter("all")}>
-          <Sparkles size={14} /> 전체 ({counts.all})
+          <Layers size={14} /> 전체 ({counts.all})
         </button>
         <button type="button" className={`product-category-tab ${statusFilter === "new" ? "is-active" : ""}`} onClick={() => setStatusFilter("new")}>
           <Clock size={14} /> 신규 대기 ({counts.new})
