@@ -88,6 +88,7 @@ export default function AdminUserApproval() {
                   </div>
                   <div className="admin-user-meta">
                     <span>이메일: {user.email || "미제공"}</span>
+                    {user.phone && <span>연락처: {user.phone}</span>}
                     <span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span>
                   </div>
                 </div>

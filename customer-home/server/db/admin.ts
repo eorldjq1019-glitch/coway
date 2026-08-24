@@ -4,11 +4,11 @@ import { firestore } from "../_core/firestore.js";
 
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "super_admin";
 export type User = {
-  id: string; openId: string; name?: string | null; email?: string | null;
+  id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
   loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date;
 };
 export type InsertUser = {
-  id?: string; openId: string; name?: string | null; email?: string | null;
+  id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
   loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date;
 };
 
@@ -112,6 +112,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     if (user.name !== undefined) updateData.name = user.name ?? null;
     if (user.email !== undefined) updateData.email = user.email ?? null;
+    if (user.phone !== undefined) updateData.phone = user.phone ?? null;
     if (user.loginMethod !== undefined) updateData.loginMethod = user.loginMethod ?? null;
     await doc.ref.update(updateData);
   } else {
@@ -119,7 +120,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       ? "super_admin"
       : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
-      openId: user.openId, name: user.name ?? null, email: user.email ?? null,
+      openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
       loginMethod: user.loginMethod ?? null, role,
       createdAt: user.createdAt ?? now, updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
     }));

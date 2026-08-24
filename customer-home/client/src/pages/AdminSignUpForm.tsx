@@ -4,10 +4,12 @@ import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { firebaseAuth } from "@/lib/firebase";
+import { trpc } from "@/lib/trpc";
 import { describeFirebaseAuthError } from "./adminAuthUtils";
 
 export function AdminSignUpForm() {
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -15,15 +17,35 @@ export function AdminSignUpForm() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
+  const registerProfile = trpc.admin.registerProfile.useMutation();
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    if (raw.length <= 11) {
+      if (raw.length <= 3) {
+        setPhone(raw);
+      } else if (raw.length <= 7) {
+        setPhone(`${raw.slice(0, 3)}-${raw.slice(3)}`);
+      } else {
+        setPhone(`${raw.slice(0, 3)}-${raw.slice(3, 7)}-${raw.slice(7)}`);
+      }
+    }
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
+    const cleanPhone = phone.trim();
 
     if (trimmedName.length < 2) {
       setError("담당자 성함을 2자 이상 입력해 주세요.");
+      return;
+    }
+    if (cleanPhone.replace(/[^0-9]/g, "").length < 10) {
+      setError("연락처를 올바른 전화번호 형식(10~11자리)으로 입력해 주세요.");
       return;
     }
     if (password.length < 6) {
@@ -43,6 +65,11 @@ export function AdminSignUpForm() {
       if (userCredential.user) {
         await updateProfile(userCredential.user, { displayName: trimmedName });
         await userCredential.user.getIdToken(true);
+        try {
+          await registerProfile.mutateAsync({ name: trimmedName, phone: cleanPhone });
+        } catch {
+          // 백엔드 upsert fallback 유지
+        }
       }
       setStatus("계정 신청이 완료되었습니다. 승인 대기 화면으로 전환합니다...");
     } catch (reason) {
@@ -65,6 +92,17 @@ export function AdminSignUpForm() {
           autoComplete="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        연락처 (전화번호)
+        <Input
+          type="tel"
+          placeholder="010-1234-5678"
+          autoComplete="tel"
+          value={phone}
+          onChange={handlePhoneChange}
           required
         />
       </label>

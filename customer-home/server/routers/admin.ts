@@ -9,8 +9,28 @@ export const adminRouter = router({
       email: ctx.user?.email ?? null,
       role: ctx.user?.role ?? "pending",
       name: ctx.user?.name ?? null,
+      phone: ctx.user?.phone ?? null,
     };
   }),
+  registerProfile: firebaseAuthedProcedure
+    .input(
+      z.object({
+        name: z.string().min(2),
+        phone: z.string().min(9),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const openId = ctx.user?.openId;
+      if (!openId) {
+        throw new Error("인증 정보가 없습니다.");
+      }
+      await upsertUser({
+        openId,
+        name: input.name.trim(),
+        phone: input.phone.trim(),
+      });
+      return { success: true };
+    }),
   listUsers: superAdminProcedure.query(async () => {
     return listUsers();
   }),
