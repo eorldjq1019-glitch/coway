@@ -1,0 +1,89 @@
+﻿.admin-sla-banner {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+  animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+  0% { border-color: #fca5a5; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  70% { border-color: #ef4444; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { border-color: #fca5a5; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.admin-sla-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-sla-badge {
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+
+.admin-sla-text strong {
+  display: block;
+  font-size: 14px;
+  color: #991b1b;
+}
+
+.admin-sla-text small {
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.admin-kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-kpi-card {
+  background: #fff;
+  border: 1px solid #e7ded5;
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.admin-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.admin-kpi-info span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8c796d;
+  margin-bottom: 4px;
+}
+
+.admin-kpi-info strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2b1d14;
+}
+
+.admin-kpi-info small {
+  font-size: 11px;
+  color: #059669;
+  font-weight: 600;
+}
