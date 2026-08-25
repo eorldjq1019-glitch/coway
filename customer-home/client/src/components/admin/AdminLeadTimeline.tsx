@@ -1,0 +1,43 @@
+﻿import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import "./AdminLeadTimeline.css";
+
+interface Props {
+  consultationId: string;
+}
+
+const TYPE_ICONS: Record<string, any> = {
+  call: PhoneCall,
+  quote_sent: FileText,
+  visit: MapPin,
+  status_change: Tag,
+  note: MessageSquare,
+};
+
+export function AdminLeadTimeline({ consultationId }: Props) {
+  const activitiesQuery = trpc.crmActivities.list.useQuery({ consultationId }, { retry: false });
+  const activities = activitiesQuery.data ?? [];
+
+  return (
+    <div className="admin-timeline-wrap">
+      {activities.map((act) => {
+        const IconComponent = TYPE_ICONS[act.type] || MessageSquare;
+        return (
+          <div key={act.id} className="admin-timeline-item">
+            <span className="admin-timeline-dot" />
+            <div className="admin-timeline-meta">
+              <IconComponent size={12} color="#a25530" />
+              <strong>{act.actorName}</strong> · <Clock size={10} /> {new Date(act.createdAt).toLocaleString("ko-KR")}
+            </div>
+            <div className="admin-timeline-note">{act.note}</div>
+          </div>
+        );
+      })}
+      {!activities.length && (
+        <div style={{ textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
+          기록된 활동 내역이 없습니다.
+        </div>
+      )}
+    </div>
+  );
+}
