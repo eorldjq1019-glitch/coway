@@ -1,6 +1,6 @@
 ﻿import { useState, useMemo } from "react";
 import { toast } from "sonner";
-import { Tag, Plus, Trash2, CheckSquare, Square, Layers, Search } from "lucide-react";
+import { Plus, Trash2, CheckSquare, Square, Layers, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -9,6 +9,8 @@ import "./AdminBulkTagManager.css";
 interface Props {
   tags: Array<{ id: string | number; slug: string; label: string; active?: number }>;
 }
+
+const CATEGORIES = ["정수기", "공기청정기", "비데", "매트리스", "안마의자"];
 
 export function AdminBulkTagManager({ tags }: Props) {
   const [selectedTag, setSelectedTag] = useState("");
@@ -20,7 +22,7 @@ export function AdminBulkTagManager({ tags }: Props) {
 
   const bulkMutation = trpc.products.bulkUpdateTags.useMutation({
     onSuccess: (res, vars) => {
-      toast.success(`${res.count}개 제품에 태그가 성공적으로 ${vars.mode === "add" ? "부여" : "제거"}되었습니다.`);
+      toast.success(`${res.count}개 제품에 태그가 ${vars.mode === "add" ? "부여" : "제거"}되었습니다.`);
       utils.products.adminList.invalidate();
       setSelectedIds([]);
     },
@@ -38,12 +40,10 @@ export function AdminBulkTagManager({ tags }: Props) {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
-  const selectAll = () => {
-    setSelectedIds(filteredProducts.map((p) => p.id));
-  };
-
-  const deselectAll = () => {
-    setSelectedIds([]);
+  const selectByCategory = (category: string) => {
+    const ids = products.filter((p) => p.category === category).map((p) => p.id);
+    setSelectedIds(ids);
+    toast.info(`[${category}] 카테고리 ${ids.length}개 제품이 선택되었습니다.`);
   };
 
   const handleApply = (mode: "add" | "remove") => {
@@ -85,13 +85,26 @@ export function AdminBulkTagManager({ tags }: Props) {
         </div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "10px" }}>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <Button size="sm" variant="ghost" onClick={selectAll} style={{ fontSize: "11px", height: "26px" }}>전체 선택</Button>
-          <Button size="sm" variant="ghost" onClick={deselectAll} style={{ fontSize: "11px", height: "26px" }}>선택 해제</Button>
+      {/* 카테고리 퀵 선택 칩 & 검색 */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "10px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedIds(filteredProducts.map((p) => p.id))} style={{ fontSize: "11px", height: "26px" }}>전체 선택</Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])} style={{ fontSize: "11px", height: "26px" }}>선택 해제</Button>
+          <span style={{ fontSize: "11px", color: "#d4c5b6" }}>|</span>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => selectByCategory(cat)}
+              style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "12px", border: "1px solid #ebdcd0", background: "#faf8f5", cursor: "pointer", color: "#634d3f", fontWeight: 600 }}
+            >
+              {cat}만 선택
+            </button>
+          ))}
         </div>
-        <div style={{ width: "220px" }}>
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="제품명/카테고리 검색..." style={{ height: "30px", fontSize: "12px" }} />
+
+        <div style={{ width: "200px" }}>
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="제품명 검색..." style={{ height: "28px", fontSize: "11px" }} />
         </div>
       </div>
 

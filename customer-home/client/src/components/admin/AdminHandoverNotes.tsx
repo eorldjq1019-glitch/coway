@@ -1,6 +1,6 @@
-﻿import { useState } from "react";
+﻿import { useState, useMemo } from "react";
 import { toast } from "sonner";
-import { MessageSquare, Send, CheckCircle, AlertCircle, Clock, ShieldAlert } from "lucide-react";
+import { MessageSquare, Send, CheckCircle, Clock, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -13,6 +13,7 @@ interface Props {
 export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
   const [noteText, setNoteText] = useState("");
   const [priority, setPriority] = useState<"urgent" | "important" | "normal">("normal");
+  const [onlyUnacked, setOnlyUnacked] = useState(false);
 
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
@@ -38,6 +39,10 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
   });
 
   const notes = notesQuery.data ?? [];
+  const filteredNotes = useMemo(() => {
+    if (!onlyUnacked) return notes;
+    return notes.filter((n) => !n.acknowledgedBy);
+  }, [notes, onlyUnacked]);
 
   return (
     <section className="admin-handover-card">
@@ -48,19 +53,25 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
           </strong>
           <small style={{ color: "#6b7280" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
         </div>
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "urgent" ? "#dc2626" : "#6b7280", fontWeight: priority === "urgent" ? 700 : 500 }}>
-            <input type="radio" name="priority" checked={priority === "urgent"} onChange={() => setPriority("urgent")} />
-            긴급 공지
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", color: "#a25530", fontWeight: 600, cursor: "pointer" }}>
+            <input type="checkbox" checked={onlyUnacked} onChange={(e) => setOnlyUnacked(e.target.checked)} />
+            확인 대기 건만 보기
           </label>
-          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "important" ? "#d97706" : "#6b7280", fontWeight: priority === "important" ? 700 : 500 }}>
-            <input type="radio" name="priority" checked={priority === "important"} onChange={() => setPriority("important")} />
-            중요
-          </label>
-          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "#6b7280", fontWeight: priority === "normal" ? 700 : 500 }}>
-            <input type="radio" name="priority" checked={priority === "normal"} onChange={() => setPriority("normal")} />
-            일반
-          </label>
+          <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "urgent" ? "#dc2626" : "#6b7280", fontWeight: priority === "urgent" ? 700 : 500 }}>
+              <input type="radio" name="priority" checked={priority === "urgent"} onChange={() => setPriority("urgent")} />
+              긴급 공지
+            </label>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "important" ? "#d97706" : "#6b7280", fontWeight: priority === "important" ? 700 : 500 }}>
+              <input type="radio" name="priority" checked={priority === "important"} onChange={() => setPriority("important")} />
+              중요
+            </label>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "#6b7280", fontWeight: priority === "normal" ? 700 : 500 }}>
+              <input type="radio" name="priority" checked={priority === "normal"} onChange={() => setPriority("normal")} />
+              일반
+            </label>
+          </div>
         </div>
       </div>
 
@@ -89,7 +100,7 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
       </form>
 
       <div className="admin-handover-list">
-        {notes.map((item) => {
+        {filteredNotes.map((item) => {
           const isUrgent = item.body.startsWith("[URGENT]");
           const isImportant = item.body.startsWith("[IMPORTANT]");
           const cls = isUrgent ? "priority-urgent" : isImportant ? "priority-important" : "";
@@ -114,9 +125,9 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
             </div>
           );
         })}
-        {!notes.length && (
+        {!filteredNotes.length && (
           <div style={{ textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
-            등록된 인계 사항이 없습니다.
+            {onlyUnacked ? "확인 대기 중인 인계 사항이 없습니다." : "등록된 인계 사항이 없습니다."}
           </div>
         )}
       </div>

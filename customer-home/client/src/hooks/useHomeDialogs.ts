@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Product, SummaryRoom } from "@/components/home/types";
+import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 
 interface UseHomeDialogsProps {
   products: Product[];
@@ -66,7 +67,7 @@ export function useHomeDialogs({
   const [consultSent, setConsultSent] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [referralCode, setReferralCode] = useState("");
+  const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
   const [consentAgreed, setConsentAgreed] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [portalToken, setPortalToken] = useState<string | null>(null);
