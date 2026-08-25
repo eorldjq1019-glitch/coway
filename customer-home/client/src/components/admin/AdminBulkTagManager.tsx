@@ -1,0 +1,120 @@
+﻿import { useState, useMemo } from "react";
+import { toast } from "sonner";
+import { Tag, Plus, Trash2, CheckSquare, Square, Layers, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { trpc } from "@/lib/trpc";
+import "./AdminBulkTagManager.css";
+
+interface Props {
+  tags: Array<{ id: string | number; slug: string; label: string; active?: number }>;
+}
+
+export function AdminBulkTagManager({ tags }: Props) {
+  const [selectedTag, setSelectedTag] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+
+  const utils = trpc.useUtils();
+  const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
+
+  const bulkMutation = trpc.products.bulkUpdateTags.useMutation({
+    onSuccess: (res, vars) => {
+      toast.success(`${res.count}개 제품에 태그가 성공적으로 ${vars.mode === "add" ? "부여" : "제거"}되었습니다.`);
+      utils.products.adminList.invalidate();
+      setSelectedIds([]);
+    },
+    onError: (err) => toast.error(err.message || "태그 일괄 변경 실패."),
+  });
+
+  const products = productsQuery.data ?? [];
+  const filteredProducts = useMemo(() => {
+    if (!search.trim()) return products;
+    const q = search.toLowerCase();
+    return products.filter((p) => p.name.toLowerCase().includes(q) || p.model.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+  }, [products, search]);
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  };
+
+  const selectAll = () => {
+    setSelectedIds(filteredProducts.map((p) => p.id));
+  };
+
+  const deselectAll = () => {
+    setSelectedIds([]);
+  };
+
+  const handleApply = (mode: "add" | "remove") => {
+    if (!selectedTag || !selectedIds.length) return;
+    bulkMutation.mutate({ productIds: selectedIds, tagSlug: selectedTag, mode });
+  };
+
+  const activeTags = tags.filter((t) => t.active !== 0);
+
+  return (
+    <section className="admin-bulk-tag-card">
+      <div className="admin-bulk-toolbar">
+        <div>
+          <strong style={{ fontSize: "14px", color: "#374151", display: "flex", alignItems: "center", gap: "6px" }}>
+            <Layers size={16} color="#a25530" /> 제품 태그 일괄 배치 관리자
+          </strong>
+          <small style={{ color: "#6b7280" }}>제품을 다중 선택하여 태그를 서버 DB에 원자적으로 일괄 부여/제거합니다.</small>
+        </div>
+
+        <div className="admin-bulk-actions">
+          <select
+            value={selectedTag}
+            onChange={(e) => setSelectedTag(e.target.value)}
+            style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}
+          >
+            <option value="">적용할 태그 선택</option>
+            {activeTags.map((t) => (
+              <option key={t.slug} value={t.slug}>{t.label} ({t.slug})</option>
+            ))}
+          </select>
+
+          <Button size="sm" onClick={() => handleApply("add")} disabled={!selectedTag || !selectedIds.length || bulkMutation.isPending}>
+            <Plus size={13} className="mr-1" /> 선택 {selectedIds.length}개에 태그 부여
+          </Button>
+
+          <Button size="sm" variant="outline" onClick={() => handleApply("remove")} disabled={!selectedTag || !selectedIds.length || bulkMutation.isPending}>
+            <Trash2 size={13} className="mr-1" /> 선택에서 태그 제거
+          </Button>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "10px" }}>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <Button size="sm" variant="ghost" onClick={selectAll} style={{ fontSize: "11px", height: "26px" }}>전체 선택</Button>
+          <Button size="sm" variant="ghost" onClick={deselectAll} style={{ fontSize: "11px", height: "26px" }}>선택 해제</Button>
+        </div>
+        <div style={{ width: "220px" }}>
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="제품명/카테고리 검색..." style={{ height: "30px", fontSize: "12px" }} />
+        </div>
+      </div>
+
+      <div className="admin-bulk-grid">
+        {filteredProducts.map((p) => {
+          const isSelected = selectedIds.includes(p.id);
+          return (
+            <div key={p.id} className={`admin-bulk-item ${isSelected ? "is-selected" : ""}`} onClick={() => toggleSelect(p.id)}>
+              {isSelected ? <CheckSquare size={16} color="#a25530" /> : <Square size={16} color="#9ca3af" />}
+              <img src={p.imageUrl || "/images/placeholder.webp"} alt={p.name} className="admin-bulk-thumb" />
+              <div className="admin-bulk-info">
+                <span className="admin-bulk-name">{p.name}</span>
+                <div className="admin-bulk-tags">
+                  {(p.tags ?? []).map((t) => (
+                    <span key={t} className="admin-bulk-tag-pill">{t}</span>
+                  ))}
+                  {!(p.tags?.length) && <span style={{ fontSize: "10px", color: "#9ca3af" }}>태그 없음</span>}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

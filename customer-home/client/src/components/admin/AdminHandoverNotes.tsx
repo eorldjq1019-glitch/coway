@@ -1,0 +1,125 @@
+﻿import { useState } from "react";
+import { toast } from "sonner";
+import { MessageSquare, Send, CheckCircle, AlertCircle, Clock, ShieldAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { trpc } from "@/lib/trpc";
+import "./AdminHandoverNotes.css";
+
+interface Props {
+  branchId?: string;
+}
+
+export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
+  const [noteText, setNoteText] = useState("");
+  const [priority, setPriority] = useState<"urgent" | "important" | "normal">("normal");
+
+  const utils = trpc.useUtils();
+  const notesQuery = trpc.adminOps.operationNotes.useQuery(
+    { entityType: "branch", entityId: branchId || "gangnam" },
+    { retry: false }
+  );
+
+  const addNote = trpc.adminOps.addOperationNote.useMutation({
+    onSuccess: () => {
+      setNoteText("");
+      utils.adminOps.operationNotes.invalidate();
+      toast.success("지점 인계 메모가 등록되었습니다.");
+    },
+    onError: (err) => toast.error(err.message || "메모 등록 실패."),
+  });
+
+  const ackNote = trpc.adminOps.acknowledgeOperationNote.useMutation({
+    onSuccess: () => {
+      utils.adminOps.operationNotes.invalidate();
+      toast.success("인계 사항을 확인 완료(Acknowledge) 처리했습니다.");
+    },
+    onError: (err) => toast.error(err.message || "확인 처리 실패."),
+  });
+
+  const notes = notesQuery.data ?? [];
+
+  return (
+    <section className="admin-handover-card">
+      <div className="admin-handover-head">
+        <div>
+          <strong style={{ fontSize: "14px", color: "#1f2937", display: "flex", alignItems: "center", gap: "6px" }}>
+            <MessageSquare size={16} color="#a25530" /> 지점 교대 인계 & 비상 공지 허브
+          </strong>
+          <small style={{ color: "#6b7280" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
+        </div>
+        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "urgent" ? "#dc2626" : "#6b7280", fontWeight: priority === "urgent" ? 700 : 500 }}>
+            <input type="radio" name="priority" checked={priority === "urgent"} onChange={() => setPriority("urgent")} />
+            긴급 공지
+          </label>
+          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "important" ? "#d97706" : "#6b7280", fontWeight: priority === "important" ? 700 : 500 }}>
+            <input type="radio" name="priority" checked={priority === "important"} onChange={() => setPriority("important")} />
+            중요
+          </label>
+          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "#6b7280", fontWeight: priority === "normal" ? 700 : 500 }}>
+            <input type="radio" name="priority" checked={priority === "normal"} onChange={() => setPriority("normal")} />
+            일반
+          </label>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (noteText.trim()) {
+            addNote.mutate({
+              entityType: "branch",
+              entityId: branchId || "gangnam",
+              body: `[${priority.toUpperCase()}] ${noteText.trim()}`,
+            });
+          }
+        }}
+        className="admin-handover-input-group"
+      >
+        <Input
+          value={noteText}
+          onChange={(e) => setNoteText(e.target.value)}
+          placeholder="다음 교대자에게 전달할 고객 특이사항 또는 지점 공지사항을 입력하세요..."
+          disabled={addNote.isPending}
+        />
+        <Button type="submit" size="sm" disabled={!noteText.trim() || addNote.isPending}>
+          <Send size={13} className="mr-1" /> 메모 등록
+        </Button>
+      </form>
+
+      <div className="admin-handover-list">
+        {notes.map((item) => {
+          const isUrgent = item.body.startsWith("[URGENT]");
+          const isImportant = item.body.startsWith("[IMPORTANT]");
+          const cls = isUrgent ? "priority-urgent" : isImportant ? "priority-important" : "";
+
+          return (
+            <div key={item.id} className={`admin-handover-item ${cls}`}>
+              <div>
+                <div className="admin-handover-meta">
+                  <strong>{item.authorId}</strong> · <Clock size={11} /> {new Date(item.createdAt).toLocaleString("ko-KR")}
+                  {item.acknowledgedBy && (
+                    <span className="admin-ack-badge">✓ 확인 완료: {item.acknowledgedBy}</span>
+                  )}
+                </div>
+                <div className="admin-handover-body">{item.body.replace(/^\[(URGENT|IMPORTANT|NORMAL)\]\s*/, "")}</div>
+              </div>
+
+              {!item.acknowledgedBy && (
+                <Button size="sm" variant="outline" onClick={() => ackNote.mutate({ noteId: item.id })} disabled={ackNote.isPending} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669" }}>
+                  <CheckCircle size={12} className="mr-1" /> 확인
+                </Button>
+              )}
+            </div>
+          );
+        })}
+        {!notes.length && (
+          <div style={{ textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
+            등록된 인계 사항이 없습니다.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

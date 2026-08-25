@@ -89,4 +89,46 @@ export const productsRouter = router({
       });
       return { success: true };
     }),
+  bulkUpdateTags: firebaseAdminProcedure
+    .input(
+      z.object({
+        productIds: z.array(z.string().min(1)),
+        tagSlug: z.string().min(1),
+        mode: z.enum(["add", "remove"]),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { getFirestore } = await import("../_core/firebase.js");
+      const firestore = getFirestore();
+      const batch = firestore.batch();
+
+      for (const productId of input.productIds) {
+        const ref = firestore.collection("products").doc(productId);
+        const doc = await ref.get();
+        if (doc.exists) {
+          const currentTags: string[] = doc.data()?.tagsJson || [];
+          let nextTags: string[];
+          if (input.mode === "add") {
+            nextTags = Array.from(new Set([...currentTags, input.tagSlug]));
+          } else {
+            nextTags = currentTags.filter((t) => t !== input.tagSlug);
+          }
+          batch.update(ref, { tagsJson: nextTags, updatedAt: new Date() });
+        }
+      }
+
+      await batch.commit();
+
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await createAuditLog({
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        action: `product.bulk_tag_${input.mode}`,
+        entityType: "product",
+        entityId: input.tagSlug,
+        afterJson: { productIds: input.productIds, tagSlug: input.tagSlug, mode: input.mode },
+      });
+
+      return { success: true, count: input.productIds.length };
+    }),
 });
