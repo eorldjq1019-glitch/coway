@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd partners-recruiting && npm install --legacy-peer-deps && npm run build"
+    "build": "cd customer-home && npm run build"
   }
 }
