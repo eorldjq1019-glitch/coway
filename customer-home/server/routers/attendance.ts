@@ -1,6 +1,6 @@
-﻿import { z } from "zod";
-import { router, firebaseAgentProcedure } from "../_core/trpc";
-import { setAgentWorkStatus, getAgentTodayAttendance, listOnDutyAgents } from "../db/attendance";
+import { z } from "zod";
+import { router, firebaseAgentProcedure } from "../_core/trpc.js";
+import { setAgentWorkStatus, getAgentTodayAttendance, listOnDutyAgents } from "../db/attendance.js";
 
 export const attendanceRouter = router({
   // 본인 실시간 출퇴근/가용성 상태 변경

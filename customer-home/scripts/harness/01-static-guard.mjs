@@ -95,5 +95,35 @@ export async function runStaticGuard(baseDir) {
     results.errors.push(`tRPC 라우터 바인딩 검사 오류: ${err.message}`);
   }
 
+  // 6. ESM 상대 경로 import .js 확장자 누락 전수 검사 (필수 게이트)
+  const missingJsImports = [];
+  function checkJsImports(dir) {
+    if (!fs.existsSync(dir)) return;
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const ent of entries) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) {
+        checkJsImports(full);
+      } else if (ent.isFile() && ent.name.endsWith(".ts") && !ent.name.includes(".test.") && !ent.name.includes(".d.ts")) {
+        const content = fs.readFileSync(full, "utf8");
+        const lines = content.split("\n");
+        lines.forEach((line, idx) => {
+          const match = line.match(/from\s+['"](\.[^'"]+)['"]/);
+          if (match) {
+            const imp = match[1];
+            if (!imp.endsWith(".js") && !imp.endsWith(".json") && !imp.endsWith(".css")) {
+              missingJsImports.push(`${path.relative(baseDir, full)}:${idx + 1} -> ${imp}`);
+            }
+          }
+        });
+      }
+    }
+  }
+  checkJsImports(serverDir);
+
+  if (missingJsImports.length > 0) {
+    results.errors.push(`ESM .js 확장자 누락 import 발견 (${missingJsImports.length}개): ` + missingJsImports.join(", "));
+  }
+
   return results;
 }
