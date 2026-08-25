@@ -1,5 +1,5 @@
-﻿import React, { useState } from "react";
-import { X, UserPlus, PhoneCall, CheckCircle } from "lucide-react";
+﻿import React, { useState, useMemo } from "react";
+import { X, UserPlus, AlertTriangle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -9,31 +9,47 @@ import "./AdminManualLeadModal.css";
 interface Props {
   open: boolean;
   onClose: () => void;
+  onRegistered?: (newConsultationId: string) => void;
 }
 
-export function AdminManualLeadModal({ open, onClose }: Props) {
+export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [channel, setChannel] = useState<"phone_inbound" | "referral_personal" | "ad_inquiry" | "other">("phone_inbound");
   const [selectedProductId, setSelectedProductId] = useState("");
   const [selectedAssignee, setSelectedAssignee] = useState("");
   const [note, setNote] = useState("");
+  const [openDrawerAfter, setOpenDrawerAfter] = useState(true);
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false });
+  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false });
 
   const createMutation = trpc.adminOps.createManualConsultation.useMutation({
-    onSuccess: () => {
+    onSuccess: (res) => {
       toast.success("신규 고객이 성공적으로 등록되었습니다.");
       utils.adminOps.consultationRequests.invalidate();
+      utils.attendance.todayStatus.invalidate();
+      utils.attendance.listAgentsWithStatus.invalidate();
       onClose();
+      if (openDrawerAfter && onRegistered && res.id) {
+        onRegistered(res.id);
+      }
       setName("");
       setPhone("");
       setNote("");
     },
     onError: (err) => toast.error(err.message || "고객 등록에 실패했습니다."),
   });
+
+  // 전화번호 중복 실시간 감지
+  const duplicateLead = useMemo(() => {
+    const clean = phone.replace(/[^0-9]/g, "");
+    if (clean.length < 8) return null;
+    const all = requestsQuery.data ?? [];
+    return all.find((r) => r.phone && r.phone.replace(/[^0-9]/g, "") === clean);
+  }, [phone, requestsQuery.data]);
 
   if (!open) return null;
 
@@ -93,6 +109,13 @@ export function AdminManualLeadModal({ open, onClose }: Props) {
               </div>
             </div>
 
+            {duplicateLead && (
+              <div style={{ background: "#fffbeb", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#92400e" }}>
+                <AlertTriangle size={15} color="#d97706" />
+                <span><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
+              </div>
+            )}
+
             <div className="admin-form-row">
               <div className="admin-form-group">
                 <label>유입 경로</label>
@@ -128,6 +151,11 @@ export function AdminManualLeadModal({ open, onClose }: Props) {
               <label>초기 통화 상담 메모</label>
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="통화 내용, 설치 희망 장소 및 고객 요청사항..." />
             </div>
+
+            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#4b5563", cursor: "pointer" }}>
+              <input type="checkbox" checked={openDrawerAfter} onChange={(e) => setOpenDrawerAfter(e.target.checked)} />
+              등록 완료 후 바로 상세 관리 드로어 열기
+            </label>
           </div>
 
           <div className="admin-manual-lead-footer">

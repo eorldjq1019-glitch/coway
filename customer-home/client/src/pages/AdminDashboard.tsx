@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { AdminProtected } from "./AdminAuth";
 import AdminShell from "./AdminShell";
@@ -35,6 +36,18 @@ function DashboardContent() {
   };
 
   const [manualModalOpen, setManualModalOpen] = useState(false);
+
+  // Alt + N 단축키 지원
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && (e.key === "n" || e.key === "N" || e.key === "ㅜ")) {
+        e.preventDefault();
+        setManualModalOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <AdminShell eyebrow="CONTROL TOWER" title="지점 총괄 관제 대시보드">
