@@ -41,7 +41,7 @@ const requireFirebaseUser = t.middleware(async opts => {
     let user = await getUserByOpenId(openId);
     const userName = (claims.name as string | undefined) ?? null;
     const email = (claims.email as string | undefined)?.toLowerCase() ?? "";
-    const isOwner = (ENV.ownerOpenId && openId === ENV.ownerOpenId) || email === "eorldjq1019@gmail.com" || email.startsWith("admin");
+    const isOwner = (ENV.ownerOpenId && openId === ENV.ownerOpenId) || email === "eorldjq1019@gmail.com";
 
     if (!user) {
       await upsertUser({
