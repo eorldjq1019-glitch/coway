@@ -23,3 +23,5 @@ const app = getApps().length
     })();
 
 export const firestore = getFirestore(app);
+export { getFirestore };
+export function getFirestoreDb() { return firestore; }

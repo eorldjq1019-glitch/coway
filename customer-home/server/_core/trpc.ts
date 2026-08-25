@@ -93,6 +93,7 @@ export const agentProcedure = firebaseAuthedProcedure.use(
   }),
 );
 
+export const firebaseAgentProcedure = agentProcedure;
 export const firebaseAdminProcedure = agentProcedure;
 
 export const managerProcedure = firebaseAuthedProcedure.use(

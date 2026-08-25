@@ -1,4 +1,4 @@
-﻿import { getFirestore } from "../_core/firebase";
+import { firestore } from "../_core/firestore.js";
 
 export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
 
@@ -25,7 +25,6 @@ export async function setAgentWorkStatus(
   branchId: string,
   workStatus: WorkStatus
 ): Promise<AgentAttendanceRecord> {
-  const firestore = getFirestore();
   const today = getTodayString();
   const docId = `${openId}_${today}`;
   const ref = firestore.collection("agentAttendances").doc(docId);
@@ -63,7 +62,6 @@ export async function setAgentWorkStatus(
 }
 
 export async function getAgentTodayAttendance(openId: string): Promise<AgentAttendanceRecord | null> {
-  const firestore = getFirestore();
   const today = getTodayString();
   const docId = `${openId}_${today}`;
   const snap = await firestore.collection("agentAttendances").doc(docId).get();
@@ -72,7 +70,6 @@ export async function getAgentTodayAttendance(openId: string): Promise<AgentAtte
 }
 
 export async function listOnDutyAgents(branchId?: string): Promise<Array<{ openId: string; name: string; workStatus: WorkStatus; activeLeads: number }>> {
-  const firestore = getFirestore();
   let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
   if (branchId && branchId !== "all") {
     query = query.where("branchId", "==", branchId);

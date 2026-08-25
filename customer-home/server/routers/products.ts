@@ -98,8 +98,7 @@ export const productsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const { getFirestore } = await import("../_core/firebase.js");
-      const firestore = getFirestore();
+      const { firestore } = await import("../_core/firestore.js");
       const batch = firestore.batch();
 
       for (const productId of input.productIds) {

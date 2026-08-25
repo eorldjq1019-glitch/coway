@@ -41,9 +41,8 @@ export const adminOpsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const { getFirestore } = await import("../_core/firebase.js");
+      const { firestore } = await import("../_core/firestore.js");
       const { Timestamp } = await import("firebase-admin/firestore");
-      const firestore = getFirestore();
       const now = new Date();
 
       const actorId = ctx.user?.openId ?? "agent";
@@ -101,8 +100,8 @@ export const adminOpsRouter = router({
   unmaskConsultationPhone: firebaseAdminProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().max(255).default("상담 및 안내 전화 발신") }))
     .mutation(async ({ input, ctx }) => {
-      const { getFirestore } = await import("../_core/firebase.js");
-      const snap = await getFirestore().collection("consultations").doc(input.consultationId).get();
+      const { firestore } = await import("../_core/firestore.js");
+      const snap = await firestore.collection("consultations").doc(input.consultationId).get();
       if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
       const phone = snap.data()?.phone || "연락처 없음";
       const actorId = ctx.user?.openId ?? "firebase-admin";
@@ -175,7 +174,7 @@ export const adminOpsRouter = router({
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input, ctx }) => markOperatorNotificationRead(input.id, ctx.user?.openId ?? "")),
   operationNotes: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128) })).query(({ input }) => listOperationNotes(input.entityType, input.entityId)),
   addOperationNote: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128), body: z.string().min(1).max(2000) })).mutation(async ({ input, ctx }) => { const authorId = ctx.user?.openId ?? "firebase-admin"; await createOperationNote({ ...input, authorId }); await createAuditLog({ actorId: authorId, actorEmail: ctx.user?.email ?? null, action: "operation_note.create", entityType: input.entityType, entityId: input.entityId, afterJson: { bodyLength: input.body.length } }); return { success: true }; }),
-  acknowledgeOperationNote: firebaseAdminProcedure.input(z.object({ noteId: z.string().min(1) })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const { getFirestore } = await import("../_core/firebase.js"); await getFirestore().collection("operationNotes").doc(input.noteId).set({ acknowledgedBy: actorId, acknowledgedAt: new Date() }, { merge: true }); return { success: true }; }),
+  acknowledgeOperationNote: firebaseAdminProcedure.input(z.object({ noteId: z.string().min(1) })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const { firestore } = await import("../_core/firestore.js"); await firestore.collection("operationNotes").doc(input.noteId).set({ acknowledgedBy: actorId, acknowledgedAt: new Date() }, { merge: true }); return { success: true }; }),
   schedulePublication: firebaseAdminProcedure.input(z.object({ sceneId: z.string().max(64), productIds: z.array(z.string().max(96)).min(1), publishAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul") })).mutation(async ({ input, ctx }) => { const cookie = parseCookie(ctx.req.headers.cookie ?? "")[COOKIE_NAME] ?? ""; const when = new Date(input.publishAt); if (when.getTime() <= Date.now() + 60_000) throw new Error("예약 시간은 현재보다 1분 이후여야 합니다."); const job = await createHeartbeatJob({ name: `scene-publish-${input.sceneId}-${Date.now()}`, cron: `0 ${when.getUTCMinutes()} ${when.getUTCHours()} ${when.getUTCDate()} ${when.getUTCMonth() + 1} *`, path: "/api/scheduled/publishScene", payload: {}, description: `장면 ${input.sceneId} 예약 게시` }, cookie); const createdBy = ctx.user?.openId ?? "firebase-admin"; await createScheduledPublication({ taskUid: job.taskUid, sceneId: input.sceneId, productIds: input.productIds, publishAt: when, timezone: input.timezone, status: "scheduled", createdBy }); await createAuditLog({ actorId: createdBy, actorEmail: ctx.user?.email ?? null, action: "publication.schedule", entityType: "scene", entityId: input.sceneId, afterJson: { taskUid: job.taskUid, publishAt: input.publishAt, productIds: input.productIds } }); return { taskUid: job.taskUid, nextExecutionAt: job.nextExecutionAt ?? null }; }),
   tags: firebaseAdminProcedure.query(() => listCatalogTags()),
   createTag: firebaseAdminProcedure.input(z.object({ slug: z.string().min(1).max(96), label: z.string().min(1).max(96) })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const tag = await createCatalogTag({ ...input, createdBy: actorId, active: 1 }); await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "tag.create", entityType: "tag", entityId: input.slug, afterJson: input }); return tag; }),
