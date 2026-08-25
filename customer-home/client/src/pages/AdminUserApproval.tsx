@@ -1,6 +1,7 @@
-﻿import { useState } from "react";
-import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw, ChevronDown, ChevronRight, Clock, Ban, Crown } from "lucide-react";
+import { useState } from "react";
+import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw, ChevronDown, ChevronRight, Clock, Ban, Crown, Edit2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
@@ -15,11 +16,20 @@ export default function AdminUserApproval() {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
   const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
+  const isDev = meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
+
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
 
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { enabled: isAuthorized });
   const setUserRole = trpc.admin.setUserRole.useMutation({
     onSuccess: () => { utils.admin.listUsers.invalidate(); toast.success("사용자 권한이 변경되었습니다."); },
     onError: (err) => toast.error(err.message || "권한 변경 실패."),
+  });
+
+  const updateUserName = trpc.admin.updateUserName.useMutation({
+    onSuccess: () => { setEditingUserId(null); utils.admin.listUsers.invalidate(); toast.success("직원 이름이 수정되었습니다."); },
+    onError: (err) => toast.error(err.message || "이름 수정 실패."),
   });
 
   const users = usersQuery.data ?? [];
@@ -28,7 +38,7 @@ export default function AdminUserApproval() {
   const rejectedUsers = users.filter((u) => u.role === "rejected");
 
   const [openPending, setOpenPending] = useState(true);
-  const [openActive, setOpenActive] = useState(false);
+  const [openActive, setOpenActive] = useState(true);
   const [openRejected, setOpenRejected] = useState(false);
 
   if (meQuery.isLoading) {
@@ -37,20 +47,34 @@ export default function AdminUserApproval() {
   if (!isAuthorized) {
     return (
       <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
-        <div className="admin-no-access-card"><ShieldAlert size={32} color="#a3443d" /><h2>대표(사장님) 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표 권한이 필요합니다.</p></div>
+        <div className="admin-no-access-card"><ShieldAlert size={32} color="#a3443d" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div>
       </AdminShell>
     );
   }
+
+  const renderNameEditor = (user: any) => {
+    if (editingUserId === (user.openId || user.id)) {
+      return (
+        <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+          <Input size={1} value={editingName} onChange={(e) => setEditingName(e.target.value)} style={{ height: "24px", fontSize: "12px", width: "120px" }} />
+          <Button size="sm" onClick={() => updateUserName.mutate({ openId: user.openId, name: editingName })} disabled={updateUserName.isPending || !editingName.trim()} style={{ height: "24px", padding: "0 6px" }}><Check size={12} /></Button>
+          <Button size="sm" variant="ghost" onClick={() => setEditingUserId(null)} style={{ height: "24px", padding: "0 6px" }}><X size={12} /></Button>
+        </div>
+      );
+    }
+    return (
+      <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <strong>{user.name || user.email || "미입력"}</strong>
+        <button type="button" onClick={() => { setEditingUserId(user.openId || user.id); setEditingName(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "#a25530" }} title="이름 수정"><Edit2 size={12} /></button>
+      </div>
+    );
+  };
 
   return (
     <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
-          <div>
-            <span className="admin-section-label">USER ACCESS CONTROL</span>
-            <h1>지점 관리자 승인 & 역할 관리 센터</h1>
-            <p>신규 가입한 운영자를 검토하고 지점장/팀장 또는 상담원 권한을 부여합니다.</p>
-          </div>
+          <div><span className="admin-section-label">USER ACCESS CONTROL</span><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>신규 가입한 운영자를 검토하고 직급 및 이름을 관리합니다.</p></div>
           <ShieldCheck size={32} />
         </header>
 
@@ -65,12 +89,13 @@ export default function AdminUserApproval() {
               {pendingUsers.map((user) => (
                 <div className="admin-user-card" key={user.id || user.openId}>
                   <div className="admin-user-info">
-                    <div className="admin-user-main"><strong>{user.name || user.email || "미입력"}</strong><span className="admin-role-badge role-pending">승인 대기</span>{user.requestedRole && <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>}</div>
+                    <div className="admin-user-main">{renderNameEditor(user)}<span className="admin-role-badge role-pending">승인 대기</span>{user.requestedRole && <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>}</div>
                     <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
                   </div>
                   <div className="admin-user-actions">
-                    <Button size="sm" className="admin-btn-approve-agent" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원으로 승인</Button>
-                    <Button size="sm" className="admin-btn-approve-manager" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장으로 승인</Button>
+                    {isDev && <Button size="sm" style={{ background: "#7c3aed", color: "#fff" }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승인</Button>}
+                    <Button size="sm" className="admin-btn-approve-agent" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 승인</Button>
+                    <Button size="sm" className="admin-btn-approve-manager" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승인</Button>
                     <Button size="sm" variant="destructive" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}><UserX size={14} className="mr-1" /> 거절</Button>
                   </div>
                 </div>
@@ -91,15 +116,13 @@ export default function AdminUserApproval() {
               {activeAdmins.map((user) => (
                 <div className="admin-user-card" key={user.id || user.openId}>
                   <div className="admin-user-info">
-                    <div className="admin-user-main"><strong>{user.name || user.email || "사용자"}</strong><span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></div>
+                    <div className="admin-user-main">{renderNameEditor(user)}<span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></div>
                     <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
                   </div>
                   <div className="admin-user-actions">
-                    {user.role === "agent" ? (
-                      <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장으로 승격</Button>
-                    ) : (
-                      <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원으로 전환</Button>
-                    )}
+                    {isDev && user.role !== "president" && <Button size="sm" style={{ background: "#7c3aed", color: "#fff" }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승격</Button>}
+                    {user.role === "agent" && <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승격</Button>}
+                    {user.role === "manager" && <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 전환</Button>}
                     <Button size="sm" variant="destructive" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}>권한 회수</Button>
                   </div>
                 </div>
@@ -120,7 +143,7 @@ export default function AdminUserApproval() {
                 {rejectedUsers.map((user) => (
                   <div className="admin-user-card" key={user.id || user.openId}>
                     <div className="admin-user-info">
-                      <div className="admin-user-main"><strong>{user.name || user.email || "사용자"}</strong><span className="admin-role-badge role-rejected">거절됨</span></div>
+                      <div className="admin-user-main">{renderNameEditor(user)}<span className="admin-role-badge role-rejected">거절됨</span></div>
                       <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}</div>
                     </div>
                     <div className="admin-user-actions">
