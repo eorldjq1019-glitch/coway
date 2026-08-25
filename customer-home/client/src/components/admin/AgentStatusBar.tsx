@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import "./AgentStatusBar.css";
@@ -12,7 +12,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function AgentStatusBar() {
   const utils = trpc.useUtils();
-  const todayQuery = trpc.attendance.todayStatus.useQuery(undefined, { retry: false });
+  const todayQuery = trpc.attendance.todayStatus.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const [currentStatus, setCurrentStatus] = useState<string>("off_duty");
 
   useEffect(() => {

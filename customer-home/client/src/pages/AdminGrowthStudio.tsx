@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { FlaskConical, Layers3, Plus, Sparkles, Tag, Check, CheckSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
-import { initialCatalog } from "@/lib/adminCatalog";
 import "./AdminGrowthStudio.css";
 
 export default function AdminGrowthStudio() {
@@ -81,7 +80,8 @@ function CompatibilityPanel({ data, onRefetch }: { data: any[]; onRefetch: () =>
   const [name, setName] = useState("");
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const [message, setMessage] = useState("함께 설치하면 공간 케어 효과가 극대화됩니다.");
-  const allProducts = initialCatalog.products;
+  const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
+  const allProducts = productsQuery.data ?? [];
 
   const create = trpc.adminOps.createCompatibilityRule.useMutation({
     onSuccess: () => { setName(""); setSelectedProductIds([]); onRefetch(); toast.success("결합 추천 룰이 생성되었습니다."); },

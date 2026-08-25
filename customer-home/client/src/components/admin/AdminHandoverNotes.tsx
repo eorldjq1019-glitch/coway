@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { MessageSquare, Send, CheckCircle, Clock, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
     { entityType: "branch", entityId: branchId || "gangnam" },
-    { retry: false }
+    { retry: false, refetchInterval: 15000 }
   );
 
   const addNote = trpc.adminOps.addOperationNote.useMutation({

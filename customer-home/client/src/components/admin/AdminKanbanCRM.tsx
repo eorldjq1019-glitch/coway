@@ -16,7 +16,7 @@ const STAGES = [
 export function AdminKanbanCRM() {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const meQuery = trpc.admin.me.useQuery();
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery();
+  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { refetchInterval: 15000 });
   const updateMutation = trpc.adminOps.updateConsultationRequest.useMutation({
     onSuccess: () => {
       toast.success("상담 단계가 업데이트되었습니다.");

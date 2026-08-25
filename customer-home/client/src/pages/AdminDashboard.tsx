@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false });
-  const partnerLeadsQuery = trpc.partners.adminListLeads.useQuery(undefined, { retry: false });
-  const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false });
+  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 15000 });
+  const partnerLeadsQuery = trpc.partners.adminListLeads.useQuery(undefined, { retry: false, refetchInterval: 15000 });
+  const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const meQuery = trpc.admin.me.useQuery();
 
   const requests = requestsQuery.data ?? [];
