@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+﻿import { useState, useRef } from "react";
 import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -39,179 +39,102 @@ export function AdminPartnerCareerSection() {
   });
 
   const resetForm = () => {
-    setEditingId(null);
-    setImageUrl("");
-    setAlt("");
-    setPretext("");
-    setTitle("");
-    setStory("");
-    setTag("");
-    setOrder(0);
-    setEnabled(true);
+    setEditingId(null); setImageUrl(""); setAlt(""); setPretext(""); setTitle(""); setStory(""); setTag(""); setOrder(0); setEnabled(true);
   };
 
   const handleEdit = (item: PartnerCareerCard) => {
     setEditingId(item.id);
-    setImageUrl(item.imageUrl ?? "");
-    setAlt(item.alt ?? "");
-    setPretext(item.pretext ?? "");
-    setTitle(item.title ?? "");
-    setStory(item.story ?? "");
-    setTag(item.tag ?? "");
-    setOrder(item.order);
-    setEnabled(item.enabled);
+    setImageUrl(item.imageUrl ?? ""); setAlt(item.alt ?? ""); setPretext(item.pretext ?? ""); setTitle(item.title ?? ""); setStory(item.story ?? ""); setTag(item.tag ?? ""); setOrder(item.order ?? 0); setEnabled(item.enabled ?? true);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async () => {
-      const base64 = typeof reader.result === "string" ? reader.result.split(",")[1] : "";
-      if (!base64) return;
+      const base64 = (reader.result as string).split(",")[1] || "";
       try {
-        const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
-        type AllowedMimeType = typeof allowedMimeTypes[number];
-        const mimeType: AllowedMimeType = allowedMimeTypes.includes(file.type as AllowedMimeType)
-          ? (file.type as AllowedMimeType)
-          : "image/jpeg";
         const res = await upload.mutateAsync({
-          folder: "career-cards",
           fileName: file.name,
-          mimeType,
+          mimeType: file.type as "image/jpeg" | "image/png" | "image/webp",
           base64,
+          section: "career",
         });
         setImageUrl(res.url);
         toast.success("이미지가 업로드되었습니다.");
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "업로드 실패";
-        toast.error(msg);
+      } catch (err: any) {
+        toast.error(err.message || "이미지 업로드 실패");
       }
     };
     reader.readAsDataURL(file);
   };
 
-  const handleSave = () => {
-    if (!title.trim()) return;
-    save.mutate({
-      id: editingId ?? undefined,
-      imageUrl: imageUrl.trim(),
-      alt: alt.trim(),
-      pretext: pretext.trim(),
-      title: title.trim(),
-      story: story.trim(),
-      tag: tag.trim(),
-      order,
-      enabled,
-    });
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) { toast.error("제목을 입력하세요."); return; }
+    save.mutate({ id: editingId || undefined, imageUrl, alt, pretext, title, story, tag, order, enabled });
   };
 
   return (
-    <div className="ops-two-columns">
-      <section className="admin-section">
-        <div className="ops-section-heading">
-          <Plus size={17} />
-          <div>
-            <h2>{editingId ? "커리어 카드 수정" : "새 커리어 카드 추가"}</h2>
-            <p>메인 파트너스 커리어/활동 특장점 카드 설정</p>
-          </div>
-          {editingId ? (
-            <button type="button" onClick={resetForm} className="admin-btn-secondary" style={{ marginLeft: "auto" }}>
-              <X size={14} /> 취소
-            </button>
-          ) : null}
+    <section className="partner-card-manager">
+      <div className="partner-section-header">
+        <div>
+          <h2>파트너스 커리어 카드 관리</h2>
+          <p>지원자들에게 보여줄 실화 기반 성공 사례와 프로필 카드를 관리합니다.</p>
         </div>
+      </div>
 
-        <label>
-          이미지 URL
-          <div style={{ display: "flex", gap: "8px" }}>
-            <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
-            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
-              <Upload size={14} /> {upload.isPending ? "업로드중..." : "업로드"}
-            </button>
-            <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileUpload} />
-          </div>
-        </label>
-
-        {imageUrl ? (
-          <div style={{ margin: "8px 0", borderRadius: "6px", overflow: "hidden", maxWidth: "200px" }}>
-            <img src={imageUrl} alt={alt || "카드 미리보기"} style={{ width: "100%", height: "auto", display: "block" }} />
-          </div>
-        ) : null}
-
-        <label>
-          대체 텍스트 (Alt)
-          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
-        </label>
-        <label>
-          상단 소제목 (Pretext)
-          <input value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: SCENARIO 01" />
-        </label>
-        <label>
-          제목 (Title)
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="카드 메인 타이틀" />
-        </label>
-        <label>
-          상세 스토리 (Story)
-          <textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="활동 설명 및 스토리 내용" rows={3} />
-        </label>
-        <label>
-          태그 (Tag)
-          <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: #라이프스타일 #자유근무" />
-        </label>
-
-        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-          <label style={{ flex: 1 }}>
-            정렬 순서
-            <input type="number" value={order} onChange={(e) => setOrder(parseInt(e.target.value, 10) || 0)} />
-          </label>
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "18px", cursor: "pointer" }}>
-            <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-            활성화 노출
-          </label>
-        </div>
-
-        <button type="button" disabled={!title.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
-          <Save size={15} /> {save.isPending ? "저장 중..." : editingId ? "수정 완료" : "카드 등록"}
-        </button>
-      </section>
-
-      <section className="admin-section">
-        <div className="ops-section-heading">
-          <div>
-            <h2>등록된 커리어 카드 목록</h2>
-            <p>순서 번호 오름차순으로 노출됩니다.</p>
+      <form onSubmit={handleSubmit} className="partner-card-form">
+        <div className="form-row">
+          <label>이미지 URL *</label>
+          <div className="image-input-group">
+            <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://... 또는 업로드" />
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" style={{ display: "none" }} />
+            <button type="button" className="admin-outline" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}><Upload size={14} /> 업로드</button>
           </div>
         </div>
-        <div className="content-admin-list">
-          {cards.isLoading ? (
-            <ExperienceState kind="loading" title="커리어 카드를 불러오는 중..." description="Firestore 데이터를 확인하고 있습니다." className="admin-state-inline" />
-          ) : cards.isError ? (
-            <ExperienceState kind="error" title="불러오기 실패" description="네트워크 상태를 확인해주세요." actionLabel="재시도" onAction={() => cards.refetch()} className="admin-state-inline" />
-          ) : cards.data && cards.data.length > 0 ? (
-            cards.data.map((item: PartnerCareerCard) => (
-              <article key={item.id} style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-                {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.alt || item.title} style={{ width: "64px", height: "48px", objectFit: "cover", borderRadius: "4px" }} />
-                ) : null}
-                <div style={{ flex: 1 }}>
-                  <strong>[{item.order}] {item.title}</strong>
-                  <p>{item.story || "스토리 없음"}</p>
-                  <small>{item.enabled ? "공개중" : "비공개"}{item.tag ? ` · ${item.tag}` : ""}</small>
-                </div>
-                <button type="button" onClick={() => handleEdit(item)} style={{ padding: "4px 8px" }}>
-                  <Edit3 size={14} />
-                </button>
-                <button type="button" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending} style={{ padding: "4px 8px", color: "#dc2626" }}>
-                  <Trash2 size={14} />
-                </button>
-              </article>
-            ))
-          ) : (
-            <ExperienceState kind="empty" title="등록된 커리어 카드가 없습니다." description="왼쪽 폼에서 첫 카드를 등록해보세요." className="admin-state-inline" />
-          )}
+        <div className="form-grid-2">
+          <div className="form-row"><label>대체 텍스트 (Alt)</label><input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="예: 30대 주부 파트너스" /></div>
+          <div className="form-row"><label>카테고리 태그</label><input type="text" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: 주부 파트너, 투잡, 1인 창업" /></div>
         </div>
-      </section>
-    </div>
+        <div className="form-grid-2">
+          <div className="form-row"><label>소제목 (Pretext)</label><input type="text" value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: 월 300만원 부수입 실현" /></div>
+          <div className="form-row"><label>메인 제목 (Title) *</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 아이 돌보며 시작한 코웨이 파트너스" required /></div>
+        </div>
+        <div className="form-row"><label>스토리 내용 (Story)</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="경험담 및 활동 팁을 적어주세요..." rows={3} /></div>
+        <div className="form-grid-2">
+          <div className="form-row"><label>노출 순서 (낮은 숫자 우선)</label><input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} /></div>
+          <div className="form-row checkbox-row"><label><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> 웹사이트에 즉시 노출</label></div>
+        </div>
+        <div className="form-actions">
+          {editingId && <button type="button" className="admin-outline" onClick={resetForm}><X size={14} /> 취소</button>}
+          <button type="submit" className="admin-primary" disabled={save.isPending}><Save size={14} /> {editingId ? "카드 수정 저장" : "새 카드 등록"}</button>
+        </div>
+      </form>
+
+      <div className="partner-card-list">
+        {cards.isLoading ? (
+          <ExperienceState kind="loading" title="커리어 카드를 불러오는 중입니다." />
+        ) : !cards.data || cards.data.length === 0 ? (
+          <ExperienceState kind="empty" title="등록된 커리어 카드가 없습니다." description="위 폼을 통해 첫 번째 성공 스토리 카드를 추가해 보세요." />
+        ) : (
+          cards.data.map((item) => (
+            <article key={item.id} className={`partner-card-item ${item.enabled ? "" : "disabled"}`}>
+              {item.imageUrl && <img src={item.imageUrl} alt={item.alt ?? item.title} className="card-thumb" />}
+              <div className="card-info">
+                <div className="card-badge-row">{item.tag && <span className="card-tag">{item.tag}</span>}<span className="card-order">순서: {item.order}</span>{!item.enabled && <span className="card-status-off">비노출</span>}</div>
+                {item.pretext && <div className="card-pretext">{item.pretext}</div>}
+                <h4 className="card-title">{item.title}</h4>
+                {item.story && <p className="card-story">{item.story}</p>}
+              </div>
+              <div className="card-item-actions">
+                <button type="button" className="admin-outline icon-btn" onClick={() => handleEdit(item)}><Edit3 size={14} /></button>
+                <button type="button" className="admin-outline icon-btn delete-btn" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending}><Trash2 size={14} /></button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </section>
   );
 }
