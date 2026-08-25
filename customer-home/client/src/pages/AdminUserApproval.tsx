@@ -93,10 +93,10 @@ export default function AdminUserApproval() {
                     <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
                   </div>
                   <div className="admin-user-actions">
-                    {isDev && <Button size="sm" style={{ background: "#7c3aed", color: "#fff" }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승인</Button>}
-                    <Button size="sm" className="admin-btn-approve-agent" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 승인</Button>
-                    <Button size="sm" className="admin-btn-approve-manager" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승인</Button>
-                    <Button size="sm" variant="destructive" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}><UserX size={14} className="mr-1" /> 거절</Button>
+                    {isDev && <Button size="sm" style={{ background: "#7c3aed", color: "#ffffff", border: "1px solid #6d28d9", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승인</Button>}
+                    <Button size="sm" style={{ background: "#059669", color: "#ffffff", border: "1px solid #047857", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 승인</Button>
+                    <Button size="sm" style={{ background: "#4338ca", color: "#ffffff", border: "1px solid #3730a3", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승인</Button>
+                    <Button size="sm" variant="destructive" style={{ background: "#dc2626", color: "#ffffff", border: "1px solid #b91c1c", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}><UserX size={14} className="mr-1" /> 거절</Button>
                   </div>
                 </div>
               ))}
@@ -120,10 +120,10 @@ export default function AdminUserApproval() {
                     <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
                   </div>
                   <div className="admin-user-actions">
-                    {isDev && user.role !== "president" && <Button size="sm" style={{ background: "#7c3aed", color: "#fff" }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승격</Button>}
-                    {user.role === "agent" && <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승격</Button>}
-                    {user.role === "manager" && <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 전환</Button>}
-                    <Button size="sm" variant="destructive" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}>권한 회수</Button>
+                    {isDev && user.role !== "president" && <Button size="sm" style={{ background: "#7c3aed", color: "#ffffff", border: "1px solid #6d28d9", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "president" })}><Crown size={14} className="mr-1" /> 사장(대표) 승격</Button>}
+                    {user.role === "agent" && <Button size="sm" variant="outline" style={{ border: "1px solid #4338ca", color: "#4338ca", background: "#ffffff", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 승격</Button>}
+                    {user.role === "manager" && <Button size="sm" variant="outline" style={{ border: "1px solid #059669", color: "#059669", background: "#ffffff", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={14} className="mr-1" /> 상담원 전환</Button>}
+                    <Button size="sm" variant="destructive" style={{ background: "#dc2626", color: "#ffffff", border: "1px solid #b91c1c", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}>권한 회수</Button>
                   </div>
                 </div>
               ))}
@@ -147,8 +147,8 @@ export default function AdminUserApproval() {
                       <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}</div>
                     </div>
                     <div className="admin-user-actions">
-                      <Button size="sm" variant="outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><RotateCcw size={14} className="mr-1" /> 상담원 복구</Button>
-                      <Button size="sm" variant="outline" className="admin-btn-manager-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 복구</Button>
+                      <Button size="sm" variant="outline" style={{ border: "1px solid #059669", color: "#059669", background: "#ffffff", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><RotateCcw size={14} className="mr-1" /> 상담원 복구</Button>
+                      <Button size="sm" variant="outline" style={{ border: "1px solid #4338ca", color: "#4338ca", background: "#ffffff", fontWeight: 700 }} disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={14} className="mr-1" /> 팀장 복구</Button>
                     </div>
                   </div>
                 ))}

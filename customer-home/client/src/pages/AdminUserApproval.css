@@ -114,6 +114,26 @@
   flex-shrink: 0;
 }
 
+.admin-btn-approve-agent {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border: 1px solid #047857 !important;
+}
+
+.admin-btn-approve-agent:hover {
+  background: #047857 !important;
+}
+
+.admin-btn-approve-manager {
+  background: #4338ca !important;
+  color: #ffffff !important;
+  border: 1px solid #3730a3 !important;
+}
+
+.admin-btn-approve-manager:hover {
+  background: #3730a3 !important;
+}
+
 .admin-btn-manager {
   background: #3f55ab !important;
   color: #ffffff !important;
@@ -125,8 +145,9 @@
 }
 
 .admin-btn-manager-outline {
-  border-color: #3f55ab !important;
+  border: 1px solid #3f55ab !important;
   color: #3f55ab !important;
+  background: #ffffff !important;
 }
 
 .admin-btn-manager-outline:hover {
