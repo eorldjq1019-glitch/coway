@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { X, Send, Phone, MessageSquare, Clock, ShieldCheck, Eye, EyeOff, UserCheck, FileText, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,7 +100,14 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b2c21" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 상담원 배정</span>
               <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}>
                 <option value="">미배정 (선택하세요)</option>
-                {activeAgents.map((a) => <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.role})</option>)}
+                {activeAgents.map((a) => {
+                  const statusLabel = a.workStatus === "on_duty" ? "출근" : a.workStatus === "break" ? "자리비움" : a.workStatus === "meeting" ? "외근" : "퇴근";
+                  return (
+                    <option key={a.openId || a.id} value={a.openId || a.id}>
+                      {a.name || a.email?.split("@")[0]} ({statusLabel} · {a.role})
+                    </option>
+                  );
+                })}
               </select>
             </div>
           </section>

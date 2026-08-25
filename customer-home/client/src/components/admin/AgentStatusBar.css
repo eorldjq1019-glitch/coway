@@ -1,0 +1,30 @@
+﻿.agent-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  padding: 4px 8px;
+  border-radius: 20px;
+  border: 1px solid #e7ded5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.agent-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.status-on_duty { background: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+.status-break { background: #f59e0b; }
+.status-meeting { background: #3b82f6; }
+.status-off_duty { background: #9ca3af; }
+
+.agent-status-select {
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+}

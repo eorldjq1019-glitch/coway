@@ -1,0 +1,90 @@
+﻿import { getFirestore } from "../_core/firebase";
+
+export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
+
+export interface AgentAttendanceRecord {
+  id?: string;
+  openId: string;
+  branchId: string;
+  date: string; // YYYY-MM-DD
+  checkInAt: Date;
+  checkOutAt?: Date | null;
+  workStatus: WorkStatus;
+  dailyCallGoal: number;
+  dailyCallsCompleted: number;
+  updatedAt: Date;
+}
+
+function getTodayString(): string {
+  const now = new Date();
+  return now.toISOString().split("T")[0];
+}
+
+export async function setAgentWorkStatus(
+  openId: string,
+  branchId: string,
+  workStatus: WorkStatus
+): Promise<AgentAttendanceRecord> {
+  const firestore = getFirestore();
+  const today = getTodayString();
+  const docId = `${openId}_${today}`;
+  const ref = firestore.collection("agentAttendances").doc(docId);
+  const snap = await ref.get();
+
+  const now = new Date();
+  if (!snap.exists) {
+    const newRecord: AgentAttendanceRecord = {
+      openId,
+      branchId,
+      date: today,
+      checkInAt: now,
+      checkOutAt: workStatus === "off_duty" ? now : null,
+      workStatus,
+      dailyCallGoal: 10,
+      dailyCallsCompleted: 0,
+      updatedAt: now,
+    };
+    await ref.set(newRecord);
+    // users 컬렉션에도 최신 상태 미러링
+    await firestore.collection("users").doc(openId).set({ workStatus, lastCheckInAt: now }, { merge: true });
+    return newRecord;
+  }
+
+  const existing = snap.data() as AgentAttendanceRecord;
+  const updateData: Partial<AgentAttendanceRecord> = {
+    workStatus,
+    updatedAt: now,
+    ...(workStatus === "off_duty" ? { checkOutAt: now } : {}),
+  };
+  await ref.update(updateData);
+  await firestore.collection("users").doc(openId).set({ workStatus }, { merge: true });
+
+  return { ...existing, ...updateData };
+}
+
+export async function getAgentTodayAttendance(openId: string): Promise<AgentAttendanceRecord | null> {
+  const firestore = getFirestore();
+  const today = getTodayString();
+  const docId = `${openId}_${today}`;
+  const snap = await firestore.collection("agentAttendances").doc(docId).get();
+  if (!snap.exists) return null;
+  return snap.data() as AgentAttendanceRecord;
+}
+
+export async function listOnDutyAgents(branchId?: string): Promise<Array<{ openId: string; name: string; workStatus: WorkStatus; activeLeads: number }>> {
+  const firestore = getFirestore();
+  let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
+  if (branchId && branchId !== "all") {
+    query = query.where("branchId", "==", branchId);
+  }
+  const snap = await query.get();
+  return snap.docs.map((doc) => {
+    const data = doc.data();
+    return {
+      openId: data.openId || doc.id,
+      name: data.name || data.email?.split("@")[0] || "상담원",
+      workStatus: (data.workStatus as WorkStatus) || "off_duty",
+      activeLeads: data.activeLeads || 0,
+    };
+  });
+}

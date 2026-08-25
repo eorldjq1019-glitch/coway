@@ -10,6 +10,7 @@ import { partnerAdminRouter } from "./routers/partnerAdmin.js";
 import { productsRouter } from "./routers/products.js";
 import { sharePlanRouter } from "./routers/sharePlan.js";
 import { systemConfigsRouter } from "./routers/systemConfigs.js";
+import { attendanceRouter } from "./routers/attendance.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -24,6 +25,7 @@ export const appRouter = router({
   admin: adminRouter,
   systemConfigs: systemConfigsRouter,
   partnerAdmin: partnerAdminRouter,
+  attendance: attendanceRouter,
 });
 
 export type AppRouter = typeof appRouter;

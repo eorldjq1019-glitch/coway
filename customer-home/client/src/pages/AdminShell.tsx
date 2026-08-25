@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { AdminNavAccordion } from "@/components/admin/AdminNavAccordion";
 import { AdminBranchSelector } from "@/components/admin/AdminBranchSelector";
+import { AgentStatusBar } from "@/components/admin/AgentStatusBar";
 import "./AdminShell.css";
 
 export default function AdminShell({
@@ -77,6 +78,7 @@ export default function AdminShell({
           </div>
 
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px" }}>
+            <AgentStatusBar />
             <AdminBranchSelector userRole={userRole} />
             <span className="admin-environment">
               <span /> PRODUCTION

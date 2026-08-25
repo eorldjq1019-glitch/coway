@@ -16,6 +16,13 @@ const STAGE_NAMES: Record<string, { label: string; cls: string }> = {
   lost: { label: "상담 종료", cls: "stage-lost" },
 };
 
+const WORK_STATUS_MAP: Record<string, { label: string; dotCls: string }> = {
+  on_duty: { label: "출근 (상담 가용)", dotCls: "status-on_duty" },
+  break: { label: "자리비움 / 식사", dotCls: "status-break" },
+  meeting: { label: "외근 / 실측", dotCls: "status-meeting" },
+  off_duty: { label: "퇴근", dotCls: "status-off_duty" },
+};
+
 function formatTimeAgo(isoString: string) {
   const diff = Date.now() - new Date(isoString).getTime();
   const minutes = Math.floor(diff / (1000 * 60));
@@ -27,16 +34,22 @@ function formatTimeAgo(isoString: string) {
 }
 
 export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }: Props) {
-  const activeAgents = users.filter((u) => u.role === "agent" || u.role === "manager");
+  const agents = users.filter((u) => u.role === "agent" || u.role === "manager");
+  // 실제 출근 중인 상담원만 집계
+  const onDutyCount = agents.filter((u) => (u.workStatus || "off_duty") === "on_duty").length;
 
-  const agentStats = activeAgents.map((agent) => {
+  const agentStats = agents.map((agent) => {
     const assigned = requests.filter((r) => r.assigneeId === agent.openId || r.assigneeName === agent.name);
     const inProgress = assigned.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
     const completed = assigned.filter((r) => r.leadStage === "won").length;
+    const statusInfo = WORK_STATUS_MAP[agent.workStatus || "off_duty"] || WORK_STATUS_MAP.off_duty;
+
     return {
       id: agent.openId || agent.id,
       name: agent.name || agent.email?.split("@")[0] || "상담원",
       role: agent.role === "manager" ? "지점장/팀장" : "상담원",
+      workStatus: agent.workStatus || "off_duty",
+      statusInfo,
       inProgress,
       completed,
     };
@@ -48,7 +61,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
 
   return (
     <div className="admin-live-grid-2">
-      {/* 1. 최근 인입 실시간 상담 피드 */}
+      {/* 1. 최근 접수 상담 타임라인 */}
       <div className="admin-live-card">
         <div className="admin-live-head">
           <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
@@ -90,20 +103,26 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
         </div>
       </div>
 
-      {/* 2. 지점 상담원별 가동 현황 */}
+      {/* 2. 상담원별 실시간 가동 현황 */}
       <div className="admin-live-card">
         <div className="admin-live-head">
           <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Users size={16} color="#2563eb" /> 상담원별 실시간 가동 현황
+            <Users size={16} color="#2563eb" /> 실시간 출근 & 상담 가동 현황
           </h3>
-          <span style={{ fontSize: "12px", color: "#6b7280" }}>총 {activeAgents.length}명 활동 중</span>
+          <span style={{ fontSize: "12px", color: "#059669", fontWeight: 700 }}>
+            실출근 {onDutyCount}명 / 총 {agents.length}명
+          </span>
         </div>
         <div className="admin-feed-list">
           {agentStats.map((agent) => (
             <div className="admin-feed-item" key={agent.id}>
               <div className="admin-feed-left">
-                <strong>{agent.name} <span style={{ fontSize: "11px", fontWeight: 500, color: "#6b7280" }}>({agent.role})</span></strong>
-                <span>누적 계약 완료: <b style={{ color: "#059669" }}>{agent.completed}건</b></span>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: agent.workStatus === "on_duty" ? "#10b981" : agent.workStatus === "break" ? "#f59e0b" : "#9ca3af" }} />
+                  <strong>{agent.name} <span style={{ fontSize: "11px", fontWeight: 500, color: "#6b7280" }}>({agent.role})</span></strong>
+                  <span style={{ fontSize: "10px", color: "#8c796d" }}>{agent.statusInfo.label}</span>
+                </div>
+                <span>누적 완료: <b style={{ color: "#059669" }}>{agent.completed}건</b></span>
               </div>
               <div>
                 <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "#dc2626" : "#2563eb", background: "#f3f4f6", padding: "4px 10px", borderRadius: "12px" }}>
@@ -114,7 +133,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
           ))}
           {!agentStats.length && (
             <div style={{ textAlign: "center", padding: "30px", color: "#8c796d", fontSize: "12px" }}>
-              활동 중인 상담원이 없습니다.
+              등록된 상담원이 없습니다.
             </div>
           )}
         </div>
