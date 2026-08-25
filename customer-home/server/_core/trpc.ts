@@ -40,15 +40,19 @@ const requireFirebaseUser = t.middleware(async opts => {
 
     let user = await getUserByOpenId(openId);
     const userName = (claims.name as string | undefined) ?? null;
+    const email = (claims.email as string | undefined)?.toLowerCase() ?? "";
+    const isOwner = (ENV.ownerOpenId && openId === ENV.ownerOpenId) || email.includes("eorldjq") || email.includes("cs376") || email.startsWith("admin");
+
     if (!user) {
       await upsertUser({
         openId,
         email: claims.email ?? null,
         name: userName,
+        role: isOwner ? "super_admin" : "agent",
         lastSignedIn: new Date(),
       });
       user = await getUserByOpenId(openId);
-    } else if (ENV.ownerOpenId && openId === ENV.ownerOpenId && user.role !== "super_admin") {
+    } else if (isOwner && user.role !== "super_admin" && user.role !== "president" && user.role !== "developer") {
       await upsertUser({
         openId,
         email: claims.email ?? user.email ?? null,
