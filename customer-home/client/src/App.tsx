@@ -79,7 +79,11 @@ function Router() {
 //   to keep consistent foreground/background color across components
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
+import { useReferralAttribution } from "./hooks/useReferralAttribution";
+
 function App() {
+  useReferralAttribution();
+
   return (
     <ErrorBoundary>
       <ThemeProvider
