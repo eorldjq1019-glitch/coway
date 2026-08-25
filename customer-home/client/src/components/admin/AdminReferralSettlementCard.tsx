@@ -46,7 +46,7 @@ export function AdminReferralSettlementCard({ totalUsages, referrals, branchId }
           <small style={{ color: "#6b7280" }}>개인 파트너스 사업소득세(3%) 및 지방소득세(0.3%)를 공제한 실수령액을 집계합니다.</small>
         </div>
 
-        <Button size="sm" variant="outline" onClick={handleExportCsv} style={{ borderColor: "#059669", color: "#059669" }}>
+        <Button size="sm" variant="outline" onClick={handleExportCsv} style={{ borderColor: "#059669", color: "#059669", background: "#ffffff", fontWeight: 700 }}>
           <Download size={13} className="mr-1" /> 정산서 CSV 다운로드
         </Button>
       </div>

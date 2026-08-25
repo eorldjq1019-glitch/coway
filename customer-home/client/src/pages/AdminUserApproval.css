@@ -11,11 +11,12 @@
   padding: 24px;
   background: #fffaf4;
   border: 1px solid #e3d6c9;
+  border-radius: 8px;
 }
 
 .admin-approval-hero h1 {
-  margin: 7px 0 4px;
-  font: 600 27px 'ChosunGu',Georgia,serif;
+  margin: 6px 0 4px;
+  font: 600 24px 'ChosunGu', Georgia, serif;
   color: #3e322a;
 }
 
@@ -23,49 +24,42 @@
   max-width: 620px;
   margin: 0;
   color: #887669;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.admin-approval-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.admin-approval-kpi {
-  display: grid;
-  gap: 4px;
-  padding: 16px 20px;
-  border: 1px solid #e2d5c8;
-  background: #fffaf4;
-  color: #8e7a6b;
-  font-size: 11px;
-}
-
-.admin-approval-kpi strong {
-  color: #593f2d;
-  font: 600 26px 'ChosunGu',Georgia,serif;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .admin-approval-section {
-  padding: 22px;
+  padding: 20px;
   background: #fffaf4;
   border: 1px solid #e1d5c8;
+  border-radius: 8px;
   display: grid;
   gap: 14px;
 }
 
-.admin-approval-heading {
+.admin-approval-accordion-head {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 12px 16px;
+  background: #fdf8f2;
+  border: 1px solid #ebdcd0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.admin-approval-heading h2 {
+.admin-approval-accordion-head:hover {
+  background: #f5ece2;
+  border-color: #dfcdbf;
+}
+
+.admin-approval-accordion-head h2 {
   margin: 0;
-  font: 600 18px 'ChosunGu',Georgia,serif;
-  color: #4a382c;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3b2c21;
 }
 
 .admin-user-list {
@@ -79,32 +73,40 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 18px;
-  border: 1px solid #eadfd4;
-  background: #fffdf9;
+  border: 1px solid #e8ded4;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .admin-user-info {
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .admin-user-main {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
-.admin-user-main strong {
+.admin-user-name {
   font-size: 14px;
-  color: #3a2e26;
+  font-weight: 700;
+  color: #2b231d;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .admin-user-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  color: #98877b;
-  font-size: 11px;
+  align-items: center;
+  gap: 14px;
+  color: #7c6d62;
+  font-size: 12px;
 }
 
 .admin-user-actions {
@@ -114,224 +116,150 @@
   flex-shrink: 0;
 }
 
-.admin-btn-approve-agent {
-  background: #059669 !important;
-  color: #ffffff !important;
-  border: 1px solid #047857 !important;
-}
-
-.admin-btn-approve-agent:hover {
-  background: #047857 !important;
-}
-
-.admin-btn-approve-manager {
-  background: #4338ca !important;
-  color: #ffffff !important;
-  border: 1px solid #3730a3 !important;
-}
-
-.admin-btn-approve-manager:hover {
-  background: #3730a3 !important;
-}
-
-.admin-btn-manager {
-  background: #3f55ab !important;
-  color: #ffffff !important;
-  border: 1px solid #32448d !important;
-}
-
-.admin-btn-manager:hover {
-  background: #334691 !important;
-}
-
-.admin-btn-manager-outline {
-  border: 1px solid #3f55ab !important;
-  color: #3f55ab !important;
-  background: #ffffff !important;
-}
-
-.admin-btn-manager-outline:hover {
-  background: #e8ebfa !important;
-}
-
+/* Role Badges */
 .admin-role-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 99px;
-  font: 700 10px ui-monospace, monospace;
-  letter-spacing: 0.04em;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.role-super_admin {
-  background: #fae4dc;
-  color: #ab4828;
-  border: 1px solid #eec4b6;
+.role-super_admin, .role-developer {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+
+.role-president {
+  background: #fdf4ff;
+  color: #a21caf;
+  border: 1px solid #f5d0fe;
 }
 
 .role-manager {
-  background: #e8ebfa;
-  color: #3f55ab;
-  border: 1px solid #c9d2f2;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }
 
 .role-agent {
-  background: #e2f2e7;
-  color: #2b7346;
-  border: 1px solid #c2e2cc;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
 .role-pending {
-  background: #fdf3df;
-  color: #946820;
-  border: 1px solid #fae2b8;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
 .role-rejected {
-  background: #fae3e0;
-  color: #a3443d;
-  border: 1px solid #f4c4bf;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.admin-requested-role-badge {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Unified Premium Action Buttons */
+.btn-approve-primary {
+  background: #d46f3a !important;
+  color: #ffffff !important;
+  border: 1px solid #b85c2b !important;
+  font-weight: 600 !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+}
+
+.btn-approve-primary:hover {
+  background: #b85c2b !important;
+}
+
+.btn-action-outline {
+  background: #ffffff !important;
+  color: #4a3b32 !important;
+  border: 1px solid #d4c5b9 !important;
+  font-weight: 600 !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+}
+
+.btn-action-outline:hover {
+  background: #f7efe7 !important;
+  border-color: #bead9f !important;
+}
+
+.btn-action-danger {
+  background: #ffffff !important;
+  color: #c026d3;
+  border: 1px solid #fecaca !important;
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+}
+
+.btn-action-danger:hover {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+}
+
+.admin-role-select {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid #d4c5b9;
+  background: #ffffff;
+  color: #3b2c21;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.admin-role-select:focus {
+  border-color: #d46f3a;
+}
+
+.admin-pulse-badge {
+  background: #d46f3a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 10px;
 }
 
 .admin-empty-state {
-  padding: 36px 16px;
+  padding: 32px 16px;
   border: 1px dashed #ded0c3;
-  color: #98877b;
-  font-size: 12px;
+  background: #fdfbf7;
+  color: #8c7a6e;
+  font-size: 13px;
   text-align: center;
+  border-radius: 6px;
 }
 
 .admin-no-access-card {
   padding: 40px;
   background: #fffaf4;
   border: 1px solid #e4d7ca;
+  border-radius: 8px;
   text-align: center;
   display: grid;
   gap: 12px;
   place-items: center;
-}
-
-.admin-shell-dark .admin-approval-hero,
-.admin-shell-dark .admin-approval-kpi,
-.admin-shell-dark .admin-approval-section,
-.admin-shell-dark .admin-no-access-card {
-  background: #1f2329;
-  border-color: #3b414a;
-  color: #eef0f2;
-}
-
-.admin-shell-dark .admin-approval-hero h1,
-.admin-shell-dark .admin-approval-heading h2 {
-  color: #f0ddd0;
-}
-
-.admin-shell-dark .admin-approval-kpi strong {
-  color: #f3dfd2;
-}
-
-.admin-shell-dark .admin-user-card {
-  background: #272c33;
-  border-color: #444c56;
-}
-
-.admin-shell-dark .admin-user-main strong {
-  color: #f0f2f5;
-}
-
-.admin-shell-dark .admin-user-meta,
-.admin-shell-dark .admin-approval-hero p {
-  color: #aeb5bf;
-}
-
-@media (max-width: 800px) {
-  .admin-approval-kpis {
-    grid-template-columns: 1fr;
-  }
-  .admin-user-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .admin-user-actions {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 700px) {
-  .admin-approval-hero { flex-direction: column; gap: 12px; }
-  .admin-approval-heading { flex-wrap: wrap; gap: 8px; }
-  .admin-user-actions button { min-height: 44px; }
-}
-
-.admin-approval-accordion-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  background: #fffaf4;
-  border: 1px solid #ebdcd0;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-bottom: 12px;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.admin-approval-accordion-head:hover {
-  background: #f7ede3;
-  border-color: #dfcdbf;
-}
-
-.admin-approval-accordion-head h2 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #3b2c21;
-}
-
-.admin-pulse-badge {
-  background: #d46f3a;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 10px;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.08); opacity: 0.85; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.admin-btn-manager {
-  background: #4338ca !important;
-  color: #fff !important;
-  border-color: #3730a3 !important;
-}
-
-.admin-btn-manager:hover {
-  background: #3730a3 !important;
-}
-
-.admin-btn-manager-outline {
-  color: #4338ca !important;
-  border-color: #c7d2fe !important;
-}
-
-.admin-btn-manager-outline:hover {
-  background: #eef2ff !important;
-}
-
-.admin-requested-role-badge {
-  display: inline-block;
-  background: #ede9fe;
-  color: #5b21b6;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
-  margin-left: 6px;
 }

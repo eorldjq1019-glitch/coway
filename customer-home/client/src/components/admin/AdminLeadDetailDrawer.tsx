@@ -147,10 +147,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b2c21" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
               <div style={{ display: "flex", gap: "6px" }}>
-                <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530" }}>
+                <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530", background: "#ffffff", fontWeight: 700 }}>
                   ⚡ 자동 배정
                 </Button>
-                <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}>
+                <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600, background: "#ffffff" }}>
                   <option value="">미배정 (선택)</option>
                   {activeAgents.map((a) => (
                     <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.workStatus === "on_duty" ? "출근" : "자리비움"})</option>
@@ -164,20 +164,20 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
               <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 1-Click SMS</h4>
               {!isCalling ? (
-                <Button size="sm" variant="outline" onClick={() => { setIsCalling(true); setCallSeconds(0); toast.info("CTI 통화 시작"); }} disabled={isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669" }}>
+                <Button size="sm" variant="outline" onClick={() => { setIsCalling(true); setCallSeconds(0); toast.info("CTI 통화 시작"); }} disabled={isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669", background: "#ffffff", fontWeight: 700 }}>
                   <Play size={11} className="mr-1" /> 통화 시작
                 </Button>
               ) : (
-                <Button size="sm" variant="destructive" onClick={() => { setIsCalling(false); setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`); }} style={{ height: "26px", fontSize: "11px" }}>
+                <Button size="sm" variant="destructive" onClick={() => { setIsCalling(false); setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`); }} style={{ height: "26px", fontSize: "11px", background: "#dc2626", color: "#ffffff", fontWeight: 700 }}>
                   <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
                 </Button>
               )}
             </div>
 
             <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
-              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "quote_schedule", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📅 견적안내</Button>
-              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "missed_call", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📞 부재중</Button>
-              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "showroom_link", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📱 3D쇼룸</Button>
+              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "quote_schedule", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "#1d4ed8", background: "#eff6ff", fontWeight: 700 }}>📅 견적안내</Button>
+              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "missed_call", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "#fffbeb", fontWeight: 700 }}>📞 부재중</Button>
+              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "showroom_link", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "#c2410c", background: "#fff7ed", fontWeight: 700 }}>📱 3D쇼룸</Button>
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) addActivity.mutate({ consultationId: consultation.id, type: "call", note: `[${callResult}] ${note.trim()}`, metadata: { callResult, callSeconds } }); }} style={{ display: "flex", gap: "6px" }}>
