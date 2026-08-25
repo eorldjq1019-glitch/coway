@@ -9,14 +9,8 @@ import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
   consultation: {
-    id: string;
-    customerName: string;
-    phone: string;
-    region?: string | null;
-    status: string;
-    preferredTime?: string | null;
-    assigneeId?: string | null;
-    assigneeName?: string | null;
+    id: string; customerName: string; phone: string; region?: string | null;
+    status: string; preferredTime?: string | null; assigneeId?: string | null; assigneeName?: string | null;
   };
   onClose: () => void;
 }
@@ -29,22 +23,16 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [isCalling, setIsCalling] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-
   const [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
 
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false });
 
-  const lockMut = trpc.consultationLocks.lockConsultation.useMutation({
-    onSuccess: (res) => setLockInfo(res),
-  });
+  const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation();
   const forceUnlockMut = trpc.consultationLocks.forceUnlockConsultation.useMutation({
-    onSuccess: () => {
-      toast.success("팀장 전결로 상담 잠금을 해제했습니다.");
-      setLockInfo({ isLocked: false });
-    },
+    onSuccess: () => { toast.success("팀장 전결로 상담 잠금을 해제했습니다."); setLockInfo({ isLocked: false }); },
     onError: (err) => toast.error(err.message || "해제 실패."),
   });
 
@@ -52,10 +40,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     lockMut.mutate({ consultationId: consultation.id });
     const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", handleKey);
-    return () => {
-      unlockMut.mutate({ consultationId: consultation.id });
-      window.removeEventListener("keydown", handleKey);
-    };
+    return () => { unlockMut.mutate({ consultationId: consultation.id }); window.removeEventListener("keydown", handleKey); };
   }, [consultation.id]);
 
   useEffect(() => {
@@ -83,6 +68,24 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const updateLead = trpc.adminOps.updateConsultationRequest.useMutation({
     onSuccess: () => { utils.adminOps.consultationRequests.invalidate(); toast.success("담당자가 배정되었습니다."); },
     onError: (err) => toast.error(err.message || "배정 실패."),
+  });
+
+  const autoAssignMut = trpc.crmDispatcher.autoAssign.useMutation({
+    onSuccess: (res) => {
+      setSelectedAssignee(res.assignedToUserId);
+      utils.adminOps.consultationRequests.invalidate();
+      utils.crmActivities.list.invalidate({ consultationId: consultation.id });
+      toast.success(`출근 상담원 [${res.assigneeName}]에게 자동 배정되었습니다.`);
+    },
+    onError: (err) => toast.error(err.message || "자동 배정 실패."),
+  });
+
+  const sendSmsMut = trpc.crmDispatcher.sendQuickSms.useMutation({
+    onSuccess: (res) => {
+      utils.crmActivities.list.invalidate({ consultationId: consultation.id });
+      toast.success(res.message);
+    },
+    onError: (err) => toast.error(err.message || "SMS 발송 실패."),
   });
 
   const handleAssigneeChange = (assigneeOpenId: string) => {
@@ -128,9 +131,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                 <small>연락처 (PIPA / Click-to-Call)</small>
                 <strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   {unmaskedPhone ? (
-                    <a href={`tel:${unmaskedPhone}`} style={{ color: "#a25530", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}>
-                      <PhoneCall size={12} /> {unmaskedPhone}
-                    </a>
+                    <a href={`tel:${unmaskedPhone}`} style={{ color: "#a25530", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>
                   ) : (masked)}
                   <button type="button" onClick={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))} disabled={unmaskMutation.isPending} style={{ border: "none", background: "none", cursor: "pointer", color: "#a25530" }}>
                     {unmaskedPhone ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -143,20 +144,25 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           </section>
 
           <section className="admin-drawer-section" style={{ background: "#fffaf4", border: "1px solid #ebdcd0", borderRadius: "8px", padding: "10px 12px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b2c21" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
-              <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}>
-                <option value="">미배정 (선택하세요)</option>
-                {activeAgents.map((a) => (
-                  <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.workStatus === "on_duty" ? "출근" : "자리비움"} · {a.role})</option>
-                ))}
-              </select>
+              <div style={{ display: "flex", gap: "6px" }}>
+                <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530" }}>
+                  ⚡ 자동 배정
+                </Button>
+                <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}>
+                  <option value="">미배정 (선택)</option>
+                  {activeAgents.map((a) => (
+                    <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.workStatus === "on_duty" ? "출근" : "자리비움"})</option>
+                  ))}
+                </select>
+              </div>
             </div>
           </section>
 
           <section className="admin-drawer-section">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 및 상담 기록</h4>
+              <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 1-Click SMS</h4>
               {!isCalling ? (
                 <Button size="sm" variant="outline" onClick={() => { setIsCalling(true); setCallSeconds(0); toast.info("CTI 통화 시작"); }} disabled={isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669" }}>
                   <Play size={11} className="mr-1" /> 통화 시작
@@ -168,13 +174,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               )}
             </div>
 
-            <div style={{ display: "flex", gap: "6px", marginBottom: "8px" }}>
-              <select value={callResult} onChange={(e) => setCallResult(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "11px", fontWeight: 600 }}>
-                <option value="completed">상담 완료</option>
-                <option value="no_answer">부재중 / 재통화</option>
-                <option value="busy">통화중</option>
-                <option value="wrong_number">결번 / 수신거부</option>
-              </select>
+            <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
+              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "quote_schedule", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📅 견적안내</Button>
+              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "missed_call", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📞 부재중</Button>
+              <Button size="sm" variant="secondary" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "showroom_link", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px" }}>📱 3D쇼룸</Button>
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) addActivity.mutate({ consultationId: consultation.id, type: "call", note: `[${callResult}] ${note.trim()}`, metadata: { callResult, callSeconds } }); }} style={{ display: "flex", gap: "6px" }}>

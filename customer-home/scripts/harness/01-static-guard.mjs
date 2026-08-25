@@ -3,9 +3,29 @@ import path from "path";
 import { execSync } from "child_process";
 
 export async function runStaticGuard(baseDir) {
-  const results = { name: "1계층: 정적 무결성 가드", score: 0, maxScore: 35, errors: [] };
+  const results = { name: "1계층: 정적 무결성 & 타입 & 테스트 가드", score: 0, maxScore: 35, errors: [] };
 
-  // 1. 200줄 룰 전수 검사 (15점)
+  // 1. TypeScript 엄격 컴파일 검사 (10점)
+  try {
+    const tscCmd = process.platform === "win32" ? "npx.cmd tsc --noEmit" : "npx tsc --noEmit";
+    execSync(tscCmd, { cwd: baseDir, stdio: "pipe" });
+    results.score += 10;
+  } catch (err) {
+    const out = err.stdout ? err.stdout.toString() : err.message;
+    results.errors.push(`TypeScript 컴파일 오류 (tsc --noEmit): ${out.slice(0, 300)}`);
+  }
+
+  // 2. 단위 및 통합 테스트 전건 통과 검사 (10점)
+  try {
+    const testCmd = process.platform === "win32" ? "npx.cmd vitest run" : "npx vitest run";
+    execSync(testCmd, { cwd: baseDir, stdio: "pipe" });
+    results.score += 10;
+  } catch (err) {
+    const out = err.stdout ? err.stdout.toString() : err.message;
+    results.errors.push(`테스트 스위트 실패 (vitest run): ${out.slice(0, 300)}`);
+  }
+
+  // 3. 200줄 룰 전수 검사 (5점)
   const clientDir = path.join(baseDir, "client", "src");
   const serverDir = path.join(baseDir, "server");
   const overFiles = [];
@@ -35,21 +55,23 @@ export async function runStaticGuard(baseDir) {
   scanTargetDir(serverDir);
 
   if (overFiles.length === 0) {
-    results.score += 15;
+    results.score += 5;
   } else {
     results.errors.push(`200줄 초과 파일 발견 (${overFiles.length}개): ` + overFiles.map((f) => `${f.file} (${f.lines}줄)`).join(", "));
   }
 
-  // 2. esbuild 프로덕션 서버 번들링 검사 (10점)
+  // 4. esbuild 프로덕션 서버 번들링 검사 (5점)
   try {
-    const cmd = `npx esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist`;
-    execSync(cmd, { cwd: baseDir, stdio: "pipe" });
-    results.score += 10;
+    const buildCmd = process.platform === "win32"
+      ? "npx.cmd esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist"
+      : "npx esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist";
+    execSync(buildCmd, { cwd: baseDir, stdio: "pipe" });
+    results.score += 5;
   } catch (err) {
     results.errors.push(`서버 esbuild 번들링 실패: ${err.message}`);
   }
 
-  // 3. tRPC 라우터 100% 바인딩 검사 (10점)
+  // 5. tRPC 라우터 100% 바인딩 검사 (5점)
   try {
     const routersDir = path.join(serverDir, "routers");
     const routerIndex = path.join(serverDir, "routers.ts");
@@ -65,7 +87,7 @@ export async function runStaticGuard(baseDir) {
     }
 
     if (unlinked.length === 0) {
-      results.score += 10;
+      results.score += 5;
     } else {
       results.errors.push(`routers.ts에 미등록된 라우터 발견: ${unlinked.join(", ")}`);
     }

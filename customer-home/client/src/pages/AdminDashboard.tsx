@@ -4,6 +4,7 @@ import { AdminProtected } from "./AdminAuth";
 import AdminShell from "./AdminShell";
 import { AdminDashboardSlaKpi } from "@/components/admin/AdminDashboardSlaKpi";
 import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFeed";
+import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { PhoneCall, UserCheck, ShieldCheck, RefreshCw } from "lucide-react";
@@ -12,7 +13,7 @@ import "./AdminDashboard.css";
 
 function DashboardContent() {
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 15000 });
-  const partnerLeadsQuery = trpc.partners.adminListLeads.useQuery(undefined, { retry: false, refetchInterval: 15000 });
+  const partnerLeadsQuery = trpc.partnerAdmin.leads.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const meQuery = trpc.admin.me.useQuery();
 
@@ -86,7 +87,10 @@ function DashboardContent() {
           onNavigatePartners={navigatePartners}
         />
 
-        {/* 2. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
+        {/* 2. 지점 상담원 실시간 관제 레이더 */}
+        <AdminAgentRadarBoard />
+
+        {/* 3. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
         <AdminDashboardLiveFeed
           requests={requests}
           users={users}

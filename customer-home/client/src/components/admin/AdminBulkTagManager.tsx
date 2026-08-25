@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, CheckSquare, Square, Layers, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export function AdminBulkTagManager({ tags }: Props) {
           return (
             <div key={p.id} className={`admin-bulk-item ${isSelected ? "is-selected" : ""}`} onClick={() => toggleSelect(p.id)}>
               {isSelected ? <CheckSquare size={16} color="#a25530" /> : <Square size={16} color="#9ca3af" />}
-              <img src={p.imageUrl || "/images/placeholder.webp"} alt={p.name} className="admin-bulk-thumb" />
+              <img src={p.image || "/images/placeholder.webp"} alt={p.name} className="admin-bulk-thumb" />
               <div className="admin-bulk-info">
                 <span className="admin-bulk-name">{p.name}</span>
                 <div className="admin-bulk-tags">

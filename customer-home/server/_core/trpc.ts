@@ -131,6 +131,24 @@ export const developerProcedure = firebaseAuthedProcedure.use(
 
 export const superAdminProcedure = presidentProcedure;
 
+export const branchScopedProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const { ctx, next } = opts;
+    const role = ctx.user?.role;
+    const isGlobalAdmin = role === "president" || role === "developer" || role === "super_admin";
+    const userBranch = ctx.user?.branchId || "gangnam";
+
+    return next({
+      ctx: {
+        ...ctx,
+        user: ctx.user,
+        isGlobalAdmin,
+        enforcedBranchId: isGlobalAdmin ? null : userBranch,
+      },
+    });
+  }),
+);
+
 export const adminProcedure = t.procedure.use(
   t.middleware(async opts => {
     const { ctx, next } = opts;

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CatalogBreakpoint, CatalogProduct, CatalogSceneId, AdminCatalog,
   createCatalogProduct, initialCatalog, saveStoredCatalog
@@ -51,9 +51,9 @@ export function useAdminSceneEditorState() {
 
   useEffect(() => {
     const image = new Image();
-    image.src = scene.imageUrl;
+    image.src = scene.image;
     image.onload = () => setCanvasImageSize({ width: image.naturalWidth, height: image.naturalHeight });
-  }, [scene.imageUrl]);
+  }, [scene.image]);
 
   useEffect(() => {
     const updateSize = () => { if (canvasRef.current) setCanvasSize({ width: canvasRef.current.clientWidth, height: canvasRef.current.clientHeight }); };

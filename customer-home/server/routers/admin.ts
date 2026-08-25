@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { firebaseAuthedProcedure, router, superAdminProcedure } from "../_core/trpc.js";
-import { createAuditLog, getUserByOpenId, listUsers, updateUserRole } from "../db.js";
+import { createAuditLog, getUserByOpenId, listUsers, updateUserRole, upsertUser } from "../db.js";
 
 export const adminRouter = router({
   me: firebaseAuthedProcedure.query(async ({ ctx }) => {

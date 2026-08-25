@@ -121,12 +121,12 @@ export function AdminProductList({
           </thead>
           <tbody>
             {filtered.map((product) => {
-              const basePrice = product.rentalPrice5Yr || product.rentalPrice || 0;
+              const basePrice = product.monthlyFee || 0;
               const cardPrice = Math.max(0, basePrice - 13000);
               return (
                 <tr key={product.id} className={selectedProductId === product.id ? "is-selected-row" : ""}>
                   <td className="product-img-col">
-                    <img src={product.imageUrl || "/images/placeholder.webp"} alt={product.name} className="product-thumb" />
+                    <img src={product.image || "/images/placeholder.webp"} alt={product.name} className="product-thumb" />
                   </td>
                   <td>
                     <div className="product-title-row">

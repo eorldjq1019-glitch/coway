@@ -49,8 +49,8 @@ function PartnerLeadsContent() {
   const counts = useMemo(() => ({
     all: items.length,
     new: items.filter((i) => i.status === "new").length,
-    approved: items.filter((i) => i.status === "approved" || i.status === "completed").length,
-    rejected: items.filter((i) => i.status === "rejected").length,
+    approved: items.filter((i) => i.partnerApprovalStatus === "approved").length,
+    rejected: items.filter((i) => i.partnerApprovalStatus === "rejected").length,
   }), [items]);
 
   const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
@@ -93,26 +93,36 @@ function PartnerLeadsContent() {
       <div className="partner-split-layout">
         <div className="partner-lead-list">
           {filtered.map((lead) => (
-            <PartnerLeadRow key={lead.id} lead={lead} isSelected={selectedId === lead.id} onSelect={() => setSelectedId(lead.id)} />
+            <PartnerLeadRow
+              key={lead.id}
+              lead={lead}
+              isSelected={selectedId === lead.id}
+              onSelect={(id) => setSelectedId(id)}
+              onStatusChange={(id, status) => update.mutate({ id, status })}
+            />
           ))}
           {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 파트너스 지원자가 없습니다.</p></div>}
         </div>
 
-        {selectedId && detail.data && (
-          <PartnerLeadDetailPanel
-            detail={detail.data as any}
-            staffUsers={staff.data ?? []}
-            note={note}
-            onNoteChange={setNote}
-            onAddNote={() => addNote.mutate({ leadId: selectedId, body: note })}
-            onStatusChange={(status) => update.mutate({ id: selectedId, status })}
-            onPriorityChange={(priority) => update.mutate({ id: selectedId, priority })}
-            onAssigneeChange={(assigneeId) => update.mutate({ id: selectedId, assigneeId: assigneeId || null })}
-            onApprove={() => approvePartner.mutate({ id: selectedId })}
-            onReject={() => rejectPartner.mutate({ id: selectedId })}
-            onClose={() => setSelectedId(null)}
-          />
-        )}
+        <PartnerLeadDetailPanel
+          selectedId={selectedId}
+          detailData={detail.data as any}
+          isLoading={detail.isLoading}
+          isError={detail.isError}
+          onRefetch={refresh}
+          staffList={staff.data ?? []}
+          note={note}
+          setNote={setNote}
+          onAddNote={() => selectedId && addNote.mutate({ consultationId: selectedId, body: note })}
+          isAddingNote={addNote.isPending}
+          onUpdateLead={(params) => update.mutate(params)}
+          onApprovePartner={(id) => approvePartner.mutate({ consultationId: id })}
+          isApproving={approvePartner.isPending}
+          onRejectPartner={(id) => rejectPartner.mutate({ consultationId: id })}
+          isRejecting={rejectPartner.isPending}
+          onCreateSurvey={() => {}}
+          isCreatingSurvey={false}
+        />
       </div>
     </div>
   );

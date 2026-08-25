@@ -122,4 +122,16 @@ export const partnerAdminRouter = router({
     const upload = await storagePut(`partners-assets/${input.folder}/${input.fileName}`, data, input.mimeType);
     return upload;
   }),
+  exportSettlementCsv: firebaseAdminProcedure
+    .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
+    .mutation(async ({ input, ctx }) => {
+      const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
+      return await exportPartnerSettlementCsv({
+        year: input.year,
+        month: input.month,
+        actorId: ctx.user?.openId ?? "admin",
+        actorEmail: ctx.user?.email ?? null,
+        branchId: input.branchId,
+      });
+    }),
 });

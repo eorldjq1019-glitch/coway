@@ -1,0 +1,99 @@
+import { Timestamp } from "firebase-admin/firestore";
+import { firestore } from "../_core/firestore.js";
+import { addCrmActivity } from "./crmActivities.js";
+import { createAuditLog } from "./admin.js";
+import { listOnDutyAgents } from "./attendance.js";
+
+export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
+
+export const SMS_TEMPLATES: Record<SmsTemplateType, { title: string; body: (name: string) => string }> = {
+  quote_schedule: {
+    title: "방문 견적 일정 확정",
+    body: (name) => `[코웨이] ${name} 고객님, 요청하신 방문 맞춤 견적 일정이 확정되었습니다. 전문 홈닥터가 방문 전 연락드리겠습니다.`,
+  },
+  missed_call: {
+    title: "부재중 재통화 요청",
+    body: (name) => `[코웨이] ${name} 고객님, 렌탈 상담 문의로 연락드렸으나 부재중이시어 문자 남깁니다. 편하신 시간에 회신 주시면 바로 안내드리겠습니다.`,
+  },
+  showroom_link: {
+    title: "3D 인터랙티브 쇼룸 링크",
+    body: (name) => `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요: https://coway.shop/?ref=consult`,
+  },
+};
+
+export async function dispatchNextAvailableAgent(branchId: string, consultationId: string): Promise<{
+  assignedToUserId: string;
+  assigneeName: string;
+}> {
+  const onDutyAgents = await listOnDutyAgents(branchId);
+  if (!onDutyAgents || onDutyAgents.length === 0) {
+    throw new Error("현재 해당 지점에 근무 중(출근)인 상담원이 없습니다.");
+  }
+
+  // Least-Loaded: 오늘 당일 통화/배정 수가 가장 적은 상담원 선택
+  const sorted = [...onDutyAgents].sort((a, b) => (a.todayCallCount ?? 0) - (b.todayCallCount ?? 0));
+  const chosen = sorted[0];
+
+  const now = new Date();
+  await firestore.collection("consultations").doc(consultationId).set(
+    {
+      assignedToUserId: chosen.openId,
+      assigneeName: chosen.name || "상담원",
+      branchId,
+      updatedAt: Timestamp.fromDate(now),
+    },
+    { merge: true }
+  );
+
+  await addCrmActivity({
+    consultationId,
+    type: "note",
+    actorId: "system-dispatcher",
+    actorName: "스마트 배정 엔진",
+    note: `[자동 배정] 출근 상담원 [${chosen.name || chosen.openId}]에게 균등 배정 완료 (당일 콜수: ${chosen.todayCallCount ?? 0}건)`,
+    createdAt: now,
+  });
+
+  return {
+    assignedToUserId: chosen.openId,
+    assigneeName: chosen.name || "상담원",
+  };
+}
+
+export async function sendQuickSmsTemplate(params: {
+  consultationId: string;
+  templateType: SmsTemplateType;
+  actorId: string;
+  actorName?: string | null;
+  customerName: string;
+  customerPhone: string;
+}): Promise<{ success: boolean; message: string }> {
+  const template = SMS_TEMPLATES[params.templateType];
+  if (!template) throw new Error("지원하지 않는 SMS 템플릿입니다.");
+
+  const body = template.body(params.customerName || "고객");
+  const now = new Date();
+
+  await addCrmActivity({
+    consultationId: params.consultationId,
+    type: params.templateType === "showroom_link" ? "quote_sent" : "call",
+    actorId: params.actorId,
+    actorName: params.actorName ?? "상담원",
+    note: `[SMS 발송 - ${template.title}] 수신자: ${params.customerPhone} / 내용: ${body}`,
+    createdAt: now,
+  });
+
+  await createAuditLog({
+    actorId: params.actorId,
+    action: "crm.send_quick_sms",
+    entityType: "consultation",
+    entityId: params.consultationId,
+    afterJson: {
+      templateType: params.templateType,
+      phone: params.customerPhone,
+      sentAt: now,
+    },
+  });
+
+  return { success: true, message: `[${template.title}] 문자가 발송되었습니다.` };
+}

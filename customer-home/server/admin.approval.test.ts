@@ -76,7 +76,7 @@ describe("Admin Access Control & Approval Workflow", () => {
       const caller = callerAs(superAdminUser);
       await expect(
         caller.admin.setUserRole({ openId: "open-super", role: "agent" })
-      ).rejects.toThrow("최고 관리자의 권한은 변경할 수 없습니다.");
+      ).rejects.toThrow("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
     });
 
     it("allows super_admin to grant agent, manager, rejected, pending roles and creates audit log", async () => {
@@ -107,12 +107,13 @@ describe("Admin Access Control & Approval Workflow", () => {
         email: "pending@coway.test",
         role: "pending",
         name: null,
+        phone: null,
       });
     });
 
     it("superAdminProcedure blocks agent and manager callers", async () => {
-      await expect(callerAs(agentUser).admin.listUsers()).rejects.toThrow(NOT_ADMIN_ERR_MSG);
-      await expect(callerAs(managerUser).admin.listUsers()).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      await expect(callerAs(agentUser).admin.listUsers()).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+      await expect(callerAs(managerUser).admin.listUsers()).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
     });
 
     it("firebaseAdminProcedure blocks pending and rejected users from adminOps", async () => {

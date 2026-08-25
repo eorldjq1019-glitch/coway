@@ -69,7 +69,17 @@ export async function getAgentTodayAttendance(openId: string): Promise<AgentAtte
   return snap.data() as AgentAttendanceRecord;
 }
 
-export async function listOnDutyAgents(branchId?: string): Promise<Array<{ openId: string; name: string; workStatus: WorkStatus; activeLeads: number }>> {
+export type AgentStatusItem = {
+  openId: string;
+  name: string;
+  workStatus: WorkStatus;
+  activeLeads: number;
+  todayCallCount: number;
+  monthlyRevenueWon: number;
+  lastCheckInTime?: string | null;
+};
+
+export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusItem[]> {
   let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
   if (branchId && branchId !== "all") {
     query = query.where("branchId", "==", branchId);
@@ -77,11 +87,15 @@ export async function listOnDutyAgents(branchId?: string): Promise<Array<{ openI
   const snap = await query.get();
   return snap.docs.map((doc) => {
     const data = doc.data();
+    const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
     return {
       openId: data.openId || doc.id,
       name: data.name || data.email?.split("@")[0] || "상담원",
       workStatus: (data.workStatus as WorkStatus) || "off_duty",
       activeLeads: data.activeLeads || 0,
+      todayCallCount: data.todayCallCount || data.dailyCallsCompleted || 0,
+      monthlyRevenueWon: data.monthlyRevenueWon || 0,
+      lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null,
     };
   });
 }

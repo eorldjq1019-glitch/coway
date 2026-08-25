@@ -1,0 +1,103 @@
+.admin-radar-container {
+  background: #ffffff;
+  border: 1px solid #ebdcd0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.admin-radar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f3ece4;
+}
+
+.admin-radar-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2c2017;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-radar-metrics {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.admin-radar-metric-pill {
+  background: #fdfaf6;
+  border: 1px solid #eadbc8;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #a25530;
+}
+
+.admin-radar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.admin-radar-card {
+  background: #faf7f2;
+  border: 1px solid #ebdcd0;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.admin-radar-card:hover {
+  transform: translateY(-2px);
+  border-color: #a25530;
+}
+
+.admin-radar-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-radar-agent-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.admin-radar-status-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.admin-radar-status-badge.on_duty { background: #dcfce7; color: #166534; }
+.admin-radar-status-badge.break { background: #fef9c3; color: #854d0e; }
+.admin-radar-status-badge.meeting { background: #dbeafe; color: #1e40af; }
+.admin-radar-status-badge.off_duty { background: #f3f4f6; color: #6b7280; }
+
+.admin-radar-progress-wrap {
+  width: 100%;
+  background: #e5e7eb;
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.admin-radar-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #a25530, #d97706);
+  border-radius: 4px;
+  transition: width 0.3s;
+}

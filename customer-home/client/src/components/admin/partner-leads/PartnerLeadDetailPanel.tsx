@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { Check, CheckCircle2, Clock, Copy, MessageSquarePlus, PhoneCall, UserRoundCheck, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -32,8 +32,8 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
   const { selectedId, detailData, isLoading, isError, onRefetch, staffList = [], note, setNote, onAddNote, isAddingNote, onUpdateLead, onApprovePartner, isApproving, onRejectPartner, isRejecting, onCreateSurvey, isCreatingSurvey } = props;
 
   if (!selectedId) return <div className="partner-detail-empty"><ExperienceState kind="empty" title="지원자를 선택하세요" description="목록에서 지원자를 클릭하면 상세 상담 내역과 파트너 승인을 진행할 수 있습니다." /></div>;
-  if (isLoading) return <div className="partner-detail-loading"><LoadingSkeleton count={4} /></div>;
-  if (isError || !detailData) return <div className="partner-detail-error"><ExperienceState kind="error" title="정보를 불러오지 못했습니다" action={{ label: "다시 시도", onClick: onRefetch }} /></div>;
+  if (isLoading) return <div className="partner-detail-loading"><LoadingSkeleton lines={4} /></div>;
+  if (isError || !detailData) return <div className="partner-detail-error"><ExperienceState kind="error" title="정보를 불러오지 못했습니다" description="네트워크 또는 서버 상태를 확인 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={onRefetch} /></div>;
 
   const { lead, notes, events } = detailData;
 

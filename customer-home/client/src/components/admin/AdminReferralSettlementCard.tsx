@@ -1,4 +1,5 @@
-﻿import { Download, Calculator, FileSpreadsheet, ShieldCheck } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { Download, Calculator, FileSpreadsheet, ShieldCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import "./AdminReferralSettlementCard.css";
@@ -6,9 +7,10 @@ import "./AdminReferralSettlementCard.css";
 interface Props {
   totalUsages: number;
   referrals: any[];
+  branchId?: string;
 }
 
-export function AdminReferralSettlementCard({ totalUsages, referrals }: Props) {
+export function AdminReferralSettlementCard({ totalUsages, referrals, branchId }: Props) {
   const COMMISSION_PER_CONTRACT = 50000;
   const grossCommission = totalUsages * COMMISSION_PER_CONTRACT;
   const incomeTax = Math.floor(grossCommission * 0.03); // 사업소득세 3%
@@ -16,38 +18,22 @@ export function AdminReferralSettlementCard({ totalUsages, referrals }: Props) {
   const totalTax = incomeTax + localTax; // 총 공제 3.3%
   const netCommission = grossCommission - totalTax; // 실수령액 96.7%
 
+  const exportMutation = trpc.partnerAdmin.exportSettlementCsv.useMutation({
+    onSuccess: (data) => {
+      const blob = new Blob([data.csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = data.fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(`[${data.fileName}] 세무서 제출용 CSV 다운로드 및 WORM 감사기록 완료`);
+    },
+    onError: (err) => toast.error(err.message || "CSV 생성 실패."),
+  });
+
   const handleExportCsv = () => {
-    if (!referrals.length) {
-      toast.error("다운로드할 파트너스 정산 내역이 없습니다.");
-      return;
-    }
-
-    const headers = ["추천인코드", "유치건수", "총지급액(원)", "소득세3%(원)", "지방소득세0.3%(원)", "실지급액96.7%(원)", "등록일자"];
-    const rows = referrals.map((r) => {
-      const gross = (r.usageCount || 0) * COMMISSION_PER_CONTRACT;
-      const itax = Math.floor(gross * 0.03);
-      const ltax = Math.floor(gross * 0.003);
-      const net = gross - (itax + ltax);
-      return [
-        r.code,
-        r.usageCount || 0,
-        gross,
-        itax,
-        ltax,
-        net,
-        new Date(r.createdAt).toISOString().split("T")[0],
-      ];
-    });
-
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `COWAY_파트너스_정산내역_${new Date().toISOString().split("T")[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    toast.success("파트너스 세무 정산서 CSV 다운로드가 완료되었습니다.");
+    exportMutation.mutate({ branchId });
   };
 
   return (

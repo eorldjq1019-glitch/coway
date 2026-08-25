@@ -1,4 +1,4 @@
-﻿import { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -58,7 +58,7 @@ export function AdminPartnerCareerSection() {
           fileName: file.name,
           mimeType: file.type as "image/jpeg" | "image/png" | "image/webp",
           base64,
-          section: "career",
+          folder: "career-cards",
         });
         setImageUrl(res.url);
         toast.success("이미지가 업로드되었습니다.");
@@ -114,7 +114,7 @@ export function AdminPartnerCareerSection() {
 
       <div className="partner-card-list">
         {cards.isLoading ? (
-          <ExperienceState kind="loading" title="커리어 카드를 불러오는 중입니다." />
+          <ExperienceState kind="loading" title="커리어 카드를 불러오는 중입니다." description="잠시만 기다려주세요..." />
         ) : !cards.data || cards.data.length === 0 ? (
           <ExperienceState kind="empty" title="등록된 커리어 카드가 없습니다." description="위 폼을 통해 첫 번째 성공 스토리 카드를 추가해 보세요." />
         ) : (

@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { RefreshCw, Search, X, Users, Link2, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -10,7 +10,17 @@ import "./AdminReferralPerformance.css";
 
 function PerformanceContent() {
   const [query, setQuery] = useState("");
+  const [expandedCodes, setExpandedCodes] = useState<Set<string>>(new Set());
   const performance = trpc.partnerAdmin.referralPerformance.useQuery({});
+
+  const toggleExpand = (code: string) => {
+    setExpandedCodes((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  };
 
   const copyCode = async (code: string) => {
     await navigator.clipboard.writeText(code);
@@ -77,8 +87,10 @@ function PerformanceContent() {
             <tbody>
               {filteredItems.map((item) => (
                 <PerformanceRow
-                  key={item.id}
+                  key={item.code}
                   item={item}
+                  isExpanded={expandedCodes.has(item.code)}
+                  onToggleExpand={() => toggleExpand(item.code)}
                   onCopyCode={copyCode}
                   onCopyLink={copyLink}
                 />

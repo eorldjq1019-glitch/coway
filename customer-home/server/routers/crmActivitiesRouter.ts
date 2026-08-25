@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { firebaseAuthedProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
 
@@ -15,7 +15,7 @@ export const crmActivitiesRouter = router({
         consultationId: z.string().min(1),
         type: z.enum(["call", "visit", "quote_sent", "status_change", "note"]),
         note: z.string().min(1),
-        metadata: z.record(z.unknown()).optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {

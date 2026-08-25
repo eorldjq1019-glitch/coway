@@ -5,11 +5,13 @@ import { firestore } from "../_core/firestore.js";
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = {
   id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
+  branchId?: string | null; workStatus?: string | null;
   requestedRole?: "agent" | "manager" | null;
   loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date;
 };
 export type InsertUser = {
   id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
+  branchId?: string | null; workStatus?: string | null;
   requestedRole?: "agent" | "manager" | null;
   loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date;
 };
@@ -52,7 +54,9 @@ export type OperatorNotification = {
 export type InsertOperatorNotification = Omit<OperatorNotification, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
 export type OperationNote = {
-  id: string; entityType: string; entityId: string; authorId: string; body: string; createdAt: Date; updatedAt: Date;
+  id: string; entityType: string; entityId: string; authorId: string; body: string;
+  acknowledgedBy?: string | null; acknowledgedAt?: Date | null;
+  createdAt: Date; updatedAt: Date;
 };
 export type InsertOperationNote = Omit<OperationNote, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
 
