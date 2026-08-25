@@ -1,8 +1,7 @@
 import { parse as parseCookie } from "cookie";
 import { z } from "zod";
 import { COOKIE_NAME } from "../../shared/const.js";
-import { createHeartbeatJob, deleteHeartbeatJob } from "../_core/heartbeat.js";
-import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import {
   addScheduledPublicationRun, createAuditLog, createBusinessAccount, createCatalogTag, createConsultationActivity,
   createConsultationQualityReview, createConsultationQuote, createContractHandoff, createCustomerNotificationJob,
@@ -26,6 +25,76 @@ import {
 import { assertRateLimit } from "../rateLimit.js";
 
 export const adminOpsRouter = router({
+  createManualConsultation: firebaseAgentProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        phone: z.string().min(8).max(32),
+        inboundChannel: z.enum(["phone_inbound", "referral_personal", "ad_inquiry", "other"]).default("phone_inbound"),
+        productId: z.string().optional(),
+        productName: z.string().optional(),
+        monthlyFee: z.number().int().nonnegative().optional(),
+        preferredAt: z.string().datetime().optional(),
+        initialNote: z.string().max(2000).optional(),
+        assigneeId: z.string().optional(),
+        assigneeName: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { getFirestore } = await import("../_core/firebase.js");
+      const { Timestamp } = await import("firebase-admin/firestore");
+      const firestore = getFirestore();
+      const now = new Date();
+
+      const actorId = ctx.user?.openId ?? "agent";
+      const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
+      const branchId = ctx.user?.branchId ?? "gangnam";
+
+      const consultationDoc = {
+        name: input.name.trim(),
+        customerName: input.name.trim(),
+        phone: input.phone.trim(),
+        status: "new",
+        leadStage: "new",
+        priority: "normal",
+        inboundChannel: input.inboundChannel,
+        branchId,
+        assigneeId: input.assigneeId || actorId,
+        assigneeName: input.assigneeName || actorName,
+        preferredAt: input.preferredAt ? new Date(input.preferredAt) : now,
+        planJson: {
+          productId: input.productId || null,
+          productName: input.productName || "전화 상담 접수",
+          monthlyTotal: input.monthlyFee || 0,
+        },
+        createdAt: Timestamp.fromDate(now),
+        updatedAt: Timestamp.fromDate(now),
+      };
+
+      const docRef = await firestore.collection("consultations").add(consultationDoc);
+
+      // 첫 번째 CTI 통화 이력 자동 적재
+      const initialMemo = input.initialNote?.trim() || "전화 인입 신규 고객 등록 완료";
+      await docRef.collection("activities").add({
+        consultationId: docRef.id,
+        type: "call",
+        actorId,
+        actorName,
+        note: `[전화 상담 인입] ${initialMemo}`,
+        createdAt: Timestamp.fromDate(now),
+      });
+
+      await createAuditLog({
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        action: "consultation.manual_create",
+        entityType: "consultation",
+        entityId: docRef.id,
+        afterJson: { name: input.name, phone: input.phone, channel: input.inboundChannel },
+      });
+
+      return { success: true, id: docRef.id };
+    }),
   consultationRequests: firebaseAdminProcedure.input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional() }).optional()).query(({ input }) => listConsultationRequests(input)),
   consultationActivities: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).query(({ input }) => listConsultationActivities(input.consultationId)),
   customerNotificationJobs: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1).optional() }).optional()).query(({ input }) => listCustomerNotificationJobs(input?.consultationId)),

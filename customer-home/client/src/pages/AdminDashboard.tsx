@@ -4,6 +4,7 @@ import AdminShell from "./AdminShell";
 import { AdminDashboardSlaKpi } from "@/components/admin/AdminDashboardSlaKpi";
 import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFeed";
 import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
+import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { PhoneCall, UserCheck, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboard.css";
@@ -33,8 +34,11 @@ function DashboardContent() {
     usersQuery.refetch();
   };
 
+  const [manualModalOpen, setManualModalOpen] = useState(false);
+
   return (
     <AdminShell eyebrow="CONTROL TOWER" title="지점 총괄 관제 대시보드">
+      <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
       <div className="admin-dashboard-shell">
         <header className="admin-dashboard-header">
           <div>
@@ -43,6 +47,9 @@ function DashboardContent() {
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
+            <Button size="sm" style={{ background: "#a25530", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
+              + 신규 고객 등록
+            </Button>
             <AgentGoalTracker completedCalls={requests.filter((r) => r.leadStage === "consulting" || r.leadStage === "won").length} monthlyContracts={requests.filter((r) => r.leadStage === "won").length} />
             <Button variant="outline" size="sm" onClick={refetchAll}>
               <RefreshCw size={14} className="mr-1" /> 실시간 새로고침

@@ -1,7 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { UserRound, LayoutGrid, ListFilter, Gift, Lock } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
+import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { AdminDiscountSettings } from "@/components/admin/AdminDiscountSettings";
 import { AdminIntegrationSettings } from "@/components/admin/AdminIntegrationSettings";
 import "./AdminCustomers.css";
@@ -10,6 +11,7 @@ type TabMode = "kanban" | "discount" | "integration";
 
 export default function AdminCustomers() {
   const [activeTab, setActiveTab] = useState<TabMode>("kanban");
+  const [manualModalOpen, setManualModalOpen] = useState(false);
 
   return (
     <AdminShell eyebrow="CUSTOMER RELATIONSHIP" title="상담 관리 & 시스템 연동">
@@ -20,8 +22,31 @@ export default function AdminCustomers() {
             <h1>상담 전환 및 시스템 운영 관리</h1>
             <p>상담 리드 칸반 보드, 결합할인·제휴카드 CMS, 최고관리자 전용 API 연동을 관리합니다.</p>
           </div>
-          <UserRound size={28} />
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button
+              type="button"
+              onClick={() => setManualModalOpen(true)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                background: "#a25530",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                fontSize: "13px",
+                fontWeight: 700,
+                cursor: "pointer",
+                boxShadow: "0 2px 4px rgba(162, 85, 48, 0.2)",
+              }}
+            >
+              + 신규 고객 등록
+            </button>
+            <UserRound size={28} />
+          </div>
         </header>
+        <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
 
         {/* Navigation Tabs */}
         <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e5e7eb", marginBottom: "20px" }}>
