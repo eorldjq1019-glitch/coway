@@ -62,3 +62,28 @@
 5. DOCS_3D_SHOWROOM_DEPLOYMENT.md
 
 > 💡 **안전성 보장**: 상기 파일들은 독립된 정적 파일로 생성되었으므로, 삭제 시 기존 코웨이 플랫폼 코어 코드나 고객/관리자 기능에 아무런 부작용(Side-effect 0)을 주지 않습니다.
+
+
+---
+
+## 4. [2026-08-28 추가] 모바일 최적화 및 주거명칭 개편 기록
+
+### 4.1 핵심 대화 요약 및 의사결정 내역
+1. **모바일 반응형 레이아웃 개편 (/1 마스터 프로토콜)**:
+   - **문제점**: 모바일 화면(375px~455px)에서 2단 그리드가 찌그러지고 상단 헤더와 겹치는 현상 발생.
+   - **조치**: @media (max-width: 1024px) 단일 세로 스택(Single Column Flow) 적용, 3D 폰 쇼룸을 상단으로 우선 배치(mobile-order-first)하고 하단에 설명 카드 배치.
+2. **1안 [3D 전체도면] 핀 좌표 정밀 밀착 보수**:
+   - **문제점**: 모바일 뷰에서 1안 [3D 전체도면] 클릭 시 16:9 조감도 이미지의 레터박스로 인해 핀이 방 밖의 빈 검은 공간으로 튕겨 나감.
+   - **조치**: 1안 전체도면 레이어도 2안과 동일하게 16:9 전용 캔버스(.floor-canvas-16-9) 구조로 전면 개편하고, 6대 가전(정수기, 공기청정기, 비데, 매트리스, 의류청정기, 인덕션) 핀 좌표를 plan_84a_padded.jpg 도면 기준 100% 정밀 밀착.
+3. **주거 형태 3종 선택 진입(3페이지) 명칭 변경**:
+   - **사용자 요청**: 84A 가족 맞춤 홈케어 ➡️ **다가구 맞춤 코웨이 렌탈**로 명칭 변경.
+   - **반영**: 1페이지 요약 배지(다가구), 3페이지 온보딩 카드 제목(다가구 맞춤 코웨이 렌탈), 6페이지 도면 스위처(다가구 (84㎡))에 일괄 적용.
+
+### 4.2 최신 배포 및 Git 커밋 정보
+- **최신 커밋**: c2d039a (ix: update housing name to 다가구 맞춤 코웨이 렌탈 and lock 1안 3D floor plan pin coordinates)
+- **실서버 배포 상태**: Vercel 프로덕션 100% 정상 배포 완료 (HTTP 200 OK)
+- **영구 링크**:
+  - 전체 표지 및 슬라이드: https://eorldjq1019-glitch-coway-4dsk.vercel.app/prd-3d-showroom-x7k9m2v4.html
+  - 3페이지 (주거 형태 3종 진입): https://eorldjq1019-glitch-coway-4dsk.vercel.app/prd-3d-showroom-x7k9m2v4.html#slide-3
+  - 5페이지 (1안 하이브리드 실사/도면): https://eorldjq1019-glitch-coway-4dsk.vercel.app/prd-3d-showroom-x7k9m2v4.html#slide-5
+  - 6페이지 (2안 순수 3D 조감도): https://eorldjq1019-glitch-coway-4dsk.vercel.app/prd-3d-showroom-x7k9m2v4.html#slide-6
