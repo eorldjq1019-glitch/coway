@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>코웨이 3D 모바일 인터랙티브 홈케어 쇼룸 제안서 (PRD)</title>
+  
+  <!-- High-Performance Asset Pre-connections -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    :root {
+      --bg-main: #070A0F;
+      --bg-card: rgba(18, 25, 38, 0.94);
+      --bg-card-hover: rgba(26, 36, 54, 1);
+      --coway-blue: #0078FF;
+      --coway-green: #004834;
+      --accent-cyan: #00D2FF;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --glow-blue: 0 0 35px rgba(0, 120, 255, 0.35);
+      --glow-cyan: 0 0 35px rgba(0, 210, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Progress Bar */
+    .progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 1000;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coway-blue), var(--accent-cyan));
+      width: 10%;
+      transition: width 0.25s ease-out;
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    /* Top Header Bar */
+    header {
+      position: fixed;
+      top: 14px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 900;
+    }
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.5px;
+      color: var(--accent-cyan);
+      background: rgba(0, 120, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--glow-cyan);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Main Slide Stage */
+    main.stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Surgical Slide Visibility & Click-Isolation */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 60px 80px 70px 80px;
+      display: none !important;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 1400px;
+      margin: 0 auto;
+      opacity: 0;
+      pointer-events: none !important;
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+    }
+    .slide.active {
+      display: flex !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transform: translateY(0) scale(1);
+      z-index: 10;
+    }
+    .slide:not(.active) * {
+      pointer-events: none !important;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+    .slide-eyebrow {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #FFFFFF 40%, #94A3B8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .slide-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* Stage Grids */
+    .grid-container {
+      display: grid;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .split-layout {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      height: 520px;
+    }
+
+    /* Zero-Cropping Rich Visual Card */
+    .visual-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s, transform 0.2s, background-color 0.2s;
+    }
+    .visual-card:hover {
+      border-color: rgba(0, 210, 255, 0.4);
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 210, 255, 0.15);
+    }
+    .visual-card.highlight {
+      border-color: var(--coway-blue);
+      box-shadow: 0 0 35px rgba(0, 120, 255, 0.25);
+    }
+
+    /* 100% Uncropped Media Box (Aspect 16:9 with Contain) */
+    .card-hero-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #070A0F;
+      display: block;
+      transition: transform 0.25s ease;
+      content-visibility: auto;
+    }
+    .visual-card:hover .card-hero-media img {
+      transform: scale(1.03);
+    }
+    .card-hero-overlay-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFF;
+      pointer-events: none;
+    }
+
+    /* Content Body in Card */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .badge-blue { background: rgba(0, 120, 255, 0.2); color: var(--accent-cyan); border: 1px solid rgba(0, 210, 255, 0.35); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .card-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .card-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      line-height: 1.35;
+    }
+    .card-list li i {
+      color: var(--accent-cyan);
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Toggle Buttons for A안 vs B안 */
+    .mode-toggle-bar {
+      display: flex;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--coway-blue);
+      color: #FFF;
+      box-shadow: var(--glow-blue);
+    }
+
+    /* Phone Mockup Containers */
+    .phone-mockup-container {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      border: 2px solid rgba(0, 210, 255, 0.4);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6), var(--glow-cyan);
+      transform: translateZ(0);
+      will-change: transform;
+    }
+    .phone-screen-bg {
+      position: absolute;
+      inset: 0;
+      background: url('/assets/scene_kitchen.jpg') center/cover no-repeat;
+      transition: background-image 0.18s ease-out;
+    }
+
+    /* 2안 Dedicated High-Definition 3D Isometric Viewport & Canvas */
+    .floor-plan-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #070A0F;
+    }
+    #floorPlanCanvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      transform-origin: 0 0;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    #floorPlanImg {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    .phone-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 30%, rgba(0,0,0,0.8) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .phone-overlay > * {
+      pointer-events: auto;
+    }
+
+    .phone-header-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+    }
+    .room-title-chip {
+      background: rgba(11, 15, 23, 0.88);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 5px 12px;
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+    }
+    .room-title-chip h4 { font-size: 12px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 4px; }
+    .room-title-chip p { font-size: 10px; color: var(--accent-cyan); font-weight: 700; margin-top: 1px; }
+
+    /* High-Hitbox Clean Aligned Floating HUD Card */
+    .interactive-hud-box {
+      position: absolute;
+      top: 56px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      z-index: 80 !important;
+      pointer-events: auto !important;
+    }
+    .hud-label-box {
+      background: rgba(11, 15, 23, 0.95);
+      border: 1.5px solid var(--accent-cyan);
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-align: right;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.9), var(--glow-cyan);
+      backdrop-filter: blur(14px);
+      max-width: 270px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .hud-label-box:hover {
+      border-color: #FFF;
+      transform: translateY(-2px);
+    }
+    .hud-label-box .model-name { font-size: 12px; font-weight: 900; color: #FFF; line-height: 1.3; }
+    .hud-label-box .model-desc { font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; }
+    .hud-label-box .price-tag { font-size: 10.5px; color: var(--accent-cyan); font-weight: 800; margin-top: 4px; }
+    
+    /* Vertical Model Scroll/Swap Controller Bar (Slide 5 - 1안) */
+    .vertical-model-controller {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+    .model-step-indicator {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFF;
+      background: rgba(0, 120, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-cyan);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .model-step-indicator:hover {
+      background: var(--coway-blue);
+      box-shadow: var(--glow-blue);
+    }
+    .vertical-nav-arrow-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.3);
+      border: 1.5px solid var(--accent-amber);
+      color: #FBBF24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      z-index: 90 !important;
+    }
+    .vertical-nav-arrow-btn:hover {
+      background: var(--accent-amber);
+      color: #000;
+      box-shadow: 0 0 15px var(--accent-amber);
+      transform: scale(1.15);
+    }
+    .vertical-nav-arrow-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Generous Full-Height Left / Right Screen Touch Edge Zones */
+    .screen-edge-touch-zone {
+      position: absolute;
+      top: 50px;
+      bottom: 70px;
+      width: 70px;
+      z-index: 45;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen-edge-touch-zone.left { left: 0; }
+    .screen-edge-touch-zone.right { right: 0; }
+
+    /* Horizontal Nav Arrows on Screen Sides (Generous 46px Touch Target) */
+    .side-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      background: rgba(0,0,0,0.85);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      transition: all 0.15s;
+      z-index: 70 !important;
+      pointer-events: auto !important;
+    }
+    .side-nav-arrow:hover {
+      background: var(--coway-blue);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px var(--accent-cyan);
+      transform: translateY(-50%) scale(1.18);
+    }
+    .side-nav-arrow:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+    .side-nav-arrow svg {
+      width: 22px;
+      height: 22px;
+      stroke: #FFF;
+      stroke-width: 2.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .side-nav-arrow.left { left: 10px; }
+    .side-nav-arrow.right { right: 10px; }
+
+    /* Bottom Lineup Bar (All 6 Appliances Supported) */
+    .bottom-lineup-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      z-index: 50;
+    }
+    .bottom-lineup-bar.hidden-b-mode {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .b-mode-tap-hint {
+      display: none;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid var(--accent-emerald);
+      color: #34D399;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+    .b-mode-tap-hint.show {
+      display: block;
+      animation: pulseHint 2s infinite ease-in-out;
+    }
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    .lineup-lead-btn {
+      background: var(--coway-green);
+      color: #FFF;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .lineup-items-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .lineup-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .lineup-card:hover {
+      background: rgba(0, 120, 255, 0.12);
+    }
+    .lineup-card.selected {
+      background: rgba(0, 120, 255, 0.22);
+      border: 1.5px solid var(--coway-blue);
+    }
+    .lineup-card img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+    .lineup-card span {
+      font-size: 9px;
+      font-weight: 700;
+      color: #1E293B;
+      white-space: nowrap;
+    }
+
+    /* 3D Map Pin Pulse on Overview Canvas */
+    .map-pin-badge {
+      position: absolute;
+      background: rgba(0, 120, 255, 0.92);
+      border: 1.5px solid var(--accent-cyan);
+      color: #FFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.8), var(--glow-cyan);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
+      z-index: 20;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -100%);
+      white-space: nowrap;
+    }
+    .map-pin-badge::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px 4px 0 4px;
+      border-style: solid;
+      border-color: var(--accent-cyan) transparent transparent transparent;
+    }
+    .map-pin-badge:hover {
+      transform: translate(-50%, -100%) scale(1.15);
+      background: var(--coway-blue);
+    }
+    .map-pin-badge.active {
+      background: #10B981;
+      border-color: #34D399;
+      transform: translate(-50%, -100%) scale(1.15);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.7);
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      display: flex !important;
+    }
+    .map-pin-badge.active::after {
+      border-color: #34D399 transparent transparent transparent;
+    }
+    .map-pin-badge.hidden-unfocused {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translate(-50%, -100%) scale(0.7) !important;
+    }
+
+    /* Bottom Navigation Bar */
+    footer {
+      position: fixed;
+      bottom: 14px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 900;
+    }
+    .slide-counter {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+    }
+    .slide-counter span {
+      color: var(--accent-cyan);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--coway-blue);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-blue);
+      transform: scale(1.08);
+    }
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: #FFF;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Hero Slide 1 */
+    .hero-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(0, 120, 255, 0.25) 0%, rgba(0, 210, 255, 0.05) 50%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 120, 255, 0.15);
+      border: 1px solid rgba(0, 210, 255, 0.4);
+      color: var(--accent-cyan);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      box-shadow: var(--glow-cyan);
+    }
+    .hero-title {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.22;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      color: #94A3B8;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .hero-stats-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+    }
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 10px 20px;
+      border-radius: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Comparison Table in Slide */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .compare-table th {
+      background: rgba(0, 120, 255, 0.15);
+      color: var(--accent-cyan);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .compare-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #CBD5E1;
+    }
+    .compare-table tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Print / PDF Styling */
+    @media print {
+      body { overflow: visible; height: auto; background: #0B0F17; }
+      header, footer, .progress-container { display: none; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        display: flex !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 100vh;
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Progress Indicator -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-tag">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+      COWAY 3D INTERACTIVE SHOWROOM
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" onclick="window.print()">
+        <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+        PDF 인쇄 / 저장
+      </button>
+      <button class="pill-btn" onclick="toggleFullScreen()">
+        <i data-lucide="maximize" style="width: 14px; height: 14px;"></i>
+        전체화면
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Slide Stage -->
+  <main class="stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide active" id="slide-1">
+      <div class="hero-container">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+            COWAY DIGITAL SALES INNOVATION
+          </div>
+          <h1 class="hero-title">
+            코웨이 맞춤형 3D 인터랙티브<br>
+            <span style="background: linear-gradient(90deg, #00D2FF, #0078FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">홈케어 렌탈 쇼룸 구축 제안서</span>
+          </h1>
+          <p class="hero-subtitle">
+            실제 주거 공간에 가전을 직접 배치해보고,<br>
+            [가전 전환 ↔ 모델 교체]를 거쳐 맞춤 견적서 발급 및 3초 상담까지 완결하는 차세대 쇼룸
+          </p>
+          <div class="hero-stats-row">
+            <div class="stat-pill">
+              <div class="stat-val">3종 주거 공간</div>
+              <div class="stat-lbl">원룸 · 투룸 · 84A 아파트</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-val">1안 하이브리드</div>
+              <div class="stat-lbl">3D 도면 ↔ 눈높이 실사 줌인</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-val">2안 순수 3D</div>
+              <div class="stat-lbl">단일 3D 도면 스마트 팬&줌</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-val">원클릭 전환</div>
+              <div class="stat-lbl">공식 PDF 견적서 & CRM 연동</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: 도입 배경 및 추진 목적 -->
+    <section class="slide" id="slide-2">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="compass" style="width: 14px; height: 14px;"></i> 01. BACKGROUND & OBJECTIVE</div>
+        <h2 class="slide-title">왜 3D 공간 쇼룸으로 개편해야 하는가?</h2>
+        <p class="slide-desc">텍스트와 사진 나열 중심의 전통적인 상세페이지를 넘어, 고객에게 실제 배치 경험을 제공합니다.</p>
+      </div>
+      
+      <div class="grid-container grid-3">
+        <!-- Card 1 -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/slide2_flat_list.jpg" alt="기존 평면 리스트 문제점" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>기존 복잡한 텍스트 나열</span>
+              <span style="color: #F87171;">탐색 피로도 증가 ❌</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-amber"><i data-lucide="alert-triangle" style="width: 11px; height: 11px;"></i> 기존 렌탈몰 한계</div>
+            <h3 class="card-title">평면적 나열과 이탈</h3>
+            <p class="card-text">제품 스펙만 나열되어 "우리 집에 어울릴지" 체감하기 어렵고, 복잡한 옵션으로 인해 고객 이탈 발생.</p>
+            <ul class="card-list">
+              <li><i data-lucide="x-circle"></i> 공간 어울림 확인 불가</li>
+              <li><i data-lucide="x-circle"></i> 스펙 비교의 높은 피로도</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="visual-card highlight">
+          <div class="card-hero-media">
+            <img src="/assets/slide2_3d_focus.jpg" alt="3D 공간 쇼룸 솔루션" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>3D 공간 속 가전 배치 체감</span>
+              <span style="color: var(--accent-cyan);">공간 몰입도 극대화 🌟</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-blue"><i data-lucide="zap" style="width: 11px; height: 11px;"></i> 핵심 해결 방안</div>
+            <h3 class="card-title">1공간 1가전 집중 뷰어</h3>
+            <p class="card-text">원룸/투룸/84A 조감도 위에 실제 가전을 1대씩 선명하게 배치하고, 직관적인 제스처로 모델 교체.</p>
+            <ul class="card-list">
+              <li><i data-lucide="check-circle-2"></i> 실제 방 구조에 배치된 가전 확인</li>
+              <li><i data-lucide="check-circle-2"></i> 상하/좌우 터치로 신속한 모델 비교</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/slide2_happy_conversion.jpg" alt="상담 전환율 극대화" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>PDF 견적서 + 맞춤 해피콜</span>
+              <span style="color: #34D399;">계약 성공률 2배 🚀</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-emerald"><i data-lucide="trending-up" style="width: 11px; height: 11px;"></i> 비즈니스 효과</div>
+            <h3 class="card-title">상담 전환율 극대화</h3>
+            <p class="card-text">고객이 선택한 가전의 예상 월 렌탈료 실시간 계산 + 📄 <strong>공식 견적서.pdf</strong> 발급 & 3초 상담원 연동.</p>
+            <ul class="card-list">
+              <li><i data-lucide="check-circle-2"></i> 가족 상의용 공식 견적서 발급</li>
+              <li><i data-lucide="check-circle-2"></i> 상담원 CRM 100% 맞춤 매칭</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: 주거 형태 3종 온보딩 (고화질 3D 조감도) -->
+    <section class="slide" id="slide-3">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="home" style="width: 14px; height: 14px;"></i> 02. HOUSING SELECTION</div>
+        <h2 class="slide-title">주거 형태 3종 선택 진입 (Onboarding)</h2>
+        <p class="slide-desc">고객의 주거 환경에 맞춰 원룸형, 투룸형, 84A 아파트형 3가지 맞춤 큐레이션을 제공합니다.</p>
+      </div>
+      
+      <div class="grid-container grid-3">
+        <!-- Studio -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/plan_studio.jpg" alt="원룸형 3D 조감도" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>🏠 원룸 3D 평면도 (35㎡)</span>
+              <span style="color: var(--accent-cyan);">1인 실속형</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge-blue">1인 가구 특화</span>
+            <h3 class="card-title">원룸형 맞춤 코웨이 렌탈</h3>
+            <p class="card-text"><strong>생활공간 1 · 욕실 1 (35㎡)</strong></p>
+            <p class="card-text" style="font-size: 11.5px;">매트리스, 공기청정기, 슬림정수기, 인덕션, 비데, 의류청정기 등 6종 패키지</p>
+            <ul class="card-list">
+              <li><i data-lucide="check"></i> 1인 직장인, 오피스텔 최적화</li>
+              <li><i data-lucide="check"></i> 공간 효율을 극대화한 슬림 가전 라인업</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 2-Room -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/plan_tworoom.jpg" alt="투룸형 3D 조감도" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>🏡 투룸 3D 평면도 (59㎡)</span>
+              <span style="color: var(--accent-cyan);">2인 케어형</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge-blue">신혼 / 2인 가구</span>
+            <h3 class="card-title">투룸형 맞춤 코웨이 렌탈</h3>
+            <p class="card-text"><strong>방 1 · 거실 1 · 욕실 1 (59㎡)</strong></p>
+            <p class="card-text" style="font-size: 11.5px;">매트리스, 거실 공청기, 정수기, 인덕션, 비데, 의류청정기 등 8종</p>
+            <ul class="card-list">
+              <li><i data-lucide="check"></i> 신혼부부 및 2인 가구 최적 구성</li>
+              <li><i data-lucide="check"></i> 거실과 침실 분리형 케어 패키지</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 84A Apartment -->
+        <div class="visual-card highlight">
+          <div class="card-hero-media">
+            <img src="/assets/plan_84a.jpg" alt="84A 아파트 3D 조감도" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>🏢 84A 패밀리 아파트 (84㎡)</span>
+              <span style="color: #34D399;">프리미엄 풀케어</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge-emerald">가족 맞춤 홈케어</span>
+            <h3 class="card-title">84A 가족 맞춤 홈케어</h3>
+            <p class="card-text"><strong>안방·거실·주방·자녀방·욕실 (84㎡)</strong></p>
+            <p class="card-text" style="font-size: 11.5px;">얼음정수기, 인덕션, 안마의자, 모션베드, 가습공청기 12종+ 풀케어</p>
+            <ul class="card-list">
+              <li><i data-lucide="check"></i> 3~4인 자녀 가구 종합 솔루션</li>
+              <li><i data-lucide="check"></i> 공간별 최적 가전 동시 렌탈 혜택</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 화면 뷰어 2대 아키텍처 비교 (1안 vs 2안) -->
+    <section class="slide" id="slide-4">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="layers" style="width: 14px; height: 14px;"></i> 03. ARCHITECTURE COMPARISON</div>
+        <h2 class="slide-title">쇼룸 뷰어 2대 아키텍처 비교: [1안] 하이브리드 vs [2안] 순수 3D</h2>
+        <p class="slide-desc">브랜드 고급감을 극대화하는 1안(5페이지)과 공간 일관성을 유지하는 2안(6페이지) 중 최적의 방식을 선택할 수 있습니다.</p>
+      </div>
+      
+      <div class="grid-container grid-2">
+        <!-- 1안 Card -->
+        <div class="visual-card highlight">
+          <div class="card-hero-media" style="aspect-ratio: 16 / 9;">
+            <img src="/assets/slide4_hybrid_zoom.jpg" alt="1안 하이브리드 줌 다이어그램" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>3D 조감도 ➡️ 눈높이 실사 씬 줌인 전환</span>
+              <span style="color: var(--accent-cyan);">🌟 [1안] 하이브리드 줌 (5페이지 상세)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-blue">🌟 [1안] 3D 도면 ↔ 눈높이 실사 연출 전환</div>
+            <h3 class="card-title">3D 조감도 ➡️ 눈앞 1인칭 실사 씬 전환</h3>
+            <p class="card-text">
+              전체 조감도에서 가전 선택 시 해당 위치로 줌인되며, <strong>실제 정수기/공기청정기가 놓인 눈높이 실사 씬으로 전환</strong>되며, <strong>상하 스크롤 시 동일한 방 배경에서 제품만 교체</strong>되는 방식.
+            </p>
+            <ul class="card-list">
+              <li><i data-lucide="sparkles"></i> <strong>시각적 몰입도</strong>: 최고 수준 (전체 공간감 + 초고화질 가전 디테일)</li>
+              <li><i data-lucide="layers"></i> <strong>도면 복귀</strong>: 상단 <code>[🏢 전체도면]</code> 버튼으로 언제든 전체 3D 맵으로 복귀</li>
+              <li><i data-lucide="sparkles"></i> <strong>추천 이유</strong>: 코웨이 프리미엄 브랜드 가치 전달에 가장 효과적</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 2안 Card -->
+        <div class="visual-card">
+          <div class="card-hero-media" style="aspect-ratio: 16 / 9;">
+            <img src="/assets/slide4_smart_pan.jpg" alt="2안 순수 3D 스마트 줌 다이어그램" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>단일 3D 평면도 팬 & 줌</span>
+              <span style="color: #34D399;">🌟 [2안] 순수 3D 스마트 줌 (6페이지 상세)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-emerald">🌟 [2안] 단일 3D 조감도 카메라 팬 & 줌</div>
+            <h3 class="card-title">단일 3D 평면도 캔버스 팬 & 줌</h3>
+            <p class="card-text">
+              사진 교체 없이 <strong>단일 3D 조감도 캔버스 1장 안에서 카메라가 해당 가전 위치로 부드럽게 줌인(Scale 2.1x) 및 글라이딩</strong>하는 순수 3D 방식.
+            </p>
+            <ul class="card-list">
+              <li><i data-lucide="map"></i> <strong>공간 일관성</strong>: 배경 변경 없이 3D 맵 안에서 가전 위치 관계를 직관적으로 파악</li>
+              <li><i data-lucide="crosshair"></i> <strong>정밀 센터링</strong>: 6대 가전 터치 시 100% 정중앙으로 완벽 센터 정렬</li>
+              <li><i data-lucide="navigation"></i> <strong>좌우 쾌속 이동</strong>: ◀ / ▶ 버튼으로 6대 가전을 1초 만에 3D 조감도 위에서 이동</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: [1안] 하이브리드 1공간 1가전 집중 뷰어 (5 / 10) -->
+    <section class="slide" id="slide-5">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="smartphone" style="width: 14px; height: 14px;"></i> 04. [1안 상세 시연] HYBRID REAL-SCENE SHOWROOM</div>
+        <h2 class="slide-title">[1안] 하이브리드 쇼룸: [3D 전체도면 ↔ 눈높이 실사 씬 전환 + 상하 제품 교체]</h2>
+        <p class="slide-desc">전체 3D 조감도에서 가전 터치 시 눈앞 실사 씬으로 전환되며, 상하 스크롤 시 방 배경은 그대로 유지된 채 가전 제품만 실시간으로 교체됩니다.</p>
+      </div>
+      
+      <div class="grid-container split-layout">
+        <!-- Left: Core Gesture & Mode Comparison -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          
+          <!-- Key Gesture Box -->
+          <div class="visual-card highlight" style="padding: 14px;">
+            <div class="badge badge-blue">🎯 [1안] 핵심 터치/스크롤 인터랙션 규격</div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;">
+              <div style="background: rgba(0, 120, 255, 0.15); border: 1px solid var(--accent-cyan); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <span style="font-weight: 800; color: #FFF; font-size: 12.5px;">🏢 3D 전체도면 ↔ 눈높이 실사 전환</span>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">오른쪽 상단 <strong>[🏢 3D 전체도면]</strong> 버튼으로 도면 조망 ↔ 실사 룸 진입</div>
+                </div>
+                <span class="badge badge-blue">도면 전환</span>
+              </div>
+
+              <div style="background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent-amber); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <span style="font-weight: 800; color: #FFF; font-size: 12.5px;">▲ 상하 제품 교체 ▼</span>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">HUD 카드의 ▲/▼ 버튼, <strong>[1/2 모델] 탭</strong> 또는 마우스 휠로 실시간 교체</div>
+                </div>
+                <span class="badge badge-amber">제품 교체</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- A안 vs B안 Interactive Toggle Card -->
+          <div class="visual-card" style="padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <span style="font-size: 11.5px; font-weight: 800; color: var(--accent-cyan); display: flex; align-items: center; gap: 4px; margin-bottom: 6px;">
+                <i data-lucide="toggle-left" style="width: 14px; height: 14px;"></i>
+                [1안] 모바일 UI 선택지 (버튼 클릭으로 즉시 시연)
+              </span>
+
+              <!-- Mode Toggle Buttons -->
+              <div class="mode-toggle-bar">
+                <button class="mode-btn active" id="btnModeA" onclick="setUIMode('A')">
+                  <i data-lucide="layout-grid" style="width: 13px; height: 13px;"></i>
+                  [A안] 하단 바 상시 노출형
+                </button>
+                <button class="mode-btn" id="btnModeB" onclick="setUIMode('B')">
+                  <i data-lucide="maximize-2" style="width: 13px; height: 13px;"></i>
+                  [B안] 풀스크린 몰입형
+                </button>
+              </div>
+
+              <div id="modeDescBox" style="background: rgba(0, 120, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; padding: 10px; margin-top: 6px;">
+                <div id="modeDescTitle" style="font-size: 12.5px; font-weight: 800; color: #FFF; margin-bottom: 2px;">
+                  📌 [A안] 하단 제품 라인업 바 상시 노출형 (추천)
+                </div>
+                <div id="modeDescText" style="font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+                  하단 <strong>[제품 한눈에 보기 >] 바</strong>에서 6대 가전을 누르면 해당 공간으로 즉시 이동하며, 마우스 휠이나 ▲/▼ 버튼으로 모델을 스크롤 교체합니다.
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size: 11px; color: #94A3B8; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="mouse-pointer-click" style="width: 12px; height: 12px; color: var(--accent-amber);"></i>
+              오른쪽 화면 좌/우 ◀ ▶ 버튼이나 가장자리를 클릭하여 6대 가전을 시연해보세요!
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Real Phone Frame Mockup (Slide 5 - 1안) -->
+        <div class="phone-mockup-container" id="phoneMockupStage" onclick="handlePhoneScreenTap()">
+          <!-- Real Scene Image Layer -->
+          <div class="phone-screen-bg" id="showroomSceneBg" style="background-image: url('/assets/scene_kitchen.jpg');"></div>
+          
+          <!-- Slide 1 Floor Plan Overlay Layer for [1안 전체도면 모드] -->
+          <div id="slide1FloorPlanLayer" style="position: absolute; inset: 0; background: #070A0F; display: none; z-index: 10;">
+            <img src="/assets/plan_84a.jpg" style="width: 100%; height: 100%; object-fit: contain;" />
+            <div id="slide1PinsContainer">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Generous Left/Right Touch Hitbox Zones on Phone Edges -->
+          <div class="screen-edge-touch-zone left" onclick="event.stopPropagation(); switchProductScene('prev')" title="이전 가전 (◀)"></div>
+          <div class="screen-edge-touch-zone right" onclick="event.stopPropagation(); switchProductScene('next')" title="다음 가전 (▶)"></div>
+
+          <!-- UI Overlay -->
+          <div class="phone-overlay">
+            <!-- Top Chip with [3D 전체도면] Toggle Button -->
+            <div class="phone-header-chip">
+              <div class="room-title-chip">
+                <h4 id="currentSceneTitle">🥛 주방 쇼룸 <span style="font-size: 10px; color: var(--accent-cyan); font-weight: normal;">(1안: 눈높이 실사)</span></h4>
+                <p id="currentSceneSub">좌우 이동: 가전 이동 (1 / 6)</p>
+              </div>
+              <button class="pill-btn" id="btnSlide1TogglePlan" onclick="toggleSlide1Overview()" style="background: rgba(11, 15, 23, 0.9); font-size: 10.5px; padding: 5px 12px; border-color: var(--accent-cyan); color: #FFF; backdrop-filter: blur(10px);">
+                <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2;"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                <span id="btnSlide1ToggleText">3D 전체도면</span>
+              </button>
+            </div>
+
+            <!-- Left / Right Nav Arrows on Screen with Large Touch Target (Fail-Safe) -->
+            <div class="side-nav-arrow left" id="slide1NavLeft" onclick="event.stopPropagation(); switchProductScene('prev')" title="이전 가전 (◀)">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </div>
+            <div class="side-nav-arrow right" id="slide1NavRight" onclick="event.stopPropagation(); switchProductScene('next')" title="다음 가전 (▶)">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <!-- Clean Non-Obscuring HUD Info Box with Vertical Model Scrolling Controls -->
+            <div class="interactive-hud-box" id="productHudBox">
+              <div class="hud-label-box" onclick="event.stopPropagation(); scrollModel('next')">
+                <div class="model-name" id="pinModelName">🥛 아이콘 정수기 2 (슬림 화이트)</div>
+                <div class="price-tag" id="pinPriceTag">월 29,900원~ (제휴카드 시 4,900원~)</div>
+                
+                <!-- Vertical Model Navigator with Stepper & Up/Down Arrows -->
+                <div class="vertical-model-controller" onclick="event.stopPropagation()">
+                  <span class="model-step-indicator" id="modelStepText" onclick="event.stopPropagation(); scrollModel('next')" title="클릭 시 모델 교체">1 / 2 모델 🔄</span>
+                  <button type="button" class="vertical-nav-arrow-btn" onclick="event.stopPropagation(); scrollModel('prev')" title="이전 모델 (▲)">
+                    <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.8;"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                  </button>
+                  <button type="button" class="vertical-nav-arrow-btn" onclick="event.stopPropagation(); scrollModel('next')" title="다음 모델 (▼)">
+                    <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.8;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- B-Mode Floating Tap Hint -->
+            <div class="b-mode-tap-hint" id="bModeHint">
+              ✨ [B안 풀스크린] 화면 탭 시 하단 라인업 바 슬라이드업!
+            </div>
+
+            <!-- Bottom Lineup Bar (All 6 Coway Appliances) -->
+            <div class="bottom-lineup-bar" id="bottomLineupBar" onclick="event.stopPropagation()">
+              <div class="lineup-lead-btn">
+                제품 한눈에 보기
+                <svg viewBox="0 0 24 24" style="width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+              <div class="lineup-items-scroll">
+                <div class="lineup-card selected" id="tab-purifier" onclick="selectProductTab('purifier')">
+                  <img src="/manus-storage/product-water-purifier-real.png" alt="정수기" />
+                  <span>정수기</span>
+                </div>
+                <div class="lineup-card" id="tab-air" onclick="selectProductTab('air')">
+                  <img src="/manus-storage/product-air-purifier-real.png" alt="공기청정기" />
+                  <span>공기청정기</span>
+                </div>
+                <div class="lineup-card" id="tab-bidet" onclick="selectProductTab('bidet')">
+                  <img src="/manus-storage/product-bidet-real.png" alt="비데" />
+                  <span>비데</span>
+                </div>
+                <div class="lineup-card" id="tab-mattress" onclick="selectProductTab('mattress')">
+                  <img src="/manus-storage/product-mattress-real.png" alt="매트리스" />
+                  <span>매트리스</span>
+                </div>
+                <div class="lineup-card" id="tab-style" onclick="selectProductTab('style')">
+                  <img src="/manus-storage/product-style-care-real.png" alt="의류청정기" />
+                  <span>의류청정기</span>
+                </div>
+                <div class="lineup-card" id="tab-induction" onclick="selectProductTab('induction')">
+                  <img src="/manus-storage/product-induction-real.png" alt="인덕션" />
+                  <span>인덕션</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: [2안] 순수 3D 조감도 스마트 줌 & 팬 뷰어 (6 / 10) -->
+    <section class="slide" id="slide-6">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="compass" style="width: 14px; height: 14px;"></i> 05. [2안 상세 시연] PURE 3D ISOMETRIC SMART PAN & ZOOM</div>
+        <h2 class="slide-title">[2안] 순수 3D 조감도 스마트 줌 뷰어: [단일 3D 도면 + 부드러운 카메라 팬&줌]</h2>
+        <p class="slide-desc">실사 사진 교체 없이, <strong>동일한 3D 조감도 캔버스 1장 안에서 카메라가 해당 가전 위치로 부드럽게 줌인(Scale 2.1x) 및 팬 이동</strong>합니다.</p>
+      </div>
+      
+      <div class="grid-container split-layout">
+        <!-- Left: 2안 Specs & Controls -->
+        <div class="visual-card highlight" style="padding: 18px; justify-content: space-between;">
+          <div>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+              <span class="badge badge-emerald">🌟 [2안] 단일 3D 평면도 캔버스</span>
+              <span class="badge badge-blue">부드러운 팬&줌</span>
+            </div>
+            
+            <h3 class="card-title" style="font-size: 16px; margin-bottom: 8px;">
+              위에서 내려다보는 3D 조감도 뷰어
+            </h3>
+
+            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent-emerald); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #FFF; margin-bottom: 4px;">🎯 [2안] 핵심 작동 메커니즘</div>
+              <ul class="card-list" style="gap: 6px;">
+                <li><i data-lucide="map"></i> <strong>[단일 3D 캔버스]</strong> 사진 전환 없이 동일한 3D 조감도 맵 1장 위에서 카메라 비행</li>
+                <li><i data-lucide="crosshair"></i> <strong>[실물 제품 100% 정중앙]</strong> 가전 터치 시 <strong>실제 가전 기기가 화면 50% 50% 정중앙</strong>에 완벽 안착</li>
+                <li><i data-lucide="shield-check"></i> <strong>[여백 없는 풀뷰]</strong> 상하 잘림이나 빈 배경 없이 <strong>완벽한 3D 도면 꽉 찬 뷰</strong> 유지</li>
+                <li><i data-lucide="arrow-left-right"></i> <strong>[좌우 쾌속 이동]</strong> 화면 좌우 ◀/▶ 버튼으로 6대 가전을 1초 만에 3D 맵 위에서 글라이딩</li>
+              </ul>
+            </div>
+
+            <!-- Floor Plan Switcher for 2안 -->
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; margin-top: 8px;">
+              <div style="font-size: 11px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 6px;">
+                🏢 주거 도면 변경 (클릭 시 조감도 즉시 교체)
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="pill-btn" id="btnPlanStudio" onclick="setFloorPlan('studio')" style="flex:1; justify-content: center; padding: 4px 8px; font-size: 10.5px;">원룸 (35㎡)</button>
+                <button class="pill-btn" id="btnPlanTwo" onclick="setFloorPlan('tworoom')" style="flex:1; justify-content: center; padding: 4px 8px; font-size: 10.5px;">투룸 (59㎡)</button>
+                <button class="pill-btn active" id="btnPlan84a" onclick="setFloorPlan('84a')" style="flex:1; justify-content: center; padding: 4px 8px; font-size: 10.5px; border-color: var(--accent-cyan); color: #FFF;">84A (84㎡)</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 11px; color: #94A3B8; display: flex; align-items: center; gap: 4px;">
+            <i data-lucide="mouse-pointer-click" style="width: 12px; height: 12px; color: var(--accent-emerald);"></i>
+            오른쪽 3D 조감도 화면에서 <strong>좌우 ◀/▶ 버튼이나 하단 탭을 눌러보세요!</strong> 카메라가 가전 위치로 부드럽게 날아갑니다.
+          </div>
+        </div>
+
+        <!-- Right: Interactive 3D Floor Plan Stage (Slide 6 - 2안) -->
+        <div class="phone-mockup-container" id="floorPlanMockupStage">
+          <!-- 3D Isometric Dedicated Viewport & 16:9 Canvas Stage -->
+          <div class="floor-plan-viewport">
+            <div id="floorPlanCanvas">
+              <img id="floorPlanImg" src="/assets/plan_84a_padded.jpg" alt="3D 조감도 평면도" />
+              <!-- Pins attached permanently on 3D Canvas -->
+              <div id="floorMapPinsContainer" style="position: absolute; inset: 0; pointer-events: none;"></div>
+            </div>
+          </div>
+          
+          <!-- Generous Left/Right Touch Hitbox Zones on Phone Edges for 2안 -->
+          <div class="screen-edge-touch-zone left" onclick="event.stopPropagation(); switchPlan2Appliance('prev')" title="이전 가전 (◀)"></div>
+          <div class="screen-edge-touch-zone right" onclick="event.stopPropagation(); switchPlan2Appliance('next')" title="다음 가전 (▶)"></div>
+
+          <!-- UI Overlay -->
+          <div class="phone-overlay">
+            <!-- Clean Header Bar inside Phone -->
+            <div class="phone-header-chip">
+              <div class="room-title-chip">
+                <h4 id="planMapTitle">🏢 84A 패밀리 아파트 <span style="font-size: 10px; color: var(--accent-emerald); font-weight: normal;">(2안: 순수 3D 조감도)</span></h4>
+                <p id="planMapSub">좌우 이동 ◀ ▶ 또는 가전 탭 터치</p>
+              </div>
+              <button class="pill-btn" onclick="resetPlanZoom()" style="background: rgba(11, 15, 23, 0.9); font-size: 10.5px; padding: 5px 12px; border-color: var(--accent-cyan); color: #FFF; backdrop-filter: blur(10px);">
+                <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2;"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                전체보기
+              </button>
+            </div>
+
+            <!-- Left / Right Nav Arrows on Screen for 2안 Seamless Switching -->
+            <div class="side-nav-arrow left" onclick="event.stopPropagation(); switchPlan2Appliance('prev')" title="이전 가전 (◀)">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </div>
+            <div class="side-nav-arrow right" onclick="event.stopPropagation(); switchPlan2Appliance('next')" title="다음 가전 (▶)">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <!-- Dynamic Focused Room Card Box (Clean Floating HUD Top Right) -->
+            <div class="interactive-hud-box" id="planHudBox">
+              <div class="hud-label-box" style="border-color: var(--accent-emerald);">
+                <div class="model-name" id="planFocusName" style="color: #34D399;">🏢 3D 전체 조감도 한눈에 보기</div>
+                <div class="model-desc" id="planFocusDesc">하단 6대 가전 탭 또는 ◀ ▶ 화살표를 터치하세요.</div>
+                <div class="price-tag" id="planPriceRow" style="display: none;">월 예상 렌탈료: 29,900원~</div>
+              </div>
+            </div>
+
+            <!-- Bottom Lineup Bar for 2안 Navigation (ALL 6 APPLIANCES SUPPORTED) -->
+            <div class="bottom-lineup-bar" onclick="event.stopPropagation()">
+              <div class="lineup-lead-btn" style="background: var(--coway-blue);">
+                제품 포커스
+                <svg viewBox="0 0 24 24" style="width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+              </div>
+              <div class="lineup-items-scroll">
+                <div class="lineup-card" id="tab2-purifier" onclick="zoomToRoom('purifier')">
+                  <img src="/manus-storage/product-water-purifier-real.png" alt="정수기" />
+                  <span>정수기</span>
+                </div>
+                <div class="lineup-card" id="tab2-air" onclick="zoomToRoom('air')">
+                  <img src="/manus-storage/product-air-purifier-real.png" alt="공기청정기" />
+                  <span>공기청정기</span>
+                </div>
+                <div class="lineup-card" id="tab2-bidet" onclick="zoomToRoom('bidet')">
+                  <img src="/manus-storage/product-bidet-real.png" alt="비데" />
+                  <span>비데</span>
+                </div>
+                <div class="lineup-card" id="tab2-mattress" onclick="zoomToRoom('mattress')">
+                  <img src="/manus-storage/product-mattress-real.png" alt="매트리스" />
+                  <span>매트리스</span>
+                </div>
+                <div class="lineup-card" id="tab2-style" onclick="zoomToRoom('style')">
+                  <img src="/manus-storage/product-style-care-real.png" alt="의류청정기" />
+                  <span>의류청정기</span>
+                </div>
+                <div class="lineup-card" id="tab2-induction" onclick="zoomToRoom('induction')">
+                  <img src="/manus-storage/product-induction-real.png" alt="인덕션" />
+                  <span>인덕션</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: 비즈니스 전환 & PDF 견적서 플로우 (7 / 10) -->
+    <section class="slide" id="slide-7">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="file-check" style="width: 14px; height: 14px;"></i> 06. CONVERSION PIPELINE</div>
+        <h2 class="slide-title">3단계 비즈니스 전환 파이프라인: [견적 ➡️ PDF ➡️ 상담]</h2>
+        <p class="slide-desc">웹 결제가 아닌 B2C 렌탈 특성에 맞춘 고효율 리드 획득 및 해피콜 연동 구조입니다.</p>
+      </div>
+      
+      <div class="grid-container grid-3">
+        <!-- Step 1 -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/slide7_live_estimate.jpg" alt="실시간 견적 장바구니" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>실시간 장바구니 렌탈료 합산</span>
+              <span style="color: var(--accent-cyan);">STEP 1</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-blue">STEP 1</div>
+            <h3 class="card-title">실시간 렌탈 견적 계산</h3>
+            <p class="card-text">3D 방에서 가전을 바꿀 때마다 플로팅 칩에 합산 월 렌탈료와 결합 할인액이 실시간 계산.</p>
+            <ul class="card-list">
+              <li><i data-lucide="check"></i> 선택 가전 수량 및 합산 금액 표시</li>
+              <li><i data-lucide="check"></i> 결합 프로모션 자동 할인 반영</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="visual-card highlight">
+          <div class="card-hero-media">
+            <img src="/assets/slide7_pdf_quotation.jpg" alt="공식 PDF 견적서" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>코웨이 공식 맞춤 견적서.pdf</span>
+              <span style="color: #34D399;">STEP 2 (핵심)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-emerald">STEP 2</div>
+            <h3 class="card-title">📄 PDF 견적서 즉시 발급</h3>
+            <p class="card-text">고객이 선택한 주거 형태 + 가전 사진, 모델명, 할인액이 기재된 <strong>공식 견적서 1초 저장</strong>.</p>
+            <ul class="card-list">
+              <li><i data-lucide="check"></i> 가족/배우자 상의용 즉시 보관</li>
+              <li><i data-lucide="check"></i> 투명한 렌탈료 및 제휴 혜택 보장</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="visual-card">
+          <div class="card-hero-media">
+            <img src="/assets/slide7_crm_lead.jpg" alt="상담원 CRM 대시보드" loading="eager" decoding="async" />
+            <div class="card-hero-overlay-tag">
+              <span>상담원 전용 CRM 접수 화면</span>
+              <span style="color: #FBBF24;">STEP 3</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badge badge-amber">STEP 3</div>
+            <h3 class="card-title">🎯 관리자 CRM 실시간 연동</h3>
+            <p class="card-text">고객이 3초 상담 신청 시, 상담원 CRM에 <strong>선택 가전 목록이 즉시 전달</strong>되어 맞춤 해피콜.</p>
+            <ul class="card-list">
+              <li><i data-lucide="phone-call"></i> 불필요한 재질문 없는 정밀 상담</li>
+              <li><i data-lucide="trending-up"></i> 해피콜 계약 성사율 200% 달성</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: 관리자 비주얼 핀 에디터 (8 / 10) -->
+    <section class="slide" id="slide-8">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="settings" style="width: 14px; height: 14px;"></i> 07. ADMIN MANAGEMENT</div>
+        <h2 class="slide-title">노코드 관리자: 비주얼 핀 & 상하 슬롯 관리 시스템</h2>
+        <p class="slide-desc">조감도 위에서 마우스 클릭으로 핀을 만들고, 교체될 제품들을 드래그 앤 드롭으로 손쉽게 배치합니다.</p>
+      </div>
+      
+      <div class="grid-container split-layout">
+        <!-- Left Specs -->
+        <div class="visual-card highlight" style="padding: 24px; justify-content: space-between;">
+          <div>
+            <div class="badge badge-blue">Visual Pin & Slot Designer</div>
+            <h3 class="card-title" style="font-size: 18px; margin-bottom: 12px;">비주얼 핀 매핑 & 슬롯 순서 관리</h3>
+            <ul class="card-list" style="gap: 12px;">
+              <li><i data-lucide="map-pin"></i> <strong>마우스 클릭으로 핀 생성</strong>: 조감도 화면을 보며 원하는 가구 위치에 즉시 핀 배치 (좌표 자동 계산)</li>
+              <li><i data-lucide="list-ordered"></i> <strong>상하 교체 슬롯 드래그 정렬</strong>: 1번 아이콘 정수기 ➡️ 2번 얼음정수기 ➡️ 3번 노블 정수기를 마우스로 끌어서 순서 지정</li>
+              <li><i data-lucide="zap"></i> <strong>실시간 고객단 반영</strong>: 관리자가 저장하는 즉시 고객 화면 상하 스와이프 슬롯에 실시간 연동</li>
+            </ul>
+          </div>
+
+          <div style="background: rgba(0, 120, 255, 0.12); border: 1px solid var(--accent-cyan); border-radius: 12px; padding: 14px 18px;">
+            <div style="font-size: 13.5px; font-weight: 800; color: #FFF;">🖱️ 직관적인 노코드 운영</div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">
+              복잡한 수치 입력 없이, 마우스 클릭과 드래그 앤 드롭으로 10초 만에 가전 슬롯 세팅이 완료됩니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Real Generated Image -->
+        <div style="border-radius: 18px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 15px 35px rgba(0,0,0,0.4); background: #000; position: relative;">
+          <img src="/assets/slide_admin.jpg" alt="Admin Pin & Slot Editor UI Mockup" style="width: 100%; height: 100%; object-fit: cover;" loading="eager" decoding="async" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: 전사 인프라 & 장애 격리 (9 / 10) -->
+    <section class="slide" id="slide-9">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="shield" style="width: 14px; height: 14px;"></i> 08. INFRASTRUCTURE & RELIABILITY</div>
+        <h2 class="slide-title">하이브리드 인프라 아키텍처 & 장애 격리 설계</h2>
+        <p class="slide-desc">트래픽 비용 절감과 도메인별 독립 안전장치로 365일 무중단 서비스를 유지합니다.</p>
+      </div>
+      
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>인프라 계층</th>
+            <th>담당 역할</th>
+            <th>핵심 기술 및 비용</th>
+            <th>장애 격리 (안전장치)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 800; color: #FFF;">☁️ Cloudflare Pages</td>
+            <td>전사 웹앱 배포 & 호스팅</td>
+            <td><strong>트래픽 요금 $0</strong> / 전 세계 초고속 에지 CDN</td>
+            <td>DDoS 철통 방어 & 무중단 배포</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 800; color: #FFF;">📸 Cloudflare R2</td>
+            <td>3D 룸 사진, 가전 이미지, 도면</td>
+            <td><strong>다운로드 전송료 0원</strong> / S3 호환 스토리지</td>
+            <td>이미지 서버 지연 시에도 상담 접수 100% 정상 작동</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 800; color: #FFF;">🔥 Google Firebase</td>
+            <td>실시간 모바일 UI & PWA</td>
+            <td><strong>0.1초 실시간 구독 (`onSnapshot`)</strong></td>
+            <td>네트워크 단절 시 로컬 캐시 자동 작동</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 800; color: #FFF;">⚡ Supabase Postgres</td>
+            <td>관리자 통계 & 상담원 CRM</td>
+            <td><strong>SQL 결산 최적화 + `pgvector` AI RAG</strong></td>
+            <td>자동 재시도 큐(Retry Queue)로 리드 누락 방지</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Slide 10: 개발 마일스톤 및 기대효과 (10 / 10) -->
+    <section class="slide" id="slide-10">
+      <div class="slide-header">
+        <div class="slide-eyebrow"><i data-lucide="flag" style="width: 14px; height: 14px;"></i> 09. ROADMAP & SUMMARY</div>
+        <h2 class="slide-title">단계별 구축 마일스톤 & 도입 기대효과</h2>
+        <p class="slide-desc">체계적인 4단계 스프린트를 통해 검증된 3D 쇼룸을 신속하게 오픈합니다.</p>
+      </div>
+      
+      <div class="grid-container grid-2">
+        <div class="visual-card" style="padding: 24px;">
+          <div>
+            <div class="badge badge-blue">개발 로드맵 (4 Phase)</div>
+            <h3 class="card-title" style="font-size: 18px; margin-bottom: 12px;">단계별 릴리즈 계획</h3>
+          </div>
+          <ul class="card-list" style="gap: 12px;">
+            <li><i data-lucide="check-circle"></i> <strong>Phase 1</strong>: 3종 3D 조감도 로더 및 모바일 스와이프 엔진 구축 (1안/2안 프로토타입)</li>
+            <li><i data-lucide="check-circle"></i> <strong>Phase 2</strong>: 배경 고정 + 가전 세로 슬롯 교체 애니메이션 & 하단 라인업 바 연동</li>
+            <li><i data-lucide="check-circle"></i> <strong>Phase 3</strong>: PDF 견적서 원클릭 다운로드 & 3초 상담 신청 CRM 연동</li>
+            <li><i data-lucide="check-circle"></i> <strong>Phase 4</strong>: 관리자 비주얼 핀 에디터 구축 & Cloudflare Pages 최종 배포</li>
+          </ul>
+        </div>
+
+        <div class="visual-card highlight" style="padding: 24px;">
+          <div>
+            <div class="badge badge-emerald">도입 기대효과</div>
+            <h3 class="card-title" style="font-size: 18px; margin-bottom: 12px;">정량적 비즈니스 임팩트</h3>
+          </div>
+          <ul class="card-list" style="gap: 12px;">
+            <li><i data-lucide="trending-up"></i> <strong>상담 전환율 극대화</strong>: 텍스트 몰 대비 3D 공간 체감으로 체류 시간 3배 증가</li>
+            <li><i data-lucide="award"></i> <strong>해피콜 계약 성공률 2배</strong>: 고객 맞춤 가전 리스트 기반 정밀 상담</li>
+            <li><i data-lucide="dollar-sign"></i> <strong>인프라 비용 0원화</strong>: Cloudflare + Supabase 무료 티어 극대화</li>
+            <li><i data-lucide="shield-check"></i> <strong>모바일/PC 완벽 호환</strong>: 견고한 반응형 사용자 경험 제공</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar with Direct Inline SVG Arrows (Fail-Safe) -->
+  <footer>
+    <div class="slide-counter">
+      <span id="currentSlideNum">1</span> / <span id="totalSlideNum">10</span>
+    </div>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()" title="이전 슬라이드 (◀)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button class="nav-btn" id="nextBtn" onclick="nextSlide()" title="다음 슬라이드 (▶)">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // Initialize Lucide Icons safely
+    if (window.lucide && window.lucide.createIcons) {
+      window.lucide.createIcons();
+    }
+
+    // High-Speed Asset Preloader
+    const preloadImageUrls = [
+      '/assets/scene_kitchen.jpg',
+      '/assets/scene_kitchen_ice.jpg',
+      '/assets/scene_living.jpg',
+      '/assets/scene_living_round.jpg',
+      '/assets/scene_bidet.jpg',
+      '/assets/scene_bidet_noble.jpg',
+      '/assets/scene_mattress.jpg',
+      '/assets/scene_mattress_prime.jpg',
+      '/assets/scene_style.jpg',
+      '/assets/scene_style_white.jpg',
+      '/assets/scene_induction.jpg',
+      '/assets/scene_induction_white.jpg',
+      '/assets/plan_studio_padded.jpg',
+      '/assets/plan_tworoom_padded.jpg',
+      '/assets/plan_84a_padded.jpg',
+      '/assets/plan_84a.jpg',
+      '/assets/slide2_flat_list.jpg',
+      '/assets/slide2_3d_focus.jpg',
+      '/assets/slide2_happy_conversion.jpg',
+      '/assets/slide4_hybrid_zoom.jpg',
+      '/assets/slide4_smart_pan.jpg',
+      '/assets/slide7_live_estimate.jpg',
+      '/assets/slide7_pdf_quotation.jpg',
+      '/assets/slide7_crm_lead.jpg',
+      '/assets/slide_admin.jpg'
+    ];
+
+    const imageCache = [];
+    preloadImageUrls.forEach(url => {
+      const img = new Image();
+      img.src = url;
+      imageCache.push(img);
+    });
+
+    // Slide Management
+    let currentSlide = 1;
+    const totalSlides = 10;
+    const slides = document.querySelectorAll(".slide");
+    const progressBar = document.getElementById("progressBar");
+    const currentSlideNum = document.getElementById("currentSlideNum");
+    const totalSlideNum = document.getElementById("totalSlideNum");
+
+    if (totalSlideNum) totalSlideNum.textContent = totalSlides;
+
+    function updateSlide() {
+      slides.forEach((s, idx) => {
+        if (idx + 1 === currentSlide) {
+          s.classList.add("active");
+        } else {
+          s.classList.remove("active");
+        }
+      });
+
+      // Update counter and progress bar
+      if (currentSlideNum) currentSlideNum.textContent = currentSlide;
+      if (progressBar) {
+        const progressPercent = (currentSlide / totalSlides) * 100;
+        progressBar.style.width = progressPercent + "%";
+      }
+
+      // Re-run lucide icons if needed
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    // Keyboard Navigation
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        prevSlide();
+      } else if (e.key === "Home") {
+        currentSlide = 1;
+        updateSlide();
+      } else if (e.key === "End") {
+        currentSlide = totalSlides;
+        updateSlide();
+      }
+    });
+
+    // Touch Swipe for Mobile Navigation
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let touchStartY = 0;
+    let touchEndY = 0;
+
+    window.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    });
+
+    window.addEventListener("touchend", (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
+      handleSwipe();
+    });
+
+    function handleSwipe() {
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
+
+      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 60) {
+        if (diffX < 0) nextSlide();
+        else prevSlide();
+      }
+    }
+
+    // Fullscreen Toggle
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // ==========================================
+    // Slide 5: [1안] 하이브리드 실사 씬 인터랙션 엔진
+    // ==========================================
+    const applianceKeys = ['purifier', 'air', 'bidet', 'mattress', 'style', 'induction'];
+    let currentApplianceIndex = 0;
+    let currentModelIndex = 0;
+    let currentUIMode = 'A'; // 'A' or 'B'
+    let isSlide1OverviewMode = false;
+    let isBModeSheetOpen = false;
+
+    const scenesData = {
+      purifier: {
+        title: '🥛 주방 쇼룸',
+        sub: '좌우 이동: 가전 이동 (1 / 6)',
+        models: [
+          { 
+            name: '🥛 아이콘 정수기 2 (슬림 화이트)', 
+            price: '월 29,900원~ (제휴카드 시 4,900원~)', 
+            bg: '/assets/scene_kitchen.jpg' 
+          },
+          { 
+            name: '🧊 아이콘 얼음정수기 (아이스 큐브)', 
+            price: '월 39,900원~ (제휴카드 시 14,900원~)', 
+            bg: '/assets/scene_kitchen_ice.jpg' 
+          }
+        ]
+      },
+      air: {
+        title: '🍃 거실 쇼룸',
+        sub: '좌우 이동: 가전 이동 (2 / 6)',
+        models: [
+          { 
+            name: '🍃 노블 공기청정기 타워 (아키텍처)', 
+            price: '월 33,900원~ (제휴카드 시 8,900원~)', 
+            bg: '/assets/scene_living.jpg' 
+          },
+          { 
+            name: '🌪️ 싱글파워 라운드 공기청정기', 
+            price: '월 19,900원~ (제휴카드 시 0원~)', 
+            bg: '/assets/scene_living_round.jpg' 
+          }
+        ]
+      },
+      bidet: {
+        title: '🚿 욕실 쇼룸',
+        sub: '좌우 이동: 가전 이동 (3 / 6)',
+        models: [
+          { 
+            name: '🚿 룰루 더블이지 전동비데 (슬림)', 
+            price: '월 21,900원~ (제휴카드 시 0원~)', 
+            bg: '/assets/scene_bidet.jpg' 
+          },
+          { 
+            name: '💎 노블 터치 방수비데 (샴페인 골드)', 
+            price: '월 28,900원~ (제휴카드 시 3,900원~)', 
+            bg: '/assets/scene_bidet_noble.jpg' 
+          }
+        ]
+      },
+      mattress: {
+        title: '🛏️ 침실 쇼룸',
+        sub: '좌우 이동: 가전 이동 (4 / 6)',
+        models: [
+          { 
+            name: '🛏️ 스마트 모션 하이브리드 매트리스 (Q)', 
+            price: '월 49,900원~ (제휴카드 시 24,900원~)', 
+            bg: '/assets/scene_mattress.jpg' 
+          },
+          { 
+            name: '☁️ BEREX 시그니처 롤링 탑퍼 매트리스', 
+            price: '월 54,900원~ (제휴카드 시 29,900원~)', 
+            bg: '/assets/scene_mattress_prime.jpg' 
+          }
+        ]
+      },
+      style: {
+        title: '👔 드레스룸 쇼룸',
+        sub: '좌우 이동: 가전 이동 (5 / 6)',
+        models: [
+          { 
+            name: '👔 코웨이 스타일케어 의류청정기 (블랙 미러)', 
+            price: '월 44,900원~ (제휴카드 시 19,900원~)', 
+            bg: '/assets/scene_style.jpg' 
+          },
+          { 
+            name: '👗 코웨이 스타일케어 의류청정기 (퓨어 화이트)', 
+            price: '월 41,900원~ (제휴카드 시 16,900원~)', 
+            bg: '/assets/scene_style_white.jpg' 
+          }
+        ]
+      },
+      induction: {
+        title: '🍳 주방 아일랜드 쇼룸',
+        sub: '좌우 이동: 가전 이동 (6 / 6)',
+        models: [
+          { 
+            name: '🍳 파워블럭 3구 인덕션 (블랙 글라스)', 
+            price: '월 29,900원~ (제휴카드 시 4,900원~)', 
+            bg: '/assets/scene_induction.jpg' 
+          },
+          { 
+            name: '🌟 노블 올인원 3구 인덕션 (세라믹 화이트)', 
+            price: '월 31,900원~ (제휴카드 시 6,900원~)', 
+            bg: '/assets/scene_induction_white.jpg' 
+          }
+        ]
+      }
+    };
+
+    function toggleSlide1Overview() {
+      isSlide1OverviewMode = !isSlide1OverviewMode;
+      const planLayer = document.getElementById('slide1FloorPlanLayer');
+      const hudBox = document.getElementById('productHudBox');
+      const navLeft = document.getElementById('slide1NavLeft');
+      const navRight = document.getElementById('slide1NavRight');
+      const btnText = document.getElementById('btnSlide1ToggleText');
+      const titleElem = document.getElementById('currentSceneTitle');
+      const subElem = document.getElementById('currentSceneSub');
+
+      if (isSlide1OverviewMode) {
+        if (planLayer) planLayer.style.display = 'block';
+        if (hudBox) hudBox.style.display = 'none';
+        if (navLeft) navLeft.style.display = 'none';
+        if (navRight) navRight.style.display = 'none';
+        if (btnText) btnText.textContent = '눈높이 실사 복귀';
+        if (titleElem) titleElem.innerHTML = '🏢 3D 전체 도면 <span style="font-size: 10px; color: var(--accent-cyan); font-weight: normal;">(1안: 전체 조망)</span>';
+        if (subElem) subElem.textContent = '도면 위 핀 또는 하단 가전 탭 터치 시 실사 씬으로 줌인';
+        renderSlide1Pins();
+      } else {
+        if (planLayer) planLayer.style.display = 'none';
+        if (hudBox) hudBox.style.display = 'flex';
+        if (navLeft) navLeft.style.display = 'flex';
+        if (navRight) navRight.style.display = 'flex';
+        if (btnText) btnText.textContent = '3D 전체도면';
+        updateShowroomUI();
+      }
+    }
+
+    function renderSlide1Pins() {
+      const container = document.getElementById('slide1PinsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const pins = {
+        purifier: { x: 74, y: 38, label: '정수기' },
+        air: { x: 57, y: 68.5, label: '공기청정기' },
+        bidet: { x: 28, y: 32.9, label: '비데' },
+        mattress: { x: 19.5, y: 53.5, label: '매트리스' },
+        style: { x: 33, y: 40, label: '의류청정기' },
+        induction: { x: 65, y: 27, label: '인덕션' }
+      };
+
+      Object.keys(pins).forEach(key => {
+        const item = pins[key];
+        const pinDiv = document.createElement('div');
+        pinDiv.className = 'map-pin-badge';
+        pinDiv.style.top = item.y + '%';
+        pinDiv.style.left = item.x + '%';
+        pinDiv.innerHTML = '<svg viewBox="0 0 24 24" style="width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.5;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ' + item.label;
+        pinDiv.onclick = function(e) {
+          e.stopPropagation();
+          selectProductTab(key);
+        };
+        container.appendChild(pinDiv);
+      });
+    }
+
+    function setUIMode(mode) {
+      currentUIMode = mode;
+      const btnA = document.getElementById('btnModeA');
+      const btnB = document.getElementById('btnModeB');
+      const descTitle = document.getElementById('modeDescTitle');
+      const descText = document.getElementById('modeDescText');
+      const bottomBar = document.getElementById('bottomLineupBar');
+      const bHint = document.getElementById('bModeHint');
+
+      if (mode === 'A') {
+        if (btnA) btnA.classList.add('active');
+        if (btnB) btnB.classList.remove('active');
+        if (descTitle) descTitle.innerHTML = '📌 [A안] 하단 제품 라인업 바 상시 노출형 (추천)';
+        if (descText) descText.innerHTML = '하단 <strong>[제품 한눈에 보기 >] 바</strong>에서 6대 가전을 누르면 해당 공간으로 즉시 이동하며, 마우스 휠이나 ▲/▼ 버튼으로 모델을 스크롤 교체합니다.';
+        if (bottomBar) bottomBar.classList.remove('hidden-b-mode');
+        if (bHint) bHint.classList.remove('show');
+      } else {
+        if (btnB) btnB.classList.add('active');
+        if (btnA) btnA.classList.remove('active');
+        if (descTitle) descTitle.innerHTML = '✨ [B안] 풀스크린 100% 몰입형 (탭 시 노출)';
+        if (descText) descText.innerHTML = '평소에는 <strong>하단 바가 숨겨져 100% 방과 가전 비주얼에만 몰입</strong>하며, 오른쪽 화면을 탭하면 하단 라인업 바가 위로 슬라이드업됩니다.';
+        if (bottomBar) bottomBar.classList.add('hidden-b-mode');
+        if (bHint) bHint.classList.add('show');
+        isBModeSheetOpen = false;
+      }
+    }
+
+    function handlePhoneScreenTap() {
+      if (currentUIMode === 'B') {
+        const bottomBar = document.getElementById('bottomLineupBar');
+        const bHint = document.getElementById('bModeHint');
+        isBModeSheetOpen = !isBModeSheetOpen;
+        if (isBModeSheetOpen) {
+          if (bottomBar) bottomBar.classList.remove('hidden-b-mode');
+          if (bHint) bHint.classList.remove('show');
+        } else {
+          if (bottomBar) bottomBar.classList.add('hidden-b-mode');
+          if (bHint) bHint.classList.add('show');
+        }
+      }
+    }
+
+    function updateShowroomUI() {
+      const currentKey = applianceKeys[currentApplianceIndex];
+      const scene = scenesData[currentKey];
+      const totalModels = scene.models.length;
+      const safeModelIdx = ((currentModelIndex % totalModels) + totalModels) % totalModels;
+      const model = scene.models[safeModelIdx];
+
+      const bgElem = document.getElementById('showroomSceneBg');
+      if (bgElem) bgElem.style.backgroundImage = "url('" + model.bg + "')";
+
+      const titleElem = document.getElementById('currentSceneTitle');
+      if (titleElem) titleElem.innerHTML = scene.title + ' <span style="font-size: 10px; color: var(--accent-cyan); font-weight: normal;">(1안: 눈높이 실사)</span>';
+
+      const subElem = document.getElementById('currentSceneSub');
+      if (subElem) subElem.textContent = scene.sub;
+      
+      const nameElem = document.getElementById('pinModelName');
+      if (nameElem) nameElem.textContent = model.name;
+
+      const priceElem = document.getElementById('pinPriceTag');
+      if (priceElem) priceElem.textContent = model.price;
+
+      const stepElem = document.getElementById('modelStepText');
+      if (stepElem) stepElem.textContent = (safeModelIdx + 1) + ' / ' + totalModels + ' 모델 🔄';
+      
+      // Clean, unconflicted HUD box alignment (Always top right with guaranteed high z-index)
+      const hudBox = document.getElementById('productHudBox');
+      if (hudBox) {
+        hudBox.style.top = '56px';
+        hudBox.style.right = '14px';
+        hudBox.style.left = 'auto';
+        hudBox.style.alignItems = 'flex-end';
+        const innerLabel = hudBox.querySelector('.hud-label-box');
+        if (innerLabel) innerLabel.style.textAlign = 'right';
+      }
+
+      document.querySelectorAll('#slide-5 .lineup-card').forEach(c => {
+        c.classList.remove('selected');
+        const span = c.querySelector('span');
+        if (span) {
+          span.style.color = '#1E293B';
+          span.style.fontWeight = '700';
+        }
+      });
+      const activeTab = document.getElementById('tab-' + currentKey);
+      if (activeTab) {
+        activeTab.classList.add('selected');
+        const activeSpan = activeTab.querySelector('span');
+        if (activeSpan) {
+          activeSpan.style.color = 'var(--coway-blue)';
+          activeSpan.style.fontWeight = '800';
+        }
+      }
+    }
+
+    function selectProductTab(key) {
+      const idx = applianceKeys.indexOf(key);
+      if (idx !== -1) {
+        currentApplianceIndex = idx;
+        currentModelIndex = 0;
+        if (isSlide1OverviewMode) {
+          toggleSlide1Overview();
+        } else {
+          updateShowroomUI();
+        }
+      }
+    }
+
+    function switchProductScene(dir) {
+      if (dir === 'next') {
+        currentApplianceIndex = (currentApplianceIndex + 1) % applianceKeys.length;
+      } else if (dir === 'prev') {
+        currentApplianceIndex = (currentApplianceIndex - 1 + applianceKeys.length) % applianceKeys.length;
+      }
+      currentModelIndex = 0;
+      if (isSlide1OverviewMode) {
+        toggleSlide1Overview();
+      } else {
+        updateShowroomUI();
+      }
+    }
+
+    function scrollModel(dir) {
+      if (dir === 'next') {
+        currentModelIndex++;
+      } else if (dir === 'prev') {
+        currentModelIndex--;
+      }
+      updateShowroomUI();
+    }
+
+    // Attach Fast Wheel Listener to Phone Mockup Stage
+    const phoneStage = document.getElementById('phoneMockupStage');
+    if (phoneStage) {
+      phoneStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.deltaY > 0) {
+          scrollModel('next');
+        } else if (e.deltaY < 0) {
+          scrollModel('prev');
+        }
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // Slide 6: [2안] 순수 3D 조감도 스마트 줌 & 팬 엔진 (단일 3D 평면도 캔버스 팬&줌)
+    // =========================================================================
+    let currentPlanKey = '84a';
+    let currentPlan2ApplianceIndex = 0;
+    const plan2ApplianceKeys = ['purifier', 'air', 'bidet', 'mattress', 'style', 'induction'];
+
+    const planData = {
+      studio: {
+        img: '/assets/plan_studio_padded.jpg',
+        title: '🏠 원룸 맞춤 조감도 (35㎡)',
+        appliances: {
+          purifier: { x: 50.2, y: 32.7, label: '정수기', name: '🥛 주방 슬림 정수기', desc: '대리석 카운터탑 위 슬림 정수기 실물 위치', price: '월 29,900원~ (제휴카드 4,900원~)' },
+          air: { x: 62.5, y: 43.8, label: '공기청정기', name: '🍃 침실 원통형 청정기', desc: '거실 소파 앞 노블 타워 공청기 실물 위치', price: '월 19,900원~ (제휴카드 0원~)' },
+          bidet: { x: 28.5, y: 56.2, label: '비데', name: '🚿 욕실 비데', desc: '룰루 전동 비데 실물 위치', price: '월 21,900원~ (제휴카드 0원~)' },
+          mattress: { x: 66.5, y: 53.5, label: '매트리스', name: '🛏️ 중앙 침실 매트리스', desc: '코웨이 스마트 모션 매트리스 실물 위치', price: '월 49,900원~ (제휴카드 24,900원~)' },
+          style: { x: 46.9, y: 60.8, label: '의류청정기', name: '👔 행거 앞 의류청정기', desc: '코웨이 스타일케어 실물 위치', price: '월 41,900원~ (제휴카드 16,900원~)' },
+          induction: { x: 52.9, y: 33.7, label: '인덕션', name: '🍳 주방 쿡탑 인덕션', desc: '빌트인 3구 인덕션 실물 위치', price: '월 25,900원~ (제휴카드 0원~)' }
+        }
+      },
+      tworoom: {
+        img: '/assets/plan_tworoom_padded.jpg',
+        title: '🏡 투룸 맞춤 조감도 (59㎡)',
+        appliances: {
+          purifier: { x: 52.3, y: 34.6, label: '정수기', name: '🥛 주방 정수기', desc: '대리석 아일랜드 위 슬림 정수기 실물 위치', price: '월 29,900원~ (제휴카드 4,900원~)' },
+          air: { x: 76.0, y: 45.4, label: '공기청정기', name: '🍃 거실 공기청정기 타워', desc: '거실 소파 앞 노블 타워 공청기 실물 위치', price: '월 33,900원~ (제휴카드 8,900원~)' },
+          bidet: { x: 37.7, y: 41.5, label: '비데', name: '🚿 독립 욕실 비데', desc: '룰루 비데 실물 위치', price: '월 21,900원~ (제휴카드 0원~)' },
+          mattress: { x: 35.4, y: 59.2, label: '매트리스', name: '🛏️ 안방 매트리스', desc: '독립 침실 스마트 모션 매트리스 실물 위치', price: '월 49,900원~ (제휴카드 24,900원~)' },
+          style: { x: 29.2, y: 41.5, label: '의류청정기', name: '👔 드레스룸 의류청정기', desc: '드레스룸 의류청정기 실물 위치', price: '월 44,900원~ (제휴카드 19,900원~)' },
+          induction: { x: 55.4, y: 34.2, label: '인덕션', name: '🍳 주방 쿡탑 인덕션', desc: '아일랜드 3구 인덕션 실물 위치', price: '월 29,900원~ (제휴카드 4,900원~)' }
+        }
+      },
+      '84a': {
+        img: '/assets/plan_84a_padded.jpg',
+        title: '🏢 84A 패밀리 아파트 (84㎡)',
+        appliances: {
+          purifier: { x: 71.5, y: 52.3, label: '정수기', name: '🥛 주방 아일랜드 아이콘 정수기 2', desc: '대리석 아일랜드 위 슬림 정수기 실물 위치', price: '월 29,900원~ (제휴카드 4,900원~)' },
+          air: { x: 55.4, y: 64.2, label: '공기청정기', name: '🍃 거실 노블 공기청정기 타워', desc: '거실 소파 앞 타워 공청기 & 안마의자 실물 위치', price: '월 33,900원~ (제휴카드 8,900원~)' },
+          bidet: { x: 33.1, y: 36.8, label: '비데', name: '🚿 가족욕실 룰루 더블이지 비데', desc: '마스터 욕실 양변기 위 방수 비데 실물 위치', price: '월 21,900원~ (제휴카드 0원~)' },
+          mattress: { x: 26.5, y: 52.7, label: '매트리스', name: '🛏️ 안방 BEREX 스마트 모션베드', desc: '안방 킹사이즈 프리미엄 매트리스 실물 위치', price: '월 49,900원~ (제휴카드 24,900원~)' },
+          style: { x: 36.9, y: 42.3, label: '의류청정기', name: '👔 안방 드레스룸 스타일케어', desc: '드레스룸 워크인 클로젯 실물 위치', price: '월 44,900원~ (제휴카드 19,900원~)' },
+          induction: { x: 61.5, y: 32.3, label: '인덕션', name: '🍳 주방 파워블럭 3구 인덕션', desc: '주방 카운터탑 3구 인덕션 실물 위치', price: '월 29,900원~ (제휴카드 4,900원~)' }
+        }
+      }
+    };
+
+    function renderFloorMapPins() {
+      const container = document.getElementById('floorMapPinsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const currentPlan = planData[currentPlanKey];
+      Object.keys(currentPlan.appliances).forEach(key => {
+        const item = currentPlan.appliances[key];
+        const pinDiv = document.createElement('div');
+        pinDiv.className = 'map-pin-badge';
+        pinDiv.id = 'pin-' + key;
+        pinDiv.style.top = item.y + '%';
+        pinDiv.style.left = item.x + '%';
+        pinDiv.style.pointerEvents = 'auto';
+        pinDiv.innerHTML = '<svg viewBox="0 0 24 24" style="width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.5;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ' + item.label;
+        pinDiv.onclick = function(e) {
+          e.stopPropagation();
+          zoomToRoom(key);
+        };
+        container.appendChild(pinDiv);
+      });
+    }
+
+    function setFloorPlan(key) {
+      currentPlanKey = key;
+      const bStudio = document.getElementById('btnPlanStudio');
+      const bTwo = document.getElementById('btnPlanTwo');
+      const b84 = document.getElementById('btnPlan84a');
+
+      if (bStudio) { bStudio.classList.remove('active'); bStudio.style.borderColor = 'var(--border-color)'; }
+      if (bTwo) { bTwo.classList.remove('active'); bTwo.style.borderColor = 'var(--border-color)'; }
+      if (b84) { b84.classList.remove('active'); b84.style.borderColor = 'var(--border-color)'; }
+
+      const titleElem = document.getElementById('planMapTitle');
+      const cur = planData[key];
+
+      if (key === 'studio') {
+        if (bStudio) { bStudio.classList.add('active'); bStudio.style.borderColor = 'var(--accent-cyan)'; }
+      } else if (key === 'tworoom') {
+        if (bTwo) { bTwo.classList.add('active'); bTwo.style.borderColor = 'var(--accent-cyan)'; }
+      } else {
+        if (b84) { b84.classList.add('active'); b84.style.borderColor = 'var(--accent-cyan)'; }
+      }
+
+      if (titleElem) titleElem.innerHTML = cur.title + ' <span style="font-size: 10px; color: var(--accent-emerald); font-weight: normal;">(2안: 순수 3D 조감도)</span>';
+
+      const mapImg = document.getElementById('floorPlanImg');
+      if (mapImg) mapImg.src = cur.img;
+      
+      renderFloorMapPins();
+      resetPlanZoom();
+    }
+
+    function resetPlanZoom() {
+      const canvas = document.getElementById('floorPlanCanvas');
+      if (canvas) {
+        canvas.style.transformOrigin = 'center center';
+        canvas.style.transform = 'translate(0px, 0px) scale(1)';
+      }
+      
+      const nameElem = document.getElementById('planFocusName');
+      if (nameElem) nameElem.textContent = '🏢 3D 전체 조감도 한눈에 보기';
+
+      const descElem = document.getElementById('planFocusDesc');
+      if (descElem) descElem.textContent = '하단 6대 가전 탭 또는 ◀ ▶ 화살표를 터치하세요.';
+
+      const priceElem = document.getElementById('planPriceRow');
+      if (priceElem) priceElem.style.display = 'none';
+      
+      // Reveal ALL pins in overview mode
+      document.querySelectorAll('#floorMapPinsContainer .map-pin-badge').forEach(p => {
+        p.classList.remove('active');
+        p.classList.remove('hidden-unfocused');
+      });
+
+      document.querySelectorAll('#floorPlanMockupStage .lineup-card').forEach(c => c.classList.remove('selected'));
+    }
+
+    function zoomToRoom(key) {
+      const curPlan = planData[currentPlanKey];
+      const item = curPlan.appliances[key];
+      if (!item) return;
+
+      const idx = plan2ApplianceKeys.indexOf(key);
+      if (idx !== -1) currentPlan2ApplianceIndex = idx;
+
+      const viewport = document.querySelector('.floor-plan-viewport');
+      const canvas = document.getElementById('floorPlanCanvas');
+      if (viewport && canvas) {
+        const vWidth = viewport.clientWidth;
+        const vHeight = viewport.clientHeight;
+        const cWidth = canvas.clientWidth;
+        const cHeight = canvas.clientHeight;
+
+        const scale = 2.1; // Smooth comfortable 3D zoom scale
+
+        // Target coordinates in canvas pixels:
+        const targetX = (item.x / 100.0) * cWidth;
+        const targetY = (item.y / 100.0) * cHeight;
+
+        // Guaranteed exact centering: moves (targetX, targetY) to (vWidth/2, vHeight/2)
+        const tx = (vWidth / 2.0) - (targetX * scale);
+        const ty = (vHeight / 2.0) - (targetY * scale);
+
+        canvas.style.transformOrigin = '0 0';
+        canvas.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + scale + ')';
+      }
+
+      const nameElem = document.getElementById('planFocusName');
+      if (nameElem) nameElem.textContent = item.name;
+
+      const descElem = document.getElementById('planFocusDesc');
+      if (descElem) descElem.textContent = item.desc;
+
+      const priceElem = document.getElementById('planPriceRow');
+      if (priceElem) {
+        priceElem.textContent = '월 예상 렌탈료: ' + item.price;
+        priceElem.style.display = 'block';
+      }
+
+      // Hide all other pins and show ONLY the active focused pin for maximum focus
+      document.querySelectorAll('#floorMapPinsContainer .map-pin-badge').forEach(p => {
+        if (p.id === 'pin-' + key) {
+          p.classList.add('active');
+          p.classList.remove('hidden-unfocused');
+        } else {
+          p.classList.remove('active');
+          p.classList.add('hidden-unfocused'); // Hide others!
+        }
+      });
+
+      document.querySelectorAll('#floorPlanMockupStage .lineup-card').forEach(c => c.classList.remove('selected'));
+      const activeTab = document.getElementById('tab2-' + key);
+      if (activeTab) activeTab.classList.add('selected');
+    }
+
+    function switchPlan2Appliance(dir) {
+      if (dir === 'next') {
+        currentPlan2ApplianceIndex = (currentPlan2ApplianceIndex + 1) % plan2ApplianceKeys.length;
+      } else if (dir === 'prev') {
+        currentPlan2ApplianceIndex = (currentPlan2ApplianceIndex - 1 + plan2ApplianceKeys.length) % plan2ApplianceKeys.length;
+      }
+      const targetKey = plan2ApplianceKeys[currentPlan2ApplianceIndex];
+      zoomToRoom(targetKey);
+    }
+
+    // Initialize Floor Map Pins on load
+    window.addEventListener('load', () => {
+      renderFloorMapPins();
+      updateShowroomUI();
+    });
+    renderFloorMapPins();
+    updateShowroomUI();
+  </script>
+</body>
+</html>
