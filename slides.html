@@ -1202,7 +1202,7 @@
               <div style="background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent-amber); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                   <span style="font-weight: 800; color: #FFF; font-size: 12.5px;">▲ 상하 제품 교체 ▼</span>
-                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">HUD 카드의 ▲/▼ 버튼, <strong>[1/2 모델] 탭</strong> 또는 마우스 휠로 실시간 교체</div>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">HUD 카드의 ▲/▼ 버튼, <strong>[1/2 모델 🔄] 탭</strong> 또는 마우스 휠로 실시간 교체</div>
                 </div>
                 <span class="badge badge-amber">제품 교체</span>
               </div>
@@ -1733,9 +1733,23 @@
       imageCache.push(img);
     });
 
-    // Slide Management
-    let currentSlide = 1;
+    // Parse slide number from URL Hash or Query parameter
     const totalSlides = 10;
+    function getSlideFromURL() {
+      const hash = window.location.hash;
+      if (hash) {
+        const cleaned = hash.toLowerCase().replace('#', '').replace('slide-', '').replace('slide', '');
+        const n = parseInt(cleaned, 10);
+        if (!isNaN(n) && n >= 1 && n <= totalSlides) return n;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qSlide = parseInt(params.get('slide'), 10);
+      if (!isNaN(qSlide) && qSlide >= 1 && qSlide <= totalSlides) return qSlide;
+      return 1;
+    }
+
+    // Slide Management
+    let currentSlide = getSlideFromURL();
     const slides = document.querySelectorAll(".slide");
     const progressBar = document.getElementById("progressBar");
     const currentSlideNum = document.getElementById("currentSlideNum");
@@ -1759,6 +1773,11 @@
         progressBar.style.width = progressPercent + "%";
       }
 
+      // Update URL hash smoothly without page jump/reload
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, null, '#slide-' + currentSlide);
+      }
+
       // Re-run lucide icons if needed
       if (window.lucide && window.lucide.createIcons) {
         window.lucide.createIcons();
@@ -1778,6 +1797,15 @@
         updateSlide();
       }
     }
+
+    // Listen to Browser Back / Forward & direct Anchor navigation
+    window.addEventListener('hashchange', () => {
+      const target = getSlideFromURL();
+      if (target !== currentSlide) {
+        currentSlide = target;
+        updateSlide();
+      }
+    });
 
     // Keyboard Navigation
     window.addEventListener("keydown", (e) => {
@@ -2338,13 +2366,15 @@
       zoomToRoom(targetKey);
     }
 
-    // Initialize Floor Map Pins on load
+    // Initialize on load and render starting slide
     window.addEventListener('load', () => {
       renderFloorMapPins();
       updateShowroomUI();
+      updateSlide();
     });
     renderFloorMapPins();
     updateShowroomUI();
+    updateSlide();
   </script>
 </body>
 </html>
