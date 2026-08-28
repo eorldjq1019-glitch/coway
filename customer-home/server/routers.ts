@@ -13,6 +13,7 @@ import { sharePlanRouter } from "./routers/sharePlan.js";
 import { attendanceRouter } from "./routers/attendance.js";
 import { consultationLocksRouter } from "./routers/consultationLocks.js";
 import { systemConfigsRouter } from "./routers/systemConfigs.js";
+import { consultationPortalRouter } from "./routers/consultationPortal.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -20,6 +21,7 @@ export const appRouter = router({
   auth: authRouter,
   analytics: analyticsRouter,
   consultations: consultationsRouter,
+  consultationPortal: consultationPortalRouter,
   crmActivities: crmActivitiesRouter,
   crmDispatcher: crmDispatcherRouter,
   adminOps: adminOpsRouter,

@@ -1,11 +1,11 @@
 import React from "react";
-import { ArrowRight, Check, CircleCheck, Clock3, RotateCcw, Share2, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, Clock3, FileText, RotateCcw, Share2, Sparkles, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Product,
@@ -14,6 +14,7 @@ import {
   planRecommendations,
 } from "./types";
 import { DiscountBenefitBanner } from "./DiscountBenefitBanner";
+import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 
 interface PlanSummaryDialogProps {
   open: boolean;
@@ -152,9 +153,26 @@ export function PlanSummaryDialog({
           </div>
         </section>
 
-        <button className="plan-share-launch" onClick={onOpenShareDialog}>
-          <Share2 size={16} /> 이 렌탈 플랜 공유하기
-        </button>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+          <button
+            type="button"
+            className="plan-share-launch"
+            onClick={() =>
+              openEstimatePdfWindow({
+                selectedProducts,
+                term,
+                totalMonthlyFee: Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0,
+                formattedTotalMonthlyFee,
+              })
+            }
+            style={{ margin: 0 }}
+          >
+            <FileText size={16} /> 📄 견적서 PDF 출력
+          </button>
+          <button className="plan-share-launch" onClick={onOpenShareDialog} style={{ margin: 0 }}>
+            <Share2 size={16} /> 플랜 링크 공유
+          </button>
+        </div>
         <button className="summary-reset" onClick={onClearPlan}>
           <RotateCcw size={14} /> 플랜 비우기
         </button>

@@ -1,0 +1,129 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Play, Send, StopCircle } from "lucide-react";
+import { toast } from "sonner";
+
+interface AdminLeadCtiSectionProps {
+  consultation: { id: string; customerName: string; phone: string };
+  isLockedByOther: boolean;
+  isCalling: boolean;
+  setIsCalling: (calling: boolean) => void;
+  callSeconds: number;
+  setCallSeconds: (seconds: number) => void;
+  callResult: string;
+  note: string;
+  setNote: (note: string | ((prev: string) => string)) => void;
+  onSendSms: (templateType: "quote_schedule" | "missed_call" | "showroom_link") => void;
+  isSmsPending: boolean;
+  onAddActivity: (params: { consultationId: string; type: "call"; note: string; metadata: any }) => void;
+  isAddPending: boolean;
+}
+
+export function AdminLeadCtiSection({
+  consultation,
+  isLockedByOther,
+  isCalling,
+  setIsCalling,
+  callSeconds,
+  setCallSeconds,
+  callResult,
+  note,
+  setNote,
+  onSendSms,
+  isSmsPending,
+  onAddActivity,
+  isAddPending,
+}: AdminLeadCtiSectionProps) {
+  const formatTimer = (sec: number) =>
+    `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+
+  return (
+    <section className="admin-drawer-section">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 1-Click SMS</h4>
+        {!isCalling ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setIsCalling(true);
+              setCallSeconds(0);
+              toast.info("CTI 통화 시작");
+            }}
+            disabled={isLockedByOther}
+            style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669", background: "#ffffff", fontWeight: 700 }}
+          >
+            <Play size={11} className="mr-1" /> 통화 시작
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => {
+              setIsCalling(false);
+              setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`);
+            }}
+            style={{ height: "26px", fontSize: "11px", background: "#dc2626", color: "#ffffff", fontWeight: 700 }}
+          >
+            <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
+          </Button>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onSendSms("quote_schedule")}
+          disabled={isSmsPending || isLockedByOther}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "#1d4ed8", background: "#eff6ff", fontWeight: 700 }}
+        >
+          📅 견적안내
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onSendSms("missed_call")}
+          disabled={isSmsPending || isLockedByOther}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "#fffbeb", fontWeight: 700 }}
+        >
+          📞 부재중
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onSendSms("showroom_link")}
+          disabled={isSmsPending || isLockedByOther}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "#c2410c", background: "#fff7ed", fontWeight: 700 }}
+        >
+          📱 3D쇼룸
+        </Button>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (note.trim()) {
+            onAddActivity({
+              consultationId: consultation.id,
+              type: "call",
+              note: `[${callResult}] ${note.trim()}`,
+              metadata: { callResult, callSeconds },
+            });
+          }
+        }}
+        style={{ display: "flex", gap: "6px" }}
+      >
+        <Input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="통화 요약 메모..."
+          disabled={isLockedByOther}
+        />
+        <Button type="submit" size="sm" disabled={!note.trim() || isAddPending || isLockedByOther}>
+          <Send size={13} className="mr-1" /> 저장
+        </Button>
+      </form>
+    </section>
+  );
+}

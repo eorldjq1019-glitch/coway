@@ -1,20 +1,18 @@
 import { randomBytes } from "crypto";
 import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc.js";
+import { getSupabaseClient } from "../_core/supabase.js";
 import {
   createConsultationActivity,
   createConsultationRequest,
   createOperatorNotification,
   getConsultationRequestByIdempotencyKey,
-  getConsultationRequestByPortalToken,
   listUsers,
   queueLeadAutomations,
   recordReferralUsage,
-  touchConsultationPortal,
-  updateConsultationRequest,
-  validateReferralCode,
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { consultationPortalRouter } from "./consultationPortal.js";
 
 export const consultationsRouter = router({
   create: publicProcedure
@@ -81,6 +79,7 @@ export const consultationsRouter = router({
         contractReadiness: "consultation",
         slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
       });
+
       await createConsultationActivity({
         consultationId: id,
         type: "created",
@@ -89,11 +88,7 @@ export const consultationsRouter = router({
         metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
       });
 
-      try {
-        await queueLeadAutomations(id);
-      } catch {
-        // Silently ignore so consultation creation is not blocked
-      }
+      try { await queueLeadAutomations(id); } catch { /* ignore */ }
 
       try {
         const users = await listUsers();
@@ -111,12 +106,11 @@ export const consultationsRouter = router({
             })
           )
         );
-      } catch {
-        // Silently ignore so consultation creation is not blocked
-      }
+      } catch { /* ignore */ }
 
       if (input.referralCode) {
         try {
+          const { validateReferralCode } = await import("../db.js");
           const validation = await validateReferralCode(input.referralCode);
           if (validation.valid) {
             await recordReferralUsage({
@@ -127,60 +121,29 @@ export const consultationsRouter = router({
               productIds: input.planJson.productIds,
             });
           }
-        } catch {
-          // If referral tracking fails, silently ignore so consultation creation is not blocked
-        }
+        } catch { /* ignore */ }
       }
+
+      // Supabase Analytics / CRM Dual Sync
+      try {
+        const sb = getSupabaseClient();
+        if (sb.isConfigured) {
+          await sb.from("consultation_leads").insert({
+            id: String(id),
+            name: input.name,
+            phone: cleanedPhone,
+            email: input.email ?? null,
+            preferred_at: preferredAt.toISOString(),
+            monthly_total: input.planJson.monthlyTotal,
+            term: input.planJson.term ?? "5년",
+            product_count: input.planJson.productIds.length,
+            channel: input.preferredChannel,
+            created_at: now.toISOString(),
+          });
+        }
+      } catch { /* ignore */ }
 
       return { id, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) };
     }),
-  portal: router({
-    get: publicProcedure.input(z.object({ token: z.string().min(24).max(48) })).query(async ({ input, ctx }) => {
-      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      await assertRateLimit(`portal-view:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
-      const request = await getConsultationRequestByPortalToken(input.token);
-      if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
-      await touchConsultationPortal(request.id);
-      return {
-        id: request.id,
-        name: request.name,
-        leadStage: request.leadStage,
-        status: request.status,
-        preferredAt: request.preferredAt,
-        planJson: request.planJson,
-        preferredChannel: request.preferredChannel,
-      };
-    }),
-    reschedule: publicProcedure
-      .input(
-        z.object({
-          token: z.string().min(24).max(48),
-          preferredAt: z.string().datetime(),
-          timezone: z.string().max(64).default("Asia/Seoul"),
-        })
-      )
-      .mutation(async ({ input, ctx }) => {
-        const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-        await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
-        const request = await getConsultationRequestByPortalToken(input.token);
-        if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
-        const preferredAt = new Date(input.preferredAt);
-        if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
-        await updateConsultationRequest(request.id, {
-          preferredAt,
-          timezone: input.timezone,
-          status: "scheduled",
-          leadStage: "consulting",
-          nextActionAt: preferredAt,
-        });
-        await createConsultationActivity({
-          consultationId: request.id,
-          type: "contact_attempt",
-          channel: "internal",
-          body: "고객 포털에서 상담 시간을 변경했습니다.",
-          metadataJson: { preferredAt },
-        });
-        return { success: true };
-      }),
-  }),
+  portal: consultationPortalRouter,
 });

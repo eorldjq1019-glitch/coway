@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from "react";
-import { X, Send, Eye, EyeOff, UserCheck, PhoneCall, StopCircle, Play, Lock, Unlock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Eye, EyeOff, UserCheck, PhoneCall, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline";
+import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
@@ -18,11 +19,10 @@ interface LeadDetailDrawerProps {
 export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawerProps) {
   const [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [callResult, setCallResult] = useState<string>("completed");
+  const [callResult] = useState<string>("completed");
   const [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
 
   const utils = trpc.useUtils();
@@ -43,16 +43,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     return () => { unlockMut.mutate({ consultationId: consultation.id }); window.removeEventListener("keydown", handleKey); };
   }, [consultation.id]);
 
-  useEffect(() => {
-    if (isCalling) timerRef.current = setInterval(() => setCallSeconds((s) => s + 1), 1000);
-    else if (timerRef.current) clearInterval(timerRef.current);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [isCalling]);
-
-  const formatTimer = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-
   const unmaskMutation = trpc.adminOps.unmaskConsultationPhone.useMutation({
-    onSuccess: (res) => { setUnmaskedPhone(res.phone); toast.success("전화번호 복호화 완료 (WORM 감사로그 기록)"); },
+    onSuccess: (res) => { setUnmaskedPhone(res.phone); toast.success("전화번호 복호화 완료 (WORM 감사로그)"); },
     onError: (err) => toast.error(err.message || "마스킹 해제 실패."),
   });
 
@@ -60,7 +52,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     onSuccess: () => {
       setNote(""); setCallSeconds(0);
       utils.crmActivities.list.invalidate({ consultationId: consultation.id });
-      toast.success("CTI 상담 이력이 등록되었습니다.");
+      toast.success("상담 이력이 등록되었습니다.");
     },
     onError: (err) => toast.error(err.message || "이력 등록 실패."),
   });
@@ -113,11 +105,11 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
         {isLockedByOther && (
           <div style={{ background: "#fef2f2", borderBottom: "1px solid #fecaca", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "#991b1b" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 }}>
-              <Lock size={14} color="#dc2626" /> {lockInfo.lockedBy?.name || "다른 상담원"}이(가) 상담 진행 중입니다 (수정 잠금)
+              <Lock size={14} color="#dc2626" /> {lockInfo.lockedBy?.name || "다른 상담원"}이(가) 상담 진행 중입니다
             </span>
             {canForceUnlock && (
               <Button size="sm" variant="outline" onClick={() => forceUnlockMut.mutate({ consultationId: consultation.id })} style={{ height: "24px", fontSize: "11px", borderColor: "#dc2626", color: "#dc2626" }}>
-                <Unlock size={12} className="mr-1" /> 팀장 강제 해제
+                <Unlock size={12} className="mr-1" /> 팀장 해제
               </Button>
             )}
           </div>
@@ -128,7 +120,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             <div className="admin-info-grid">
               <div><small>고객명</small><strong>{consultation.customerName}</strong></div>
               <div>
-                <small>연락처 (PIPA / Click-to-Call)</small>
+                <small>연락처 (PIPA)</small>
                 <strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   {unmaskedPhone ? (
                     <a href={`tel:${unmaskedPhone}`} style={{ color: "#a25530", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>
@@ -140,6 +132,25 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               </div>
               <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
               <div><small>상담 희망 시간</small><strong>{consultation.preferredTime || "상시 가능"}</strong></div>
+            </div>
+            <div style={{ marginTop: "10px", textAlign: "right" }}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  openEstimatePdfWindow({
+                    selectedProducts: [],
+                    term: "5",
+                    totalMonthlyFee: 0,
+                    formattedTotalMonthlyFee: "상담 시 확정",
+                    customerName: consultation.customerName,
+                    customerPhone: unmaskedPhone || consultation.phone,
+                  })
+                }
+                style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}
+              >
+                📄 맞춤 렌탈 견적서 열람/인쇄
+              </Button>
             </div>
           </section>
 
@@ -160,31 +171,21 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
           </section>
 
-          <section className="admin-drawer-section">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 1-Click SMS</h4>
-              {!isCalling ? (
-                <Button size="sm" variant="outline" onClick={() => { setIsCalling(true); setCallSeconds(0); toast.info("CTI 통화 시작"); }} disabled={isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669", background: "#ffffff", fontWeight: 700 }}>
-                  <Play size={11} className="mr-1" /> 통화 시작
-                </Button>
-              ) : (
-                <Button size="sm" variant="destructive" onClick={() => { setIsCalling(false); setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`); }} style={{ height: "26px", fontSize: "11px", background: "#dc2626", color: "#ffffff", fontWeight: 700 }}>
-                  <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
-                </Button>
-              )}
-            </div>
-
-            <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
-              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "quote_schedule", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "#1d4ed8", background: "#eff6ff", fontWeight: 700 }}>📅 견적안내</Button>
-              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "missed_call", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "#fffbeb", fontWeight: 700 }}>📞 부재중</Button>
-              <Button size="sm" variant="outline" onClick={() => sendSmsMut.mutate({ consultationId: consultation.id, templateType: "showroom_link", customerName: consultation.customerName, customerPhone: consultation.phone })} disabled={sendSmsMut.isPending || isLockedByOther} style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "#c2410c", background: "#fff7ed", fontWeight: 700 }}>📱 3D쇼룸</Button>
-            </div>
-
-            <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) addActivity.mutate({ consultationId: consultation.id, type: "call", note: `[${callResult}] ${note.trim()}`, metadata: { callResult, callSeconds } }); }} style={{ display: "flex", gap: "6px" }}>
-              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="통화 요약 메모..." disabled={isLockedByOther} />
-              <Button type="submit" size="sm" disabled={!note.trim() || addActivity.isPending || isLockedByOther}><Send size={13} className="mr-1" /> 저장</Button>
-            </form>
-          </section>
+          <AdminLeadCtiSection
+            consultation={consultation}
+            isLockedByOther={isLockedByOther}
+            isCalling={isCalling}
+            setIsCalling={setIsCalling}
+            callSeconds={callSeconds}
+            setCallSeconds={setCallSeconds}
+            callResult={callResult}
+            note={note}
+            setNote={setNote}
+            onSendSms={(type) => sendSmsMut.mutate({ consultationId: consultation.id, templateType: type, customerName: consultation.customerName, customerPhone: consultation.phone })}
+            isSmsPending={sendSmsMut.isPending}
+            onAddActivity={({ consultationId, type, note, metadata }) => addActivity.mutate({ consultationId, type, note, metadata })}
+            isAddPending={addActivity.isPending}
+          />
 
           <section className="admin-drawer-section">
             <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738", marginBottom: "8px" }}>상담 타임라인</h4>
