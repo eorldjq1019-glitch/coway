@@ -13,6 +13,14 @@ export type SettlementRecord = {
   netPayout: number;
 };
 
+export function computeReferralPayout(usageCount: number, commissionPerUnit = 50000) {
+  const grossAmount = usageCount * commissionPerUnit;
+  const incomeTax = Math.floor(grossAmount * 0.03); // 사업소득세 3%
+  const localIncomeTax = Math.floor(grossAmount * 0.003); // 지방소득세 0.3%
+  const netPayout = grossAmount - incomeTax - localIncomeTax; // 실수령 96.7%
+  return { grossAmount, incomeTax, localIncomeTax, netPayout };
+}
+
 export async function exportPartnerSettlementCsv(params: {
   year: number;
   month: number;
@@ -36,10 +44,7 @@ export async function exportPartnerSettlementCsv(params: {
   for (const c of codes) {
     const codeUsages = usagesByCode.get(c.code) ?? [];
     const usageCount = codeUsages.length;
-    const grossAmount = usageCount * commissionPerUnit;
-    const incomeTax = Math.floor(grossAmount * 0.03); // 사업소득세 3%
-    const localIncomeTax = Math.floor(grossAmount * 0.003); // 지방소득세 0.3%
-    const netPayout = grossAmount - incomeTax - localIncomeTax; // 실수령 96.7%
+    const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
 
     records.push({
       code: c.code,

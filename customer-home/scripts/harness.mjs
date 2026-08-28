@@ -1,4 +1,4 @@
-﻿import path from "path";
+import path from "path";
 import { fileURLToPath } from "url";
 import { runStaticGuard } from "./harness/01-static-guard.mjs";
 import { runBusinessGuard } from "./harness/02-business-guard.mjs";
@@ -10,41 +10,54 @@ const baseDir = path.resolve(__dirname, "..");
 
 async function main() {
   console.log("\n============================================================");
-  console.log("🛡️  [COWAY PLATFORM] 100점 마스터 검증 하네스 (True 100-Point Harness)");
+  console.log("🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)");
   console.log("============================================================\n");
 
   const start = Date.now();
   const tier1 = await runStaticGuard(baseDir);
-  const tier2 = await runBusinessGuard();
-  const tier3 = await runLifecycleSimulation();
+  const tier2 = await runBusinessGuard(baseDir);
+  const tier3 = await runLifecycleSimulation(baseDir);
 
-  const totalScore = tier1.score + tier2.score + tier3.score;
-  const maxScore = tier1.maxScore + tier2.maxScore + tier3.maxScore;
   const elapsed = ((Date.now() - start) / 1000).toFixed(2);
-
   const tiers = [tier1, tier2, tier3];
 
+  let totalGates = 0;
+  let passedGates = 0;
+  let failedGates = 0;
+  const failures = [];
+
   for (const t of tiers) {
-    const isPass = t.score === t.maxScore;
-    const badge = isPass ? "✅ PASS" : "❌ FAIL";
-    console.log(`[${badge}] ${t.name} : ${t.score} / ${t.maxScore}점`);
-    if (t.errors.length > 0) {
-      for (const err of t.errors) {
-        console.log(`    ⚠️  ${err}`);
+    console.log(`📌 ${t.name}`);
+    for (const g of t.gates) {
+      totalGates++;
+      if (g.pass) {
+        passedGates++;
+        console.log(`  ✅ PASS : ${g.name}`);
+      } else {
+        failedGates++;
+        console.log(`  ❌ FAIL : ${g.name}`);
+        if (g.error) {
+          console.log(`      ⚠️  ${g.error}`);
+        }
+        failures.push({ tier: t.name, gate: g.name, error: g.error });
       }
     }
+    console.log("");
   }
 
-  console.log("\n------------------------------------------------------------");
-  console.log(`📊  최종 검증 점수: [ ${totalScore} / ${maxScore}점 ] (소요 시간: ${elapsed}초)`);
+  console.log("------------------------------------------------------------");
+  console.log(`📊  검증 결과: 총 ${totalGates}개 게이트 중 ${passedGates}개 통과 / ${failedGates}개 실패 (소요 시간: ${elapsed}초)`);
   console.log("------------------------------------------------------------\n");
 
-  if (totalScore === maxScore) {
-    console.log("🏆  [100점 만점 달성] 모든 정적 빌드, 비즈니스 산식, 실무 E2E 시뮬레이션을 100% 통과했습니다.");
-    console.log("🚀  Git Commit & Vercel 프로덕션 배포가 안전하게 승인되었습니다.\n");
+  if (failedGates === 0) {
+    console.log("🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.\n");
     process.exit(0);
   } else {
-    console.error(`🚨  [배포 차단] 총점 ${totalScore}점으로 100점 만점에 미달했습니다. 오류를 수정한 후 다시 실행하세요.\n`);
+    console.error(`🚨  [검증 실패] ${failedGates}개 게이트에서 오류가 발생했습니다. 오류를 수정한 후 다시 실행하세요:\n`);
+    for (const f of failures) {
+      console.error(`  - [${f.tier}] ${f.gate}: ${f.error || "실패"}`);
+    }
+    console.error("\n");
     process.exit(1);
   }
 }
