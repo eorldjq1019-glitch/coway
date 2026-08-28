@@ -1,4 +1,4 @@
-﻿---
+---
 title: 코웨이 지점 시스템 (고객용 홈투어 & 파트너스 리크루팅) 엔지니어링 표준 및 고도화 기록
 tags:
   - coway
@@ -79,5 +79,18 @@ status: completed
 
 ## 5. 품질 검증 현황
 - `npm.cmd run check` (`tsc --noEmit`): 0 Errors (Exit Code 0)
-- `npm.cmd test` (`vitest`): 28 Passed (0 Failed)
+- `npm.cmd test` (`vitest`): 47 Passed (0 Failed)
+- `npm.cmd run harness`: 100 / 100점 만점 ALL PASS
 - `npm.cmd run build`: Vite + esbuild 프로덕션 번들 빌드 성공
+
+---
+
+## 6. [2026-08-28 V4 Append] 백그라운드 선제 인프라 & 견적서 PDF 엔진 고도화
+- **의사결정 배경 (Rationale)**: 3D 뷰어 1안(하이브리드 실사 오버레이)과 2안(3D 조감도 줌) 디자인 미팅 진행 중인 동안, 비즈니스 핵심인 맞춤 렌탈 견적서 PDF 생성 및 Supabase CRM 리드 파이프라인을 선제 구축하기로 결정.
+- **핵심 구현 내역**:
+  1. `pdfEstimateUtils.ts`: 코웨이 공식 맞춤 렌탈 견적서 A4 템플릿 렌더러 및 원클릭 인쇄/PDF 저장 엔진 탑재.
+  2. `PlanSummaryDialog.tsx`: 고객 플랜 검토 팝업에 [📄 견적서 PDF 출력] 버튼 연동.
+  3. `consultations.ts`: 상담 신청 시 Firestore 및 Supabase `consultation_leads` 테이블로의 Dual Sync 원자적 적재 파이프라인 가동.
+  4. `AdminLeadDetailDrawer.tsx` & `AdminLeadCtiSection.tsx`: 관리자 CRM 상세 드로어에서 고객 맞춤 견적서 즉시 재출력 지원 및 200줄 규칙 준수 분리.
+- **검증 결과**: True 100-Point Harness [ 100 / 100점 만점 ] ALL PASS, `origin/main` (커밋 해시: `5ad6612`) 원격 push 완료.
+
