@@ -1,0 +1,452 @@
+[
+  {
+    "num": "01",
+    "kind": "DOI",
+    "id": "10.1145/280811.280980",
+    "url": "https://doi.org/10.1145/280811.280980",
+    "claimed_title": "Illumination for computer generated pictures",
+    "actual_title": "Illumination for computer generated pictures",
+    "status": 200
+  },
+  {
+    "num": "02",
+    "kind": "DOI",
+    "id": "10.1145/3592433",
+    "url": "https://doi.org/10.1145/3592433",
+    "claimed_title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+    "actual_title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+    "status": 200
+  },
+  {
+    "num": "03",
+    "kind": "arXiv",
+    "id": "2003.08934",
+    "url": "https://arxiv.org/abs/2003.08934",
+    "claimed_title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+    "actual_title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+    "status": 200
+  },
+  {
+    "num": "04",
+    "kind": "arXiv",
+    "id": "2312.02138",
+    "url": "https://arxiv.org/abs/2312.02138",
+    "claimed_title": "Chiral algebra from worldsheet",
+    "actual_title": "Chiral algebra from worldsheet",
+    "status": 200
+  },
+  {
+    "num": "05",
+    "kind": "DOI",
+    "id": "10.1117/12.197321",
+    "url": "https://doi.org/10.1117/12.197321",
+    "claimed_title": "&lt;title&gt;Augmented reality: a class of displays on the reality-virtuality continuum&lt;/title&gt;",
+    "actual_title": "&lt;title&gt;Augmented reality: a class of displays on the reality-virtuality continuum&lt;/title&gt;",
+    "status": 200
+  },
+  {
+    "num": "06",
+    "kind": "arXiv",
+    "id": "2407.09510",
+    "url": "https://arxiv.org/abs/2407.09510",
+    "claimed_title": "3DGS.zip: A survey on 3D Gaussian Splatting Compression Methods",
+    "actual_title": "3DGS.zip: A survey on 3D Gaussian Splatting Compression Methods",
+    "status": 200
+  },
+  {
+    "num": "07",
+    "kind": "DOI",
+    "id": "10.4018/978-1-61692-808-7.ch017",
+    "url": "https://doi.org/10.4018/978-1-61692-808-7.ch017",
+    "claimed_title": "The Future of Virtual Worlds in E-Commerce",
+    "actual_title": "The Future of Virtual Worlds in E-Commerce",
+    "status": 200
+  },
+  {
+    "num": "08",
+    "kind": "DOI",
+    "id": "10.21203/rs.3.rs-9361407/v1",
+    "url": "https://doi.org/10.21203/rs.3.rs-9361407/v1",
+    "claimed_title": "Effects of Immersion Level and Gender on Cognitive Load and Task Performance in Virtual Reality Crane Operation Training",
+    "actual_title": "Effects of Immersion Level and Gender on Cognitive Load and Task Performance in Virtual Reality Crane Operation Training",
+    "status": 200
+  },
+  {
+    "num": "09",
+    "kind": "DOI",
+    "id": "10.1007/springerreference_73111",
+    "url": "https://doi.org/10.1007/springerreference_73111",
+    "claimed_title": "Compressed Progressive Meshes",
+    "actual_title": "Compressed Progressive Meshes",
+    "status": 200
+  },
+  {
+    "num": "10",
+    "kind": "arXiv",
+    "id": "2509.07774",
+    "url": "https://arxiv.org/abs/2509.07774",
+    "claimed_title": "HairGS: Hair Strand Reconstruction based on 3D Gaussian Splatting",
+    "actual_title": "HairGS: Hair Strand Reconstruction based on 3D Gaussian Splatting",
+    "status": 200
+  },
+  {
+    "num": "11",
+    "kind": "arXiv",
+    "id": "1512.02595",
+    "url": "https://arxiv.org/abs/1512.02595",
+    "claimed_title": "Deep Speech 2: End-to-End Speech Recognition in English and Mandarin",
+    "actual_title": "Deep Speech 2: End-to-End Speech Recognition in English and Mandarin",
+    "status": 200
+  },
+  {
+    "num": "12",
+    "kind": "arXiv",
+    "id": "2212.04356",
+    "url": "https://arxiv.org/abs/2212.04356",
+    "claimed_title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+    "actual_title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+    "status": 200
+  },
+  {
+    "num": "13",
+    "kind": "arXiv",
+    "id": "1609.03499",
+    "url": "https://arxiv.org/abs/1609.03499",
+    "claimed_title": "WaveNet: A Generative Model for Raw Audio",
+    "actual_title": "WaveNet: A Generative Model for Raw Audio",
+    "status": 200
+  },
+  {
+    "num": "14",
+    "kind": "arXiv",
+    "id": "2301.02111",
+    "url": "https://arxiv.org/abs/2301.02111",
+    "claimed_title": "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers",
+    "actual_title": "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers",
+    "status": 200
+  },
+  {
+    "num": "15",
+    "kind": "arXiv",
+    "id": "2103.08733",
+    "url": "https://arxiv.org/abs/2103.08733",
+    "claimed_title": "Category Aware Explainable Conversational Recommendation",
+    "actual_title": "Category Aware Explainable Conversational Recommendation",
+    "status": 200
+  },
+  {
+    "num": "16",
+    "kind": "arXiv",
+    "id": "2409.08702",
+    "url": "https://arxiv.org/abs/2409.08702",
+    "claimed_title": "A Dual-Branch Parallel Network for Speech Enhancement and Restoration",
+    "actual_title": "A Dual-Branch Parallel Network for Speech Enhancement and Restoration",
+    "status": 200
+  },
+  {
+    "num": "17",
+    "kind": "arXiv",
+    "id": "2604.22203",
+    "url": "https://arxiv.org/abs/2604.22203",
+    "claimed_title": "Advancing automatic speech recognition using feature fusion with self-supervised learning features: A case study on Fearless Steps Apollo corpus",
+    "actual_title": "Advancing automatic speech recognition using feature fusion with self-supervised learning features: A case study on Fearless Steps Apollo corpus",
+    "status": 200
+  },
+  {
+    "num": "18",
+    "kind": "arXiv",
+    "id": "2510.08912",
+    "url": "https://arxiv.org/abs/2510.08912",
+    "claimed_title": "Beyond Words: Infusing Conversational Agents with Human-like Typing Behaviors",
+    "actual_title": "Beyond Words: Infusing Conversational Agents with Human-like Typing Behaviors",
+    "status": 200
+  },
+  {
+    "num": "19",
+    "kind": "arXiv",
+    "id": "2105.02723",
+    "url": "https://arxiv.org/abs/2105.02723",
+    "claimed_title": "Do You Even Need Attention? A Stack of Feed-Forward Layers Does Surprisingly Well on ImageNet",
+    "actual_title": "Do You Even Need Attention? A Stack of Feed-Forward Layers Does Surprisingly Well on ImageNet",
+    "status": 200
+  },
+  {
+    "num": "20",
+    "kind": "arXiv",
+    "id": "2005.11401",
+    "url": "https://arxiv.org/abs/2005.11401",
+    "claimed_title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "actual_title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "status": 200
+  },
+  {
+    "num": "21",
+    "kind": "DOI",
+    "id": "10.1007/0-387-34805-0_21",
+    "url": "https://doi.org/10.1007/0-387-34805-0_21",
+    "claimed_title": "A Certified Digital Signature",
+    "actual_title": "A Certified Digital Signature",
+    "status": 200
+  },
+  {
+    "num": "22",
+    "kind": "DOI",
+    "id": "10.1109/enc60556.2023.10508637",
+    "url": "https://doi.org/10.1109/enc60556.2023.10508637",
+    "claimed_title": "Zero-Knowledge Proofs for Questionnaire Result Verification in Smart Contracts",
+    "actual_title": "Zero-Knowledge Proofs for Questionnaire Result Verification in Smart Contracts",
+    "status": 200
+  },
+  {
+    "num": "23",
+    "kind": "DOI",
+    "id": "10.4324/9780429283895-1",
+    "url": "https://doi.org/10.4324/9780429283895-1",
+    "claimed_title": "Cognitive load theory",
+    "actual_title": "Cognitive load theory",
+    "status": 200
+  },
+  {
+    "num": "24",
+    "kind": "DOI",
+    "id": "10.1057/9781137370921.0011",
+    "url": "https://doi.org/10.1057/9781137370921.0011",
+    "claimed_title": "The Power Complex",
+    "actual_title": "The Power Complex",
+    "status": 200
+  },
+  {
+    "num": "25",
+    "kind": "DOI",
+    "id": "10.1017/cbo9780511818400.003",
+    "url": "https://doi.org/10.1017/cbo9780511818400.003",
+    "claimed_title": "Electronic commerce and the law of contract",
+    "actual_title": "Electronic commerce and the law of contract",
+    "status": 200
+  },
+  {
+    "num": "26",
+    "kind": "DOI",
+    "id": "10.1093/he/9780198703471.003.0015",
+    "url": "https://doi.org/10.1093/he/9780198703471.003.0015",
+    "claimed_title": "15. Breach of contract",
+    "actual_title": "15. Breach of contract",
+    "status": 200
+  },
+  {
+    "num": "27",
+    "kind": "DOI",
+    "id": "10.21236/ada045771",
+    "url": "https://doi.org/10.21236/ada045771",
+    "claimed_title": "Prospect Theory. An Analysis of Decision Making Under Risk",
+    "actual_title": "Prospect Theory. An Analysis of Decision Making Under Risk",
+    "status": 200
+  },
+  {
+    "num": "28",
+    "kind": "DOI",
+    "id": "10.2139/ssrn.2657291",
+    "url": "https://doi.org/10.2139/ssrn.2657291",
+    "claimed_title": "Pricing Diagnosis-Based Services When Customers Exhibit Sunk Cost Bias",
+    "actual_title": "Pricing Diagnosis-Based Services When Customers Exhibit Sunk Cost Bias",
+    "status": 200
+  },
+  {
+    "num": "29",
+    "kind": "DOI",
+    "id": "10.1145/155090.155094",
+    "url": "https://doi.org/10.1145/155090.155094",
+    "claimed_title": "Efficient accommodation of may-alias information in SSA form",
+    "actual_title": "Efficient accommodation of may-alias information in SSA form",
+    "status": 200
+  },
+  {
+    "num": "30",
+    "kind": "DOI",
+    "id": "10.2139/ssrn.5832362",
+    "url": "https://doi.org/10.2139/ssrn.5832362",
+    "claimed_title": "A Comparative Analysis of Client Side Rendering and Server Side Rendering",
+    "actual_title": "A Comparative Analysis of Client Side Rendering and Server Side Rendering",
+    "status": 200
+  },
+  {
+    "num": "31",
+    "kind": "DOI",
+    "id": "10.20944/preprints202207.0407.v1",
+    "url": "https://doi.org/10.20944/preprints202207.0407.v1",
+    "claimed_title": "Anomaly Detection over Time Series Data",
+    "actual_title": "Anomaly Detection over Time Series Data",
+    "status": 200
+  },
+  {
+    "num": "32",
+    "kind": "DOI",
+    "id": "10.3390/s22176639",
+    "url": "https://doi.org/10.3390/s22176639",
+    "claimed_title": "Appliance-Level Anomaly Detection by Using Control Charts and Artificial Neural Networks with Power Profiles",
+    "actual_title": "Appliance-Level Anomaly Detection by Using Control Charts and Artificial Neural Networks with Power Profiles",
+    "status": 200
+  },
+  {
+    "num": "33",
+    "kind": "DOI",
+    "id": "10.1016/b978-0-12-811330-1.00002-8",
+    "url": "https://doi.org/10.1016/b978-0-12-811330-1.00002-8",
+    "claimed_title": "Wireless Sensor Networks in Water Quality Monitoring",
+    "actual_title": "Wireless Sensor Networks in Water Quality Monitoring",
+    "status": 200
+  },
+  {
+    "num": "34",
+    "kind": "DOI",
+    "id": "10.36227/techrxiv.174440189.93590848/v1",
+    "url": "https://doi.org/10.36227/techrxiv.174440189.93590848/v1",
+    "claimed_title": "Deploying Real-Time Object Detection and Obstacle Avoidance For Smart Mobility Using Edge-Ai",
+    "actual_title": "Deploying Real-Time Object Detection and Obstacle Avoidance For Smart Mobility Using Edge-Ai",
+    "status": 200
+  },
+  {
+    "num": "35",
+    "kind": "DOI",
+    "id": "10.1201/b12485-15",
+    "url": "https://doi.org/10.1201/b12485-15",
+    "claimed_title": "Filtration",
+    "actual_title": "Filtration",
+    "status": 200
+  },
+  {
+    "num": "36",
+    "kind": "DOI",
+    "id": "10.2139/ssrn.5167286",
+    "url": "https://doi.org/10.2139/ssrn.5167286",
+    "claimed_title": "Evaluating Operational Efficiency Improvements through IoT-Driven Predictive Maintenance in Supply Chain Management",
+    "actual_title": "Evaluating Operational Efficiency Improvements through IoT-Driven Predictive Maintenance in Supply Chain Management",
+    "status": 200
+  },
+  {
+    "num": "37",
+    "kind": "DOI",
+    "id": "10.1109/tit.1982.1056489",
+    "url": "https://doi.org/10.1109/tit.1982.1056489",
+    "claimed_title": "Least squares quantization in PCM",
+    "actual_title": "Least squares quantization in PCM",
+    "status": 200
+  },
+  {
+    "num": "38",
+    "kind": "DOI",
+    "id": "10.36227/techrxiv.175735292.23069234/v1",
+    "url": "https://doi.org/10.36227/techrxiv.175735292.23069234/v1",
+    "claimed_title": "Adaptive Rule Induction through Unsupervised Clustering and Label Propagation",
+    "actual_title": "Adaptive Rule Induction through Unsupervised Clustering and Label Propagation",
+    "status": 200
+  },
+  {
+    "num": "39",
+    "kind": "DOI",
+    "id": "10.22541/au.173639437.79051461/v1",
+    "url": "https://doi.org/10.22541/au.173639437.79051461/v1",
+    "claimed_title": "Enhancing IoT Communication Security: Analysis and Mitigation of Vulnerabilities in MQTT, CoAP, and XMPP Protocols",
+    "actual_title": "Enhancing IoT Communication Security: Analysis and Mitigation of Vulnerabilities in MQTT, CoAP, and XMPP Protocols",
+    "status": 200
+  },
+  {
+    "num": "40",
+    "kind": "arXiv",
+    "id": "2305.18247",
+    "url": "https://arxiv.org/abs/2305.18247",
+    "claimed_title": "TaleCrafter: Interactive Story Visualization with Multiple Characters",
+    "actual_title": "TaleCrafter: Interactive Story Visualization with Multiple Characters",
+    "status": 200
+  },
+  {
+    "num": "41",
+    "kind": "DOI",
+    "id": "10.1145/270152.270167",
+    "url": "https://doi.org/10.1145/270152.270167",
+    "claimed_title": "Rationale for the RBAC96 family of access control models",
+    "actual_title": "Rationale for the RBAC96 family of access control models",
+    "status": 200
+  },
+  {
+    "num": "42",
+    "kind": "DOI",
+    "id": "10.2139/ssrn.6775598",
+    "url": "https://doi.org/10.2139/ssrn.6775598",
+    "claimed_title": "Zero-Trust Architecture for Multi-Tenant SaaS Platforms on AWS:A Practitioner Framework for Authentication, Authorisation, and KYC in Regulated Financial Services",
+    "actual_title": "Zero-Trust Architecture for Multi-Tenant SaaS Platforms on AWS:A Practitioner Framework for Authentication, Authorisation, and KYC in Regulated Financial Services",
+    "status": 200
+  },
+  {
+    "num": "43",
+    "kind": "DOI",
+    "id": "10.1007/978-3-658-03313-2_2",
+    "url": "https://doi.org/10.1007/978-3-658-03313-2_2",
+    "claimed_title": "Affiliate-Marketing",
+    "actual_title": "Affiliate-Marketing",
+    "status": 200
+  },
+  {
+    "num": "44",
+    "kind": "DOI",
+    "id": "10.1007/978-3-031-59944-6_1",
+    "url": "https://doi.org/10.1007/978-3-031-59944-6_1",
+    "claimed_title": "Humanistic Management and the Gig Economy: Fairness Considerations",
+    "actual_title": "Humanistic Management and the Gig Economy: Fairness Considerations",
+    "status": 200
+  },
+  {
+    "num": "45",
+    "kind": "DOI",
+    "id": "10.1145/289.291",
+    "url": "https://doi.org/10.1145/289.291",
+    "claimed_title": "Principles of transaction-oriented database recovery",
+    "actual_title": "Principles of transaction-oriented database recovery",
+    "status": 200
+  },
+  {
+    "num": "46",
+    "kind": "DOI",
+    "id": "10.1057/9781137317308.0012",
+    "url": "https://doi.org/10.1057/9781137317308.0012",
+    "claimed_title": "Withholding and Depositing Tax",
+    "actual_title": "Withholding and Depositing Tax",
+    "status": 200
+  },
+  {
+    "num": "47",
+    "kind": "DOI",
+    "id": "10.1145/3442381.3449837",
+    "url": "https://doi.org/10.1145/3442381.3449837",
+    "claimed_title": "Cookie Swap Party: Abusing First-Party Cookies for Web Tracking",
+    "actual_title": "Cookie Swap Party: Abusing First-Party Cookies for Web Tracking",
+    "status": 200
+  },
+  {
+    "num": "48",
+    "kind": "DOI",
+    "id": "10.1109/lcomm.2018.2814983",
+    "url": "https://doi.org/10.1109/lcomm.2018.2814983",
+    "claimed_title": "Decentralized Detection of GPS Spoofing in Vehicular Ad Hoc Networks",
+    "actual_title": "Decentralized Detection of GPS Spoofing in Vehicular Ad Hoc Networks",
+    "status": 200
+  },
+  {
+    "num": "49",
+    "kind": "DOI",
+    "id": "10.1007/springerreference_28661",
+    "url": "https://doi.org/10.1007/springerreference_28661",
+    "claimed_title": "write once read many",
+    "actual_title": "write once read many",
+    "status": 200
+  },
+  {
+    "num": "50",
+    "kind": "DOI",
+    "id": "10.2139/ssrn.6932243",
+    "url": "https://doi.org/10.2139/ssrn.6932243",
+    "claimed_title": "Auditing the Audit Trails: A Cryptographic Framework and a Compliance Survey of 185 Published Machine-Learning Papers in Quantitative Finance",
+    "actual_title": "Auditing the Audit Trails: A Cryptographic Framework and a Compliance Survey of 185 Published Machine-Learning Papers in Quantitative Finance",
+    "status": 200
+  }
+]
