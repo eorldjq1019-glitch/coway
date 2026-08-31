@@ -2,6 +2,14 @@ import fs from "fs";
 import path from "path";
 import { computeReferralPayout } from "../../server/db/partnerSettlementExport.ts";
 import { maskPhoneNumber } from "../../server/db/crmActivities.ts";
+import {
+  router,
+  publicProcedure,
+  protectedProcedure,
+  agentProcedure,
+  presidentProcedure,
+  developerProcedure,
+} from "../../server/_core/trpc.ts";
 
 export async function runBusinessGuard(baseDir: string) {
   const gates = [];
@@ -62,7 +70,92 @@ export async function runBusinessGuard(baseDir: string) {
     });
   }
 
-  // 3. PIPA 전화번호 마스킹 (실제 maskPhoneNumber 함수 호출)
+  // 3. 무인증 요청 차단 (런타임 tRPC 호출)
+  try {
+    const probe = router({
+      open: publicProcedure.query(() => "ok"),
+      needsUser: protectedProcedure.query(() => "ok"),
+      agentOnly: agentProcedure.query(() => "ok"),
+      presidentOnly: presidentProcedure.query(() => "ok"),
+      devOnly: developerProcedure.query(() => "ok"),
+    });
+
+    const noAuthCtx = { req: { headers: {} }, res: {}, user: null } as any;
+    const injectedUserCtx = { req: { headers: {} }, res: {}, user: { role: "president" } } as any;
+
+    const caller = probe.createCaller(noAuthCtx);
+    const injectedCaller = probe.createCaller(injectedUserCtx);
+
+    const failures: string[] = [];
+
+    // #1 open(): 토큰 없음, user: null -> 성공해야 함
+    try {
+      const res = await caller.open();
+      if (res !== "ok") {
+        failures.push(`#1 open() 결과 불일치 (기대: "ok", 실제: ${JSON.stringify(res)})`);
+      }
+    } catch (err: any) {
+      failures.push(`#1 open() 무인증 호출 실패: ${err?.message || err}`);
+    }
+
+    // #2 needsUser(): 토큰 없음, user: null -> UNAUTHORIZED 거부
+    try {
+      await caller.needsUser();
+      failures.push(`#2 needsUser() 무인증 호출이 예외 없이 성공함`);
+    } catch (err: any) {
+      if (err?.code !== "UNAUTHORIZED") {
+        failures.push(`#2 needsUser() 에러 코드 불일치 (기대: UNAUTHORIZED, 실제: ${err?.code})`);
+      }
+    }
+
+    // #3 agentOnly(): 토큰 없음, user: null -> UNAUTHORIZED 거부
+    try {
+      await caller.agentOnly();
+      failures.push(`#3 agentOnly() 무인증 호출이 예외 없이 성공함`);
+    } catch (err: any) {
+      if (err?.code !== "UNAUTHORIZED") {
+        failures.push(`#3 agentOnly() 에러 코드 불일치 (기대: UNAUTHORIZED, 실제: ${err?.code})`);
+      }
+    }
+
+    // #4 presidentOnly(): 토큰 없음, user: null -> UNAUTHORIZED 거부
+    try {
+      await caller.presidentOnly();
+      failures.push(`#4 presidentOnly() 무인증 호출이 예외 없이 성공함`);
+    } catch (err: any) {
+      if (err?.code !== "UNAUTHORIZED") {
+        failures.push(`#4 presidentOnly() 에러 코드 불일치 (기대: UNAUTHORIZED, 실제: ${err?.code})`);
+      }
+    }
+
+    // #5 agentOnly(): 토큰 없음, user: { role: "president" } 주입 -> UNAUTHORIZED 거부
+    try {
+      await injectedCaller.agentOnly();
+      failures.push(`#5 agentOnly(유저 주입) 토큰 없는 호출이 예외 없이 성공함`);
+    } catch (err: any) {
+      if (err?.code !== "UNAUTHORIZED") {
+        failures.push(`#5 agentOnly(유저 주입) 에러 코드 불일치 (기대: UNAUTHORIZED, 실제: ${err?.code})`);
+      }
+    }
+
+    if (failures.length === 0) {
+      gates.push({ name: "무인증 요청 차단 (런타임 tRPC 호출)", pass: true });
+    } else {
+      gates.push({
+        name: "무인증 요청 차단 (런타임 tRPC 호출)",
+        pass: false,
+        error: failures.join("; "),
+      });
+    }
+  } catch (err: any) {
+    gates.push({
+      name: "무인증 요청 차단 (런타임 tRPC 호출)",
+      pass: false,
+      error: "런타임 프로브 검사 실행 실패: " + err.message,
+    });
+  }
+
+  // 4. PIPA 전화번호 마스킹 (실제 maskPhoneNumber 함수 호출)
   try {
     const m1 = maskPhoneNumber("01012345678");
     const m2 = maskPhoneNumber("010-1234-5678");
@@ -89,3 +182,4 @@ export async function runBusinessGuard(baseDir: string) {
 if (process.argv.includes("--run-child")) {
   runBusinessGuard(process.cwd()).then((res) => console.log(JSON.stringify(res)));
 }
+
