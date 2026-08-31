@@ -1,7 +1,10 @@
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Send, StopCircle } from "lucide-react";
+import { Play, Send, StopCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
+import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
 
 interface AdminLeadCtiSectionProps {
   consultation: { id: string; customerName: string; phone: string };
@@ -34,13 +37,15 @@ export function AdminLeadCtiSection({
   onAddActivity,
   isAddPending,
 }: AdminLeadCtiSectionProps) {
+  const [isBattleCardOpen, setIsBattleCardOpen] = useState(false);
+
   const formatTimer = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
   return (
     <section className="admin-drawer-section">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 1-Click SMS</h4>
+        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 세일즈 코파일럿</h4>
         {!isCalling ? (
           <Button
             size="sm"
@@ -70,7 +75,7 @@ export function AdminLeadCtiSection({
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "5px", marginBottom: "8px", flexWrap: "wrap" }}>
         <Button
           size="sm"
           variant="outline"
@@ -98,7 +103,25 @@ export function AdminLeadCtiSection({
         >
           📱 3D쇼룸
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsBattleCardOpen(true)}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "#15803d", background: "#f0fdf4", fontWeight: 800 }}
+        >
+          <Zap size={11} className="mr-1" /> 팩트 배틀카드
+        </Button>
       </div>
+
+      {/* AI 실시간 반론 극복 코파일럿 치트시트 */}
+      <CtiSalesCopilotWidget onInsertNote={(text) => setNote((p) => `${text}${p}`)} />
+
+      {/* 타사 팩트 비교 배틀카드 모달 (공정위 준수) */}
+      <CompetitorBattleCardModal
+        open={isBattleCardOpen}
+        onOpenChange={setIsBattleCardOpen}
+        customerName={consultation.customerName}
+      />
 
       <form
         onSubmit={(e) => {

@@ -1,0 +1,32 @@
+export const ROOM_REAL_SCENES: Record<string, { title: string; image: string }> = {
+  purifier: { title: "주방 쇼룸", image: "/assets/scene_center_purifier.jpg" },
+  air: { title: "거실 쇼룸", image: "/assets/scene_center_air.jpg" },
+  bidet: { title: "욕실 비데 쇼룸", image: "/assets/scene_center_bidet.jpg" },
+  softener: { title: "욕실 스파 연수기 쇼룸", image: "/assets/scene_center_softener.jpg" },
+  mattress: { title: "침실 쇼룸", image: "/assets/scene_center_mattress.jpg" },
+  style: { title: "드레스룸 쇼룸", image: "/assets/scene_center_style.jpg" },
+  induction: { title: "주방 쿡탑 쇼룸", image: "/assets/scene_center_induction.jpg" },
+  massage: { title: "힐링 안마의자 쇼룸", image: "/assets/scene_center_massage.jpg" },
+};
+
+export const MODEL_SPECIFIC_SCENES: Record<string, string> = {
+  p1: "/assets/scene_center_purifier.jpg",
+  p2: "/assets/scene_center_purifier.jpg",
+  p3: "/assets/scene_center_purifier_stand.jpg",
+  a1: "/assets/scene_center_air.jpg",
+  a2: "/assets/scene_center_air.jpg",
+  a3: "/assets/scene_center_dehumidifier.jpg",
+  b1: "/assets/scene_center_bidet.jpg",
+  b2: "/assets/scene_center_bidet.jpg",
+  wf1: "/assets/scene_center_softener.jpg",
+  wf2: "/assets/scene_center_softener.jpg",
+  m1: "/assets/scene_center_mattress.jpg",
+  m2: "/assets/scene_center_mattress.jpg",
+  s1: "/assets/scene_center_style.jpg",
+  s2: "/assets/scene_center_style.jpg",
+  i1: "/assets/scene_center_induction.jpg",
+  i2: "/assets/scene_center_induction.jpg",
+  mc1: "/assets/scene_center_massage.jpg",
+  mc2: "/assets/scene_center_massage.jpg",
+  mc3: "/assets/scene_center_massage.jpg",
+};

@@ -1,0 +1,74 @@
+.hybrid-1an-showroom-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: #070d18;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+}
+
+/* 최상단 모바일 헤더 바 */
+.hybrid-1an-top-bar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.top-housing-change-btn,
+.top-viewmode-toggle-btn {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 7px 14px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.top-housing-change-btn {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.top-viewmode-toggle-btn {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+  font-weight: 800;
+}
+
+.top-housing-change-btn:hover {
+  background: rgba(15, 23, 42, 0.95);
+  transform: translateY(-1px);
+}
+
+.top-viewmode-toggle-btn:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+/* 메인 뷰어 무대 */
+.hybrid-1an-main-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}

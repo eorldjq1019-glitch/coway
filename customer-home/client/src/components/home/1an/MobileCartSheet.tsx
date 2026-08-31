@@ -1,0 +1,133 @@
+import React from "react";
+import { X, PhoneCall, FileText, Image as ImageIcon, Share2, RotateCcw, ArrowRight } from "lucide-react";
+import { Product } from "../types";
+import { CartProductList } from "./CartProductList";
+import { CartBenefitCalculator } from "./CartBenefitCalculator";
+import { openEstimatePdfWindow, downloadEstimateImage } from "@/lib/pdfEstimateUtils";
+import "./MobileCartSheet.css";
+
+interface MobileCartSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  selectedProducts: Product[];
+  selectedIds: string[];
+  term: string;
+  onSelectTerm: (term: string) => void;
+  onRemoveProduct: (id: string) => void;
+  onClearPlan: () => void;
+  onProceedToBooking: () => void;
+  onOpenShareDialog: () => void;
+}
+
+export function MobileCartSheet({
+  isOpen,
+  onClose,
+  selectedProducts,
+  term,
+  onSelectTerm,
+  onRemoveProduct,
+  onClearPlan,
+  onProceedToBooking,
+  onOpenShareDialog,
+}: MobileCartSheetProps) {
+  if (!isOpen) return null;
+
+  const rawTotalMonthly = selectedProducts.reduce((sum, p) => {
+    const fee = parseInt(p.price.replace(/[^0-9]/g, ""), 10) || 0;
+    return sum + fee;
+  }, 0);
+
+  const estimateOptions = {
+    selectedProducts,
+    term,
+    totalMonthlyFee: rawTotalMonthly,
+    formattedTotalMonthlyFee: rawTotalMonthly.toLocaleString(),
+  };
+
+  const handlePrintPdf = () => openEstimatePdfWindow(estimateOptions);
+  const handleSaveImage = () => downloadEstimateImage(estimateOptions);
+
+  return (
+    <div className="mobile-cart-backdrop" onClick={onClose}>
+      <div className="mobile-cart-container" onClick={(e) => e.stopPropagation()}>
+        <div className="cart-drag-handle" />
+
+        {/* 1. 시트 헤더 */}
+        <header className="cart-sheet-header">
+          <div>
+            <span className="cart-eyebrow">COWAY RENTAL PLAN</span>
+            <h3>🛒 내 맞춤 렌탈 장바구니</h3>
+          </div>
+          <div className="header-actions">
+            {selectedProducts.length > 0 && (
+              <button type="button" className="cart-clear-btn" onClick={onClearPlan} title="장바구니 비우기">
+                <RotateCcw size={12} />
+                <span>비우기</span>
+              </button>
+            )}
+            <button type="button" className="cart-close-btn" onClick={onClose} aria-label="닫기">
+              <X size={18} />
+            </button>
+          </div>
+        </header>
+
+        {/* 2. 스크롤 본문 */}
+        <div className="cart-sheet-body">
+          <CartProductList
+            selectedProducts={selectedProducts}
+            onRemoveProduct={onRemoveProduct}
+            onExploreMore={onClose}
+          />
+
+          {selectedProducts.length > 0 && (
+            <CartBenefitCalculator
+              selectedCount={selectedProducts.length}
+              rawTotalMonthly={rawTotalMonthly}
+              term={term}
+              onSelectTerm={onSelectTerm}
+            />
+          )}
+        </div>
+
+        {/* 3. 하단 액션 바 (이미지 저장 / PDF / 공유 / 간편 상담) */}
+        {selectedProducts.length > 0 ? (
+          <footer className="cart-sheet-footer">
+            <div className="footer-sub-actions-row-3">
+              <button type="button" className="footer-action-chip" onClick={handleSaveImage}>
+                <ImageIcon size={14} />
+                <span>이미지 저장</span>
+              </button>
+              <button type="button" className="footer-action-chip" onClick={handlePrintPdf}>
+                <FileText size={14} />
+                <span>PDF 인쇄</span>
+              </button>
+              <button type="button" className="footer-action-chip" onClick={onOpenShareDialog}>
+                <Share2 size={14} />
+                <span>카톡 공유</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="footer-vip-consult-btn"
+              onClick={() => {
+                onClose();
+                onProceedToBooking();
+              }}
+            >
+              <PhoneCall size={16} />
+              <span>30초 간편 상담 예약하기</span>
+              <ArrowRight size={16} />
+            </button>
+          </footer>
+        ) : (
+          <footer className="cart-sheet-footer">
+            <button type="button" className="footer-explore-btn" onClick={onClose}>
+              쇼룸에서 가전 담으러 가기
+            </button>
+          </footer>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -26,12 +26,12 @@
 .planner-product-chips button:hover { background: #f4dcca; }
 .planner-product-chips > span { color: #a7522e; }
 
-.summary-dialog .consult-title { border-left: 2px solid #d46f3a; padding-left: 12px; }
+.summary-dialog .consult-title { border-left: none; padding-left: 0; }
 .summary-tabs { border-bottom: 1px solid #dfd3c4; }
 .summary-product { transition: background .18s ease, border-color .18s ease; }
 .summary-product:hover { border-color: #d4b9a3; background: #fbf5eb; }
 .summary-conditions { border-top: 1px solid #dfd3c4; padding-top: 10px; }
-.booking-dialog .consult-title, .booking-manage-dialog .consult-title { border-left: 2px solid #d46f3a; padding-left: 12px; }
+.booking-dialog .consult-title, .booking-manage-dialog .consult-title { border-left: none; padding-left: 0; }
 .booking-section { border-top: 1px solid #dfd3c4; padding-top: 13px; }
 .booking-section:first-of-type { border-top: 0; padding-top: 0; }
 .time-slot-grid button { transition: background .16s ease, border-color .16s ease, transform .16s ease; }
@@ -68,11 +68,11 @@
 }
 
 /* Share a selected plan without taking the user out of the calm consultation flow. */
-.plan-share-launch { display: flex; width: 100%; align-items: center; justify-content: center; gap: 7px; margin: -5px 0 10px; border: 1px solid #d3b9a1; padding: 10px; background: rgba(255,255,255,.3); color: #855034; font-size: 10px; font-weight: 700; }.plan-share-launch:hover { background: #f3e1d1; }.plan-share-dialog .consult-title { border-left: 2px solid #d46f3a; padding-left: 12px; }.share-plan-preview { display: grid; gap: 7px; margin: 16px 0 12px; }.share-plan-preview span { display: grid; gap: 3px; padding: 10px 11px; border-left: 2px solid #d46f3a; background: #eee3d4; }.share-plan-preview small, .share-link-field > span { color: #9b785f; font-size: 8px; }.share-plan-preview b { color: #46372a; font-size: 11px; }.share-link-field { display: grid; gap: 6px; margin-bottom: 12px; }.share-link-field input { width: 100%; border: 1px solid #ddcfbf; padding: 10px; background: rgba(255,255,255,.48); color: #725b49; font-size: 13px; }.share-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 7px; }.share-actions button { display: flex; min-height: 43px; align-items: center; justify-content: center; gap: 6px; border: 0; font-size: 10px; font-weight: 700; }.share-kakao-button { background: #fee500; color: #3c3211; }.share-copy-button { background: #2d4b3d; color: #fff; }.share-feedback { display: flex; align-items: center; gap: 5px; margin: 12px 0 0; border-left: 2px solid #2d4b3d; padding: 8px 10px; background: #e3ede6; color: #2d4b3d; font-size: 10px; }.share-feedback svg { flex: 0 0 auto; }
+.plan-share-launch { display: flex; width: 100%; align-items: center; justify-content: center; gap: 7px; margin: -5px 0 10px; border: 1px solid #d3b9a1; padding: 10px; background: rgba(255,255,255,.3); color: #855034; font-size: 10px; font-weight: 700; }.plan-share-launch:hover { background: #f3e1d1; }.plan-share-dialog .consult-title { border-left: none; padding-left: 0; }.share-plan-preview { display: grid; gap: 7px; margin: 16px 0 12px; }.share-plan-preview span { display: grid; gap: 3px; padding: 10px 11px; border-left: 2px solid #d46f3a; background: #eee3d4; }.share-plan-preview small, .share-link-field > span { color: #9b785f; font-size: 8px; }.share-plan-preview b { color: #46372a; font-size: 11px; }.share-link-field { display: grid; gap: 6px; margin-bottom: 12px; }.share-link-field input { width: 100%; border: 1px solid #ddcfbf; padding: 10px; background: rgba(255,255,255,.48); color: #725b49; font-size: 13px; }.share-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 7px; }.share-actions button { display: flex; min-height: 43px; align-items: center; justify-content: center; gap: 6px; border: 0; font-size: 10px; font-weight: 700; }.share-kakao-button { background: #fee500; color: #3c3211; }.share-copy-button { background: #2d4b3d; color: #fff; }.share-feedback { display: flex; align-items: center; gap: 5px; margin: 12px 0 0; border-left: 2px solid #2d4b3d; padding: 8px 10px; background: #e3ede6; color: #2d4b3d; font-size: 10px; }.share-feedback svg { flex: 0 0 auto; }
 @media (max-width: 700px) { .plan-share-dialog { max-height: calc(100dvh - 28px); overflow-y: auto; }.share-link-field input { font-size: 13px; }.share-actions { grid-template-columns: 1fr; } }
 
 /* Branded share card and recipient-side recommendation entry. */
-.kakao-preview-card { position: relative; display: grid; gap: 7px; margin: 16px 0 12px; overflow: hidden; padding: 17px; background: linear-gradient(135deg, #42362b, #67513e); color: #fff8ed; }.kakao-preview-card::after { position: absolute; right: -22px; bottom: -35px; width: 120px; height: 120px; border: 1px solid rgba(255,209,177,.32); border-radius: 50%; content: ""; }.preview-brand { color: #ffb48a; font-size: 8px; font-weight: 700; letter-spacing: .12em; }.kakao-preview-card b { position: relative; z-index: 1; font-family: "Noto Serif KR", serif; font-size: 19px; line-height: 1.35; letter-spacing: -.08em; }.kakao-preview-card p { position: relative; z-index: 1; margin: 0; color: rgba(255,244,232,.86); font-size: 10px; }.kakao-preview-card small { position: relative; z-index: 1; color: #f0c6a6; font-size: 8px; }.share-expiry { margin: -5px 0 12px; color: #8a6b55; font-size: 9px; }.share-actions button:disabled { opacity: .55; cursor: wait; }.recommended-plan-dialog .consult-title, .expired-plan-dialog .consult-title { border-left: 2px solid #d46f3a; padding-left: 12px; }.recommendation-summary { display: grid; gap: 7px; margin: 17px 0; }.recommendation-summary span { display: grid; gap: 3px; padding: 10px; border-left: 2px solid #d46f3a; background: #eee3d4; }.recommendation-summary small { color: #9b785f; font-size: 8px; }.recommendation-summary b { color: #45362a; font-size: 11px; }.new-plan-button { width: 100%; margin-top: 8px; border: 1px solid #d3b9a1; padding: 12px; background: transparent; color: #855034; font-size: 10px; font-weight: 700; }
+.kakao-preview-card { position: relative; display: grid; gap: 7px; margin: 16px 0 12px; overflow: hidden; padding: 17px; background: linear-gradient(135deg, #42362b, #67513e); color: #fff8ed; }.kakao-preview-card::after { position: absolute; right: -22px; bottom: -35px; width: 120px; height: 120px; border: 1px solid rgba(255,209,177,.32); border-radius: 50%; content: ""; }.preview-brand { color: #ffb48a; font-size: 8px; font-weight: 700; letter-spacing: .12em; }.kakao-preview-card b { position: relative; z-index: 1; font-family: "Noto Serif KR", serif; font-size: 19px; line-height: 1.35; letter-spacing: -.08em; }.kakao-preview-card p { position: relative; z-index: 1; margin: 0; color: rgba(255,244,232,.86); font-size: 10px; }.kakao-preview-card small { position: relative; z-index: 1; color: #f0c6a6; font-size: 8px; }.share-expiry { margin: -5px 0 12px; color: #8a6b55; font-size: 9px; }.share-actions button:disabled { opacity: .55; cursor: wait; }.recommended-plan-dialog .consult-title, .expired-plan-dialog .consult-title { border-left: none; padding-left: 0; }.recommendation-summary { display: grid; gap: 7px; margin: 17px 0; }.recommendation-summary span { display: grid; gap: 3px; padding: 10px; border-left: 2px solid #d46f3a; background: #eee3d4; }.recommendation-summary small { color: #9b785f; font-size: 8px; }.recommendation-summary b { color: #45362a; font-size: 11px; }.new-plan-button { width: 100%; margin-top: 8px; border: 1px solid #d3b9a1; padding: 12px; background: transparent; color: #855034; font-size: 10px; font-weight: 700; }
 
 /* First-frame discovery anchor: the threshold points to a tangible appliance moment inside the home. */
 .threshold-discovery { position: absolute; z-index: 9; top: 54%; left: 59%; display: flex; align-items: center; gap: 8px; border: 0; padding: 7px 9px 7px 7px; background: rgba(247,240,226,.92); color: #49382a; text-align: left; box-shadow: 0 8px 22px rgba(55,41,27,.14); }.threshold-discovery::before { position: absolute; bottom: -46px; left: 17px; height: 42px; border-left: 1px solid #d46f3a; content: ""; }.threshold-discovery::after { position: absolute; bottom: -53px; left: 12px; width: 10px; height: 10px; border: 2px solid #d46f3a; border-radius: 50%; background: #f9e4d2; box-shadow: 0 0 0 7px rgba(212,111,58,.13); content: ""; }.threshold-discovery small, .threshold-discovery b { display: block; }.threshold-discovery small { color: #a4522d; font-size: 8px; font-weight: 700; letter-spacing: .06em; }.threshold-discovery b { color: #47352a; font-size: 10px; letter-spacing: -.04em; }.threshold-pulse { position: relative; display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #d46f3a; border-radius: 50%; background: #d46f3a; }.threshold-pulse i { width: 6px; height: 6px; border-radius: 50%; background: #fff6ef; }.threshold-pulse::after { position: absolute; width: 40px; height: 40px; border: 1px solid rgba(212,111,58,.65); border-radius: 50%; content: ""; animation: threshold-pulse 2.3s ease-out infinite; }
@@ -95,7 +95,8 @@
 @media (max-width: 700px) { .quick-plan-list { display: none; }.budget-fit { margin-top: -3px; font-size: 9px; }.summary-recommendations > div:first-child { display: grid; gap: 2px; }.summary-recommendations > div:first-child small { line-height: 1.35; }.planner-reset { display: none !important; } }
 
 /* Resume a saved plan without requiring an account or interrupting the editorial tour. */
-.resume-plan-dialog .consult-title { border-left: 2px solid #d46f3a; padding-left: 12px; }.resume-plan-summary { display: grid; gap: 7px; margin: 17px 0; }.resume-plan-summary span { display: grid; gap: 3px; padding: 10px; border-left: 2px solid #d46f3a; background: #eee3d4; }.resume-plan-summary small { color: #9b785f; font-size: 8px; }.resume-plan-summary b { color: #45362a; font-size: 11px; }.resume-plan-dialog .new-plan-button { margin-top: 8px; }
+.resume-plan-dialog .consult-title { border-left: none; padding-left: 0; }.resume-plan-summary { display: grid; gap: 7px; margin: 17px 0; }.resume-plan-summary span { display: grid; gap: 3px; padding: 10px; border-left: 2px solid #d46f3a; background: #eee3d4; }.resume-plan-summary small { color: #9b785f; font-size: 8px; }.resume-plan-summary b { color: #45362a; font-size: 11px; }.resume-plan-dialog .new-plan-button { margin-top: 8px; }
+
 
 /* Background-first first frame: content annotates the home instead of covering it. */
 @media (min-width: 701px) {
@@ -294,3 +295,426 @@
 .panel-head-actions button { position: relative; z-index: 6; pointer-events: auto; }
 .panel-content-interactive { min-height: 0; }
 @media (max-width: 700px) { .rental-panel { max-height: calc(100dvh - 70px); } }
+
+/* 2026 Modern Dark Dialog Theme & Consultation Flow Styles */
+.modern-dark-dialog {
+  background: #0f172a !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-radius: 22px !important;
+  color: #fff !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9) !important;
+  max-width: 440px !important;
+  padding: 20px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+}
+
+.modern-dark-dialog .dialog-eyebrow {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  margin: 0 0 4px;
+}
+
+.modern-dark-dialog .dialog-main-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+
+.modern-dark-dialog .dialog-sub-desc {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.booking-plan-strip-dark {
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+  margin: 12px 0;
+}
+
+.booking-plan-strip-dark .highlight-cyan {
+  color: #38bdf8;
+  font-weight: 800;
+}
+
+.booking-dark-section {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.booking-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.section-label-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-label-group .section-icon {
+  color: #38bdf8;
+}
+
+.section-label-group h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.selected-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.calendar-dark-wrapper {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.booking-calendar-dark {
+  background: transparent !important;
+  color: #ffffff !important;
+  width: 100%;
+}
+
+/* 캡션 및 월 헤더 */
+.booking-calendar-dark [class*="caption_label"],
+.booking-calendar-dark .rdp-caption_label,
+.booking-calendar-dark .rdp-month_caption {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.2px;
+}
+
+.booking-calendar-dark button[class*="button_previous"],
+.booking-calendar-dark button[class*="button_next"],
+.booking-calendar-dark .rdp-button_previous,
+.booking-calendar-dark .rdp-button_next {
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease;
+}
+
+.booking-calendar-dark button[class*="button_previous"]:hover,
+.booking-calendar-dark button[class*="button_next"]:hover {
+  background: rgba(56, 189, 248, 0.2) !important;
+  color: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+}
+
+/* 요일 헤더 */
+.booking-calendar-dark [class*="weekday"],
+.booking-calendar-dark .rdp-weekday {
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding-bottom: 6px !important;
+}
+
+/* 일반 날짜 버튼 */
+.booking-calendar-dark button[data-day],
+.booking-calendar-dark .rdp-day button,
+.booking-calendar-dark [class*="day"] button {
+  color: #e2e8f0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  transition: all 0.15s ease;
+  background: transparent !important;
+}
+
+.booking-calendar-dark button[data-day]:hover,
+.booking-calendar-dark .rdp-day button:hover {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #38bdf8 !important;
+}
+
+/* 선택된 날짜 (하이라이트 코웨이 시안 블루) */
+.booking-calendar-dark [data-selected-single="true"],
+.booking-calendar-dark [data-selected="true"] button,
+.booking-calendar-dark [aria-selected="true"] button,
+.booking-calendar-dark [aria-selected="true"] {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important;
+  border: 1px solid #38bdf8 !important;
+}
+
+/* 오늘 날짜 (테두리 표시) */
+.booking-calendar-dark [data-today="true"] button,
+.booking-calendar-dark .rdp-today button,
+.booking-calendar-dark [class*="today"]:not([data-selected="true"]) button {
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  color: #38bdf8 !important;
+  font-weight: 800 !important;
+  background: rgba(56, 189, 248, 0.08) !important;
+}
+
+/* 비활성화 날짜 (과거) */
+.booking-calendar-dark [disabled],
+.booking-calendar-dark [aria-disabled="true"],
+.booking-calendar-dark [class*="disabled"] button {
+  color: rgba(148, 163, 184, 0.25) !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}
+
+/* 바깥 달 날짜 (outside) */
+.booking-calendar-dark [class*="outside"] button,
+.booking-calendar-dark .rdp-outside button {
+  color: rgba(148, 163, 184, 0.3) !important;
+}
+
+
+.time-slot-grid-dark {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.time-slot-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 4px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.time-slot-pill:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.time-slot-pill.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.request-card-dark {
+  background: #1e293b;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 12px 0 8px;
+}
+
+.request-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.request-cat-list {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.request-term-badge {
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #cbd5e1;
+}
+
+.request-fee-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.request-fee-label {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.request-fee-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.booking-confirm-dark {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 11px;
+}
+
+.confirm-label {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.confirm-val {
+  color: #fff;
+}
+
+.consult-form-dark {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input-group-dark label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-group-dark span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.input-icon-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #94a3b8;
+}
+
+.input-icon-wrap:focus-within {
+  border-color: #38bdf8;
+}
+
+.input-icon-wrap input {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+}
+
+.consent-box-dark {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.consent-line-dark {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 10px;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.consent-line-dark input {
+  margin-top: 2px;
+}
+
+.consent-line-dark.main-consent span {
+  color: #e2e8f0;
+}
+
+.dialog-primary-cta {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  padding: 13px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);
+  margin-top: 6px;
+}
+
+.dialog-primary-cta:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* STEP 뒤로가기 버튼 */
+.dialog-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 5px 12px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: all 0.15s ease;
+  align-self: flex-start;
+}
+
+.dialog-back-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+

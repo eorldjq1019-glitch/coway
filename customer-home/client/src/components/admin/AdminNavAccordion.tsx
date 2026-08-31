@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import "./AdminNavAccordion.css";
 
@@ -30,6 +30,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/products", label: "제품 관리", icon: Package, minRole: "manager" },
       { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes, minRole: "manager" },
       { href: "/admin/assets", label: "이미지 자산", icon: FileImage, minRole: "manager" },
+      { href: "/admin/inventory", label: "가전 실물 재고 & 배차", icon: Boxes, minRole: "manager", live: true },
       { href: "/admin/tags", label: "태그 사전", icon: Tags, minRole: "manager" },
     ],
   },
@@ -40,6 +41,7 @@ const NAV_GROUPS: NavGroup[] = [
     minRole: "agent",
     items: [
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
+      { href: "/admin/callcenter", label: "AI 콜센터 & CTI", icon: MessageSquare, minRole: "agent", live: true },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
       { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },
     ],
@@ -51,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     minRole: "agent",
     items: [
       { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
+      { href: "/admin/mbo", label: "플래너 MBO 챌린지", icon: Award, minRole: "agent", live: true },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: "/admin/partner-hub", label: "파트너스 운영 허브", icon: Sliders, minRole: "manager" },
     ],
@@ -59,10 +62,11 @@ const NAV_GROUPS: NavGroup[] = [
     id: "master",
     title: "본사 & 시스템 마스터",
     icon: KeyRound,
-    minRole: "president",
+    minRole: "developer",
     items: [
-      { href: "/admin/approvals", label: "관리자 승인 센터", icon: ShieldCheck, minRole: "president" },
-      { href: "/admin/audit", label: "감사 로그", icon: ClipboardList, minRole: "president" },
+      { href: "/admin/developer-console", label: "개발자 기능 제어 센터", icon: Sliders, minRole: "developer", live: true },
+      { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
+      { href: "/admin/audit", label: "WORM 감사 로그 (개발자 전용)", icon: ShieldAlert, minRole: "developer" },
     ],
   },
 ];

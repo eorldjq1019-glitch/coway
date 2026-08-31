@@ -81,26 +81,31 @@ export async function upsertSceneProductOrders(
 }
 
 export async function getPublishedSceneProductOrders(sceneId?: string): Promise<SceneProductOrder[]> {
-  const coll = firestore.collection("sceneProductOrders");
-  const query = sceneId
-    ? coll.where("status", "==", "published").where("sceneId", "==", sceneId)
-    : coll.where("status", "==", "published");
-  const snap = await query.get();
-  const items: SceneProductOrder[] = snap.docs.map((doc) => {
-    const data = doc.data();
-    return {
-      id: doc.id,
-      sceneId: data.sceneId ?? "",
-      productId: data.productId ?? "",
-      sortOrder: data.sortOrder ?? 0,
-      status: data.status ?? "published",
-      updatedBy: data.updatedBy ?? "",
-      updatedAt: toDate(data.updatedAt),
-    };
-  });
-  return items.sort((a, b) =>
-    sceneId ? a.sortOrder - b.sortOrder : a.sceneId.localeCompare(b.sceneId) || a.sortOrder - b.sortOrder
-  );
+  try {
+    const coll = firestore.collection("sceneProductOrders");
+    const query = sceneId
+      ? coll.where("status", "==", "published").where("sceneId", "==", sceneId)
+      : coll.where("status", "==", "published");
+    const snap = await query.get();
+    const items: SceneProductOrder[] = snap.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        sceneId: data.sceneId ?? "",
+        productId: data.productId ?? "",
+        sortOrder: data.sortOrder ?? 0,
+        status: data.status ?? "published",
+        updatedBy: data.updatedBy ?? "",
+        updatedAt: toDate(data.updatedAt),
+      };
+    });
+    return items.sort((a, b) =>
+      sceneId ? a.sortOrder - b.sortOrder : a.sceneId.localeCompare(b.sceneId) || a.sortOrder - b.sortOrder
+    );
+  } catch (err) {
+    console.warn("[SceneOrders] Firestore fetch fallback:", err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 export async function listCatalogTags(): Promise<CatalogTag[]> {

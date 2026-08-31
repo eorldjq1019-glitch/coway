@@ -7,6 +7,7 @@ import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFee
 import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
+import { AdminHappyCallQueueWidget } from "@/components/admin/AdminHappyCallQueueWidget";
 import { PhoneCall, UserCheck, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboard.css";
@@ -61,7 +62,7 @@ function DashboardContent() {
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
-            <Button size="sm" style={{ background: "#a25530", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
+            <Button size="sm" style={{ background: "#0284c7", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
               + 신규 고객 등록
             </Button>
             <AgentGoalTracker completedCalls={requests.filter((r) => r.leadStage === "consulting" || r.leadStage === "won").length} monthlyContracts={requests.filter((r) => r.leadStage === "won").length} />
@@ -87,10 +88,13 @@ function DashboardContent() {
           onNavigatePartners={navigatePartners}
         />
 
-        {/* 2. 지점 상담원 실시간 관제 레이더 */}
+        {/* 2. 설치 D+3일 선제 안심 해피콜 큐 (14일 철회 방어) */}
+        <AdminHappyCallQueueWidget />
+
+        {/* 3. 지점 상담원 실시간 관제 레이더 */}
         <AdminAgentRadarBoard />
 
-        {/* 3. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
+        {/* 4. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
         <AdminDashboardLiveFeed
           requests={requests}
           users={users}
@@ -103,7 +107,7 @@ function DashboardContent() {
 
 export default function AdminDashboard() {
   return (
-    <AdminProtected minRole="agent">
+    <AdminProtected>
       <DashboardContent />
     </AdminProtected>
   );

@@ -1,0 +1,173 @@
+import React, { useState } from "react";
+import { ArrowLeft, LayoutGrid, Eye } from "lucide-react";
+import { Product } from "../types";
+import { HousingTypeId, HOUSING_OPTIONS } from "./HousingSelectionScreen";
+import { APPLIANCE_LINEUP, ApplianceItem, ShowroomBottomApplianceBar } from "./ShowroomBottomApplianceBar";
+import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
+import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
+import { MobileCartSheet } from "./MobileCartSheet";
+import "./HybridShowroom1An.css";
+
+interface HybridShowroom1AnProps {
+  housingTypeId: HousingTypeId;
+  onChangeHousingType: () => void;
+  products: Product[];
+  selectedProducts: Product[];
+  selectedIds: string[];
+  onToggleProduct: (product: Product) => void;
+  term: string;
+  onSelectTerm: (term: string) => void;
+  onRemoveProduct: (id: string) => void;
+  onClearPlan: () => void;
+  onProceedToBooking: () => void;
+  onOpenShareDialog: () => void;
+  isCartOpen?: boolean;
+  onOpenCart?: () => void;
+  onCloseCart?: () => void;
+}
+
+export function HybridShowroom1An({
+  housingTypeId,
+  onChangeHousingType,
+  products,
+  selectedProducts,
+  selectedIds,
+  onToggleProduct,
+  term,
+  onSelectTerm,
+  onRemoveProduct,
+  onClearPlan,
+  onProceedToBooking,
+  onOpenShareDialog,
+  isCartOpen: controlledIsCartOpen,
+  onOpenCart: controlledOnOpenCart,
+  onCloseCart: controlledOnCloseCart,
+}: HybridShowroom1AnProps) {
+  const [viewMode, setViewMode] = useState<"floorplan" | "realscene">("floorplan");
+  const [localIsCartOpen, setLocalIsCartOpen] = useState(false);
+  const isCartOpen = controlledIsCartOpen !== undefined ? controlledIsCartOpen : localIsCartOpen;
+  const handleOpenCart = controlledOnOpenCart ?? (() => setLocalIsCartOpen(true));
+  const handleCloseCart = controlledOnCloseCart ?? (() => setLocalIsCartOpen(false));
+
+  const [currentAppliance, setCurrentAppliance] = useState<ApplianceItem>(
+    APPLIANCE_LINEUP[0] ?? {
+      id: "purifier",
+      name: "정수기",
+      category: "정수기",
+      icon: "/products/coway_purifier.png",
+      room: "kitchen",
+    }
+  );
+  const [modelIndex, setModelIndex] = useState(0);
+
+  const housingMeta = HOUSING_OPTIONS.find((h) => h.id === housingTypeId) ?? HOUSING_OPTIONS[2];
+
+  const handleSelectApplianceFromBar = (item: ApplianceItem) => {
+    setCurrentAppliance(item);
+    setModelIndex(0);
+    setViewMode("realscene");
+  };
+
+  const handleEnterRealSceneFromPin = (item: ApplianceItem) => {
+    setCurrentAppliance(item);
+    setModelIndex(0);
+    setViewMode("realscene");
+  };
+
+  const handleBack = () => {
+    if (viewMode === "realscene") {
+      setViewMode("floorplan");
+    } else {
+      onChangeHousingType();
+    }
+  };
+
+  const backLabel = viewMode === "realscene"
+    ? "3D 전체도면"
+    : housingMeta?.title ?? "주거 형태 변경";
+
+  return (
+    <div className="hybrid-1an-showroom-wrapper">
+      {/* 1. 최상단 헤더 바 */}
+      <header className="hybrid-1an-top-bar">
+        <button
+          type="button"
+          className="top-housing-change-btn"
+          onClick={handleBack}
+          aria-label="뒤로 가기"
+        >
+          <ArrowLeft size={14} />
+          <span>{backLabel}</span>
+        </button>
+
+        {viewMode === "realscene" && (
+          <button
+            type="button"
+            className="top-viewmode-toggle-btn"
+            onClick={() => setViewMode("floorplan")}
+          >
+            <LayoutGrid size={13} />
+            <span>3D 전체도면</span>
+          </button>
+        )}
+
+        {viewMode === "floorplan" && (
+          <button
+            type="button"
+            className="top-viewmode-toggle-btn"
+            onClick={() => setViewMode("realscene")}
+          >
+            <Eye size={13} />
+            <span>{currentAppliance.name} 실사 보기</span>
+          </button>
+        )}
+      </header>
+
+      {/* 2. 메인 뷰어 영역 (도면 ↔ 실사 쇼룸) */}
+      <main className="hybrid-1an-main-stage">
+        {viewMode === "floorplan" ? (
+          <ShowroomFloorplanView
+            housingTypeId={housingTypeId}
+            onEnterRealScene={handleEnterRealSceneFromPin}
+            lastVisitedAppliance={currentAppliance}
+          />
+        ) : (
+          <ShowroomRealsceneView
+            currentAppliance={currentAppliance}
+            onSelectAppliance={(item) => {
+              setCurrentAppliance(item);
+              setModelIndex(0);
+            }}
+            products={products}
+            currentModelIndex={modelIndex}
+            onModelIndexChange={setModelIndex}
+            selectedIds={selectedIds}
+            onToggleProduct={onToggleProduct}
+          />
+        )}
+      </main>
+
+      {/* 3. 하단 8대 가전 독 바 */}
+      <ShowroomBottomApplianceBar
+        selectedApplianceId={currentAppliance.id}
+        onSelectAppliance={handleSelectApplianceFromBar}
+        selectedCount={selectedIds.length}
+        onOpenCart={handleOpenCart}
+      />
+
+      {/* 4. 모바일 프리미엄 슬라이드업 장바구니 바텀시트 */}
+      <MobileCartSheet
+        isOpen={isCartOpen}
+        onClose={handleCloseCart}
+        selectedProducts={selectedProducts}
+        selectedIds={selectedIds}
+        term={term}
+        onSelectTerm={onSelectTerm}
+        onRemoveProduct={onRemoveProduct}
+        onClearPlan={onClearPlan}
+        onProceedToBooking={onProceedToBooking}
+        onOpenShareDialog={onOpenShareDialog}
+      />
+    </div>
+  );
+}

@@ -11,27 +11,29 @@ export interface EstimateOptions {
   branchName?: string;
 }
 
-/**
- * 렌탈 견적서 HTML 문자열 생성 (인쇄 및 PDF 저장용)
- */
 export function generateEstimateHtml(options: EstimateOptions): string {
   const {
     selectedProducts,
     term,
+    totalMonthlyFee,
     formattedTotalMonthlyFee,
     customerName = "고객",
     consultationDate = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" }),
     branchName = "코웨이 지점 공식 직영점",
   } = options;
 
+  const CARD_DISCOUNT = 15000;
+  const netMonthly = Math.max(0, totalMonthlyFee - CARD_DISCOUNT);
+  const dailyCost = Math.floor(netMonthly / 30);
+
   const productRows = selectedProducts
     .map(
       (p, i) => `
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">${i + 1}</td>
-        <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; font-weight: 600;">${p.name} <small style="color: #6b7280;">(${p.category})</small></td>
-        <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">${p.rentalPlans?.[term] ? `${term}년 약정` : "기본 약정"}</td>
-        <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 700; color: #0d6e5e;">${p.rentalPlans?.[term] ? `${p.rentalPlans[term].toLocaleString()}원/월` : p.price}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center;">${i + 1}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: 600;">${p.name} <small style="color: #6b7280;">(${p.category})</small></td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center;">${p.rentalPlans?.[term] ? `${term}년 약정` : "기본 약정"}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 700; color: #0284c7;">${p.rentalPlans?.[term] ? `${p.rentalPlans[term].toLocaleString()}원/월` : p.price}</td>
       </tr>`
     )
     .join("");
@@ -42,87 +44,69 @@ export function generateEstimateHtml(options: EstimateOptions): string {
   <meta charset="UTF-8">
   <title>코웨이 공식 맞춤 렌탈 견적서 - ${customerName}님</title>
   <style>
-    @page { size: A4 portrait; margin: 15mm; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif; color: #1f2937; margin: 0; padding: 20px; background: #fff; }
-    .estimate-box { max-width: 800px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 32px; border-radius: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0d6e5e; padding-bottom: 16px; margin-bottom: 24px; }
-    .title { font-size: 24px; font-weight: 800; color: #0d6e5e; margin: 0; }
-    .subtitle { font-size: 13px; color: #6b7280; margin-top: 4px; }
-    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; background: #f9fafb; border-radius: 8px; font-size: 13px; }
-    .meta-table td { padding: 8px 12px; border: 1px solid #e5e7eb; }
-    .meta-label { font-weight: 700; background: #f3f4f6; width: 100px; }
-    .product-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 24px; }
-    .product-table th { background: #0d6e5e; color: #fff; padding: 10px; font-weight: 600; }
-    .total-box { background: #e5f7f1; border: 1px solid #a3e6d2; padding: 16px 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    .total-title { font-size: 15px; font-weight: 700; color: #064e3b; margin: 0; }
-    .total-fee { font-size: 24px; font-weight: 900; color: #0d6e5e; margin: 0; }
-    .notice { font-size: 11px; color: #6b7280; line-height: 1.6; border-top: 1px dashed #d1d5db; padding-top: 16px; }
-    .print-btn { display: inline-block; padding: 10px 20px; background: #0d6e5e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; }
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; color: #1f2937; margin: 0; padding: 16px; background: #fff; }
+    .estimate-box { max-width: 780px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 24px; border-radius: 10px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 16px; }
+    .title { font-size: 22px; font-weight: 800; color: #0284c7; margin: 0; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: #f9fafb; font-size: 12px; }
+    .meta-table td { padding: 6px 10px; border: 1px solid #e5e7eb; }
+    .meta-label { font-weight: 700; background: #f3f4f6; width: 90px; }
+    .product-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+    .product-table th { background: #0284c7; color: #fff; padding: 8px; font-weight: 600; }
+    .receipt-card { background: #fdfbf9; border: 1.5px solid #e7dfd5; padding: 14px 18px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; }
+    .print-btn { padding: 8px 16px; background: #0284c7; color: #fff; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; }
     @media print { .no-print { display: none !important; } .estimate-box { border: none; padding: 0; } }
   </style>
 </head>
 <body>
   <div class="estimate-box">
-    <div class="no-print" style="margin-bottom: 20px; text-align: right;">
+    <div class="no-print" style="margin-bottom: 12px; text-align: right;">
       <button class="print-btn" onclick="window.print()">🖨️ 견적서 인쇄 / PDF 저장</button>
     </div>
     <div class="header">
       <div>
         <h1 class="title">COWAY 렌탈 공식 견적서</h1>
-        <p class="subtitle">우리집 3D 스마트 홈케어 맞춤 견적</p>
+        <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0;">우리집 3D 스마트 홈케어 4단 투명 렌탈 플랜</p>
       </div>
-      <div style="text-align: right; font-size: 12px; color: #6b7280;">
+      <div style="text-align: right; font-size: 11px; color: #6b7280;">
         <p style="margin: 0; font-weight: 700; color: #1f2937;">${branchName}</p>
         <p style="margin: 2px 0 0;">발행일자: ${consultationDate}</p>
       </div>
     </div>
     <table class="meta-table">
-      <tr>
-        <td class="meta-label">고객명</td>
-        <td>${customerName} 님</td>
-        <td class="meta-label">선택 약정</td>
-        <td>${term}년 의무 약정</td>
-      </tr>
-      <tr>
-        <td class="meta-label">선택 제품수</td>
-        <td>총 ${selectedProducts.length}개 품목</td>
-        <td class="meta-label">제휴 혜택</td>
-        <td>제휴카드 전월 실적 시 최대 25,000원 추가 할인</td>
-      </tr>
+      <tr><td class="meta-label">고객명</td><td>${customerName} 님</td><td class="meta-label">선택 약정</td><td>${term}년 의무 약정</td></tr>
+      <tr><td class="meta-label">선택 제품</td><td>총 ${selectedProducts.length}개 품목</td><td class="meta-label">제휴 혜택</td><td>제휴카드 전월 30만 시 -15,000원/월 할인</td></tr>
     </table>
     <table class="product-table">
-      <thead>
-        <tr>
-          <th style="width: 50px;">순번</th>
-          <th>제품명 및 카테고리</th>
-          <th style="width: 120px;">약정 조건</th>
-          <th style="width: 140px; text-align: right;">월 렌탈료</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${productRows.length ? productRows : '<tr><td colspan="4" style="text-align:center; padding:20px; color:#9ca3af;">선택된 제품이 없습니다.</td></tr>'}
-      </tbody>
+      <thead><tr><th style="width:40px;">순번</th><th>제품명 및 카테고리</th><th style="width:100px;">약정</th><th style="width:120px; text-align:right;">월 렌탈료</th></tr></thead>
+      <tbody>${productRows.length ? productRows : '<tr><td colspan="4" style="text-align:center; padding:15px;">선택 제품 없음</td></tr>'}</tbody>
     </table>
-    <div class="total-box">
-      <div>
-        <p class="total-title">예상 월 렌탈료 합계</p>
-        <small style="color: #047857;">(부가세 및 정기 필터/점검 관리 서비스 포함)</small>
+    
+    <div class="receipt-card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#78716c;">
+        <span>1. 정규 월 렌탈료 합계</span><span style="text-decoration:line-through;">월 ${formattedTotalMonthlyFee}원</span>
       </div>
-      <p class="total-fee">${formattedTotalMonthlyFee}</p>
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#059669; font-weight:600;">
+        <span>2. 제휴카드 전월 실적 청구할인</span><span>-${CARD_DISCOUNT.toLocaleString()}원/월</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; padding-top:6px; border-top:1px solid #e7dfd5; font-size:14px; font-weight:800; color:#1f2937;">
+        <span>3. 최종 예상 실납부액</span><span style="color:#a25530; font-size:16px;">월 ${netMonthly.toLocaleString()}원</span>
+      </div>
+      <div style="margin-top:8px; background:#fff; border:1px solid #fed7aa; padding:6px 10px; border-radius:6px; display:flex; justify-content:space-between; font-weight:700; color:#ea580c;">
+        <span>4. 하루 체감 환산가</span><span>생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원 (500ml 생수보다 저렴!)</span>
+      </div>
     </div>
-    <div class="notice">
-      • 본 견적서는 고객 맞춤 상담용 참고 자료이며, 프로모션 및 제휴카드 적용에 따라 최종 납부 금액이 상이할 수 있습니다.<br>
-      • 설치비 및 등록비 면제 혜택은 본사 프로모션 기준에 따릅니다.<br>
-      • 문의: 지점 공식 상담 센터 (해피콜 및 방문 케어 지원)
+
+    <div style="font-size:10px; color:#6b7280; line-height:1.5; border-top:1px dashed #d1d5db; padding-top:10px;">
+      • 등록비·설치비 전액 면제 · 의무사용기간 만료 시 소유권 이전 또는 신제품 무상 업그레이드<br>
+      • 문의: 코웨이 공식 지점 전담 상담 센터
     </div>
   </div>
 </body>
 </html>`;
 }
 
-/**
- * 브라우저 새 창으로 견적서를 띄우고 즉시 인쇄/PDF 대화상자 호출
- */
 export function openEstimatePdfWindow(options: EstimateOptions): void {
   const html = generateEstimateHtml(options);
   const printWindow = window.open("", "_blank", "width=850,height=900,menubar=no,toolbar=no,location=no,status=no");
@@ -133,4 +117,54 @@ export function openEstimatePdfWindow(options: EstimateOptions): void {
   printWindow.document.open();
   printWindow.document.write(html);
   printWindow.document.close();
+}
+
+export function downloadEstimateImage(options: EstimateOptions): void {
+  const { selectedProducts, term, formattedTotalMonthlyFee, customerName = "고객" } = options;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = 800;
+  const baseH = 460 + selectedProducts.length * 52;
+  canvas.width = w;
+  canvas.height = baseH;
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, w, baseH);
+  ctx.fillStyle = "#0284c7";
+  ctx.fillRect(0, 0, w, 90);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText("COWAY 렌탈 공식 견적 카드", 30, 45);
+  ctx.fillStyle = "#e0f2fe";
+  ctx.font = "13px sans-serif";
+  ctx.fillText(`${customerName}님 맞춤 플랜 · ${term}년 약정 · 생수 1병 값: 하루 약 ${Math.floor(Math.max(0, options.totalMonthlyFee - 15000) / 30).toLocaleString()}원`, 30, 72);
+
+  let startY = 120;
+  selectedProducts.forEach((p, idx) => {
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(30, startY, w - 60, 42);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(`${idx + 1}. [${p.category}] ${p.name}`, 44, startY + 26);
+    ctx.textAlign = "right";
+    ctx.fillText(p.price, w - 44, startY + 26);
+    ctx.textAlign = "left";
+    startY += 48;
+  });
+
+  ctx.fillStyle = "#172554";
+  ctx.fillRect(30, startY + 10, w - 60, 70);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText(`실납부 월 ${(Math.max(0, options.totalMonthlyFee - 15000)).toLocaleString()}원~ (정가: ${formattedTotalMonthlyFee})`, 50, startY + 52);
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `코웨이_견적_${customerName}_${term}년.png`;
+    link.href = blobUrl;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }, "image/png");
 }

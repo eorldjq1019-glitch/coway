@@ -1,0 +1,229 @@
+.scm-dashboard-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+  color: #f0fdf4;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.scm-panel {
+  background: rgba(7, 31, 24, 0.85);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.panel-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-title-row h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-summary-pill {
+  font-size: 11px;
+  background: rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #34d399;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.stock-summary-pill b {
+  color: #fff;
+}
+
+.inventory-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.inv-card {
+  background: rgba(4, 21, 15, 0.7);
+  border: 1px solid rgba(52, 211, 153, 0.15);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: all 0.2s ease;
+}
+
+.inv-card.needs-reorder {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(40, 25, 5, 0.4);
+}
+
+.inv-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.inv-card-header h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.reorder-badge {
+  font-size: 9px;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.inv-stock-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stock-box {
+  background: rgba(7, 31, 24, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.15);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.stock-box.highlight {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(5, 150, 105, 0.15);
+}
+
+.stock-box span {
+  display: block;
+  font-size: 9px;
+  color: #a7f3d0;
+  margin-bottom: 3px;
+}
+
+.stock-box strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.reorder-trigger-btn {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.reorder-trigger-btn:hover {
+  background: #d97706;
+  color: #fff;
+}
+
+.dispatch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dispatch-item {
+  background: rgba(4, 21, 15, 0.7);
+  border: 1px solid rgba(52, 211, 153, 0.15);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.disp-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.disp-left strong {
+  font-size: 13px;
+  color: #fff;
+}
+
+.disp-left p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #a7f3d0;
+}
+
+.disp-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.engineer-tag {
+  font-size: 11px;
+  color: #ecfdf5;
+  font-weight: 600;
+}
+
+.status-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.status-tag.en_route {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.status-tag.assigned {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.status-tag.completed {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.disp-right small {
+  font-size: 10px;
+  color: #6ee7b7;
+}

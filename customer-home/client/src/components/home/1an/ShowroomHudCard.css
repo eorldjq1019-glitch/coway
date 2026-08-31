@@ -1,0 +1,167 @@
+.showroom-hud-card {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 40;
+  background: rgba(6, 30, 23, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(52, 211, 153, 0.2);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  width: calc(100% - 36px);
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .showroom-hud-card {
+    top: 60px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+    width: auto;
+  }
+}
+
+.hud-card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hud-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hud-product-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-cat-icon {
+  font-size: 13px;
+}
+
+.hud-product-title-row h4 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hud-price-row strong {
+  font-size: 13px;
+  font-weight: 900;
+  color: #34d399;
+}
+
+.hud-price-row small {
+  font-size: 9px;
+  color: #a7f3d0;
+}
+
+.hud-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-cycle-badge-btn {
+  background: #059669;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.18s ease;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+}
+
+.hud-cycle-badge-btn:hover {
+  background: #047857;
+}
+
+.hud-arrow-buttons {
+  display: flex;
+  gap: 3px;
+}
+
+.hud-arrow-btn {
+  width: 28px;
+  height: 28px;
+  background: #065f46;
+  border: 1px solid #10b981;
+  border-radius: 6px;
+  color: #ecfdf5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.hud-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.hud-arrow-btn:not(:disabled):hover {
+  background: #10b981;
+}
+
+.hud-plan-add-btn {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: rgba(5, 150, 105, 0.15);
+  color: #ecfdf5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.18s ease;
+}
+
+.hud-plan-add-btn:hover {
+  background: #059669;
+  border-color: #34d399;
+  color: #fff;
+}
+
+.hud-plan-add-btn.is-selected {
+  background: #047857;
+  border-color: #10b981;
+  color: #a7f3d0;
+}

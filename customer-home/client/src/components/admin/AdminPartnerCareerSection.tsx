@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { ExperienceState } from "@/components/ExperienceState";
+import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 import type { PartnerCareerCard } from "../../../../server/db/partnerFrontendContent";
 
 export function AdminPartnerCareerSection() {
@@ -77,6 +77,9 @@ export function AdminPartnerCareerSection() {
 
   return (
     <section className="partner-card-manager">
+      {/* 1. 신규 파트너스 첫 14일 Quick-Win 3단계 도전 퀘스트 위젯 */}
+      <PartnerOnboardingQuestWidget />
+
       <div className="partner-section-header">
         <div>
           <h2>파트너스 커리어 카드 관리</h2>
@@ -98,42 +101,29 @@ export function AdminPartnerCareerSection() {
           <div className="form-row"><label>카테고리 태그</label><input type="text" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: 주부 파트너, 투잡, 1인 창업" /></div>
         </div>
         <div className="form-grid-2">
-          <div className="form-row"><label>소제목 (Pretext)</label><input type="text" value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: 월 300만원 부수입 실현" /></div>
-          <div className="form-row"><label>메인 제목 (Title) *</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 아이 돌보며 시작한 코웨이 파트너스" required /></div>
+          <div className="form-row"><label>상단 강조 문구</label><input type="text" value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: 육아하며 월 250만원 달성" /></div>
+          <div className="form-row"><label>카드 메인 타이틀 *</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 김미영 플래너의 이야기" /></div>
         </div>
-        <div className="form-row"><label>스토리 내용 (Story)</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="경험담 및 활동 팁을 적어주세요..." rows={3} /></div>
-        <div className="form-grid-2">
-          <div className="form-row"><label>노출 순서 (낮은 숫자 우선)</label><input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} /></div>
-          <div className="form-row checkbox-row"><label><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> 웹사이트에 즉시 노출</label></div>
-        </div>
-        <div className="form-actions">
+        <div className="form-row"><label>성공 스토리 본문</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="파트너스 활동을 통해 변화된 삶의 이야기를 입력하세요." rows={3} /></div>
+        <div className="form-actions" style={{ display: "flex", gap: "8px" }}>
+          <button type="submit" className="admin-primary" disabled={save.isPending}><Save size={14} /> {editingId ? "수정 저장" : "새 카드 추가"}</button>
           {editingId && <button type="button" className="admin-outline" onClick={resetForm}><X size={14} /> 취소</button>}
-          <button type="submit" className="admin-primary" disabled={save.isPending}><Save size={14} /> {editingId ? "카드 수정 저장" : "새 카드 등록"}</button>
         </div>
       </form>
 
       <div className="partner-card-list">
-        {cards.isLoading ? (
-          <ExperienceState kind="loading" title="커리어 카드를 불러오는 중입니다." description="잠시만 기다려주세요..." />
-        ) : !cards.data || cards.data.length === 0 ? (
-          <ExperienceState kind="empty" title="등록된 커리어 카드가 없습니다." description="위 폼을 통해 첫 번째 성공 스토리 카드를 추가해 보세요." />
-        ) : (
-          cards.data.map((item) => (
-            <article key={item.id} className={`partner-card-item ${item.enabled ? "" : "disabled"}`}>
-              {item.imageUrl && <img src={item.imageUrl} alt={item.alt ?? item.title} className="card-thumb" />}
-              <div className="card-info">
-                <div className="card-badge-row">{item.tag && <span className="card-tag">{item.tag}</span>}<span className="card-order">순서: {item.order}</span>{!item.enabled && <span className="card-status-off">비노출</span>}</div>
-                {item.pretext && <div className="card-pretext">{item.pretext}</div>}
-                <h4 className="card-title">{item.title}</h4>
-                {item.story && <p className="card-story">{item.story}</p>}
-              </div>
-              <div className="card-item-actions">
-                <button type="button" className="admin-outline icon-btn" onClick={() => handleEdit(item)}><Edit3 size={14} /></button>
-                <button type="button" className="admin-outline icon-btn delete-btn" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending}><Trash2 size={14} /></button>
-              </div>
-            </article>
-          ))
-        )}
+        {(cards.data ?? []).map((card) => (
+          <div key={card.id} className="partner-preview-item" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid #e5e7eb", borderRadius: "8px", marginBottom: "8px" }}>
+            <div>
+              <strong>{card.title}</strong> <small style={{ color: "#6b7280" }}>({card.tag})</small>
+              <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#4b5563" }}>{card.pretext}</p>
+            </div>
+            <div style={{ display: "flex", gap: "6px" }}>
+              <button type="button" className="admin-outline" onClick={() => handleEdit(card)}><Edit3 size={13} /></button>
+              <button type="button" className="admin-outline" onClick={() => remove.mutate({ id: card.id })}><Trash2 size={13} color="#dc2626" /></button>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

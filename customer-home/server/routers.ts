@@ -14,6 +14,9 @@ import { attendanceRouter } from "./routers/attendance.js";
 import { consultationLocksRouter } from "./routers/consultationLocks.js";
 import { systemConfigsRouter } from "./routers/systemConfigs.js";
 import { consultationPortalRouter } from "./routers/consultationPortal.js";
+import { featureFlagsRouter } from "./routers/featureFlagsRouter.js";
+import { plannerMboRouter } from "./routers/plannerMboRouter.js";
+import { inventoryScmRouter } from "./routers/inventoryScmRouter.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -32,6 +35,9 @@ export const appRouter = router({
   systemConfigs: systemConfigsRouter,
   partnerAdmin: partnerAdminRouter,
   attendance: attendanceRouter,
+  featureFlags: featureFlagsRouter,
+  plannerMbo: plannerMboRouter,
+  inventoryScm: inventoryScmRouter,
 });
 
 export type AppRouter = typeof appRouter;

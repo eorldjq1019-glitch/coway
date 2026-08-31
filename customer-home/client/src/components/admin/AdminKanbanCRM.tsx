@@ -1,9 +1,11 @@
-import React, { useState } from "react";
-import { Download, Phone, Eye } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { Download, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
+import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 
 const STAGES = [
   { id: "new", label: "신규 접수", color: "#3b82f6", bg: "#eff6ff" },
@@ -15,131 +17,152 @@ const STAGES = [
 
 export function AdminKanbanCRM() {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number | "ALL">(new Date().getMonth() + 1);
+
   const meQuery = trpc.admin.me.useQuery();
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { refetchInterval: 15000 });
-  const updateMutation = trpc.adminOps.updateConsultationRequest.useMutation({
-    onSuccess: () => {
-      toast.success("상담 단계가 업데이트되었습니다.");
-      requestsQuery.refetch();
-    },
-    onError: (error) => {
-      toast.error(error.message || "요청에 실패했습니다.");
-    },
-  });
+  const { isEnabled } = useFeatureFlags();
+  const isExcelExportEnabled = isEnabled("excel_data_export");
 
-  const handleStageChange = (e: React.MouseEvent, id: string, nextStage: typeof STAGES[number]["id"]) => {
-    e.stopPropagation();
-    updateMutation.mutate({ id, leadStage: nextStage as any });
-  };
+  const allRequests = requestsQuery.data ?? [];
 
-  const requests = requestsQuery.data ?? [];
-  const totalLeads = requests.length;
-  const contactingLeads = requests.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
-  const closedLeads = requests.filter((r) => r.leadStage === "won").length;
-  const canExport = meQuery.data?.role === "president" || meQuery.data?.role === "manager" || meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
+  const leadCountByMonth = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const r of allRequests) {
+      const d = new Date(r.createdAt || r.preferredAt);
+      if (d.getFullYear() === selectedYear) {
+        const m = d.getMonth() + 1;
+        counts[m] = (counts[m] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [allRequests, selectedYear]);
+
+  const filteredRequests = useMemo(() => {
+    return allRequests.filter((r) => {
+      const d = new Date(r.createdAt || r.preferredAt);
+      if (d.getFullYear() !== selectedYear) return false;
+      if (selectedMonth !== "ALL" && d.getMonth() + 1 !== selectedMonth) return false;
+      return true;
+    });
+  }, [allRequests, selectedYear, selectedMonth]);
+
+  const totalLeads = filteredRequests.length;
+  const contactingLeads = filteredRequests.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
+  const closedLeads = filteredRequests.filter((r) => r.leadStage === "won").length;
+
+  const role = meQuery.data?.role;
+  const canExport = role === "president" || role === "manager" || role === "developer" || role === "super_admin";
 
   const handleExportCsv = () => {
     if (!canExport) {
-      toast.error("엑셀 다운로드는 지점장/대표 권한이 필요합니다.");
+      toast.error("엑셀 다운로드 권한이 없습니다.");
       return;
     }
-    if (!requests.length) {
-      toast.error("내보낼 상담 데이터가 없습니다.");
+    if (!isExcelExportEnabled) {
+      toast.error("현재 개발자 기능 제어에 의해 엑셀 다운로드가 잠금(OFF)되어 있습니다.");
       return;
     }
-    const headers = ["접수번호", "고객명", "연락처", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "담당자", "접수일시"];
-    const rows = requests.map((r) => [
+    if (!filteredRequests.length) {
+      toast.error("선택한 기간에 내보낼 상담 데이터가 없습니다.");
+      return;
+    }
+
+    const headers = ["접수번호", "고객명", "연락처(PIPA마스킹)", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "담당자", "접수일시"];
+    const rows = filteredRequests.map((r) => [
       r.id, r.name, r.phone, r.email ?? "", new Date(r.preferredAt).toLocaleString("ko-KR"),
       r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "",
       r.leadStage, r.assigneeName ?? "미배정", new Date(r.createdAt).toLocaleString("ko-KR"),
     ]);
+
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `coway_consultations_${new Date().toISOString().slice(0, 10)}.csv`;
+    const periodLabel = selectedMonth === "ALL" ? `${selectedYear}년전체` : `${selectedYear}년${selectedMonth}월`;
+    link.download = `COWAY_${periodLabel}_고객상담대장.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success("상담 이력 CSV가 안전하게 다운로드되었습니다.");
+    toast.success(`[${periodLabel}] 상담 대장 CSV가 안전하게 다운로드되었습니다.`);
   };
 
   return (
     <div style={{ marginBottom: "24px" }}>
+      <AdminYearMonthArchiveBar
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth}
+        onYearChange={setSelectedYear}
+        onMonthChange={setSelectedMonth}
+        leadCountByMonth={leadCountByMonth}
+      />
+
       <AdminBentoKpiGrid
         totalLeads={totalLeads}
         contactingLeads={contactingLeads}
         closedLeads={closedLeads}
       />
 
-      <div style={{ background: "#fff", padding: "20px", borderRadius: "8px", border: "1px solid #e5e7eb" }}>
+      <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#1f2937" }}>
-              📋 상담 관리 (CRM) 파이프라인
+            <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "#fff" }}>
+              📋 {selectedYear}년 {selectedMonth === "ALL" ? "전체" : `${selectedMonth}월`} 상담 파이프라인 ({totalLeads}건)
             </h3>
-            <p style={{ fontSize: "12px", color: "#6b7280", margin: "4px 0 0" }}>
+            <p style={{ fontSize: "12px", color: "#a7f3d0", margin: "4px 0 0" }}>
               카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
             </p>
           </div>
+
           {canExport && (
             <button
+              type="button"
               onClick={handleExportCsv}
-              style={{ display: "flex", alignItems: "center", gap: "6px", background: "#059669", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                background: isExcelExportEnabled ? "#059669" : "#4b5563",
+                color: "#fff",
+                border: "none",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: isExcelExportEnabled ? "pointer" : "not-allowed",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+              }}
             >
-              <Download size={14} /> 엑셀/CSV 내보내기
+              <Download size={14} /> {selectedMonth === "ALL" ? `${selectedYear}년 전체 엑셀` : `${selectedMonth}월 대장 엑셀`}
             </button>
           )}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${STAGES.length}, 1fr)`, gap: "10px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "flex-start" }}>
           {STAGES.map((stage) => {
-            const items = requests.filter((r) => r.leadStage === stage.id || (stage.id === "new" && !r.leadStage));
+            const stageItems = filteredRequests.filter((r) => (r.leadStage ?? "new") === stage.id);
             return (
-              <div key={stage.id} style={{ background: stage.bg, borderRadius: "6px", padding: "10px", border: `1px solid ${stage.color}33`, minHeight: "340px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", paddingBottom: "4px", borderBottom: `2px solid ${stage.color}` }}>
-                  <b style={{ fontSize: "12px", color: stage.color }}>{stage.label}</b>
-                  <span style={{ background: stage.color, color: "#fff", borderRadius: "10px", padding: "1px 6px", fontSize: "10px", fontWeight: 700 }}>
-                    {items.length}
-                  </span>
+              <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
+                  <span style={{ fontSize: "11px", fontWeight: 800, color: "#a7f3d0" }}>{stageItems.length}</span>
                 </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {items.map((item) => (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
+                  {stageItems.map((item) => (
                     <div
                       key={item.id}
-                      onClick={() => setSelectedLead({
-                        id: String(item.id),
-                        customerName: item.name,
-                        phone: item.phone,
-                        status: stage.label,
-                        preferredTime: new Date(item.preferredAt).toLocaleString("ko-KR"),
-                      })}
-                      style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px", padding: "10px", cursor: "pointer", boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}
+                      onClick={() => setSelectedLead(item)}
+                      style={{ background: "rgba(7, 31, 24, 0.9)", border: "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "4px" }}>
-                        <b style={{ fontSize: "13px", color: "#111827" }}>{item.name}</b>
-                        <Eye size={12} color="#9ca3af" />
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                        <strong style={{ fontSize: "13px", color: "#fff" }}>{item.name}</strong>
+                        <small style={{ fontSize: "10px", color: "#34d399" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
                       </div>
-                      <div style={{ fontSize: "11px", color: "#4b5563", marginBottom: "4px" }}>
-                        📞 {item.phone ? item.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "미제공"}
-                      </div>
-                      <div style={{ display: "flex", gap: "4px", justifyContent: "flex-end", marginTop: "6px" }}>
-                        {stage.id === "new" && (
-                          <button onClick={(e) => handleStageChange(e, item.id, "consulting")} style={{ fontSize: "10px", padding: "2px 6px", background: "#fef3c7", color: "#d97706", border: "1px solid #fde68a", borderRadius: "4px", cursor: "pointer" }}>
-                            상담 시작 →
-                          </button>
-                        )}
-                        {stage.id === "consulting" && (
-                          <button onClick={(e) => handleStageChange(e, item.id, "installation_review")} style={{ fontSize: "10px", padding: "2px 6px", background: "#f5f3ff", color: "#7c3aed", border: "1px solid #ddd6fe", borderRadius: "4px", cursor: "pointer" }}>
-                            실측 예약 →
-                          </button>
-                        )}
-                        {stage.id === "installation_review" && (
-                          <button onClick={(e) => handleStageChange(e, item.id, "won")} style={{ fontSize: "10px", padding: "2px 6px", background: "#ecfdf5", color: "#059669", border: "1px solid #a7f3d0", borderRadius: "4px", cursor: "pointer" }}>
-                            계약 완료 🏆
-                          </button>
-                        )}
+                      <p style={{ margin: "2px 0 6px", fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
+                        <Eye size={12} color="#34d399" />
                       </div>
                     </div>
                   ))}
@@ -152,7 +175,16 @@ export function AdminKanbanCRM() {
 
       {selectedLead && (
         <AdminLeadDetailDrawer
-          consultation={selectedLead}
+          consultation={{
+            id: selectedLead.id,
+            customerName: selectedLead.name,
+            phone: selectedLead.phone,
+            region: selectedLead.region,
+            status: selectedLead.leadStage || selectedLead.status || "new",
+            preferredTime: selectedLead.preferredAt ? String(selectedLead.preferredAt) : null,
+            assigneeId: selectedLead.assigneeId,
+            assigneeName: selectedLead.assigneeName,
+          }}
           onClose={() => setSelectedLead(null)}
         />
       )}

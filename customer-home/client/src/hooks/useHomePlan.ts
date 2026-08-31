@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Product, getRentalFee, terms, budgets, totalBudgetGuides } from "@/components/home/types";
 import { parseStoredRentalPlan, type StoredRentalPlan } from "@/lib/planStorage";
 
-export function useHomePlan(products: Product[], sharedToken?: string) {
+export function useHomePlan(products: Product[], sharedToken?: string, enableResumePopup: boolean = false) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [term, setTerm] = useState("5년");
   const [budget, setBudget] = useState("2만원대");
@@ -17,11 +17,21 @@ export function useHomePlan(products: Product[], sharedToken?: string) {
       const rawPlan = window.localStorage.getItem("rental-home-plan");
       if (!rawPlan) { setPlanPersistenceActive(true); return; }
       const parsedPlan = parseStoredRentalPlan(rawPlan, products.map((p) => p.id), terms, budgets);
-      if (parsedPlan) { setSavedPlan(parsedPlan); setResumePlanOpen(true); }
-      else { window.localStorage.removeItem("rental-home-plan"); }
+      if (parsedPlan) {
+        setSavedPlan(parsedPlan);
+        // PC 전용 모드에서만 팝업 허용, 모바일 1안 쇼룸에서는 자동 팝업 차단
+        if (enableResumePopup) {
+          setResumePlanOpen(true);
+        }
+      } else {
+        window.localStorage.removeItem("rental-home-plan");
+      }
       setPlanPersistenceActive(true);
-    } catch { window.localStorage.removeItem("rental-home-plan"); setPlanPersistenceActive(true); }
-  }, [sharedToken, products.length]);
+    } catch {
+      window.localStorage.removeItem("rental-home-plan");
+      setPlanPersistenceActive(true);
+    }
+  }, [sharedToken, products.length, enableResumePopup]);
 
   useEffect(() => {
     if (!planPersistenceActive) return;

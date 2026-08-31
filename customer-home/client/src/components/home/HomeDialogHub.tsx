@@ -1,6 +1,5 @@
 import React from "react";
 import { Product } from "./types";
-import { PlanSummaryDialog } from "./PlanSummaryDialog";
 import { PlanShareDialog } from "./PlanShareDialog";
 import { BookingDialog } from "./BookingDialog";
 import { ConsultDialog } from "./ConsultDialog";
@@ -9,44 +8,23 @@ import { OtherHomeModals } from "./OtherHomeModals";
 interface HomeDialogHubProps {
   dlg: any;
   plan: any;
-  nav: any;
+  nav?: any;
   products: Product[];
-  summaryTabs: any[];
-  summaryProducts: Product[];
+  summaryTabs?: any[];
+  summaryProducts?: Product[];
   bookingDateLabel: string;
+  onBackToCart?: () => void;
 }
 
 export function HomeDialogHub({
   dlg,
   plan,
   products,
-  summaryTabs,
-  summaryProducts,
   bookingDateLabel,
+  onBackToCart,
 }: HomeDialogHubProps) {
   return (
     <>
-      <PlanSummaryDialog
-        open={dlg.summaryOpen}
-        onOpenChange={dlg.setSummaryOpen}
-        summaryTabs={summaryTabs}
-        summaryRoom={dlg.summaryRoom}
-        onSelectSummaryRoom={dlg.setSummaryRoom}
-        summaryProducts={summaryProducts}
-        selectedProducts={plan.selectedProducts}
-        selectedIds={plan.selectedIds}
-        term={plan.term}
-        budget={plan.budget}
-        formattedTotalMonthlyFee={plan.formattedTotalMonthlyFee}
-        budgetFit={plan.budgetFit}
-        products={products}
-        onRemoveProduct={(id) => plan.setSelectedIds(plan.selectedIds.filter((i: string) => i !== id))}
-        onApplyRecommendation={(rec) => { plan.setSelectedIds(rec.productIds); plan.setTerm(rec.term); plan.setBudget(rec.budget); }}
-        onOpenShareDialog={() => { dlg.setSummaryOpen(false); dlg.setShareOpen(true); }}
-        onClearPlan={() => { plan.setSelectedIds([]); dlg.setSummaryOpen(false); }}
-        onProceedToBooking={() => { dlg.setBookingPurpose("initial"); dlg.setSummaryOpen(false); dlg.setBookingOpen(true); }}
-      />
-
       <PlanShareDialog
         open={dlg.shareOpen}
         onOpenChange={dlg.setShareOpen}
@@ -82,6 +60,10 @@ export function HomeDialogHub({
             dlg.setConsultOpen(true);
           }
         }}
+        onGoBack={() => {
+          dlg.setBookingOpen(false);
+          if (onBackToCart) onBackToCart();
+        }}
       />
 
       <ConsultDialog
@@ -110,24 +92,18 @@ export function HomeDialogHub({
         onSubmitConsultation={dlg.submitConsultation}
         isSubmitting={dlg.createConsultation.isPending}
         onOpenBookingManage={() => { dlg.setConsultOpen(false); dlg.setBookingManageOpen(true); }}
+        onGoBack={() => { dlg.setConsultOpen(false); dlg.setBookingPurpose("initial"); dlg.setBookingOpen(true); }}
       />
 
       <OtherHomeModals
-        mobileGuideOpen={dlg.mobileGuideOpen}
+        mobileGuideOpen={false}
         onMobileGuideOpenChange={dlg.setMobileGuideOpen}
-        onCloseMobileGuide={() => { window.localStorage.setItem("rental-tour-mobile-guide", "seen"); dlg.setMobileGuideOpen(false); }}
-        resumePlanOpen={plan.resumePlanOpen}
+        onCloseMobileGuide={() => dlg.setMobileGuideOpen(false)}
+        resumePlanOpen={false}
         onResumePlanOpenChange={plan.setResumePlanOpen}
         savedPlan={plan.savedPlan}
         products={products}
-        onResumeSavedPlan={() => {
-          if (plan.savedPlan) {
-            plan.setSelectedIds(plan.savedPlan.productIds);
-            plan.setTerm(plan.savedPlan.term);
-            plan.setBudget(plan.savedPlan.budget);
-          }
-          plan.setResumePlanOpen(false);
-        }}
+        onResumeSavedPlan={() => plan.setResumePlanOpen(false)}
         onDiscardSavedPlan={() => { window.localStorage.removeItem("rental-home-plan"); plan.setSavedPlan(null); plan.setResumePlanOpen(false); }}
         recommendedPlanOpen={dlg.recommendedPlanOpen}
         onRecommendedPlanOpenChange={dlg.setRecommendedPlanOpen}

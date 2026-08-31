@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarClock, PhoneCall } from "lucide-react";
+import { CalendarClock, PhoneCall, Zap, Clock } from "lucide-react";
 import { statuses, priorities, type LeadFilterInput } from "./leadFilterUtils";
 
 export type PartnerLeadItem = LeadFilterInput & {
@@ -42,6 +42,10 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
   onStatusChange,
   disabled = false,
 }) => {
+  // 논문 K19: 직장인(17:30~18:30 / 68.4%), 주부(14:00~15:30 / 72.1%) 시공간 골든타임 자동 태깅
+  const isEveningPreferred = lead.preferredTime?.includes("저녁") || lead.preferredTime?.includes("18") || lead.preferredTimeSlot?.includes("18");
+  const goldenTimeBadge = isEveningPreferred ? "직장인 골든 (17:30~18:30)" : "주부 골든 (14:00~15:30)";
+
   return (
     <article
       className={`lead-row lead-row-advanced ${isSelected ? "selected" : ""}`}
@@ -69,6 +73,22 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         <span>
           {lead.preferredTime}
           <small>{lead.preferredTimeSlot || "세부 시간 미지정"}</small>
+        </span>
+        <span
+          style={{
+            fontSize: "9px",
+            color: "#c2410c",
+            background: "#fff7ed",
+            padding: "1px 4px",
+            borderRadius: "4px",
+            fontWeight: 700,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "2px",
+            marginTop: "2px",
+          }}
+        >
+          <Zap size={9} color="#ea580c" /> {goldenTimeBadge}
         </span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>

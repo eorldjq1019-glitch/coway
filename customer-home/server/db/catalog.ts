@@ -89,29 +89,45 @@ function mapDocToCatalogProduct(
   };
 }
 
+import { DEFAULT_FALLBACK_PRODUCTS } from "./catalogFallback.js";
+
 export async function getPublishedProducts(): Promise<DbCatalogProduct[]> {
-  const [productSnap, planSnap, posSnap] = await Promise.all([
-    firestore.collection("products").get(),
-    firestore.collection("productRentalPlans").get(),
-    firestore.collection("productPositions").get(),
-  ]);
-  const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-  return productSnap.docs
-    .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
-    .filter((p) => p.visible)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+  try {
+    const [productSnap, planSnap, posSnap] = await Promise.all([
+      firestore.collection("products").get(),
+      firestore.collection("productRentalPlans").get(),
+      firestore.collection("productPositions").get(),
+    ]);
+    const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
+    const list = productSnap.docs
+      .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
+      .filter((p) => p.visible)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    if (list.length > 0) return list;
+  } catch (err) {
+    console.warn("[Catalog] Firestore published fetch failed, using default fallback:", err instanceof Error ? err.message : err);
+  }
+  return DEFAULT_FALLBACK_PRODUCTS;
 }
 
 export async function listAllAdminProducts(): Promise<DbCatalogProduct[]> {
-  const [productSnap, planSnap, posSnap] = await Promise.all([
-    firestore.collection("products").get(),
-    firestore.collection("productRentalPlans").get(),
-    firestore.collection("productPositions").get(),
-  ]);
-  const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-  return productSnap.docs
-    .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+  try {
+    const [productSnap, planSnap, posSnap] = await Promise.all([
+      firestore.collection("products").get(),
+      firestore.collection("productRentalPlans").get(),
+      firestore.collection("productPositions").get(),
+    ]);
+    const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
+    const list = productSnap.docs
+      .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    if (list.length > 0) return list;
+  } catch (err) {
+    console.warn("[Catalog] Firestore admin list fetch failed, using default fallback:", err instanceof Error ? err.message : err);
+  }
+  return DEFAULT_FALLBACK_PRODUCTS;
 }
 
 export async function upsertProductCatalogItem(

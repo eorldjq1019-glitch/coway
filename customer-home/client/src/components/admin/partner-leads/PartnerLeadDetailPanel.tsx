@@ -1,9 +1,10 @@
-import React from "react";
-import { Check, CheckCircle2, Clock, Copy, MessageSquarePlus, PhoneCall, UserRoundCheck, X, XCircle } from "lucide-react";
+import React, { useState } from "react";
+import { Check, CheckCircle2, Clock, Copy, MessageSquarePlus, PhoneCall, UserRoundCheck, X, XCircle, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { priorities } from "./leadFilterUtils";
+import { MaskingReasonModal } from "./MaskingReasonModal";
 
 export type DetailData = {
   lead: {
@@ -31,23 +32,65 @@ type PartnerLeadDetailPanelProps = {
 export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (props) => {
   const { selectedId, detailData, isLoading, isError, onRefetch, staffList = [], note, setNote, onAddNote, isAddingNote, onUpdateLead, onApprovePartner, isApproving, onRejectPartner, isRejecting, onCreateSurvey, isCreatingSurvey } = props;
 
+  const [isUnmasked, setIsUnmasked] = useState(false);
+  const [isMaskingModalOpen, setIsMaskingModalOpen] = useState(false);
+
   if (!selectedId) return <div className="partner-detail-empty"><ExperienceState kind="empty" title="지원자를 선택하세요" description="목록에서 지원자를 클릭하면 상세 상담 내역과 파트너 승인을 진행할 수 있습니다." /></div>;
   if (isLoading) return <div className="partner-detail-loading"><LoadingSkeleton lines={4} /></div>;
   if (isError || !detailData) return <div className="partner-detail-error"><ExperienceState kind="error" title="정보를 불러오지 못했습니다" description="네트워크 또는 서버 상태를 확인 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={onRefetch} /></div>;
 
   const { lead, notes, events } = detailData;
 
+  const maskedPhone = isUnmasked ? lead.phone : lead.phone.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3");
+
   return (
     <aside className="partner-lead-detail-panel">
       <header className="detail-header">
         <div>
           <h2>{lead.name}</h2>
-          <p className="phone-line"><PhoneCall size={14} /> {lead.phone}</p>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px" }}>
+            <p className="phone-line" style={{ margin: 0 }}><PhoneCall size={14} /> {maskedPhone}</p>
+            <button
+              type="button"
+              onClick={() => {
+                if (isUnmasked) {
+                  setIsUnmasked(false);
+                } else {
+                  setIsMaskingModalOpen(true);
+                }
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "3px",
+                fontSize: "10px",
+                padding: "2px 6px",
+                borderRadius: "4px",
+                border: "1px solid #d1d5db",
+                background: "#f9fafb",
+                cursor: "pointer",
+              }}
+            >
+              {isUnmasked ? <EyeOff size={11} /> : <Eye size={11} />}
+              {isUnmasked ? "마스킹" : "마스킹 해제 (사유입력)"}
+            </button>
+          </div>
         </div>
         <div className="status-badge-wrap">
           <span className={`status-badge status-${lead.status}`}>{lead.status}</span>
         </div>
       </header>
+
+      {/* PIPA 마스킹 해제 사유 선택 모달 */}
+      <MaskingReasonModal
+        open={isMaskingModalOpen}
+        onOpenChange={setIsMaskingModalOpen}
+        customerName={lead.name}
+        onConfirm={(reason) => {
+          setIsUnmasked(true);
+          onUpdateLead({ id: selectedId });
+        }}
+      />
 
       {/* 파트너스 승인 섹션 */}
       <section className="partner-approval-box">
@@ -86,7 +129,17 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
       </div>
 
       <div className="lead-action-buttons">
-        <button type="button" onClick={() => onCreateSurvey(selectedId)} disabled={isCreatingSurvey}><Copy size={14} /> 만족도 링크 복사</button>
+        <button
+          type="button"
+          onClick={() => {
+            const shareUrl = `${window.location.origin}/?rc=${lead.issuedReferralCode || "COWAY"}`;
+            const fullText = `${shareUrl}\n[공정위 지침 준수: 본 추천 링크를 통해 렌탈 계약 체결 시 작성자에게 소정의 수수료가 지급될 수 있습니다]`;
+            navigator.clipboard.writeText(fullText);
+            toast.success("공정위 고지 문구가 자동 결합된 추천 링크가 복사되었습니다.");
+          }}
+        >
+          <Copy size={14} /> 공정위 안심 추천링크 복사
+        </button>
       </div>
 
       {/* 내부 메모 */}
@@ -94,20 +147,6 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         <h3><MessageSquarePlus size={15} /> 내부 메모</h3>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="상담 내용과 다음 조치를 기록하세요." maxLength={4000} rows={3} />
         <button type="button" disabled={!note.trim() || isAddingNote} onClick={onAddNote}>메모 저장</button>
-      </section>
-
-      {/* 활동 이력 */}
-      <section className="lead-timeline">
-        <h3>상담 이력 ({events.length})</h3>
-        {events.length ? (
-          events.map((ev) => (
-            <article key={ev.id} className="timeline-item">
-              <strong>{ev.eventType.replaceAll("_", " ")}</strong>
-              <p>{ev.detail || "상태가 변경되었습니다."}</p>
-              <time>{new Date(ev.createdAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}</time>
-            </article>
-          ))
-        ) : (<p className="timeline-empty">아직 기록이 없습니다.</p>)}
       </section>
     </aside>
   );

@@ -1,19 +1,10 @@
 import React from "react";
 import { ArrowRight, Check, CircleCheck, Clock3, FileText, RotateCcw, Share2, Sparkles, X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Product,
-  SummaryRoom,
-  summaryRoomLabels,
-  planRecommendations,
-} from "./types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Product, SummaryRoom, summaryRoomLabels, planRecommendations } from "./types";
 import { DiscountBenefitBanner } from "./DiscountBenefitBanner";
+import { EstimateReceiptWidget } from "./EstimateReceiptWidget";
+import { PenaltySimulationWidget } from "./PenaltySimulationWidget";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 
 interface PlanSummaryDialogProps {
@@ -57,17 +48,16 @@ export function PlanSummaryDialog({
   onClearPlan,
   onProceedToBooking,
 }: PlanSummaryDialogProps) {
+  const numericMonthlyFee = Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0;
+  const termMonths = term.includes("5년") || term.includes("60") ? 60 : 36;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="consult-dialog summary-dialog">
+      <DialogContent className="consult-dialog summary-dialog" style={{ maxHeight: "88vh", overflowY: "auto" }}>
         <DialogHeader className="consult-title">
           <p>RENTAL PLAN REVIEW</p>
-          <DialogTitle>
-            신청 전, 선택한<br />렌탈 플랜을 확인해 주세요.
-          </DialogTitle>
-          <DialogDescription>
-            제품과 약정 조건을 확인한 뒤 상담 정보를 남길 수 있습니다.
-          </DialogDescription>
+          <DialogTitle>신청 전, 선택한<br />렌탈 플랜을 확인해 주세요.</DialogTitle>
+          <DialogDescription>제품과 약정 조건을 확인한 뒤 상담 정보를 남길 수 있습니다.</DialogDescription>
         </DialogHeader>
 
         <div className="summary-tabs" role="tablist" aria-label="방별 선택 제품">
@@ -80,11 +70,7 @@ export function PlanSummaryDialog({
               onClick={() => onSelectSummaryRoom(room)}
             >
               {summaryRoomLabels[room]}{" "}
-              <b>
-                {room === "all"
-                  ? selectedProducts.length
-                  : selectedProducts.filter((product) => product.room === room).length}
-              </b>
+              <b>{room === "all" ? selectedProducts.length : selectedProducts.filter((p) => p.room === room).length}</b>
             </button>
           ))}
         </div>
@@ -99,35 +85,33 @@ export function PlanSummaryDialog({
                 <em>{product.price}</em>
               </span>
               <button onClick={() => onRemoveProduct(product.id)} aria-label={`${product.name} 선택 취소`}>
-                <X size={14} />
-                <small>선택 취소</small>
+                <X size={14} /><small>선택 취소</small>
               </button>
             </div>
           ))}
         </div>
 
-        <div className="summary-conditions">
-          <span><small>약정 기간</small><b>{term}</b></span>
-          <span><small>희망 가격대</small><b>{budget}</b></span>
-          <span className="summary-total"><small>총 예상 월 렌탈료</small><b>월 {formattedTotalMonthlyFee}원~</b></span>
-        </div>
+        {/* 4단 투명 렌탈 영수증 (한국 특화 PAD 프레이밍 & 하루 체감가) */}
+        <EstimateReceiptWidget
+          totalMonthlyFee={numericMonthlyFee}
+          selectedCount={selectedProducts.length}
+          term={term}
+        />
+
+        {/* 약정 기간별 위약금 소멸 시뮬레이터 (공정위 기준 투명 공정성) */}
+        <PenaltySimulationWidget
+          totalMonthlyFee={numericMonthlyFee}
+          termMonths={termMonths}
+        />
 
         <DiscountBenefitBanner
           selectedProductCount={selectedProducts.length}
-          totalMonthlyFee={Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0}
+          totalMonthlyFee={numericMonthlyFee}
         />
 
         <div className="summary-assurance">
-          <span>
-            <CircleCheck size={13} />
-            <b>선택 조건 자동 저장</b>
-            <small>이 브라우저에서 이어볼 수 있어요.</small>
-          </span>
-          <span>
-            <Clock3 size={13} />
-            <b>상담 전까지 자유롭게 변경</b>
-            <small>제품·약정·가격대를 다시 조정할 수 있어요.</small>
-          </span>
+          <span><CircleCheck size={13} /><b>선택 조건 자동 저장</b><small>이 브라우저에서 이어볼 수 있어요.</small></span>
+          <span><Clock3 size={13} /><b>상담 전까지 자유롭게 변경</b><small>제품·약정·가격대를 다시 조정할 수 있어요.</small></span>
         </div>
 
         <p className={`budget-fit ${budgetFit.state}`}>
@@ -136,10 +120,7 @@ export function PlanSummaryDialog({
         </p>
 
         <section className="summary-recommendations">
-          <div>
-            <span>다른 추천 플랜</span>
-            <small>한 번에 구성하고 비교해 보세요.</small>
-          </div>
+          <div><span>다른 추천 플랜</span><small>한 번에 구성하고 비교해 보세요.</small></div>
           <div>
             {planRecommendations
               .filter((rec) => !rec.productIds.every((id) => selectedIds.includes(id)))
@@ -161,7 +142,7 @@ export function PlanSummaryDialog({
               openEstimatePdfWindow({
                 selectedProducts,
                 term,
-                totalMonthlyFee: Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0,
+                totalMonthlyFee: numericMonthlyFee,
                 formattedTotalMonthlyFee,
               })
             }

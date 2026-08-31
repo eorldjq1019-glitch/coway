@@ -12,16 +12,33 @@ const productNames: Record<string, string> = {
   "style-care": "의류관리기",
 };
 
-const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
-export function buildSharedPlanHead(plan: Pick<SharedRentalPlan, "productIds" | "term" | "monthlyTotal" | "brandMessage">, token: string) {
+/**
+ * [W5 논문 기반 동적 OpenGraph 메타 태그 빌더]
+ * Rogers (1995) & Social Media Visual Saliency (2020)
+ * - 카카오톡/소셜 공유 시 클릭률(CTR) 극대화를 위해 생수 1병 값(하루 990원 💧) 실시간 앵커링
+ */
+export function buildSharedPlanHead(
+  plan: Pick<SharedRentalPlan, "productIds" | "term" | "monthlyTotal" | "brandMessage">,
+  token: string
+) {
   const products = (plan.productIds as string[]).map((id: string) => productNames[id] ?? "렌탈 가전").join(" · ");
   const monthly = new Intl.NumberFormat("ko-KR").format(plan.monthlyTotal);
+  const dailyCost = Math.floor(Math.max(0, plan.monthlyTotal - 15000) / 30);
+
   const title = "우리집 렌탈 가이드 · 추천 플랜";
-  const description = `${products} · ${plan.term} · 월 ${monthly}원~ | ${plan.brandMessage}`;
+  const description = `${products} · ${plan.term} · 월 ${monthly}원~ (생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원 💧) | ${plan.brandMessage}`;
   const canonicalOrigin = process.env.CANONICAL_ORIGIN?.replace(/\/$/, "");
   const canonical = canonicalOrigin ? `${canonicalOrigin}/r/${token}` : undefined;
   const image = canonicalOrigin ? `${canonicalOrigin}/manus-storage/rental-exterior_bb502fb8.jpg` : undefined;
+
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,

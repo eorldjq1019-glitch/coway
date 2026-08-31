@@ -1,0 +1,114 @@
+import React, { useState } from "react";
+import { Sparkles, Trophy, Gift, Share2, Settings2, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { calculateNextStep } from "@/lib/partnerOnboardingQuestCalc";
+
+interface QuestConfig {
+  q1Reward: string;
+  q2Reward: string;
+  q3Reward: string;
+}
+
+export function PartnerOnboardingQuestWidget() {
+  const [currentStep, setCurrentStep] = useState(1); // 1: 공유, 2: 상담, 3: 계약
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [questConfig, setQuestConfig] = useState<QuestConfig>({
+    q1Reward: "웰컴 보너스 30,000P",
+    q2Reward: "스타벅스 커피 기프티콘",
+    q3Reward: "첫 계약 축하금 50,000원",
+  });
+
+  const handleClaim = (step: number) => {
+    toast.success(`[${step}단계 퀘스트 달성] 보상이 지급되었습니다!`);
+    if (step < 3) setCurrentStep((prev) => calculateNextStep(prev));
+  };
+
+  return (
+    <div
+      style={{
+        background: "#ffffff",
+        border: "1.5px solid #fed7aa",
+        borderRadius: "12px",
+        padding: "14px 16px",
+        marginBottom: "14px",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <Trophy size={16} color="#ea580c" />
+          <strong style={{ fontSize: "13px", color: "#1f2937" }}>
+            신규 파트너 첫 14일 Quick-Win 3단계 도전 퀘스트
+          </strong>
+        </div>
+        <Button size="sm" variant="ghost" onClick={() => setIsConfigOpen(true)} style={{ height: "24px", fontSize: "10px", color: "#6b7280" }}>
+          <Settings2 size={12} className="mr-1" /> 퀘스트 보상 설정
+        </Button>
+      </div>
+
+      {/* 3단계 게이미피케이션 프로그레스 */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", fontSize: "11px" }}>
+        {/* 1단계 */}
+        <div style={{ background: currentStep >= 1 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 1 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+            <Share2 size={12} /> 1단계: 카톡 3회 공유
+          </div>
+          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q1Reward}</div>
+          <Button size="sm" onClick={() => handleClaim(1)} disabled={currentStep > 1} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 1 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
+            {currentStep > 1 ? "✓ 달성 완료" : "보상 받기"}
+          </Button>
+        </div>
+
+        {/* 2단계 */}
+        <div style={{ background: currentStep >= 2 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 2 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+            <Gift size={12} /> 2단계: 첫 상담 유입
+          </div>
+          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q2Reward}</div>
+          <Button size="sm" onClick={() => handleClaim(2)} disabled={currentStep !== 2} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 2 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
+            {currentStep > 2 ? "✓ 달성 완료" : currentStep === 2 ? "보상 받기" : "미달성"}
+          </Button>
+        </div>
+
+        {/* 3단계 */}
+        <div style={{ background: currentStep >= 3 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 3 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+            <Sparkles size={12} /> 3단계: 첫 계약 완료
+          </div>
+          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q3Reward}</div>
+          <Button size="sm" onClick={() => handleClaim(3)} disabled={currentStep !== 3} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 3 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
+            {currentStep === 3 ? "보상 받기" : "미달성"}
+          </Button>
+        </div>
+      </div>
+
+      {/* 사장님 전용 퀘스트 보상 설정 모달 */}
+      <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
+        <DialogContent className="consult-dialog" style={{ maxWidth: "420px" }}>
+          <DialogHeader>
+            <DialogTitle style={{ fontSize: "15px", fontWeight: 800 }}>⚙️ 사장님 전용 온보딩 퀘스트 보상 설정</DialogTitle>
+          </DialogHeader>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+            <div>
+              <label style={{ fontWeight: 700 }}>1단계 (카톡 공유) 보상:</label>
+              <Input value={questConfig.q1Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q1Reward: e.target.value }))} />
+            </div>
+            <div>
+              <label style={{ fontWeight: 700 }}>2단계 (첫 상담) 보상:</label>
+              <Input value={questConfig.q2Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q2Reward: e.target.value }))} />
+            </div>
+            <div>
+              <label style={{ fontWeight: 700 }}>3단계 (첫 계약) 보상:</label>
+              <Input value={questConfig.q3Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q3Reward: e.target.value }))} />
+            </div>
+            <Button size="sm" onClick={() => { setIsConfigOpen(false); toast.success("퀘스트 보상이 수정되었습니다."); }} style={{ background: "#ea580c", color: "#fff", fontWeight: 700 }}>
+              <Check size={13} className="mr-1" /> 보상 정책 저장
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -66,21 +66,19 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath =
-    process.env.NODE_ENV === "development"
-      ? path.resolve(import.meta.dirname, "../..", "dist", "public")
-      : path.resolve(import.meta.dirname, "public");
-  if (!fs.existsSync(distPath)) {
-    console.error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`
-    );
-  }
+  const distPublic = path.resolve(import.meta.dirname, "public");
+  const localDistPublic = path.resolve(import.meta.dirname, "../dist/public");
+  const clientPublic = path.resolve(import.meta.dirname, "../client/public");
+  const subClientPublic = path.resolve(import.meta.dirname, "../../client/public");
+
+  const staticDirs = [distPublic, localDistPublic, clientPublic, subClientPublic].filter((d) => fs.existsSync(d));
 
   app.get("/r/:token", async (req, res, next) => {
     try {
       const plan = await getActiveSharedRentalPlan(req.params.token);
       if (!plan) return next();
-      const template = await fs.promises.readFile(path.resolve(distPath, "index.html"), "utf-8");
+      const primaryDir = staticDirs[0] || distPublic;
+      const template = await fs.promises.readFile(path.resolve(primaryDir, "index.html"), "utf-8");
       const page = injectSharedPlanHead(template, buildSharedPlanHead(plan, req.params.token));
       res.status(200).set({ "Content-Type": "text/html", "Cache-Control": "no-cache" }).end(page);
     } catch (error) {
@@ -88,10 +86,18 @@ export function serveStatic(app: Express) {
     }
   });
 
-  app.use(express.static(distPath));
+  staticDirs.forEach((dir) => {
+    app.use(express.static(dir));
+  });
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+    for (const dir of staticDirs) {
+      const idxPath = path.resolve(dir, "index.html");
+      if (fs.existsSync(idxPath)) {
+        return res.sendFile(idxPath);
+      }
+    }
+    res.status(404).send("Not Found");
   });
 }

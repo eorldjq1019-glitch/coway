@@ -1,0 +1,143 @@
+.floorplan-view-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: #04080e;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+}
+
+.floorplan-header-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 30;
+  background: rgba(10, 20, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+.floorplan-badge-icon {
+  font-size: 14px;
+}
+
+.floorplan-header-badge strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #00d2ff;
+}
+
+.floorplan-header-badge span {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.floorplan-resume-realscene-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 30;
+  background: rgba(10, 20, 30, 0.85);
+  border: 1px solid #0284c7;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.floorplan-resume-realscene-btn:hover {
+  background: #0284c7;
+  color: #fff;
+}
+
+.floorplan-stage {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  height: 80vh;
+  max-height: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.floorplan-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.8));
+  user-select: none;
+  pointer-events: none;
+}
+
+.floorplan-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.floorplan-pin:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.floorplan-pin-beacon {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #00d2ff;
+  animation: pinBeaconPulse 2s infinite ease-out;
+  pointer-events: none;
+}
+
+@keyframes pinBeaconPulse {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  60% { transform: scale(1.4); opacity: 0; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.floorplan-pin-pill {
+  position: relative;
+  background: #0284c7;
+  border: 1px solid #38bdf8;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.5);
+  white-space: nowrap;
+}
+
+.pin-dot {
+  color: #a5f3fc;
+  font-size: 10px;
+}
