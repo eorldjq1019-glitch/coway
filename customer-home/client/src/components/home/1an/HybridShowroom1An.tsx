@@ -96,7 +96,7 @@ export function HybridShowroom1An({
           type="button"
           className="top-housing-change-btn"
           onClick={handleBack}
-          aria-label="뒤로 가기"
+          aria-label={t("a11y.common.goBack")}
         >
           <ArrowLeft size={14} />
           <span>{backLabel}</span>

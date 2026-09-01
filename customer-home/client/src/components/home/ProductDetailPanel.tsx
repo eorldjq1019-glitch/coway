@@ -60,12 +60,12 @@ export function ProductDetailPanel({
         Number.parseFloat(focusedProduct.position.left) >= 60 ? "panel-left" : ""
       } ${isPanelDragging ? "is-dragging" : ""}`}
       style={panelStyle}
-      aria-label="선택 제품 상세 정보"
+      aria-label={t("a11y.productPanel.detailInfo")}
     >
       <div
         className="panel-head"
         role="group"
-        aria-label="헤더를 드래그해서 제품 설계 보드 이동"
+        aria-label={t("a11y.productPanel.dragHeader")}
         onPointerDown={onBeginPanelDrag}
         onPointerMove={onUpdatePanelDrag}
         onPointerUp={onEndPanelDrag}
@@ -76,11 +76,11 @@ export function ProductDetailPanel({
           <span className="panel-kicker"><Sparkles size={14} /> {t("productDetail.boardTitle")} <GripVertical size={13} className="panel-grip-icon" /></span>
         </div>
         <div className="panel-head-actions" onPointerDown={(event) => { event.stopPropagation(); onEndPanelDrag(); }}>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label="제품 설계 보드 축소"><Minimize2 size={15} /></button>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomIn(); }} aria-label="제품 설계 보드 확대"><Maximize2 size={15} /></button>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onToggleWishlist(); }} aria-label={isWishlisted ? "찜 해제" : "찜하기"}><Heart size={15} fill={isWishlisted ? "currentColor" : "none"} /></button>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onResetPanel(); }} aria-label="제품 설계 보드 위치와 크기 초기화"><RotateCcw size={15} /></button>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onClosePanel(); }} aria-label="제품 정보 닫기"><X size={17} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label={t("a11y.productPanel.zoomOut")}><Minimize2 size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onZoomIn(); }} aria-label={t("a11y.productPanel.zoomIn")}><Maximize2 size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onToggleWishlist(); }} aria-label={isWishlisted ? t("a11y.wishlist.remove") : t("a11y.wishlist.add")}><Heart size={15} fill={isWishlisted ? "currentColor" : "none"} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onResetPanel(); }} aria-label={t("a11y.productPanel.resetPanel")}><RotateCcw size={15} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onClosePanel(); }} aria-label={t("a11y.productPanel.closePanel")}><X size={17} /></button>
         </div>
       </div>
 
@@ -115,12 +115,12 @@ export function ProductDetailPanel({
         {sortedComparableProducts.length > 1 && (
           <section className="model-compare">
             <div className="model-compare-heading"><span>{t("productDetail.sameCategoryCompare")}</span><small>{t("productDetail.sameCategoryCountBudget", { count: sortedComparableProducts.length, budget })}</small></div>
-            <div className="model-compare-filter" role="group" aria-label="추천 모델 필터">
+            <div className="model-compare-filter" role="group" aria-label={t("a11y.productPanel.filterGroup")}>
               <button type="button" className={badgeFilter === "all" ? "is-active" : ""} onClick={() => onBadgeFilterChange("all")}>{t("productDetail.filterAll")}</button>
               <button type="button" className={badgeFilter === "추천" ? "is-active" : ""} onClick={() => onBadgeFilterChange("추천")}>{t("productDetail.filterRecommendedOnly")}</button>
               <button type="button" className={badgeFilter === "베스트" ? "is-active" : ""} onClick={() => onBadgeFilterChange("베스트")}>{t("productDetail.filterBestOnly")}</button>
             </div>
-            <div className="model-compare-sort" role="group" aria-label="모델 비교 정렬">
+            <div className="model-compare-sort" role="group" aria-label={t("a11y.productPanel.sortGroup")}>
               <button type="button" className={compareSort === "default" ? "is-active" : ""} onClick={() => onCompareSortChange("default")}>{t("productDetail.sortDefault")}</button>
               <button type="button" className={compareSort === "price-asc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-asc")}>{t("productDetail.sortPriceAsc")}</button>
               <button type="button" className={compareSort === "price-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-desc")}>{t("productDetail.sortPriceDesc")}</button>
@@ -184,7 +184,7 @@ export function ProductDetailPanel({
         </button>
       </div>
 
-      <div className="panel-resize-handle" onPointerDown={onBeginPanelResize} onPointerMove={onUpdatePanelDrag} onPointerUp={onEndPanelDrag} onPointerCancel={onEndPanelDrag} role="slider" aria-label="제품 설계 보드 크기 조절" aria-valuemin={260} aria-valuemax={560} />
+      <div className="panel-resize-handle" onPointerDown={onBeginPanelResize} onPointerMove={onUpdatePanelDrag} onPointerUp={onEndPanelDrag} onPointerCancel={onEndPanelDrag} role="slider" aria-label={t("a11y.productPanel.resizeSlider")} aria-valuemin={260} aria-valuemax={560} />
     </aside>
   );
 }

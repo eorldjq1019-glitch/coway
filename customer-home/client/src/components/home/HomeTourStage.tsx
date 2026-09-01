@@ -114,11 +114,11 @@ export function HomeTourStage({
 
         {currentScene.id === "exterior" && showExteriorHints && (
           <>
-            <button className="threshold-discovery" onClick={() => onMoveRoom("living")} aria-label="실내 거실의 렌탈 가전 발견하기">
+            <button className="threshold-discovery" onClick={() => onMoveRoom("living")} aria-label={t("a11y.homeTour.discoverIndoor")}>
               <span className="threshold-pulse" aria-hidden="true"><i /></span>
               <span><small>{t("homeTour.discoveredIndoors")}</small><b>{t("homeTour.livingAirCare")}</b></span>
             </button>
-            <button className="arrival-hint" onClick={() => onMoveRoom("living")} aria-label="확장 거실의 제품 둘러보기">
+            <button className="arrival-hint" onClick={() => onMoveRoom("living")} aria-label={t("a11y.homeTour.exploreLiving")}>
               <span className="arrival-pulse" aria-hidden="true"><i /></span>
               <span><small>{t("homeTour.discoveredNextSpace")}</small><b>{t("homeTour.livingApplianceCount")}</b></span>
               <ArrowUpRight size={16} />
@@ -135,7 +135,7 @@ export function HomeTourStage({
               width: `${markerFrame.width}px`,
               height: `${markerFrame.height}px`,
             }}
-            aria-label={`${sceneLabel} 렌탈 제품`}
+            aria-label={t("a11y.homeTour.rentalApplianceScene", { scene: sceneLabel })}
           >
             {roomProducts.map((product) => {
               const isSelected = selectedIds.includes(product.id);
@@ -158,7 +158,7 @@ export function HomeTourStage({
                   style={positionStyle}
                   onClick={() => onOpenProduct(product)}
                   onFocus={() => onFocusProduct(product.id)}
-                  aria-label={`${productName} 상세 정보 보기${isSelected ? " (플랜에 담긴 제품)" : ""}`}
+                  aria-label={t("a11y.homeTour.viewProductDetail", { name: productName, selected: isSelected ? t("a11y.homeTour.inPlanSuffix") : "" })}
                 >
                   <img src={product.image} alt="" className="appliance-image" />
                   <span className="appliance-marker"><Plus size={14} strokeWidth={2.7} /></span>
@@ -176,13 +176,13 @@ export function HomeTourStage({
           </div>
         )}
 
-        <nav className="spatial-nav" aria-label="인접 공간으로 이동">
+        <nav className="spatial-nav" aria-label={t("a11y.homeTour.spatialNav")}>
           {spatialActions.map((action) => (
             <button
               key={action.direction}
               className={`spatial-link spatial-link-${action.direction}`}
               onClick={() => onMoveSpatially(action.direction)}
-              aria-label={`${action.label} 방향으로 이동`}
+              aria-label={t("a11y.homeTour.moveDirection", { label: action.label })}
             >
               <span className="spatial-link-icon">{spatialIcon(action.direction)}</span>
               <span className="spatial-link-copy"><small>{action.hint}</small><b>{action.label}</b></span>

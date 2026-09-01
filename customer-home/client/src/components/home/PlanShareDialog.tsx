@@ -69,7 +69,7 @@ export function PlanShareDialog({
 
         <label className="share-link-field">
           <span>{t("dialog.share.shortLinkNotice")}</span>
-          <input readOnly value={planShareUrl || t("dialog.share.linkPreparing")} aria-label="렌탈 플랜 공유 링크" />
+          <input readOnly value={planShareUrl || t("dialog.share.linkPreparing")} aria-label={t("a11y.share.linkInput")} />
         </label>
 
         {shortLinkExpiry && (

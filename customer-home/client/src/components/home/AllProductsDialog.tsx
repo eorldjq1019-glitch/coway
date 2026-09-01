@@ -60,7 +60,7 @@ export function AllProductsDialog({
                             onToggleWishlist(product.id);
                           }}
                           role="button"
-                          aria-label={wishlistIds.includes(product.id) ? "찜 해제" : "찜하기"}
+                          aria-label={wishlistIds.includes(product.id) ? t("a11y.wishlist.remove") : t("a11y.wishlist.add")}
                         >
                           <Heart size={13} fill={wishlistIds.includes(product.id) ? "currentColor" : "none"} />
                         </span>

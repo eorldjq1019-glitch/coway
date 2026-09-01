@@ -37,14 +37,14 @@ export function ShowroomBottomApplianceBar({
 }: ShowroomBottomApplianceBarProps) {
   const { t } = useI18n();
   return (
-    <nav className="showroom-bottom-dock-nav" aria-label="8대 가전 네비게이션">
+    <nav className="showroom-bottom-dock-nav" aria-label={t("a11y.showroom.dockNav")}>
       {/* 1. 고정 장바구니 뱃지 버튼 */}
       {onOpenCart && (
         <button
           type="button"
           className="dock-cart-lead-btn"
           onClick={onOpenCart}
-          aria-label="장바구니 열기"
+          aria-label={t("a11y.showroom.openCart")}
         >
           <div className="dock-cart-icon-wrap">
             <ShoppingBag size={18} />
@@ -65,7 +65,7 @@ export function ShowroomBottomApplianceBar({
               type="button"
               className={`dock-item-btn ${isActive ? "active" : ""}`}
               onClick={() => onSelectAppliance(item)}
-              aria-label={`${itemName} 보기`}
+              aria-label={t("a11y.showroom.viewItem", { name: itemName })}
             >
               <div className="dock-item-thumb">
                 <img src={item.icon} alt={itemName} />

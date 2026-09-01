@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { interpolate, createTranslateFn } from "./useI18n";
+import { interpolate, createTranslateFn, detectLanguageFromPath } from "./useI18n";
 import ko from "@/locales/ko.json";
 import en from "@/locales/en.json";
 import ms from "@/locales/ms.json";
+import vi from "@/locales/vi.json";
 
 describe("i18n dictionary & interpolation test", () => {
   it("returns translation for existing key in target language", () => {
@@ -85,5 +86,30 @@ describe("i18n fallback order & dynamic key defaultValue test", () => {
     expect(result).not.toContain("XX");
   });
 });
+
+describe("detectLanguageFromPath test", () => {
+  it("detects ms for /ms path and t() returns Malay value", () => {
+    const lang = detectLanguageFromPath("/ms");
+    expect(lang).toBe("ms");
+    const t = createTranslateFn(lang);
+    expect(t("showroom.homeTour")).toBe(ms["showroom.homeTour"]);
+  });
+
+  it("detects vi for /vi path and t() returns Vietnamese value", () => {
+    const lang = detectLanguageFromPath("/vi");
+    expect(lang).toBe("vi");
+    const t = createTranslateFn(lang);
+    expect(t("showroom.homeTour")).toBe(vi["showroom.homeTour"]);
+  });
+
+  it("detects ko for / path", () => {
+    expect(detectLanguageFromPath("/")).toBe("ko");
+  });
+
+  it("detects ms for subpaths like /ms/r/abc", () => {
+    expect(detectLanguageFromPath("/ms/r/abc")).toBe("ms");
+  });
+});
+
 
 

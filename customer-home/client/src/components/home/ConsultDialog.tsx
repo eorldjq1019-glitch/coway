@@ -96,7 +96,7 @@ export function ConsultDialog({
                 type="button"
                 className="dialog-back-btn"
                 onClick={onGoBack}
-                aria-label="이전 단계로"
+                aria-label={t("a11y.consult.prevStep")}
               >
                 <ArrowLeft size={14} />
                 <span>{t("dialog.consult.backToStep1")}</span>

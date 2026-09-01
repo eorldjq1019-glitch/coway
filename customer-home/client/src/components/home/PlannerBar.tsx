@@ -25,7 +25,7 @@ export function PlannerBar({
         <span className="planner-dot" />
         <span><small>{t("showroom.planner.autoSave")}</small><b>{t("showroom.planner.myPlan")}</b></span>
       </div>
-      <div className="planner-summary" aria-label={`선택한 제품 ${selectedProductCount}개`}>
+      <div className="planner-summary" aria-label={t("a11y.planner.selectedCount", { count: String(selectedProductCount) })}>
         {selectedProductCount ? (
           <><small>{t("showroom.planner.selectedCount", { count: String(selectedProductCount).padStart(2, "0") })}</small><b>{t("showroom.product.monthlyFee", { fee: formattedTotalMonthlyFee })}</b></>
         ) : (

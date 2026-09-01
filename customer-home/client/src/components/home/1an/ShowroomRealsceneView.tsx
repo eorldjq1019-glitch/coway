@@ -150,7 +150,7 @@ export function ShowroomRealsceneView({
               type="button"
               className="capsule-models-btn"
               onClick={() => setIsSheetOpen(true)}
-              aria-label="다른 모델 라인업"
+              aria-label={t("a11y.realscene.lineup")}
             >
               <Layers size={13} />
               <span>{t("showroom.realscene.lineupBtn")}</span>
@@ -160,7 +160,7 @@ export function ShowroomRealsceneView({
               type="button"
               className={`capsule-cart-toggle-btn ${isSelected ? "is-active" : ""}`}
               onClick={() => matchedProduct && onToggleProduct(matchedProduct)}
-              aria-label="플랜 담기"
+              aria-label={t("a11y.realscene.addPlan")}
             >
               {isSelected ? <><Check size={13} /> {t("showroom.cart.added")}</> : <><Plus size={13} /> {t("showroom.realscene.addBtn")}</>}
             </button>
@@ -168,10 +168,10 @@ export function ShowroomRealsceneView({
         </div>
       </div>
 
-      <button type="button" className="mobile-nav-arrow arrow-left" onClick={handlePrevScene} aria-label="이전 가전">
+      <button type="button" className="mobile-nav-arrow arrow-left" onClick={handlePrevScene} aria-label={t("a11y.realscene.prevAppliance")}>
         <ChevronLeft size={22} />
       </button>
-      <button type="button" className="mobile-nav-arrow arrow-right" onClick={handleNextScene} aria-label="다음 가전">
+      <button type="button" className="mobile-nav-arrow arrow-right" onClick={handleNextScene} aria-label={t("a11y.realscene.nextAppliance")}>
         <ChevronRight size={22} />
       </button>
 

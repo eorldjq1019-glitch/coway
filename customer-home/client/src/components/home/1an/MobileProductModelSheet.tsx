@@ -106,7 +106,7 @@ export function MobileProductModelSheet({
           <div className="sheet-title-group">
             <h3>{t("showroom.modelSheet.lineupTitle", { category: categoryName, count: models.length })}</h3>
           </div>
-          <button type="button" className="sheet-close-btn" onClick={onClose} aria-label="닫기">
+          <button type="button" className="sheet-close-btn" onClick={onClose} aria-label={t("a11y.common.close")}>
             <X size={18} />
           </button>
         </header>

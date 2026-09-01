@@ -3,6 +3,7 @@ import { Trash2, Plus, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { Product, summaryRoomLabels } from "../types";
+import { resolveProductText } from "@/lib/i18n/resolveProductText";
 
 interface CartProductListProps {
   selectedProducts: Product[];
@@ -15,7 +16,7 @@ export function CartProductList({
   onRemoveProduct,
   onExploreMore,
 }: CartProductListProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   if (selectedProducts.length === 0) {
     return (
       <div className="cart-empty-state">
@@ -43,10 +44,11 @@ export function CartProductList({
       <div className="cart-items-list">
         {selectedProducts.map((product) => {
           const productCategory = t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category });
+          const productName = resolveProductText(product, lang, "name");
           return (
             <div key={product.id} className="cart-item-card">
               <div className="cart-item-thumb">
-                <img src={product.image} alt={product.name} />
+                <img src={product.image} alt={productName} />
               </div>
 
               <div className="cart-item-info">
@@ -54,18 +56,18 @@ export function CartProductList({
                   <span className="cart-room-tag">{summaryRoomLabels[product.room] || productCategory}</span>
                   <span className="cart-cat-tag">{productCategory}</span>
                 </div>
-                <h4 className="cart-item-name">{product.name}</h4>
+                <h4 className="cart-item-name">{productName}</h4>
                 <div className="cart-item-price-row">
                   <span className="cart-monthly-fee">{product.price}</span>
                 </div>
               </div>
 
-            <button
-              type="button"
-              className="cart-item-remove-btn"
-              onClick={() => onRemoveProduct(product.id)}
-              aria-label={`${product.name} 삭제`}
-            >
+              <button
+                type="button"
+                className="cart-item-remove-btn"
+                onClick={() => onRemoveProduct(product.id)}
+                aria-label={t("a11y.cart.removeItem", { name: productName })}
+              >
               <X size={15} />
             </button>
           </div>

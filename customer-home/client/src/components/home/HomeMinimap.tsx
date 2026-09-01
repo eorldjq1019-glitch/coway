@@ -46,13 +46,13 @@ export function HomeMinimap({ scenes, currentSceneId, visitedSceneIds, roomSelec
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className="minimap-trigger" aria-label="집 평면도 미니맵 열기">
+        <button type="button" className="minimap-trigger" aria-label={t("a11y.minimap.open")}>
           <Map size={15} />
         </button>
       </PopoverTrigger>
       <PopoverContent className="minimap-popover" align="end" sideOffset={10}>
         <p className="minimap-popover-title">{t("minimap.title")}</p>
-        <nav className="home-minimap" aria-label="집 평면도 미니맵">
+        <nav className="home-minimap" aria-label={t("a11y.minimap.title")}>
           {CONNECTORS.map((connector, index) => (
             <i
               key={index}
@@ -77,7 +77,7 @@ export function HomeMinimap({ scenes, currentSceneId, visitedSceneIds, roomSelec
                   setOpen(false);
                 }}
                 aria-current={scene.id === currentSceneId ? "true" : undefined}
-                aria-label={`${scene.label}로 이동`}
+                aria-label={t("a11y.minimap.moveTo", { scene: scene.label ?? "" })}
               >
                 <Icon size={14} />
                 <span>{scene.label}</span>

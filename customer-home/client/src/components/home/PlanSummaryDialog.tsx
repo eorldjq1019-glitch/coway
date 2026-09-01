@@ -63,7 +63,7 @@ export function PlanSummaryDialog({
           <DialogDescription>{t("dialog.summary.subDesc")}</DialogDescription>
         </DialogHeader>
 
-        <div className="summary-tabs" role="tablist" aria-label="방별 선택 제품">
+        <div className="summary-tabs" role="tablist" aria-label={t("a11y.summary.roomTabs")}>
           {summaryTabs.map((room) => (
             <button
               key={room}
@@ -87,7 +87,7 @@ export function PlanSummaryDialog({
                 <b>{product.name}</b>
                 <em>{product.price}</em>
               </span>
-              <button onClick={() => onRemoveProduct(product.id)} aria-label={`${product.name} 선택 취소`}>
+              <button onClick={() => onRemoveProduct(product.id)} aria-label={t("a11y.summary.cancelSelection", { name: product.name })}>
                 <X size={14} /><small>{t("dialog.summary.cancelSelection")}</small>
               </button>
             </div>

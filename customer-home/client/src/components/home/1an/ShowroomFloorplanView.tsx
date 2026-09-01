@@ -91,7 +91,7 @@ export function ShowroomFloorplanView({
       )}
 
       <div className="floorplan-stage">
-        <img src={floorplanImg} alt="3D 전체 조감도" className="floorplan-img" />
+        <img src={floorplanImg} alt={t("a11y.showroom.floorplanAlt")} className="floorplan-img" />
 
         {pins.map((pin) => {
           const item = APPLIANCE_LINEUP.find((a) => a.id === pin.id) ?? {

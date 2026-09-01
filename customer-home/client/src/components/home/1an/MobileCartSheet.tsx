@@ -67,7 +67,7 @@ export function MobileCartSheet({
                 <span>{t("showroom.cart.clearAll")}</span>
               </button>
             )}
-            <button type="button" className="cart-close-btn" onClick={onClose} aria-label="닫기">
+            <button type="button" className="cart-close-btn" onClick={onClose} aria-label={t("a11y.common.close")}>
               <X size={18} />
             </button>
           </div>

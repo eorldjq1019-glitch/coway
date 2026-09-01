@@ -79,7 +79,7 @@ export function ShowroomHudCard({
               className="hud-arrow-btn"
               onClick={handlePrev}
               disabled={safeIdx === 0}
-              aria-label="이전 모델 (위)"
+              aria-label={t("a11y.hud.prevModel")}
             >
               <ChevronUp size={15} />
             </button>
@@ -88,7 +88,7 @@ export function ShowroomHudCard({
               className="hud-arrow-btn"
               onClick={handleNext}
               disabled={safeIdx === products.length - 1}
-              aria-label="다음 모델 (아래)"
+              aria-label={t("a11y.hud.nextModel")}
             >
               <ChevronDown size={15} />
             </button>

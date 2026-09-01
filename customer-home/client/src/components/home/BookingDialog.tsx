@@ -51,7 +51,7 @@ export function BookingDialog({
             type="button"
             className="dialog-back-btn"
             onClick={onGoBack}
-            aria-label="이전 화면으로"
+            aria-label={t("a11y.booking.goBack")}
           >
             <ArrowLeft size={14} />
             <span>{t("dialog.booking.backToCart")}</span>

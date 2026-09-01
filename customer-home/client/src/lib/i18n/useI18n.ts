@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useLocation } from "wouter";
 import { LANGUAGES, type LanguageCode } from "./languages";
 import { SEO_META } from "./seoMeta";
 
@@ -28,9 +29,13 @@ const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
   ja,
 };
 
-function detectLanguageFromPath(): LanguageCode {
-  if (typeof window === "undefined") return "ko";
-  const segment = window.location.pathname.split("/")[1]?.toLowerCase();
+export function detectLanguageFromPath(pathname?: string): LanguageCode {
+  let targetPath = pathname;
+  if (!targetPath && typeof window !== "undefined") {
+    targetPath = window.location.pathname;
+  }
+  if (!targetPath) return "ko";
+  const segment = targetPath.split("/")[1]?.toLowerCase();
   const found = LANGUAGES.find((l) => l.code === segment);
   return found ? found.code : "ko";
 }
@@ -83,15 +88,8 @@ export function createTranslateFn(
 }
 
 export function useI18n() {
-  const [lang, setLangState] = useState<LanguageCode>(detectLanguageFromPath);
-
-  useEffect(() => {
-    const handlePopState = () => {
-      setLangState(detectLanguageFromPath());
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  const [location, setLocation] = useLocation();
+  const lang = useMemo(() => detectLanguageFromPath(location), [location]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -103,7 +101,26 @@ export function useI18n() {
   const setLanguage = (newLang: LanguageCode | string) => {
     const normalized = newLang.toLowerCase() as LanguageCode;
     const target = LANGUAGES.some((l) => l.code === normalized) ? normalized : "ko";
-    setLangState(target);
+
+    const segments = location.split("/").filter(Boolean);
+    const firstSeg = segments[0]?.toLowerCase();
+    const isLangSeg = LANGUAGES.some((l) => l.code === firstSeg);
+
+    const remainingPath = isLangSeg
+      ? "/" + segments.slice(1).join("/")
+      : "/" + segments.join("/");
+
+    const cleanPath = remainingPath === "//" ? "/" : remainingPath;
+    const searchStr = typeof window !== "undefined" ? window.location.search : "";
+
+    let nextUrl = "";
+    if (target === "ko") {
+      nextUrl = cleanPath + searchStr;
+    } else {
+      nextUrl = `/${target}${cleanPath === "/" ? "" : cleanPath}${searchStr}`;
+    }
+
+    setLocation(nextUrl);
   };
 
   const t: TranslateFn = useMemo(() => {
