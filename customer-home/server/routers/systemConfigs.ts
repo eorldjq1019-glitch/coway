@@ -1,18 +1,65 @@
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
-import { createAuditLog, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
+import { createAuditLog, getSystemConfig, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
+
+export function maskSecretString(str: string | undefined | null): string {
+  if (!str || typeof str !== "string") return "";
+  const trimmed = str.trim();
+  if (trimmed.length < 8) return "••••";
+  return `${trimmed.slice(0, 4)}••••${trimmed.slice(-4)}`;
+}
+
+export const NON_SECRET_FIELDS = new Set([
+  "senderPhone", "kakaoPfId", "endpoint", "region", "model", "baseUrl", "provider",
+]);
+
+export function sanitizeSecretRecord(record: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = { masked: true };
+  let hasAnyValue = false;
+  for (const [k, v] of Object.entries(record)) {
+    if (typeof v === "string" && v.trim().length > 0) {
+      hasAnyValue = true;
+      if (NON_SECRET_FIELDS.has(k)) {
+        sanitized[k] = v;
+      } else {
+        sanitized[k + "Masked"] = maskSecretString(v);
+      }
+    } else {
+      sanitized[k] = v;
+    }
+  }
+  sanitized.hasValue = hasAnyValue;
+  return sanitized;
+}
 
 export const systemConfigsRouter = router({
   public: publicProcedure.query(async () => {
     return listPublicSystemConfigs();
   }),
-  list: firebaseAdminProcedure.query(async ({ ctx }) => {
+  list: firebaseAdminProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
-    const isSuperAdmin = ctx.user?.role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
     return allConfigs.map((cfg) => {
-      if (cfg.isSecret === 1 && !isSuperAdmin) {
-        return { ...cfg, valueJson: { masked: true, message: "최고 관리자만 열람할 수 있습니다." } };
+      if (cfg.isSecret === 1) {
+        const rawVal = cfg.valueJson;
+        let maskedVal: Record<string, unknown> = { masked: true, hasValue: false };
+
+        if (typeof rawVal === "string") {
+          const str = rawVal.trim();
+          maskedVal = {
+            masked: true,
+            hasValue: str.length > 0,
+            maskedPreview: maskSecretString(str),
+          };
+        } else if (rawVal && typeof rawVal === "object" && !Array.isArray(rawVal)) {
+          maskedVal = sanitizeSecretRecord(rawVal as Record<string, unknown>);
+        }
+        return {
+          ...cfg,
+          valueJson: maskedVal,
+          updatedAt: cfg.updatedAt,
+          updatedBy: cfg.updatedBy,
+        };
       }
       return cfg;
     });
@@ -31,14 +78,40 @@ export const systemConfigsRouter = router({
         input.isSecret === 1 ||
         input.key.includes("api") ||
         input.key.includes("sms") ||
-        input.key.includes("kakao");
+        input.key.includes("kakao") ||
+        input.key.startsWith("llm.");
+
       if (isSecretConfig && !isSuperAdmin) {
         throw new Error("[보안 차단] API 키 및 외부 서비스 연동 설정은 최고 관리자만 수정할 수 있습니다.");
       }
+
+      let finalValueJson = input.valueJson;
+
+      if (isSecretConfig) {
+        const existing = await getSystemConfig(input.key);
+        if (existing && existing.valueJson) {
+          const existingVal = existing.valueJson;
+          if (typeof input.valueJson === "string") {
+            if (input.valueJson.trim() === "" && typeof existingVal === "string" && existingVal.trim() !== "") {
+              finalValueJson = existingVal;
+            }
+          } else if (input.valueJson && typeof input.valueJson === "object" && !Array.isArray(input.valueJson)) {
+            const inputObj = { ...(input.valueJson as Record<string, unknown>) };
+            const existingObj = existingVal && typeof existingVal === "object" ? (existingVal as Record<string, unknown>) : {};
+            for (const [k, v] of Object.entries(inputObj)) {
+              if (typeof v === "string" && v.trim() === "" && typeof existingObj[k] === "string" && (existingObj[k] as string).trim() !== "") {
+                inputObj[k] = existingObj[k];
+              }
+            }
+            finalValueJson = inputObj;
+          }
+        }
+      }
+
       const actorId = ctx.user?.openId ?? "firebase-admin";
       await setSystemConfig({
         key: input.key,
-        valueJson: input.valueJson,
+        valueJson: finalValueJson,
         isSecret: input.isSecret,
         updatedBy: actorId,
       });

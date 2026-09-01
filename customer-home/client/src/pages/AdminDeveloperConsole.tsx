@@ -3,6 +3,8 @@ import { ShieldCheck, ShieldAlert, Power, Sliders, AlertOctagon, CheckCircle2, L
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import AdminShell from "./AdminShell";
+import { AdminApiKeyPanel } from "@/components/admin/AdminApiKeyPanel";
+import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import "./AdminDeveloperConsole.css";
 
 export default function AdminDeveloperConsole() {
@@ -57,6 +59,12 @@ export default function AdminDeveloperConsole() {
             {isEmergencyActive ? "비상 모드 해제 (원상 복구)" : "전사 긴급 셧다운 실행"}
           </button>
         </section>
+
+        {/* API 키 관리 (Write-Only) 섹션 */}
+        <AdminApiKeyPanel />
+
+        {/* LLM 사용량 계기판 섹션 */}
+        <AdminLlmUsagePanel />
 
         {/* 메인: 8대 핵심 기능 모듈 제어 그리드 */}
         <div className="dev-grid-header">
