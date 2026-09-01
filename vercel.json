@@ -7,6 +7,14 @@
       "destination": "/api/index.ts"
     },
     {
+      "source": "/(en|ms|th|id|vi|zh|ja)",
+      "destination": "/$1/index.html"
+    },
+    {
+      "source": "/(en|ms|th|id|vi|zh|ja)/(.*)",
+      "destination": "/$1/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
