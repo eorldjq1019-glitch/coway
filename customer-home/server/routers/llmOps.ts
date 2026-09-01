@@ -2,10 +2,10 @@ import { z } from "zod";
 import { presidentProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { maskSecretString } from "./systemConfigs.js";
-import { summarizeLlmUsage } from "../db/llmUsage.js";
+import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
 
-// Note: Real API keys are not yet configured. Currently "키 없음" and "인증 실패" paths
-// can be tested. "연결 성공" path will be verified once official API keys are issued.
+// Note: Real API keys are tested when configured. "키 없음" paths return clear error responses.
+// Note on completion requirement: Real translation token counting & cost estimation will be re-verified when key is issued.
 
 function extractRawKey(val: unknown): string {
   if (!val) return "";
@@ -21,6 +21,17 @@ function extractRawKey(val: unknown): string {
 
 export type LlmErrorCategory = "키 없음" | "인증 실패" | "할당량 초과" | "네트워크 오류" | "기타";
 
+export function classifyLlmError(status: number): { errorCategory: LlmErrorCategory; statusMsg: string; errorKind: string } {
+  if (status === 401 || status === 403) {
+    return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
+  }
+  if (status === 429) {
+    return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
+  }
+  const msg = `기타 오류 (상태: ${status})`;
+  return { errorCategory: "기타", statusMsg: msg, errorKind: msg };
+}
+
 export const llmOpsRouter = router({
   testConnection: presidentProcedure
     .input(z.object({ provider: z.enum(["gemini", "openai", "anthropic"]) }))
@@ -29,106 +40,102 @@ export const llmOpsRouter = router({
       const configKey = `llm.${provider}`;
       const cfg = await getSystemConfig(configKey);
       const rawKey = extractRawKey(cfg?.valueJson);
-
       const actorId = ctx.user?.openId ?? "firebase-admin";
 
       if (!rawKey) {
-        await createAuditLog({
-          actorId,
-          actorEmail: ctx.user?.email ?? null,
-          action: "llm_ops.test_connection",
-          entityType: "llm_provider",
-          entityId: provider,
-          afterJson: { result: "키 없음" },
-        });
-
-        return {
-          ok: false,
-          latencyMs: 0,
-          message: "키 없음",
-          errorCategory: "키 없음" as LlmErrorCategory,
-        };
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm_ops.test_connection", entityType: "llm_provider", entityId: provider, afterJson: { result: "키 없음" } });
+        return { ok: false, latencyMs: 0, message: "키 없음", errorCategory: "키 없음" as LlmErrorCategory };
       }
 
       const startTime = Date.now();
-      let ok = false;
-      let errorCategory: LlmErrorCategory = "기타";
-      let statusMsg = "연결 실패";
-
       try {
         let res: Response;
         if (provider === "gemini") {
-          res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": rawKey,
-            },
-          });
+          res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", { method: "GET", headers: { "Content-Type": "application/json", "x-goog-api-key": rawKey } });
         } else if (provider === "openai") {
-          res = await fetch("https://api.openai.com/v1/models", {
-            method: "GET",
-            headers: { Authorization: `Bearer ${rawKey}` },
-          });
+          res = await fetch("https://api.openai.com/v1/models", { method: "GET", headers: { Authorization: `Bearer ${rawKey}` } });
         } else {
-          res = await fetch("https://api.anthropic.com/v1/models", {
-            method: "GET",
-            headers: {
-              "x-api-key": rawKey,
-              "anthropic-version": "2023-06-01",
-            },
-          });
+          res = await fetch("https://api.anthropic.com/v1/models", { method: "GET", headers: { "x-api-key": rawKey, "anthropic-version": "2023-06-01" } });
         }
-
         const latencyMs = Date.now() - startTime;
+        let ok = false;
+        let errorCategory: LlmErrorCategory = "기타";
+        let statusMsg = "연결 실패";
 
         if (res.ok) {
           ok = true;
           statusMsg = "연결 성공";
-          errorCategory = "기타";
-        } else if (res.status === 401 || res.status === 403) {
-          errorCategory = "인증 실패";
-          statusMsg = "인증 실패";
-        } else if (res.status === 429) {
-          errorCategory = "할당량 초과";
-          statusMsg = "할당량 초과";
         } else {
-          errorCategory = "기타";
-          statusMsg = `기타 오류 (상태: ${res.status})`;
+          const classified = classifyLlmError(res.status);
+          errorCategory = classified.errorCategory;
+          statusMsg = classified.statusMsg;
         }
 
-        await createAuditLog({
-          actorId,
-          actorEmail: ctx.user?.email ?? null,
-          action: "llm_ops.test_connection",
-          entityType: "llm_provider",
-          entityId: provider,
-          afterJson: { result: statusMsg, ok, latencyMs },
-        });
-
-        return {
-          ok,
-          latencyMs,
-          message: statusMsg,
-          errorCategory: ok ? undefined : errorCategory,
-        };
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm_ops.test_connection", entityType: "llm_provider", entityId: provider, afterJson: { result: statusMsg, ok, latencyMs } });
+        return { ok, latencyMs, message: statusMsg, errorCategory: ok ? undefined : errorCategory };
       } catch (_err) {
         const latencyMs = Date.now() - startTime;
-        await createAuditLog({
-          actorId,
-          actorEmail: ctx.user?.email ?? null,
-          action: "llm_ops.test_connection",
-          entityType: "llm_provider",
-          entityId: provider,
-          afterJson: { result: "네트워크 오류", ok: false, latencyMs },
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm_ops.test_connection", entityType: "llm_provider", entityId: provider, afterJson: { result: "네트워크 오류", ok: false, latencyMs } });
+        return { ok: false, latencyMs, message: "네트워크 오류", errorCategory: "네트워크 오류" as LlmErrorCategory };
+      }
+    }),
+
+  translateProductText: presidentProcedure
+    .input(z.object({ name: z.string().min(1, "제품명을 입력해주세요"), spec1: z.string().optional(), spec2: z.string().optional(), targetLangs: z.array(z.string()) }))
+    .mutation(async ({ input, ctx }) => {
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      const allowedLangs = input.targetLangs.filter((l) => l !== "ko");
+      const cfg = await getSystemConfig("llm.gemini");
+      const rawKey = extractRawKey(cfg?.valueJson);
+
+      if (!rawKey) {
+        await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: "API 키가 설정되지 않았습니다" });
+        return { ok: false, message: "API 키가 설정되지 않았습니다", errorCategory: "키 없음" as LlmErrorCategory, results: {} as Record<string, { name?: string; spec1?: string; spec2?: string }>, failedLangs: allowedLangs };
+      }
+
+      const prompt = `Translate the following Korean product specifications into target languages: ${allowedLangs.join(", ")}.
+Rules: 1. Keep precise product specs (no exaggeration/paraphrasing). 2. Keep brand/model names original (코웨이 -> Coway, model numbers intact). 3. Never change numbers or units (360°, 35m², 18,900원, etc., no currency conversion). 4. Return ONLY valid JSON mapping langCode -> { "name": "...", "spec1": "...", "spec2": "..." }.
+Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.spec2 ?? ""}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${rawKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
         });
 
-        return {
-          ok: false,
-          latencyMs,
-          message: "네트워크 오류",
-          errorCategory: "네트워크 오류" as LlmErrorCategory,
-        };
+        if (!res.ok) {
+          const classified = classifyLlmError(res.status);
+          await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: classified.errorKind });
+          return { ok: false, message: `API 호출 실패 (상태: ${res.status})`, errorCategory: classified.errorCategory, results: {}, failedLangs: allowedLangs };
+        }
+
+        const json = await res.json();
+        const text = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
+        const usage = json.usageMetadata;
+        const inputTokens = usage?.promptTokenCount ?? Math.ceil(prompt.length / 4);
+        const outputTokens = usage?.candidatesTokenCount ?? Math.ceil(text.length / 4);
+        const isEstimated = !usage?.promptTokenCount;
+
+        let parsed: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
+        try { parsed = JSON.parse(text); } catch (_e) {
+          await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: false, errorKind: "JSON 파싱 실패", isEstimatedTokens: isEstimated });
+          return { ok: false, message: "번역 결과 JSON 파싱에 실패했습니다.", errorCategory: "기타" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };
+        }
+
+        const results: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
+        const failedLangs: string[] = [];
+        for (const lang of allowedLangs) {
+          if (parsed[lang] && typeof parsed[lang] === "object") {
+            results[lang] = { name: parsed[lang].name || undefined, spec1: parsed[lang].spec1 || undefined, spec2: parsed[lang].spec2 || undefined };
+          } else { failedLangs.push(lang); }
+        }
+
+        await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: true, isEstimatedTokens: isEstimated });
+        return { ok: true, message: failedLangs.length > 0 ? `일부 언어 번역 실패: ${failedLangs.join(", ")}` : "번역 성공", results, failedLangs };
+      } catch (_err) {
+        await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: "네트워크 오류" });
+        return { ok: false, message: "네트워크 오류가 발생했습니다.", errorCategory: "네트워크 오류" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };
       }
     }),
 

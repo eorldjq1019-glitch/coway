@@ -25,6 +25,7 @@ export interface LlmUsageRecord {
   createdAt: Date;
   success: boolean;
   errorKind?: string;
+  isEstimatedTokens?: boolean;
 }
 
 export function calculateEstimatedCostUsd(model: string, inputTokens: number, outputTokens: number): number {
