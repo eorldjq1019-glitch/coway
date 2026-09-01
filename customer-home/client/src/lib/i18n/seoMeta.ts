@@ -1,0 +1,41 @@
+import type { LanguageCode } from "./languages";
+
+export interface SeoMetaItem {
+  title: string;
+  description: string;
+}
+
+export const SEO_META: Record<LanguageCode, SeoMetaItem> = {
+  ko: {
+    title: "우리집 렌탈 가이드 | 공간을 거닐며 고르는 가전",
+    description: "3D 공간에서 코웨이 대표 가전을 미리 배치해보고 렌탈 결합 할인 혜택을 확인하세요.",
+  },
+  en: {
+    title: "My Home Rental Guide | Choose Home Appliances in 3D Space",
+    description: "Experience Coway home appliances in 3D space and check package rental discounts.",
+  },
+  ms: {
+    title: "Panduan Sewaan Rumah Saya | Pilih Barangan Rumah dalam Ruang 3D",
+    description: "Alami barangan rumah Coway dalam ruang 3D dan semak diskaun pakej sewaan.",
+  },
+  th: {
+    title: "คู่มือเช่าเครื่องใช้ไฟฟ้าในบ้าน | เลือกเครื่องใช้ไฟฟ้าในรูปแบบ 3D",
+    description: "สัมผัสประสบการณ์เครื่องใช้ไฟฟ้า Coway ในรูปแบบ 3D พร้อมรับส่วนลดแพ็กเกจเช่าสุดคุ้ม",
+  },
+  id: {
+    title: "Panduan Sewa Rumah Saya | Pilih Peralatan Rumah dalam Ruang 3D",
+    description: "Jelajahi peralatan rumah Coway dalam ruang 3D dan dapatkan diskon paket sewa.",
+  },
+  vi: {
+    title: "Hướng Dẫn Thuê Thiết Bị Gia Đình | Trải Nghiệm Không Gian 3D",
+    description: "Khám phá các thiết bị gia dụng Coway trong không gian 3D và nhận ưu đãi giảm giá gói thuê.",
+  },
+  zh: {
+    title: "我的家居租赁指南 | 在3D空间体验选购家电",
+    description: "在3D空间预先体验Coway精选家电，查看组合租赁优惠。",
+  },
+  ja: {
+    title: "マイホームレンタルガイド | 3D空間で選ぶ家電",
+    description: "3D空間でCowayの家電를体験し、セットレンタル割引特典をご確認ください。",
+  },
+};

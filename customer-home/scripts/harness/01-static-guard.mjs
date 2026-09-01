@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
+import { checkI18n } from "../check-i18n.mjs";
 
 export async function runStaticGuard(baseDir) {
   const gates = [];
@@ -135,5 +136,18 @@ export async function runStaticGuard(baseDir) {
     });
   }
 
+  // 7. 다국어 사전 키 누락 래칫 검사
+  try {
+    const i18nRes = await checkI18n(baseDir);
+    if (i18nRes.pass) {
+      gates.push({ name: "다국어 사전 키 누락 래칫 검사 (check-i18n)", pass: true });
+    } else {
+      gates.push({ name: "다국어 사전 키 누락 래칫 검사 (check-i18n)", pass: false, error: i18nRes.error });
+    }
+  } catch (err) {
+    gates.push({ name: "다국어 사전 키 누락 래칫 검사 (check-i18n)", pass: false, error: err.message });
+  }
+
   return { name: "1계층: 정적 무결성 & 타입 & 테스트 가드", gates };
 }
+
