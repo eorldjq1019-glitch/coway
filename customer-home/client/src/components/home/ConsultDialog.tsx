@@ -1,5 +1,7 @@
 import React from "react";
 import { ArrowRight, ArrowLeft, PhoneCall, User, Gift } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import {
   Dialog,
   DialogContent,
@@ -67,6 +69,8 @@ export function ConsultDialog({
   onOpenBookingManage,
   onGoBack,
 }: ConsultDialogProps) {
+  const { t } = useI18n();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="consult-dialog modern-dark-dialog" showCloseButton={!consultSent}>
@@ -95,45 +99,45 @@ export function ConsultDialog({
                 aria-label="이전 단계로"
               >
                 <ArrowLeft size={14} />
-                <span>STEP 1 · 일정 변경</span>
+                <span>{t("dialog.consult.backToStep1")}</span>
               </button>
             )}
             <DialogHeader className="consult-title">
-              <p className="dialog-eyebrow">STEP 2 · FINAL RESERVATION</p>
+              <p className="dialog-eyebrow">{t("dialog.consult.eyebrow")}</p>
               <DialogTitle className="dialog-main-title">
-                상담 받으실 연락처를<br />입력해 주세요.
+                {t("dialog.consult.titleLine1")}<br />{t("dialog.consult.titleLine2")}
               </DialogTitle>
               <DialogDescription className="dialog-sub-desc">
-                지점 전담 전문 상담사가 선택하신 일정에 맞춰 정밀 안내를 드립니다.
+                {t("dialog.consult.subDesc")}
               </DialogDescription>
             </DialogHeader>
 
             {/* 플랜 요약 스트립 */}
             <div className="request-card-dark">
               <div className="request-meta-row">
-                <span className="request-cat-list">{selectedProducts.map((p) => p.category).join(" · ")}</span>
-                <span className="request-term-badge">{term}년 약정</span>
+                <span className="request-cat-list">{selectedProducts.map((p) => t(`product.category.${CATEGORY_KEY[p.category] ?? p.category}`, { defaultValue: p.category })).join(" · ")}</span>
+                <span className="request-term-badge">{t("dialog.consult.termYears", { term })}</span>
               </div>
               <div className="request-fee-row">
-                <span className="request-fee-label">월 예상 렌탈료</span>
-                <b className="request-fee-val">월 {formattedTotalMonthlyFee}원~</b>
+                <span className="request-fee-label">{t("dialog.consult.monthlyFeeLabel")}</span>
+                <b className="request-fee-val">{t("product.monthlyFeeFrom", { fee: formattedTotalMonthlyFee })}</b>
               </div>
             </div>
 
             <div className="booking-confirm-dark">
-              <span className="confirm-label">📞 예약 통화 일시</span>
+              <span className="confirm-label">{t("dialog.consult.bookingTimeLabel")}</span>
               <b className="confirm-val">{bookingDateLabel} · {bookingTime}</b>
             </div>
 
             <form className="consult-form-dark" onSubmit={onSubmitConsultation}>
               <div className="input-group-dark">
                 <label>
-                  <span>성함</span>
+                  <span>{t("dialog.consult.nameLabel")}</span>
                   <div className="input-icon-wrap">
                     <User size={15} />
                     <input
                       type="text"
-                      placeholder="성함을 입력해 주세요"
+                      placeholder={t("dialog.consult.namePlaceholder")}
                       required
                       value={customerName}
                       onChange={(e) => onCustomerNameChange(e.target.value)}
@@ -144,12 +148,12 @@ export function ConsultDialog({
 
               <div className="input-group-dark">
                 <label>
-                  <span>연락처 (휴대폰 번호)</span>
+                  <span>{t("dialog.consult.phoneLabel")}</span>
                   <div className="input-icon-wrap">
                     <PhoneCall size={15} />
                     <input
                       type="tel"
-                      placeholder="010-0000-0000"
+                      placeholder={t("dialog.consult.phonePlaceholder")}
                       required
                       value={customerPhone}
                       onChange={(e) => onCustomerPhoneChange(e.target.value)}
@@ -160,12 +164,12 @@ export function ConsultDialog({
 
               <div className="input-group-dark">
                 <label>
-                  <span>추천인 코드 (선택)</span>
+                  <span>{t("dialog.consult.referralLabel")}</span>
                   <div className="input-icon-wrap">
                     <Gift size={15} />
                     <input
                       type="text"
-                      placeholder="추천인 코드가 있다면 입력해 주세요"
+                      placeholder={t("dialog.consult.referralPlaceholder")}
                       value={referralCode}
                       onChange={(e) => onReferralCodeChange(e.target.value)}
                     />
@@ -182,7 +186,7 @@ export function ConsultDialog({
                     checked={consentAgreed}
                     onChange={(e) => onConsentAgreedChange(e.target.checked)}
                   />
-                  <span>[필수] 상담 접수 및 본인 확인을 위한 개인정보 수집·이용에 동의합니다.</span>
+                  <span>{t("legal.consent.required")}</span>
                 </label>
 
                 <label className="consent-line-dark sub-consent">
@@ -191,16 +195,18 @@ export function ConsultDialog({
                     checked={marketingConsent}
                     onChange={(e) => onMarketingConsentChange(e.target.checked)}
                   />
-                  <span>[선택] 맞춤 결합 할인 및 월별 제휴 프로모션 안내 수신에 동의합니다.</span>
+                  <span>{t("legal.consent.marketing")}</span>
                 </label>
               </div>
+
+              <p className="consult-governing-law">{t("legal.governingLaw")}</p>
 
               <button
                 type="submit"
                 className="dialog-primary-cta"
                 disabled={isSubmitting || !consentAgreed}
               >
-                <span>{isSubmitting ? "상담 예약 접수 중..." : "30초 간편 상담 예약 완료"}</span>
+                <span>{isSubmitting ? t("dialog.consult.submitting") : t("dialog.consult.submitBtn")}</span>
                 <ArrowRight size={16} />
               </button>
             </form>

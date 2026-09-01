@@ -421,5 +421,11 @@
   "dialog.penalty.monthMaturity": "Masa Manfaat {term} Bulan",
   "showroom.hud.switchModel": "Ganti Model",
   "showroom.modelSheet.tapToViewInShowroom": "Ketuk untuk melihat model ini di showroom",
-  "showroom.cart.clearCartTooltip": "Kosongkan Keranjang"
+  "showroom.cart.clearCartTooltip": "Kosongkan Keranjang",
+  "legal.governingLaw": "Perjanjian ini tunduk pada hukum Republik Korea. Apabila terdapat perbedaan antara terjemahan ini dan teks asli bahasa Korea, versi bahasa Korea yang berlaku.",
+  "legal.consent.required": "[Wajib] Saya menyetujui pengumpulan dan penggunaan data pribadi saya untuk pendaftaran konsultasi dan verifikasi identitas.",
+  "legal.consent.marketing": "[Opsional] Saya menyetujui penerimaan informasi tentang diskon paket yang dipersonalisasi dan promosi mitra bulanan.",
+  "legal.penalty.notice": "Setelah masa penggunaan wajib selama {term} bulan terpenuhi, denda penghentian dini dihapuskan sepenuhnya (KRW 0).",
+  "legal.penalty.noticeMaturity": "Saat kontrak jatuh tempo, Anda dapat menukar dengan produk baru secara gratis atau menerima pengalihan hak milik, tanpa denda.",
+  "legal.cardDiscountNotice": "* Contoh berdasarkan diskon tagihan, dengan syarat penerbitan kartu mitra dan pemenuhan belanja KRW 300.000 pada bulan sebelumnya."
 }

@@ -421,5 +421,11 @@
   "dialog.penalty.monthMaturity": "Tamat Tempoh {term} Bulan",
   "showroom.hud.switchModel": "Tukar Model",
   "showroom.modelSheet.tapToViewInShowroom": "Tekan untuk melihat model ini dalam bilik pameran",
-  "showroom.cart.clearCartTooltip": "Kosongkan Troli"
+  "showroom.cart.clearCartTooltip": "Kosongkan Troli",
+  "legal.governingLaw": "Perjanjian ini tertakluk kepada undang-undang Republik Korea. Sekiranya terdapat percanggahan antara terjemahan ini dan teks asal bahasa Korea, versi bahasa Korea akan diguna pakai.",
+  "legal.consent.required": "[Wajib] Saya bersetuju dengan pengumpulan dan penggunaan maklumat peribadi saya untuk penerimaan perundingan dan pengesahan identiti.",
+  "legal.consent.marketing": "[Pilihan] Saya bersetuju menerima maklumat mengenai diskaun pakej yang disesuaikan dan promosi rakan kongsi bulanan.",
+  "legal.penalty.notice": "Setelah tempoh penggunaan wajib selama {term} bulan dipenuhi, penalti penamatan awal akan dihapuskan sepenuhnya (KRW 0).",
+  "legal.penalty.noticeMaturity": "Apabila kontrak matang, anda boleh menukar kepada produk baharu secara percuma atau menerima pemindahan hak milik, tanpa penalti.",
+  "legal.cardDiscountNotice": "* Contoh berdasarkan diskaun bil, tertakluk kepada pengeluaran kad rakan kongsi dan pemenuhan syarat perbelanjaan KRW 300,000 bulan sebelumnya."
 }
