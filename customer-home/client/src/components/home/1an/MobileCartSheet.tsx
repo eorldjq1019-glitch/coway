@@ -1,5 +1,6 @@
 import React from "react";
 import { X, PhoneCall, FileText, Image as ImageIcon, Share2, RotateCcw, ArrowRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { CartProductList } from "./CartProductList";
 import { CartBenefitCalculator } from "./CartBenefitCalculator";
@@ -30,6 +31,7 @@ export function MobileCartSheet({
   onProceedToBooking,
   onOpenShareDialog,
 }: MobileCartSheetProps) {
+  const { t } = useI18n();
   if (!isOpen) return null;
 
   const rawTotalMonthly = selectedProducts.reduce((sum, p) => {
@@ -56,13 +58,13 @@ export function MobileCartSheet({
         <header className="cart-sheet-header">
           <div>
             <span className="cart-eyebrow">COWAY RENTAL PLAN</span>
-            <h3>🛒 내 맞춤 렌탈 장바구니</h3>
+            <h3>{t("showroom.cart.sheetTitle")}</h3>
           </div>
           <div className="header-actions">
             {selectedProducts.length > 0 && (
-              <button type="button" className="cart-clear-btn" onClick={onClearPlan} title="장바구니 비우기">
+              <button type="button" className="cart-clear-btn" onClick={onClearPlan} title={t("showroom.cart.clearCartTooltip")}>
                 <RotateCcw size={12} />
-                <span>비우기</span>
+                <span>{t("showroom.cart.clearAll")}</span>
               </button>
             )}
             <button type="button" className="cart-close-btn" onClick={onClose} aria-label="닫기">
@@ -95,15 +97,15 @@ export function MobileCartSheet({
             <div className="footer-sub-actions-row-3">
               <button type="button" className="footer-action-chip" onClick={handleSaveImage}>
                 <ImageIcon size={14} />
-                <span>이미지 저장</span>
+                <span>{t("showroom.cart.saveImage")}</span>
               </button>
               <button type="button" className="footer-action-chip" onClick={handlePrintPdf}>
                 <FileText size={14} />
-                <span>PDF 인쇄</span>
+                <span>{t("showroom.cart.printPdf")}</span>
               </button>
               <button type="button" className="footer-action-chip" onClick={onOpenShareDialog}>
                 <Share2 size={14} />
-                <span>카톡 공유</span>
+                <span>{t("showroom.cart.shareKakao")}</span>
               </button>
             </div>
 
@@ -116,14 +118,14 @@ export function MobileCartSheet({
               }}
             >
               <PhoneCall size={16} />
-              <span>30초 간편 상담 예약하기</span>
+              <span>{t("showroom.cart.bookingConsultBtn")}</span>
               <ArrowRight size={16} />
             </button>
           </footer>
         ) : (
           <footer className="cart-sheet-footer">
             <button type="button" className="footer-explore-btn" onClick={onClose}>
-              쇼룸에서 가전 담으러 가기
+              {t("showroom.cart.exploreAppliancesBtn")}
             </button>
           </footer>
         )}

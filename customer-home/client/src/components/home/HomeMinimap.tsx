@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bath, BedDouble, ChefHat, DoorOpen, Home as HomeIcon, Map, Building2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Scene, Product } from "./types";
@@ -39,6 +40,7 @@ interface HomeMinimapProps {
 }
 
 export function HomeMinimap({ scenes, currentSceneId, visitedSceneIds, roomSelectionCounts, onSelectScene }: HomeMinimapProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   return (
@@ -49,7 +51,7 @@ export function HomeMinimap({ scenes, currentSceneId, visitedSceneIds, roomSelec
         </button>
       </PopoverTrigger>
       <PopoverContent className="minimap-popover" align="end" sideOffset={10}>
-        <p className="minimap-popover-title">공간 이동</p>
+        <p className="minimap-popover-title">{t("minimap.title")}</p>
         <nav className="home-minimap" aria-label="집 평면도 미니맵">
           {CONNECTORS.map((connector, index) => (
             <i

@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { CATEGORY_MODELS, MobileProductModelSheet } from "./MobileProductModelSheet";
@@ -28,6 +29,7 @@ export function ShowroomRealsceneView({
   selectedIds,
   onToggleProduct,
 }: ShowroomRealsceneViewProps) {
+  const { t } = useI18n();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [appliedToast, setAppliedToast] = useState<string | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -38,7 +40,6 @@ export function ShowroomRealsceneView({
   const activeModel = models[safeIdx] ?? models[0];
 
   const defaultScene = ROOM_REAL_SCENES[currentAppliance.id] ?? ROOM_REAL_SCENES.purifier ?? {
-    title: "쇼룸",
     image: "/assets/scene_center_purifier.jpg",
   };
   const activeSceneImg = (activeModel && MODEL_SPECIFIC_SCENES[activeModel.id]) || defaultScene.image;
@@ -93,7 +94,7 @@ export function ShowroomRealsceneView({
         const nextModelIdx = (safeIdx + 1) % models.length;
         onModelIndexChange(nextModelIdx);
         const nextM = models[nextModelIdx];
-        if (nextM) triggerAppliedToast(nextM.name);
+        if (nextM) triggerAppliedToast(t(`showroom.model.${nextM.id}.name`));
       }
     }
   };
@@ -114,7 +115,7 @@ export function ShowroomRealsceneView({
         <img
           key={activeSceneImg}
           src={activeSceneImg}
-          alt={activeModel?.name ?? defaultScene.title}
+          alt={activeModel ? t(`showroom.model.${activeModel.id}.name`) : t(`showroom.realscene.${currentAppliance.id}.title`)}
           className="mobile-scene-bg-img"
           loading={gpu.isLowEndDevice ? "lazy" : "eager"}
         />
@@ -124,12 +125,12 @@ export function ShowroomRealsceneView({
       {appliedToast ? (
         <div className="mobile-swipe-hint-pill toast-applied">
           <Sparkles size={11} />
-          <span>✨ {appliedToast} 쇼룸 적용 완료!</span>
+          <span>{t("showroom.realscene.toastApplied", { model: appliedToast })}</span>
         </div>
       ) : (
         <div className="mobile-swipe-hint-pill">
           <Sparkles size={11} />
-          <span>좌우: 가전 이동 ⸱ 위로: 라인업 뷰파인더</span>
+          <span>{t("showroom.realscene.swipeHint")}</span>
         </div>
       )}
 
@@ -140,8 +141,8 @@ export function ShowroomRealsceneView({
             className="capsule-info-toggle-btn"
             onClick={() => setIsSheetOpen(true)}
           >
-            <span className="capsule-name">{activeModel?.name}</span>
-            <span className="capsule-price">월 {activeModel?.monthlyFee.toLocaleString()}원~</span>
+            <span className="capsule-name">{activeModel ? t(`showroom.model.${activeModel.id}.name`) : ""}</span>
+            <span className="capsule-price">{t("showroom.product.monthlyFee", { fee: activeModel?.monthlyFee.toLocaleString() ?? "0" })}</span>
           </button>
 
           <div className="capsule-actions-row">
@@ -152,7 +153,7 @@ export function ShowroomRealsceneView({
               aria-label="다른 모델 라인업"
             >
               <Layers size={13} />
-              <span>라인업</span>
+              <span>{t("showroom.realscene.lineupBtn")}</span>
             </button>
 
             <button
@@ -161,7 +162,7 @@ export function ShowroomRealsceneView({
               onClick={() => matchedProduct && onToggleProduct(matchedProduct)}
               aria-label="플랜 담기"
             >
-              {isSelected ? <><Check size={13} /> 담김</> : <><Plus size={13} /> 담기</>}
+              {isSelected ? <><Check size={13} /> {t("showroom.cart.added")}</> : <><Plus size={13} /> {t("showroom.realscene.addBtn")}</>}
             </button>
           </div>
         </div>
@@ -178,13 +179,13 @@ export function ShowroomRealsceneView({
         isOpen={isSheetOpen}
         onClose={() => setIsSheetOpen(false)}
         categoryKey={currentAppliance.id}
-        categoryName={currentAppliance.name}
+        categoryName={t(`showroom.dock.${currentAppliance.id}`)}
         selectedModelId={activeModel?.id ?? ""}
         onSelectModel={(m) => {
           const idx = models.findIndex((item) => item.id === m.id);
           if (idx !== -1) {
             onModelIndexChange(idx);
-            triggerAppliedToast(m.name);
+            triggerAppliedToast(t(`showroom.model.${m.id}.name`));
           }
         }}
         onAddToCart={() => matchedProduct && onToggleProduct(matchedProduct)}

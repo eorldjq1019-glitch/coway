@@ -1,5 +1,6 @@
 import React from "react";
 import { Sparkles, Plus } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product, defaultProducts } from "@/components/home/types";
 
 interface BundleUpsellChipProps {
@@ -13,6 +14,7 @@ interface BundleUpsellChipProps {
  * - 현재 선택 품목 기반 최적의 결합 할인 조합(정수기+비데 등) 실시간 제안
  */
 export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsellChipProps) {
+  const { t } = useI18n();
   const hasWaterPurifier = selectedProducts.some((p) => p.category === "정수기");
   const hasBidet = selectedProducts.some((p) => p.category === "비데");
   const hasAir = selectedProducts.some((p) => p.category === "공기청정기");
@@ -29,11 +31,11 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold text-amber-300">✨ 꿀조합 패키지 결합 할인</span>
-              <span className="text-[9px] bg-amber-500/30 text-amber-200 px-1 rounded font-bold">-10% 할인</span>
+              <span className="text-[11px] font-bold text-amber-300">{t("showroom.upsell.bidetComboTitle")}</span>
+              <span className="text-[9px] bg-amber-500/30 text-amber-200 px-1 rounded font-bold">{t("showroom.upsell.discount10Percent")}</span>
             </div>
             <p className="text-[10px] text-slate-300">
-              비데 추가 시 결합 할인으로 <strong className="text-amber-400">월 실납부 차이 약 9,000원!</strong>
+              {t("showroom.upsell.bidetComboDescPrefix")}<strong className="text-amber-400">{t("showroom.upsell.bidetComboDescHighlight")}</strong>
             </p>
           </div>
         </div>
@@ -43,7 +45,7 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
           className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
         >
           <Plus size={12} />
-          <span>1초 담기</span>
+          <span>{t("showroom.upsell.quickAdd")}</span>
         </button>
       </div>
     );
@@ -61,10 +63,10 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold text-cyan-300">✨ 3종 패키지 -15% 결합 특가</span>
+              <span className="text-[11px] font-bold text-cyan-300">{t("showroom.upsell.airComboTitle")}</span>
             </div>
             <p className="text-[10px] text-slate-300">
-              공기청정기 추가 시 전체 렌탈료 <strong className="text-cyan-400">-15% 대폭 인하!</strong>
+              {t("showroom.upsell.airComboDescText1")}<strong className="text-cyan-400">{t("showroom.upsell.airComboDescText2")}</strong>
             </p>
           </div>
         </div>
@@ -74,7 +76,7 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
           className="px-2.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
         >
           <Plus size={12} />
-          <span>1초 담기</span>
+          <span>{t("showroom.upsell.quickAdd")}</span>
         </button>
       </div>
     );

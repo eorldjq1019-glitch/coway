@@ -1,5 +1,7 @@
 import React from "react";
 import { ArrowRight, Check, CircleCheck, Copy, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { DialogClose, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "./types";
 
@@ -30,21 +32,23 @@ export function ConsultSentView({
   onCopyPortalLink,
   onOpenBookingManage,
 }: ConsultSentViewProps) {
+  const { t } = useI18n();
+
   if (bookingCancelled) {
     return (
       <div className="sent-state">
         <div className="sent-check cancelled"><X size={29} /></div>
-        <DialogTitle>예약을 취소했어요.</DialogTitle>
+        <DialogTitle>{t("dialog.sent.cancelledTitle")}</DialogTitle>
         <DialogDescription>
-          선택하신 제품의 상담 통화 예약이 취소되었습니다. 필요할 때 다시 새로운 상담 시간을 선택할 수 있어요.
+          {t("dialog.sent.cancelledDesc")}
         </DialogDescription>
         <div className="booking-confirm cancelled">
-          <small>취소된 예약</small>
+          <small>{t("dialog.sent.cancelledTag")}</small>
           <b>{bookingDateLabel} · {bookingTime}</b>
         </div>
         <DialogClose asChild>
           <button className="dialog-primary">
-            홈 투어 계속하기 <ArrowRight size={17} />
+            {t("dialog.sent.continueTour")} <ArrowRight size={17} />
           </button>
         </DialogClose>
       </div>
@@ -54,26 +58,26 @@ export function ConsultSentView({
   return (
     <div className="sent-state">
       <div className="sent-check"><CircleCheck size={29} /></div>
-      <DialogTitle>상담 요청을 준비했어요.</DialogTitle>
+      <DialogTitle>{t("dialog.sent.readyTitle")}</DialogTitle>
       <DialogDescription>
-        <b>{customerName}</b>님이 선택하신 {selectedProducts.length}개 제품과 조건을 확인한 뒤, 담당자가 연락드릴 예정입니다.
+        <b>{customerName}</b>{t("dialog.sent.readyDescSuffix", { count: selectedProducts.length })}
       </DialogDescription>
       <div className="request-card">
-        <span>{selectedProducts.map((p) => p.category).join(" · ")}</span>
+        <span>{selectedProducts.map((p) => t(`product.category.${CATEGORY_KEY[p.category] ?? p.category}`, { defaultValue: p.category })).join(" · ")}</span>
         <i />
         <span>{term}</span>
         <i />
-        <span>월 합산 {formattedTotalMonthlyFee}원~</span>
+        <span>{t("dialog.sent.totalMonthlyFee", { fee: formattedTotalMonthlyFee })}</span>
       </div>
       <div className="booking-confirm">
-        <small>예약 통화 시간</small>
+        <small>{t("dialog.sent.bookingTimeTag")}</small>
         <b>{bookingDateLabel} · {bookingTime}</b>
       </div>
 
       {portalToken && (
         <div style={{ marginTop: "10px", padding: "12px", background: "#f8f2e9", border: "1px solid #dfd2c2", textAlign: "left" }}>
           <small style={{ display: "block", color: "#8a644c", fontSize: "9px", fontWeight: 600, marginBottom: "5px" }}>
-            나의 상담 및 설치 준비 현황 링크 (30일 유효)
+            {t("dialog.sent.portalLinkNotice")}
           </small>
           <div style={{ display: "flex", gap: "6px" }}>
             <input
@@ -87,7 +91,7 @@ export function ConsultSentView({
               style={{ padding: "5px 10px", fontSize: "10px", background: "#8a644c", color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
             >
               {copiedPortalLink ? <Check size={12} /> : <Copy size={12} />}
-              {copiedPortalLink ? "복사됨" : "복사"}
+              {copiedPortalLink ? t("dialog.sent.copied") : t("dialog.sent.copy")}
             </button>
           </div>
         </div>
@@ -95,11 +99,11 @@ export function ConsultSentView({
 
       <div className="sent-actions">
         <button type="button" className="booking-manage-launch" onClick={onOpenBookingManage}>
-          예약 날짜·시간 관리 <ArrowRight size={14} />
+          {t("dialog.sent.manageBooking")} <ArrowRight size={14} />
         </button>
         <DialogClose asChild>
           <button className="dialog-primary">
-            홈 투어 계속하기 <ArrowRight size={17} />
+            {t("dialog.sent.continueTour")} <ArrowRight size={17} />
           </button>
         </DialogClose>
       </div>

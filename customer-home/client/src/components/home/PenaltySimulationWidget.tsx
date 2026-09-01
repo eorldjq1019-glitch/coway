@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ShieldAlert, ShieldCheck, Info } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { computePenalty } from "@/lib/penaltySimulationCalc";
 
 interface PenaltySimulationWidgetProps {
@@ -11,6 +12,7 @@ export function PenaltySimulationWidget({
   totalMonthlyFee,
   termMonths = 36,
 }: PenaltySimulationWidgetProps) {
+  const { t } = useI18n();
   const [usedMonths, setUsedMonths] = useState(12);
   const { estimatedPenalty } = computePenalty(totalMonthlyFee, termMonths, usedMonths);
 
@@ -42,9 +44,9 @@ export function PenaltySimulationWidget({
             gap: "5px",
           }}
         >
-          <ShieldAlert size={14} color="#f59e0b" /> 약정 기간별 위약금 소멸 시뮬레이터
+          <ShieldAlert size={14} color="#f59e0b" /> {t("dialog.penalty.simulatorTitle")}
         </span>
-        <span style={{ fontSize: "10px", color: "#6b7280" }}>{termMonths}개월 약정 기준</span>
+        <span style={{ fontSize: "10px", color: "#6b7280" }}>{t("dialog.penalty.termBasis", { term: termMonths })}</span>
       </div>
 
       <div style={{ marginBottom: "10px" }}>
@@ -57,11 +59,11 @@ export function PenaltySimulationWidget({
             marginBottom: "4px",
           }}
         >
-          <span>사용 개월 수: <b>{usedMonths}개월</b> ({termMonths}개월 중)</span>
+          <span>{t("dialog.penalty.usedMonths", { used: usedMonths, term: termMonths })}</span>
           <span style={{ color: usedMonths >= termMonths ? "#059669" : "#dc2626", fontWeight: 700 }}>
             {usedMonths >= termMonths
-              ? "위약금 0원 (소유권 이전)"
-              : `예상 위약금 약 ${estimatedPenalty.toLocaleString()}원`}
+              ? t("dialog.penalty.zeroPenalty")
+              : t("dialog.penalty.estimatedPenalty", { penalty: estimatedPenalty.toLocaleString() })}
           </span>
         </div>
 
@@ -78,9 +80,9 @@ export function PenaltySimulationWidget({
           }}
         />
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "#9ca3af" }}>
-          <span>1개월차</span>
-          <span>{Math.floor(termMonths / 2)}개월차</span>
-          <span>{termMonths}개월 만기</span>
+          <span>{t("dialog.penalty.month1")}</span>
+          <span>{t("dialog.penalty.monthHalf", { month: Math.floor(termMonths / 2) })}</span>
+          <span>{t("dialog.penalty.monthMaturity", { term: termMonths })}</span>
         </div>
       </div>
 
@@ -104,8 +106,8 @@ export function PenaltySimulationWidget({
         )}
         <span>
           {usedMonths >= termMonths
-            ? "약정 만기 시 위약금 없이 신제품 무상 교체 또는 소유권이 이전됩니다."
-            : `의무사용기간 ${termMonths}개월 충족 시 위약금은 전액 소멸(0원)됩니다.`}
+            ? t("legal.penalty.noticeMaturity")
+            : t("legal.penalty.notice", { term: termMonths })}
         </span>
       </div>
     </div>

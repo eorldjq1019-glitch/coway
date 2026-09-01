@@ -1,5 +1,7 @@
 import React from "react";
 import { Trash2, Plus, Sparkles, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { Product, summaryRoomLabels } from "../types";
 
 interface CartProductListProps {
@@ -13,17 +15,18 @@ export function CartProductList({
   onRemoveProduct,
   onExploreMore,
 }: CartProductListProps) {
+  const { t } = useI18n();
   if (selectedProducts.length === 0) {
     return (
       <div className="cart-empty-state">
         <div className="cart-empty-icon-wrap">
           <Sparkles size={28} className="cart-empty-sparkle" />
         </div>
-        <h4>선택된 가전이 없습니다</h4>
-        <p>쇼룸에서 원하는 코웨이 가전의 [ ➕ 담기 ]를 눌러 나만의 맞춤 렌탈 플랜을 구성해 보세요.</p>
+        <h4>{t("showroom.cart.emptyTitle")}</h4>
+        <p>{t("showroom.cart.emptyDesc")}</p>
         {onExploreMore && (
           <button type="button" className="cart-empty-action-btn" onClick={onExploreMore}>
-            쇼룸 가전 둘러보기
+            {t("showroom.cart.exploreShowroomBtn")}
           </button>
         )}
       </div>
@@ -33,27 +36,29 @@ export function CartProductList({
   return (
     <div className="cart-items-scroll-track">
       <div className="cart-items-count-badge">
-        <span>선택한 가전 목록</span>
-        <b>총 {selectedProducts.length}대</b>
+        <span>{t("showroom.cart.selectedListTitle")}</span>
+        <b>{t("showroom.cart.totalCount", { count: selectedProducts.length })}</b>
       </div>
 
       <div className="cart-items-list">
-        {selectedProducts.map((product) => (
-          <div key={product.id} className="cart-item-card">
-            <div className="cart-item-thumb">
-              <img src={product.image} alt={product.name} />
-            </div>
+        {selectedProducts.map((product) => {
+          const productCategory = t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category });
+          return (
+            <div key={product.id} className="cart-item-card">
+              <div className="cart-item-thumb">
+                <img src={product.image} alt={product.name} />
+              </div>
 
-            <div className="cart-item-info">
-              <div className="cart-item-meta">
-                <span className="cart-room-tag">{summaryRoomLabels[product.room] || product.category}</span>
-                <span className="cart-cat-tag">{product.category}</span>
+              <div className="cart-item-info">
+                <div className="cart-item-meta">
+                  <span className="cart-room-tag">{summaryRoomLabels[product.room] || productCategory}</span>
+                  <span className="cart-cat-tag">{productCategory}</span>
+                </div>
+                <h4 className="cart-item-name">{product.name}</h4>
+                <div className="cart-item-price-row">
+                  <span className="cart-monthly-fee">{product.price}</span>
+                </div>
               </div>
-              <h4 className="cart-item-name">{product.name}</h4>
-              <div className="cart-item-price-row">
-                <span className="cart-monthly-fee">{product.price}</span>
-              </div>
-            </div>
 
             <button
               type="button"
@@ -64,7 +69,8 @@ export function CartProductList({
               <X size={15} />
             </button>
           </div>
-        ))}
+        );
+      })}
       </div>
     </div>
   );

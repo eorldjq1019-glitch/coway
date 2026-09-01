@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { Product, summaryRoomLabels } from "./types";
 
 interface AllProductsDialogProps {
@@ -20,6 +22,7 @@ export function AllProductsDialog({
   onToggleWishlist,
   onSelectProduct,
 }: AllProductsDialogProps) {
+  const { t } = useI18n();
   const [wishlistOnly, setWishlistOnly] = useState(false);
   const rooms = Array.from(new Set(products.map((p) => p.room)));
 
@@ -28,8 +31,8 @@ export function AllProductsDialog({
       <DialogContent className="consult-dialog all-products-dialog">
         <DialogHeader className="consult-title">
           <p>ALL PRODUCTS</p>
-          <DialogTitle>전체 제품 한눈에 보기</DialogTitle>
-          <DialogDescription>원하는 제품을 선택하면 그 공간으로 바로 이동합니다.</DialogDescription>
+          <DialogTitle>{t("dialog.allProducts.title")}</DialogTitle>
+          <DialogDescription>{t("dialog.allProducts.desc")}</DialogDescription>
         </DialogHeader>
         <div className="all-products-list">
           <button
@@ -37,7 +40,7 @@ export function AllProductsDialog({
             className={`all-products-wishlist-filter ${wishlistOnly ? "is-active" : ""}`}
             onClick={() => setWishlistOnly((v) => !v)}
           >
-            <Heart size={14} fill={wishlistOnly ? "currentColor" : "none"} /> 찜만 보기
+            <Heart size={14} fill={wishlistOnly ? "currentColor" : "none"} /> {t("dialog.allProducts.wishlistOnly")}
           </button>
           {rooms.map((room) => {
             const roomProducts = products.filter((p) => p.room === room && (!wishlistOnly || wishlistIds.includes(p.id)));
@@ -63,7 +66,7 @@ export function AllProductsDialog({
                         </span>
                       </div>
                       <span>
-                        <small>{product.category}</small>
+                        <small>{t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category })}</small>
                         <strong>{product.name}</strong>
                         <em>{product.price}</em>
                       </span>

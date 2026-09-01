@@ -1,5 +1,6 @@
 import React from "react";
 import { ShoppingBag } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import "./ShowroomBottomApplianceBar.css";
 
 export interface ApplianceItem {
@@ -34,6 +35,7 @@ export function ShowroomBottomApplianceBar({
   selectedCount = 0,
   onOpenCart,
 }: ShowroomBottomApplianceBarProps) {
+  const { t } = useI18n();
   return (
     <nav className="showroom-bottom-dock-nav" aria-label="8대 가전 네비게이션">
       {/* 1. 고정 장바구니 뱃지 버튼 */}
@@ -48,7 +50,7 @@ export function ShowroomBottomApplianceBar({
             <ShoppingBag size={18} />
             {selectedCount > 0 && <span className="dock-cart-badge">{selectedCount}</span>}
           </div>
-          <span className="dock-cart-label">장바구니</span>
+          <span className="dock-cart-label">{t("showroom.dock.cart")}</span>
         </button>
       )}
 
@@ -56,18 +58,19 @@ export function ShowroomBottomApplianceBar({
       <div className="dock-appliances-track">
         {APPLIANCE_LINEUP.map((item) => {
           const isActive = item.id === selectedApplianceId;
+          const itemName = t(`showroom.dock.${item.id}`);
           return (
             <button
               key={item.id}
               type="button"
               className={`dock-item-btn ${isActive ? "active" : ""}`}
               onClick={() => onSelectAppliance(item)}
-              aria-label={`${item.name} 보기`}
+              aria-label={`${itemName} 보기`}
             >
               <div className="dock-item-thumb">
-                <img src={item.icon} alt={item.name} />
+                <img src={item.icon} alt={itemName} />
               </div>
-              <span className="dock-item-name">{item.name}</span>
+              <span className="dock-item-name">{itemName}</span>
             </button>
           );
         })}

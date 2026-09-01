@@ -1,5 +1,6 @@
 import React from "react";
 import { Droplet, AlertTriangle, CheckCircle2, Truck } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface FilterHealthGaugeProps {
   productName: string;
@@ -22,6 +23,7 @@ export function FilterHealthGauge({
   accumulatedLiters = 1850,
   maxLiters = 2000,
 }: FilterHealthGaugeProps) {
+  const { t } = useI18n();
   const percent = Math.max(0, Math.min(100, usagePercent));
   const isDanger = percent <= 10;
   const isAutoDelivery = percent <= 5;
@@ -62,7 +64,7 @@ export function FilterHealthGauge({
             <span className="text-[10px] text-slate-400">({filterName})</span>
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">
-            누적 정수: {accumulatedLiters.toLocaleString()}L / {maxLiters.toLocaleString()}L
+            {t("filterGauge.literInfo", { accumulated: accumulatedLiters.toLocaleString(), max: maxLiters.toLocaleString() })}
           </p>
         </div>
       </div>
@@ -71,17 +73,17 @@ export function FilterHealthGauge({
         {isAutoDelivery ? (
           <div className="flex items-center gap-1 px-2 py-1 bg-amber-950/80 border border-amber-600/50 rounded-md text-[10px] text-amber-300 font-semibold">
             <Truck size={11} className="animate-bounce" />
-            <span>새 필터 자동 배송 중</span>
+            <span>{t("filterGauge.autoDelivering")}</span>
           </div>
         ) : isDanger ? (
           <div className="flex items-center gap-1 px-2 py-1 bg-amber-900/40 border border-amber-700/40 rounded-md text-[10px] text-amber-300">
             <AlertTriangle size={11} />
-            <span>교체 임박</span>
+            <span>{t("filterGauge.replaceImminent")}</span>
           </div>
         ) : (
           <div className="flex items-center gap-1 px-2 py-1 bg-emerald-950/50 border border-emerald-800/40 rounded-md text-[10px] text-emerald-400">
             <CheckCircle2 size={11} />
-            <span>안심 수질</span>
+            <span>{t("filterGauge.safeQuality")}</span>
           </div>
         )}
       </div>

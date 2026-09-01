@@ -3,6 +3,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, 
 import { AnimatePresence, motion } from "framer-motion";
 import { Product, Scene, formatRentalPrice } from "./types";
 import { type SpatialDirection } from "@/lib/spatialNavigation";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 
 interface HomeTourStageProps {
   currentScene: Scene;
@@ -35,14 +37,22 @@ export function HomeTourStage({
   showExteriorHints, onBeginScenePan, onUpdateScenePan, onEndScenePan, onOpenProduct,
   onFocusProduct, onMoveRoom, onMoveSpatially, onOpenRoomSheet,
 }: HomeTourStageProps) {
+  const { t } = useI18n();
+
   const spatialActions = (() => {
     const actions: Array<{ direction: SpatialDirection; label: string; hint: string }> = [];
-    if (currentScene.id === "exterior") actions.push({ direction: "down", label: "현관", hint: "문 안으로" });
-    if (currentScene.id === "entry") actions.push({ direction: "up", label: "외관", hint: "다시 보기" }, { direction: "down", label: "확장 거실", hint: "다음 공간" });
-    if (currentScene.id === "living") actions.push({ direction: "left", label: "큰방", hint: "휴식 공간" }, { direction: "right", label: "욕실", hint: "케어 공간" }, { direction: "down", label: "주방", hint: "물·조리" });
-    if (currentScene.id === "bedroom") actions.push({ direction: "right", label: "확장 거실", hint: "거실로" });
-    if (currentScene.id === "bathroom") actions.push({ direction: "left", label: "확장 거실", hint: "거실로" }, { direction: "right", label: "주방", hint: "물·조리" });
-    if (currentScene.id === "kitchen") actions.push({ direction: "left", label: "욕실", hint: "케어 공간" }, { direction: "up", label: "확장 거실", hint: "거실로" });
+    const getSpatialAction = (dir: SpatialDirection) => ({
+      direction: dir,
+      label: t(`spatial.${currentScene.id}.${dir}.label`),
+      hint: t(`spatial.${currentScene.id}.${dir}.hint`),
+    });
+
+    if (currentScene.id === "exterior") actions.push(getSpatialAction("down"));
+    if (currentScene.id === "entry") actions.push(getSpatialAction("up"), getSpatialAction("down"));
+    if (currentScene.id === "living") actions.push(getSpatialAction("left"), getSpatialAction("right"), getSpatialAction("down"));
+    if (currentScene.id === "bedroom") actions.push(getSpatialAction("right"));
+    if (currentScene.id === "bathroom") actions.push(getSpatialAction("left"), getSpatialAction("right"));
+    if (currentScene.id === "kitchen") actions.push(getSpatialAction("left"), getSpatialAction("up"));
     return actions;
   })();
 
@@ -52,6 +62,10 @@ export function HomeTourStage({
     if (direction === "up") return <ArrowUp size={19} />;
     return <ArrowDown size={19} />;
   };
+
+  const sceneLabel = t(`scene.${currentScene.id}.label`);
+  const sceneTitle = t(`scene.${currentScene.id}.title`);
+  const sceneDesc = t(`scene.${currentScene.id}.description`);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -76,12 +90,12 @@ export function HomeTourStage({
           }}
         />
         {(scenePanLimits.x > 2 || scenePanLimits.y > 2) && (
-          <span className="scene-pan-hint" aria-hidden="true"><b>↔</b> 빈 곳을 드래그해 주변 보기</span>
+          <span className="scene-pan-hint" aria-hidden="true"><b>↔</b> {t("homeTour.dragHint")}</span>
         )}
         {!sceneImageReady && (
           <div className="scene-loading" role="status" aria-live="polite">
             <span className="scene-loading-spinner" aria-hidden="true" />
-            <span>다음 공간을 준비하고 있어요</span>
+            <span>{t("homeTour.loadingNextSpace")}</span>
           </div>
         )}
         <div className="scene-wash" aria-hidden="true" />
@@ -89,23 +103,23 @@ export function HomeTourStage({
         <div className="frame-corner corner-bottom" aria-hidden="true" />
 
         <div className="scene-copy">
-          <p className="scene-eyebrow"><span>{currentScene.number}</span> {currentScene.label}</p>
-          <h1>{currentScene.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
-          <p className="scene-description">{currentScene.description}</p>
-          <p className="scene-route-copy"><span>{currentScene.number} / {currentScene.label}</span><i>→</i><strong>{nextConnection}</strong></p>
-          <p className="mobile-gesture-hint">{currentScene.direction === "vertical" ? "화살표를 누르거나 위·아래로 밀어 이동" : "화면 가장자리 화살표 또는 좌·우로 밀어 이동"}</p>
-          <p className="keyboard-gesture-hint"><kbd>← ↑ ↓ →</kbd><span>방 이동</span><kbd>Home</kbd><span>처음으로</span><kbd>Esc</kbd><span>닫기</span></p>
+          <p className="scene-eyebrow"><span>{currentScene.number}</span> {sceneLabel}</p>
+          <h1>{sceneTitle.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
+          <p className="scene-description">{sceneDesc}</p>
+          <p className="scene-route-copy"><span>{currentScene.number} / {sceneLabel}</span><i>→</i><strong>{nextConnection}</strong></p>
+          <p className="mobile-gesture-hint">{currentScene.direction === "vertical" ? t("homeTour.verticalNavHint") : t("homeTour.horizontalNavHint")}</p>
+          <p className="keyboard-gesture-hint"><kbd>← ↑ ↓ →</kbd><span>{t("homeTour.kbdRoomNav")}</span><kbd>Home</kbd><span>{t("homeTour.kbdHome")}</span><kbd>Esc</kbd><span>{t("homeTour.kbdClose")}</span></p>
         </div>
 
         {currentScene.id === "exterior" && showExteriorHints && (
           <>
             <button className="threshold-discovery" onClick={() => onMoveRoom("living")} aria-label="실내 거실의 렌탈 가전 발견하기">
               <span className="threshold-pulse" aria-hidden="true"><i /></span>
-              <span><small>실내에서 발견</small><b>거실 공기 케어</b></span>
+              <span><small>{t("homeTour.discoveredIndoors")}</small><b>{t("homeTour.livingAirCare")}</b></span>
             </button>
             <button className="arrival-hint" onClick={() => onMoveRoom("living")} aria-label="확장 거실의 제품 둘러보기">
               <span className="arrival-pulse" aria-hidden="true"><i /></span>
-              <span><small>다음 공간의 발견</small><b>거실 렌탈 가전 03</b></span>
+              <span><small>{t("homeTour.discoveredNextSpace")}</small><b>{t("homeTour.livingApplianceCount")}</b></span>
               <ArrowUpRight size={16} />
             </button>
           </>
@@ -120,7 +134,7 @@ export function HomeTourStage({
               width: `${markerFrame.width}px`,
               height: `${markerFrame.height}px`,
             }}
-            aria-label={`${currentScene.label} 렌탈 제품`}
+            aria-label={`${sceneLabel} 렌탈 제품`}
           >
             {roomProducts.map((product) => {
               const isSelected = selectedIds.includes(product.id);
@@ -131,6 +145,13 @@ export function HomeTourStage({
                 top,
                 "--product-size": product.size,
               } as CSSProperties;
+              const productName = t(`product.${product.id}.name`, { defaultValue: product.name });
+              const productCategory = t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category });
+              const spec1 = t(`product.${product.id}.spec1`, { defaultValue: product.specs[0] });
+              const spec2 = t(`product.${product.id}.spec2`, { defaultValue: product.specs[1] });
+              const tagLabel = product.placementLabel
+                ? t(`product.${product.id}.placementLabel`, { defaultValue: product.placementLabel })
+                : productCategory;
               return (
                 <button
                   key={product.id}
@@ -138,17 +159,17 @@ export function HomeTourStage({
                   style={positionStyle}
                   onClick={() => onOpenProduct(product)}
                   onFocus={() => onFocusProduct(product.id)}
-                  aria-label={`${product.name} 상세 정보 보기${isSelected ? " (플랜에 담긴 제품)" : ""}`}
+                  aria-label={`${productName} 상세 정보 보기${isSelected ? " (플랜에 담긴 제품)" : ""}`}
                 >
                   <img src={product.image} alt="" className="appliance-image" />
                   <span className="appliance-marker"><Plus size={14} strokeWidth={2.7} /></span>
-                  <span className="appliance-category-tag">{product.placementLabel ?? product.category}</span>
+                  <span className="appliance-category-tag">{tagLabel}</span>
                   <span className="product-tooltip">
-                    <span className="tooltip-title"><b>{product.category}</b><strong>{product.name}</strong></span>
-                    <span className="tooltip-spec"><i />{product.specs[0]}</span>
-                    <span className="tooltip-spec"><i />{product.specs[1]}</span>
-                    <span className="tooltip-price"><small>예상 월 렌탈료</small><b>{formatRentalPrice(product, term)}</b></span>
-                    <span className="tooltip-action">{isSelected ? "선택 해제" : "렌탈 플랜에 담기"} <ArrowUpRight size={13} /></span>
+                    <span className="tooltip-title"><b>{productCategory}</b><strong>{productName}</strong></span>
+                    <span className="tooltip-spec"><i />{spec1}</span>
+                    <span className="tooltip-spec"><i />{spec2}</span>
+                    <span className="tooltip-price"><small>{t("homeTour.estimatedMonthlyFee")}</small><b>{formatRentalPrice(product, term, t)}</b></span>
+                    <span className="tooltip-action">{isSelected ? t("homeTour.deselect") : t("homeTour.addToPlan")} <ArrowUpRight size={13} /></span>
                   </span>
                 </button>
               );
@@ -175,7 +196,7 @@ export function HomeTourStage({
 
         {roomProducts.length > 0 && (
           <button className="mobile-room-products" onClick={onOpenRoomSheet}>
-            <Sparkles size={15} /> 이 방의 가전 {roomProducts.length}개 <ChevronRight size={15} />
+            <Sparkles size={15} /> {t("homeTour.roomApplianceCount", { count: roomProducts.length })} <ChevronRight size={15} />
           </button>
         )}
       </motion.section>

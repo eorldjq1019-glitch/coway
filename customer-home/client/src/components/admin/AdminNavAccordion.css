@@ -1,3 +1,4 @@
+/* [COWAY ADMIN] 사이드바 네비게이션 아코디언 럭셔리 에메랄드 테마 */
 .admin-nav-search {
   position: relative;
   margin: 10px 4px 14px;
@@ -14,11 +15,12 @@
 
 .admin-nav-search-input {
   width: 100%;
-  height: 34px;
-  background: rgba(6, 30, 23, 0.7);
+  height: 36px;
+  background: rgba(4, 21, 15, 0.85);
   border: 1px solid rgba(52, 211, 153, 0.2);
   border-radius: 8px;
   padding: 0 10px 0 32px;
+  font-family: "Pretendard", -apple-system, sans-serif;
   font-size: 11px;
   color: #f0fdf4;
   outline: none;
@@ -32,8 +34,19 @@
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
 }
 
+.admin-nav-search-input::placeholder {
+  color: #6ee7b7;
+  opacity: 0.6;
+}
+
+.admin-nav-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .admin-nav-group {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .admin-nav-group-header {
@@ -44,13 +57,15 @@
   padding: 8px 10px;
   background: transparent;
   border: none;
+  font-family: "Pretendard", -apple-system, sans-serif;
   font-size: 11px;
   font-weight: 700;
   color: #a7f3d0;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   cursor: pointer;
   border-radius: 8px;
-  transition: background 0.15s, color 0.15s;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .admin-nav-group-header:hover {
@@ -68,40 +83,90 @@
   gap: 8px;
 }
 
-.admin-nav-group-items {
-  display: grid;
-  gap: 2px;
-  padding: 2px 0 6px 8px;
-  border-left: 1px solid rgba(52, 211, 153, 0.12);
-  margin-left: 16px;
+.admin-nav-group-title svg {
+  flex-shrink: 0;
+  color: #34d399;
 }
 
-.admin-nav-item {
+.admin-nav-group-items {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 6px;
-  color: #a7f3d0;
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.15s ease;
-  border: none;
-  background: transparent;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0 6px 10px;
+  border-left: 1px solid rgba(52, 211, 153, 0.15);
+  margin-left: 14px;
+  margin-top: 2px;
+}
+
+/* 개별 메뉴 아이템 버튼 (완벽한 가로 인라인 플렉스 정렬) */
+.admin-nav-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  gap: 9px !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  color: #a7f3d0 !important;
+  font-family: "Pretendard", -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  text-decoration: none !important;
+  transition: all 0.15s ease !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
 }
 
 .admin-nav-item:hover {
-  background: rgba(52, 211, 153, 0.08);
-  color: #ffffff;
+  background: rgba(52, 211, 153, 0.1) !important;
+  color: #ffffff !important;
 }
 
 .admin-nav-item.is-active {
-  background: rgba(5, 150, 105, 0.25);
+  background: rgba(5, 150, 105, 0.25) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+  font-weight: 700 !important;
+}
+
+.nav-item-icon {
+  flex-shrink: 0;
+  color: #6ee7b7;
+  opacity: 0.85;
+}
+
+.admin-nav-item.is-active .nav-item-icon {
   color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  font-weight: 700;
+  opacity: 1;
+}
+
+.nav-item-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* LIVE 뱃지 (에메랄드 네온 캡슐) */
+.nav-live-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(5, 150, 105, 0.35);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #34d399;
+  letter-spacing: 0.05em;
+  margin-left: auto;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.2);
 }

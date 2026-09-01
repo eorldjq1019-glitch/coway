@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, ArrowLeft, Check, Calendar as CalendarIcon, Clock } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,8 @@ export function BookingDialog({
   onConfirmBooking,
   onGoBack,
 }: BookingDialogProps) {
+  const { t } = useI18n();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="consult-dialog booking-dialog modern-dark-dialog">
@@ -51,37 +54,37 @@ export function BookingDialog({
             aria-label="이전 화면으로"
           >
             <ArrowLeft size={14} />
-            <span>장바구니 · 플랜 수정</span>
+            <span>{t("dialog.booking.backToCart")}</span>
           </button>
         )}
 
         <DialogHeader className="consult-title">
           <p className="dialog-eyebrow">
-            {bookingPurpose === "reschedule" ? "RESCHEDULE CALL" : "STEP 1 · CALL RESERVATION"}
+            {bookingPurpose === "reschedule" ? t("dialog.booking.eyebrowReschedule") : t("dialog.booking.eyebrowInitial")}
           </p>
           <DialogTitle className="dialog-main-title">
             {bookingPurpose === "reschedule" ? (
-              <>통화 가능한 시간으로<br />예약을 변경해 주세요.</>
+              <>{t("dialog.booking.titleRescheduleLine1")}<br />{t("dialog.booking.titleRescheduleLine2")}</>
             ) : (
-              <>편안하게 통화 가능한<br />상담 일정을 선택해 주세요.</>
+              <>{t("dialog.booking.titleInitialLine1")}<br />{t("dialog.booking.titleInitialLine2")}</>
             )}
           </DialogTitle>
           <DialogDescription className="dialog-sub-desc">
-            선택하신 렌탈 플랜을 토대로 전담 매니저가 약속된 시간에 전화드립니다.
+            {t("dialog.booking.subDesc")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="booking-plan-strip-dark">
-          <span>{selectedProducts.length}개 가전 선택됨</span>
+          <span>{t("dialog.booking.selectedAppliancesCount", { count: selectedProducts.length })}</span>
           <span className="dot-sep">·</span>
-          <span className="highlight-cyan">월 예상 {formattedTotalMonthlyFee}원~</span>
+          <span className="highlight-cyan">{t("dialog.booking.estimatedMonthlyFee", { fee: formattedTotalMonthlyFee })}</span>
         </div>
 
         <section className="booking-dark-section">
           <div className="booking-section-header">
             <div className="section-label-group">
               <CalendarIcon size={14} className="section-icon" />
-              <h4>상담 희망 날짜</h4>
+              <h4>{t("dialog.booking.desiredDate")}</h4>
             </div>
             <span className="selected-tag">{bookingDateLabel}</span>
           </div>
@@ -100,9 +103,9 @@ export function BookingDialog({
           <div className="booking-section-header">
             <div className="section-label-group">
               <Clock size={14} className="section-icon" />
-              <h4>상담 희망 시간</h4>
+              <h4>{t("dialog.booking.desiredTime")}</h4>
             </div>
-            <span className="selected-tag">{bookingTime || "시간 미선택"}</span>
+            <span className="selected-tag">{bookingTime || t("dialog.booking.timeNotSelected")}</span>
           </div>
           <div className="time-slot-grid-dark">
             {bookingTimes.map((time) => {
@@ -128,7 +131,7 @@ export function BookingDialog({
           disabled={!bookingDate || !bookingTime}
           onClick={onConfirmBooking}
         >
-          <span>{bookingPurpose === "reschedule" ? "일정 변경 저장하기" : "다음: 연락처 입력하기"}</span>
+          <span>{bookingPurpose === "reschedule" ? t("dialog.booking.saveReschedule") : t("dialog.booking.nextContactInput")}</span>
           <ArrowRight size={16} />
         </button>
       </DialogContent>

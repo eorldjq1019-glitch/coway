@@ -18,18 +18,11 @@ export function DailyPriceBadge({
   discountMonthlyFee,
   className = "",
 }: DailyPriceBadgeProps) {
-  const { lang } = useI18n();
+  const { t } = useI18n();
   const targetFee = discountMonthlyFee !== undefined ? discountMonthlyFee : monthlyFee;
   const dailyPrice = Math.round(targetFee / 30);
 
-  const label =
-    lang === "EN"
-      ? `1 Bottle of Water: ~${dailyPrice.toLocaleString()} KRW/day`
-      : lang === "ZH"
-      ? `1瓶水价格: 1天约 ${dailyPrice.toLocaleString()}韩元`
-      : lang === "VI"
-      ? `1 Chai Nước: ~${dailyPrice.toLocaleString()} KRW/ngày`
-      : `생수 1병 값: 1일 약 ${dailyPrice.toLocaleString()}원`;
+  const label = t("product.dailyPriceBadge", { price: dailyPrice.toLocaleString() });
 
   return (
     <div

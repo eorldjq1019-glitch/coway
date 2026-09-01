@@ -144,12 +144,12 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
                     <button
                       key={item.href}
                       type="button"
-                      className={cn("admin-shell-nav-item", currentPath === item.href && "is-active")}
+                      className={cn("admin-nav-item", currentPath === item.href && "is-active")}
                       onClick={() => onNavigate(item.href)}
                     >
-                      <item.icon size={15} />
-                      <span>{item.label}</span>
-                      {item.live && <i>LIVE</i>}
+                      <item.icon size={14} className="nav-item-icon" />
+                      <span className="nav-item-label">{item.label}</span>
+                      {item.live && <span className="nav-live-badge">LIVE</span>}
                     </button>
                   ))}
                 </div>

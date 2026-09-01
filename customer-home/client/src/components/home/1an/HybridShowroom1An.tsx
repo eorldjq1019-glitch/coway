@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ArrowLeft, LayoutGrid, Eye } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { HousingTypeId, HOUSING_OPTIONS } from "./HousingSelectionScreen";
 import { APPLIANCE_LINEUP, ApplianceItem, ShowroomBottomApplianceBar } from "./ShowroomBottomApplianceBar";
@@ -43,6 +44,7 @@ export function HybridShowroom1An({
   onOpenCart: controlledOnOpenCart,
   onCloseCart: controlledOnCloseCart,
 }: HybridShowroom1AnProps) {
+  const { t } = useI18n();
   const [viewMode, setViewMode] = useState<"floorplan" | "realscene">("floorplan");
   const [localIsCartOpen, setLocalIsCartOpen] = useState(false);
   const isCartOpen = controlledIsCartOpen !== undefined ? controlledIsCartOpen : localIsCartOpen;
@@ -83,8 +85,8 @@ export function HybridShowroom1An({
   };
 
   const backLabel = viewMode === "realscene"
-    ? "3D 전체도면"
-    : housingMeta?.title ?? "주거 형태 변경";
+    ? t("showroom.hybrid.floorplanBtn")
+    : housingMeta ? t(`showroom.housing.${housingMeta.id}.title`) : t("showroom.hybrid.changeHousingBtn");
 
   return (
     <div className="hybrid-1an-showroom-wrapper">
@@ -107,7 +109,7 @@ export function HybridShowroom1An({
             onClick={() => setViewMode("floorplan")}
           >
             <LayoutGrid size={13} />
-            <span>3D 전체도면</span>
+            <span>{t("showroom.hybrid.floorplanBtn")}</span>
           </button>
         )}
 
@@ -118,7 +120,7 @@ export function HybridShowroom1An({
             onClick={() => setViewMode("realscene")}
           >
             <Eye size={13} />
-            <span>{currentAppliance.name} 실사 보기</span>
+            <span>{t("showroom.hybrid.realsceneViewAppliance", { name: t(`showroom.dock.${currentAppliance.id}`) })}</span>
           </button>
         )}
       </header>

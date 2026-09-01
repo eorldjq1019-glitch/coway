@@ -1,6 +1,6 @@
 import React from "react";
 import { CreditCard, Sparkles, ReceiptText } from "lucide-react";
-
+import { useI18n } from "@/lib/i18n/useI18n";
 import { computeEstimateReceipt } from "@/lib/estimateReceiptCalc";
 
 interface EstimateReceiptWidgetProps {
@@ -14,6 +14,7 @@ export function EstimateReceiptWidget({
   selectedCount,
   term = "3년 약정",
 }: EstimateReceiptWidgetProps) {
+  const { t } = useI18n();
   const CARD_DISCOUNT = 15000;
   const { netMonthly, dailyCost } = computeEstimateReceipt(totalMonthlyFee, CARD_DISCOUNT);
 
@@ -48,22 +49,22 @@ export function EstimateReceiptWidget({
             gap: "5px",
           }}
         >
-          <ReceiptText size={14} color="#a25530" /> 4단 투명 렌탈 영수증 (한국 특화)
+          <ReceiptText size={14} color="#a25530" /> {t("receipt.title")}
         </span>
-        <span style={{ fontSize: "11px", color: "#8c796d" }}>{selectedCount}개 제품 선택</span>
+        <span style={{ fontSize: "11px", color: "#8c796d" }}>{t("receipt.selectedCount", { count: selectedCount })}</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "12px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", color: "#78716c" }}>
-          <span>1. 코웨이 정규 월 렌탈료 ({term})</span>
-          <span style={{ textDecoration: "line-through" }}>월 {totalMonthlyFee.toLocaleString()}원</span>
+          <span>{t("receipt.step1Label", { term })}</span>
+          <span style={{ textDecoration: "line-through" }}>{t("product.monthlyFeeVal", { fee: totalMonthlyFee.toLocaleString() })}</span>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", color: "#059669", fontWeight: 600 }}>
           <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-            <CreditCard size={12} /> 2. 제휴카드 전월 실적(30만) 할인
+            <CreditCard size={12} /> {t("receipt.step2Label")}
           </span>
-          <span>-{CARD_DISCOUNT.toLocaleString()}원/월</span>
+          <span>{t("receipt.step2Val", { discount: CARD_DISCOUNT.toLocaleString() })}</span>
         </div>
 
         <div
@@ -76,10 +77,10 @@ export function EstimateReceiptWidget({
           }}
         >
           <span style={{ fontWeight: 800, color: "#1f2937", fontSize: "13px" }}>
-            3. 최종 예상 실납부액
+            {t("receipt.step3Label")}
           </span>
           <span style={{ fontSize: "18px", fontWeight: 900, color: "#a25530" }}>
-            월 {netMonthly.toLocaleString()}원
+            {t("receipt.step3Val", { net: netMonthly.toLocaleString() })}
           </span>
         </div>
       </div>
@@ -106,14 +107,14 @@ export function EstimateReceiptWidget({
             gap: "4px",
           }}
         >
-          <Sparkles size={13} color="#ea580c" /> 4. 하루 체감 환산가
+          <Sparkles size={13} color="#ea580c" /> {t("receipt.step4Label")}
         </span>
         <span style={{ fontSize: "13px", fontWeight: 900, color: "#ea580c" }}>
-          하루 약 {dailyCost.toLocaleString()}원 (커피 1/8잔!)
+          {t("receipt.step4Val", { daily: dailyCost.toLocaleString() })}
         </span>
       </div>
       <small style={{ fontSize: "9px", color: "#a8a29e", display: "block", marginTop: "4px" }}>
-        ※ 제휴카드 발급 및 전월 30만원 결제 조건 충족 시 청구할인 기준 예시입니다.
+        {t("legal.cardDiscountNotice")}
       </small>
     </div>
   );

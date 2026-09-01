@@ -7,9 +7,9 @@ export type TransitionDirection = "left" | "right" | "up" | "down" | "none";
 export type Scene = {
   id: SceneId;
   number: string;
-  label: string;
-  title: string;
-  description: string;
+  label?: string;
+  title?: string;
+  description?: string;
   image: string;
   direction: "vertical" | "side";
 };
@@ -42,40 +42,18 @@ export type SummaryRoom = "all" | Product["room"];
 export const getRentalFee = (product: Product, selectedTerm: string) =>
   product.rentalPlans?.[selectedTerm] ?? product.monthlyFee;
 
-export const formatRentalPrice = (product: Product, selectedTerm: string) =>
-  `월 ${getRentalFee(product, selectedTerm).toLocaleString("ko-KR")}원~`;
+export const formatRentalPrice = (product: Product, selectedTerm: string, t?: (key: string, options?: Record<string, any>) => string) => {
+  const fee = getRentalFee(product, selectedTerm).toLocaleString("ko-KR");
+  return t ? t("product.monthlyFeeFrom", { fee }) : `월 ${fee}원~`;
+};
 
 export const scenes: Scene[] = [
-  {
-    id: "exterior", number: "01", label: "외관", title: "문을 열면,\n필요한 생활이 보입니다.",
-    description: "문을 지나, 다음 공간에서 발견할 렌탈 가전을 한 장면씩 만나보세요.",
-    image: "/manus-storage/rental-exterior_bb502fb8.jpg", direction: "vertical",
-  },
-  {
-    id: "entry", number: "02", label: "현관", title: "오늘의 생활은\n이 문턱에서 시작됩니다.",
-    description: "집으로 들어오는 첫 순간, 생활의 기준을 가볍게 정해 보세요.",
-    image: "/manus-storage/rental-entry_407351a2.jpg", direction: "vertical",
-  },
-  {
-    id: "living", number: "03", label: "확장 거실", title: "가전이 머무는 자리까지,\n생활을 미리 걸어봅니다.",
-    description: "제품 위로 마우스를 올려 주요 스펙과 예상 월 렌탈료를 확인해 보세요.",
-    image: "/manus-storage/coway-living-expanded_24f70988.jpg", direction: "side",
-  },
-  {
-    id: "bedroom", number: "04", label: "큰방", title: "나에게 맞춰\n쉬는 밤을 고릅니다.",
-    description: "매트리스와 의류관리기로 내일의 컨디션을 준비해 보세요.",
-    image: "/manus-storage/rental-bedroom_2f55b638.jpg", direction: "side",
-  },
-  {
-    id: "bathroom", number: "05", label: "욕실", title: "정돈된 아침은\n작은 기준에서 시작됩니다.",
-    description: "욕실 위생과 물 관리에 어울리는 제품을 둘러보세요.",
-    image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.webp", direction: "side",
-  },
-  {
-    id: "kitchen", number: "06", label: "주방", title: "매일의 식탁에\n필요한 선택을 더합니다.",
-    description: "깨끗한 물과 간결한 조리 환경을 한 공간에서 살펴보세요.",
-    image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.webp", direction: "side",
-  },
+  { id: "exterior", number: "01", image: "/manus-storage/rental-exterior_bb502fb8.jpg", direction: "vertical" },
+  { id: "entry", number: "02", image: "/manus-storage/rental-entry_407351a2.jpg", direction: "vertical" },
+  { id: "living", number: "03", image: "/manus-storage/coway-living-expanded_24f70988.jpg", direction: "side" },
+  { id: "bedroom", number: "04", image: "/manus-storage/rental-bedroom_2f55b638.jpg", direction: "side" },
+  { id: "bathroom", number: "05", image: "/manus-storage/bathroom-water-softener-composited_ed701cbd.webp", direction: "side" },
+  { id: "kitchen", number: "06", image: "/manus-storage/kitchen-water-purifier-composited_25dd5814.webp", direction: "side" },
 ];
 
 export const defaultProducts: Product[] = [

@@ -1,5 +1,7 @@
 import React from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 
 interface PlannerBarProps {
   selectedProductCount: number;
@@ -16,28 +18,31 @@ export function PlannerBar({
   onOpenSummary,
   planNotice,
 }: PlannerBarProps) {
+  const { t } = useI18n();
   return (
     <footer className={`rental-planner ${selectedProductCount ? "has-product" : ""}`}>
       <div className="planner-status">
         <span className="planner-dot" />
-        <span><small>자동 저장</small><b>내 렌탈 플랜</b></span>
+        <span><small>{t("showroom.planner.autoSave")}</small><b>{t("showroom.planner.myPlan")}</b></span>
       </div>
       <div className="planner-summary" aria-label={`선택한 제품 ${selectedProductCount}개`}>
         {selectedProductCount ? (
-          <><small>선택 제품 {String(selectedProductCount).padStart(2, "0")}개</small><b>월 {formattedTotalMonthlyFee}원~</b></>
+          <><small>{t("showroom.planner.selectedCount", { count: String(selectedProductCount).padStart(2, "0") })}</small><b>{t("showroom.product.monthlyFee", { fee: formattedTotalMonthlyFee })}</b></>
         ) : (
-          <><small>제품을 선택해 보세요</small><b>나에게 맞는 렌탈 플랜</b></>
+          <><small>{t("showroom.planner.selectPrompt")}</small><b>{t("showroom.planner.fitPlanTitle")}</b></>
         )}
       </div>
       {selectedProducts.length > 0 && (
         <div className="planner-product-mini">
-          {selectedProducts.slice(0, 2).map((product) => <span key={product.id}>{product.category}</span>)}
+          {selectedProducts.slice(0, 2).map((product) => (
+            <span key={product.id}>{t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category })}</span>
+          ))}
           {selectedProducts.length > 2 && <span>+{selectedProducts.length - 2}</span>}
         </div>
       )}
       {planNotice && <p className="planner-notice" role="status"><Check size={12} /> {planNotice}</p>}
       <button className="planner-action" disabled={!selectedProductCount} onClick={onOpenSummary}>
-        {selectedProductCount ? "플랜 검토" : "제품 둘러보기"}
+        {selectedProductCount ? t("showroom.planner.reviewPlanBtn") : t("showroom.planner.browseProductsBtn")}
         <ArrowRight size={16} />
       </button>
     </footer>

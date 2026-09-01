@@ -1,4 +1,5 @@
 import React from "react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "./types";
 import { PlanShareDialog } from "./PlanShareDialog";
 import { BookingDialog } from "./BookingDialog";
@@ -23,6 +24,7 @@ export function HomeDialogHub({
   bookingDateLabel,
   onBackToCart,
 }: HomeDialogHubProps) {
+  const { t } = useI18n();
   return (
     <>
       <PlanShareDialog
@@ -54,7 +56,7 @@ export function HomeDialogHub({
         onConfirmBooking={() => {
           dlg.setBookingOpen(false);
           if (dlg.bookingPurpose === "reschedule") {
-            dlg.setBookingManageNotice("예약 통화 시간이 변경되었어요.");
+            dlg.setBookingManageNotice(t("dialog.bookingManage.timeChangedNotice"));
             dlg.setBookingManageOpen(true);
           } else {
             dlg.setConsultOpen(true);

@@ -1,5 +1,6 @@
 import React from "react";
 import { Sparkles } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import "./ShowroomFloorplanView.css";
 
@@ -59,6 +60,7 @@ export function ShowroomFloorplanView({
   onEnterRealScene,
   lastVisitedAppliance,
 }: ShowroomFloorplanViewProps) {
+  const { t } = useI18n();
   const pins = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
   const floorplanImg =
     housingTypeId === "studio"
@@ -72,8 +74,8 @@ export function ShowroomFloorplanView({
       <div className="floorplan-header-badge">
         <div className="floorplan-badge-icon">📖</div>
         <div>
-          <strong>3D 전체 도면 (전체 조망)</strong>
-          <span>도면 위 핀 또는 하단 탭 터치 시 실사 씬 진입</span>
+          <strong>{t("showroom.floorplan.title")}</strong>
+          <span>{t("showroom.floorplan.hint")}</span>
         </div>
       </div>
 
@@ -84,7 +86,7 @@ export function ShowroomFloorplanView({
           onClick={() => onEnterRealScene(lastVisitedAppliance)}
         >
           <Sparkles size={13} />
-          <span>실사 복귀</span>
+          <span>{t("showroom.floorplan.resumeRealscene")}</span>
         </button>
       )}
 
@@ -110,7 +112,7 @@ export function ShowroomFloorplanView({
               <span className="floorplan-pin-beacon" />
               <span className="floorplan-pin-pill">
                 <span className="pin-dot">⊙</span>
-                <span className="pin-name">{pin.name}</span>
+                <span className="pin-name">{t(`showroom.dock.${pin.id}`, { defaultValue: pin.name })}</span>
               </span>
             </button>
           );

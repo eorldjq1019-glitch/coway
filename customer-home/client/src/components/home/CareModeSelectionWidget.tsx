@@ -1,5 +1,6 @@
 import React from "react";
 import { PackageCheck, ShieldCheck, Sparkles } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { isSingleHousehold, getCareModeRecommendation } from "@/lib/careModeSelectionCalc";
 
 export type CareMode = "self" | "visit";
@@ -15,6 +16,7 @@ export function CareModeSelectionWidget({
   onSelectCareMode,
   householdType = "1인 가구",
 }: CareModeSelectionWidgetProps) {
+  const { t } = useI18n();
   const isSingle = isSingleHousehold(householdType);
 
   return (
@@ -46,7 +48,7 @@ export function CareModeSelectionWidget({
             gap: "5px",
           }}
         >
-          <Sparkles size={15} color="#a25530" /> 라이프스타일 맞춤 관리 방식
+          <Sparkles size={15} color="#a25530" /> {t("careMode.title")}
         </span>
         <span
           style={{
@@ -80,14 +82,14 @@ export function CareModeSelectionWidget({
           <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
             <PackageCheck size={16} color={careMode === "self" ? "#a25530" : "#6b7280"} />
             <strong style={{ fontSize: "12px", color: careMode === "self" ? "#a25530" : "#1f2937" }}>
-              원터치 자가관리형
+              {t("careMode.selfTitle")}
             </strong>
           </div>
           <p style={{ fontSize: "10px", color: "#059669", fontWeight: 700, margin: "0 0 2px" }}>
-            월 -3,000원 추가 할인 혜택
+            {t("careMode.selfDiscount")}
           </p>
           <p style={{ fontSize: "9px", color: "#6b7280", margin: 0, lineHeight: 1.4 }}>
-            택배로 받아 손으로 10초 만에 딸깍 교체 (방문 약속 스트레스 0%)
+            {t("careMode.selfDesc")}
           </p>
         </button>
 
@@ -108,14 +110,14 @@ export function CareModeSelectionWidget({
           <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
             <ShieldCheck size={16} color={careMode === "visit" ? "#a25530" : "#6b7280"} />
             <strong style={{ fontSize: "12px", color: careMode === "visit" ? "#a25530" : "#1f2937" }}>
-              전문가 방문 살균형
+              {t("careMode.visitTitle")}
             </strong>
           </div>
           <p style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700, margin: "0 0 2px" }}>
-            4개월 주기 하트서비스
+            {t("careMode.visitPeriod")}
           </p>
           <p style={{ fontSize: "9px", color: "#6b7280", margin: 0, lineHeight: 1.4 }}>
-            코웨이 전담 코디의 유로관 내부 고온·파동 살균 키트 완벽 케어
+            {t("careMode.visitDesc")}
           </p>
         </button>
       </div>

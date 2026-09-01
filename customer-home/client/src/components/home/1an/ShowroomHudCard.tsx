@@ -1,5 +1,6 @@
 import React from "react";
 import { ChevronUp, ChevronDown, Check, Plus, Shuffle } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import "./ShowroomHudCard.css";
 
@@ -20,6 +21,7 @@ export function ShowroomHudCard({
   onToggleProduct,
   term = "5",
 }: ShowroomHudCardProps) {
+  const { t } = useI18n();
   if (!products.length) return null;
 
   const safeIdx = Math.max(0, Math.min(products.length - 1, currentIndex));
@@ -28,7 +30,7 @@ export function ShowroomHudCard({
 
   const isSelected = selectedIds.includes(currentProduct.id);
   const monthlyFee = currentProduct.rentalPlans?.[term]
-    ? `${currentProduct.rentalPlans[term].toLocaleString()}원~`
+    ? `${currentProduct.rentalPlans[term].toLocaleString()}${t("showroom.cart.priceSuffix")}`
     : currentProduct.price;
 
   const handlePrev = (e: React.MouseEvent) => {
@@ -55,8 +57,8 @@ export function ShowroomHudCard({
             <h4>{currentProduct.name}</h4>
           </div>
           <div className="hud-price-row">
-            <strong>월 {monthlyFee}</strong>
-            <small>(제휴카드 적용 시 추가 할인)</small>
+            <strong>{t("showroom.hud.monthlyFee", { fee: monthlyFee })}</strong>
+            <small>{t("showroom.hud.cardDiscountHint")}</small>
           </div>
         </div>
 
@@ -65,9 +67,9 @@ export function ShowroomHudCard({
             type="button"
             className="hud-cycle-badge-btn"
             onClick={handleCycle}
-            title="모델 교체"
+            title={t("showroom.hud.switchModel")}
           >
-            <span>{safeIdx + 1}/{products.length} 모델</span>
+            <span>{t("showroom.hud.modelIndex", { current: safeIdx + 1, total: products.length })}</span>
             <Shuffle size={12} />
           </button>
 
@@ -101,11 +103,11 @@ export function ShowroomHudCard({
       >
         {isSelected ? (
           <>
-            <Check size={13} /> 내 렌탈 플랜에 담김
+            <Check size={13} /> {t("showroom.hud.addedToPlan")}
           </>
         ) : (
           <>
-            <Plus size={13} /> 이 제품 플랜에 담기
+            <Plus size={13} /> {t("showroom.hud.addToPlan")}
           </>
         )}
       </button>

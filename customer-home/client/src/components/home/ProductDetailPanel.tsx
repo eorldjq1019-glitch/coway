@@ -1,6 +1,8 @@
 import React, { useState, type CSSProperties } from "react";
 import { ArrowUpRight, Check, ChevronDown, GripVertical, Heart, House, Maximize2, Minimize2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { Product, getRentalFee, formatRentalPrice, terms, budgets, summaryRoomLabels } from "./types";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { BADGE_KEY, CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 
 interface ProductDetailPanelProps {
   focusedProduct: Product | null; isWishlisted: boolean; onToggleWishlist: () => void;
@@ -28,6 +30,7 @@ export function ProductDetailPanel({
 }: ProductDetailPanelProps) {
   if (!focusedProduct) return null;
 
+  const { t } = useI18n();
   const [expandedCompareId, setExpandedCompareId] = useState<string | null>(null);
 
   const isFocusedSelected = selectedIds.includes(focusedProduct.id);
@@ -43,6 +46,12 @@ export function ProductDetailPanel({
     product.powerValue !== undefined && product.powerUnit
       ? `${product.powerValue.toLocaleString("ko-KR")}${product.powerUnit}`
       : product.powerConsumption;
+
+  const focusedCategoryLabel = t(`product.category.${CATEGORY_KEY[focusedProduct.category] ?? focusedProduct.category}`, { defaultValue: focusedProduct.category });
+  const focusedNameLabel = t(`product.${focusedProduct.id}.name`, { defaultValue: focusedProduct.name });
+  const focusedSpec1 = t(`product.${focusedProduct.id}.spec1`, { defaultValue: focusedProduct.specs[0] });
+  const focusedSpec2 = t(`product.${focusedProduct.id}.spec2`, { defaultValue: focusedProduct.specs[1] });
+  const roomLabel = summaryRoomLabels[focusedProduct.room] ?? focusedProduct.room;
 
   return (
     <aside
@@ -63,7 +72,7 @@ export function ProductDetailPanel({
         onLostPointerCapture={onEndPanelDrag}
       >
         <div className="panel-drag-handle">
-          <span className="panel-kicker"><Sparkles size={14} /> 제품 설계 보드 <GripVertical size={13} className="panel-grip-icon" /></span>
+          <span className="panel-kicker"><Sparkles size={14} /> {t("productDetail.boardTitle")} <GripVertical size={13} className="panel-grip-icon" /></span>
         </div>
         <div className="panel-head-actions" onPointerDown={(event) => { event.stopPropagation(); onEndPanelDrag(); }}>
           <button type="button" onClick={(event) => { event.stopPropagation(); onZoomOut(); }} aria-label="제품 설계 보드 축소"><Minimize2 size={15} /></button>
@@ -76,72 +85,74 @@ export function ProductDetailPanel({
 
       <div className="panel-content-interactive" onPointerDown={(event) => event.stopPropagation()} onDragStart={(event) => event.preventDefault()}>
         <div className="panel-context">
-          <span>{summaryRoomLabels[focusedProduct.room]} · 제품 #{String(products.findIndex((product) => product.id === focusedProduct.id) + 1).padStart(2, "0")}</span>
-          <b className={isFocusedSelected ? "is-selected" : ""}>{isFocusedSelected ? "플랜에 담김" : "검토 중"}</b>
+          <span>{t("productDetail.roomContext", { room: roomLabel, index: String(products.findIndex((product) => product.id === focusedProduct.id) + 1).padStart(2, "0") })}</span>
+          <b className={isFocusedSelected ? "is-selected" : ""}>{isFocusedSelected ? t("productDetail.inPlan") : t("productDetail.reviewing")}</b>
         </div>
         <div className="product-summary">
           <div className="mini-product-icon"><House size={18} /></div>
           <div>
-            <p>{focusedProduct.category}</p>
-            <h2>{focusedProduct.name}</h2>
+            <p>{focusedCategoryLabel}</p>
+            <h2>{focusedNameLabel}</h2>
             <span>{focusedProduct.model}</span>
           </div>
         </div>
         <div className="panel-snapshot">
-          <span>핵심 사양</span>
-          <b>{focusedProduct.specs[0]}</b>
-          <b>{focusedProduct.specs[1]}</b>
+          <span>{t("productDetail.coreSpecs")}</span>
+          <b>{focusedSpec1}</b>
+          <b>{focusedSpec2}</b>
           {focusedProduct.description && <p className="product-detail-description">{focusedProduct.description}</p>}
-          <span>예상 월 렌탈료 <strong>{formatRentalPrice(focusedProduct, term)}</strong></span>
+          <span>{t("productDetail.estMonthlyFee")} <strong>{formatRentalPrice(focusedProduct, term, t)}</strong></span>
         </div>
         {(focusedProduct.manufacturerModelNumber || formatPower(focusedProduct) || focusedProduct.installationConditions) && (
           <div className="product-detail-specs">
-            <span>제품 상세 스펙</span>
-            {focusedProduct.manufacturerModelNumber && <p><small>제조사 모델번호</small><b>{focusedProduct.manufacturerModelNumber}</b></p>}
-            {formatPower(focusedProduct) && <p><small>소비전력</small><b>{formatPower(focusedProduct)}</b></p>}
-            {focusedProduct.installationConditions && <p><small>설치 조건</small><b>{focusedProduct.installationConditions}</b></p>}
+            <span>{t("productDetail.detailedSpecs")}</span>
+            {focusedProduct.manufacturerModelNumber && <p><small>{t("productDetail.manufacturerModelNumber")}</small><b>{focusedProduct.manufacturerModelNumber}</b></p>}
+            {formatPower(focusedProduct) && <p><small>{t("productDetail.powerConsumption")}</small><b>{formatPower(focusedProduct)}</b></p>}
+            {focusedProduct.installationConditions && <p><small>{t("productDetail.installationConditions")}</small><b>{focusedProduct.installationConditions}</b></p>}
           </div>
         )}
         {sortedComparableProducts.length > 1 && (
           <section className="model-compare">
-            <div className="model-compare-heading"><span>같은 카테고리 모델 비교</span><small>{sortedComparableProducts.length}개 모델 · {budget} 기준</small></div>
+            <div className="model-compare-heading"><span>{t("productDetail.sameCategoryCompare")}</span><small>{t("productDetail.sameCategoryCountBudget", { count: sortedComparableProducts.length, budget })}</small></div>
             <div className="model-compare-filter" role="group" aria-label="추천 모델 필터">
-              <button type="button" className={badgeFilter === "all" ? "is-active" : ""} onClick={() => onBadgeFilterChange("all")}>전체</button>
-              <button type="button" className={badgeFilter === "추천" ? "is-active" : ""} onClick={() => onBadgeFilterChange("추천")}>추천만</button>
-              <button type="button" className={badgeFilter === "베스트" ? "is-active" : ""} onClick={() => onBadgeFilterChange("베스트")}>베스트만</button>
+              <button type="button" className={badgeFilter === "all" ? "is-active" : ""} onClick={() => onBadgeFilterChange("all")}>{t("productDetail.filterAll")}</button>
+              <button type="button" className={badgeFilter === "추천" ? "is-active" : ""} onClick={() => onBadgeFilterChange("추천")}>{t("productDetail.filterRecommendedOnly")}</button>
+              <button type="button" className={badgeFilter === "베스트" ? "is-active" : ""} onClick={() => onBadgeFilterChange("베스트")}>{t("productDetail.filterBestOnly")}</button>
             </div>
             <div className="model-compare-sort" role="group" aria-label="모델 비교 정렬">
-              <button type="button" className={compareSort === "default" ? "is-active" : ""} onClick={() => onCompareSortChange("default")}>기본</button>
-              <button type="button" className={compareSort === "price-asc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-asc")}>요금 ↑</button>
-              <button type="button" className={compareSort === "price-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-desc")}>요금 ↓</button>
-              <button type="button" className={compareSort === "power-asc" ? "is-active" : ""} onClick={() => onCompareSortChange("power-asc")}>전력 ↑</button>
-              <button type="button" className={compareSort === "power-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("power-desc")}>전력 ↓</button>
+              <button type="button" className={compareSort === "default" ? "is-active" : ""} onClick={() => onCompareSortChange("default")}>{t("productDetail.sortDefault")}</button>
+              <button type="button" className={compareSort === "price-asc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-asc")}>{t("productDetail.sortPriceAsc")}</button>
+              <button type="button" className={compareSort === "price-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("price-desc")}>{t("productDetail.sortPriceDesc")}</button>
+              <button type="button" className={compareSort === "power-asc" ? "is-active" : ""} onClick={() => onCompareSortChange("power-asc")}>{t("productDetail.sortPowerAsc")}</button>
+              <button type="button" className={compareSort === "power-desc" ? "is-active" : ""} onClick={() => onCompareSortChange("power-desc")}>{t("productDetail.sortPowerDesc")}</button>
             </div>
             <div className="model-compare-grid">
               {sortedComparableProducts.map((product) => {
                 const isExpanded = expandedCompareId === product.id;
+                const compareProductName = t(`product.${product.id}.name`, { defaultValue: product.name });
+                const compareBadgeLabel = product.badge ? t(`product.badge.${BADGE_KEY[product.badge] ?? product.badge}`, { defaultValue: product.badge }) : "";
                 return (
                   <div key={product.id} className={`model-compare-card ${product.id === focusedProduct.id ? "is-current" : ""} ${isExpanded ? "is-expanded" : ""}`}>
                     <button type="button" className="model-compare-card-header" onClick={() => setExpandedCompareId((current) => (current === product.id ? null : product.id))} aria-expanded={isExpanded}>
                       <span className="model-compare-image-wrap">
                         <img src={product.image} alt="" loading="lazy" />
-                        {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{product.badge}</b>}
+                        {product.badge && <b className={`model-badge badge-${product.badge === "베스트" ? "best" : "recommended"}`}>{compareBadgeLabel}</b>}
                       </span>
                       <span>
                         <small>{product.model}</small>
-                        <strong>{product.name}</strong>
-                        <em>{formatRentalPrice(product, term)}</em>
+                        <strong>{compareProductName}</strong>
+                        <em>{formatRentalPrice(product, term, t)}</em>
                       </span>
                       <ChevronDown size={14} className="model-compare-chevron" />
                     </button>
                     {isExpanded && (
                       <div className="model-compare-card-expanded">
-                        {formatPower(product) && <p><small>소비전력</small><b>{formatPower(product)}</b></p>}
-                        <p><small>모델번호</small><b>{product.manufacturerModelNumber ?? "미등록"}</b></p>
-                        <p><small>설치 조건</small><b>{product.installationConditions ?? "상담 시 확인"}</b></p>
+                        {formatPower(product) && <p><small>{t("productDetail.powerConsumption")}</small><b>{formatPower(product)}</b></p>}
+                        <p><small>{t("productDetail.manufacturerModelNumber")}</small><b>{product.manufacturerModelNumber ?? t("productDetail.unregistered")}</b></p>
+                        <p><small>{t("productDetail.installationConditions")}</small><b>{product.installationConditions ?? t("productDetail.consultationCheck")}</b></p>
                         {product.description && <p className="model-compare-description">{product.description}</p>}
                         <button type="button" className="model-compare-switch" onClick={() => onSelectCompareProduct(product.id)}>
-                          {product.id === focusedProduct.id ? "현재 보는 중인 제품" : "이 모델로 자세히 보기"} <ArrowUpRight size={13} />
+                          {product.id === focusedProduct.id ? t("productDetail.currentlyViewing") : t("productDetail.viewInDetail")} <ArrowUpRight size={13} />
                         </button>
                       </div>
                     )}
@@ -154,21 +165,21 @@ export function ProductDetailPanel({
         {focusedProduct.room === "bathroom" && (
           <div className="bathroom-install-note">
             <span>
-              <b>{focusedProduct.id === "bidet" ? "변기 일체형 위생 케어" : "세면·샤워 동선의 설치 제안"}</b>
-              <small>{focusedProduct.id === "bidet" ? "현재 변기 위치에서 비데 케어를 검토하세요." : "현장 상담에서 배관·배수 환경을 확인해 주세요."}</small>
+              <b>{focusedProduct.id === "bidet" ? t("productDetail.bidetSanitationNote") : t("productDetail.waterLineProposalNote")}</b>
+              <small>{focusedProduct.id === "bidet" ? t("productDetail.bidetSanitationDesc") : t("productDetail.waterLineProposalDesc")}</small>
             </span>
           </div>
         )}
         <section className="option-section">
-          <div className="option-heading"><span>01</span><h3>이용 기간</h3><small>약정 기준</small></div>
-          <div className="option-grid">{terms.map((item) => <button key={item} className={term === item ? "active" : ""} onClick={() => onTermChange(item)}>{term === item && <Check size={13} />}{item}</button>)}</div>
+          <div className="option-heading"><span>01</span><h3>{t("productDetail.contractTerm")}</h3><small>{t("productDetail.contractBasis")}</small></div>
+          <div className="option-grid">{terms.map((item) => <button key={item} className={term === item ? "active" : ""} onClick={() => onTermChange(item)}>{term === item && <Check size={13} />}{t(`showroom.cart.term.${item}`)}</button>)}</div>
         </section>
         <section className="option-section">
-          <div className="option-heading"><span>02</span><h3>월 희망 가격대</h3><small>최대</small></div>
-          <div className="option-grid">{budgets.map((item) => <button key={item} className={budget === item ? "active" : ""} onClick={() => onBudgetChange(item)}>{budget === item && <Check size={13} />}{item}</button>)}</div>
+          <div className="option-heading"><span>02</span><h3>{t("productDetail.desiredMonthlyBudget")}</h3><small>{t("productDetail.max")}</small></div>
+          <div className="option-grid">{budgets.map((item) => <button key={item} className={budget === item ? "active" : ""} onClick={() => onBudgetChange(item)}>{budget === item && <Check size={13} />}{t(`productDetail.budget.${item}`)}</button>)}</div>
         </section>
         <button className={`selection-toggle ${isFocusedSelected ? "active" : ""}`} onClick={() => onToggleProduct(focusedProduct)}>
-          {isFocusedSelected ? <><Check size={16} /> 플랜에서 선택 완료</> : <><Plus size={16} /> 플랜에 추가하기</>}
+          {isFocusedSelected ? <><Check size={16} /> {t("productDetail.selectedInPlan")}</> : <><Plus size={16} /> {t("productDetail.addPlan")}</>}
         </button>
       </div>
 

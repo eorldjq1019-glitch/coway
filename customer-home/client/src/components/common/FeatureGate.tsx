@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle, Wrench } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 
 interface FeatureGateProps {
@@ -9,6 +10,7 @@ interface FeatureGateProps {
 }
 
 export function FeatureGate({ feature, children, fallback }: FeatureGateProps) {
+  const { t } = useI18n();
   const { isEnabled, getMessage, isLoading } = useFeatureFlags();
 
   if (isLoading) {
@@ -45,7 +47,7 @@ export function FeatureGate({ feature, children, fallback }: FeatureGateProps) {
           <Wrench size={22} />
         </div>
         <h3 style={{ margin: "0 0 8px", fontSize: "16px", fontWeight: 800, color: "#fff" }}>
-          시스템 점검 안내
+          {t("featureGate.maintenanceTitle")}
         </h3>
         <p style={{ margin: 0, fontSize: "12px", color: "#a7f3d0", lineHeight: 1.6 }}>
           {getMessage(feature)}
