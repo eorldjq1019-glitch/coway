@@ -98,7 +98,7 @@ export default function CustomerPortal() {
             value={preferredAt}
             min={new Date(Date.now() + 60_000).toISOString().slice(0, 16)}
             onChange={(event) => setPreferredAt(event.target.value)}
-            aria-label="변경할 상담 희망 시간"
+            aria-label={t("a11y.portal.rescheduleTime")}
           />
           <Button
             disabled={!preferredAt || reschedule.isPending}
