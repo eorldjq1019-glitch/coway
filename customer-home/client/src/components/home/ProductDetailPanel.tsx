@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronDown, GripVertical, Heart, House, Maximize2
 import { Product, getRentalFee, formatRentalPrice, terms, budgets, summaryRoomLabels } from "./types";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { BADGE_KEY, CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
+import { resolveProductText } from "@/lib/i18n/resolveProductText";
 
 interface ProductDetailPanelProps {
   focusedProduct: Product | null; isWishlisted: boolean; onToggleWishlist: () => void;
@@ -30,7 +31,7 @@ export function ProductDetailPanel({
 }: ProductDetailPanelProps) {
   if (!focusedProduct) return null;
 
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [expandedCompareId, setExpandedCompareId] = useState<string | null>(null);
 
   const isFocusedSelected = selectedIds.includes(focusedProduct.id);
@@ -48,9 +49,9 @@ export function ProductDetailPanel({
       : product.powerConsumption;
 
   const focusedCategoryLabel = t(`product.category.${CATEGORY_KEY[focusedProduct.category] ?? focusedProduct.category}`, { defaultValue: focusedProduct.category });
-  const focusedNameLabel = t(`product.${focusedProduct.id}.name`, { defaultValue: focusedProduct.name });
-  const focusedSpec1 = t(`product.${focusedProduct.id}.spec1`, { defaultValue: focusedProduct.specs[0] });
-  const focusedSpec2 = t(`product.${focusedProduct.id}.spec2`, { defaultValue: focusedProduct.specs[1] });
+  const focusedNameLabel = resolveProductText(focusedProduct, lang, "name");
+  const focusedSpec1 = resolveProductText(focusedProduct, lang, "spec1");
+  const focusedSpec2 = resolveProductText(focusedProduct, lang, "spec2");
   const roomLabel = summaryRoomLabels[focusedProduct.room] ?? focusedProduct.room;
 
   return (
@@ -129,7 +130,7 @@ export function ProductDetailPanel({
             <div className="model-compare-grid">
               {sortedComparableProducts.map((product) => {
                 const isExpanded = expandedCompareId === product.id;
-                const compareProductName = t(`product.${product.id}.name`, { defaultValue: product.name });
+                const compareProductName = resolveProductText(product, lang, "name");
                 const compareBadgeLabel = product.badge ? t(`product.badge.${BADGE_KEY[product.badge] ?? product.badge}`, { defaultValue: product.badge }) : "";
                 return (
                   <div key={product.id} className={`model-compare-card ${product.id === focusedProduct.id ? "is-current" : ""} ${isExpanded ? "is-expanded" : ""}`}>

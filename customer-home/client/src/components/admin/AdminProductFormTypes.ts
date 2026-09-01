@@ -19,6 +19,17 @@ export const CATEGORY_OPTIONS = [
   "기타",
 ];
 
+export type ProductI18nData = Partial<
+  Record<
+    "en" | "ms" | "th" | "id" | "vi" | "zh" | "ja",
+    {
+      name?: string;
+      spec1?: string;
+      spec2?: string;
+    }
+  >
+>;
+
 export interface ProductFormData {
   id: string;
   sceneId: string;
@@ -51,6 +62,7 @@ export interface ProductFormData {
   tabletTop: number;
   mobileLeft: number;
   mobileTop: number;
+  i18n?: ProductI18nData;
 }
 
 export const DEFAULT_FORM: ProductFormData = {
@@ -85,4 +97,5 @@ export const DEFAULT_FORM: ProductFormData = {
   tabletTop: 50,
   mobileLeft: 50,
   mobileTop: 50,
+  i18n: {},
 };

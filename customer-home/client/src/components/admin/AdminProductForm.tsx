@@ -7,6 +7,7 @@ import { DEFAULT_FORM, type ProductFormData } from "./AdminProductFormTypes";
 import { AdminProductFormBasic } from "./AdminProductFormBasic";
 import { AdminProductFormPricingAndSpecs } from "./AdminProductFormPricingAndSpecs";
 import { AdminProductFormPlacement } from "./AdminProductFormPlacement";
+import { AdminProductFormI18n } from "./AdminProductFormI18n";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
 interface Props {
@@ -54,6 +55,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         tabletTop: initialProduct.positions?.tablet?.top ?? 50,
         mobileLeft: initialProduct.positions?.mobile?.left ?? 50,
         mobileTop: initialProduct.positions?.mobile?.top ?? 50,
+        i18n: initialProduct.i18n ?? {},
       });
     } else {
       setFormData(DEFAULT_FORM);
@@ -142,6 +144,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
         <AdminProductFormPricingAndSpecs formData={formData} update={update} />
         <AdminProductFormPlacement formData={formData} update={update} />
+        <AdminProductFormI18n formData={formData} update={update} />
       </div>
     </form>
   );

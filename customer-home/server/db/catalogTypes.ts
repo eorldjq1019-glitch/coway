@@ -172,6 +172,17 @@ export type ProductPosition = {
   createdAt: Date;
 };
 
+export type ProductI18nMap = Partial<
+  Record<
+    "en" | "ms" | "th" | "id" | "vi" | "zh" | "ja",
+    {
+      name?: string;
+      spec1?: string;
+      spec2?: string;
+    }
+  >
+>;
+
 export type DbCatalogProduct = {
   id: string;
   sceneId: string;
@@ -199,4 +210,5 @@ export type DbCatalogProduct = {
     tablet: { left: number; top: number };
     mobile: { left: number; top: number };
   };
+  i18n?: ProductI18nMap;
 };

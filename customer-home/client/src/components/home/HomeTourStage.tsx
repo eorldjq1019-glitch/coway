@@ -5,6 +5,7 @@ import { Product, Scene, formatRentalPrice } from "./types";
 import { type SpatialDirection } from "@/lib/spatialNavigation";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
+import { resolveProductText } from "@/lib/i18n/resolveProductText";
 
 interface HomeTourStageProps {
   currentScene: Scene;
@@ -37,7 +38,7 @@ export function HomeTourStage({
   showExteriorHints, onBeginScenePan, onUpdateScenePan, onEndScenePan, onOpenProduct,
   onFocusProduct, onMoveRoom, onMoveSpatially, onOpenRoomSheet,
 }: HomeTourStageProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const spatialActions = (() => {
     const actions: Array<{ direction: SpatialDirection; label: string; hint: string }> = [];
@@ -145,13 +146,11 @@ export function HomeTourStage({
                 top,
                 "--product-size": product.size,
               } as CSSProperties;
-              const productName = t(`product.${product.id}.name`, { defaultValue: product.name });
+              const productName = resolveProductText(product, lang, "name");
               const productCategory = t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category });
-              const spec1 = t(`product.${product.id}.spec1`, { defaultValue: product.specs[0] });
-              const spec2 = t(`product.${product.id}.spec2`, { defaultValue: product.specs[1] });
-              const tagLabel = product.placementLabel
-                ? t(`product.${product.id}.placementLabel`, { defaultValue: product.placementLabel })
-                : productCategory;
+              const spec1 = resolveProductText(product, lang, "spec1");
+              const spec2 = resolveProductText(product, lang, "spec2");
+              const tagLabel = product.placementLabel ?? productCategory;
               return (
                 <button
                   key={product.id}
