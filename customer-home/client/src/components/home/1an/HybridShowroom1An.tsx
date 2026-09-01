@@ -135,6 +135,7 @@ export function HybridShowroom1An({
           />
         ) : (
           <ShowroomRealsceneView
+            housingTypeId={housingTypeId}
             currentAppliance={currentAppliance}
             onSelectAppliance={(item) => {
               setCurrentAppliance(item);

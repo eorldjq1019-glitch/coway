@@ -1,13 +1,47 @@
-export const ROOM_REAL_SCENES: Record<string, { image: string }> = {
-  purifier: { image: "/assets/scene_center_purifier.jpg" },
-  air: { image: "/assets/scene_center_air.jpg" },
-  bidet: { image: "/assets/scene_center_bidet.jpg" },
-  softener: { image: "/assets/scene_center_softener.jpg" },
-  mattress: { image: "/assets/scene_center_mattress.jpg" },
-  style: { image: "/assets/scene_center_style.jpg" },
-  induction: { image: "/assets/scene_center_induction.jpg" },
-  massage: { image: "/assets/scene_center_massage.jpg" },
+export const ROOM_REAL_SCENES: Record<string, Record<string, { image: string }>> = {
+  apt84: {
+    purifier: { image: "/assets/scene_center_purifier.jpg" },
+    air: { image: "/assets/scene_center_air.jpg" },
+    bidet: { image: "/assets/scene_center_bidet.jpg" },
+    softener: { image: "/assets/scene_center_softener.jpg" },
+    mattress: { image: "/assets/scene_center_mattress.jpg" },
+    style: { image: "/assets/scene_center_style.jpg" },
+    induction: { image: "/assets/scene_center_induction.jpg" },
+    massage: { image: "/assets/scene_center_massage.jpg" },
+  },
+  studio: {
+    purifier: { image: "/assets/scene_studio_purifier.jpg" },
+    air: { image: "/assets/scene_studio_air.jpg" },
+    bidet: { image: "/assets/scene_studio_bidet.jpg" },
+    softener: { image: "/assets/scene_studio_softener.jpg" },
+    mattress: { image: "/assets/scene_studio_mattress.jpg" },
+    style: { image: "/assets/scene_studio_style.jpg" },
+    induction: { image: "/assets/scene_studio_induction.jpg" },
+    massage: { image: "/assets/scene_studio_massage.jpg" },
+  },
+  tworoom: {
+    purifier: { image: "/assets/scene_tworoom_purifier.jpg" },
+    air: { image: "/assets/scene_tworoom_air.jpg" },
+    bidet: { image: "/assets/scene_tworoom_bidet.jpg" },
+    softener: { image: "/assets/scene_tworoom_softener.jpg" },
+    mattress: { image: "/assets/scene_tworoom_mattress.jpg" },
+    style: { image: "/assets/scene_tworoom_style.jpg" },
+    induction: { image: "/assets/scene_tworoom_induction.jpg" },
+    massage: { image: "/assets/scene_tworoom_massage.jpg" },
+  },
 };
+
+export function getRealScene(housingTypeId?: string, applianceId?: string): { image: string } {
+  const housing = housingTypeId && ROOM_REAL_SCENES[housingTypeId] ? housingTypeId : "apt84";
+  const appliance = applianceId ?? "purifier";
+
+  const scene =
+    ROOM_REAL_SCENES[housing]?.[appliance] ??
+    ROOM_REAL_SCENES.apt84[appliance] ??
+    ROOM_REAL_SCENES.apt84.purifier;
+
+  return scene && scene.image ? scene : { image: "/assets/scene_center_purifier.jpg" };
+}
 
 export const MODEL_SPECIFIC_SCENES: Record<string, string> = {
   p1: "/assets/scene_center_purifier.jpg",

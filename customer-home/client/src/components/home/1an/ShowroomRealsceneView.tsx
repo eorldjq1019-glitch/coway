@@ -4,13 +4,14 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { CATEGORY_MODELS, MobileProductModelSheet } from "./MobileProductModelSheet";
-import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES } from "./realsceneTypes";
+import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene } from "./realsceneTypes";
 import { useGpuDetector } from "../../../hooks/useGpuDetector";
 import "./ShowroomRealsceneView.css";
 
-export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES };
+export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene };
 
 interface ShowroomRealsceneViewProps {
+  housingTypeId?: string;
   currentAppliance: ApplianceItem;
   onSelectAppliance: (item: ApplianceItem) => void;
   products: Product[];
@@ -21,6 +22,7 @@ interface ShowroomRealsceneViewProps {
 }
 
 export function ShowroomRealsceneView({
+  housingTypeId,
   currentAppliance,
   onSelectAppliance,
   products,
@@ -39,9 +41,7 @@ export function ShowroomRealsceneView({
   const safeIdx = Math.max(0, Math.min(models.length - 1, currentModelIndex));
   const activeModel = models[safeIdx] ?? models[0];
 
-  const defaultScene = ROOM_REAL_SCENES[currentAppliance.id] ?? ROOM_REAL_SCENES.purifier ?? {
-    image: "/assets/scene_center_purifier.jpg",
-  };
+  const defaultScene = getRealScene(housingTypeId, currentAppliance.id);
   const activeSceneImg = (activeModel && MODEL_SPECIFIC_SCENES[activeModel.id]) || defaultScene.image;
 
   const currentIndexInLineup = APPLIANCE_LINEUP.findIndex((a) => a.id === currentAppliance.id);
