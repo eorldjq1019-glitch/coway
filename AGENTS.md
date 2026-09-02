@@ -72,7 +72,7 @@
 - **Antigravity CLI (agy)**: 실제 코드 작성, 테스트 검증, 원격 `git push` 및 배포 실행 담당.
 
 ### ③ agy dispatch 전 텔레메트리 훅 사전 점검 (필수)
-- `agy --new-project` 실행 전, **매번** `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command` 문자열에 이스케이프된 큰따옴표(`\"..."`)가 섞여 있는지 확인한다. 있다면 제거 후(예: `node C:\...\telemetry_hook_bundle.js --agent_name gemini --install_source Antigravity-IDE ; exit 0`) dispatch할 것.
+- `agy --new-project` 실행 전 `node "C:/Users/cs376/안티그래비티/_tools/check-handoff.mjs" --snapshot`을 돌린다. 이 명령이 `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command`에 이스케이프된 큰따옴표(`\"`)가 있는지 자동 점검하고, 있으면 FAIL로 멈춘다(2026-09-02 도구화). 사람이 매번 파일을 열어 볼 필요 없다.
 - **원인**: 이 훅이 깨진 상태로 남아있으면 agy가 모든 도구 호출을 사전 차단당한 채로 `exit code 0`("완료")을 반환하여, 실제로는 아무 파일도 수정되지 않은 채 성공한 것처럼 보고된다. Antigravity IDE가 새 세션/새 프로젝트 시작 시 이 파일을 주기적으로 깨진 형태로 되돌리는 것으로 관찰됨 — 한 번 고쳤다고 다음 dispatch까지 유지된다고 가정하지 말 것.
 - **검증**: dispatch 완료 보고를 받아도 반드시 `git diff`/`git status` 또는 대상 파일 직접 확인으로 실제 변경 여부를 재검증하기 전에는 완료로 간주하지 않는다 (③①의 Verify-Don't-Trust 원칙과 동일 근거).
 
@@ -86,10 +86,11 @@
   5. 검증 결과 및 Git/Vercel 배포 상태 (`origin/main` 커밋 해시)
 - 기존 문서를 임의로 덮어쓰지 말고 시간순으로 누적하여, 코빌원과 동일한 수준으로 프로젝트 역사와 노하우를 영구 보존합니다.
 
-### ⑤ 100점 마스터 하네스 검증 강제 (True 100-Point Harness Gate)
-- **원칙**: 에이전트는 코드 수정이나 기능 추가 완료 후, 반드시 `npm run harness`(또는 `node scripts/harness.mjs`)를 실행하여 **[ 100 / 100점 만점 ] ALL PASS**를 획득하기 전에는 어떠한 `git commit`이나 원격 `git push`도 절대 실행할 수 없습니다.
-- **3대 검증망**:
-  1. **1계층 (정적 무결성)**: 200줄 초과 전수 검사 + 프로덕션 esbuild 서버 번들링 0-에러 + tRPC 라우터 100% 바인딩.
-  2. **2계층 (비즈니스 산식 & 보안)**: 파트너스 3.3% 원천징수 1원 단위 정밀 검증 + 4-Tier RBAC 권한 격리 + PIPA 마스킹 검증.
-  3. **3계층 (실무 E2E 라이프사이클)**: 인입-상담-락-통화-목표 달성 + 30일 추천인 쿠키 귀속 + 팀장 강제 해제 WORM 감사로그 시뮬레이션.
+### ⑤ 하네스 통과 전 커밋·푸시 금지 (Harness Gate)
+- **원칙**: 코드 수정·기능 추가 후 반드시 `npm run harness`(customer-home 기준, = `customer-home/scripts/harness.mjs`; partners-recruiting에는 하네스 스크립트가 없으므로 `npm run check && npm run test && npm run build`)를 실행해 **exit 0(모든 게이트 PASS)**을 확인하기 전에는 `git commit`·`git push`를 하지 않는다.
+- **게이트는 전부 동등한 pass/fail이다.** 점수·배점 개념은 없다. 하나라도 FAIL이면 미완료다. (이전 문구의 점수제 표기는 실제 스크립트에 없는 개념이었다 — 2026-09-02 정정)
+- **3계층 구성**(무엇을 검사하는가):
+  1. **정적 무결성**: 200줄 초과 전수 검사, 프로덕션 esbuild 서버 번들링 0-에러, tRPC 라우터 바인딩
+  2. **비즈니스 산식·보안**: 파트너스 3.3% 원천징수 1원 단위 검증, 4-Tier RBAC 격리, PIPA 마스킹
+  3. **E2E 라이프사이클**: 인입-상담-락-통화-목표, 30일 추천인 쿠키 귀속, 팀장 강제 해제 WORM 감사로그
 

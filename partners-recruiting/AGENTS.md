@@ -42,3 +42,12 @@
 - **Claude Code**: 조사·설계·계획(`PLAN.md`) 수립 담당.
 - **Antigravity CLI (agy)**: 실제 코드 작성, 테스트 검증, 원격 `git push` 및 배포 실행 담당.
 - **0-에러 직접 검증 (Verify-Don't-Trust)**: `npm run check`, `npm test`, `npm run build` 직접 통과 확인 필수.
+
+---
+
+## 규칙 모듈 (Claude Code용 자동 로드)
+Antigravity는 상위 폴더 `.agents/rules/`를 트리거로 로드하고, Claude Code는 여기서 import한다.
+검증 명령: `npm run check && npm run test && npm run build`.
+
+@../.agents/rules/handoff.md
+

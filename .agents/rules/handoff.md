@@ -1,7 +1,5 @@
 ---
-trigger: glob
-globs:
-  - "**/PLAN.md"
+trigger: always_on
 ---
 
 # PLAN.md 이관 계약 (Planner → Executor Handoff Contract)

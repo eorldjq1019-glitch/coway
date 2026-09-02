@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: always_on
 description: "빌드, 테스트, 타입 체크, 검증 게이트 확인 또는 작업 완료 검증 시 적용"
 ---
 

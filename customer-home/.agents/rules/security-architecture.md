@@ -1,9 +1,5 @@
 ---
-trigger: glob
-globs:
-  - "server/**"
-  - "api/**"
-  - "db/**"
+trigger: always_on
 ---
 
 # 핵심 보안 & 아키텍처 규격
