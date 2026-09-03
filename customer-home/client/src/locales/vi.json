@@ -999,5 +999,17 @@
   "vote.dislike": "Không thích",
   "vote.placeholder": "Để lại nhận xét (không nhập sđt/email, tối đa 120 ký tự)",
   "vote.completed": "Đã bình chọn",
-  "vote.success": "Bình chọn và ý kiến gia đình đã được gửi thành công!"
+  "vote.success": "Bình chọn và ý kiến gia đình đã được gửi thành công!",
+  "careTimeline.title": "Xem trước lịch trình chăm sóc vòng đời thuê",
+  "careTimeline.install": "Dự kiến lắp đặt xong",
+  "careTimeline.firstCare": "Chăm sóc định kỳ lần 1",
+  "careTimeline.regFeeEnd": "Hoàn tất phí đăng ký",
+  "careTimeline.termEnd": "Hết hạn cam kết",
+  "careTimeline.ownership": "Chuyển giao quyền sở hữu hoàn toàn",
+  "installCheck.title": "Kiểm tra trước điều kiện lắp đặt",
+  "installCheck.ok": "Lắp đặt được (Phù hợp)",
+  "installCheck.needs": "Cần chuẩn bị trước",
+  "installCheck.unknown": "Cần xác nhận",
+  "installCheck.perfect": "Hoàn hảo! Có thể tiến hành lắp đặt ngay.",
+  "installCheck.needsGuidance": "Cần đáp ứng các điều kiện sau trước khi lắp:"
 }

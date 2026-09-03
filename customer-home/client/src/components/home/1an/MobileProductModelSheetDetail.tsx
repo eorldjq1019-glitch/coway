@@ -3,13 +3,14 @@ import { VariantColorChips } from "./VariantColorChips";
 import { RentalTermPicker } from "./RentalTermPicker";
 import { computeRentalQuote } from "../../../../../shared/rentalQuote";
 import type { TermMonths, CareType, GlobalPricingRules } from "../../../../../shared/pricing";
-
 import { CardCompareWidget } from "./CardCompareWidget";
 import { addCompareProduct } from "@/lib/productCompare";
-import { Scale, Camera, Ruler } from "lucide-react";
+import { Scale, Camera, Ruler, Calendar, CheckSquare } from "lucide-react";
 import { toast } from "sonner";
 import { MyRoomPlacer } from "./MyRoomPlacer";
 import { SizeCompareOverlay } from "./SizeCompareOverlay";
+import { CareTimeline } from "./CareTimeline";
+import { InstallCheck } from "./InstallCheck";
 import { isDimensionsValid } from "@/lib/roomPlacer";
 import { Button } from "@/components/ui/button";
 
@@ -51,8 +52,6 @@ export function MobileProductModelSheetDetail({
     promotions: product?.promotions,
   });
 
-  // 제휴카드 최대 할인 (기본 안내용: 30만/70만/150만 구간 중 최고)
-  // 제휴카드 최대 할인 (기본 안내용: 30만/70만/150만 구간 중 최고)
   const maxCardDiscount = pricingRules?.cards
     ? Math.max(...pricingRules.cards.flatMap((c) => c.tiers.map((t) => t.discount)), 15000)
     : 15000;
@@ -61,23 +60,18 @@ export function MobileProductModelSheetDetail({
 
   const [placerOpen, setPlacerOpen] = useState(false);
   const [showSizeCompare, setShowSizeCompare] = useState(false);
+  const [showTimeline, setShowTimeline] = useState(false);
+  const [showInstallCheck, setShowInstallCheck] = useState(false);
 
-  const selectedVariant =
-    product?.variants?.find((v: any) => v.id === selectedVariantId) || product?.variants?.[0];
+  const selectedVariant = product?.variants?.find((v: any) => v.id === selectedVariantId) || product?.variants?.[0];
   const hasDimensions = isDimensionsValid(product?.dimensions);
 
   return (
-    <div className="space-y-4 pt-2 border-t mt-3">
-      {/* 색상 선택 칩 */}
+    <div className="space-y-3.5 pt-2 border-t mt-3">
       {product?.variants && product.variants.length > 0 && (
-        <VariantColorChips
-          variants={product.variants}
-          selectedVariantId={selectedVariantId}
-          onSelectVariant={onSelectVariant}
-        />
+        <VariantColorChips variants={product.variants} selectedVariantId={selectedVariantId} onSelectVariant={onSelectVariant} />
       )}
 
-      {/* 약정 & 관리방식 피커 */}
       <RentalTermPicker
         priceTable={product?.priceTable}
         channel={channel}
@@ -87,67 +81,54 @@ export function MobileProductModelSheetDetail({
         onSelectCareType={onSelectCareType}
       />
 
-      {/* 제휴카드 비교 위젯 */}
-      <CardCompareWidget
-        baseMonthlyFee={fee}
-        selectedCardIssuer={selectedCardIssuer}
-        selectedCardTier={selectedCardTier}
-        onSelectCard={onSelectCard}
-      />
+      <CardCompareWidget baseMonthlyFee={fee} selectedCardIssuer={selectedCardIssuer} selectedCardTier={selectedCardTier} onSelectCard={onSelectCard} />
 
-      {/* 실제 크기 비교 오버레이 (치수 있을 때만 토글) */}
       {showSizeCompare && hasDimensions && (
-        <SizeCompareOverlay
-          product={product}
-          selectedVariant={selectedVariant}
-          onClose={() => setShowSizeCompare(false)}
-        />
+        <SizeCompareOverlay product={product} selectedVariant={selectedVariant} onClose={() => setShowSizeCompare(false)} />
       )}
 
-      {/* 실시간 견적 요약 바 */}
+      {showTimeline && <CareTimeline termMonths={selectedTerm} careType={selectedCareType} />}
+      {showInstallCheck && <InstallCheck category={product?.category || "정수기"} />}
+
       <div className="p-3 bg-muted/40 rounded-lg border text-xs space-y-1.5">
         <div className="flex justify-between items-baseline">
           <span className="text-muted-foreground">렌탈료 (약정 {selectedTerm}개월)</span>
-          <span className="text-base font-bold text-foreground font-mono">
-            월 {fee.toLocaleString()}원
-          </span>
+          <span className="text-base font-bold text-foreground font-mono">월 {fee.toLocaleString()}원</span>
         </div>
         <div className="flex justify-between items-baseline text-[11px] text-primary">
           <span>제휴카드 최대 청구할인 시</span>
-          <span className="font-bold font-mono">
-            월 {afterCardMonthly.toLocaleString()}원~
-          </span>
+          <span className="font-bold font-mono">월 {afterCardMonthly.toLocaleString()}원~</span>
         </div>
       </div>
 
-      {/* 액션 버튼 그룹 */}
       <div className="space-y-2 pt-1">
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setPlacerOpen(true)}
-            className="flex-1 h-8 text-xs gap-1.5"
-          >
-            <Camera size={13} /> 우리 집에 놓아보기
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setPlacerOpen(true)} className="h-8 text-xs gap-1">
+            <Camera size={13} /> 놓아보기
           </Button>
-
-          {hasDimensions && (
-            <Button
-              type="button"
-              variant={showSizeCompare ? "default" : "outline"}
-              size="sm"
-              onClick={() => setShowSizeCompare(!showSizeCompare)}
-              className="flex-1 h-8 text-xs gap-1.5"
-            >
-              <Ruler size={13} /> 실제 크기 비교
+          {hasDimensions ? (
+            <Button type="button" variant={showSizeCompare ? "default" : "outline"} size="sm" onClick={() => setShowSizeCompare(!showSizeCompare)} className="h-8 text-xs gap-1">
+              <Ruler size={13} /> 크기 비교
+            </Button>
+          ) : (
+            <Button type="button" variant={showTimeline ? "default" : "outline"} size="sm" onClick={() => setShowTimeline(!showTimeline)} className="h-8 text-xs gap-1">
+              <Calendar size={13} /> 관리 일정
             </Button>
           )}
         </div>
 
-        {/* 모델 비교 추가 버튼 */}
-        <div className="flex justify-end">
+        <div className="grid grid-cols-2 gap-2">
+          {hasDimensions && (
+            <Button type="button" variant={showTimeline ? "default" : "outline"} size="sm" onClick={() => setShowTimeline(!showTimeline)} className="h-8 text-xs gap-1">
+              <Calendar size={13} /> 관리 일정
+            </Button>
+          )}
+          <Button type="button" variant={showInstallCheck ? "default" : "outline"} size="sm" onClick={() => setShowInstallCheck(!showInstallCheck)} className={`h-8 text-xs gap-1 ${!hasDimensions ? "col-span-2" : ""}`}>
+            <CheckSquare size={13} /> 설치 가능 진단
+          </Button>
+        </div>
+
+        <div className="flex justify-end pt-1">
           <button
             onClick={() => {
               const res = addCompareProduct(product);
@@ -163,15 +144,8 @@ export function MobileProductModelSheetDetail({
         </div>
       </div>
 
-      {/* 우리 집 사진에 놓아보기 모달 */}
-      <MyRoomPlacer
-        open={placerOpen}
-        onClose={() => setPlacerOpen(false)}
-        product={product}
-        selectedVariant={selectedVariant}
-      />
+      <MyRoomPlacer open={placerOpen} onClose={() => setPlacerOpen(false)} product={product} selectedVariant={selectedVariant} />
     </div>
   );
 }
-
 export default MobileProductModelSheetDetail;

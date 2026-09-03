@@ -999,5 +999,17 @@
   "vote.dislike": "Kurang Suka",
   "vote.placeholder": "Tinggalkan ulasan (tanpa no tel/emel, maks 120 aksara)",
   "vote.completed": "Undian Selesai",
-  "vote.success": "Undian dan maklum balas keluarga anda telah dihantar!"
+  "vote.success": "Undian dan maklum balas keluarga anda telah dihantar!",
+  "careTimeline.title": "Pratonton Jadual Penjagaan Kitaran Hayat Sewaan",
+  "careTimeline.install": "Anggaran Pemasangan",
+  "careTimeline.firstCare": "Servis Penjagaan Pertama",
+  "careTimeline.regFeeEnd": "Yuran Pendaftaran Selesai",
+  "careTimeline.termEnd": "Tamat Tempoh Komitmen",
+  "careTimeline.ownership": "Pemilikan Lengkap Dipindahkan",
+  "installCheck.title": "Pra-Pemeriksaan Persekitaran Pemasangan",
+  "installCheck.ok": "Boleh Dipasang (Sesuai)",
+  "installCheck.needs": "Tindakan Diperlukan",
+  "installCheck.unknown": "Perlu Semakan",
+  "installCheck.perfect": "Sempurna! Bersedia untuk pemasangan segera.",
+  "installCheck.needsGuidance": "Syarat berikut diperlukan lebih awal:"
 }

@@ -60,11 +60,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   });
 
   const addActivity = trpc.crmActivities.add.useMutation({
-    onSuccess: () => {
-      setNote(""); setCallSeconds(0);
-      utils.crmActivities.list.invalidate({ consultationId: consultation.id });
-      toast.success("상담 이력이 등록되었습니다.");
-    },
+    onSuccess: () => { setNote(""); setCallSeconds(0); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success("상담 이력이 등록되었습니다."); },
     onError: (err) => toast.error(err.message || "이력 등록 실패."),
   });
 
@@ -145,6 +141,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <div><small>상담 희망 시간</small><strong>{consultation.preferredTime || "상시 가능"}</strong></div>
               {consultation.quoteSnapshot && (
                 <div style={{ gridColumn: "span 2", background: "#f8f6f0", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "#7a6452" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>
+              )}
+              {(consultation as any).planJson?.installCheck && (
+                <div style={{ gridColumn: "span 2", background: "#eff6ff", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "#1e40af" }}><small style={{ color: "#3b82f6" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>
               )}
             </div>
             <div style={{ marginTop: "10px", textAlign: "right" }}>

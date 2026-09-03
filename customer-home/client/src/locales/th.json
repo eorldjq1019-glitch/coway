@@ -999,5 +999,17 @@
   "vote.dislike": "ไม่ชอบ",
   "vote.placeholder": "พิมพ์ความคิดเห็นสั้นๆ (ห้ามใส่เบอร์/อีเมล, ไม่เกิน 120 ตัวอักษร)",
   "vote.completed": "โหวตแล้ว",
-  "vote.success": "บันทึกการโหวตและความคิดเห็นของครอบครัวแล้ว!"
+  "vote.success": "บันทึกการโหวตและความคิดเห็นของครอบครัวแล้ว!",
+  "careTimeline.title": "ดูตัวอย่างกำหนดการดูแลตามวงจรการเช่า",
+  "careTimeline.install": "กำหนดติดตั้งโดยประมาณ",
+  "careTimeline.firstCare": "การดูแลครั้งแรก",
+  "careTimeline.regFeeEnd": "ผ่อนชำระค่าลงทะเบียนครบ",
+  "careTimeline.termEnd": "สิ้นสุดสัญญาผูกพัน",
+  "careTimeline.ownership": "โอนกรรมสิทธิ์สมบูรณ์",
+  "installCheck.title": "ตรวจสอบความพร้อมพื้นที่ติดตั้งล่วงหน้า",
+  "installCheck.ok": "ติดตั้งได้ (เหมาะสม)",
+  "installCheck.needs": "ต้องดำเนินการแก้ไขล่วงหน้า",
+  "installCheck.unknown": "ต้องตรวจสอบเพิ่มเติม",
+  "installCheck.perfect": "สมบูรณ์แบบ! พร้อมติดตั้งได้ทันที",
+  "installCheck.needsGuidance": "จำเป็นต้องเตรียมเงื่อนไขต่อไปนี้ล่วงหน้า:"
 }

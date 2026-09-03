@@ -999,5 +999,17 @@
   "vote.dislike": "不满意",
   "vote.placeholder": "留下一句意见（禁止电话/邮箱，最多120字）",
   "vote.completed": "投票完成",
-  "vote.success": "家庭投票与意见已成功提交！"
+  "vote.success": "家庭投票与意见已成功提交！",
+  "careTimeline.title": "租赁生命周期与服务日程预览",
+  "careTimeline.install": "预计安装完成",
+  "careTimeline.firstCare": "首次上门/配送服务",
+  "careTimeline.regFeeEnd": "注册费分摊结清",
+  "careTimeline.termEnd": "合约期满",
+  "careTimeline.ownership": "所有权完全转让",
+  "installCheck.title": "安装可行性环境预检",
+  "installCheck.ok": "适宜安装（通过）",
+  "installCheck.needs": "需提前调整",
+  "installCheck.unknown": "需确认",
+  "installCheck.perfect": "完美！符合直接安装条件。",
+  "installCheck.needsGuidance": "需要事先具备以下条件："
 }

@@ -155,4 +155,29 @@ describe("M17: consultations.quote.test.ts 견적 스냅샷 및 특판 채널 �
     expect(passed.quoteSnapshot.specialCode).toBeUndefined();
     expect(passed.specialCode).toBeUndefined();
   });
+
+  it("M24: 설치 가능 진단 결과(installCheck)가 planJson과 함께 저장된다", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await caller.create({
+      idempotencyKey: "33333333-3333-4333-8333-333333333333",
+      name: "이영희",
+      phone: "010-1111-2222",
+      preferredAt: new Date(Date.now() + 3600000).toISOString(),
+      consent: true,
+      planJson: {
+        productIds: ["purifier-1"],
+        monthlyTotal: 31900,
+        installCheck: {
+          category: "정수기",
+          status: "ok",
+          notes: ["설치 환경 적합"],
+        },
+      },
+    });
+
+    expect(mockCreateRequest).toHaveBeenCalled();
+    const passed = mockCreateRequest.mock.calls[0][0];
+    expect(passed.planJson.installCheck).toBeDefined();
+    expect(passed.planJson.installCheck.status).toBe("ok");
+  });
 });

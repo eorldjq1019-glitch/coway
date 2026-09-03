@@ -999,5 +999,17 @@
   "vote.dislike": "Dislike",
   "vote.placeholder": "Leave a brief comment (no phone/email, max 120 chars)",
   "vote.completed": "Voted",
-  "vote.success": "Your family vote and feedback have been submitted!"
+  "vote.success": "Your family vote and feedback have been submitted!",
+  "careTimeline.title": "Rental Lifecycle & Care Timeline Preview",
+  "careTimeline.install": "Estimated Installation",
+  "careTimeline.firstCare": "1st Care Service",
+  "careTimeline.regFeeEnd": "Registration Fee Complete",
+  "careTimeline.termEnd": "Commitment Term End",
+  "careTimeline.ownership": "Ownership Transferred",
+  "installCheck.title": "Installation Environment Pre-Check",
+  "installCheck.ok": "Installable (Suitable)",
+  "installCheck.needs": "Action Required",
+  "installCheck.unknown": "Check Needed",
+  "installCheck.perfect": "Perfect! Ready for immediate installation.",
+  "installCheck.needsGuidance": "The following conditions are required in advance:"
 }

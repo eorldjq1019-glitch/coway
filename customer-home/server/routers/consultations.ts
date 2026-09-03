@@ -60,6 +60,7 @@ export const consultationsRouter = router({
           term: z.string().max(16).optional(),
           budget: z.string().max(24).optional(),
           items: z.array(z.object({ productId: z.string(), variantId: z.string().optional(), term: z.number().optional(), careType: z.enum(["visit", "self"]).optional() })).optional(),
+          installCheck: z.record(z.string(), z.unknown()).optional(),
         }),
         quoteSnapshot: QuoteSnapshotSchema.optional(),
         specialCode: z.string().trim().max(32).optional(),

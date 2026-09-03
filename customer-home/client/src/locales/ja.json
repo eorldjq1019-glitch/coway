@@ -999,5 +999,17 @@
   "vote.dislike": "いまいち",
   "vote.placeholder": "ひと言コメント（電話番号・メール不可、最大120文字）",
   "vote.completed": "投票完了",
-  "vote.success": "家族の投票と意見が送信されました！"
+  "vote.success": "家族の投票と意見が送信されました！",
+  "careTimeline.title": "レンタルライフサイクル管理スケジュール",
+  "careTimeline.install": "設置完了予定",
+  "careTimeline.firstCare": "第1回ケアイベント",
+  "careTimeline.regFeeEnd": "登録費分割終了",
+  "careTimeline.termEnd": "義務期間満了",
+  "careTimeline.ownership": "所有権完全譲渡",
+  "installCheck.title": "設置可能環境の事前診断",
+  "installCheck.ok": "設置可能（適合）",
+  "installCheck.needs": "事前対策が必要",
+  "installCheck.unknown": "要確認",
+  "installCheck.perfect": "完璧です！すぐに設置可能です。",
+  "installCheck.needsGuidance": "事前に以下の条件が必要です："
 }

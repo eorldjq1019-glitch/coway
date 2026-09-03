@@ -999,5 +999,17 @@
   "vote.dislike": "Kurang Suka",
   "vote.placeholder": "Tuliskan komentar (tanpa no telepon/email, maks 120 karakter)",
   "vote.completed": "Sudah Memilih",
-  "vote.success": "Pilihan dan tanggapan keluarga Anda telah terkirim!"
+  "vote.success": "Pilihan dan tanggapan keluarga Anda telah terkirim!",
+  "careTimeline.title": "Pratinjau Jadwal Layanan Siklus Sewa",
+  "careTimeline.install": "Perkiraan Instalasi",
+  "careTimeline.firstCare": "Layanan Perawatan Pertama",
+  "careTimeline.regFeeEnd": "Biaya Registrasi Lunas",
+  "careTimeline.termEnd": "Akhir Periode Komitmen",
+  "careTimeline.ownership": "Kepemilikan Dialihkan Penuh",
+  "installCheck.title": "Pra-Pemeriksaan Kelayakan Instalasi",
+  "installCheck.ok": "Bisa Dipasang (Sesuai)",
+  "installCheck.needs": "Perlu Penyesuaian",
+  "installCheck.unknown": "Perlu Dikonfirmasi",
+  "installCheck.perfect": "Sempurna! Siap dipasang segera.",
+  "installCheck.needsGuidance": "Kondisi berikut diperlukan sebelumnya:"
 }
