@@ -9,6 +9,7 @@ import { HybridShowroom1An } from "@/components/home/1an/HybridShowroom1An";
 import { CatalogUnavailable } from "@/components/home/CatalogUnavailable";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import { Product, SummaryRoom } from "@/components/home/types";
+import { ReferralBanner } from "@/components/home/ReferralBanner";
 import "./HomeUx.css";
 
 export default function Home() {
@@ -58,6 +59,7 @@ export default function Home() {
   if (!selectedHousingType) {
     return (
       <>
+        <ReferralBanner />
         {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
         <HousingSelectionScreen
           onSelect={(typeId) => setSelectedHousingType(typeId)}
@@ -70,6 +72,7 @@ export default function Home() {
   // 2단계 & 3단계: 1안 하이브리드 쇼룸 (3D 도면 ↔ 센터 쇼룸)
   return (
     <main className="home-tour hybrid-1an-tour">
+      <ReferralBanner />
       {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
       <HybridShowroom1An
         housingTypeId={selectedHousingType}
