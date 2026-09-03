@@ -7,6 +7,8 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator";
+import { canMakePhoneCall, getContactPreferenceBadge } from "@/lib/contactGuard";
+import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
 import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
@@ -97,6 +99,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const canForceUnlock = meQuery.data?.role === "manager" || meQuery.data?.role === "president" || meQuery.data?.role === "developer";
   const masked = consultation.phone ? consultation.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager");
+  const callGuard = canMakePhoneCall((consultation as any).contactPreference, { isManagerOverride: canForceUnlock });
+  const contactBadge = getContactPreferenceBadge((consultation as any).contactPreference);
 
   return (
     <div className="admin-drawer-overlay" onClick={onClose}>
@@ -139,12 +143,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               </div>
               <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
               <div><small>상담 희망 시간</small><strong>{consultation.preferredTime || "상시 가능"}</strong></div>
-              {consultation.quoteSnapshot && (
-                <div style={{ gridColumn: "span 2", background: "#f8f6f0", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "#7a6452" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>
-              )}
-              {(consultation as any).planJson?.installCheck && (
-                <div style={{ gridColumn: "span 2", background: "#eff6ff", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "#1e40af" }}><small style={{ color: "#3b82f6" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>
-              )}
+              {consultation.quoteSnapshot && (<div style={{ gridColumn: "span 2", background: "#f8f6f0", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "#7a6452" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>)}
+              {(consultation as any).planJson?.installCheck && (<div style={{ gridColumn: "span 2", background: "#eff6ff", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "#1e40af" }}><small style={{ color: "#3b82f6" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>)}
+              <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "#fef2f2" : "#f0fdf4", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: contactBadge.isNoCall ? "#991b1b" : "#166534" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
             </div>
             <div style={{ marginTop: "10px", textAlign: "right" }}>
               <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}
@@ -179,11 +180,12 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             consultation={consultation} isLockedByOther={isLockedByOther} isCalling={isCalling} setIsCalling={setIsCalling}
             callSeconds={callSeconds} setCallSeconds={setCallSeconds} callResult="completed" note={note} setNote={setNote}
             onSendSms={(type) => sendSmsMut.mutate({ consultationId: consultation.id, templateType: type, customerName: consultation.customerName, customerPhone: consultation.phone })}
-            isSmsPending={sendSmsMut.isPending}
-            onAddActivity={({ consultationId, type, note, metadata }) => addActivity.mutate({ consultationId, type, note, metadata })}
-            isAddPending={addActivity.isPending}
+            isSmsPending={sendSmsMut.isPending} onAddActivity={({ consultationId, type, note, metadata }) => addActivity.mutate({ consultationId, type, note, metadata })} isAddPending={addActivity.isPending}
           />
-
+          <section className="admin-drawer-section">
+            <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738", marginBottom: "8px" }}>💬 포털 비동기 메시지</h4>
+            <LeadMessagesPanel consultationId={consultation.id} customerName={consultation.customerName} customerPhone={consultation.phone} />
+          </section>
           <section className="admin-drawer-section">
             <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738", marginBottom: "8px" }}>상담 타임라인</h4>
             <AdminLeadTimeline consultationId={consultation.id} />

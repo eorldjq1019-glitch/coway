@@ -1,0 +1,153 @@
+import React, { useState, useEffect } from "react";
+import { MessageSquare, Send, Copy, Check, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+
+interface LeadMessagesPanelProps {
+  consultationId: string;
+  customerName?: string;
+  customerPhone?: string;
+}
+
+const DEFAULT_TEMPLATES = [
+  "안녕하세요 고객님, 요청하신 설치 일정과 모델 사양을 검토 후 확정 안내드립니다.",
+  "비대면 설치 요청서가 정상 접수되었습니다. 코웨이 본사 해피콜 전 추가 확인사항 남겨드립니다.",
+  "선택하신 제휴카드 할인 혜택 및 자동이체 절차에 대해 안내드립니다.",
+  "문의하신 제품은 현재 즉시 설치 가능하며, 기사님 배정 후 추가 문자 안내가 발송됩니다.",
+];
+
+export function LeadMessagesPanel({
+  consultationId,
+  customerName = "고객",
+  customerPhone = "",
+}: LeadMessagesPanelProps) {
+  const [replyText, setReplyText] = useState("");
+  const [copiedSms, setCopiedSms] = useState(false);
+
+  const utils = trpc.useUtils();
+  const listQuery = trpc.portalMessages.list.useQuery(
+    { consultationId },
+    { refetchInterval: 10000 }
+  );
+
+  const markReadMut = trpc.portalMessages.markRead.useMutation();
+  const sendMut = trpc.portalMessages.send.useMutation({
+    onSuccess: () => {
+      setReplyText("");
+      utils.portalMessages.list.invalidate({ consultationId });
+      toast.success("고객 포털에 답변이 등록되었습니다.");
+    },
+    onError: (err) => toast.error(err.message || "답변 전송 실패"),
+  });
+
+  const messages = listQuery.data || [];
+
+  useEffect(() => {
+    if (messages.some((m) => m.sender === "customer" && !m.read)) {
+      markReadMut.mutate({ consultationId, reader: "agent" });
+    }
+  }, [messages, consultationId]);
+
+  const handleCopySmsNotice = () => {
+    const text = `[코웨이] 안녕하세요 ${customerName}님, 문의하신 사항에 대해 전용 상담 포털에 답변을 등록해 드렸습니다. 포털에서 확인 부탁드립니다.`;
+    navigator.clipboard.writeText(text);
+    setCopiedSms(true);
+    toast.success("고객 안내 문자 문구가 복사되었습니다.");
+    setTimeout(() => setCopiedSms(false), 2000);
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!replyText.trim()) return;
+    sendMut.mutate({
+      consultationId,
+      sender: "agent",
+      senderName: "담당 플래너",
+      text: replyText.trim(),
+    });
+  };
+
+  return (
+    <div className="space-y-3 text-xs">
+      {/* 메시지 히스토리 */}
+      <div className="h-48 overflow-y-auto space-y-2 p-2.5 bg-slate-900/40 border border-slate-800 rounded-xl">
+        {messages.length === 0 ? (
+          <div className="h-full flex items-center justify-center text-slate-500">
+            고객과 주고받은 포털 메시지가 없습니다.
+          </div>
+        ) : (
+          messages.map((m) => {
+            const isAgent = m.sender === "agent";
+            return (
+              <div key={m.id} className={`flex flex-col ${isAgent ? "items-end" : "items-start"}`}>
+                <div className="text-[10px] text-slate-400 mb-0.5">
+                  {isAgent ? "담당 플래너 (나)" : `${customerName} 고객`} • {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </div>
+                <div className={`max-w-[85%] rounded-xl px-3 py-1.5 leading-relaxed whitespace-pre-wrap ${
+                  isAgent ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-200 border border-slate-700"
+                }`}>
+                  {m.text}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* 템플릿 답변 빠른 선택 */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <Sparkles size={13} className="text-amber-400 flex-shrink-0" />
+        <span className="text-[10px] text-slate-400 flex-shrink-0">템플릿:</span>
+        {DEFAULT_TEMPLATES.map((tmpl, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => setReplyText(tmpl)}
+            className="text-[10px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-slate-300 whitespace-nowrap"
+          >
+            {tmpl.slice(0, 16)}...
+          </button>
+        ))}
+      </div>
+
+      {/* 답장 작성 폼 */}
+      <form onSubmit={handleSend} className="space-y-1.5">
+        <div className="flex gap-2">
+          <textarea
+            rows={2}
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+            maxLength={1000}
+            placeholder="포털에 등록할 답변을 작성하세요 (최대 1,000자)..."
+            className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+          />
+          <Button
+            type="submit"
+            disabled={!replyText.trim() || sendMut.isPending}
+            className="h-auto px-4 bg-cyan-600 hover:bg-cyan-500 text-xs"
+          >
+            <Send size={13} className="mr-1" />
+            등록
+          </Button>
+        </div>
+      </form>
+
+      {/* 문자 알림 직접 발송 지원 박스 */}
+      <div className="flex items-center justify-between p-2.5 bg-cyan-950/30 border border-cyan-800/40 rounded-lg text-[11px] text-cyan-300">
+        <span>고객에게 &apos;포털에 답변 남겼습니다&apos; 안내 문구:</span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={handleCopySmsNotice}
+          className="h-6 text-[10px] px-2 border-cyan-700 text-cyan-300 hover:bg-cyan-900/50"
+        >
+          {copiedSms ? <Check size={11} className="mr-1 text-emerald-400" /> : <Copy size={11} className="mr-1" />}
+          문구 복사
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default LeadMessagesPanel;

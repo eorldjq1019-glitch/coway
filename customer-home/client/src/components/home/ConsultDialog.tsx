@@ -12,6 +12,8 @@ import {
 import { Product } from "./types";
 import { ConsultSentView } from "./ConsultSentView";
 import { ConsultDialogFields } from "./ConsultDialogFields";
+import { ConsultEntryChooser } from "./ConsultEntryChooser";
+import { SelfQuoteSheet } from "./SelfQuoteSheet";
 import type { ConsultFieldErrors } from "@/hooks/useConsultValidation";
 import { getReferralCode } from "@/lib/referralCookie";
 
@@ -75,6 +77,8 @@ export function ConsultDialog({
   onGoBack,
 }: ConsultDialogProps) {
   const { t } = useI18n();
+
+  const [selfQuoteOpen, setSelfQuoteOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (open && !referralCode) {
@@ -141,6 +145,14 @@ export function ConsultDialog({
               <b className="confirm-val">{bookingDateLabel} · {bookingTime}</b>
             </div>
 
+            <div className="my-2">
+              <ConsultEntryChooser
+                onSelectCall={() => {}}
+                onSelectNoCall={() => {}}
+                onSelectSelfQuote={() => setSelfQuoteOpen(true)}
+              />
+            </div>
+
             <ConsultDialogFields
               customerName={customerName}
               onCustomerNameChange={onCustomerNameChange}
@@ -158,6 +170,12 @@ export function ConsultDialog({
             />
           </>
         )}
+        <SelfQuoteSheet
+          isOpen={selfQuoteOpen}
+          onClose={() => setSelfQuoteOpen(false)}
+          items={selectedProducts.map((p) => ({ productId: p.id, name: p.name, monthlyFee: p.monthlyFee }))}
+          monthlyTotal={parseInt(formattedTotalMonthlyFee.replace(/[^0-9]/g, ""), 10) || 0}
+        />
       </DialogContent>
     </Dialog>
   );

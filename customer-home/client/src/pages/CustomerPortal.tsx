@@ -8,30 +8,15 @@ import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { SatisfactionCard } from "@/components/portal/SatisfactionCard";
 import { PortalQuoteCard } from "@/components/portal/PortalQuoteCard";
 import { PortalPenaltyCalculator } from "@/components/portal/PortalPenaltyCalculator";
+import { PortalMessages } from "@/components/portal/PortalMessages";
+import { RemoteInstallRequest } from "@/components/portal/RemoteInstallRequest";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import "./CustomerPortal.css";
 
-const INTL_LOCALE_MAP: Record<string, string> = {
-  ko: "ko-KR",
-  en: "en-US",
-  ms: "ms-MY",
-  th: "th-TH",
-  id: "id-ID",
-  vi: "vi-VN",
-  zh: "zh-CN",
-  ja: "ja-JP",
-};
+const INTL_LOCALE_MAP: Record<string, string> = { ko: "ko-KR", en: "en-US", ms: "ms-MY", th: "th-TH", id: "id-ID", vi: "vi-VN", zh: "zh-CN", ja: "ja-JP" };
 
 function getStageLabel(stage: string, t: (k: string) => string): string {
-  const map: Record<string, string> = {
-    new: t("portal.stage.new"),
-    qualified: t("portal.stage.qualified"),
-    consulting: t("portal.stage.consulting"),
-    quote_sent: t("portal.stage.quote_sent"),
-    installation_review: t("portal.stage.installation_review"),
-    won: t("portal.stage.won"),
-    lost: t("portal.stage.lost"),
-    on_hold: t("portal.stage.on_hold"),
-  };
+  const map: Record<string, string> = { new: t("portal.stage.new"), qualified: t("portal.stage.qualified"), consulting: t("portal.stage.consulting"), quote_sent: t("portal.stage.quote_sent"), installation_review: t("portal.stage.installation_review"), won: t("portal.stage.won"), lost: t("portal.stage.lost"), on_hold: t("portal.stage.on_hold") };
   return map[stage] ?? t("portal.stage.new");
 }
 
@@ -162,6 +147,21 @@ export default function CustomerPortal() {
         {/* 고객 만족도 평가 카드 */}
         <div style={{ marginTop: "20px" }}>
           <SatisfactionCard consultationId={String(item.id)} />
+        </div>
+
+        {/* 비동기 문답 메시지 */}
+        <div style={{ marginTop: "20px" }}>
+          <PortalMessages consultationId={String(item.id)} customerName={item.name} />
+        </div>
+
+        {/* 비대면 설치 요청서 */}
+        <div style={{ marginTop: "20px" }}>
+          <RemoteInstallRequest consultationId={String(item.id)} />
+        </div>
+
+        {/* 렌탈 진행 절차 안내 */}
+        <div style={{ marginTop: "20px" }}>
+          <HowItWorks />
         </div>
       </section>
       <p className="portal-privacy">{t("portal.privacyNotice")}</p>

@@ -58,28 +58,9 @@ describe("M17: consultations.quote.test.ts 견적 스냅샷 및 특판 채널 �
   });
 
   const baseQuoteSnapshot = {
-    rulesVersion: 1,
-    channel: "special" as const,
-    specialCode: "VIP2026",
-    items: [
-      {
-        productId: "p1",
-        variantId: "silver",
-        term: 60,
-        careType: "self" as const,
-        monthlyFee: 29900,
-        afterCardMonthly: 14900,
-      },
-    ],
-    summary: {
-      rawTotalMonthly: 29900,
-      bundleDiscount: 0,
-      cardDiscount: 15000,
-      afterCardMonthly: 14900,
-      totalPayment: 1794000,
-      ownershipTransferMonths: 60,
-      registrationFee: 0,
-    },
+    rulesVersion: 1, channel: "special" as const, specialCode: "VIP2026",
+    items: [{ productId: "p1", variantId: "silver", term: 60, careType: "self" as const, monthlyFee: 29900, afterCardMonthly: 14900 }],
+    summary: { rawTotalMonthly: 29900, bundleDiscount: 0, cardDiscount: 15000, afterCardMonthly: 14900, totalPayment: 1794000, ownershipTransferMonths: 60, registrationFee: 0 },
     validUntil: new Date(Date.now() + 86400000).toISOString(),
   };
 
@@ -179,5 +160,29 @@ describe("M17: consultations.quote.test.ts 견적 스냅샷 및 특판 채널 �
     const passed = mockCreateRequest.mock.calls[0][0];
     expect(passed.planJson.installCheck).toBeDefined();
     expect(passed.planJson.installCheck.status).toBe("ok");
+  });
+
+  it("M25: contactPreference 저장 및 no-call 시 preferredChannel!=phone 강제", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await caller.create({
+      idempotencyKey: "44444444-4444-4444-8444-444444444444",
+      name: "최민수",
+      phone: "010-3333-4444",
+      preferredAt: new Date(Date.now() + 3600000).toISOString(),
+      consent: true,
+      preferredChannel: "phone",
+      contactPreference: {
+        mode: "no-call",
+        channels: ["sms", "portal"],
+        window: { days: ["mon", "tue"], from: "10:00", to: "12:00" },
+      },
+      planJson: { productIds: ["p1"], monthlyTotal: 25000 },
+    });
+
+    expect(mockCreateRequest).toHaveBeenCalled();
+    const passed = mockCreateRequest.mock.calls[0][0];
+    expect(passed.contactPreference.mode).toBe("no-call");
+    expect(passed.preferredChannel).not.toBe("phone");
+    expect(passed.preferredChannel).toBe("sms");
   });
 });

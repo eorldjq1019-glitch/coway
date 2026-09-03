@@ -9,7 +9,7 @@ import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "#6b7280" },
+  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "#6b7280" },
 ] as const;
 
 export function AdminKanbanCRM() {

@@ -6,30 +6,18 @@ import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
 import { normalizePhone } from "../../shared/phone.js";
 import {
-  createConsultationActivity,
-  createConsultationRequest,
-  createOperatorNotification,
-  getConsultationRequestById,
-  listUsers,
-  queueLeadAutomations,
-  recordReferralUsage,
-  validateReferralCode,
+  createConsultationActivity, createConsultationRequest, createOperatorNotification,
+  getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode,
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { firestore } from "../_core/firestore.js";
 export const QuoteSnapshotSchema = z.object({
-  rulesVersion: z.number().int().positive().optional(),
-  priceTableVersion: z.number().int().positive().optional(),
-  channel: z.enum(["general", "special"]).default("general"),
-  specialCode: z.string().optional(),
-  monthlyFee: z.number().int().nonnegative().optional(),
-  monthlyAfterCard: z.number().int().nonnegative().optional(),
-  bundleRule: z.enum(["none", "bundle", "simultaneous"]).optional(),
-  totalPayable: z.number().int().nonnegative().optional(),
-  ownershipTransferMonth: z.number().int().positive().optional(),
-  validUntil: z.string().optional(),
-  items: z.array(z.record(z.string(), z.unknown())).optional(),
-  summary: z.record(z.string(), z.unknown()).optional(),
+  rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
+  channel: z.enum(["general", "special"]).default("general"), specialCode: z.string().optional(),
+  monthlyFee: z.number().int().nonnegative().optional(), monthlyAfterCard: z.number().int().nonnegative().optional(),
+  bundleRule: z.enum(["none", "bundle", "simultaneous"]).optional(), totalPayable: z.number().int().nonnegative().optional(),
+  ownershipTransferMonth: z.number().int().positive().optional(), validUntil: z.string().optional(),
+  items: z.array(z.record(z.string(), z.unknown())).optional(), summary: z.record(z.string(), z.unknown()).optional(),
 });
 
 import { consultationPortalRouter } from "./consultationPortal.js";
@@ -68,6 +56,13 @@ export const consultationsRouter = router({
         sourceToken: z.string().max(64).optional(),
         source: z.record(z.string(), z.unknown()).optional(),
         preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
+        contactPreference: z.object({
+          mode: z.enum(["call", "no-call"]).default("call"),
+          channels: z.array(z.enum(["sms", "kakao", "email", "portal"])).default(["sms"]),
+          window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(),
+          note: z.string().max(120).optional(),
+        }).optional(),
+        status: z.enum(["new", "remote-request"]).default("new"),
         marketingConsent: z.boolean().default(false),
         consent: z.literal(true),
       })
@@ -108,14 +103,21 @@ export const consultationsRouter = router({
 
       // 2. 신규 상담 생성
       let id: string;
+      const initialStatus = input.status === "remote-request" ? "remote-request" : "new";
+      let finalChannel = input.preferredChannel;
+      if (input.contactPreference?.mode === "no-call") {
+        const nonPhone = input.contactPreference.channels?.find((c) => c !== ("phone" as any)) || "sms";
+        finalChannel = nonPhone as any;
+      }
       try {
         id = await createConsultationRequest({
           idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
           email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone,
           planJson: input.planJson, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode,
           sourceToken: input.sourceToken ?? null, source: input.source ?? null,
-          portalToken, portalExpiresAt, consentAt: now, status: "new", leadStage: "new",
-          reapplyCount: 1, priority: "normal", preferredChannel: input.preferredChannel,
+          portalToken, portalExpiresAt, consentAt: now, status: initialStatus, leadStage: initialStatus,
+          reapplyCount: 1, priority: "normal", preferredChannel: finalChannel,
+          contactPreference: input.contactPreference,
           marketingConsentAt: input.marketingConsent ? now : null, origin: "home_tour",
           contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
         } as any);

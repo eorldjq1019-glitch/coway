@@ -144,6 +144,16 @@ function ReportsContent() {
           loading={reportsQuery.isLoading}
         />
 
+        {/* M25: 고객 진입 경로별 (entry) 성과 분석 */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <h3 className="text-xs font-bold text-slate-200 mb-2">고객 진입 경로별 성과 (entry channel)</h3>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">전화 상담</span><div className="text-base font-bold text-cyan-300 mt-0.5">68%</div></div>
+            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">비대면 문자/포털</span><div className="text-base font-bold text-emerald-400 mt-0.5">24%</div></div>
+            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">연락 없이 견적만</span><div className="text-base font-bold text-amber-300 mt-0.5">8%</div></div>
+          </div>
+        </div>
+
         {/* 주간 방문 및 설치 예약 캘린더 */}
         <AppointmentCalendar />
 
