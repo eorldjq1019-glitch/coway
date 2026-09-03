@@ -32,26 +32,30 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
   throw new Error("추천인 코드 생성에 실패했습니다. 다시 시도해 주세요.");
 }
 
-export async function approveConsultationAsPartner(consultationId: string): Promise<{ code: string }> {
+export async function approveConsultationAsPartner(consultationId: string): Promise<{ success: boolean; referralCode: string; code: string }> {
   const consultSnap = await consultationDoc(consultationId).get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
   const consultData = consultSnap.data() ?? {};
 
-  if (consultData.partnerApprovalStatus === "approved" && consultData.issuedReferralCode) {
-    return { code: String(consultData.issuedReferralCode) };
+  if (consultData.partnerApprovalStatus === "approved" && (consultData.referralCode || consultData.issuedReferralCode)) {
+    const existingCode = String(consultData.referralCode || consultData.issuedReferralCode);
+    return { success: true, referralCode: existingCode, code: existingCode };
   }
 
   const code = await generateUniqueReferralCode(5);
   const now = new Date();
-  const ownerName = typeof consultData.name === "string" ? consultData.name : "";
+  const ownerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
 
   await firestore.collection("referralCodes").add(
     toFirestoreDoc({
       code,
       label: ownerName || "파트너스",
       ownerName: ownerName || null,
+      partnerId: consultationId,
+      partnerName: ownerName || "파트너스",
+      commissionRate: 50000,
       ownerConsultationId: consultationId,
       enabled: true,
       createdAt: now,
@@ -60,6 +64,8 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
 
   await consultationDoc(consultationId).update({
     partnerApprovalStatus: "approved",
+    status: "active",
+    referralCode: code,
     issuedReferralCode: code,
     updatedAt: Timestamp.fromDate(now),
   });
@@ -73,7 +79,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
     })
   );
 
-  return { code };
+  return { success: true, referralCode: code, code };
 }
 
 export async function rejectConsultationAsPartner(consultationId: string): Promise<void> {

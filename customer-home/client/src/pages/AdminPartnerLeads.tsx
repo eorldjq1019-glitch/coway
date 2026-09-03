@@ -35,7 +35,7 @@ function PartnerLeadsContent() {
   const approvePartner = trpc.partnerAdmin.approvePartner.useMutation({
     onSuccess: (data) => {
       refresh();
-      toast.success(`파트너스 승인 완료! 발급 코드: ${data.code}`);
+      toast.success(`추천인 코드 [${data.referralCode || data.code}] 발급 완료`);
     },
     onError: (e) => toast.error(e.message),
   });
