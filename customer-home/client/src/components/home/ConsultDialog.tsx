@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, ArrowLeft, PhoneCall, User, Gift } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import {
@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Product } from "./types";
 import { ConsultSentView } from "./ConsultSentView";
+import { ConsultDialogFields } from "./ConsultDialogFields";
+import type { ConsultFieldErrors } from "@/hooks/useConsultValidation";
 
 interface ConsultDialogProps {
   open: boolean;
@@ -37,6 +39,7 @@ interface ConsultDialogProps {
   bookingTime: string;
   onSubmitConsultation: (e: React.FormEvent) => void;
   isSubmitting: boolean;
+  fieldErrors?: ConsultFieldErrors;
   onOpenBookingManage: () => void;
   onGoBack?: () => void;
 }
@@ -66,6 +69,7 @@ export function ConsultDialog({
   bookingTime,
   onSubmitConsultation,
   isSubmitting,
+  fieldErrors,
   onOpenBookingManage,
   onGoBack,
 }: ConsultDialogProps) {
@@ -129,87 +133,21 @@ export function ConsultDialog({
               <b className="confirm-val">{bookingDateLabel} · {bookingTime}</b>
             </div>
 
-            <form className="consult-form-dark" onSubmit={onSubmitConsultation}>
-              <div className="input-group-dark">
-                <label>
-                  <span>{t("dialog.consult.nameLabel")}</span>
-                  <div className="input-icon-wrap">
-                    <User size={15} />
-                    <input
-                      type="text"
-                      placeholder={t("dialog.consult.namePlaceholder")}
-                      required
-                      value={customerName}
-                      onChange={(e) => onCustomerNameChange(e.target.value)}
-                    />
-                  </div>
-                </label>
-              </div>
-
-              <div className="input-group-dark">
-                <label>
-                  <span>{t("dialog.consult.phoneLabel")}</span>
-                  <div className="input-icon-wrap">
-                    <PhoneCall size={15} />
-                    <input
-                      type="tel"
-                      placeholder={t("dialog.consult.phonePlaceholder")}
-                      required
-                      value={customerPhone}
-                      onChange={(e) => onCustomerPhoneChange(e.target.value)}
-                    />
-                  </div>
-                </label>
-              </div>
-
-              <div className="input-group-dark">
-                <label>
-                  <span>{t("dialog.consult.referralLabel")}</span>
-                  <div className="input-icon-wrap">
-                    <Gift size={15} />
-                    <input
-                      type="text"
-                      placeholder={t("dialog.consult.referralPlaceholder")}
-                      value={referralCode}
-                      onChange={(e) => onReferralCodeChange(e.target.value)}
-                    />
-                  </div>
-                </label>
-              </div>
-
-              {/* 약관 동의 */}
-              <div className="consent-box-dark">
-                <label className="consent-line-dark main-consent">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={consentAgreed}
-                    onChange={(e) => onConsentAgreedChange(e.target.checked)}
-                  />
-                  <span>{t("legal.consent.required")}</span>
-                </label>
-
-                <label className="consent-line-dark sub-consent">
-                  <input
-                    type="checkbox"
-                    checked={marketingConsent}
-                    onChange={(e) => onMarketingConsentChange(e.target.checked)}
-                  />
-                  <span>{t("legal.consent.marketing")}</span>
-                </label>
-              </div>
-
-              <p className="consult-governing-law">{t("legal.governingLaw")}</p>
-
-              <button
-                type="submit"
-                className="dialog-primary-cta"
-                disabled={isSubmitting || !consentAgreed}
-              >
-                <span>{isSubmitting ? t("dialog.consult.submitting") : t("dialog.consult.submitBtn")}</span>
-                <ArrowRight size={16} />
-              </button>
-            </form>
+            <ConsultDialogFields
+              customerName={customerName}
+              onCustomerNameChange={onCustomerNameChange}
+              customerPhone={customerPhone}
+              onCustomerPhoneChange={onCustomerPhoneChange}
+              referralCode={referralCode}
+              onReferralCodeChange={onReferralCodeChange}
+              consentAgreed={consentAgreed}
+              onConsentAgreedChange={onConsentAgreedChange}
+              marketingConsent={marketingConsent}
+              onMarketingConsentChange={onMarketingConsentChange}
+              isSubmitting={isSubmitting}
+              fieldErrors={fieldErrors}
+              onSubmitConsultation={onSubmitConsultation}
+            />
           </>
         )}
       </DialogContent>

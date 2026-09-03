@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "注册申请被拒绝。请联系管理员。",
   "admin.auth.pending.logout": "退出登录",
   "home.catalogUnavailable.message": "无法加载商品信息，请稍后重试。",
-  "home.catalogUnavailable.retry": "重试"
+  "home.catalogUnavailable.retry": "重试",
+  "home.share.invalid": "此分享链接无效或已过期。",
+  "consult.errors.phone": "请输入有效的电话号码。",
+  "consult.errors.datetime": "请选择期望的咨询日期和时间。",
+  "error.boundary.title": "发生错误，请重试。",
+  "error.boundary.retry": "重试",
+  "error.boundary.home": "返回首页",
+  "notFound.title": "页面未找到",
+  "notFound.desc": "您请求的页面不存在，或可能已被移动或删除。",
+  "notFound.home": "返回首页"
 }

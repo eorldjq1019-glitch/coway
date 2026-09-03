@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { useHomePlan } from "@/hooks/useHomePlan";
+import { useSharedPlan } from "@/hooks/useSharedPlan";
 import { useHomeNavigation } from "@/hooks/useHomeNavigation";
 import { useHomeDialogs } from "@/hooks/useHomeDialogs";
 import { HousingSelectionScreen, HousingTypeId } from "@/components/home/1an/HousingSelectionScreen";
@@ -15,8 +16,9 @@ export default function Home() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const { products, status, refetch } = useHomeProducts();
+  const { token, sharedPlan } = useSharedPlan();
   // 3번째 인자 false -> 모바일 1안 쇼룸에서는 옛날 로컬스토리지 팝업 완전 차단
-  const plan = useHomePlan(products, undefined, false);
+  const plan = useHomePlan(products, token, false, sharedPlan);
   const nav = useHomeNavigation();
 
   const dlg = useHomeDialogs({
@@ -27,6 +29,7 @@ export default function Home() {
     formattedTotalMonthlyFee: plan.formattedTotalMonthlyFee,
     term: plan.term,
     budget: plan.budget,
+    sharedToken: token,
     onSetSelectedIds: plan.setSelectedIds,
     onSetTerm: plan.setTerm,
     onSetBudget: plan.setBudget,

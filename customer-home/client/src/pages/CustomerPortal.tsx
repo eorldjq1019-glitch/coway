@@ -11,8 +11,9 @@ const stageLabel: Record<string, string> = { new: "상담 접수", qualified: "�
 
 export default function CustomerPortal() {
   const { t } = useI18n();
-  const [, params] = useRoute("/my-consultation/:token");
-  const token = params?.token ?? "";
+  const [match1, params1] = useRoute("/my-consultation/:token");
+  const [match2, params2] = useRoute("/:lang/my-consultation/:token");
+  const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
   const input = useMemo(() => ({ token }), [token]);
   const request = trpc.consultations.portal.get.useQuery(input, {
     enabled: Boolean(token),

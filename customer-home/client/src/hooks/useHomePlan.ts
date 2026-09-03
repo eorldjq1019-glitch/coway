@@ -1,8 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Product, getRentalFee, terms, budgets, totalBudgetGuides } from "@/components/home/types";
 import { parseStoredRentalPlan, type StoredRentalPlan } from "@/lib/planStorage";
+import type { SharedPlan } from "./useSharedPlan";
 
-export function useHomePlan(products: Product[], sharedToken?: string, enableResumePopup: boolean = false) {
+export function useHomePlan(
+  products: Product[],
+  sharedToken?: string,
+  enableResumePopup: boolean = false,
+  initialPlan?: SharedPlan
+) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [term, setTerm] = useState("5년");
   const [budget, setBudget] = useState("2만원대");
@@ -11,8 +17,30 @@ export function useHomePlan(products: Product[], sharedToken?: string, enableRes
   const [planPersistenceActive, setPlanPersistenceActive] = useState(false);
   const [planNotice, setPlanNotice] = useState<string | null>(null);
 
+  const initialPlanApplied = useRef(false);
+
   useEffect(() => {
-    if (sharedToken) { setPlanPersistenceActive(true); return; }
+    if (initialPlan && !initialPlanApplied.current) {
+      initialPlanApplied.current = true;
+      if (initialPlan.productIds && initialPlan.productIds.length > 0) {
+        setSelectedIds(initialPlan.productIds);
+      }
+      if (initialPlan.term) {
+        setTerm(initialPlan.term);
+      }
+      if (initialPlan.budget) {
+        setBudget(initialPlan.budget);
+      }
+      setPlanPersistenceActive(true);
+      return;
+    }
+  }, [initialPlan]);
+
+  useEffect(() => {
+    if (sharedToken || initialPlan) {
+      if (!initialPlan) setPlanPersistenceActive(true);
+      return;
+    }
     try {
       const rawPlan = window.localStorage.getItem("rental-home-plan");
       if (!rawPlan) { setPlanPersistenceActive(true); return; }
@@ -31,7 +59,7 @@ export function useHomePlan(products: Product[], sharedToken?: string, enableRes
       window.localStorage.removeItem("rental-home-plan");
       setPlanPersistenceActive(true);
     }
-  }, [sharedToken, products.length, enableResumePopup]);
+  }, [sharedToken, initialPlan, products.length, enableResumePopup]);
 
   useEffect(() => {
     if (!planPersistenceActive) return;

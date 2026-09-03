@@ -106,7 +106,7 @@ describe("consultations referral tracking", () => {
     expect(result.id).toBe("consultation-123");
     expect(createConsultationRequest).toHaveBeenCalledWith(expect.objectContaining({
       name: "홍길동",
-      phone: "010-1234-5678",
+      phone: "01012345678",
       planJson: validPlan,
     }));
     expect(validateReferralCode).toHaveBeenCalledWith("COWAY123");

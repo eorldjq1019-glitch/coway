@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "Đăng ký đã bị từ chối. Vui lòng liên hệ với quản trị viên.",
   "admin.auth.pending.logout": "Đăng xuất",
   "home.catalogUnavailable.message": "Không thể tải thông tin sản phẩm. Vui lòng thử lại sau giây lát.",
-  "home.catalogUnavailable.retry": "Thử lại"
+  "home.catalogUnavailable.retry": "Thử lại",
+  "home.share.invalid": "Liên kết chia sẻ này không hợp lệ hoặc đã hết hạn.",
+  "consult.errors.phone": "Vui lòng nhập số điện thoại hợp lệ.",
+  "consult.errors.datetime": "Vui lòng chọn ngày và giờ tư vấn mong muốn.",
+  "error.boundary.title": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "error.boundary.retry": "Thử lại",
+  "error.boundary.home": "Về trang chủ",
+  "notFound.title": "Không tìm thấy trang",
+  "notFound.desc": "Trang bạn yêu cầu không tồn tại 또는 có thể đã bị di chuyển 또는 bị xóa.",
+  "notFound.home": "Về trang chủ"
 }

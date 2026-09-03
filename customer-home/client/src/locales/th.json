@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "การลงทะเบียนของคุณถูกปฏิเสธ โปรดติดต่อผู้ดูแลระบบ",
   "admin.auth.pending.logout": "ออกจากระบบ",
   "home.catalogUnavailable.message": "ไม่สามารถโหลดข้อมูลสินค้าได้ กรุณาลองใหม่อีกครั้งในภายหลัง",
-  "home.catalogUnavailable.retry": "ลองใหม่อีกครั้ง"
+  "home.catalogUnavailable.retry": "ลองใหม่อีกครั้ง",
+  "home.share.invalid": "ลิงก์ที่แชร์นี้ไม่ถูกต้องหรือหมดอายุแล้ว",
+  "consult.errors.phone": "กรุณาระบุหมายเลขโทรศัพท์ที่ถูกต้อง",
+  "consult.errors.datetime": "กรุณาเลือกวันที่และเวลาที่ต้องการรับคำปรึกษา",
+  "error.boundary.title": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+  "error.boundary.retry": "ลองอีกครั้ง",
+  "error.boundary.home": "กลับสู่หน้าหลัก",
+  "notFound.title": "ไม่พบหน้าดังกล่าว",
+  "notFound.desc": "หน้าที่คุณร้องขอไม่มีอยู่ หรืออาจถูกย้ายหรือลบไปแล้ว",
+  "notFound.home": "กลับสู่หน้าหลัก"
 }

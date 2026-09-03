@@ -4,6 +4,7 @@ import { publicProcedure, router } from "../_core/trpc.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
+import { normalizePhone } from "../../shared/phone.js";
 import {
   createConsultationActivity,
   createConsultationRequest,
@@ -35,7 +36,14 @@ export const consultationsRouter = router({
       z.object({
         idempotencyKey: z.string().uuid(),
         name: z.string().trim().min(1).max(120),
-        phone: z.string().trim().min(7).max(40),
+        phone: z.string().transform((v, ctx) => {
+          const n = normalizePhone(v);
+          if (!n) {
+            ctx.addIssue({ code: "custom", message: "invalid phone" });
+            return z.NEVER;
+          }
+          return n;
+        }),
         email: z.string().email().max(320).optional(),
         preferredAt: z.string().datetime(),
         timezone: z.string().max(64).default("Asia/Seoul"),
@@ -46,7 +54,7 @@ export const consultationsRouter = router({
           budget: z.string().max(24).optional(),
         }),
         referralCode: z.string().trim().max(32).optional(),
-        sourceToken: z.string().max(32).optional(),
+        sourceToken: z.string().max(64).optional(),
         preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
         marketingConsent: z.boolean().default(false),
         consent: z.literal(true),
@@ -56,8 +64,6 @@ export const consultationsRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
 
-      const cleanedPhone = input.phone.replace(/[^0-9+\-]/g, "");
-      if (cleanedPhone.length < 7) throw new Error("올바른 전화번호를 입력해 주세요.");
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
       const now = new Date();
@@ -69,7 +75,7 @@ export const consultationsRouter = router({
         id = await createConsultationRequest({
           idempotencyKey: input.idempotencyKey,
           name: input.name,
-          phone: cleanedPhone,
+          phone: input.phone,
           email: input.email?.trim().toLowerCase() ?? null,
           preferredAt,
           timezone: input.timezone,
@@ -167,7 +173,7 @@ export const consultationsRouter = router({
           const result = await sb.from("consultation_leads").insert({
             id: String(id),
             name: input.name,
-            phone: cleanedPhone,
+            phone: input.phone,
             email: input.email ?? null,
             preferred_at: preferredAt.toISOString(),
             monthly_total: input.planJson.monthlyTotal,

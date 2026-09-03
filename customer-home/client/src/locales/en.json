@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "Your registration has been rejected. Please contact the administrator.",
   "admin.auth.pending.logout": "Log out",
   "home.catalogUnavailable.message": "Failed to load product information. Please try again in a moment.",
-  "home.catalogUnavailable.retry": "Retry"
+  "home.catalogUnavailable.retry": "Retry",
+  "home.share.invalid": "This shared link is invalid or has expired.",
+  "consult.errors.phone": "Please enter a valid phone number.",
+  "consult.errors.datetime": "Please select a preferred date and time for consultation.",
+  "error.boundary.title": "Something went wrong. Please try again.",
+  "error.boundary.retry": "Try Again",
+  "error.boundary.home": "Go to Home",
+  "notFound.title": "Page Not Found",
+  "notFound.desc": "The page you requested does not exist or may have been moved or deleted.",
+  "notFound.home": "Go Home"
 }

@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
+import { useConsultValidation, type ConsultFieldErrors } from "./useConsultValidation";
 
 interface UseHomeDialogsProps {
   products: Product[];
@@ -53,6 +54,8 @@ export function useHomeDialogs({
   const [roomSheetOpen, setRoomSheetOpen] = useState(false);
   const [consultOpen, setConsultOpenState] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
+  const [fieldErrors, setFieldErrors] = useState<ConsultFieldErrors>({});
+  const { validate } = useConsultValidation();
 
   const setConsultOpen = (open: boolean | ((prev: boolean) => boolean)) => {
     setConsultOpenState((prev) => {
@@ -116,9 +119,16 @@ export function useHomeDialogs({
 
   const submitConsultation = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bookingDate || !bookingTime || !consentAgreed || createConsultation.isPending) return;
-    const [hour, minute] = bookingTime.split(":").map(Number);
-    const preferredAt = new Date(bookingDate);
+    const errors = validate({
+      phone: customerPhone,
+      bookingDate,
+      bookingTime,
+      consentAgreed,
+    });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0 || !consentAgreed || createConsultation.isPending) return;
+    const [hour, minute] = (bookingTime || "10:00").split(":").map(Number);
+    const preferredAt = new Date(bookingDate!);
     preferredAt.setHours(hour, minute, 0, 0);
     createConsultation.mutate({
       idempotencyKey,
@@ -170,5 +180,7 @@ export function useHomeDialogs({
     copyPortalLink,
     shareToKakao,
     submitConsultation,
+    fieldErrors,
+    setFieldErrors,
   };
 }

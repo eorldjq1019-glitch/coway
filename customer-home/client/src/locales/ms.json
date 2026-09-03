@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "Pendaftaran anda telah ditolak. Sila hubungi pentadbir.",
   "admin.auth.pending.logout": "Log keluar",
   "home.catalogUnavailable.message": "Gagal memuatkan maklumat produk. Sila cuba sebentar lagi.",
-  "home.catalogUnavailable.retry": "Cuba lagi"
+  "home.catalogUnavailable.retry": "Cuba lagi",
+  "home.share.invalid": "Pautan yang dikongsi ini tidak sah atau telah tamat tempoh.",
+  "consult.errors.phone": "Sila masukkan nombor telefon yang sah.",
+  "consult.errors.datetime": "Sila pilih tarikh dan masa yang dikehendaki untuk rundingan.",
+  "error.boundary.title": "Sesuatu telah berlaku. Sila cuba lagi.",
+  "error.boundary.retry": "Cuba Lagi",
+  "error.boundary.home": "Ke Halaman Utama",
+  "notFound.title": "Halaman Tidak Dijumpai",
+  "notFound.desc": "Halaman yang anda minta tidak wujud atau mungkin telah dipindahkan 또는 dipadamkan.",
+  "notFound.home": "Ke Halaman Utama"
 }

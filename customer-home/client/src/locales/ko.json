@@ -570,5 +570,14 @@
   "admin.auth.pending.rejected_desc": "가입이 거절되었습니다. 관리자에게 문의하세요.",
   "admin.auth.pending.logout": "로그아웃",
   "home.catalogUnavailable.message": "상품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요",
-  "home.catalogUnavailable.retry": "다시 시도"
+  "home.catalogUnavailable.retry": "다시 시도",
+  "home.share.invalid": "유효하지 않거나 만료된 공유 링크입니다.",
+  "consult.errors.phone": "올바른 전화번호를 입력해 주세요.",
+  "consult.errors.datetime": "상담 희망 날짜와 시간을 선택해 주세요.",
+  "error.boundary.title": "문제가 발생했습니다. 다시 시도해 주세요.",
+  "error.boundary.retry": "다시 시도",
+  "error.boundary.home": "홈으로 이동",
+  "notFound.title": "페이지를 찾을 수 없습니다",
+  "notFound.desc": "요청하신 페이지가 존재하지 않거나 이동 또는 삭제되었습니다.",
+  "notFound.home": "홈으로 이동"
 }
