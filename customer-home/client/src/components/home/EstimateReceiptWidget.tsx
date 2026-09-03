@@ -50,8 +50,8 @@ export function EstimateReceiptWidget({
   return (
     <div
       style={{
-        background: "linear-gradient(135deg, #fdfbf9 0%, #f9f5f0 100%)",
-        border: "1.5px solid #e7dfd5",
+        background: "var(--card)",
+        border: "1.5px solid var(--border)",
         borderRadius: "12px",
         padding: "14px 16px",
         marginTop: "10px",
@@ -63,7 +63,7 @@ export function EstimateReceiptWidget({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderBottom: "1px dashed #d5c8b8",
+          borderBottom: "1px dashed var(--border)",
           paddingBottom: "8px",
           marginBottom: "10px",
         }}
@@ -72,24 +72,24 @@ export function EstimateReceiptWidget({
           style={{
             fontSize: "12px",
             fontWeight: 700,
-            color: "#6b5443",
+            color: "var(--foreground)",
             display: "flex",
             alignItems: "center",
             gap: "5px",
           }}
         >
-          <ReceiptText size={14} color="#a25530" /> {t("receipt.title")}
+          <ReceiptText size={14} color="var(--primary)" /> {t("receipt.title")}
         </span>
-        <span style={{ fontSize: "11px", color: "#8c796d" }}>{t("receipt.selectedCount", { count: selectedCount })}</span>
+        <span style={{ fontSize: "11px", color: "var(--muted-foreground)" }}>{t("receipt.selectedCount", { count: selectedCount })}</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "12px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", color: "#78716c" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "var(--muted-foreground)" }}>
           <span>{t("receipt.step1Label", { term })}</span>
           <span style={{ textDecoration: "line-through" }}>{t("product.monthlyFeeVal", { fee: totalMonthlyFee.toLocaleString() })}</span>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", color: "#059669", fontWeight: 600 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", color: "var(--primary)", fontWeight: 600 }}>
           <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
             <CreditCard size={12} /> {t("receipt.step2Label")}
           </span>
@@ -102,13 +102,13 @@ export function EstimateReceiptWidget({
             justifyContent: "space-between",
             alignItems: "baseline",
             paddingTop: "6px",
-            borderTop: "1px solid #e7dfd5",
+            borderTop: "1px solid var(--border)",
           }}
         >
-          <span style={{ fontWeight: 800, color: "#1f2937", fontSize: "13px" }}>
+          <span style={{ fontWeight: 800, color: "var(--foreground)", fontSize: "13px" }}>
             {t("receipt.step3Label")}
           </span>
-          <span style={{ fontSize: "18px", fontWeight: 900, color: "#a25530" }}>
+          <span style={{ fontSize: "18px", fontWeight: 900, color: "var(--primary)" }}>
             {t("receipt.step3Val", { net: netMonthly.toLocaleString() })}
           </span>
         </div>
@@ -117,8 +117,8 @@ export function EstimateReceiptWidget({
       <div
         style={{
           marginTop: "10px",
-          background: "#fff",
-          border: "1px solid #fed7aa",
+          background: "var(--muted)",
+          border: "1px solid var(--border)",
           borderRadius: "8px",
           padding: "8px 10px",
           display: "flex",
@@ -129,22 +129,22 @@ export function EstimateReceiptWidget({
         <span
           style={{
             fontSize: "11px",
-            color: "#c2410c",
+            color: "var(--accent-orange)",
             fontWeight: 700,
             display: "flex",
             alignItems: "center",
             gap: "4px",
           }}
         >
-          <Sparkles size={13} color="#ea580c" /> {t("receipt.step4Label")}
+          <Sparkles size={13} color="var(--accent-orange)" /> {t("receipt.step4Label")}
         </span>
-        <span style={{ fontSize: "13px", fontWeight: 900, color: "#ea580c" }}>
+        <span style={{ fontSize: "13px", fontWeight: 900, color: "var(--accent-orange)" }}>
           {t("receipt.step4Val", { daily: dailyCost.toLocaleString() })}
         </span>
       </div>
 
       <div style={{ marginTop: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <small style={{ fontSize: "9px", color: "#a8a29e" }}>
+        <small style={{ fontSize: "9px", color: "var(--muted-foreground)" }}>
           {t("legal.cardDiscountNotice")}
         </small>
         <button
@@ -154,7 +154,7 @@ export function EstimateReceiptWidget({
             alignItems: "center",
             gap: "4px",
             fontSize: "11px",
-            color: "#a25530",
+            color: "var(--primary)",
             background: "none",
             border: "none",
             cursor: "pointer",

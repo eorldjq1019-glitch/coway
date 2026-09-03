@@ -29,19 +29,19 @@ export function DiscountBenefitBanner({
   const cardDiscountAmount = isCardActive ? Number(cardCfg.discountAmount ?? 15000) : 0;
 
   return (
-    <div style={{ background: "#fcf8f2", border: "1px solid #ebdccb", borderRadius: "6px", padding: "8px 12px", margin: "6px 0", fontSize: "11px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, color: "#8a644c", marginBottom: "4px" }}>
+    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", padding: "8px 12px", margin: "6px 0", fontSize: "11px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, color: "var(--primary)", marginBottom: "4px" }}>
         <Sparkles size={13} /> {t("benefit.title")}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
         {isBundleActive && (
-          <div style={{ display: "flex", justifyContent: "space-between", color: "#4a3628" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--foreground)" }}>
             <span><Gift size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} /> {t("benefit.bundleDiscount", { count: selectedProductCount, rate: bundleCfg.discountRate })}</span>
             <b>{t("showroom.cart.packageMonthlySavedAmount", { amount: bundleDiscountAmount.toLocaleString("ko-KR") })}</b>
           </div>
         )}
         {isCardActive && (
-          <div style={{ display: "flex", justifyContent: "space-between", color: "#4a3628" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--foreground)" }}>
             <span><CreditCard size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} /> {t("benefit.cardDiscount", { cardName: cardCfg.cardName ?? t("benefit.defaultCardName") })}</span>
             <b>{t("showroom.cart.packageMonthlySavedAmount", { amount: cardDiscountAmount.toLocaleString("ko-KR") })}</b>
           </div>

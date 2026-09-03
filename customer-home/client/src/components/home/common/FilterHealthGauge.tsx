@@ -29,7 +29,7 @@ export function FilterHealthGauge({
   const isAutoDelivery = percent <= 5;
 
   const colorClass = isDanger ? "text-amber-400" : "text-cyan-400";
-  const strokeColor = isDanger ? "#f59e0b" : "#06b6d4";
+  const strokeColor = isDanger ? "var(--destructive)" : "var(--primary)";
 
   return (
     <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-100 flex items-center justify-between gap-3">

@@ -38,7 +38,7 @@ export function SceneImage({
           style={{
             position: "absolute",
             inset: 0,
-            backgroundColor: "#cbd5e1",
+            backgroundColor: "var(--muted)",
             zIndex: 1,
           }}
         />

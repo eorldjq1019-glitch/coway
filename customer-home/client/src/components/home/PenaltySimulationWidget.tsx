@@ -19,8 +19,8 @@ export function PenaltySimulationWidget({
   return (
     <div
       style={{
-        background: "#ffffff",
-        border: "1px solid #e5e7eb",
+        background: "var(--card)",
+        border: "1px solid var(--border)",
         borderRadius: "10px",
         padding: "12px 14px",
         marginBottom: "12px",
@@ -38,15 +38,15 @@ export function PenaltySimulationWidget({
           style={{
             fontSize: "12px",
             fontWeight: 700,
-            color: "#374151",
+            color: "var(--foreground)",
             display: "flex",
             alignItems: "center",
             gap: "5px",
           }}
         >
-          <ShieldAlert size={14} color="#f59e0b" /> {t("dialog.penalty.simulatorTitle")}
+          <ShieldAlert size={14} color="var(--accent-orange)" /> {t("dialog.penalty.simulatorTitle")}
         </span>
-        <span style={{ fontSize: "10px", color: "#6b7280" }}>{t("dialog.penalty.termBasis", { term: termMonths })}</span>
+        <span style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>{t("dialog.penalty.termBasis", { term: termMonths })}</span>
       </div>
 
       <div style={{ marginBottom: "10px" }}>
@@ -55,15 +55,15 @@ export function PenaltySimulationWidget({
             display: "flex",
             justifyContent: "space-between",
             fontSize: "11px",
-            color: "#4b5563",
+            color: "var(--muted-foreground)",
             marginBottom: "4px",
           }}
         >
           <span>{t("dialog.penalty.usedMonths", { used: usedMonths, term: termMonths })}</span>
-          <span style={{ color: usedMonths >= termMonths ? "#059669" : "#dc2626", fontWeight: 700 }}>
+          <span style={{ color: usedMonths >= termMonths ? "var(--primary)" : "var(--destructive)", fontWeight: 700 }}>
             {usedMonths >= termMonths
-              ? t("dialog.penalty.zeroPenalty")
-              : t("dialog.penalty.estimatedPenalty", { penalty: estimatedPenalty.toLocaleString() })}
+               ? t("dialog.penalty.zeroPenalty")
+               : t("dialog.penalty.estimatedPenalty", { penalty: estimatedPenalty.toLocaleString() })}
           </span>
         </div>
 
@@ -75,11 +75,11 @@ export function PenaltySimulationWidget({
           onChange={(e) => setUsedMonths(Number(e.target.value))}
           style={{
             width: "100%",
-            accentColor: "#a25530",
+            accentColor: "var(--primary)",
             cursor: "pointer",
           }}
         />
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "#9ca3af" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "var(--muted-foreground)" }}>
           <span>{t("dialog.penalty.month1")}</span>
           <span>{t("dialog.penalty.monthHalf", { month: Math.floor(termMonths / 2) })}</span>
           <span>{t("dialog.penalty.monthMaturity", { term: termMonths })}</span>
@@ -88,21 +88,21 @@ export function PenaltySimulationWidget({
 
       <div
         style={{
-          background: usedMonths >= termMonths ? "#ecfdf5" : "#fffbeb",
-          border: `1px solid ${usedMonths >= termMonths ? "#a7f3d0" : "#fef3c7"}`,
+          background: "var(--muted)",
+          border: "1px solid var(--border)",
           borderRadius: "6px",
           padding: "6px 8px",
           display: "flex",
           alignItems: "center",
           gap: "6px",
           fontSize: "10px",
-          color: usedMonths >= termMonths ? "#065f46" : "#92400e",
+          color: "var(--foreground)",
         }}
       >
         {usedMonths >= termMonths ? (
-          <ShieldCheck size={14} color="#059669" />
+          <ShieldCheck size={14} color="var(--primary)" />
         ) : (
-          <Info size={14} color="#d97706" />
+          <Info size={14} color="var(--accent-orange)" />
         )}
         <span>
           {usedMonths >= termMonths

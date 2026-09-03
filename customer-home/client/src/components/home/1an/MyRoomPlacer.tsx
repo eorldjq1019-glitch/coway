@@ -91,10 +91,12 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
         const pImg = new Image();
         pImg.onload = () => {
           ctx.drawImage(pImg, item.x, item.y, item.width, item.height);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+          ctx.globalAlpha = 0.6;
+          ctx.fillStyle = "black";
           ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+          ctx.globalAlpha = 1.0;
           ctx.font = "bold 14px sans-serif";
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = "white";
           const watermark = referenceOnly
             ? "코웨이 홈투어 · 참고용(비율 미확인)"
             : "코웨이 홈투어 · 실제 비율";

@@ -3,10 +3,16 @@
  */
 
 export const FORBIDDEN_COPY_PATTERNS = [
+  /(?<![0-9])0%/g,
   /전액\s*면제/g,
-  /스트레스\s*0%/g,
+  /캐시백/g,
+  /100%/g,
+  /완벽/g,
+  /무조건/g,
   /최저가\s*보장/g,
-  /100%\s*여유/g,
+  /하트서비스/g,
+  /고온·파동/g,
+  /스트레스\s*0/g,
 ];
 
 export interface CopyViolation {

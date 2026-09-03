@@ -23,8 +23,8 @@ export function CareModeSelectionWidget({
   return (
     <div
       style={{
-        background: "#ffffff",
-        border: "1.5px solid #e7dfd5",
+        background: "var(--card)",
+        border: "1.5px solid var(--border)",
         borderRadius: "12px",
         padding: "14px 16px",
         marginTop: "12px",
@@ -43,19 +43,19 @@ export function CareModeSelectionWidget({
           style={{
             fontSize: "13px",
             fontWeight: 800,
-            color: "#4a3b32",
+            color: "var(--foreground)",
             display: "flex",
             alignItems: "center",
             gap: "5px",
           }}
         >
-          <Sparkles size={15} color="#a25530" /> {t("careMode.title")}
+          <Sparkles size={15} color="var(--primary)" /> {t("careMode.title")}
         </span>
         <span
           style={{
             fontSize: "10px",
-            color: "#a25530",
-            background: "#fef3c7",
+            color: "var(--primary)",
+            background: "var(--muted)",
             padding: "2px 8px",
             borderRadius: "12px",
             fontWeight: 700,
@@ -71,8 +71,8 @@ export function CareModeSelectionWidget({
           type="button"
           onClick={() => onSelectCareMode("self")}
           style={{
-            border: careMode === "self" ? "2px solid #a25530" : "1px solid #e5e7eb",
-            background: careMode === "self" ? "#fdfbf9" : "#ffffff",
+            border: careMode === "self" ? "2px solid var(--primary)" : "1px solid var(--border)",
+            background: careMode === "self" ? "var(--muted)" : "var(--card)",
             borderRadius: "10px",
             padding: "12px 10px",
             textAlign: "left",
@@ -81,26 +81,26 @@ export function CareModeSelectionWidget({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-            <PackageCheck size={16} color={careMode === "self" ? "#a25530" : "#6b7280"} />
-            <strong style={{ fontSize: "12px", color: careMode === "self" ? "#a25530" : "#1f2937" }}>
+            <PackageCheck size={16} color={careMode === "self" ? "var(--primary)" : "var(--muted-foreground)"} />
+            <strong style={{ fontSize: "12px", color: careMode === "self" ? "var(--primary)" : "var(--foreground)" }}>
               {t("careMode.selfTitle")}
             </strong>
           </div>
-          <p style={{ fontSize: "10px", color: "#059669", fontWeight: 700, margin: "0 0 2px" }}>
+          <p style={{ fontSize: "10px", color: "var(--primary)", fontWeight: 700, margin: "0 0 2px" }}>
             {t("careMode.selfDiscount")}
           </p>
-          <p style={{ fontSize: "9px", color: "#6b7280", margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: "9px", color: "var(--muted-foreground)", margin: 0, lineHeight: 1.4 }}>
             {t("careMode.selfDesc")}
           </p>
         </button>
 
-        {/* 전문가 하트서비스 방문형 */}
+        {/* 전문가 방문형 */}
         <button
           type="button"
           onClick={() => onSelectCareMode("visit")}
           style={{
-            border: careMode === "visit" ? "2px solid #a25530" : "1px solid #e5e7eb",
-            background: careMode === "visit" ? "#fdfbf9" : "#ffffff",
+            border: careMode === "visit" ? "2px solid var(--primary)" : "1px solid var(--border)",
+            background: careMode === "visit" ? "var(--muted)" : "var(--card)",
             borderRadius: "10px",
             padding: "12px 10px",
             textAlign: "left",
@@ -109,15 +109,15 @@ export function CareModeSelectionWidget({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-            <ShieldCheck size={16} color={careMode === "visit" ? "#a25530" : "#6b7280"} />
-            <strong style={{ fontSize: "12px", color: careMode === "visit" ? "#a25530" : "#1f2937" }}>
+            <ShieldCheck size={16} color={careMode === "visit" ? "var(--primary)" : "var(--muted-foreground)"} />
+            <strong style={{ fontSize: "12px", color: careMode === "visit" ? "var(--primary)" : "var(--foreground)" }}>
               {t("careMode.visitTitle")}
             </strong>
           </div>
-          <p style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700, margin: "0 0 2px" }}>
+          <p style={{ fontSize: "10px", color: "var(--primary)", fontWeight: 700, margin: "0 0 2px" }}>
             {t("careMode.visitPeriod")}
           </p>
-          <p style={{ fontSize: "9px", color: "#6b7280", margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: "9px", color: "var(--muted-foreground)", margin: 0, lineHeight: 1.4 }}>
             {t("careMode.visitDesc")}
           </p>
         </button>

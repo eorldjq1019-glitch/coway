@@ -68,7 +68,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
             onClick={() => setHasPet(!hasPet)}
             aria-pressed={hasPet}
           >
-            <PawPrint size={16} color={hasPet ? "var(--accent-orange, #ea580c)" : "var(--muted-foreground, #9ca3af)"} />
+            <PawPrint size={16} color={hasPet ? "var(--accent-orange)" : "var(--muted-foreground)"} />
             {hasPet ? t("showroom.housing.petApplied") : t("showroom.housing.petAsk")}
           </button>
         </div>

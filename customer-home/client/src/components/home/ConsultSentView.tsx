@@ -75,20 +75,20 @@ export function ConsultSentView({
       </div>
 
       {portalToken && (
-        <div style={{ marginTop: "10px", padding: "12px", background: "#f8f2e9", border: "1px solid #dfd2c2", textAlign: "left" }}>
-          <small style={{ display: "block", color: "#8a644c", fontSize: "9px", fontWeight: 600, marginBottom: "5px" }}>
+        <div style={{ marginTop: "10px", padding: "12px", background: "var(--muted)", border: "1px solid var(--border)", textAlign: "left" }}>
+          <small style={{ display: "block", color: "var(--foreground)", fontSize: "9px", fontWeight: 600, marginBottom: "5px" }}>
             {t("dialog.sent.portalLinkNotice")}
           </small>
           <div style={{ display: "flex", gap: "6px" }}>
             <input
               readOnly
               value={`${window.location.origin}/my-consultation/${portalToken}`}
-              style={{ flex: 1, padding: "5px 8px", fontSize: "10px", background: "#fff", border: "1px solid #d8c6b4" }}
+              style={{ flex: 1, padding: "5px 8px", fontSize: "10px", background: "var(--card)", color: "var(--foreground)", border: "1px solid var(--border)" }}
             />
             <button
               type="button"
               onClick={onCopyPortalLink}
-              style={{ padding: "5px 10px", fontSize: "10px", background: "#8a644c", color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+              style={{ padding: "5px 10px", fontSize: "10px", background: "var(--primary)", color: "var(--primary-foreground)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
             >
               {copiedPortalLink ? <Check size={12} /> : <Copy size={12} />}
               {copiedPortalLink ? t("dialog.sent.copied") : t("dialog.sent.copy")}
