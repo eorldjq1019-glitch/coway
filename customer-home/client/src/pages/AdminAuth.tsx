@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
+import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {
@@ -99,30 +100,13 @@ function RoleGate({
 
   const role = meQuery.data?.role ?? "pending";
 
-  if (role === "pending") {
+  if (role === "pending" || role === "rejected") {
     return (
-      <main className="admin-auth-page">
-        <section className="admin-auth-card">
-          <div className="admin-auth-kicker"><ShieldCheck size={16} /> PENDING APPROVAL</div>
-          <h1>{t("admin.auth.pending.title")}</h1>
-          <p>{t("admin.auth.pending.desc")}</p>
-          <p style={{ fontSize: "11px", color: "#8a644c", margin: "10px 0 20px" }}>{meQuery.data?.email ?? user.email}</p>
-          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>{t("admin.auth.pending.logout")}</Button>
-        </section>
-      </main>
-    );
-  }
-
-  if (role === "rejected") {
-    return (
-      <main className="admin-auth-page">
-        <section className="admin-auth-card">
-          <div className="admin-auth-kicker"><LockKeyhole size={16} /> ACCESS REJECTED</div>
-          <h1>{t("admin.auth.pending.rejected_title")}</h1>
-          <p>{t("admin.auth.pending.rejected_desc")}</p>
-          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>{t("admin.auth.pending.logout")}</Button>
-        </section>
-      </main>
+      <PendingApprovalNotice
+        role={role}
+        email={meQuery.data?.email ?? user.email}
+        onLogout={() => signOut(firebaseAuth)}
+      />
     );
   }
 

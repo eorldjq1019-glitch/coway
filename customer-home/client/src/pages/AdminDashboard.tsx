@@ -7,7 +7,7 @@ import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFee
 import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
-import { AdminHappyCallQueueWidget } from "@/components/admin/AdminHappyCallQueueWidget";
+import { AdminHappyCallQueueWidget } from "@/demo/AdminHappyCallQueueWidget";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
 import { NewLeadToast } from "@/components/admin/NewLeadToast";
@@ -116,8 +116,8 @@ function DashboardContent() {
           onNavigatePartners={navigatePartners}
         />
 
-        {/* 2. 설치 D+3일 선제 안심 해피콜 큐 (14일 철회 방어) */}
-        <AdminHappyCallQueueWidget />
+        {/* 2. 설치 D+3일 선제 안심 해피콜 큐 (14일 철회 방어) - 개발자 데모 전용 */}
+        {userRole === "developer" && <AdminHappyCallQueueWidget />}
 
         {/* 3. 지점 상담원 실시간 관제 레이더 */}
         <AdminAgentRadarBoard />

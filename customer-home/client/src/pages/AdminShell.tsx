@@ -9,6 +9,7 @@ import { AdminBranchSelector } from "@/components/admin/AdminBranchSelector";
 import { AgentStatusBar } from "@/components/admin/AgentStatusBar";
 import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import { NotificationBell } from "@/components/admin/NotificationBell";
+import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import "./AdminShell.css";
 
 export default function AdminShell({
@@ -92,6 +93,11 @@ export default function AdminShell({
             <span className="admin-environment">
               <span /> PRODUCTION
             </span>
+            {userRole === "developer" && (
+              <span style={{ fontSize: "10px", background: "#3b82f6", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="developer"'>
+                DEMO
+              </span>
+            )}
             <NotificationBell />
             <button
               aria-label={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}
@@ -104,6 +110,9 @@ export default function AdminShell({
         </header>
 
         <main className="admin-shell-content">
+          {meQuery.data && !(meQuery.data as any).onboardingDone && userRole === "agent" && (
+            <OnboardingChecklist />
+          )}
           <div className="admin-breadcrumb">
             <span>{eyebrow}</span>
             <b>/</b>

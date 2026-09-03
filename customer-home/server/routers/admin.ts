@@ -159,4 +159,37 @@ export const adminRouter = router({
       const sessionVersion = await bumpSessionVersion(input.userId);
       return { sessionVersion };
     }),
+  resendApproval: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
+    const user = ctx.user;
+    if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+    const { firestore } = await import("../_core/firestore.js");
+    const { createNotification } = await import("../db/notifications.js");
+    const docRef = firestore.collection("users").doc(user.openId);
+    const snap = await docRef.get();
+    const lastRequest = snap.data()?.lastApprovalRequestAt;
+    const now = Date.now();
+    if (lastRequest) {
+      const lastMs = lastRequest.toMillis ? lastRequest.toMillis() : new Date(lastRequest).getTime();
+      if (now - lastMs < 10 * 60 * 1000) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "재승인 요청은 10분에 1회만 가능합니다." });
+      }
+    }
+    const { Timestamp } = await import("firebase-admin/firestore");
+    await docRef.update({ lastApprovalRequestAt: Timestamp.fromMillis(now) });
+    await createNotification({
+      type: "system",
+      title: "승인 재요청",
+      message: `${user.name || user.email}님이 계정 승인을 재요청했습니다.`,
+      targetRoles: ["president", "developer", "super_admin"],
+      branchId: user.branchId ?? null,
+    });
+    return { success: true };
+  }),
+  setOnboardingDone: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
+    const user = ctx.user;
+    if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+    const { firestore } = await import("../_core/firestore.js");
+    await firestore.collection("users").doc(user.openId).update({ onboardingDone: true });
+    return { success: true };
+  }),
 });

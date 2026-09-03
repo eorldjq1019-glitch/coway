@@ -41,7 +41,7 @@ const NAV_GROUPS: NavGroup[] = [
     minRole: "agent",
     items: [
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
-      { href: "/admin/callcenter", label: "AI 콜센터 & CTI", icon: MessageSquare, minRole: "agent", live: true },
+      { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "developer" },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
       { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },
     ],

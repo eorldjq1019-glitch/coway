@@ -61,7 +61,7 @@ function Router() {
         <Route path={"/admin/approvals"} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
         <Route path={"/admin/operations"} component={() => <AdminProtected minRole="manager"><AdminOperationsMonitor /></AdminProtected>} />
         <Route path={"/admin/customers"} component={() => <AdminProtected minRole="agent"><AdminCustomers /></AdminProtected>} />
-        <Route path={"/admin/callcenter"} component={() => <AdminProtected minRole="agent"><AdminCallCenter /></AdminProtected>} />
+        <Route path={"/admin/callcenter"} component={() => <AdminProtected minRole="developer"><AdminCallCenter /></AdminProtected>} />
         <Route path={"/admin/mbo"} component={() => <AdminProtected minRole="agent"><AdminPlannerMbo /></AdminProtected>} />
         <Route path={"/admin/inventory"} component={() => <AdminProtected minRole="manager"><AdminInventoryScm /></AdminProtected>} />
         <Route path={"/admin/growth"} component={() => <AdminProtected minRole="manager"><AdminGrowthStudio /></AdminProtected>} />
