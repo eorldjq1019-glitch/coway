@@ -6,20 +6,12 @@
       "lines": 335
     },
     {
-      "path": "client/src/components/DashboardLayout.tsx",
-      "lines": 262
-    },
-    {
       "path": "client/src/components/home/1an/MobileProductModelSheet.tsx",
       "lines": 153
     },
     {
       "path": "client/src/components/home/ConsultDialog.tsx",
       "lines": 182
-    },
-    {
-      "path": "client/src/components/home/HomeTourStage.tsx",
-      "lines": 204
     },
     {
       "path": "client/src/components/ui/calendar.tsx",
@@ -60,26 +52,6 @@
     {
       "path": "server/_core/heartbeat.ts",
       "lines": 213
-    },
-    {
-      "path": "server/_core/llm.ts",
-      "lines": 454
-    },
-    {
-      "path": "server/_core/map.ts",
-      "lines": 319
-    },
-    {
-      "path": "server/_core/voiceTranscription.ts",
-      "lines": 284
-    },
-    {
-      "path": "server/db/admin.ts",
-      "lines": 371
-    },
-    {
-      "path": "server/db/business.ts",
-      "lines": 491
     },
     {
       "path": "server/db/catalog.ts",

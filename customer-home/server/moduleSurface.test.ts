@@ -40,4 +40,75 @@ describe("M32: db.ts 모듈 서피스 무결성 검증 (moduleSurface.test.ts)",
     expect(typeof db.validateReferralCode).toBe("function");
     expect(typeof db.recordReferralUsage).toBe("function");
   });
+
+  it("4. business.ts 런타임 export 키 전수 일치 확인 (M33e 분리 전/후 무결성)", async () => {
+    const bMod = await import("./db/business.js");
+    const actualKeys = Object.keys(bMod).sort();
+    const expectedKeys = [
+      "createBusinessAccount",
+      "createContractHandoff",
+      "createConversionExperiment",
+      "createIntegrationSyncJob",
+      "createOperationalIncident",
+      "createOrganizationUnit",
+      "createProductCompatibilityRule",
+      "createPromotionRule",
+      "createRecoveryDrill",
+      "createSharedRentalPlan",
+      "getActiveSharedRentalPlan",
+      "isSharePlanExpired",
+      "listBusinessAccounts",
+      "listContractHandoffs",
+      "listConversionExperiments",
+      "listIntegrationSyncJobs",
+      "listOperationalIncidents",
+      "listOrganizationUnits",
+      "listProductCompatibilityRules",
+      "listPromotionRules",
+      "listRecoveryDrills",
+      "updateContractHandoff",
+      "updateConversionExperiment",
+      "updateIntegrationSyncJob",
+      "updateOperationalIncident",
+      "updateProductCompatibilityRule",
+      "updatePromotionRule",
+      "updateRecoveryDrill",
+    ].sort();
+    expect(actualKeys).toEqual(expectedKeys);
+  });
+
+  it("5. admin.ts 런타임 export 키 전수 일치 확인 (M33e 분리 전/후 무결성)", async () => {
+    const aMod = await import("./db/admin.js");
+    const actualKeys = Object.keys(aMod).sort();
+    const expectedKeys = [
+      "addScheduledPublicationRun",
+      "bumpSessionVersion",
+      "createAuditLog",
+      "createOperationNote",
+      "createOperatorNotification",
+      "createPublicationVersion",
+      "createScheduledPublication",
+      "getScheduledPublicationByTaskUid",
+      "getSystemConfig",
+      "getUserByOpenId",
+      "listAllSystemConfigs",
+      "listAssignees",
+      "listAuditLogs",
+      "listOperationNotes",
+      "listOperatorNotifications",
+      "listPublicSystemConfigs",
+      "listPublicationVersions",
+      "listScheduledPublicationRuns",
+      "listScheduledPublications",
+      "listUsers",
+      "markOperatorNotificationRead",
+      "setSystemConfig",
+      "updatePublicationVersionStatus",
+      "updateScheduledPublicationRun",
+      "updateScheduledPublicationStatus",
+      "updateUserRole",
+      "upsertUser",
+    ].sort();
+    expect(actualKeys).toEqual(expectedKeys);
+  });
 });
