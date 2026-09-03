@@ -11,6 +11,32 @@ import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
 import { generateIcsFeed } from "../db/appointments.js";
 
+interface HelmetCspOptions {
+  contentSecurityPolicy?: {
+    reportOnly?: boolean;
+    directives?: Record<string, string[]>;
+  };
+}
+
+export function helmet(options?: HelmetCspOptions) {
+  return (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (options?.contentSecurityPolicy) {
+      const { reportOnly, directives } = options.contentSecurityPolicy;
+      const headerName = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+      if (directives) {
+        const policy = Object.entries(directives)
+          .map(([key, vals]) => `${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)} ${vals.join(" ")}`)
+          .join("; ");
+        res.setHeader(headerName, policy);
+      }
+    }
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("X-XSS-Protection", "1; mode=block");
+    next();
+  };
+}
+
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
 }): { app: Express; configError: string | null } {
@@ -27,9 +53,33 @@ export function createApp(opts?: {
   // Trust proxy for proper req.ip resolution behind reverse proxy / load balancer
   app.set("trust proxy", 1);
 
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Content-Security-Policy (Report-Only) and security headers
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        reportOnly: true,
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", "data:", "https:"],
+          connectSrc: ["'self'", "https:"],
+        },
+      },
+    })
+  );
+
+  // Configure body parser with strict 1mb limit
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+  // 413 Payload Too Large handler
+  app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err?.status === 413 || err?.type === "entity.too.large") {
+      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "요청 본문 크기가 1MB 한도를 초과했습니다." });
+    }
+    next(err);
+  });
 
   // x-request-id middleware
   app.use((req, res, next) => {

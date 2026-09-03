@@ -10,6 +10,7 @@ import {
   getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode,
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -65,9 +66,15 @@ export const consultationsRouter = router({
         status: z.enum(["new", "remote-request"]).default("new"),
         marketingConsent: z.boolean().default(false),
         consent: z.literal(true),
+        website: z.string().optional(), // 봇 차단용 허니팟 필드
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // 봇 차단용 허니팟 (입력 시 조용히 200 반환, 저장 안 함)
+      if (input.website && input.website.trim().length > 0) {
+        return { id: "consultation-ok", portalToken: "ok", portalExpiresAt: new Date(Date.now() + 3600000) };
+      }
+
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
 
@@ -99,6 +106,12 @@ export const consultationsRouter = router({
       const dup = await checkDuplicateLead(input.phone, now);
       if (dup.isDuplicate && dup.docId) {
         return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt };
+      }
+
+      // 2차 전화번호 기반 속도 제한 (10분 내 신규 재신청 방어, Redis 없이도 동작)
+      const guardResult = await rateGuard.checkPhoneRateGuard(input.phone, now.getTime());
+      if (!guardResult.allowed) {
+        throw new Error("너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요.");
       }
 
       // 2. 신규 상담 생성
@@ -154,40 +167,16 @@ export const consultationsRouter = router({
 
       if (input.referralCode) {
         try {
-          const validation = await validateReferralCode(input.referralCode);
-          if (validation?.valid) {
-            await recordReferralUsage({
-              referralCode: input.referralCode,
-              consultationId: id,
-              customerName: input.name,
-              monthlyTotal: input.planJson.monthlyTotal,
-              productIds: input.planJson.productIds,
-            });
-          }
-        } catch (e) {
-          await handleFailure("referral", id, e);
-        }
+          const v = await validateReferralCode(input.referralCode);
+          if (v?.valid) await recordReferralUsage({ referralCode: input.referralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson.monthlyTotal, productIds: input.planJson.productIds });
+        } catch (e) { await handleFailure("referral", id, e); }
       }
 
-      // Supabase CRM Dual Sync
       if (isSupabaseConfigured()) {
         try {
           const sb = getSupabaseClient();
-          await sb.from("consultation_leads").insert({
-            id: String(id),
-            name: input.name,
-            phone: input.phone,
-            email: input.email ?? null,
-            preferred_at: preferredAt.toISOString(),
-            monthly_total: input.planJson.monthlyTotal,
-            term: input.planJson.term ?? "5년",
-            product_count: input.planJson.productIds.length,
-            channel: input.preferredChannel,
-            created_at: now.toISOString(),
-          });
-        } catch (e) {
-          await handleFailure("supabaseSync", id, e);
-        }
+          await sb.from("consultation_leads").insert({ id: String(id), name: input.name, phone: input.phone, email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson.monthlyTotal, term: input.planJson.term ?? "5년", product_count: input.planJson.productIds.length, channel: input.preferredChannel, created_at: now.toISOString() });
+        } catch (e) { await handleFailure("supabaseSync", id, e); }
       }
 
       return { id, portalToken, portalExpiresAt };

@@ -83,6 +83,12 @@ export const SystemStatusWidget: React.FC = () => {
                 {data?.health?.hasRedis ? "Distributed" : "In-Memory"}
               </span>
             </div>
+            <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[10px]">
+              <span className="text-slate-400">보안 가드 (CSP / 본문):</span>
+              <span className="font-mono text-cyan-300">
+                csp: report-only · limit: 1mb · {data?.health?.hasRedis ? "redis" : "memory"}
+              </span>
+            </div>
           </div>
         </div>
       </div>

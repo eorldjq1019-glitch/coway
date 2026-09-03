@@ -152,21 +152,16 @@ export function ConsultDialog({
                 onSelectSelfQuote={() => setSelfQuoteOpen(true)}
               />
             </div>
+            {/* 봇 차단용 허니팟 (화면에 보이지 않음) */}
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
 
             <ConsultDialogFields
-              customerName={customerName}
-              onCustomerNameChange={onCustomerNameChange}
-              customerPhone={customerPhone}
-              onCustomerPhoneChange={onCustomerPhoneChange}
-              referralCode={referralCode}
-              onReferralCodeChange={onReferralCodeChange}
-              consentAgreed={consentAgreed}
-              onConsentAgreedChange={onConsentAgreedChange}
-              marketingConsent={marketingConsent}
-              onMarketingConsentChange={onMarketingConsentChange}
-              isSubmitting={isSubmitting}
-              fieldErrors={fieldErrors}
-              onSubmitConsultation={onSubmitConsultation}
+              customerName={customerName} onCustomerNameChange={onCustomerNameChange}
+              customerPhone={customerPhone} onCustomerPhoneChange={onCustomerPhoneChange}
+              referralCode={referralCode} onReferralCodeChange={onReferralCodeChange}
+              consentAgreed={consentAgreed} onConsentAgreedChange={onConsentAgreedChange}
+              marketingConsent={marketingConsent} onMarketingConsentChange={onMarketingConsentChange}
+              isSubmitting={isSubmitting} fieldErrors={fieldErrors} onSubmitConsultation={onSubmitConsultation}
             />
           </>
         )}

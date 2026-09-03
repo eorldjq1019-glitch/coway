@@ -58,6 +58,9 @@ export function buildHealthHandler(
         r2: isR2Configured ? "configured" : "missing",
         redis: isRedisConfigured ? "configured" : "missing",
         sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",
+        csp: "report-only",
+        rateLimitBackend: isRedisConfigured ? "redis" : "memory",
+        bodyLimit: "1mb",
       },
     });
   };
