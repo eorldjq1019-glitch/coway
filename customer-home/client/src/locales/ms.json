@@ -1119,5 +1119,12 @@
   "hqStatus.step5Title": "Pemasangan Selesai",
   "hqStatus.step5Desc": "Produk dipasang, tandatangan di lokasi selesai, dan sewaan bermula.",
   "hqStatus.step5Action": "Perkhidmatan Penjagaan Kitaran Hayat Coway telah bermula.",
-  "hqStatus.honestNotice": "Notis Rasmi Kontrak & Pemasangan Coway: Laman web ini adalah kaunter rundingan dan pendaftaran rasmi Coway Partners. Pemeteraian kontrak akhir, semakan kelayakan kredit, e-tandatangan mudah alih, dan pemasangan produk dijalankan secara langsung oleh Ibu Pejabat Coway dan jurutera rasmi. (Pembatalan kontrak tersedia dalam 14 hari selepas pemasangan; caj statutori seperti kos bahan habis pakai mungkin dikenakan)"
+  "hqStatus.honestNotice": "Notis Rasmi Kontrak & Pemasangan Coway: Laman web ini adalah kaunter rundingan dan pendaftaran rasmi Coway Partners. Pemeteraian kontrak akhir, semakan kelayakan kredit, e-tandatangan mudah alih, dan pemasangan produk dijalankan secara langsung oleh Ibu Pejabat Coway dan jurutera rasmi. (Pembatalan kontrak tersedia dalam 14 hari selepas pemasangan; caj statutori seperti kos bahan habis pakai mungkin dikenakan)",
+  "catalog.empty.title": "Kategori ini sedang disediakan",
+  "catalog.empty.desc": "Sila hubungi kami untuk rundingan dan kami akan mengesyorkan produk yang sesuai.",
+  "catalog.empty.consultBtn": "Mohon Rundingan",
+  "catalog.empty.noCallBtn": "Pertanyaan Tanpa Panggilan",
+  "catalog.empty.retry": "Cuba Lagi",
+  "catalog.empty.loading": "Memuatkan katalog produk...",
+  "catalog.empty.error": "Gagal memuatkan senarai produk."
 }

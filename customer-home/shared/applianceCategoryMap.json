@@ -1,0 +1,32 @@
+{
+  "applianceToCategories": {
+    "purifier": ["purifier", "정수기"],
+    "air": ["air", "공기청정기"],
+    "bidet": ["bidet", "비데"],
+    "softener": ["softener", "연수기"],
+    "mattress": ["mattress", "매트리스"],
+    "style": ["style", "의류관리기", "의류청정"],
+    "induction": ["induction", "전기레인지", "인덕션"],
+    "massage": ["massage", "안마의자"]
+  },
+  "categoryToAppliance": {
+    "purifier": "purifier",
+    "정수기": "purifier",
+    "air": "air",
+    "공기청정기": "air",
+    "bidet": "bidet",
+    "비데": "bidet",
+    "softener": "softener",
+    "연수기": "softener",
+    "mattress": "mattress",
+    "매트리스": "mattress",
+    "style": "style",
+    "의류관리기": "style",
+    "의류청정": "style",
+    "induction": "induction",
+    "전기레인지": "induction",
+    "인덕션": "induction",
+    "massage": "massage",
+    "안마의자": "massage"
+  }
+}

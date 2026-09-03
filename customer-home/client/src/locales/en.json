@@ -1119,5 +1119,12 @@
   "hqStatus.step5Title": "Visit Installation Completed",
   "hqStatus.step5Desc": "Product installed, on-site signature completed, and rental commenced.",
   "hqStatus.step5Action": "Coway Lifecycle Care service has started.",
-  "hqStatus.honestNotice": "Official Coway Contract & Installation Notice: This site is an official Coway Partners consultation and intake desk. Final contract signing, credit eligibility check, mobile e-signature, and product installation are performed directly by Coway HQ and official engineers. (Contract cancellation available within 14 days after installation; statutory consumable fees may apply)"
+  "hqStatus.honestNotice": "Official Coway Contract & Installation Notice: This site is an official Coway Partners consultation and intake desk. Final contract signing, credit eligibility check, mobile e-signature, and product installation are performed directly by Coway HQ and official engineers. (Contract cancellation available within 14 days after installation; statutory consumable fees may apply)",
+  "catalog.empty.title": "This category is being prepared",
+  "catalog.empty.desc": "Please contact us for consultation and we will recommend custom products for you.",
+  "catalog.empty.consultBtn": "Request Consultation",
+  "catalog.empty.noCallBtn": "Non-Face-to-Face Inquiry",
+  "catalog.empty.retry": "Try Again",
+  "catalog.empty.loading": "Loading product catalog...",
+  "catalog.empty.error": "Failed to load product list."
 }

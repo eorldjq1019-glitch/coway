@@ -1119,5 +1119,12 @@
   "hqStatus.step5Title": "上门安装完成",
   "hqStatus.step5Desc": "产品已安装就绪，现场电子签名完成，租赁正式生效。",
   "hqStatus.step5Action": "科威生命周期安心关怀服务已正式开启。",
-  "hqStatus.honestNotice": "科威官方合同与安装须知：本网站为科威官方合作商咨询与受理窗口。最终合同签署、征信资格审核、移动电子签名及上门安装均由科威总部与官方工程师直接执行。（安装后14天内享有撤约权，但依法可能产生耗材费等法定费用）"
+  "hqStatus.honestNotice": "科威官方合同与安装须知：本网站为科威官方合作商咨询与受理窗口。最终合同签署、征信资格审核、移动电子签名及上门安装均由科威总部与官方工程师直接执行。（安装后14天内享有撤约权，但依法可能产生耗材费等法定费用）",
+  "catalog.empty.title": "该品类正在准备中",
+  "catalog.empty.desc": "欢迎咨询，我们将为您推荐定制产品。",
+  "catalog.empty.consultBtn": "申请咨询",
+  "catalog.empty.noCallBtn": "无通话非面对面咨询",
+  "catalog.empty.retry": "重试",
+  "catalog.empty.loading": "正在加载产品目录...",
+  "catalog.empty.error": "无法加载产品列表。"
 }

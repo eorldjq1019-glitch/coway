@@ -1119,5 +1119,12 @@
   "hqStatus.step5Title": "Hoàn tất lắp đặt",
   "hqStatus.step5Desc": "Sản phẩm đã được lắp đặt, ký tên trực tiếp hoàn tất, hợp đồng thuê bắt đầu.",
   "hqStatus.step5Action": "Dịch vụ chăm sóc vòng đời Coway đã chính thức bắt đầu.",
-  "hqStatus.honestNotice": "Thông báo chính thức về hợp đồng & lắp đặt Coway: Trang web này là kênh tiếp nhận và tư vấn chính thức của Đối tác Coway. Việc ký hợp đồng cuối cùng, kiểm tra điều kiện tín dụng, chữ ký điện tử và lắp đặt sản phẩm được thực hiện trực tiếp bởi Trụ sở Coway và kỹ thuật viên chính thức. (Được quyền hủy hợp đồng trong 14 ngày sau lắp đặt; có thể phát sinh chi phí linh kiện tiêu hao theo quy định)"
+  "hqStatus.honestNotice": "Thông báo chính thức về hợp đồng & lắp đặt Coway: Trang web này là kênh tiếp nhận và tư vấn chính thức của Đối tác Coway. Việc ký hợp đồng cuối cùng, kiểm tra điều kiện tín dụng, chữ ký điện tử và lắp đặt sản phẩm được thực hiện trực tiếp bởi Trụ sở Coway và kỹ thuật viên chính thức. (Được quyền hủy hợp đồng trong 14 ngày sau lắp đặt; có thể phát sinh chi phí linh kiện tiêu hao theo quy định)",
+  "catalog.empty.title": "Danh mục này đang được chuẩn bị",
+  "catalog.empty.desc": "Vui lòng liên hệ để được tư vấn và chúng tôi sẽ giới thiệu sản phẩm phù hợp với bạn.",
+  "catalog.empty.consultBtn": "Đăng ký tư vấn",
+  "catalog.empty.noCallBtn": "Tư vấn không cần gọi điện",
+  "catalog.empty.retry": "Thử lại",
+  "catalog.empty.loading": "Đang tải danh mục sản phẩm...",
+  "catalog.empty.error": "Không thể tải danh sách sản phẩm."
 }

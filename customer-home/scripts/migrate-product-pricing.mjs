@@ -6,15 +6,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const baseDir = path.resolve(__dirname, "..");
 
-// Category -> Appliance mapping table
-const categoryToAppliance = {
-  purifier: "purifier",
-  air: "air",
-  bidet: "bidet",
-  mattress: "mattress",
-  massage: "massage",
-  softener: "softener",
-};
+// Shared Category <-> Appliance mapping table from applianceCategoryMap
+const applianceCategoryMapPath = path.resolve(__dirname, "../shared/applianceCategoryMap.json");
+const applianceCategoryMap = JSON.parse(fs.readFileSync(applianceCategoryMapPath, "utf-8"));
+const categoryToAppliance = applianceCategoryMap.categoryToAppliance;
 
 // Fallback hardcoded showroom images based on realsceneTypes
 const defaultSceneImages = {

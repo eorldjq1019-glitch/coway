@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
-import { CATEGORY_MODELS, MobileProductModelSheet } from "./MobileProductModelSheet";
+import { MobileProductModelSheet } from "./MobileProductModelSheet";
+import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage } from "./realsceneTypes";
 import { useGpuDetector } from "../../../hooks/useGpuDetector";
 import { SceneImage } from "./SceneImage";
@@ -39,12 +40,11 @@ export function ShowroomRealsceneView({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const gpu = useGpuDetector();
 
-  const models = CATEGORY_MODELS[currentAppliance.id] ?? CATEGORY_MODELS.purifier ?? [];
-  const safeIdx = Math.max(0, Math.min(models.length - 1, currentModelIndex));
+  const models = useApplianceModels(currentAppliance.id, products);
+  const safeIdx = Math.max(0, Math.min(Math.max(0, models.length - 1), currentModelIndex));
   const activeModel = models[safeIdx] ?? models[0];
 
-  const curProd = products.find((p) => p.id === activeModel?.id || p.category === currentAppliance.id);
-  const primarySceneImg = resolveProductSceneImage(curProd, (curProd as any)?.selectedVariantId, housingTypeId);
+  const primarySceneImg = resolveProductSceneImage(activeModel, (activeModel as any)?.selectedVariantId, housingTypeId);
   const activeSceneImg = failedSrc === primarySceneImg ? getFallbackScene(currentAppliance.id) : primarySceneImg;
 
   const handleImgError = () => {
@@ -69,19 +69,13 @@ export function ShowroomRealsceneView({
   const handlePrevScene = () => {
     const prevIdx = (currentIndexInLineup - 1 + totalCount) % totalCount;
     const prevItem = APPLIANCE_LINEUP[prevIdx];
-    if (prevItem) {
-      onSelectAppliance(prevItem);
-      onModelIndexChange(0);
-    }
+    if (prevItem) { onSelectAppliance(prevItem); onModelIndexChange(0); }
   };
 
   const handleNextScene = () => {
     const nextIdx = (currentIndexInLineup + 1) % totalCount;
     const nextItem = APPLIANCE_LINEUP[nextIdx];
-    if (nextItem) {
-      onSelectAppliance(nextItem);
-      onModelIndexChange(0);
-    }
+    if (nextItem) { onSelectAppliance(nextItem); onModelIndexChange(0); }
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -183,11 +177,12 @@ export function ShowroomRealsceneView({
         categoryKey={currentAppliance.id}
         categoryName={t(`showroom.dock.${currentAppliance.id}`)}
         selectedModelId={activeModel?.id ?? ""}
+        products={products}
         onSelectModel={(m) => {
           const idx = models.findIndex((item) => item.id === m.id);
           if (idx !== -1) {
             onModelIndexChange(idx);
-            triggerAppliedToast(t(`showroom.model.${m.id}.name`));
+            triggerAppliedToast(m.name || t(`showroom.model.${m.id}.name`));
           }
         }}
         onAddToCart={() => matchedProduct && onToggleProduct(matchedProduct)}

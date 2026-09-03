@@ -17,6 +17,6 @@ export default defineConfig({
     env: {
       JWT_SECRET: "test-only-secret-key-for-vitest-runner-32chars",
     },
-    include: ["server/**/*.test.ts", "server/**/*.spec.ts", "client/src/**/*.test.ts"],
+    include: ["server/**/*.test.ts", "server/**/*.spec.ts", "client/src/**/*.test.ts", "client/src/**/*.test.tsx"],
   },
 });

@@ -1119,5 +1119,12 @@
   "hqStatus.step5Title": "Pemasangan Kunjungan Selesai",
   "hqStatus.step5Desc": "Produk terpasang, tanda tangan di lokasi selesai, dan sewa dimulai.",
   "hqStatus.step5Action": "Layanan Perawatan Siklus Hidup Coway telah dimulai.",
-  "hqStatus.honestNotice": "Pemberitahuan Resmi Kontrak & Pemasangan Coway: Situs web ini adalah loket konsultasi dan pendaftaran resmi Coway Partners. Penandatanganan kontrak akhir, pemeriksaan kelayakan kredit, e-signature seluler, dan pemasangan produk dilakukan langsung oleh Kantor Pusat Coway dan teknisi resmi. (Pembatalan sewa tersedia dalam 14 hari setelah pemasangan; biaya statuter untuk barang habis pakai mungkin berlaku)"
+  "hqStatus.honestNotice": "Pemberitahuan Resmi Kontrak & Pemasangan Coway: Situs web ini adalah loket konsultasi dan pendaftaran resmi Coway Partners. Penandatanganan kontrak akhir, pemeriksaan kelayakan kredit, e-signature seluler, dan pemasangan produk dilakukan langsung oleh Kantor Pusat Coway dan teknisi resmi. (Pembatalan sewa tersedia dalam 14 hari setelah pemasangan; biaya statuter untuk barang habis pakai mungkin berlaku)",
+  "catalog.empty.title": "Kategori ini sedang disiapkan",
+  "catalog.empty.desc": "Silakan hubungi kami untuk konsultasi dan kami akan merekomendasikan produk yang tepat untuk Anda.",
+  "catalog.empty.consultBtn": "Ajukan Konsultasi",
+  "catalog.empty.noCallBtn": "Pertanyaan Tanpa Panggilan Telepon",
+  "catalog.empty.retry": "Coba Lagi",
+  "catalog.empty.loading": "Memuat katalog produk...",
+  "catalog.empty.error": "Gagal memuat daftar produk."
 }
