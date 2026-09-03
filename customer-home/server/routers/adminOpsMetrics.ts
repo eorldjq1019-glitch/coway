@@ -1,0 +1,18 @@
+import { z } from "zod";
+import { agentProcedure, router } from "../_core/trpc.js";
+import { getOpsLiveMetrics } from "../db/metrics.js";
+
+export const adminOpsMetricsRouter = router({
+  getLiveMetrics: agentProcedure
+    .input(
+      z
+        .object({
+          forceRefresh: z.boolean().optional(),
+        })
+        .optional()
+    )
+    .query(async ({ input }) => {
+      const metrics = await getOpsLiveMetrics(input?.forceRefresh);
+      return metrics;
+    }),
+});

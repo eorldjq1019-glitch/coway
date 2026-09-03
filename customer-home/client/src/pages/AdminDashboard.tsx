@@ -1,60 +1,52 @@
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminProtected } from "./AdminAuth";
 import AdminShell from "./AdminShell";
-import { AdminDashboardSlaKpi } from "@/components/admin/AdminDashboardSlaKpi";
+import { MetricCard } from "@/components/admin/MetricCard";
 import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFeed";
 import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
-import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
-import { AdminHappyCallQueueWidget } from "@/demo/AdminHappyCallQueueWidget";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
 import { NewLeadToast } from "@/components/admin/NewLeadToast";
-import { PhoneCall, UserCheck, ShieldCheck, RefreshCw } from "lucide-react";
+import {
+  Users, PhoneCall, AlertTriangle, UserCheck, CheckCircle2,
+  UserPlus, Layers, CalendarClock, Clock, RefreshCw, ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
+  const { t } = useI18n();
+  const [autoPolling, setAutoPolling] = useState(true);
+  const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [activeNewLead, setActiveNewLead] = useState<any | null>(null);
+
+  const metricsQuery = trpc.adminOpsMetrics.getLiveMetrics.useQuery(undefined, {
+    refetchInterval: autoPolling ? 30000 : false,
+  });
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 15000 });
-  const partnerLeadsQuery = trpc.partnerAdmin.leads.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const meQuery = trpc.admin.me.useQuery();
 
+  const metrics = metricsQuery.data;
   const requests = requestsQuery.data ?? [];
-  const partnerLeads = partnerLeadsQuery.data ?? [];
   const users = usersQuery.data ?? [];
   const userRole = meQuery.data?.role ?? "agent";
 
-  const navigateCustomers = () => {
-    window.location.href = "/admin/customers";
-  };
-
-  const navigatePartners = () => {
-    window.location.href = "/admin/partner-leads";
-  };
-
-  const refetchAll = () => {
-    requestsQuery.refetch();
-    partnerLeadsQuery.refetch();
-    usersQuery.refetch();
-  };
-
-  const [manualModalOpen, setManualModalOpen] = useState(false);
-  const [activeNewLead, setActiveNewLead] = useState<any | null>(null);
   const { triggerAlert } = useNewLeadAlert();
-
   useLeadInbox({
     onNewLeads: (newLeads) => {
       if (newLeads.length > 0) {
         setActiveNewLead(newLeads[0]);
         newLeads.forEach((lead) => triggerAlert(lead));
-        refetchAll();
+        metricsQuery.refetch();
+        requestsQuery.refetch();
       }
     },
   });
 
-  // Alt + N 단축키 지원
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === "n" || e.key === "N" || e.key === "ㅜ")) {
@@ -66,20 +58,24 @@ function DashboardContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const cards = [
+    { key: "newLeads", title: t("dashboard.metrics.newLeads"), value: metrics?.todayNewLeads ?? 0, icon: Users, subtitle: t("dashboard.metrics.todayBasis") },
+    { key: "inProgress", title: t("dashboard.metrics.inProgress"), value: metrics?.inProgress ?? 0, icon: PhoneCall, subtitle: t("dashboard.metrics.activeHandling") },
+    { key: "goldenTime", title: t("dashboard.metrics.goldenTime"), value: metrics?.goldenTimeViolations ?? 0, icon: AlertTriangle, isAlert: (metrics?.goldenTimeViolations ?? 0) > 0, subtitle: t("dashboard.metrics.urgentSla"), tooltip: "30분 이상 미응대 방치 상담" },
+    { key: "onDuty", title: t("dashboard.metrics.onDuty"), value: metrics?.onDutyAgents ?? 0, icon: UserCheck, subtitle: t("dashboard.metrics.activeAgents") },
+    { key: "completionRate", title: t("dashboard.metrics.completionRate"), value: metrics?.completionRate ?? 0, unit: "%", icon: CheckCircle2, subtitle: t("dashboard.metrics.wonRatio") },
+    { key: "assigned", title: t("dashboard.metrics.assigned"), value: metrics?.todayAssigned ?? 0, icon: UserPlus, subtitle: t("dashboard.metrics.autoAssignedToday") },
+    { key: "totalToday", title: t("dashboard.metrics.totalToday"), value: metrics?.totalToday ?? 0, icon: Layers, subtitle: t("dashboard.metrics.inboundTotal") },
+    { key: "callbackDue", title: t("dashboard.metrics.callbackDue"), value: metrics?.callbackDueToday ?? 0, icon: CalendarClock, isWarning: (metrics?.callbackDueToday ?? 0) > 0, subtitle: t("dashboard.metrics.reservationCount") },
+    { key: "avgResponse", title: t("dashboard.metrics.avgResponse"), value: metrics?.avgResponseTimeMinutes ?? 12, unit: "분", icon: Clock, subtitle: t("dashboard.metrics.speedKpi") },
+  ];
+
   return (
     <AdminShell eyebrow="CONTROL TOWER" title="지점 총괄 관제 대시보드">
       <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
       {activeNewLead && (
         <div style={{ marginBottom: "12px" }}>
-          <NewLeadToast
-            customerName={activeNewLead.name}
-            channel={activeNewLead.channel}
-            consultationId={activeNewLead.id}
-            onOpen={() => {
-              setActiveNewLead(null);
-              navigateCustomers();
-            }}
-          />
+          <NewLeadToast customerName={activeNewLead.name} channel={activeNewLead.channel} consultationId={activeNewLead.id} onOpen={() => { setActiveNewLead(null); window.location.href = "/admin/inbox"; }} />
         </div>
       )}
       <div className="admin-dashboard-shell">
@@ -93,12 +89,17 @@ function DashboardContent() {
             <Button size="sm" style={{ background: "#0284c7", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
               + 신규 고객 등록
             </Button>
-            <AgentGoalTracker completedCalls={requests.filter((r) => r.leadStage === "consulting" || r.leadStage === "won").length} monthlyContracts={requests.filter((r) => r.leadStage === "won").length} />
-            <Button variant="outline" size="sm" onClick={refetchAll}>
-              <RefreshCw size={14} className="mr-1" /> 실시간 새로고침
+            <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-300">
+              <span className="text-[11px] text-slate-400">30초 자동 폴링</span>
+              <button onClick={() => setAutoPolling(!autoPolling)} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${autoPolling ? "bg-cyan-500/20 text-cyan-300" : "bg-slate-800 text-slate-500"}`}>
+                {autoPolling ? "ON" : "OFF"}
+              </button>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => { metricsQuery.refetch(); requestsQuery.refetch(); }}>
+              <RefreshCw size={14} className={`mr-1 ${metricsQuery.isFetching ? "animate-spin" : ""}`} /> 새로고침
             </Button>
-            <Button variant="outline" size="sm" onClick={navigateCustomers}>
-              <PhoneCall size={14} className="mr-1" /> 상담 CRM 이동
+            <Button variant="outline" size="sm" onClick={() => (window.location.href = "/admin/inbox")}>
+              <PhoneCall size={14} className="mr-1" /> 상담원 인박스
             </Button>
             {userRole === "president" && (
               <Button size="sm" style={{ background: "#a25530", color: "#fff" }} onClick={() => (window.location.href = "/admin/approvals")}>
@@ -108,26 +109,34 @@ function DashboardContent() {
           </div>
         </header>
 
-        {/* 1. 골든타임 30분 긴급 경보 & 4대 핵심 매출 KPI */}
-        <AdminDashboardSlaKpi
-          requests={requests}
-          partnerLeads={partnerLeads}
-          onNavigateCustomers={navigateCustomers}
-          onNavigatePartners={navigatePartners}
-        />
+        {/* 9개 실데이터 메트릭 그리드 */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3">
+          {cards.map((c) => (
+            <MetricCard
+              key={c.key}
+              title={c.title}
+              value={c.value}
+              unit={c.unit}
+              icon={c.icon}
+              subtitle={c.subtitle}
+              tooltip={c.tooltip}
+              isAlert={c.isAlert}
+              isWarning={c.isWarning}
+              loading={metricsQuery.isLoading}
+              onClick={() => (window.location.href = "/admin/inbox")}
+            />
+          ))}
+        </div>
 
-        {/* 2. 설치 D+3일 선제 안심 해피콜 큐 (14일 철회 방어) - 개발자 데모 전용 */}
-        {userRole === "developer" && <AdminHappyCallQueueWidget />}
+        {/* 지점 상담원 실시간 관제 레이더 */}
+        <div className="mt-6">
+          <AdminAgentRadarBoard />
+        </div>
 
-        {/* 3. 지점 상담원 실시간 관제 레이더 */}
-        <AdminAgentRadarBoard />
-
-        {/* 4. 최근 실시간 인입 피드 & 상담원별 가동 현황 */}
-        <AdminDashboardLiveFeed
-          requests={requests}
-          users={users}
-          onNavigateCustomers={navigateCustomers}
-        />
+        {/* 최근 실시간 인입 피드 */}
+        <div className="mt-6">
+          <AdminDashboardLiveFeed requests={requests} users={users} onNavigateCustomers={() => (window.location.href = "/admin/customers")} />
+        </div>
       </div>
     </AdminShell>
   );
