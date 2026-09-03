@@ -939,5 +939,18 @@
   "cardCompare.spend150": "1.5M+ Spend",
   "cardCompare.netMonthly": "Net Monthly Fee",
   "cardCompare.annualFee": "Annual Fee",
-  "cardCompare.notice": "Details regarding card application and discounts will be guided during consultation."
+  "cardCompare.notice": "Details regarding card application and discounts will be guided during consultation.",
+  "compare.title": "Model Comparison Table",
+  "compare.add": "Compare with other models",
+  "compare.remove": "Remove from compare",
+  "compare.empty": "No items to compare.",
+  "compare.maxLimit": "You can compare up to 3 products.",
+  "compare.categoryMismatch": "Only products of the same category can be compared.",
+  "compare.addToCart": "Add to Cart",
+  "specialStats.title": "Special Promotion Stats",
+  "specialStats.inflow": "Inflow Visits",
+  "specialStats.consultation": "Consultations",
+  "specialStats.contract": "Contracts",
+  "specialStats.convRate": "Conversion Rate",
+  "specialStats.export": "Download CSV"
 }

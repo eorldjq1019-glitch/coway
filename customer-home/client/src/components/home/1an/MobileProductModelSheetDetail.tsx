@@ -5,6 +5,9 @@ import { computeRentalQuote } from "../../../../../shared/rentalQuote";
 import type { TermMonths, CareType, GlobalPricingRules } from "../../../../../shared/pricing";
 
 import { CardCompareWidget } from "./CardCompareWidget";
+import { addCompareProduct } from "@/lib/productCompare";
+import { Scale } from "lucide-react";
+import { toast } from "sonner";
 
 interface Props {
   product: any;
@@ -94,6 +97,22 @@ export function MobileProductModelSheetDetail({
             월 {afterCardMonthly.toLocaleString()}원~
           </span>
         </div>
+      </div>
+
+      {/* 모델 비교 추가 버튼 */}
+      <div className="flex justify-end pt-1">
+        <button
+          onClick={() => {
+            const res = addCompareProduct(product);
+            if (res.success) toast.success("비교 목록에 추가되었습니다.");
+            else if (res.reason === "category_mismatch") toast.error("동일 카테고리의 제품만 비교할 수 있습니다.");
+            else if (res.reason === "max_limit") toast.error("비교는 최대 3개 제품까지 가능합니다.");
+            else if (res.reason === "already_added") toast.info("이미 비교 목록에 담긴 제품입니다.");
+          }}
+          className="text-xs text-primary font-semibold flex items-center gap-1 hover:underline"
+        >
+          <Scale size={13} /> 다른 모델과 비교하기
+        </button>
       </div>
     </div>
   );

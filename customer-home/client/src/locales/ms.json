@@ -939,5 +939,18 @@
   "cardCompare.spend150": "Perbelanjaan 1.5M+",
   "cardCompare.netMonthly": "Bayaran Bersih Bulanan",
   "cardCompare.annualFee": "Yuran Tahunan",
-  "cardCompare.notice": "Butiran mengenai permohonan kad dan diskaun akan dimaklumkan semasa perundingan."
+  "cardCompare.notice": "Butiran mengenai permohonan kad dan diskaun akan dimaklumkan semasa perundingan.",
+  "compare.title": "Jadual Perbandingan Model",
+  "compare.add": "Bandingkan dengan model lain",
+  "compare.remove": "Padam dari perbandingan",
+  "compare.empty": "Tiada produk untuk dibandingkan.",
+  "compare.maxLimit": "Anda boleh membandingkan sehingga 3 produk.",
+  "compare.categoryMismatch": "Hanya produk dari kategori yang sama boleh dibandingkan.",
+  "compare.addToCart": "Tambah ke Troli",
+  "specialStats.title": "Statistik Promosi Khas",
+  "specialStats.inflow": "Lawatan Masuk",
+  "specialStats.consultation": "Perundingan",
+  "specialStats.contract": "Kontrak",
+  "specialStats.convRate": "Kadar Penukaran",
+  "specialStats.export": "Muat Turun CSV"
 }

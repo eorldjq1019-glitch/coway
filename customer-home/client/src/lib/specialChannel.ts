@@ -48,6 +48,11 @@ export function setStoredSpecialChannel(info: SpecialChannelInfo | null): void {
       storage.removeItem(STORAGE_KEY);
     } else {
       storage.setItem(STORAGE_KEY, JSON.stringify(info));
+      if (typeof window !== "undefined") {
+        try {
+          (window as any).trpc?.analytics?.track?.mutate?.({ event: "special_enter", properties: { code: info.code } });
+        } catch {}
+      }
     }
   } catch {
     // ignore sessionStorage write errors

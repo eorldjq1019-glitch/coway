@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, publicProcedure, presidentProcedure } from "../_core/trpc.js";
+import { router, publicProcedure, presidentProcedure, managerProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import {
   DEFAULT_PRICING_RULES,
@@ -11,6 +11,7 @@ import { savePricingRulesHistory } from "../db/pricingHistory.js";
 
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
 import { applyScheduledPricing } from "../db/pricingSchedule.js";
+import { getSpecialCodeStats } from "../db/specialCodeStats.js";
 
 export const pricingRulesRouter = router({
   get: publicProcedure.query(async () => {
@@ -139,7 +140,11 @@ export const pricingRulesRouter = router({
       }),
   }),
 
-  specialCodeStats: presidentProcedure.query(async () => {
-    return [];
-  }),
+  specialCodeStats: managerProcedure
+    .input(z.object({ from: z.string().optional(), to: z.string().optional() }).optional())
+    .query(async ({ input }) => {
+      const fromDate = input?.from ? new Date(input.from) : undefined;
+      const toDate = input?.to ? new Date(input.to) : undefined;
+      return getSpecialCodeStats(fromDate, toDate);
+    }),
 });

@@ -939,5 +939,18 @@
   "cardCompare.spend150": "消费150万以上",
   "cardCompare.netMonthly": "实际每月负担",
   "cardCompare.annualFee": "年费",
-  "cardCompare.notice": "卡片申请及折扣详情将在咨询时详细说明。"
+  "cardCompare.notice": "卡片申请及折扣详情将在咨询时详细说明。",
+  "compare.title": "型号对比表",
+  "compare.add": "与其他型号对比",
+  "compare.remove": "从对比中移除",
+  "compare.empty": "没有可对比的产品。",
+  "compare.maxLimit": "最多可对比3款产品。",
+  "compare.categoryMismatch": "仅可对比同品类产品。",
+  "compare.addToCart": "立即加入购物车",
+  "specialStats.title": "特惠活动成效分析",
+  "specialStats.inflow": "访问流入",
+  "specialStats.consultation": "申请咨询",
+  "specialStats.contract": "签约完成",
+  "specialStats.convRate": "转化率",
+  "specialStats.export": "下载 CSV"
 }

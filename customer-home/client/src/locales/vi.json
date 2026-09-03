@@ -939,5 +939,18 @@
   "cardCompare.spend150": "Chi tiêu 1.5M+",
   "cardCompare.netMonthly": "Phí hàng tháng thực tế",
   "cardCompare.annualFee": "Phí thường niên",
-  "cardCompare.notice": "Chi tiết về việc đăng ký thẻ và giảm giá sẽ được hướng dẫn khi tư vấn."
+  "cardCompare.notice": "Chi tiết về việc đăng ký thẻ và giảm giá sẽ được hướng dẫn khi tư vấn.",
+  "compare.title": "Bảng so sánh mẫu",
+  "compare.add": "So sánh với các mẫu khác",
+  "compare.remove": "Xóa khỏi so sánh",
+  "compare.empty": "Không có sản phẩm để so sánh.",
+  "compare.maxLimit": "Có thể so sánh tối đa 3 sản phẩm.",
+  "compare.categoryMismatch": "Chỉ có thể so sánh các sản phẩm cùng danh mục.",
+  "compare.addToCart": "Thêm vào giỏ ngay",
+  "specialStats.title": "Thống kê khuyến mãi đặc biệt",
+  "specialStats.inflow": "Lượt truy cập",
+  "specialStats.consultation": "Yêu cầu tư vấn",
+  "specialStats.contract": "Hợp đồng",
+  "specialStats.convRate": "Tỷ lệ chuyển đổi",
+  "specialStats.export": "Tải xuống CSV"
 }

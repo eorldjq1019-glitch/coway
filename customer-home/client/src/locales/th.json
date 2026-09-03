@@ -939,5 +939,18 @@
   "cardCompare.spend150": "ยอดใช้จ่าย 1.5M+",
   "cardCompare.netMonthly": "ค่าธรรมเนียมรายเดือนสุทธิ",
   "cardCompare.annualFee": "ค่าธรรมเนียมรายปี",
-  "cardCompare.notice": "รายละเอียดการสมัครบัตรและส่วนลดจะได้รับคำแนะนำระหว่างการปรึกษา"
+  "cardCompare.notice": "รายละเอียดการสมัครบัตรและส่วนลดจะได้รับคำแนะนำระหว่างการปรึกษา",
+  "compare.title": "ตารางเปรียบเทียบรุ่น",
+  "compare.add": "เปรียบเทียบกับรุ่นอื่น",
+  "compare.remove": "ลบออกจากการเปรียบเทียบ",
+  "compare.empty": "ไม่มีสินค้าที่จะเปรียบเทียบ",
+  "compare.maxLimit": "สามารถเปรียบเทียบได้สูงสุด 3 ผลิตภัณฑ์",
+  "compare.categoryMismatch": "สามารถเปรียบเทียบเฉพาะสินค้าในหมวดหมู่เดียวกันเท่านั้น",
+  "compare.addToCart": "ใส่ตะกร้าทันที",
+  "specialStats.title": "สถิติโปรโมชั่นพิเศษ",
+  "specialStats.inflow": "การเข้าชม",
+  "specialStats.consultation": "การขอคำปรึกษา",
+  "specialStats.contract": "สัญญาสำเร็จ",
+  "specialStats.convRate": "อัตราการแปลง",
+  "specialStats.export": "ดาวน์โหลด CSV"
 }

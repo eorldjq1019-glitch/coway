@@ -11,6 +11,8 @@ import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { ReferralBanner } from "@/components/home/ReferralBanner";
 import { SpecialCodeEntry } from "@/components/home/SpecialCodeEntry";
+import { ProductJsonLd } from "@/components/home/ProductJsonLd";
+import { ProductCompareSheet } from "@/components/home/ProductCompareSheet";
 import { parseSpecialCodeFromSearch, setStoredSpecialChannel, trackSpecialEnter } from "@/lib/specialChannel";
 import { trpc } from "@/lib/trpc";
 import "./HomeUx.css";
@@ -18,6 +20,7 @@ import "./HomeUx.css";
 export default function Home() {
   const [selectedHousingType, setSelectedHousingType] = useState<HousingTypeId | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
 
   const utils = trpc.useUtils();
   const { products, status, refetch } = useHomeProducts();
@@ -90,6 +93,7 @@ export default function Home() {
   // 2단계 & 3단계: 1안 하이브리드 쇼룸 (3D 도면 ↔ 센터 쇼룸)
   return (
     <main className="home-tour hybrid-1an-tour">
+      <ProductJsonLd products={products} />
       <ReferralBanner />
       {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
       <HybridShowroom1An
@@ -117,6 +121,12 @@ export default function Home() {
       <div className="flex justify-center py-3">
         <SpecialCodeEntry />
       </div>
+
+      <ProductCompareSheet
+        open={isCompareOpen}
+        onClose={() => setIsCompareOpen(false)}
+        onAddToCart={handleToggleProduct}
+      />
 
       {/* 4단계: 상시 연결 다이얼로그 허브 */}
       <HomeDialogHub

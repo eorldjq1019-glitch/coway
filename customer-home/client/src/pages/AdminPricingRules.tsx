@@ -9,6 +9,7 @@ import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
 
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
+import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
 
 function RoleGate({ minRole, children }: { minRole: string; children: React.ReactNode }) {
   return <div data-min-role={minRole}>{children}</div>;
@@ -21,7 +22,7 @@ export function AdminPricingRules() {
   const createCodeMutation = trpc.pricingRules.specialCodes.create.useMutation();
   const deleteCodeMutation = trpc.pricingRules.specialCodes.delete.useMutation();
 
-  const [activeTab, setActiveTab] = useState<"rules" | "bulk" | "history">("rules");
+  const [activeTab, setActiveTab] = useState<"rules" | "bulk" | "history" | "stats">("rules");
   const [rules, setRules] = useState<GlobalPricingRules | null>(null);
   const [newCode, setNewCode] = useState({ code: "", label: "" });
 
@@ -84,10 +85,12 @@ export function AdminPricingRules() {
           <Button size="sm" variant={activeTab === "rules" ? "default" : "outline"} onClick={() => setActiveTab("rules")} className="text-xs h-8">전역 정책 & 특판코드</Button>
           <Button size="sm" variant={activeTab === "bulk" ? "default" : "outline"} onClick={() => setActiveTab("bulk")} className="text-xs h-8">가격표 엑셀 일괄</Button>
           <Button size="sm" variant={activeTab === "history" ? "default" : "outline"} onClick={() => setActiveTab("history")} className="text-xs h-8">가격 이력 조회</Button>
+          <Button size="sm" variant={activeTab === "stats" ? "default" : "outline"} onClick={() => setActiveTab("stats")} className="text-xs h-8">특판 성과 분석</Button>
         </div>
 
         {activeTab === "bulk" && <AdminPriceTableBulk />}
         {activeTab === "history" && <AdminPricingHistory />}
+        {activeTab === "stats" && <AdminSpecialCodeStats />}
 
         {activeTab === "rules" && rules && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

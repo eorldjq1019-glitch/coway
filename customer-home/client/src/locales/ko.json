@@ -939,5 +939,18 @@
   "cardCompare.spend150": "150만 이상",
   "cardCompare.netMonthly": "실제 월 부담",
   "cardCompare.annualFee": "연회비",
-  "cardCompare.notice": "카드 신청 및 발급 조건, 청구할인 상세 방법은 상담 시 친절히 안내해 드립니다."
+  "cardCompare.notice": "카드 신청 및 발급 조건, 청구할인 상세 방법은 상담 시 친절히 안내해 드립니다.",
+  "compare.title": "모델 비교표",
+  "compare.add": "다른 모델과 비교하기",
+  "compare.remove": "비교 삭제",
+  "compare.empty": "비교할 상품이 없습니다.",
+  "compare.maxLimit": "비교는 최대 3개 제품까지 가능합니다.",
+  "compare.categoryMismatch": "동일한 카테고리의 제품만 비교할 수 있습니다.",
+  "compare.addToCart": "바로 장바구니 담기",
+  "specialStats.title": "특판 성과 분석",
+  "specialStats.inflow": "방문 유입",
+  "specialStats.consultation": "상담 신청",
+  "specialStats.contract": "계약 완료",
+  "specialStats.convRate": "전환율",
+  "specialStats.export": "CSV 다운로드"
 }

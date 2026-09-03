@@ -939,5 +939,18 @@
   "cardCompare.spend150": "150万以上実績",
   "cardCompare.netMonthly": "実質月額負担",
   "cardCompare.annualFee": "年会費",
-  "cardCompare.notice": "カードのお申し込みや請求割引の詳細はご相談時にご案内いたします。"
+  "cardCompare.notice": "カードのお申し込みや請求割引の詳細はご相談時にご案内いたします。",
+  "compare.title": "モデル比較表",
+  "compare.add": "他モデルと比較",
+  "compare.remove": "比較から削除",
+  "compare.empty": "比較する製品がありません。",
+  "compare.maxLimit": "最大3製品まで比較できます。",
+  "compare.categoryMismatch": "同じカテゴリーの製品のみ比較できます。",
+  "compare.addToCart": "カートに追加",
+  "specialStats.title": "特別プロモーション実績分析",
+  "specialStats.inflow": "流入アクセス",
+  "specialStats.consultation": "相談申込",
+  "specialStats.contract": "成約完了",
+  "specialStats.convRate": "転換率",
+  "specialStats.export": "CSVダウンロード"
 }
