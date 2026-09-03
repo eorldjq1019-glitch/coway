@@ -6,13 +6,12 @@ import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
+import { ClaimLeadButton } from "./ClaimLeadButton";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "#3b82f6", bg: "#eff6ff" },
-  { id: "consulting", label: "통화 상담 중", color: "#f59e0b", bg: "#fef3c7" },
-  { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6", bg: "#f5f3ff" },
-  { id: "won", label: "계약 체결", color: "#10b981", bg: "#ecfdf5" },
-  { id: "lost", label: "보류/취소", color: "#6b7280", bg: "#f3f4f6" },
+  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" },
+  { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" },
+  { id: "lost", label: "보류/취소", color: "#6b7280" },
 ] as const;
 
 export function AdminKanbanCRM() {
@@ -149,23 +148,30 @@ export function AdminKanbanCRM() {
                   <span style={{ fontSize: "11px", fontWeight: 800, color: "#a7f3d0" }}>{stageItems.length}</span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
-                  {stageItems.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => setSelectedLead(item)}
-                      style={{ background: "rgba(7, 31, 24, 0.9)", border: "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                        <strong style={{ fontSize: "13px", color: "#fff" }}>{item.name}</strong>
-                        <small style={{ fontSize: "10px", color: "#34d399" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
+                  {stageItems.map((item) => {
+                    const isDelayed = (item.leadStage ?? "new") === "new" && (Date.now() - new Date(item.createdAt || item.preferredAt).getTime() > 30 * 60 * 1000);
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => setSelectedLead(item)}
+                        title={isDelayed ? "골든타임(30분) 초과 미응대 상담" : undefined}
+                        style={{ background: "rgba(7, 31, 24, 0.9)", border: isDelayed ? "1px solid #ef4444" : "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                          <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
+                          <small style={{ fontSize: "10px", color: "#34d399" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
+                        </div>
+                        <p style={{ margin: "2px 0 6px", fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <ClaimLeadButton consultationId={item.id} assigneeId={item.assigneeId} currentUserId={meQuery.data?.openId} />
+                            <Eye size={12} color="#34d399" />
+                          </div>
+                        </div>
                       </div>
-                      <p style={{ margin: "2px 0 6px", fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
-                        <Eye size={12} color="#34d399" />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );

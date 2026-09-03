@@ -8,6 +8,7 @@ import { AdminNavAccordion } from "@/components/admin/AdminNavAccordion";
 import { AdminBranchSelector } from "@/components/admin/AdminBranchSelector";
 import { AgentStatusBar } from "@/components/admin/AgentStatusBar";
 import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
+import { NotificationBell } from "@/components/admin/NotificationBell";
 import "./AdminShell.css";
 
 export default function AdminShell({
@@ -91,10 +92,7 @@ export default function AdminShell({
             <span className="admin-environment">
               <span /> PRODUCTION
             </span>
-            <button aria-label="운영 알림 열기" onClick={() => setLocation("/admin/operations")}>
-              <Bell size={16} />
-              <i />
-            </button>
+            <NotificationBell />
             <button
               aria-label={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}
               className="admin-theme-toggle"

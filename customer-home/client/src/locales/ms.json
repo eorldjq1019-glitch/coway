@@ -611,5 +611,21 @@
   "portal.channel.email": "E-mel",
   "admin.scene.duePublished": "{count} jadual tertunggak telah digunakan.",
   "admin.scene.runDue": "Guna Jadual",
-  "admin.scene.noDueToPublish": "Tiada jadual tertunggak untuk digunakan."
+  "admin.scene.noDueToPublish": "Tiada jadual tertunggak untuk digunakan.",
+  "newLeadToast.title": "{name} 고객님 신규 접수",
+  "newLeadToast.desc": "신규 리드가 도착했습니다. 지금 접수 상태를 확인하세요.",
+  "newLeadToast.open": "열기",
+  "notificationBell.title": "운영 알림",
+  "notificationBell.markAllRead": "모두 읽음",
+  "notificationBell.empty": "새로운 운영 알림이 없습니다.",
+  "notificationBell.soundOn": "알림음 켜기",
+  "notificationBell.soundOff": "알림음 끄기",
+  "claimLead.btn": "내가 받기",
+  "claimLead.claiming": "배정 중...",
+  "claimLead.myLead": "내 상담",
+  "claimLead.success": "상담을 성공적으로 배정받았습니다.",
+  "claimLead.conflict": "이미 다른 상담원이 선점 중인 상담입니다.",
+  "sla.emergencyBadge": "EMERGENCY SLA",
+  "sla.goldenTimeAlert": "골든타임(30분) 초과 미처리 상담이 발생했습니다.",
+  "sla.tooltip": "골든타임(30분) 초과 미응대 상담"
 }

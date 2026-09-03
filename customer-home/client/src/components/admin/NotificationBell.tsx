@@ -1,0 +1,183 @@
+import React, { useState, useRef, useEffect } from "react";
+import { Bell, CheckCheck, Volume2, VolumeX, AlertTriangle, PhoneCall, Info } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
+
+export function NotificationBell() {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const { soundEnabled, setSoundEnabled } = useNewLeadAlert();
+
+  const utils = trpc.useContext();
+  const notificationsQuery = trpc.leadInbox.notifications.useQuery(undefined, {
+    refetchInterval: 10000,
+  });
+
+  const readMutation = trpc.leadInbox.readNotification.useMutation({
+    onSuccess: () => utils.leadInbox.notifications.invalidate(),
+  });
+
+  const readAllMutation = trpc.leadInbox.readAllNotifications.useMutation({
+    onSuccess: () => utils.leadInbox.notifications.invalidate(),
+  });
+
+  const notifications = notificationsQuery.data ?? [];
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={dropdownRef} style={{ position: "relative" }}>
+      <button
+        type="button"
+        aria-label="운영 알림 열기"
+        onClick={() => setIsOpen((prev) => !prev)}
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "32px",
+          height: "32px",
+          borderRadius: "8px",
+          border: "1px solid rgba(52, 211, 153, 0.2)",
+          background: "rgba(4, 21, 15, 0.7)",
+          color: "#fff",
+          cursor: "pointer",
+        }}
+      >
+        <Bell size={16} />
+        {unreadCount > 0 && (
+          <span
+            style={{
+              position: "absolute",
+              top: "-4px",
+              right: "-4px",
+              background: "#ef4444",
+              color: "#fff",
+              fontSize: "10px",
+              fontWeight: 800,
+              padding: "1px 5px",
+              borderRadius: "10px",
+              lineHeight: 1.2,
+            }}
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {isOpen && (
+        <div
+          style={{
+            position: "absolute",
+            right: 0,
+            top: "40px",
+            width: "320px",
+            background: "#071f18",
+            border: "1px solid rgba(52, 211, 153, 0.3)",
+            borderRadius: "10px",
+            boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
+            zIndex: 100,
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "10px 14px",
+              borderBottom: "1px solid rgba(52, 211, 153, 0.15)",
+              background: "rgba(4, 21, 15, 0.9)",
+            }}
+          >
+            <strong style={{ fontSize: "13px", color: "#fff" }}>운영 알림</strong>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                type="button"
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                title={soundEnabled ? "알림음 끄기" : "알림음 켜기"}
+                style={{ background: "none", border: "none", color: "#34d399", cursor: "pointer", padding: 0 }}
+              >
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} color="#9ca3af" />}
+              </button>
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => readAllMutation.mutate()}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    background: "none",
+                    border: "none",
+                    color: "#6ee7b7",
+                    fontSize: "11px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <CheckCheck size={13} /> 모두 읽음
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div style={{ maxHeight: "320px", overflowY: "auto" }}>
+            {notifications.length === 0 ? (
+              <div style={{ padding: "20px", textAlign: "center", color: "#9ca3af", fontSize: "12px" }}>
+                새로운 운영 알림이 없습니다.
+              </div>
+            ) : (
+              notifications.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    if (!item.isRead) readMutation.mutate({ id: item.id });
+                  }}
+                  style={{
+                    padding: "10px 14px",
+                    borderBottom: "1px solid rgba(52, 211, 153, 0.08)",
+                    background: item.isRead ? "transparent" : "rgba(16, 185, 129, 0.08)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+                    {item.type === "sla_alert" ? (
+                      <AlertTriangle size={15} color="#ef4444" style={{ marginTop: "2px", flexShrink: 0 }} />
+                    ) : item.type === "lead_new" ? (
+                      <PhoneCall size={15} color="#34d399" style={{ marginTop: "2px", flexShrink: 0 }} />
+                    ) : (
+                      <Info size={15} color="#60a5fa" style={{ marginTop: "2px", flexShrink: 0 }} />
+                    )}
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span style={{ fontSize: "12px", fontWeight: item.isRead ? 500 : 700, color: "#fff" }}>
+                          {item.title}
+                        </span>
+                        <small style={{ fontSize: "10px", color: "#9ca3af" }}>
+                          {new Date(item.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+                        </small>
+                      </div>
+                      <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#a7f3d0", lineHeight: 1.4 }}>
+                        {item.message}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

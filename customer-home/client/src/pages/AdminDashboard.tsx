@@ -8,6 +8,9 @@ import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AgentGoalTracker } from "@/components/admin/AgentGoalTracker";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { AdminHappyCallQueueWidget } from "@/components/admin/AdminHappyCallQueueWidget";
+import { useLeadInbox } from "@/hooks/useLeadInbox";
+import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
+import { NewLeadToast } from "@/components/admin/NewLeadToast";
 import { PhoneCall, UserCheck, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboard.css";
@@ -38,6 +41,18 @@ function DashboardContent() {
   };
 
   const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [activeNewLead, setActiveNewLead] = useState<any | null>(null);
+  const { triggerAlert } = useNewLeadAlert();
+
+  useLeadInbox({
+    onNewLeads: (newLeads) => {
+      if (newLeads.length > 0) {
+        setActiveNewLead(newLeads[0]);
+        newLeads.forEach((lead) => triggerAlert(lead));
+        refetchAll();
+      }
+    },
+  });
 
   // Alt + N 단축키 지원
   useEffect(() => {
@@ -54,6 +69,19 @@ function DashboardContent() {
   return (
     <AdminShell eyebrow="CONTROL TOWER" title="지점 총괄 관제 대시보드">
       <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
+      {activeNewLead && (
+        <div style={{ marginBottom: "12px" }}>
+          <NewLeadToast
+            customerName={activeNewLead.name}
+            channel={activeNewLead.channel}
+            consultationId={activeNewLead.id}
+            onOpen={() => {
+              setActiveNewLead(null);
+              navigateCustomers();
+            }}
+          />
+        </div>
+      )}
       <div className="admin-dashboard-shell">
         <header className="admin-dashboard-header">
           <div>
