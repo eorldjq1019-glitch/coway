@@ -72,3 +72,24 @@
   height: 100%;
   overflow: hidden;
 }
+
+.showroom-hint-banner {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(15, 28, 21, 0.9);
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.2));
+  color: var(--foreground, #f2f7f4);
+  font-size: 11px;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+

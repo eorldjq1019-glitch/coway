@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { resolvePinCollisions } from "@/lib/pinCollisions";
+import { containRect, mapPinToContainerPercent } from "@/lib/containRect";
 import "./ShowroomFloorplanView.css";
 
 export interface AppliancePinConfig {
@@ -58,8 +59,35 @@ export function ShowroomFloorplanView({
   lastVisitedAppliance,
 }: ShowroomFloorplanViewProps) {
   const { t } = useI18n();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const [imgNaturalSize, setImgNaturalSize] = useState({ naturalWidth: 1600, naturalHeight: 1000 });
+
+  useEffect(() => {
+    if (!stageRef.current) return;
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        setStageSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+      }
+    });
+    ro.observe(stageRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   const rawPins = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
-  const pins = resolvePinCollisions(rawPins, 8, 24);
+  const drawnRect = containRect(stageSize.width, stageSize.height, imgNaturalSize.naturalWidth, imgNaturalSize.naturalHeight);
+
+  // Map raw image % coordinates into container % coordinates based on object-fit: contain bounding box
+  const mappedPins = rawPins.map((p) => {
+    if (stageSize.width > 0 && stageSize.height > 0) {
+      const mapped = mapPinToContainerPercent(p.x, p.y, drawnRect, stageSize);
+      return { ...p, x: mapped.xPercent, y: mapped.yPercent };
+    }
+    return p;
+  });
+
+  const pins = resolvePinCollisions(mappedPins, 8, 24);
   const floorplanImg =
     housingTypeId === "studio"
       ? "/assets/plan_studio_padded.jpg"
@@ -80,8 +108,18 @@ export function ShowroomFloorplanView({
         </button>
       )}
 
-      <div className="floorplan-stage">
-        <img src={floorplanImg} alt={t("a11y.showroom.floorplanAlt")} className="floorplan-img object-contain" />
+      <div className="floorplan-stage" ref={stageRef}>
+        <img
+          src={floorplanImg}
+          alt={t("a11y.showroom.floorplanAlt")}
+          className="floorplan-img object-contain"
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            if (img.naturalWidth && img.naturalHeight) {
+              setImgNaturalSize({ naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight });
+            }
+          }}
+        />
 
         {pins.map((pin) => {
           const item = APPLIANCE_LINEUP.find((a) => a.id === pin.id) ?? {
@@ -110,7 +148,7 @@ export function ShowroomFloorplanView({
         })}
       </div>
 
-      <div className="floorplan-summary-card p-3 mx-4 my-2 rounded-xl bg-card/80 border border-border/50 backdrop-blur-sm text-center">
+      <div className="floorplan-summary-card">
         <div className="text-xs font-bold text-foreground">
           {housingTypeId === "studio" ? "원룸 35m² 특화" : housingTypeId === "tworoom" ? "투룸 59m² 패키지" : "패밀리 84m² 종합 홈케어"}
         </div>

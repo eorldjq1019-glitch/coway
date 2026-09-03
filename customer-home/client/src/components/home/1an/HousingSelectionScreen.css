@@ -1,7 +1,7 @@
-.housing-screen-wrap {
+.housing-selection-screen {
   min-height: 100vh;
-  background: #04150f;
-  color: #f0fdf4;
+  background: var(--background, #0f1c15);
+  color: var(--foreground, #f2f7f4);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -10,35 +10,34 @@
   box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
 }
-
-.housing-screen-header {
-  max-width: 1140px;
-  width: 100%;
-  margin-bottom: 28px;
+.housing-hero-header { max-width: 1140px; width: 100%; margin-bottom: 28px; }
+.housing-title-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.housing-eyebrow { display: block; font-size: 11px; font-weight: 800; color: #34d399; letter-spacing: 0.08em; margin-bottom: 6px; }
+.housing-main-title { font-size: 24px; font-weight: 800; color: var(--foreground, #fff); margin: 0 0 6px; }
+.housing-subtitle { font-size: 13px; color: #a7f3d0; margin: 0; }
+.housing-pet-toggle-wrap { display: flex; align-items: center; margin-top: 14px; }
+.pet-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.2));
+  background: var(--card, #071f18);
+  color: var(--foreground, #d1fae5);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
-
-.housing-top-eyebrow {
-  display: block;
-  font-size: 11px;
-  font-weight: 800;
-  color: #34d399;
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
+.pet-filter-pill svg { color: var(--muted-foreground, #9ca3af); transition: color 0.2s ease; }
+.pet-filter-pill:hover { border-color: rgba(52, 211, 153, 0.4); }
+.pet-filter-pill.is-on {
+  border-color: var(--accent-orange, #ea580c);
+  background: rgba(234, 88, 12, 0.12);
+  color: var(--foreground, #fff);
 }
-
-.housing-screen-header h1 {
-  font-size: 24px;
-  font-weight: 800;
-  color: #fff;
-  margin: 0 0 6px;
-}
-
-.housing-screen-header p {
-  font-size: 13px;
-  color: #a7f3d0;
-  margin: 0;
-}
-
+.pet-filter-pill.is-on svg { color: var(--accent-orange, #ea580c); }
 .housing-cards-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -46,18 +45,13 @@
   max-width: 1140px;
   width: 100%;
 }
-
 @media (max-width: 960px) {
-  .housing-cards-row {
-    grid-template-columns: 1fr;
-    max-width: 440px;
-  }
+  .housing-cards-row { grid-template-columns: 1fr; max-width: 440px; }
 }
-
 .housing-plan-card {
   position: relative;
-  background: #071f18;
-  border: 1px solid rgba(52, 211, 153, 0.15);
+  background: var(--card, #071f18);
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.15));
   border-radius: 14px;
   overflow: hidden;
   padding: 0;
@@ -68,18 +62,15 @@
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   backdrop-filter: blur(10px);
 }
-
 .housing-plan-card:hover {
   transform: translateY(-4px);
   border-color: rgba(52, 211, 153, 0.5);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
 }
-
 .housing-plan-card.is-active {
   border-color: #10b981;
   box-shadow: 0 0 0 1.5px #10b981, 0 14px 36px rgba(16, 185, 129, 0.3);
 }
-
 .housing-plan-card-imgbox {
   position: relative;
   width: 100%;
@@ -87,18 +78,13 @@
   background: #020a07;
   overflow: hidden;
 }
-
 .housing-plan-card-imgbox img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.35s ease;
 }
-
-.housing-plan-card:hover .housing-plan-card-imgbox img {
-  transform: scale(1.04);
-}
-
+.housing-plan-card:hover .housing-plan-card-imgbox img { transform: scale(1.04); }
 .housing-plan-overlay-chips {
   position: absolute;
   bottom: 10px;
@@ -109,7 +95,6 @@
   align-items: center;
   pointer-events: none;
 }
-
 .chip-sqm {
   background: rgba(4, 21, 15, 0.85);
   color: #fff;
@@ -120,7 +105,6 @@
   backdrop-filter: blur(4px);
   border: 1px solid rgba(52, 211, 153, 0.2);
 }
-
 .chip-type-tag {
   background: rgba(5, 150, 105, 0.9);
   color: #ecfdf5;
@@ -129,14 +113,12 @@
   padding: 3px 8px;
   border-radius: 4px;
 }
-
 .housing-plan-card-content {
   padding: 20px 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
-
 .housing-cat-badge {
   display: inline-block;
   align-self: flex-start;
@@ -146,35 +128,14 @@
   border-radius: 4px;
   margin-bottom: 10px;
 }
-
 .badge-cyan, .badge-blue, .badge-emerald {
   background: rgba(5, 150, 105, 0.2);
   border: 1px solid rgba(52, 211, 153, 0.4);
   color: #34d399;
 }
-
-.housing-plan-card-content h3 {
-  font-size: 16px;
-  font-weight: 800;
-  color: #fff;
-  margin: 0 0 4px;
-}
-
-.housing-spec-line {
-  font-size: 12px;
-  font-weight: 600;
-  color: #a7f3d0;
-  margin: 0 0 10px;
-}
-
-.housing-appliance-line {
-  font-size: 11px;
-  color: #6ee7b7;
-  margin: 0 0 16px;
-  line-height: 1.45;
-  min-height: 32px;
-}
-
+.housing-plan-card-content h3 { font-size: 16px; font-weight: 800; color: #fff; margin: 0 0 4px; }
+.housing-spec-line { font-size: 12px; font-weight: 600; color: #a7f3d0; margin: 0 0 10px; }
+.housing-appliance-line { font-size: 11px; color: #6ee7b7; margin: 0 0 16px; line-height: 1.45; min-height: 32px; }
 .housing-feature-list {
   list-style: none;
   padding: 0;
@@ -185,7 +146,6 @@
   border-top: 1px solid rgba(52, 211, 153, 0.1);
   padding-top: 14px;
 }
-
 .housing-feature-list li {
   display: flex;
   align-items: flex-start;
@@ -194,9 +154,4 @@
   color: #d1fae5;
   line-height: 1.4;
 }
-
-.check-icon {
-  color: #34d399;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
+.check-icon { color: #34d399; flex-shrink: 0; margin-top: 1px; }
