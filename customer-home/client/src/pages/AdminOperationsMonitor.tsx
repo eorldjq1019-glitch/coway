@@ -1,10 +1,11 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Clock, Calendar, CheckCircle2, XCircle, RefreshCw, Layers, ShieldCheck } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { Button } from "@/components/ui/button";
 import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { AdminBulkTagManager } from "@/components/admin/AdminBulkTagManager";
+import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
 import { trpc } from "@/lib/trpc";
 import "./AdminOperationsMonitor.css";
 
@@ -37,6 +38,9 @@ export default function AdminOperationsMonitor() {
             <RefreshCw size={14} className="mr-1" /> 실시간 새로고침
           </Button>
         </header>
+
+        {/* 0. 시스템 백업 및 동기화 무결성 위젯 */}
+        <SystemStatusWidget />
 
         {/* 1. 지점 교대 인계 & 비상 공지 허브 */}
         <AdminHandoverNotes />

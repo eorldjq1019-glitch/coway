@@ -66,6 +66,20 @@ async function runBackup() {
     const [response] = await operation.promise();
     console.log(`✅ Firestore 백업 완료!`);
     console.log(` - 결과 경로: ${response.outputUriPrefix}`);
+
+    // system_meta/backups 메타 문서에 최종 백업 시각 기록
+    try {
+      const { Firestore } = firestorePkg;
+      const db = new Firestore(clientOptions);
+      await db.collection("system_meta").doc("backups").set({
+        lastBackupAt: new Date(),
+        status: "success",
+        outputUri: response.outputUriPrefix,
+      }, { merge: true });
+      console.log(` - 메타데이터 기록 완료: system_meta/backups`);
+    } catch (e) {
+      console.warn(`[WARN] system_meta/backups 기록 실패:`, e.message);
+    }
   } catch (error) {
     console.error("❌ [ERROR] Firestore 백업 실행 중 오류 발생:", error);
     process.exit(1);

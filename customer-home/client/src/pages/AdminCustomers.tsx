@@ -5,6 +5,9 @@ import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
 import { AdminCustomerSettingsTab } from "@/components/admin/AdminCustomerSettingsTab";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
+import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
+import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { SystemConfigForm } from "@/components/admin/SystemConfigForm";
 import { trpc } from "@/lib/trpc";
 import "./AdminCustomers.css";
 
@@ -13,6 +16,9 @@ type TabMode = "kanban" | "table" | "settings";
 export default function AdminCustomers() {
   const [activeTab, setActiveTab] = useState<TabMode>("kanban");
   const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchStatus, setSearchStatus] = useState<string[]>([]);
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
   const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
@@ -130,8 +136,31 @@ export default function AdminCustomers() {
 
         {/* Tab Content */}
         {activeTab === "kanban" && <AdminKanbanCRM />}
-        {activeTab === "table" && <AdminCustomerTable />}
-        {isManagerOrAbove && activeTab === "settings" && <AdminCustomerSettingsTab />}
+        {activeTab === "table" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            <LeadSearchBar
+              query={searchQuery}
+              onQueryChange={setSearchQuery}
+              status={searchStatus}
+              onStatusChange={setSearchStatus}
+              onReset={() => {
+                setSearchQuery("");
+                setSearchStatus([]);
+              }}
+            />
+            <BulkActionBar
+              selectedIds={selectedLeadIds}
+              onClearSelection={() => setSelectedLeadIds([])}
+            />
+            <AdminCustomerTable />
+          </div>
+        )}
+        {isManagerOrAbove && activeTab === "settings" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <SystemConfigForm />
+            <AdminCustomerSettingsTab />
+          </div>
+        )}
       </main>
     </AdminShell>
   );
