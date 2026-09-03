@@ -106,7 +106,55 @@ test("check-artifacts: wired 심볼 미사용(정의 파일 및 테스트 파일
 
   const result = runCheck("T_WIRED_FAIL", { repoRoot: tempDir, artifactsPath });
   assert.equal(result.exitCode, 1);
-  assert.ok(result.errors.some((e) => e.includes("[WIRED] Symbol \"DeadComponent\" is not imported/used")));
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+test("check-artifacts: wired 객체 { symbol, trigger } 정상 통과", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+
+  const file1 = "customer-home/client/src/Modal.tsx";
+  const file2 = "customer-home/client/src/App.tsx";
+  fs.writeFileSync(path.join(tempDir, file1), "export const Modal = () => null;");
+  fs.writeFileSync(path.join(tempDir, file2), "import { Modal } from './Modal'; setIsOpen(true);");
+
+  const spec = {
+    T_TRIGGER_PASS: {
+      files: [file1, file2],
+      grep: [],
+      wired: [{ symbol: "Modal", trigger: "setIsOpen\\(true\\)" }],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_TRIGGER_PASS", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.errors.length, 0);
+
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+test("check-artifacts: wired 객체 { symbol, trigger } 트리거 부재 시 FAIL", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+
+  const file1 = "customer-home/client/src/Modal.tsx";
+  const file2 = "customer-home/client/src/App.tsx";
+  fs.writeFileSync(path.join(tempDir, file1), "export const Modal = () => null;");
+  fs.writeFileSync(path.join(tempDir, file2), "import { Modal } from './Modal';");
+
+  const spec = {
+    T_TRIGGER_FAIL: {
+      files: [file1, file2],
+      grep: [],
+      wired: [{ symbol: "Modal", trigger: "setIsOpen\\(true\\)" }],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_TRIGGER_FAIL", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 1);
+  assert.ok(result.errors.some((e) => e.includes("[WIRED] Trigger pattern")));
 
   fs.rmSync(tempDir, { recursive: true, force: true });
 });

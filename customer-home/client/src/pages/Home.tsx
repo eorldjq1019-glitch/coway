@@ -14,9 +14,11 @@ import { SpecialCodeEntry } from "@/components/home/SpecialCodeEntry";
 import { ProductJsonLd } from "@/components/home/ProductJsonLd";
 import { ProductCompareSheet } from "@/components/home/ProductCompareSheet";
 import { HomeQuiz } from "@/components/home/HomeQuiz";
+import { QuizEntryCard } from "@/components/home/QuizEntryCard";
 import { ResumeCard } from "@/components/home/ResumeCard";
 import { ShowroomTourMode } from "@/components/home/1an/ShowroomTourMode";
-import { parseSpecialCodeFromSearch, setStoredSpecialChannel, trackSpecialEnter } from "@/lib/specialChannel";
+import { handleSpecialCodeSearch } from "@/lib/specialChannel";
+import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import "./HomeUx.css";
 
@@ -32,15 +34,20 @@ export default function Home() {
 
   React.useEffect(() => {
     if (typeof window !== "undefined") {
-      const codeFromUrl = parseSpecialCodeFromSearch(window.location.search);
-      if (codeFromUrl) {
-        utils.client.pricingRules.validateSpecialCode.query({ code: codeFromUrl }).then((res) => {
-          if (res && res.active) {
-            setStoredSpecialChannel({ code: res.code, label: res.label, active: true });
-            trackSpecialEnter(res.code);
-          }
-        }).catch(() => {});
-      }
+      handleSpecialCodeSearch(
+        window.location.search,
+        async (code) => {
+          return await utils.client.pricingRules.validateSpecialCode.query({ code });
+        },
+        {
+          onValid: (info) => {
+            toast.success(`${info.label} 특판이 적용되었습니다.`);
+          },
+          onInvalid: () => {
+            toast.error("유효하지 않거나 기간이 만료된 특판 코드입니다.");
+          },
+        }
+      );
     }
   }, []);
   const { token, sharedPlan } = useSharedPlan();
@@ -93,6 +100,7 @@ export default function Home() {
           }}
           onReset={() => plan.setSelectedIds([])}
         />
+        <QuizEntryCard onStartQuiz={() => setIsQuizOpen(true)} />
         <HomeQuiz
           open={isQuizOpen}
           onClose={() => setIsQuizOpen(false)}

@@ -110,18 +110,31 @@ export function runCheck(id, options = {}) {
       allSearchFiles.push(...getAllSourceFiles(fullDir));
     }
 
-    for (const symbol of wired) {
+    for (const item of wired) {
+      const isObj = typeof item === "object" && item !== null;
+      const symbol = isObj ? item.symbol : item;
+      const triggerPattern = isObj && item.trigger ? item.trigger : null;
       const symRegex = new RegExp(`\\b${symbol}\\b`);
+      const triggerRegex = triggerPattern ? new RegExp(triggerPattern) : null;
       let foundUse = false;
+      let foundTrigger = !triggerRegex;
 
       for (const filePath of allSearchFiles) {
         if (isTestFile(filePath)) continue;
-        if (doesFileExportSymbol(filePath, symbol)) continue;
 
         try {
           const content = fs.readFileSync(filePath, "utf-8");
-          if (symRegex.test(content)) {
-            foundUse = true;
+          if (!foundUse && !doesFileExportSymbol(filePath, symbol)) {
+            if (symRegex.test(content)) {
+              foundUse = true;
+            }
+          }
+          if (triggerRegex && !foundTrigger) {
+            if (triggerRegex.test(content)) {
+              foundTrigger = true;
+            }
+          }
+          if (foundUse && foundTrigger) {
             break;
           }
         } catch {
@@ -132,6 +145,11 @@ export function runCheck(id, options = {}) {
       if (!foundUse) {
         errors.push(
           `[WIRED] Symbol "${symbol}" is not imported/used in any non-exporting, non-test source file.`
+        );
+      }
+      if (!foundTrigger) {
+        errors.push(
+          `[WIRED] Trigger pattern /${triggerPattern}/ for symbol "${symbol}" was not found in any non-test source file.`
         );
       }
     }

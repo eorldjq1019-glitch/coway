@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { ArrowLeft, LayoutGrid, Eye, Sparkles } from "lucide-react";
+import React, { useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { HousingTypeId, HOUSING_OPTIONS } from "./HousingSelectionScreen";
@@ -8,7 +7,7 @@ import { BudgetSlider } from "./BudgetSlider";
 import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
 import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
 import { MobileCartSheet } from "./MobileCartSheet";
-import { LanguageSelector } from "../common/LanguageSelector";
+import { ShowroomHeader } from "./ShowroomHeader";
 import { RentalTerm, termToYears } from "@/lib/rentalTerm";
 import "./HybridShowroom1An.css";
 
@@ -51,6 +50,8 @@ export function HybridShowroom1An({
   const [viewMode, setViewMode] = useState<"floorplan" | "realscene">("floorplan");
   const [localIsCartOpen, setLocalIsCartOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [showHint, setShowHint] = useState(true);
+
   const isCartOpen = controlledIsCartOpen !== undefined ? controlledIsCartOpen : localIsCartOpen;
   const handleOpenCart = controlledOnOpenCart ?? (() => setLocalIsCartOpen(true));
   const handleCloseCart = controlledOnCloseCart ?? (() => setLocalIsCartOpen(false));
@@ -60,6 +61,12 @@ export function HybridShowroom1An({
   );
   const [modelIndex, setModelIndex] = useState(0);
   const housingMeta = HOUSING_OPTIONS.find((h) => h.id === housingTypeId) ?? HOUSING_OPTIONS[2];
+
+  useEffect(() => {
+    setShowHint(true);
+    const timer = setTimeout(() => setShowHint(false), 3000);
+    return () => clearTimeout(timer);
+  }, [viewMode, currentAppliance.id]);
 
   const handleSelectAppliance = (item: ApplianceItem) => {
     setCurrentAppliance(item);
@@ -72,60 +79,30 @@ export function HybridShowroom1An({
     else onChangeHousingType();
   };
 
-  const backLabel = viewMode === "realscene"
-    ? t("showroom.hybrid.floorplanBtn")
-    : housingMeta ? t(`showroom.housing.${housingMeta.id}.title`) : t("showroom.hybrid.changeHousingBtn");
+  const headerTitle = viewMode === "realscene"
+    ? (currentAppliance.name || t(`showroom.dock.${currentAppliance.id}`))
+    : (housingMeta ? t(`showroom.housing.${housingMeta.id}.title`) : t("showroom.hybrid.changeHousingBtn"));
 
   return (
-    <div className="hybrid-1an-showroom-wrapper">
-      {/* 1. 최상단 헤더 바 */}
-      <header className="hybrid-1an-top-bar">
-        <button
-          type="button"
-          className="top-housing-change-btn"
-          onClick={handleBack}
-          aria-label={t("a11y.common.goBack")}
-        >
-          <ArrowLeft size={14} />
-          <span>{backLabel}</span>
-        </button>
+    <div className="hybrid-1an-showroom-wrapper pt-[56px]">
+      <ShowroomHeader
+        title={headerTitle}
+        isFloorplan={viewMode === "floorplan"}
+        onBack={handleBack}
+        onToggleFloorplan={() => setViewMode(viewMode === "floorplan" ? "realscene" : "floorplan")}
+        onOpenBudget={() => setBudgetOpen(!budgetOpen)}
+      />
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          {viewMode === "realscene" && (
-            <button
-              type="button"
-              className="top-viewmode-toggle-btn"
-              onClick={() => setViewMode("floorplan")}
-            >
-              <LayoutGrid size={13} />
-              <span>{t("showroom.hybrid.floorplanBtn")}</span>
-            </button>
-          )}
-
-          {viewMode === "floorplan" && (
-            <button
-              type="button"
-              className="top-viewmode-toggle-btn"
-              onClick={() => setViewMode("realscene")}
-            >
-              <Eye size={13} />
-              <span>{t("showroom.hybrid.realsceneViewAppliance", { name: t(`showroom.dock.${currentAppliance.id}`) })}</span>
-            </button>
-          )}
-
-          <button type="button" className="top-viewmode-toggle-btn" onClick={() => setBudgetOpen(!budgetOpen)}>
-            <Sparkles size={13} />
-            <span>{budgetOpen ? "예산 닫기" : "예산 맞춤"}</span>
-          </button>
-
-          <LanguageSelector />
+      {showHint && (
+        <div className="showroom-hint-banner fixed top-[56px] left-0 right-0 z-30 bg-primary/95 text-primary-foreground text-center py-1.5 px-4 text-xs font-semibold shadow-sm transition-opacity duration-500">
+          {viewMode === "floorplan" ? t("showroom.floorplan.hint", { defaultValue: "핀을 터치하여 3D 공간별 가전을 확인하세요" }) : t("showroom.realscene.swipeHint")}
         </div>
-      </header>
+      )}
 
       {/* 2. 메인 뷰어 영역 (도면 ↔ 실사 쇼룸) */}
-      <main className="hybrid-1an-main-stage" style={{ position: "relative" }}>
+      <main className="hybrid-1an-main-stage relative">
         {budgetOpen && (
-          <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 45, width: "330px", maxWidth: "92vw" }}>
+          <div className="fixed top-[56px] right-3 z-40 w-[330px] max-w-[92vw] max-h-[calc(100vh-68px)] overflow-y-auto">
             <BudgetSlider
               candidateProducts={products as any}
               onSelectCombination={(prods) => {

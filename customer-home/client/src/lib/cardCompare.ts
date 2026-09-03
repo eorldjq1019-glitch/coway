@@ -2,7 +2,7 @@ import type { AffiliateCardRule } from "../../../shared/pricing";
 
 export interface CardCompareRow {
   issuer: string;
-  annualFee: number;
+  annualFee: number | null;
   minSpend: number;
   discount: number;
   netMonthlyFee: number;
@@ -25,7 +25,8 @@ export function computeCardCompare(
 
       const discount = matchingTier?.discount ?? 0;
       const netMonthlyFee = Math.max(0, baseMonthlyFee - discount);
-      const annualNetBenefit = discount * 12 - card.annualFee;
+      const fee = card.annualFee ?? 0;
+      const annualNetBenefit = discount * 12 - fee;
 
       return {
         issuer: card.issuer,
@@ -36,5 +37,5 @@ export function computeCardCompare(
         annualNetBenefit,
       };
     })
-    .sort((a, b) => b.discount - a.discount || a.annualFee - b.annualFee);
+    .sort((a, b) => b.discount - a.discount || (a.annualFee ?? 0) - (b.annualFee ?? 0));
 }

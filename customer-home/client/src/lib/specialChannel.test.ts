@@ -5,6 +5,7 @@ import {
   setStoredSpecialChannel,
   clearSpecialChannel,
   isSpecialChannelActive,
+  handleSpecialCodeSearch,
 } from "./specialChannel";
 
 describe("specialChannel lib 단위 테스트", () => {
@@ -48,5 +49,36 @@ describe("specialChannel lib 단위 테스트", () => {
     });
 
     expect(isSpecialChannelActive()).toBe(false);
+  });
+
+  it("handleSpecialCodeSearch: 유효 코드 시 onValid 콜백 및 세션 저장", async () => {
+    let validInfo: any = null;
+    const validateFn = async (code: string) => ({
+      active: true,
+      code,
+      label: "임직원 특별할인",
+    });
+
+    const success = await handleSpecialCodeSearch("?sp=VALID123", validateFn, {
+      onValid: (info) => { validInfo = info; },
+    });
+
+    expect(success).toBe(true);
+    expect(validInfo?.code).toBe("VALID123");
+    expect(getStoredSpecialChannel()?.code).toBe("VALID123");
+  });
+
+  it("handleSpecialCodeSearch: 무효 코드 시 안내 콜백(onInvalid) 호출 및 세션 초기화", async () => {
+    setStoredSpecialChannel({ code: "PREV", label: "기존", active: true });
+    let invalidCode = "";
+    const validateFn = async () => null;
+
+    const success = await handleSpecialCodeSearch("?sp=INVALID_CODE", validateFn, {
+      onInvalid: (code) => { invalidCode = code; },
+    });
+
+    expect(success).toBe(false);
+    expect(invalidCode).toBe("INVALID_CODE");
+    expect(getStoredSpecialChannel()).toBeNull();
   });
 });

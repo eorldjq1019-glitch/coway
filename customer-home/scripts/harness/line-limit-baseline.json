@@ -15,7 +15,7 @@
     },
     {
       "path": "client/src/components/home/ConsultDialog.tsx",
-      "lines": 218
+      "lines": 182
     },
     {
       "path": "client/src/components/home/HomeTourStage.tsx",
@@ -75,7 +75,7 @@
     },
     {
       "path": "server/db/admin.ts",
-      "lines": 376
+      "lines": 371
     },
     {
       "path": "server/db/business.ts",
@@ -83,19 +83,19 @@
     },
     {
       "path": "server/db/catalog.ts",
-      "lines": 211
+      "lines": 183
     },
     {
       "path": "server/db/catalogTypes.ts",
-      "lines": 214
+      "lines": 205
     },
     {
       "path": "server/db/partnerAnalytics.ts",
-      "lines": 202
+      "lines": 194
     },
     {
       "path": "server/seedProducts.ts",
-      "lines": 232
+      "lines": 225
     }
   ]
 }

@@ -82,7 +82,7 @@ export function CardCompareWidget({
                 <div className="flex items-center gap-1.5">
                   <span className="font-semibold text-foreground">{card.issuer}카드</span>
                   <span className="text-[10px] text-muted-foreground">
-                    (연회비 {card.annualFee.toLocaleString()}원)
+                    ({card.annualFee === null ? "연회비 카드사 확인" : `연회비 ${card.annualFee.toLocaleString()}원`})
                   </span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">

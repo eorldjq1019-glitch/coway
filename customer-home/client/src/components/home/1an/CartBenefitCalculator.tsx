@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import { Sparkles, CreditCard, Gift, ShieldCheck } from "lucide-react";
+import { Sparkles, CreditCard } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { RENTAL_TERMS, RentalTerm, parseLegacyTerm } from "@/lib/rentalTerm";
 import { computeRentalQuote } from "../../../../../shared/rentalQuote";
+import { DEFAULT_PRICING_RULES } from "../../../../../shared/pricing";
+import { copyGuard } from "@/lib/copyGuard";
+import { trpc } from "@/lib/trpc";
 
 interface CartBenefitCalculatorProps {
   selectedCount: number;
@@ -18,15 +21,21 @@ export function CartBenefitCalculator({
   onSelectTerm,
 }: CartBenefitCalculatorProps) {
   const { t } = useI18n();
-  const [applyCardDiscount, setApplyCardDiscount] = useState(true);
+  const { data: pricingRules = DEFAULT_PRICING_RULES } = trpc.pricingRules.get.useQuery(undefined, { staleTime: 60_000 });
+  const [selectedCardIssuer, setSelectedCardIssuer] = useState<string>("");
 
-  // 결합 할인 규칙 계산: 2대 이상이면 동시구매 결합할인 적용
-  const bundleRule = selectedCount >= 2 ? "simultaneous" : "none";
+  const selectedCard = pricingRules.cards.find((c) => c.issuer === selectedCardIssuer);
+  const cardTier = selectedCard?.tiers[0];
+  const cardDiscountAmount = selectedCard && cardTier ? cardTier.discount : 0;
+
   const quoteResult = computeRentalQuote({
     term: typeof term === "number" ? (term as any) : 60,
     careType: "self",
     bundleCount: selectedCount,
     simultaneous: selectedCount >= 2,
+    cardIssuer: selectedCardIssuer || undefined,
+    cardTier: cardTier?.minSpend,
+    rules: pricingRules,
   });
 
   let bundleDiscountRate = 0;
@@ -44,8 +53,13 @@ export function CartBenefitCalculator({
 
   const bundleDiscountAmount = Math.floor(rawTotalMonthly * bundleDiscountRate);
   const afterBundleTotal = Math.max(0, rawTotalMonthly - bundleDiscountAmount);
-  const cardDiscountAmount = applyCardDiscount ? 15000 : 0;
   const finalEffectiveMonthly = Math.max(0, afterBundleTotal - cardDiscountAmount);
+
+  const hasRegWaived = pricingRules.bundle?.simultaneousWaivesRegistration && selectedCount >= 2;
+  const feeExemptSub = hasRegWaived
+    ? t("showroom.cart.feeExemptSub", { defaultValue: "등록비 면제 프로모션 적용" })
+    : t("showroom.cart.feeNormalSub", { registrationFee: (pricingRules.registrationFee || 100000).toLocaleString(), defaultValue: `등록비 ${(pricingRules.registrationFee || 100000).toLocaleString()}원(10회 분납)` });
+  copyGuard(feeExemptSub);
 
   return (
     <div className="cart-benefit-calc-card">
@@ -87,7 +101,7 @@ export function CartBenefitCalculator({
         </div>
       </div>
 
-      {/* 3. 제휴카드 할인 토글 */}
+      {/* 3. 제휴카드 할인 선택 드롭다운 */}
       <div className="benefit-card-toggle-row">
         <div className="card-info-left">
           <CreditCard size={15} className="card-icon" />
@@ -96,13 +110,19 @@ export function CartBenefitCalculator({
             <small>{t("showroom.cart.cardDiscountDesc")}</small>
           </div>
         </div>
-        <button
-          type="button"
-          className={`card-checkbox-btn ${applyCardDiscount ? "checked" : ""}`}
-          onClick={() => setApplyCardDiscount(!applyCardDiscount)}
+        <select
+          value={selectedCardIssuer}
+          onChange={(e) => setSelectedCardIssuer(e.target.value)}
+          className="text-xs bg-background border border-border rounded px-2 py-1 text-foreground"
+          aria-label={t("showroom.cart.cardDiscountTitle")}
         >
-          {applyCardDiscount ? t("showroom.cart.cardApplied") : t("showroom.cart.cardNotApplied")}
-        </button>
+          <option value="">{t("showroom.cart.cardNotApplied")}</option>
+          {pricingRules.cards.map((c) => (
+            <option key={c.issuer} value={c.issuer}>
+              {c.issuer} ({c.annualFee === null ? "연회비 카드사 확인" : `연회비 ${c.annualFee.toLocaleString()}원`})
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* 4. 최종 예상 렌탈료 요약 박스 */}
@@ -117,17 +137,23 @@ export function CartBenefitCalculator({
             <span className="accent-red">{t("showroom.cart.minusPrice", { price: bundleDiscountAmount.toLocaleString() })}</span>
           </div>
         )}
-        {applyCardDiscount && (
+        {cardDiscountAmount > 0 && selectedCard && (
           <div className="final-row discount-row">
-            <span>{t("showroom.cart.cardDiscount")}</span>
-            <span className="accent-red">{t("showroom.cart.minusPrice", { price: "15,000" })}</span>
+            <span>
+              {t("showroom.cart.cardApplied", {
+                issuer: selectedCard.issuer,
+                tier: "전월 30만원 실적",
+                amount: cardDiscountAmount.toLocaleString(),
+              })}
+            </span>
+            <span className="accent-red">{t("showroom.cart.minusPrice", { price: cardDiscountAmount.toLocaleString() })}</span>
           </div>
         )}
         <div className="final-divider" />
         <div className="final-row total-highlight-row">
           <div>
             <span className="total-title">{t("showroom.cart.finalMonthlyTitle")}</span>
-            <small className="total-sub">{t("showroom.cart.feeExemptSub")}</small>
+            <small className="total-sub">{feeExemptSub}</small>
           </div>
           <div className="total-price-wrap">
             <span className="total-amount">{t("showroom.cart.monthlyPrefix", { price: finalEffectiveMonthly.toLocaleString() })}</span>

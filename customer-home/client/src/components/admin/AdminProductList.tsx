@@ -35,6 +35,7 @@ export function AdminProductList({
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "visible" | "hidden">("all");
   const [missingDimensionsOnly, setMissingDimensionsOnly] = useState(false);
+  const [brokenImageIds, setBrokenImageIds] = useState<Set<string>>(new Set());
 
   const categories = useMemo(() => Array.from(new Set(products.map((p) => p.category).filter(Boolean))), [products]);
   const sceneMap = useMemo(() => new Map<string, string>(SCENE_OPTIONS.map((s) => [s.id, s.label.split(" ")[0]])), []);
@@ -48,34 +49,24 @@ export function AdminProductList({
   }, [products]);
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      const matchSearch =
-        !search.trim() ||
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.model.toLowerCase().includes(search.toLowerCase()) ||
-        p.id.toLowerCase().includes(search.toLowerCase()) ||
-        p.category.toLowerCase().includes(search.toLowerCase());
-
+      const matchSearch = !q || [p.name, p.model, p.id, p.category].some((f) => f?.toLowerCase().includes(q));
       const matchScene = sceneFilter === "all" || p.sceneId === sceneFilter;
       const matchCat = categoryFilter === "all" || p.category === categoryFilter;
-      const matchVis =
-        visibilityFilter === "all" ||
-        (visibilityFilter === "visible" && p.visible) ||
-        (visibilityFilter === "hidden" && !p.visible);
-
-      const hasDims = Boolean(
-        (p as any).dimensions?.widthMm &&
-        (p as any).dimensions?.heightMm &&
-        (p as any).dimensions?.depthMm
-      );
-      const matchDims = !missingDimensionsOnly || !hasDims;
-
-      return matchSearch && matchScene && matchCat && matchVis && matchDims;
+      const matchVis = visibilityFilter === "all" || (visibilityFilter === "visible" ? p.visible : !p.visible);
+      const hasDims = Boolean((p as any).dimensions?.widthMm && (p as any).dimensions?.heightMm && (p as any).dimensions?.depthMm);
+      return matchSearch && matchScene && matchCat && matchVis && (!missingDimensionsOnly || !hasDims);
     });
   }, [products, search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
 
   return (
     <section className="admin-product-list-card">
+      {brokenImageIds.size > 0 && (
+        <div style={{ padding: "6px 12px", background: "rgba(239,68,68,0.15)", color: "#ef4444", borderRadius: "6px", fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
+          ⚠️ 이미지 깨짐 {brokenImageIds.size}건 발견: 제품 수정에서 유효한 이미지 URL로 교체해주세요.
+        </div>
+      )}
       <div className="product-category-tabs">
         <button
           type="button"
@@ -102,20 +93,25 @@ export function AdminProductList({
       </div>
 
       <div className="product-list-toolbar">
-        <div className="product-list-search">
-          <Search size={15} />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="제품명, 모델명 실시간 검색..." />
+        <div className="search-box">
+          <Search size={14} />
+          <Input placeholder="제품명, 모델명, ID 검색..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <div className="product-list-filters">
-          <select value={sceneFilter} onChange={(e) => setSceneFilter(e.target.value)}>
-            <option value="all">전체 장면</option>
-            {SCENE_OPTIONS.map((sc) => <option key={sc.id} value={sc.id}>{sc.label}</option>)}
+        <div className="filter-group">
+          <select value={sceneFilter} onChange={(e) => setSceneFilter(e.target.value)} className="admin-filter-select">
+            <option value="all">전체 공간</option>
+            {SCENE_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <label style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "#9ca3af", cursor: "pointer" }}>
+          <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value as any)} className="admin-filter-select">
+            <option value="all">전체 상태</option>
+            <option value="visible">공개만</option>
+            <option value="hidden">숨김만</option>
+          </select>
+          <label style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", cursor: "pointer" }}>
             <input type="checkbox" checked={missingDimensionsOnly} onChange={(e) => setMissingDimensionsOnly(e.target.checked)} />
-            <span>치수 없는 제품만</span>
+            치수누락만
           </label>
-          <Button onClick={onAddNew} size="sm" className="add-product-btn"><Plus size={15} /> 제품 등록</Button>
+          <Button size="sm" onClick={onAddNew}><Plus size={14} /> 제품 등록</Button>
         </div>
       </div>
 
@@ -124,9 +120,9 @@ export function AdminProductList({
           <thead>
             <tr>
               <th>이미지</th>
-              <th>제품 정보</th>
-              <th>장면 / 카테고리</th>
-              <th>월 렌탈료 (기본 / 제휴카드)</th>
+              <th>제품정보</th>
+              <th>공간/분류</th>
+              <th>월 렌탈료</th>
               <th>상태</th>
               <th>관리</th>
             </tr>
@@ -136,24 +132,29 @@ export function AdminProductList({
               const basePrice = product.monthlyFee || 0;
               const cardPrice = Math.max(0, basePrice - 13000);
               const dims = (product as any).dimensions;
+              const isBroken = brokenImageIds.has(product.id);
               return (
                 <tr key={product.id} className={selectedProductId === product.id ? "is-selected-row" : ""}>
                   <td className="product-img-col">
-                    <img src={product.image || "/images/placeholder.webp"} alt={product.name} className="product-thumb" />
+                    <img
+                      src={product.image || "/images/placeholder.webp"}
+                      alt={product.name}
+                      className="product-thumb"
+                      onError={() => setBrokenImageIds((prev) => { const s = new Set(prev); s.add(product.id); return s; })}
+                    />
                   </td>
                   <td>
                     <div className="product-title-row">
                       <strong className="product-name">{product.name}</strong>
                       <span className="product-id-tag">{product.id}</span>
-                      {dims?.widthMm && dims?.heightMm && dims?.depthMm ? (
-                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(59,130,246,0.15)", color: "#60a5fa" }}>
-                          {dims.widthMm}×{dims.depthMm}×{dims.heightMm}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(245,158,11,0.15)", color: "#fbbf24" }}>
-                          치수 없음
+                      {isBroken && (
+                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "#ef4444", fontWeight: 700 }}>
+                          imageBroken (이미지 깨짐)
                         </span>
                       )}
+                      <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: dims?.widthMm ? "rgba(59,130,246,0.15)" : "rgba(245,158,11,0.15)", color: dims?.widthMm ? "#60a5fa" : "#fbbf24" }}>
+                        {dims?.widthMm ? `${dims.widthMm}×${dims.depthMm}×${dims.heightMm}` : "치수 없음"}
+                      </span>
                     </div>
                     <div className="product-sub-info"><span>{product.model}</span></div>
                   </td>

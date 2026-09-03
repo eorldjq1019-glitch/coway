@@ -22,7 +22,7 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
   });
 
   it("1. 오늘 접수된 리드와 진행 중/완료 리드를 정확하게 집계한다", () => {
-    const fixedNow = new Date();
+    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
 
     const sampleConsultations = [
       // 오늘 신규 (10분 전 접수 -> 골든타임 이내)
@@ -70,7 +70,7 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
   });
 
   it("2. 골든타임(30분 초과) 미처리 상담을 엄격히 판정한다", () => {
-    const fixedNow = new Date();
+    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
 
     const sampleConsultations = [
       // 10분 전 생성 -> 안전 (골든타임 위반 아님)
@@ -105,7 +105,7 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
   });
 
   it("3. 오늘 예정된 재통화 및 첫 응답 시간 산출 검증", () => {
-    const fixedNow = new Date();
+    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
 
     const sampleConsultations = [
       {

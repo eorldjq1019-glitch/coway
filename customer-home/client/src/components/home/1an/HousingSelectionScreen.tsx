@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Check, Heart, Sparkles, PawPrint } from "lucide-react";
+import { Check, PawPrint } from "lucide-react";
 import { CareModeSelectionWidget, CareMode } from "../CareModeSelectionWidget";
-import { KitchenSpaceScaleWidget } from "./KitchenSpaceScaleWidget";
 import { LanguageSelector } from "../common/LanguageSelector";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useHomeProducts } from "@/hooks/useHomeProducts";
 import "./HousingSelectionScreen.css";
 
 export type HousingTypeId = "studio" | "tworoom" | "apt84";
@@ -46,37 +46,27 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
   const [careMode, setCareMode] = useState<CareMode>(selectedId === "studio" ? "self" : "visit");
 
   const { t } = useI18n();
+  const { products = [] } = useHomeProducts();
+  const activeCount = products.filter((p: any) => p.status !== "discontinued").length;
 
   return (
-    <div className="housing-screen-wrap">
-      <header className="housing-screen-header">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-          <span className="housing-top-eyebrow">{t("showroom.housing.stepEyebrow")} {t("selectHousing").toUpperCase()}</span>
+    <div className="housing-selection-screen">
+      <header className="housing-hero-header">
+        <div className="housing-title-line">
+          <div>
+            <span className="housing-eyebrow">{t("showroom.housing.eyebrow")}</span>
+            <h1 className="housing-main-title">{t("showroom.housing.mainTitle")}</h1>
+            <p className="housing-subtitle">{t("showroom.housing.subtitle")}</p>
+          </div>
           <LanguageSelector />
         </div>
-        <h1>{t("selectHousing")} & {t("showroom.housing.curationTitle")}</h1>
-        <p>{t("showroom.housing.description")}</p>
 
-        {/* 펫팸족 원클릭 토글 버튼 */}
-        <div style={{ display: "flex", justifyContent: "center", marginTop: "12px" }}>
+        <div className="housing-pet-toggle-wrap">
           <button
             type="button"
+            className={`pet-filter-pill ${hasPet ? "is-on" : ""}`}
             onClick={() => setHasPet(!hasPet)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 16px",
-              borderRadius: "20px",
-              border: hasPet ? "2px solid #ea580c" : "1.5px solid #d1d5db",
-              background: hasPet ? "#fff7ed" : "#ffffff",
-              color: hasPet ? "#ea580c" : "#4b5563",
-              fontWeight: 700,
-              fontSize: "12px",
-              cursor: "pointer",
-              boxShadow: hasPet ? "0 2px 8px rgba(234, 88, 12, 0.15)" : "none",
-              transition: "all 0.2s ease",
-            }}
+            aria-pressed={hasPet}
           >
             <PawPrint size={16} color={hasPet ? "#ea580c" : "#9ca3af"} />
             {hasPet ? t("showroom.housing.petApplied") : t("showroom.housing.petAsk")}
@@ -87,6 +77,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
       <div className="housing-cards-row">
         {HOUSING_OPTIONS.map((item) => {
           const isSelected = item.id === selectedId;
+          const displayCount = activeCount > 0 ? activeCount : (item.id === "studio" ? 5 : item.id === "tworoom" ? 6 : 12);
           return (
             <button
               key={item.id}
@@ -111,7 +102,11 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
                 </span>
                 <h3>{t(`showroom.housing.${item.id}.title`)}</h3>
                 <h4 className="housing-spec-line">{t(`showroom.housing.${item.id}.specSummary`)}</h4>
-                <p className="housing-appliance-line">{hasPet ? t("showroom.housing.petRecommendation") : t(`showroom.housing.${item.id}.appliancesSummary`)}</p>
+                <p className="housing-appliance-line">
+                  {hasPet
+                    ? t("showroom.housing.petRecommendation")
+                    : t("showroom.housing.configuredCount", { count: displayCount, defaultValue: `맞춤 코웨이 가전 ${displayCount}종 라인업` })}
+                </p>
 
                 <ul className="housing-feature-list">
                   {Array.from({ length: item.featureCount }, (_, idx) => (
@@ -127,10 +122,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
         })}
       </div>
 
-      {/* 가로 18cm 슬림 조리대 3D 실측 비교 게이지 */}
-      <KitchenSpaceScaleWidget productName={t("product.iconWaterPurifier2")} widthCm={18} />
-
-      {/* 라이프스타일 맞춤 관리 방식 (자가관리 vs 하트서비스) */}
+      {/* 라이프스타일 맞춤 관리 방식 (자가관리 vs 방문관리) */}
       <CareModeSelectionWidget
         careMode={careMode}
         onSelectCareMode={setCareMode}

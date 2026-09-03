@@ -2,40 +2,37 @@ import React from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
+import { resolvePinCollisions } from "@/lib/pinCollisions";
 import "./ShowroomFloorplanView.css";
 
 export interface AppliancePinConfig {
   id: string;
   name: string;
   category: string;
-  x: number; // percentage (0~100)
+  x: number;
   y: number;
   room: "kitchen" | "living" | "bathroom" | "bedroom";
 }
 
-/**
- * [3D 평면도 가전 핀 1:1 실물 좌표계]
- * 각 3D 아이소메트릭 렌더링 도면 이미지의 실물 가전 가구 렌더링 위치와 100% 픽셀 일치
- */
 export const FLOORPLAN_PINS: Record<string, AppliancePinConfig[]> = {
   studio: [
-    { id: "purifier", name: "정수기", category: "정수기", x: 50, y: 33, room: "kitchen" },
-    { id: "induction", name: "인덕션", category: "전기레인지", x: 54, y: 34, room: "kitchen" },
-    { id: "air", name: "공기청정기", category: "공기청정기", x: 62, y: 43, room: "living" },
-    { id: "mattress", name: "매트리스", category: "매트리스", x: 65, y: 53, room: "bedroom" },
+    { id: "purifier", name: "정수기", category: "정수기", x: 48, y: 35, room: "kitchen" },
+    { id: "induction", name: "인덕션", category: "전기레인지", x: 56, y: 35, room: "kitchen" },
+    { id: "air", name: "공기청정기", category: "공기청정기", x: 62, y: 44, room: "living" },
+    { id: "mattress", name: "매트리스", category: "매트리스", x: 65, y: 54, room: "bedroom" },
     { id: "bidet", name: "비데", category: "비데", x: 29, y: 55, room: "bathroom" },
-    { id: "softener", name: "연수기", category: "연수기", x: 31, y: 50, room: "bathroom" },
-    { id: "massage", name: "안마의자", category: "안마의자", x: 48, y: 70, room: "living" },
+    { id: "softener", name: "연수기", category: "연수기", x: 32, y: 48, room: "bathroom" },
+    { id: "massage", name: "안마의자", category: "안마의자", x: 50, y: 64, room: "living" },
   ],
   tworoom: [
     { id: "purifier", name: "정수기", category: "정수기", x: 52, y: 35, room: "kitchen" },
     { id: "induction", name: "인덕션", category: "전기레인지", x: 56, y: 34, room: "kitchen" },
-    { id: "air", name: "공기청정기", category: "공기청정기", x: 76, y: 45, room: "living" },
+    { id: "air", name: "공기청정기", category: "공기청정기", x: 74, y: 45, room: "living" },
     { id: "mattress", name: "매트리스", category: "매트리스", x: 35, y: 56, room: "bedroom" },
     { id: "style", name: "의류청정기", category: "의류관리기", x: 29, y: 43, room: "bedroom" },
     { id: "bidet", name: "비데", category: "비데", x: 37, y: 41, room: "bathroom" },
     { id: "softener", name: "연수기", category: "연수기", x: 40, y: 36, room: "bathroom" },
-    { id: "massage", name: "안마의자", category: "안마의자", x: 64, y: 52, room: "living" },
+    { id: "massage", name: "안마의자", category: "안마의자", x: 62, y: 52, room: "living" },
   ],
   apt84: [
     { id: "mattress", name: "매트리스", category: "매트리스", x: 27, y: 50, room: "bedroom" },
@@ -61,7 +58,8 @@ export function ShowroomFloorplanView({
   lastVisitedAppliance,
 }: ShowroomFloorplanViewProps) {
   const { t } = useI18n();
-  const pins = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
+  const rawPins = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
+  const pins = resolvePinCollisions(rawPins, 8, 24);
   const floorplanImg =
     housingTypeId === "studio"
       ? "/assets/plan_studio_padded.jpg"
@@ -71,14 +69,6 @@ export function ShowroomFloorplanView({
 
   return (
     <div className="floorplan-view-container">
-      <div className="floorplan-header-badge">
-        <div className="floorplan-badge-icon">📖</div>
-        <div>
-          <strong>{t("showroom.floorplan.title")}</strong>
-          <span>{t("showroom.floorplan.hint")}</span>
-        </div>
-      </div>
-
       {lastVisitedAppliance && (
         <button
           type="button"
@@ -91,7 +81,7 @@ export function ShowroomFloorplanView({
       )}
 
       <div className="floorplan-stage">
-        <img src={floorplanImg} alt={t("a11y.showroom.floorplanAlt")} className="floorplan-img" />
+        <img src={floorplanImg} alt={t("a11y.showroom.floorplanAlt")} className="floorplan-img object-contain" />
 
         {pins.map((pin) => {
           const item = APPLIANCE_LINEUP.find((a) => a.id === pin.id) ?? {
@@ -101,12 +91,13 @@ export function ShowroomFloorplanView({
             icon: "/products/coway_purifier.png",
             room: pin.room,
           };
+          const topStyle = pin.resolvedOffsetY > 0 ? `calc(${pin.y}% + ${pin.resolvedOffsetY}px)` : `${pin.y}%`;
           return (
             <button
               key={pin.id}
               type="button"
               className="floorplan-pin"
-              style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+              style={{ left: `${pin.x}%`, top: topStyle }}
               onClick={() => onEnterRealScene(item)}
             >
               <span className="floorplan-pin-beacon" />
@@ -117,6 +108,15 @@ export function ShowroomFloorplanView({
             </button>
           );
         })}
+      </div>
+
+      <div className="floorplan-summary-card p-3 mx-4 my-2 rounded-xl bg-card/80 border border-border/50 backdrop-blur-sm text-center">
+        <div className="text-xs font-bold text-foreground">
+          {housingTypeId === "studio" ? "원룸 35m² 특화" : housingTypeId === "tworoom" ? "투룸 59m² 패키지" : "패밀리 84m² 종합 홈케어"}
+        </div>
+        <div className="text-[11px] text-muted-foreground mt-0.5">
+          {pins.length}개 맞춤 가전 배치 완료 · 핀을 터치하면 실사 뷰로 이동합니다
+        </div>
       </div>
     </div>
   );

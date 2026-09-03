@@ -102,7 +102,7 @@ export function ShowroomRealsceneView({
         const nextModelIdx = (safeIdx + 1) % models.length;
         onModelIndexChange(nextModelIdx);
         const nextM = models[nextModelIdx];
-        if (nextM) triggerAppliedToast(t(`showroom.model.${nextM.id}.name`));
+        if (nextM) triggerAppliedToast((nextM as any).nameKey ? t((nextM as any).nameKey) : (nextM.name || nextM.id));
       }
     }
   };
@@ -120,7 +120,7 @@ export function ShowroomRealsceneView({
       <div className="mobile-scene-bg-wrap">
         <SceneImage
           src={activeSceneImg}
-          alt={activeModel ? t(`showroom.model.${activeModel.id}.name`) : t(`showroom.realscene.${currentAppliance.id}.title`)}
+          alt={activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : t(`showroom.realscene.${currentAppliance.id}.title`)}
           isLowEnd={gpu.isLowEndDevice}
           onError={handleImgError}
         />
@@ -142,7 +142,7 @@ export function ShowroomRealsceneView({
       <div className="mobile-slim-capsule-anchor">
         <div className="slim-floating-capsule-bar">
           <button type="button" className="capsule-info-toggle-btn" onClick={() => setIsSheetOpen(true)}>
-            <span className="capsule-name">{activeModel ? t(`showroom.model.${activeModel.id}.name`) : ""}</span>
+            <span className="capsule-name">{activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : ""}</span>
             <span className="capsule-price">{t("showroom.product.monthlyFee", { fee: activeModel?.monthlyFee.toLocaleString() ?? "0" })}</span>
           </button>
 

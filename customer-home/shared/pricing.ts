@@ -94,7 +94,7 @@ export interface CardTier {
 
 export interface AffiliateCardRule {
   issuer: string;
-  annualFee: number;
+  annualFee: number | null;
   tiers: CardTier[];
   appliesMonths?: number;
   validUntil?: string;
@@ -143,15 +143,15 @@ export const DEFAULT_PRICING_RULES: GlobalPricingRules = {
   },
   totalTermMap: { 36: 60, 60: 60, 72: 72, 84: 84, 108: 108 },
   cards: [
-    { issuer: "신한", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
-    { issuer: "현대", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
-    { issuer: "삼성", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "KB국민", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "롯데", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "하나", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "우리", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "BC", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
-    { issuer: "NH농협", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "신한", annualFee: 27000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
+    { issuer: "현대", annualFee: 30000, tiers: [{ minSpend: 300000, discount: 15000 }, { minSpend: 700000, discount: 20000 }] },
+    { issuer: "롯데", annualFee: null, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 16000 }, { minSpend: 1200000, discount: 25000 }] },
+    { issuer: "삼성", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 7000 }, { minSpend: 700000, discount: 10000 }, { minSpend: 1200000, discount: 13000 }] },
+    { issuer: "IBK", annualFee: 12000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1200000, discount: 23000 }] },
+    { issuer: "KB국민", annualFee: 30000, tiers: [{ minSpend: 300000, discount: 15000 }, { minSpend: 700000, discount: 20000 }] },
+    { issuer: "우리", annualFee: null, tiers: [{ minSpend: 300000, discount: 10000 }, { minSpend: 700000, discount: 15000 }, { minSpend: 1000000, discount: 20000 }] },
+    { issuer: "하나", annualFee: 25000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 18000 }, { minSpend: 1200000, discount: 25000 }] },
+    { issuer: "NH농협", annualFee: 10000, tiers: [{ minSpend: 300000, discount: 10000 }, { minSpend: 700000, discount: 15000 }, { minSpend: 1200000, discount: 30000 }] },
   ],
   manualDiscountMax: 15000,
 };

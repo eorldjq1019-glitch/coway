@@ -166,4 +166,24 @@ describe("shared/rentalQuote: computeRentalQuote 단위 테스트", () => {
     const minFee = minMonthlyFee(iconPurifier3Table, "general");
     expect(minFee).toBe(14450);
   });
+
+  it("11. M28: 카드사별 값이 서로 다르다 (최소 3개 카드의 30만 구간 할인이 상이)", () => {
+    const shinhan = DEFAULT_PRICING_RULES.cards.find((c) => c.issuer === "신한");
+    const hyundai = DEFAULT_PRICING_RULES.cards.find((c) => c.issuer === "현대");
+    const samsung = DEFAULT_PRICING_RULES.cards.find((c) => c.issuer === "삼성");
+    const woori = DEFAULT_PRICING_RULES.cards.find((c) => c.issuer === "우리");
+
+    const get30kDiscount = (card: any) => card?.tiers.find((t: any) => t.minSpend === 300000)?.discount;
+    const dShinhan = get30kDiscount(shinhan);
+    const dHyundai = get30kDiscount(hyundai);
+    const dSamsung = get30kDiscount(samsung);
+    const dWoori = get30kDiscount(woori);
+
+    expect(dShinhan).toBe(13000);
+    expect(dHyundai).toBe(15000);
+    expect(dSamsung).toBe(7000);
+    expect(dWoori).toBe(10000);
+    expect(new Set([dShinhan, dHyundai, dSamsung, dWoori]).size).toBeGreaterThanOrEqual(3);
+    expect(DEFAULT_PRICING_RULES.cards.some((c) => c.annualFee === null)).toBe(true);
+  });
 });
