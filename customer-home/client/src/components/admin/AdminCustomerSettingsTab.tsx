@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import { Gift, Lock, Sparkles, Save } from "lucide-react";
+import { Gift, Lock, Sparkles, Save, FileText } from "lucide-react";
 import { AdminDiscountSettings } from "./AdminDiscountSettings";
 import { AdminIntegrationSettings } from "./AdminIntegrationSettings";
+import { AdminIntakeSchemaEditor } from "./AdminIntakeSchemaEditor";
 import { DEFAULT_QUIZ_RULES } from "@/lib/homeQuiz";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-type SubTab = "discount" | "integration" | "quiz";
+type SubTab = "discount" | "integration" | "quiz" | "intake";
 
 function AdminQuizRulesSettings() {
   const configsQuery = trpc.systemConfigs.list.useQuery();
@@ -131,11 +132,31 @@ export function AdminCustomerSettingsTab() {
         >
           <Lock size={15} /> 알림톡 & SMS API 연동 (최고관리자)
         </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("intake")}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "8px 14px",
+            borderRadius: "6px",
+            border: "none",
+            background: subTab === "intake" ? "#fdf8f5" : "transparent",
+            color: subTab === "intake" ? "#8a644c" : "#6b7280",
+            fontWeight: subTab === "intake" ? 700 : 500,
+            fontSize: "13px",
+            cursor: "pointer",
+          }}
+        >
+          <FileText size={15} /> 본사 접수 스키마 (CMS)
+        </button>
       </div>
 
       {subTab === "discount" && <AdminDiscountSettings />}
       {subTab === "quiz" && <AdminQuizRulesSettings />}
       {subTab === "integration" && <AdminIntegrationSettings />}
+      {subTab === "intake" && <AdminIntakeSchemaEditor />}
     </div>
   );
 }

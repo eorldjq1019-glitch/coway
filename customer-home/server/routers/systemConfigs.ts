@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
+import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 
 export function maskSecretString(str: string | undefined | null): string {
   if (!str || typeof str !== "string") return "";
@@ -38,6 +39,16 @@ export const systemConfigsRouter = router({
   public: publicProcedure.query(async () => {
     return listPublicSystemConfigs();
   }),
+  intakeSchema: publicProcedure.query(async () => {
+    return getIntakeSchema();
+  }),
+  saveIntakeSchema: firebaseAdminProcedure
+    .input(z.any())
+    .mutation(async ({ input, ctx }) => {
+      const actorId = ctx.user?.openId ?? "admin";
+      const actorName = ctx.user?.name ?? "운영자";
+      return saveIntakeSchema(input, { id: actorId, name: actorName });
+    }),
   list: firebaseAgentProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
     return allConfigs.map((cfg) => {

@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_INTAKE_SCHEMA,
+  evaluateIntakePacket,
+  isDocumentDateValidWithinMonths,
+  formatHqTabSeparated,
+  IntakeSchema,
+} from "./intakeRules.js";
+
+describe("M26: 본사 접수 스키마 및 패킷 완결성 검증 (intakeRules.test.ts)", () => {
+  it("1. 유형별 필수 항목: 개인 고객은 사업자 서류가 없어도 필수 충족 시 isReady=true", () => {
+    const values = {
+      contractorName: "김철수",
+      birthOrRegNo: "900101-1",
+      phone: "010-1234-5678",
+      installAddress: "서울시 강남구 테헤란로 1",
+      preferredDate1: "2026-09-10",
+    };
+
+    const res = evaluateIntakePacket(DEFAULT_INTAKE_SCHEMA, "individual", values);
+    expect(res.isReady).toBe(true);
+    expect(res.missingFields.length).toBe(0);
+  });
+
+  it("2. 법인 고객 필수 항목: corporate 유형은 법인인감증명서(corporateSealFile) 누락 시 isReady=false", () => {
+    const values = {
+      contractorName: "(주)코빌",
+      birthOrRegNo: "123-81-00000",
+      phone: "010-1234-5678",
+      installAddress: "서울시 서초구 서초대로 2",
+      preferredDate1: "2026-09-15",
+      businessLicenseFile: "https://r2.example.com/license.pdf",
+      // corporateSealFile 누락
+    };
+
+    const res = evaluateIntakePacket(DEFAULT_INTAKE_SCHEMA, "corporate", values);
+    expect(res.isReady).toBe(false);
+    expect(res.missingFields.some((f) => f.key === "corporateSealFile")).toBe(true);
+  });
+
+  it("3. 사업자 서류 발급일 3개월 경계: 70일 전은 유효, 110일 전은 만료 처리", () => {
+    const now = new Date("2026-09-03T12:00:00Z");
+    const validDate = new Date("2026-07-01T00:00:00Z"); // 약 2개월 전
+    const expiredDate = new Date("2026-05-01T00:00:00Z"); // 4개월 전
+    const futureDate = new Date("2026-10-01T00:00:00Z"); // 미래 일자
+
+    expect(isDocumentDateValidWithinMonths(validDate, 3, now)).toBe(true);
+    expect(isDocumentDateValidWithinMonths(expiredDate, 3, now)).toBe(false);
+    expect(isDocumentDateValidWithinMonths(futureDate, 3, now)).toBe(false);
+  });
+
+  it("4. 코드 수정 없는 동적 스키마 반영: 스키마에 새 필드를 추가하면 즉시 필수 검사에 반영된다", () => {
+    const dynamicSchema: IntakeSchema = {
+      version: 2,
+      contractorTypes: ["individual", "soleProprietor", "corporate", "nonProfit"],
+      fields: [
+        ...DEFAULT_INTAKE_SCHEMA.fields,
+        {
+          key: "customPasscode",
+          label: "공동현관 비밀번호",
+          type: "text",
+          required: { individual: true, soleProprietor: true, corporate: true, nonProfit: true },
+          hqOrder: 99,
+        },
+      ],
+    };
+
+    const values = {
+      contractorName: "김철수",
+      birthOrRegNo: "900101-1",
+      phone: "010-1234-5678",
+      installAddress: "서울시 강남구 테헤란로 1",
+      preferredDate1: "2026-09-10",
+      // customPasscode 미입력
+    };
+
+    const res = evaluateIntakePacket(dynamicSchema, "individual", values);
+    expect(res.isReady).toBe(false);
+    expect(res.missingFields.some((f) => f.key === "customPasscode")).toBe(true);
+  });
+
+  it("5. 본사 입력 순서(hqOrder) 및 탭 구분 텍스트 복사 형식", () => {
+    const values = {
+      contractorName: "홍길동",
+      phone: "010-9999-8888",
+    };
+    const res = evaluateIntakePacket(DEFAULT_INTAKE_SCHEMA, "individual", values);
+    const tabText = formatHqTabSeparated(res.hqOrderedFields);
+
+    expect(tabText).toContain("1\t계약자 성명 / 법인명\t홍길동");
+    expect(tabText).toContain("3\t연락처 (휴대폰)\t010-9999-8888");
+  });
+});

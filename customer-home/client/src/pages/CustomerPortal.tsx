@@ -11,6 +11,8 @@ import { PortalPenaltyCalculator } from "@/components/portal/PortalPenaltyCalcul
 import { PortalMessages } from "@/components/portal/PortalMessages";
 import { RemoteInstallRequest } from "@/components/portal/RemoteInstallRequest";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { PortalHqStatus } from "@/components/portal/PortalHqStatus";
+import { PortalIntakeForm } from "@/components/portal/PortalIntakeForm";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = { ko: "ko-KR", en: "en-US", ms: "ms-MY", th: "th-TH", id: "id-ID", vi: "vi-VN", zh: "zh-CN", ja: "ja-JP" };
@@ -157,6 +159,16 @@ export default function CustomerPortal() {
         {/* 비대면 설치 요청서 */}
         <div style={{ marginTop: "20px" }}>
           <RemoteInstallRequest consultationId={String(item.id)} />
+        </div>
+
+        {/* 본사 접수 진행 상태 및 타임라인 */}
+        <div style={{ marginTop: "20px" }}>
+          <PortalHqStatus leadStage={item.leadStage} />
+        </div>
+
+        {/* 본사 접수 보완 입력 폼 */}
+        <div style={{ marginTop: "20px" }}>
+          <PortalIntakeForm consultationId={String(item.id)} />
         </div>
 
         {/* 렌탈 진행 절차 안내 */}

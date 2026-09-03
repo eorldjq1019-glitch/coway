@@ -9,6 +9,7 @@ import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator";
 import { canMakePhoneCall, getContactPreferenceBadge } from "@/lib/contactGuard";
 import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
+import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel";
 import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
@@ -149,10 +150,12 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
             <div style={{ marginTop: "10px", textAlign: "right" }}>
               <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}
-                onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>
-                📄 맞춤 렌탈 견적서 열람/인쇄
-              </Button>
+                onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
             </div>
+          </section>
+
+          <section className="admin-drawer-section">
+            <LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} />
           </section>
 
           <section className="admin-drawer-section">
@@ -163,14 +166,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b2c21" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
               <div style={{ display: "flex", gap: "6px" }}>
-                <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530", background: "#ffffff", fontWeight: 700 }}>
-                  ⚡ 자동 배정
-                </Button>
+                <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530", background: "#ffffff", fontWeight: 700 }}>⚡ 자동 배정</Button>
                 <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600, background: "#ffffff" }}>
                   <option value="">미배정 (선택)</option>
-                  {activeAgents.map((a) => (
-                    <option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>
-                  ))}
+                  {activeAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>))}
                 </select>
               </div>
             </div>

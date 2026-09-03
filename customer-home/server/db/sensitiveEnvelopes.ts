@@ -1,0 +1,85 @@
+import { firestore } from "../_core/firestore.js";
+import { Timestamp } from "@google-cloud/firestore";
+import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
+
+export async function storeSensitiveEnvelope(
+  consultationId: string,
+  plainText: string
+): Promise<{ last4: string }> {
+  const enc = encryptSensitiveData(plainText);
+  await firestore.collection("sensitiveEnvelopes").doc(consultationId).set({
+    consultationId,
+    cipherText: enc.cipherText,
+    iv: enc.iv,
+    authTag: enc.authTag,
+    last4: enc.last4,
+    createdAt: Timestamp.now(),
+    expiresAt: Timestamp.fromDate(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
+  });
+  return { last4: enc.last4 };
+}
+
+export async function revealSensitiveEnvelope(
+  consultationId: string,
+  actor: { id: string; role: string; name: string }
+): Promise<{ plainText: string; last4: string }> {
+  const docRef = firestore.collection("sensitiveEnvelopes").doc(consultationId);
+  const snap = await docRef.get();
+  if (!snap.exists) {
+    throw new Error("민감정보 봉투가 존재하지 않거나 이미 삭제되었습니다.");
+  }
+
+  const data = snap.data() as any;
+  const plainText = decryptSensitiveData({
+    cipherText: data.cipherText,
+    iv: data.iv,
+    authTag: data.authTag,
+  });
+
+  // WORM 감사로그 기록
+  await firestore.collection("auditLogs").add({
+    action: "sensitive_envelope_reveal",
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: actor.role,
+    targetType: "consultation",
+    targetId: consultationId,
+    reason: "코웨이 본사 접수를 위한 계좌번호 1회 열람",
+    createdAt: Timestamp.now(),
+  }).catch(() => {});
+
+  return { plainText, last4: data.last4 };
+}
+
+export async function deleteSensitiveEnvelope(
+  consultationId: string,
+  reason = "hq_submitted"
+): Promise<boolean> {
+  const docRef = firestore.collection("sensitiveEnvelopes").doc(consultationId);
+  const snap = await docRef.get();
+  if (!snap.exists) return false;
+
+  await docRef.delete();
+  await firestore.collection("auditLogs").add({
+    action: "sensitive_envelope_delete",
+    targetId: consultationId,
+    reason: `민감정보 봉투 파기 (${reason})`,
+    createdAt: Timestamp.now(),
+  }).catch(() => {});
+
+  return true;
+}
+
+export async function cleanupStaleSensitiveEnvelopes(): Promise<number> {
+  const now = Timestamp.now();
+  const snap = await firestore
+    .collection("sensitiveEnvelopes")
+    .where("expiresAt", "<=", now)
+    .get();
+
+  if (snap.empty) return 0;
+  const batch = firestore.batch();
+  snap.docs.forEach((doc) => batch.delete(doc.ref));
+  await batch.commit();
+  return snap.size;
+}

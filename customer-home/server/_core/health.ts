@@ -57,6 +57,7 @@ export function buildHealthHandler(
         firestore: firestoreStatus,
         r2: isR2Configured ? "configured" : "missing",
         redis: isRedisConfigured ? "configured" : "missing",
+        sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",
       },
     });
   };
