@@ -54,13 +54,13 @@ export const partnerAdminRouter = router({
   updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
   addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
   createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
-  approvePartner: superAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+  approvePartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const result = await approveConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true } });
     return result;
   }),
-  rejectPartner: superAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+  rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await rejectConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });

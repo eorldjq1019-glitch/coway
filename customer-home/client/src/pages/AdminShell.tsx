@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { AdminNavAccordion } from "@/components/admin/AdminNavAccordion";
 import { AdminBranchSelector } from "@/components/admin/AdminBranchSelector";
 import { AgentStatusBar } from "@/components/admin/AgentStatusBar";
+import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import "./AdminShell.css";
 
 export default function AdminShell({
@@ -21,6 +22,7 @@ export default function AdminShell({
   const [location, setLocation] = useLocation();
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("admin-theme") === "dark");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
   const meQuery = trpc.admin.me.useQuery();
 
   const userRole = meQuery.data?.role ?? "agent";
@@ -34,6 +36,7 @@ export default function AdminShell({
 
   return (
     <div className={cn("admin-shell", darkMode && "admin-shell-dark")}>
+      <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />
       <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>
         <div className="admin-shell-logo">
           <span>01</span>
@@ -56,9 +59,14 @@ export default function AdminShell({
           <div className="admin-health-dot">
             <span /> 시스템 정상
           </div>
-          <button onClick={() => firebaseAuth.signOut()}>
-            <LogOut size={14} /> 로그아웃
-          </button>
+          <div style={{ display: "flex", gap: "6px" }}>
+            <button type="button" onClick={() => setSessionsOpen(true)} title="내 세션 관리">
+              <ShieldCheck size={14} /> 내 세션
+            </button>
+            <button type="button" onClick={() => firebaseAuth.signOut()}>
+              <LogOut size={14} /> 로그아웃
+            </button>
+          </div>
         </div>
       </aside>
 

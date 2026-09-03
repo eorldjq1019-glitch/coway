@@ -27,7 +27,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
-  const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false });
+  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
 
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation();
@@ -164,7 +164,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                 <select value={selectedAssignee} onChange={(e) => handleAssigneeChange(e.target.value)} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600, background: "#ffffff" }}>
                   <option value="">미배정 (선택)</option>
                   {activeAgents.map((a) => (
-                    <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.workStatus === "on_duty" ? "출근" : "자리비움"})</option>
+                    <option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>
                   ))}
                 </select>
               </div>

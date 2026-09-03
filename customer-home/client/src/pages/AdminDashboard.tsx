@@ -15,7 +15,7 @@ import "./AdminDashboard.css";
 function DashboardContent() {
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const partnerLeadsQuery = trpc.partnerAdmin.leads.useQuery(undefined, { retry: false, refetchInterval: 15000 });
-  const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false, refetchInterval: 15000 });
+  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false, refetchInterval: 15000 });
   const meQuery = trpc.admin.me.useQuery();
 
   const requests = requestsQuery.data ?? [];

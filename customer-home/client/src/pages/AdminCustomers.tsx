@@ -5,6 +5,7 @@ import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { AdminDiscountSettings } from "@/components/admin/AdminDiscountSettings";
 import { AdminIntegrationSettings } from "@/components/admin/AdminIntegrationSettings";
+import { trpc } from "@/lib/trpc";
 import "./AdminCustomers.css";
 
 type TabMode = "kanban" | "discount" | "integration";
@@ -12,6 +13,9 @@ type TabMode = "kanban" | "discount" | "integration";
 export default function AdminCustomers() {
   const [activeTab, setActiveTab] = useState<TabMode>("kanban");
   const [manualModalOpen, setManualModalOpen] = useState(false);
+  const me = trpc.admin.me.useQuery();
+  const userRole = me.data?.role ?? "agent";
+  const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
 
   // Alt + N 단축키 지원
   useEffect(() => {
@@ -80,48 +84,52 @@ export default function AdminCustomers() {
           >
             <LayoutGrid size={16} /> 상담 관리 (칸반) & 엑셀
           </button>
-          <button
-            onClick={() => setActiveTab("discount")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "10px 16px",
-              border: "none",
-              borderBottom: activeTab === "discount" ? "2px solid #8a644c" : "2px solid transparent",
-              background: "transparent",
-              fontWeight: activeTab === "discount" ? 700 : 500,
-              color: activeTab === "discount" ? "#8a644c" : "#6b7280",
-              cursor: "pointer",
-              fontSize: "14px",
-            }}
-          >
-            <Gift size={16} /> 결합할인 & 제휴카드 (CMS)
-          </button>
-          <button
-            onClick={() => setActiveTab("integration")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "10px 16px",
-              border: "none",
-              borderBottom: activeTab === "integration" ? "2px solid #8a644c" : "2px solid transparent",
-              background: "transparent",
-              fontWeight: activeTab === "integration" ? 700 : 500,
-              color: activeTab === "integration" ? "#8a644c" : "#6b7280",
-              cursor: "pointer",
-              fontSize: "14px",
-            }}
-          >
-            <Lock size={16} /> 알림톡 & SMS API 연동 (최고관리자)
-          </button>
+          {isManagerOrAbove && (
+            <button
+              onClick={() => setActiveTab("discount")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "10px 16px",
+                border: "none",
+                borderBottom: activeTab === "discount" ? "2px solid #8a644c" : "2px solid transparent",
+                background: "transparent",
+                fontWeight: activeTab === "discount" ? 700 : 500,
+                color: activeTab === "discount" ? "#8a644c" : "#6b7280",
+                cursor: "pointer",
+                fontSize: "14px",
+              }}
+            >
+              <Gift size={16} /> 결합할인 & 제휴카드 (CMS)
+            </button>
+          )}
+          {isManagerOrAbove && (
+            <button
+              onClick={() => setActiveTab("integration")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "10px 16px",
+                border: "none",
+                borderBottom: activeTab === "integration" ? "2px solid #8a644c" : "2px solid transparent",
+                background: "transparent",
+                fontWeight: activeTab === "integration" ? 700 : 500,
+                color: activeTab === "integration" ? "#8a644c" : "#6b7280",
+                cursor: "pointer",
+                fontSize: "14px",
+              }}
+            >
+              <Lock size={16} /> 알림톡 & SMS API 연동 (최고관리자)
+            </button>
+          )}
         </div>
 
         {/* Tab Content */}
         {activeTab === "kanban" && <AdminKanbanCRM />}
-        {activeTab === "discount" && <AdminDiscountSettings />}
-        {activeTab === "integration" && <AdminIntegrationSettings />}
+        {isManagerOrAbove && activeTab === "discount" && <AdminDiscountSettings />}
+        {isManagerOrAbove && activeTab === "integration" && <AdminIntegrationSettings />}
       </main>
     </AdminShell>
   );

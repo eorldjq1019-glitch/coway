@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { firebaseAuthedProcedure, router } from "../_core/trpc.js";
+import { TRPCError } from "@trpc/server";
+import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
+import { consultationDoc } from "../db/collections.js";
 
 /**
  * [W1 논문 기반 상담 락 및 CRM 활동 라우터]
@@ -8,13 +10,15 @@ import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
  * - 상담 선점 락 및 탭 닫힘 즉시 락 해제 (Graceful Lock Revocation)
  */
 export const crmActivitiesRouter = router({
-  list: firebaseAuthedProcedure
+  list: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .query(async ({ input }) => {
+      const snap = await consultationDoc(input.consultationId).get();
+      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
       return listCrmActivities(input.consultationId);
     }),
 
-  add: firebaseAuthedProcedure
+  add: firebaseAgentProcedure
     .input(
       z.object({
         consultationId: z.string().min(1),
@@ -24,6 +28,8 @@ export const crmActivitiesRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const snap = await consultationDoc(input.consultationId).get();
+      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
       const id = await addCrmActivity({
@@ -37,7 +43,7 @@ export const crmActivitiesRouter = router({
       return { success: true, id };
     }),
 
-  releaseLock: firebaseAuthedProcedure
+  releaseLock: firebaseAgentProcedure
     .input(
       z.object({
         consultationId: z.string().min(1),
@@ -45,6 +51,8 @@ export const crmActivitiesRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const snap = await consultationDoc(input.consultationId).get();
+      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
 

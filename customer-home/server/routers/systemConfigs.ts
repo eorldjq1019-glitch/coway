@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
@@ -64,7 +65,7 @@ export const systemConfigsRouter = router({
       return cfg;
     });
   }),
-  save: firebaseAgentProcedure
+  save: firebaseAdminProcedure
     .input(
       z.object({
         key: z.string().min(1).max(64),
@@ -73,7 +74,8 @@ export const systemConfigsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const isSuperAdmin = ctx.user?.role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+      const role = ctx.user?.role;
+      const isPresidentOrAbove = role === "president" || role === "developer" || role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
       const isSecretConfig =
         input.isSecret === 1 ||
         input.key.includes("api") ||
@@ -81,8 +83,11 @@ export const systemConfigsRouter = router({
         input.key.includes("kakao") ||
         input.key.startsWith("llm.");
 
-      if (isSecretConfig && !isSuperAdmin) {
-        throw new Error("[보안 차단] API 키 및 외부 서비스 연동 설정은 최고 관리자만 수정할 수 있습니다.");
+      if (isSecretConfig && !isPresidentOrAbove) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "[보안 차단] API 키 및 비밀 설정은 사장님(대표) 이상만 수정할 수 있습니다.",
+        });
       }
 
       let finalValueJson = input.valueJson;

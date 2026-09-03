@@ -1,15 +1,17 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { firebaseAuthedProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { firebaseAgentProcedure, firebaseAuthedProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { ROLE_RANK, type UserRole } from "../_core/roles.js";
 import {
   bumpSessionVersion,
   createAuditLog,
   getUserByOpenId,
+  listAssignees,
   listUsers,
   updateUserRole,
   upsertUser,
 } from "../db.js";
+import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 
 export const adminRouter = router({
   me: firebaseAuthedProcedure.query(async ({ ctx }) => {
@@ -40,6 +42,22 @@ export const adminRouter = router({
         phone: input.phone.trim(),
         requestedRole: input.requestedRole ?? "agent",
       });
+      return { success: true };
+    }),
+  listAssignees: firebaseAgentProcedure.query(async () => {
+    return listAssignees();
+  }),
+  mySessions: firebaseAgentProcedure.query(async ({ ctx }) => {
+    const uid = ctx.user?.openId;
+    if (!uid) return [];
+    return listSessionsOfUser(uid);
+  }),
+  revokeSession: firebaseAgentProcedure
+    .input(z.object({ sid: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const uid = ctx.user?.openId;
+      if (!uid) throw new TRPCError({ code: "UNAUTHORIZED", message: "인증 정보가 없습니다." });
+      await revokeSessionDoc(uid, input.sid);
       return { success: true };
     }),
   listUsers: presidentProcedure.query(async ({ ctx }) => {

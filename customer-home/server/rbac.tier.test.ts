@@ -7,6 +7,8 @@ import { NOT_ADMIN_ERR_MSG } from "../shared/const";
 import * as adminDb from "./db/admin";
 import * as catalogMediaDb from "./db/catalogMediaAndTags";
 import * as firebaseToken from "./firebaseToken";
+import * as sessionsDb from "./db/sessions";
+import * as partnerReferralsDb from "./db/partnerReferrals";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -68,6 +70,7 @@ describe("RBAC Tier & Permission Security", () => {
     vi.restoreAllMocks();
     vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
     vi.spyOn(catalogMediaDb, "listCatalogTags").mockResolvedValue([]);
+    vi.spyOn(adminDb, "getSystemConfig").mockResolvedValue(undefined);
   });
 
   describe("firebaseAdminProcedure tier gate", () => {
@@ -127,6 +130,59 @@ describe("RBAC Tier & Permission Security", () => {
 
       const res = await callerAs(superAdminUser).admin.forceLogout({ userId: presidentUser.openId });
       expect(res).toEqual({ sessionVersion: 2 });
+    });
+  });
+
+  describe("A2: admin.listAssignees vs listUsers tier gate", () => {
+    it("allows agent to call listAssignees, but blocks agent from listUsers", async () => {
+      vi.spyOn(adminDb, "listAssignees").mockResolvedValue([{ id: "open-agent", name: "상담원", role: "agent", status: "active" }]);
+      vi.spyOn(adminDb, "listUsers").mockResolvedValue([]);
+      const assignees = await callerAs(agentUser).admin.listAssignees();
+      expect(assignees).toHaveLength(1);
+      await expect(callerAs(agentUser).admin.listUsers()).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+      const users = await callerAs(presidentUser).admin.listUsers();
+      expect(users).toEqual([]);
+    });
+  });
+
+  describe("A2: partnerAdmin approvePartner manager tier gate", () => {
+    it("blocks agent and allows manager", async () => {
+      vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner").mockResolvedValue({ code: "RC-TEST" });
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+      await expect(callerAs(agentUser).partnerAdmin.approvePartner({ consultationId: "c-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      const res = await callerAs(managerUser).partnerAdmin.approvePartner({ consultationId: "c-1" });
+      expect(res).toEqual({ code: "RC-TEST" });
+    });
+  });
+
+  describe("A2: systemConfigs.save tier gates", () => {
+    it("blocks agent from saving any config", async () => {
+      await expect(callerAs(agentUser).systemConfigs.save({ key: "theme", valueJson: "dark" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+    });
+
+    it("allows manager for normal configs, but blocks manager for secret configs", async () => {
+      vi.spyOn(adminDb, "setSystemConfig").mockResolvedValue();
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+      const res = await callerAs(managerUser).systemConfigs.save({ key: "theme", valueJson: "dark", isSecret: 0 });
+      expect(res).toEqual({ success: true });
+      await expect(
+        callerAs(managerUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 })
+      ).rejects.toThrow("사장님(대표) 이상만 수정할 수 있습니다.");
+      const presRes = await callerAs(presidentUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 });
+      expect(presRes).toEqual({ success: true });
+    });
+  });
+
+  describe("A2: session management (mySessions, revokeSession)", () => {
+    it("allows agent to view and revoke own session", async () => {
+      vi.spyOn(sessionsDb, "listSessionsOfUser").mockResolvedValue([
+        { id: "sid-1", ua: "Chrome", createdAt: new Date(), lastActiveAt: new Date(), revoked: false },
+      ]);
+      vi.spyOn(sessionsDb, "revokeSessionDoc").mockResolvedValue();
+      const list = await callerAs(agentUser).admin.mySessions();
+      expect(list).toHaveLength(1);
+      const res = await callerAs(agentUser).admin.revokeSession({ sid: "sid-1" });
+      expect(res).toEqual({ success: true });
     });
   });
 });

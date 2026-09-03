@@ -55,8 +55,13 @@ function PartnerLeadsContent() {
 
   const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
 
+  const me = trpc.admin.me.useQuery();
+  const userRole = me.data?.role ?? "agent";
+  const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
+
   return (
     <div className="partner-screen">
+      {!isManagerOrAbove && <style>{`.partner-approval-box .approval-actions { display: none !important; }`}</style>}
       <div className="partner-heading">
         <div>
           <p>PARTNER RECRUITING</p>

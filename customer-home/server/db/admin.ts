@@ -25,22 +25,12 @@ export type AuditLog = {
 export type InsertAuditLog = Omit<AuditLog, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
 export type ScheduledPublicationStatus = "scheduled" | "completed" | "cancelled" | "failed";
-export type ScheduledPublication = {
-  id: string; taskUid: string; sceneId: string; productIds: string[]; publishAt: Date;
-  timezone: string; status: ScheduledPublicationStatus; createdBy: string; createdAt: Date;
-};
-export type InsertScheduledPublication = Omit<ScheduledPublication, "id" | "createdAt"> & {
-  id?: string; timezone?: string; status?: ScheduledPublicationStatus; createdAt?: Date;
-};
+export type ScheduledPublication = { id: string; taskUid: string; sceneId: string; productIds: string[]; publishAt: Date; timezone: string; status: ScheduledPublicationStatus; createdBy: string; createdAt: Date };
+export type InsertScheduledPublication = Omit<ScheduledPublication, "id" | "createdAt"> & { id?: string; timezone?: string; status?: ScheduledPublicationStatus; createdAt?: Date };
 
 export type ScheduledPublicationRunStatus = "running" | "completed" | "failed" | "retrying";
-export type ScheduledPublicationRun = {
-  id: string; taskUid: string; sceneId: string; status: ScheduledPublicationRunStatus;
-  attempt: number; errorMessage?: string | null; startedAt: Date; finishedAt?: Date | null;
-};
-export type InsertScheduledPublicationRun = Omit<ScheduledPublicationRun, "id" | "startedAt"> & {
-  id?: string; attempt?: number; startedAt?: Date;
-};
+export type ScheduledPublicationRun = { id: string; taskUid: string; sceneId: string; status: ScheduledPublicationRunStatus; attempt: number; errorMessage?: string | null; startedAt: Date; finishedAt?: Date | null };
+export type InsertScheduledPublicationRun = Omit<ScheduledPublicationRun, "id" | "startedAt"> & { id?: string; attempt?: number; startedAt?: Date };
 
 export type PublicationVersionStatus = "draft" | "pending_review" | "approved" | "published" | "rolled_back";
 export type PublicationVersion = {
@@ -55,19 +45,11 @@ export type OperatorNotification = {
 };
 export type InsertOperatorNotification = Omit<OperatorNotification, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
-export type OperationNote = {
-  id: string; entityType: string; entityId: string; authorId: string; body: string;
-  acknowledgedBy?: string | null; acknowledgedAt?: Date | null;
-  createdAt: Date; updatedAt: Date;
-};
+export type OperationNote = { id: string; entityType: string; entityId: string; authorId: string; body: string; acknowledgedBy?: string | null; acknowledgedAt?: Date | null; createdAt: Date; updatedAt: Date };
 export type InsertOperationNote = Omit<OperationNote, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
 
-export type SystemConfiguration = {
-  key: string; valueJson: unknown; isSecret: number; updatedBy: string; updatedAt: Date;
-};
-export type InsertSystemConfiguration = {
-  key: string; valueJson: unknown; isSecret?: number; updatedBy: string; updatedAt?: Date;
-};
+export type SystemConfiguration = { key: string; valueJson: unknown; isSecret: number; updatedBy: string; updatedAt: Date };
+export type InsertSystemConfiguration = { key: string; valueJson: unknown; isSecret?: number; updatedBy: string; updatedAt?: Date };
 
 function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
   const result: Record<string, unknown> = {};
@@ -173,6 +155,19 @@ export async function listUsers(includeHiddenDev = false): Promise<User[]> {
   if (includeHiddenDev) return users;
   // Stealth Mode: 일반 사장님/운영진에게는 developer/super_admin 계정 완전 은닉
   return users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
+}
+
+export type Assignee = { id: string; openId: string; name: string; role: UserRole; status: string };
+
+export async function listAssignees(): Promise<Assignee[]> {
+  const users = await listUsers(false);
+  return users
+    .filter((u) => u.role !== "pending" && u.role !== "rejected")
+    .map((u) => ({
+      id: u.openId || u.id, openId: u.openId || u.id,
+      name: u.name || u.email || "상담원",
+      role: u.role, status: u.workStatus || "active",
+    }));
 }
 
 export async function updateUserRole(openId: string, role: UserRole): Promise<void> {

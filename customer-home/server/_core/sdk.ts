@@ -6,17 +6,15 @@ import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../db.js";
 import * as db from "../db.js";
+import { createSessionDoc, isSessionValid, touchSessionDoc } from "../db/sessions.js";
 import { ENV } from "./env.js";
 import type {
-  ExchangeTokenRequest,
-  ExchangeTokenResponse,
-  GetUserInfoResponse,
-  GetUserInfoWithJwtRequest,
-  GetUserInfoWithJwtResponse,
+  ExchangeTokenRequest, ExchangeTokenResponse, GetUserInfoResponse,
+  GetUserInfoWithJwtRequest, GetUserInfoWithJwtResponse,
 } from "./types/manusTypes.js";
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-export type SessionPayload = { openId: string; appId: string; name: string; sv?: number };
+export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string };
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
@@ -25,9 +23,7 @@ const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserI
 class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {}
   async getTokenByCode(code: string, state: string): Promise<ExchangeTokenResponse> {
-    const payload: ExchangeTokenRequest = {
-      clientId: ENV.appId, grantType: "authorization_code", code, redirectUri: decodeOAuthState(state).redirectUri,
-    };
+    const payload: ExchangeTokenRequest = { clientId: ENV.appId, grantType: "authorization_code", code, redirectUri: decodeOAuthState(state).redirectUri };
     const { data } = await this.client.post<ExchangeTokenResponse>(EXCHANGE_TOKEN_PATH, payload);
     return data;
   }
@@ -66,14 +62,16 @@ class SDKServer {
 
   async createSessionToken(
     openId: string,
-    options: { expiresInMs?: number; name?: string; sessionVersion?: number; sv?: number } = {}
+    options: { expiresInMs?: number; name?: string; sessionVersion?: number; sv?: number; sid?: string; ua?: string; ip?: string } = {}
   ): Promise<string> {
     let sv = options.sessionVersion ?? options.sv;
     if (sv === undefined) {
       const user = await db.getUserByOpenId(openId);
       sv = user?.sessionVersion ?? 1;
     }
-    return this.signSession({ openId, appId: ENV.appId, name: options.name || "", sv }, options);
+    const sid = options.sid || crypto.randomUUID();
+    await createSessionDoc(openId, sid, options.ua, options.ip).catch(() => {});
+    return this.signSession({ openId, appId: ENV.appId, name: options.name || "", sv, sid }, options);
   }
 
   async signSession(payload: SessionPayload, options: { expiresInMs?: number } = {}): Promise<string> {
@@ -85,6 +83,7 @@ class SDKServer {
     const name = payload.name || "User";
     const jwtPayload: Record<string, unknown> = { openId: payload.openId, appId, name };
     if (payload.sv !== undefined) jwtPayload.sv = payload.sv;
+    if (payload.sid !== undefined) jwtPayload.sid = payload.sid;
     return new SignJWT(jwtPayload)
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
       .setExpirationTime(expirationSeconds)
@@ -95,13 +94,14 @@ class SDKServer {
     if (!cookieValue) return null;
     try {
       const { payload } = await jwtVerify(cookieValue, this.getSessionSecret(), { algorithms: ["HS256"] });
-      const { openId, appId, name, sv } = payload as Record<string, unknown>;
+      const { openId, appId, name, sv, sid } = payload as Record<string, unknown>;
       if (!isNonEmptyString(openId)) return null;
       return {
         openId,
         appId: typeof appId === "string" ? appId : "coway",
         name: typeof name === "string" ? name : "",
         sv: typeof sv === "number" ? sv : undefined,
+        sid: typeof sid === "string" ? sid : undefined,
       };
     } catch {
       return null;
@@ -171,6 +171,12 @@ class SDKServer {
     const tokenSv = session.sv ?? 1;
     const dbSv = user.sessionVersion ?? 1;
     if (tokenSv !== dbSv) throw UnauthorizedError("Session version mismatch");
+
+    if (session.sid) {
+      const valid = await isSessionValid(user.openId, session.sid);
+      if (!valid) throw UnauthorizedError("Session has been revoked");
+      touchSessionDoc(user.openId, session.sid).catch(() => {});
+    }
 
     await db.upsertUser({ openId: user.openId, lastSignedIn: signedInAt });
     return user;

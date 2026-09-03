@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { X, UserPlus, AlertTriangle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
-  const usersQuery = trpc.admin.listUsers.useQuery(undefined, { retry: false });
+  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false });
 
   const createMutation = trpc.adminOps.createManualConsultation.useMutation({
@@ -79,7 +79,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       monthlyFee: selectedProduct?.monthlyFee || 0,
       initialNote: note.trim(),
       assigneeId: targetAgent ? (targetAgent.openId || targetAgent.id) : undefined,
-      assigneeName: targetAgent?.name || targetAgent?.email?.split("@")[0] || undefined,
+      assigneeName: targetAgent?.name || undefined,
     });
   };
 
@@ -142,7 +142,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
               <select className="admin-form-select" value={selectedAssignee} onChange={(e) => setSelectedAssignee(e.target.value)}>
                 <option value="">본인 / 자동 배정</option>
                 {activeAgents.map((a) => (
-                  <option key={a.openId || a.id} value={a.openId || a.id}>{a.name || a.email?.split("@")[0]} ({a.role})</option>
+                  <option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.role})</option>
                 ))}
               </select>
             </div>
