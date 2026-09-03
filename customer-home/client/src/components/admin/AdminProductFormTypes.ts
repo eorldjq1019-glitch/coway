@@ -1,3 +1,5 @@
+import type { Variant, SceneImages, PriceTable, Promotion } from "../../../../shared/pricing";
+
 export const SCENE_OPTIONS = [
   { id: "living", label: "거실 (living)" },
   { id: "kitchen", label: "주방 (kitchen)" },
@@ -63,6 +65,11 @@ export interface ProductFormData {
   mobileLeft: number;
   mobileTop: number;
   i18n?: ProductI18nData;
+  status?: "active" | "soldout" | "discontinued";
+  variants?: Variant[];
+  sceneImages?: SceneImages;
+  priceTable?: PriceTable;
+  promotions?: Promotion[];
 }
 
 export const DEFAULT_FORM: ProductFormData = {
@@ -98,4 +105,9 @@ export const DEFAULT_FORM: ProductFormData = {
   mobileLeft: 50,
   mobileTop: 50,
   i18n: {},
+  status: "active",
+  variants: [],
+  sceneImages: {},
+  priceTable: undefined,
+  promotions: [],
 };

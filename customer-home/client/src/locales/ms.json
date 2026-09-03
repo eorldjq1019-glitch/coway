@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "Pengesahan identiti, akaun, dan latihan dengan kelulusan/penolakan rasmi",
   "partnerReview.notesRequired": "Sila masukkan rasional dan nota semakan.",
   "compliance.title": "Pematuhan & Pengesanan Salah Guna Kod Rujukan",
-  "compliance.subtitle": "Pengesanan salah guna seperti permohonan berulang IP yang sama dan pengurusan penahanan"
+  "compliance.subtitle": "Pengesanan salah guna seperti permohonan berulang IP yang sama dan pengurusan penahanan",
+  "productForm.variants.title": "Varian Warna",
+  "productForm.variants.addColor": "Tambah Warna",
+  "productForm.variants.default": "Lalai",
+  "productForm.sceneImages.title": "Imej Bilik Pameran",
+  "productForm.sceneImages.batchUpload": "Muat Naik Pukal",
+  "productForm.priceTable.title": "Jadual Harga Sewa",
+  "productForm.priceTable.general": "Saluran Umum",
+  "productForm.priceTable.special": "Saluran Khas",
+  "productForm.priceTable.autoDebit": "Diskaun Debit Automatik Termasuk",
+  "productForm.promotions.title": "Promosi",
+  "productForm.promotions.add": "Tambah Promosi",
+  "pricingRules.title": "Pengurusan Peraturan Harga",
+  "pricingRules.cardTable": "Jadual Diskaun Kad Gabungan",
+  "pricingRules.specialCodes": "Pengurusan Kod Khas",
+  "productStatus.active": "Aktif",
+  "productStatus.soldout": "Habis Dijual",
+  "productStatus.discontinued": "Dihentikan"
 }

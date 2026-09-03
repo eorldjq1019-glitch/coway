@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "Verifikasi identitas, rekening, dan pelatihan dengan persetujuan/penolakan resmi",
   "partnerReview.notesRequired": "Harap masukkan alasan dan catatan tinjauan.",
   "compliance.title": "Kepatuhan Kode Rujukan & Deteksi Penyalahgunaan",
-  "compliance.subtitle": "Deteksi penyalahgunaan seperti pendaftaran ganda dari IP yang sama dan penahanan"
+  "compliance.subtitle": "Deteksi penyalahgunaan seperti pendaftaran ganda dari IP yang sama dan penahanan",
+  "productForm.variants.title": "Varian Warna",
+  "productForm.variants.addColor": "Tambah Warna",
+  "productForm.variants.default": "Default",
+  "productForm.sceneImages.title": "Gambar Showroom",
+  "productForm.sceneImages.batchUpload": "Unggah Sekaligus",
+  "productForm.priceTable.title": "Tabel Harga Sewa",
+  "productForm.priceTable.general": "Saluran Umum",
+  "productForm.priceTable.special": "Saluran Khusus",
+  "productForm.priceTable.autoDebit": "Termasuk Diskon Debit Otomatis",
+  "productForm.promotions.title": "Promosi",
+  "productForm.promotions.add": "Tambah Promosi",
+  "pricingRules.title": "Manajemen Aturan Harga",
+  "pricingRules.cardTable": "Tabel Diskon Kartu Afiliasi",
+  "pricingRules.specialCodes": "Manajemen Kode Khusus",
+  "productStatus.active": "Tersedia",
+  "productStatus.soldout": "Habis",
+  "productStatus.discontinued": "Dihentikan"
 }

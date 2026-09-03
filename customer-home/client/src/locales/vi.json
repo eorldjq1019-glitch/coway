@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "Xác minh danh tính, tài khoản và đào tạo kèm phê duyệt/từ chối chính thức",
   "partnerReview.notesRequired": "Vui lòng nhập lý do và ghi chú xét duyệt.",
   "compliance.title": "Tuân thủ mã giới thiệu & Phát hiện gian lận",
-  "compliance.subtitle": "Phát hiện gian lận như nhiều đơn từ cùng một IP và quản lý tạm giữ"
+  "compliance.subtitle": "Phát hiện gian lận như nhiều đơn từ cùng một IP và quản lý tạm giữ",
+  "productForm.variants.title": "Phân loại màu sắc",
+  "productForm.variants.addColor": "Thêm màu",
+  "productForm.variants.default": "Mặc định",
+  "productForm.sceneImages.title": "Hình ảnh phòng trưng bày",
+  "productForm.sceneImages.batchUpload": "Tải lên hàng loạt",
+  "productForm.priceTable.title": "Bảng giá thuê",
+  "productForm.priceTable.general": "Kênh thông thường",
+  "productForm.priceTable.special": "Kênh đặc biệt",
+  "productForm.priceTable.autoDebit": "Bao gồm giảm giá trích nợ tự động",
+  "productForm.promotions.title": "Khuyến mãi",
+  "productForm.promotions.add": "Thêm khuyến mãi",
+  "pricingRules.title": "Quản lý quy tắc giá",
+  "pricingRules.cardTable": "Bảng giảm giá thẻ liên kết",
+  "pricingRules.specialCodes": "Quản lý mã đặc biệt",
+  "productStatus.active": "Đang bán",
+  "productStatus.soldout": "Hết hàng",
+  "productStatus.discontinued": "Ngừng sản xuất"
 }

@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "การตรวจสอบตัวตน บัญชี และการอบรมพร้อมการอนุมัติ/ปฏิเสธอย่างเป็นทางการ",
   "partnerReview.notesRequired": "กรุณาระบุเหตุผลและบันทึกการตรวจสอบ",
   "compliance.title": "การปฏิบัติตามกฎและการตรวจจับการละเมิดรหัสผู้แนะนำ",
-  "compliance.subtitle": "การตรวจจับการละเมิด เช่น การสมัครซ้ำจาก IP เดียวกัน และการจัดการระงับชั่วคราว"
+  "compliance.subtitle": "การตรวจจับการละเมิด เช่น การสมัครซ้ำจาก IP เดียวกัน และการจัดการระงับชั่วคราว",
+  "productForm.variants.title": "ตัวเลือกสี",
+  "productForm.variants.addColor": "เพิ่มสี",
+  "productForm.variants.default": "ค่าเริ่มต้น",
+  "productForm.sceneImages.title": "ภาพห้องโชว์รูม",
+  "productForm.sceneImages.batchUpload": "อัปโหลดเป็นชุด",
+  "productForm.priceTable.title": "ตารางราคาเช่า",
+  "productForm.priceTable.general": "ช่องทางทั่วไป",
+  "productForm.priceTable.special": "ช่องทางพิเศษ",
+  "productForm.priceTable.autoDebit": "รวมส่วนลดหักบัญชีอัตโนมัติ",
+  "productForm.promotions.title": "โปรโมชั่น",
+  "productForm.promotions.add": "เพิ่มโปรโมชั่น",
+  "pricingRules.title": "การจัดการกฎราคา",
+  "pricingRules.cardTable": "ตารางส่วนลดบัตรพันธมิตร",
+  "pricingRules.specialCodes": "การจัดการรหัสพิเศษ",
+  "productStatus.active": "เปิดขาย",
+  "productStatus.soldout": "สินค้าหมด",
+  "productStatus.discontinued": "ยกเลิกการผลิต"
 }

@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "身元・口座・研修修了の検証および正式承認・却下処理",
   "partnerReview.notesRequired": "審査理由および伝達メモを入力してください。",
   "compliance.title": "紹介コード異常検知・コンプライアンス",
-  "compliance.subtitle": "同一IP連続申請等の不正検知および支給保留管理"
+  "compliance.subtitle": "同一IP連続申請等の不正検知および支給保留管理",
+  "productForm.variants.title": "カラーラインナップ",
+  "productForm.variants.addColor": "カラー追加",
+  "productForm.variants.default": "デフォルト",
+  "productForm.sceneImages.title": "ショールーム画像",
+  "productForm.sceneImages.batchUpload": "一括アップロード",
+  "productForm.priceTable.title": "レンタル料金表",
+  "productForm.priceTable.general": "一般チャネル",
+  "productForm.priceTable.special": "特販チャネル",
+  "productForm.priceTable.autoDebit": "口座自動振替割引込み",
+  "productForm.promotions.title": "プロモーション",
+  "productForm.promotions.add": "プロモーション追加",
+  "pricingRules.title": "価格規則管理",
+  "pricingRules.cardTable": "提携カード割引表",
+  "pricingRules.specialCodes": "特販コード管理",
+  "productStatus.active": "販売中",
+  "productStatus.soldout": "品切れ",
+  "productStatus.discontinued": "販売終了"
 }

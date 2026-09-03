@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "신분·계좌·교육 이수 검증 및 정식 승인/거절 처리",
   "partnerReview.notesRequired": "심사 사유 및 전달 메모를 입력해주세요.",
   "compliance.title": "추천 코드 이상 징후 및 컴플라이언스",
-  "compliance.subtitle": "동일 IP 다중 인입 등 어뷰징 탐지 및 지급 보류 관리"
+  "compliance.subtitle": "동일 IP 다중 인입 등 어뷰징 탐지 및 지급 보류 관리",
+  "productForm.variants.title": "색상 라인업",
+  "productForm.variants.addColor": "색상 추가",
+  "productForm.variants.default": "기본",
+  "productForm.sceneImages.title": "쇼룸 씬 이미지",
+  "productForm.sceneImages.batchUpload": "일괄 업로드",
+  "productForm.priceTable.title": "렌탈 가격표",
+  "productForm.priceTable.general": "일반 채널",
+  "productForm.priceTable.special": "특판 채널",
+  "productForm.priceTable.autoDebit": "자동이체 할인 포함",
+  "productForm.promotions.title": "프로모션",
+  "productForm.promotions.add": "프로모션 추가",
+  "pricingRules.title": "가격 규칙 관리",
+  "pricingRules.cardTable": "제휴카드 할인표",
+  "pricingRules.specialCodes": "특판 코드 관리",
+  "productStatus.active": "판매중",
+  "productStatus.soldout": "품절",
+  "productStatus.discontinued": "단종"
 }

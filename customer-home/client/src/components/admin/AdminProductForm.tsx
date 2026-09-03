@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Save, RotateCcw } from "lucide-react";
+import { Save, RotateCcw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -8,6 +8,12 @@ import { AdminProductFormBasic } from "./AdminProductFormBasic";
 import { AdminProductFormPricingAndSpecs } from "./AdminProductFormPricingAndSpecs";
 import { AdminProductFormPlacement } from "./AdminProductFormPlacement";
 import { AdminProductFormI18n } from "./AdminProductFormI18n";
+import { AdminProductVariantsTab } from "./AdminProductVariantsTab";
+import { AdminProductSceneImagesTab } from "./AdminProductSceneImagesTab";
+import { AdminProductPriceTableTab } from "./AdminProductPriceTableTab";
+import { AdminProductPromotionsTab } from "./AdminProductPromotionsTab";
+import { productPricingWarnings } from "@/lib/productPricingWarnings";
+import { minMonthlyFee } from "../../../../shared/rentalQuote";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
 interface Props {
@@ -16,46 +22,36 @@ interface Props {
   onCancel: () => void;
 }
 
+type FormTab = "basic" | "variants" | "sceneImages" | "priceTable" | "promotions";
+
 export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props) {
   const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
+  const [activeTab, setActiveTab] = useState<FormTab>("basic");
   const isEditing = Boolean(initialProduct);
   const utils = trpc.useUtils();
 
   useEffect(() => {
     if (initialProduct) {
       setFormData({
-        id: initialProduct.id,
-        sceneId: initialProduct.sceneId || "living",
-        name: initialProduct.name || "",
-        category: initialProduct.category || "정수기",
-        model: initialProduct.model || "",
-        manufacturerModelNumber: initialProduct.manufacturerModelNumber ?? "",
-        powerConsumption: initialProduct.powerConsumption ?? "",
+        id: initialProduct.id, sceneId: initialProduct.sceneId || "living", name: initialProduct.name || "",
+        category: initialProduct.category || "정수기", model: initialProduct.model || "",
+        manufacturerModelNumber: initialProduct.manufacturerModelNumber ?? "", powerConsumption: initialProduct.powerConsumption ?? "",
         powerValue: typeof initialProduct.powerValue === "number" ? initialProduct.powerValue : "",
-        powerUnit: initialProduct.powerUnit ?? "",
-        installationConditions: initialProduct.installationConditions ?? "",
-        badge: initialProduct.badge ?? "",
-        image: initialProduct.image || "",
-        spec1: initialProduct.specs?.[0] ?? "",
-        spec2: initialProduct.specs?.[1] ?? "",
-        description: initialProduct.description ?? "",
+        powerUnit: initialProduct.powerUnit ?? "", installationConditions: initialProduct.installationConditions ?? "",
+        badge: initialProduct.badge ?? "", image: initialProduct.image || "",
+        spec1: initialProduct.specs?.[0] ?? "", spec2: initialProduct.specs?.[1] ?? "", description: initialProduct.description ?? "",
         monthlyFee: initialProduct.monthlyFee ?? 0,
-        plan3: initialProduct.rentalPlans?.["3년"] ?? "",
-        plan5: initialProduct.rentalPlans?.["5년"] ?? "",
-        plan7: initialProduct.rentalPlans?.["7년"] ?? "",
-        plan9: initialProduct.rentalPlans?.["9년"] ?? "",
-        placementLabel: initialProduct.placementLabel ?? "",
-        size: initialProduct.size || "clamp(130px, 17vw, 260px)",
+        plan3: initialProduct.rentalPlans?.["3년"] ?? "", plan5: initialProduct.rentalPlans?.["5년"] ?? "",
+        plan7: initialProduct.rentalPlans?.["7년"] ?? "", plan9: initialProduct.rentalPlans?.["9년"] ?? "",
+        placementLabel: initialProduct.placementLabel ?? "", size: initialProduct.size || "clamp(130px, 17vw, 260px)",
         tags: Array.isArray(initialProduct.tags) ? initialProduct.tags.join(", ") : "",
-        visible: Boolean(initialProduct.visible),
-        sortOrder: initialProduct.sortOrder ?? 0,
-        desktopLeft: initialProduct.positions?.desktop?.left ?? 50,
-        desktopTop: initialProduct.positions?.desktop?.top ?? 50,
-        tabletLeft: initialProduct.positions?.tablet?.left ?? 50,
-        tabletTop: initialProduct.positions?.tablet?.top ?? 50,
-        mobileLeft: initialProduct.positions?.mobile?.left ?? 50,
-        mobileTop: initialProduct.positions?.mobile?.top ?? 50,
-        i18n: initialProduct.i18n ?? {},
+        visible: Boolean(initialProduct.visible), sortOrder: initialProduct.sortOrder ?? 0,
+        desktopLeft: initialProduct.positions?.desktop?.left ?? 50, desktopTop: initialProduct.positions?.desktop?.top ?? 50,
+        tabletLeft: initialProduct.positions?.tablet?.left ?? 50, tabletTop: initialProduct.positions?.tablet?.top ?? 50,
+        mobileLeft: initialProduct.positions?.mobile?.left ?? 50, mobileTop: initialProduct.positions?.mobile?.top ?? 50,
+        i18n: initialProduct.i18n ?? {}, status: (initialProduct as any).status || "active",
+        variants: (initialProduct as any).variants || [], sceneImages: (initialProduct as any).sceneImages || {},
+        priceTable: (initialProduct as any).priceTable, promotions: (initialProduct as any).promotions || [],
       });
     } else {
       setFormData(DEFAULT_FORM);
@@ -68,9 +64,14 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       utils.products.adminList.invalidate();
       onSuccess();
     },
-    onError: (err) => {
-      toast.error(err.message || "제품 저장에 실패했습니다.");
-    },
+    onError: (err) => toast.error(err.message || "제품 저장에 실패했습니다."),
+  });
+
+  const warnings = productPricingWarnings({
+    priceTable: formData.priceTable,
+    variants: formData.variants,
+    sceneImages: formData.sceneImages,
+    promotions: formData.promotions,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -78,16 +79,13 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
     if (!formData.id.trim()) { toast.error("제품 ID를 입력하세요."); return; }
     if (!formData.name.trim()) { toast.error("제품명을 입력하세요."); return; }
     if (!formData.model.trim()) { toast.error("모델명을 입력하세요."); return; }
-    if (!formData.image.trim()) { toast.error("제품 이미지 URL을 입력하거나 이미지를 업로드하세요."); return; }
-    if (formData.monthlyFee === "" || Number(formData.monthlyFee) < 0) { toast.error("유효한 월 렌탈료를 입력하세요."); return; }
+    if (!formData.image.trim()) { toast.error("제품 이미지를 등록하세요."); return; }
 
-    const rentalPlans: Record<string, number> = {};
-    if (formData.plan3 !== "" && Number(formData.plan3) >= 0) rentalPlans["3년"] = Number(formData.plan3);
-    if (formData.plan5 !== "" && Number(formData.plan5) >= 0) rentalPlans["5년"] = Number(formData.plan5);
-    if (formData.plan7 !== "" && Number(formData.plan7) >= 0) rentalPlans["7년"] = Number(formData.plan7);
-    if (formData.plan9 !== "" && Number(formData.plan9) >= 0) rentalPlans["9년"] = Number(formData.plan9);
+    const finalVariants = (formData.variants && formData.variants.length > 0)
+      ? formData.variants
+      : [{ id: "default", colorName: "기본", isDefault: true, productImage: formData.image, status: "active" as const }];
 
-    const tagsArray = formData.tags.split(",").map((t) => t.trim()).filter(Boolean);
+    const calcFee = formData.priceTable ? minMonthlyFee(formData.priceTable) : Number(formData.monthlyFee);
 
     upsertMutation.mutate({
       id: formData.id.trim(),
@@ -104,11 +102,10 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       image: formData.image.trim(),
       specs: [formData.spec1.trim(), formData.spec2.trim()],
       description: formData.description.trim() || undefined,
-      monthlyFee: Number(formData.monthlyFee),
-      rentalPlans: Object.keys(rentalPlans).length > 0 ? rentalPlans : undefined,
+      monthlyFee: calcFee,
       placementLabel: formData.placementLabel.trim() || undefined,
       size: formData.size.trim() || "clamp(130px, 17vw, 260px)",
-      tags: tagsArray.length > 0 ? tagsArray : undefined,
+      tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
       visible: formData.visible,
       sortOrder: Number(formData.sortOrder) || 0,
       positions: {
@@ -116,6 +113,10 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         tablet: { left: Number(formData.tabletLeft) || 50, top: Number(formData.tabletTop) || 50 },
         mobile: { left: Number(formData.mobileLeft) || 50, top: Number(formData.mobileTop) || 50 },
       },
+      variants: finalVariants,
+      sceneImages: formData.sceneImages as any,
+      priceTable: formData.priceTable,
+      promotions: formData.promotions,
     });
   };
 
@@ -124,28 +125,70 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
   };
 
   return (
-    <form onSubmit={handleSubmit} className="admin-product-form">
-      <div className="product-form-header">
+    <form onSubmit={handleSubmit} className="admin-product-form space-y-4">
+      <div className="product-form-header flex items-center justify-between border-b pb-3">
         <div>
-          <h3>{isEditing ? `제품 수정: ${initialProduct?.name ?? formData.name}` : "새 제품 등록"}</h3>
-          <p>{isEditing ? `ID: ${formData.id}` : "고객 홈투어 쇼룸에 노출될 새 제품 정보를 입력합니다."}</p>
+          <h3 className="text-base font-bold">{isEditing ? `제품 수정: ${formData.name}` : "새 제품 등록"}</h3>
+          <p className="text-xs text-muted-foreground">{formData.id || "ID 미지정"}</p>
         </div>
-        <div className="product-form-header-actions">
-          <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-            <RotateCcw size={14} /> 취소
-          </Button>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onCancel}><RotateCcw size={14} /> 취소</Button>
           <Button type="submit" size="sm" disabled={upsertMutation.isPending}>
-            <Save size={14} /> {upsertMutation.isPending ? "저장 중..." : isEditing ? "수정 완료" : "제품 등록"}
+            <Save size={14} /> {upsertMutation.isPending ? "저장 중..." : "저장"}
           </Button>
         </div>
       </div>
 
-      <div className="product-form-grid">
-        <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
-        <AdminProductFormPricingAndSpecs formData={formData} update={update} />
-        <AdminProductFormPlacement formData={formData} update={update} />
-        <AdminProductFormI18n formData={formData} update={update} />
+      {warnings.length > 0 && (
+        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-md text-xs text-amber-800 space-y-1">
+          <div className="font-semibold flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> 설정 주의사항 ({warnings.length}건)</div>
+          {warnings.map((w, idx) => <div key={idx} className="text-[11px]">• {w.message}</div>)}
+        </div>
+      )}
+
+      {/* 5개 탭 바 */}
+      <div className="flex border-b text-sm gap-4">
+        {[
+          { id: "basic", label: "기본 정보" },
+          { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
+          { id: "sceneImages", label: "쇼룸 씬 이미지" },
+          { id: "priceTable", label: "가격표" },
+          { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id as FormTab)}
+            className={`pb-2 font-medium border-b-2 transition-colors ${
+              activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      {activeTab === "basic" && (
+        <div className="product-form-grid space-y-4">
+          <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
+          <AdminProductFormPricingAndSpecs formData={formData} update={update} />
+          <AdminProductFormPlacement formData={formData} update={update} />
+          <AdminProductFormI18n formData={formData} update={update} />
+        </div>
+      )}
+
+      {activeTab === "variants" && (
+        <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />
+      )}
+      {activeTab === "sceneImages" && (
+        <AdminProductSceneImagesTab variants={formData.variants || []} sceneImages={formData.sceneImages || {}} category={formData.category} onChange={(s) => update("sceneImages", s)} />
+      )}
+      {activeTab === "priceTable" && (
+        <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />
+      )}
+      {activeTab === "promotions" && (
+        <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} />
+      )}
     </form>
   );
 }

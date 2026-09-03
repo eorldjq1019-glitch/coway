@@ -54,7 +54,8 @@ export async function storagePut(
   relKey: string,
   data: Buffer | Uint8Array | string,
   contentType = "application/octet-stream",
-): Promise<{ key: string; url: string }> {
+): Promise<{ key: string; url: string; webpUrl?: string }> {
+  const isWebp = contentType.includes("webp");
   const key = appendHashSuffix(normalizeKey(relKey));
   const r2 = getR2Client();
 

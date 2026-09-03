@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "身份、收款账户及合规培训核验与正式审批/驳回",
   "partnerReview.notesRequired": "请输入审核理由与沟通备注。",
   "compliance.title": "推荐码异常风控与合规检测",
-  "compliance.subtitle": "同IP批量投递等刷单滥用监控与发放暂缓处置"
+  "compliance.subtitle": "同IP批量投递等刷单滥用监控与发放暂缓处置",
+  "productForm.variants.title": "颜色款式",
+  "productForm.variants.addColor": "添加颜色",
+  "productForm.variants.default": "默认",
+  "productForm.sceneImages.title": "展厅场景图",
+  "productForm.sceneImages.batchUpload": "批量上传",
+  "productForm.priceTable.title": "租赁价格表",
+  "productForm.priceTable.general": "常规渠道",
+  "productForm.priceTable.special": "特惠渠道",
+  "productForm.priceTable.autoDebit": "包含自动扣款优惠",
+  "productForm.promotions.title": "促销活动",
+  "productForm.promotions.add": "添加促销",
+  "pricingRules.title": "价格规则管理",
+  "pricingRules.cardTable": "联名卡优惠表",
+  "pricingRules.specialCodes": "特惠代码管理",
+  "productStatus.active": "在售",
+  "productStatus.soldout": "售罄",
+  "productStatus.discontinued": "停产"
 }

@@ -893,5 +893,22 @@
   "partnerReview.panelSubtitle": "Identity, account, and training verification with official approval/rejection",
   "partnerReview.notesRequired": "Please enter the review rationale and notes.",
   "compliance.title": "Referral Code Compliance & Abuse Detection",
-  "compliance.subtitle": "Abuse detection such as same-IP multiple applications and hold management"
+  "compliance.subtitle": "Abuse detection such as same-IP multiple applications and hold management",
+  "productForm.variants.title": "Color Variants",
+  "productForm.variants.addColor": "Add Color",
+  "productForm.variants.default": "Default",
+  "productForm.sceneImages.title": "Showroom Scene Images",
+  "productForm.sceneImages.batchUpload": "Batch Upload",
+  "productForm.priceTable.title": "Rental Price Table",
+  "productForm.priceTable.general": "General Channel",
+  "productForm.priceTable.special": "Special Channel",
+  "productForm.priceTable.autoDebit": "Auto-Debit Discount Included",
+  "productForm.promotions.title": "Promotions",
+  "productForm.promotions.add": "Add Promotion",
+  "pricingRules.title": "Pricing Rules Management",
+  "pricingRules.cardTable": "Affiliate Card Discount Table",
+  "pricingRules.specialCodes": "Special Codes Management",
+  "productStatus.active": "Active",
+  "productStatus.soldout": "Sold Out",
+  "productStatus.discontinued": "Discontinued"
 }
