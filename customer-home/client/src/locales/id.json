@@ -952,5 +952,19 @@
   "specialStats.consultation": "Konsultasi",
   "specialStats.contract": "Kontrak",
   "specialStats.convRate": "Tingkat Konversi",
-  "specialStats.export": "Unduh CSV"
+  "specialStats.export": "Unduh CSV",
+  "quiz.title": "Kuis Rekomendasi Sewa Rumah 30 Detik",
+  "quiz.skip": "Lewati untuk memilih sendiri",
+  "quiz.next": "Berikutnya",
+  "quiz.prev": "Sebelumnya",
+  "quiz.finish": "Masuk Showroom Kustom",
+  "quiz.completeToast": "Kuis selesai! Produk rekomendasi telah ditempatkan.",
+  "tour.title": "Mode Tur Rumah 3D",
+  "tour.room": "Ruang",
+  "tour.start": "Mulai Tur",
+  "tour.finish": "Mulai dengan rumah ini",
+  "tour.empty": "Tidak ada produk di sini.",
+  "resume.title": "Terakhir dilihat",
+  "resume.restore": "Lanjutkan",
+  "resume.reset": "Mulai Baru"
 }

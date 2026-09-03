@@ -1,9 +1,72 @@
-import { useState } from "react";
-import { Gift, Lock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Gift, Lock, Sparkles, Save } from "lucide-react";
 import { AdminDiscountSettings } from "./AdminDiscountSettings";
 import { AdminIntegrationSettings } from "./AdminIntegrationSettings";
+import { DEFAULT_QUIZ_RULES } from "@/lib/homeQuiz";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
-type SubTab = "discount" | "integration";
+type SubTab = "discount" | "integration" | "quiz";
+
+function AdminQuizRulesSettings() {
+  const configsQuery = trpc.systemConfigs.list.useQuery();
+  const saveMutation = trpc.systemConfigs.save.useMutation({
+    onSuccess: () => {
+      toast.success("진단 추천 규칙이 안전하게 저장되었습니다.");
+      configsQuery.refetch();
+    },
+    onError: (err) => toast.error(err.message || "저장 실패"),
+  });
+
+  const [rules, setRules] = useState(DEFAULT_QUIZ_RULES);
+
+  useEffect(() => {
+    if (!configsQuery.data) return;
+    const cfg = configsQuery.data.find((c) => c.key === "quizRules")?.valueJson;
+    if (Array.isArray(cfg) && cfg.length > 0) {
+      setRules(cfg);
+    }
+  }, [configsQuery.data]);
+
+  const handleSave = () => {
+    saveMutation.mutate({
+      key: "quizRules",
+      valueJson: rules,
+      isSecret: 0,
+    });
+  };
+
+  return (
+    <div className="p-4 border rounded-xl bg-card space-y-4 text-xs">
+      <div className="flex items-center justify-between border-b pb-2">
+        <div>
+          <h3 className="font-bold text-sm text-foreground">30초 진단 추천 규칙 표 (systemConfigs.quizRules)</h3>
+          <p className="text-muted-foreground">고객의 답변에 매칭되는 추천 제품과 안내 문구를 CMS에서 관리합니다.</p>
+        </div>
+        <Button size="sm" onClick={handleSave} className="h-8 text-xs gap-1 font-bold">
+          <Save size={13} /> 규칙 표 저장
+        </Button>
+      </div>
+
+      <div className="space-y-2">
+        {rules.map((r, idx) => (
+          <div key={r.id || idx} className="p-3 border rounded-lg bg-muted/20 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <span className="font-bold text-primary font-mono">{r.id}</span>
+              <span className="text-muted-foreground ml-2">[{r.category}]</span>
+              <p className="font-medium text-foreground">{r.reason}</p>
+            </div>
+            <div className="text-right shrink-0">
+              <span className="text-muted-foreground block text-[11px]">추천 상품 ID</span>
+              <span className="font-mono font-bold text-foreground">{r.productId}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function AdminCustomerSettingsTab() {
   const [subTab, setSubTab] = useState<SubTab>("discount");
@@ -32,6 +95,25 @@ export function AdminCustomerSettingsTab() {
         </button>
         <button
           type="button"
+          onClick={() => setSubTab("quiz")}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "8px 14px",
+            borderRadius: "6px",
+            border: "none",
+            background: subTab === "quiz" ? "#fdf8f5" : "transparent",
+            color: subTab === "quiz" ? "#8a644c" : "#6b7280",
+            fontWeight: subTab === "quiz" ? 700 : 500,
+            fontSize: "13px",
+            cursor: "pointer",
+          }}
+        >
+          <Sparkles size={15} /> 진단 추천 규칙 (CMS)
+        </button>
+        <button
+          type="button"
           onClick={() => setSubTab("integration")}
           style={{
             display: "flex",
@@ -52,6 +134,7 @@ export function AdminCustomerSettingsTab() {
       </div>
 
       {subTab === "discount" && <AdminDiscountSettings />}
+      {subTab === "quiz" && <AdminQuizRulesSettings />}
       {subTab === "integration" && <AdminIntegrationSettings />}
     </div>
   );

@@ -952,5 +952,19 @@
   "specialStats.consultation": "Perundingan",
   "specialStats.contract": "Kontrak",
   "specialStats.convRate": "Kadar Penukaran",
-  "specialStats.export": "Muat Turun CSV"
+  "specialStats.export": "Muat Turun CSV",
+  "quiz.title": "Kuiz Sewaan Rumah 30 Saat",
+  "quiz.skip": "Langkau untuk pilih sendiri",
+  "quiz.next": "Seterusnya",
+  "quiz.prev": "Sebelumnya",
+  "quiz.finish": "Masuk Bilik Pameran",
+  "quiz.completeToast": "Kuiz selesai! Produk tersuai diletakkan.",
+  "tour.title": "Mod Lawatan Rumah 3D",
+  "tour.room": "Ruang",
+  "tour.start": "Mula Lawatan",
+  "tour.finish": "Mula dengan rumah ini",
+  "tour.empty": "Tiada produk di sini.",
+  "resume.title": "Dilihat sebelum ini",
+  "resume.restore": "Sambung Lihat",
+  "resume.reset": "Mula Semula"
 }

@@ -13,6 +13,9 @@ import { ReferralBanner } from "@/components/home/ReferralBanner";
 import { SpecialCodeEntry } from "@/components/home/SpecialCodeEntry";
 import { ProductJsonLd } from "@/components/home/ProductJsonLd";
 import { ProductCompareSheet } from "@/components/home/ProductCompareSheet";
+import { HomeQuiz } from "@/components/home/HomeQuiz";
+import { ResumeCard } from "@/components/home/ResumeCard";
+import { ShowroomTourMode } from "@/components/home/1an/ShowroomTourMode";
 import { parseSpecialCodeFromSearch, setStoredSpecialChannel, trackSpecialEnter } from "@/lib/specialChannel";
 import { trpc } from "@/lib/trpc";
 import "./HomeUx.css";
@@ -21,6 +24,8 @@ export default function Home() {
   const [selectedHousingType, setSelectedHousingType] = useState<HousingTypeId | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
 
   const utils = trpc.useUtils();
   const { products, status, refetch } = useHomeProducts();
@@ -81,6 +86,22 @@ export default function Home() {
     return (
       <>
         <ReferralBanner />
+        <ResumeCard
+          onResume={(st) => {
+            setSelectedHousingType(st.housingId as any);
+            if (st.cartProductIds?.length) plan.setSelectedIds(st.cartProductIds);
+          }}
+          onReset={() => plan.setSelectedIds([])}
+        />
+        <HomeQuiz
+          open={isQuizOpen}
+          onClose={() => setIsQuizOpen(false)}
+          onComplete={(res) => {
+            setIsQuizOpen(false);
+            setSelectedHousingType(res.housingId as any);
+            plan.setSelectedIds(res.recommendedProductIds);
+          }}
+        />
         {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
         <HousingSelectionScreen
           onSelect={(typeId) => setSelectedHousingType(typeId)}
@@ -126,6 +147,15 @@ export default function Home() {
         open={isCompareOpen}
         onClose={() => setIsCompareOpen(false)}
         onAddToCart={handleToggleProduct}
+      />
+
+      <ShowroomTourMode
+        open={isTourOpen}
+        onClose={() => setIsTourOpen(false)}
+        currentSceneId={dlg.summaryRoom === "all" ? "living" : dlg.summaryRoom}
+        onChangeScene={(scene) => dlg.setSummaryRoom(scene as any)}
+        products={products}
+        onStartWithHousing={() => setIsTourOpen(false)}
       />
 
       {/* 4단계: 상시 연결 다이얼로그 허브 */}

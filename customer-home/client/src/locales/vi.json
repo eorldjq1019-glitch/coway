@@ -952,5 +952,19 @@
   "specialStats.consultation": "Yêu cầu tư vấn",
   "specialStats.contract": "Hợp đồng",
   "specialStats.convRate": "Tỷ lệ chuyển đổi",
-  "specialStats.export": "Tải xuống CSV"
+  "specialStats.export": "Tải xuống CSV",
+  "quiz.title": "Khảo sát gợi ý thuê 30 giây",
+  "quiz.skip": "Bỏ qua để tự chọn",
+  "quiz.next": "Tiếp theo",
+  "quiz.prev": "Trước đó",
+  "quiz.finish": "Vào phòng trưng bày tùy chỉnh",
+  "quiz.completeToast": "Hoàn tất! Các sản phẩm phù hợp đã được sắp đặt.",
+  "tour.title": "Chế độ tham quan nhà 3D",
+  "tour.room": "Không gian",
+  "tour.start": "Bắt đầu tham quan",
+  "tour.finish": "Bắt đầu với ngôi nhà này",
+  "tour.empty": "Không có sản phẩm nào ở đây.",
+  "resume.title": "Xem gần đây",
+  "resume.restore": "Xem tiếp",
+  "resume.reset": "Bắt đầu lại"
 }

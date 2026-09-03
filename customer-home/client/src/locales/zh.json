@@ -952,5 +952,19 @@
   "specialStats.consultation": "申请咨询",
   "specialStats.contract": "签约完成",
   "specialStats.convRate": "转化率",
-  "specialStats.export": "下载 CSV"
+  "specialStats.export": "下载 CSV",
+  "quiz.title": "30秒专属租赁测评",
+  "quiz.skip": "跳过并自主选择",
+  "quiz.next": "下一步",
+  "quiz.prev": "上一步",
+  "quiz.finish": "进入定制展厅",
+  "quiz.completeToast": "测评完成！已布置推荐产品。",
+  "tour.title": "3D全屋漫游模式",
+  "tour.room": "空间",
+  "tour.start": "开始漫游",
+  "tour.finish": "以此房屋开启",
+  "tour.empty": "暂无布置产品。",
+  "resume.title": "上次浏览",
+  "resume.restore": "继续浏览",
+  "resume.reset": "重新开始"
 }

@@ -952,5 +952,19 @@
   "specialStats.consultation": "相談申込",
   "specialStats.contract": "成約完了",
   "specialStats.convRate": "転換率",
-  "specialStats.export": "CSVダウンロード"
+  "specialStats.export": "CSVダウンロード",
+  "quiz.title": "30秒お部屋ぴったり診断",
+  "quiz.skip": "スキップして自分で選ぶ",
+  "quiz.next": "次へ",
+  "quiz.prev": "前へ",
+  "quiz.finish": "ぴったりショールームへ",
+  "quiz.completeToast": "診断完了！おすすめ製品を配置しました。",
+  "tour.title": "3Dホームツアーモード",
+  "tour.room": "空間",
+  "tour.start": "ツアー開始",
+  "tour.finish": "このお家で始める",
+  "tour.empty": "配置された製品はありません。",
+  "resume.title": "前回閲覧した",
+  "resume.restore": "続けて見る",
+  "resume.reset": "最初から始める"
 }

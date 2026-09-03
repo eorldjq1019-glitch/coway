@@ -952,5 +952,19 @@
   "specialStats.consultation": "การขอคำปรึกษา",
   "specialStats.contract": "สัญญาสำเร็จ",
   "specialStats.convRate": "อัตราการแปลง",
-  "specialStats.export": "ดาวน์โหลด CSV"
+  "specialStats.export": "ดาวน์โหลด CSV",
+  "quiz.title": "แบบทดสอบแนะนำการเช่า 30 วินาที",
+  "quiz.skip": "ข้ามเพื่อเลือกเอง",
+  "quiz.next": "ถัดไป",
+  "quiz.prev": "ก่อนหน้า",
+  "quiz.finish": "เข้าสู่โชว์รูมที่ปรับแต่ง",
+  "quiz.completeToast": "แบบทดสอบเสร็จสมบูรณ์! วางสินค้าแนะนำแล้ว",
+  "tour.title": "โหมดทัวร์บ้าน 3 มิติ",
+  "tour.room": "พื้นที่",
+  "tour.start": "เริ่มทัวร์",
+  "tour.finish": "เริ่มต้นด้วยบ้านหลังนี้",
+  "tour.empty": "ไม่มีสินค้าในพื้นที่นี้",
+  "resume.title": "ดูล่าสุด",
+  "resume.restore": "ดูต่อ",
+  "resume.reset": "เริ่มใหม่"
 }

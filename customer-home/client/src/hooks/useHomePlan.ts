@@ -4,6 +4,7 @@ import { parseStoredRentalPlan, type StoredRentalPlan } from "@/lib/planStorage"
 import { RentalTerm, parseLegacyTerm, termToYears } from "@/lib/rentalTerm";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { SharedPlan } from "./useSharedPlan";
+import { saveResumeState } from "@/lib/resumeState";
 
 export function useHomePlan(
   products: Product[],
@@ -72,7 +73,18 @@ export function useHomePlan(
       "rental-home-plan",
       JSON.stringify({ productIds: selectedIds, term: String(term), budget, savedAt: new Date().toISOString() } satisfies StoredRentalPlan)
     );
-  }, [selectedIds, term, budget, planPersistenceActive]);
+    try {
+      const selected = products.filter((p) => selectedIds.includes(p.id));
+      saveResumeState({
+        housingId: "family",
+        housingLabel: "쇼룸",
+        sceneId: "living",
+        sceneLabel: "거실",
+        cartProductIds: selectedIds,
+        productNames: selected.map((p) => p.name),
+      });
+    } catch {}
+  }, [selectedIds, term, budget, planPersistenceActive, products]);
 
   const selectedProducts = useMemo(() => products.filter((p) => selectedIds.includes(p.id)), [products, selectedIds]);
   const selectedProductCount = selectedProducts.length;

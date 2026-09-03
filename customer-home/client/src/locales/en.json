@@ -952,5 +952,19 @@
   "specialStats.consultation": "Consultations",
   "specialStats.contract": "Contracts",
   "specialStats.convRate": "Conversion Rate",
-  "specialStats.export": "Download CSV"
+  "specialStats.export": "Download CSV",
+  "quiz.title": "30-Second Home Rental Quiz",
+  "quiz.skip": "Skip to choose yourself",
+  "quiz.next": "Next",
+  "quiz.prev": "Previous",
+  "quiz.finish": "Enter Custom Showroom",
+  "quiz.completeToast": "Quiz complete! Custom products placed.",
+  "tour.title": "3D Home Tour Mode",
+  "tour.room": "Space",
+  "tour.start": "Start Tour",
+  "tour.finish": "Start with this home",
+  "tour.empty": "No products placed here.",
+  "resume.title": "Previously viewed",
+  "resume.restore": "Resume Viewing",
+  "resume.reset": "Start Over"
 }
