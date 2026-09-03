@@ -21,6 +21,7 @@ export const adminRouter = router({
       role: ctx.user?.role ?? "pending",
       name: ctx.user?.name ?? null,
       phone: ctx.user?.phone ?? null,
+      ...(ctx.user?.branchId ? { branchId: ctx.user.branchId, branchName: "코웨이 Live Showroom" } : {}),
     };
   }),
   registerProfile: firebaseAuthedProcedure
@@ -44,8 +45,12 @@ export const adminRouter = router({
       });
       return { success: true };
     }),
-  listAssignees: firebaseAgentProcedure.query(async () => {
-    return listAssignees();
+  listAssignees: firebaseAgentProcedure.query(async ({ ctx }) => {
+    const list = await listAssignees();
+    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "developer" || ctx.user?.role === "super_admin";
+    if (isMaster) return list;
+    const branch = ctx.user?.branchId ?? "gangnam";
+    return list.filter((a: any) => !a.branchId || a.branchId === branch);
   }),
   mySessions: firebaseAgentProcedure.query(async ({ ctx }) => {
     const uid = ctx.user?.openId;

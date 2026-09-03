@@ -34,7 +34,12 @@ export default function AdminCustomers() {
       <main className="admin-customers-page">
         <header className="admin-customers-hero crm-hero">
           <div>
-            <span className="admin-section-label">LEAD PIPELINE · SYSTEM CONFIG</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span className="admin-section-label">LEAD PIPELINE · SYSTEM CONFIG</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "#fdf8f5", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "#8a644c" }}>
+                🏛️ {me.data?.branchName || "코웨이 Live Showroom"} (단일 지점)
+              </span>
+            </div>
             <h1>상담 전환 및 시스템 운영 관리</h1>
             <p>상담 리드 칸반 보드, 결합할인·제휴카드 CMS, 최고관리자 전용 API 연동을 관리합니다.</p>
           </div>
