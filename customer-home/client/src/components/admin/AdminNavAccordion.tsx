@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import "./AdminNavAccordion.css";
 
@@ -40,6 +40,7 @@ const NAV_GROUPS: NavGroup[] = [
     icon: UserRound,
     minRole: "agent",
     items: [
+      { href: "/admin/inbox", label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
       { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "developer" },
       { href: "/admin/visitors", label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },

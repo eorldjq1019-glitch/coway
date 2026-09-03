@@ -22,6 +22,7 @@ import { llmOpsRouter } from "./routers/llmOps.js";
 import { auditLogsRouter } from "./routers/auditLogsRouter.js";
 import { partnerPortalRouter } from "./routers/partnerPortal.js";
 import { leadInboxRouter } from "./routers/leadInbox.js";
+import { leadTimelineRouter } from "./routers/leadTimeline.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -47,6 +48,7 @@ export const appRouter = router({
   auditLogs: auditLogsRouter,
   partnerPortal: partnerPortalRouter,
   leadInbox: leadInboxRouter,
+  leadTimeline: leadTimelineRouter,
 });
 
 export type AppRouter = typeof appRouter;
