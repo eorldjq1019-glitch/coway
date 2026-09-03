@@ -4,6 +4,7 @@ import { LockKeyhole, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { firebaseAuth } from "@/lib/firebase";
 import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
 import "./AdminAuth.css";
@@ -73,6 +74,7 @@ function RoleGate({
   minRole?: "agent" | "manager" | "president" | "developer";
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const meQuery = trpc.admin.me.useQuery(undefined, {
     retry: 1,
     refetchOnWindowFocus: true,
@@ -102,10 +104,10 @@ function RoleGate({
       <main className="admin-auth-page">
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><ShieldCheck size={16} /> PENDING APPROVAL</div>
-          <h1>승인 대기 중입니다</h1>
-          <p>관리자 계정 등록이 접수되었습니다. 사장님의 승인 후 대시보드를 이용하실 수 있습니다.</p>
+          <h1>{t("admin.auth.pending.title")}</h1>
+          <p>{t("admin.auth.pending.desc")}</p>
           <p style={{ fontSize: "11px", color: "#8a644c", margin: "10px 0 20px" }}>{meQuery.data?.email ?? user.email}</p>
-          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>다른 계정으로 로그인 / 로그아웃</Button>
+          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>{t("admin.auth.pending.logout")}</Button>
         </section>
       </main>
     );
@@ -116,9 +118,9 @@ function RoleGate({
       <main className="admin-auth-page">
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><LockKeyhole size={16} /> ACCESS REJECTED</div>
-          <h1>관리자 접근이 거절되었습니다</h1>
-          <p>관리자 승인이 거절되었거나 권한이 회수되었습니다. 사장님에게 문의해 주세요.</p>
-          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>다른 계정으로 로그인 / 로그아웃</Button>
+          <h1>{t("admin.auth.pending.rejected_title")}</h1>
+          <p>{t("admin.auth.pending.rejected_desc")}</p>
+          <Button variant="outline" onClick={() => signOut(firebaseAuth)}>{t("admin.auth.pending.logout")}</Button>
         </section>
       </main>
     );

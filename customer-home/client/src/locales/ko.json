@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "글자 크기 키우기",
   "a11y.portal.rescheduleTime": "변경할 상담 희망 시간",
   "a11y.language.select": "언어 선택",
-  "a11y.language.list": "언어 목록"
+  "a11y.language.list": "언어 목록",
+  "admin.auth.pending.title": "승인 대기 중",
+  "admin.auth.pending.desc": "가입이 접수되었습니다. 최고관리자 승인 후 이용할 수 있습니다.",
+  "admin.auth.pending.rejected_title": "가입 거절",
+  "admin.auth.pending.rejected_desc": "가입이 거절되었습니다. 관리자에게 문의하세요.",
+  "admin.auth.pending.logout": "로그아웃"
 }

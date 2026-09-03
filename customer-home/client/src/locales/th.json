@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "เพิ่มขนาดตัวอักษร",
   "a11y.portal.rescheduleTime": "เวลาปรึกษาที่ต้องการเปลี่ยน",
   "a11y.language.select": "เลือกภาษา",
-  "a11y.language.list": "รายการภาษา"
+  "a11y.language.list": "รายการภาษา",
+  "admin.auth.pending.title": "รอการอนุมัติ",
+  "admin.auth.pending.desc": "ได้รับการลงทะเบียนแล้ว คุณสามารถใช้งานได้หลังจากการอนุมัติจากผู้ดูแลระบบสูงสุด",
+  "admin.auth.pending.rejected_title": "การลงทะเบียนถูกปฏิเสธ",
+  "admin.auth.pending.rejected_desc": "การลงทะเบียนของคุณถูกปฏิเสธ โปรดติดต่อผู้ดูแลระบบ",
+  "admin.auth.pending.logout": "ออกจากระบบ"
 }

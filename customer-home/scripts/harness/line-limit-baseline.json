@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-09-03T00:41:04.418Z",
+  "files": [
+    {
+      "path": "client/src/components/AIChatBox.tsx",
+      "lines": 335
+    },
+    {
+      "path": "client/src/components/DashboardLayout.tsx",
+      "lines": 262
+    },
+    {
+      "path": "client/src/components/home/1an/MobileProductModelSheet.tsx",
+      "lines": 205
+    },
+    {
+      "path": "client/src/components/home/ConsultDialog.tsx",
+      "lines": 218
+    },
+    {
+      "path": "client/src/components/home/HomeTourStage.tsx",
+      "lines": 204
+    },
+    {
+      "path": "client/src/components/ui/calendar.tsx",
+      "lines": 211
+    },
+    {
+      "path": "client/src/components/ui/carousel.tsx",
+      "lines": 239
+    },
+    {
+      "path": "client/src/components/ui/chart.tsx",
+      "lines": 355
+    },
+    {
+      "path": "client/src/components/ui/context-menu.tsx",
+      "lines": 250
+    },
+    {
+      "path": "client/src/components/ui/dialog.tsx",
+      "lines": 209
+    },
+    {
+      "path": "client/src/components/ui/dropdown-menu.tsx",
+      "lines": 255
+    },
+    {
+      "path": "client/src/components/ui/field.tsx",
+      "lines": 242
+    },
+    {
+      "path": "client/src/components/ui/menubar.tsx",
+      "lines": 274
+    },
+    {
+      "path": "client/src/components/ui/sidebar.tsx",
+      "lines": 734
+    },
+    {
+      "path": "server/_core/heartbeat.ts",
+      "lines": 213
+    },
+    {
+      "path": "server/_core/llm.ts",
+      "lines": 454
+    },
+    {
+      "path": "server/_core/map.ts",
+      "lines": 319
+    },
+    {
+      "path": "server/_core/voiceTranscription.ts",
+      "lines": 284
+    },
+    {
+      "path": "server/db/admin.ts",
+      "lines": 376
+    },
+    {
+      "path": "server/db/business.ts",
+      "lines": 491
+    },
+    {
+      "path": "server/db/catalog.ts",
+      "lines": 211
+    },
+    {
+      "path": "server/db/catalogTypes.ts",
+      "lines": 214
+    },
+    {
+      "path": "server/db/partnerAnalytics.ts",
+      "lines": 202
+    },
+    {
+      "path": "server/seedProducts.ts",
+      "lines": 232
+    }
+  ]
+}

@@ -1,8 +1,20 @@
 import crypto from "node:crypto";
 import { importPKCS8, SignJWT } from "jose";
 
-const email = process.argv[2] || "admin@cobil.kr";
-const providedUid = process.argv[3] || "";
+const args = process.argv.slice(2);
+const hasConfirm = args.includes("--confirm");
+const nonFlagArgs = args.filter((a) => !a.startsWith("--"));
+const email = nonFlagArgs[0];
+const providedUid = nonFlagArgs[1] || "";
+
+if (!hasConfirm || !email) {
+  console.log("Usage: node scripts/set-super-admin.mjs <email> --confirm [uid]");
+  console.log("  --confirm   Required confirmation flag to grant super_admin claim");
+  console.log("  <email>     Target user email");
+  console.log("  [uid]       Optional Firebase UID");
+  process.exit(1);
+}
+
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is required");
 const account = JSON.parse(raw);

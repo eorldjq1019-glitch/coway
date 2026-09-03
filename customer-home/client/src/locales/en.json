@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "Increase text size",
   "a11y.portal.rescheduleTime": "Preferred consultation time to change",
   "a11y.language.select": "Select language",
-  "a11y.language.list": "Language list"
+  "a11y.language.list": "Language list",
+  "admin.auth.pending.title": "Pending Approval",
+  "admin.auth.pending.desc": "Your registration has been received. You can access the service after super admin approval.",
+  "admin.auth.pending.rejected_title": "Registration Rejected",
+  "admin.auth.pending.rejected_desc": "Your registration has been rejected. Please contact the administrator.",
+  "admin.auth.pending.logout": "Log out"
 }

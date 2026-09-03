@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "Tăng kích thước chữ",
   "a11y.portal.rescheduleTime": "Thời gian tư vấn muốn thay đổi",
   "a11y.language.select": "Chọn ngôn ngữ",
-  "a11y.language.list": "Danh sách ngôn ngữ"
+  "a11y.language.list": "Danh sách ngôn ngữ",
+  "admin.auth.pending.title": "Đang chờ phê duyệt",
+  "admin.auth.pending.desc": "Đơn đăng ký đã được tiếp nhận. Bạn có thể sử dụng sau khi quản trị viên tối cao phê duyệt.",
+  "admin.auth.pending.rejected_title": "Đăng ký bị từ chối",
+  "admin.auth.pending.rejected_desc": "Đăng ký đã bị từ chối. Vui lòng liên hệ với quản trị viên.",
+  "admin.auth.pending.logout": "Đăng xuất"
 }

@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "Besarkan saiz teks",
   "a11y.portal.rescheduleTime": "Masa konsultasi pilihan untuk diubah",
   "a11y.language.select": "Pilih bahasa",
-  "a11y.language.list": "Senarai bahasa"
+  "a11y.language.list": "Senarai bahasa",
+  "admin.auth.pending.title": "Menunggu Kelulusan",
+  "admin.auth.pending.desc": "Pendaftaran anda telah diterima. Anda boleh mengakses perkhidmatan selepas kelulusan pentadbir utama.",
+  "admin.auth.pending.rejected_title": "Pendaftaran Ditolak",
+  "admin.auth.pending.rejected_desc": "Pendaftaran anda telah ditolak. Sila hubungi pentadbir.",
+  "admin.auth.pending.logout": "Log keluar"
 }

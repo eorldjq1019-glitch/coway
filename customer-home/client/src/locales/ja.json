@@ -563,5 +563,10 @@
   "a11y.textSize.increase": "文字サイズを拡大",
   "a11y.portal.rescheduleTime": "変更する相談希望時間",
   "a11y.language.select": "言語を選択",
-  "a11y.language.list": "言語一覧"
+  "a11y.language.list": "言語一覧",
+  "admin.auth.pending.title": "承認待ち",
+  "admin.auth.pending.desc": "登録が受け付けられました。最高管理者の承認後にご利用いただけます。",
+  "admin.auth.pending.rejected_title": "登録拒否",
+  "admin.auth.pending.rejected_desc": "登録が拒否されました。管理者にお問い合わせください。",
+  "admin.auth.pending.logout": "ログアウト"
 }
