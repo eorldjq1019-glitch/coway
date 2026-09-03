@@ -13,6 +13,7 @@ import { Product } from "./types";
 import { ConsultSentView } from "./ConsultSentView";
 import { ConsultDialogFields } from "./ConsultDialogFields";
 import type { ConsultFieldErrors } from "@/hooks/useConsultValidation";
+import { getReferralCode } from "@/lib/referralCookie";
 
 interface ConsultDialogProps {
   open: boolean;
@@ -74,6 +75,13 @@ export function ConsultDialog({
   onGoBack,
 }: ConsultDialogProps) {
   const { t } = useI18n();
+
+  React.useEffect(() => {
+    if (open && !referralCode) {
+      const code = getReferralCode();
+      if (code) onReferralCodeChange(code);
+    }
+  }, [open, referralCode, onReferralCodeChange]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
