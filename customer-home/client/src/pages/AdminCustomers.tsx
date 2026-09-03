@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { UserRound, LayoutGrid, ListFilter, Gift, Lock } from "lucide-react";
+import { UserRound, LayoutGrid, ListFilter, Settings } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
+import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
+import { AdminCustomerSettingsTab } from "@/components/admin/AdminCustomerSettingsTab";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
-import { AdminDiscountSettings } from "@/components/admin/AdminDiscountSettings";
-import { AdminIntegrationSettings } from "@/components/admin/AdminIntegrationSettings";
 import { trpc } from "@/lib/trpc";
 import "./AdminCustomers.css";
 
-type TabMode = "kanban" | "discount" | "integration";
+type TabMode = "kanban" | "table" | "settings";
 
 export default function AdminCustomers() {
   const [activeTab, setActiveTab] = useState<TabMode>("kanban");
@@ -17,7 +17,6 @@ export default function AdminCustomers() {
   const userRole = me.data?.role ?? "agent";
   const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
 
-  // Alt + N 단축키 지원
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === "n" || e.key === "N" || e.key === "ㅜ")) {
@@ -41,7 +40,7 @@ export default function AdminCustomers() {
               </span>
             </div>
             <h1>상담 전환 및 시스템 운영 관리</h1>
-            <p>상담 리드 칸반 보드, 결합할인·제휴카드 CMS, 최고관리자 전용 API 연동을 관리합니다.</p>
+            <p>상담 리드 칸반/테이블 목록, 결합할인·제휴카드 CMS, 최고관리자 전용 API 연동을 관리합니다.</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
@@ -69,7 +68,7 @@ export default function AdminCustomers() {
         </header>
         <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
 
-        {/* Navigation Tabs */}
+        {/* 3분할 탭 네비게이션: 칸반 / 고객 목록 / 운영 설정 */}
         <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e5e7eb", marginBottom: "20px" }}>
           <button
             onClick={() => setActiveTab("kanban")}
@@ -87,54 +86,52 @@ export default function AdminCustomers() {
               fontSize: "14px",
             }}
           >
-            <LayoutGrid size={16} /> 상담 관리 (칸반) & 엑셀
+            <LayoutGrid size={16} /> 칸반 보드
+          </button>
+          <button
+            onClick={() => setActiveTab("table")}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "10px 16px",
+              border: "none",
+              borderBottom: activeTab === "table" ? "2px solid #8a644c" : "2px solid transparent",
+              background: "transparent",
+              fontWeight: activeTab === "table" ? 700 : 500,
+              color: activeTab === "table" ? "#8a644c" : "#6b7280",
+              cursor: "pointer",
+              fontSize: "14px",
+            }}
+          >
+            <ListFilter size={16} /> 고객 목록 (테이블)
           </button>
           {isManagerOrAbove && (
             <button
-              onClick={() => setActiveTab("discount")}
+              onClick={() => setActiveTab("settings")}
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
                 padding: "10px 16px",
                 border: "none",
-                borderBottom: activeTab === "discount" ? "2px solid #8a644c" : "2px solid transparent",
+                borderBottom: activeTab === "settings" ? "2px solid #8a644c" : "2px solid transparent",
                 background: "transparent",
-                fontWeight: activeTab === "discount" ? 700 : 500,
-                color: activeTab === "discount" ? "#8a644c" : "#6b7280",
+                fontWeight: activeTab === "settings" ? 700 : 500,
+                color: activeTab === "settings" ? "#8a644c" : "#6b7280",
                 cursor: "pointer",
                 fontSize: "14px",
               }}
             >
-              <Gift size={16} /> 결합할인 & 제휴카드 (CMS)
-            </button>
-          )}
-          {isManagerOrAbove && (
-            <button
-              onClick={() => setActiveTab("integration")}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "10px 16px",
-                border: "none",
-                borderBottom: activeTab === "integration" ? "2px solid #8a644c" : "2px solid transparent",
-                background: "transparent",
-                fontWeight: activeTab === "integration" ? 700 : 500,
-                color: activeTab === "integration" ? "#8a644c" : "#6b7280",
-                cursor: "pointer",
-                fontSize: "14px",
-              }}
-            >
-              <Lock size={16} /> 알림톡 & SMS API 연동 (최고관리자)
+              <Settings size={16} /> 운영 설정 (지점장 전용)
             </button>
           )}
         </div>
 
         {/* Tab Content */}
         {activeTab === "kanban" && <AdminKanbanCRM />}
-        {isManagerOrAbove && activeTab === "discount" && <AdminDiscountSettings />}
-        {isManagerOrAbove && activeTab === "integration" && <AdminIntegrationSettings />}
+        {activeTab === "table" && <AdminCustomerTable />}
+        {isManagerOrAbove && activeTab === "settings" && <AdminCustomerSettingsTab />}
       </main>
     </AdminShell>
   );
