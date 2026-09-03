@@ -5,6 +5,8 @@ import { AdminProtected } from "./AdminAuth";
 import AdminShell from "./AdminShell";
 import { FunnelChart } from "@/components/admin/FunnelChart";
 import { AgentPerformanceTable } from "@/components/admin/AgentPerformanceTable";
+import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
+import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { TrendingUp, Users, Target, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -141,6 +143,12 @@ function ReportsContent() {
           data={reportsData?.agentPerformance || []}
           loading={reportsQuery.isLoading}
         />
+
+        {/* 주간 방문 및 설치 예약 캘린더 */}
+        <AppointmentCalendar />
+
+        {/* 맞춤 견적서 시뮬레이터 & 편집기 */}
+        <EstimateEditor consultationId="reports-estimate-preview" />
       </div>
     </AdminShell>
   );

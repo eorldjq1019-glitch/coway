@@ -9,6 +9,7 @@ import { validateCoreEnv } from "./env.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
+import { generateIcsFeed } from "../db/appointments.js";
 
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
@@ -52,6 +53,18 @@ export function createApp(opts?: {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   app.post("/api/track", handleTrackRequest);
+
+  // iCalendar Feed for Appointments
+  app.get("/api/calendar.ics", async (req, res) => {
+    const token = typeof req.query.token === "string" ? req.query.token : undefined;
+    if (!token) {
+      return res.status(401).send("Unauthorized: token required");
+    }
+    const ics = await generateIcsFeed(token);
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
+    res.send(ics);
+  });
 
   // tRPC API
   app.use(

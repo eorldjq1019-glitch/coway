@@ -6,6 +6,7 @@ import {
   touchConsultationPortal,
   updateConsultationRequest,
 } from "../db.js";
+import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 
 /**
@@ -19,6 +20,7 @@ export const consultationPortalRouter = router({
     const request = await getConsultationRequestByPortalToken(input.token);
     if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
     await touchConsultationPortal(request.id);
+    await recordPortalEvent(request.id, "view_portal", ip);
     return {
       id: request.id,
       name: request.name,
@@ -29,6 +31,20 @@ export const consultationPortalRouter = router({
       preferredChannel: request.preferredChannel,
     };
   }),
+  recordEvent: publicProcedure
+    .input(
+      z.object({
+        token: z.string().min(24).max(48),
+        eventType: z.enum(["view_portal", "view_quote", "view_appointment"]),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      const request = await getConsultationRequestByPortalToken(input.token);
+      if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
+      await recordPortalEvent(request.id, input.eventType, ip);
+      return { success: true };
+    }),
   reschedule: publicProcedure
     .input(
       z.object({

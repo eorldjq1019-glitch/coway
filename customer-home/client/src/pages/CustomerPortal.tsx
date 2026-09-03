@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
+import { SatisfactionCard } from "@/components/portal/SatisfactionCard";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = {
@@ -141,6 +142,11 @@ export default function CustomerPortal() {
         </div>
         {message && <div className="portal-success"><CheckCircle2 size={15} /> {message}</div>}
         {errorMessage && <div className="portal-error-message"><X size={15} /> {errorMessage}</div>}
+
+        {/* 고객 만족도 평가 카드 */}
+        <div style={{ marginTop: "20px" }}>
+          <SatisfactionCard consultationId={String(item.id)} />
+        </div>
       </section>
       <p className="portal-privacy">{t("portal.privacyNotice")}</p>
     </main>
