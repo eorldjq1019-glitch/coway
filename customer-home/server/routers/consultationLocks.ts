@@ -46,7 +46,7 @@ export const consultationLocksRouter = router({
       return { success: true };
     }),
 
-  forceUnlockConsultation: firebaseAdminProcedure
+  forceUnlockConsultation: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().default("관리자 강제 잠금 해제") }))
     .mutation(async ({ input, ctx }) => {
       const docRef = firestore.collection("consultations").doc(input.consultationId);

@@ -6,11 +6,11 @@ import {
   listAllAdminProducts,
   upsertProductCatalogItem,
 } from "../db.js";
-import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 
 export const productsRouter = router({
   published: publicProcedure.query(() => getPublishedProducts()),
-  adminList: firebaseAdminProcedure.query(() => listAllAdminProducts()),
+  adminList: firebaseAgentProcedure.query(() => listAllAdminProducts()),
   upsert: firebaseAdminProcedure
     .input(
       z.object({

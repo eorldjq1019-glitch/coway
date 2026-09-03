@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { firebaseAdminProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote,
   approveConsultationAsPartner,
@@ -48,11 +48,11 @@ import {
 import { storagePut } from "../storage.js";
 
 export const partnerAdminRouter = router({
-  leads: firebaseAdminProcedure.query(() => listOperationsLeads()),
-  staffUsers: firebaseAdminProcedure.query(() => listStaffUsers()),
-  leadDetail: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).query(({ input }) => getOperationsLead(input.id)),
-  updateLead: firebaseAdminProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
-  addLeadNote: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
+  leads: firebaseAgentProcedure.query(() => listOperationsLeads()),
+  staffUsers: firebaseAgentProcedure.query(() => listStaffUsers()),
+  leadDetail: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).query(({ input }) => getOperationsLead(input.id)),
+  updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
+  addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
   createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
   approvePartner: superAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const result = await approveConsultationAsPartner(input.consultationId);
@@ -74,7 +74,7 @@ export const partnerAdminRouter = router({
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } });
     return result;
   }),
-  referralPerformance: firebaseAdminProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input }) => {
+  referralPerformance: firebaseAgentProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input }) => {
     const [codes, usages] = await Promise.all([listReferralCodes(), listReferralUsages(input.code)]);
     const usagesByCode = new Map<string, typeof usages>();
     for (const u of usages) {
@@ -103,26 +103,26 @@ export const partnerAdminRouter = router({
     return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
   }),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
-  settings: firebaseAdminProcedure.query(() => getPartnerSiteSettings()),
-  updateSettings: firebaseAdminProcedure.input(partnerSiteSettingsInputSchema).mutation(({ input }) => updatePartnerSiteSettings(input)),
+  settings: presidentProcedure.query(() => getPartnerSiteSettings()),
+  updateSettings: presidentProcedure.input(partnerSiteSettingsInputSchema).mutation(({ input }) => updatePartnerSiteSettings(input)),
   content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
   upsertContent: firebaseAdminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
   campaigns: firebaseAdminProcedure.query(() => listCampaigns()),
   getCampaign: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getCampaign(input.slug)),
   upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
-  heroSlides: firebaseAdminProcedure.query(() => listHeroSlides()),
-  upsertHeroSlide: firebaseAdminProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
-  deleteHeroSlide: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteHeroSlide(input.id)),
-  careerCards: firebaseAdminProcedure.query(() => listCareerCards()),
-  upsertCareerCard: firebaseAdminProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
-  deleteCareerCard: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
-  uploadImage: firebaseAdminProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
+  heroSlides: presidentProcedure.query(() => listHeroSlides()),
+  upsertHeroSlide: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
+  deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteHeroSlide(input.id)),
+  careerCards: presidentProcedure.query(() => listCareerCards()),
+  upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
+  deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
+  uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
     const data = Buffer.from(input.base64, "base64");
     if (data.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
     const upload = await storagePut(`partners-assets/${input.folder}/${input.fileName}`, data, input.mimeType);
     return upload;
   }),
-  exportSettlementCsv: firebaseAdminProcedure
+  exportSettlementCsv: firebaseAgentProcedure
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
-import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 
 export function maskSecretString(str: string | undefined | null): string {
@@ -37,7 +37,7 @@ export const systemConfigsRouter = router({
   public: publicProcedure.query(async () => {
     return listPublicSystemConfigs();
   }),
-  list: firebaseAdminProcedure.query(async () => {
+  list: firebaseAgentProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
     return allConfigs.map((cfg) => {
       if (cfg.isSecret === 1) {
@@ -64,7 +64,7 @@ export const systemConfigsRouter = router({
       return cfg;
     });
   }),
-  save: firebaseAdminProcedure
+  save: firebaseAgentProcedure
     .input(
       z.object({
         key: z.string().min(1).max(64),
