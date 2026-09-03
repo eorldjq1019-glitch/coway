@@ -4,6 +4,7 @@ import path from "node:path";
 import { defineConfig } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 import { siteUrlPlugin } from "./vite/siteUrlPlugin";
+import { manualChunks } from "./vite/chunks";
 
 const plugins = [react(), tailwindcss(), vitePluginManusRuntime(), siteUrlPlugin()];
 
@@ -22,6 +23,11 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks,
+      },
+    },
   },
   server: {
     host: true,

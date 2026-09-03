@@ -1,4 +1,5 @@
 import React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, PhoneCall, FileText, Image as ImageIcon, Share2, RotateCcw, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
@@ -50,86 +51,93 @@ export function MobileCartSheet({
   const handleSaveImage = () => downloadEstimateImage(estimateOptions);
 
   return (
-    <div className="mobile-cart-backdrop" onClick={onClose}>
-      <div className="mobile-cart-container" onClick={(e) => e.stopPropagation()}>
-        <div className="cart-drag-handle" />
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="mobile-cart-backdrop" />
+        <DialogPrimitive.Content className="mobile-cart-container" aria-describedby={undefined}>
+          <div className="cart-drag-handle" />
 
-        {/* 1. 시트 헤더 */}
-        <header className="cart-sheet-header">
-          <div>
-            <span className="cart-eyebrow">COWAY RENTAL PLAN</span>
-            <h3>{t("showroom.cart.sheetTitle")}</h3>
-          </div>
-          <div className="header-actions">
-            {selectedProducts.length > 0 && (
-              <button type="button" className="cart-clear-btn" onClick={onClearPlan} title={t("showroom.cart.clearCartTooltip")}>
-                <RotateCcw size={12} />
-                <span>{t("showroom.cart.clearAll")}</span>
-              </button>
-            )}
-            <button type="button" className="cart-close-btn" onClick={onClose} aria-label={t("a11y.common.close")}>
-              <X size={18} />
-            </button>
-          </div>
-        </header>
-
-        {/* 2. 스크롤 본문 */}
-        <div className="cart-sheet-body">
-          <CartProductList
-            selectedProducts={selectedProducts}
-            onRemoveProduct={onRemoveProduct}
-            onExploreMore={onClose}
-          />
-
-          {selectedProducts.length > 0 && (
-            <CartBenefitCalculator
-              selectedCount={selectedProducts.length}
-              rawTotalMonthly={rawTotalMonthly}
-              term={term}
-              onSelectTerm={onSelectTerm}
-            />
-          )}
-        </div>
-
-        {/* 3. 하단 액션 바 (이미지 저장 / PDF / 공유 / 간편 상담) */}
-        {selectedProducts.length > 0 ? (
-          <footer className="cart-sheet-footer">
-            <div className="footer-sub-actions-row-3">
-              <button type="button" className="footer-action-chip" onClick={handleSaveImage}>
-                <ImageIcon size={14} />
-                <span>{t("showroom.cart.saveImage")}</span>
-              </button>
-              <button type="button" className="footer-action-chip" onClick={handlePrintPdf}>
-                <FileText size={14} />
-                <span>{t("showroom.cart.printPdf")}</span>
-              </button>
-              <button type="button" className="footer-action-chip" onClick={onOpenShareDialog}>
-                <Share2 size={14} />
-                <span>{t("showroom.cart.shareKakao")}</span>
-              </button>
+          {/* 1. 시트 헤더 */}
+          <header className="cart-sheet-header">
+            <div>
+              <span className="cart-eyebrow">COWAY RENTAL PLAN</span>
+              <DialogPrimitive.Title asChild>
+                <h3>{t("showroom.cart.sheetTitle")}</h3>
+              </DialogPrimitive.Title>
             </div>
+            <div className="header-actions">
+              {selectedProducts.length > 0 && (
+                <button type="button" className="cart-clear-btn" onClick={onClearPlan} title={t("showroom.cart.clearCartTooltip")}>
+                  <RotateCcw size={12} />
+                  <span>{t("showroom.cart.clearAll")}</span>
+                </button>
+              )}
+              <DialogPrimitive.Close asChild>
+                <button type="button" className="cart-close-btn" aria-label={t("a11y.common.close")}>
+                  <X size={18} />
+                </button>
+              </DialogPrimitive.Close>
+            </div>
+          </header>
 
-            <button
-              type="button"
-              className="footer-vip-consult-btn"
-              onClick={() => {
-                onClose();
-                onProceedToBooking();
-              }}
-            >
-              <PhoneCall size={16} />
-              <span>{t("showroom.cart.bookingConsultBtn")}</span>
-              <ArrowRight size={16} />
-            </button>
-          </footer>
-        ) : (
-          <footer className="cart-sheet-footer">
-            <button type="button" className="footer-explore-btn" onClick={onClose}>
-              {t("showroom.cart.exploreAppliancesBtn")}
-            </button>
-          </footer>
-        )}
-      </div>
-    </div>
+          {/* 2. 스크롤 본문 */}
+          <div className="cart-sheet-body">
+            <CartProductList
+              selectedProducts={selectedProducts}
+              onRemoveProduct={onRemoveProduct}
+              onExploreMore={onClose}
+            />
+
+            {selectedProducts.length > 0 && (
+              <CartBenefitCalculator
+                selectedCount={selectedProducts.length}
+                rawTotalMonthly={rawTotalMonthly}
+                term={term}
+                onSelectTerm={onSelectTerm}
+              />
+            )}
+          </div>
+
+          {/* 3. 하단 액션 바 (이미지 저장 / PDF / 공유 / 간편 상담) */}
+          {selectedProducts.length > 0 ? (
+            <footer className="cart-sheet-footer">
+              <div className="footer-sub-actions-row-3">
+                <button type="button" className="footer-action-chip" onClick={handleSaveImage}>
+                  <ImageIcon size={14} />
+                  <span>{t("showroom.cart.saveImage")}</span>
+                </button>
+                <button type="button" className="footer-action-chip" onClick={handlePrintPdf}>
+                  <FileText size={14} />
+                  <span>{t("showroom.cart.printPdf")}</span>
+                </button>
+                <button type="button" className="footer-action-chip" onClick={onOpenShareDialog}>
+                  <Share2 size={14} />
+                  <span>{t("showroom.cart.shareKakao")}</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="footer-vip-consult-btn"
+                onClick={() => {
+                  onClose();
+                  onProceedToBooking();
+                }}
+              >
+                <PhoneCall size={16} />
+                <span>{t("showroom.cart.bookingConsultBtn")}</span>
+                <ArrowRight size={16} />
+              </button>
+            </footer>
+          ) : (
+            <footer className="cart-sheet-footer">
+              <button type="button" className="footer-explore-btn" onClick={onClose}>
+                {t("showroom.cart.exploreAppliancesBtn")}
+              </button>
+            </footer>
+          )}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

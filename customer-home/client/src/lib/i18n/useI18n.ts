@@ -1,16 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { LANGUAGES, type LanguageCode } from "./languages";
 import { SEO_META } from "./seoMeta";
-
+import { loadLocale, getLoadedLocale } from "./loadLocale";
 import ko from "@/locales/ko.json";
-import en from "@/locales/en.json";
-import ms from "@/locales/ms.json";
-import th from "@/locales/th.json";
-import id from "@/locales/id.json";
-import vi from "@/locales/vi.json";
-import zh from "@/locales/zh.json";
-import ja from "@/locales/ja.json";
 
 export type TranslationDict = typeof ko;
 export type TranslateFn = (
@@ -18,16 +11,7 @@ export type TranslateFn = (
   vars?: Record<string, string | number> & { defaultValue?: string }
 ) => string;
 
-const DICTIONARY: Record<LanguageCode, Record<string, string>> = {
-  ko,
-  en,
-  ms,
-  th,
-  id,
-  vi,
-  zh,
-  ja,
-};
+const STATIC_KO_DICT: Record<string, string> = ko;
 
 export function detectLanguageFromPath(pathname?: string): LanguageCode {
   let targetPath = pathname;
@@ -50,13 +34,15 @@ export function interpolate(template: string, vars?: Record<string, string | num
   });
 }
 
-
 export function createTranslateFn(
   lang: LanguageCode,
   overrideDicts?: Partial<Record<LanguageCode, Record<string, string>>>
 ): TranslateFn {
-  const currentDict = (overrideDicts && overrideDicts[lang]) || DICTIONARY[lang] || DICTIONARY.ko;
-  const koDict = (overrideDicts && overrideDicts.ko) || (DICTIONARY.ko as Record<string, string>);
+  const currentDict =
+    (overrideDicts && overrideDicts[lang]) ||
+    (lang === "ko" ? STATIC_KO_DICT : getLoadedLocale(lang)) ||
+    STATIC_KO_DICT;
+  const koDict = (overrideDicts && overrideDicts.ko) || STATIC_KO_DICT;
 
   return (key: string, vars?: Record<string, string | number> & { defaultValue?: string }): string => {
     const { defaultValue, ...cleanVars } = vars || {};
@@ -90,10 +76,33 @@ export function createTranslateFn(
 export function useI18n() {
   const [location, setLocation] = useLocation();
   const lang = useMemo(() => detectLanguageFromPath(location), [location]);
+  const [loadedLangDict, setLoadedLangDict] = useState<Record<string, string> | undefined>(() =>
+    lang === "ko" ? STATIC_KO_DICT : getLoadedLocale(lang)
+  );
+
+  useEffect(() => {
+    if (lang === "ko") {
+      setLoadedLangDict(STATIC_KO_DICT);
+      return;
+    }
+    const cached = getLoadedLocale(lang);
+    if (cached) {
+      setLoadedLangDict(cached);
+      return;
+    }
+    let isCancelled = false;
+    loadLocale(lang).then((dict) => {
+      if (!isCancelled && dict) {
+        setLoadedLangDict(dict);
+      }
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, [lang]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      // UX용 브라우저 탭 제목 갱신 (SEO용 메타 태그는 정적 셸에서 제공됨)
       document.title = SEO_META[lang]?.title || SEO_META.ko.title;
     }
   }, [lang]);
@@ -124,8 +133,8 @@ export function useI18n() {
   };
 
   const t: TranslateFn = useMemo(() => {
-    return createTranslateFn(lang);
-  }, [lang]);
+    return createTranslateFn(lang, loadedLangDict ? { [lang]: loadedLangDict } : undefined);
+  }, [lang, loadedLangDict]);
 
   return {
     lang,
@@ -133,4 +142,3 @@ export function useI18n() {
     t,
   };
 }
-

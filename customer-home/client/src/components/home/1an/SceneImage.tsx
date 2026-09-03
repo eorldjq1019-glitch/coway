@@ -21,6 +21,8 @@ export function SceneImage({
     setLoaded(false);
   }, [src]);
 
+  const webpSrc = src.endsWith(".jpg") ? src.replace(/\.jpg$/, ".webp") : undefined;
+
   return (
     <div
       style={{
@@ -41,26 +43,29 @@ export function SceneImage({
           }}
         />
       )}
-      <img
-        key={src}
-        src={src}
-        alt={alt}
-        width={768}
-        height={1376}
-        className={className}
-        loading={isLowEnd ? "lazy" : "eager"}
-        // @ts-ignore fetchpriority is valid HTML5 in modern browsers
-        fetchpriority={isLowEnd ? "auto" : "high"}
-        onLoad={() => setLoaded(true)}
-        onError={onError}
-        style={{
-          opacity: loaded ? 1 : 0,
-          transition: "opacity 0.25s ease-in-out",
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
+      <picture>
+        {webpSrc && <source type="image/webp" srcSet={webpSrc} />}
+        <img
+          key={src}
+          src={src}
+          alt={alt}
+          width={768}
+          height={1376}
+          className={className}
+          loading={isLowEnd ? "lazy" : "eager"}
+          // @ts-ignore fetchpriority is valid HTML5 in modern browsers
+          fetchpriority={isLowEnd ? "auto" : "high"}
+          onLoad={() => setLoaded(true)}
+          onError={onError}
+          style={{
+            opacity: loaded ? 1 : 0,
+            transition: "opacity 0.25s ease-in-out",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+        />
+      </picture>
     </div>
   );
 }

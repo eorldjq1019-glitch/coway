@@ -195,8 +195,8 @@
   position: absolute;
   top: 45%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   background: rgba(6, 30, 23, 0.7);
   border: 1px solid rgba(52, 211, 153, 0.3);
   border-radius: 50%;
@@ -211,3 +211,14 @@
 
 .mobile-nav-arrow.arrow-left { left: 8px; }
 .mobile-nav-arrow.arrow-right { right: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .realscene-stage,
+  .mobile-scene-bg-img,
+  .mobile-nav-arrow,
+  .pin-item,
+  .showroom-realscene-container {
+    transition: none !important;
+    animation: none !important;
+  }
+}
