@@ -926,5 +926,11 @@
   "special.badge": "특판가 적용 중",
   "special.codePrompt": "특판 코드 입력",
   "special.apply": "적용",
-  "special.invalid": "유효하지 않거나 만료된 특판 코드입니다."
+  "special.invalid": "유효하지 않거나 만료된 특판 코드입니다.",
+  "pricingBulk.title": "가격표 일괄 관리",
+  "pricingBulk.export": "CSV 내보내기",
+  "pricingBulk.import": "CSV 일괄 업로드",
+  "pricingBulk.dryRun": "사전 검증 (Dry-run)",
+  "pricingBulk.success": "가격표 일괄 적용이 완료되었습니다.",
+  "pricingBulk.outdated": "견적가 변경됨"
 }

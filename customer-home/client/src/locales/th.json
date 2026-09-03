@@ -926,5 +926,11 @@
   "special.badge": "กำลังใช้ราคาพิเศษ",
   "special.codePrompt": "ใส่รหัสพิเศษ",
   "special.apply": "ใช้",
-  "special.invalid": "รหัสโปรโมชั่นพิเศษไม่ถูกต้องหรือหมดอายุแล้ว"
+  "special.invalid": "รหัสโปรโมชั่นพิเศษไม่ถูกต้องหรือหมดอายุแล้ว",
+  "pricingBulk.title": "การจัดการราคาแบบกลุ่ม",
+  "pricingBulk.export": "ส่งออก CSV",
+  "pricingBulk.import": "อัปโหลด CSV แบบกลุ่ม",
+  "pricingBulk.dryRun": "การตรวจสอบล่วงหน้า (Dry-run)",
+  "pricingBulk.success": "อัปเดตตารางราคาแบบกลุ่มเสร็จสมบูรณ์",
+  "pricingBulk.outdated": "ราคาใบเสนอราคาเปลี่ยนแปลง"
 }

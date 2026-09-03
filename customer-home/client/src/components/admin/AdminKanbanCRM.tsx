@@ -126,6 +126,11 @@ export function AdminKanbanCRM() {
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
+                            {Boolean((item as any).quoteOutdated) && (
+                              <span style={{ fontSize: "9px", background: "#ef4444", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                                견적가 변경됨
+                              </span>
+                            )}
                             {Number((item as any).reapplyCount || 0) > 1 && (
                               <span style={{ fontSize: "9px", background: "#f59e0b", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
                                 재신청 {(item as any).reapplyCount}회
@@ -177,6 +182,7 @@ export function AdminKanbanCRM() {
             preferredTime: selectedLead.preferredAt ? String(selectedLead.preferredAt) : null,
             assigneeId: selectedLead.assigneeId,
             assigneeName: selectedLead.assigneeName,
+            quoteSnapshot: selectedLead.quoteSnapshot,
           }}
           onClose={() => setSelectedLead(null)}
         />

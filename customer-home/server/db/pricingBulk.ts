@@ -1,0 +1,184 @@
+import { firestore } from "../_core/firestore.js";
+import { PriceTable, Channel, TermMonths, CareType } from "../../shared/pricing.js";
+import { saveProductPriceHistory } from "./pricingHistory.js";
+import { checkOutdatedLeads } from "./quoteOutdated.js";
+
+export interface ImportPreviewRow {
+  rowNum: number; productId: string; channel: Channel; term: TermMonths; careType: CareType;
+  monthlyFee: number; autoDebitIncluded: boolean; version?: number; isNew: boolean; oldFee?: number; error?: string;
+}
+
+export interface ImportResult {
+  success: boolean; dryRun: boolean; totalRows: number; validCount: number;
+  invalidRows: { rowNum: number; reason: string }[];
+  newCellsCount: number; changedCellsCount: number; affectedProducts: string[];
+}
+
+export async function exportPriceTablesCsv(): Promise<string> {
+  const snap = await firestore.collection("products").get();
+  const rows: string[] = [
+    "\uFEFFproductId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version"
+  ];
+
+  for (const doc of snap.docs) {
+    const data = doc.data() as any;
+    const pt: PriceTable | undefined = data.priceTable;
+    if (!pt || !pt.cells) continue;
+    const pName = (data.name || doc.id).replace(/,/g, " ");
+
+    for (const [key, cell] of Object.entries(pt.cells)) {
+      const parts = key.split(":");
+      if (parts.length < 3) continue;
+      const [channel, term, careType] = parts;
+      rows.push(
+        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1}`
+      );
+    }
+  }
+
+  return rows.join("\n");
+}
+
+export async function importPriceTablesCsv(
+  csvContent: string,
+  dryRun: boolean = true,
+  actor: string = "system"
+): Promise<ImportResult> {
+  const clean = csvContent.replace(/^\uFEFF/, "").trim();
+  const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length <= 1) {
+    return { success: true, dryRun, totalRows: 0, validCount: 0, invalidRows: [], newCellsCount: 0, changedCellsCount: 0, affectedProducts: [] };
+  }
+
+  const snap = await firestore.collection("products").get();
+  const productMap = new Map<string, any>();
+  for (const doc of snap.docs) productMap.set(doc.id, doc.data());
+
+  const invalidRows: { rowNum: number; reason: string }[] = [];
+  const parsedRows: ImportPreviewRow[] = [];
+  const validTerms = new Set([36, 60, 72, 84, 108]);
+
+  for (let i = 1; i < lines.length; i++) {
+    const rowNum = i + 1;
+    const parts = lines[i].split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
+    if (parts.length < 6) {
+      invalidRows.push({ rowNum, reason: "열 개수 부족 (최소 6개 필요)" });
+      continue;
+    }
+    const [productId, , channel, termStr, careType, feeStr, autoDebitStr, versionStr] = parts;
+
+    if (!productMap.has(productId)) {
+      invalidRows.push({ rowNum, reason: `존재하지 않는 제품: ${productId}` });
+      continue;
+    }
+    if (channel !== "general" && channel !== "special") {
+      invalidRows.push({ rowNum, reason: `유효하지 않은 채널: ${channel}` });
+      continue;
+    }
+    const term = parseInt(termStr, 10) as TermMonths;
+    if (!validTerms.has(term)) {
+      invalidRows.push({ rowNum, reason: `유효하지 않은 약정개월: ${termStr}` });
+      continue;
+    }
+    if (careType !== "visit" && careType !== "self") {
+      invalidRows.push({ rowNum, reason: `유효하지 않은 관리방식: ${careType}` });
+      continue;
+    }
+    const fee = parseInt(feeStr, 10);
+    if (isNaN(fee) || fee <= 0) {
+      invalidRows.push({ rowNum, reason: `렌탈료는 0보다 큰 숫자여야 합니다: ${feeStr}` });
+      continue;
+    }
+
+    const currentPt: PriceTable | undefined = productMap.get(productId)?.priceTable;
+    const cellKey = `${channel}:${term}:${careType}`;
+    const oldCell = currentPt?.cells?.[cellKey];
+    const isNew = !oldCell;
+    const oldFee = oldCell?.monthlyFee;
+
+    parsedRows.push({
+      rowNum,
+      productId,
+      channel: channel as Channel,
+      term,
+      careType: careType as CareType,
+      monthlyFee: fee,
+      autoDebitIncluded: autoDebitStr === "true",
+      version: versionStr ? parseInt(versionStr, 10) : undefined,
+      isNew,
+      oldFee,
+    });
+  }
+
+  let newCellsCount = 0;
+  let changedCellsCount = 0;
+  const affectedSet = new Set<string>();
+
+  for (const r of parsedRows) {
+    if (r.isNew) {
+      newCellsCount++;
+      affectedSet.add(r.productId);
+    } else if (r.oldFee !== r.monthlyFee) {
+      changedCellsCount++;
+      affectedSet.add(r.productId);
+    }
+  }
+
+  const affectedProducts = Array.from(affectedSet);
+
+  if (dryRun || invalidRows.length > 0) {
+    return {
+      success: invalidRows.length === 0,
+      dryRun: true,
+      totalRows: lines.length - 1,
+      validCount: parsedRows.length,
+      invalidRows,
+      newCellsCount,
+      changedCellsCount,
+      affectedProducts,
+    };
+  }
+
+  // dryRun: false 인 경우 실제 Firestore 반영
+  const byProduct = new Map<string, ImportPreviewRow[]>();
+  for (const r of parsedRows) {
+    const list = byProduct.get(r.productId) || [];
+    list.push(r);
+    byProduct.set(r.productId, list);
+  }
+
+  for (const [prodId, pRows] of Array.from(byProduct.entries())) {
+    const existing = productMap.get(prodId);
+    const oldPt: PriceTable = existing?.priceTable || { version: 1, cells: {} };
+    const newCells = { ...oldPt.cells };
+
+    for (const r of pRows) {
+      const cellKey = `${r.channel}:${r.term}:${r.careType}`;
+      newCells[cellKey] = { monthlyFee: r.monthlyFee } as any;
+    }
+
+    const updatedPt: PriceTable = {
+      ...oldPt,
+      cells: newCells,
+    };
+
+    const newVer = await saveProductPriceHistory(prodId, updatedPt, actor);
+    await firestore.collection("products").doc(prodId).set(
+      { priceTable: { ...updatedPt, version: newVer } },
+      { merge: true }
+    );
+  }
+
+  await checkOutdatedLeads();
+
+  return {
+    success: true,
+    dryRun: false,
+    totalRows: lines.length - 1,
+    validCount: parsedRows.length,
+    invalidRows: [],
+    newCellsCount,
+    changedCellsCount,
+    affectedProducts,
+  };
+}

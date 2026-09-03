@@ -926,5 +926,11 @@
   "special.badge": "特販価格適用中",
   "special.codePrompt": "特販コード入力",
   "special.apply": "適用",
-  "special.invalid": "無効または期限切れの特販コードです。"
+  "special.invalid": "無効または期限切れの特販コードです。",
+  "pricingBulk.title": "価格表一括管理",
+  "pricingBulk.export": "CSVエクスポート",
+  "pricingBulk.import": "CSV一括アップロード",
+  "pricingBulk.dryRun": "事前検証 (Dry-run)",
+  "pricingBulk.success": "価格表の一括適用が完了しました。",
+  "pricingBulk.outdated": "見積価格変更あり"
 }

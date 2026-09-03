@@ -8,15 +8,15 @@ import type { PriceTable, TermMonths, Channel, CareTypeConfig } from "../../../.
 const ALL_TERMS: TermMonths[] = [36, 60, 72, 84, 108];
 
 interface Props {
-  priceTable: PriceTable;
-  onChange: (table: PriceTable) => void;
+  priceTable: any;
+  onChange: (table: any) => void;
 }
 
 export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
   const [selectedChannel, setSelectedChannel] = useState<Channel>("general");
 
-  const terms = priceTable.terms || [36, 60, 72, 84];
-  const careTypes = priceTable.careTypes || [
+  const terms: TermMonths[] = priceTable.terms || [36, 60, 72, 84];
+  const careTypes: CareTypeConfig[] = priceTable.careTypes || [
     { type: "visit", cycleMonths: 4, label: "방문관리" },
     { type: "self", cycleMonths: 6, label: "셀프관리" },
   ];
@@ -71,8 +71,13 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
             정상 월 렌탈료를 설정합니다. 표시 최저가(자동):{" "}
             <span className="font-bold text-primary">{currentMinFee.toLocaleString()}원</span>
           </p>
+          {priceTable.effectiveFrom && (
+            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-600 rounded border border-amber-500/30">
+              예약된 변경: {priceTable.effectiveFrom}부터
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
           <label className="flex items-center gap-1.5 text-xs cursor-pointer">
             <input
               type="checkbox"
@@ -82,6 +87,15 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
             />
             자동이체할인(1,000원) 포함 표기
           </label>
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="text-muted-foreground">적용 예약일:</span>
+            <input
+              type="date"
+              value={priceTable.effectiveFrom || ""}
+              onChange={(e) => onChange({ ...priceTable, effectiveFrom: e.target.value || undefined })}
+              className="h-7 text-xs border rounded px-1.5 bg-background font-mono"
+            />
+          </div>
         </div>
       </div>
 

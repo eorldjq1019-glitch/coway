@@ -926,5 +926,11 @@
   "special.badge": "Đang áp dụng giá đặc biệt",
   "special.codePrompt": "Nhập mã đặc biệt",
   "special.apply": "Áp dụng",
-  "special.invalid": "Mã khuyến mãi đặc biệt không hợp lệ hoặc đã hết hạn."
+  "special.invalid": "Mã khuyến mãi đặc biệt không hợp lệ hoặc đã hết hạn.",
+  "pricingBulk.title": "Quản lý giá hàng loạt",
+  "pricingBulk.export": "Xuất CSV",
+  "pricingBulk.import": "Tải lên CSV hàng loạt",
+  "pricingBulk.dryRun": "Xác thực trước (Dry-run)",
+  "pricingBulk.success": "Cập nhật bảng giá hàng loạt hoàn tất.",
+  "pricingBulk.outdated": "Báo giá đã thay đổi"
 }

@@ -926,5 +926,11 @@
   "special.badge": "Harga Khas Dikenakan",
   "special.codePrompt": "Masukkan Kod Khas",
   "special.apply": "Gunakan",
-  "special.invalid": "Kod promosi khas tidak sah atau telah tamat tempoh."
+  "special.invalid": "Kod promosi khas tidak sah atau telah tamat tempoh.",
+  "pricingBulk.title": "Pengurusan Harga Pukal",
+  "pricingBulk.export": "Eksport CSV",
+  "pricingBulk.import": "Muat Naik Pukal CSV",
+  "pricingBulk.dryRun": "Pra-pengesahan (Dry-run)",
+  "pricingBulk.success": "Kemas kini jadual harga pukal selesai.",
+  "pricingBulk.outdated": "Sebut Harga Lapuk"
 }

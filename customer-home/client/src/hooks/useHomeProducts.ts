@@ -5,7 +5,7 @@ import { Product } from "@/components/home/types";
 
 export type CatalogStatus = "loading" | "ready" | "empty" | "error";
 
-function mapToHomeProduct(product: any): any {
+function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
   return {
     id: product.id,
     room: product.sceneId as Product["room"],
@@ -32,7 +32,7 @@ function mapToHomeProduct(product: any): any {
     },
     placementLabel: product.placementLabel,
     size: product.size,
-    variants: product.variants,
+    variants: (product.variants || []).filter((v: any) => isAdminPreview || v.status !== "discontinued"),
     sceneImages: product.sceneImages,
     priceTable: product.priceTable,
     promotions: product.promotions,
@@ -70,22 +70,23 @@ export function useHomeProducts(isAdminPreview: boolean = false) {
 
     if (storedCatalog) {
       const ordered = storedCatalog.products
-        .filter((product) => product.visible)
+        .filter((product) => product.visible && (isAdminPreview || (product as any).status !== "discontinued"))
         .sort(
           (a, b) =>
             (publishedRank.get(`${a.sceneId}:${a.id}`) ?? Number.MAX_SAFE_INTEGER) -
             (publishedRank.get(`${b.sceneId}:${b.id}`) ?? Number.MAX_SAFE_INTEGER)
         );
-      return ordered.map(mapToHomeProduct);
+      return ordered.map((p) => mapToHomeProduct(p, isAdminPreview));
     }
 
     if (dbProductsQuery.data && dbProductsQuery.data.length > 0) {
-      const ordered = [...dbProductsQuery.data].sort(
+      const active = dbProductsQuery.data.filter((p: any) => isAdminPreview || p.status !== "discontinued");
+      const ordered = [...active].sort(
         (a, b) =>
           (publishedRank.get(`${a.sceneId}:${a.id}`) ?? Number.MAX_SAFE_INTEGER) -
           (publishedRank.get(`${b.sceneId}:${b.id}`) ?? Number.MAX_SAFE_INTEGER)
       );
-      return ordered.map(mapToHomeProduct);
+      return ordered.map((p) => mapToHomeProduct(p, isAdminPreview));
     }
 
     return [];

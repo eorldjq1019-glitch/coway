@@ -21,9 +21,14 @@ export function useRunDuePublications() {
     },
   });
 
+  const expireMut = trpc.pricingRules.expirePromotions.useMutation();
+  const applyScheduledMut = trpc.pricingRules.applyScheduled.useMutation();
+
   const runNow = async () => {
     try {
       const result = await runMutation.mutateAsync();
+      await expireMut.mutateAsync().catch(() => {});
+      await applyScheduledMut.mutateAsync().catch(() => {});
       sessionStorage.setItem(SESSION_KEY, String(Date.now()));
       if (result.processed && result.processed.length > 0) {
         toast.success(
@@ -46,6 +51,8 @@ export function useRunDuePublications() {
     }
     sessionStorage.setItem(SESSION_KEY, String(now));
     runMutation.mutate();
+    expireMut.mutate();
+    applyScheduledMut.mutate();
   }, []);
 
   return {

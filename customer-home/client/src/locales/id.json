@@ -926,5 +926,11 @@
   "special.badge": "Harga Khusus Diterapkan",
   "special.codePrompt": "Masukkan Kode Khusus",
   "special.apply": "Terapkan",
-  "special.invalid": "Kode promosi khusus tidak valid atau kedaluwarsa."
+  "special.invalid": "Kode promosi khusus tidak valid atau kedaluwarsa.",
+  "pricingBulk.title": "Manajemen Harga Massal",
+  "pricingBulk.export": "Ekspor CSV",
+  "pricingBulk.import": "Unggah Massal CSV",
+  "pricingBulk.dryRun": "Pra-validasi (Dry-run)",
+  "pricingBulk.success": "Pembaruan tabel harga massal selesai.",
+  "pricingBulk.outdated": "Estimasi Usang"
 }

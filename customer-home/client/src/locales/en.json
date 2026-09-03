@@ -926,5 +926,11 @@
   "special.badge": "Special Price Applied",
   "special.codePrompt": "Enter Special Code",
   "special.apply": "Apply",
-  "special.invalid": "Invalid or expired special promotion code."
+  "special.invalid": "Invalid or expired special promotion code.",
+  "pricingBulk.title": "Bulk Price Management",
+  "pricingBulk.export": "Export CSV",
+  "pricingBulk.import": "Bulk Upload CSV",
+  "pricingBulk.dryRun": "Pre-validation (Dry-run)",
+  "pricingBulk.success": "Bulk price table update completed.",
+  "pricingBulk.outdated": "Quote Outdated"
 }

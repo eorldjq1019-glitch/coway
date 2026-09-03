@@ -926,5 +926,11 @@
   "special.badge": "正在应用特惠价",
   "special.codePrompt": "输入特惠代码",
   "special.apply": "应用",
-  "special.invalid": "特惠代码无效或已过期。"
+  "special.invalid": "特惠代码无效或已过期。",
+  "pricingBulk.title": "批量价格管理",
+  "pricingBulk.export": "导出 CSV",
+  "pricingBulk.import": "批量上传 CSV",
+  "pricingBulk.dryRun": "预验证 (Dry-run)",
+  "pricingBulk.success": "批量价格表更新完成。",
+  "pricingBulk.outdated": "报价已过期"
 }
