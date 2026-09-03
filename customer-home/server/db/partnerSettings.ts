@@ -63,3 +63,27 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
   ]);
 }
+
+export interface CommissionTier {
+  name: string;
+  rate: number;
+  minLeads: number;
+}
+
+export const DEFAULT_COMMISSION_TIERS: CommissionTier[] = [
+  { name: "Standard", rate: 0.10, minLeads: 0 },
+  { name: "Pro", rate: 0.12, minLeads: 5 },
+  { name: "Master", rate: 0.15, minLeads: 15 },
+];
+
+export async function getCommissionTiers(): Promise<CommissionTier[]> {
+  try {
+    const raw = await partnerGetSetting("commission_tiers");
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return DEFAULT_COMMISSION_TIERS;
+}
+
+export async function updateCommissionTiers(tiers: CommissionTier[]): Promise<void> {
+  await partnerUpsertSetting("commission_tiers", JSON.stringify(tiers));
+}

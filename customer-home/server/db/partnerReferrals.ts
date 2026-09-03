@@ -105,18 +105,13 @@ export async function rejectConsultationAsPartner(consultationId: string): Promi
 
 export async function listReferralUsages(referralCode?: string): Promise<ReferralUsage[]> {
   try {
-    let query: FirebaseFirestore.Query = firestore.collection("referralUsages");
-    if (referralCode) {
-      query = query.where("referralCode", "==", referralCode);
-    }
-    const snap = await query.get();
+    let q: FirebaseFirestore.Query = firestore.collection("referralUsages");
+    if (referralCode) q = q.where("referralCode", "==", referralCode);
+    const snap = await q.get();
     if (snap.empty) return [];
-    const items = snap.docs.map((doc) => fromFirestoreDoc<ReferralUsage>(doc));
-    return items.sort((a, b) => {
-      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return timeB - timeA;
-    });
+    return snap.docs
+      .map((doc) => fromFirestoreDoc<ReferralUsage>(doc))
+      .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
   } catch {
     return [];
   }
@@ -127,24 +122,55 @@ export async function listReferralCodes(): Promise<ReferralCode[]> {
   return snap.docs.map((doc) => fromFirestoreDoc<ReferralCode>(doc));
 }
 
-export async function createReferralCode(input: {
-  code: string;
-  label: string;
-  ownerName?: string;
-  ownerConsultationId?: string;
-}): Promise<void> {
-  await firestore.collection("referralCodes").add(
-    toFirestoreDoc({
-      code: input.code,
-      label: input.label,
-      ownerName: input.ownerName ?? null,
-      ownerConsultationId: input.ownerConsultationId ?? null,
-      enabled: true,
-      createdAt: new Date(),
-    })
-  );
+export async function createReferralCode(input: { code: string; label: string; ownerName?: string; ownerConsultationId?: string }): Promise<void> {
+  await firestore.collection("referralCodes").add(toFirestoreDoc({
+    code: input.code, label: input.label, ownerName: input.ownerName ?? null, ownerConsultationId: input.ownerConsultationId ?? null, enabled: true, createdAt: new Date()
+  }));
 }
 
 export async function setReferralCodeEnabled(id: string | number, enabled: boolean): Promise<void> {
   await firestore.collection("referralCodes").doc(String(id)).update({ enabled });
+}
+
+export interface AttributionDispute {
+  id: string;
+  phone: string;
+  firstCode: string;
+  lastCode: string;
+  rule: "first" | "last";
+  status: "open" | "resolved";
+  resolvedCode?: string;
+  resolvedBy?: string;
+  resolvedAt?: Date;
+  createdAt: Date;
+}
+
+export async function listAttributionDisputes(): Promise<AttributionDispute[]> {
+  try {
+    const snap = await firestore.collection("attributionDisputes").orderBy("createdAt", "desc").limit(50).get();
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id, phone: data.phone || "", firstCode: data.firstCode || "", lastCode: data.lastCode || "",
+        rule: data.rule || "first", status: data.status || "open", resolvedCode: data.resolvedCode,
+        resolvedBy: data.resolvedBy, resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : undefined,
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function recordAttributionDispute(params: { phone: string; firstCode: string; lastCode: string; rule?: "first" | "last" }): Promise<string> {
+  const docRef = await firestore.collection("attributionDisputes").add({
+    phone: params.phone, firstCode: params.firstCode, lastCode: params.lastCode, rule: params.rule || "first", status: "open", createdAt: Timestamp.fromDate(new Date()),
+  });
+  return docRef.id;
+}
+
+export async function resolveAttributionDispute(disputeId: string, resolvedCode: string, resolvedBy: string): Promise<void> {
+  await firestore.collection("attributionDisputes").doc(String(disputeId)).set({
+    status: "resolved", resolvedCode, resolvedBy, resolvedAt: Timestamp.fromDate(new Date()),
+  }, { merge: true });
 }

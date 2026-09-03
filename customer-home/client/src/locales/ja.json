@@ -862,5 +862,19 @@
   "partnerPortal.linkCopied": "パートナー専用ポータルリンクをコピーしました（30日間有効）。",
   "partnerPortal.copied": "コピー完了！",
   "partnerPortal.open": "開く",
-  "partnerPortal.issueError": "ポータルリンクの発行に失敗しました。"
+  "partnerPortal.issueError": "ポータルリンクの発行に失敗しました。",
+  "settlement.boardTitle": "月次パートナー精算ボード",
+  "settlement.boardSubtitle": "源泉徴収3.3%反映および締め・確定・支払ワークフロー",
+  "settlement.totalContracts": "精算対象実績",
+  "settlement.grossAmount": "発生報酬総額",
+  "settlement.withholdingTax": "源泉徴収税額",
+  "settlement.netAmount": "実支給総額 (Net)",
+  "settlement.closeMonthBtn": "精算締め処理",
+  "settlement.confirmBtn": "精算確定",
+  "settlement.markPaidBtn": "支払完了処理",
+  "settlement.paidComplete": "支払完了",
+  "dispute.title": "紹介帰属紛争管理",
+  "dispute.subtitle": "同一顧客の重複紹介時の優先ルールおよび手動判定",
+  "dispute.activeCount": "件保留中",
+  "dispute.noDisputes": "未解決の帰属紛争はありません。"
 }

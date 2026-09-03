@@ -3,11 +3,15 @@ import { useParams } from "wouter";
 import { Copy, Check, TrendingUp, Users, CheckCircle2, Wallet, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { PartnerLayout } from "./PartnerLayout";
+import { PartnerContractModal } from "@/components/PartnerContractModal";
 
 export const PartnerHome: React.FC = () => {
   const params = useParams<{ token: string }>();
   const token = params.token || "demo-token";
   const [copied, setCopied] = useState(false);
+  const [showContractModal, setShowContractModal] = useState(() => {
+    return !localStorage.getItem(`contractAccepted_${token}`);
+  });
 
   // Mock initial dashboard state
   const referralCode = "COWAY-PARTNER-777";
@@ -121,6 +125,17 @@ export const PartnerHome: React.FC = () => {
             </table>
           </div>
         </div>
+
+        <PartnerContractModal
+          open={showContractModal}
+          partnerId={token}
+          partnerName="파트너스"
+          onAccepted={() => {
+            localStorage.setItem(`contractAccepted_${token}`, new Date().toISOString());
+            setShowContractModal(false);
+            toast.success("파트너스 표준 계약 및 규정 동의가 완료되었습니다.");
+          }}
+        />
       </div>
     </PartnerLayout>
   );

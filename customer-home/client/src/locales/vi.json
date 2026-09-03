@@ -862,5 +862,19 @@
   "partnerPortal.linkCopied": "Đã sao chép liên kết cổng đối tác (Có hiệu lực 30 ngày).",
   "partnerPortal.copied": "Đã sao chép!",
   "partnerPortal.open": "Mở",
-  "partnerPortal.issueError": "Không thể tạo liên kết cổng."
+  "partnerPortal.issueError": "Không thể tạo liên kết cổng.",
+  "settlement.boardTitle": "Bảng quyết toán đối tác hàng tháng",
+  "settlement.boardSubtitle": "Khấu trừ thuế TNCN 3.3% và quy trình Đóng-Xác nhận-Thanh toán",
+  "settlement.totalContracts": "Hợp đồng quyết toán",
+  "settlement.grossAmount": "Tổng hoa hồng",
+  "settlement.withholdingTax": "Thuế khấu trừ",
+  "settlement.netAmount": "Tổng thực nhận (Net)",
+  "settlement.closeMonthBtn": "Đóng tháng",
+  "settlement.confirmBtn": "Xác nhận quyết toán",
+  "settlement.markPaidBtn": "Đã thanh toán",
+  "settlement.paidComplete": "Thanh toán hoàn tất",
+  "dispute.title": "Tranh chấp ghi nhận giới thiệu",
+  "dispute.subtitle": "Quy tắc ưu tiên và xử lý thủ công cho mã giới thiệu trùng lặp",
+  "dispute.activeCount": "chờ xử lý",
+  "dispute.noDisputes": "Không có tranh chấp nào."
 }

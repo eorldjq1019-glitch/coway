@@ -862,5 +862,19 @@
   "partnerPortal.linkCopied": "คัดลอกลิงก์พอร์ทัลพาร์ทเนอร์แล้ว (มีอายุ 30 วัน)",
   "partnerPortal.copied": "คัดลอกแล้ว!",
   "partnerPortal.open": "เปิด",
-  "partnerPortal.issueError": "ไม่สามารถออกลิงก์พอร์ทัลได้"
+  "partnerPortal.issueError": "ไม่สามารถออกลิงก์พอร์ทัลได้",
+  "settlement.boardTitle": "บอร์ดสรุปยอดชำระพาร์ทเนอร์รายเดือน",
+  "settlement.boardSubtitle": "หักภาษี ณ ที่จ่าย 3.3% และกระบวนการปิดยอด-ยืนยัน-จ่ายเงิน",
+  "settlement.totalContracts": "สัญญาเป้าหมายการชำระ",
+  "settlement.grossAmount": "ค่าคอมมิชชันรวม",
+  "settlement.withholdingTax": "ภาษีหัก ณ ที่จ่าย",
+  "settlement.netAmount": "ยอดจ่ายสุทธิ (Net)",
+  "settlement.closeMonthBtn": "ปิดยอดประจำเดือน",
+  "settlement.confirmBtn": "ยืนยันการชำระ",
+  "settlement.markPaidBtn": "บันทึกการจ่ายเงิน",
+  "settlement.paidComplete": "ชำระเงินเสร็จสิ้น",
+  "dispute.title": "จัดการข้อพิพาทการอ้างอิงพาร์ทเนอร์",
+  "dispute.subtitle": "กฎลำดับความสำคัญและการตัดสินสำหรับลูกค้าที่มีผู้แนะนำซ้ำ",
+  "dispute.activeCount": "รายการรอดำเนินการ",
+  "dispute.noDisputes": "ไม่มีข้อพิพาทที่ยังค้างอยู่"
 }

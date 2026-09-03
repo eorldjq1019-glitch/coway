@@ -862,5 +862,19 @@
   "partnerPortal.linkCopied": "Partner portal link copied (Valid for 30 days).",
   "partnerPortal.copied": "Copied!",
   "partnerPortal.open": "Open",
-  "partnerPortal.issueError": "Failed to issue portal link."
+  "partnerPortal.issueError": "Failed to issue portal link.",
+  "settlement.boardTitle": "Monthly Partner Settlement Board",
+  "settlement.boardSubtitle": "3.3% Withholding Tax Reflection and Close-Confirm-Pay Workflow",
+  "settlement.totalContracts": "Settlement Target Contracts",
+  "settlement.grossAmount": "Total Commission",
+  "settlement.withholdingTax": "Withholding Tax",
+  "settlement.netAmount": "Total Net Payout",
+  "settlement.closeMonthBtn": "Close Month",
+  "settlement.confirmBtn": "Confirm Settlement",
+  "settlement.markPaidBtn": "Mark as Paid",
+  "settlement.paidComplete": "Payment Completed",
+  "dispute.title": "Referral Attribution Disputes",
+  "dispute.subtitle": "Priority rules and manual adjudication for duplicate referral entries",
+  "dispute.activeCount": "pending",
+  "dispute.noDisputes": "No active attribution disputes."
 }

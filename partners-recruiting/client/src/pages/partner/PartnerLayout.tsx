@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Users, FileText, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Home, Users, FileText, ArrowLeft, ShieldCheck, DollarSign } from "lucide-react";
 
 export interface PartnerLayoutProps {
   token: string;
@@ -14,6 +14,7 @@ export const PartnerLayout: React.FC<PartnerLayoutProps> = ({ token, children })
     { href: `/partner/p/${token}`, label: "포털 홈", icon: Home },
     { href: `/partner/p/${token}/inbox`, label: "유입 고객", icon: Users },
     { href: `/partner/p/${token}/docs`, label: "정산 서류", icon: FileText },
+    { href: `/partner/p/${token}/settlement`, label: "수수료 정산", icon: DollarSign },
   ];
 
   return (

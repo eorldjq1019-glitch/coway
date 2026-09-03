@@ -5,6 +5,8 @@ import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
+import { SettlementBoard } from "@/components/admin/SettlementBoard";
+import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
 import { PerformanceRow, type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
 import "./AdminReferralPerformance.css";
 
@@ -59,7 +61,13 @@ function PerformanceContent() {
       {/* 1. 세무 표준 3.3% 정산 명세서 카드 */}
       <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
 
-      {/* 2. 검색 및 코드 목록 테이블 */}
+      {/* 2. 월별 정산 워크플로 마감 보드 */}
+      <SettlementBoard />
+
+      {/* 3. 추천인 기여 분쟁 관리 위젯 */}
+      <AttributionDisputes />
+
+      {/* 4. 검색 및 코드 목록 테이블 */}
       <div className="partner-panel">
         <div className="partner-search-bar" style={{ padding: "12px 16px" }}>
           <Search size={16} />

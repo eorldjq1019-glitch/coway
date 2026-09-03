@@ -862,5 +862,19 @@
   "partnerPortal.linkCopied": "Tautan portal mitra disalin (Berlaku 30 hari).",
   "partnerPortal.copied": "Disalin!",
   "partnerPortal.open": "Buka",
-  "partnerPortal.issueError": "Gagal membuat tautan portal."
+  "partnerPortal.issueError": "Gagal membuat tautan portal.",
+  "settlement.boardTitle": "Papan Penyelesaian Mitra Bulanan",
+  "settlement.boardSubtitle": "Pemotongan Pajak 3.3% dan Alur Kerja Tutup-Konfirmasi-Bayar",
+  "settlement.totalContracts": "Target Kontrak Penyelesaian",
+  "settlement.grossAmount": "Total Komisi",
+  "settlement.withholdingTax": "Pajak Penghasilan (PPh)",
+  "settlement.netAmount": "Total Pembayaran Bersih",
+  "settlement.closeMonthBtn": "Tutup Bulan",
+  "settlement.confirmBtn": "Konfirmasi Penyelesaian",
+  "settlement.markPaidBtn": "Tandai Telah Dibayar",
+  "settlement.paidComplete": "Pembayaran Selesai",
+  "dispute.title": "Sengketa Atribusi Rujukan",
+  "dispute.subtitle": "Aturan prioritas dan ajudikasi manual untuk rujukan ganda",
+  "dispute.activeCount": "menunggu",
+  "dispute.noDisputes": "Tidak ada sengketa atribusi aktif."
 }
