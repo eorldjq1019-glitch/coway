@@ -3,88 +3,25 @@ import type { PriceTable, Promotion, Variant, SceneImages } from "../../shared/p
 export type MediaAssetType = "product" | "scene";
 
 export type InsertMediaAsset = {
-  id?: string;
-  assetType: MediaAssetType;
-  entityId: string;
-  fileKey: string;
-  url: string;
-  fileName: string;
-  mimeType: string;
-  byteSize: number;
-  createdBy: string;
-  createdAt?: Date;
+  id?: string; assetType: MediaAssetType; entityId: string; fileKey: string; url: string;
+  fileName: string; mimeType: string; byteSize: number; createdBy: string; createdAt?: Date;
 };
 
 export type MediaAsset = {
-  id: string;
-  assetType: MediaAssetType;
-  entityId: string;
-  fileKey: string;
-  url: string;
-  fileName: string;
-  mimeType: string;
-  byteSize: number;
-  createdBy: string;
-  createdAt: Date;
+  id: string; assetType: MediaAssetType; entityId: string; fileKey: string; url: string;
+  fileName: string; mimeType: string; byteSize: number; createdBy: string; createdAt: Date;
 };
 
-export type InsertMarkerClickEvent = {
-  id?: string;
-  productId: string;
-  sceneId: string;
-  sessionId: string;
-  createdAt?: Date;
-};
-
-export type MarkerClickEvent = {
-  id: string;
-  productId: string;
-  sceneId: string;
-  sessionId: string;
-  createdAt: Date;
-};
+export type InsertMarkerClickEvent = { id?: string; productId: string; sceneId: string; sessionId: string; createdAt?: Date; };
+export type MarkerClickEvent = { id: string; productId: string; sceneId: string; sessionId: string; createdAt: Date; };
 
 export type SceneOrderStatus = "draft" | "published";
 
-export type InsertSceneProductOrder = {
-  id?: string;
-  sceneId: string;
-  productId: string;
-  sortOrder: number;
-  status: SceneOrderStatus;
-  updatedBy: string;
-  updatedAt?: Date;
-};
+export type InsertSceneProductOrder = { id?: string; sceneId: string; productId: string; sortOrder: number; status: SceneOrderStatus; updatedBy: string; updatedAt?: Date; };
+export type SceneProductOrder = { id: string; sceneId: string; productId: string; sortOrder: number; status: SceneOrderStatus; updatedBy: string; updatedAt: Date; };
 
-export type SceneProductOrder = {
-  id: string;
-  sceneId: string;
-  productId: string;
-  sortOrder: number;
-  status: SceneOrderStatus;
-  updatedBy: string;
-  updatedAt: Date;
-};
-
-export type InsertCatalogTag = {
-  id?: string;
-  slug: string;
-  label: string;
-  active?: number;
-  createdBy: string;
-  createdAt?: Date;
-  updatedAt?: Date;
-};
-
-export type CatalogTag = {
-  id: string;
-  slug: string;
-  label: string;
-  active: number;
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
+export type InsertCatalogTag = { id?: string; slug: string; label: string; active?: number; createdBy: string; createdAt?: Date; updatedAt?: Date; };
+export type CatalogTag = { id: string; slug: string; label: string; active: number; createdBy: string; createdAt: Date; updatedAt: Date; };
 
 export type InsertProduct = {
   id: string;
@@ -146,8 +83,9 @@ export type Product = {
   updatedAt: Date;
 };
 
-export type InsertProductRentalPlan = { id?: string; productId: string; term: string; monthlyFee: number; createdAt?: Date };
-export type ProductRentalPlan = { id: string; productId: string; term: string; monthlyFee: number; createdAt: Date };
+export type InsertProductRentalPlan = import("./catalogPricingTypes.js").InsertProductRentalPlan;
+export type ProductRentalPlan = import("./catalogPricingTypes.js").ProductRentalPlan;
+export type { ProductPricingMeta } from "./catalogPricingTypes.js";
 
 export type ViewportBreakpoint = "desktop" | "tablet" | "mobile";
 
