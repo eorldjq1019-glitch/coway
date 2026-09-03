@@ -59,6 +59,19 @@ for (const item of forbiddenContentChecks) {
   }
 }
 
+// WebP artifacts check (G8b)
+const publicAssetsDir = path.join(rootDir, "client", "public", "assets");
+if (fs.existsSync(publicAssetsDir)) {
+  const jpgScenes = fs.readdirSync(publicAssetsDir).filter((f) => f.startsWith("scene_") && f.endsWith(".jpg"));
+  for (const jpg of jpgScenes) {
+    const webpName = jpg.replace(/\.jpg$/, ".webp");
+    const webpPublicPath = path.join(publicAssetsDir, webpName);
+    if (!fs.existsSync(webpPublicPath)) {
+      errors.push(`[MISSING WEBP] ${webpName} does not exist in client/public/assets`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("check-public-artifacts: FAILED");
   for (const err of errors) {
