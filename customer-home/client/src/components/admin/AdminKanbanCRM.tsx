@@ -9,20 +9,16 @@ import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" },
-  { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" },
-  { id: "lost", label: "보류/취소", color: "#6b7280" },
+  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "#6b7280" },
 ] as const;
 
 export function AdminKanbanCRM() {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number | "ALL">(new Date().getMonth() + 1);
-
   const meQuery = trpc.admin.me.useQuery();
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { refetchInterval: 15000 });
-  const { isEnabled } = useFeatureFlags();
-  const isExcelExportEnabled = isEnabled("excel_data_export");
+  const isExcelExportEnabled = useFeatureFlags().isEnabled("excel_data_export");
 
   const allRequests = requestsQuery.data ?? [];
 
@@ -89,19 +85,8 @@ export function AdminKanbanCRM() {
 
   return (
     <div style={{ marginBottom: "24px" }}>
-      <AdminYearMonthArchiveBar
-        selectedYear={selectedYear}
-        selectedMonth={selectedMonth}
-        onYearChange={setSelectedYear}
-        onMonthChange={setSelectedMonth}
-        leadCountByMonth={leadCountByMonth}
-      />
-
-      <AdminBentoKpiGrid
-        totalLeads={totalLeads}
-        contactingLeads={contactingLeads}
-        closedLeads={closedLeads}
-      />
+      <AdminYearMonthArchiveBar selectedYear={selectedYear} selectedMonth={selectedMonth} onYearChange={setSelectedYear} onMonthChange={setSelectedMonth} leadCountByMonth={leadCountByMonth} />
+      <AdminBentoKpiGrid totalLeads={totalLeads} contactingLeads={contactingLeads} closedLeads={closedLeads} />
 
       <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
@@ -158,10 +143,24 @@ export function AdminKanbanCRM() {
                         style={{ background: "rgba(7, 31, 24, 0.9)", border: isDelayed ? "1px solid #ef4444" : "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                          <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
+                            {Number((item as any).reapplyCount || 0) > 1 && (
+                              <span style={{ fontSize: "9px", background: "#f59e0b", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                                재신청 {(item as any).reapplyCount}회
+                              </span>
+                            )}
+                          </div>
                           <small style={{ fontSize: "10px", color: "#34d399" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
                         </div>
-                        <p style={{ margin: "2px 0 6px", fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
+                          <p style={{ margin: 0, fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
+                          {(item as any).source && (
+                            <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "#34d399", padding: "1px 4px", borderRadius: "3px" }}>
+                              {(item as any).source.utm_source || (item as any).source.cta || "web"}
+                            </span>
+                          )}
+                        </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

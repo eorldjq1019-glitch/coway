@@ -13,9 +13,11 @@ import {
   listUsers,
   queueLeadAutomations,
   recordReferralUsage,
+  validateReferralCode,
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { consultationPortalRouter } from "./consultationPortal.js";
+import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
 
 function isProd(): boolean {
   return process.env.NODE_ENV === "production";
@@ -27,7 +29,7 @@ async function handleFailure(stage: string, consultationId: string, err: unknown
     stage,
     consultationId,
     message: err instanceof Error ? err.message : String(err),
-  });
+  }).catch(() => {});
 }
 
 export const consultationsRouter = router({
@@ -36,25 +38,14 @@ export const consultationsRouter = router({
       z.object({
         idempotencyKey: z.string().uuid(),
         name: z.string().trim().min(1).max(120),
-        phone: z.string().transform((v, ctx) => {
-          const n = normalizePhone(v);
-          if (!n) {
-            ctx.addIssue({ code: "custom", message: "invalid phone" });
-            return z.NEVER;
-          }
-          return n;
-        }),
+        phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
         email: z.string().email().max(320).optional(),
         preferredAt: z.string().datetime(),
         timezone: z.string().max(64).default("Asia/Seoul"),
-        planJson: z.object({
-          productIds: z.array(z.string().max(96)).max(30),
-          monthlyTotal: z.number().int().nonnegative(),
-          term: z.string().max(16).optional(),
-          budget: z.string().max(24).optional(),
-        }),
+        planJson: z.object({ productIds: z.array(z.string().max(96)).max(30), monthlyTotal: z.number().int().nonnegative(), term: z.string().max(16).optional(), budget: z.string().max(24).optional() }),
         referralCode: z.string().trim().max(32).optional(),
         sourceToken: z.string().max(64).optional(),
+        source: z.record(z.string(), z.unknown()).optional(),
         preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
         marketingConsent: z.boolean().default(false),
         consent: z.literal(true),
@@ -70,6 +61,17 @@ export const consultationsRouter = router({
       const portalToken = randomBytes(24).toString("base64url");
       const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
+      // 1. R5 중복 리드: 30일 내 동일 번호 시 기존 리드 재신청(duplicateOf, reapplyCount) 병합
+      const dup = await checkDuplicateLead(input.phone, now);
+      if (dup.isDuplicate && dup.docId) {
+        return {
+          id: dup.docId,
+          portalToken: dup.portalToken || portalToken,
+          portalExpiresAt: dup.portalExpiresAt || portalExpiresAt,
+        };
+      }
+
+      // 2. 신규 상담 생성
       let id: string;
       try {
         id = await createConsultationRequest({
@@ -80,19 +82,12 @@ export const consultationsRouter = router({
           preferredAt,
           timezone: input.timezone,
           planJson: input.planJson,
-          sourceToken: input.sourceToken ?? null,
-          portalToken,
-          portalExpiresAt,
-          consentAt: now,
-          status: "new",
-          leadStage: "new",
-          priority: "normal",
-          preferredChannel: input.preferredChannel,
-          marketingConsentAt: input.marketingConsent ? now : null,
-          origin: "home_tour",
-          contractReadiness: "consultation",
-          slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
-        });
+          sourceToken: input.sourceToken ?? null, source: input.source ?? null,
+          portalToken, portalExpiresAt, consentAt: now, status: "new", leadStage: "new",
+          reapplyCount: 1, priority: "normal", preferredChannel: input.preferredChannel,
+          marketingConsentAt: input.marketingConsent ? now : null, origin: "home_tour",
+          contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+        } as any);
       } catch (err: any) {
         const isAlreadyExists =
           err?.code === 6 ||
@@ -110,13 +105,25 @@ export const consultationsRouter = router({
         throw err;
       }
 
-      await createConsultationActivity({
-        consultationId: id,
-        type: "created",
-        channel: "internal",
-        body: "홈 투어에서 상담 신청이 접수되었습니다.",
-        metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
-      });
+      // 3. 후속 로직 - 전체 try-catch 격리 (실패 시 sync_failures 기록 및 항상 성공 반환)
+      try {
+        await createConsultationActivity({
+          consultationId: id,
+          type: "created",
+          channel: "internal",
+          body: "홈 투어에서 상담 신청이 접수되었습니다.",
+          metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
+        });
+      } catch (e) {
+        await handleFailure("activity", id, e);
+      }
+
+      // R10 자동 배정
+      try {
+        await autoAssignLead({ consultationId: id, customerName: input.name });
+      } catch (e) {
+        await handleFailure("autoAssign", id, e);
+      }
 
       try {
         await queueLeadAutomations(id);
@@ -126,19 +133,20 @@ export const consultationsRouter = router({
 
       try {
         const users = await listUsers();
-        const userList = Array.isArray(users) ? users : [];
-        const operators = userList.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "super_admin");
+        const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
         await Promise.all(
-          operators.map((op) =>
-            createOperatorNotification({
-              recipientId: op.openId,
-              type: "new_consultation",
-              title: "새 상담 신청",
-              message: `${input.name}님이 상담을 신청했습니다.`,
-              entityType: "consultation",
-              entityId: String(id),
-            })
-          )
+          ops.map(async (op) => {
+            try {
+              await createOperatorNotification({
+                recipientId: op.openId,
+                type: "new_consultation",
+                title: "새 상담 신청",
+                message: `${input.name}님이 상담을 신청했습니다.`,
+                entityType: "consultation",
+                entityId: String(id),
+              });
+            } catch {}
+          })
         );
       } catch (e) {
         await handleFailure("operatorNotify", id, e);
@@ -146,9 +154,8 @@ export const consultationsRouter = router({
 
       if (input.referralCode) {
         try {
-          const { validateReferralCode } = await import("../db.js");
           const validation = await validateReferralCode(input.referralCode);
-          if (validation.valid) {
+          if (validation?.valid) {
             await recordReferralUsage({
               referralCode: input.referralCode,
               consultationId: id,
@@ -162,15 +169,11 @@ export const consultationsRouter = router({
         }
       }
 
-      // Supabase Analytics / CRM Dual Sync
-      if (!isSupabaseConfigured()) {
-        if (isProd()) {
-          await handleFailure("supabaseSync", id, new Error("not configured"));
-        }
-      } else {
+      // Supabase CRM Dual Sync
+      if (isSupabaseConfigured()) {
         try {
           const sb = getSupabaseClient();
-          const result = await sb.from("consultation_leads").insert({
+          await sb.from("consultation_leads").insert({
             id: String(id),
             name: input.name,
             phone: input.phone,
@@ -182,7 +185,6 @@ export const consultationsRouter = router({
             channel: input.preferredChannel,
             created_at: now.toISOString(),
           });
-          if (result.error) throw result.error;
         } catch (e) {
           await handleFailure("supabaseSync", id, e);
         }

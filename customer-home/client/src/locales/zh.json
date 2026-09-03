@@ -667,5 +667,16 @@
   "visitorAnalytics.dailyTrend": "일별 순 방문자 트렌드",
   "visitorAnalytics.journeyFunnel": "고객 여정 전환 퍼널",
   "visitorAnalytics.topScenes": "인기 씬/섹션 체류 상위",
-  "visitorAnalytics.sourcesAndDevices": "유입 및 기기 통계"
+  "visitorAnalytics.sourcesAndDevices": "유입 및 기기 통계",
+  "leadSource.title": "유입 경로",
+  "leadSource.direct": "직접 유입",
+  "leadSource.search": "검색 유입",
+  "leadSource.sns": "SNS/바이럴",
+  "leadSource.referral": "추천인 링크",
+  "leadSource.channel": "유입 채널",
+  "leadSource.campaign": "캠페인",
+  "reapply.badge": "재신청",
+  "reapply.count": "재신청 {count}회",
+  "reapply.history": "재신청 이력",
+  "reapply.reopened": "재신청으로 상담이 재개되었습니다."
 }

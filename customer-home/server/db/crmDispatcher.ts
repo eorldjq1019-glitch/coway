@@ -97,3 +97,73 @@ export async function sendQuickSmsTemplate(params: {
 
   return { success: true, message: `[${template.title}] 문자가 발송되었습니다.` };
 }
+
+export async function dispatchLeadPostCreation(params: {
+  id: string;
+  name: string;
+  phone: string;
+  preferredChannel: string;
+  marketingConsent: boolean;
+  preferredAt: Date;
+  planJson: any;
+  referralCode?: string;
+}): Promise<void> {
+  const { createConsultationActivity, listUsers, createOperatorNotification, queueLeadAutomations, recordReferralUsage } = await import("../db.js");
+  const { recordSyncFailure } = await import("./syncFailures.js");
+
+  try {
+    await createConsultationActivity({
+      consultationId: params.id,
+      type: "created",
+      channel: "internal",
+      body: "홈 투어에서 상담 신청이 접수되었습니다.",
+      metadataJson: { preferredChannel: params.preferredChannel, marketingConsent: params.marketingConsent },
+    });
+  } catch (e: any) {
+    await recordSyncFailure({ stage: "activity", consultationId: params.id, message: e?.message || String(e) });
+  }
+
+  try {
+    await queueLeadAutomations(params.id);
+  } catch (e: any) {
+    await recordSyncFailure({ stage: "leadAutomations", consultationId: params.id, message: e?.message || String(e) });
+  }
+
+  try {
+    const users = await listUsers();
+    const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
+    await Promise.all(
+      ops.map((op) =>
+        createOperatorNotification({
+          recipientId: op.openId,
+          type: "new_consultation",
+          title: "새 상담 신청",
+          message: `${params.name}님이 상담을 신청했습니다.`,
+          entityType: "consultation",
+          entityId: params.id,
+        }).catch(() => {})
+      )
+    );
+  } catch (e: any) {
+    await recordSyncFailure({ stage: "operatorNotify", consultationId: params.id, message: e?.message || String(e) });
+  }
+
+  if (params.referralCode) {
+    try {
+      const { validateReferralCode } = await import("../db.js");
+      const validation = await validateReferralCode(params.referralCode);
+      if (validation.valid) {
+        await recordReferralUsage({
+          referralCode: params.referralCode,
+          consultationId: params.id,
+          customerName: params.name,
+          monthlyTotal: params.planJson?.monthlyTotal || 0,
+          productIds: params.planJson?.productIds || [],
+        });
+      }
+    } catch (e: any) {
+      await recordSyncFailure({ stage: "referral", consultationId: params.id, message: e?.message || String(e) });
+    }
+  }
+}
+

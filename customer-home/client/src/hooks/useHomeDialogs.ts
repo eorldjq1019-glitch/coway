@@ -6,6 +6,7 @@ import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { useConsultValidation, type ConsultFieldErrors } from "./useConsultValidation";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { RentalTerm, formatTerm } from "@/lib/rentalTerm";
+import { extractLeadSource } from "@/lib/leadSource";
 
 interface UseHomeDialogsProps {
   products: Product[];
@@ -147,6 +148,7 @@ export function useHomeDialogs({
       timezone: "Asia/Seoul",
       planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term: String(term), budget },
       sourceToken: sharedToken || undefined,
+      source: extractLeadSource("form") as unknown as Record<string, unknown>,
       referralCode: referralCode.trim() || undefined,
       preferredChannel: "phone",
       marketingConsent,
