@@ -31,6 +31,28 @@ export const consultationLocksRouter = router({
       return { isLocked: false, lockedBy: lockPayload };
     }),
 
+  heartbeatLock: firebaseAgentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const docRef = consultationDoc(input.consultationId);
+      const snap = await docRef.get();
+      if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
+
+      const data = snap.data();
+      const actorId = ctx.user?.openId ?? "agent";
+      const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
+      const existingLock = data?.lockedBy;
+
+      if (!existingLock || existingLock.openId !== actorId) {
+        throw new Error("락 소유자만 하트비트를 갱신할 수 있습니다.");
+      }
+
+      const now = Date.now();
+      const lockPayload = { openId: actorId, name: actorName, lockedAt: Timestamp.fromMillis(now) };
+      await docRef.update({ lockedBy: lockPayload });
+      return { success: true, lockedBy: lockPayload };
+    }),
+
   unlockConsultation: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {

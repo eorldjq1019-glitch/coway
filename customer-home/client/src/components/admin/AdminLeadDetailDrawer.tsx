@@ -19,7 +19,6 @@ interface LeadDetailDrawerProps {
 export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawerProps) {
   const [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [callResult] = useState<string>("completed");
   const [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
@@ -31,6 +30,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation();
+  const heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
+  const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();
   const forceUnlockMut = trpc.consultationLocks.forceUnlockConsultation.useMutation({
     onSuccess: () => { toast.success("팀장 전결로 상담 잠금을 해제했습니다."); setLockInfo({ isLocked: false }); },
     onError: (err) => toast.error(err.message || "해제 실패."),
@@ -40,8 +41,19 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     lockMut.mutate({ consultationId: consultation.id });
     const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", handleKey);
-    return () => { unlockMut.mutate({ consultationId: consultation.id }); window.removeEventListener("keydown", handleKey); };
+    return () => {
+      unlockMut.mutate({ consultationId: consultation.id });
+      releaseLockMut.mutate({ consultationId: consultation.id, reason: "tab_closed" });
+      window.removeEventListener("keydown", handleKey);
+    };
   }, [consultation.id]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!lockInfo.isLocked) heartbeatMut.mutate({ consultationId: consultation.id });
+    }, isCalling ? 60000 : 180000);
+    return () => clearInterval(timer);
+  }, [consultation.id, isCalling, lockInfo.isLocked]);
 
   const unmaskMutation = trpc.adminOps.unmaskConsultationPhone.useMutation({
     onSuccess: (res) => { setUnmaskedPhone(res.phone); toast.success("전화번호 복호화 완료 (WORM 감사로그)"); },
@@ -134,21 +146,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <div><small>상담 희망 시간</small><strong>{consultation.preferredTime || "상시 가능"}</strong></div>
             </div>
             <div style={{ marginTop: "10px", textAlign: "right" }}>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  openEstimatePdfWindow({
-                    selectedProducts: [],
-                    term: "5",
-                    totalMonthlyFee: 0,
-                    formattedTotalMonthlyFee: "상담 시 확정",
-                    customerName: consultation.customerName,
-                    customerPhone: unmaskedPhone || consultation.phone,
-                  })
-                }
-                style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}
-              >
+              <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}
+                onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>
                 📄 맞춤 렌탈 견적서 열람/인쇄
               </Button>
             </div>
@@ -178,7 +177,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             setIsCalling={setIsCalling}
             callSeconds={callSeconds}
             setCallSeconds={setCallSeconds}
-            callResult={callResult}
+            callResult="completed"
             note={note}
             setNote={setNote}
             onSendSms={(type) => sendSmsMut.mutate({ consultationId: consultation.id, templateType: type, customerName: consultation.customerName, customerPhone: consultation.phone })}

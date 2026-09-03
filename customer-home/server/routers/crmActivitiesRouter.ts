@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
 import { consultationDoc } from "../db/collections.js";
@@ -40,6 +41,14 @@ export const crmActivitiesRouter = router({
         note: input.note.trim(),
         metadata: input.metadata ?? null,
       });
+
+      const data = snap.data();
+      if (data?.lockedBy?.openId === actorId) {
+        await consultationDoc(input.consultationId).update({
+          lockedBy: { ...data.lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
+        });
+      }
+
       return { success: true, id };
     }),
 
