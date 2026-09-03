@@ -1,0 +1,132 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { appRouter } from "./routers";
+import type { TrpcContext } from "./_core/context";
+import type { User } from "./db";
+import { isOwnerClaims } from "./_core/roles";
+import { NOT_ADMIN_ERR_MSG } from "../shared/const";
+import * as adminDb from "./db/admin";
+import * as catalogMediaDb from "./db/catalogMediaAndTags";
+import * as firebaseToken from "./firebaseToken";
+
+vi.mock("./firebaseToken", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./firebaseToken")>();
+  return { ...actual, verifyFirebaseIdToken: vi.fn() };
+});
+
+function makeContext(token: string): TrpcContext {
+  return {
+    user: null,
+    req: { headers: { authorization: `Bearer ${token}` } } as unknown as TrpcContext["req"],
+    res: {} as TrpcContext["res"],
+  };
+}
+
+describe("RBAC Tier & Permission Security", () => {
+  const superAdminUser: User = {
+    id: "user-1", openId: "open-super", email: "super@coway.test", role: "super_admin",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+  const developerUser: User = {
+    id: "user-2", openId: "open-dev", email: "dev@coway.test", role: "developer",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+  const presidentUser: User = {
+    id: "user-3", openId: "open-pres", email: "pres@coway.test", role: "president",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+  const managerUser: User = {
+    id: "user-4", openId: "open-mgr", email: "mgr@coway.test", role: "manager",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+  const agentUser: User = {
+    id: "user-5", openId: "open-agent", email: "agent@coway.test", role: "agent",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+  const targetUser: User = {
+    id: "user-6", openId: "open-target", email: "target@coway.test", role: "agent",
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
+
+  const usersByOpenId: Record<string, User> = {
+    "open-super": superAdminUser,
+    "open-dev": developerUser,
+    "open-pres": presidentUser,
+    "open-mgr": managerUser,
+    "open-agent": agentUser,
+    "open-target": targetUser,
+  };
+
+  function callerAs(user: User) {
+    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
+      user_id: user.openId,
+      email: user.email ?? undefined,
+    } as never);
+    return appRouter.createCaller(makeContext(user.openId));
+  }
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
+    vi.spyOn(catalogMediaDb, "listCatalogTags").mockResolvedValue([]);
+  });
+
+  describe("firebaseAdminProcedure tier gate", () => {
+    it("blocks agent and allows manager", async () => {
+      await expect(callerAs(agentUser).adminOps.tags()).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      const res = await callerAs(managerUser).adminOps.tags();
+      expect(res).toEqual([]);
+    });
+  });
+
+  describe("admin.setUserRole hierarchy & self-change guard", () => {
+    it("blocks president from granting president role, but allows super_admin", async () => {
+      vi.spyOn(adminDb, "updateUserRole").mockResolvedValue();
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+      await expect(
+        callerAs(presidentUser).admin.setUserRole({ openId: "open-target", role: "president" })
+      ).rejects.toThrow("대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다.");
+
+      const result = await callerAs(superAdminUser).admin.setUserRole({ openId: "open-target", role: "president" });
+      expect(result).toEqual({ success: true });
+    });
+
+    it("blocks changing own role", async () => {
+      await expect(
+        callerAs(presidentUser).admin.setUserRole({ openId: presidentUser.openId, role: "manager" })
+      ).rejects.toThrow("자기 자신의 권한은 변경할 수 없습니다.");
+    });
+  });
+
+  describe("isOwnerClaims verification", () => {
+    const originalEmails = process.env.OWNER_EMAILS;
+    afterEach(() => {
+      process.env.OWNER_EMAILS = originalEmails;
+    });
+
+    it("returns false if email_verified is false, and true when true", () => {
+      process.env.OWNER_EMAILS = "owner@coway.test, master@coway.test";
+      expect(isOwnerClaims({ email: "owner@coway.test", email_verified: false })).toBe(false);
+      expect(isOwnerClaims({ email: "owner@coway.test", email_verified: true })).toBe(true);
+      expect(isOwnerClaims({ email: "unknown@coway.test", email_verified: true })).toBe(false);
+      expect(isOwnerClaims(null)).toBe(false);
+    });
+  });
+
+  describe("admin.forceLogout hierarchy guard", () => {
+    it("blocks forceLogout on target with higher role rank and allows when rank is lower", async () => {
+      vi.spyOn(adminDb, "bumpSessionVersion").mockResolvedValue(2);
+
+      await expect(
+        callerAs(presidentUser).admin.forceLogout({ userId: superAdminUser.openId })
+      ).rejects.toThrow("자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다.");
+
+      await expect(
+        callerAs(presidentUser).admin.forceLogout({ userId: developerUser.openId })
+      ).rejects.toThrow("자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다.");
+
+      const res = await callerAs(superAdminUser).admin.forceLogout({ userId: presidentUser.openId });
+      expect(res).toEqual({ sessionVersion: 2 });
+    });
+  });
+});

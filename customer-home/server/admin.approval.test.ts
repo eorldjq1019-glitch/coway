@@ -4,6 +4,7 @@ import type { TrpcContext } from "./_core/context";
 import type { User } from "./db";
 import { NOT_ADMIN_ERR_MSG } from "../shared/const";
 import * as adminDb from "./db/admin";
+import * as catalogDb from "./db/catalog";
 import * as firebaseToken from "./firebaseToken";
 
 // requireFirebaseUser (server/_core/trpc.ts) verifies the bearer token itself and
@@ -61,6 +62,7 @@ describe("Admin Access Control & Approval Workflow", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
+    vi.spyOn(catalogDb, "listAllAdminProducts").mockResolvedValue([]);
   });
 
   describe("admin.setUserRole security checks", () => {
@@ -119,6 +121,12 @@ describe("Admin Access Control & Approval Workflow", () => {
     it("firebaseAdminProcedure blocks pending and rejected users from adminOps", async () => {
       await expect(callerAs(pendingUser).adminOps.tags()).rejects.toThrow(NOT_ADMIN_ERR_MSG);
       await expect(callerAs(rejectedUser).adminOps.tags()).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+    });
+
+    it("agentProcedure blocks pending user with FORBIDDEN and allows approved agent", async () => {
+      await expect(callerAs(pendingUser).products.adminList()).rejects.toThrow("승인 대기 중입니다.");
+      const res = await callerAs(agentUser).products.adminList();
+      expect(res).toBeDefined();
     });
   });
 });
