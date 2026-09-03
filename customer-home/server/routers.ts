@@ -19,6 +19,7 @@ import { plannerMboRouter } from "./routers/plannerMboRouter.js";
 import { inventoryScmRouter } from "./routers/inventoryScmRouter.js";
 import { llmOpsRouter } from "./routers/llmOps.js";
 import { auditLogsRouter } from "./routers/auditLogsRouter.js";
+import { partnerPortalRouter } from "./routers/partnerPortal.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -42,6 +43,7 @@ export const appRouter = router({
   inventoryScm: inventoryScmRouter,
   llmOps: llmOpsRouter,
   auditLogs: auditLogsRouter,
+  partnerPortal: partnerPortalRouter,
 });
 
 export type AppRouter = typeof appRouter;
