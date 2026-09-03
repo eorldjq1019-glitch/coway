@@ -16,6 +16,22 @@ import {
   validateReferralCode,
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { firestore } from "../_core/firestore.js";
+export const QuoteSnapshotSchema = z.object({
+  rulesVersion: z.number().int().positive().optional(),
+  priceTableVersion: z.number().int().positive().optional(),
+  channel: z.enum(["general", "special"]).default("general"),
+  specialCode: z.string().optional(),
+  monthlyFee: z.number().int().nonnegative().optional(),
+  monthlyAfterCard: z.number().int().nonnegative().optional(),
+  bundleRule: z.enum(["none", "bundle", "simultaneous"]).optional(),
+  totalPayable: z.number().int().nonnegative().optional(),
+  ownershipTransferMonth: z.number().int().positive().optional(),
+  validUntil: z.string().optional(),
+  items: z.array(z.record(z.string(), z.unknown())).optional(),
+  summary: z.record(z.string(), z.unknown()).optional(),
+});
+
 import { consultationPortalRouter } from "./consultationPortal.js";
 import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
 
@@ -25,11 +41,7 @@ function isProd(): boolean {
 
 async function handleFailure(stage: string, consultationId: string, err: unknown) {
   captureServerError(err, { stage, consultationId });
-  await recordSyncFailure({
-    stage,
-    consultationId,
-    message: err instanceof Error ? err.message : String(err),
-  }).catch(() => {});
+  await recordSyncFailure({ stage, consultationId, message: err instanceof Error ? err.message : String(err) }).catch(() => {});
 }
 
 export const consultationsRouter = router({
@@ -42,7 +54,15 @@ export const consultationsRouter = router({
         email: z.string().email().max(320).optional(),
         preferredAt: z.string().datetime(),
         timezone: z.string().max(64).default("Asia/Seoul"),
-        planJson: z.object({ productIds: z.array(z.string().max(96)).max(30), monthlyTotal: z.number().int().nonnegative(), term: z.string().max(16).optional(), budget: z.string().max(24).optional() }),
+        planJson: z.object({
+          productIds: z.array(z.string().max(96)).max(30),
+          monthlyTotal: z.number().int().nonnegative(),
+          term: z.string().max(16).optional(),
+          budget: z.string().max(24).optional(),
+          items: z.array(z.object({ productId: z.string(), variantId: z.string().optional(), term: z.number().optional(), careType: z.enum(["visit", "self"]).optional() })).optional(),
+        }),
+        quoteSnapshot: QuoteSnapshotSchema.optional(),
+        specialCode: z.string().trim().max(32).optional(),
         referralCode: z.string().trim().max(32).optional(),
         sourceToken: z.string().max(64).optional(),
         source: z.record(z.string(), z.unknown()).optional(),
@@ -61,27 +81,37 @@ export const consultationsRouter = router({
       const portalToken = randomBytes(24).toString("base64url");
       const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-      // 1. R5 중복 리드: 30일 내 동일 번호 시 기존 리드 재신청(duplicateOf, reapplyCount) 병합
+      // 특판 코드 유효성 검증 (무효/만료 시 general 강제)
+      let finalSnapshot = input.quoteSnapshot;
+      let finalSpecialCode = input.specialCode;
+      if (input.specialCode) {
+        try {
+          const spDoc = await firestore.collection("special_codes").doc(input.specialCode).get();
+          const spData = spDoc.exists ? (spDoc.data() as any) : null;
+          const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
+          if (!isSpValid) {
+            if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+            finalSpecialCode = undefined;
+          }
+        } catch {
+          if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+          finalSpecialCode = undefined;
+        }
+      }
+
+      // 1. R5 중복 리드 병합
       const dup = await checkDuplicateLead(input.phone, now);
       if (dup.isDuplicate && dup.docId) {
-        return {
-          id: dup.docId,
-          portalToken: dup.portalToken || portalToken,
-          portalExpiresAt: dup.portalExpiresAt || portalExpiresAt,
-        };
+        return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt };
       }
 
       // 2. 신규 상담 생성
       let id: string;
       try {
         id = await createConsultationRequest({
-          idempotencyKey: input.idempotencyKey,
-          name: input.name,
-          phone: input.phone,
-          email: input.email?.trim().toLowerCase() ?? null,
-          preferredAt,
-          timezone: input.timezone,
-          planJson: input.planJson,
+          idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
+          email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone,
+          planJson: input.planJson, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode,
           sourceToken: input.sourceToken ?? null, source: input.source ?? null,
           portalToken, portalExpiresAt, consentAt: now, status: "new", leadStage: "new",
           reapplyCount: 1, priority: "normal", preferredChannel: input.preferredChannel,
@@ -105,52 +135,19 @@ export const consultationsRouter = router({
         throw err;
       }
 
-      // 3. 후속 로직 - 전체 try-catch 격리 (실패 시 sync_failures 기록 및 항상 성공 반환)
+      // 3. 후속 로직 - 전체 try-catch 격리
       try {
-        await createConsultationActivity({
-          consultationId: id,
-          type: "created",
-          channel: "internal",
-          body: "홈 투어에서 상담 신청이 접수되었습니다.",
-          metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
-        });
-      } catch (e) {
-        await handleFailure("activity", id, e);
-      }
+        await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent } });
+      } catch (e) { await handleFailure("activity", id, e); }
 
-      // R10 자동 배정
-      try {
-        await autoAssignLead({ consultationId: id, customerName: input.name });
-      } catch (e) {
-        await handleFailure("autoAssign", id, e);
-      }
-
-      try {
-        await queueLeadAutomations(id);
-      } catch (e) {
-        await handleFailure("leadAutomations", id, e);
-      }
+      try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
+      try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
 
       try {
         const users = await listUsers();
         const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-        await Promise.all(
-          ops.map(async (op) => {
-            try {
-              await createOperatorNotification({
-                recipientId: op.openId,
-                type: "new_consultation",
-                title: "새 상담 신청",
-                message: `${input.name}님이 상담을 신청했습니다.`,
-                entityType: "consultation",
-                entityId: String(id),
-              });
-            } catch {}
-          })
-        );
-      } catch (e) {
-        await handleFailure("operatorNotify", id, e);
-      }
+        await Promise.all(ops.map((op) => createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) }).catch(() => {})));
+      } catch (e) { await handleFailure("operatorNotify", id, e); }
 
       if (input.referralCode) {
         try {

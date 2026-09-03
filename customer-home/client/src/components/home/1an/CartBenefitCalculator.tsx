@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Sparkles, CreditCard, Gift, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { RENTAL_TERMS, RentalTerm, parseLegacyTerm } from "@/lib/rentalTerm";
+import { computeRentalQuote } from "../../../../../shared/rentalQuote";
 
 interface CartBenefitCalculatorProps {
   selectedCount: number;
@@ -19,7 +20,15 @@ export function CartBenefitCalculator({
   const { t } = useI18n();
   const [applyCardDiscount, setApplyCardDiscount] = useState(true);
 
-  // 결합 할인율 계산 (다다익선 프로모션)
+  // 결합 할인 규칙 계산: 2대 이상이면 동시구매 결합할인 적용
+  const bundleRule = selectedCount >= 2 ? "simultaneous" : "none";
+  const quoteResult = computeRentalQuote({
+    term: typeof term === "number" ? (term as any) : 60,
+    careType: "self",
+    bundleCount: selectedCount,
+    simultaneous: selectedCount >= 2,
+  });
+
   let bundleDiscountRate = 0;
   let bundleDiscountLabel = t("showroom.cart.singleRental");
   if (selectedCount >= 4) {
@@ -29,7 +38,7 @@ export function CartBenefitCalculator({
     bundleDiscountRate = 0.10;
     bundleDiscountLabel = t("showroom.cart.bundle3");
   } else if (selectedCount === 2) {
-    bundleDiscountRate = 0.05;
+    bundleDiscountRate = quoteResult?.bundleRule === "simultaneous" ? 0.10 : 0.05;
     bundleDiscountLabel = t("showroom.cart.bundle2");
   }
 

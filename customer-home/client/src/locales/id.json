@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "Manajemen Kode Khusus",
   "productStatus.active": "Tersedia",
   "productStatus.soldout": "Habis",
-  "productStatus.discontinued": "Dihentikan"
+  "productStatus.discontinued": "Dihentikan",
+  "showroom.variant.title": "Pilihan Warna",
+  "showroom.variant.default": "Warna Default",
+  "showroom.variant.soldout": "Habis",
+  "showroom.term.title": "Periode Kontrak",
+  "showroom.term.careType": "Metode Perawatan",
+  "showroom.term.visit": "Perawatan Kunjungan",
+  "showroom.term.self": "Perawatan Mandiri",
+  "quote.monthlyFee": "Biaya Sewa Bulanan",
+  "quote.afterCard": "Setelah Kartu Afiliasi",
+  "quote.bundleDiscount": "Diskon Paket",
+  "quote.snapshotTitle": "Snapshot Estimasi",
+  "special.title": "Saluran Khusus",
+  "special.badge": "Harga Khusus Diterapkan",
+  "special.codePrompt": "Masukkan Kode Khusus",
+  "special.apply": "Terapkan",
+  "special.invalid": "Kode promosi khusus tidak valid atau kedaluwarsa."
 }

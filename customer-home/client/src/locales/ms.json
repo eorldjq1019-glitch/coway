@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "Pengurusan Kod Khas",
   "productStatus.active": "Aktif",
   "productStatus.soldout": "Habis Dijual",
-  "productStatus.discontinued": "Dihentikan"
+  "productStatus.discontinued": "Dihentikan",
+  "showroom.variant.title": "Pilihan Warna",
+  "showroom.variant.default": "Warna Lalai",
+  "showroom.variant.soldout": "Habis Dijual",
+  "showroom.term.title": "Tempoh Kontrak",
+  "showroom.term.careType": "Kaedah Penjagaan",
+  "showroom.term.visit": "Penjagaan Lawatan",
+  "showroom.term.self": "Penjagaan Sendiri",
+  "quote.monthlyFee": "Yuran Sewa Bulanan",
+  "quote.afterCard": "Selepas Kad Gabungan",
+  "quote.bundleDiscount": "Diskaun Pakej",
+  "quote.snapshotTitle": "Snapshot Sebut Harga",
+  "special.title": "Saluran Khas",
+  "special.badge": "Harga Khas Dikenakan",
+  "special.codePrompt": "Masukkan Kod Khas",
+  "special.apply": "Gunakan",
+  "special.invalid": "Kod promosi khas tidak sah atau telah tamat tempoh."
 }

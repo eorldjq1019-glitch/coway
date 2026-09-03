@@ -2,6 +2,7 @@ import React from "react";
 import { CreditCard, Sparkles, ReceiptText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { computeEstimateReceipt } from "@/lib/estimateReceiptCalc";
+import { computeRentalQuote } from "../../../../shared/rentalQuote";
 
 interface EstimateReceiptWidgetProps {
   totalMonthlyFee: number;
@@ -16,6 +17,12 @@ export function EstimateReceiptWidget({
 }: EstimateReceiptWidgetProps) {
   const { t } = useI18n();
   const CARD_DISCOUNT = 15000;
+  const quote = computeRentalQuote({
+    term: 60,
+    careType: "self",
+    bundleCount: selectedCount,
+    simultaneous: selectedCount >= 2,
+  });
   const { netMonthly, dailyCost } = computeEstimateReceipt(totalMonthlyFee, CARD_DISCOUNT);
 
   return (

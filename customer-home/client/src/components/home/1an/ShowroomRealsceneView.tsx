@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { CATEGORY_MODELS, MobileProductModelSheet } from "./MobileProductModelSheet";
-import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage } from "./realsceneTypes";
+import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage } from "./realsceneTypes";
 import { useGpuDetector } from "../../../hooks/useGpuDetector";
 import { SceneImage } from "./SceneImage";
 import "./ShowroomRealsceneView.css";
@@ -43,7 +43,8 @@ export function ShowroomRealsceneView({
   const safeIdx = Math.max(0, Math.min(models.length - 1, currentModelIndex));
   const activeModel = models[safeIdx] ?? models[0];
 
-  const primarySceneImg = resolveSceneImage(housingTypeId, currentAppliance.id, activeModel?.id);
+  const curProd = products.find((p) => p.id === activeModel?.id || p.category === currentAppliance.id);
+  const primarySceneImg = resolveProductSceneImage(curProd, (curProd as any)?.selectedVariantId, housingTypeId);
   const activeSceneImg = failedSrc === primarySceneImg ? getFallbackScene(currentAppliance.id) : primarySceneImg;
 
   const handleImgError = () => {

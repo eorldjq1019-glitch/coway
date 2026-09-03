@@ -2,52 +2,59 @@ import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Check, Eye, Plus } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { MobileProductModelSheetDetail } from "./MobileProductModelSheetDetail";
+import { getStoredSpecialChannel } from "@/lib/specialChannel";
+import type { TermMonths, CareType } from "../../../../../shared/pricing";
 import "./MobileProductModelSheet.css";
 
 export interface ModelVariant {
   id: string;
+  name?: string;
   monthlyFee: number;
   discountFee: number;
   image: string;
-  specCount: number;
+  specs?: string[];
   hasBadge?: boolean;
+  variants?: any[];
+  priceTable?: any;
+  promotions?: any[];
 }
 
 export const CATEGORY_MODELS: Record<string, ModelVariant[]> = {
   purifier: [
-    { id: "p1", monthlyFee: 29900, discountFee: 14900, image: "/products/coway_purifier.png", specCount: 2, hasBadge: true },
-    { id: "p2", monthlyFee: 34900, discountFee: 19900, image: "/products/coway_purifier.png", specCount: 2, hasBadge: true },
-    { id: "p3", monthlyFee: 27900, discountFee: 12900, image: "/products/coway_purifier.png", specCount: 2 },
+    { id: "p1", monthlyFee: 29900, discountFee: 14900, image: "/products/coway_purifier.png", hasBadge: true },
+    { id: "p2", monthlyFee: 34900, discountFee: 19900, image: "/products/coway_purifier.png", hasBadge: true },
+    { id: "p3", monthlyFee: 27900, discountFee: 12900, image: "/products/coway_purifier.png" },
   ],
   air: [
-    { id: "a1", monthlyFee: 28900, discountFee: 13900, image: "/products/coway_air.png", specCount: 2, hasBadge: true },
-    { id: "a2", monthlyFee: 34900, discountFee: 19900, image: "/products/coway_air.png", specCount: 2, hasBadge: true },
-    { id: "a3", monthlyFee: 31900, discountFee: 16900, image: "/products/coway_dehumidifier.png", specCount: 2 },
+    { id: "a1", monthlyFee: 28900, discountFee: 13900, image: "/products/coway_air.png", hasBadge: true },
+    { id: "a2", monthlyFee: 34900, discountFee: 19900, image: "/products/coway_air.png", hasBadge: true },
+    { id: "a3", monthlyFee: 31900, discountFee: 16900, image: "/products/coway_dehumidifier.png" },
   ],
   bidet: [
-    { id: "b1", monthlyFee: 24900, discountFee: 9900, image: "/products/coway_bidet.png", specCount: 2, hasBadge: true },
-    { id: "b2", monthlyFee: 29900, discountFee: 14900, image: "/products/coway_bidet.png", specCount: 2 },
+    { id: "b1", monthlyFee: 24900, discountFee: 9900, image: "/products/coway_bidet.png", hasBadge: true },
+    { id: "b2", monthlyFee: 29900, discountFee: 14900, image: "/products/coway_bidet.png" },
   ],
   softener: [
-    { id: "wf1", monthlyFee: 22900, discountFee: 7900, image: "/products/coway_softener.png", specCount: 2, hasBadge: true },
-    { id: "wf2", monthlyFee: 25900, discountFee: 10900, image: "/products/coway_softener.png", specCount: 2 },
+    { id: "wf1", monthlyFee: 22900, discountFee: 7900, image: "/products/coway_softener.png", hasBadge: true },
+    { id: "wf2", monthlyFee: 25900, discountFee: 10900, image: "/products/coway_softener.png" },
   ],
   mattress: [
-    { id: "m1", monthlyFee: 49900, discountFee: 34900, image: "/products/coway_mattress.png", specCount: 2, hasBadge: true },
-    { id: "m2", monthlyFee: 55900, discountFee: 40900, image: "/products/coway_mattress.png", specCount: 2 },
+    { id: "m1", monthlyFee: 49900, discountFee: 34900, image: "/products/coway_mattress.png", hasBadge: true },
+    { id: "m2", monthlyFee: 55900, discountFee: 40900, image: "/products/coway_mattress.png" },
   ],
   style: [
-    { id: "s1", monthlyFee: 44900, discountFee: 29900, image: "/products/coway_style.png", specCount: 2, hasBadge: true },
-    { id: "s2", monthlyFee: 44900, discountFee: 29900, image: "/products/coway_style.png", specCount: 2 },
+    { id: "s1", monthlyFee: 44900, discountFee: 29900, image: "/products/coway_style.png", hasBadge: true },
+    { id: "s2", monthlyFee: 44900, discountFee: 29900, image: "/products/coway_style.png" },
   ],
   induction: [
-    { id: "i1", monthlyFee: 39900, discountFee: 24900, image: "/products/coway_induction.png", specCount: 2, hasBadge: true },
-    { id: "i2", monthlyFee: 41900, discountFee: 26900, image: "/products/coway_induction.png", specCount: 2 },
+    { id: "i1", monthlyFee: 39900, discountFee: 24900, image: "/products/coway_induction.png", hasBadge: true },
+    { id: "i2", monthlyFee: 41900, discountFee: 26900, image: "/products/coway_induction.png" },
   ],
   massage: [
-    { id: "mc1", monthlyFee: 54900, discountFee: 39900, image: "/products/coway_massage.png", specCount: 2, hasBadge: true },
-    { id: "mc2", monthlyFee: 49900, discountFee: 34900, image: "/products/coway_massage.png", specCount: 2, hasBadge: true },
-    { id: "mc3", monthlyFee: 69900, discountFee: 54900, image: "/products/coway_massage.png", specCount: 2 },
+    { id: "mc1", monthlyFee: 54900, discountFee: 39900, image: "/products/coway_massage.png", hasBadge: true },
+    { id: "mc2", monthlyFee: 49900, discountFee: 34900, image: "/products/coway_massage.png", hasBadge: true },
+    { id: "mc3", monthlyFee: 69900, discountFee: 54900, image: "/products/coway_massage.png" },
   ],
 };
 
@@ -57,8 +64,9 @@ interface MobileProductModelSheetProps {
   categoryKey: string;
   categoryName: string;
   selectedModelId: string;
-  onSelectModel: (model: ModelVariant) => void;
-  onAddToCart?: (model: ModelVariant) => void;
+  products?: any[];
+  onSelectModel: (model: any) => void;
+  onAddToCart?: (item: any) => void;
   isAddedToCart?: boolean;
 }
 
@@ -68,127 +76,102 @@ export function MobileProductModelSheet({
   categoryKey,
   categoryName,
   selectedModelId,
+  products = [],
   onSelectModel,
   onAddToCart,
   isAddedToCart = false,
 }: MobileProductModelSheetProps) {
   const { t } = useI18n();
-  const models = CATEGORY_MODELS[categoryKey] || CATEGORY_MODELS.purifier;
-  const [activePreviewId, setActivePreviewId] = useState<string>(() => {
-    return models.some((m) => m.id === selectedModelId) ? selectedModelId : models[0]?.id ?? "p1";
-  });
+  const catProducts = products.filter((p) => p.category === categoryKey || p.category === categoryName);
+  const models: any[] = catProducts.length > 0 ? catProducts : (CATEGORY_MODELS[categoryKey] || CATEGORY_MODELS.purifier);
+
+  const [activePreviewId, setActivePreviewId] = useState<string>(selectedModelId);
+  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
+  const [selectedTerm, setSelectedTerm] = useState<TermMonths>(60);
+  const [selectedCareType, setSelectedCareType] = useState<CareType>("self");
+
+  const activeProduct = models.find((m) => m.id === activePreviewId) || models[0];
+  const specialInfo = getStoredSpecialChannel();
 
   useEffect(() => {
     if (isOpen) {
-      setActivePreviewId(models.some((m) => m.id === selectedModelId) ? selectedModelId : models[0]?.id ?? "p1");
+      const initId = models.some((m) => m.id === selectedModelId) ? selectedModelId : models[0]?.id;
+      setActivePreviewId(initId);
+      const prod = models.find((m) => m.id === initId) || models[0];
+      setSelectedVariantId(prod?.variants?.[0]?.id || "default");
     }
-  }, [isOpen, selectedModelId, categoryKey, models]);
+  }, [isOpen, selectedModelId, categoryKey]);
 
   if (!isOpen) return null;
 
-  const currentPreview = models.find((m) => m.id === activePreviewId) || models[0];
-  const handleApplyToShowroom = () => {
-    if (currentPreview) {
-      onSelectModel(currentPreview);
+  const handleApply = () => {
+    if (activeProduct) {
+      onSelectModel({ ...activeProduct, selectedVariantId, selectedTerm, selectedCareType });
       onClose();
     }
   };
 
-  const currentPreviewName = currentPreview ? t(`showroom.model.${currentPreview.id}.name`) : "";
-  const currentPreviewBadge = currentPreview?.hasBadge ? t(`showroom.model.${currentPreview.id}.badge`) : undefined;
-  const currentPreviewSpecs = currentPreview ? Array.from({ length: currentPreview.specCount }, (_, i) => t(`showroom.model.${currentPreview.id}.spec${i + 1}`)) : [];
-
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="mobile-model-sheet-backdrop" />
-        <DialogPrimitive.Content className="mobile-model-sheet-container" aria-describedby={undefined}>
+        <DialogPrimitive.Content className="mobile-model-sheet-container overflow-y-auto max-h-[90vh]">
           <div className="sheet-drag-handle" />
-          <header className="sheet-header">
-            <div className="sheet-title-group">
-              <DialogPrimitive.Title asChild>
-                <h3>{t("showroom.modelSheet.lineupTitle", { category: categoryName, count: models.length })}</h3>
-              </DialogPrimitive.Title>
-            </div>
-            <DialogPrimitive.Close asChild>
-              <button type="button" className="sheet-close-btn" aria-label={t("a11y.common.close")}>
-                <X size={18} />
-              </button>
-            </DialogPrimitive.Close>
+          <header className="sheet-header flex justify-between items-center pb-2 border-b">
+            <DialogPrimitive.Title className="text-sm font-bold">
+              {t("showroom.modelSheet.lineupTitle", { category: categoryName, count: models.length })}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Close className="sheet-close-btn p-1"><X size={18} /></DialogPrimitive.Close>
           </header>
 
-          <div
-            className="sheet-live-viewfinder-window is-clickable"
-            key={currentPreview?.id}
-            onClick={handleApplyToShowroom}
-            title={t("showroom.modelSheet.tapToApply")}
-          >
-            <div className="viewfinder-image-box">
-              <img src={currentPreview?.image} alt={currentPreviewName} className="viewfinder-img" />
-            </div>
-            <div className="viewfinder-meta-box">
-              <div className="viewfinder-badge-row">
-                {currentPreviewBadge && <span className="viewfinder-badge">{currentPreviewBadge}</span>}
-                <span className="viewfinder-cat">{categoryName}</span>
-                <span className="viewfinder-tap-hint"><Eye size={11} /> {t("showroom.modelSheet.tapToApply")}</span>
-              </div>
-              <h4 className="viewfinder-title">{currentPreviewName}</h4>
-              <div className="viewfinder-price-row">
-                <span className="viewfinder-monthly">{t("showroom.product.monthlyFee", { fee: currentPreview?.monthlyFee.toLocaleString() ?? "0" })}</span>
-                <span className="viewfinder-card">{t("showroom.product.affiliateCardFee", { fee: currentPreview?.discountFee.toLocaleString() ?? "0" })}</span>
-              </div>
-              <div className="viewfinder-specs">
-                {currentPreviewSpecs.map((s) => (
-                  <span key={s} className="viewfinder-spec-chip">{s}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="sheet-models-list">
+          {/* 모델 목록 가로/카드 선택 */}
+          <div className="flex gap-2 py-3 overflow-x-auto">
             {models.map((m) => {
-              const isPreviewing = m.id === activePreviewId;
-              const mName = t(`showroom.model.${m.id}.name`);
+              const isSelected = m.id === activePreviewId;
               return (
                 <button
                   key={m.id}
-                  type="button"
-                  className={`sheet-model-card ${isPreviewing ? "is-previewing" : ""}`}
-                  onClick={() => (isPreviewing ? handleApplyToShowroom() : setActivePreviewId(m.id))}
+                  onClick={() => {
+                    setActivePreviewId(m.id);
+                    setSelectedVariantId(m.variants?.[0]?.id || "default");
+                  }}
+                  className={`flex-shrink-0 p-2 border rounded-lg text-left transition-all ${
+                    isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border opacity-70"
+                  }`}
                 >
-                  <div className="sheet-model-thumb">
-                    <img src={m.image} alt={mName} />
-                  </div>
-                  <div className="sheet-model-details">
-                    <h4>{mName}</h4>
-                    <div className="sheet-model-pricing">
-                      <span className="monthly-bold">{t("showroom.product.monthlyFee", { fee: m.monthlyFee.toLocaleString() })}</span>
-                    </div>
-                  </div>
-                  <div className="sheet-select-indicator">
-                    {isPreviewing ? (
-                      <span className="preview-active-tag"><Check size={12} /> {t("showroom.modelSheet.previewingTag")}</span>
-                    ) : (
-                      <span className="preview-tap-btn">{t("showroom.modelSheet.compare")}</span>
-                    )}
-                  </div>
+                  <img src={m.image} alt={m.name || m.id} className="w-14 h-14 object-contain mx-auto" />
+                  <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
+                  <div className="text-[11px] text-primary font-bold">월 {(m.monthlyFee || 0).toLocaleString()}원~</div>
                 </button>
               );
             })}
           </div>
 
-          <div className="sheet-bottom-actions-bar">
-            <button type="button" className="sheet-apply-showroom-btn" onClick={handleApplyToShowroom}>
-              <Eye size={15} />
-              <span>{t("showroom.modelSheet.viewInShowroom")}</span>
+          {/* 선택 모델의 상세 폼 (색상 칩 + 약정 피커 + 실시간 견적) */}
+          {activeProduct && (
+            <MobileProductModelSheetDetail
+              product={activeProduct}
+              selectedVariantId={selectedVariantId}
+              selectedTerm={selectedTerm}
+              selectedCareType={selectedCareType}
+              channel={specialInfo?.active ? "special" : "general"}
+              onSelectVariant={setSelectedVariantId}
+              onSelectTerm={setSelectedTerm}
+              onSelectCareType={setSelectedCareType}
+            />
+          )}
+
+          <div className="sheet-bottom-actions-bar flex gap-2 pt-4 border-t mt-4">
+            <button type="button" className="sheet-apply-showroom-btn flex-1 py-2.5 bg-primary text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5" onClick={handleApply}>
+              <Eye size={15} /> <span>쇼룸에 적용</span>
             </button>
-            {onAddToCart && currentPreview && (
+            {onAddToCart && activeProduct && (
               <button
                 type="button"
-                className={`sheet-cart-add-btn ${isAddedToCart ? "is-active" : ""}`}
-                onClick={() => onAddToCart(currentPreview)}
+                className="py-2.5 px-4 bg-muted text-foreground text-xs font-bold rounded-lg flex items-center gap-1"
+                onClick={() => onAddToCart({ ...activeProduct, selectedVariantId, selectedTerm, selectedCareType })}
               >
-                {isAddedToCart ? <><Check size={15} /> {t("showroom.cart.added")}</> : <><Plus size={15} /> {t("showroom.cart.addPlan")}</>}
+                {isAddedToCart ? <><Check size={15} /> 담김</> : <><Plus size={15} /> 담기</>}
               </button>
             )}
           </div>

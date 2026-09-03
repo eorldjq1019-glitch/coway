@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "Quản lý mã đặc biệt",
   "productStatus.active": "Đang bán",
   "productStatus.soldout": "Hết hàng",
-  "productStatus.discontinued": "Ngừng sản xuất"
+  "productStatus.discontinued": "Ngừng sản xuất",
+  "showroom.variant.title": "Chọn màu sắc",
+  "showroom.variant.default": "Màu mặc định",
+  "showroom.variant.soldout": "Hết hàng",
+  "showroom.term.title": "Thời hạn hợp đồng",
+  "showroom.term.careType": "Phương thức bảo dưỡng",
+  "showroom.term.visit": "Bảo dưỡng tận nơi",
+  "showroom.term.self": "Tự bảo dưỡng",
+  "quote.monthlyFee": "Phí thuê hàng tháng",
+  "quote.afterCard": "Sau khi áp dụng thẻ",
+  "quote.bundleDiscount": "Giảm giá gói kết hợp",
+  "quote.snapshotTitle": "Ảnh chụp báo giá",
+  "special.title": "Kênh đặc biệt",
+  "special.badge": "Đang áp dụng giá đặc biệt",
+  "special.codePrompt": "Nhập mã đặc biệt",
+  "special.apply": "Áp dụng",
+  "special.invalid": "Mã khuyến mãi đặc biệt không hợp lệ hoặc đã hết hạn."
 }

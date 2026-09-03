@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "特販コード管理",
   "productStatus.active": "販売中",
   "productStatus.soldout": "品切れ",
-  "productStatus.discontinued": "販売終了"
+  "productStatus.discontinued": "販売終了",
+  "showroom.variant.title": "カラー選択",
+  "showroom.variant.default": "基本カラー",
+  "showroom.variant.soldout": "品切れ",
+  "showroom.term.title": "契約期間",
+  "showroom.term.careType": "管理方法",
+  "showroom.term.visit": "訪問管理",
+  "showroom.term.self": "セルフ管理",
+  "quote.monthlyFee": "月額レンタル料",
+  "quote.afterCard": "提携カード適用時",
+  "quote.bundleDiscount": "セット割引",
+  "quote.snapshotTitle": "見積スナップショット",
+  "special.title": "特販チャネル",
+  "special.badge": "特販価格適用中",
+  "special.codePrompt": "特販コード入力",
+  "special.apply": "適用",
+  "special.invalid": "無効または期限切れの特販コードです。"
 }

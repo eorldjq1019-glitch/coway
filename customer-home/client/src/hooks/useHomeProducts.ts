@@ -5,7 +5,7 @@ import { Product } from "@/components/home/types";
 
 export type CatalogStatus = "loading" | "ready" | "empty" | "error";
 
-function mapToHomeProduct(product: any): Product {
+function mapToHomeProduct(product: any): any {
   return {
     id: product.id,
     room: product.sceneId as Product["room"],
@@ -32,6 +32,11 @@ function mapToHomeProduct(product: any): Product {
     },
     placementLabel: product.placementLabel,
     size: product.size,
+    variants: product.variants,
+    sceneImages: product.sceneImages,
+    priceTable: product.priceTable,
+    promotions: product.promotions,
+    minMonthlyFee: product.monthlyFee,
   };
 }
 

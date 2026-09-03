@@ -10,13 +10,31 @@ import { CatalogUnavailable } from "@/components/home/CatalogUnavailable";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { ReferralBanner } from "@/components/home/ReferralBanner";
+import { SpecialCodeEntry } from "@/components/home/SpecialCodeEntry";
+import { parseSpecialCodeFromSearch, setStoredSpecialChannel, trackSpecialEnter } from "@/lib/specialChannel";
+import { trpc } from "@/lib/trpc";
 import "./HomeUx.css";
 
 export default function Home() {
   const [selectedHousingType, setSelectedHousingType] = useState<HousingTypeId | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  const utils = trpc.useUtils();
   const { products, status, refetch } = useHomeProducts();
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const codeFromUrl = parseSpecialCodeFromSearch(window.location.search);
+      if (codeFromUrl) {
+        utils.client.pricingRules.validateSpecialCode.query({ code: codeFromUrl }).then((res) => {
+          if (res && res.active) {
+            setStoredSpecialChannel({ code: res.code, label: res.label, active: true });
+            trackSpecialEnter(res.code);
+          }
+        }).catch(() => {});
+      }
+    }
+  }, []);
   const { token, sharedPlan } = useSharedPlan();
   // 3번째 인자 false -> 모바일 1안 쇼룸에서는 옛날 로컬스토리지 팝업 완전 차단
   const plan = useHomePlan(products, token, false, sharedPlan);
@@ -95,6 +113,10 @@ export default function Home() {
         }}
         onOpenShareDialog={() => dlg.setShareOpen(true)}
       />
+
+      <div className="flex justify-center py-3">
+        <SpecialCodeEntry />
+      </div>
 
       {/* 4단계: 상시 연결 다이얼로그 허브 */}
       <HomeDialogHub

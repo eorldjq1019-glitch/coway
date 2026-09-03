@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "การจัดการรหัสพิเศษ",
   "productStatus.active": "เปิดขาย",
   "productStatus.soldout": "สินค้าหมด",
-  "productStatus.discontinued": "ยกเลิกการผลิต"
+  "productStatus.discontinued": "ยกเลิกการผลิต",
+  "showroom.variant.title": "เลือกสี",
+  "showroom.variant.default": "สีเริ่มต้น",
+  "showroom.variant.soldout": "สินค้าหมด",
+  "showroom.term.title": "ระยะเวลาสัญญา",
+  "showroom.term.careType": "วิธีดูแลรักษา",
+  "showroom.term.visit": "บริการเข้าดูแล",
+  "showroom.term.self": "ดูแลด้วยตนเอง",
+  "quote.monthlyFee": "ค่าเช่ารายเดือน",
+  "quote.afterCard": "เมื่อใช้บัตรพันธมิตร",
+  "quote.bundleDiscount": "ส่วนลดรวมแพ็กเกจ",
+  "quote.snapshotTitle": "ภาพรวมใบเสนอราคา",
+  "special.title": "ช่องทางพิเศษ",
+  "special.badge": "กำลังใช้ราคาพิเศษ",
+  "special.codePrompt": "ใส่รหัสพิเศษ",
+  "special.apply": "ใช้",
+  "special.invalid": "รหัสโปรโมชั่นพิเศษไม่ถูกต้องหรือหมดอายุแล้ว"
 }

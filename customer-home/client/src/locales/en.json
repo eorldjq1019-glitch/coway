@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "Special Codes Management",
   "productStatus.active": "Active",
   "productStatus.soldout": "Sold Out",
-  "productStatus.discontinued": "Discontinued"
+  "productStatus.discontinued": "Discontinued",
+  "showroom.variant.title": "Color Selection",
+  "showroom.variant.default": "Default Color",
+  "showroom.variant.soldout": "Sold Out",
+  "showroom.term.title": "Contract Term",
+  "showroom.term.careType": "Care Method",
+  "showroom.term.visit": "Visit Care",
+  "showroom.term.self": "Self Care",
+  "quote.monthlyFee": "Monthly Rental Fee",
+  "quote.afterCard": "After Affiliate Card",
+  "quote.bundleDiscount": "Bundle Discount",
+  "quote.snapshotTitle": "Quote Snapshot",
+  "special.title": "Special Channel",
+  "special.badge": "Special Price Applied",
+  "special.codePrompt": "Enter Special Code",
+  "special.apply": "Apply",
+  "special.invalid": "Invalid or expired special promotion code."
 }

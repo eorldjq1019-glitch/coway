@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "특판 코드 관리",
   "productStatus.active": "판매중",
   "productStatus.soldout": "품절",
-  "productStatus.discontinued": "단종"
+  "productStatus.discontinued": "단종",
+  "showroom.variant.title": "색상 선택",
+  "showroom.variant.default": "기본 색상",
+  "showroom.variant.soldout": "품절",
+  "showroom.term.title": "약정 기간",
+  "showroom.term.careType": "관리 방식",
+  "showroom.term.visit": "방문 관리",
+  "showroom.term.self": "셀프 관리",
+  "quote.monthlyFee": "월 렌탈료",
+  "quote.afterCard": "제휴카드 적용 시",
+  "quote.bundleDiscount": "결합 할인",
+  "quote.snapshotTitle": "견적 스냅샷",
+  "special.title": "특판 채널",
+  "special.badge": "특판가 적용 중",
+  "special.codePrompt": "특판 코드 입력",
+  "special.apply": "적용",
+  "special.invalid": "유효하지 않거나 만료된 특판 코드입니다."
 }

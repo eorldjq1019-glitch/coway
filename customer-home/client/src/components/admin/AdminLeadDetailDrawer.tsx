@@ -11,7 +11,7 @@ import "./AdminLeadDetailDrawer.css";
 interface LeadDetailDrawerProps {
   consultation: {
     id: string; customerName: string; phone: string; region?: string | null;
-    status: string; preferredTime?: string | null; assigneeId?: string | null; assigneeName?: string | null;
+    status: string; preferredTime?: string | null; assigneeId?: string | null; assigneeName?: string | null; quoteSnapshot?: any;
   };
   onClose: () => void;
 }
@@ -49,9 +49,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   }, [consultation.id]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (!lockInfo.isLocked) heartbeatMut.mutate({ consultationId: consultation.id });
-    }, isCalling ? 60000 : 180000);
+    const timer = setInterval(() => { if (!lockInfo.isLocked) heartbeatMut.mutate({ consultationId: consultation.id }); }, isCalling ? 60000 : 180000);
     return () => clearInterval(timer);
   }, [consultation.id, isCalling, lockInfo.isLocked]);
 
@@ -144,6 +142,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               </div>
               <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
               <div><small>상담 희망 시간</small><strong>{consultation.preferredTime || "상시 가능"}</strong></div>
+              {consultation.quoteSnapshot && (
+                <div style={{ gridColumn: "span 2", background: "#f8f6f0", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "#7a6452" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>
+              )}
             </div>
             <div style={{ marginTop: "10px", textAlign: "right" }}>
               <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "#0d6e5e", color: "#0d6e5e", fontWeight: 700 }}

@@ -13,6 +13,15 @@ export const sharePlanRouter = router({
         monthlyTotal: z.number().int().nonnegative(),
         brandMessage: z.string().min(1).max(160),
         expiresInDays: z.number().int().min(1).max(30).default(7),
+        careType: z.enum(["visit", "self"]).optional(),
+        channel: z.enum(["general", "special"]).optional(),
+        items: z.array(z.object({
+          productId: z.string(),
+          variantId: z.string().optional(),
+          term: z.union([z.number(), z.string()]).optional(),
+          careType: z.enum(["visit", "self"]).optional(),
+          channel: z.enum(["general", "special"]).optional(),
+        })).optional(),
       })
     )
     .mutation(async ({ input }) => {
@@ -41,6 +50,9 @@ export const sharePlanRouter = router({
         monthlyTotal: plan.monthlyTotal,
         brandMessage: plan.brandMessage,
         expiresAt: plan.expiresAt,
+        careType: (plan as any).careType,
+        channel: (plan as any).channel,
+        items: (plan as any).items,
       };
     }),
 });

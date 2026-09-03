@@ -910,5 +910,21 @@
   "pricingRules.specialCodes": "特惠代码管理",
   "productStatus.active": "在售",
   "productStatus.soldout": "售罄",
-  "productStatus.discontinued": "停产"
+  "productStatus.discontinued": "停产",
+  "showroom.variant.title": "选择颜色",
+  "showroom.variant.default": "默认颜色",
+  "showroom.variant.soldout": "售罄",
+  "showroom.term.title": "合约期",
+  "showroom.term.careType": "维护方式",
+  "showroom.term.visit": "上门维护",
+  "showroom.term.self": "自助维护",
+  "quote.monthlyFee": "月租金",
+  "quote.afterCard": "联名卡优惠后",
+  "quote.bundleDiscount": "组合优惠",
+  "quote.snapshotTitle": "报价快照",
+  "special.title": "特惠渠道",
+  "special.badge": "正在应用特惠价",
+  "special.codePrompt": "输入特惠代码",
+  "special.apply": "应用",
+  "special.invalid": "特惠代码无效或已过期。"
 }

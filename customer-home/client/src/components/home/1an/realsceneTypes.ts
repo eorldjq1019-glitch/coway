@@ -100,3 +100,36 @@ export function resolveSceneImage(housingTypeId?: string, applianceId?: string, 
   return getFallbackScene(appliance);
 }
 
+export function resolveProductSceneImage(
+  product?: any,
+  variantId?: string | null,
+  housing: string = "apt84",
+): string {
+  const targetHousing = (housing === "studio" || housing === "tworoom" || housing === "apt84") ? housing : "apt84";
+  const sceneImages = product?.sceneImages;
+  const variants = product?.variants ?? [];
+  const defaultVariant = variants.find((v: any) => v.isDefault) ?? variants[0];
+  const selectedVariant = variants.find((v: any) => v.id === variantId) ?? defaultVariant;
+
+  // 1단계: 선택 색상의 현재 주거 씬 이미지
+  if (selectedVariant && sceneImages?.[selectedVariant.id]?.[targetHousing]) {
+    return sceneImages[selectedVariant.id][targetHousing];
+  }
+  // 2단계: 선택 색상의 apt84 이미지
+  if (selectedVariant && sceneImages?.[selectedVariant.id]?.apt84) {
+    return sceneImages[selectedVariant.id].apt84;
+  }
+  // 3단계: 기본 색상의 현재 주거 씬 이미지
+  if (defaultVariant && sceneImages?.[defaultVariant.id]?.[targetHousing]) {
+    return sceneImages[defaultVariant.id][targetHousing];
+  }
+  // 4단계: 기본 색상의 apt84 이미지
+  if (defaultVariant && sceneImages?.[defaultVariant.id]?.apt84) {
+    return sceneImages[defaultVariant.id].apt84;
+  }
+
+  // 5단계: 하드코딩 / fallback
+  return resolveSceneImage(targetHousing, product?.category ?? "purifier", product?.id);
+}
+
+

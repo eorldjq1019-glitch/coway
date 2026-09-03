@@ -1,25 +1,27 @@
 import React from "react";
 import { Droplet } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { computeRentalQuote } from "../../../../../shared/rentalQuote";
+import type { PriceTable } from "../../../../../shared/pricing";
 
 interface DailyPriceBadgeProps {
   monthlyFee: number;
   discountMonthlyFee?: number;
+  priceTable?: PriceTable;
   className?: string;
 }
 
-/**
- * [D3 논문 기반 가격 프레이밍 뱃지 & 글로벌 i18n]
- * Kahneman & Tversky (Prospect Theory, 1979)
- * - 월 3~4만원대 심리적 장벽을 "500ml 생수 한 병 값(1일 약 990원 💧)"으로 전환
- */
 export function DailyPriceBadge({
   monthlyFee,
   discountMonthlyFee,
+  priceTable,
   className = "",
 }: DailyPriceBadgeProps) {
   const { t } = useI18n();
-  const targetFee = discountMonthlyFee !== undefined ? discountMonthlyFee : monthlyFee;
+  const calculatedFee = priceTable
+    ? (computeRentalQuote({ priceTable, term: 60, careType: "self" })?.monthlyFee ?? monthlyFee)
+    : monthlyFee;
+  const targetFee = discountMonthlyFee !== undefined ? discountMonthlyFee : calculatedFee;
   const dailyPrice = Math.round(targetFee / 30);
 
   const label = t("product.dailyPriceBadge", { price: dailyPrice.toLocaleString() });
