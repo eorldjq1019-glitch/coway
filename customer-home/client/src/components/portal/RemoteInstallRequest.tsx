@@ -7,7 +7,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "@/lib/trpc";
 
 interface RemoteInstallRequestProps {
-  consultationId: string;
+  consultationId?: string;
+  portalToken?: string;
   defaultAddress?: string;
   onSubmitted?: () => void;
   className?: string;
@@ -15,6 +16,7 @@ interface RemoteInstallRequestProps {
 
 export function RemoteInstallRequest({
   consultationId,
+  portalToken,
   defaultAddress = "",
   onSubmitted,
   className = "",
@@ -35,12 +37,13 @@ export function RemoteInstallRequest({
     e.preventDefault();
     if (!address.trim()) return toast.error(t("remoteInstall.addressRequired"));
     if (!date1) return toast.error(t("remoteInstall.date1Required"));
+    if (!portalToken) return toast.error("접근 토큰이 유효하지 않습니다.");
 
     const summary = `[비대면 설치 요청서]\n- 주소: ${address}\n- 1희망일: ${date1}\n- 2희망일: ${date2 || "무관"}\n- 희망 색상: ${colorPref}\n- 결제 수단: ${paymentType === "card" ? "제휴카드 할인" : "일반 자동이체"}\n- 추가 요청: ${notes || "없음"}`;
 
     sendMsgMut.mutate(
       {
-        consultationId,
+        portalToken,
         sender: "customer",
         senderName: "고객 (비대면 설치신청)",
         text: summary,

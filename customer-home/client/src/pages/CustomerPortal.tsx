@@ -149,17 +149,17 @@ export default function CustomerPortal() {
 
         {/* 고객 만족도 평가 카드 */}
         <div style={{ marginTop: "20px" }}>
-          <SatisfactionCard consultationId={String(item.id)} />
+          <SatisfactionCard consultationId={String(item.id)} portalToken={token} />
         </div>
 
         {/* 비동기 문답 메시지 */}
         <div style={{ marginTop: "20px" }}>
-          <PortalMessages consultationId={String(item.id)} customerName={item.name} />
+          <PortalMessages consultationId={String(item.id)} portalToken={token} customerName={item.name} />
         </div>
 
         {/* 비대면 설치 요청서 */}
         <div style={{ marginTop: "20px" }}>
-          <RemoteInstallRequest consultationId={String(item.id)} />
+          <RemoteInstallRequest consultationId={String(item.id)} portalToken={token} />
         </div>
 
         {/* 본사 접수 진행 상태 및 타임라인 */}
@@ -169,7 +169,7 @@ export default function CustomerPortal() {
 
         {/* 본사 접수 보완 입력 폼 */}
         <div style={{ marginTop: "20px" }}>
-          <PortalIntakeForm consultationId={String(item.id)} />
+          <PortalIntakeForm consultationId={String(item.id)} portalToken={token} />
         </div>
 
         {/* 렌탈 진행 절차 안내 */}

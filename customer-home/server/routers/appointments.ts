@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { agentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import {
   createAppointment,
@@ -7,6 +8,7 @@ import {
 } from "../db/appointments.js";
 import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfaction.js";
 import { saveEstimate, getLatestEstimate } from "../db/estimates.js";
+import { getConsultationRequestByPortalToken } from "../db/crm.js";
 
 export const appointmentsRouter = router({
   create: agentProcedure
@@ -85,6 +87,16 @@ export const appointmentsRouter = router({
     }),
 
   getLatestEstimate: publicProcedure
+    .input(z.object({ portalToken: z.string().min(24).max(48) }))
+    .query(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      return getLatestEstimate(String(consultation.id));
+    }),
+
+  getLatestEstimateByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string() }))
     .query(async ({ input }) => {
       return getLatestEstimate(input.consultationId);
@@ -94,23 +106,37 @@ export const appointmentsRouter = router({
   submitSatisfaction: publicProcedure
     .input(
       z.object({
-        consultationId: z.string(),
+        portalToken: z.string().min(24).max(48),
         rating: z.number().min(1).max(5),
         comment: z.string().max(500).optional(),
         customerName: z.string().optional(),
       })
     )
     .mutation(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
       const id = await submitSatisfaction({
-        consultationId: input.consultationId,
+        consultationId: String(consultation.id),
         rating: input.rating,
         comment: input.comment,
-        customerName: input.customerName,
+        customerName: input.customerName || consultation.name,
       });
       return { success: true, surveyId: id };
     }),
 
   getSatisfaction: publicProcedure
+    .input(z.object({ portalToken: z.string().min(24).max(48) }))
+    .query(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      return getSatisfactionByConsultation(String(consultation.id));
+    }),
+
+  getSatisfactionByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string() }))
     .query(async ({ input }) => {
       return getSatisfactionByConsultation(input.consultationId);

@@ -8,22 +8,23 @@ import { PortalSensitiveField } from "./PortalSensitiveField";
 import { ContractorType } from "@shared/intakeRules";
 
 interface PortalIntakeFormProps {
-  consultationId: string;
+  consultationId?: string;
+  portalToken: string;
 }
 
-export function PortalIntakeForm({ consultationId }: PortalIntakeFormProps) {
+export function PortalIntakeForm({ consultationId, portalToken }: PortalIntakeFormProps) {
   const { t } = useI18n();
   const utils = trpc.useUtils();
 
   const { data: schema } = trpc.systemConfigs.intakeSchema.useQuery();
-  const { data: packet, isLoading } = trpc.intake.getPacket.useQuery({ consultationId });
+  const { data: packet, isLoading } = trpc.intake.getPacket.useQuery({ portalToken });
 
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [contractorType, setContractorType] = useState<ContractorType>("individual");
 
   const updateMutation = trpc.intake.updatePacket.useMutation({
     onSuccess: (updated) => {
-      utils.intake.getPacket.invalidate({ consultationId });
+      utils.intake.getPacket.invalidate({ portalToken });
       if (updated.isReady) {
         toast.success(t("intake.allCompletedSuccess"));
       } else {
@@ -70,7 +71,7 @@ export function PortalIntakeForm({ consultationId }: PortalIntakeFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateMutation.mutate({
-      consultationId,
+      portalToken,
       values: formValues,
       contractorType,
     });
@@ -103,8 +104,9 @@ export function PortalIntakeForm({ consultationId }: PortalIntakeFormProps) {
               <PortalSensitiveField
                 key={field.key}
                 consultationId={consultationId}
+                portalToken={portalToken}
                 label={field.label}
-                onSaved={() => utils.intake.getPacket.invalidate({ consultationId })}
+                onSaved={() => utils.intake.getPacket.invalidate({ portalToken })}
               />
             );
           }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, publicProcedure, agentProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
+import { router, publicProcedure, managerProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
 import {
   generatePartnerPortalToken,
   verifyPartnerPortalToken,
@@ -8,6 +8,7 @@ import {
   getPartnerPortalInbox,
 } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
+import { createAuditLog } from "../db.js";
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => {
@@ -27,8 +28,8 @@ export const partnerPortalRouter = router({
       shareUrl: `https://coway.live/?rc=${encodeURIComponent(code)}`,
     };
   }),
-  // 상담원/지점장이 파트너 상세에서 30일 유효 전용 링크 발급
-  issueToken: agentProcedure
+  // 지점장 이상(managerProcedure)이 파트너 상세에서 30일 유효 전용 링크 발급 + 감사로그
+  issueToken: managerProcedure
     .input(
       z.object({
         partnerId: z.string(),
@@ -36,11 +37,20 @@ export const partnerPortalRouter = router({
         code: z.string(),
       })
     )
-    .mutation(({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const token = generatePartnerPortalToken({
         partnerId: input.partnerId,
         branchId: input.branchId,
         code: input.code,
+      });
+      const actorId = ctx.user?.openId ?? "manager";
+      await createAuditLog({
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        action: "partner_portal.issue_token",
+        entityType: "partner",
+        entityId: input.partnerId,
+        afterJson: { branchId: input.branchId, code: input.code, expiresInDays: 30 },
       });
       return { token, expiresInDays: 30 };
     }),

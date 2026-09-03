@@ -1,18 +1,20 @@
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc.js";
+import { TRPCError } from "@trpc/server";
+import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
 import { assertRateLimit } from "../rateLimit.js";
 import {
   sendPortalMessage,
   listPortalMessages,
   markPortalMessagesAsRead,
 } from "../db/portalMessages.js";
+import { getConsultationRequestByPortalToken } from "../db/crm.js";
 
 export const portalMessagesRouter = router({
   send: publicProcedure
     .input(
       z.object({
-        consultationId: z.string().min(1),
-        sender: z.enum(["customer", "agent"]),
+        portalToken: z.string().min(24).max(48),
+        sender: z.enum(["customer", "agent"]).default("customer"),
         senderName: z.string().min(1).max(64).default("고객"),
         text: z.string().trim().min(1).max(1000),
       })
@@ -20,16 +22,71 @@ export const portalMessagesRouter = router({
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`portal_msg:${ip}`, { maxRequests: 20, windowMs: 15 * 60 * 1000 });
-      return await sendPortalMessage(input.consultationId, input);
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      return await sendPortalMessage(String(consultation.id), {
+        sender: input.sender,
+        senderName: input.senderName,
+        text: input.text,
+      });
     }),
 
   list: publicProcedure
+    .input(z.object({ portalToken: z.string().min(24).max(48) }))
+    .query(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      const msgs = await listPortalMessages(String(consultation.id));
+      return msgs.map((m) => ({
+        id: m.id,
+        sender: m.sender,
+        senderName: m.senderName,
+        text: m.text,
+        read: m.read,
+        createdAt: m.createdAt,
+      }));
+    }),
+
+  markRead: publicProcedure
+    .input(
+      z.object({
+        portalToken: z.string().min(24).max(48),
+        reader: z.enum(["customer", "agent"]).default("customer"),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      return await markPortalMessagesAsRead(String(consultation.id), input.reader);
+    }),
+
+  // 상담원/관리자 전용 프로시저 (IDOR 방어: agentProcedure)
+  sendByConsultationId: agentProcedure
+    .input(
+      z.object({
+        consultationId: z.string().min(1),
+        sender: z.enum(["customer", "agent"]),
+        senderName: z.string().min(1).max(64).default("상담원"),
+        text: z.string().trim().min(1).max(1000),
+      })
+    )
+    .mutation(async ({ input }) => {
+      return await sendPortalMessage(input.consultationId, input);
+    }),
+
+  listByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .query(async ({ input }) => {
       return await listPortalMessages(input.consultationId);
     }),
 
-  markRead: publicProcedure
+  markReadByConsultationId: agentProcedure
     .input(
       z.object({
         consultationId: z.string().min(1),

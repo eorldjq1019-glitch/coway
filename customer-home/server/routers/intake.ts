@@ -11,10 +11,8 @@ import {
   submitIntakeToHq,
   updateLeadHqStage,
 } from "../db/intakePackets.js";
-import {
-  storeSensitiveEnvelope,
-  revealSensitiveEnvelope,
-} from "../db/sensitiveEnvelopes.js";
+import { storeSensitiveEnvelope, revealSensitiveEnvelope } from "../db/sensitiveEnvelopes.js";
+import { getConsultationRequestByPortalToken } from "../db/crm.js";
 
 const contractorTypeSchema = z.enum([
   "individual",
@@ -33,6 +31,20 @@ const hqStageSchema = z.enum([
 
 export const intakeRouter = router({
   getPacket: publicProcedure
+    .input(z.object({ portalToken: z.string().min(24).max(48) }))
+    .query(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      const packet = await getIntakePacket(String(consultation.id));
+      if (!packet) {
+        return buildOrUpdateIntakePacket(String(consultation.id), {}, "individual");
+      }
+      return packet;
+    }),
+
+  getPacketByConsultationId: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .query(async ({ input }) => {
       const packet = await getIntakePacket(input.consultationId);
@@ -45,14 +57,18 @@ export const intakeRouter = router({
   updatePacket: publicProcedure
     .input(
       z.object({
-        consultationId: z.string().min(1),
+        portalToken: z.string().min(24).max(48),
         values: z.record(z.string(), z.any()),
         contractorType: contractorTypeSchema.optional(),
       })
     )
     .mutation(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
       return buildOrUpdateIntakePacket(
-        input.consultationId,
+        String(consultation.id),
         input.values,
         input.contractorType || "individual"
       );
@@ -61,12 +77,16 @@ export const intakeRouter = router({
   storeSensitive: publicProcedure
     .input(
       z.object({
-        consultationId: z.string().min(1),
+        portalToken: z.string().min(24).max(48),
         plainText: z.string().min(1).max(100),
       })
     )
     .mutation(async ({ input }) => {
-      return storeSensitiveEnvelope(input.consultationId, input.plainText);
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      return storeSensitiveEnvelope(String(consultation.id), input.plainText);
     }),
 
   revealSensitive: firebaseAgentProcedure

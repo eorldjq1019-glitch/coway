@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { router, agentProcedure, publicProcedure } from "../_core/trpc.js";
 import { saveAdminQuote, listAdminQuotes } from "../db/adminQuotes.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
+import { getConsultationRequestByPortalToken } from "../db/crm.js";
 
 const ManualDiscountSchema = z.object({
   kind: z.enum(["tradeIn", "rerent"]),
@@ -39,7 +41,38 @@ export const adminQuotesRouter = router({
     }),
 
   getLatest: publicProcedure
-    .input(z.object({ consultationId: z.string() }))
+    .input(z.object({ portalToken: z.string().min(24).max(48) }))
+    .query(async ({ input }) => {
+      const consultation = await getConsultationRequestByPortalToken(input.portalToken);
+      if (!consultation) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      }
+      const doc = await firestore
+        .collection(CONSULTATIONS)
+        .doc(String(consultation.id))
+        .collection("estimates")
+        .doc("latest")
+        .get();
+      if (!doc.exists) return null;
+      const d = doc.data();
+      return {
+        id: doc.id,
+        productId: d?.productId,
+        productName: d?.productName,
+        modelName: d?.modelName,
+        monthlyFee: d?.monthlyFee,
+        finalMonthly: d?.finalMonthly,
+        term: d?.term,
+        careType: d?.careType,
+        cardDiscount: d?.cardDiscount,
+        manualDiscount: d?.manualDiscount,
+        appliedAt: d?.appliedAt,
+        createdAt: d?.createdAt,
+      };
+    }),
+
+  getLatestByConsultationId: agentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
     .query(async ({ input }) => {
       const doc = await firestore
         .collection(CONSULTATIONS)

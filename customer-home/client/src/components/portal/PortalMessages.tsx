@@ -7,13 +7,15 @@ import { track } from "@/lib/track";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 interface PortalMessagesProps {
-  consultationId: string;
+  consultationId?: string;
+  portalToken?: string;
   customerName?: string;
   className?: string;
 }
 
 export function PortalMessages({
   consultationId,
+  portalToken,
   customerName = "고객",
   className = "",
 }: PortalMessagesProps) {
@@ -23,15 +25,15 @@ export function PortalMessages({
 
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.list.useQuery(
-    { consultationId },
-    { refetchInterval: 10000 }
+    { portalToken: portalToken || "" },
+    { enabled: Boolean(portalToken), refetchInterval: 10000 }
   );
 
   const markReadMut = trpc.portalMessages.markRead.useMutation();
   const sendMut = trpc.portalMessages.send.useMutation({
     onSuccess: () => {
       setInputText("");
-      utils.portalMessages.list.invalidate({ consultationId });
+      utils.portalMessages.list.invalidate({ portalToken: portalToken || "" });
       track("step", "portal_message", { who: "customer" });
       toast.success(t("portalMsg.sendSuccess"));
     },
@@ -43,10 +45,10 @@ export function PortalMessages({
   const messages = listQuery.data || [];
 
   useEffect(() => {
-    if (messages.some((m) => m.sender === "agent" && !m.read)) {
-      markReadMut.mutate({ consultationId, reader: "customer" });
+    if (portalToken && messages.some((m) => m.sender === "agent" && !m.read)) {
+      markReadMut.mutate({ portalToken, reader: "customer" });
     }
-  }, [messages, consultationId]);
+  }, [messages, portalToken]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -54,9 +56,9 @@ export function PortalMessages({
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim()) return;
+    if (!inputText.trim() || !portalToken) return;
     sendMut.mutate({
-      consultationId,
+      portalToken,
       sender: "customer",
       senderName: customerName,
       text: inputText.trim(),

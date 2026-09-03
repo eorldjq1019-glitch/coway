@@ -4,12 +4,14 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { Star, CheckCircle, Send, Loader2 } from "lucide-react";
 
 export interface SatisfactionCardProps {
-  consultationId: string;
+  consultationId?: string;
+  portalToken?: string;
   onSubmitted?: () => void;
 }
 
 export const SatisfactionCard: React.FC<SatisfactionCardProps> = ({
   consultationId,
+  portalToken,
   onSubmitted,
 }) => {
   const { t } = useI18n();
@@ -19,8 +21,8 @@ export const SatisfactionCard: React.FC<SatisfactionCardProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const existingSurvey = trpc.appointments.getSatisfaction.useQuery(
-    { consultationId },
-    { enabled: Boolean(consultationId), retry: false }
+    { portalToken: portalToken || "" },
+    { enabled: Boolean(portalToken), retry: false }
   );
 
   const submitMut = trpc.appointments.submitSatisfaction.useMutation({
@@ -42,9 +44,9 @@ export const SatisfactionCard: React.FC<SatisfactionCardProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!consultationId) return;
+    if (!portalToken) return;
     submitMut.mutate({
-      consultationId,
+      portalToken,
       rating,
       comment: comment.trim() || undefined,
     });

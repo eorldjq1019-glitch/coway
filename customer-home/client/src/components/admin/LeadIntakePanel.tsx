@@ -12,7 +12,7 @@ interface LeadIntakePanelProps {
 
 export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakePanelProps) {
   const utils = trpc.useUtils();
-  const { data: packet, isLoading } = trpc.intake.getPacket.useQuery({ consultationId });
+  const { data: packet, isLoading } = trpc.intake.getPacketByConsultationId.useQuery({ consultationId });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [allCopied, setAllCopied] = useState(false);
   const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
   const submitHqMutation = trpc.intake.submitToHq.useMutation({
     onSuccess: () => {
       toast.success("코웨이 본사 전산 접수가 완료되었습니다.");
-      utils.intake.getPacket.invalidate({ consultationId });
+      utils.intake.getPacketByConsultationId.invalidate({ consultationId });
       onStatusChanged?.();
     },
     onError: (err) => toast.error(err.message || "본사 접수 실패"),

@@ -26,16 +26,16 @@ export function LeadMessagesPanel({
   const [copiedSms, setCopiedSms] = useState(false);
 
   const utils = trpc.useUtils();
-  const listQuery = trpc.portalMessages.list.useQuery(
+  const listQuery = trpc.portalMessages.listByConsultationId.useQuery(
     { consultationId },
     { refetchInterval: 10000 }
   );
 
-  const markReadMut = trpc.portalMessages.markRead.useMutation();
-  const sendMut = trpc.portalMessages.send.useMutation({
+  const markReadMut = trpc.portalMessages.markReadByConsultationId.useMutation();
+  const sendMut = trpc.portalMessages.sendByConsultationId.useMutation({
     onSuccess: () => {
       setReplyText("");
-      utils.portalMessages.list.invalidate({ consultationId });
+      utils.portalMessages.listByConsultationId.invalidate({ consultationId });
       toast.success("고객 포털에 답변이 등록되었습니다.");
     },
     onError: (err) => toast.error(err.message || "답변 전송 실패"),

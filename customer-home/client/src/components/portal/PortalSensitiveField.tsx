@@ -6,13 +6,15 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 interface PortalSensitiveFieldProps {
-  consultationId: string;
+  consultationId?: string;
+  portalToken?: string;
   label?: string;
   onSaved?: (last4: string) => void;
 }
 
 export function PortalSensitiveField({
   consultationId,
+  portalToken,
   label = "자동이체 납부 계좌번호",
   onSaved,
 }: PortalSensitiveFieldProps) {
@@ -38,8 +40,12 @@ export function PortalSensitiveField({
       toast.error(t("sensitive.invalidAccount"));
       return;
     }
+    if (!portalToken) {
+      toast.error("접근 토큰이 유효하지 않습니다.");
+      return;
+    }
     storeMutation.mutate({
-      consultationId,
+      portalToken,
       plainText: clean,
     });
   };
