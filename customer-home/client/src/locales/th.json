@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "การจัดการทีละขั้นตอนตั้งแต่การสมัครจนถึงการสัมภาษณ์และทำสัญญา",
   "applicant.stageApplied": "รับใบสมัคร",
   "applicant.stageInterview": "สัมภาษณ์",
-  "applicant.stageContracted": "ทำสัญญาเสร็จสิ้น"
+  "applicant.stageContracted": "ทำสัญญาเสร็จสิ้น",
+  "partnerReview.panelTitle": "การตรวจสอบการลงทะเบียนพาร์ทเนอร์",
+  "partnerReview.panelSubtitle": "การตรวจสอบตัวตน บัญชี และการอบรมพร้อมการอนุมัติ/ปฏิเสธอย่างเป็นทางการ",
+  "partnerReview.notesRequired": "กรุณาระบุเหตุผลและบันทึกการตรวจสอบ",
+  "compliance.title": "การปฏิบัติตามกฎและการตรวจจับการละเมิดรหัสผู้แนะนำ",
+  "compliance.subtitle": "การตรวจจับการละเมิด เช่น การสมัครซ้ำจาก IP เดียวกัน และการจัดการระงับชั่วคราว"
 }

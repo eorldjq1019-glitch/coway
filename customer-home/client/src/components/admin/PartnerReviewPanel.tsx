@@ -1,0 +1,140 @@
+import React, { useState } from "react";
+import { ShieldCheck, FileCheck, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
+
+export interface PartnerReviewPanelProps {
+  partnerId: string;
+  partnerName?: string;
+  onReviewed?: () => void;
+  className?: string;
+}
+
+export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
+  partnerId,
+  partnerName = "파트너",
+  onReviewed,
+  className = "",
+}) => {
+  const { t } = useI18n();
+  const [idVerified, setIdVerified] = useState(true);
+  const [bankAccountVerified, setBankAccountVerified] = useState(true);
+  const [trainingCompleted, setTrainingCompleted] = useState(false);
+  const [reviewNotes, setReviewNotes] = useState("");
+
+  const submitMutation = trpc.partnerReview.submitReview.useMutation({
+    onSuccess: (_, vars) => {
+      const statusText = vars.reviewStatus === "approved" ? "승인" : "보류/거절";
+      toast.success(`${partnerName} 님의 파트너 심사가 [${statusText}] 처리되었습니다.`);
+      setReviewNotes("");
+      onReviewed?.();
+    },
+    onError: (err) => toast.error(err.message || "심사 처리에 실패했습니다."),
+  });
+
+  const handleSubmit = (reviewStatus: "approved" | "rejected") => {
+    if (!reviewNotes.trim()) {
+      toast.error(t("partnerReview.notesRequired"));
+      return;
+    }
+    submitMutation.mutate({
+      partnerId,
+      idVerified,
+      bankAccountVerified,
+      trainingCompleted,
+      reviewStatus,
+      reviewNotes,
+    });
+  };
+
+  return (
+    <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs text-slate-200 backdrop-blur-sm space-y-4 ${className}`}>
+      {/* 퀘스트 위젯 배선 */}
+      <PartnerOnboardingQuestWidget />
+
+      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-cyan-400" />
+          <div>
+            <h4 className="text-sm font-bold text-white">{t("partnerReview.panelTitle")}</h4>
+            <p className="text-[11px] text-slate-400">{t("partnerReview.panelSubtitle")}</p>
+          </div>
+        </div>
+        <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] text-slate-300 font-mono">
+          ID: {partnerId}
+        </span>
+      </div>
+
+      {/* 심사 체크리스트 */}
+      <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+        <span className="font-semibold text-white block mb-1">필수 심사 체크리스트</span>
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={idVerified}
+            onChange={(e) => setIdVerified(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+          />
+          <span>신분증 사본 일치 확인 (실명 및 주민번호 앞자리 대조)</span>
+        </label>
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={bankAccountVerified}
+            onChange={(e) => setBankAccountVerified(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+          />
+          <span>정산용 본인 명의 계좌 사본 확인 (수수료 입금 계좌)</span>
+        </label>
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={trainingCompleted}
+            onChange={(e) => setTrainingCompleted(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+          />
+          <span>코웨이 파트너스 온라인 윤리 및 영업 가이드 교육 이수</span>
+        </label>
+      </div>
+
+      {/* 심사 사유 입력 */}
+      <div className="space-y-1.5">
+        <label className="text-[11px] font-semibold text-slate-300">
+          심사 사유 및 전달 메모 <strong className="text-rose-400">*필수</strong>
+        </label>
+        <textarea
+          rows={3}
+          value={reviewNotes}
+          onChange={(e) => setReviewNotes(e.target.value)}
+          placeholder="승인 또는 거절/보류 시 파트너 인박스로 전달될 사유를 입력하세요."
+          className="w-full rounded-xl border border-slate-800 bg-slate-950 p-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+        />
+      </div>
+
+      {/* 승인 / 거절 액션 */}
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => handleSubmit("rejected")}
+          disabled={submitMutation.isPending}
+          className="flex items-center gap-1.5 rounded-xl border border-rose-800/80 bg-rose-950/40 px-3 py-2 text-rose-300 hover:bg-rose-900/60 font-semibold"
+        >
+          <XCircle className="h-4 w-4" />
+          <span>심사 거절 / 보류</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSubmit("approved")}
+          disabled={submitMutation.isPending || !idVerified || !bankAccountVerified}
+          className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
+        >
+          <CheckCircle2 className="h-4 w-4" />
+          <span>파트너스 정식 승인</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+export default PartnerReviewPanel;

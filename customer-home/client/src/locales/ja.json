@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "応募受付から面談、委託契約締結までの段階別管理",
   "applicant.stageApplied": "受付完了",
   "applicant.stageInterview": "面談",
-  "applicant.stageContracted": "契約完了"
+  "applicant.stageContracted": "契約完了",
+  "partnerReview.panelTitle": "パートナー登録審査",
+  "partnerReview.panelSubtitle": "身元・口座・研修修了の検証および正式承認・却下処理",
+  "partnerReview.notesRequired": "審査理由および伝達メモを入力してください。",
+  "compliance.title": "紹介コード異常検知・コンプライアンス",
+  "compliance.subtitle": "同一IP連続申請等の不正検知および支給保留管理"
 }

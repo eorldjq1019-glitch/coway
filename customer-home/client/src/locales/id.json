@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "Manajemen langkah demi langkah dari pendaftaran hingga wawancara dan kontrak",
   "applicant.stageApplied": "Terdaftar",
   "applicant.stageInterview": "Wawancara",
-  "applicant.stageContracted": "Kontrak Selesai"
+  "applicant.stageContracted": "Kontrak Selesai",
+  "partnerReview.panelTitle": "Tinjauan Pendaftaran Mitra",
+  "partnerReview.panelSubtitle": "Verifikasi identitas, rekening, dan pelatihan dengan persetujuan/penolakan resmi",
+  "partnerReview.notesRequired": "Harap masukkan alasan dan catatan tinjauan.",
+  "compliance.title": "Kepatuhan Kode Rujukan & Deteksi Penyalahgunaan",
+  "compliance.subtitle": "Deteksi penyalahgunaan seperti pendaftaran ganda dari IP yang sama dan penahanan"
 }

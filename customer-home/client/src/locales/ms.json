@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "Pengurusan langkah demi langkah dari permohonan hingga temu duga dan kontrak",
   "applicant.stageApplied": "Dipohon",
   "applicant.stageInterview": "Temu Duga",
-  "applicant.stageContracted": "Dikontrak"
+  "applicant.stageContracted": "Dikontrak",
+  "partnerReview.panelTitle": "Semakan Pendaftaran Rakan Kongsi",
+  "partnerReview.panelSubtitle": "Pengesahan identiti, akaun, dan latihan dengan kelulusan/penolakan rasmi",
+  "partnerReview.notesRequired": "Sila masukkan rasional dan nota semakan.",
+  "compliance.title": "Pematuhan & Pengesanan Salah Guna Kod Rujukan",
+  "compliance.subtitle": "Pengesanan salah guna seperti permohonan berulang IP yang sama dan pengurusan penahanan"
 }

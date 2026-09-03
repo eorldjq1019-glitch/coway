@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "Step-by-step management from application to interview and contract",
   "applicant.stageApplied": "Applied",
   "applicant.stageInterview": "Interview",
-  "applicant.stageContracted": "Contracted"
+  "applicant.stageContracted": "Contracted",
+  "partnerReview.panelTitle": "Partner Registration Review",
+  "partnerReview.panelSubtitle": "Identity, account, and training verification with official approval/rejection",
+  "partnerReview.notesRequired": "Please enter the review rationale and notes.",
+  "compliance.title": "Referral Code Compliance & Abuse Detection",
+  "compliance.subtitle": "Abuse detection such as same-IP multiple applications and hold management"
 }

@@ -9,6 +9,8 @@ import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
 import { ApplicantKanban } from "@/components/admin/ApplicantKanban";
+import { PartnerReviewPanel } from "@/components/admin/PartnerReviewPanel";
+import { ComplianceFlags } from "@/components/admin/ComplianceFlags";
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
@@ -71,6 +73,11 @@ function PartnerLeadsContent() {
           <span>지점 파트너스 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
         </div>
         <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
+      </div>
+
+      {/* 이상 징후 및 컴플라이언스 플래그 관제 */}
+      <div style={{ marginBottom: "16px" }}>
+        <ComplianceFlags />
       </div>
 
       {/* 지원 상태 파이프라인 칸반 */}
@@ -136,7 +143,12 @@ function PartnerLeadsContent() {
           isCreatingSurvey={false}
         />
         {selectedId && (
-          <div style={{ marginTop: "12px" }}>
+          <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <PartnerReviewPanel
+              partnerId={selectedId}
+              partnerName={(detail.data as any)?.lead?.name}
+              onReviewed={refresh}
+            />
             <PartnerTokenIssuer
               partnerId={selectedId}
               branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}

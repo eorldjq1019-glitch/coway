@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "서류 접수부터 면접, 위탁 계약 체결까지 단계별 관리",
   "applicant.stageApplied": "접수 완료",
   "applicant.stageInterview": "면접/상담",
-  "applicant.stageContracted": "계약 완료"
+  "applicant.stageContracted": "계약 완료",
+  "partnerReview.panelTitle": "파트너스 등록 심사",
+  "partnerReview.panelSubtitle": "신분·계좌·교육 이수 검증 및 정식 승인/거절 처리",
+  "partnerReview.notesRequired": "심사 사유 및 전달 메모를 입력해주세요.",
+  "compliance.title": "추천 코드 이상 징후 및 컴플라이언스",
+  "compliance.subtitle": "동일 IP 다중 인입 등 어뷰징 탐지 및 지급 보류 관리"
 }

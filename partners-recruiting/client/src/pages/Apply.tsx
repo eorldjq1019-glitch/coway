@@ -44,6 +44,7 @@ export default function Apply() {
   const [preferredContactMethod, setPreferredContactMethod] = useState<ContactMethod | "">(savedPreferences.preferredContactMethod || "");
   const [preferredDays, setPreferredDays] = useState<string[]>(savedPreferences.preferredDays || []);
   const [consent, setConsent] = useState(false);
+  const privacyConsent = consent; // M14 개인정보 처리 서약 동의 플래그
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [privacyDialogOpen, setPrivacyDialogOpen] = useState(() => new URLSearchParams(window.location.search).get("privacy") === "open");

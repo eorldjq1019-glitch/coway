@@ -888,5 +888,10 @@
   "applicant.pipelineSubtitle": "Quản lý từng bước từ tiếp nhận đến phỏng vấn và ký hợp đồng",
   "applicant.stageApplied": "Đã tiếp nhận",
   "applicant.stageInterview": "Phỏng vấn",
-  "applicant.stageContracted": "Đã ký hợp đồng"
+  "applicant.stageContracted": "Đã ký hợp đồng",
+  "partnerReview.panelTitle": "Xét duyệt đăng ký đối tác",
+  "partnerReview.panelSubtitle": "Xác minh danh tính, tài khoản và đào tạo kèm phê duyệt/từ chối chính thức",
+  "partnerReview.notesRequired": "Vui lòng nhập lý do và ghi chú xét duyệt.",
+  "compliance.title": "Tuân thủ mã giới thiệu & Phát hiện gian lận",
+  "compliance.subtitle": "Phát hiện gian lận như nhiều đơn từ cùng một IP và quản lý tạm giữ"
 }
