@@ -876,5 +876,17 @@
   "dispute.title": "Referral Attribution Disputes",
   "dispute.subtitle": "Priority rules and manual adjudication for duplicate referral entries",
   "dispute.activeCount": "pending",
-  "dispute.noDisputes": "No active attribution disputes."
+  "dispute.noDisputes": "No active attribution disputes.",
+  "partnerCampaign.generatorTitle": "Referral Link & UTM Generator",
+  "partnerCampaign.generatorSubtitle": "Channel/campaign attribution and automatic QR code generation",
+  "partnerCampaign.linkCopied": "Referral link with UTM parameters copied to clipboard.",
+  "leaderboard.title": "Top Partner Leaderboard",
+  "leaderboard.subtitle": "Top performers by lead generation and contract closure this month",
+  "leaderboard.inactiveTitle": "Inactive Partner Monitoring",
+  "leaderboard.inactiveSubtitle": "Partners with no recorded activity in the last 30 days",
+  "applicant.pipelineTitle": "Applicant Status Pipeline",
+  "applicant.pipelineSubtitle": "Step-by-step management from application to interview and contract",
+  "applicant.stageApplied": "Applied",
+  "applicant.stageInterview": "Interview",
+  "applicant.stageContracted": "Contracted"
 }

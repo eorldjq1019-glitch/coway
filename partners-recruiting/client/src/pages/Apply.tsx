@@ -25,7 +25,11 @@ type ContactMethod = (typeof contactMethodOptions)[number]["value"];
 type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
 
 function getPreferenceDraft(): PreferenceDraft {
-  try { return JSON.parse(window.sessionStorage.getItem(draftKey) || "{}"); } catch { return {}; }
+  try {
+    return JSON.parse(window.localStorage.getItem(draftKey) || window.sessionStorage.getItem(draftKey) || "{}");
+  } catch {
+    return {};
+  }
 }
 
 export default function Apply() {
@@ -50,6 +54,7 @@ export default function Apply() {
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
+      window.localStorage.removeItem(draftKey);
       window.sessionStorage.removeItem(draftKey);
       setIdempotencyKey(crypto.randomUUID());
       const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
@@ -59,7 +64,9 @@ export default function Apply() {
   });
 
   useEffect(() => {
-    window.sessionStorage.setItem(draftKey, JSON.stringify({ preferredTime, preferredTimeSlot, preferredContactMethod, preferredDays }));
+    const draft = JSON.stringify({ preferredTime, preferredTimeSlot, preferredContactMethod, preferredDays });
+    window.localStorage.setItem(draftKey, draft);
+    window.sessionStorage.setItem(draftKey, draft);
   }, [preferredTime, preferredTimeSlot, preferredContactMethod, preferredDays]);
 
   const validateField = (field: keyof typeof values) => {

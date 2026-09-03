@@ -28,6 +28,7 @@ import { leadSearchRouter } from "./routers/leadSearch.js";
 import { leadReportsRouter } from "./routers/leadReports.js";
 import { appointmentsRouter } from "./routers/appointments.js";
 import { partnerSettlementRouter } from "./routers/partnerSettlementRouter.js";
+import { partnerCampaignRouter } from "./routers/partnerCampaignRouter.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -59,6 +60,7 @@ export const appRouter = router({
   leadReports: leadReportsRouter,
   appointments: appointmentsRouter,
   partnerSettlement: partnerSettlementRouter,
+  partnerCampaign: partnerCampaignRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -876,5 +876,17 @@
   "dispute.title": "Sengketa Atribusi Rujukan",
   "dispute.subtitle": "Aturan prioritas dan ajudikasi manual untuk rujukan ganda",
   "dispute.activeCount": "menunggu",
-  "dispute.noDisputes": "Tidak ada sengketa atribusi aktif."
+  "dispute.noDisputes": "Tidak ada sengketa atribusi aktif.",
+  "partnerCampaign.generatorTitle": "Tautan Rujukan & Generator UTM",
+  "partnerCampaign.generatorSubtitle": "Pelacakan atribusi saluran/kampanye dan pembuatan kode QR otomatis",
+  "partnerCampaign.linkCopied": "Tautan rujukan dengan parameter UTM disalin ke papan klip.",
+  "leaderboard.title": "Papan Peringkat Mitra Terbaik",
+  "leaderboard.subtitle": "Kinerja terbaik berdasarkan perolehan prospek dan penutupan kontrak",
+  "leaderboard.inactiveTitle": "Pemantauan Mitra Tidak Aktif",
+  "leaderboard.inactiveSubtitle": "Mitra tanpa aktivitas tercatat dalam 30 hari terakhir",
+  "applicant.pipelineTitle": "Saluran Status Pelamar",
+  "applicant.pipelineSubtitle": "Manajemen langkah demi langkah dari pendaftaran hingga wawancara dan kontrak",
+  "applicant.stageApplied": "Terdaftar",
+  "applicant.stageInterview": "Wawancara",
+  "applicant.stageContracted": "Kontrak Selesai"
 }

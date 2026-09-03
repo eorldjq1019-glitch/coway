@@ -876,5 +876,17 @@
   "dispute.title": "推荐归属争议处理",
   "dispute.subtitle": "同一客户多重推荐优先级规则与人工裁定",
   "dispute.activeCount": "件待处理",
-  "dispute.noDisputes": "当前无待处理争议。"
+  "dispute.noDisputes": "当前无待处理争议。",
+  "partnerCampaign.generatorTitle": "推荐链接与UTM生成器",
+  "partnerCampaign.generatorSubtitle": "渠道与活动归属追踪及二维码自动生成",
+  "partnerCampaign.linkCopied": "包含UTM参数的专属推荐链接已复制到剪贴板。",
+  "leaderboard.title": "优秀合伙人业绩榜单",
+  "leaderboard.subtitle": "当月线索引流及成单转化排名前列的合伙人",
+  "leaderboard.inactiveTitle": "沉睡合伙人监控",
+  "leaderboard.inactiveSubtitle": "最近30天无任何引流记录的合伙人名单",
+  "applicant.pipelineTitle": "合伙人招募漏斗看板",
+  "applicant.pipelineSubtitle": "从材料递交到面试初筛及正式签约的全流程管理",
+  "applicant.stageApplied": "已投递",
+  "applicant.stageInterview": "面试/沟通",
+  "applicant.stageContracted": "已签约"
 }

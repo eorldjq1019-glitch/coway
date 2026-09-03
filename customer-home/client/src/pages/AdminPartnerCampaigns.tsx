@@ -6,6 +6,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { CampaignCreateSection } from "./adminPartner/CampaignCreateSection";
 import { CampaignFunnelSection } from "./adminPartner/CampaignFunnelSection";
+import { LinkQrGenerator } from "@/components/admin/LinkQrGenerator";
 import { downloadCsv } from "./adminPartner/campaignUtils";
 import "./AdminPartnerCampaigns.css";
 
@@ -145,6 +146,10 @@ function CampaignsScreen() {
                 )}
               </div>
             </section>
+          </div>
+
+          <div style={{ marginTop: "16px", marginBottom: "16px" }}>
+            <LinkQrGenerator />
           </div>
 
           <CampaignFunnelSection funnels={funnels} />

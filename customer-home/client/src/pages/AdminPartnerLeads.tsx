@@ -8,6 +8,7 @@ import { filterLeads, statuses, priorities } from "@/components/admin/partner-le
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
+import { ApplicantKanban } from "@/components/admin/ApplicantKanban";
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
@@ -70,6 +71,11 @@ function PartnerLeadsContent() {
           <span>지점 파트너스 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
         </div>
         <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
+      </div>
+
+      {/* 지원 상태 파이프라인 칸반 */}
+      <div style={{ marginBottom: "16px" }}>
+        <ApplicantKanban />
       </div>
 
       {/* 상태별 원클릭 탭 바 */}

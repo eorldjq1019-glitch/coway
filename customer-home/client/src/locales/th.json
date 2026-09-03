@@ -876,5 +876,17 @@
   "dispute.title": "จัดการข้อพิพาทการอ้างอิงพาร์ทเนอร์",
   "dispute.subtitle": "กฎลำดับความสำคัญและการตัดสินสำหรับลูกค้าที่มีผู้แนะนำซ้ำ",
   "dispute.activeCount": "รายการรอดำเนินการ",
-  "dispute.noDisputes": "ไม่มีข้อพิพาทที่ยังค้างอยู่"
+  "dispute.noDisputes": "ไม่มีข้อพิพาทที่ยังค้างอยู่",
+  "partnerCampaign.generatorTitle": "ลิงก์ผู้แนะนำและเครื่องสร้าง UTM",
+  "partnerCampaign.generatorSubtitle": "การติดตามการระบุช่องทาง/แคมเปญและการสร้างคิวอาร์โค้ดอัตโนมัติ",
+  "partnerCampaign.linkCopied": "คัดลอกลิงก์ผู้แนะนำพร้อมพารามิเตอร์ UTM แล้ว",
+  "leaderboard.title": "อันดับพาร์ทเนอร์ยอดเยี่ยม",
+  "leaderboard.subtitle": "ผู้ที่มีผลงานสูงสุดตามการสร้างลูกค้าและการปิดสัญญาในเดือนนี้",
+  "leaderboard.inactiveTitle": "การติดตามพาร์ทเนอร์ที่ไม่ใช้งาน",
+  "leaderboard.inactiveSubtitle": "พาร์ทเนอร์ที่ไม่มีบันทึกกิจกรรมในช่วง 30 วันที่ผ่านมา",
+  "applicant.pipelineTitle": "ไปป์ไลน์สถานะผู้สมัคร",
+  "applicant.pipelineSubtitle": "การจัดการทีละขั้นตอนตั้งแต่การสมัครจนถึงการสัมภาษณ์และทำสัญญา",
+  "applicant.stageApplied": "รับใบสมัคร",
+  "applicant.stageInterview": "สัมภาษณ์",
+  "applicant.stageContracted": "ทำสัญญาเสร็จสิ้น"
 }

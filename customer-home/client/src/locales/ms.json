@@ -876,5 +876,17 @@
   "dispute.title": "Pertikaian Atribusi Rujukan",
   "dispute.subtitle": "Peraturan keutamaan dan penghakiman manual bagi rujukan pendua",
   "dispute.activeCount": "menunggu",
-  "dispute.noDisputes": "Tiada pertikaian atribusi aktif."
+  "dispute.noDisputes": "Tiada pertikaian atribusi aktif.",
+  "partnerCampaign.generatorTitle": "Pautan Rujukan & Penjana UTM",
+  "partnerCampaign.generatorSubtitle": "Penjejakan atribusi saluran/kempen dan penjanaan kod QR automatik",
+  "partnerCampaign.linkCopied": "Pautan rujukan dengan parameter UTM disalin ke papan keratan.",
+  "leaderboard.title": "Papan Pendahulu Rakan Terbaik",
+  "leaderboard.subtitle": "Prestasi terbaik mengikut penjanaan petunjuk dan penutupan kontrak",
+  "leaderboard.inactiveTitle": "Pemantauan Rakan Tidak Aktif",
+  "leaderboard.inactiveSubtitle": "Rakan tanpa aktiviti direkodkan dalam 30 hari yang lalu",
+  "applicant.pipelineTitle": "Saluran Paip Status Pemohon",
+  "applicant.pipelineSubtitle": "Pengurusan langkah demi langkah dari permohonan hingga temu duga dan kontrak",
+  "applicant.stageApplied": "Dipohon",
+  "applicant.stageInterview": "Temu Duga",
+  "applicant.stageContracted": "Dikontrak"
 }

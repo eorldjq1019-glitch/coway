@@ -876,5 +876,17 @@
   "dispute.title": "Tranh chấp ghi nhận giới thiệu",
   "dispute.subtitle": "Quy tắc ưu tiên và xử lý thủ công cho mã giới thiệu trùng lặp",
   "dispute.activeCount": "chờ xử lý",
-  "dispute.noDisputes": "Không có tranh chấp nào."
+  "dispute.noDisputes": "Không có tranh chấp nào.",
+  "partnerCampaign.generatorTitle": "Tạo liên kết giới thiệu & UTM",
+  "partnerCampaign.generatorSubtitle": "Theo dõi phân bổ kênh/chiến dịch và tự động tạo mã QR",
+  "partnerCampaign.linkCopied": "Đã sao chép liên kết giới thiệu kèm thông số UTM.",
+  "leaderboard.title": "Bảng xếp hạng đối tác hàng đầu",
+  "leaderboard.subtitle": "Xếp hạng theo lượt khách hàng tiềm năng và hợp đồng hoàn tất tháng này",
+  "leaderboard.inactiveTitle": "Giám sát đối tác không hoạt động",
+  "leaderboard.inactiveSubtitle": "Đối tác không có hoạt động trong 30 ngày qua",
+  "applicant.pipelineTitle": "Quy trình trạng thái ứng viên",
+  "applicant.pipelineSubtitle": "Quản lý từng bước từ tiếp nhận đến phỏng vấn và ký hợp đồng",
+  "applicant.stageApplied": "Đã tiếp nhận",
+  "applicant.stageInterview": "Phỏng vấn",
+  "applicant.stageContracted": "Đã ký hợp đồng"
 }

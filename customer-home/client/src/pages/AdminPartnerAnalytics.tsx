@@ -2,6 +2,7 @@ import { BarChart3, BellRing, ClipboardCheck, MousePointerClick, Send, Users } f
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { PartnerLeaderboard } from "@/components/admin/PartnerLeaderboard";
 import AdminShell from "./AdminShell";
 import "./AdminPartnerStyles.css";
 
@@ -107,6 +108,10 @@ function AnalyticsContent() {
               </div>
             )}
           </section>
+
+          <div style={{ marginTop: "1.5rem" }}>
+            <PartnerLeaderboard />
+          </div>
 
           <section className="partner-section">
             <div className="partner-section-heading">

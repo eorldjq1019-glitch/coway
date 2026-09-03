@@ -876,5 +876,17 @@
   "dispute.title": "紹介帰属紛争管理",
   "dispute.subtitle": "同一顧客の重複紹介時の優先ルールおよび手動判定",
   "dispute.activeCount": "件保留中",
-  "dispute.noDisputes": "未解決の帰属紛争はありません。"
+  "dispute.noDisputes": "未解決の帰属紛争はありません。",
+  "partnerCampaign.generatorTitle": "紹介リンク＆UTMジェネレーター",
+  "partnerCampaign.generatorSubtitle": "チャネル・キャンペーン別の流入追跡およびQRコード自動生成",
+  "partnerCampaign.linkCopied": "UTMパラメータを含む紹介リンクをコピーしました。",
+  "leaderboard.title": "優秀パートナー実績ランキング",
+  "leaderboard.subtitle": "当月のリード獲得および成約件数上位のパートナー",
+  "leaderboard.inactiveTitle": "休眠パートナー監視",
+  "leaderboard.inactiveSubtitle": "直近30日間に活動記録がないパートナー一覧",
+  "applicant.pipelineTitle": "応募者ステータスパイプライン",
+  "applicant.pipelineSubtitle": "応募受付から面談、委託契約締結までの段階別管理",
+  "applicant.stageApplied": "受付完了",
+  "applicant.stageInterview": "面談",
+  "applicant.stageContracted": "契約完了"
 }

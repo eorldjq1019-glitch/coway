@@ -876,5 +876,17 @@
   "dispute.title": "추천인 귀속 분쟁 관리",
   "dispute.subtitle": "동일 고객 다중 추천인 유입 시 우선순위 규칙 및 수동 판정",
   "dispute.activeCount": "건 대기",
-  "dispute.noDisputes": "현재 미해결된 귀속 분쟁이 없습니다."
+  "dispute.noDisputes": "현재 미해결된 귀속 분쟁이 없습니다.",
+  "partnerCampaign.generatorTitle": "추천 링크 및 UTM 생성기",
+  "partnerCampaign.generatorSubtitle": "채널·캠페인별 유입 추적 및 QR 코드 자동 생성",
+  "partnerCampaign.linkCopied": "추천인 및 UTM이 포함된 전용 링크가 복사되었습니다.",
+  "leaderboard.title": "우수 파트너 실적 랭킹",
+  "leaderboard.subtitle": "당월 기준 리드 유입 및 계약 체결 상위 파트너",
+  "leaderboard.inactiveTitle": "무활동 파트너 관제",
+  "leaderboard.inactiveSubtitle": "최근 30일간 활동 기록이 없는 파트너 목록",
+  "applicant.pipelineTitle": "파트너 지원 상태 파이프라인",
+  "applicant.pipelineSubtitle": "서류 접수부터 면접, 위탁 계약 체결까지 단계별 관리",
+  "applicant.stageApplied": "접수 완료",
+  "applicant.stageInterview": "면접/상담",
+  "applicant.stageContracted": "계약 완료"
 }

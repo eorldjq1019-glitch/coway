@@ -93,10 +93,7 @@ export async function getPartnerAnalytics(since: Date) {
     consultations: consultationsSnap.size,
     referralLeads,
     funnelStats: {
-      visitors,
-      applied,
-      approved,
-      active,
+      visitors, applied, approved, active,
       conversionRates: {
         appliedFromVisitors: visitors > 0 ? Math.round((applied / visitors) * 1000) / 10 : 0,
         approvedFromApplied: applied > 0 ? Math.round((approved / applied) * 1000) / 10 : 0,
@@ -122,9 +119,7 @@ export async function getPartnerAdvancedAnalytics() {
     const channel = (data.preferredContactMethod as string | undefined) ?? "전화";
     statusMap.set(status, (statusMap.get(status) ?? 0) + 1);
     channelMap.set(channel, (channelMap.get(channel) ?? 0) + 1);
-    consultationList.push({
-      status, utmCampaign: data.utmCampaign, referralCode: data.referralCode,
-    });
+    consultationList.push({ status, utmCampaign: data.utmCampaign, referralCode: data.referralCode });
   });
 
   const campaignStats = campaignsSnap.docs.map((doc) => {
@@ -184,4 +179,16 @@ export async function createPartnerAppNotification(input: { targetRole: "agent" 
 
 export async function markPartnerAppNotificationRead(id: string | number): Promise<void> {
   await firestore.collection("appNotifications").doc(String(id)).update({ isRead: true });
+}
+
+export async function getInactivePartners(days = 30) {
+  const threshold = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  try {
+    const snap = await firestore.collection("referralCodes").where("enabled", "==", true).get();
+    return snap.docs
+      .map(d => ({ id: d.id, ...d.data(), inactiveDays: days }))
+      .filter((p: any) => !p.lastActiveAt || (p.lastActiveAt.toDate && p.lastActiveAt.toDate() < threshold));
+  } catch {
+    return [];
+  }
 }
