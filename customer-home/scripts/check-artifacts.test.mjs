@@ -158,3 +158,90 @@ test("check-artifacts: wired 객체 { symbol, trigger } 트리거 부재 시 FAI
 
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
+
+test("check-artifacts: absent 위반 시 FAIL", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+  const file1 = "customer-home/server/forbidden.ts";
+  fs.writeFileSync(path.join(tempDir, file1), "console.log('forbidden');");
+
+  const spec = {
+    T_ABSENT_FAIL: {
+      absent: [file1],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_ABSENT_FAIL", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 1);
+  assert.ok(result.errors.some((e) => e.includes("[ABSENT] Must not exist: " + file1)));
+
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+test("check-artifacts: maxLines 초과 시 FAIL", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+  const file1 = "customer-home/server/long.ts";
+  fs.writeFileSync(path.join(tempDir, file1), "line1\nline2\nline3\nline4\nline5\n");
+
+  const spec = {
+    T_MAXLINES_FAIL: {
+      maxLines: [[file1, 3]],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_MAXLINES_FAIL", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 1);
+  assert.ok(result.errors.some((e) => e.includes("[MAXLINES] " + file1 + " has 5 lines > 3")));
+
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+test("check-artifacts: minCount 미달 시 FAIL", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+  const subDir = path.join(tempDir, "customer-home/server/folder");
+  fs.mkdirSync(subDir, { recursive: true });
+  fs.writeFileSync(path.join(subDir, "f1.ts"), "export const a = 1;");
+
+  const spec = {
+    T_MINCOUNT_FAIL: {
+      minCount: [["customer-home/server/folder", 3]],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_MINCOUNT_FAIL", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 1);
+  assert.ok(result.errors.some((e) => e.includes("[MINCOUNT] customer-home/server/folder has 1 files < 3")));
+
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+test("check-artifacts: absent, maxLines, minCount 조건 모두 만족 시 PASS", () => {
+  const { tempDir, batchesDir } = setupTempFixture();
+  const file1 = "customer-home/server/ok.ts";
+  fs.writeFileSync(path.join(tempDir, file1), "line1\nline2\n");
+  const subDir = path.join(tempDir, "customer-home/server/folder");
+  fs.mkdirSync(subDir, { recursive: true });
+  fs.writeFileSync(path.join(subDir, "f1.ts"), "export const a = 1;");
+
+  const spec = {
+    T_EXT_ALL_PASS: {
+      absent: ["customer-home/server/ghost.ts"],
+      maxLines: [[file1, 5]],
+      minCount: [["customer-home/server/folder", 1]],
+    },
+  };
+  const artifactsPath = path.join(batchesDir, "ARTIFACTS.json");
+  fs.writeFileSync(artifactsPath, JSON.stringify(spec, null, 2));
+
+  const result = runCheck("T_EXT_ALL_PASS", { repoRoot: tempDir, artifactsPath });
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.errors.length, 0);
+
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
