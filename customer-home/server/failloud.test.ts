@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { storagePut } from "./storage.js";
 import { assertRateLimit, resetRateLimitForTests } from "./rateLimit.js";
+import { captureServerError } from "./_core/monitoring.js";
+
+vi.mock("./_core/monitoring.js", () => ({
+  captureServerError: vi.fn(),
+}));
 
 describe("fail-loud configuration tests", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
+    vi.clearAllMocks();
     resetRateLimitForTests();
   });
 
@@ -13,6 +19,7 @@ describe("fail-loud configuration tests", () => {
     vi.unstubAllEnvs();
     process.env = { ...originalEnv };
     resetRateLimitForTests();
+    vi.clearAllMocks();
   });
 
   describe("production mode", () => {
@@ -27,14 +34,22 @@ describe("fail-loud configuration tests", () => {
       );
     });
 
-    it("rejects assertRateLimit when Upstash Redis is missing", async () => {
+    it("allows assertRateLimit with in-memory fallback and captures error once when Upstash Redis is missing", async () => {
       vi.stubEnv("NODE_ENV", "production");
       delete process.env.UPSTASH_REDIS_REST_URL;
       delete process.env.UPSTASH_REDIS_REST_TOKEN;
 
-      await expect(assertRateLimit("prod-rate-key")).rejects.toThrow(
-        "RATE_LIMIT_NOT_CONFIGURED"
+      await expect(assertRateLimit("prod-rate-key")).resolves.toBeUndefined();
+      expect(captureServerError).toHaveBeenCalledTimes(1);
+      expect(captureServerError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining("RATE_LIMIT_DEGRADED"),
+        })
       );
+
+      // Verify second call does not re-trigger captureServerError
+      await expect(assertRateLimit("prod-rate-key-2")).resolves.toBeUndefined();
+      expect(captureServerError).toHaveBeenCalledTimes(1);
     });
   });
 

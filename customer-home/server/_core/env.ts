@@ -20,10 +20,50 @@ export const ENV = {
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
 };
 
-export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): void {
+export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
+  const warnings: string[] = [];
+
+  const r2Keys = [
+    "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "R2_PUBLIC_URL",
+  ] as const;
+  for (const key of r2Keys) {
+    if (!env[key]) {
+      warnings.push(`${key} is not configured (R2 storage optional).`);
+    }
+  }
+
+  const upstashKeys = [
+    "UPSTASH_REDIS_REST_URL",
+    "UPSTASH_REDIS_REST_TOKEN",
+  ] as const;
+  for (const key of upstashKeys) {
+    if (!env[key]) {
+      warnings.push(`${key} is not configured (UPSTASH rate limiting optional).`);
+    }
+  }
+
+  if (!env.OAUTH_SERVER_URL) {
+    warnings.push("OAUTH_SERVER_URL is not configured (legacy OAuth optional).");
+  }
+
+  return warnings;
+}
+
+export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warnings: string[] } {
   const isProduction = env.NODE_ENV === "production";
+  const warnings = isProduction ? getEnvWarnings(env) : [];
 
   if (isProduction) {
+    if (warnings.length > 0) {
+      console.warn(
+        "[ENV WARN] Optional environment variables missing:\n" +
+          warnings.map((w) => `- ${w}`).join("\n")
+      );
+    }
+
     const errors: string[] = [];
 
     const jwtSecret = env.JWT_SECRET ?? "";
@@ -52,32 +92,6 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): void {
       }
     }
 
-    const r2Keys = [
-      "R2_ACCOUNT_ID",
-      "R2_ACCESS_KEY_ID",
-      "R2_SECRET_ACCESS_KEY",
-      "R2_PUBLIC_URL",
-    ] as const;
-    for (const key of r2Keys) {
-      if (!env[key]) {
-        errors.push(`${key} is required for R2 storage in production.`);
-      }
-    }
-
-    const upstashKeys = [
-      "UPSTASH_REDIS_REST_URL",
-      "UPSTASH_REDIS_REST_TOKEN",
-    ] as const;
-    for (const key of upstashKeys) {
-      if (!env[key]) {
-        errors.push(`${key} is required for UPSTASH distributed rate limiting in production.`);
-      }
-    }
-
-    if (!env.OAUTH_SERVER_URL) {
-      errors.push("OAUTH_SERVER_URL is required for OAuth authentication in production.");
-    }
-
     if (errors.length > 0) {
       throw new Error(
         "[CONFIG] Production environment validation failed:\n" +
@@ -89,4 +103,6 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): void {
       console.warn("[SECURITY WARN] JWT_SECRET is not set. Using dev fallback secret.");
     }
   }
+
+  return { warnings };
 }

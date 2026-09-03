@@ -1,13 +1,15 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
-import { TRPCError } from "@trpc/server";
+import { captureServerError } from "./_core/monitoring.js";
 
 /**
  * Token bucket rate limiter with Upstash Redis support and automatic in-memory fallback.
  * If UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, shared Redis rate limiting is used.
- * In development, falls back to the in-memory Map implementation.
- * In production, fails closed with TRPCError if Redis is not configured.
+ * In development or when Redis is not configured in production, falls back to in-memory Map implementation.
+ * In production without Redis, reports RATE_LIMIT_DEGRADED once per instance and warns.
  */
+
+let hasReportedDegraded = false;
 
 function isProd(): boolean {
   return process.env.NODE_ENV === "production";
@@ -102,11 +104,12 @@ export async function assertRateLimit(
 
   const redis = getRedisClient();
   if (!redis) {
-    if (isProd()) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "RATE_LIMIT_NOT_CONFIGURED",
-      });
+    if (isProd() && !hasReportedDegraded) {
+      hasReportedDegraded = true;
+      captureServerError(new Error("RATE_LIMIT_DEGRADED: UPSTASH not configured"));
+      console.warn(
+        "[rateLimit] RATE_LIMIT_DEGRADED: UPSTASH not configured, falling back to in-memory rate limiting"
+      );
     }
   } else {
     const limiter = getRedisLimiter(redis, maxRequests, windowMs);
@@ -136,4 +139,5 @@ export function resetRateLimitForTests() {
   cachedRedisClient = null;
   cachedUrl = null;
   cachedToken = null;
+  hasReportedDegraded = false;
 }

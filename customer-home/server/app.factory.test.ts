@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterAll } from "vitest";
 import type { Server } from "http";
 import type { AddressInfo } from "net";
 import { createApp } from "./_core/app.js";
+import { getEnvWarnings } from "./_core/env.js";
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -71,8 +72,12 @@ describe("App Factory & Unified Configuration Guard", () => {
     const { app, configError } = createApp({ env: invalidProdEnv });
     expect(typeof configError).toBe("string");
     expect(configError).toContain("JWT_SECRET");
-    expect(configError).toContain("R2");
-    expect(configError).toContain("UPSTASH");
+    expect(configError).not.toContain("R2");
+    expect(configError).not.toContain("UPSTASH");
+
+    const warnings = getEnvWarnings(invalidProdEnv);
+    expect(warnings.some((w) => w.includes("R2"))).toBe(true);
+    expect(warnings.some((w) => w.includes("UPSTASH"))).toBe(true);
 
     server = app.listen(0);
     const addr = server.address() as AddressInfo;
