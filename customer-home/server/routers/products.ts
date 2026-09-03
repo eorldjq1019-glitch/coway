@@ -5,6 +5,7 @@ import {
   deleteProductCatalogItem,
   getPublishedProducts,
   listAllAdminProducts,
+  reorderProducts,
   upsertProductCatalogItem,
   CatalogUnavailableError,
 } from "../db.js";
@@ -43,6 +44,7 @@ export const productsRouter = router({
     .input(
       z.object({
         id: z.string().min(1).max(96),
+        expectedVersion: z.number().int().optional(),
         sceneId: z.string().min(1).max(64),
         name: z.string().min(1).max(160),
         category: z.string().min(1).max(96),
@@ -73,33 +75,63 @@ export const productsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const { rentalPlans, positions, specs, tags, visible, ...baseProduct } = input;
-      await upsertProductCatalogItem(
-        {
-          ...baseProduct,
-          manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
-          powerConsumption: baseProduct.powerConsumption ?? null,
-          powerValue: baseProduct.powerValue ?? null,
-          powerUnit: baseProduct.powerUnit ?? null,
-          installationConditions: baseProduct.installationConditions ?? null,
-          badge: baseProduct.badge ?? null,
-          description: baseProduct.description ?? null,
-          placementLabel: baseProduct.placementLabel ?? null,
-          specsJson: specs,
-          tagsJson: tags || [],
-          visible: visible ? 1 : 0,
-        },
-        rentalPlans,
-        positions
-      );
+      try {
+        const { rentalPlans, positions, specs, tags, visible, expectedVersion, ...baseProduct } = input;
+        const res = await upsertProductCatalogItem(
+          {
+            ...baseProduct,
+            expectedVersion,
+            manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
+            powerConsumption: baseProduct.powerConsumption ?? null,
+            powerValue: baseProduct.powerValue ?? null,
+            powerUnit: baseProduct.powerUnit ?? null,
+            installationConditions: baseProduct.installationConditions ?? null,
+            badge: baseProduct.badge ?? null,
+            description: baseProduct.description ?? null,
+            placementLabel: baseProduct.placementLabel ?? null,
+            specsJson: specs,
+            tagsJson: tags || [],
+            visible: visible ? 1 : 0,
+          },
+          rentalPlans,
+          positions
+        );
+        const actorId = ctx.user?.openId ?? "firebase-admin";
+        await createAuditLog({
+          actorId,
+          actorEmail: ctx.user?.email ?? null,
+          action: "product.upsert",
+          entityType: "product",
+          entityId: input.id,
+          afterJson: { ...input, version: res.version },
+        });
+        return { success: true, version: res.version };
+      } catch (err: any) {
+        if (err?.message === "CONFLICT_VERSION_MISMATCH") {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "다른 관리자가 먼저 제품 정보를 수정했습니다. 새로고침 후 다시 시도해주세요.",
+          });
+        }
+        throw err;
+      }
+    }),
+  reorder: firebaseAdminProcedure
+    .input(
+      z.object({
+        items: z.array(z.object({ id: z.string().min(1), sortOrder: z.number().int() })).min(1),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await reorderProducts(input.items);
       const actorId = ctx.user?.openId ?? "firebase-admin";
       await createAuditLog({
         actorId,
         actorEmail: ctx.user?.email ?? null,
-        action: "product.upsert",
+        action: "product.reorder",
         entityType: "product",
-        entityId: input.id,
-        afterJson: input,
+        entityId: "catalog",
+        afterJson: { count: input.items.length },
       });
       return { success: true };
     }),
