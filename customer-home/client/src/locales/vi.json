@@ -966,5 +966,19 @@
   "tour.empty": "Không có sản phẩm nào ở đây.",
   "resume.title": "Xem gần đây",
   "resume.restore": "Xem tiếp",
-  "resume.reset": "Bắt đầu lại"
+  "resume.reset": "Bắt đầu lại",
+  "placer.title": "Đặt thử vào ảnh nhà tôi",
+  "placer.button": "Thử đặt vào nhà tôi",
+  "placer.disclaimer": "Ảnh này không được gửi hoặc lưu trữ trên máy chủ và sẽ bị xóa ngay khi đóng màn hình.",
+  "placer.referenceOnly": "Chỉ tham khảo (Chưa xác nhận tỷ lệ)",
+  "placer.actualRatio": "Tỷ lệ thực tế",
+  "placer.uploadPrompt": "Chụp hoặc chọn ảnh phòng hoặc nhà bếp của bạn",
+  "placer.undo": "Hoàn tác",
+  "placer.save": "Lưu ảnh hoàn thành (PNG)",
+  "sizeCompare.title": "So sánh kích thước thực tế (Tỷ lệ 1:1)",
+  "sizeCompare.button": "So sánh kích thước thực",
+  "sizeCompare.dimensions": "Kích thước thực của sản phẩm",
+  "sizeCompare.water2l": "Chai nước 2L",
+  "sizeCompare.a4": "Giấy A4",
+  "sizeCompare.human": "Hình người lớn"
 }

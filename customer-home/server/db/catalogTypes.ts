@@ -201,4 +201,5 @@ export type DbCatalogProduct = {
     mobile: { left: number; top: number };
   };
   i18n?: ProductI18nMap;
+  dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
 };

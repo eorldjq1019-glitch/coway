@@ -34,6 +34,7 @@ export function AdminProductList({
   const [sceneFilter, setSceneFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "visible" | "hidden">("all");
+  const [missingDimensionsOnly, setMissingDimensionsOnly] = useState(false);
 
   const categories = useMemo(() => Array.from(new Set(products.map((p) => p.category).filter(Boolean))), [products]);
   const sceneMap = useMemo(() => new Map<string, string>(SCENE_OPTIONS.map((s) => [s.id, s.label.split(" ")[0]])), []);
@@ -62,9 +63,16 @@ export function AdminProductList({
         (visibilityFilter === "visible" && p.visible) ||
         (visibilityFilter === "hidden" && !p.visible);
 
-      return matchSearch && matchScene && matchCat && matchVis;
+      const hasDims = Boolean(
+        (p as any).dimensions?.widthMm &&
+        (p as any).dimensions?.heightMm &&
+        (p as any).dimensions?.depthMm
+      );
+      const matchDims = !missingDimensionsOnly || !hasDims;
+
+      return matchSearch && matchScene && matchCat && matchVis && matchDims;
     });
-  }, [products, search, sceneFilter, categoryFilter, visibilityFilter]);
+  }, [products, search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
 
   return (
     <section className="admin-product-list-card">
@@ -103,6 +111,10 @@ export function AdminProductList({
             <option value="all">전체 장면</option>
             {SCENE_OPTIONS.map((sc) => <option key={sc.id} value={sc.id}>{sc.label}</option>)}
           </select>
+          <label style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "#9ca3af", cursor: "pointer" }}>
+            <input type="checkbox" checked={missingDimensionsOnly} onChange={(e) => setMissingDimensionsOnly(e.target.checked)} />
+            <span>치수 없는 제품만</span>
+          </label>
           <Button onClick={onAddNew} size="sm" className="add-product-btn"><Plus size={15} /> 제품 등록</Button>
         </div>
       </div>
@@ -123,6 +135,7 @@ export function AdminProductList({
             {filtered.map((product) => {
               const basePrice = product.monthlyFee || 0;
               const cardPrice = Math.max(0, basePrice - 13000);
+              const dims = (product as any).dimensions;
               return (
                 <tr key={product.id} className={selectedProductId === product.id ? "is-selected-row" : ""}>
                   <td className="product-img-col">
@@ -132,6 +145,15 @@ export function AdminProductList({
                     <div className="product-title-row">
                       <strong className="product-name">{product.name}</strong>
                       <span className="product-id-tag">{product.id}</span>
+                      {dims?.widthMm && dims?.heightMm && dims?.depthMm ? (
+                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(59,130,246,0.15)", color: "#60a5fa" }}>
+                          {dims.widthMm}×{dims.depthMm}×{dims.heightMm}
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(245,158,11,0.15)", color: "#fbbf24" }}>
+                          치수 없음
+                        </span>
+                      )}
                     </div>
                     <div className="product-sub-info"><span>{product.model}</span></div>
                   </td>

@@ -966,5 +966,19 @@
   "tour.empty": "ไม่มีสินค้าในพื้นที่นี้",
   "resume.title": "ดูล่าสุด",
   "resume.restore": "ดูต่อ",
-  "resume.reset": "เริ่มใหม่"
+  "resume.reset": "เริ่มใหม่",
+  "placer.title": "ลองวางในรูปห้องของฉัน",
+  "placer.button": "ลองวางในบ้านของฉัน",
+  "placer.disclaimer": "รูปภาพนี้จะไม่ถูกส่งหรือบันทึกไว้ในเซิร์ฟเวอร์ และจะถูกทำลายทันทีที่ปิดหน้าจอ",
+  "placer.referenceOnly": "สำหรับอ้างอิงเท่านั้น (ยังไม่ได้เทียบสัดส่วน)",
+  "placer.actualRatio": "สัดส่วนจริง",
+  "placer.uploadPrompt": "ถ่ายภาพหรือเลือกภาพห้องหรือห้องครัวของคุณ",
+  "placer.undo": "เลิกทำ",
+  "placer.save": "บันทึกภาพสำเร็จ (PNG)",
+  "sizeCompare.title": "เปรียบเทียบขนาดจริง (มาตราส่วน 1:1)",
+  "sizeCompare.button": "เปรียบเทียบขนาดจริง",
+  "sizeCompare.dimensions": "ขนาดจริงของผลิตภัณฑ์",
+  "sizeCompare.water2l": "ขวดน้ำ 2L",
+  "sizeCompare.a4": "กระดาษ A4",
+  "sizeCompare.human": "ภาพจำลองผู้ใหญ่"
 }

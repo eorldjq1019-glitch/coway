@@ -966,5 +966,19 @@
   "tour.empty": "No products placed here.",
   "resume.title": "Previously viewed",
   "resume.restore": "Resume Viewing",
-  "resume.reset": "Start Over"
+  "resume.reset": "Start Over",
+  "placer.title": "Place in My Room",
+  "placer.button": "Place in My Room",
+  "placer.disclaimer": "This photo is not sent to or stored on the server and is destroyed immediately when you close the screen.",
+  "placer.referenceOnly": "Reference Only (Unscaled)",
+  "placer.actualRatio": "Actual Scale",
+  "placer.uploadPrompt": "Take or select a photo of your room or kitchen",
+  "placer.undo": "Undo",
+  "placer.save": "Save Photo (PNG)",
+  "sizeCompare.title": "Actual Size Comparison (Scale 1:1)",
+  "sizeCompare.button": "Compare Actual Size",
+  "sizeCompare.dimensions": "Actual Product Dimensions",
+  "sizeCompare.water2l": "2L Water Bottle",
+  "sizeCompare.a4": "A4 Paper",
+  "sizeCompare.human": "Adult Silhouette"
 }

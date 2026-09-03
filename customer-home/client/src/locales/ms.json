@@ -966,5 +966,19 @@
   "tour.empty": "Tiada produk di sini.",
   "resume.title": "Dilihat sebelum ini",
   "resume.restore": "Sambung Lihat",
-  "resume.reset": "Mula Semula"
+  "resume.reset": "Mula Semula",
+  "placer.title": "Letakkan dalam Foto Bilik Saya",
+  "placer.button": "Cuba di Bilik Saya",
+  "placer.disclaimer": "Foto ini tidak dihantar atau disimpan di pelayan dan akan dipadamkan serta-merta apabila skrin ditutup.",
+  "placer.referenceOnly": "Rujukan Sahaja (Nisbah Tidak Disahkan)",
+  "placer.actualRatio": "Nisbah Sebenar",
+  "placer.uploadPrompt": "Ambil atau pilih foto bilik atau dapur anda",
+  "placer.undo": "Buat asal",
+  "placer.save": "Simpan Foto (PNG)",
+  "sizeCompare.title": "Perbandingan Saiz Sebenar (Skala 1:1)",
+  "sizeCompare.button": "Banding Saiz Sebenar",
+  "sizeCompare.dimensions": "Dimensi Sebenar Produk",
+  "sizeCompare.water2l": "Air Botol 2L",
+  "sizeCompare.a4": "Kertas A4",
+  "sizeCompare.human": "Siluet Dewasa"
 }

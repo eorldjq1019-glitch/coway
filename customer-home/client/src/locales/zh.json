@@ -966,5 +966,19 @@
   "tour.empty": "暂无布置产品。",
   "resume.title": "上次浏览",
   "resume.restore": "继续浏览",
-  "resume.reset": "重新开始"
+  "resume.reset": "重新开始",
+  "placer.title": "在家中照片试摆",
+  "placer.button": "试摆到我家",
+  "placer.disclaimer": "照片不会上传或保存至服务器，关闭页面后将立即销毁。",
+  "placer.referenceOnly": "仅供参考（未校准比例）",
+  "placer.actualRatio": "真实比例",
+  "placer.uploadPrompt": "拍摄或选择您的房间或厨房照片",
+  "placer.undo": "撤销",
+  "placer.save": "保存合成照片 (PNG)",
+  "sizeCompare.title": "真实尺寸对比 (比例 1:1)",
+  "sizeCompare.button": "对比真实尺寸",
+  "sizeCompare.dimensions": "产品真实尺寸",
+  "sizeCompare.water2l": "2L 瓶装水",
+  "sizeCompare.a4": "A4 纸",
+  "sizeCompare.human": "成人轮廓"
 }

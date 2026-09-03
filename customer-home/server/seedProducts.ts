@@ -16,6 +16,7 @@ export const INITIAL_PRODUCTS = [
     description: "4면 입체 흡입으로 넓은 거실 공간의 공기를 빈틈없이 케어합니다.",
     monthlyFee: 18900,
     rentalPlans: { "3년": 22900, "5년": 18900, "7년": 16900, "9년": 14900 },
+    dimensions: { widthMm: 320, depthMm: 320, heightMm: 805 },
     placementLabel: "거실 중앙",
     size: "clamp(130px, 17vw, 260px)",
     tags: ["공기청정기", "노블", "거실"],
@@ -54,6 +55,7 @@ export const INITIAL_PRODUCTS = [
     description: "슬림한 디자인과 100℃ 초고온수로 주방 공간을 혁신합니다.",
     monthlyFee: 24900,
     rentalPlans: { "3년": 29900, "5년": 24900, "7년": 21900, "9년": 18900 },
+    dimensions: { widthMm: 180, depthMm: 340, heightMm: 385 },
     variants: [
       { id: "white", colorName: "화이트", isDefault: true, productImage: "/manus-storage/water-purifier_5bcf60f9.png", status: "active" as const },
       { id: "silver", colorName: "실버", isDefault: false, productImage: "/manus-storage/water-purifier_5bcf60f9.png", status: "active" as const },

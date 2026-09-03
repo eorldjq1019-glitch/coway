@@ -966,5 +966,19 @@
   "tour.empty": "Tidak ada produk di sini.",
   "resume.title": "Terakhir dilihat",
   "resume.restore": "Lanjutkan",
-  "resume.reset": "Mulai Baru"
+  "resume.reset": "Mulai Baru",
+  "placer.title": "Tempatkan di Foto Kamar Saya",
+  "placer.button": "Coba di Rumah Saya",
+  "placer.disclaimer": "Foto ini tidak dikirim atau disimpan di server dan langsung dihapus saat layar ditutup.",
+  "placer.referenceOnly": "Hanya Referensi (Rasio Belum Dikonfirmasi)",
+  "placer.actualRatio": "Skala Sebenarnya",
+  "placer.uploadPrompt": "Ambil atau pilih foto ruangan atau dapur Anda",
+  "placer.undo": "Urungkan",
+  "placer.save": "Simpan Foto (PNG)",
+  "sizeCompare.title": "Perbandingan Ukuran Sebenarnya (Skala 1:1)",
+  "sizeCompare.button": "Bandingkan Ukuran Sebenarnya",
+  "sizeCompare.dimensions": "Dimensi Sebenarnya Produk",
+  "sizeCompare.water2l": "Air Botol 2L",
+  "sizeCompare.a4": "Kertas A4",
+  "sizeCompare.human": "Siluet Dewasa"
 }

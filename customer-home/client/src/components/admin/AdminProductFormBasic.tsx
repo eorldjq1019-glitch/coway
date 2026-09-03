@@ -106,6 +106,52 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
             <span>고객 쇼룸에 즉시 공개</span>
           </label>
         </div>
+
+        {/* 제품 치수 입력 3칸 */}
+        <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", background: "rgba(0,0,0,0.2)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "#93c5fd" }}>제품 크기 (mm)</span>
+            <span style={{ fontSize: "11px", color: "#9ca3af" }}>치수를 넣으면 고객이 실제 크기로 볼 수 있습니다</span>
+          </div>
+          <div className="form-row-3">
+            <label>
+              <span>가로 (widthMm)</span>
+              <Input
+                type="number"
+                value={(formData as any).dimensions?.widthMm ?? ""}
+                onChange={(e) => {
+                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
+                  update("dimensions" as any, { ...(formData as any).dimensions, widthMm: val });
+                }}
+                placeholder="예: 180"
+              />
+            </label>
+            <label>
+              <span>깊이 (depthMm)</span>
+              <Input
+                type="number"
+                value={(formData as any).dimensions?.depthMm ?? ""}
+                onChange={(e) => {
+                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
+                  update("dimensions" as any, { ...(formData as any).dimensions, depthMm: val });
+                }}
+                placeholder="예: 340"
+              />
+            </label>
+            <label>
+              <span>높이 (heightMm)</span>
+              <Input
+                type="number"
+                value={(formData as any).dimensions?.heightMm ?? ""}
+                onChange={(e) => {
+                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
+                  update("dimensions" as any, { ...(formData as any).dimensions, heightMm: val });
+                }}
+                placeholder="예: 385"
+              />
+            </label>
+          </div>
+        </div>
       </section>
 
       <section className="form-section">

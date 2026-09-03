@@ -966,5 +966,19 @@
   "tour.empty": "配置された製品はありません。",
   "resume.title": "前回閲覧した",
   "resume.restore": "続けて見る",
-  "resume.reset": "最初から始める"
+  "resume.reset": "最初から始める",
+  "placer.title": "自宅写真に配置してみる",
+  "placer.button": "自宅に配置してみる",
+  "placer.disclaimer": "写真はサーバーに送信・保存されず、画面を閉じると直ちに破棄されます。",
+  "placer.referenceOnly": "参考用（比率未確認）",
+  "placer.actualRatio": "実寸比率",
+  "placer.uploadPrompt": "お部屋やキッチンの写真を撮影または選択してください",
+  "placer.undo": "元に戻す",
+  "placer.save": "完成写真を保存 (PNG)",
+  "sizeCompare.title": "実際のサイズ比較（縮尺 1:1）",
+  "sizeCompare.button": "実際のサイズを比較",
+  "sizeCompare.dimensions": "製品の実際の寸法",
+  "sizeCompare.water2l": "2L ペットボトル",
+  "sizeCompare.a4": "A4 用紙",
+  "sizeCompare.human": "大人のシルエット"
 }

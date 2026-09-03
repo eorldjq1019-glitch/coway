@@ -6,6 +6,7 @@ import { checkOutdatedLeads } from "./quoteOutdated.js";
 export interface ImportPreviewRow {
   rowNum: number; productId: string; channel: Channel; term: TermMonths; careType: CareType;
   monthlyFee: number; autoDebitIncluded: boolean; version?: number; isNew: boolean; oldFee?: number; error?: string;
+  widthMm?: number; heightMm?: number; depthMm?: number;
 }
 
 export interface ImportResult {
@@ -17,7 +18,7 @@ export interface ImportResult {
 export async function exportPriceTablesCsv(): Promise<string> {
   const snap = await firestore.collection("products").get();
   const rows: string[] = [
-    "\uFEFFproductId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version"
+    "\uFEFFproductId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version,widthMm,heightMm,depthMm"
   ];
 
   for (const doc of snap.docs) {
@@ -25,13 +26,14 @@ export async function exportPriceTablesCsv(): Promise<string> {
     const pt: PriceTable | undefined = data.priceTable;
     if (!pt || !pt.cells) continue;
     const pName = (data.name || doc.id).replace(/,/g, " ");
+    const dims = data.dimensions || {};
 
     for (const [key, cell] of Object.entries(pt.cells)) {
       const parts = key.split(":");
       if (parts.length < 3) continue;
       const [channel, term, careType] = parts;
       rows.push(
-        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1}`
+        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1},${dims.widthMm ?? ""},${dims.heightMm ?? ""},${dims.depthMm ?? ""}`
       );
     }
   }
@@ -65,7 +67,7 @@ export async function importPriceTablesCsv(
       invalidRows.push({ rowNum, reason: "열 개수 부족 (최소 6개 필요)" });
       continue;
     }
-    const [productId, , channel, termStr, careType, feeStr, autoDebitStr, versionStr] = parts;
+    const [productId, , channel, termStr, careType, feeStr, autoDebitStr, versionStr, widthStr, heightStr, depthStr] = parts;
 
     if (!productMap.has(productId)) {
       invalidRows.push({ rowNum, reason: `존재하지 않는 제품: ${productId}` });
@@ -96,6 +98,10 @@ export async function importPriceTablesCsv(
     const isNew = !oldCell;
     const oldFee = oldCell?.monthlyFee;
 
+    const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined;
+    const heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined;
+    const depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined;
+
     parsedRows.push({
       rowNum,
       productId,
@@ -107,6 +113,9 @@ export async function importPriceTablesCsv(
       version: versionStr ? parseInt(versionStr, 10) : undefined,
       isNew,
       oldFee,
+      widthMm,
+      heightMm,
+      depthMm,
     });
   }
 
@@ -128,14 +137,8 @@ export async function importPriceTablesCsv(
 
   if (dryRun || invalidRows.length > 0) {
     return {
-      success: invalidRows.length === 0,
-      dryRun: true,
-      totalRows: lines.length - 1,
-      validCount: parsedRows.length,
-      invalidRows,
-      newCellsCount,
-      changedCellsCount,
-      affectedProducts,
+      success: invalidRows.length === 0, dryRun: true, totalRows: lines.length - 1,
+      validCount: parsedRows.length, invalidRows, newCellsCount, changedCellsCount, affectedProducts,
     };
   }
 
@@ -153,32 +156,28 @@ export async function importPriceTablesCsv(
     const newCells = { ...oldPt.cells };
 
     for (const r of pRows) {
-      const cellKey = `${r.channel}:${r.term}:${r.careType}`;
-      newCells[cellKey] = { monthlyFee: r.monthlyFee } as any;
+      newCells[`${r.channel}:${r.term}:${r.careType}`] = { monthlyFee: r.monthlyFee } as any;
     }
 
-    const updatedPt: PriceTable = {
-      ...oldPt,
-      cells: newCells,
-    };
-
-    const newVer = await saveProductPriceHistory(prodId, updatedPt, actor);
+    const newVer = await saveProductPriceHistory(prodId, { ...oldPt, cells: newCells }, actor);
+    const rowWithDims = pRows.find((r) => r.widthMm || r.heightMm || r.depthMm);
+    const dimsUpdate = rowWithDims ? {
+      dimensions: {
+        ...(existing?.dimensions || {}),
+        ...(rowWithDims.widthMm ? { widthMm: rowWithDims.widthMm } : {}),
+        ...(rowWithDims.heightMm ? { heightMm: rowWithDims.heightMm } : {}),
+        ...(rowWithDims.depthMm ? { depthMm: rowWithDims.depthMm } : {}),
+      },
+    } : {};
     await firestore.collection("products").doc(prodId).set(
-      { priceTable: { ...updatedPt, version: newVer } },
+      { priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate },
       { merge: true }
     );
   }
 
   await checkOutdatedLeads();
-
   return {
-    success: true,
-    dryRun: false,
-    totalRows: lines.length - 1,
-    validCount: parsedRows.length,
-    invalidRows: [],
-    newCellsCount,
-    changedCellsCount,
-    affectedProducts,
+    success: true, dryRun: false, totalRows: lines.length - 1, validCount: parsedRows.length,
+    invalidRows: [], newCellsCount, changedCellsCount, affectedProducts,
   };
 }
