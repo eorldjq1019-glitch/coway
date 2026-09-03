@@ -1,3 +1,5 @@
+import type { PriceTable, Promotion, Variant, SceneImages } from "../../shared/pricing.js";
+
 export type MediaAssetType = "product" | "scene";
 
 export type InsertMediaAsset = {
@@ -105,6 +107,11 @@ export type InsertProduct = {
   tagsJson?: string[] | null;
   visible?: number | boolean;
   sortOrder?: number;
+  priceTable?: PriceTable;
+  promotions?: Promotion[];
+  variants?: Variant[];
+  sceneImages?: SceneImages;
+  dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -130,25 +137,17 @@ export type Product = {
   tagsJson?: string[];
   visible: number;
   sortOrder: number;
+  priceTable?: PriceTable;
+  promotions?: Promotion[];
+  variants?: Variant[];
+  sceneImages?: SceneImages;
+  dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt: Date;
   updatedAt: Date;
 };
 
-export type InsertProductRentalPlan = {
-  id?: string;
-  productId: string;
-  term: string;
-  monthlyFee: number;
-  createdAt?: Date;
-};
-
-export type ProductRentalPlan = {
-  id: string;
-  productId: string;
-  term: string;
-  monthlyFee: number;
-  createdAt: Date;
-};
+export type InsertProductRentalPlan = { id?: string; productId: string; term: string; monthlyFee: number; createdAt?: Date };
+export type ProductRentalPlan = { id: string; productId: string; term: string; monthlyFee: number; createdAt: Date };
 
 export type ViewportBreakpoint = "desktop" | "tablet" | "mobile";
 
@@ -172,16 +171,7 @@ export type ProductPosition = {
   createdAt: Date;
 };
 
-export type ProductI18nMap = Partial<
-  Record<
-    "en" | "ms" | "th" | "id" | "vi" | "zh" | "ja",
-    {
-      name?: string;
-      spec1?: string;
-      spec2?: string;
-    }
-  >
->;
+export type ProductI18nMap = Partial<Record<"en" | "ms" | "th" | "id" | "vi" | "zh" | "ja", { name?: string; spec1?: string; spec2?: string }>>;
 
 export type DbCatalogProduct = {
   id: string;

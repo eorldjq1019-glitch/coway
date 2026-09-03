@@ -1,0 +1,170 @@
+import { z } from "zod";
+
+export const TermMonthsSchema = z.union([
+  z.literal(36),
+  z.literal(60),
+  z.literal(72),
+  z.literal(84),
+  z.literal(108),
+]);
+export type TermMonths = z.infer<typeof TermMonthsSchema>;
+
+export const CareTypeSchema = z.enum(["visit", "self"]);
+export type CareType = z.infer<typeof CareTypeSchema>;
+
+export const ChannelSchema = z.enum(["general", "special"]);
+export type Channel = z.infer<typeof ChannelSchema>;
+
+export const CareTypeConfigSchema = z.object({
+  type: CareTypeSchema,
+  cycleMonths: z.number(),
+  label: z.string(),
+});
+export type CareTypeConfig = z.infer<typeof CareTypeConfigSchema>;
+
+export const PriceTableCellSchema = z.object({
+  monthlyFee: z.number(),
+});
+export type PriceTableCell = z.infer<typeof PriceTableCellSchema>;
+
+export const PriceTableSchema = z.object({
+  terms: z.array(TermMonthsSchema),
+  careTypes: z.array(CareTypeConfigSchema),
+  cells: z.record(z.string(), PriceTableCellSchema),
+  autoDebitIncluded: z.boolean().default(false),
+  version: z.number().default(1),
+  updatedAt: z.string().optional(),
+  updatedBy: z.string().optional(),
+});
+export type PriceTable = z.infer<typeof PriceTableSchema>;
+
+export const PromotionKindSchema = z.enum([
+  "halfPriceMonths",
+  "flatDiscountMonths",
+  "registrationWaived",
+  "installWaived",
+]);
+export type PromotionKind = z.infer<typeof PromotionKindSchema>;
+
+export const PromotionSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  kind: PromotionKindSchema,
+  months: z.number().optional(),
+  amount: z.number().optional(),
+  terms: z.array(TermMonthsSchema),
+  channels: z.array(ChannelSchema),
+  from: z.string(),
+  to: z.string(),
+});
+export type Promotion = z.infer<typeof PromotionSchema>;
+
+export const VariantStatusSchema = z.enum(["active", "soldout", "discontinued"]);
+export type VariantStatus = z.infer<typeof VariantStatusSchema>;
+
+export const VariantSchema = z.object({
+  id: z.string(),
+  colorName: z.string(),
+  aliases: z.array(z.string()).default([]),
+  productImage: z.string(),
+  status: VariantStatusSchema.default("active"),
+  isDefault: z.boolean().default(false),
+});
+export type Variant = z.infer<typeof VariantSchema>;
+
+export const SpecialCodeSchema = z.object({
+  code: z.string(),
+  label: z.string(),
+  channel: z.literal("special"),
+  validFrom: z.string(),
+  validTo: z.string(),
+  active: z.boolean().default(true),
+});
+export type SpecialCode = z.infer<typeof SpecialCodeSchema>;
+
+export const HousingIdSchema = z.enum(["studio", "tworoom", "apt84"]);
+export type HousingId = z.infer<typeof HousingIdSchema>;
+
+export type SceneImages = Record<string, Partial<Record<HousingId, string>>>;
+
+export interface CardTier {
+  minSpend: number;
+  discount: number;
+}
+
+export interface AffiliateCardRule {
+  issuer: string;
+  annualFee: number;
+  tiers: CardTier[];
+  appliesMonths?: number;
+  validUntil?: string;
+}
+
+export interface GlobalPricingRules {
+  version?: number;
+  autoDebitDiscount: number;
+  registrationFee: number;
+  registrationInstallments: number;
+  bundle: {
+    newRate: number;
+    rerentRate: number;
+    simultaneousRate: number;
+    simultaneousRerentRate: number;
+    simultaneousWaivesRegistration: boolean;
+  };
+  prepay: Record<number, number>;
+  business: Record<number, number>;
+  penalty: {
+    purifierGroupRate: number;
+    mattressGroupRate: number;
+  };
+  totalTermMap: Record<number, number>;
+  cards: AffiliateCardRule[];
+  manualDiscountMax?: number;
+}
+
+export const DEFAULT_PRICING_RULES: GlobalPricingRules = {
+  version: 1,
+  autoDebitDiscount: 1000,
+  registrationFee: 100000,
+  registrationInstallments: 10,
+  bundle: {
+    newRate: 5,
+    rerentRate: 3,
+    simultaneousRate: 10,
+    simultaneousRerentRate: 6,
+    simultaneousWaivesRegistration: true,
+  },
+  prepay: { 12: 6, 24: 8, 36: 10 },
+  business: { 36: 3, 60: 5, 72: 6, 84: 7 },
+  penalty: {
+    purifierGroupRate: 10,
+    mattressGroupRate: 20,
+  },
+  totalTermMap: { 36: 60, 60: 60, 72: 72, 84: 84, 108: 108 },
+  cards: [
+    { issuer: "신한", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
+    { issuer: "현대", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
+    { issuer: "삼성", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "KB국민", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "롯데", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "하나", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "우리", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "BC", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+    { issuer: "NH농협", annualFee: 15000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }] },
+  ],
+  manualDiscountMax: 15000,
+};
+
+export interface QuoteSnapshot {
+  monthlyFee: number;
+  monthlyAfterCard: number;
+  bundleRule: "none" | "bundle" | "simultaneous";
+  totalPayable: number;
+  ownershipTransferMonth: number;
+  channel: Channel;
+  specialCode?: string;
+  rulesVersion: number;
+  priceTableVersion: number;
+  validUntil: string;
+}

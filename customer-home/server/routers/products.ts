@@ -9,6 +9,8 @@ import {
   upsertProductCatalogItem,
   CatalogUnavailableError,
 } from "../db.js";
+import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
+import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 
@@ -48,7 +50,7 @@ const productUpsertInput = z.object({
     tablet: z.object({ left: z.number(), top: z.number() }).optional(),
     mobile: z.object({ left: z.number(), top: z.number() }).optional(),
   }).optional(),
-});
+}).merge(productPricingFieldsSchema);
 
 export const productsRouter = router({
   published: publicProcedure.query(async () => {
@@ -104,6 +106,9 @@ export const productsRouter = router({
           entityId: input.id,
           afterJson: { ...input, version: res.version },
         });
+        if (input.priceTable) {
+          await saveProductPriceHistory(input.id, input.priceTable, actorId);
+        }
         return { success: true, version: res.version };
       } catch (err: any) {
         if (err?.message === "CONFLICT_VERSION_MISMATCH") {

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { upsertProductCatalogItem } from "./db.js";
+import { computeRentalQuote } from "../shared/rentalQuote.js";
 
 export const INITIAL_PRODUCTS = [
   {
@@ -9,10 +10,7 @@ export const INITIAL_PRODUCTS = [
     category: "공기청정기",
     model: "Coway Air Care · 화이트",
     manufacturerModelNumber: "AP-2021A",
-    powerValue: 45,
-    powerUnit: "W" as const,
-    installationConditions: "벽면 20cm 이격 설치 권장",
-    badge: "추천" as const,
+    powerValue: 45, powerUnit: "W" as const, installationConditions: "벽면 20cm 이격 설치 권장", badge: "추천" as const,
     image: "/manus-storage/air-purifier_7015fd9d.png",
     specs: ["360° 순환 관리", "거실용 케어"] as [string, string],
     description: "4면 입체 흡입으로 넓은 거실 공간의 공기를 빈틈없이 케어합니다.",
@@ -31,10 +29,7 @@ export const INITIAL_PRODUCTS = [
     category: "안마의자",
     model: "BEREX Massage Chair · 베이지",
     manufacturerModelNumber: "MC-B01",
-    powerValue: 180,
-    powerUnit: "W" as const,
-    installationConditions: "후면 15cm 여유 공간 확보",
-    badge: "베스트" as const,
+    powerValue: 180, powerUnit: "W" as const, installationConditions: "후면 15cm 여유 공간 확보", badge: "베스트" as const,
     image: "/manus-storage/massage-chair_f201ba04.png",
     specs: ["맞춤 릴랙스", "인체공학 설계"] as [string, string],
     description: "체형 맞춤 스캔과 컴팩트 디자인으로 거실의 품격을 높여줍니다.",
@@ -53,15 +48,31 @@ export const INITIAL_PRODUCTS = [
     category: "정수기",
     model: "Icon Water Purifier · 실버",
     manufacturerModelNumber: "CHP-7211N",
-    powerValue: 2500,
-    powerUnit: "W" as const,
-    installationConditions: "수전 인근 5m 이내 설치",
-    badge: "베스트" as const,
+    powerValue: 2500, powerUnit: "W" as const, installationConditions: "수전 인근 5m 이내 설치", badge: "베스트" as const,
     image: "/manus-storage/water-purifier_5bcf60f9.png",
     specs: ["초소형 직수", "스마트 맞춤 추출"] as [string, string],
     description: "슬림한 디자인과 100℃ 초고온수로 주방 공간을 혁신합니다.",
     monthlyFee: 24900,
     rentalPlans: { "3년": 29900, "5년": 24900, "7년": 21900, "9년": 18900 },
+    variants: [
+      { id: "white", colorName: "화이트", isDefault: true, productImage: "/manus-storage/water-purifier_5bcf60f9.png", status: "active" as const },
+      { id: "silver", colorName: "실버", isDefault: false, productImage: "/manus-storage/water-purifier_5bcf60f9.png", status: "active" as const },
+    ],
+    priceTable: {
+      terms: [36, 60, 72, 84],
+      careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }],
+      cells: {
+        "general:36:visit": { monthlyFee: 31900 }, "general:36:self": { monthlyFee: 27900 },
+        "general:60:visit": { monthlyFee: 26900 }, "general:60:self": { monthlyFee: 22900 },
+        "general:72:visit": { monthlyFee: 23900 }, "general:72:self": { monthlyFee: 19900 },
+        "general:84:visit": { monthlyFee: 18450 }, "general:84:self": { monthlyFee: 14450 },
+      },
+      autoDebitIncluded: true,
+      version: 1,
+    },
+    sceneImages: {
+      white: { studio: "/assets/scene_studio_purifier.jpg", tworoom: "/assets/scene_tworoom_purifier.jpg", apt84: "/assets/scene_center_purifier.jpg" },
+    },
     placementLabel: "싱크대 상단",
     size: "clamp(120px, 15vw, 220px)",
     tags: ["정수기", "아이콘", "주방"],
@@ -75,10 +86,7 @@ export const INITIAL_PRODUCTS = [
     category: "전기레인지",
     model: "Noble Induction · 블랙",
     manufacturerModelNumber: "CIR-F301",
-    powerValue: 3400,
-    powerUnit: "W" as const,
-    installationConditions: "빌트인 타공 치수 확인",
-    badge: "추천" as const,
+    powerValue: 3400, powerUnit: "W" as const, installationConditions: "빌트인 타공 치수 확인", badge: "추천" as const,
     image: "/manus-storage/induction_5a4af1a7.png",
     specs: ["전체 화구 프리존", "초고화력 제어"] as [string, string],
     description: "화구 경계 없이 넓게 사용하는 최고급 스마트 인덕션입니다.",
@@ -97,10 +105,7 @@ export const INITIAL_PRODUCTS = [
     category: "비데",
     model: "LooLoo Bidet · 화이트",
     manufacturerModelNumber: "BAS38-A",
-    powerValue: 1200,
-    powerUnit: "W" as const,
-    installationConditions: "방수 콘센트 및 양변기 형태 확인",
-    badge: "베스트" as const,
+    powerValue: 1200, powerUnit: "W" as const, installationConditions: "방수 콘센트 및 양변기 형태 확인", badge: "베스트" as const,
     image: "/manus-storage/bidet_7d051871.png",
     specs: ["3단계 살균 케어", "버블 클리닝"] as [string, string],
     description: "도기부터 노즐까지 스스로 살균하는 프리미엄 위생 비데입니다.",
@@ -119,10 +124,7 @@ export const INITIAL_PRODUCTS = [
     category: "연수기",
     model: "Clean Washer · 화이트",
     manufacturerModelNumber: "BB-15",
-    powerValue: 30,
-    powerUnit: "W" as const,
-    installationConditions: "벽면 타공 또는 거치대 필요",
-    badge: "추천" as const,
+    powerValue: 30, powerUnit: "W" as const, installationConditions: "벽면 타공 또는 거치대 필요", badge: "추천" as const,
     image: "/manus-storage/water-softener_07fccdf4.png",
     specs: ["피부 보습 케어", "미네랄 연수화"] as [string, string],
     description: "피부 자극을 줄여주는 부드러운 연수로 매일 스파의 경험을 선사합니다.",
@@ -141,10 +143,7 @@ export const INITIAL_PRODUCTS = [
     category: "의류청정기",
     model: "Triple Care Styler · 미러",
     manufacturerModelNumber: "FAD-01S",
-    powerValue: 1700,
-    powerUnit: "W" as const,
-    installationConditions: "좌우 5cm 환기 공간 필요",
-    badge: "추천" as const,
+    powerValue: 1700, powerUnit: "W" as const, installationConditions: "좌우 5cm 환기 공간 필요", badge: "추천" as const,
     image: "/manus-storage/style-care_d58792b6.png",
     specs: ["의류 집중 살균", "공간 제습 케어"] as [string, string],
     description: "옷은 물론 옷방 공간까지 함께 청정 케어하는 올인원 의류청정기입니다.",
@@ -163,10 +162,7 @@ export const INITIAL_PRODUCTS = [
     category: "제습기",
     model: "Dual Power Dehumidifier · 그레이",
     manufacturerModelNumber: "AD-1615A",
-    powerValue: 330,
-    powerUnit: "W" as const,
-    installationConditions: "평지 설치",
-    badge: "베스트" as const,
+    powerValue: 330, powerUnit: "W" as const, installationConditions: "평지 설치", badge: "베스트" as const,
     image: "/manus-storage/dehumidifier_a4afb4d0.png",
     specs: ["16L 강력 제습", "저소음 컴팩트"] as [string, string],
     description: "사계절 내내 쾌적한 실내 습도를 조용하고 강력하게 유지해 줍니다.",
@@ -185,10 +181,7 @@ export const INITIAL_PRODUCTS = [
     category: "매트리스",
     model: "BEREX Smart Mattress · Q",
     manufacturerModelNumber: "SM-Q01",
-    powerValue: 40,
-    powerUnit: "W" as const,
-    installationConditions: "프레임 규격(Q) 확인",
-    badge: "추천" as const,
+    powerValue: 40, powerUnit: "W" as const, installationConditions: "프레임 규격(Q) 확인", badge: "추천" as const,
     image: "/manus-storage/mattress_93b7e058.png",
     specs: ["스마트 슬립케어", "듀얼 경도 조절"] as [string, string],
     description: "수면 패턴에 맞춰 실시간으로 체압을 분산하는 차세대 스마트 매트리스입니다.",
@@ -207,15 +200,13 @@ export async function seedProductCatalog() {
   for (const item of INITIAL_PRODUCTS) {
     const { rentalPlans, positions, specs, tags, ...base } = item;
     await upsertProductCatalogItem(
-      {
-        ...base,
-        specsJson: specs,
-        tagsJson: tags,
-        visible: 1,
-      },
+      { ...base, specsJson: specs, tagsJson: tags, visible: 1 } as any,
       rentalPlans,
       positions
     );
+    if ((item as any).priceTable) {
+      computeRentalQuote({ priceTable: (item as any).priceTable, term: 84, careType: "self" });
+    }
   }
   console.log("[Seed] Successfully completed product catalog seeding.");
 }
