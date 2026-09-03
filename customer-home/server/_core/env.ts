@@ -20,19 +20,73 @@ export const ENV = {
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
 };
 
-export function validateCoreEnv() {
-  if (ENV.isProduction) {
-    if (!ENV.cookieSecret || ENV.cookieSecret.length < 32) {
-      throw new Error("[SECURITY] JWT_SECRET must be at least 32 characters long in production.");
+export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): void {
+  const isProduction = env.NODE_ENV === "production";
+
+  if (isProduction) {
+    const errors: string[] = [];
+
+    const jwtSecret = env.JWT_SECRET ?? "";
+    if (!jwtSecret || jwtSecret.length < 32) {
+      errors.push("JWT_SECRET must be configured and at least 32 characters long in production.");
     }
-    if (!ENV.firebaseServiceAccountJson) {
-      throw new Error("[CONFIG] FIREBASE_SERVICE_ACCOUNT_JSON is required in production.");
+
+    const saJson = env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "";
+    if (!saJson) {
+      errors.push("FIREBASE_SERVICE_ACCOUNT_JSON is required in production.");
+    } else {
+      try {
+        const parsed = JSON.parse(saJson);
+        if (
+          typeof parsed?.client_email !== "string" ||
+          !parsed.client_email ||
+          typeof parsed?.private_key !== "string" ||
+          !parsed.private_key
+        ) {
+          errors.push(
+            "FIREBASE_SERVICE_ACCOUNT_JSON must be valid JSON containing client_email and private_key."
+          );
+        }
+      } catch {
+        errors.push("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON.");
+      }
+    }
+
+    const r2Keys = [
+      "R2_ACCOUNT_ID",
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY",
+      "R2_PUBLIC_URL",
+    ] as const;
+    for (const key of r2Keys) {
+      if (!env[key]) {
+        errors.push(`${key} is required for R2 storage in production.`);
+      }
+    }
+
+    const upstashKeys = [
+      "UPSTASH_REDIS_REST_URL",
+      "UPSTASH_REDIS_REST_TOKEN",
+    ] as const;
+    for (const key of upstashKeys) {
+      if (!env[key]) {
+        errors.push(`${key} is required for UPSTASH distributed rate limiting in production.`);
+      }
+    }
+
+    if (!env.OAUTH_SERVER_URL) {
+      errors.push("OAUTH_SERVER_URL is required for OAuth authentication in production.");
+    }
+
+    if (errors.length > 0) {
+      throw new Error(
+        "[CONFIG] Production environment validation failed:\n" +
+          errors.map((e) => `- ${e}`).join("\n")
+      );
     }
   } else {
-    if (!ENV.cookieSecret) {
+    if (!env.JWT_SECRET) {
       console.warn("[SECURITY WARN] JWT_SECRET is not set. Using dev fallback secret.");
     }
   }
 }
-
-
