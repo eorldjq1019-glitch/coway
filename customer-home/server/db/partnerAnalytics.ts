@@ -1,13 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { CONSULTATIONS } from "./collections.js";
 
-export type TrackingEventType =
-  | "page_view"
-  | "cta_click"
-  | "form_started"
-  | "form_submitted"
-  | "kakao_click"
-  | "referral_visit";
+export type TrackingEventType = "page_view" | "cta_click" | "form_started" | "form_submitted" | "kakao_click" | "referral_visit";
 
 export type AppNotification = {
   id: string;
@@ -36,9 +31,7 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data() ?? {};
   const convert = (val: unknown): unknown => {
     if (!val) return val;
-    if (val instanceof Timestamp || typeof (val as { toDate?: unknown }).toDate === "function") {
-      return (val as Timestamp).toDate();
-    }
+    if (val instanceof Timestamp || typeof (val as { toDate?: unknown }).toDate === "function") return (val as Timestamp).toDate();
     if (Array.isArray(val)) return val.map(convert);
     if (typeof val === "object") {
       const res: Record<string, unknown> = {};
@@ -54,7 +47,7 @@ export async function getPartnerAnalytics(since: Date) {
   const sinceTs = Timestamp.fromDate(since);
   const [eventsSnap, consultationsSnap] = await Promise.all([
     firestore.collection("trackingEvents").where("createdAt", ">=", sinceTs).get(),
-    firestore.collection("consultations").where("createdAt", ">=", sinceTs).get(),
+    firestore.collection(CONSULTATIONS).where("createdAt", ">=", sinceTs).get(),
   ]);
   const events = new Map<string, number>();
   for (const doc of eventsSnap.docs) {
@@ -84,7 +77,7 @@ export async function getPartnerAnalytics(since: Date) {
 
 export async function getPartnerAdvancedAnalytics() {
   const [consultationsSnap, campaignsSnap, trackingSnap] = await Promise.all([
-    firestore.collection("consultations").get(),
+    firestore.collection(CONSULTATIONS).get(),
     firestore.collection("campaigns").get(),
     firestore.collection("trackingEvents").get(),
   ]);

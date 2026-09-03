@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
   ConsultationRequest, ConsultationStatus, CustomerNotificationJob, InsertConsultationActivity, InsertConsultationQualityReview,
@@ -38,7 +39,7 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 
 export async function createConsultationRequest(input: InsertConsultationRequest): Promise<string> {
   const docId = input.idempotencyKey || crypto.randomUUID();
-  const docRef = firestore.collection("consultationRequests").doc(docId);
+  const docRef = consultationDoc(docId);
   await docRef.create(
     toFirestoreDoc({
       ...input,
@@ -51,23 +52,23 @@ export async function createConsultationRequest(input: InsertConsultationRequest
 }
 
 export async function getConsultationRequestById(id: string): Promise<ConsultationRequest | null> {
-  const doc = await firestore.collection("consultationRequests").doc(id).get();
+  const doc = await consultationDoc(id).get();
   return doc.exists ? fromFirestoreDoc<ConsultationRequest>(doc) : null;
 }
 export async function getConsultationRequestByPortalToken(portalToken: string): Promise<ConsultationRequest | null> {
-  const snap = await firestore.collection("consultationRequests").where("portalToken", "==", portalToken).limit(1).get();
+  const snap = await firestore.collection(CONSULTATIONS).where("portalToken", "==", portalToken).limit(1).get();
   if (snap.empty) return null;
   const request = fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
   if (request.portalExpiresAt && request.portalExpiresAt.getTime() <= Date.now()) return null;
   return request;
 }
 export async function touchConsultationPortal(id: string | number): Promise<void> {
-  await firestore.collection("consultationRequests").doc(String(id)).update({ portalLastAccessAt: Timestamp.fromDate(new Date()), updatedAt: Timestamp.fromDate(new Date()) });
+  await consultationDoc(String(id)).update({ portalLastAccessAt: Timestamp.fromDate(new Date()), updatedAt: Timestamp.fromDate(new Date()) });
 }
 const PRIORITY_WEIGHT: Record<ConsultationPriority, number> = { urgent: 3, high: 2, normal: 1, low: 0 };
 
 export async function listConsultationRequests(filters: { stage?: string; assigneeId?: string; overdueOnly?: boolean } = {}): Promise<ConsultationRequest[]> {
-  let query: FirebaseFirestore.Query = firestore.collection("consultationRequests");
+  let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
   if (filters.stage) query = query.where("leadStage", "==", filters.stage);
   if (filters.assigneeId) query = query.where("assigneeId", "==", filters.assigneeId);
   if (filters.overdueOnly) query = query.where("slaDueAt", "<=", Timestamp.fromDate(new Date()));
@@ -79,7 +80,7 @@ export async function listConsultationRequests(filters: { stage?: string; assign
     .sort((a, b) => PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority]);
 }
 export async function updateConsultationRequest(id: string | number, patch: Partial<InsertConsultationRequest>): Promise<void> {
-  await firestore.collection("consultationRequests").doc(String(id)).update(toFirestoreDoc({ ...patch, updatedAt: new Date() }));
+  await consultationDoc(String(id)).update(toFirestoreDoc({ ...patch, updatedAt: new Date() }));
 }
 export async function updateConsultationLeadStage(input: {
   id: string | number; status?: ConsultationStatus; leadStage: ConsultationLeadStage; actorId: string; note?: string;
@@ -88,7 +89,7 @@ export async function updateConsultationLeadStage(input: {
   const updateFields: Record<string, unknown> = { leadStage: input.leadStage, updatedAt: Timestamp.fromDate(new Date()) };
   if (input.status) updateFields.status = input.status;
   if (input.note) updateFields.operatorNote = input.note;
-  await firestore.collection("consultationRequests").doc(docId).update(updateFields);
+  await consultationDoc(docId).update(updateFields);
   await firestore.collection("consultationActivities").add(toFirestoreDoc({
     consultationId: docId, type: "stage_changed", channel: "internal", actorId: input.actorId,
     body: `상태가 [${input.leadStage}] 단계로 변경되었습니다.${input.note ? ` (메모: ${input.note})` : ""}`, createdAt: new Date(),

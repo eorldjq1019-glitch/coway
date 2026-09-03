@@ -116,6 +116,37 @@ export async function runStaticGuard(baseDir) {
     gates.push({ name: "다국어 사전 키 누락 래칫 검사 (check-i18n)", pass: false, error: err.message });
   }
 
+  // 8. 상담 컬렉션 리터럴 금지 검사
+  const illegalCollectionLiterals = [];
+  function checkCollectionLiterals(dir) {
+    if (!fs.existsSync(dir)) return;
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const ent of entries) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) {
+        checkCollectionLiterals(full);
+      } else if (ent.isFile() && ent.name.endsWith(".ts") && !ent.name.includes(".test.")) {
+        const rel = path.relative(baseDir, full).replace(/\\/g, "/");
+        if (rel.endsWith("collections.ts")) continue;
+        const content = fs.readFileSync(full, "utf8");
+        if (/collection\(\s*["']consultations["']\s*\)/.test(content)) {
+          illegalCollectionLiterals.push(rel);
+        }
+      }
+    }
+  }
+  checkCollectionLiterals(serverDir);
+
+  if (illegalCollectionLiterals.length === 0) {
+    gates.push({ name: "상담 컬렉션 리터럴 금지", pass: true });
+  } else {
+    gates.push({
+      name: "상담 컬렉션 리터럴 금지",
+      pass: false,
+      error: `collection("consultations") 리터럴 발견 (${illegalCollectionLiterals.length}개): ` + illegalCollectionLiterals.join(", "),
+    });
+  }
+
   return { name: "1계층: 정적 무결성 & 타입 & 테스트 가드", gates };
 }
 

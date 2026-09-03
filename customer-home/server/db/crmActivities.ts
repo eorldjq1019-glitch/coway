@@ -1,5 +1,5 @@
-﻿import { Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore.js";
+import { Timestamp } from "firebase-admin/firestore";
+import { activitiesOf } from "./collections.js";
 
 export type ActivityType = "call" | "visit" | "quote_sent" | "status_change" | "note";
 
@@ -38,28 +38,21 @@ export function maskPhoneNumber(phone?: string | null): string {
 
 export async function addCrmActivity(input: InsertCrmActivity): Promise<string> {
   const now = input.createdAt ?? new Date();
-  const docRef = await firestore
-    .collection("consultations")
-    .doc(input.consultationId)
-    .collection("activities")
-    .add({
-      consultationId: input.consultationId,
-      type: input.type,
-      actorId: input.actorId,
-      actorName: input.actorName ?? "상담원",
-      note: input.note,
-      metadata: input.metadata ?? null,
-      createdAt: Timestamp.fromDate(now),
-    });
+  const docRef = await activitiesOf(input.consultationId).add({
+    consultationId: input.consultationId,
+    type: input.type,
+    actorId: input.actorId,
+    actorName: input.actorName ?? "상담원",
+    note: input.note,
+    metadata: input.metadata ?? null,
+    createdAt: Timestamp.fromDate(now),
+  });
 
   return docRef.id;
 }
 
 export async function listCrmActivities(consultationId: string): Promise<CrmActivity[]> {
-  const snapshot = await firestore
-    .collection("consultations")
-    .doc(consultationId)
-    .collection("activities")
+  const snapshot = await activitiesOf(consultationId)
     .orderBy("createdAt", "desc")
     .limit(50)
     .get();

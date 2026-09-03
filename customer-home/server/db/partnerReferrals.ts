@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
 
 export type { ReferralCode };
@@ -32,7 +33,7 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
 }
 
 export async function approveConsultationAsPartner(consultationId: string): Promise<{ code: string }> {
-  const consultSnap = await firestore.collection("consultations").doc(consultationId).get();
+  const consultSnap = await consultationDoc(consultationId).get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
@@ -57,7 +58,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
     })
   );
 
-  await firestore.collection("consultations").doc(consultationId).update({
+  await consultationDoc(consultationId).update({
     partnerApprovalStatus: "approved",
     issuedReferralCode: code,
     updatedAt: Timestamp.fromDate(now),
@@ -76,12 +77,12 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
 }
 
 export async function rejectConsultationAsPartner(consultationId: string): Promise<void> {
-  const consultSnap = await firestore.collection("consultations").doc(consultationId).get();
+  const consultSnap = await consultationDoc(consultationId).get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
   const now = new Date();
-  await firestore.collection("consultations").doc(consultationId).update({
+  await consultationDoc(consultationId).update({
     partnerApprovalStatus: "rejected",
     updatedAt: Timestamp.fromDate(now),
   });

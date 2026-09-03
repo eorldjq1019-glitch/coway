@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./partnerTypes.js";
+import { CONSULTATIONS } from "./collections.js";
 
 export async function createLeadSurvey(consultationId: string | number): Promise<string> {
   const accessToken = randomUUID();
@@ -38,7 +39,7 @@ export async function submitLeadSurvey(accessToken: string, score: number, feedb
 }
 
 export async function getCustomerPortal(customerToken: string) {
-  const snap = await firestore.collection("consultations").where("customerToken", "==", customerToken).limit(1).get();
+  const snap = await firestore.collection(CONSULTATIONS).where("customerToken", "==", customerToken).limit(1).get();
   if (snap.empty) return null;
   const leadData = fromFirestoreDoc<{
     id: string;

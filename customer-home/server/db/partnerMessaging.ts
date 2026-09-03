@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { consultationDoc } from "./collections.js";
 import type { MessageChannel, MessageJobStatus } from "../partnerSchemas.js";
 import {
   type MessageJob,
@@ -80,7 +81,7 @@ export async function upsertMessageTemplate(input: {
 
 export async function queueLeadAutomations(consultationId: string | number): Promise<void> {
   const leadId = String(consultationId);
-  const leadDoc = await firestore.collection("consultations").doc(leadId).get();
+  const leadDoc = await consultationDoc(leadId).get();
   if (!leadDoc.exists) return;
   const lead = fromFirestoreDoc<{
     name: string;
@@ -131,7 +132,7 @@ export async function listMessageQueue(limit = 250) {
   const consultationIds = Array.from(new Set(jobs.map((j) => j.consultationId).filter(Boolean)));
   const leadNameMap = new Map<string, string>();
   if (consultationIds.length > 0) {
-    const refs = consultationIds.map((id) => firestore.collection("consultations").doc(id));
+    const refs = consultationIds.map((id) => consultationDoc(id));
     const leadDocs = await firestore.getAll(...refs);
     for (const doc of leadDocs) {
       if (doc.exists) {

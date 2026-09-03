@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore.js";
+import { consultationDoc } from "./collections.js";
 import { addCrmActivity } from "./crmActivities.js";
 import { createAuditLog } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
@@ -35,7 +35,7 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   const chosen = sorted[0];
 
   const now = new Date();
-  await firestore.collection("consultations").doc(consultationId).set(
+  await consultationDoc(consultationId).set(
     {
       assignedToUserId: chosen.openId,
       assigneeName: chosen.name || "상담원",

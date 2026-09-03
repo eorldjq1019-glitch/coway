@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firebaseAdminProcedure, firebaseAgentProcedure, router } from "../_core/trpc.js";
-import { firestore } from "../_core/firestore.js";
+import { consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 
 export const consultationLocksRouter = router({
   lockConsultation: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const docRef = firestore.collection("consultations").doc(input.consultationId);
+      const docRef = consultationDoc(input.consultationId);
       const snap = await docRef.get();
       if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
 
@@ -34,7 +34,7 @@ export const consultationLocksRouter = router({
   unlockConsultation: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const docRef = firestore.collection("consultations").doc(input.consultationId);
+      const docRef = consultationDoc(input.consultationId);
       const snap = await docRef.get();
       if (!snap.exists) return { success: true };
 
@@ -49,7 +49,7 @@ export const consultationLocksRouter = router({
   forceUnlockConsultation: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().default("관리자 강제 잠금 해제") }))
     .mutation(async ({ input, ctx }) => {
-      const docRef = firestore.collection("consultations").doc(input.consultationId);
+      const docRef = consultationDoc(input.consultationId);
       await docRef.update({ lockedBy: FieldValue.delete() });
 
       const actorId = ctx.user?.openId ?? "manager";

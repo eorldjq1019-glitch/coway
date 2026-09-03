@@ -1,15 +1,13 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus, type Consultation } from "./partnerTypes.js";
+import { CONSULTATIONS, consultationDoc } from "./collections.js";
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
 
 export async function listStaffUsers() {
-  const snap = await firestore
-    .collection("users")
-    .where("role", "in", ["agent", "manager", "super_admin"])
-    .get();
+  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "super_admin"]).get();
   const list = snap.docs.map((d) => {
     const data = d.data() ?? {};
     return {
@@ -24,7 +22,7 @@ export async function listStaffUsers() {
 }
 
 export async function listOperationsLeads(limit = 250) {
-  const snap = await firestore.collection("consultations").orderBy("createdAt", "desc").limit(limit).get();
+  const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
   const leads = snap.docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));
 
   const userIds = Array.from(
@@ -93,7 +91,7 @@ export async function listOperationsLeads(limit = 250) {
 
 export async function getOperationsLead(id: string | number) {
   const leadId = String(id);
-  const leadSnap = await firestore.collection("consultations").doc(leadId).get();
+  const leadSnap = await consultationDoc(leadId).get();
   if (!leadSnap.exists) return null;
   const lead = fromFirestoreDoc<Consultation>(leadSnap);
 
@@ -177,7 +175,7 @@ export async function updateOperationsLead(
 
   if (Object.keys(update).length > 0) {
     update.updatedAt = Timestamp.fromDate(new Date());
-    await firestore.collection("consultations").doc(leadId).update(update);
+    await consultationDoc(leadId).update(update);
   }
 
   await firestore.collection("consultationEvents").add({

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { runDuePublications } from "../_core/scheduledTick.js";
 import { developerProcedure, firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { consultationDoc, activitiesOf } from "../db/collections.js";
 import {
   addScheduledPublicationRun, createAuditLog, createBusinessAccount, createCatalogTag, createConsultationActivity,
   createConsultationQualityReview, createConsultationQuote, createContractHandoff, createCustomerNotificationJob,
@@ -42,21 +43,24 @@ export const adminOpsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const { firestore } = await import("../_core/firestore.js");
       const { Timestamp } = await import("firebase-admin/firestore");
       const now = new Date();
+      const slaDueAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+      const docId = `manual-${crypto.randomUUID()}`;
 
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
       const branchId = ctx.user?.branchId ?? "gangnam";
 
-      const consultationDoc = {
+      const consultationData = {
         name: input.name.trim(),
         customerName: input.name.trim(),
         phone: input.phone.trim(),
         status: "new",
         leadStage: "new",
         priority: "normal",
+        idempotencyKey: docId,
+        slaDueAt: Timestamp.fromDate(slaDueAt),
         inboundChannel: input.inboundChannel,
         branchId,
         assigneeId: input.assigneeId || actorId,
@@ -71,12 +75,12 @@ export const adminOpsRouter = router({
         updatedAt: Timestamp.fromDate(now),
       };
 
-      const docRef = await firestore.collection("consultations").add(consultationDoc);
+      await consultationDoc(docId).set(consultationData);
 
       // 첫 번째 CTI 통화 이력 자동 적재
       const initialMemo = input.initialNote?.trim() || "전화 인입 신규 고객 등록 완료";
-      await docRef.collection("activities").add({
-        consultationId: docRef.id,
+      await activitiesOf(docId).add({
+        consultationId: docId,
         type: "call",
         actorId,
         actorName,
@@ -89,11 +93,11 @@ export const adminOpsRouter = router({
         actorEmail: ctx.user?.email ?? null,
         action: "consultation.manual_create",
         entityType: "consultation",
-        entityId: docRef.id,
+        entityId: docId,
         afterJson: { name: input.name, phone: input.phone, channel: input.inboundChannel },
       });
 
-      return { success: true, id: docRef.id };
+      return { success: true, id: docId };
     }),
   consultationRequests: firebaseAgentProcedure.input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional() }).optional()).query(({ input }) => listConsultationRequests(input)),
   consultationActivities: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).query(({ input }) => listConsultationActivities(input.consultationId)),
@@ -101,8 +105,7 @@ export const adminOpsRouter = router({
   unmaskConsultationPhone: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().max(255).default("상담 및 안내 전화 발신") }))
     .mutation(async ({ input, ctx }) => {
-      const { firestore } = await import("../_core/firestore.js");
-      const snap = await firestore.collection("consultations").doc(input.consultationId).get();
+      const snap = await consultationDoc(input.consultationId).get();
       if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
       const phone = snap.data()?.phone || "연락처 없음";
       const actorId = ctx.user?.openId ?? "firebase-admin";
