@@ -13,6 +13,7 @@ import { RemoteInstallRequest } from "@/components/portal/RemoteInstallRequest";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PortalHqStatus } from "@/components/portal/PortalHqStatus";
 import { PortalIntakeForm } from "@/components/portal/PortalIntakeForm";
+import { SiteFooter } from "@/components/home/SiteFooter";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = { ko: "ko-KR", en: "en-US", ms: "ms-MY", th: "th-TH", id: "id-ID", vi: "vi-VN", zh: "zh-CN", ja: "ja-JP" };
@@ -177,6 +178,7 @@ export default function CustomerPortal() {
         </div>
       </section>
       <p className="portal-privacy">{t("portal.privacyNotice")}</p>
+      <SiteFooter />
     </main>
   );
 }

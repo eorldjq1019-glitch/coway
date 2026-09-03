@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "มุมมองจริง",
   "showroom.view.floorplan": "มุมมองแปลนบ้าน",
   "showroom.budget.title": "เครื่องจำลองงบประมาณ",
-  "showroom.budget.btn": "งบประมาณ"
+  "showroom.budget.btn": "งบประมาณ",
+  "legal.consent.age": "ฉันยืนยันว่ามีอายุตั้งแต่ 14 ปีขึ้นไปและมีสิทธิ์ทำสัญญาและชำระเงิน",
+  "footer.company": "พาร์ทเนอร์ฝ่ายขายอย่างเป็นทางการของ Coway",
+  "footer.privacy": "นโยบายความเป็นส่วนตัว",
+  "footer.terms": "ข้อกำหนดในการให้บริการ",
+  "footer.rights": "สงวนลิขสิทธิ์ทั้งหมด",
+  "footer.desc": "เว็บไซต์นี้เป็นบริการให้คำปรึกษาและสมัครเช่าซื้อโดยพาร์ทเนอร์ทางการของ Coway"
 }

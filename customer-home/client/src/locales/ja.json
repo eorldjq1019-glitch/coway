@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "実写ビュー",
   "showroom.view.floorplan": "間取りビュー",
   "showroom.budget.title": "予算シミュレーター",
-  "showroom.budget.btn": "予算"
+  "showroom.budget.btn": "予算",
+  "legal.consent.age": "14歳以上であり、契約および決済権限を有していることを確認します。",
+  "footer.company": "Coway公式販売パートナー",
+  "footer.privacy": "プライバシーポリシー",
+  "footer.terms": "利用規約",
+  "footer.rights": "無断転載を禁じます。",
+  "footer.desc": "当サイトはCoway公式パートナーによるレンタル相談およびお申込みをご案内するサービスです。"
 }

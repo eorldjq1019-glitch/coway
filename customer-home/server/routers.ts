@@ -34,6 +34,7 @@ import { pricingRulesRouter } from "./routers/pricingRules.js";
 import { adminQuotesRouter } from "./routers/adminQuotes.js";
 import { portalMessagesRouter } from "./routers/portalMessages.js";
 import { intakeRouter } from "./routers/intake.js";
+import { legalRouter } from "./routers/legal.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -71,6 +72,7 @@ export const appRouter = router({
   adminQuotes: adminQuotesRouter,
   portalMessages: portalMessagesRouter,
   intake: intakeRouter,
+  legal: legalRouter,
 });
 
 export type AppRouter = typeof appRouter;

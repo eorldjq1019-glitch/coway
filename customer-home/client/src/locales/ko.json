@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "실사 뷰",
   "showroom.view.floorplan": "도면 뷰",
   "showroom.budget.title": "예산 시뮬레이터",
-  "showroom.budget.btn": "예산"
+  "showroom.budget.btn": "예산",
+  "legal.consent.age": "만 14세 이상이며 결제 및 계약 체결 권한이 있음을 확인합니다.",
+  "footer.company": "코웨이 공식 판매 파트너",
+  "footer.privacy": "개인정보처리방침",
+  "footer.terms": "서비스 이용약관",
+  "footer.rights": "모든 권리 보유.",
+  "footer.desc": "본 사이트는 코웨이 공식 파트너의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다."
 }

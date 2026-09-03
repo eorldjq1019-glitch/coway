@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "实景视图",
   "showroom.view.floorplan": "户型图视图",
   "showroom.budget.title": "预算模拟器",
-  "showroom.budget.btn": "预算"
+  "showroom.budget.btn": "预算",
+  "legal.consent.age": "我确认已年满14周岁，并具有签署合同和支付的权限。",
+  "footer.company": "Coway官方销售合作伙伴",
+  "footer.privacy": "隐私政策",
+  "footer.terms": "服务条款",
+  "footer.rights": "版权所有。",
+  "footer.desc": "本网站是由Coway官方授权合作伙伴提供的租赁咨询与申请服务平台。"
 }

@@ -20,6 +20,7 @@ import { ShowroomTourMode } from "@/components/home/1an/ShowroomTourMode";
 import { handleSpecialCodeSearch } from "@/lib/specialChannel";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { SiteFooter } from "@/components/home/SiteFooter";
 import "./HomeUx.css";
 
 export default function Home() {
@@ -180,6 +181,7 @@ export default function Home() {
           setIsCartOpen(true);
         }}
       />
+      <SiteFooter />
     </main>
   );
 }

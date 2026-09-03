@@ -36,6 +36,8 @@ const AdminVisitorAnalytics = lazy(() => import("./pages/AdminVisitorAnalytics")
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminPricingRules = lazy(() => import("./pages/AdminPricingRules"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
@@ -86,6 +88,11 @@ function Router() {
         <Route path={"/admin/reports"} component={() => <AdminProtected minRole="manager"><AdminReports /></AdminProtected>} />
         <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/admin/pricing-rules"} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
+        <Route path={"/admin/legal"} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
+        <Route path={"/privacy"} component={LegalPage} />
+        <Route path={"/terms"} component={LegalPage} />
+        <Route path={"/:lang/privacy"} component={LegalPage} />
+        <Route path={"/:lang/terms"} component={LegalPage} />
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang"} component={Home} />

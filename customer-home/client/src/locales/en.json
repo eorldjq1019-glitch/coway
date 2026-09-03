@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "Real Scene",
   "showroom.view.floorplan": "Floorplan View",
   "showroom.budget.title": "Budget Simulator",
-  "showroom.budget.btn": "Budget"
+  "showroom.budget.btn": "Budget",
+  "legal.consent.age": "I confirm that I am at least 14 years old and have the authority to contract.",
+  "footer.company": "Coway Official Sales Partner",
+  "footer.privacy": "Privacy Policy",
+  "footer.terms": "Terms of Service",
+  "footer.rights": "All rights reserved.",
+  "footer.desc": "This site provides rental consultation and application services by an authorized Coway partner."
 }

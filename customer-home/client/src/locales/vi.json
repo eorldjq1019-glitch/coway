@@ -1140,5 +1140,11 @@
   "showroom.view.realscene": "Chế độ thực tế",
   "showroom.view.floorplan": "Chế độ sơ đồ mặt bằng",
   "showroom.budget.title": "Mô phỏng ngân sách",
-  "showroom.budget.btn": "Ngân sách"
+  "showroom.budget.btn": "Ngân sách",
+  "legal.consent.age": "Tôi xác nhận từ 14 tuổi trở lên và có quyền ký kết hợp đồng.",
+  "footer.company": "Đối tác bán hàng chính thức Coway",
+  "footer.privacy": "Chính sách bảo mật",
+  "footer.terms": "Điều khoản dịch vụ",
+  "footer.rights": "Đã đăng ký bản quyền.",
+  "footer.desc": "Trang web này cung cấp dịch vụ tư vấn và đăng ký thuê thiết bị từ đối tác chính thức Coway."
 }
