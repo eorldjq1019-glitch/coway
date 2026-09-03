@@ -932,5 +932,12 @@
   "pricingBulk.import": "Bulk Upload CSV",
   "pricingBulk.dryRun": "Pre-validation (Dry-run)",
   "pricingBulk.success": "Bulk price table update completed.",
-  "pricingBulk.outdated": "Quote Outdated"
+  "pricingBulk.outdated": "Quote Outdated",
+  "cardCompare.title": "Affiliate Card Discount Comparison",
+  "cardCompare.spend30": "300k+ Spend",
+  "cardCompare.spend70": "700k+ Spend",
+  "cardCompare.spend150": "1.5M+ Spend",
+  "cardCompare.netMonthly": "Net Monthly Fee",
+  "cardCompare.annualFee": "Annual Fee",
+  "cardCompare.notice": "Details regarding card application and discounts will be guided during consultation."
 }

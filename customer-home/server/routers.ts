@@ -31,6 +31,7 @@ import { partnerSettlementRouter } from "./routers/partnerSettlementRouter.js";
 import { partnerCampaignRouter } from "./routers/partnerCampaignRouter.js";
 import { partnerReviewRouter } from "./routers/partnerReviewRouter.js";
 import { pricingRulesRouter } from "./routers/pricingRules.js";
+import { adminQuotesRouter } from "./routers/adminQuotes.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -65,6 +66,7 @@ export const appRouter = router({
   partnerCampaign: partnerCampaignRouter,
   partnerReview: partnerReviewRouter,
   pricingRules: pricingRulesRouter,
+  adminQuotes: adminQuotesRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -932,5 +932,12 @@
   "pricingBulk.import": "Tải lên CSV hàng loạt",
   "pricingBulk.dryRun": "Xác thực trước (Dry-run)",
   "pricingBulk.success": "Cập nhật bảng giá hàng loạt hoàn tất.",
-  "pricingBulk.outdated": "Báo giá đã thay đổi"
+  "pricingBulk.outdated": "Báo giá đã thay đổi",
+  "cardCompare.title": "So sánh giảm giá thẻ liên kết",
+  "cardCompare.spend30": "Chi tiêu 300k+",
+  "cardCompare.spend70": "Chi tiêu 700k+",
+  "cardCompare.spend150": "Chi tiêu 1.5M+",
+  "cardCompare.netMonthly": "Phí hàng tháng thực tế",
+  "cardCompare.annualFee": "Phí thường niên",
+  "cardCompare.notice": "Chi tiết về việc đăng ký thẻ và giảm giá sẽ được hướng dẫn khi tư vấn."
 }

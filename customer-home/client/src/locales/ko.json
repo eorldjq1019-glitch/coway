@@ -932,5 +932,12 @@
   "pricingBulk.import": "CSV 일괄 업로드",
   "pricingBulk.dryRun": "사전 검증 (Dry-run)",
   "pricingBulk.success": "가격표 일괄 적용이 완료되었습니다.",
-  "pricingBulk.outdated": "견적가 변경됨"
+  "pricingBulk.outdated": "견적가 변경됨",
+  "cardCompare.title": "제휴카드 청구할인 비교",
+  "cardCompare.spend30": "30만 이상",
+  "cardCompare.spend70": "70만 이상",
+  "cardCompare.spend150": "150만 이상",
+  "cardCompare.netMonthly": "실제 월 부담",
+  "cardCompare.annualFee": "연회비",
+  "cardCompare.notice": "카드 신청 및 발급 조건, 청구할인 상세 방법은 상담 시 친절히 안내해 드립니다."
 }

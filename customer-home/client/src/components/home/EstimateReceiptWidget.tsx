@@ -4,6 +4,9 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { computeEstimateReceipt } from "@/lib/estimateReceiptCalc";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
 
+import { renderQuoteToPng } from "@/lib/quoteImage";
+import { Download } from "lucide-react";
+
 interface EstimateReceiptWidgetProps {
   totalMonthlyFee: number;
   selectedCount: number;
@@ -24,6 +27,25 @@ export function EstimateReceiptWidget({
     simultaneous: selectedCount >= 2,
   });
   const { netMonthly, dailyCost } = computeEstimateReceipt(totalMonthlyFee, CARD_DISCOUNT);
+
+  const handleDownloadQuote = async () => {
+    try {
+      const url = await renderQuoteToPng({
+        customerName: "고객",
+        productName: `코웨이 렌탈 선택 상품 (${selectedCount}개)`,
+        monthlyFee: totalMonthlyFee,
+        afterCardMonthly: netMonthly,
+        term: 60,
+        careType: "self",
+      });
+      if (url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `coway_estimate_${new Date().toISOString().slice(0, 10)}.png`;
+        a.click();
+      }
+    } catch {}
+  };
 
   return (
     <div
@@ -120,9 +142,28 @@ export function EstimateReceiptWidget({
           {t("receipt.step4Val", { daily: dailyCost.toLocaleString() })}
         </span>
       </div>
-      <small style={{ fontSize: "9px", color: "#a8a29e", display: "block", marginTop: "4px" }}>
-        {t("legal.cardDiscountNotice")}
-      </small>
+
+      <div style={{ marginTop: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <small style={{ fontSize: "9px", color: "#a8a29e" }}>
+          {t("legal.cardDiscountNotice")}
+        </small>
+        <button
+          onClick={handleDownloadQuote}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "4px",
+            fontSize: "11px",
+            color: "#a25530",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            fontWeight: 600,
+          }}
+        >
+          <Download size={12} /> 견적서 이미지
+        </button>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
+import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator";
 import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
@@ -154,6 +155,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
           </section>
 
+          <section className="admin-drawer-section">
+            <LeadQuoteSimulator lead={consultation} onQuoteSaved={() => utils.consultations.invalidate()} />
+          </section>
+
           <section className="admin-drawer-section" style={{ background: "#fffaf4", border: "1px solid #ebdcd0", borderRadius: "8px", padding: "10px 12px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b2c21" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
@@ -172,15 +177,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           </section>
 
           <AdminLeadCtiSection
-            consultation={consultation}
-            isLockedByOther={isLockedByOther}
-            isCalling={isCalling}
-            setIsCalling={setIsCalling}
-            callSeconds={callSeconds}
-            setCallSeconds={setCallSeconds}
-            callResult="completed"
-            note={note}
-            setNote={setNote}
+            consultation={consultation} isLockedByOther={isLockedByOther} isCalling={isCalling} setIsCalling={setIsCalling}
+            callSeconds={callSeconds} setCallSeconds={setCallSeconds} callResult="completed" note={note} setNote={setNote}
             onSendSms={(type) => sendSmsMut.mutate({ consultationId: consultation.id, templateType: type, customerName: consultation.customerName, customerPhone: consultation.phone })}
             isSmsPending={sendSmsMut.isPending}
             onAddActivity={({ consultationId, type, note, metadata }) => addActivity.mutate({ consultationId, type, note, metadata })}

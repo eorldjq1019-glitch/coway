@@ -932,5 +932,12 @@
   "pricingBulk.import": "Unggah Massal CSV",
   "pricingBulk.dryRun": "Pra-validasi (Dry-run)",
   "pricingBulk.success": "Pembaruan tabel harga massal selesai.",
-  "pricingBulk.outdated": "Estimasi Usang"
+  "pricingBulk.outdated": "Estimasi Usang",
+  "cardCompare.title": "Perbandingan Diskon Kartu Afiliasi",
+  "cardCompare.spend30": "Pengeluaran 300k+",
+  "cardCompare.spend70": "Pengeluaran 700k+",
+  "cardCompare.spend150": "Pengeluaran 1.5M+",
+  "cardCompare.netMonthly": "Biaya Bersih Bulanan",
+  "cardCompare.annualFee": "Biaya Tahunan",
+  "cardCompare.notice": "Detail mengenai pengajuan kartu dan diskon akan dipandu selama konsultasi."
 }

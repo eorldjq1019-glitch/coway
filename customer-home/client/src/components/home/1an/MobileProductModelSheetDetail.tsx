@@ -4,6 +4,8 @@ import { RentalTermPicker } from "./RentalTermPicker";
 import { computeRentalQuote } from "../../../../../shared/rentalQuote";
 import type { TermMonths, CareType, GlobalPricingRules } from "../../../../../shared/pricing";
 
+import { CardCompareWidget } from "./CardCompareWidget";
+
 interface Props {
   product: any;
   selectedVariantId: string;
@@ -14,6 +16,9 @@ interface Props {
   onSelectTerm: (term: TermMonths) => void;
   onSelectCareType: (care: CareType) => void;
   pricingRules?: GlobalPricingRules;
+  selectedCardIssuer?: string;
+  selectedCardTier?: number;
+  onSelectCard?: (issuer: string, tier: number) => void;
 }
 
 export function MobileProductModelSheetDetail({
@@ -26,6 +31,9 @@ export function MobileProductModelSheetDetail({
   onSelectTerm,
   onSelectCareType,
   pricingRules,
+  selectedCardIssuer,
+  selectedCardTier,
+  onSelectCard,
 }: Props) {
   const quote = computeRentalQuote({
     priceTable: product?.priceTable,
@@ -62,6 +70,14 @@ export function MobileProductModelSheetDetail({
         selectedCareType={selectedCareType}
         onSelectTerm={onSelectTerm}
         onSelectCareType={onSelectCareType}
+      />
+
+      {/* 제휴카드 비교 위젯 */}
+      <CardCompareWidget
+        baseMonthlyFee={fee}
+        selectedCardIssuer={selectedCardIssuer}
+        selectedCardTier={selectedCardTier}
+        onSelectCard={onSelectCard}
       />
 
       {/* 실시간 견적 요약 바 */}

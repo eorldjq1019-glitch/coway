@@ -932,5 +932,12 @@
   "pricingBulk.import": "批量上传 CSV",
   "pricingBulk.dryRun": "预验证 (Dry-run)",
   "pricingBulk.success": "批量价格表更新完成。",
-  "pricingBulk.outdated": "报价已过期"
+  "pricingBulk.outdated": "报价已过期",
+  "cardCompare.title": "联名卡折扣对比",
+  "cardCompare.spend30": "消费30万以上",
+  "cardCompare.spend70": "消费70万以上",
+  "cardCompare.spend150": "消费150万以上",
+  "cardCompare.netMonthly": "实际每月负担",
+  "cardCompare.annualFee": "年费",
+  "cardCompare.notice": "卡片申请及折扣详情将在咨询时详细说明。"
 }

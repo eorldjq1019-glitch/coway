@@ -6,6 +6,8 @@ import { useRoute } from "wouter";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { SatisfactionCard } from "@/components/portal/SatisfactionCard";
+import { PortalQuoteCard } from "@/components/portal/PortalQuoteCard";
+import { PortalPenaltyCalculator } from "@/components/portal/PortalPenaltyCalculator";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = {
@@ -142,6 +144,20 @@ export default function CustomerPortal() {
         </div>
         {message && <div className="portal-success"><CheckCircle2 size={15} /> {message}</div>}
         {errorMessage && <div className="portal-error-message"><X size={15} /> {errorMessage}</div>}
+
+        {/* 맞춤 전자 견적서 카드 */}
+        <div style={{ marginTop: "16px" }}>
+          <PortalQuoteCard consultationId={String(item.id)} quote={item.quoteSnapshot} />
+        </div>
+
+        {/* 중도 해지 위약금 자가 진단 */}
+        <div style={{ marginTop: "16px" }}>
+          <PortalPenaltyCalculator
+            termMonths={item.quoteSnapshot?.term ?? 60}
+            monthlyFee={item.quoteSnapshot?.monthlyFee ?? 33900}
+            category={selectedProducts[0]?.category}
+          />
+        </div>
 
         {/* 고객 만족도 평가 카드 */}
         <div style={{ marginTop: "20px" }}>

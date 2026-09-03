@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
-export type PortalEventType = "view_portal" | "view_quote" | "view_appointment";
+export type PortalEventType = "view_portal" | "view_quote" | "view_appointment" | "quote_accepted";
 
 export interface PortalEvent {
   id: string;
@@ -21,6 +21,7 @@ export async function recordPortalEvent(
     view_portal: "고객이 모바일 고객 포털을 열람했습니다.",
     view_quote: "고객이 전자 견적서를 상세 열람했습니다.",
     view_appointment: "고객이 방문/설치 일정을 확인했습니다.",
+    quote_accepted: "고객이 견적을 확인하고 진행을 승인(수락)했습니다.",
   };
 
   try {

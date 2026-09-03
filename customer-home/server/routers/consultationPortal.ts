@@ -29,20 +29,27 @@ export const consultationPortalRouter = router({
       preferredAt: request.preferredAt,
       planJson: request.planJson,
       preferredChannel: request.preferredChannel,
+      quoteSnapshot: (request as any).quoteSnapshot || null,
     };
   }),
   recordEvent: publicProcedure
     .input(
       z.object({
-        token: z.string().min(24).max(48),
-        eventType: z.enum(["view_portal", "view_quote", "view_appointment"]),
+        token: z.string().optional(),
+        consultationId: z.string().optional(),
+        eventType: z.enum(["view_portal", "view_quote", "view_appointment", "quote_accepted"]),
       })
     )
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      const request = await getConsultationRequestByPortalToken(input.token);
-      if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
-      await recordPortalEvent(request.id, input.eventType, ip);
+      let reqId = input.consultationId;
+      if (!reqId && input.token) {
+        const request = await getConsultationRequestByPortalToken(input.token);
+        if (request) reqId = request.id;
+      }
+      if (reqId) {
+        await recordPortalEvent(reqId, input.eventType, ip);
+      }
       return { success: true };
     }),
   reschedule: publicProcedure

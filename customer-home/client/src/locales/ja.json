@@ -932,5 +932,12 @@
   "pricingBulk.import": "CSV一括アップロード",
   "pricingBulk.dryRun": "事前検証 (Dry-run)",
   "pricingBulk.success": "価格表の一括適用が完了しました。",
-  "pricingBulk.outdated": "見積価格変更あり"
+  "pricingBulk.outdated": "見積価格変更あり",
+  "cardCompare.title": "提携カード請求割引比較",
+  "cardCompare.spend30": "30万以上実績",
+  "cardCompare.spend70": "70万以上実績",
+  "cardCompare.spend150": "150万以上実績",
+  "cardCompare.netMonthly": "実質月額負担",
+  "cardCompare.annualFee": "年会費",
+  "cardCompare.notice": "カードのお申し込みや請求割引の詳細はご相談時にご案内いたします。"
 }

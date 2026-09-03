@@ -1,0 +1,148 @@
+import { Timestamp } from "firebase-admin/firestore";
+import { firestore } from "../_core/firestore.js";
+import { CONSULTATIONS } from "./collections.js";
+import { computeRentalQuote, RentalQuoteInput } from "../../shared/rentalQuote.js";
+import { GlobalPricingRules, DEFAULT_PRICING_RULES } from "../../shared/pricing.js";
+
+export interface AdminManualDiscountInput {
+  kind: "tradeIn" | "rerent";
+  monthlyAmount: number;
+  months: number;
+  note: string;
+}
+
+export interface SaveAdminQuoteInput {
+  consultationId: string;
+  productId: string;
+  term: 36 | 60 | 72 | 84 | 108;
+  careType: "visit" | "self";
+  cardIssuer?: string;
+  cardTier?: number;
+  bundleCount?: number;
+  simultaneous?: boolean;
+  prepayMonths?: 12 | 24 | 36;
+  isBusiness?: boolean;
+  manualDiscount?: AdminManualDiscountInput;
+}
+
+export async function saveAdminQuote(
+  input: SaveAdminQuoteInput,
+  actor: string
+): Promise<{ quoteId: string; quoteNumber: number; monthlyFee: number; monthlyAfterCard: number }> {
+  // 1. 전역 가격 규칙 조회
+  let rules: GlobalPricingRules = DEFAULT_PRICING_RULES;
+  try {
+    const rDoc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
+    if (rDoc.exists) rules = { ...DEFAULT_PRICING_RULES, ...(rDoc.data() as any) };
+  } catch {}
+
+  // 2. 수동 할인 상한 검증 (타사보상/재렌탈)
+  if (input.manualDiscount) {
+    const maxAllowed = rules.manualDiscountMax ?? 15000;
+    if (input.manualDiscount.monthlyAmount > maxAllowed) {
+      throw new Error(`수동 할인 금액은 최대 ${maxAllowed.toLocaleString()}원까지 설정 가능합니다 (팀장 승인 필요).`);
+    }
+    if (!input.manualDiscount.note || !input.manualDiscount.note.trim()) {
+      throw new Error("수동 할인 적용 시 사유 입력은 필수입니다.");
+    }
+    if (!input.manualDiscount.months || input.manualDiscount.months <= 0) {
+      throw new Error("수동 할인 적용 개월 수를 올바르게 입력해주세요.");
+    }
+  }
+
+  // 3. 제품 가격표 조회
+  const pDoc = await firestore.collection("products").doc(input.productId).get();
+  const pData = pDoc.data() as any;
+  const priceTable = pData?.priceTable;
+
+  // 4. 견적 산출
+  const quoteResult = computeRentalQuote({
+    priceTable,
+    rules,
+    term: input.term,
+    careType: input.careType,
+    cardIssuer: input.cardIssuer,
+    cardTier: input.cardTier,
+    bundleCount: input.bundleCount,
+    simultaneous: input.simultaneous,
+    prepayMonths: input.prepayMonths,
+    isBusiness: input.isBusiness,
+    manualDiscount: input.manualDiscount,
+  });
+
+  if (!quoteResult) {
+    throw new Error("해당 조건의 렌탈 요금을 계산할 수 없습니다.");
+  }
+
+  // 5. 서브컬렉션 quotes 번호 채번
+  const leadRef = firestore.collection(CONSULTATIONS).doc(input.consultationId);
+  const quotesCol = leadRef.collection("quotes");
+  const existingQuotesSnap = await quotesCol.get();
+  const quoteNumber = existingQuotesSnap.docs.length + 1;
+  const quoteDocId = String(quoteNumber);
+
+  const now = new Date();
+  const quoteData = {
+    quoteNumber,
+    productId: input.productId,
+    productName: pData?.name || input.productId,
+    term: input.term,
+    careType: input.careType,
+    cardIssuer: input.cardIssuer || null,
+    cardTier: input.cardTier || 0,
+    bundleCount: input.bundleCount || 1,
+    simultaneous: Boolean(input.simultaneous),
+    prepayMonths: input.prepayMonths || 0,
+    isBusiness: Boolean(input.isBusiness),
+    manualDiscount: input.manualDiscount || null,
+    result: quoteResult,
+    actor,
+    createdAt: Timestamp.fromDate(now),
+    validUntil: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+  };
+
+  await quotesCol.doc(quoteDocId).set(quoteData);
+
+  // 6. 고객 포털용 latest estimate 업데이트 및 리드 outdated 해제
+  await leadRef.collection("estimates").doc("latest").set(quoteData);
+  await leadRef.set(
+    {
+      quoteSnapshot: {
+        ...quoteResult,
+        rulesVersion: rules.version,
+        priceTableVersion: priceTable?.version || 1,
+        channel: quoteResult.channelUsed,
+        items: [{ productId: input.productId, term: input.term, careType: input.careType }],
+      },
+      quoteOutdated: false,
+      updatedAt: Timestamp.fromDate(now),
+    },
+    { merge: true }
+  );
+
+  // 7. WORM 감사로그
+  await firestore.collection("auditLogs").add({
+    action: "consultation.quote_saved",
+    actor,
+    consultationId: input.consultationId,
+    detail: `상담 [${input.consultationId}] 견적 #${quoteNumber} 저장 (월 ${quoteResult.monthlyFee.toLocaleString()}원, 수동할인: ${input.manualDiscount ? `${input.manualDiscount.monthlyAmount}원` : "없음"})`,
+    timestamp: Timestamp.fromDate(now),
+  });
+
+  return {
+    quoteId: quoteDocId,
+    quoteNumber,
+    monthlyFee: quoteResult.monthlyFee,
+    monthlyAfterCard: quoteResult.monthlyAfterCard,
+  };
+}
+
+export async function listAdminQuotes(consultationId: string): Promise<any[]> {
+  const snap = await firestore
+    .collection(CONSULTATIONS)
+    .doc(consultationId)
+    .collection("quotes")
+    .orderBy("createdAt", "desc")
+    .get();
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}

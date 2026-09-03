@@ -932,5 +932,12 @@
   "pricingBulk.import": "Muat Naik Pukal CSV",
   "pricingBulk.dryRun": "Pra-pengesahan (Dry-run)",
   "pricingBulk.success": "Kemas kini jadual harga pukal selesai.",
-  "pricingBulk.outdated": "Sebut Harga Lapuk"
+  "pricingBulk.outdated": "Sebut Harga Lapuk",
+  "cardCompare.title": "Perbandingan Diskaun Kad Gabungan",
+  "cardCompare.spend30": "Perbelanjaan 300k+",
+  "cardCompare.spend70": "Perbelanjaan 700k+",
+  "cardCompare.spend150": "Perbelanjaan 1.5M+",
+  "cardCompare.netMonthly": "Bayaran Bersih Bulanan",
+  "cardCompare.annualFee": "Yuran Tahunan",
+  "cardCompare.notice": "Butiran mengenai permohonan kad dan diskaun akan dimaklumkan semasa perundingan."
 }

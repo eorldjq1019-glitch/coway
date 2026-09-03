@@ -932,5 +932,12 @@
   "pricingBulk.import": "อัปโหลด CSV แบบกลุ่ม",
   "pricingBulk.dryRun": "การตรวจสอบล่วงหน้า (Dry-run)",
   "pricingBulk.success": "อัปเดตตารางราคาแบบกลุ่มเสร็จสมบูรณ์",
-  "pricingBulk.outdated": "ราคาใบเสนอราคาเปลี่ยนแปลง"
+  "pricingBulk.outdated": "ราคาใบเสนอราคาเปลี่ยนแปลง",
+  "cardCompare.title": "เปรียบเทียบส่วนลดบัตรพันธมิตร",
+  "cardCompare.spend30": "ยอดใช้จ่าย 300k+",
+  "cardCompare.spend70": "ยอดใช้จ่าย 700k+",
+  "cardCompare.spend150": "ยอดใช้จ่าย 1.5M+",
+  "cardCompare.netMonthly": "ค่าธรรมเนียมรายเดือนสุทธิ",
+  "cardCompare.annualFee": "ค่าธรรมเนียมรายปี",
+  "cardCompare.notice": "รายละเอียดการสมัครบัตรและส่วนลดจะได้รับคำแนะนำระหว่างการปรึกษา"
 }
