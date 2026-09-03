@@ -608,5 +608,8 @@
   "portal.channel.phone": "전화",
   "portal.channel.kakao": "카카오 알림톡",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "이메일"
+  "portal.channel.email": "이메일",
+  "admin.scene.duePublished": "기한이 지난 예약 {count}건이 반영되었습니다.",
+  "admin.scene.runDue": "예약 반영",
+  "admin.scene.noDueToPublish": "처리할 기한 지난 예약이 없습니다."
 }

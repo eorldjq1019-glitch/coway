@@ -5,6 +5,8 @@ import { AdminSceneEditorProductForm } from "@/components/admin/AdminSceneEditor
 import { AdminSceneEditorHeader } from "@/components/admin/AdminSceneEditorHeader";
 import { AdminSceneEditorCanvas } from "@/components/admin/AdminSceneEditorCanvas";
 import { useAdminSceneEditorState } from "@/components/admin/useAdminSceneEditorState";
+import { useRunDuePublications } from "@/hooks/useRunDuePublications";
+import { useI18n } from "@/lib/i18n/useI18n";
 import "./AdminSceneEditor.css";
 import AdminShell from "./AdminShell";
 
@@ -43,6 +45,8 @@ export default function AdminSceneEditor() {
     openPreview,
     updatePositionFromPointer,
   } = useAdminSceneEditorState();
+  const { t } = useI18n();
+  const { isRunning: isRunningDue, runNow: runDueNow } = useRunDuePublications();
 
   return (
     <AdminShell eyebrow="WORKSPACE" title="장면·제품 편집">
@@ -67,7 +71,18 @@ export default function AdminSceneEditor() {
         <div className="admin-editor-body">
           <aside className="admin-scene-sidebar">
             <div className="admin-section-label">SCENE LIBRARY</div>
-            <h1>장면 편집</h1>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+              <h1 style={{ margin: 0 }}>장면 편집</h1>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={runDueNow}
+                disabled={isRunningDue}
+                style={{ fontSize: "11px", height: "28px", padding: "0 8px" }}
+              >
+                {t("admin.scene.runDue")}
+              </Button>
+            </div>
             <p className="admin-muted">각 공간에 여러 제품을 연결하고 배경 위 설치 위치를 조정합니다.</p>
             <div className="admin-scene-list">
               {catalog.scenes.map((item) => (

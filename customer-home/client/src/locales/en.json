@@ -608,5 +608,8 @@
   "portal.channel.phone": "Phone",
   "portal.channel.kakao": "Kakao Alimtalk",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "Email"
+  "portal.channel.email": "Email",
+  "admin.scene.duePublished": "{count} due scheduled publication(s) applied.",
+  "admin.scene.runDue": "Apply Due Schedules",
+  "admin.scene.noDueToPublish": "No due scheduled publications to apply."
 }

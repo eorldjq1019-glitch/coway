@@ -608,5 +608,8 @@
   "portal.channel.phone": "Điện thoại",
   "portal.channel.kakao": "Kakao Alimtalk",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "Email"
+  "portal.channel.email": "Email",
+  "admin.scene.duePublished": "Đã áp dụng {count} lịch đặt quá hạn.",
+  "admin.scene.runDue": "Áp dụng lịch",
+  "admin.scene.noDueToPublish": "Không có lịch đặt quá hạn nào để áp dụng."
 }

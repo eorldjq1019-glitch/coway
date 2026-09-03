@@ -608,5 +608,8 @@
   "portal.channel.phone": "โทรศัพท์",
   "portal.channel.kakao": "Kakao Alimtalk",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "อีเมล"
+  "portal.channel.email": "อีเมล",
+  "admin.scene.duePublished": "นำการจองที่เลยกำหนด {count} รายการไปใช้แล้ว",
+  "admin.scene.runDue": "ปรับใช้การจอง",
+  "admin.scene.noDueToPublish": "ไม่มีการจองที่เลยกำหนดที่จะนำไปใช้"
 }

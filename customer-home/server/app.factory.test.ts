@@ -56,7 +56,6 @@ describe("App Factory & Unified Configuration Guard", () => {
     expect(registeredPaths).toContain("/api/health");
     expect(registeredPaths).toContain("/api/oauth/callback");
     expect(registeredPaths).toContain("/manus-storage/*");
-    expect(registeredPaths).toContain("/api/scheduled/publishScene");
 
     const hasTrpc = routerStack.some(
       (layer) => layer.regexp && layer.regexp.test("/api/trpc")

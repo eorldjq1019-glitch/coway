@@ -608,5 +608,8 @@
   "portal.channel.phone": "电话",
   "portal.channel.kakao": "Kakao 通知",
   "portal.channel.sms": "短信",
-  "portal.channel.email": "电子邮件"
+  "portal.channel.email": "电子邮件",
+  "admin.scene.duePublished": "已应用 {count} 项到期预约。",
+  "admin.scene.runDue": "应用预约",
+  "admin.scene.noDueToPublish": "没有需要处理的到期预约。"
 }

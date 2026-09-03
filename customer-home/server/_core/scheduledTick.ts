@@ -1,7 +1,7 @@
-import type { Request, Response } from "express";
 import { firestore } from "./firestore.js";
 import {
   createAuditLog,
+  getScheduledPublicationByTaskUid,
   updateScheduledPublicationStatus,
   upsertSceneProductOrders,
 } from "../db.js";
@@ -32,19 +32,14 @@ export async function executeScenePublication(publication: {
   });
 }
 
-export async function handleScheduledTick(req: Request, res: Response) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    return res.status(503).json({ error: "CRON_SECRET is not configured on server" });
-  }
-
-  const authHeader = req.headers.authorization;
-  if (authHeader !== `Bearer ${cronSecret}`) {
-    return res.status(401).json({ error: "Unauthorized cron tick request" });
-  }
+export async function runDuePublications(now = new Date()): Promise<{
+  processed: string[];
+  failed: { id: string; message: string }[];
+}> {
+  const processed: string[] = [];
+  const failed: { id: string; message: string }[] = [];
 
   try {
-    const now = new Date();
     const snapshot = await firestore
       .collection("scheduledPublications")
       .where("status", "==", "scheduled")
@@ -53,8 +48,9 @@ export async function handleScheduledTick(req: Request, res: Response) {
     const dueItems = snapshot.docs
       .map((doc) => ({ id: doc.id, ...doc.data() } as any))
       .filter((item) => {
-        const publishAt = item.publishAt?.toDate ? item.publishAt.toDate() : new Date(item.publishAt);
-        return publishAt <= now;
+        const rawPublishAt = item.publishAt;
+        const publishAt = rawPublishAt?.toDate ? rawPublishAt.toDate() : new Date(rawPublishAt);
+        return publishAt.getTime() <= now.getTime();
       })
       .sort((a, b) => {
         const aTime = (a.publishAt?.toDate ? a.publishAt.toDate() : new Date(a.publishAt)).getTime();
@@ -62,30 +58,33 @@ export async function handleScheduledTick(req: Request, res: Response) {
         return aTime - bTime;
       });
 
-    const publishedScenes: string[] = [];
     for (const item of dueItems) {
+      const taskUid = item.taskUid || item.id;
+      // Concurrency lock: verify item is still "scheduled" before proceeding
+      const current = await getScheduledPublicationByTaskUid(taskUid);
+      if (!current || current.status !== "scheduled") {
+        continue;
+      }
+      await updateScheduledPublicationStatus(taskUid, "running" as any);
+
       try {
         await executeScenePublication({
-          taskUid: item.taskUid || item.id,
+          taskUid,
           sceneId: item.sceneId,
           productIds: item.productIds || [],
-          createdBy: item.createdBy || "system-cron",
+          createdBy: item.createdBy || "system-demand",
         });
-        publishedScenes.push(item.sceneId);
-      } catch (err) {
-        console.error(`Failed to publish scheduled scene ${item.sceneId}:`, err);
-        await updateScheduledPublicationStatus(item.taskUid || item.id, "failed");
+        processed.push(item.sceneId);
+      } catch (err: any) {
+        const message = err?.message || String(err);
+        console.error(`Failed to execute publication for ${item.sceneId}:`, err);
+        await updateScheduledPublicationStatus(taskUid, "failed");
+        failed.push({ id: taskUid, message });
       }
     }
-
-    return res.json({
-      ok: true,
-      tickAt: now.toISOString(),
-      processedCount: dueItems.length,
-      publishedScenes,
-    });
   } catch (error: any) {
-    console.error("Scheduled tick execution error:", error);
-    return res.status(500).json({ error: error.message || "Failed to execute tick" });
+    console.error("runDuePublications error:", error);
   }
+
+  return { processed, failed };
 }

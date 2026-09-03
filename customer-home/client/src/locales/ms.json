@@ -608,5 +608,8 @@
   "portal.channel.phone": "Telefon",
   "portal.channel.kakao": "Kakao Alimtalk",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "E-mel"
+  "portal.channel.email": "E-mel",
+  "admin.scene.duePublished": "{count} jadual tertunggak telah digunakan.",
+  "admin.scene.runDue": "Guna Jadual",
+  "admin.scene.noDueToPublish": "Tiada jadual tertunggak untuk digunakan."
 }

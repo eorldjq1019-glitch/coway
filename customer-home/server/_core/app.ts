@@ -6,19 +6,8 @@ import { registerStorageProxy } from "./storageProxy.js";
 import { appRouter } from "../routers.js";
 import { createContext } from "./context.js";
 import { validateCoreEnv } from "./env.js";
-import { sdk } from "./sdk.js";
-import { deleteHeartbeatJob } from "./heartbeat.js";
-import { parse as parseCookie } from "cookie";
-import { COOKIE_NAME } from "../../shared/const.js";
-import {
-  createAuditLog,
-  getScheduledPublicationByTaskUid,
-  updateScheduledPublicationStatus,
-  upsertSceneProductOrders,
-} from "../db.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
-import { handleScheduledTick, executeScenePublication } from "./scheduledTick.js";
 
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
@@ -61,42 +50,6 @@ export function createApp(opts?: {
   // ④ Remaining routes
   registerStorageProxy(app);
   registerOAuthRoutes(app);
-
-  app.get("/api/scheduled/tick", handleScheduledTick);
-
-  app.post("/api/scheduled/publishScene", async (req, res) => {
-    try {
-      const user = await sdk.authenticateRequest(req);
-      if (!user.isCron || !user.taskUid) {
-        return res.status(403).json({ error: "cron-only" });
-      }
-      const publication = await getScheduledPublicationByTaskUid(user.taskUid);
-      if (!publication || publication.status !== "scheduled") {
-        return res.json({ ok: true, skipped: "orphan-or-completed" });
-      }
-      const productIds = Array.isArray(publication.productIds)
-        ? publication.productIds
-        : [];
-      await executeScenePublication({
-        taskUid: user.taskUid,
-        sceneId: publication.sceneId,
-        productIds,
-        createdBy: publication.createdBy,
-      });
-      const session = parseCookie(req.headers.cookie ?? "")[COOKIE_NAME] ?? "";
-      if (session) await deleteHeartbeatJob(user.taskUid, session);
-      return res.json({ ok: true, published: publication.sceneId });
-    } catch (error) {
-      return res.status(500).json({
-        error: {
-          code: "SCHEDULED_PUBLICATION_FAILED",
-          message: error instanceof Error ? error.message : String(error),
-        },
-        requestId: res.locals.requestId,
-        timestamp: new Date().toISOString(),
-      });
-    }
-  });
 
   // tRPC API
   app.use(

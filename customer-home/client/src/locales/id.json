@@ -608,5 +608,8 @@
   "portal.channel.phone": "Telepon",
   "portal.channel.kakao": "Kakao Alimtalk",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "Email"
+  "portal.channel.email": "Email",
+  "admin.scene.duePublished": "{count} jadwal terlewat telah diterapkan.",
+  "admin.scene.runDue": "Terapkan Jadwal",
+  "admin.scene.noDueToPublish": "Tidak ada jadwal terlewat untuk diterapkan."
 }

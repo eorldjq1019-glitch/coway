@@ -608,5 +608,8 @@
   "portal.channel.phone": "電話",
   "portal.channel.kakao": "カカオトーク",
   "portal.channel.sms": "SMS",
-  "portal.channel.email": "メール"
+  "portal.channel.email": "メール",
+  "admin.scene.duePublished": "期限を過ぎた予約{count}件を反映しました。",
+  "admin.scene.runDue": "予約反映",
+  "admin.scene.noDueToPublish": "処理する期限超過の予約はありません。"
 }
