@@ -5,6 +5,7 @@ import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const.js";
 import { getUserByOpenId, upsertUser } from "../db.js";
 import { ENV } from "./env.js";
+import { isOwnerClaims } from "./roles.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -40,19 +41,18 @@ const requireFirebaseUser = t.middleware(async opts => {
 
     let user = await getUserByOpenId(openId);
     const userName = (claims.name as string | undefined) ?? null;
-    const email = (claims.email as string | undefined)?.toLowerCase() ?? "";
-    const isOwner = (ENV.ownerOpenId && openId === ENV.ownerOpenId) || email === "eorldjq1019@gmail.com";
+    const isOwner = isOwnerClaims(claims, openId);
 
     if (!user) {
       await upsertUser({
         openId,
         email: claims.email ?? null,
         name: userName,
-        role: isOwner ? "super_admin" : "agent",
+        ...(isOwner ? { role: "super_admin" } : {}),
         lastSignedIn: new Date(),
       });
       user = await getUserByOpenId(openId);
-    } else if (isOwner && user.role !== "super_admin" && user.role !== "president" && user.role !== "developer") {
+    } else if (isOwner && user.role !== "super_admin") {
       await upsertUser({
         openId,
         email: claims.email ?? user.email ?? null,
@@ -91,25 +91,25 @@ export const agentProcedure = firebaseAuthedProcedure.use(
     const role = opts.ctx.user?.role;
     const allowed = role === "agent" || role === "manager" || role === "president" || role === "developer" || role === "super_admin";
     if (!allowed) {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+      throw new TRPCError({ code: "FORBIDDEN", message: "승인 대기 중입니다." });
     }
     return opts.next();
   }),
 );
-
-export const firebaseAgentProcedure = agentProcedure;
-export const firebaseAdminProcedure = agentProcedure;
 
 export const managerProcedure = firebaseAuthedProcedure.use(
   t.middleware(async opts => {
     const role = opts.ctx.user?.role;
     const allowed = role === "manager" || role === "president" || role === "developer" || role === "super_admin";
     if (!allowed) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "지점장/팀장 이상의 권한이 필요합니다." });
+      throw new TRPCError({ code: "FORBIDDEN", message: `지점장/팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
     }
     return opts.next();
   }),
 );
+
+export const firebaseAgentProcedure = agentProcedure;
+export const firebaseAdminProcedure = managerProcedure;
 
 export const presidentProcedure = firebaseAuthedProcedure.use(
   t.middleware(async opts => {
@@ -133,7 +133,15 @@ export const developerProcedure = firebaseAuthedProcedure.use(
   }),
 );
 
-export const superAdminProcedure = presidentProcedure;
+export const superAdminProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async opts => {
+    const role = opts.ctx.user?.role;
+    if (role !== "super_admin") {
+      throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자 권한이 필요합니다." });
+    }
+    return opts.next();
+  }),
+);
 
 export const branchScopedProcedure = firebaseAuthedProcedure.use(
   t.middleware(async opts => {

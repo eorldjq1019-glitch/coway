@@ -7,12 +7,14 @@ export type User = {
   id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
   branchId?: string | null; workStatus?: string | null;
   requestedRole?: "agent" | "manager" | null;
+  sessionVersion?: number;
   loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date;
 };
 export type InsertUser = {
   id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
   branchId?: string | null; workStatus?: string | null;
   requestedRole?: "agent" | "manager" | null;
+  sessionVersion?: number;
   loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date;
 };
 
@@ -121,6 +123,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     if (user.phone !== undefined) updateData.phone = user.phone ?? null;
     if (user.requestedRole !== undefined) updateData.requestedRole = user.requestedRole ?? null;
     if (user.loginMethod !== undefined) updateData.loginMethod = user.loginMethod ?? null;
+    if (user.sessionVersion !== undefined) updateData.sessionVersion = user.sessionVersion;
     await doc.ref.update(updateData);
   } else {
     const role: UserRole = isOwner
@@ -130,9 +133,32 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
       requestedRole: user.requestedRole ?? null,
       loginMethod: user.loginMethod ?? null, role,
+      sessionVersion: user.sessionVersion ?? 1,
       createdAt: user.createdAt ?? now, updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
     }));
   }
+}
+
+export async function bumpSessionVersion(userId: string): Promise<number> {
+  const usersRef = firestore.collection("users");
+  let docRef = usersRef.doc(userId);
+  let snap = await docRef.get();
+  if (!snap.exists) {
+    const q = await usersRef.where("openId", "==", userId).limit(1).get();
+    if (!q.empty) {
+      docRef = q.docs[0].ref;
+      snap = q.docs[0];
+    } else {
+      throw new Error("User not found for bumpSessionVersion");
+    }
+  }
+  const current = (snap.data()?.sessionVersion as number | undefined) ?? 1;
+  const next = current + 1;
+  await docRef.update({
+    sessionVersion: next,
+    updatedAt: Timestamp.fromDate(new Date()),
+  });
+  return next;
 }
 
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
@@ -158,8 +184,8 @@ export async function updateUserRole(openId: string, role: UserRole): Promise<vo
   if (existing.role === "developer" || existing.role === "super_admin") {
     throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
   }
-  if (role === "developer" || role === "super_admin") {
-    throw new Error("개발자 권한으로의 직접 승격은 허용되지 않습니다.");
+  if (role === "super_admin") {
+    throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
   }
 
   await snapshot.docs[0].ref.update({
