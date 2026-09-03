@@ -134,4 +134,10 @@ export const partnerAdminRouter = router({
         branchId: input.branchId,
       });
     }),
+  settlementSummary: firebaseAgentProcedure
+    .input(z.object({ yearMonth: z.string().default(() => new Date().toISOString().slice(0, 7)) }))
+    .query(async ({ input }) => {
+      const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
+      return await getMonthlySettlementSummary(input.yearMonth);
+    }),
 });

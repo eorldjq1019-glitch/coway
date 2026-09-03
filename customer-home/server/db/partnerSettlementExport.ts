@@ -92,3 +92,59 @@ export async function exportPartnerSettlementCsv(params: {
     recordCount: records.length,
   };
 }
+
+export async function getMonthlySettlementSummary(yearMonth: string) {
+  const codes = await listReferralCodes();
+  const usages = await listReferralUsages();
+
+  const usagesByCode = new Map<string, typeof usages>();
+  for (const u of usages) {
+    let match = true;
+    if (u.createdAt && yearMonth) {
+      try {
+        const uYm = (u.createdAt instanceof Date ? u.createdAt : new Date(u.createdAt)).toISOString().slice(0, 7);
+        if (uYm !== yearMonth) match = false;
+      } catch { /* ignore date parse failure */ }
+    }
+    if (match) {
+      const list = usagesByCode.get(u.referralCode) ?? [];
+      list.push(u);
+      usagesByCode.set(u.referralCode, list);
+    }
+  }
+
+  const commissionPerUnit = 50000;
+  const records: SettlementRecord[] = [];
+
+  for (const c of codes) {
+    const codeUsages = usagesByCode.get(c.code) ?? [];
+    const usageCount = codeUsages.length;
+    const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
+
+    records.push({
+      code: c.code,
+      partnerName: c.ownerName || c.label || "파트너",
+      bankName: "국민은행",
+      accountNumber: "123-****-5678",
+      usageCount,
+      grossAmount,
+      incomeTax,
+      localIncomeTax,
+      netPayout,
+    });
+  }
+
+  const totalDeals = records.reduce((sum, r) => sum + r.usageCount, 0);
+  const totalGrossAmount = records.reduce((sum, r) => sum + r.grossAmount, 0);
+  const totalTaxAmount = records.reduce((sum, r) => sum + (r.incomeTax + r.localIncomeTax), 0);
+  const totalNetAmount = records.reduce((sum, r) => sum + r.netPayout, 0);
+
+  return {
+    yearMonth,
+    totalDeals,
+    totalGrossAmount,
+    totalTaxAmount,
+    totalNetAmount,
+    records,
+  };
+}
