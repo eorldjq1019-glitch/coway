@@ -856,5 +856,11 @@
   "retention.policyTitle": "Data Retention Policy Management",
   "retention.policyDesc": "Automatically purges expired lead data according to privacy laws.",
   "retention.purgeSuccess": "Expired data successfully anonymized and purged.",
-  "retention.immediatePurge": "Immediate Purge"
+  "retention.immediatePurge": "Immediate Purge",
+  "partnerPortal.sessionTitle": "Portal",
+  "partnerPortal.copyLink": "Copy Portal Link",
+  "partnerPortal.linkCopied": "Partner portal link copied (Valid for 30 days).",
+  "partnerPortal.copied": "Copied!",
+  "partnerPortal.open": "Open",
+  "partnerPortal.issueError": "Failed to issue portal link."
 }

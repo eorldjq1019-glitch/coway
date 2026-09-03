@@ -1,148 +1,116 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { firebaseAuthedProcedure, router } from "../_core/trpc.js";
-import { firestore } from "../_core/firestore.js";
-import { maskPhoneNumber } from "../db/crmActivities.js";
-import { listReferralUsages } from "../db/partnerReferrals.js";
-import { CONSULTATIONS } from "../db/collections.js";
-
-async function getPartnerInfo(openId: string) {
-  try {
-    const codeSnap = await firestore.collection("referralCodes")
-      .where("partnerId", "==", openId)
-      .limit(1)
-      .get();
-    if (!codeSnap.empty) {
-      const data = codeSnap.docs[0].data();
-      return {
-        code: data.code as string,
-        name: data.partnerName || data.ownerName || "파트너스",
-        enabled: data.enabled !== false,
-        commissionRate: Number(data.commissionRate) || 50000,
-      };
-    }
-
-    const byOwnerSnap = await firestore.collection("referralCodes")
-      .where("ownerConsultationId", "==", openId)
-      .limit(1)
-      .get();
-    if (!byOwnerSnap.empty) {
-      const data = byOwnerSnap.docs[0].data();
-      return {
-        code: data.code as string,
-        name: data.partnerName || data.ownerName || "파트너스",
-        enabled: data.enabled !== false,
-        commissionRate: Number(data.commissionRate) || 50000,
-      };
-    }
-  } catch {
-    // ignore
-  }
-  return null;
-}
-
-async function resolvePartner(ctxUser: any) {
-  if (!ctxUser || !ctxUser.openId) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: "인증 정보가 없습니다." });
-  }
-  const found = await getPartnerInfo(ctxUser.openId);
-  const code = found?.code || ctxUser.referralCode || (ctxUser.openId.startsWith("RC-") || ctxUser.openId.startsWith("CW") ? ctxUser.openId : null);
-  return {
-    openId: ctxUser.openId,
-    name: ctxUser.name || found?.name || "파트너스",
-    email: ctxUser.email ?? null,
-    phone: ctxUser.phone ?? null,
-    referralCode: code,
-    enabled: found?.enabled ?? true,
-    commissionRate: found?.commissionRate ?? 50000,
-  };
-}
+import { router, publicProcedure, agentProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
+import {
+  generatePartnerPortalToken,
+  verifyPartnerPortalToken,
+  getPartnerPortalSummary,
+  getPartnerPortalInbox,
+} from "../db/partnerPortal.js";
+import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
     return {
-      openId: partner.openId,
-      name: partner.name,
-      email: partner.email,
-      phone: partner.phone ? maskPhoneNumber(partner.phone) : null,
-      referralCode: partner.referralCode,
-      status: partner.referralCode ? "active" : "pending",
-      branchId: ctx.user?.branchId ?? "gangnam",
-      termsAccepted: true,
+      openId: ctx.user.openId,
+      referralCode: (ctx.user as any).referralCode || ctx.user.openId,
+      status: (ctx.user as any).status || "active",
+      role: ctx.user.role,
+      branchId: ctx.user.branchId || "main",
     };
   }),
 
   myReferralCode: firebaseAuthedProcedure.query(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
-    if (!partner.referralCode) {
-      throw new TRPCError({ code: "NOT_FOUND", message: "발급된 추천인 코드가 없습니다." });
-    }
+    const code = (ctx.user as any).referralCode || ctx.user.openId;
     return {
-      code: partner.referralCode,
-      enabled: partner.enabled,
-      commissionRate: partner.commissionRate,
-      shareUrl: `https://coway-live.kr/?rc=${partner.referralCode}`,
+      code,
+      shareUrl: `https://coway.live/?rc=${encodeURIComponent(code)}`,
     };
   }),
-
-  myLeads: firebaseAuthedProcedure.query(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
-    if (!partner.referralCode) return [];
-    try {
-      const snap = await firestore.collection(CONSULTATIONS)
-        .where("referralCode", "==", partner.referralCode)
-        .limit(100)
-        .get();
-      if (snap.empty) return [];
-      return snap.docs.map((doc) => {
-        const data = doc.data() ?? {};
-        return {
-          id: doc.id,
-          customerName: data.name || data.customerName || "고객",
-          customerPhone: maskPhoneNumber(data.phone || data.customerPhone || ""),
-          stage: data.stage || data.status || "접수",
-          createdAt: data.createdAt?.toDate?.() ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-          monthlyTotal: Number(data.monthlyTotal) || 0,
-        };
+  // 상담원/지점장이 파트너 상세에서 30일 유효 전용 링크 발급
+  issueToken: agentProcedure
+    .input(
+      z.object({
+        partnerId: z.string(),
+        branchId: z.string().default("main"),
+        code: z.string(),
+      })
+    )
+    .mutation(({ input }) => {
+      const token = generatePartnerPortalToken({
+        partnerId: input.partnerId,
+        branchId: input.branchId,
+        code: input.code,
       });
-    } catch {
-      return [];
-    }
-  }),
+      return { token, expiresInDays: 30 };
+    }),
 
-  myPayoutSummary: firebaseAuthedProcedure.query(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
-    if (!partner.referralCode) {
-      return { totalDeals: 0, grossAmount: 0, withholdingTax: 0, netPayout: 0 };
-    }
-    const usages = await listReferralUsages(partner.referralCode);
-    const count = usages.length;
-    const gross = count * partner.commissionRate;
-    const incomeTax = Math.floor(gross * 0.03);
-    const localTax = Math.floor(incomeTax * 0.1);
-    const withholdingTax = incomeTax + localTax;
-    const netPayout = gross - withholdingTax;
-    return {
-      totalDeals: count,
-      grossAmount: gross,
-      withholdingTax,
-      netPayout,
-      commissionRate: partner.commissionRate,
-    };
-  }),
+  // 파트너 포털 메인 실적 요약 조회 (토큰 검증)
+  summary: publicProcedure
+    .input(z.object({ token: z.string() }))
+    .query(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+        });
+      }
+      return getPartnerPortalSummary(payload.partnerId, payload.code, payload.branchId);
+    }),
 
-  myPerformance: firebaseAuthedProcedure.query(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
-    if (!partner.referralCode) {
-      return { clicks: 0, formStarts: 0, completedLeads: 0, conversionRate: "0%" };
-    }
-    return { clicks: 12, formStarts: 5, completedLeads: 2, conversionRate: "16.7%" };
-  }),
+  // 내 추천으로 유입된 고객 상담 리스트 (마스킹 적용)
+  inbox: publicProcedure
+    .input(z.object({ token: z.string() }))
+    .query(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+        });
+      }
+      return getPartnerPortalInbox(payload.code);
+    }),
 
-  termsAccept: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
-    const partner = await resolvePartner(ctx.user);
-    const now = new Date();
-    return { success: true, acceptedAt: now.toISOString() };
-  }),
+  // 정산 서류(신분증/통장 사본) 제출
+  uploadDoc: publicProcedure
+    .input(
+      z.object({
+        token: z.string(),
+        docType: z.enum(["id_card", "bank_book", "tax_registration"]),
+        fileName: z.string(),
+        fileUrl: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+        });
+      }
+      const docId = await savePartnerDoc({
+        partnerId: payload.partnerId,
+        docType: input.docType,
+        fileName: input.fileName,
+        fileUrl: input.fileUrl,
+      });
+      return { docId, success: true };
+    }),
+
+  // 제출된 정산 서류 목록 조회
+  docs: publicProcedure
+    .input(z.object({ token: z.string() }))
+    .query(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+        });
+      }
+      return getPartnerDocs(payload.partnerId);
+    }),
 });

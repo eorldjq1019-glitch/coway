@@ -856,5 +856,11 @@
   "retention.policyTitle": "Dasar Pengekalan Data",
   "retention.policyDesc": "Memadam data prospek yang tamat tempoh mengikut undang-undang privasi.",
   "retention.purgeSuccess": "Data tamat tempoh berjaya dipadam.",
-  "retention.immediatePurge": "Padam Segera"
+  "retention.immediatePurge": "Padam Segera",
+  "partnerPortal.sessionTitle": "Portal Rakan",
+  "partnerPortal.copyLink": "Salin Pautan Portal",
+  "partnerPortal.linkCopied": "Pautan portal rakan disalin (Sah selama 30 hari).",
+  "partnerPortal.copied": "Disalin!",
+  "partnerPortal.open": "Buka",
+  "partnerPortal.issueError": "Gagal mengeluarkan pautan portal."
 }

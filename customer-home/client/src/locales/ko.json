@@ -856,5 +856,11 @@
   "retention.policyTitle": "개인정보 보유기간 관리 정책",
   "retention.policyDesc": "전자상거래법 및 개인정보보호법에 따라 보유기간 경과 데이터를 자동 파기합니다.",
   "retention.purgeSuccess": "보유기간 경과 데이터 비식별화 파기 완료",
-  "retention.immediatePurge": "즉시 파기"
+  "retention.immediatePurge": "즉시 파기",
+  "partnerPortal.sessionTitle": "전용 포털",
+  "partnerPortal.copyLink": "포털 링크 복사",
+  "partnerPortal.linkCopied": "파트너 전용 포털 링크가 복사되었습니다 (30일 유효).",
+  "partnerPortal.copied": "복사됨!",
+  "partnerPortal.open": "열기",
+  "partnerPortal.issueError": "링크 발급에 실패했습니다."
 }

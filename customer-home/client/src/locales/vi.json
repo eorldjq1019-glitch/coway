@@ -856,5 +856,11 @@
   "retention.policyTitle": "Chính sách lưu trữ dữ liệu cá nhân",
   "retention.policyDesc": "Tự động hủy dữ liệu quá hạn theo luật bảo vệ thông tin cá nhân.",
   "retention.purgeSuccess": "Đã ẩn danh và hủy dữ liệu quá hạn.",
-  "retention.immediatePurge": "Hủy ngay"
+  "retention.immediatePurge": "Hủy ngay",
+  "partnerPortal.sessionTitle": "Cổng đối tác",
+  "partnerPortal.copyLink": "Sao chép liên kết cổng",
+  "partnerPortal.linkCopied": "Đã sao chép liên kết cổng đối tác (Có hiệu lực 30 ngày).",
+  "partnerPortal.copied": "Đã sao chép!",
+  "partnerPortal.open": "Mở",
+  "partnerPortal.issueError": "Không thể tạo liên kết cổng."
 }

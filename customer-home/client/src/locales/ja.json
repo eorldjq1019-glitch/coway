@@ -856,5 +856,11 @@
   "retention.policyTitle": "個人情報保有期間管理ポリシー",
   "retention.policyDesc": "関係法令に基づき、保有期間を経過した顧客データを自動廃棄します。",
   "retention.purgeSuccess": "保有期間超過データの非識別化廃棄が完了しました。",
-  "retention.immediatePurge": "即時破棄"
+  "retention.immediatePurge": "即時破棄",
+  "partnerPortal.sessionTitle": "専用ポータル",
+  "partnerPortal.copyLink": "ポータルリンクをコピー",
+  "partnerPortal.linkCopied": "パートナー専用ポータルリンクをコピーしました（30日間有効）。",
+  "partnerPortal.copied": "コピー完了！",
+  "partnerPortal.open": "開く",
+  "partnerPortal.issueError": "ポータルリンクの発行に失敗しました。"
 }

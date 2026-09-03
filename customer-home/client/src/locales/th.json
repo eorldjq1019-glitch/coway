@@ -856,5 +856,11 @@
   "retention.policyTitle": "การจัดการนโยบายการเก็บรักษาข้อมูล",
   "retention.policyDesc": "ลบข้อมูลลีดที่หมดอายุโดยอัตโนมัติตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล",
   "retention.purgeSuccess": "ลบและทำลายข้อมูลที่หมดอายุเรียบร้อยแล้ว",
-  "retention.immediatePurge": "ทำลายทันที"
+  "retention.immediatePurge": "ทำลายทันที",
+  "partnerPortal.sessionTitle": "พอร์ทัลพาร์ทเนอร์",
+  "partnerPortal.copyLink": "คัดลอกลิงก์พอร์ทัล",
+  "partnerPortal.linkCopied": "คัดลอกลิงก์พอร์ทัลพาร์ทเนอร์แล้ว (มีอายุ 30 วัน)",
+  "partnerPortal.copied": "คัดลอกแล้ว!",
+  "partnerPortal.open": "เปิด",
+  "partnerPortal.issueError": "ไม่สามารถออกลิงก์พอร์ทัลได้"
 }

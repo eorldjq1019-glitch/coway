@@ -15,6 +15,9 @@ const PartnerTools = lazy(() => import("@/pages/PartnerTools"));
 const CustomerPortal = lazy(() => import("@/pages/CustomerPortal"));
 const CampaignLanding = lazy(() => import("@/pages/CampaignLanding"));
 const LeadSurvey = lazy(() => import("@/pages/LeadSurvey"));
+const PartnerHome = lazy(() => import("@/pages/partner/PartnerHome"));
+const PartnerInbox = lazy(() => import("@/pages/partner/PartnerInbox"));
+const PartnerDocs = lazy(() => import("@/pages/partner/PartnerDocs"));
 
 function RouteLoading() {
   return (
@@ -37,6 +40,9 @@ function Router() {
           <Route path="/customer" component={CustomerPortal} />
           <Route path="/campaign/:slug" component={CampaignLanding} />
           <Route path="/survey" component={LeadSurvey} />
+          <Route path="/partner/p/:token" component={PartnerHome} />
+          <Route path="/partner/p/:token/inbox" component={PartnerInbox} />
+          <Route path="/partner/p/:token/docs" component={PartnerDocs} />
           <Route path="/apply" component={Apply} />
           <Route path="/apply/complete" component={ApplyComplete} />
           <Route path="/404" component={NotFound} />

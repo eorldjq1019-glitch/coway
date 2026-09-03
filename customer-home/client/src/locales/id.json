@@ -856,5 +856,11 @@
   "retention.policyTitle": "Kebijakan Retensi Data",
   "retention.policyDesc": "Menghapus data prospek kedaluwarsa secara otomatis sesuai undang-undang privasi.",
   "retention.purgeSuccess": "Pembersihan data kedaluwarsa berhasil dilakukan.",
-  "retention.immediatePurge": "Hapus Segera"
+  "retention.immediatePurge": "Hapus Segera",
+  "partnerPortal.sessionTitle": "Portal Mitra",
+  "partnerPortal.copyLink": "Salin Tautan Portal",
+  "partnerPortal.linkCopied": "Tautan portal mitra disalin (Berlaku 30 hari).",
+  "partnerPortal.copied": "Disalin!",
+  "partnerPortal.open": "Buka",
+  "partnerPortal.issueError": "Gagal membuat tautan portal."
 }

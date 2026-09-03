@@ -15,6 +15,11 @@ async function startServer() {
   app.use(express.json({ limit: "32kb" }));
   app.post("/api/track", handlePartnersTrack);
 
+  // Partner portal route (M11)
+  app.get("/api/partner-portal/:token", (req, res) => {
+    res.json({ ok: true, module: "partner-portal", token: req.params.token });
+  });
+
   // Serve static files from dist/public in production
   const staticPath =
     process.env.NODE_ENV === "production"

@@ -7,6 +7,7 @@ import AdminShell from "./AdminShell";
 import { filterLeads, statuses, priorities } from "@/components/admin/partner-leads/leadFilterUtils";
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
+import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
@@ -128,6 +129,16 @@ function PartnerLeadsContent() {
           onCreateSurvey={() => {}}
           isCreatingSurvey={false}
         />
+        {selectedId && (
+          <div style={{ marginTop: "12px" }}>
+            <PartnerTokenIssuer
+              partnerId={selectedId}
+              branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
+              code={(detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode || "COWAY-PARTNER"}
+              partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

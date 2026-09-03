@@ -1,0 +1,59 @@
+import { describe, it, expect } from "vitest";
+import {
+  generatePartnerPortalToken,
+  verifyPartnerPortalToken,
+} from "./db/partnerPortal.js";
+import { compute5YearRetentionExpiry } from "./db/partnerDocs.js";
+
+describe("M11: Partner Portal Token & Security Tests", () => {
+  const samplePayload = {
+    partnerId: "partner-001",
+    branchId: "gangnam-01",
+    code: "COWAY-PARTNER-777",
+  };
+
+  it("1. 30일 유효 서명 토큰 정상 발급 및 검증", () => {
+    const token = generatePartnerPortalToken(samplePayload, 30);
+    expect(token).toContain(".");
+
+    const verified = verifyPartnerPortalToken(token);
+    expect(verified).not.toBeNull();
+    expect(verified?.partnerId).toBe(samplePayload.partnerId);
+    expect(verified?.branchId).toBe(samplePayload.branchId);
+    expect(verified?.code).toBe(samplePayload.code);
+    expect(verified?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
+  });
+
+  it("2. 토큰 변조 방지: 페이로드 또는 서명 수정 시 즉시 거부", () => {
+    const token = generatePartnerPortalToken(samplePayload, 30);
+    const [encodedData, signature] = token.split(".");
+
+    // 서명 변조
+    const tamperedSig = signature.slice(0, -2) + "xx";
+    const result1 = verifyPartnerPortalToken(`${encodedData}.${tamperedSig}`);
+    expect(result1).toBeNull();
+
+    // 페이로드 변조
+    const tamperedPayload = Buffer.from(
+      JSON.stringify({ ...samplePayload, partnerId: "hacker-999", exp: Math.floor(Date.now() / 1000) + 10000 })
+    ).toString("base64url");
+    const result2 = verifyPartnerPortalToken(`${tamperedPayload}.${signature}`);
+    expect(result2).toBeNull();
+  });
+
+  it("3. 만료된 토큰 검증 거부", () => {
+    // 0초 만료 토큰
+    const expiredToken = generatePartnerPortalToken(samplePayload, -1);
+    const result = verifyPartnerPortalToken(expiredToken);
+    expect(result).toBeNull();
+  });
+
+  it("4. 정산 서류 5년 보관 만료일자 산출 검증", () => {
+    const baseDate = new Date("2026-09-03T12:00:00.000Z");
+    const expiry = compute5YearRetentionExpiry(baseDate);
+
+    expect(expiry.getFullYear()).toBe(2031);
+    expect(expiry.getMonth()).toBe(baseDate.getMonth());
+    expect(expiry.getDate()).toBe(baseDate.getDate());
+  });
+});
