@@ -50,7 +50,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
   const activeCount = products.filter((p: any) => p.status !== "discontinued").length;
 
   return (
-    <div className="housing-selection-screen">
+    <div className="housing-selection-screen" data-theme="showroom">
       <header className="housing-hero-header">
         <div className="housing-title-line">
           <div>

@@ -13,8 +13,8 @@
 .housing-hero-header { max-width: 1140px; width: 100%; margin-bottom: 28px; }
 .housing-title-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
 .housing-eyebrow { display: block; font-size: 11px; font-weight: 800; color: #34d399; letter-spacing: 0.08em; margin-bottom: 6px; }
-.housing-main-title { font-size: 24px; font-weight: 800; color: var(--foreground, #fff); margin: 0 0 6px; }
-.housing-subtitle { font-size: 13px; color: #a7f3d0; margin: 0; }
+.housing-main-title { font-size: 24px; font-weight: 800; color: var(--foreground, #f2f7f4); margin: 0 0 6px; }
+.housing-subtitle { font-size: 13px; color: var(--muted-foreground, #a7f3d0); margin: 0; }
 .housing-pet-toggle-wrap { display: flex; align-items: center; margin-top: 14px; }
 .pet-filter-pill {
   display: inline-flex;
@@ -24,7 +24,7 @@
   border-radius: 9999px;
   border: 1px solid var(--border, rgba(52, 211, 153, 0.2));
   background: var(--card, #071f18);
-  color: var(--foreground, #d1fae5);
+  color: var(--muted-foreground, #a7f3d0);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -35,7 +35,7 @@
 .pet-filter-pill.is-on {
   border-color: var(--accent-orange, #ea580c);
   background: rgba(234, 88, 12, 0.12);
-  color: var(--foreground, #fff);
+  color: var(--foreground, #f2f7f4);
 }
 .pet-filter-pill.is-on svg { color: var(--accent-orange, #ea580c); }
 .housing-cards-row {
@@ -97,7 +97,7 @@
 }
 .chip-sqm {
   background: rgba(4, 21, 15, 0.85);
-  color: #fff;
+  color: var(--foreground, #f2f7f4);
   font-size: 10px;
   font-weight: 700;
   padding: 3px 8px;
@@ -107,7 +107,7 @@
 }
 .chip-type-tag {
   background: rgba(5, 150, 105, 0.9);
-  color: #ecfdf5;
+  color: var(--foreground, #f2f7f4);
   font-size: 10px;
   font-weight: 700;
   padding: 3px 8px;
@@ -133,9 +133,9 @@
   border: 1px solid rgba(52, 211, 153, 0.4);
   color: #34d399;
 }
-.housing-plan-card-content h3 { font-size: 16px; font-weight: 800; color: #fff; margin: 0 0 4px; }
-.housing-spec-line { font-size: 12px; font-weight: 600; color: #a7f3d0; margin: 0 0 10px; }
-.housing-appliance-line { font-size: 11px; color: #6ee7b7; margin: 0 0 16px; line-height: 1.45; min-height: 32px; }
+.housing-plan-card-content h3 { font-size: 16px; font-weight: 800; color: var(--foreground, #f2f7f4); margin: 0 0 4px; }
+.housing-spec-line { font-size: 12px; font-weight: 600; color: var(--muted-foreground, #a7f3d0); margin: 0 0 10px; }
+.housing-appliance-line { font-size: 11px; color: var(--muted-foreground, #a7f3d0); margin: 0 0 16px; line-height: 1.45; min-height: 32px; }
 .housing-feature-list {
   list-style: none;
   padding: 0;
@@ -151,7 +151,7 @@
   align-items: flex-start;
   gap: 6px;
   font-size: 11px;
-  color: #d1fae5;
+  color: var(--muted-foreground, #a7f3d0);
   line-height: 1.4;
 }
 .check-icon { color: #34d399; flex-shrink: 0; margin-top: 1px; }

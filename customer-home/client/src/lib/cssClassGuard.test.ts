@@ -75,4 +75,19 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
 
     expect(missingUsages, `정의 누락된 커스텀 클래스 발견: ${JSON.stringify(missingUsages, null, 2)}`).toEqual([]);
   });
+
+  it("M33b: HousingSelectionScreen.tsx에 data-theme=\"showroom\" 속성이 명시되어야 한다", () => {
+    const tsxPath = path.resolve(__dirname, "../components/home/1an/HousingSelectionScreen.tsx");
+    const tsxContent = fs.readFileSync(tsxPath, "utf-8");
+    expect(tsxContent.includes('data-theme="showroom"')).toBe(true);
+  });
+
+  it("M33b: HousingSelectionScreen.css에 하드코딩 글자색 패턴(f2f7f4|a7f3d0 등)이 직접 쓰이지 않고 토큰화되어야 한다", () => {
+    const cssPath = path.resolve(__dirname, "../components/home/1an/HousingSelectionScreen.css");
+    const cssContent = fs.readFileSync(cssPath, "utf-8");
+    const rawHexColorPattern = /color:\s*#(fff|f2f7f4|ecfdf5|a7f3d0|d1fae5|6ee7b7)\b/i;
+    const matches = cssContent.match(rawHexColorPattern);
+    expect(matches).toBeNull();
+  });
 });
+
