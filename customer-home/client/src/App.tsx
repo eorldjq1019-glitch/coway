@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
+const SharedPlanPage = lazy(() => import("./pages/SharedPlanPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminSceneEditor = lazy(() => import("./pages/AdminSceneEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -53,6 +54,7 @@ function Router() {
       <Switch>
         <Route path={"/"} component={Home} />
         <Route path={"/r/:token"} component={Home} />
+        <Route path={"/plan/:token"} component={SharedPlanPage} />
         <Route path={"/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/admin/login"} component={AdminLoginPage} />
         <Route path={"/admin"} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />

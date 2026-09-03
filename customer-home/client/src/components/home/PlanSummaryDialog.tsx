@@ -9,8 +9,10 @@ import { EstimateReceiptWidget } from "./EstimateReceiptWidget";
 import { PenaltySimulationWidget } from "./PenaltySimulationWidget";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import { RentalTerm, parseLegacyTerm, termToYears } from "@/lib/rentalTerm";
+import { FamilyVotes } from "./FamilyVotes";
 
 interface PlanSummaryDialogProps {
+  shareToken?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   summaryTabs: SummaryRoom[];
@@ -50,10 +52,12 @@ export function PlanSummaryDialog({
   onOpenShareDialog,
   onClearPlan,
   onProceedToBooking,
+  shareToken,
 }: PlanSummaryDialogProps) {
   const { t } = useI18n();
   const numericMonthlyFee = Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0;
   const termMonths = typeof term === "number" ? term : parseLegacyTerm(term);
+  const activeToken = shareToken || (typeof window !== "undefined" ? localStorage.getItem("coway_last_share_token") || "" : "");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -137,6 +141,8 @@ export function PlanSummaryDialog({
               ))}
           </div>
         </section>
+
+        {activeToken && <FamilyVotes token={activeToken} />}
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
           <button

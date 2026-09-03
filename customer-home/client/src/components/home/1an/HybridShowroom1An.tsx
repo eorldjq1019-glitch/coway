@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { ArrowLeft, LayoutGrid, Eye } from "lucide-react";
+import { ArrowLeft, LayoutGrid, Eye, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { HousingTypeId, HOUSING_OPTIONS } from "./HousingSelectionScreen";
 import { APPLIANCE_LINEUP, ApplianceItem, ShowroomBottomApplianceBar } from "./ShowroomBottomApplianceBar";
+import { BudgetSlider } from "./BudgetSlider";
 import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
 import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
 import { MobileCartSheet } from "./MobileCartSheet";
@@ -49,41 +50,26 @@ export function HybridShowroom1An({
   const { t } = useI18n();
   const [viewMode, setViewMode] = useState<"floorplan" | "realscene">("floorplan");
   const [localIsCartOpen, setLocalIsCartOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const isCartOpen = controlledIsCartOpen !== undefined ? controlledIsCartOpen : localIsCartOpen;
   const handleOpenCart = controlledOnOpenCart ?? (() => setLocalIsCartOpen(true));
   const handleCloseCart = controlledOnCloseCart ?? (() => setLocalIsCartOpen(false));
 
   const [currentAppliance, setCurrentAppliance] = useState<ApplianceItem>(
-    APPLIANCE_LINEUP[0] ?? {
-      id: "purifier",
-      name: t("product.category.waterPurifier"),
-      category: t("product.category.waterPurifier"),
-      icon: "/products/coway_purifier.png",
-      room: "kitchen",
-    }
+    APPLIANCE_LINEUP[0] ?? { id: "purifier", name: t("product.category.waterPurifier"), category: t("product.category.waterPurifier"), icon: "/products/coway_purifier.png", room: "kitchen" }
   );
   const [modelIndex, setModelIndex] = useState(0);
-
   const housingMeta = HOUSING_OPTIONS.find((h) => h.id === housingTypeId) ?? HOUSING_OPTIONS[2];
 
-  const handleSelectApplianceFromBar = (item: ApplianceItem) => {
-    setCurrentAppliance(item);
-    setModelIndex(0);
-    setViewMode("realscene");
-  };
-
-  const handleEnterRealSceneFromPin = (item: ApplianceItem) => {
+  const handleSelectAppliance = (item: ApplianceItem) => {
     setCurrentAppliance(item);
     setModelIndex(0);
     setViewMode("realscene");
   };
 
   const handleBack = () => {
-    if (viewMode === "realscene") {
-      setViewMode("floorplan");
-    } else {
-      onChangeHousingType();
-    }
+    if (viewMode === "realscene") setViewMode("floorplan");
+    else onChangeHousingType();
   };
 
   const backLabel = viewMode === "realscene"
@@ -127,16 +113,32 @@ export function HybridShowroom1An({
             </button>
           )}
 
+          <button type="button" className="top-viewmode-toggle-btn" onClick={() => setBudgetOpen(!budgetOpen)}>
+            <Sparkles size={13} />
+            <span>{budgetOpen ? "예산 닫기" : "예산 맞춤"}</span>
+          </button>
+
           <LanguageSelector />
         </div>
       </header>
 
       {/* 2. 메인 뷰어 영역 (도면 ↔ 실사 쇼룸) */}
-      <main className="hybrid-1an-main-stage">
+      <main className="hybrid-1an-main-stage" style={{ position: "relative" }}>
+        {budgetOpen && (
+          <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 45, width: "330px", maxWidth: "92vw" }}>
+            <BudgetSlider
+              candidateProducts={products as any}
+              onSelectCombination={(prods) => {
+                prods.forEach((p) => { if (!selectedIds.includes(p.id)) onToggleProduct(p as any); });
+                setBudgetOpen(false);
+              }}
+            />
+          </div>
+        )}
         {viewMode === "floorplan" ? (
           <ShowroomFloorplanView
             housingTypeId={housingTypeId}
-            onEnterRealScene={handleEnterRealSceneFromPin}
+            onEnterRealScene={handleSelectAppliance}
             lastVisitedAppliance={currentAppliance}
           />
         ) : (
@@ -159,7 +161,7 @@ export function HybridShowroom1An({
       {/* 3. 하단 8대 가전 독 바 */}
       <ShowroomBottomApplianceBar
         selectedApplianceId={currentAppliance.id}
-        onSelectAppliance={handleSelectApplianceFromBar}
+        onSelectAppliance={handleSelectAppliance}
         selectedCount={selectedIds.length}
         onOpenCart={handleOpenCart}
       />
