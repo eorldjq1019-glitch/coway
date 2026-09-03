@@ -6,9 +6,14 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+import { handlePartnersTrack } from "./track.js";
+
 async function startServer() {
   const app = express();
   const server = createServer(app);
+
+  app.use(express.json({ limit: "32kb" }));
+  app.post("/api/track", handlePartnersTrack);
 
   // Serve static files from dist/public in production
   const staticPath =

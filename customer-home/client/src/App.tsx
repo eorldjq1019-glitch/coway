@@ -31,6 +31,7 @@ const AdminCallCenter = lazy(() => import("./pages/AdminCallCenter"));
 const AdminDeveloperConsole = lazy(() => import("./pages/AdminDeveloperConsole"));
 const AdminPlannerMbo = lazy(() => import("./pages/AdminPlannerMbo"));
 const AdminInventoryScm = lazy(() => import("./pages/AdminInventoryScm"));
+const AdminVisitorAnalytics = lazy(() => import("./pages/AdminVisitorAnalytics"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
@@ -74,6 +75,7 @@ function Router() {
         <Route path={"/admin/partner-messages"} component={() => <AdminProtected minRole="manager"><AdminPartnerMessages /></AdminProtected>} />
         <Route path={"/admin/partner-analytics"} component={() => <AdminProtected minRole="manager"><AdminPartnerAnalytics /></AdminProtected>} />
         <Route path={"/admin/partner-settings"} component={() => <AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected>} />
+        <Route path={"/admin/visitors"} component={() => <AdminProtected minRole="manager"><AdminVisitorAnalytics /></AdminProtected>} />
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang"} component={Home} />

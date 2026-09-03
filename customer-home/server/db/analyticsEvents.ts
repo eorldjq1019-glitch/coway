@@ -1,0 +1,100 @@
+import { firestore } from "../_core/firestore.js";
+import { ENV } from "../_core/env.js";
+import type { AnalyticsBatch } from "../../shared/analytics.js";
+
+interface EventRecord {
+  app: string;
+  sid: string;
+  ts: number;
+  type: string;
+  name: string;
+  props: Record<string, unknown>;
+  ua_class: string;
+  ip_hash: string;
+}
+
+export async function saveAnalyticsBatch(
+  batch: AnalyticsBatch,
+  meta: { ipHash: string; uaClass: string }
+): Promise<{ count: number; storage: "supabase" | "firestore" }> {
+  const records: EventRecord[] = batch.events.map((e) => ({
+    app: batch.app,
+    sid: batch.sid,
+    ts: e.ts,
+    type: e.type,
+    name: e.name,
+    props: (e.props as Record<string, unknown>) ?? {},
+    ua_class: meta.uaClass,
+    ip_hash: meta.ipHash,
+  }));
+
+  // 1. Try Supabase first if configured
+  if (ENV.supabaseUrl && ENV.supabaseServiceRoleKey) {
+    try {
+      const resp = await fetch(`${ENV.supabaseUrl}/rest/v1/analytics_events`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: ENV.supabaseServiceRoleKey,
+          Authorization: `Bearer ${ENV.supabaseServiceRoleKey}`,
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify(records),
+      });
+      if (resp.ok) {
+        return { count: records.length, storage: "supabase" };
+      }
+    } catch {
+      // Fallback to Firestore
+    }
+  }
+
+  // 2. Fallback to Firestore
+  const batchWriter = firestore.batch();
+  const colRef = firestore.collection("analytics_events");
+  for (const r of records) {
+    const doc = colRef.doc();
+    batchWriter.set(doc, {
+      ...r,
+      createdAt: new Date(r.ts),
+    });
+  }
+  await batchWriter.commit();
+  return { count: records.length, storage: "firestore" };
+}
+
+export async function getAnalyticsEvents(params: {
+  app: "customer" | "partners";
+  fromTs: number;
+  toTs: number;
+}): Promise<EventRecord[]> {
+  // 1. Try Supabase
+  if (ENV.supabaseUrl && ENV.supabaseServiceRoleKey) {
+    try {
+      const url = `${ENV.supabaseUrl}/rest/v1/analytics_events?app=eq.${params.app}&ts=gte.${params.fromTs}&ts=lte.${params.toTs}&order=ts.desc&limit=5000`;
+      const resp = await fetch(url, {
+        headers: {
+          apikey: ENV.supabaseServiceRoleKey,
+          Authorization: `Bearer ${ENV.supabaseServiceRoleKey}`,
+        },
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        return data as EventRecord[];
+      }
+    } catch {
+      // Fallback to Firestore
+    }
+  }
+
+  // 2. Fallback Firestore
+  const snap = await firestore
+    .collection("analytics_events")
+    .where("app", "==", params.app)
+    .where("ts", ">=", params.fromTs)
+    .where("ts", "<=", params.toTs)
+    .limit(1000)
+    .get();
+
+  return snap.docs.map((d) => d.data() as EventRecord);
+}

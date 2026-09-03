@@ -8,6 +8,7 @@ import { createContext } from "./context.js";
 import { validateCoreEnv } from "./env.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
+import { handleTrackRequest } from "./track.js";
 
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
@@ -50,6 +51,7 @@ export function createApp(opts?: {
   // ④ Remaining routes
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  app.post("/api/track", handleTrackRequest);
 
   // tRPC API
   app.use(
