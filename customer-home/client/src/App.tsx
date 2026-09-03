@@ -10,7 +10,7 @@ const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminSceneEditor = lazy(() => import("./pages/AdminSceneEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
+const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
 const AdminTagManager = lazy(() => import("./pages/AdminTagManager"));
 const AdminOperationsMonitor = lazy(() => import("./pages/AdminOperationsMonitor"));
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
@@ -58,7 +58,8 @@ function Router() {
         <Route path={"/admin/products"} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
         <Route path={"/admin/scenes"} component={() => <AdminProtected minRole="manager"><AdminSceneEditor /></AdminProtected>} />
         <Route path={"/admin/assets"} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
-        <Route path={"/admin/audit"} component={() => <AdminProtected minRole="developer"><AdminAuditLog /></AdminProtected>} />
+        <Route path={"/admin/audit"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
+        <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/admin/developer-console"} component={() => <AdminProtected minRole="developer"><AdminDeveloperConsole /></AdminProtected>} />
         <Route path={"/admin/tags"} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />
         <Route path={"/admin/approvals"} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
@@ -80,6 +81,7 @@ function Router() {
         <Route path={"/admin/partner-settings"} component={() => <AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected>} />
         <Route path={"/admin/visitors"} component={() => <AdminProtected minRole="manager"><AdminVisitorAnalytics /></AdminProtected>} />
         <Route path={"/admin/reports"} component={() => <AdminProtected minRole="manager"><AdminReports /></AdminProtected>} />
+        <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang"} component={Home} />

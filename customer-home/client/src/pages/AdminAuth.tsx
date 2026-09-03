@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
+import { MfaSetup } from "@/components/admin/MfaSetup";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {
@@ -112,6 +113,19 @@ function RoleGate({
 
   const userRank = ROLE_RANK[role] ?? 0;
   const requiredRank = ROLE_RANK[minRole] ?? 1;
+
+  const [mfaSetupDone, setMfaSetupDone] = useState(false);
+  const needsMfa = userRank >= 2 && !(meQuery.data as any)?.mfaVerified && !mfaSetupDone && role !== "developer" && role !== "super_admin";
+
+  if (needsMfa) {
+    return (
+      <main className="admin-auth-page">
+        <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
+          <MfaSetup onComplete={() => setMfaSetupDone(true)} />
+        </div>
+      </main>
+    );
+  }
 
   if (userRank >= requiredRank) {
     return <>{children}</>;

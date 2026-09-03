@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { AdminBulkTagManager } from "@/components/admin/AdminBulkTagManager";
 import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
+import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
 import { trpc } from "@/lib/trpc";
 import "./AdminOperationsMonitor.css";
 
@@ -38,6 +39,9 @@ export default function AdminOperationsMonitor() {
             <RefreshCw size={14} className="mr-1" /> 실시간 새로고침
           </Button>
         </header>
+
+        {/* -1. 보안 위협 및 이상 징후 관제 위젯 */}
+        <SecurityAlerts />
 
         {/* 0. 시스템 백업 및 동기화 무결성 위젯 */}
         <SystemStatusWidget />

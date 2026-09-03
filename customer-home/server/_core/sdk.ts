@@ -14,7 +14,7 @@ import type {
 } from "./types/manusTypes.js";
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string };
+export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string; mfa?: boolean };
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
