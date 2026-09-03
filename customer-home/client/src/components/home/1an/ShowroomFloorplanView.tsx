@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
-import { resolvePinCollisions } from "@/lib/pinCollisions";
+import { resolvePinCollisions, estimatePillWidth } from "@/lib/pinCollisions";
 import { containRect, mapPinToContainerPercent } from "@/lib/containRect";
 import "./ShowroomFloorplanView.css";
 
@@ -87,7 +87,10 @@ export function ShowroomFloorplanView({
     return p;
   });
 
-  const pins = resolvePinCollisions(mappedPins, 8, 24);
+  const pins = resolvePinCollisions(mappedPins, 8, 28, undefined, {
+    stageWidth: stageSize.width,
+    stageHeight: stageSize.height,
+  });
   const floorplanImg =
     housingTypeId === "studio"
       ? "/assets/plan_studio_padded.jpg"

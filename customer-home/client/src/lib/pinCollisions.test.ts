@@ -57,4 +57,48 @@ describe("M28b: 도면 핀 겹침 해소 및 클램프 알고리즘 검증 (pinC
   it("6. 빈 배열 안전 처리", () => {
     expect(resolvePinCollisions([])).toEqual([]);
   });
+
+  it("7. M33c: 375px 모바일 실측(stage 343x214, studio 핀 7개) px 단위 충돌 해소 및 경계 검증", async () => {
+    const { FLOORPLAN_PINS } = await import("../components/home/1an/ShowroomFloorplanView");
+    const studioPins = FLOORPLAN_PINS.studio;
+    expect(studioPins.length).toBe(7);
+
+    const stageWidth = 343;
+    const stageHeight = 214;
+    const pillHeightPx = 30;
+
+    const resolved = resolvePinCollisions(studioPins, 8, 28, undefined, {
+      stageWidth,
+      stageHeight,
+      pillHeightPx,
+    });
+
+    expect(resolved.length).toBe(7);
+
+    for (const pin of resolved) {
+      const yCenterPx = (pin.resolvedY / 100) * stageHeight + pin.resolvedOffsetY;
+      expect(yCenterPx).toBeGreaterThanOrEqual(pillHeightPx / 2 - 1);
+      expect(yCenterPx).toBeLessThanOrEqual(stageHeight - pillHeightPx / 2 + 1);
+    }
+
+    for (let i = 0; i < resolved.length; i++) {
+      for (let j = i + 1; j < resolved.length; j++) {
+        const pinA = resolved[i];
+        const pinB = resolved[j];
+
+        const xA = (pinA.resolvedX / 100) * stageWidth;
+        const yA = (pinA.resolvedY / 100) * stageHeight + pinA.resolvedOffsetY;
+        const xB = (pinB.resolvedX / 100) * stageWidth;
+        const yB = (pinB.resolvedY / 100) * stageHeight + pinB.resolvedOffsetY;
+
+        const dx = Math.abs(xA - xB);
+        const dy = Math.abs(yA - yB);
+        const avgWidth = (estimatePillWidth(pinA.name) + estimatePillWidth(pinB.name)) / 2;
+
+        const noOverlap = dx >= avgWidth || dy >= pillHeightPx;
+        expect(noOverlap, `핀 겹침 발생: ${pinA.name}(${xA.toFixed(1)}, ${yA.toFixed(1)}) vs ${pinB.name}(${xB.toFixed(1)}, ${yB.toFixed(1)}), dx=${dx.toFixed(1)} (필요 ${avgWidth}), dy=${dy.toFixed(1)} (필요 ${pillHeightPx})`).toBe(true);
+      }
+    }
+  });
 });
+
