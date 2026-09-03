@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "Đơn đăng ký đã được tiếp nhận. Bạn có thể sử dụng sau khi quản trị viên tối cao phê duyệt.",
   "admin.auth.pending.rejected_title": "Đăng ký bị từ chối",
   "admin.auth.pending.rejected_desc": "Đăng ký đã bị từ chối. Vui lòng liên hệ với quản trị viên.",
-  "admin.auth.pending.logout": "Đăng xuất"
+  "admin.auth.pending.logout": "Đăng xuất",
+  "home.catalogUnavailable.message": "Không thể tải thông tin sản phẩm. Vui lòng thử lại sau giây lát.",
+  "home.catalogUnavailable.retry": "Thử lại"
 }

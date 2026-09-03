@@ -1,11 +1,21 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
+import { TRPCError } from "@trpc/server";
 
 /**
  * Token bucket rate limiter with Upstash Redis support and automatic in-memory fallback.
  * If UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, shared Redis rate limiting is used.
- * Otherwise, falls back to the in-memory Map implementation.
+ * In development, falls back to the in-memory Map implementation.
+ * In production, fails closed with TRPCError if Redis is not configured.
  */
+
+function isProd(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+if (!isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
+  console.warn("[rateLimit] Redis 미설정: 인메모리 레이트리밋을 사용합니다.");
+}
 
 type Bucket = { count: number; resetAt: number };
 
@@ -34,26 +44,33 @@ export type RateLimitOptions = {
   now?: number;
 };
 
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-const isRedisConfigured = Boolean(redisUrl && redisToken);
+let cachedRedisClient: Redis | null = null;
+let cachedUrl: string | null = null;
+let cachedToken: string | null = null;
 
-let redisClient: Redis | null = null;
-if (isRedisConfigured) {
-  redisClient = new Redis({
-    url: redisUrl,
-    token: redisToken,
-  });
+function getRedisClient(): Redis | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    return null;
+  }
+  if (cachedRedisClient && cachedUrl === url && cachedToken === token) {
+    return cachedRedisClient;
+  }
+  cachedUrl = url;
+  cachedToken = token;
+  cachedRedisClient = new Redis({ url, token });
+  return cachedRedisClient;
 }
 
 const redisLimiters = new Map<string, Ratelimit>();
 
-function getRedisLimiter(maxRequests: number, windowMs: number): Ratelimit {
+function getRedisLimiter(redis: Redis, maxRequests: number, windowMs: number): Ratelimit {
   const cacheKey = `${maxRequests}:${windowMs}`;
   let limiter = redisLimiters.get(cacheKey);
   if (!limiter) {
     limiter = new Ratelimit({
-      redis: redisClient!,
+      redis,
       limiter: Ratelimit.slidingWindow(maxRequests, `${windowMs} ms` as `${number} ms`),
       prefix: "customer-home:ratelimit",
     });
@@ -83,8 +100,16 @@ export async function assertRateLimit(
     now = legacyNow;
   }
 
-  if (isRedisConfigured && redisClient) {
-    const limiter = getRedisLimiter(maxRequests, windowMs);
+  const redis = getRedisClient();
+  if (!redis) {
+    if (isProd()) {
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "RATE_LIMIT_NOT_CONFIGURED",
+      });
+    }
+  } else {
+    const limiter = getRedisLimiter(redis, maxRequests, windowMs);
     const { success } = await limiter.limit(key);
     if (!success) {
       throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
@@ -108,4 +133,7 @@ export async function assertRateLimit(
 export function resetRateLimitForTests() {
   buckets.clear();
   redisLimiters.clear();
+  cachedRedisClient = null;
+  cachedUrl = null;
+  cachedToken = null;
 }

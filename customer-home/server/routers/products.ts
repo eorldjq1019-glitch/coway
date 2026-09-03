@@ -1,16 +1,44 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import {
   createAuditLog,
   deleteProductCatalogItem,
   getPublishedProducts,
   listAllAdminProducts,
   upsertProductCatalogItem,
+  CatalogUnavailableError,
 } from "../db.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 
 export const productsRouter = router({
-  published: publicProcedure.query(() => getPublishedProducts()),
-  adminList: firebaseAgentProcedure.query(() => listAllAdminProducts()),
+  published: publicProcedure.query(async () => {
+    try {
+      return await getPublishedProducts();
+    } catch (err) {
+      if (err instanceof CatalogUnavailableError) {
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message: "CATALOG_UNAVAILABLE",
+          cause: err,
+        });
+      }
+      throw err;
+    }
+  }),
+  adminList: firebaseAgentProcedure.query(async () => {
+    try {
+      return await listAllAdminProducts();
+    } catch (err) {
+      if (err instanceof CatalogUnavailableError) {
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message: "CATALOG_UNAVAILABLE",
+          cause: err,
+        });
+      }
+      throw err;
+    }
+  }),
   upsert: firebaseAdminProcedure
     .input(
       z.object({

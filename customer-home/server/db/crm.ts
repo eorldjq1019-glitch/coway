@@ -37,17 +37,22 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 }
 
 export async function createConsultationRequest(input: InsertConsultationRequest): Promise<string> {
-  const docRef = await firestore.collection("consultationRequests").add(toFirestoreDoc({
-    ...input,
-    idempotencyKey: input.idempotencyKey ?? null,
-    createdAt: input.createdAt ?? new Date(),
-    updatedAt: input.updatedAt ?? new Date(),
-  }));
-  return docRef.id;
+  const docId = input.idempotencyKey || crypto.randomUUID();
+  const docRef = firestore.collection("consultationRequests").doc(docId);
+  await docRef.create(
+    toFirestoreDoc({
+      ...input,
+      idempotencyKey: docId,
+      createdAt: input.createdAt ?? new Date(),
+      updatedAt: input.updatedAt ?? new Date(),
+    })
+  );
+  return docId;
 }
-export async function getConsultationRequestByIdempotencyKey(key: string): Promise<ConsultationRequest | null> {
-  const snap = await firestore.collection("consultationRequests").where("idempotencyKey", "==", key).limit(1).get();
-  return snap.empty ? null : fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
+
+export async function getConsultationRequestById(id: string): Promise<ConsultationRequest | null> {
+  const doc = await firestore.collection("consultationRequests").doc(id).get();
+  return doc.exists ? fromFirestoreDoc<ConsultationRequest>(doc) : null;
 }
 export async function getConsultationRequestByPortalToken(portalToken: string): Promise<ConsultationRequest | null> {
   const snap = await firestore.collection("consultationRequests").where("portalToken", "==", portalToken).limit(1).get();

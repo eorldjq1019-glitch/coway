@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "가입이 접수되었습니다. 최고관리자 승인 후 이용할 수 있습니다.",
   "admin.auth.pending.rejected_title": "가입 거절",
   "admin.auth.pending.rejected_desc": "가입이 거절되었습니다. 관리자에게 문의하세요.",
-  "admin.auth.pending.logout": "로그아웃"
+  "admin.auth.pending.logout": "로그아웃",
+  "home.catalogUnavailable.message": "상품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요",
+  "home.catalogUnavailable.retry": "다시 시도"
 }

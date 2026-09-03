@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "登録が受け付けられました。最高管理者の承認後にご利用いただけます。",
   "admin.auth.pending.rejected_title": "登録拒否",
   "admin.auth.pending.rejected_desc": "登録が拒否されました。管理者にお問い合わせください。",
-  "admin.auth.pending.logout": "ログアウト"
+  "admin.auth.pending.logout": "ログアウト",
+  "home.catalogUnavailable.message": "商品情報を読み込めませんでした。しばらくしてからもう一度お試しください。",
+  "home.catalogUnavailable.retry": "再試行"
 }

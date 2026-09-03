@@ -7,24 +7,35 @@ import { ENV } from "./_core/env.js";
  * 200-Line Single Responsibility Principle Compliant.
  */
 
+function isProd(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
 function getR2Client(): { client: S3Client; bucket: string; publicUrl: string } | null {
-  if (!ENV.r2AccountId || !ENV.r2AccessKeyId || !ENV.r2SecretAccessKey) {
+  const accountId = process.env.R2_ACCOUNT_ID || ENV.r2AccountId;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID || ENV.r2AccessKeyId;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || ENV.r2SecretAccessKey;
+
+  if (!accountId || !accessKeyId || !secretAccessKey) {
     return null;
   }
 
   const client = new S3Client({
     region: "auto",
-    endpoint: `https://${ENV.r2AccountId}.r2.cloudflarestorage.com`,
+    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: {
-      accessKeyId: ENV.r2AccessKeyId,
-      secretAccessKey: ENV.r2SecretAccessKey,
+      accessKeyId,
+      secretAccessKey,
     },
   });
 
+  const bucket = process.env.R2_BUCKET_NAME || ENV.r2BucketName || "coway-assets";
+  const rawPublicUrl = process.env.R2_PUBLIC_URL || ENV.r2PublicUrl || "";
+
   return {
     client,
-    bucket: ENV.r2BucketName || "coway-assets",
-    publicUrl: (ENV.r2PublicUrl || "").replace(/\/+$/, ""),
+    bucket,
+    publicUrl: rawPublicUrl.replace(/\/+$/, ""),
   };
 }
 
@@ -47,52 +58,67 @@ export async function storagePut(
   const key = appendHashSuffix(normalizeKey(relKey));
   const r2 = getR2Client();
 
-  if (r2) {
-    const body = Buffer.isBuffer(data)
-      ? data
-      : typeof data === "string"
-      ? Buffer.from(data, "utf8")
-      : Buffer.from(data);
-
-    await r2.client.send(
-      new PutObjectCommand({
-        Bucket: r2.bucket,
-        Key: key,
-        Body: body,
-        ContentType: contentType,
-      }),
-    );
-
-    const url = r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
-    return { key, url };
+  if (!r2) {
+    if (isProd()) {
+      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
+    }
+    console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
+    return { key, url: `/assets/${key}` };
   }
 
-  // Fallback if R2 credentials are not set yet (Mock / Safe Dev Storage)
-  return { key, url: `/assets/${key}` };
+  const body = Buffer.isBuffer(data)
+    ? data
+    : typeof data === "string"
+    ? Buffer.from(data, "utf8")
+    : Buffer.from(data);
+
+  await r2.client.send(
+    new PutObjectCommand({
+      Bucket: r2.bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    }),
+  );
+
+  const url = r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
+  return { key, url };
 }
 
 export async function storageGet(relKey: string): Promise<{ key: string; url: string }> {
   const key = normalizeKey(relKey);
   const r2 = getR2Client();
 
-  if (r2 && r2.publicUrl) {
+  if (!r2) {
+    if (isProd()) {
+      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
+    }
+    console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
+    return { key, url: `/assets/${key}` };
+  }
+
+  if (r2.publicUrl) {
     return { key, url: `${r2.publicUrl}/${key}` };
   }
 
-  return { key, url: `/assets/${key}` };
+  return { key, url: `/api/storage/${key}` };
 }
 
 export async function storageGetSignedUrl(relKey: string, expiresIn = 3600): Promise<string> {
   const key = normalizeKey(relKey);
   const r2 = getR2Client();
 
-  if (r2) {
-    const command = new GetObjectCommand({
-      Bucket: r2.bucket,
-      Key: key,
-    });
-    return await getSignedUrl(r2.client, command, { expiresIn });
+  if (!r2) {
+    if (isProd()) {
+      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
+    }
+    console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
+    return `/assets/${key}`;
   }
 
-  return `/assets/${key}`;
+  const command = new GetObjectCommand({
+    Bucket: r2.bucket,
+    Key: key,
+  });
+  return await getSignedUrl(r2.client, command, { expiresIn });
 }

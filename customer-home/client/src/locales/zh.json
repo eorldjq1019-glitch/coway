@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "注册申请已受理。超级管理员批准后即可使用。",
   "admin.auth.pending.rejected_title": "注册被拒绝",
   "admin.auth.pending.rejected_desc": "注册申请被拒绝。请联系管理员。",
-  "admin.auth.pending.logout": "退出登录"
+  "admin.auth.pending.logout": "退出登录",
+  "home.catalogUnavailable.message": "无法加载商品信息，请稍后重试。",
+  "home.catalogUnavailable.retry": "重试"
 }

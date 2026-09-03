@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "Your registration has been received. You can access the service after super admin approval.",
   "admin.auth.pending.rejected_title": "Registration Rejected",
   "admin.auth.pending.rejected_desc": "Your registration has been rejected. Please contact the administrator.",
-  "admin.auth.pending.logout": "Log out"
+  "admin.auth.pending.logout": "Log out",
+  "home.catalogUnavailable.message": "Failed to load product information. Please try again in a moment.",
+  "home.catalogUnavailable.retry": "Retry"
 }

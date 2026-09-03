@@ -1,12 +1,14 @@
 import { randomBytes } from "crypto";
 import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc.js";
-import { getSupabaseClient } from "../_core/supabase.js";
+import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
+import { captureServerError } from "../_core/monitoring.js";
+import { recordSyncFailure } from "../db/syncFailures.js";
 import {
   createConsultationActivity,
   createConsultationRequest,
   createOperatorNotification,
-  getConsultationRequestByIdempotencyKey,
+  getConsultationRequestById,
   listUsers,
   queueLeadAutomations,
   recordReferralUsage,
@@ -14,11 +16,24 @@ import {
 import { assertRateLimit } from "../rateLimit.js";
 import { consultationPortalRouter } from "./consultationPortal.js";
 
+function isProd(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+async function handleFailure(stage: string, consultationId: string, err: unknown) {
+  captureServerError(err, { stage, consultationId });
+  await recordSyncFailure({
+    stage,
+    consultationId,
+    message: err instanceof Error ? err.message : String(err),
+  });
+}
+
 export const consultationsRouter = router({
   create: publicProcedure
     .input(
       z.object({
-        idempotencyKey: z.string().uuid().optional(),
+        idempotencyKey: z.string().uuid(),
         name: z.string().trim().min(1).max(120),
         phone: z.string().trim().min(7).max(40),
         email: z.string().email().max(320).optional(),
@@ -41,44 +56,53 @@ export const consultationsRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
 
-      if (input.idempotencyKey) {
-        const existing = await getConsultationRequestByIdempotencyKey(input.idempotencyKey);
-        if (existing) {
-          return {
-            id: existing.id,
-            portalToken: existing.portalToken ?? "",
-            portalExpiresAt: existing.portalExpiresAt ?? null,
-          };
-        }
-      }
-
       const cleanedPhone = input.phone.replace(/[^0-9+\-]/g, "");
       if (cleanedPhone.length < 7) throw new Error("올바른 전화번호를 입력해 주세요.");
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
       const now = new Date();
       const portalToken = randomBytes(24).toString("base64url");
-      const id = await createConsultationRequest({
-        idempotencyKey: input.idempotencyKey ?? null,
-        name: input.name,
-        phone: cleanedPhone,
-        email: input.email?.trim().toLowerCase() ?? null,
-        preferredAt,
-        timezone: input.timezone,
-        planJson: input.planJson,
-        sourceToken: input.sourceToken ?? null,
-        portalToken,
-        portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
-        consentAt: now,
-        status: "new",
-        leadStage: "new",
-        priority: "normal",
-        preferredChannel: input.preferredChannel,
-        marketingConsentAt: input.marketingConsent ? now : null,
-        origin: "home_tour",
-        contractReadiness: "consultation",
-        slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
-      });
+      const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      let id: string;
+      try {
+        id = await createConsultationRequest({
+          idempotencyKey: input.idempotencyKey,
+          name: input.name,
+          phone: cleanedPhone,
+          email: input.email?.trim().toLowerCase() ?? null,
+          preferredAt,
+          timezone: input.timezone,
+          planJson: input.planJson,
+          sourceToken: input.sourceToken ?? null,
+          portalToken,
+          portalExpiresAt,
+          consentAt: now,
+          status: "new",
+          leadStage: "new",
+          priority: "normal",
+          preferredChannel: input.preferredChannel,
+          marketingConsentAt: input.marketingConsent ? now : null,
+          origin: "home_tour",
+          contractReadiness: "consultation",
+          slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+        });
+      } catch (err: any) {
+        const isAlreadyExists =
+          err?.code === 6 ||
+          (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
+        if (isAlreadyExists) {
+          const existing = await getConsultationRequestById(input.idempotencyKey);
+          if (existing) {
+            return {
+              id: existing.id,
+              portalToken: existing.portalToken ?? "",
+              portalExpiresAt: existing.portalExpiresAt ?? null,
+            };
+          }
+        }
+        throw err;
+      }
 
       await createConsultationActivity({
         consultationId: id,
@@ -88,7 +112,11 @@ export const consultationsRouter = router({
         metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent },
       });
 
-      try { await queueLeadAutomations(id); } catch { /* ignore */ }
+      try {
+        await queueLeadAutomations(id);
+      } catch (e) {
+        await handleFailure("leadAutomations", id, e);
+      }
 
       try {
         const users = await listUsers();
@@ -106,7 +134,9 @@ export const consultationsRouter = router({
             })
           )
         );
-      } catch { /* ignore */ }
+      } catch (e) {
+        await handleFailure("operatorNotify", id, e);
+      }
 
       if (input.referralCode) {
         try {
@@ -121,14 +151,20 @@ export const consultationsRouter = router({
               productIds: input.planJson.productIds,
             });
           }
-        } catch { /* ignore */ }
+        } catch (e) {
+          await handleFailure("referral", id, e);
+        }
       }
 
       // Supabase Analytics / CRM Dual Sync
-      try {
-        const sb = getSupabaseClient();
-        if (sb.isConfigured) {
-          await sb.from("consultation_leads").insert({
+      if (!isSupabaseConfigured()) {
+        if (isProd()) {
+          await handleFailure("supabaseSync", id, new Error("not configured"));
+        }
+      } else {
+        try {
+          const sb = getSupabaseClient();
+          const result = await sb.from("consultation_leads").insert({
             id: String(id),
             name: input.name,
             phone: cleanedPhone,
@@ -140,10 +176,13 @@ export const consultationsRouter = router({
             channel: input.preferredChannel,
             created_at: now.toISOString(),
           });
+          if (result.error) throw result.error;
+        } catch (e) {
+          await handleFailure("supabaseSync", id, e);
         }
-      } catch { /* ignore */ }
+      }
 
-      return { id, portalToken, portalExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) };
+      return { id, portalToken, portalExpiresAt };
     }),
   portal: consultationPortalRouter,
 });

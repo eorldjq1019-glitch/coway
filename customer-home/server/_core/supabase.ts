@@ -108,3 +108,13 @@ export const supabase = new SupabaseClient();
 export function getSupabaseClient() {
   return supabase;
 }
+
+export function isSupabaseConfigured(): boolean {
+  const url = process.env.SUPABASE_URL || ENV.supabaseUrl;
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    ENV.supabaseServiceRoleKey ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    ENV.supabaseAnonKey;
+  return Boolean(url && key);
+}

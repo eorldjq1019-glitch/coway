@@ -5,6 +5,7 @@ import { useHomeNavigation } from "@/hooks/useHomeNavigation";
 import { useHomeDialogs } from "@/hooks/useHomeDialogs";
 import { HousingSelectionScreen, HousingTypeId } from "@/components/home/1an/HousingSelectionScreen";
 import { HybridShowroom1An } from "@/components/home/1an/HybridShowroom1An";
+import { CatalogUnavailable } from "@/components/home/CatalogUnavailable";
 import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import { Product, SummaryRoom } from "@/components/home/types";
 import "./HomeUx.css";
@@ -13,7 +14,7 @@ export default function Home() {
   const [selectedHousingType, setSelectedHousingType] = useState<HousingTypeId | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const { products } = useHomeProducts();
+  const { products, status, refetch } = useHomeProducts();
   // 3번째 인자 false -> 모바일 1안 쇼룸에서는 옛날 로컬스토리지 팝업 완전 차단
   const plan = useHomePlan(products, undefined, false);
   const nav = useHomeNavigation();
@@ -53,16 +54,20 @@ export default function Home() {
   // 1단계: 주거 형태 3종 선택 진입
   if (!selectedHousingType) {
     return (
-      <HousingSelectionScreen
-        onSelect={(typeId) => setSelectedHousingType(typeId)}
-        selectedId="apt84"
-      />
+      <>
+        {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
+        <HousingSelectionScreen
+          onSelect={(typeId) => setSelectedHousingType(typeId)}
+          selectedId="apt84"
+        />
+      </>
     );
   }
 
   // 2단계 & 3단계: 1안 하이브리드 쇼룸 (3D 도면 ↔ 센터 쇼룸)
   return (
     <main className="home-tour hybrid-1an-tour">
+      {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
       <HybridShowroom1An
         housingTypeId={selectedHousingType}
         onChangeHousingType={() => setSelectedHousingType(null)}

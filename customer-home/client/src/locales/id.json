@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "Pendaftaran Anda telah diterima. Anda dapat mengakses layanan setelah disetujui oleh admin utama.",
   "admin.auth.pending.rejected_title": "Pendaftaran Ditolak",
   "admin.auth.pending.rejected_desc": "Pendaftaran Anda telah ditolak. Silakan hubungi administrator.",
-  "admin.auth.pending.logout": "Keluar"
+  "admin.auth.pending.logout": "Keluar",
+  "home.catalogUnavailable.message": "Gagal memuat informasi produk. Silakan coba beberapa saat lagi.",
+  "home.catalogUnavailable.retry": "Coba lagi"
 }

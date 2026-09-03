@@ -44,12 +44,8 @@ function mapDocToCatalogProduct(
   plansByProduct: Map<string, Record<string, number>>,
   positionsByProduct: Map<string, DbCatalogProduct["positions"]>
 ): DbCatalogProduct {
-  const plans = plansByProduct.get(id) ?? {
-    "3년": p.monthlyFee ?? 0,
-    "5년": p.monthlyFee ?? 0,
-    "7년": p.monthlyFee ?? 0,
-    "9년": p.monthlyFee ?? 0,
-  };
+  const fee = p.monthlyFee ?? 0;
+  const plans = plansByProduct.get(id) ?? { "3년": fee, "5년": fee, "7년": fee, "9년": fee };
   const positions = positionsByProduct.get(id) ?? {
     desktop: { left: 50, top: 50 },
     tablet: { left: 50, top: 50 },
@@ -78,7 +74,7 @@ function mapDocToCatalogProduct(
     image: p.image ?? "",
     specs,
     description: p.description ?? undefined,
-    monthlyFee: p.monthlyFee ?? 0,
+    monthlyFee: fee,
     rentalPlans: plans,
     placementLabel: p.placementLabel ?? undefined,
     size: p.size ?? "clamp(130px, 17vw, 260px)",
@@ -89,9 +85,10 @@ function mapDocToCatalogProduct(
   };
 }
 
-import { DEFAULT_FALLBACK_PRODUCTS } from "./catalogFallback.js";
+import { CatalogUnavailableError } from "./catalogErrors.js";
+export * from "./catalogErrors.js";
 
-export async function getPublishedProducts(): Promise<DbCatalogProduct[]> {
+async function fetchCatalogProducts(filterVisible: boolean): Promise<DbCatalogProduct[]> {
   try {
     const [productSnap, planSnap, posSnap] = await Promise.all([
       firestore.collection("products").get(),
@@ -99,35 +96,23 @@ export async function getPublishedProducts(): Promise<DbCatalogProduct[]> {
       firestore.collection("productPositions").get(),
     ]);
     const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-    const list = productSnap.docs
-      .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
-      .filter((p) => p.visible)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-
-    if (list.length > 0) return list;
+    const list = productSnap.docs.map((doc) =>
+      mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
+    );
+    const result = filterVisible ? list.filter((p) => p.visible) : list;
+    return result.sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (err) {
-    console.warn("[Catalog] Firestore published fetch failed, using default fallback:", err instanceof Error ? err.message : err);
+    if (err instanceof CatalogUnavailableError) throw err;
+    throw new CatalogUnavailableError(err instanceof Error ? err.message : String(err));
   }
-  return DEFAULT_FALLBACK_PRODUCTS;
+}
+
+export async function getPublishedProducts(): Promise<DbCatalogProduct[]> {
+  return fetchCatalogProducts(true);
 }
 
 export async function listAllAdminProducts(): Promise<DbCatalogProduct[]> {
-  try {
-    const [productSnap, planSnap, posSnap] = await Promise.all([
-      firestore.collection("products").get(),
-      firestore.collection("productRentalPlans").get(),
-      firestore.collection("productPositions").get(),
-    ]);
-    const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-    const list = productSnap.docs
-      .map((doc) => mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct))
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-
-    if (list.length > 0) return list;
-  } catch (err) {
-    console.warn("[Catalog] Firestore admin list fetch failed, using default fallback:", err instanceof Error ? err.message : err);
-  }
-  return DEFAULT_FALLBACK_PRODUCTS;
+  return fetchCatalogProducts(false);
 }
 
 export async function upsertProductCatalogItem(

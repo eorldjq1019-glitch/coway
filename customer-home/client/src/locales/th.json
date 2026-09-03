@@ -568,5 +568,7 @@
   "admin.auth.pending.desc": "ได้รับการลงทะเบียนแล้ว คุณสามารถใช้งานได้หลังจากการอนุมัติจากผู้ดูแลระบบสูงสุด",
   "admin.auth.pending.rejected_title": "การลงทะเบียนถูกปฏิเสธ",
   "admin.auth.pending.rejected_desc": "การลงทะเบียนของคุณถูกปฏิเสธ โปรดติดต่อผู้ดูแลระบบ",
-  "admin.auth.pending.logout": "ออกจากระบบ"
+  "admin.auth.pending.logout": "ออกจากระบบ",
+  "home.catalogUnavailable.message": "ไม่สามารถโหลดข้อมูลสินค้าได้ กรุณาลองใหม่อีกครั้งในภายหลัง",
+  "home.catalogUnavailable.retry": "ลองใหม่อีกครั้ง"
 }

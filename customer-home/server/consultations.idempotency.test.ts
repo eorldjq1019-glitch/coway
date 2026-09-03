@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
   createConsultationRequest,
   createConsultationActivity,
-  getConsultationRequestByIdempotencyKey,
+  getConsultationRequestById,
   validateReferralCode,
   queueLeadAutomations,
   createOperatorNotification,
@@ -11,7 +11,7 @@ const {
 } = vi.hoisted(() => ({
   createConsultationRequest: vi.fn(),
   createConsultationActivity: vi.fn(),
-  getConsultationRequestByIdempotencyKey: vi.fn(),
+  getConsultationRequestById: vi.fn(),
   validateReferralCode: vi.fn(),
   queueLeadAutomations: vi.fn(),
   createOperatorNotification: vi.fn(),
@@ -21,11 +21,25 @@ const {
 vi.mock("./db", () => ({
   createConsultationRequest,
   createConsultationActivity,
-  getConsultationRequestByIdempotencyKey,
+  getConsultationRequestById,
   validateReferralCode,
   queueLeadAutomations,
   createOperatorNotification,
   listUsers,
+}));
+
+vi.mock("./db/syncFailures", () => ({
+  recordSyncFailure: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("./_core/supabase", () => ({
+  getSupabaseClient: vi.fn(() => ({
+    isConfigured: true,
+    from: vi.fn(() => ({
+      insert: vi.fn().mockResolvedValue({ data: [], error: null }),
+    })),
+  })),
+  isSupabaseConfigured: vi.fn(() => true),
 }));
 
 import { appRouter } from "./routers";
@@ -43,8 +57,7 @@ describe("consultations.create idempotency test", () => {
     vi.clearAllMocks();
   });
 
-  it("creates new consultation request when idempotencyKey is not found", async () => {
-    getConsultationRequestByIdempotencyKey.mockResolvedValue(null);
+  it("creates new consultation request when key does not conflict", async () => {
     createConsultationRequest.mockResolvedValue("req-id-123");
     listUsers.mockResolvedValue([
       { openId: "user-1", role: "agent" },
@@ -63,7 +76,6 @@ describe("consultations.create idempotency test", () => {
       consent: true,
     });
 
-    expect(getConsultationRequestByIdempotencyKey).toHaveBeenCalledWith(idempotencyKey);
     expect(createConsultationRequest).toHaveBeenCalledTimes(1);
     expect(createConsultationRequest).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -82,11 +94,15 @@ describe("consultations.create idempotency test", () => {
     expect(result.id).toBe("req-id-123");
   });
 
-  it("returns existing consultation request when idempotencyKey already exists without creating a duplicate", async () => {
+  it("returns existing consultation request when ALREADY_EXISTS code 6 is encountered", async () => {
     const idempotencyKey = "123e4567-e89b-12d3-a456-426614174000";
     const existingDate = new Date();
 
-    getConsultationRequestByIdempotencyKey.mockResolvedValue({
+    createConsultationRequest.mockRejectedValueOnce(
+      Object.assign(new Error("Document already exists"), { code: 6 })
+    );
+
+    getConsultationRequestById.mockResolvedValue({
       id: "req-id-123",
       name: "홍길동",
       phone: "01012345678",
@@ -118,11 +134,25 @@ describe("consultations.create idempotency test", () => {
       consent: true,
     });
 
-    expect(getConsultationRequestByIdempotencyKey).toHaveBeenCalledWith(idempotencyKey);
-    expect(createConsultationRequest).not.toHaveBeenCalled();
+    expect(createConsultationRequest).toHaveBeenCalledTimes(1);
+    expect(getConsultationRequestById).toHaveBeenCalledWith(idempotencyKey);
     expect(queueLeadAutomations).not.toHaveBeenCalled();
     expect(createOperatorNotification).not.toHaveBeenCalled();
     expect(result.id).toBe("req-id-123");
     expect(result.portalToken).toBe("existing-portal-token");
+  });
+
+  it("fails zod validation when idempotencyKey is missing", async () => {
+    const caller = appRouter.createCaller(createContext());
+
+    await expect(
+      caller.consultations.create({
+        name: "홍길동",
+        phone: "010-1234-5678",
+        preferredAt: new Date(Date.now() + 86400000).toISOString(),
+        planJson: { productIds: ["prod-1"], monthlyTotal: 29900 },
+        consent: true,
+      } as any)
+    ).rejects.toThrow();
   });
 });
