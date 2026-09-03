@@ -36,6 +36,6 @@ export const SEO_META: Record<LanguageCode, SeoMetaItem> = {
   },
   ja: {
     title: "マイホームレンタルガイド | 3D空間で選ぶ家電",
-    description: "3D空間でCowayの家電를体験し、セットレンタル割引特典をご確認ください。",
+    description: "3D空間でCowayの家電を体験し、セットレンタル割引特典をご確認ください。",
   },
 };

@@ -16,6 +16,14 @@ const forbiddenArtifacts = [
 const requiredArtifacts = [
   { rel: path.join("server", "index.js"), desc: "Server bundle (dist/server/index.js)" },
   { rel: "index.html", desc: "Client HTML entry (dist/index.html)" },
+  { rel: "robots.txt", desc: "robots.txt (dist/robots.txt)" },
+  { rel: "manifest.webmanifest", desc: "manifest.webmanifest (dist/manifest.webmanifest)" },
+  { rel: "favicon.svg", desc: "favicon.svg (dist/favicon.svg)" },
+];
+
+const forbiddenContentChecks = [
+  { rel: "index.html", pattern: "coway.co.kr", desc: "coway.co.kr in dist/index.html" },
+  { rel: path.join("en", "index.html"), pattern: "coway.co.kr", desc: "coway.co.kr in dist/en/index.html" },
 ];
 
 const errors = [];
@@ -36,6 +44,18 @@ for (const item of requiredArtifacts) {
   const fullPath = path.join(distDir, item.rel);
   if (!fs.existsSync(fullPath)) {
     errors.push(`[MISSING] ${item.desc} does not exist`);
+  }
+}
+
+for (const item of forbiddenContentChecks) {
+  const fullPath = path.join(distDir, item.rel);
+  if (fs.existsSync(fullPath)) {
+    const content = fs.readFileSync(fullPath, "utf8");
+    if (content.includes(item.pattern)) {
+      errors.push(`[FORBIDDEN CONTENT] ${item.desc}`);
+    }
+  } else {
+    errors.push(`[MISSING] ${item.rel} does not exist for content check`);
   }
 }
 

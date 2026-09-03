@@ -3,8 +3,9 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
+import { siteUrlPlugin } from "./vite/siteUrlPlugin";
 
-const plugins = [react(), tailwindcss(), vitePluginManusRuntime()];
+const plugins = [react(), tailwindcss(), vitePluginManusRuntime(), siteUrlPlugin()];
 
 export default defineConfig({
   plugins,

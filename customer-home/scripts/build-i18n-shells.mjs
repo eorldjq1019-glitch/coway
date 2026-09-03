@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
+import { resolveSiteUrl } from "../vite/siteUrlPlugin.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +34,7 @@ async function loadI18nSource() {
 
 async function main() {
   const { SEO_META, LANGUAGES } = await loadI18nSource();
+  const siteUrl = resolveSiteUrl();
 
   const distTargets = [
     path.join(rootDir, "dist"),
@@ -61,9 +63,32 @@ async function main() {
       html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${meta.description}" />`);
       html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${meta.title}" />`);
       html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${meta.description}" />`);
-      html = html.replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${langConfig.ogLocale}" />`);
       html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${meta.title}" />`);
       html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${meta.description}" />`);
+
+      if (langConfig.ogLocale) {
+        html = html.replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${langConfig.ogLocale}" />`);
+      } else {
+        html = html.replace(/\s*<meta property="og:locale"[^>]*>\r?\n?/, "\n");
+      }
+
+      if (siteUrl) {
+        const langUrl = `${siteUrl}/${langCode}/`;
+        if (/<link rel="canonical"/.test(html)) {
+          html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${langUrl}" />`);
+        } else {
+          html = html.replace(/(<meta name="description"[^>]*\/>)/, `$1\n    <link rel="canonical" href="${langUrl}" />`);
+        }
+
+        if (/<meta property="og:url"/.test(html)) {
+          html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${langUrl}" />`);
+        } else {
+          html = html.replace(/(<meta property="og:locale"[^>]*\/>)/, `$1\n    <meta property="og:url" content="${langUrl}" />`);
+        }
+      } else {
+        html = html.replace(/\s*<link rel="canonical"[^>]*>\r?\n?/g, "\n");
+        html = html.replace(/\s*<meta property="og:url"[^>]*>\r?\n?/g, "\n");
+      }
 
       const targetDir = path.join(distDir, langCode);
       if (!fs.existsSync(targetDir)) {
