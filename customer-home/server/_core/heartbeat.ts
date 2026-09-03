@@ -99,23 +99,10 @@ const callForge = async <T>(
   return (await response.json()) as T;
 };
 
-const mapForgeError = (
-  response: Response,
-  detail: string,
-  rpc: string
-): TRPCError => {
+const mapForgeError = (response: Response, detail: string, rpc: string): TRPCError => {
   const status = response.status;
-  let code: TRPCError["code"] = "INTERNAL_SERVER_ERROR";
-  if (status === 401) code = "UNAUTHORIZED";
-  else if (status === 403) code = "FORBIDDEN";
-  else if (status === 404) code = "NOT_FOUND";
-  else if (status === 400 || status === 422) code = "BAD_REQUEST";
-  else if (status === 409) code = "CONFLICT";
-  else if (status === 429) code = "TOO_MANY_REQUESTS";
-  return new TRPCError({
-    code,
-    message: `Heartbeat ${rpc} failed (${status})${detail ? `: ${detail}` : ""}`,
-  });
+  const code: TRPCError["code"] = status === 401 ? "UNAUTHORIZED" : status === 403 ? "FORBIDDEN" : status === 404 ? "NOT_FOUND" : status === 400 || status === 422 ? "BAD_REQUEST" : status === 409 ? "CONFLICT" : status === 429 ? "TOO_MANY_REQUESTS" : "INTERNAL_SERVER_ERROR";
+  return new TRPCError({ code, message: `Heartbeat ${rpc} failed (${status})${detail ? `: ${detail}` : ""}` });
 };
 
 const stringifyPayload = (payload: unknown): string => {
@@ -141,6 +128,9 @@ export async function createHeartbeatJob(
   job: HeartbeatJob,
   userSession: string
 ): Promise<{ taskUid: string; nextExecutionAt?: string | null }> {
+  if (process.env.CRON_SECRET) {
+    return { taskUid: `cron-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, nextExecutionAt: null };
+  }
   validateCallbackPath(job.path);
   return callForge<{ taskUid: string; nextExecutionAt?: string | null }>(
     "CreateHeartbeatJob",
@@ -165,6 +155,7 @@ export async function updateHeartbeatJob(
   patch: HeartbeatJobUpdate,
   userSession: string
 ): Promise<{ nextExecutionAt?: string | null }> {
+  if (process.env.CRON_SECRET) return { nextExecutionAt: null };
   if (patch.path !== undefined) validateCallbackPath(patch.path);
   const body: Record<string, unknown> = { taskUid };
   if (patch.cron !== undefined) body.cronExpression = patch.cron;
@@ -187,6 +178,7 @@ export async function deleteHeartbeatJob(
   taskUid: string,
   userSession: string
 ): Promise<void> {
+  if (process.env.CRON_SECRET) return;
   await callForge("DeleteHeartbeatJob", { taskUid }, userSession);
 }
 

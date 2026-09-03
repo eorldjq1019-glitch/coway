@@ -21,37 +21,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
-          cache-dependency-path: customer-home/pnpm-lock.yaml
+          cache: npm
+          cache-dependency-path: customer-home/package-lock.json
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: Audit dependencies
-        run: |
-          pnpm audit --audit-level=high > audit-report.txt 2>&1 || audit_exit=$?
-          cat audit-report.txt
-          echo "### Dependency Security Audit" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat audit-report.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          exit ${audit_exit:-0}
-        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Type check
-        run: pnpm run check
+        run: npm run check
 
       - name: Run tests
-        run: pnpm run test
+        run: npm run test
 
       - name: Build project
-        run: pnpm run build
+        run: npm run build

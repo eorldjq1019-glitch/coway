@@ -18,6 +18,7 @@ import {
 } from "../db.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
+import { handleScheduledTick, executeScenePublication } from "./scheduledTick.js";
 
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
@@ -61,6 +62,8 @@ export function createApp(opts?: {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
 
+  app.get("/api/scheduled/tick", handleScheduledTick);
+
   app.post("/api/scheduled/publishScene", async (req, res) => {
     try {
       const user = await sdk.authenticateRequest(req);
@@ -74,22 +77,11 @@ export function createApp(opts?: {
       const productIds = Array.isArray(publication.productIds)
         ? publication.productIds
         : [];
-      await upsertSceneProductOrders(
-        productIds.map((productId, index) => ({
-          sceneId: publication.sceneId,
-          productId,
-          sortOrder: index,
-          status: "published" as const,
-          updatedBy: publication.createdBy,
-        }))
-      );
-      await updateScheduledPublicationStatus(user.taskUid, "completed");
-      await createAuditLog({
-        actorId: publication.createdBy,
-        action: "publication.execute",
-        entityType: "scene",
-        entityId: publication.sceneId,
-        afterJson: { taskUid: user.taskUid, productIds },
+      await executeScenePublication({
+        taskUid: user.taskUid,
+        sceneId: publication.sceneId,
+        productIds,
+        createdBy: publication.createdBy,
       });
       const session = parseCookie(req.headers.cookie ?? "")[COOKIE_NAME] ?? "";
       if (session) await deleteHeartbeatJob(user.taskUid, session);
