@@ -7,6 +7,8 @@ import { APPLIANCE_LINEUP, ApplianceItem, ShowroomBottomApplianceBar } from "./S
 import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
 import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
 import { MobileCartSheet } from "./MobileCartSheet";
+import { LanguageSelector } from "../common/LanguageSelector";
+import { RentalTerm, termToYears } from "@/lib/rentalTerm";
 import "./HybridShowroom1An.css";
 
 interface HybridShowroom1AnProps {
@@ -16,8 +18,8 @@ interface HybridShowroom1AnProps {
   selectedProducts: Product[];
   selectedIds: string[];
   onToggleProduct: (product: Product) => void;
-  term: string;
-  onSelectTerm: (term: string) => void;
+  term: RentalTerm | string;
+  onSelectTerm: (term: any) => void;
   onRemoveProduct: (id: string) => void;
   onClearPlan: () => void;
   onProceedToBooking: () => void;
@@ -54,8 +56,8 @@ export function HybridShowroom1An({
   const [currentAppliance, setCurrentAppliance] = useState<ApplianceItem>(
     APPLIANCE_LINEUP[0] ?? {
       id: "purifier",
-      name: "정수기",
-      category: "정수기",
+      name: t("product.category.waterPurifier"),
+      category: t("product.category.waterPurifier"),
       icon: "/products/coway_purifier.png",
       room: "kitchen",
     }
@@ -102,27 +104,31 @@ export function HybridShowroom1An({
           <span>{backLabel}</span>
         </button>
 
-        {viewMode === "realscene" && (
-          <button
-            type="button"
-            className="top-viewmode-toggle-btn"
-            onClick={() => setViewMode("floorplan")}
-          >
-            <LayoutGrid size={13} />
-            <span>{t("showroom.hybrid.floorplanBtn")}</span>
-          </button>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          {viewMode === "realscene" && (
+            <button
+              type="button"
+              className="top-viewmode-toggle-btn"
+              onClick={() => setViewMode("floorplan")}
+            >
+              <LayoutGrid size={13} />
+              <span>{t("showroom.hybrid.floorplanBtn")}</span>
+            </button>
+          )}
 
-        {viewMode === "floorplan" && (
-          <button
-            type="button"
-            className="top-viewmode-toggle-btn"
-            onClick={() => setViewMode("realscene")}
-          >
-            <Eye size={13} />
-            <span>{t("showroom.hybrid.realsceneViewAppliance", { name: t(`showroom.dock.${currentAppliance.id}`) })}</span>
-          </button>
-        )}
+          {viewMode === "floorplan" && (
+            <button
+              type="button"
+              className="top-viewmode-toggle-btn"
+              onClick={() => setViewMode("realscene")}
+            >
+              <Eye size={13} />
+              <span>{t("showroom.hybrid.realsceneViewAppliance", { name: t(`showroom.dock.${currentAppliance.id}`) })}</span>
+            </button>
+          )}
+
+          <LanguageSelector />
+        </div>
       </header>
 
       {/* 2. 메인 뷰어 영역 (도면 ↔ 실사 쇼룸) */}
@@ -164,7 +170,7 @@ export function HybridShowroom1An({
         onClose={handleCloseCart}
         selectedProducts={selectedProducts}
         selectedIds={selectedIds}
-        term={term}
+        term={typeof term === "number" ? `${termToYears(term)}년` : term}
         onSelectTerm={onSelectTerm}
         onRemoveProduct={onRemoveProduct}
         onClearPlan={onClearPlan}

@@ -8,6 +8,7 @@ import { DiscountBenefitBanner } from "./DiscountBenefitBanner";
 import { EstimateReceiptWidget } from "./EstimateReceiptWidget";
 import { PenaltySimulationWidget } from "./PenaltySimulationWidget";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
+import { RentalTerm, parseLegacyTerm, termToYears } from "@/lib/rentalTerm";
 
 interface PlanSummaryDialogProps {
   open: boolean;
@@ -18,7 +19,7 @@ interface PlanSummaryDialogProps {
   summaryProducts: Product[];
   selectedProducts: Product[];
   selectedIds: string[];
-  term: string;
+  term: RentalTerm | string;
   budget: string;
   formattedTotalMonthlyFee: string;
   budgetFit: { label: string; state: string };
@@ -52,7 +53,7 @@ export function PlanSummaryDialog({
 }: PlanSummaryDialogProps) {
   const { t } = useI18n();
   const numericMonthlyFee = Number(formattedTotalMonthlyFee.replace(/,/g, "")) || 0;
-  const termMonths = term.includes("5년") || term.includes("60") ? 60 : 36;
+  const termMonths = typeof term === "number" ? term : parseLegacyTerm(term);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -98,7 +99,7 @@ export function PlanSummaryDialog({
         <EstimateReceiptWidget
           totalMonthlyFee={numericMonthlyFee}
           selectedCount={selectedProducts.length}
-          term={term}
+          term={typeof term === "number" ? `${termToYears(term)}년 약정` : term}
         />
 
         {/* 약정 기간별 위약금 소멸 시뮬레이터 (공정위 기준 투명 공정성) */}
@@ -144,7 +145,7 @@ export function PlanSummaryDialog({
             onClick={() =>
               openEstimatePdfWindow({
                 selectedProducts,
-                term,
+                term: typeof term === "number" ? `${termToYears(term)}년 약정` : term,
                 totalMonthlyFee: numericMonthlyFee,
                 formattedTotalMonthlyFee,
               })

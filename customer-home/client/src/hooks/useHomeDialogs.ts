@@ -4,6 +4,8 @@ import { trpc } from "@/lib/trpc";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { useConsultValidation, type ConsultFieldErrors } from "./useConsultValidation";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { RentalTerm, formatTerm } from "@/lib/rentalTerm";
 
 interface UseHomeDialogsProps {
   products: Product[];
@@ -11,11 +13,11 @@ interface UseHomeDialogsProps {
   selectedIds: string[];
   totalMonthlyFee: number;
   formattedTotalMonthlyFee: string;
-  term: string;
+  term: RentalTerm | string;
   budget: string;
   sharedToken?: string;
   onSetSelectedIds: (ids: string[]) => void;
-  onSetTerm: (term: string) => void;
+  onSetTerm: (term: any) => void;
   onSetBudget: (budget: string) => void;
   analyticsSessionId: string;
 }
@@ -34,6 +36,7 @@ export function useHomeDialogs({
   onSetBudget,
   analyticsSessionId,
 }: UseHomeDialogsProps) {
+  const { t, lang } = useI18n();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [summaryRoom, setSummaryRoom] = useState<SummaryRoom>("all");
   const [shareOpen, setShareOpen] = useState(false);
@@ -83,37 +86,43 @@ export function useHomeDialogs({
       setIdempotencyKey(crypto.randomUUID());
     },
     onError: (error) => {
-      toast.error(error.message || "상담 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error(error.message || t("home.toast.consultFailed"));
     },
   });
   const createShortLink = trpc.sharePlan.create.useMutation({
     onError: (error) => {
-      toast.error(error.message || "공유 링크 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error(error.message || t("home.toast.shareCreateFailed"));
     },
   });
 
-  const shareText = `우리집 렌탈 플랜: ${selectedProducts.map((p) => p.name).join(", ")} (${term} 약정, 월 ${formattedTotalMonthlyFee}원~)`;
+  const termDisplay = typeof term === "number" ? formatTerm(term, t) : term;
+  const shareText = t("home.share.text", {
+    products: selectedProducts.map((p) => p.name).join(", "),
+    term: termDisplay,
+    fee: formattedTotalMonthlyFee,
+  });
   const planShareUrl = shortShareUrl || `${window.location.origin}/?plan=${selectedIds.join(",")}&term=${encodeURIComponent(term)}&budget=${encodeURIComponent(budget)}`;
 
   const copyShareLink = async () => {
     try {
       await navigator.clipboard.writeText(planShareUrl);
-      setShareFeedback("공유 링크가 복사되었어요.");
+      setShareFeedback(t("home.share.copied"));
       window.setTimeout(() => setShareFeedback(null), 2400);
-    } catch { setShareFeedback("링크 복사에 실패했어요."); }
+    } catch { setShareFeedback(t("home.share.copyFailed")); }
   };
 
   const copyPortalLink = async () => {
     if (!portalToken) return;
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/my-consultation/${portalToken}`);
+      const langPrefix = lang === "ko" ? "" : `/${lang}`;
+      await navigator.clipboard.writeText(`${window.location.origin}${langPrefix}/my-consultation/${portalToken}`);
       setCopiedPortalLink(true);
       window.setTimeout(() => setCopiedPortalLink(false), 2000);
     } catch {}
   };
 
   const shareToKakao = () => {
-    if (navigator.share) { navigator.share({ title: "우리집 렌탈 가이드", text: shareText, url: planShareUrl }).catch(() => {}); }
+    if (navigator.share) { navigator.share({ title: t("home.share.title"), text: shareText, url: planShareUrl }).catch(() => {}); }
     else { copyShareLink(); }
   };
 
@@ -136,7 +145,7 @@ export function useHomeDialogs({
       phone: customerPhone.trim(),
       preferredAt: preferredAt.toISOString(),
       timezone: "Asia/Seoul",
-      planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term, budget },
+      planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term: String(term), budget },
       sourceToken: sharedToken || undefined,
       referralCode: referralCode.trim() || undefined,
       preferredChannel: "phone",

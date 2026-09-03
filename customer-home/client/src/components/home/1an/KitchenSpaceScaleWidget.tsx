@@ -8,10 +8,11 @@ interface KitchenSpaceScaleWidgetProps {
 }
 
 export function KitchenSpaceScaleWidget({
-  productName = "아이콘 정수기2",
+  productName,
   widthCm = 18,
 }: KitchenSpaceScaleWidgetProps) {
   const { t } = useI18n();
+  const displayName = productName ?? t("product.iconWaterPurifier2");
   return (
     <div
       style={{
@@ -70,7 +71,7 @@ export function KitchenSpaceScaleWidget({
         {/* 아이콘2 크기 (18cm) */}
         <div style={{ flex: 1, textAlign: "center" }}>
           <span style={{ color: "#059669", fontSize: "10px", fontWeight: 700 }}>
-            {productName}
+            {displayName}
           </span>
           <div style={{ fontWeight: 900, color: "#059669", fontSize: "13px" }}>
             {t("showroom.scale.ultraSlim", { width: widthCm })}

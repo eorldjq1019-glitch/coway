@@ -14,10 +14,11 @@ interface CareModeSelectionWidgetProps {
 export function CareModeSelectionWidget({
   careMode,
   onSelectCareMode,
-  householdType = "1인 가구",
+  householdType,
 }: CareModeSelectionWidgetProps) {
   const { t } = useI18n();
-  const isSingle = isSingleHousehold(householdType);
+  const effectiveHouseholdType = householdType ?? t("household.single");
+  const isSingle = isSingleHousehold(effectiveHouseholdType);
 
   return (
     <div
@@ -60,7 +61,7 @@ export function CareModeSelectionWidget({
             fontWeight: 700,
           }}
         >
-          {getCareModeRecommendation(householdType)}
+          {isSingle ? t("careMode.recSelf") : t("careMode.recVisit")}
         </span>
       </div>
 

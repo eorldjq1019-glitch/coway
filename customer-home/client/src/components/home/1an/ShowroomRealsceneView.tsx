@@ -1,14 +1,15 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { CATEGORY_MODELS, MobileProductModelSheet } from "./MobileProductModelSheet";
-import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene } from "./realsceneTypes";
+import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage } from "./realsceneTypes";
 import { useGpuDetector } from "../../../hooks/useGpuDetector";
+import { SceneImage } from "./SceneImage";
 import "./ShowroomRealsceneView.css";
 
-export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene };
+export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
 
 interface ShowroomRealsceneViewProps {
   housingTypeId?: string;
@@ -34,6 +35,7 @@ export function ShowroomRealsceneView({
   const { t } = useI18n();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [appliedToast, setAppliedToast] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const gpu = useGpuDetector();
 
@@ -41,11 +43,22 @@ export function ShowroomRealsceneView({
   const safeIdx = Math.max(0, Math.min(models.length - 1, currentModelIndex));
   const activeModel = models[safeIdx] ?? models[0];
 
-  const defaultScene = getRealScene(housingTypeId, currentAppliance.id);
-  const activeSceneImg = (activeModel && MODEL_SPECIFIC_SCENES[activeModel.id]) || defaultScene.image;
+  const primarySceneImg = resolveSceneImage(housingTypeId, currentAppliance.id, activeModel?.id);
+  const activeSceneImg = failedSrc === primarySceneImg ? getFallbackScene(currentAppliance.id) : primarySceneImg;
+
+  const handleImgError = () => {
+    setFailedSrc(primarySceneImg);
+  };
 
   const currentIndexInLineup = APPLIANCE_LINEUP.findIndex((a) => a.id === currentAppliance.id);
   const totalCount = APPLIANCE_LINEUP.length;
+
+  useEffect(() => {
+    const prevItem = APPLIANCE_LINEUP[(currentIndexInLineup - 1 + totalCount) % totalCount];
+    const nextItem = APPLIANCE_LINEUP[(currentIndexInLineup + 1) % totalCount];
+    if (prevItem) { new Image().src = resolveSceneImage(housingTypeId, prevItem.id); }
+    if (nextItem) { new Image().src = resolveSceneImage(housingTypeId, nextItem.id); }
+  }, [currentIndexInLineup, housingTypeId, totalCount]);
 
   const triggerAppliedToast = (modelName: string) => {
     setAppliedToast(modelName);
@@ -99,9 +112,7 @@ export function ShowroomRealsceneView({
     }
   };
 
-  const categoryProducts = products.filter(
-    (p) => p.category === currentAppliance.category || p.room === currentAppliance.room
-  );
+  const categoryProducts = products.filter((p) => p.category === currentAppliance.category || p.room === currentAppliance.room);
   const matchedProduct = categoryProducts[0] ?? products[0];
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
 
@@ -112,12 +123,11 @@ export function ShowroomRealsceneView({
       onTouchEnd={handleTouchEnd}
     >
       <div className="mobile-scene-bg-wrap">
-        <img
-          key={activeSceneImg}
+        <SceneImage
           src={activeSceneImg}
           alt={activeModel ? t(`showroom.model.${activeModel.id}.name`) : t(`showroom.realscene.${currentAppliance.id}.title`)}
-          className="mobile-scene-bg-img"
-          loading={gpu.isLowEndDevice ? "lazy" : "eager"}
+          isLowEnd={gpu.isLowEndDevice}
+          onError={handleImgError}
         />
         <div className="mobile-scene-light-gradient" />
       </div>
@@ -136,22 +146,13 @@ export function ShowroomRealsceneView({
 
       <div className="mobile-slim-capsule-anchor">
         <div className="slim-floating-capsule-bar">
-          <button
-            type="button"
-            className="capsule-info-toggle-btn"
-            onClick={() => setIsSheetOpen(true)}
-          >
+          <button type="button" className="capsule-info-toggle-btn" onClick={() => setIsSheetOpen(true)}>
             <span className="capsule-name">{activeModel ? t(`showroom.model.${activeModel.id}.name`) : ""}</span>
             <span className="capsule-price">{t("showroom.product.monthlyFee", { fee: activeModel?.monthlyFee.toLocaleString() ?? "0" })}</span>
           </button>
 
           <div className="capsule-actions-row">
-            <button
-              type="button"
-              className="capsule-models-btn"
-              onClick={() => setIsSheetOpen(true)}
-              aria-label={t("a11y.realscene.lineup")}
-            >
+            <button type="button" className="capsule-models-btn" onClick={() => setIsSheetOpen(true)} aria-label={t("a11y.realscene.lineup")}>
               <Layers size={13} />
               <span>{t("showroom.realscene.lineupBtn")}</span>
             </button>
@@ -194,3 +195,4 @@ export function ShowroomRealsceneView({
     </div>
   );
 }
+

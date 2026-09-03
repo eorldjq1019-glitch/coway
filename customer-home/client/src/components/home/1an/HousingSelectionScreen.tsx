@@ -51,7 +51,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
     <div className="housing-screen-wrap">
       <header className="housing-screen-header">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-          <span className="housing-top-eyebrow">⌂ 02. {t("selectHousing").toUpperCase()}</span>
+          <span className="housing-top-eyebrow">{t("showroom.housing.stepEyebrow")} {t("selectHousing").toUpperCase()}</span>
           <LanguageSelector />
         </div>
         <h1>{t("selectHousing")} & {t("showroom.housing.curationTitle")}</h1>
@@ -134,7 +134,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
       <CareModeSelectionWidget
         careMode={careMode}
         onSelectCareMode={setCareMode}
-        householdType={selectedId === "studio" ? "1인 가구" : selectedId === "tworoom" ? "2인 가구" : "다가구"}
+        householdType={selectedId === "studio" ? t("household.single") : selectedId === "tworoom" ? t("household.couple") : t("household.family")}
       />
     </div>
   );

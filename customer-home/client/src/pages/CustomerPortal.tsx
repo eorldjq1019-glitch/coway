@@ -7,10 +7,41 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import "./CustomerPortal.css";
 
-const stageLabel: Record<string, string> = { new: "상담 접수", qualified: "상담 준비", consulting: "상담 진행", quote_sent: "견적 검토", installation_review: "설치 검토", won: "진행 확정", lost: "종료", on_hold: "보류" };
+const INTL_LOCALE_MAP: Record<string, string> = {
+  ko: "ko-KR",
+  en: "en-US",
+  ms: "ms-MY",
+  th: "th-TH",
+  id: "id-ID",
+  vi: "vi-VN",
+  zh: "zh-CN",
+  ja: "ja-JP",
+};
+
+function getStageLabel(stage: string, t: (k: string) => string): string {
+  const map: Record<string, string> = {
+    new: t("portal.stage.new"),
+    qualified: t("portal.stage.qualified"),
+    consulting: t("portal.stage.consulting"),
+    quote_sent: t("portal.stage.quote_sent"),
+    installation_review: t("portal.stage.installation_review"),
+    won: t("portal.stage.won"),
+    lost: t("portal.stage.lost"),
+    on_hold: t("portal.stage.on_hold"),
+  };
+  return map[stage] ?? t("portal.stage.new");
+}
+
+function getChannelLabel(channel: string, t: (k: string) => string): string {
+  if (channel === "kakao") return t("portal.channel.kakao");
+  if (channel === "sms") return t("portal.channel.sms");
+  if (channel === "email") return t("portal.channel.email");
+  return t("portal.channel.phone");
+}
 
 export default function CustomerPortal() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const intlLocale = INTL_LOCALE_MAP[lang] ?? "ko-KR";
   const [match1, params1] = useRoute("/my-consultation/:token");
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
@@ -37,7 +68,7 @@ export default function CustomerPortal() {
   return (
     <main className="customer-portal">
       <header className="portal-header">
-        <span>우리집 RENTAL GUIDE</span>
+        <span>{t("portal.subHeader")}</span>
         <b>{t("portal.headerTitle")}</b>
       </header>
       <section className="portal-card">
@@ -49,7 +80,7 @@ export default function CustomerPortal() {
           <PackageCheck size={30} />
         </div>
         <div className="portal-stage">
-          <span>{stageLabel[item.leadStage] ?? "상담 접수"}</span>
+          <span>{getStageLabel(item.leadStage, t)}</span>
           <b>{t("portal.stageTitle")}</b>
           <i />
         </div>
@@ -57,17 +88,17 @@ export default function CustomerPortal() {
           <article>
             <CalendarClock size={17} />
             <span>{t("portal.preferredTimeLabel")}</span>
-            <b>{new Date(item.preferredAt).toLocaleString("ko-KR")}</b>
+            <b>{new Date(item.preferredAt).toLocaleString(intlLocale)}</b>
           </article>
           <article>
             <ClipboardList size={17} />
             <span>{t("portal.selectedPlanLabel")}</span>
-            <b>{t("portal.selectedPlanVal", { count: item.planJson.productIds.length, total: item.planJson.monthlyTotal.toLocaleString("ko-KR") })}</b>
+            <b>{t("portal.selectedPlanVal", { count: item.planJson.productIds.length, total: item.planJson.monthlyTotal.toLocaleString(intlLocale) })}</b>
           </article>
           <article>
             <MessageCircle size={17} />
             <span>{t("portal.preferredChannelLabel")}</span>
-            <b>{item.preferredChannel === "kakao" ? "카카오 알림톡" : item.preferredChannel === "sms" ? "SMS" : item.preferredChannel === "email" ? "이메일" : "전화"}</b>
+            <b>{getChannelLabel(item.preferredChannel, t)}</b>
           </article>
         </div>
         {selectedProducts.length > 0 && (
@@ -115,4 +146,3 @@ export default function CustomerPortal() {
     </main>
   );
 }
-

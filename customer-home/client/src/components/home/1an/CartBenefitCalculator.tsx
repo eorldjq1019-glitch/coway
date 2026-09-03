@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Sparkles, CreditCard, Gift, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { RENTAL_TERMS, RentalTerm, parseLegacyTerm } from "@/lib/rentalTerm";
 
 interface CartBenefitCalculatorProps {
   selectedCount: number;
   rawTotalMonthly: number;
-  term: string;
-  onSelectTerm: (term: string) => void;
+  term: RentalTerm | string;
+  onSelectTerm: (term: any) => void;
 }
 
 export function CartBenefitCalculator({
@@ -60,16 +61,17 @@ export function CartBenefitCalculator({
       <div className="benefit-term-selector">
         <span className="benefit-section-label">{t("showroom.cart.mandatoryTerm")}</span>
         <div className="term-btn-group">
-          {["3년", "5년", "6년"].map((tItem) => {
-            const termKey = tItem === "3년" ? "showroom.cart.term3Years" : tItem === "5년" ? "showroom.cart.term5Years" : "showroom.cart.term6Years";
+          {RENTAL_TERMS.map((tMonths) => {
+            const currentTermNum = typeof term === "number" ? term : parseLegacyTerm(term);
+            const termKey = tMonths === 36 ? "showroom.cart.term3Years" : tMonths === 60 ? "showroom.cart.term5Years" : "showroom.cart.term6Years";
             return (
               <button
-                key={tItem}
+                key={tMonths}
                 type="button"
-                className={`term-pill-btn ${term === tItem ? "active" : ""}`}
-                onClick={() => onSelectTerm(tItem)}
+                className={`term-pill-btn ${currentTermNum === tMonths ? "active" : ""}`}
+                onClick={() => onSelectTerm(tMonths)}
               >
-                {t(termKey)} {tItem === "5년" && <small>{t("showroom.cart.popular")}</small>}
+                {t(termKey)} {tMonths === 60 && <small>{t("showroom.cart.popular")}</small>}
               </button>
             );
           })}
