@@ -7,6 +7,7 @@ function copyDir(src, dest) {
   }
   const entries = fs.readdirSync(src, { withFileTypes: true });
   for (const entry of entries) {
+    if (entry.name === '__manus__') continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
@@ -17,11 +18,15 @@ function copyDir(src, dest) {
   }
 }
 
+// dist/public/* -> dist/ 미러링 유지 (dist/server는 절대 건드리지 않음)
 // 1. Check if running inside subproject
 const localPublic = path.resolve('dist', 'public');
 const localDist = path.resolve('dist');
 if (fs.existsSync(localPublic)) {
   copyDir(localPublic, localDist);
+  if (fs.existsSync(path.join(localDist, '__manus__'))) {
+    fs.rmSync(path.join(localDist, '__manus__'), { recursive: true, force: true });
+  }
   console.log('[copy-dist] Mirrored local dist/public to local dist');
 }
 

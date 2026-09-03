@@ -68,8 +68,8 @@ export async function runStaticGuard(baseDir) {
   // 4. esbuild 프로덕션 서버 번들링 검사
   try {
     const buildCmd = process.platform === "win32"
-      ? "npx.cmd esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist"
-      : "npx esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist";
+      ? "npx.cmd esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/server"
+      : "npx esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/server";
     execSync(buildCmd, { cwd: baseDir, stdio: "pipe" });
     gates.push({ name: "esbuild 프로덕션 서버 번들링", pass: true });
   } catch (err) {
