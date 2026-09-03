@@ -25,6 +25,7 @@ import { leadInboxRouter } from "./routers/leadInbox.js";
 import { leadTimelineRouter } from "./routers/leadTimeline.js";
 import { adminOpsMetricsRouter } from "./routers/adminOpsMetrics.js";
 import { leadSearchRouter } from "./routers/leadSearch.js";
+import { leadReportsRouter } from "./routers/leadReports.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -53,6 +54,7 @@ export const appRouter = router({
   leadTimeline: leadTimelineRouter,
   adminOpsMetrics: adminOpsMetricsRouter,
   leadSearch: leadSearchRouter,
+  leadReports: leadReportsRouter,
 });
 
 export type AppRouter = typeof appRouter;

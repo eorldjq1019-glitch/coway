@@ -1,0 +1,155 @@
+import React, { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { AdminProtected } from "./AdminAuth";
+import AdminShell from "./AdminShell";
+import { FunnelChart } from "@/components/admin/FunnelChart";
+import { AgentPerformanceTable } from "@/components/admin/AgentPerformanceTable";
+import { TrendingUp, Users, Target, ShieldCheck, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+function ReportsContent() {
+  const { t } = useI18n();
+  const [range, setRange] = useState<"7d" | "30d" | "all">("30d");
+
+  const fromDate = range === "7d"
+    ? new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString()
+    : range === "30d"
+    ? new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()
+    : undefined;
+
+  const reportsQuery = trpc.leadReports.getReports.useQuery(
+    fromDate ? { from: fromDate } : undefined,
+    { refetchInterval: 30000 }
+  );
+
+  const trendQuery = trpc.leadReports.getWeeklyTrend.useQuery(undefined, {
+    refetchInterval: 30000,
+  });
+
+  const reportsData = reportsQuery.data;
+  const trend = trendQuery.data;
+
+  return (
+    <AdminShell eyebrow="PERFORMANCE REPORTS" title="성과 분석 & 전환 퍼널 리포트">
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+              {t("reports.eyebrow")}
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-100 sm:text-2xl">
+              {t("reports.pageTitle")}
+            </h1>
+            <p className="text-xs text-slate-400">{t("reports.pageDesc")}</p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* 기간 선택기 */}
+            <div className="flex rounded-xl border border-slate-800 bg-slate-900/80 p-1 text-xs">
+              <button
+                onClick={() => setRange("7d")}
+                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
+                  range === "7d" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t("reports.range7d")}
+              </button>
+              <button
+                onClick={() => setRange("30d")}
+                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
+                  range === "30d" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t("reports.range30d")}
+              </button>
+              <button
+                onClick={() => setRange("all")}
+                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
+                  range === "all" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t("reports.rangeAll")}
+              </button>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                reportsQuery.refetch();
+                trendQuery.refetch();
+              }}
+            >
+              <RefreshCw size={14} className={`mr-1 ${reportsQuery.isFetching ? "animate-spin" : ""}`} />
+              {t("reports.refresh")}
+            </Button>
+          </div>
+        </header>
+
+        {/* 주간 4대 KPI 요약 카드 */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-medium">{t("reports.weeklyInbound")}</span>
+              <Users className="h-4 w-4 text-cyan-400" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-slate-100">
+              {trend?.weeklyNew ?? 0}<span className="text-xs font-normal text-slate-400 ml-1">건</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-medium">{t("reports.weeklyContracts")}</span>
+              <TrendingUp className="h-4 w-4 text-emerald-400" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-emerald-400">
+              {trend?.weeklyWon ?? 0}<span className="text-xs font-normal text-slate-400 ml-1">건</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-medium">{t("reports.weeklyConversion")}</span>
+              <Target className="h-4 w-4 text-cyan-400" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-cyan-300">
+              {trend?.weeklyConversionRate ?? 0}%
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-medium">{t("reports.slaCompliance")}</span>
+              <ShieldCheck className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-2 text-2xl font-bold text-amber-300">
+              {trend?.weeklySlaRate ?? 100}%
+            </div>
+          </div>
+        </div>
+
+        {/* 5단계 전환 퍼널 차트 */}
+        <FunnelChart
+          data={reportsData?.funnel || []}
+          loading={reportsQuery.isLoading}
+        />
+
+        {/* 상담원별 실적 순위 테이블 */}
+        <AgentPerformanceTable
+          data={reportsData?.agentPerformance || []}
+          loading={reportsQuery.isLoading}
+        />
+      </div>
+    </AdminShell>
+  );
+}
+
+export default function AdminReports() {
+  return (
+    <AdminProtected minRole="manager">
+      <ReportsContent />
+    </AdminProtected>
+  );
+}

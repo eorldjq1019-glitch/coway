@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
+import { appendStatusHistory } from "./statusHistory.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
   ConsultationRequest, ConsultationStatus, CustomerNotificationJob, InsertConsultationActivity, InsertConsultationQualityReview,
@@ -90,6 +91,7 @@ export async function updateConsultationLeadStage(input: {
   if (input.status) updateFields.status = input.status;
   if (input.note) updateFields.operatorNote = input.note;
   await consultationDoc(docId).update(updateFields);
+  await appendStatusHistory(docId, "stage_transition", input.leadStage, input.actorId, input.note);
   await firestore.collection("consultationActivities").add(toFirestoreDoc({
     consultationId: docId, type: "stage_changed", channel: "internal", actorId: input.actorId,
     body: `상태가 [${input.leadStage}] 단계로 변경되었습니다.${input.note ? ` (메모: ${input.note})` : ""}`, createdAt: new Date(),

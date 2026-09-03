@@ -51,36 +51,17 @@ export function AdminKanbanCRM() {
   const canExport = role === "president" || role === "manager" || role === "developer" || role === "super_admin";
 
   const handleExportCsv = () => {
-    if (!canExport) {
-      toast.error("엑셀 다운로드 권한이 없습니다.");
-      return;
-    }
-    if (!isExcelExportEnabled) {
-      toast.error("현재 개발자 기능 제어에 의해 엑셀 다운로드가 잠금(OFF)되어 있습니다.");
-      return;
-    }
-    if (!filteredRequests.length) {
-      toast.error("선택한 기간에 내보낼 상담 데이터가 없습니다.");
-      return;
-    }
-
-    const headers = ["접수번호", "고객명", "연락처(PIPA마스킹)", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "담당자", "접수일시"];
-    const rows = filteredRequests.map((r) => [
-      r.id, r.name, r.phone, r.email ?? "", new Date(r.preferredAt).toLocaleString("ko-KR"),
-      r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "",
-      r.leadStage, r.assigneeName ?? "미배정", new Date(r.createdAt).toLocaleString("ko-KR"),
-    ]);
-
+    if (!canExport) return toast.error("엑셀 다운로드 권한이 없습니다.");
+    if (!isExcelExportEnabled) return toast.error("현재 엑셀 다운로드가 잠금(OFF)되어 있습니다.");
+    if (!filteredRequests.length) return toast.error("내보낼 상담 데이터가 없습니다.");
+    const headers = ["접수번호", "고객명", "연락처", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "담당자", "접수일시"];
+    const rows = filteredRequests.map((r) => [r.id, r.name, r.phone, r.email ?? "", new Date(r.preferredAt).toLocaleString("ko-KR"), r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "", r.leadStage, r.assigneeName ?? "미배정", new Date(r.createdAt).toLocaleString("ko-KR")]);
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = url;
-    const periodLabel = selectedMonth === "ALL" ? `${selectedYear}년전체` : `${selectedYear}년${selectedMonth}월`;
-    link.download = `COWAY_${periodLabel}_고객상담대장.csv`;
+    link.href = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
+    link.download = `COWAY_${selectedMonth === "ALL" ? `${selectedYear}년전체` : `${selectedYear}년${selectedMonth}월`}_고객상담대장.csv`;
     link.click();
-    URL.revokeObjectURL(url);
-    toast.success(`[${periodLabel}] 상담 대장 CSV가 안전하게 다운로드되었습니다.`);
+    toast.success("상담 대장이 성공적으로 다운로드되었습니다.");
   };
 
   return (
@@ -155,11 +136,18 @@ export function AdminKanbanCRM() {
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
                           <p style={{ margin: 0, fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
-                          {(item as any).source && (
-                            <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "#34d399", padding: "1px 4px", borderRadius: "3px" }}>
-                              {(item as any).source.utm_source || (item as any).source.cta || "web"}
-                            </span>
-                          )}
+                          <div style={{ display: "flex", gap: "4px" }}>
+                            {((item as any).referralCode || (item as any).source?.rc) && (
+                              <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "#60a5fa", padding: "1px 4px", borderRadius: "3px" }}>
+                                🤝 {String((item as any).referralCode || (item as any).source?.rc)}
+                              </span>
+                            )}
+                            {(item as any).source && (
+                              <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "#34d399", padding: "1px 4px", borderRadius: "3px" }}>
+                                {(item as any).source.utm_source || (item as any).source.cta || "web"}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
