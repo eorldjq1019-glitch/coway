@@ -43,6 +43,11 @@ export function getRealScene(housingTypeId?: string, applianceId?: string): { im
   return scene && scene.image ? scene : { image: "/assets/scene_center_purifier.jpg" };
 }
 
+export function getFallbackScene(applianceId?: string): string {
+  const appliance = applianceId ?? "purifier";
+  return ROOM_REAL_SCENES.apt84[appliance]?.image ?? ROOM_REAL_SCENES.apt84.purifier.image;
+}
+
 export const MODEL_SPECIFIC_SCENES: Record<string, string> = {
   p1: "/assets/scene_center_purifier.jpg",
   p2: "/assets/scene_center_purifier.jpg",
@@ -64,3 +69,34 @@ export const MODEL_SPECIFIC_SCENES: Record<string, string> = {
   mc2: "/assets/scene_center_massage.jpg",
   mc3: "/assets/scene_center_massage.jpg",
 };
+
+export const HOUSING_MODEL_SPECIFIC_SCENES: Record<string, Record<string, string>> = {
+  apt84: MODEL_SPECIFIC_SCENES,
+  studio: {
+    a3: "/assets/scene_studio_dehumidifier.jpg",
+  },
+  tworoom: {
+    p3: "/assets/scene_tworoom_purifier_stand.jpg",
+    a3: "/assets/scene_tworoom_dehumidifier.jpg",
+  },
+};
+
+export function resolveSceneImage(housingTypeId?: string, applianceId?: string, modelId?: string): string {
+  const housing = housingTypeId && ROOM_REAL_SCENES[housingTypeId] ? housingTypeId : "apt84";
+  const appliance = applianceId ?? "purifier";
+
+  if (modelId && HOUSING_MODEL_SPECIFIC_SCENES[housing]?.[modelId]) {
+    return HOUSING_MODEL_SPECIFIC_SCENES[housing][modelId];
+  }
+
+  if (ROOM_REAL_SCENES[housing]?.[appliance]?.image) {
+    return ROOM_REAL_SCENES[housing][appliance].image;
+  }
+
+  if (modelId && MODEL_SPECIFIC_SCENES[modelId]) {
+    return MODEL_SPECIFIC_SCENES[modelId];
+  }
+
+  return getFallbackScene(appliance);
+}
+
