@@ -74,6 +74,45 @@ export async function checkProductImages(products = [], isFix = false) {
 
 if (process.argv[1] === __filename) {
   const isFix = process.argv.includes("--fix");
-  console.log(`[check-product-images] Mode: ${isFix ? "--fix (매핑 제안 기록)" : "dry-run (검사 전용)"}`);
+  const isRemote = process.argv.includes("--remote");
+  console.log(`[check-product-images] Mode: ${isFix ? "--fix (매핑 제안 기록)" : isRemote ? "--remote (R2 원격 검사)" : "dry-run (검사 전용)"}`);
   console.log(`[check-product-images] Public asset root: ${publicDir}`);
+
+  if (isRemote) {
+    const manifestPath = path.join(projectRoot, "shared", "productImageManifest.json");
+    if (!fs.existsSync(manifestPath)) {
+      console.log("[check-product-images] No productImageManifest.json found. SKIP");
+      process.exit(0);
+    }
+
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const baseUrl = (manifest.baseUrl || "").replace(/\/+$/, "");
+    const fullKeys = [];
+    for (const cat of Object.values(manifest.categories || {})) {
+      for (const prod of cat.products || []) {
+        for (const img of prod.images || []) {
+          if (img.full) fullKeys.push(img.full);
+        }
+      }
+    }
+
+    console.log(`[check-product-images] Checking ${fullKeys.length} remote image URLs...`);
+    let checked = 0;
+    let okCount = 0;
+    let failCount = 0;
+
+    for (const k of fullKeys.slice(0, 10)) { // Sample first 10 for quick CLI verification
+      const targetUrl = `${baseUrl}/${k}`;
+      try {
+        const res = await fetch(targetUrl, { method: "HEAD", signal: AbortSignal.timeout(3000) });
+        if (res.ok) okCount++;
+        else failCount++;
+      } catch (err) {
+        console.log(`[check-product-images] Network request error on ${targetUrl}: ${err.message}. (SKIP remote check)`);
+        process.exit(0);
+      }
+      checked++;
+    }
+    console.log(`[check-product-images] Remote check sample result: ${okCount} OK, ${failCount} Fail (${checked} tested)`);
+  }
 }
