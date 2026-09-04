@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "คัดลอกข้อความ SMS",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "เว็บไซต์นี้เป็นบริการให้คำปรึกษาและสมัครเช่าซื้อโดยพาร์ทเนอร์ทางการของ Coway",
   "partnerPortal.linkExpired": "ลิงก์หมดอายุแล้ว โปรดขอลิงก์ใหม่จากตัวแทนของคุณ",
   "price.inquiry": "สอบถามราคา",
-  "realscene.noProductForCategory": "ไม่มีสินค้าแนะนำในหมวดหมู่นี้"
+  "realscene.noProductForCategory": "ไม่มีสินค้าแนะนำในหมวดหมู่นี้",
+  "portal.reissue.title": "ขอออกลิงก์พอร์ทัลใหม่",
+  "portal.reissue.desc": "กรุณากรอกหมายเลขโทรศัพท์มือถือที่คุณใช้ลงทะเบียนตอนขอคำปรึกษา",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "ขอลิงก์ใหม่",
+  "portal.reissue.notice": "หากเป็นหมายเลขที่ลงทะเบียนไว้ เจ้าหน้าที่จะส่งลิงก์ใหม่ให้คุณ",
+  "portal.reissue.submitting": "กำลังส่ง..."
 }

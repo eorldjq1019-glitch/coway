@@ -39,3 +39,32 @@ test("check-indexes: 인덱스가 누락된 경우 실패 및 exit 1 반환", ()
     if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
   }
 });
+
+test("check-indexes: 코드에 새 복합 쿼리를 추가하면 FAIL", () => {
+  const tmpServerDir = path.join(os.tmpdir(), `test-server-query-${Date.now()}`);
+  fs.mkdirSync(tmpServerDir, { recursive: true });
+  const dummyTsFile = path.join(tmpServerDir, "dummyFeature.ts");
+  try {
+    fs.writeFileSync(
+      dummyTsFile,
+      `
+      import { firestore } from "../_core/firestore.js";
+      export async function testUnindexed() {
+        return await firestore
+          .collection("unindexedTestCol")
+          .where("missingFieldA", "==", 1)
+          .where("missingFieldB", "==", 2)
+          .get();
+      }
+      `
+    );
+    const res = checkIndexes(baseDir, undefined, tmpServerDir);
+    assert.equal(res.pass, false);
+    assert.ok(res.error.includes("누락된 복합 인덱스"));
+    assert.ok(res.missing.some((m) => m.includes("unindexedTestCol")));
+  } finally {
+    if (fs.existsSync(dummyTsFile)) fs.unlinkSync(dummyTsFile);
+    if (fs.existsSync(tmpServerDir)) fs.rmdirSync(tmpServerDir);
+  }
+});
+

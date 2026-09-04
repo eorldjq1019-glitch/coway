@@ -99,8 +99,6 @@ export async function prepareSmsTemplate(params: {
   return { text: body, phoneMasked, message: "문자 문구가 생성되었습니다. (수동 발송)" };
 }
 
-export const sendQuickSmsTemplate = prepareSmsTemplate;
-
 export async function dispatchLeadPostCreation(params: {
   id: string;
   name: string;

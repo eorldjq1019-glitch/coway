@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Play, Send, StopCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
 import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
 
@@ -37,6 +38,7 @@ export function AdminLeadCtiSection({
   onAddActivity,
   isAddPending,
 }: AdminLeadCtiSectionProps) {
+  const { t } = useI18n();
   const [isBattleCardOpen, setIsBattleCardOpen] = useState(false);
 
   const formatTimer = (sec: number) =>
@@ -75,15 +77,19 @@ export function AdminLeadCtiSection({
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "5px", marginBottom: "8px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "5px", marginBottom: "8px", flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "#5c4738" }}>
+          💬 {t("commTemplates.sms")}:
+        </span>
         <Button
           size="sm"
           variant="outline"
           onClick={() => onSendSms("quote_schedule")}
           disabled={isSmsPending || isLockedByOther}
           style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "#1d4ed8", background: "#eff6ff", fontWeight: 700 }}
+          title={t("commTemplates.sms")}
         >
-          📅 견적안내
+          📅 {t("commTemplates.quote", { defaultValue: "견적안내" })}
         </Button>
         <Button
           size="sm"
@@ -91,8 +97,9 @@ export function AdminLeadCtiSection({
           onClick={() => onSendSms("missed_call")}
           disabled={isSmsPending || isLockedByOther}
           style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "#fffbeb", fontWeight: 700 }}
+          title={t("commTemplates.sms")}
         >
-          📞 부재중
+          📞 {t("commTemplates.missed", { defaultValue: "부재중" })}
         </Button>
         <Button
           size="sm"
@@ -100,6 +107,7 @@ export function AdminLeadCtiSection({
           onClick={() => onSendSms("showroom_link")}
           disabled={isSmsPending || isLockedByOther}
           style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "#c2410c", background: "#fff7ed", fontWeight: 700 }}
+          title={t("commTemplates.sms")}
         >
           📱 3D쇼룸
         </Button>

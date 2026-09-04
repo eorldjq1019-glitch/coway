@@ -2,13 +2,7 @@ import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "./types";
 import { ConsultSentView } from "./ConsultSentView";
 import { ConsultDialogFields } from "./ConsultDialogFields";
@@ -40,7 +34,7 @@ interface ConsultDialogProps {
   formattedTotalMonthlyFee: string;
   bookingDateLabel: string;
   bookingTime: string;
-  onSubmitConsultation: (e: React.FormEvent) => void;
+  onSubmitConsultation: (e: React.FormEvent, extra?: { contactMode?: "call" | "no-call"; installCheck?: any; email?: string }) => void;
   isSubmitting: boolean;
   fieldErrors?: ConsultFieldErrors;
   onOpenBookingManage: () => void;
@@ -148,8 +142,8 @@ export function ConsultDialog({
 
             <div className="my-2">
               <ConsultEntryChooser
-                onSelectCall={() => { setContactMode("call"); if (typeof window !== "undefined") (window as any).__coway_contact_mode = "call"; }}
-                onSelectNoCall={() => { setContactMode("no-call"); if (typeof window !== "undefined") (window as any).__coway_contact_mode = "no-call"; }}
+                onSelectCall={() => setContactMode("call")}
+                onSelectNoCall={() => setContactMode("no-call")}
                 onSelectSelfQuote={() => setSelfQuoteOpen(true)}
               />
             </div>
@@ -162,7 +156,8 @@ export function ConsultDialog({
               referralCode={referralCode} onReferralCodeChange={onReferralCodeChange}
               consentAgreed={consentAgreed} onConsentAgreedChange={onConsentAgreedChange}
               marketingConsent={marketingConsent} onMarketingConsentChange={onMarketingConsentChange}
-              isSubmitting={isSubmitting} fieldErrors={fieldErrors} onSubmitConsultation={onSubmitConsultation}
+              isSubmitting={isSubmitting} fieldErrors={fieldErrors}
+              onSubmitConsultation={(e) => onSubmitConsultation(e, { contactMode: contactMode ?? "call" })}
             />
             <div className="text-right text-[11px] text-slate-400 mt-1">
               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">개인정보처리방침 [전문 보기]</a>

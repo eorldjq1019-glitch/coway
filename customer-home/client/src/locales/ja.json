@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "SMS文面をコピー",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "当サイトはCoway公式パートナーによるレンタル相談およびお申込みをご案内するサービスです。",
   "partnerPortal.linkExpired": "リンクの有効期限が切れました。担当者に新しいリンクをリクエストしてください。",
   "price.inquiry": "価格お問い合わせ",
-  "realscene.noProductForCategory": "該当カテゴリーに登録されたおすすめ製品がありません。"
+  "realscene.noProductForCategory": "該当カテゴリーに登録されたおすすめ製品がありません。",
+  "portal.reissue.title": "ポータルリンクの再発行をリクエスト",
+  "portal.reissue.desc": "ご相談のお申し込み時に入力された携帯電話番号を入力してください。",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "新しいリンクをリクエスト",
+  "portal.reissue.notice": "登録された番号であれば、相談員が新しいリンクをお送りします。",
+  "portal.reissue.submitting": "リクエスト中..."
 }

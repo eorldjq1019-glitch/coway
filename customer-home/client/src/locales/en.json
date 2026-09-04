@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "Copy SMS text",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "This site provides rental consultation and application services by an authorized Coway partner.",
   "partnerPortal.linkExpired": "The link has expired. Please request a new link from your representative.",
   "price.inquiry": "Inquire for price",
-  "realscene.noProductForCategory": "No recommended products registered for this category."
+  "realscene.noProductForCategory": "No recommended products registered for this category.",
+  "portal.reissue.title": "Request Portal Link Reissue",
+  "portal.reissue.desc": "Enter the mobile number registered during your consultation request.",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "Request New Link",
+  "portal.reissue.notice": "If this number is registered, an agent will send you a new link.",
+  "portal.reissue.submitting": "Submitting..."
 }

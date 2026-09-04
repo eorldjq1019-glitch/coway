@@ -82,12 +82,15 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     onError: (err) => toast.error(err.message || "자동 배정 실패."),
   });
 
-  const sendSmsMut = trpc.crmDispatcher.sendQuickSms.useMutation({
+  const sendSmsMut = trpc.crmDispatcher.prepareSmsTemplate.useMutation({
     onSuccess: (res) => {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard.writeText(res.text).catch(() => {});
+      }
       utils.crmActivities.list.invalidate({ consultationId: consultation.id });
-      toast.success(res.message);
+      toast.success("문자 문구를 복사했습니다. 상담원 휴대폰으로 발송하세요.");
     },
-    onError: (err) => toast.error(err.message || "SMS 발송 실패."),
+    onError: (err) => toast.error(err.message || "문자 문구 생성 실패."),
   });
 
   const handleAssigneeChange = (assigneeOpenId: string) => {

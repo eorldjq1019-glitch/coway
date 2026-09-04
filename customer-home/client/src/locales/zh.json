@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "复制短信文案",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "本网站是由Coway官方授权合作伙伴提供的租赁咨询与申请服务平台。",
   "partnerPortal.linkExpired": "链接已过期。请向负责人申请新链接。",
   "price.inquiry": "价格咨询",
-  "realscene.noProductForCategory": "该类别下未找到推荐产品。"
+  "realscene.noProductForCategory": "该类别下未找到推荐产品。",
+  "portal.reissue.title": "申请重新发送客户门户链接",
+  "portal.reissue.desc": "请输入申请咨询时填写的手机号码。",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "请求新链接",
+  "portal.reissue.notice": "若是已登记的号码，客服人员将向您发送新链接。",
+  "portal.reissue.submitting": "提交中..."
 }

@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "Salin teks SMS",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "Situs ini menyediakan layanan konsultasi dan pengajuan sewa dari mitra resmi Coway.",
   "partnerPortal.linkExpired": "Tautan telah kedaluwarsa. Silakan minta tautan baru dari perwakilan Anda.",
   "price.inquiry": "Hubungi untuk harga",
-  "realscene.noProductForCategory": "Tidak ada produk rekomendasi yang terdaftar untuk kategori ini."
+  "realscene.noProductForCategory": "Tidak ada produk rekomendasi yang terdaftar untuk kategori ini.",
+  "portal.reissue.title": "Minta Penerbitan Ulang Tautan Portal",
+  "portal.reissue.desc": "Silakan masukkan nomor ponsel yang didaftarkan saat mengajukan konsultasi.",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "Minta Tautan Baru",
+  "portal.reissue.notice": "Jika nomor ini terdaftar, konsultan akan mengirimkan tautan baru.",
+  "portal.reissue.submitting": "Sedang mengirim..."
 }

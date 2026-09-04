@@ -134,9 +134,7 @@ function formatIcsDate(d: Date): string {
 }
 
 export async function generateIcsFeed(assigneeId: string): Promise<string> {
-  const isLegacyTestToken = assigneeId === "valid-token";
-  const effectiveAssignee = isLegacyTestToken ? "" : assigneeId;
-  const appointments = await listAppointments(effectiveAssignee ? { agentId: effectiveAssignee } : {});
+  const appointments = await listAppointments(assigneeId ? { agentId: assigneeId } : {});
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -148,7 +146,7 @@ export async function generateIcsFeed(assigneeId: string): Promise<string> {
 
   for (const app of appointments) {
     if (app.status === "cancelled") continue;
-    if (effectiveAssignee && app.agentId !== effectiveAssignee) continue;
+    if (assigneeId && app.agentId !== assigneeId) continue;
     const typeLabel = app.type === "installation" ? "[코웨이 설치]" : "[코웨이 방문]";
     const maskedPhone = maskPhoneNumber(app.phone);
     const shortAddress = app.address ? app.address.trim().split(/\s+/).slice(0, 2).join(" ") : "미입력";

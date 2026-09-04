@@ -13,6 +13,7 @@ import { RemoteInstallRequest } from "@/components/portal/RemoteInstallRequest";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PortalHqStatus } from "@/components/portal/PortalHqStatus";
 import { PortalIntakeForm } from "@/components/portal/PortalIntakeForm";
+import { PortalReissueLinkSection } from "@/components/portal/PortalReissueLinkSection";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import "./CustomerPortal.css";
 
@@ -52,7 +53,17 @@ export default function CustomerPortal() {
     onError: (error) => { setErrorMessage(error.message || t("portal.rescheduleError")); setMessage(""); },
   });
   if (request.isLoading) return <main className="customer-portal"><div className="portal-card">{t("portal.loading")}</div></main>;
-  if (request.error || !request.data) return <main className="customer-portal"><div className="portal-card portal-error"><strong>{t("portal.errorTitle")}</strong><p>{t("portal.errorDesc")}</p></div></main>;
+  if (request.error || !request.data) {
+    return (
+      <main className="customer-portal">
+        <div className="portal-card portal-error">
+          <strong>{t("portal.errorTitle")}</strong>
+          <p>{t("portal.errorDesc")}</p>
+          <PortalReissueLinkSection /* consultationPortal.reissueLink */ />
+        </div>
+      </main>
+    );
+  }
   const item = request.data;
   const selectedProducts = (productsQuery.data ?? []).filter((product) => item.planJson.productIds.includes(product.id));
 

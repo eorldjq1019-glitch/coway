@@ -6,6 +6,11 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_SRC = path.resolve(__dirname, "..");
 
+const allowlistPath = path.resolve(__dirname, "minFontGuard.allow.json");
+const allowlist: Set<string> = new Set(
+  fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, "utf-8")) : []
+);
+
 function getCustomerFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   const results: string[] = [];
@@ -15,14 +20,8 @@ function getCustomerFiles(dir: string): string[] {
     const full = path.join(dir, entry.name);
     const rel = path.relative(CLIENT_SRC, full).replace(/\\/g, "/");
 
-    // Exclude ui components, lib utilities, and admin tools (customer UI screens focus)
-    if (
-      rel.startsWith("components/ui") ||
-      rel.startsWith("lib") ||
-      rel.includes("/admin") ||
-      rel.includes("/Admin") ||
-      rel.includes("MarkerCrop")
-    ) {
+    // Exclude ui components and explicit allowlist from minFontGuard.allow.json
+    if (rel.startsWith("components/ui/") || allowlist.has(rel)) {
       continue;
     }
 

@@ -1,6 +1,6 @@
 import { type LanguageCode } from "./languages";
 
-const isTest = typeof process !== "undefined" && Boolean(process.env.NODE_ENV === "test" || process.env.VITEST);
+const isTest = typeof process !== "undefined" && Boolean(process.env.NODE_ENV === "test");
 
 const lazyLoaders = import.meta.glob<{ default: Record<string, string> }>("../../locales/*.json");
 const eagerLoaders = isTest

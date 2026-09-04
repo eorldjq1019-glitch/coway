@@ -39,5 +39,4 @@ export const crmDispatcherRouter = router({
     }),
 
   prepareSmsTemplate: prepareSmsProcedure,
-  sendQuickSms: prepareSmsProcedure,
 });

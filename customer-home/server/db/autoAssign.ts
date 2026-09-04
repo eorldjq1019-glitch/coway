@@ -4,7 +4,7 @@ import { createAuditLog, listUsers, createConsultationActivity } from "../db.js"
 import { createNotification } from "./notifications.js";
 
 function hasFirebaseCredentials(): boolean {
-  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+  if (process.env.NODE_ENV === "test") {
     return firestore.constructor?.name !== "Firestore";
   }
   return true;
@@ -54,7 +54,7 @@ export async function checkDuplicateLead(
       const nextCount = currentCount + 1;
       await doc.ref.update({
         reopenedAt: now,
-        reapplyCount: typeof process !== "undefined" && process.env.VITEST ? nextCount : FieldValue.increment(1),
+        reapplyCount: FieldValue.increment(1),
         duplicateOf: doc.id,
         leadStage: "new",
       });

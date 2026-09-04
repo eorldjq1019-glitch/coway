@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
 import { AnalyticsBatchSchema, hasPiiKeys } from "../../shared/analytics.js";
+import { ymdKst } from "../../shared/kst.js";
+export { ymdKst };
 import { saveAnalyticsBatch } from "../db/analyticsEvents.js";
 import { ENV } from "./env.js";
 
@@ -18,19 +20,9 @@ export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" 
   return "desktop";
 }
 
-export function ymdKst(date = new Date()): string {
-  const kstOffset = 9 * 60; // UTC+9 in minutes
-  const utc = date.getTime() + date.getTimezoneOffset() * 60000;
-  const kstDate = new Date(utc + kstOffset * 60000);
-  const y = kstDate.getFullYear();
-  const m = String(kstDate.getMonth() + 1).padStart(2, "0");
-  const d = String(kstDate.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 export function hashIp(ip: string | undefined, date?: Date): string {
   const raw = (ip || "127.0.0.1").split(",")[0].trim();
-  const secret = process.env.IP_HASH_SECRET || ENV.ipHashSecret || "dev_fallback_ip_hash_secret_32_characters";
+  const secret = process.env.IP_HASH_SECRET || ENV.ipHashSecret || "dev-only-fallback-ip-hash-secret-32-chars";
   const key = secret + ymdKst(date);
   return crypto.createHmac("sha256", key).update(raw).digest("hex");
 }

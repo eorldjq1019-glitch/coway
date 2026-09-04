@@ -650,7 +650,7 @@
   "mobileCrm.statWon": "계약 체결 수",
   "mobileCrm.statRate": "상담 체결 전환율",
   "commTemplates.call": "통화 발신",
-  "commTemplates.sms": "문자 발송",
+  "commTemplates.sms": "Salin teks SMS",
   "commTemplates.copy": "문자용 요약 복사",
   "commTemplates.greeting": "첫인사",
   "commTemplates.missed": "부재중",
@@ -1149,5 +1149,11 @@
   "footer.desc": "Laman ini menyediakan perkhidmatan rundingan dan permohonan sewaan daripada rakan kongsi rasmi Coway.",
   "partnerPortal.linkExpired": "Pautan telah tamat tempoh. Sila minta pautan baharu daripada wakil anda.",
   "price.inquiry": "Pertanyaan harga",
-  "realscene.noProductForCategory": "Tiada produk disyorkan didaftarkan untuk kategori ini."
+  "realscene.noProductForCategory": "Tiada produk disyorkan didaftarkan untuk kategori ini.",
+  "portal.reissue.title": "Minta Pengeluaran Semula Pautan Portal",
+  "portal.reissue.desc": "Sila masukkan nombor telefon yang didaftarkan semasa memohon rundingan.",
+  "portal.reissue.phonePlaceholder": "010-1234-5678",
+  "portal.reissue.btn": "Minta Pautan Baharu",
+  "portal.reissue.notice": "Jika nombor ini didaftarkan, ejen akan menghantar pautan baharu kepada anda.",
+  "portal.reissue.submitting": "Sedang menghantar..."
 }

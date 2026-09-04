@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
 
 // Mock firestore
 const mockDocUpdate = vi.fn().mockResolvedValue(undefined);
@@ -98,7 +99,7 @@ describe("M4: Consultations Deduplication & Resilience Tests", () => {
     expect(result.portalToken).toBe("portal-token-existing-123");
     expect(mockDocUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        reapplyCount: 2,
+        reapplyCount: FieldValue.increment(1),
         duplicateOf: "consult-existing-001",
         leadStage: "new",
       })

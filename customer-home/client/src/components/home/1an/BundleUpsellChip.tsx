@@ -24,25 +24,46 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
     const recommendedBidet = defaultProducts.find((p) => p.id === "bidet") || defaultProducts[5];
 
     return (
-      <div className="my-2 p-2.5 bg-gradient-to-r from-amber-950/70 via-slate-900 to-amber-950/70 border border-amber-500/50 rounded-xl flex items-center justify-between gap-2 shadow-sm">
+      <div
+        className="my-2 p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-sm border"
+        style={{
+          background: "linear-gradient(90deg, color-mix(in srgb, var(--accent-orange) 18%, var(--background)), var(--background), color-mix(in srgb, var(--accent-orange) 18%, var(--background)))",
+          borderColor: "color-mix(in srgb, var(--accent-orange) 45%, transparent)",
+        }}
+      >
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-amber-500/20 rounded-lg text-amber-400">
+          <div
+            className="p-1.5 rounded-lg"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--accent-orange) 20%, transparent)",
+              color: "var(--accent-orange)",
+            }}
+          >
             <Sparkles size={14} className="animate-spin" />
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold text-amber-300">{t("showroom.upsell.bidetComboTitle")}</span>
-              <span className="text-[11px] bg-amber-500/30 text-amber-200 px-1 rounded font-bold">{t("showroom.upsell.discount10Percent")}</span>
+              <span className="text-[11px] font-bold" style={{ color: "var(--accent-orange)" }}>{t("showroom.upsell.bidetComboTitle")}</span>
+              <span
+                className="text-[11px] px-1 rounded font-bold"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--accent-orange) 25%, transparent)",
+                  color: "var(--accent-orange)",
+                }}
+              >
+                {t("showroom.upsell.discount10Percent")}
+              </span>
             </div>
             <p className="text-[11px] text-slate-300">
-              {t("showroom.upsell.bidetComboDescPrefix")}<strong className="text-amber-400">{t("showroom.upsell.bidetComboDescHighlight")}</strong>
+              {t("showroom.upsell.bidetComboDescPrefix")}<strong style={{ color: "var(--accent-orange)" }}>{t("showroom.upsell.bidetComboDescHighlight")}</strong>
             </p>
           </div>
         </div>
 
         <button
           onClick={() => onAddProduct(recommendedBidet)}
-          className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
+          className="px-2.5 py-1.5 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
+          style={{ backgroundColor: "var(--accent-orange)" }}
         >
           <Plus size={12} />
           <span>{t("showroom.upsell.quickAdd")}</span>

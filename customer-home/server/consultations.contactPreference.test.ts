@@ -107,4 +107,49 @@ describe("M35a: Consultations Contact Preference Tests", () => {
       })
     );
   });
+
+  it("전역 변수 없이 no-call 전달 및 payload 수신 검증", async () => {
+    // window 전역 객체가 존재하지 않거나 오염되지 않음을 검증
+    expect(typeof (globalThis as any).window).toBe("undefined");
+
+    const caller = appRouter.createCaller({
+      user: null,
+      req: { ip: "127.0.0.1", protocol: "https", headers: {} } as any,
+      res: { clearCookie: vi.fn() } as any,
+    });
+
+    const result = await caller.consultations.create({
+      idempotencyKey: "33333333-3333-4333-8333-333333333333",
+      name: "박클린",
+      phone: "010-3333-4444",
+      email: "clean@coway.test",
+      preferredAt: futureDate,
+      planJson: {
+        ...basePlan,
+        installCheck: { housingType: "apartment", waterSource: "standard" },
+      },
+      contactPreference: {
+        mode: "no-call",
+        channels: ["sms", "portal"],
+      },
+      preferredChannel: "sms",
+      consent: true,
+    });
+
+    expect(result.id).toBe("consultation-contact-pref-123");
+    expect(mockCreateRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "박클린",
+        phone: "01033334444",
+        preferredChannel: "sms",
+        contactPreference: expect.objectContaining({
+          mode: "no-call",
+          channels: ["sms", "portal"],
+        }),
+        planJson: expect.objectContaining({
+          installCheck: { housingType: "apartment", waterSource: "standard" },
+        }),
+      })
+    );
+  });
 });

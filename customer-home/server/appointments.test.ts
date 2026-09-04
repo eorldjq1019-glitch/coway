@@ -158,7 +158,7 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
       ],
     });
 
-    const icsContent = await generateIcsFeed("valid-token");
+    const icsContent = await generateIcsFeed("ag-pro");
 
     expect(icsContent).toContain("BEGIN:VCALENDAR");
     expect(icsContent).toContain("VERSION:2.0");

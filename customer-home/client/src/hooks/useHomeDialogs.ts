@@ -127,7 +127,10 @@ export function useHomeDialogs({
     else { copyShareLink(); }
   };
 
-  const submitConsultation = (e: React.FormEvent) => {
+  const submitConsultation = (
+    e: React.FormEvent,
+    extra?: { contactMode?: "call" | "no-call"; installCheck?: any; email?: string }
+  ) => {
     e.preventDefault();
     const errors = validate({
       phone: customerPhone,
@@ -140,9 +143,9 @@ export function useHomeDialogs({
     const [hour, minute] = (bookingTime || "10:00").split(":").map(Number);
     const preferredAt = new Date(bookingDate!);
     preferredAt.setHours(hour, minute, 0, 0);
-    const mode = (typeof window !== "undefined" && (window as any).__coway_contact_mode) || "call";
+    const mode = extra?.contactMode || "call";
     const contactPreference = {
-      mode: mode as "call" | "no-call",
+      mode: mode,
       channels: mode === "no-call" ? (["sms", "portal"] as ("sms" | "portal")[]) : (["phone"] as ("phone")[]),
     };
     const quoteSnapshot = {
@@ -154,9 +157,16 @@ export function useHomeDialogs({
       idempotencyKey,
       name: customerName.trim(),
       phone: customerPhone.trim(),
+      email: extra?.email?.trim() || undefined,
       preferredAt: preferredAt.toISOString(),
       timezone: "Asia/Seoul",
-      planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term: String(term), budget },
+      planJson: {
+        productIds: selectedProducts.map((p) => p.id),
+        monthlyTotal: totalMonthlyFee,
+        term: String(term),
+        budget,
+        ...(extra?.installCheck ? { installCheck: extra.installCheck } : {}),
+      },
       quoteSnapshot,
       contactPreference,
       preferredChannel: mode === "no-call" ? "sms" : "phone",
