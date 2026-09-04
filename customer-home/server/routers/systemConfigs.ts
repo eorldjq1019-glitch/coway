@@ -47,6 +47,8 @@ export const systemConfigsRouter = router({
       ENV.upstashRedisRestUrl &&
       ENV.upstashRedisRestToken
     );
+    const { getRecentCspViolationCount } = await import("../db/cspReports.js");
+    const cspViolationsCount = await getRecentCspViolationCount(24);
     return {
       service: "rental-home-experience",
       timestamp: new Date().toISOString(),
@@ -56,6 +58,7 @@ export const systemConfigsRouter = router({
         redis: isRedisConfigured ? "configured" : "missing",
         sensitiveEnvelope: ENV.sensitiveEnvelopeKey ? "configured" : "inactive_warning",
         csp: "report-only",
+        cspViolationsCount,
         rateLimitBackend: isRedisConfigured ? "redis" : "memory",
         bodyLimit: "1mb",
       },

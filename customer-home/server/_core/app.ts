@@ -10,6 +10,9 @@ import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
 import { generateIcsFeed } from "../db/appointments.js";
+import { CSP_DIRECTIVES } from "../../shared/csp.js";
+import { saveCspReport } from "../db/cspReports.js";
+import { assertRateLimit } from "../rateLimit.js";
 
 interface HelmetCspOptions {
   contentSecurityPolicy?: {
@@ -59,14 +62,44 @@ export function createApp(opts?: {
       contentSecurityPolicy: {
         reportOnly: true,
         directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: ["'self'", "data:", "https:"],
-          connectSrc: ["'self'", "https:"],
+          defaultSrc: [...CSP_DIRECTIVES.defaultSrc],
+          scriptSrc: [...CSP_DIRECTIVES.scriptSrc],
+          styleSrc: [...CSP_DIRECTIVES.styleSrc],
+          imgSrc: [...CSP_DIRECTIVES.imgSrc],
+          fontSrc: [...CSP_DIRECTIVES.fontSrc],
+          connectSrc: [...CSP_DIRECTIVES.connectSrc],
+          frameAncestors: [...CSP_DIRECTIVES.frameAncestors],
+          baseUri: [...CSP_DIRECTIVES.baseUri],
+          formAction: [...CSP_DIRECTIVES.formAction],
+          reportUri: [...CSP_DIRECTIVES.reportUri],
         },
       },
     })
+  );
+
+  // CSP Report Collector: 무인증 POST, 16kb 본문 한도, 레이트리밋, 7일 TTL 저장
+  app.post(
+    "/api/csp-report",
+    express.json({ limit: "16kb", type: ["application/json", "application/csp-report", "application/reports+json"] }),
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const ip = req.ip || "127.0.0.1";
+        await assertRateLimit(`csp-report:${ip}`, { maxRequests: 120, windowMs: 60_000 });
+        const body = req.body || {};
+        const report = (body as any)["csp-report"] || (body as any).report || body;
+        await saveCspReport({
+          report,
+          userAgent: req.headers["user-agent"] as string,
+          ip: req.ip,
+        });
+        return res.status(204).end();
+      } catch (err: any) {
+        if (err?.message?.includes("요청이 너무 많습니다")) {
+          return res.status(429).json({ error: "TOO_MANY_REQUESTS" });
+        }
+        return res.status(400).json({ error: "BAD_REQUEST" });
+      }
+    }
   );
 
   // Configure body parser with strict 1mb limit
@@ -76,7 +109,7 @@ export function createApp(opts?: {
   // 413 Payload Too Large handler
   app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (err?.status === 413 || err?.type === "entity.too.large") {
-      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "요청 본문 크기가 1MB 한도를 초과했습니다." });
+      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "요청 본문 크기 한도를 초과했습니다." });
     }
     next(err);
   });

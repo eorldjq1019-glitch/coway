@@ -1,0 +1,42 @@
+/**
+ * Content-Security-Policy (CSP) 공통 정책 정의
+ * app.ts (Helmet) 및 vercel.json 양쪽에서 동일한 표준 정책을 공유하여 드리프트 방지
+ * 200줄 단일 책임 원칙 준수
+ */
+
+export const CSP_DIRECTIVES = {
+  defaultSrc: ["'self'"],
+  scriptSrc: ["'self'"], // 'unsafe-inline' 완전 제거
+  styleSrc: ["'self'", "'unsafe-inline'"],
+  imgSrc: ["'self'", "data:", "blob:", "https:"],
+  fontSrc: ["'self'", "data:"],
+  connectSrc: [
+    "'self'",
+    "https://*.googleapis.com",
+    "https://*.firebaseio.com",
+    "https://*.supabase.co",
+    "https://*.r2.cloudflarestorage.com",
+    "https://*.r2.dev",
+  ],
+  frameAncestors: ["'none'"],
+  baseUri: ["'self'"],
+  formAction: ["'self'"],
+  reportUri: ["/api/csp-report"],
+} as const;
+
+export function buildCspHeaderString(): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.supabase.co https://*.r2.cloudflarestorage.com https://*.r2.dev",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "report-uri /api/csp-report",
+  ].join("; ");
+}
+
+export const CSP_HEADER_VALUE = buildCspHeaderString();

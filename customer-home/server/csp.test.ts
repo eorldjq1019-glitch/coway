@@ -2,11 +2,25 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { CSP_DIRECTIVES, CSP_HEADER_VALUE } from "../shared/csp.js";
+import { saveCspReport, getRecentCspViolationCount, maskIp } from "./db/cspReports.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-describe("M30: Content-Security-Policy (CSP) 보안 정책 검증 (csp.test.ts)", () => {
-  it("vercel.json 내 CSP 정책이 'unsafe-eval'을 포함하지 않고, frame-ancestors 'none'을 포함해야 한다", () => {
+describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
+  it("shared/csp.ts 내 script-src에 'unsafe-inline'이 포함되지 않아야 한다", () => {
+    // script-src에서 'unsafe-inline' 완전 제거 검증
+    expect(CSP_DIRECTIVES.scriptSrc).not.toContain("'unsafe-inline'");
+    expect(CSP_HEADER_VALUE).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  });
+
+  it("shared/csp.ts 내 정책에 'unsafe-eval'이 없어야 하고, report-uri 및 frame-ancestors가 올바르게 구성되어야 한다", () => {
+    expect(CSP_HEADER_VALUE).not.toContain("'unsafe-eval'");
+    expect(CSP_HEADER_VALUE).toContain("frame-ancestors 'none'");
+    expect(CSP_HEADER_VALUE).toContain("report-uri /api/csp-report");
+  });
+
+  it("vercel.json 내 CSP 헤더 값이 shared/csp.ts 의 CSP_HEADER_VALUE 와 100% 일치해야 한다 (정책 드리프트 방지)", () => {
     const vercelPath = path.resolve(__dirname, "../vercel.json");
     const vercelConfig = JSON.parse(fs.readFileSync(vercelPath, "utf8"));
 
@@ -17,10 +31,24 @@ describe("M30: Content-Security-Policy (CSP) 보안 정책 검증 (csp.test.ts)"
     );
 
     expect(headerObj, "CSP 헤더가 vercel.json에 정의되어 있어야 합니다.").toBeDefined();
-    const policy = headerObj.value;
+    expect(headerObj.value).toBe(CSP_HEADER_VALUE);
+  });
 
-    expect(policy).not.toContain("'unsafe-eval'");
-    expect(policy).toContain("frame-ancestors 'none'");
-    expect(policy).toContain("default-src 'self'");
+  it("CSP 보고서 IP 마스킹 및 저장/카운트 로직 검증", async () => {
+    expect(maskIp("123.45.67.89")).toBe("123.45.*.*");
+    expect(maskIp("")).toBe("");
+
+    const reportId = await saveCspReport({
+      report: { "blocked-uri": "http://evil.com/xss.js", "violated-directive": "script-src" },
+      userAgent: "Mozilla/5.0 Test",
+      ip: "123.45.67.89",
+    });
+
+    expect(reportId).toBeDefined();
+    expect(typeof reportId).toBe("string");
+
+    const count = await getRecentCspViolationCount(24);
+    expect(typeof count).toBe("number");
+    expect(count).toBeGreaterThanOrEqual(0);
   });
 });

@@ -96,7 +96,7 @@ export const SystemStatusWidget: React.FC = () => {
             <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[10px]">
               <span className="text-slate-400">보안 가드 (CSP / 본문):</span>
               <span className="font-mono text-cyan-300">
-                csp: report-only · limit: 1mb · {rateLimitBackend}
+                csp: report-only ({healthChecks?.cspViolationsCount ?? 0}건) · limit: 1mb · {rateLimitBackend}
               </span>
             </div>
           </div>
