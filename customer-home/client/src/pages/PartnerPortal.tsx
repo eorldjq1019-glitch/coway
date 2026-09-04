@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { PartnerBankAccountCard } from "@/components/partner/PartnerBankAccountCard";
 import { Users, TrendingUp, Award, ExternalLink, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { PartnerPortalInboxItem } from "@shared/partnerPortalTypes";
 
 export default function PartnerPortal() {
   const [match1, params1] = useRoute("/partner/p/:token");
@@ -21,7 +22,7 @@ export default function PartnerPortal() {
   );
 
   const summary = summaryQuery.data;
-  const inbox = inboxQuery.data ?? [];
+  const inbox = (inboxQuery.data as PartnerPortalInboxItem[]) ?? [];
 
   if (!token) {
     return (
@@ -89,7 +90,7 @@ export default function PartnerPortal() {
               <Award className="w-3.5 h-3.5 text-amber-500" /> 예상 수수료
             </span>
             <div className="text-2xl font-bold text-amber-600 mt-1">
-              {((summary?.stats?.contracts ?? 0) * 50000).toLocaleString()}원
+              {(summary?.stats?.commissionTotal ?? 0).toLocaleString()}원
             </div>
           </div>
         </div>
@@ -106,17 +107,24 @@ export default function PartnerPortal() {
             <p className="text-xs text-slate-400 py-6 text-center">아직 유입된 상담 내역이 없습니다.</p>
           ) : (
             <div className="divide-y divide-slate-100">
-              {inbox.map((lead: any) => (
-                <div key={lead.id} className="py-2.5 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-semibold text-slate-800">{lead.customerNameMasked}</span>
-                    <span className="text-slate-400 ml-2">{lead.createdAtFormatted || "최근"}</span>
+              {inbox.map((lead: PartnerPortalInboxItem) => {
+                const dateStr = typeof lead.createdAt === "string"
+                  ? lead.createdAt.slice(0, 10)
+                  : lead.createdAt instanceof Date
+                  ? lead.createdAt.toISOString().slice(0, 10)
+                  : "최근";
+                return (
+                  <div key={lead.id || lead.maskedName} className="py-2.5 flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-semibold text-slate-800">{lead.maskedName}</span>
+                      <span className="text-slate-400 ml-2">{dateStr}</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                      {lead.status || "접수"}
+                    </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
-                    {lead.stage || "접수"}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -11,6 +11,7 @@ const SUPPORTED_BANKS = [
 
 export function PartnerBankAccountCard({ token }: { token: string }) {
   const [bankName, setBankName] = useState<string>("국민은행");
+  const [accountHolder, setAccountHolder] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
@@ -23,6 +24,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
     onSuccess: () => {
       toast.success("정산 계좌가 안전하게 암호화 등록되었습니다.");
       setIsEditing(false);
+      setAccountHolder("");
       setAccountNumber("");
       accountQuery.refetch();
     },
@@ -33,6 +35,10 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (accountHolder.trim().length < 2) {
+      toast.error("예금주명을 2자 이상 입력해주세요.");
+      return;
+    }
     const clean = accountNumber.replace(/[^0-9-]/g, "");
     if (clean.replace(/[^0-9]/g, "").length < 8) {
       toast.error("계좌번호를 8자리 이상 입력해주세요.");
@@ -41,6 +47,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
     saveMutation.mutate({
       token,
       bankName: bankName as any,
+      accountHolder: accountHolder.trim(),
       accountNumber: clean,
     });
   };
@@ -88,7 +95,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
               <span>정산 수수료 입금을 위해 본인 명의의 계좌번호를 등록해주세요. 계좌번호는 AES-256으로 안전하게 암호화됩니다.</span>
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <select
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
@@ -98,6 +105,13 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
                 <option key={b} value={b}>{b}</option>
               ))}
             </select>
+            <input
+              type="text"
+              placeholder="예금주명 (2~20자)"
+              value={accountHolder}
+              onChange={(e) => setAccountHolder(e.target.value)}
+              className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
             <input
               type="text"
               placeholder="계좌번호 (숫자 또는 -)"

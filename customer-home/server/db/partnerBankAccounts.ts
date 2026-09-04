@@ -24,7 +24,8 @@ export interface PartnerBankAccountDoc {
 export async function savePartnerBankAccount(
   partnerId: string,
   bankName: SupportedBank,
-  accountNumber: string
+  accountNumber: string,
+  accountHolder?: string
 ): Promise<{ success: boolean; bankName: SupportedBank; maskedAccount: string }> {
   const sanitized = accountNumber.replace(/[^0-9-]/g, "");
   const digits = sanitized.replace(/[^0-9]/g, "");
@@ -39,6 +40,7 @@ export async function savePartnerBankAccount(
   await firestore.collection("partnerBankAccounts").doc(partnerId).set({
     partnerId,
     bankName,
+    accountHolder: accountHolder ? accountHolder.trim() : null,
     cipherText: enc.cipherText,
     iv: enc.iv,
     authTag: enc.authTag,

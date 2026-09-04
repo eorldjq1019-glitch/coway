@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
+const PartnerPortal = lazy(() => import("./pages/PartnerPortal"));
 const SharedPlanPage = lazy(() => import("./pages/SharedPlanPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminSceneEditor = lazy(() => import("./pages/AdminSceneEditor"));
@@ -58,6 +59,7 @@ function Router() {
         <Route path={"/r/:token"} component={Home} />
         <Route path={"/plan/:token"} component={SharedPlanPage} />
         <Route path={"/my-consultation/:token"} component={CustomerPortal} />
+        <Route path={"/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/admin/login"} component={AdminLoginPage} />
         <Route path={"/admin"} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />
         <Route path={"/admin/products"} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
@@ -94,6 +96,7 @@ function Router() {
         <Route path={"/:lang/terms"} component={LegalPage} />
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
+        <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/:lang"} component={Home} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}

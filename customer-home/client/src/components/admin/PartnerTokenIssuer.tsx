@@ -23,8 +23,8 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
 
   const issueMutation = trpc.partnerPortal.issueToken.useMutation({
     onSuccess: (data) => {
-      // In local/production, link points to partners-recruiting app portal: /partner/p/:token
-      const portalUrl = `${window.location.origin.replace("5173", "3000")}/partner/p/${data.token}`;
+      // In local/production, link points to customer-home portal: /partner/p/:token
+      const portalUrl = `${window.location.origin}/partner/p/${data.token}`;
       setIssuedUrl(portalUrl);
       navigator.clipboard.writeText(portalUrl);
       setCopied(true);

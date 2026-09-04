@@ -95,95 +95,93 @@ export interface PartnerPortalSummary {
   }>;
 }
 
+import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
+
 export async function getPartnerPortalSummary(
   partnerId: string,
   code: string,
   branchId = "main"
 ): Promise<PartnerPortalSummary> {
-  let leadsCount = 0;
+  const snap = await firestore
+    .collection("consultationRequests")
+    .where("referralCode", "==", code)
+    .get();
+
+  const leadsCount = snap.size;
   let contractsCount = 0;
+  snap.docs.forEach((d) => {
+    const st = d.data().status;
+    if (st === "contract" || st === "installed" || st === "completed") {
+      contractsCount++;
+    }
+  });
 
+  let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
   try {
-    const snap = await firestore
-      .collection("consultationRequests")
-      .where("referralCode", "==", code)
-      .get();
-
-    leadsCount = snap.size;
-    snap.docs.forEach((d) => {
-      const st = d.data().status;
-      if (st === "contract" || st === "installed" || st === "completed") {
-        contractsCount++;
-      }
+    const setSnap = await firestore.collection("settlements").limit(12).get();
+    monthlySettlements = setSnap.docs.map((doc) => {
+      const d = doc.data();
+      return {
+        month: doc.id,
+        contracts: d.totalContracts || 0,
+        grossAmount: d.grossAmount || 0,
+        withholdingTax: d.withholdingTax || 0,
+        netAmount: d.netAmount || 0,
+        status: (d.status === "paid" ? "paid" : d.status === "confirmed" ? "scheduled" : "review") as "paid" | "scheduled" | "review",
+      };
     });
   } catch {
-    // fallback
+    monthlySettlements = [];
   }
 
-  const commissionPerContract = 120000;
-  const commissionTotal = contractsCount * commissionPerContract;
+  const commissionPerUnit = 50000;
+  const commissionTotal = contractsCount * commissionPerUnit;
 
   return {
     partnerId,
     code,
     branchId,
     stats: {
-      visitors: Math.max(leadsCount * 4, 12),
+      visitors: leadsCount,
       leads: leadsCount,
       contracts: contractsCount,
       commissionTotal,
       pendingCommission: Math.round(commissionTotal * 0.3),
     },
-    monthlySettlements: [
-      {
-        month: "2026-08",
-        contracts: Math.max(contractsCount, 1),
-        grossAmount: Math.max(commissionTotal, 120000),
-        withholdingTax: Math.floor(Math.max(commissionTotal, 120000) * 0.033),
-        netAmount: Math.floor(Math.max(commissionTotal, 120000) * 0.967),
-        status: "paid",
-      },
-    ],
+    monthlySettlements,
   };
 }
 
-export interface PartnerReferredLead {
-  id: string;
-  maskedName: string;
-  maskedPhone: string;
-  status: string;
-  createdAt: string;
+export type { PartnerPortalInboxItem };
+
+export async function getPartnerPortalInbox(code: string): Promise<PartnerPortalInboxItem[]> {
+  const snap = await firestore
+    .collection("consultationRequests")
+    .where("referralCode", "==", code)
+    .limit(50)
+    .get();
+
+  return snap.docs.map((doc) => {
+    const data = doc.data();
+    const rawName = String(data.name || "고객");
+    const maskedName = rawName.length > 2
+      ? `${rawName[0]}*${rawName.slice(-1)}`
+      : `${rawName[0]}*`;
+
+    const rawPhone = String(data.phone || "01000000000").replace(/\D/g, "");
+    const maskedPhone = rawPhone.length >= 10
+      ? `${rawPhone.slice(0, 3)}-****-${rawPhone.slice(-4)}`
+      : "010-****-****";
+
+    return {
+      id: doc.id,
+      maskedName,
+      maskedPhone,
+      status: data.status || "new",
+      createdAt: data.createdAt?.toDate
+        ? data.createdAt.toDate().toISOString()
+        : (typeof data.createdAt === "string" ? data.createdAt : new Date().toISOString()),
+    };
+  });
 }
 
-export async function getPartnerPortalInbox(code: string): Promise<PartnerReferredLead[]> {
-  try {
-    const snap = await firestore
-      .collection("consultationRequests")
-      .where("referralCode", "==", code)
-      .limit(50)
-      .get();
-
-    return snap.docs.map((doc) => {
-      const data = doc.data();
-      const rawName = String(data.name || "고객");
-      const maskedName = rawName.length > 2
-        ? `${rawName[0]}*${rawName.slice(-1)}`
-        : `${rawName[0]}*`;
-
-      const rawPhone = String(data.phone || "01000000000").replace(/\D/g, "");
-      const maskedPhone = rawPhone.length >= 10
-        ? `${rawPhone.slice(0, 3)}-****-${rawPhone.slice(-4)}`
-        : "010-****-****";
-
-      return {
-        id: doc.id,
-        maskedName,
-        maskedPhone,
-        status: data.status || "new",
-        createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-      };
-    });
-  } catch {
-    return [];
-  }
-}

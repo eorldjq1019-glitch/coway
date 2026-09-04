@@ -8,12 +8,18 @@ const __dirname = path.dirname(__filename);
 
 import { handlePartnersTrack } from "./track.js";
 
-async function startServer() {
+export function createPartnersApp() {
   const app = express();
-  const server = createServer(app);
 
   app.use(express.json({ limit: "32kb" }));
   app.post("/api/track", handlePartnersTrack);
+
+  // 301 redirect for legacy partner links (M43)
+  app.get("/partner/p/:token", (req, res) => {
+    const baseUrl = process.env.VITE_CUSTOMER_SITE_URL || "http://localhost:5173";
+    const dest = `${baseUrl}/partner/p/${encodeURIComponent(req.params.token)}`;
+    res.redirect(301, dest);
+  });
 
   // Partner portal route (M11)
   app.get("/api/partner-portal/:token", (req, res) => {
@@ -33,6 +39,12 @@ async function startServer() {
     res.sendFile(path.join(staticPath, "index.html"));
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createPartnersApp();
+  const server = createServer(app);
   const port = process.env.PORT || 3000;
 
   server.listen(port, () => {
@@ -40,4 +52,6 @@ async function startServer() {
   });
 }
 
-startServer().catch(console.error);
+if (!process.env.VITEST) {
+  startServer().catch(console.error);
+}
