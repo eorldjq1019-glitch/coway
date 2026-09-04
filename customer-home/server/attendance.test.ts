@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { setAgentWorkStatus } from "./db/attendance.js";
 import { autoAssignLead } from "./db/autoAssign.js";
+import { ymdKst } from "../shared/kst.js";
 
 const mockAttendanceStore = new Map<string, any>();
 const mockConsultationStore = new Map<string, any>();
@@ -127,7 +128,7 @@ describe("M35c: attendance & autoAssign onlyOnDuty candidate integration", () =>
     expect(record.openId).toBe("agent-1");
     expect(record.workStatus).toBe("on_duty");
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = ymdKst(new Date());
     const saved = mockAttendanceStore.get(`agent-1_${todayStr}`);
     expect(saved).toBeDefined();
     expect(saved.workStatus).toBe("on_duty");

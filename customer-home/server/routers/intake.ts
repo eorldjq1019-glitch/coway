@@ -31,6 +31,27 @@ const hqStageSchema = z.enum([
   "installed",
 ]);
 
+export const INTAKE_FIELDS = [
+  "contractorName",
+  "birthOrRegNo",
+  "phone",
+  "emergencyPhone",
+  "birthDate",
+  "businessNumber",
+  "corporateNumber",
+  "installAddress",
+  "preferredDate1",
+  "preferredDate2",
+  "businessLicenseFile",
+  "corporateSealFile",
+  "bankName",
+  "accountNumber",
+  "accountHolder",
+  "residentRegistrationNumber",
+  "email",
+  "note",
+] as const;
+
 export const intakeRouter = router({
   getPacket: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
@@ -60,7 +81,7 @@ export const intakeRouter = router({
     .input(
       z.object({
         portalToken: z.string().min(24).max(48),
-        values: z.record(z.string(), z.any()),
+        values: z.record(z.enum(INTAKE_FIELDS), z.string().max(200)),
         contractorType: contractorTypeSchema.optional(),
       })
     )

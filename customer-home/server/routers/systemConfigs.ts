@@ -71,7 +71,23 @@ export const systemConfigsRouter = router({
     return getIntakeSchema();
   }),
   saveIntakeSchema: firebaseAdminProcedure
-    .input(z.any())
+    .input(
+      z.object({
+        version: z.number().int().default(1),
+        contractorTypes: z.array(z.enum(["individual", "soleProprietor", "corporate", "nonProfit"])),
+        fields: z.array(
+          z.object({
+            key: z.string().min(1).max(64),
+            label: z.string().min(1).max(100),
+            type: z.enum(["text", "date", "select", "phone", "address", "file", "checkbox", "sensitive"]),
+            required: z.record(z.enum(["individual", "soleProprietor", "corporate", "nonProfit"]), z.boolean()),
+            options: z.array(z.string()).optional(),
+            help: z.string().optional(),
+            hqOrder: z.number().int(),
+          })
+        ),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "admin";
       const actorName = ctx.user?.name ?? "운영자";

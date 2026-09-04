@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "@google-cloud/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export async function storeSensitiveEnvelope(
   consultationId: string,
@@ -46,7 +47,9 @@ export async function revealSensitiveEnvelope(
     targetId: consultationId,
     reason: "코웨이 본사 접수를 위한 계좌번호 1회 열람",
     createdAt: Timestamp.now(),
-  }).catch(() => {});
+  }).catch((e) => {
+    captureServerError(e, { stage: "sensitiveEnvelopes.revealAudit" });
+  });
 
   return { plainText, last4: data.last4 };
 }
@@ -65,7 +68,9 @@ export async function deleteSensitiveEnvelope(
     targetId: consultationId,
     reason: `민감정보 봉투 파기 (${reason})`,
     createdAt: Timestamp.now(),
-  }).catch(() => {});
+  }).catch((e) => {
+    captureServerError(e, { stage: "sensitiveEnvelopes.deleteAudit" });
+  });
 
   return true;
 }

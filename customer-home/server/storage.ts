@@ -1,6 +1,6 @@
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { ENV } from "./_core/env.js";
+import { ENV, getProcessEnv, isTest } from "./_core/env.js";
 
 /**
  * 📸 Cloudflare R2 Storage Adapter (S3 Compatible)
@@ -8,13 +8,14 @@ import { ENV } from "./_core/env.js";
  */
 
 function isProd(): boolean {
-  return process.env.NODE_ENV === "production";
+  return getProcessEnv().NODE_ENV === "production";
 }
 
 function getR2Client(): { client: S3Client; bucket: string; publicUrl: string } | null {
-  const accountId = process.env.R2_ACCOUNT_ID || ENV.r2AccountId;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID || ENV.r2AccessKeyId;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || ENV.r2SecretAccessKey;
+  const env = getProcessEnv();
+  const accountId = isTest() ? env.R2_ACCOUNT_ID : (env.R2_ACCOUNT_ID ?? ENV.r2AccountId);
+  const accessKeyId = isTest() ? env.R2_ACCESS_KEY_ID : (env.R2_ACCESS_KEY_ID ?? ENV.r2AccessKeyId);
+  const secretAccessKey = isTest() ? env.R2_SECRET_ACCESS_KEY : (env.R2_SECRET_ACCESS_KEY ?? ENV.r2SecretAccessKey);
 
   if (!accountId || !accessKeyId || !secretAccessKey) {
     return null;
@@ -29,8 +30,8 @@ function getR2Client(): { client: S3Client; bucket: string; publicUrl: string } 
     },
   });
 
-  const bucket = process.env.R2_BUCKET_NAME || ENV.r2BucketName || "coway-assets";
-  const rawPublicUrl = process.env.R2_PUBLIC_URL || ENV.r2PublicUrl || "";
+  const bucket = ENV.r2BucketName || "coway-assets";
+  const rawPublicUrl = ENV.r2PublicUrl || "";
 
   return {
     client,

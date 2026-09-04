@@ -31,3 +31,18 @@ export function ymdKst(input: Date | string | number = new Date()): string {
   });
   return formatter.format(d);
 }
+
+export function hourKst(input: Date | string | number = new Date()): number {
+  const d = toKstDate(input);
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    hour: "numeric",
+    hour12: false,
+  });
+  return parseInt(formatter.format(d), 10);
+}
+
+export function startOfDayKst(input: Date | string | number = new Date()): Date {
+  const ymd = ymdKst(input);
+  return new Date(`${ymd}T00:00:00+09:00`);
+}

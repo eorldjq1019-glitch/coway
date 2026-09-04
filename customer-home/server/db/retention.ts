@@ -37,36 +37,47 @@ export async function runLeadRetentionPurge(
   const now = new Date();
   const cutoffDate = computeCutoffDate(retentionDays, now);
 
-  const snap = await firestore
-    .collection("consultationRequests")
-    .where("createdAt", "<=", Timestamp.fromDate(cutoffDate))
-    .limit(100)
-    .get();
-
   let processedCount = 0;
-  const batch = firestore.batch();
 
-  for (const doc of snap.docs) {
-    const data = doc.data();
-    if (data.isPurged) continue;
+  for (let round = 0; round < 20; round++) {
+    const snap = await firestore
+      .collection("consultationRequests")
+      .where("createdAt", "<=", Timestamp.fromDate(cutoffDate))
+      .limit(100)
+      .get();
 
-    batch.set(
-      doc.ref,
-      {
-        name: "***",
-        phone: "010-****-****",
-        email: data.email ? "***@***.***" : null,
-        isPurged: true,
-        purgedAt: Timestamp.fromDate(now),
-        purgedReason: `보유기간(${retentionDays}일) 만료에 따른 자동 비식별 파기`,
-      },
-      { merge: true }
-    );
-    processedCount++;
-  }
+    if (!snap || !snap.docs || snap.docs.length === 0) break;
 
-  if (processedCount > 0) {
-    await batch.commit();
+    const batch = firestore.batch();
+    let unpurgedInBatch = 0;
+
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      if (data.isPurged) continue;
+
+      batch.set(
+        doc.ref,
+        {
+          name: "***",
+          phone: "010-****-****",
+          email: data.email ? "***@***.***" : null,
+          isPurged: true,
+          purgedAt: Timestamp.fromDate(now),
+          purgedReason: `보유기간(${retentionDays}일) 만료에 따른 자동 비식별 파기`,
+        },
+        { merge: true }
+      );
+      unpurgedInBatch++;
+      processedCount++;
+    }
+
+    if (unpurgedInBatch > 0) {
+      await batch.commit();
+    } else {
+      break;
+    }
+
+    if (snap.docs.length < 100) break;
   }
 
   // Record retention run in retention_runs collection

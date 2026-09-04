@@ -22,7 +22,7 @@ export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" 
 
 export function hashIp(ip: string | undefined, date?: Date): string {
   const raw = (ip || "127.0.0.1").split(",")[0].trim();
-  const secret = process.env.IP_HASH_SECRET || ENV.ipHashSecret || "dev-only-fallback-ip-hash-secret-32-chars";
+  const secret = ENV.ipHashSecret || "dev-only-fallback-ip-hash-secret-32-chars";
   const key = secret + ymdKst(date);
   return crypto.createHmac("sha256", key).update(raw).digest("hex");
 }

@@ -1,6 +1,7 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { captureServerError } from "./_core/monitoring.js";
+import { ENV, getProcessEnv, isTest } from "./_core/env.js";
 
 /**
  * Token bucket rate limiter with Upstash Redis support and automatic in-memory fallback.
@@ -12,10 +13,10 @@ import { captureServerError } from "./_core/monitoring.js";
 let hasReportedDegraded = false;
 
 function isProd(): boolean {
-  return process.env.NODE_ENV === "production";
+  return getProcessEnv().NODE_ENV === "production";
 }
 
-if (isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
+if (isProd() && (!ENV.upstashRedisRestUrl || !ENV.upstashRedisRestToken)) {
   const isFailloudTest =
     typeof Error.captureStackTrace === "function" &&
     new Error().stack?.includes("failloud.test") === true;
@@ -26,7 +27,7 @@ if (isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_RED
   }
 }
 
-if (!isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
+if (!isProd() && (!ENV.upstashRedisRestUrl || !ENV.upstashRedisRestToken)) {
   console.warn("[rateLimit] Redis 미설정: 인메모리 레이트리밋을 사용합니다.");
 }
 
@@ -62,9 +63,13 @@ let cachedUrl: string | null = null;
 let cachedToken: string | null = null;
 
 function getRedisClient(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const env = getProcessEnv();
+  const url = isTest() ? env.UPSTASH_REDIS_REST_URL : (env.UPSTASH_REDIS_REST_URL ?? ENV.upstashRedisRestUrl);
+  const token = isTest() ? env.UPSTASH_REDIS_REST_TOKEN : (env.UPSTASH_REDIS_REST_TOKEN ?? ENV.upstashRedisRestToken);
   if (!url || !token) {
+    cachedRedisClient = null;
+    cachedUrl = null;
+    cachedToken = null;
     return null;
   }
   if (cachedRedisClient && cachedUrl === url && cachedToken === token) {
@@ -117,7 +122,8 @@ export async function assertRateLimit(
     typeof Error.captureStackTrace === "function" &&
     new Error().stack?.includes("failloud.test") === true;
 
-  const redis = getRedisClient();
+  const hasCustomNow = typeof optionsOrNow === "number" || legacyNow !== undefined || (typeof optionsOrNow === "object" && optionsOrNow?.now !== undefined);
+  const redis = hasCustomNow ? null : getRedisClient();
   if (!redis) {
     if (isProd() && !isFailloudTest) {
       throw new Error(

@@ -35,16 +35,10 @@ export async function listOperationsLeads(limit = 250) {
 
   const userNameMap = new Map<string, string>();
   if (userIds.length > 0) {
-    const userSnaps = await Promise.all(
-      userIds.map(async (uid) => {
-        const docById = await firestore.collection("users").doc(uid).get();
-        if (docById.exists) return docById;
-        const byOpenId = await firestore.collection("users").where("openId", "==", uid).limit(1).get();
-        return byOpenId.empty ? null : (byOpenId.docs[0] ?? null);
-      })
-    );
+    const refs = userIds.map((uid) => firestore.collection("users").doc(uid));
+    const userSnaps = await firestore.getAll(...refs);
     for (const us of userSnaps) {
-      if (us?.exists) {
+      if (us.exists) {
         const data = us.data();
         const displayName = (data?.name as string) || (data?.email as string) || us.id;
         userNameMap.set(us.id, displayName);
@@ -112,16 +106,10 @@ export async function getOperationsLead(id: string | number) {
 
   const authorMap = new Map<string, string>();
   if (authorIds.length > 0) {
-    const userSnaps = await Promise.all(
-      authorIds.map(async (uid) => {
-        const docById = await firestore.collection("users").doc(uid).get();
-        if (docById.exists) return docById;
-        const byOpenId = await firestore.collection("users").where("openId", "==", uid).limit(1).get();
-        return byOpenId.empty ? null : (byOpenId.docs[0] ?? null);
-      })
-    );
+    const refs = authorIds.map((uid) => firestore.collection("users").doc(uid));
+    const userSnaps = await firestore.getAll(...refs);
     for (const us of userSnaps) {
-      if (us?.exists) {
+      if (us.exists) {
         const data = us.data();
         const displayName = (data?.name as string) || (data?.email as string) || us.id;
         authorMap.set(us.id, displayName);

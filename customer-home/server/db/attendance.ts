@@ -1,5 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { upsertUser } from "./admin.users.js";
+import { ymdKst } from "../../shared/kst.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
 
@@ -17,8 +19,7 @@ export interface AgentAttendanceRecord {
 }
 
 function getTodayString(): string {
-  const now = new Date();
-  return now.toISOString().split("T")[0];
+  return ymdKst();
 }
 
 export async function setAgentWorkStatus(
@@ -52,7 +53,9 @@ export async function setAgentWorkStatus(
       if (!uSnap.empty) {
         await uSnap.docs[0].ref.update({ workStatus, lastCheckInAt: now });
       }
-    } catch {}
+    } catch (e) {
+      captureServerError(e, { stage: "attendance.userSyncNew" });
+    }
     return newRecord;
   }
 
@@ -69,7 +72,9 @@ export async function setAgentWorkStatus(
     if (!uSnap.empty) {
       await uSnap.docs[0].ref.update({ workStatus });
     }
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "attendance.userSyncExisting" });
+  }
 
   return { ...existing, ...updateData };
 }

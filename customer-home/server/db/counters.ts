@@ -1,4 +1,4 @@
-﻿import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
 export type CounterDomain = "consultation" | "estimate" | "recruitment" | "contract";
@@ -58,3 +58,46 @@ export async function getCurrentSequence(domain: CounterDomain): Promise<number>
   const data = doc.data();
   return typeof data?.currentSeq === "number" ? data.currentSeq : 0;
 }
+
+export async function getNextConsultationQuoteNumber(consultationId: string): Promise<number> {
+  const counterRef = firestore.collection("docCounters").doc(`quote_${consultationId}`);
+  let nextVal = 1;
+  if (typeof firestore.runTransaction !== "function") {
+    const doc = await counterRef.get();
+    if (!doc.exists) {
+      await counterRef.set({ domain: "consultationQuote", consultationId, currentSeq: 1, updatedAt: FieldValue.serverTimestamp() });
+      return 1;
+    }
+    const data = doc.data();
+    const current = typeof data?.currentSeq === "number" ? data.currentSeq : 0;
+    nextVal = current + 1;
+    if (typeof (counterRef as any).update === "function") {
+      await (counterRef as any).update({ currentSeq: nextVal, updatedAt: FieldValue.serverTimestamp() });
+    } else {
+      await counterRef.set({ currentSeq: nextVal, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    }
+    return nextVal;
+  }
+  await firestore.runTransaction(async (transaction) => {
+    const doc = await transaction.get(counterRef);
+    if (!doc.exists) {
+      transaction.set(counterRef, {
+        domain: "consultationQuote",
+        consultationId,
+        currentSeq: 1,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      nextVal = 1;
+    } else {
+      const data = doc.data();
+      const current = typeof data?.currentSeq === "number" ? data.currentSeq : 0;
+      nextVal = current + 1;
+      transaction.update(counterRef, {
+        currentSeq: nextVal,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
+  });
+  return nextVal;
+}
+

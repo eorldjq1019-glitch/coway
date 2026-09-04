@@ -182,17 +182,8 @@ describe("M18: 가격 운영 고도화 검증 (pricingBulk.test.ts)", () => {
 
   it("5. 가격 변경 시 미처리 리드의 스냅샷 버전이 낮으면 quoteOutdated: true가 지정된다", async () => {
     mockConsultations = [
-      {
-        id: "lead-active-1",
-        status: "consulting",
-        quoteSnapshot: { rulesVersion: 1, items: [{ productId: "p1" }] },
-        quoteOutdated: false,
-      },
-      {
-        id: "lead-completed-2",
-        status: "contracted",
-        quoteSnapshot: { rulesVersion: 1 },
-      },
+      { id: "lead-active-1", status: "consulting", quoteSnapshot: { rulesVersion: 1, items: [{ productId: "p1" }] }, quoteOutdated: false },
+      { id: "lead-completed-2", status: "contracted", quoteSnapshot: { rulesVersion: 1 } },
     ];
 
     const res = await checkOutdatedLeads();

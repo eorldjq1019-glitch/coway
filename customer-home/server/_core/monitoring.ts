@@ -1,12 +1,13 @@
 import * as Sentry from "@sentry/node";
 import { maskPii } from "../../shared/pii.js";
+import { ENV } from "./env.js";
 
-const dsn = process.env.SENTRY_DSN;
+const dsn = ENV.sentryDsn;
 
 if (dsn) {
   Sentry.init({
     dsn,
-    environment: process.env.NODE_ENV || "development",
+    environment: ENV.isProduction ? "production" : "development",
     beforeSend(event) {
       if (event.extra) {
         event.extra = maskPii(event.extra);

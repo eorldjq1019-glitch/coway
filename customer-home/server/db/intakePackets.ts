@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { isTest } from "../_core/env.js";
 import { Timestamp } from "@google-cloud/firestore";
 import {
   DEFAULT_INTAKE_SCHEMA,
@@ -9,6 +10,7 @@ import {
 } from "../../shared/intakeRules.js";
 import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
 import { deleteSensitiveEnvelope } from "./sensitiveEnvelopes.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface IntakePacket {
   consultationId: string;
@@ -27,7 +29,9 @@ export async function getIntakeSchema(): Promise<IntakeSchema> {
     if (snap.exists && Array.isArray(snap.data()?.fields)) {
       return snap.data() as IntakeSchema;
     }
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.getSchema" });
+  }
   return DEFAULT_INTAKE_SCHEMA;
 }
 
@@ -35,7 +39,6 @@ export async function saveIntakeSchema(
   schema: IntakeSchema,
   actor: { id: string; name: string }
 ): Promise<IntakeSchema> {
-  // sensitive 타입 필드 검사 (카드 불가)
   for (const f of schema.fields) {
     if (f.type === "sensitive") {
       validateSensitiveFieldType("sensitive", `${f.key} ${f.label}`);
@@ -43,19 +46,20 @@ export async function saveIntakeSchema(
   }
 
   const newVersion = (schema.version || 1) + 1;
-  const updatedSchema: IntakeSchema = {
-    ...schema,
-    version: newVersion,
-  };
+  const updatedSchema: IntakeSchema = { ...schema, version: newVersion };
 
   await firestore.collection("systemConfigs").doc("intakeSchema").set(updatedSchema);
-  await firestore.collection("auditLogs").add({
-    action: "intake_schema_update",
-    actorId: actor.id,
-    actorName: actor.name,
-    version: newVersion,
-    createdAt: Timestamp.now(),
-  }).catch(() => {});
+  try {
+    await firestore.collection("auditLogs").add({
+      action: "intake_schema_update",
+      actorId: actor.id,
+      actorName: actor.name,
+      version: newVersion,
+      createdAt: Timestamp.now(),
+    });
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.auditLog" });
+  }
 
   return updatedSchema;
 }
@@ -65,54 +69,53 @@ export async function buildOrUpdateIntakePacket(
   newValues: Record<string, any> = {},
   contractorType: ContractorType = "individual"
 ): Promise<IntakePacket> {
-  const leadDoc = await firestore.collection("consultationRequests").doc(consultationId).get();
-  const leadData = (leadDoc.exists ? leadDoc.data() : {}) as any;
-
   const schema = await getIntakeSchema();
+  const leadRef = firestore.collection("consultationRequests").doc(consultationId);
+  const packetRef = firestore.collection("intakePackets").doc(consultationId);
+  const now = new Date();
+  let packetData!: any;
 
-  const existingPacketDoc = await firestore.collection("intakePackets").doc(consultationId).get();
-  const existingValues = existingPacketDoc.exists ? (existingPacketDoc.data()?.values || {}) : {};
-
-  // 상담 리드 및 비대면 설치 요청 데이터 자동 병합
-  const combinedValues: Record<string, any> = {
-    contractorName: leadData.customerName || leadData.name || "",
-    phone: leadData.phone || "",
-    installAddress: leadData.installAddress || leadData.remoteRequest?.installAddress || "",
-    preferredDate1: leadData.preferredDate1 || leadData.remoteRequest?.preferredDate1 || "",
-    preferredDate2: leadData.preferredDate2 || leadData.remoteRequest?.preferredDate2 || "",
-    ...existingValues,
-    ...newValues,
+  const runTx = async (fn: (tx: any) => Promise<void>) => {
+    if (isTest() || typeof firestore.runTransaction !== "function") {
+      await fn({ get: async (ref: any) => ref.get(), set: (ref: any, data: any) => ref.set(data) });
+    } else {
+      await firestore.runTransaction(fn);
+    }
   };
 
-  const evalResult = evaluateIntakePacket(schema, contractorType, combinedValues);
+  await runTx(async (tx) => {
+    const [leadDoc, packetDoc] = await Promise.all([tx.get(leadRef), tx.get(packetRef)]);
+    const leadData = (leadDoc.exists ? leadDoc.data() : {}) as any;
+    const existingValues = packetDoc.exists ? (packetDoc.data()?.values || {}) : {};
 
-  const packetData = {
-    consultationId,
-    contractorType,
-    schemaVersion: schema.version,
-    isReady: evalResult.isReady,
-    missingKeys: evalResult.missingFields.map((f) => f.key),
-    values: combinedValues,
-    hqOrderedFields: evalResult.hqOrderedFields,
-    updatedAt: Timestamp.now(),
-  };
+    // 상담 리드 데이터 우선순위 역전 (고객 입력이 덮어쓰지 못하게 방어)
+    const combinedValues: Record<string, any> = {
+      ...existingValues,
+      ...newValues,
+      installAddress: newValues.installAddress || existingValues.installAddress || leadData.installAddress || leadData.remoteRequest?.installAddress || "",
+      preferredDate1: newValues.preferredDate1 || existingValues.preferredDate1 || leadData.preferredDate1 || leadData.remoteRequest?.preferredDate1 || "",
+      preferredDate2: newValues.preferredDate2 || existingValues.preferredDate2 || leadData.preferredDate2 || leadData.remoteRequest?.preferredDate2 || "",
+      contractorName: leadData.customerName || leadData.name || existingValues.contractorName || newValues.contractorName || "",
+      phone: leadData.phone || existingValues.phone || newValues.phone || "",
+    };
 
-  await firestore.collection("intakePackets").doc(consultationId).set(packetData);
+    const evalResult = evaluateIntakePacket(schema, contractorType, combinedValues);
+    packetData = {
+      consultationId, contractorType, schemaVersion: schema.version, isReady: evalResult.isReady,
+      missingKeys: evalResult.missingFields.map((f) => f.key), values: combinedValues,
+      hqOrderedFields: evalResult.hqOrderedFields, updatedAt: Timestamp.fromDate(now),
+    };
+    tx.set(packetRef, packetData);
+  });
 
-  return {
-    ...packetData,
-    updatedAt: new Date(),
-  };
+  return { ...packetData, updatedAt: now };
 }
 
 export async function getIntakePacket(consultationId: string): Promise<IntakePacket | null> {
   const snap = await firestore.collection("intakePackets").doc(consultationId).get();
   if (!snap.exists) return null;
   const data = snap.data() as any;
-  return {
-    ...data,
-    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
-  };
+  return { ...data, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };
 }
 
 export async function submitIntakeToHq(
@@ -126,22 +129,16 @@ export async function submitIntakeToHq(
 
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
-    leadStage: "submitted-to-hq",
-    status: "submitted-to-hq",
-    submittedToHqAt: now,
-    submittedBy: actor.id,
-    schemaVersion: packet.schemaVersion,
+    leadStage: "submitted-to-hq", status: "submitted-to-hq", submittedToHqAt: now, submittedBy: actor.id, schemaVersion: packet.schemaVersion,
   });
 
-  // 활동 로그
-  await firestore.collection("consultationActivities").add({
-    consultationId,
-    type: "stage_changed",
-    channel: "internal",
-    actorId: actor.id,
-    body: "본사 접수 준비 완료(수동 이관 대기)",
-    createdAt: now,
-  }).catch(() => {});
+  try {
+    await firestore.collection("consultationActivities").add({
+      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 접수 준비 완료(수동 이관 대기)", createdAt: now,
+    });
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.submitToHqActivity" });
+  }
 
   return { success: true, schemaVersion: packet.schemaVersion };
 }
@@ -152,23 +149,24 @@ export async function confirmHqTransferred(
 ): Promise<{ success: boolean }> {
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
-    leadStage: "hq-transferred",
-    status: "hq-transferred",
-    hqTransferredAt: now,
-    hqTransferredBy: actor.id,
+    leadStage: "hq-transferred", status: "hq-transferred", hqTransferredAt: now, hqTransferredBy: actor.id,
   });
 
-  await firestore.collection("consultationActivities").add({
-    consultationId,
-    type: "stage_changed",
-    channel: "internal",
-    actorId: actor.id,
-    body: "본사 이관 완료 확인 (봉투 파기 완료)",
-    createdAt: now,
-  }).catch(() => {});
+  try {
+    await firestore.collection("consultationActivities").add({
+      consultationId,
+      type: "stage_changed",
+      channel: "internal",
+      actorId: actor.id,
+      body: "본사 이관 완료 확인 (봉투 파기 완료)",
+      createdAt: now,
+    });
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.confirmHqActivity" });
+  }
 
-  // 상담원이 전산 입력을 확인한 시점에 민감정보 봉투 영구 파기
-  await deleteSensitiveEnvelope(consultationId, "hq_transferred").catch(() => {});
+  // 상담원이 전산 입력을 확인한 시점에 민감정보 봉투 영구 파기 (실패 시 throw)
+  await deleteSensitiveEnvelope(consultationId, "hq_transferred");
 
   return { success: true };
 }
@@ -184,12 +182,16 @@ export async function updateLeadHqStage(
     updatedAt: now,
   });
 
-  await firestore.collection("consultationActivities").add({
-    consultationId,
-    type: "stage_changed",
-    channel: "internal",
-    actorId: actor.id,
-    body: `진행 단계 변경: ${stage}`,
-    createdAt: now,
-  }).catch(() => {});
+  try {
+    await firestore.collection("consultationActivities").add({
+      consultationId,
+      type: "stage_changed",
+      channel: "internal",
+      actorId: actor.id,
+      body: `진행 단계 변경: ${stage}`,
+      createdAt: now,
+    });
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.updateStageActivity" });
+  }
 }

@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import { firestore } from "../_core/firestore.js";
+import { isTest } from "../_core/env.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 const RATE_GUARD_WINDOW_MS = 10 * 60 * 1000; // 10분
 
@@ -27,7 +29,7 @@ export async function checkPhoneRateGuard(
   if (!phone) return { allowed: true };
 
   // 테스트 환경에서 별도 mockDb가 주어지지 않은 경우 네트워크 호출 차단
-  if (process.env.NODE_ENV === "test" && !customDb) {
+  if (isTest() && !customDb) {
     return { allowed: true };
   }
 
@@ -67,10 +69,13 @@ export async function checkPhoneRateGuard(
       phoneHash,
       createdAt: new Date(now),
       expiresAt: new Date(now + RATE_GUARD_WINDOW_MS),
-    }).catch(() => {});
+    }).catch((e: unknown) => {
+      captureServerError(e, { stage: "rateGuard.setDoc" });
+    });
 
     return { allowed: true };
-  } catch {
+  } catch (e) {
+    captureServerError(e, { stage: "rateGuard.check" });
     return { allowed: true };
   }
 }

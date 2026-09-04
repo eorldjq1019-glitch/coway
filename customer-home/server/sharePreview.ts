@@ -1,4 +1,5 @@
 import type { SharedRentalPlan } from "./db.js";
+import { ENV } from "./_core/env.js";
 
 const productNames: Record<string, string> = {
   "air-purifier": "공기청정기",
@@ -21,7 +22,9 @@ const escapeHtml = (value: string) =>
     .replace(/'/g, "&#39;");
 
 /**
- * [W5 논문 기반 동적 OpenGraph 메타 태그 빌더]
+ * Open Graph & Twitter Cards dynamic meta generator
+ * - 카카오톡 스크랩 봇 등 인앱 브라우저 크롤러 대응
+ * - UTM 파라미터 보존 및 바이럴 트래킹 훅 제공
  * Rogers (1995) & Social Media Visual Saliency (2020)
  * - 카카오톡/소셜 공유 시 클릭률(CTR) 극대화를 위해 생수 1병 값(하루 990원 💧) 실시간 앵커링
  */
@@ -35,7 +38,7 @@ export function buildSharedPlanHead(
 
   const title = "우리집 렌탈 가이드 · 추천 플랜";
   const description = `${products} · ${plan.term} · 월 ${monthly}원~ (생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원 💧) | ${plan.brandMessage}`;
-  const canonicalOrigin = process.env.CANONICAL_ORIGIN?.replace(/\/$/, "");
+  const canonicalOrigin = ENV.canonicalOrigin?.replace(/\/$/, "");
   const canonical = canonicalOrigin ? `${canonicalOrigin}/r/${token}` : undefined;
   const image = canonicalOrigin ? `${canonicalOrigin}/manus-storage/rental-exterior_bb502fb8.jpg` : undefined;
 

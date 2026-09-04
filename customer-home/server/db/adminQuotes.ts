@@ -3,6 +3,8 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
 import { computeRentalQuote, RentalQuoteInput } from "../../shared/rentalQuote.js";
 import { GlobalPricingRules, DEFAULT_PRICING_RULES } from "../../shared/pricing.js";
+import { getNextConsultationQuoteNumber } from "./counters.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface AdminManualDiscountInput {
   kind: "tradeIn" | "rerent";
@@ -34,7 +36,9 @@ export async function saveAdminQuote(
   try {
     const rDoc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
     if (rDoc.exists) rules = { ...DEFAULT_PRICING_RULES, ...(rDoc.data() as any) };
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "adminQuotes.pricingRules" });
+  }
 
   // 2. 수동 할인 상한 검증 (타사보상/재렌탈)
   if (input.manualDiscount) {
@@ -74,11 +78,10 @@ export async function saveAdminQuote(
     throw new Error("해당 조건의 렌탈 요금을 계산할 수 없습니다.");
   }
 
-  // 5. 서브컬렉션 quotes 번호 채번
+  // 5. 서브컬렉션 quotes 번호 채번 (counters 트랜잭션 사용)
   const leadRef = firestore.collection(CONSULTATIONS).doc(input.consultationId);
   const quotesCol = leadRef.collection("quotes");
-  const existingQuotesSnap = await quotesCol.get();
-  const quoteNumber = existingQuotesSnap.docs.length + 1;
+  const quoteNumber = await getNextConsultationQuoteNumber(input.consultationId);
   const quoteDocId = String(quoteNumber);
 
   const now = new Date();
@@ -144,5 +147,26 @@ export async function listAdminQuotes(consultationId: string): Promise<any[]> {
     .collection("quotes")
     .orderBy("createdAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      id: d.id,
+      quoteNumber: data.quoteNumber,
+      productId: data.productId,
+      productName: data.productName,
+      term: data.term,
+      careType: data.careType,
+      cardIssuer: data.cardIssuer,
+      cardTier: data.cardTier,
+      bundleCount: data.bundleCount,
+      simultaneous: data.simultaneous,
+      prepayMonths: data.prepayMonths,
+      isBusiness: data.isBusiness,
+      manualDiscount: data.manualDiscount,
+      result: data.result,
+      actor: data.actor,
+      createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
+      validUntil: data.validUntil,
+    };
+  });
 }

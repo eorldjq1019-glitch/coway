@@ -5,7 +5,8 @@ import { registerOAuthRoutes } from "./oauth.js";
 import { registerStorageProxy } from "./storageProxy.js";
 import { appRouter } from "../routers.js";
 import { createContext } from "./context.js";
-import { validateCoreEnv } from "./env.js";
+import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
+import { registerCronRoutes } from "./cronRoutes.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
@@ -43,7 +44,7 @@ export function helmet(options?: HelmetCspOptions) {
 export function createApp(opts?: {
   env?: NodeJS.ProcessEnv;
 }): { app: Express; configError: string | null } {
-  const env = opts?.env ?? process.env;
+  const env = opts?.env ?? getProcessEnv();
   let configError: string | null = null;
   try {
     validateCoreEnv(env);
@@ -135,12 +136,13 @@ export function createApp(opts?: {
   // ④ Remaining routes
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  registerCronRoutes(app);
   app.post("/api/track", handleTrackRequest);
 
   // iCalendar Feed for Appointments (Scoped & Signed via CALENDAR_FEED_SECRET)
   app.get("/api/calendar.ics", async (req, res) => {
     const token = typeof req.query.token === "string" ? req.query.token : undefined;
-    const secret = process.env.CALENDAR_FEED_SECRET ?? "";
+    const secret = env.CALENDAR_FEED_SECRET || ENV.calendarFeedSecret;
     if (!token || !secret) {
       return res.status(401).send("Unauthorized: valid signed token required");
     }

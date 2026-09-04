@@ -5,6 +5,8 @@
  * - 3일 전 사전 알림톡 발송 및 이중 출고 방어 멱등성 키 보장
  */
 
+import { monthKeyKst } from "../../shared/kst.js";
+
 export interface AutoDeliveryTicket {
   ticketId: string;
   customerId: string;
@@ -30,7 +32,7 @@ export async function dispatchFilterAutoDelivery(params: {
   const { customerId, customerName, customerPhone, address, productModel, filterKitType, remainingPercent } = params;
 
   // 1. 멱등성 티켓 ID 생성 (연월-고객ID 기준 중복 방어)
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = monthKeyKst();
   const ticketId = `DELIVERY-${currentMonth}-${customerId}`;
 
   // 2. 출고 디스패치 정보 생성

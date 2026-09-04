@@ -1,3 +1,5 @@
+import { ENV, isTest, getProcessEnv } from "./env.js";
+
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 
 export const ROLE_RANK: Record<UserRole, number> = {
@@ -18,12 +20,12 @@ export function isOwnerClaims(
     return false;
   }
 
-  const ownerOpenId = process.env.OWNER_OPEN_ID?.trim();
+  const ownerOpenId = (isTest() ? getProcessEnv().OWNER_OPEN_ID : undefined) ?? ENV.ownerOpenId?.trim();
   if (ownerOpenId && openId && openId === ownerOpenId) {
     return true;
   }
 
-  const rawEmails = process.env.OWNER_EMAILS ?? "";
+  const rawEmails = (isTest() ? getProcessEnv().OWNER_EMAILS : undefined) ?? ENV.ownerEmails ?? "";
   const ownerEmails = rawEmails
     .split(",")
     .map((e) => e.trim().toLowerCase())

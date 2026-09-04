@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import type { PartnerSiteSettingsInput } from "../partnerSchemas.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export async function partnerGetSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection("siteSettings").doc(settingKey).get();
@@ -80,7 +81,9 @@ export async function getCommissionTiers(): Promise<CommissionTier[]> {
   try {
     const raw = await partnerGetSetting("commission_tiers");
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "partnerSettings.getCommissionTiers" });
+  }
   return DEFAULT_COMMISSION_TIERS;
 }
 

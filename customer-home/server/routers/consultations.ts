@@ -4,6 +4,7 @@ import { publicProcedure, router } from "../_core/trpc.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
+import { ENV, isTest } from "../_core/env.js";
 import { normalizePhone } from "../../shared/phone.js";
 import {
   createConsultationActivity, createConsultationRequest, createOperatorNotification,
@@ -25,12 +26,14 @@ import { consultationPortalRouter } from "./consultationPortal.js";
 import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
 
 function isProd(): boolean {
-  return process.env.NODE_ENV === "production";
+  return ENV.isProduction;
 }
 
 async function handleFailure(stage: string, consultationId: string, err: unknown) {
   captureServerError(err, { stage, consultationId });
-  await recordSyncFailure({ stage, consultationId, message: err instanceof Error ? err.message : String(err) }).catch(() => {});
+  await recordSyncFailure({ stage, consultationId, message: err instanceof Error ? err.message : String(err) }).catch((e) => {
+    captureServerError(e, { stage: "consultations.recordSyncFailure" });
+  });
 }
 
 export const consultationsRouter = router({
@@ -76,7 +79,7 @@ export const consultationsRouter = router({
       }
 
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
-      if (process.env.NODE_ENV !== "test") {
+      if (!isTest()) {
         await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       }
 
@@ -143,11 +146,7 @@ export const consultationsRouter = router({
         if (isAlreadyExists) {
           const existing = await getConsultationRequestById(input.idempotencyKey);
           if (existing) {
-            return {
-              id: existing.id,
-              portalToken: existing.portalToken ?? "",
-              portalExpiresAt: existing.portalExpiresAt ?? null,
-            };
+            return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null };
           }
         }
         throw err;
@@ -164,7 +163,10 @@ export const consultationsRouter = router({
       try {
         const users = await listUsers();
         const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-        await Promise.all(ops.map((op) => createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) }).catch(() => {})));
+        await Promise.all(ops.map((op) =>
+          createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })
+            .catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))
+        ));
       } catch (e) { await handleFailure("operatorNotify", id, e); }
 
       if (input.referralCode) {

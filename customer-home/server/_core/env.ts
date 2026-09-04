@@ -1,10 +1,21 @@
+import "dotenv/config";
+
 export const ENV = {
   appId: process.env.VITE_APP_ID ?? "",
   cookieSecret: process.env.JWT_SECRET ?? "",
   firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "",
+  firebaseServiceAccountKey: process.env.FIREBASE_SERVICE_ACCOUNT_KEY ?? "",
+  firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL || process.env.FIREBASE_ADMIN_CLIENT_EMAIL || "",
+  firebasePrivateKey: process.env.FIREBASE_PRIVATE_KEY || process.env.FIREBASE_ADMIN_PRIVATE_KEY || "",
+  firebaseProjectId: process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || process.env.GCLOUD_PROJECT || "",
   oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
+  ownerEmails: process.env.OWNER_EMAILS ?? "",
   isProduction: process.env.NODE_ENV === "production",
+  port: process.env.PORT || "3000",
+  canonicalOrigin: process.env.CANONICAL_ORIGIN ?? "",
+  mfaEnforce: process.env.MFA_ENFORCE ?? "",
+  sentryDsn: process.env.SENTRY_DSN ?? "",
   // Cloudflare R2 Storage
   r2AccountId: process.env.R2_ACCOUNT_ID ?? "",
   r2AccessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
@@ -25,7 +36,16 @@ export const ENV = {
   sensitiveEnvelopeKey: process.env.SENSITIVE_ENVELOPE_KEY ?? "",
   calendarFeedSecret: process.env.CALENDAR_FEED_SECRET ?? "",
   ipHashSecret: process.env.IP_HASH_SECRET ?? "",
+  cronSecret: process.env.CRON_SECRET ?? "",
 };
+
+export function isTest(): boolean {
+  return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+}
+
+export function getProcessEnv(): NodeJS.ProcessEnv {
+  return process.env;
+}
 
 export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
   const warnings: string[] = [];
@@ -145,6 +165,11 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
         const ipSecret = env.IP_HASH_SECRET ?? "";
         if (!ipSecret || ipSecret.length < 32) {
           errors.push("IP_HASH_SECRET must be configured and at least 32 characters long in production.");
+        }
+
+        const cronSecret = env.CRON_SECRET ?? "";
+        if (!cronSecret || cronSecret.length < 32) {
+          errors.push("CRON_SECRET must be configured and at least 32 characters long in production.");
         }
       }
     }

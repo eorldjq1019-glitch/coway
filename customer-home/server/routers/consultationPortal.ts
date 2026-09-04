@@ -10,6 +10,7 @@ import {
 } from "../db.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { isTest } from "../_core/env.js";
 
 /**
  * 🔒 고객 전용 포털 라우터 (조회 및 일정 변경)
@@ -92,7 +93,7 @@ export const consultationPortalRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       const normPhone = input.phone.replace(/[^0-9]/g, "");
       const phoneHash = createHash("sha256").update(normPhone).digest("hex").slice(0, 16);
-      if (process.env.NODE_ENV !== "test") {
+      if (!isTest()) {
         await assertRateLimit(`reissue-ip:${ip}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
         await assertRateLimit(`reissue-ph:${phoneHash}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
       }

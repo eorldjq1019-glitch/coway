@@ -31,7 +31,15 @@ export const sharePlanRouter = router({
           .object({
             housing: z.string().optional(),
             room: z.string().optional(),
-            items: z.array(z.any()),
+            items: z
+              .array(
+                z.object({
+                  productId: z.string(),
+                  variantId: z.string().optional(),
+                  term: z.union([z.number(), z.string()]).optional(),
+                })
+              )
+              .max(20),
             savedAt: z.string().optional(),
           })
           .optional(),

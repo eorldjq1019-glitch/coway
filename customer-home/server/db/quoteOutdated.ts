@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
 import { DEFAULT_PRICING_RULES } from "../../shared/pricing.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface OutdatedCheckResult {
   checkedCount: number;
@@ -21,7 +22,9 @@ export async function checkOutdatedLeads(branchId?: string): Promise<OutdatedChe
     if (rDoc.exists) {
       currentRulesVersion = (rDoc.data() as any)?.version || 1;
     }
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "quoteOutdated.getRulesVersion" });
+  }
 
   // 2. 현재 제품별 최신 가격표 버전 맵 구성
   const productVersionMap = new Map<string, number>();
@@ -33,7 +36,9 @@ export async function checkOutdatedLeads(branchId?: string): Promise<OutdatedChe
         productVersionMap.set(doc.id, pt.version);
       }
     }
-  } catch {}
+  } catch (e) {
+    captureServerError(e, { stage: "quoteOutdated.getProductVersions" });
+  }
 
   // 3. 미완료 리드 조회
   let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);

@@ -91,24 +91,35 @@ export async function applyScheduledPricing(
   }
 
   // 2. 제품 가격표 예약 확인 및 승격
-  const productsSnap = await firestore.collection("products").get();
-  for (const pDoc of productsSnap.docs) {
-    const pendingSnap = await pDoc.ref.collection("pendingPricing").doc("latest").get();
-    if (pendingSnap.exists) {
-      const pData = pendingSnap.data() as ScheduledPriceTable;
-      const effectiveDate = new Date(pData.effectiveFrom);
-      if (effectiveDate <= currentDate) {
-        const newVer = await saveProductPriceHistory(
-          pDoc.id,
-          pData.priceTable,
-          pData.scheduledBy
-        );
-        await pDoc.ref.set(
-          { priceTable: { ...pData.priceTable, version: newVer } },
-          { merge: true }
-        );
-        await pendingSnap.ref.delete();
-        appliedTables++;
+  if (typeof firestore.collectionGroup === "function") {
+    const pendingSnap = await firestore.collectionGroup("pendingPricing").get();
+    if (!pendingSnap.empty) {
+      const batch = firestore.batch();
+      for (const doc of pendingSnap.docs) {
+        const pData = doc.data() as ScheduledPriceTable;
+        if (new Date(pData.effectiveFrom) <= currentDate) {
+          const productRef = doc.ref.parent.parent;
+          if (!productRef) continue;
+          const newVer = await saveProductPriceHistory(productRef.id, pData.priceTable, pData.scheduledBy);
+          batch.set(productRef, { priceTable: { ...pData.priceTable, version: newVer } }, { merge: true });
+          batch.delete(doc.ref);
+          appliedTables++;
+        }
+      }
+      if (appliedTables > 0) await batch.commit();
+    }
+  } else {
+    const prodSnap = await firestore.collection("products").get();
+    for (const prodDoc of prodSnap.docs) {
+      const pDoc = await prodDoc.ref.collection("pendingPricing").doc("pricing").get();
+      if (pDoc.exists) {
+        const pData = pDoc.data() as ScheduledPriceTable;
+        if (new Date(pData.effectiveFrom) <= currentDate) {
+          const newVer = await saveProductPriceHistory(prodDoc.id, pData.priceTable, pData.scheduledBy);
+          await prodDoc.ref.set({ priceTable: { ...pData.priceTable, version: newVer } }, { merge: true });
+          await pDoc.ref.delete();
+          appliedTables++;
+        }
       }
     }
   }

@@ -87,41 +87,44 @@ export type HousingId = z.infer<typeof HousingIdSchema>;
 
 export type SceneImages = Record<string, Partial<Record<HousingId, string>>>;
 
-export interface CardTier {
-  minSpend: number;
-  discount: number;
-}
+export const CardTierSchema = z.object({
+  minSpend: z.number(),
+  discount: z.number(),
+});
+export type CardTier = z.infer<typeof CardTierSchema>;
 
-export interface AffiliateCardRule {
-  issuer: string;
-  annualFee: number | null;
-  tiers: CardTier[];
-  appliesMonths?: number;
-  validUntil?: string;
-}
+export const AffiliateCardRuleSchema = z.object({
+  issuer: z.string(),
+  annualFee: z.number().nullable(),
+  tiers: z.array(CardTierSchema),
+  appliesMonths: z.number().optional(),
+  validUntil: z.string().optional(),
+});
+export type AffiliateCardRule = z.infer<typeof AffiliateCardRuleSchema>;
 
-export interface GlobalPricingRules {
-  version?: number;
-  autoDebitDiscount: number;
-  registrationFee: number;
-  registrationInstallments: number;
-  bundle: {
-    newRate: number;
-    rerentRate: number;
-    simultaneousRate: number;
-    simultaneousRerentRate: number;
-    simultaneousWaivesRegistration: boolean;
-  };
-  prepay: Record<number, number>;
-  business: Record<number, number>;
-  penalty: {
-    purifierGroupRate: number;
-    mattressGroupRate: number;
-  };
-  totalTermMap: Record<number, number>;
-  cards: AffiliateCardRule[];
-  manualDiscountMax?: number;
-}
+export const GlobalPricingRulesSchema = z.object({
+  version: z.number().optional(),
+  autoDebitDiscount: z.number(),
+  registrationFee: z.number(),
+  registrationInstallments: z.number(),
+  bundle: z.object({
+    newRate: z.number(),
+    rerentRate: z.number(),
+    simultaneousRate: z.number(),
+    simultaneousRerentRate: z.number(),
+    simultaneousWaivesRegistration: z.boolean(),
+  }),
+  prepay: z.record(z.union([z.string(), z.number()]), z.number()),
+  business: z.record(z.union([z.string(), z.number()]), z.number()),
+  penalty: z.object({
+    purifierGroupRate: z.number(),
+    mattressGroupRate: z.number(),
+  }),
+  totalTermMap: z.record(z.union([z.string(), z.number()]), z.number()),
+  cards: z.array(AffiliateCardRuleSchema),
+  manualDiscountMax: z.number().optional(),
+});
+export type GlobalPricingRules = z.infer<typeof GlobalPricingRulesSchema>;
 
 export const DEFAULT_PRICING_RULES: GlobalPricingRules = {
   version: 1,

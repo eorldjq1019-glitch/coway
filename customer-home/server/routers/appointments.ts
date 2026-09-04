@@ -2,6 +2,7 @@ import { z } from "zod";
 import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
 import { agentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { ENV } from "../_core/env.js";
 import {
   createAppointment,
   listAppointments,
@@ -67,7 +68,7 @@ export const appointmentsRouter = router({
   issueCalendarToken: managerProcedure
     .input(z.object({ assigneeId: z.string().min(1), expiresInHours: z.number().default(168) }))
     .mutation(async ({ input }) => {
-      const secret = process.env.CALENDAR_FEED_SECRET ?? "";
+      const secret = ENV.calendarFeedSecret;
       if (!secret) {
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "CALENDAR_FEED_SECRET is not configured." });
       }

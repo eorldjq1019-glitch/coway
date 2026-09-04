@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface TimelineActivity {
   id: string;
@@ -23,35 +24,35 @@ export async function addTimelineActivity(params: {
   newStage?: string;
 }): Promise<string> {
   const now = new Date();
-  const activitiesRef = firestore
+  const docRef = await firestore
     .collection("consultationRequests")
     .doc(params.consultationId)
-    .collection("activities");
+    .collection("activities")
+    .add({
+      consultationId: params.consultationId,
+      type: params.type,
+      note: params.note,
+      actorId: params.actorId,
+      actorName: params.actorName || "상담원",
+      newStage: params.newStage || null,
+      metadata: params.metadata || null,
+      createdAt: Timestamp.fromDate(now),
+    });
 
-  const docRef = await activitiesRef.add({
-    consultationId: params.consultationId,
-    type: params.type,
-    note: params.note,
-    actorId: params.actorId,
-    actorName: params.actorName || "상담원",
-    metadata: params.metadata || null,
-    createdAt: Timestamp.fromDate(now),
-  });
-
-  const updatePatch: Record<string, unknown> = {
-    updatedAt: Timestamp.fromDate(now),
-    lastActivityAt: Timestamp.fromDate(now),
-  };
   if (params.newStage) {
-    updatePatch.leadStage = params.newStage;
+    await firestore
+      .collection("consultationRequests")
+      .doc(params.consultationId)
+      .set(
+        {
+          leadStage: params.newStage,
+          updatedAt: Timestamp.fromDate(now),
+          lastActivityAt: Timestamp.fromDate(now),
+        },
+        { merge: true }
+      );
   }
 
-  await firestore
-    .collection("consultationRequests")
-    .doc(params.consultationId)
-    .set(updatePatch, { merge: true });
-
-  // WORM 감사 로그 기록
   await createAuditLog({
     actorId: params.actorId,
     action: "timeline.activity_added",
@@ -63,7 +64,9 @@ export async function addTimelineActivity(params: {
       stage: params.newStage,
       timestamp: now.toISOString(),
     },
-  }).catch(() => {});
+  }).catch((e) => {
+    captureServerError(e, { stage: "timeline.activityAudit" });
+  });
 
   return docRef.id;
 }
@@ -93,7 +96,8 @@ export async function getTimelineActivities(consultationId: string): Promise<Tim
         createdAt,
       };
     });
-  } catch {
+  } catch (e) {
+    captureServerError(e, { stage: "timeline.getActivities" });
     return [];
   }
 }
@@ -137,5 +141,7 @@ export async function scheduleLeadCallback(params: {
       callbackAt: params.callbackAt.toISOString(),
       note: params.note,
     },
-  }).catch(() => {});
+  }).catch((e) => {
+    captureServerError(e, { stage: "timeline.callbackAudit" });
+  });
 }

@@ -11,8 +11,8 @@ export interface SupabaseQueryResult<T = any> {
 }
 
 export const supabaseMirrorEnabled: boolean = Boolean(
-  (process.env.SUPABASE_URL || ENV.supabaseUrl) &&
-  (process.env.SUPABASE_SERVICE_ROLE_KEY || ENV.supabaseServiceRoleKey)
+  ENV.supabaseUrl &&
+  ENV.supabaseServiceRoleKey
 );
 
 export class SupabaseClient {
@@ -20,8 +20,8 @@ export class SupabaseClient {
   private key: string;
 
   constructor(
-    url = process.env.SUPABASE_URL || ENV.supabaseUrl,
-    key = process.env.SUPABASE_SERVICE_ROLE_KEY || ENV.supabaseServiceRoleKey
+    url = ENV.supabaseUrl,
+    key = ENV.supabaseServiceRoleKey
   ) {
     this.url = url.replace(/\/+$/, "");
     this.key = key;
@@ -66,6 +66,24 @@ export class SupabaseClient {
           const res = await fetch(baseUrl, {
             method: "POST",
             headers,
+            body: JSON.stringify(rows),
+          });
+          if (!res.ok) throw new Error(`[Supabase Error ${res.status}] ${await res.text()}`);
+          const data = (await res.json()) as T[];
+          return { data, error: null };
+        } catch (err: any) {
+          return { data: null, error: err };
+        }
+      },
+
+      upsert: async (rows: Partial<T> | Partial<T>[]): Promise<SupabaseQueryResult<T[]>> => {
+        if (!this.isConfigured) {
+          return { data: null, error: new Error("[Supabase] Mirror disabled: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required.") };
+        }
+        try {
+          const res = await fetch(baseUrl, {
+            method: "POST",
+            headers: { ...headers, Prefer: "resolution=merge-duplicates,return=representation" },
             body: JSON.stringify(rows),
           });
           if (!res.ok) throw new Error(`[Supabase Error ${res.status}] ${await res.text()}`);

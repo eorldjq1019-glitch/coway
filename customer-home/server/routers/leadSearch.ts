@@ -5,6 +5,8 @@ import { firestore } from "../_core/firestore.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createAuditLog } from "../db.js";
 import { saveUserFilter, listUserFilters, deleteUserFilter } from "../db/savedFilters.js";
+import { ENV } from "../_core/env.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export const leadSearchRouter = router({
   searchLeads: agentProcedure
@@ -117,7 +119,9 @@ export const leadSearchRouter = router({
             tags: input.tags,
             updatedAt: now.toISOString(),
           },
-        }).catch(() => {});
+        }).catch((e) => {
+          captureServerError(e, { stage: "leadSearch.bulkUpdateAudit" });
+        });
       }
 
       return { success: true, updatedCount };
@@ -159,13 +163,22 @@ export const leadSearchRouter = router({
         firestore.collection("sync_failures").limit(5).get(),
       ]);
       backupData = backupDoc.exists ? backupDoc.data() : null;
-      syncFailures = syncFailuresSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch {
-      // fallback
+      syncFailures = syncFailuresSnap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          stage: String(data?.stage ?? ""),
+          reason: String(data?.reason ?? data?.errorMessage ?? ""),
+          failedAt: data?.failedAt?.toDate ? data.failedAt.toDate().toISOString() : String(data?.failedAt ?? ""),
+          retryCount: Number(data?.retryCount ?? 0),
+        };
+      });
+    } catch (e) {
+      captureServerError(e, { stage: "leadSearch.systemStatus" });
     }
 
-    const hasR2 = !!(process.env.R2_ACCOUNT_ID && process.env.R2_BUCKET_NAME);
-    const hasRedis = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+    const hasR2 = !!(ENV.r2AccountId && ENV.r2BucketName);
+    const hasRedis = !!(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken);
 
     return {
       lastBackupAt: backupData?.lastBackupAt

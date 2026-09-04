@@ -103,11 +103,34 @@ export async function getUserByOpenId(openId: string): Promise<User | undefined>
   return fromFirestoreDoc<User>(snapshot.docs[0]);
 }
 
+let userCache: { users: User[]; cachedAt: number } | null = null;
+
+function clearUserCache(): void {
+  userCache = null;
+}
+
 export async function listUsers(includeHiddenDev = false): Promise<User[]> {
-  const snapshot = await firestore.collection("users").orderBy("createdAt", "desc").get();
-  const users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
-  if (includeHiddenDev) return users;
-  return users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
+  const now = Date.now();
+  if (userCache && now - userCache.cachedAt < 60_000) {
+    const cached = userCache.users;
+    return includeHiddenDev ? cached : cached.filter((u) => u.role !== "developer" && u.role !== "super_admin");
+  }
+
+  let users: User[] = [];
+  try {
+    const snapshot = await firestore
+      .collection("users")
+      .where("role", "in", ["agent", "manager", "president", "developer", "super_admin", "pending"])
+      .limit(200)
+      .get();
+    users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+    userCache = { users, cachedAt: now };
+  } catch {
+    const snapshot = await firestore.collection("users").limit(200).get();
+    users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+    userCache = { users, cachedAt: now };
+  }
+  return includeHiddenDev ? users : users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
 }
 
 export async function listAssignees(): Promise<Assignee[]> {

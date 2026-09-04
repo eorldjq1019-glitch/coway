@@ -5,6 +5,7 @@ import {
   clearMetricsCache,
   METRICS_CACHE_TTL_MS,
 } from "./db/metrics.js";
+import { ymdKst } from "../shared/kst.js";
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -53,7 +54,7 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
       },
     ];
 
-    const todayStr = fixedNow.toISOString().slice(0, 10);
+    const todayStr = ymdKst(fixedNow);
     const sampleAttendances = [
       { date: todayStr, status: "on", agentId: "agent-1" },
       { date: todayStr, status: "off", agentId: "agent-2" },

@@ -32,6 +32,21 @@ export async function executeScenePublication(publication: {
   });
 }
 
+export function toDate(raw: any): Date | null {
+  if (!raw) return null;
+  if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+  if (typeof raw.toDate === "function") {
+    try {
+      const d = raw.toDate();
+      return isNaN(d.getTime()) ? null : d;
+    } catch {
+      return null;
+    }
+  }
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 export async function runDuePublications(now = new Date()): Promise<{
   processed: string[];
   failed: { id: string; message: string }[];
@@ -48,18 +63,41 @@ export async function runDuePublications(now = new Date()): Promise<{
     const dueItems = snapshot.docs
       .map((doc) => ({ id: doc.id, ...doc.data() } as any))
       .filter((item) => {
-        const rawPublishAt = item.publishAt;
-        const publishAt = rawPublishAt?.toDate ? rawPublishAt.toDate() : new Date(rawPublishAt);
+        const publishAt = toDate(item.publishAt);
+        if (!publishAt) {
+          console.warn(`[scheduledTick] invalid publishAt for task ${item.taskUid || item.id}`);
+          return false;
+        }
         return publishAt.getTime() <= now.getTime();
       })
       .sort((a, b) => {
-        const aTime = (a.publishAt?.toDate ? a.publishAt.toDate() : new Date(a.publishAt)).getTime();
-        const bTime = (b.publishAt?.toDate ? b.publishAt.toDate() : new Date(b.publishAt)).getTime();
+        const aTime = toDate(a.publishAt)?.getTime() ?? 0;
+        const bTime = toDate(b.publishAt)?.getTime() ?? 0;
         return aTime - bTime;
       });
 
     for (const item of dueItems) {
       const taskUid = item.taskUid || item.id;
+      // Transaction CAS when supported
+      if (typeof firestore.runTransaction === "function") {
+        try {
+          const col = firestore.collection("scheduledPublications");
+          if (typeof col.where === "function") {
+            const snap = await col.where("taskUid", "==", taskUid).limit(1).get();
+            if (!snap.empty) {
+              await firestore.runTransaction(async (tx) => {
+                const docSnap = await tx.get(snap.docs[0].ref);
+                if (docSnap.exists && docSnap.data()?.status === "scheduled") {
+                  tx.update(snap.docs[0].ref, { status: "running" });
+                }
+              });
+            }
+          }
+        } catch {
+          // fallback if partial mock
+        }
+      }
+
       // Concurrency lock: verify item is still "scheduled" before proceeding
       const current = await getScheduledPublicationByTaskUid(taskUid);
       if (!current || current.status !== "scheduled") {

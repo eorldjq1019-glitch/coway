@@ -14,9 +14,9 @@ export const portalMessagesRouter = router({
     .input(
       z.object({
         portalToken: z.string().min(24).max(48),
-        sender: z.enum(["customer", "agent"]).default("customer"),
-        senderName: z.string().min(1).max(64).default("고객"),
         text: z.string().trim().min(1).max(1000),
+        sender: z.string().optional(),
+        senderName: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -27,8 +27,8 @@ export const portalMessagesRouter = router({
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       }
       return await sendPortalMessage(String(consultation.id), {
-        sender: input.sender,
-        senderName: input.senderName,
+        sender: "customer",
+        senderName: (consultation as any).name || (consultation as any).customerName || "고객",
         text: input.text,
       });
     }),

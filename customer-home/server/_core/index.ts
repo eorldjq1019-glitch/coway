@@ -12,6 +12,7 @@ import { createServer } from "http";
 import net from "net";
 import { createApp } from "./app.js";
 import { serveStatic, setupVite } from "./vite.js";
+import { ENV } from "./env.js";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -41,13 +42,13 @@ async function startServer() {
   const server = createServer(app);
 
   // development mode uses Vite, production mode uses static files
-  if (process.env.NODE_ENV !== "production") {
+  if (!ENV.isProduction) {
     await setupVite(app, server);
   } else {
     serveStatic(app);
   }
 
-  const preferredPort = parseInt(process.env.PORT || "3000");
+  const preferredPort = parseInt(ENV.port || "3000");
   const port = await findAvailablePort(preferredPort);
 
   if (port !== preferredPort) {

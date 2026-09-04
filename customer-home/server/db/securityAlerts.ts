@@ -1,5 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { hourKst } from "../../shared/kst.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface SecurityAlert {
   id: string;
@@ -53,7 +55,8 @@ export async function getSecurityAlerts(limit = 30): Promise<SecurityAlert[]> {
         createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
       };
     });
-  } catch {
+  } catch (e) {
+    captureServerError(e, { stage: "securityAlerts.list" });
     return [];
   }
 }
@@ -61,7 +64,7 @@ export async function getSecurityAlerts(limit = 30): Promise<SecurityAlert[]> {
 export async function evaluateSecurityThreats(): Promise<SecurityAlert[]> {
   const alerts: SecurityAlert[] = [];
   const now = new Date();
-  const currentHour = now.getHours();
+  const currentHour = hourKst(now);
 
   // 1. 심야 시간대(22:00~06:00) 관리자 접근 검사
   if (currentHour >= 22 || currentHour < 6) {

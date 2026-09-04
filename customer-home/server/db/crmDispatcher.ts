@@ -3,6 +3,7 @@ import { consultationDoc } from "./collections.js";
 import { addCrmActivity } from "./crmActivities.js";
 import { createAuditLog } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
 
@@ -142,7 +143,9 @@ export async function dispatchLeadPostCreation(params: {
           message: `${params.name}님이 상담을 신청했습니다.`,
           entityType: "consultation",
           entityId: params.id,
-        }).catch(() => {})
+        }).catch((e) => {
+          captureServerError(e, { stage: "crmDispatcher.notifyOp", opId: op.openId });
+        })
       )
     );
   } catch (e: any) {

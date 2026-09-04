@@ -17,6 +17,7 @@ export interface MonthlySettlementRecord {
   grossAmount: number;
   withholdingTax: number; // 3.3%
   netAmount: number;
+  idempotencyKey?: string;
   updatedAt: Date;
 }
 
@@ -54,79 +55,106 @@ export async function getMonthlySettlement(yearMonth: string): Promise<MonthlySe
   };
 }
 
+async function runTxOrDirect(fn: (tx: any) => Promise<void>): Promise<void> {
+  if (typeof firestore.runTransaction === "function") {
+    await firestore.runTransaction(fn);
+  } else {
+    const fakeTx = {
+      get: (ref: any) => ref.get(),
+      set: (ref: any, data: any, opts?: any) => ref.set(data, opts),
+      update: (ref: any, data: any) => ref.update(data),
+    };
+    await fn(fakeTx);
+  }
+}
+
 export async function closeMonth(
   yearMonth: string,
   closedBy: string,
-  snapshotData?: Partial<MonthlySettlementRecord>
+  snapshotData?: Partial<MonthlySettlementRecord>,
+  idempotencyKey?: string
 ): Promise<MonthlySettlementRecord> {
+  const docRef = firestore.collection("settlements").doc(yearMonth);
   const now = new Date();
-  const gross = snapshotData?.grossAmount ?? 1200000;
-  const tax = snapshotData?.withholdingTax ?? Math.floor(gross * 0.033);
-  const net = snapshotData?.netAmount ?? (gross - tax);
+  let record!: MonthlySettlementRecord;
 
-  const record: MonthlySettlementRecord = {
-    yearMonth,
-    status: "closed",
-    closedAt: now,
-    closedBy,
-    totalPartners: snapshotData?.totalPartners ?? 8,
-    totalContracts: snapshotData?.totalContracts ?? 10,
-    grossAmount: gross,
-    withholdingTax: tax,
-    netAmount: net,
-    updatedAt: now,
-  };
+  await runTxOrDirect(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (snap.exists) {
+      const data = snap.data();
+      if (idempotencyKey && data?.idempotencyKey === idempotencyKey) {
+        record = {
+          yearMonth, status: data.status,
+          closedAt: data.closedAt?.toDate ? data.closedAt.toDate() : data.closedAt,
+          closedBy: data.closedBy, totalPartners: data.totalPartners, totalContracts: data.totalContracts,
+          grossAmount: data.grossAmount, withholdingTax: data.withholdingTax, netAmount: data.netAmount,
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : now,
+          idempotencyKey,
+        };
+        return;
+      }
+      if (data?.status && data.status !== "draft" && data.status !== "open") {
+        throw new Error("초안(draft) 상태의 정산만 마감(closed)할 수 있습니다.");
+      }
+    }
 
-  await firestore
-    .collection("settlements")
-    .doc(yearMonth)
-    .set({
-      ...record,
-      closedAt: Timestamp.fromDate(now),
-      updatedAt: Timestamp.fromDate(now),
-    }, { merge: true });
+    const gross = snapshotData?.grossAmount ?? 1200000;
+    const tax = snapshotData?.withholdingTax ?? Math.floor(gross * 0.033);
+    const net = snapshotData?.netAmount ?? (gross - tax);
+
+    record = {
+      yearMonth, status: "closed", closedAt: now, closedBy,
+      totalPartners: snapshotData?.totalPartners ?? 8, totalContracts: snapshotData?.totalContracts ?? 10,
+      grossAmount: gross, withholdingTax: tax, netAmount: net, updatedAt: now,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+    };
+
+    tx.set(docRef, { ...record, closedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) }, { merge: true });
+  });
 
   return record;
 }
 
 export async function confirmSettlement(
   yearMonth: string,
-  confirmedBy: string
+  confirmedBy: string,
+  idempotencyKey?: string
 ): Promise<void> {
-  const current = await getMonthlySettlement(yearMonth);
-  if (!current || current.status !== "closed") {
-    throw new Error("마감(closed) 상태의 정산만 확정할 수 있습니다.");
-  }
-  const now = new Date();
-  await firestore.collection("settlements").doc(yearMonth).set(
-    {
-      status: "confirmed",
-      confirmedBy,
-      confirmedAt: Timestamp.fromDate(now),
-      updatedAt: Timestamp.fromDate(now),
-    },
-    { merge: true }
-  );
+  const docRef = firestore.collection("settlements").doc(yearMonth);
+  await runTxOrDirect(async (tx) => {
+    const snap = await tx.get(docRef);
+    const data = snap.exists ? snap.data() : null;
+    if (idempotencyKey && data?.idempotencyKey === idempotencyKey && data?.status === "confirmed") return;
+    if (!data || data.status !== "closed") throw new Error("마감(closed) 상태의 정산만 확정할 수 있습니다.");
+    const now = new Date();
+    tx.set(docRef, {
+      status: "confirmed", confirmedBy,
+      confirmedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+    }, { merge: true });
+  });
 }
 
 export async function markPaid(
   yearMonth: string,
-  paidBy: string
+  paidBy: string,
+  idempotencyKey?: string
 ): Promise<void> {
-  const current = await getMonthlySettlement(yearMonth);
-  if (!current || (current.status !== "confirmed" && current.status !== "closed")) {
-    throw new Error("확정(confirmed)된 정산만 지급 완료 처리할 수 있습니다.");
-  }
-  const now = new Date();
-  await firestore.collection("settlements").doc(yearMonth).set(
-    {
-      status: "paid",
-      paidBy,
-      paidAt: Timestamp.fromDate(now),
-      updatedAt: Timestamp.fromDate(now),
-    },
-    { merge: true }
-  );
+  const docRef = firestore.collection("settlements").doc(yearMonth);
+  await runTxOrDirect(async (tx) => {
+    const snap = await tx.get(docRef);
+    const data = snap.exists ? snap.data() : null;
+    if (idempotencyKey && data?.idempotencyKey === idempotencyKey && data?.status === "paid") return;
+    if (!data || (data.status !== "confirmed" && data.status !== "closed")) {
+      throw new Error("확정(confirmed)된 정산만 지급 완료 처리할 수 있습니다.");
+    }
+    const now = new Date();
+    tx.set(docRef, {
+      status: "paid", paidBy,
+      paidAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+    }, { merge: true });
+  });
 }
 
 export async function raiseSettlementDispute(

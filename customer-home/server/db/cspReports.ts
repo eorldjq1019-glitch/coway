@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { isTest } from "../_core/env.js";
 
 /**
  * CSP Report 수집 및 통계 DB 계층
@@ -37,7 +38,7 @@ export async function saveCspReport(params: {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  if (process.env.NODE_ENV === "test") {
+  if (isTest()) {
     const id = `test-csp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     inMemoryReports.push({ id, report: params.report, createdAt: now });
     return id;
@@ -64,7 +65,7 @@ export async function saveCspReport(params: {
  * 최근 N시간 동안 수집된 CSP 위반 건수 조회
  */
 export async function getRecentCspViolationCount(hours = 24): Promise<number> {
-  if (process.env.NODE_ENV === "test") {
+  if (isTest()) {
     const threshold = new Date(Date.now() - hours * 60 * 60 * 1000);
     return inMemoryReports.filter((r) => r.createdAt >= threshold).length;
   }

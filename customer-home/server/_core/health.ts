@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import crypto from "crypto";
 import { firestore } from "./firestore.js";
 import { isSupabaseConfigured } from "./supabase.js";
+import { getProcessEnv } from "./env.js";
 
 function safeCompareTokens(a: string | undefined, b: string | undefined): boolean {
   if (typeof a !== "string" || typeof b !== "string") return false;
@@ -13,7 +14,7 @@ function safeCompareTokens(a: string | undefined, b: string | undefined): boolea
 
 export function buildHealthHandler(
   configError: string | null,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = getProcessEnv()
 ) {
   const isLegacyFactoryTest =
     typeof Error.captureStackTrace === "function" &&

@@ -1,9 +1,10 @@
 import crypto from "crypto";
+import { ENV, isTest, getProcessEnv } from "./env.js";
 
 const ALGORITHM = "aes-256-gcm";
 
 function getKey(keyOverride?: string): Buffer | null {
-  const rawKey = keyOverride ?? process.env.SENSITIVE_ENVELOPE_KEY;
+  const rawKey = keyOverride ?? (isTest() ? getProcessEnv().SENSITIVE_ENVELOPE_KEY : undefined) ?? ENV.sensitiveEnvelopeKey;
   if (!rawKey) return null;
   if (Buffer.isBuffer(rawKey)) return rawKey;
   if (rawKey.length === 64 && /^[0-9a-fA-F]+$/.test(rawKey)) {

@@ -33,7 +33,8 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
 }
 
 export async function approveConsultationAsPartner(consultationId: string): Promise<{ success: boolean; referralCode: string; code: string }> {
-  const consultSnap = await consultationDoc(consultationId).get();
+  const consultRef = consultationDoc(consultationId);
+  const consultSnap = await consultRef.get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
@@ -47,27 +48,43 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   const code = await generateUniqueReferralCode(5);
   const now = new Date();
   const ownerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
+  const codeRef = firestore.collection("referralCodes").doc(code);
 
-  await firestore.collection("referralCodes").add(
-    toFirestoreDoc({
-      code,
-      label: ownerName || "파트너스",
-      ownerName: ownerName || null,
-      partnerId: consultationId,
-      partnerName: ownerName || "파트너스",
-      commissionRate: 50000,
-      ownerConsultationId: consultationId,
-      enabled: true,
-      createdAt: now,
-    })
-  );
+  await firestore.runTransaction(async (tx) => {
+    const curSnap = await tx.get(consultRef);
+    if (!curSnap.exists) throw new Error("존재하지 않는 상담 신청입니다.");
+    const curData = curSnap.data() ?? {};
+    if (curData.partnerApprovalStatus === "approved" && (curData.referralCode || curData.issuedReferralCode)) {
+      return;
+    }
 
-  await consultationDoc(consultationId).update({
-    partnerApprovalStatus: "approved",
-    status: "active",
-    referralCode: code,
-    issuedReferralCode: code,
-    updatedAt: Timestamp.fromDate(now),
+    const codeSnap = await tx.get(codeRef);
+    if (codeSnap.exists) {
+      throw new Error("이미 존재하는 추천인 코드입니다.");
+    }
+
+    tx.set(
+      codeRef,
+      toFirestoreDoc({
+        code,
+        label: ownerName || "파트너스",
+        ownerName: ownerName || null,
+        partnerId: consultationId,
+        partnerName: ownerName || "파트너스",
+        commissionRate: 50000,
+        ownerConsultationId: consultationId,
+        enabled: true,
+        createdAt: now,
+      })
+    );
+
+    tx.update(consultRef, {
+      partnerApprovalStatus: "approved",
+      status: "active",
+      referralCode: code,
+      issuedReferralCode: code,
+      updatedAt: Timestamp.fromDate(now),
+    });
   });
 
   await firestore.collection("consultationEvents").add(

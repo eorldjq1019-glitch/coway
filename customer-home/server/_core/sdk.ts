@@ -8,6 +8,7 @@ import type { User } from "../db.js";
 import * as db from "../db.js";
 import { createSessionDoc, isSessionValid, touchSessionDoc } from "../db/sessions.js";
 import { ENV } from "./env.js";
+import { captureServerError } from "./monitoring.js";
 import type {
   ExchangeTokenRequest, ExchangeTokenResponse, GetUserInfoResponse,
   GetUserInfoWithJwtRequest, GetUserInfoWithJwtResponse,
@@ -55,7 +56,7 @@ class SDKServer {
   }
 
   private getSessionSecret(): Uint8Array {
-    const secret = process.env.JWT_SECRET || ENV.cookieSecret || (process.env.NODE_ENV === "development" ? "dev-insecure-secret-key-for-local-testing-only-32chars" : "");
+    const secret = ENV.cookieSecret || (!ENV.isProduction ? "dev-insecure-secret-key-for-local-testing-only-32chars" : "");
     if (!secret) throw new Error("JWT_SECRET is required");
     return new TextEncoder().encode(secret);
   }
@@ -70,7 +71,9 @@ class SDKServer {
       sv = user?.sessionVersion ?? 1;
     }
     const sid = options.sid || crypto.randomUUID();
-    await createSessionDoc(openId, sid, options.ua, options.ip).catch(() => {});
+    await createSessionDoc(openId, sid, options.ua, options.ip).catch((e) => {
+      captureServerError(e, { stage: "sdk.createSessionDoc" });
+    });
     return this.signSession({ openId, appId: ENV.appId, name: options.name || "", sv, sid }, options);
   }
 
@@ -156,10 +159,7 @@ class SDKServer {
     if (!user) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionToken ?? "");
-        await db.upsertUser({
-          openId: userInfo.openId, name: userInfo.name || null, email: userInfo.email ?? null,
-          loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null, lastSignedIn: signedInAt,
-        });
+        await db.upsertUser({ openId: userInfo.openId, name: userInfo.name || null, email: userInfo.email ?? null, loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null, lastSignedIn: signedInAt });
         user = await db.getUserByOpenId(userInfo.openId);
       } catch (error) {
         console.error("[Auth] Failed to sync user from OAuth:", error);
@@ -175,7 +175,7 @@ class SDKServer {
     if (session.sid) {
       const valid = await isSessionValid(user.openId, session.sid);
       if (!valid) throw UnauthorizedError("Session has been revoked");
-      touchSessionDoc(user.openId, session.sid).catch(() => {});
+      touchSessionDoc(user.openId, session.sid).catch((e) => captureServerError(e, { stage: "sdk.touchSessionDoc" }));
     }
 
     await db.upsertUser({ openId: user.openId, lastSignedIn: signedInAt });
@@ -188,11 +188,7 @@ export type AuthenticatedUser = User & { taskUid?: string; isCron?: boolean };
 
 function buildCronUser(userInfo: GetUserInfoWithJwtResponse): AuthenticatedUser {
   const now = new Date();
-  return {
-    id: "-1", openId: userInfo.openId, name: userInfo.name || "Manus Scheduled Task",
-    email: null, loginMethod: null, role: "agent", createdAt: now, updatedAt: now, lastSignedIn: now,
-    taskUid: userInfo.taskUid ?? undefined, isCron: true,
-  } as AuthenticatedUser;
+  return { id: "-1", openId: userInfo.openId, name: userInfo.name || "Manus Scheduled Task", email: null, loginMethod: null, role: "agent", createdAt: now, updatedAt: now, lastSignedIn: now, taskUid: userInfo.taskUid ?? undefined, isCron: true } as AuthenticatedUser;
 }
 
 export const sdk = new SDKServer();

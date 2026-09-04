@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { ymdKst } from "../../shared/kst.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -93,7 +94,7 @@ export function computeMetricsFromDocs(
 
   // 출근 인원 계산
   let onDutyAgents = 0;
-  const todayStr = now.toISOString().slice(0, 10);
+  const todayStr = ymdKst(now);
   for (const att of attendances) {
     const data = typeof att.data === "function" ? att.data() : att;
     const st = data.workStatus || data.status;

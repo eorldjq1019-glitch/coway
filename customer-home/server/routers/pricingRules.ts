@@ -5,10 +5,12 @@ import { createAuditLog } from "../db.js";
 import {
   DEFAULT_PRICING_RULES,
   GlobalPricingRules,
+  GlobalPricingRulesSchema,
   SpecialCodeSchema,
   SpecialCode,
 } from "../../shared/pricing.js";
 import { savePricingRulesHistory } from "../db/pricingHistory.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
 import { applyScheduledPricing } from "../db/pricingSchedule.js";
@@ -21,13 +23,14 @@ export const pricingRulesRouter = router({
       if (!doc.exists) return DEFAULT_PRICING_RULES;
       const data = doc.data() as Partial<GlobalPricingRules>;
       return { ...DEFAULT_PRICING_RULES, ...data, version: data?.version || 1 };
-    } catch {
+    } catch (e) {
+      captureServerError(e, { stage: "pricingRules.get" });
       return DEFAULT_PRICING_RULES;
     }
   }),
 
   save: presidentProcedure
-    .input(z.object({ rules: z.any(), note: z.string().optional() }))
+    .input(z.object({ rules: GlobalPricingRulesSchema, note: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const newVersion = await savePricingRulesHistory(input.rules, ctx.user.openId, input.note);
       await createAuditLog({
@@ -44,7 +47,17 @@ export const pricingRulesRouter = router({
   specialCodes: router({
     list: presidentProcedure.query(async () => {
       const snap = await firestore.collection("special_codes").get();
-      return snap.docs.map((d) => ({ ...d.data(), code: d.id } as SpecialCode));
+      return snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          code: d.id,
+          label: String(data?.label ?? ""),
+          channel: "special" as const,
+          validFrom: String(data?.validFrom ?? ""),
+          validTo: String(data?.validTo ?? ""),
+          active: Boolean(data?.active ?? true),
+        };
+      });
     }),
 
     create: presidentProcedure.input(SpecialCodeSchema).mutation(async ({ ctx, input }) => {

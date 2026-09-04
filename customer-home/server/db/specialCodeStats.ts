@@ -11,12 +11,26 @@ export interface SpecialCodeStatItem {
   contractRate: number;
 }
 
+function getDocsSafe(col: any, from?: Date, limit = 5000) {
+  let q = col;
+  if (from && typeof q.where === "function") {
+    q = q.where("createdAt", ">=", from);
+  }
+  if (typeof q.limit === "function") {
+    q = q.limit(limit);
+  }
+  return q.get();
+}
+
 export async function getSpecialCodeStats(
   fromDate?: Date,
   toDate?: Date
 ): Promise<SpecialCodeStatItem[]> {
+  const effectiveFrom = fromDate ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
   // 1. 등록된 특판 코드 목록 조회
-  const codesSnap = await firestore.collection("specialCodes").get();
+  const codesCol = firestore.collection("specialCodes");
+  const codesSnap = await (typeof codesCol.limit === "function" ? codesCol.limit(5000) : codesCol).get();
   const codeMap = new Map<string, string>();
   for (const doc of codesSnap.docs) {
     const data = doc.data();
@@ -26,17 +40,15 @@ export async function getSpecialCodeStats(
   // 2. analytics_events 에서 special_enter 집계
   const inflowMap = new Map<string, number>();
   try {
-    const eventsSnap = await firestore.collection("analytics_events").get();
+    const eventsSnap = await getDocsSafe(firestore.collection("analytics_events"), effectiveFrom, 5000);
     for (const doc of eventsSnap.docs) {
       const d = doc.data();
       if (d.name !== "special_enter" && d.eventType !== "special_enter") continue;
 
-      if (fromDate || toDate) {
-        const rawDate = d.timestamp || d.createdAt;
-        const evDate = rawDate?.toDate ? rawDate.toDate() : new Date(rawDate);
-        if (fromDate && evDate < fromDate) continue;
-        if (toDate && evDate > toDate) continue;
-      }
+      const rawDate = d.timestamp || d.createdAt;
+      const evDate = rawDate?.toDate ? rawDate.toDate() : new Date(rawDate);
+      if (fromDate && evDate < fromDate) continue;
+      if (toDate && evDate > toDate) continue;
 
       const code = (d.properties?.code || d.metadata?.code || d.code || "").toUpperCase();
       if (code) {
@@ -53,7 +65,7 @@ export async function getSpecialCodeStats(
   const contractMap = new Map<string, number>();
 
   try {
-    const leadsSnap = await firestore.collection(CONSULTATIONS).get();
+    const leadsSnap = await getDocsSafe(firestore.collection(CONSULTATIONS), effectiveFrom, 5000);
     for (const doc of leadsSnap.docs) {
       const d = doc.data();
 

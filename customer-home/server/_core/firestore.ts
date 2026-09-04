@@ -1,14 +1,15 @@
 import "dotenv/config";
 import { initializeApp, cert, getApps, getApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { ENV, isTest } from "./env.js";
 
 function isProd(): boolean {
-  return process.env.NODE_ENV === "production";
+  return ENV.isProduction;
 }
 
 function loadServiceAccount(): Record<string, unknown> {
   let sa: Record<string, unknown> = {};
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  const raw = ENV.firebaseServiceAccountJson || ENV.firebaseServiceAccountKey;
   if (raw) {
     try {
       sa = JSON.parse(raw);
@@ -25,15 +26,16 @@ function loadServiceAccount(): Record<string, unknown> {
     }
   }
 
-  const client_email = sa.client_email || process.env.FIREBASE_CLIENT_EMAIL || process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  let private_key = (sa.private_key as string) || process.env.FIREBASE_PRIVATE_KEY || process.env.FIREBASE_ADMIN_PRIVATE_KEY || "";
+  const client_email = sa.client_email || ENV.firebaseClientEmail;
+  let private_key = (sa.private_key as string) || ENV.firebasePrivateKey;
   if (typeof private_key === "string" && private_key.includes("\\n")) {
     private_key = private_key.replace(/\\n/g, "\n");
   }
 
   const projectId = (
-    process.env.VITE_FIREBASE_PROJECT_ID ??
-    (typeof sa.project_id === "string" ? sa.project_id : "") ??
+    ENV.firebaseProjectId ||
+    (typeof sa.project_id === "string" ? sa.project_id : "") ||
+    (isTest() ? "test-coway-project" : "") ||
     ""
   ).trim();
 
@@ -76,9 +78,10 @@ const app = getApps().length
       }
 
       const projId = (
-        process.env.VITE_FIREBASE_PROJECT_ID ??
-        (typeof sa.project_id === "string" ? sa.project_id : "") ??
-        (typeof sa.projectId === "string" ? sa.projectId : "") ??
+        ENV.firebaseProjectId ||
+        (typeof sa.project_id === "string" ? sa.project_id : "") ||
+        (typeof sa.projectId === "string" ? sa.projectId : "") ||
+        (isTest() ? "test-coway-project" : "") ||
         ""
       ).trim();
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { managerProcedure, router } from "../_core/trpc.js";
 import { getAnalyticsEvents } from "../db/analyticsEvents.js";
+import { ymdKst } from "../../shared/kst.js";
 
 interface CacheEntry {
   data: any;
@@ -65,7 +66,7 @@ export const analyticsRouter = router({
       const languages: Record<string, number> = {};
 
       for (const e of events) {
-        const dateStr = new Date(e.ts).toISOString().slice(0, 10);
+        const dateStr = ymdKst(new Date(e.ts));
         if (!dailyMap.has(dateStr)) {
           dailyMap.set(dateStr, { views: 0, sids: new Set() });
         }

@@ -104,7 +104,7 @@ export const managerProcedure = firebaseAuthedProcedure.use(
     if (!allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: `지점장/팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
     }
-    const mfaEnforced = process.env.MFA_ENFORCE !== "false";
+    const mfaEnforced = ENV.mfaEnforce !== "false";
     if (mfaEnforced && (opts.ctx.user as any)?.mfaEnabled && !(opts.ctx.user as any)?.mfaVerified) {
       throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
     }

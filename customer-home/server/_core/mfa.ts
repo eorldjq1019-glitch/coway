@@ -1,5 +1,6 @@
 import { generateSecret, generateURI, verifySync } from "otplib";
 import crypto from "crypto";
+import { ENV, getProcessEnv } from "./env.js";
 
 export interface MfaSetupData {
   secret: string;
@@ -65,7 +66,7 @@ export function verifyAndConsumeBackupCode(
 }
 
 export function shouldEnforceMfa(): boolean {
-  if (process.env.MFA_ENFORCE === "false") {
+  if (getProcessEnv().MFA_ENFORCE === "false" || ENV.mfaEnforce === "false") {
     return false;
   }
   return true;

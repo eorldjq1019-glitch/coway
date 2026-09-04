@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "@google-cloud/firestore";
 import { createOperatorNotification } from "../db.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface PortalMessage {
   id: string;
@@ -63,7 +64,9 @@ export async function sendPortalMessage(
       message: trimmed.slice(0, 80),
       entityType: "consultation",
       entityId: consultationId,
-    }).catch(() => {});
+    }).catch((e) => {
+      captureServerError(e, { stage: "portalMessages.notifyOperator" });
+    });
   }
 
   return {

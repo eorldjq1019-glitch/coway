@@ -1,6 +1,28 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/cron/retention-purge",
+      "schedule": "30 18 * * *"
+    },
+    {
+      "path": "/api/cron/run-publications",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/purge-envelopes",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/filter-delivery",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/retry-sync",
+      "schedule": "0 * * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

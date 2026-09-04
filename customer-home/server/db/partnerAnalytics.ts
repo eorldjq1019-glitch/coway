@@ -16,39 +16,37 @@ export type AppNotification = {
 };
 
 function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const [key, val] of Object.entries(obj)) {
-    if (val === undefined) continue;
-    if (val instanceof Date) result[key] = Timestamp.fromDate(val);
-    else if (val !== null && typeof val === "object" && !Array.isArray(val) && !(val instanceof Timestamp)) {
-      result[key] = toFirestoreDoc(val as Record<string, unknown>);
-    } else result[key] = val;
+  const res: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined) continue;
+    if (v instanceof Date) res[k] = Timestamp.fromDate(v);
+    else if (v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Timestamp)) res[k] = toFirestoreDoc(v as Record<string, unknown>);
+    else res[k] = v;
   }
-  return result;
+  return res;
 }
 
 function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
-  const data = doc.data() ?? {};
   const convert = (val: unknown): unknown => {
     if (!val) return val;
-    if (val instanceof Timestamp || typeof (val as { toDate?: unknown }).toDate === "function") return (val as Timestamp).toDate();
+    if (val instanceof Timestamp || typeof (val as any).toDate === "function") return (val as any).toDate();
     if (Array.isArray(val)) return val.map(convert);
-    if (typeof val === "object") {
-      const res: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(val as Record<string, unknown>)) res[k] = convert(v);
-      return res;
-    }
+    if (typeof val === "object") return Object.fromEntries(Object.entries(val as Record<string, unknown>).map(([k, v]) => [k, convert(v)]));
     return val;
   };
-  return { id: doc.id, ...(convert(data) as Record<string, unknown>) } as T;
+  return { id: doc.id, ...(convert(doc.data() ?? {}) as Record<string, unknown>) } as T;
+}
+
+function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 5000): T {
+  return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
 }
 
 export async function getPartnerAnalytics(since: Date) {
   const sinceTs = Timestamp.fromDate(since);
   const [eventsSnap, consultationsSnap, usagesSnap] = await Promise.all([
-    firestore.collection("trackingEvents").where("createdAt", ">=", sinceTs).get(),
-    firestore.collection(CONSULTATIONS).where("createdAt", ">=", sinceTs).get(),
-    firestore.collection("referralUsages").where("createdAt", ">=", sinceTs).get().catch(() => ({ docs: [] } as any)),
+    safeLimit(firestore.collection("trackingEvents").where("createdAt", ">=", sinceTs), 5000).get(),
+    safeLimit(firestore.collection(CONSULTATIONS).where("createdAt", ">=", sinceTs), 5000).get(),
+    safeLimit(firestore.collection("referralUsages").where("createdAt", ">=", sinceTs), 5000).get().catch(() => ({ docs: [] } as any)),
   ]);
 
   const events = new Map<string, number>();
@@ -104,10 +102,11 @@ export async function getPartnerAnalytics(since: Date) {
 }
 
 export async function getPartnerAdvancedAnalytics() {
+  const ninetyDaysAgo = Timestamp.fromDate(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000));
   const [consultationsSnap, campaignsSnap, trackingSnap] = await Promise.all([
-    firestore.collection(CONSULTATIONS).get(),
-    firestore.collection("campaigns").get(),
-    firestore.collection("trackingEvents").get(),
+    firestore.collection(CONSULTATIONS).where("createdAt", ">=", ninetyDaysAgo).limit(5000).get(),
+    firestore.collection("campaigns").limit(500).get(),
+    firestore.collection("trackingEvents").where("createdAt", ">=", ninetyDaysAgo).limit(5000).get(),
   ]);
   const statusMap = new Map<string, number>();
   const channelMap = new Map<string, number>();
@@ -162,9 +161,7 @@ export async function getPartnerAdvancedAnalytics() {
   return {
     statuses: Array.from(statusMap.entries()).map(([key, total]) => ({ key, total })),
     channels: Array.from(channelMap.entries()).map(([key, total]) => ({ key, total })),
-    campaigns: campaignStats,
-    funnels: Array.from(funnelMap.values()),
-    channelsBySource: Array.from(sourceMap.values()),
+    campaigns: campaignStats, funnels: Array.from(funnelMap.values()), channelsBySource: Array.from(sourceMap.values()),
   };
 }
 
@@ -184,7 +181,7 @@ export async function markPartnerAppNotificationRead(id: string | number): Promi
 export async function getInactivePartners(days = 30) {
   const threshold = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   try {
-    const snap = await firestore.collection("referralCodes").where("enabled", "==", true).get();
+    const snap = await firestore.collection("referralCodes").where("enabled", "==", true).limit(500).get();
     return snap.docs
       .map(d => ({ id: d.id, ...d.data(), inactiveDays: days }))
       .filter((p: any) => !p.lastActiveAt || (p.lastActiveAt.toDate && p.lastActiveAt.toDate() < threshold));
