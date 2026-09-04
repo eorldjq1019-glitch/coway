@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { toast } from "sonner";
 import { trpc } from "../../lib/trpc";
+import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CheckSquare, UserPlus, Tag, RefreshCw, X, Loader2 } from "lucide-react";
 
@@ -15,6 +17,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   onSuccess,
 }) => {
   const { t } = useI18n();
+  const utils = trpc.useUtils();
   const [targetAssignee, setTargetAssignee] = useState<string>("");
   const [targetStatus, setTargetStatus] = useState<string>("");
   const [newTag, setNewTag] = useState<string>("");
@@ -24,24 +27,34 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
 
   if (selectedIds.length === 0) return null;
 
-  const handleApply = async () => {
+  const handleApply = () => {
     if (!targetAssignee && !targetStatus && !newTag.trim()) {
-      alert(t("bulk.selectActionError"));
+      toast.error(t("bulk.selectActionError"));
       return;
     }
 
-    await bulkUpdateMut.mutateAsync({
-      ids: selectedIds,
-      assigneeId: targetAssignee || undefined,
-      status: targetStatus || undefined,
-      tags: newTag.trim() ? [newTag.trim()] : undefined,
-    });
-
-    setTargetAssignee("");
-    setTargetStatus("");
-    setNewTag("");
-    onClearSelection();
-    onSuccess?.();
+    bulkUpdateMut.mutate(
+      {
+        ids: selectedIds,
+        assigneeId: targetAssignee || undefined,
+        status: targetStatus || undefined,
+        tags: newTag.trim() ? [newTag.trim()] : undefined,
+      },
+      withFeedback(utils, {
+        success: "일괄 업데이트가 완료되었습니다",
+        invalidate: [
+          () => utils.consultations.invalidate(),
+          () => utils.leadSearch.invalidate(),
+        ],
+        onSuccess: () => {
+          setTargetAssignee("");
+          setTargetStatus("");
+          setNewTag("");
+          onClearSelection();
+          onSuccess?.();
+        },
+      })
+    );
   };
 
   return (

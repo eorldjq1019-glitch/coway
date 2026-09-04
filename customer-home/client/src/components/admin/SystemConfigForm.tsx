@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { trpc } from "../../lib/trpc";
+import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Sliders, Clock, Users, ShieldAlert, Check, Loader2 } from "lucide-react";
 
 export const SystemConfigForm: React.FC = () => {
   const { t } = useI18n();
+  const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
   const configsQuery = trpc.systemConfigs.list.useQuery();
   const saveMut = trpc.systemConfigs.save.useMutation();
@@ -42,16 +44,27 @@ export const SystemConfigForm: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await saveMut.mutateAsync({ key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 });
-    await saveMut.mutateAsync({ key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 });
-    await saveMut.mutateAsync({ key: "callback", valueJson: { intervalHours: callbackInterval }, isSecret: 0 });
-    if (isPresident && secretApiKey.trim()) {
-      await saveMut.mutateAsync({ key: "api.gateway_key", valueJson: secretApiKey.trim(), isSecret: 1 });
-      setSecretApiKey("");
+    const fb = withFeedback(utils, {
+      success: "시스템 설정이 저장되었습니다",
+      invalidate: [() => utils.systemConfigs.invalidate()],
+      onSuccess: () => {
+        setSavedSuccess(true);
+        setTimeout(() => setSavedSuccess(false), 3000);
+        if (isPresident && secretApiKey.trim()) setSecretApiKey("");
+      },
+    });
+
+    try {
+      await saveMut.mutateAsync({ key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 });
+      await saveMut.mutateAsync({ key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 });
+      await saveMut.mutateAsync({ key: "callback", valueJson: { intervalHours: callbackInterval }, isSecret: 0 });
+      if (isPresident && secretApiKey.trim()) {
+        await saveMut.mutateAsync({ key: "api.gateway_key", valueJson: secretApiKey.trim(), isSecret: 1 });
+      }
+      fb.onSuccess(undefined as any);
+    } catch (err: any) {
+      fb.onError(err);
     }
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3000);
-    configsQuery.refetch();
   };
 
   return (

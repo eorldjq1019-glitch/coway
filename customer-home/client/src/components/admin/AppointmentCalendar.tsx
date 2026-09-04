@@ -1,24 +1,39 @@
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { Calendar, Copy, Check, Clock, Wrench, Home, Plus } from "lucide-react";
+import { Calendar, Copy, Check, Clock, Wrench, Home } from "lucide-react";
+import { withFeedback } from "@/lib/adminMutationFeedback";
+import { ExperienceState } from "@/components/ExperienceState";
+import { toast } from "sonner";
 
 export interface AppointmentCalendarProps {
   agentId?: string;
+  consultationId?: string;
 }
 
 export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   agentId,
+  consultationId,
 }) => {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
+  const utils = trpc.useUtils();
 
   const appointmentsQuery = trpc.appointments.list.useQuery({
     agentId,
   });
 
-  const appointments = appointmentsQuery.data || [];
-  const issueTokenMut = trpc.appointments.issueCalendarToken.useMutation();
+  const allAppointments = appointmentsQuery.data || [];
+  const appointments = consultationId
+    ? allAppointments.filter((a: any) => a.consultationId === consultationId)
+    : allAppointments;
+
+  const issueTokenMut = trpc.appointments.issueCalendarToken.useMutation(
+    withFeedback(utils, {
+      success: "캘린더 연동 링크(ICS)가 복사되었습니다.",
+      error: "캘린더 링크 발급에 실패했습니다.",
+    })
+  );
 
   const handleCopyIcsUrl = async () => {
     try {
@@ -30,8 +45,8 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore
+    } catch (err: any) {
+      toast.error(err?.message || "캘린더 링크 발급에 실패했습니다.");
     }
   };
 
@@ -60,10 +75,12 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
 
       {/* 일정 목록 */}
       <div className="space-y-2.5">
-        {appointments.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500">
-            {t("appointment.noAppointments")}
-          </div>
+        {appointmentsQuery.isLoading ? (
+          <ExperienceState kind="loading" title="예약 일정을 불러오는 중입니다..." description="방문 실측 및 설치 일정을 조회하고 있습니다." className="py-6" />
+        ) : appointmentsQuery.isError ? (
+          <ExperienceState kind="error" title="예약 일정을 불러오지 못했습니다." description={appointmentsQuery.error?.message || "일정 조회 중 오류가 발생했습니다."} actionLabel="다시 시도" onAction={() => appointmentsQuery.refetch()} className="py-6" />
+        ) : appointments.length === 0 ? (
+          <ExperienceState kind="empty" title="이 달 예약이 없습니다" description="새로운 방문 실측 또는 설치 일정을 등록해 보세요." className="py-6" />
         ) : (
           appointments.map((item) => {
             const isInstall = item.type === "installation";

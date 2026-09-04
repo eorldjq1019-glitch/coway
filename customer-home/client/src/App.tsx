@@ -86,7 +86,6 @@ function Router() {
         <Route path={"/admin/partner-settings"} component={() => <AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected>} />
         <Route path={"/admin/visitors"} component={() => <AdminProtected minRole="manager"><AdminVisitorAnalytics /></AdminProtected>} />
         <Route path={"/admin/reports"} component={() => <AdminProtected minRole="manager"><AdminReports /></AdminProtected>} />
-        <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/admin/pricing-rules"} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
         <Route path={"/admin/legal"} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
         <Route path={"/privacy"} component={LegalPage} />

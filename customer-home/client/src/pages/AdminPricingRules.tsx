@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { withFeedback } from "@/lib/adminMutationFeedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ function RoleGate({ minRole, children }: { minRole: string; children: React.Reac
 }
 
 export function AdminPricingRules() {
+  const utils = trpc.useUtils();
   const { data: serverRules, isLoading, refetch } = trpc.pricingRules.get.useQuery();
   const saveMutation = trpc.pricingRules.save.useMutation();
   const { data: specialCodesData, refetch: refetchCodes } = trpc.pricingRules.specialCodes.list.useQuery();
@@ -30,37 +32,47 @@ export function AdminPricingRules() {
     if (serverRules) setRules(serverRules);
   }, [serverRules]);
 
-  const handleSaveRules = async () => {
+  const handleSaveRules = () => {
     if (!rules) return;
-    try {
-      await saveMutation.mutateAsync({ rules });
-      toast.success("전역 가격 규칙 및 제휴카드 설정이 저장되었습니다.");
-      refetch();
-    } catch {
-      toast.error("저장에 실패했습니다.");
-    }
+    saveMutation.mutate(
+      { rules },
+      withFeedback(utils, {
+        success: "전역 가격 규칙 및 제휴카드 설정이 저장되었습니다.",
+        invalidate: [() => utils.pricingRules.invalidate()],
+      })
+    );
   };
 
-  const handleAddCode = async () => {
+  const handleAddCode = () => {
     if (!newCode.code || !newCode.label) {
       toast.error("코드와 라벨을 입력해주세요.");
       return;
     }
-    try {
-      await createCodeMutation.mutateAsync({
+    createCodeMutation.mutate(
+      {
         code: newCode.code.trim().toUpperCase(),
         label: newCode.label.trim(),
         channel: "special",
         validFrom: "2026-01-01",
         validTo: "2099-12-31",
         active: true,
-      });
-      setNewCode({ code: "", label: "" });
-      refetchCodes();
-      toast.success("특판 코드가 생성되었습니다.");
-    } catch {
-      toast.error("코드 생성에 실패했습니다.");
-    }
+      },
+      withFeedback(utils, {
+        success: "특판 코드가 생성되었습니다.",
+        invalidate: [() => utils.pricingRules.specialCodes.invalidate()],
+        onSuccess: () => setNewCode({ code: "", label: "" }),
+      })
+    );
+  };
+
+  const handleDeleteCode = (code: string) => {
+    deleteCodeMutation.mutate(
+      { code },
+      withFeedback(utils, {
+        success: "특판 코드가 삭제되었습니다.",
+        invalidate: [() => utils.pricingRules.specialCodes.invalidate()],
+      })
+    );
   };
 
   return (
@@ -115,7 +127,7 @@ export function AdminPricingRules() {
                 {(specialCodesData || []).map((sc: SpecialCode) => (
                   <div key={sc.code} className="flex items-center justify-between p-2 border rounded text-xs">
                     <div><span className="font-mono font-bold text-primary mr-2">{sc.code}</span><span>{sc.label}</span></div>
-                    <Button size="sm" variant="ghost" className="text-destructive h-6 w-6 p-0" onClick={async () => { await deleteCodeMutation.mutateAsync({ code: sc.code }); refetchCodes(); }}><Trash2 className="w-3.5 h-3.5" /></Button>
+                    <Button size="sm" variant="ghost" className="text-destructive h-6 w-6 p-0" onClick={() => handleDeleteCode(sc.code)}><Trash2 className="w-3.5 h-3.5" /></Button>
                   </div>
                 ))}
               </div>

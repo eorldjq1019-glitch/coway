@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Calculator, Save, Download, AlertTriangle } from "lucide-react";
+import { useState } from "react";
+import { Calculator, Download, AlertTriangle } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
 import { renderQuoteToPng } from "@/lib/quoteImage";
@@ -14,9 +14,8 @@ interface Props {
   onQuoteSaved?: () => void;
 }
 
-export function LeadQuoteSimulator({ lead, onQuoteSaved }: Props) {
+export function LeadQuoteSimulator({ lead }: Props) {
   const { data: rules } = trpc.pricingRules.get.useQuery();
-  const saveQuoteMutation = trpc.adminQuotes.save.useMutation();
 
   const [term, setTerm] = useState<TermMonths>(60);
   const [careType, setCareType] = useState<CareType>("visit");
@@ -44,36 +43,6 @@ export function LeadQuoteSimulator({ lead, onQuoteSaved }: Props) {
       : undefined,
   });
 
-  const handleSave = async () => {
-    if (hasManualDiscount && !manualNote.trim()) {
-      toast.error("수동 할인 사유를 입력해주세요.");
-      return;
-    }
-    if (hasManualDiscount && isOverMax) {
-      toast.error(`수동 할인은 최대 ${maxDiscountAllowed.toLocaleString()}원까지만 가능합니다.`);
-      return;
-    }
-
-    try {
-      await saveQuoteMutation.mutateAsync({
-        consultationId: lead.id,
-        productId: lead.productId || "p-icon",
-        term,
-        careType,
-        cardIssuer: cardIssuer || undefined,
-        cardTier: cardIssuer ? cardTier : undefined,
-        isBusiness,
-        manualDiscount: hasManualDiscount
-          ? { kind: manualKind, monthlyAmount: manualAmount, months: manualMonths, note: manualNote }
-          : undefined,
-      });
-      toast.success("견적이 저장되고 고객 포털에 게시되었습니다.");
-      onQuoteSaved?.();
-    } catch (err: any) {
-      toast.error(err.message || "견적 저장에 실패했습니다.");
-    }
-  };
-
   const handleDownloadPng = async () => {
     try {
       const url = await renderQuoteToPng({
@@ -83,15 +52,16 @@ export function LeadQuoteSimulator({ lead, onQuoteSaved }: Props) {
         afterCardMonthly: quote?.monthlyAfterCard || 0,
         term,
         careType,
+        specialLabel: cardIssuer ? `${cardIssuer} (전월 ${cardTier / 10000}만)` : undefined,
         agentName: "담당 플래너",
         validUntil: new Date(Date.now() + 14 * 86400000).toISOString(),
       });
       if (url) {
         const a = document.createElement("a");
         a.href = url;
-        a.download = `coway_quote_${lead.id}_${Date.now()}.png`;
+        a.download = `coway_quote_${lead.id || "estimate"}.png`;
         a.click();
-        toast.success("견적서 이미지를 다운로드했습니다.");
+        toast.success("견적서 이미지를 저장했습니다.");
       }
     } catch (err: any) {
       toast.error(err.message || "이미지 생성 실패");
@@ -102,14 +72,11 @@ export function LeadQuoteSimulator({ lead, onQuoteSaved }: Props) {
     <div className="space-y-4 text-xs p-4 bg-background border rounded-lg">
       <div className="flex items-center justify-between border-b pb-2">
         <h4 className="font-bold text-sm flex items-center gap-1.5">
-          <Calculator className="w-4 h-4 text-primary" /> 상담원 견적 시뮬레이터
+          <Calculator className="w-4 h-4 text-primary" /> 간이 견적 계산기 (시뮬레이터)
         </h4>
         <div className="flex gap-1.5">
           <Button size="sm" variant="outline" onClick={handleDownloadPng} className="h-7 text-xs gap-1">
             <Download className="w-3.5 h-3.5" /> 견적서 이미지
-          </Button>
-          <Button size="sm" onClick={handleSave} disabled={saveQuoteMutation.isPending} className="h-7 text-xs gap-1">
-            <Save className="w-3.5 h-3.5" /> 견적 확정 저장
           </Button>
         </div>
       </div>

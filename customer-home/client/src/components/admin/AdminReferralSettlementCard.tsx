@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Download, Calendar, DollarSign, Users, AlertCircle, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import { withFeedback } from "@/lib/adminMutationFeedback";
 
 interface AdminReferralSettlementCardProps {
   totalUsages?: number;
@@ -18,20 +19,24 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
   const data = query.data;
   const records = data?.records ?? [];
 
-  const handleDownloadCsv = async () => {
-    try {
-      const [year, month] = yearMonth.split("-").map(Number);
-      const res = await exportCsv.mutateAsync({ year, month });
-      const blob = new Blob([res.csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = res.fileName;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err: any) {
-      alert("CSV 다운로드 실패: " + err.message);
-    }
+  const handleDownloadCsv = () => {
+    const [year, month] = yearMonth.split("-").map(Number);
+    exportCsv.mutate(
+      { year, month },
+      withFeedback(undefined, {
+        success: "국세청 양식 CSV가 다운로드되었습니다.",
+        error: (err: any) => `CSV 다운로드 실패: ${err?.message || "알 수 없는 오류"}`,
+        onSuccess: (res: any) => {
+          const blob = new Blob([res.csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = res.fileName;
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+      })
+    );
   };
 
   return (

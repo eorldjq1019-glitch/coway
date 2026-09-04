@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { ShieldCheck, FileText, Save, History, Eye, Edit3 } from "lucide-react";
@@ -20,10 +21,10 @@ export function AdminLegalDocs() {
       setShowConfirm(false);
       docQuery.refetch();
       historyQuery.refetch();
-      alert("약관이 성공적으로 개정되었으며 새 버전이 발행되었습니다.");
+      toast.success("약관이 성공적으로 개정되었으며 새 버전이 발행되었습니다.");
     },
     onError: (err) => {
-      alert(`저장 실패: ${err.message}`);
+      toast.error(`저장 실패: ${err.message}`);
     },
   });
 
@@ -36,7 +37,7 @@ export function AdminLegalDocs() {
 
   const handleSave = () => {
     if (!contentMd.trim() || !effectiveDate) {
-      alert("내용과 시행일자를 모두 입력해주세요.");
+      toast.error("내용과 시행일자를 모두 입력해주세요.");
       return;
     }
     setShowConfirm(true);

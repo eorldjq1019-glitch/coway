@@ -7,6 +7,7 @@ import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
+import { ExperienceState } from "@/components/ExperienceState";
 
 const STAGES = [
   { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "#6b7280" },
@@ -26,10 +27,7 @@ export function AdminKanbanCRM() {
     const counts: Record<number, number> = {};
     for (const r of allRequests) {
       const d = new Date(r.createdAt || r.preferredAt);
-      if (d.getFullYear() === selectedYear) {
-        const m = d.getMonth() + 1;
-        counts[m] = (counts[m] || 0) + 1;
-      }
+      if (d.getFullYear() === selectedYear) counts[d.getMonth() + 1] = (counts[d.getMonth() + 1] || 0) + 1;
     }
     return counts;
   }, [allRequests, selectedYear]);
@@ -69,54 +67,53 @@ export function AdminKanbanCRM() {
       <AdminYearMonthArchiveBar selectedYear={selectedYear} selectedMonth={selectedMonth} onYearChange={setSelectedYear} onMonthChange={setSelectedMonth} leadCountByMonth={leadCountByMonth} />
       <AdminBentoKpiGrid totalLeads={totalLeads} contactingLeads={contactingLeads} closedLeads={closedLeads} />
 
-      <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-          <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "#fff" }}>
-              📋 {selectedYear}년 {selectedMonth === "ALL" ? "전체" : `${selectedMonth}월`} 상담 파이프라인 ({totalLeads}건)
-            </h3>
-            <p style={{ fontSize: "12px", color: "#a7f3d0", margin: "4px 0 0" }}>
-              카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
-            </p>
+      {requestsQuery.isLoading ? (
+        <ExperienceState kind="loading" title="상담 파이프라인 로딩 중" description="상담 목록을 불러오고 있습니다..." className="my-6" />
+      ) : requestsQuery.isError ? (
+        <ExperienceState kind="error" title="조회 실패" description={requestsQuery.error.message || "파이프라인 조회 오류"} actionLabel="다시 시도" onAction={() => requestsQuery.refetch()} className="my-6" />
+      ) : (
+        <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <div>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "#fff" }}>
+                📋 {selectedYear}년 {selectedMonth === "ALL" ? "전체" : `${selectedMonth}월`} 상담 파이프라인 ({totalLeads}건)
+              </h3>
+              <p style={{ fontSize: "12px", color: "#a7f3d0", margin: "4px 0 0" }}>
+                카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
+              </p>
+            </div>
+
+            {canExport && (
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                style={{
+                  display: "flex", alignItems: "center", gap: "6px", background: isExcelExportEnabled ? "#059669" : "#4b5563",
+                  color: "#fff", border: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700,
+                  cursor: isExcelExportEnabled ? "pointer" : "not-allowed", boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+                }}
+              >
+                <Download size={14} /> {selectedMonth === "ALL" ? `${selectedYear}년 전체 엑셀` : `${selectedMonth}월 대장 엑셀`}
+              </button>
+            )}
           </div>
 
-          {canExport && (
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                background: isExcelExportEnabled ? "#059669" : "#4b5563",
-                color: "#fff",
-                border: "none",
-                padding: "8px 14px",
-                borderRadius: "8px",
-                fontSize: "12px",
-                fontWeight: 700,
-                cursor: isExcelExportEnabled ? "pointer" : "not-allowed",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-              }}
-            >
-              <Download size={14} /> {selectedMonth === "ALL" ? `${selectedYear}년 전체 엑셀` : `${selectedMonth}월 대장 엑셀`}
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "flex-start" }}>
-          {STAGES.map((stage) => {
-            const stageItems = filteredRequests.filter((r) => (r.leadStage ?? "new") === stage.id);
-            return (
-              <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
-                  <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
-                  <span style={{ fontSize: "11px", fontWeight: 800, color: "#a7f3d0" }}>{stageItems.length}</span>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
-                  {stageItems.map((item) => {
-                    const isDelayed = (item.leadStage ?? "new") === "new" && (Date.now() - new Date(item.createdAt || item.preferredAt).getTime() > 30 * 60 * 1000);
-                    return (
+          {filteredRequests.length === 0 ? (
+            <ExperienceState kind="empty" title="상담 리드가 없습니다" description="선택한 기간에 접수된 상담 내역이 없습니다." className="my-6" />
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "flex-start" }}>
+              {STAGES.map((stage) => {
+                const stageItems = filteredRequests.filter((r) => (r.leadStage ?? "new") === stage.id);
+                return (
+                  <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
+                      <span style={{ fontSize: "11px", fontWeight: 800, color: "#a7f3d0" }}>{stageItems.length}</span>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
+                      {stageItems.map((item) => {
+                        const isDelayed = (item.leadStage ?? "new") === "new" && (Date.now() - new Date(item.createdAt || item.preferredAt).getTime() > 30 * 60 * 1000);
+                        return (
                       <div
                         key={item.id}
                         onClick={() => setSelectedLead(item)}
@@ -169,7 +166,9 @@ export function AdminKanbanCRM() {
             );
           })}
         </div>
-      </div>
+      )}
+    </div>
+  )}
 
       {selectedLead && (
         <AdminLeadDetailDrawer

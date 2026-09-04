@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { FileText, Save, Download, Loader2, Check } from "lucide-react";
+import { withFeedback } from "@/lib/adminMutationFeedback";
 
 export interface EstimateEditorProps {
   consultationId: string;
@@ -22,14 +23,19 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
   const [discountAmount, setDiscountAmount] = useState(0);
   const [notes, setNotes] = useState("");
   const [isSaved, setIsSaved] = useState(false);
+  const utils = trpc.useUtils();
 
-  const saveMut = trpc.appointments.saveEstimate.useMutation({
-    onSuccess: () => {
-      setIsSaved(true);
-      setTimeout(() => setIsSaved(false), 3000);
-      onSaved?.();
-    },
-  });
+  const saveMut = trpc.appointments.saveEstimate.useMutation(
+    withFeedback(utils, {
+      success: "견적이 성공적으로 저장되었습니다.",
+      invalidate: [() => utils.appointments.list.invalidate(), () => utils.consultations.invalidate()],
+      onSuccess: () => {
+        setIsSaved(true);
+        setTimeout(() => setIsSaved(false), 3000);
+        onSaved?.();
+      },
+    })
+  );
 
   const finalMonthly = Math.max(0, monthlyTotal - discountAmount);
 

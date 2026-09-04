@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { toast } from "sonner";
 import { trpc } from "../../lib/trpc";
+import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Calendar, Bell, Loader2, Check } from "lucide-react";
 
@@ -13,6 +15,7 @@ export const CallbackScheduler: React.FC<CallbackSchedulerProps> = ({
   onScheduled,
 }) => {
   const { t } = useI18n();
+  const utils = trpc.useUtils();
   const defaultDate = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
   const [date, setDate] = useState(defaultDate);
   const [time, setTime] = useState("14:00");
@@ -34,7 +37,7 @@ export const CallbackScheduler: React.FC<CallbackSchedulerProps> = ({
     e.preventDefault();
     const scheduledDateTime = new Date(`${date}T${time}:00`);
     if (scheduledDateTime.getTime() <= Date.now()) {
-      alert(t("callback.futureOnlyError"));
+      toast.error(t("callback.futureOnlyError"));
       return;
     }
 
@@ -54,15 +57,25 @@ export const CallbackScheduler: React.FC<CallbackSchedulerProps> = ({
       }
     }
 
-    await scheduleMut.mutateAsync({
-      consultationId,
-      callbackAt: scheduledDateTime.toISOString(),
-      note: note.trim() || undefined,
-    });
-
-    setScheduledSuccess(true);
-    setTimeout(() => setScheduledSuccess(false), 3000);
-    onScheduled?.();
+    scheduleMut.mutate(
+      {
+        consultationId,
+        callbackAt: scheduledDateTime.toISOString(),
+        note: note.trim() || undefined,
+      },
+      withFeedback(utils, {
+        success: "재통화 일정이 등록되었습니다",
+        invalidate: [
+          () => utils.leadTimeline.invalidate(),
+          () => utils.consultations.invalidate(),
+        ],
+        onSuccess: () => {
+          setScheduledSuccess(true);
+          setTimeout(() => setScheduledSuccess(false), 3000);
+          onScheduled?.();
+        },
+      })
+    );
   };
 
   return (

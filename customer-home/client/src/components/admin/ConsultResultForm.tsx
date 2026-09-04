@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { trpc } from "../../lib/trpc";
+import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { PhoneCall, CheckCircle, Clock, XCircle, Loader2 } from "lucide-react";
 
@@ -15,13 +16,14 @@ export const ConsultResultForm: React.FC<ConsultResultFormProps> = ({
   onSubmitted,
 }) => {
   const { t } = useI18n();
+  const utils = trpc.useUtils();
   const [resultType, setResultType] = useState<"missed" | "completed" | "promising" | "rejected">("completed");
   const [note, setNote] = useState("");
   const [nextAction, setNextAction] = useState("followup");
 
   const addActivityMut = trpc.leadTimeline.addActivity.useMutation();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!note.trim()) return;
 
@@ -40,16 +42,26 @@ export const ConsultResultForm: React.FC<ConsultResultFormProps> = ({
         ? t("consultResult.typeMissed")
         : t("consultResult.typeRejected");
 
-    await addActivityMut.mutateAsync({
-      consultationId,
-      type: "call",
-      note: `[${typeLabel}] ${note.trim()} (다음 액션: ${nextAction})`,
-      newStage,
-      metadata: { resultType, nextAction },
-    });
-
-    setNote("");
-    onSubmitted?.();
+    addActivityMut.mutate(
+      {
+        consultationId,
+        type: "call",
+        note: `[${typeLabel}] ${note.trim()} (다음 액션: ${nextAction})`,
+        newStage,
+        metadata: { resultType, nextAction },
+      },
+      withFeedback(utils, {
+        success: "상담 결과가 기록되었습니다",
+        invalidate: [
+          () => utils.leadTimeline.invalidate(),
+          () => utils.consultations.invalidate(),
+        ],
+        onSuccess: () => {
+          setNote("");
+          onSubmitted?.();
+        },
+      })
+    );
   };
 
   const types = [

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { trpc } from "../lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { ConsultResultForm } from "../components/admin/ConsultResultForm";
-import { CallbackScheduler } from "../components/admin/CallbackScheduler";
-import { Inbox, AlertCircle, Clock, Calendar, User, Phone, X, RefreshCw } from "lucide-react";
+import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
+import { ExperienceState } from "@/components/ExperienceState";
+import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
 export const AdminInbox: React.FC = () => {
   const { t } = useI18n();
@@ -11,11 +11,6 @@ export const AdminInbox: React.FC = () => {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
 
   const leadsQuery = trpc.leadTimeline.inboxLeads.useQuery({ scope });
-  const timelineQuery = trpc.leadTimeline.getTimeline.useQuery(
-    { consultationId: selectedLead?.id || "" },
-    { enabled: !!selectedLead?.id }
-  );
-
   const leads = leadsQuery.data || [];
 
   return (
@@ -56,10 +51,26 @@ export const AdminInbox: React.FC = () => {
         </div>
       </div>
 
-      {leads.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center rounded-2xl border border-slate-800/60 bg-slate-900/40 p-12 text-center text-slate-500">
-          <p className="text-sm">{t("inbox.empty")}</p>
-        </div>
+      {leadsQuery.isLoading ? (
+        <ExperienceState
+          kind="loading"
+          title="리드 인박스 조회 중"
+          description="배정된 상담 목록을 불러오고 있습니다..."
+        />
+      ) : leadsQuery.isError ? (
+        <ExperienceState
+          kind="error"
+          title="조회 실패"
+          description={leadsQuery.error.message || "리드 목록을 불러오지 못했습니다."}
+          actionLabel="다시 시도"
+          onAction={() => leadsQuery.refetch()}
+        />
+      ) : leads.length === 0 ? (
+        <ExperienceState
+          kind="empty"
+          title="인박스가 비어 있습니다"
+          description={t("inbox.empty") || "배정된 상담 리드가 없습니다."}
+        />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {leads.map((lead) => {
@@ -104,55 +115,23 @@ export const AdminInbox: React.FC = () => {
       )}
 
       {selectedLead && (
-        <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-800 bg-slate-950 shadow-2xl">
-          <div className="flex items-center justify-between border-b border-slate-800 p-4">
-            <div>
-              <h3 className="text-base font-bold text-slate-100">{selectedLead.name} 고객 상담</h3>
-              <p className="text-xs text-slate-500">{selectedLead.phone}</p>
-            </div>
-            <button onClick={() => setSelectedLead(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-900 hover:text-white">
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="flex-1 space-y-4 overflow-y-auto p-4">
-            <ConsultResultForm
-              consultationId={selectedLead.id}
-              currentStage={selectedLead.leadStage}
-              onSubmitted={() => {
-                leadsQuery.refetch();
-                timelineQuery.refetch();
-              }}
-            />
-
-            <CallbackScheduler
-              consultationId={selectedLead.id}
-              onScheduled={() => {
-                leadsQuery.refetch();
-                timelineQuery.refetch();
-              }}
-            />
-
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t("inbox.timelineTitle")}</h4>
-              <div className="space-y-3">
-                {(timelineQuery.data || []).length === 0 ? (
-                  <p className="text-xs text-slate-500">{t("inbox.noTimeline")}</p>
-                ) : (
-                  (timelineQuery.data || []).map((act) => (
-                    <div key={act.id} className="border-l-2 border-cyan-500/40 pl-3 text-xs">
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>{act.actorName}</span>
-                        <span>{new Date(act.createdAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
-                      </div>
-                      <p className="mt-1 text-slate-300">{act.note}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminLeadDetailDrawer
+          consultation={{
+            id: selectedLead.id,
+            customerName: selectedLead.name,
+            phone: selectedLead.phone,
+            region: selectedLead.region,
+            status: selectedLead.leadStage || selectedLead.status || "new",
+            preferredTime: selectedLead.preferredTime || selectedLead.preferredAt ? String(selectedLead.preferredTime || selectedLead.preferredAt) : null,
+            assigneeId: selectedLead.assigneeId,
+            assigneeName: selectedLead.assigneeName,
+            quoteSnapshot: selectedLead.quoteSnapshot,
+          }}
+          onClose={() => {
+            setSelectedLead(null);
+            leadsQuery.refetch();
+          }}
+        />
       )}
     </div>
   );

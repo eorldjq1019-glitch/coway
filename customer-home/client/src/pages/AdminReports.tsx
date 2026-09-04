@@ -7,6 +7,7 @@ import { FunnelChart } from "@/components/admin/FunnelChart";
 import { AgentPerformanceTable } from "@/components/admin/AgentPerformanceTable";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
 import { EstimateEditor } from "@/components/admin/EstimateEditor";
+import { ExperienceState } from "@/components/ExperienceState";
 import { TrendingUp, Users, Target, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -47,32 +48,18 @@ function ReportsContent() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* 기간 선택기 */}
             <div className="flex rounded-xl border border-slate-800 bg-slate-900/80 p-1 text-xs">
-              <button
-                onClick={() => setRange("7d")}
-                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
-                  range === "7d" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {t("reports.range7d")}
-              </button>
-              <button
-                onClick={() => setRange("30d")}
-                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
-                  range === "30d" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {t("reports.range30d")}
-              </button>
-              <button
-                onClick={() => setRange("all")}
-                className={`rounded-lg px-3 py-1 font-semibold transition-all ${
-                  range === "all" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {t("reports.rangeAll")}
-              </button>
+              {(["7d", "30d", "all"] as const).map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setRange(r)}
+                  className={`rounded-lg px-3 py-1 font-semibold transition-all ${
+                    range === r ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {r === "7d" ? t("reports.range7d") : r === "30d" ? t("reports.range30d") : t("reports.rangeAll")}
+                </button>
+              ))}
             </div>
 
             <Button
@@ -89,7 +76,21 @@ function ReportsContent() {
           </div>
         </header>
 
-        {/* 주간 4대 KPI 요약 카드 */}
+        {reportsQuery.isLoading ? (
+          <ExperienceState kind="loading" title="리포트 데이터 로딩 중" description="상담 지표 및 전환율을 계산하고 있습니다..." />
+        ) : reportsQuery.isError ? (
+          <ExperienceState
+            kind="error"
+            title="리포트 조회 실패"
+            description={reportsQuery.error.message || "리포트 데이터를 불러오지 못했습니다."}
+            actionLabel="다시 시도"
+            onAction={() => { reportsQuery.refetch(); trendQuery.refetch(); }}
+          />
+        ) : !reportsData?.funnel?.length && !trend ? (
+          <ExperienceState kind="empty" title="리포트 데이터 없음" description="선택한 기간에 집계된 상담 리포트가 없습니다." />
+        ) : (
+          <>
+            {/* 주간 4대 KPI 요약 카드 */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
             <div className="flex items-center justify-between text-slate-400">
@@ -159,6 +160,8 @@ function ReportsContent() {
 
         {/* 맞춤 견적서 시뮬레이터 & 편집기 */}
         <EstimateEditor consultationId="reports-estimate-preview" />
+        </>
+        )}
       </div>
     </AdminShell>
   );

@@ -19,7 +19,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-const NAV_GROUPS: NavGroup[] = [
+export const NAV_GROUPS: NavGroup[] = [
   {
     id: "showroom",
     title: "홈쇼룸 & 카탈로그",
@@ -42,6 +42,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/inbox", label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
+      { href: "/admin/reports", label: "견적·예약", icon: ClipboardList, minRole: "manager" },
       { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "developer" },
       { href: "/admin/visitors", label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
@@ -58,22 +59,38 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/mbo", label: "플래너 MBO 챌린지", icon: Award, minRole: "agent", live: true },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: "/admin/partner-hub", label: "파트너스 운영 허브", icon: Sliders, minRole: "manager" },
+      { href: "/admin/partner-content", label: "파트너 콘텐츠", icon: BookOpen, minRole: "manager" },
+      { href: "/admin/partner-frontend", label: "파트너 프론트엔드", icon: LayoutTemplate, minRole: "president" },
+      { href: "/admin/partner-campaigns", label: "파트너 캠페인", icon: Megaphone, minRole: "manager" },
+      { href: "/admin/partner-messages", label: "파트너 메시지", icon: MessageSquare, minRole: "manager" },
+      { href: "/admin/partner-analytics", label: "파트너 성과분석", icon: BarChart3, minRole: "manager" },
     ],
   },
   {
-    id: "master",
-    title: "본사 & 시스템 마스터",
+    id: "operations",
+    title: "운영 설정",
+    icon: Sliders,
+    minRole: "president",
+    items: [
+      { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
+      { href: "/admin/pricing-rules", label: "가격 규칙", icon: Sliders, minRole: "president" },
+      { href: "/admin/legal", label: "약관 관리", icon: BookOpen, minRole: "president" },
+      { href: "/admin/partner-settings", label: "파트너 사이트 설정", icon: Sliders, minRole: "president" },
+      { href: "/admin/audit-logs", label: "감사 로그", icon: ShieldAlert, minRole: "president" },
+    ],
+  },
+  {
+    id: "developer",
+    title: "개발자",
     icon: KeyRound,
     minRole: "developer",
     items: [
       { href: "/admin/developer-console", label: "개발자 기능 제어 센터", icon: Sliders, minRole: "developer", live: true },
-      { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
-      { href: "/admin/audit", label: "WORM 감사 로그 (개발자 전용)", icon: ShieldAlert, minRole: "developer" },
     ],
   },
 ];
 
-const ROLE_RANK: Record<string, number> = {
+export const ROLE_RANK: Record<string, number> = {
   developer: 4, super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0,
 };
 
