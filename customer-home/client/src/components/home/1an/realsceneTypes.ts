@@ -1,3 +1,6 @@
+import { pickProductImage } from "@/lib/randomProductImage";
+import { imageUrl } from "@/lib/productImageUrl";
+
 export const ROOM_REAL_SCENES: Record<string, Record<string, { image: string }>> = {
   apt84: {
     purifier: { image: "/assets/scene_center_purifier.jpg" },
@@ -34,12 +37,10 @@ export const ROOM_REAL_SCENES: Record<string, Record<string, { image: string }>>
 export function getRealScene(housingTypeId?: string, applianceId?: string): { image: string } {
   const housing = housingTypeId && ROOM_REAL_SCENES[housingTypeId] ? housingTypeId : "apt84";
   const appliance = applianceId ?? "purifier";
-
   const scene =
     ROOM_REAL_SCENES[housing]?.[appliance] ??
     ROOM_REAL_SCENES.apt84[appliance] ??
     ROOM_REAL_SCENES.apt84.purifier;
-
   return scene && scene.image ? scene : { image: "/assets/scene_center_purifier.jpg" };
 }
 
@@ -49,36 +50,20 @@ export function getFallbackScene(applianceId?: string): string {
 }
 
 export const MODEL_SPECIFIC_SCENES: Record<string, string> = {
-  p1: "/assets/scene_center_purifier.jpg",
-  p2: "/assets/scene_center_purifier.jpg",
-  p3: "/assets/scene_center_purifier_stand.jpg",
-  a1: "/assets/scene_center_air.jpg",
-  a2: "/assets/scene_center_air.jpg",
-  a3: "/assets/scene_center_dehumidifier.jpg",
-  b1: "/assets/scene_center_bidet.jpg",
-  b2: "/assets/scene_center_bidet.jpg",
-  wf1: "/assets/scene_center_softener.jpg",
-  wf2: "/assets/scene_center_softener.jpg",
-  m1: "/assets/scene_center_mattress.jpg",
-  m2: "/assets/scene_center_mattress.jpg",
-  s1: "/assets/scene_center_style.jpg",
-  s2: "/assets/scene_center_style.jpg",
-  i1: "/assets/scene_center_induction.jpg",
-  i2: "/assets/scene_center_induction.jpg",
-  mc1: "/assets/scene_center_massage.jpg",
-  mc2: "/assets/scene_center_massage.jpg",
-  mc3: "/assets/scene_center_massage.jpg",
+  p1: "/assets/scene_center_purifier.jpg", p2: "/assets/scene_center_purifier.jpg", p3: "/assets/scene_center_purifier_stand.jpg",
+  a1: "/assets/scene_center_air.jpg", a2: "/assets/scene_center_air.jpg", a3: "/assets/scene_center_dehumidifier.jpg",
+  b1: "/assets/scene_center_bidet.jpg", b2: "/assets/scene_center_bidet.jpg",
+  wf1: "/assets/scene_center_softener.jpg", wf2: "/assets/scene_center_softener.jpg",
+  m1: "/assets/scene_center_mattress.jpg", m2: "/assets/scene_center_mattress.jpg",
+  s1: "/assets/scene_center_style.jpg", s2: "/assets/scene_center_style.jpg",
+  i1: "/assets/scene_center_induction.jpg", i2: "/assets/scene_center_induction.jpg",
+  mc1: "/assets/scene_center_massage.jpg", mc2: "/assets/scene_center_massage.jpg", mc3: "/assets/scene_center_massage.jpg",
 };
 
 export const HOUSING_MODEL_SPECIFIC_SCENES: Record<string, Record<string, string>> = {
   apt84: MODEL_SPECIFIC_SCENES,
-  studio: {
-    a3: "/assets/scene_studio_dehumidifier.jpg",
-  },
-  tworoom: {
-    p3: "/assets/scene_tworoom_purifier_stand.jpg",
-    a3: "/assets/scene_tworoom_dehumidifier.jpg",
-  },
+  studio: { a3: "/assets/scene_studio_dehumidifier.jpg" },
+  tworoom: { p3: "/assets/scene_tworoom_purifier_stand.jpg", a3: "/assets/scene_tworoom_dehumidifier.jpg" },
 };
 
 export function resolveSceneImage(housingTypeId?: string, applianceId?: string, modelId?: string): string {
@@ -88,15 +73,12 @@ export function resolveSceneImage(housingTypeId?: string, applianceId?: string, 
   if (modelId && HOUSING_MODEL_SPECIFIC_SCENES[housing]?.[modelId]) {
     return HOUSING_MODEL_SPECIFIC_SCENES[housing][modelId];
   }
-
   if (ROOM_REAL_SCENES[housing]?.[appliance]?.image) {
     return ROOM_REAL_SCENES[housing][appliance].image;
   }
-
   if (modelId && MODEL_SPECIFIC_SCENES[modelId]) {
     return MODEL_SPECIFIC_SCENES[modelId];
   }
-
   return getFallbackScene(appliance);
 }
 
@@ -128,8 +110,21 @@ export function resolveProductSceneImage(
     return sceneImages[defaultVariant.id].apt84;
   }
 
-  // 5단계: 하드코딩 / fallback
+  // 5단계: 모델별 전용 하드코딩 씬
+  if (product?.id && (MODEL_SPECIFIC_SCENES[product.id] || HOUSING_MODEL_SPECIFIC_SCENES[targetHousing]?.[product.id])) {
+    return resolveSceneImage(targetHousing, product?.category ?? "purifier", product?.id);
+  }
+
+  // 6단계: R2 매니페스트 매칭 (모델코드 매칭 우선, 없으면 카테고리 랜덤 full)
+  const candidate = pickProductImage(product?.category ?? "purifier", {
+    modelCode: selectedVariant?.modelCode || product?.modelCode,
+    preferColor: selectedVariant?.colorName,
+    size: "full",
+  });
+  if (candidate) {
+    return imageUrl(candidate.full);
+  }
+
+  // 7단계: 카테고리 기본 하드코딩 fallback
   return resolveSceneImage(targetHousing, product?.category ?? "purifier", product?.id);
 }
-
-

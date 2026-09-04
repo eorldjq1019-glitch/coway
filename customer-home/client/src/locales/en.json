@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "Request New Link",
   "portal.reissue.notice": "If this number is registered, an agent will send you a new link.",
-  "portal.reissue.submitting": "Submitting..."
+  "portal.reissue.submitting": "Submitting...",
+  "admin.product.imagePicker.button": "Select from Image Library",
+  "admin.product.imagePicker.title": "Browse Product Image Library (R2 Manifest)",
+  "admin.product.imagePicker.searchPlaceholder": "Search product name, model code, color...",
+  "admin.product.imagePicker.empty": "No product images found matching criteria.",
+  "admin.product.imagePicker.apply": "Apply Selection",
+  "admin.product.autoMatch.button": "R2 Auto Match",
+  "admin.product.autoMatch.checking": "Checking..."
 }

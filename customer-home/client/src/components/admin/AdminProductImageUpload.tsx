@@ -2,14 +2,17 @@ import { useState } from "react";
 import { UploadCloud, Sparkles, Image as ImageIcon } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { AdminProductImagePicker } from "./AdminProductImagePicker";
+import { imageUrl } from "@/lib/productImageUrl";
 
 interface Props {
   entityId: string;
   currentImage: string;
   onImageChange: (url: string) => void;
+  category?: string;
 }
 
-export function AdminProductImageUpload({ entityId, currentImage, onImageChange }: Props) {
+export function AdminProductImageUpload({ entityId, currentImage, onImageChange, category }: Props) {
   const [removeBackground, setRemoveBackground] = useState(false);
   const uploadMutation = trpc.adminAssets.upload.useMutation();
 
@@ -59,11 +62,17 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange 
     }
   };
 
+  const previewSrc = currentImage
+    ? currentImage.startsWith("http") || currentImage.startsWith("/")
+      ? currentImage
+      : imageUrl(currentImage)
+    : "";
+
   return (
     <div className="product-image-upload-wrapper">
       <div className="product-image-preview-box">
-        {currentImage ? (
-          <img src={currentImage} alt="제품 미리보기" className="product-image-preview-img" />
+        {previewSrc ? (
+          <img src={previewSrc} alt="제품 미리보기" className="product-image-preview-img" />
         ) : (
           <div className="product-image-placeholder">
             <ImageIcon size={28} />
@@ -72,17 +81,24 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange 
         )}
       </div>
       <div className="product-image-controls">
-        <label className="product-upload-btn">
-          <UploadCloud size={16} />
-          <span>{uploadMutation.isPending ? "업로드 중..." : "이미지 파일 선택"}</span>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={uploadMutation.isPending}
-            onChange={handleFileChange}
-            style={{ display: "none" }}
+        <div className="flex flex-wrap gap-2 items-center">
+          <label className="product-upload-btn">
+            <UploadCloud size={16} />
+            <span>{uploadMutation.isPending ? "업로드 중..." : "파일 업로드"}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={uploadMutation.isPending}
+              onChange={handleFileChange}
+              style={{ display: "none" }}
+            />
+          </label>
+          <AdminProductImagePicker
+            category={category}
+            currentImage={currentImage}
+            onSelect={(key) => onImageChange(key)}
           />
-        </label>
+        </div>
         <label className="product-ai-bg-toggle">
           <input
             type="checkbox"
@@ -92,7 +108,7 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange 
           <Sparkles size={13} />
           <span>AI 배경 자동 제거 (투명 PNG)</span>
         </label>
-        <small className="product-upload-hint">JPG, PNG, WEBP (최대 8MB)</small>
+        <small className="product-upload-hint">JPG, PNG, WEBP (최대 8MB) 또는 R2 라이브러리</small>
       </div>
     </div>
   );

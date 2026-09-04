@@ -2,6 +2,8 @@ import React from "react";
 import { PackageOpen, AlertCircle, RefreshCw, MessageSquare, PhoneOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Button } from "@/components/ui/button";
+import { pickRandomProductImages } from "@/lib/randomProductImage";
+import { imageUrl } from "@/lib/productImageUrl";
 
 export interface EmptyCatalogNoticeProps {
   status?: "loading" | "ready" | "empty" | "error";
@@ -19,6 +21,7 @@ export function EmptyCatalogNotice({
   onOpenNoCall,
 }: EmptyCatalogNoticeProps) {
   const { t } = useI18n();
+  const decoImages = pickRandomProductImages(categoryName || "purifier", 3, { size: "thumb" });
 
   if (status === "loading") {
     return (
@@ -67,9 +70,29 @@ export function EmptyCatalogNotice({
 
   return (
     <div className="empty-catalog-notice p-6 flex flex-col items-center justify-center text-center space-y-4 py-8" data-testid="empty-catalog-notice">
-      <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-sm">
-        <PackageOpen size={32} />
-      </div>
+      {decoImages.length > 0 ? (
+        <div className="flex items-center justify-center gap-2 py-1">
+          {decoImages.map((img, idx) => (
+            <div
+              key={idx}
+              className="w-12 h-12 rounded-xl bg-card border border-border/60 p-1 flex items-center justify-center shadow-sm"
+            >
+              <img
+                src={imageUrl(img.thumb)}
+                alt={`${img.productName} ${img.colorName}`}
+                width={40}
+                height={40}
+                loading="lazy"
+                style={{ aspectRatio: "1/1", objectFit: "contain" }}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-sm">
+          <PackageOpen size={32} />
+        </div>
+      )}
 
       <div className="space-y-1.5 max-w-xs">
         <div className="text-base font-bold text-foreground" data-testid="empty-notice-title">

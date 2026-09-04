@@ -11,15 +11,15 @@ import {
 } from "../db.js";
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { autoMatchProductImages } from "../db/catalogMutations.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 
 export function maskPartnerName(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "파트너";
-  if (trimmed.length === 1) return trimmed;
-  if (trimmed.length === 2) return `${trimmed[0]}*`;
-  return `${trimmed[0]}${"*".repeat(trimmed.length - 2)}${trimmed[trimmed.length - 1]}`;
+  const t = name.trim();
+  if (!t) return "파트너";
+  if (t.length <= 2) return `${t[0]}*`;
+  return `${t[0]}${"*".repeat(t.length - 2)}${t[t.length - 1]}`;
 }
 
 const productUpsertInput = z.object({
@@ -56,9 +56,7 @@ export const productsRouter = router({
     try {
       return await getPublishedProducts();
     } catch (err) {
-      if (err instanceof CatalogUnavailableError) {
-        throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
-      }
+      if (err instanceof CatalogUnavailableError) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
       throw err;
     }
   }),
@@ -66,85 +64,55 @@ export const productsRouter = router({
     try {
       return await listAllAdminProducts();
     } catch (err) {
-      if (err instanceof CatalogUnavailableError) {
-        throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
-      }
+      if (err instanceof CatalogUnavailableError) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
       throw err;
     }
   }),
-  upsert: firebaseAdminProcedure
-    .input(productUpsertInput)
-    .mutation(async ({ input, ctx }) => {
-      try {
-        const { rentalPlans, positions, specs, tags, visible, expectedVersion, ...baseProduct } = input;
-        const res = await upsertProductCatalogItem(
-          {
-            ...baseProduct,
-            expectedVersion,
-            manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
-            powerConsumption: baseProduct.powerConsumption ?? null,
-            powerValue: baseProduct.powerValue ?? null,
-            powerUnit: baseProduct.powerUnit ?? null,
-            installationConditions: baseProduct.installationConditions ?? null,
-            badge: baseProduct.badge ?? null,
-            description: baseProduct.description ?? null,
-            placementLabel: baseProduct.placementLabel ?? null,
-            specsJson: specs,
-            tagsJson: tags || [],
-            visible: visible ? 1 : 0,
-          },
-          rentalPlans,
-          positions
-        );
-        const actorId = ctx.user?.openId ?? "firebase-admin";
-        await createAuditLog({
-          actorId,
-          actorEmail: ctx.user?.email ?? null,
-          action: "product.upsert",
-          entityType: "product",
-          entityId: input.id,
-          afterJson: { ...input, version: res.version },
-        });
-        if (input.priceTable) {
-          await saveProductPriceHistory(input.id, input.priceTable, actorId);
-        }
-        return { success: true, version: res.version };
-      } catch (err: any) {
-        if (err?.message === "CONFLICT_VERSION_MISMATCH") {
-          throw new TRPCError({ code: "CONFLICT", message: "다른 관리자가 먼저 제품 정보를 수정했습니다. 새로고침 후 다시 시도해주세요." });
-        }
-        throw err;
-      }
-    }),
+  upsert: firebaseAdminProcedure.input(productUpsertInput).mutation(async ({ input, ctx }) => {
+    try {
+      const { rentalPlans, positions, specs, tags, visible, expectedVersion, ...baseProduct } = input;
+      const res = await upsertProductCatalogItem(
+        {
+          ...baseProduct,
+          expectedVersion,
+          manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
+          powerConsumption: baseProduct.powerConsumption ?? null,
+          powerValue: baseProduct.powerValue ?? null,
+          powerUnit: baseProduct.powerUnit ?? null,
+          installationConditions: baseProduct.installationConditions ?? null,
+          badge: baseProduct.badge ?? null,
+          description: baseProduct.description ?? null,
+          placementLabel: baseProduct.placementLabel ?? null,
+          specsJson: specs,
+          tagsJson: tags || [],
+          visible: visible ? 1 : 0,
+        },
+        rentalPlans,
+        positions
+      );
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.upsert", entityType: "product", entityId: input.id, afterJson: { ...input, version: res.version } });
+      if (input.priceTable) await saveProductPriceHistory(input.id, input.priceTable, actorId);
+      return { success: true, version: res.version };
+    } catch (err: any) {
+      if (err?.message === "CONFLICT_VERSION_MISMATCH") throw new TRPCError({ code: "CONFLICT", message: "다른 관리자가 먼저 제품 정보를 수정했습니다. 새로고침 후 다시 시도해주세요." });
+      throw err;
+    }
+  }),
   reorder: firebaseAdminProcedure
     .input(z.object({ items: z.array(z.object({ id: z.string().min(1), sortOrder: z.number().int() })).min(1) }))
     .mutation(async ({ input, ctx }) => {
       await reorderProducts(input.items);
       const actorId = ctx.user?.openId ?? "firebase-admin";
-      await createAuditLog({
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        action: "product.reorder",
-        entityType: "product",
-        entityId: "catalog",
-        afterJson: { count: input.items.length },
-      });
+      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.reorder", entityType: "product", entityId: "catalog", afterJson: { count: input.items.length } });
       return { success: true };
     }),
-  delete: firebaseAdminProcedure
-    .input(z.object({ id: z.string().min(1).max(96) }))
-    .mutation(async ({ input, ctx }) => {
-      await deleteProductCatalogItem(input.id);
-      const actorId = ctx.user?.openId ?? "firebase-admin";
-      await createAuditLog({
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        action: "product.delete",
-        entityType: "product",
-        entityId: input.id,
-      });
-      return { success: true };
-    }),
+  delete: firebaseAdminProcedure.input(z.object({ id: z.string().min(1).max(96) })).mutation(async ({ input, ctx }) => {
+    await deleteProductCatalogItem(input.id);
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.delete", entityType: "product", entityId: input.id });
+    return { success: true };
+  }),
   bulkUpdateTags: firebaseAdminProcedure
     .input(z.object({ productIds: z.array(z.string().min(1)), tagSlug: z.string().min(1), mode: z.enum(["add", "remove"]) }))
     .mutation(async ({ input, ctx }) => {
@@ -154,41 +122,38 @@ export const productsRouter = router({
         const doc = await ref.get();
         if (doc.exists) {
           const currentTags: string[] = doc.data()?.tagsJson || [];
-          const nextTags = input.mode === "add"
-            ? Array.from(new Set([...currentTags, input.tagSlug]))
-            : currentTags.filter((t) => t !== input.tagSlug);
+          const nextTags = input.mode === "add" ? Array.from(new Set([...currentTags, input.tagSlug])) : currentTags.filter((t) => t !== input.tagSlug);
           batch.update(ref, { tagsJson: nextTags, updatedAt: new Date() });
         }
       }
       await batch.commit();
       const actorId = ctx.user?.openId ?? "firebase-admin";
+      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: `product.bulk_tag_${input.mode}`, entityType: "product", entityId: input.tagSlug, afterJson: { productIds: input.productIds, tagSlug: input.tagSlug, mode: input.mode } });
+      return { success: true, count: input.productIds.length };
+    }),
+  autoMatchImages: presidentProcedure
+    .input(z.object({ apply: z.boolean().default(false) }).optional())
+    .mutation(async ({ input, ctx }) => {
+      const apply = Boolean(input?.apply);
+      const res = await autoMatchProductImages({ apply });
+      const actorId = ctx.user?.openId ?? "firebase-president";
       await createAuditLog({
         actorId,
         actorEmail: ctx.user?.email ?? null,
-        action: `product.bulk_tag_${input.mode}`,
+        action: apply ? "product.auto_match_images.apply" : "product.auto_match_images.dry_run",
         entityType: "product",
-        entityId: input.tagSlug,
-        afterJson: { productIds: input.productIds, tagSlug: input.tagSlug, mode: input.mode },
+        entityId: "catalog",
+        afterJson: { matchedCount: res.matched.length, ambiguousCount: res.ambiguous.length, unmatchedCount: res.unmatched.length, apply },
       });
-      return { success: true, count: input.productIds.length };
+      return res;
     }),
-  validateReferralCode: publicProcedure
-    .input(z.object({ code: z.string().min(1) }))
-    .query(async ({ input }) => {
-      const trimmed = input.code.trim().toUpperCase();
-      const snap = await firestore.collection("referralCodes").where("code", "==", trimmed).limit(1).get();
-      if (snap.empty) {
-        return { valid: false, reason: "not_found" as const };
-      }
-      const data = snap.docs[0].data();
-      if (data.enabled === false) {
-        return { valid: false, reason: "expired" as const };
-      }
-      const rawName = data.partnerName || data.ownerName || data.label || "코웨이 파트너";
-      return {
-        valid: true,
-        code: trimmed,
-        partnerName: maskPartnerName(rawName),
-      };
-    }),
+  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1) })).query(async ({ input }) => {
+    const trimmed = input.code.trim().toUpperCase();
+    const snap = await firestore.collection("referralCodes").where("code", "==", trimmed).limit(1).get();
+    if (snap.empty) return { valid: false, reason: "not_found" as const };
+    const data = snap.docs[0].data();
+    if (data.enabled === false) return { valid: false, reason: "expired" as const };
+    const rawName = data.partnerName || data.ownerName || data.label || "코웨이 파트너";
+    return { valid: true, code: trimmed, partnerName: maskPartnerName(rawName) };
+  }),
 });

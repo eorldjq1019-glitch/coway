@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "新しいリンクをリクエスト",
   "portal.reissue.notice": "登録された番号であれば、相談員が新しいリンクをお送りします。",
-  "portal.reissue.submitting": "リクエスト中..."
+  "portal.reissue.submitting": "リクエスト中...",
+  "admin.product.imagePicker.button": "画像ライブラリから選択",
+  "admin.product.imagePicker.title": "製品画像ライブラリ探索 (R2マニフェスト)",
+  "admin.product.imagePicker.searchPlaceholder": "製品名、型番、カラー検索...",
+  "admin.product.imagePicker.empty": "条件に一致する製品画像がありません。",
+  "admin.product.imagePicker.apply": "選択を適用",
+  "admin.product.autoMatch.button": "R2自動マッチング",
+  "admin.product.autoMatch.checking": "確認中..."
 }

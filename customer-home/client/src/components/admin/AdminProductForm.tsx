@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Save, RotateCcw, AlertTriangle } from "lucide-react";
+import { Save, RotateCcw, AlertTriangle, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { AdminProductVariantsTab } from "./AdminProductVariantsTab";
 import { AdminProductSceneImagesTab } from "./AdminProductSceneImagesTab";
 import { AdminProductPriceTableTab } from "./AdminProductPriceTableTab";
 import { AdminProductPromotionsTab } from "./AdminProductPromotionsTab";
+import { AdminProductImagePicker } from "./AdminProductImagePicker";
 import { productPricingWarnings } from "@/lib/productPricingWarnings";
 import { minMonthlyFee } from "../../../../shared/rentalQuote";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
@@ -67,6 +68,17 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
     onError: (err) => toast.error(err.message || "제품 저장에 실패했습니다."),
   });
 
+  const autoMatchMutation = trpc.products.autoMatchImages.useMutation({
+    onSuccess: (res) => {
+      toast.success(`자동 매칭 결과: 일치 ${res.matched.length}건, 모호 ${res.ambiguous.length}건, 불일치 ${res.unmatched.length}건`);
+      if (res.matched.length > 0) {
+        const myMatch = res.matched.find((m) => m.productId === formData.id);
+        if (myMatch && !formData.image) update("image", myMatch.imageKey);
+      }
+    },
+    onError: (err) => toast.error(err.message || "자동 매칭 실패"),
+  });
+
   const warnings = productPricingWarnings({
     priceTable: formData.priceTable,
     variants: formData.variants,
@@ -88,35 +100,17 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
     const calcFee = formData.priceTable ? minMonthlyFee(formData.priceTable) : Number(formData.monthlyFee);
 
     upsertMutation.mutate({
-      id: formData.id.trim(),
-      sceneId: formData.sceneId,
-      name: formData.name.trim(),
-      category: formData.category.trim(),
-      model: formData.model.trim(),
-      manufacturerModelNumber: formData.manufacturerModelNumber.trim() || undefined,
-      powerConsumption: formData.powerConsumption.trim() || undefined,
-      powerValue: formData.powerValue === "" ? undefined : Number(formData.powerValue),
-      powerUnit: formData.powerUnit === "" ? undefined : formData.powerUnit,
-      installationConditions: formData.installationConditions.trim() || undefined,
-      badge: formData.badge === "" ? undefined : formData.badge,
-      image: formData.image.trim(),
-      specs: [formData.spec1.trim(), formData.spec2.trim()],
-      description: formData.description.trim() || undefined,
-      monthlyFee: calcFee,
-      placementLabel: formData.placementLabel.trim() || undefined,
-      size: formData.size.trim() || "clamp(130px, 17vw, 260px)",
-      tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      visible: formData.visible,
-      sortOrder: Number(formData.sortOrder) || 0,
-      positions: {
-        desktop: { left: Number(formData.desktopLeft) || 50, top: Number(formData.desktopTop) || 50 },
-        tablet: { left: Number(formData.tabletLeft) || 50, top: Number(formData.tabletTop) || 50 },
-        mobile: { left: Number(formData.mobileLeft) || 50, top: Number(formData.mobileTop) || 50 },
-      },
-      variants: finalVariants,
-      sceneImages: formData.sceneImages as any,
-      priceTable: formData.priceTable,
-      promotions: formData.promotions,
+      id: formData.id.trim(), sceneId: formData.sceneId, name: formData.name.trim(), category: formData.category.trim(),
+      model: formData.model.trim(), manufacturerModelNumber: formData.manufacturerModelNumber.trim() || undefined,
+      powerConsumption: formData.powerConsumption.trim() || undefined, powerValue: formData.powerValue === "" ? undefined : Number(formData.powerValue),
+      powerUnit: formData.powerUnit === "" ? undefined : formData.powerUnit, installationConditions: formData.installationConditions.trim() || undefined,
+      badge: formData.badge === "" ? undefined : formData.badge, image: formData.image.trim(), specs: [formData.spec1.trim(), formData.spec2.trim()],
+      description: formData.description.trim() || undefined, monthlyFee: calcFee, placementLabel: formData.placementLabel.trim() || undefined,
+      size: formData.size.trim() || "clamp(130px, 17vw, 260px)", tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      visible: formData.visible, sortOrder: Number(formData.sortOrder) || 0,
+      rentalPlans: { ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}), ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}), ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}), ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}) },
+      positions: { desktop: { left: formData.desktopLeft, top: formData.desktopTop }, tablet: { left: formData.tabletLeft, top: formData.tabletTop }, mobile: { left: formData.mobileLeft, top: formData.mobileTop } },
+      variants: finalVariants, sceneImages: formData.sceneImages as any, priceTable: formData.priceTable, promotions: formData.promotions,
     });
   };
 
@@ -132,6 +126,17 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           <p className="text-xs text-muted-foreground">{formData.id || "ID 미지정"}</p>
         </div>
         <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={autoMatchMutation.isPending}
+            onClick={() => autoMatchMutation.mutate({ apply: false })}
+            className="gap-1 text-xs"
+          >
+            <Wand2 size={13} /> {autoMatchMutation.isPending ? "검사 중..." : "R2 자동 매칭"}
+          </Button>
+          <AdminProductImagePicker category={formData.category} onSelect={(key) => update("image", key)} />
           <Button type="button" variant="outline" size="sm" onClick={onCancel}><RotateCcw size={14} /> 취소</Button>
           <Button type="submit" size="sm" disabled={upsertMutation.isPending}>
             <Save size={14} /> {upsertMutation.isPending ? "저장 중..." : "저장"}
@@ -146,22 +151,17 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         </div>
       )}
 
-      {/* 5개 탭 바 */}
       <div className="flex border-b text-sm gap-4">
         {[
-          { id: "basic", label: "기본 정보" },
-          { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
-          { id: "sceneImages", label: "쇼룸 씬 이미지" },
-          { id: "priceTable", label: "가격표" },
+          { id: "basic", label: "기본 정보" }, { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
+          { id: "sceneImages", label: "쇼룸 씬 이미지" }, { id: "priceTable", label: "가격표" },
           { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` },
         ].map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as FormTab)}
-            className={`pb-2 font-medium border-b-2 transition-colors ${
-              activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
+            className={`pb-2 font-medium border-b-2 transition-colors ${activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
             {tab.label}
           </button>

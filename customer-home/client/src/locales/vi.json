@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "Yêu cầu liên kết mới",
   "portal.reissue.notice": "Nếu số này đã được đăng ký, tư vấn viên sẽ gửi cho bạn liên kết mới.",
-  "portal.reissue.submitting": "Đang gửi..."
+  "portal.reissue.submitting": "Đang gửi...",
+  "admin.product.imagePicker.button": "Chọn từ thư viện ảnh",
+  "admin.product.imagePicker.title": "Khám phá thư viện ảnh sản phẩm (R2)",
+  "admin.product.imagePicker.searchPlaceholder": "Tìm tên sản phẩm, mã mẫu, màu sắc...",
+  "admin.product.imagePicker.empty": "Không tìm thấy ảnh sản phẩm phù hợp.",
+  "admin.product.imagePicker.apply": "Áp dụng lựa chọn",
+  "admin.product.autoMatch.button": "Tự động khớp R2",
+  "admin.product.autoMatch.checking": "Đang kiểm tra..."
 }

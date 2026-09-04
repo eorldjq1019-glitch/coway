@@ -4,6 +4,8 @@ import { CareModeSelectionWidget, CareMode } from "../CareModeSelectionWidget";
 import { LanguageSelector } from "../common/LanguageSelector";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
+import { pickProductImage } from "@/lib/randomProductImage";
+import { imageUrl } from "@/lib/productImageUrl";
 import "./HousingSelectionScreen.css";
 
 export type HousingTypeId = "studio" | "tworoom" | "apt84";
@@ -13,27 +15,13 @@ export interface HousingPlanOption {
   badgeType: "cyan" | "blue" | "emerald";
   image: string;
   featureCount: number;
+  repCategory: string;
 }
 
 export const HOUSING_OPTIONS: HousingPlanOption[] = [
-  {
-    id: "studio",
-    badgeType: "cyan",
-    image: "/assets/slide3_studio.jpg",
-    featureCount: 2,
-  },
-  {
-    id: "tworoom",
-    badgeType: "blue",
-    image: "/assets/slide3_tworoom.jpg",
-    featureCount: 2,
-  },
-  {
-    id: "apt84",
-    badgeType: "emerald",
-    image: "/assets/slide3_84a.jpg",
-    featureCount: 2,
-  },
+  { id: "studio", badgeType: "cyan", image: "/assets/slide3_studio.jpg", featureCount: 2, repCategory: "purifier" },
+  { id: "tworoom", badgeType: "blue", image: "/assets/slide3_tworoom.jpg", featureCount: 2, repCategory: "air" },
+  { id: "apt84", badgeType: "emerald", image: "/assets/slide3_84a.jpg", featureCount: 2, repCategory: "massage" },
 ];
 
 interface HousingSelectionScreenProps {
@@ -78,6 +66,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
         {HOUSING_OPTIONS.map((item) => {
           const isSelected = item.id === selectedId;
           const displayCount = activeCount > 0 ? activeCount : (item.id === "studio" ? 5 : item.id === "tworoom" ? 6 : 12);
+          const repImg = pickProductImage(item.repCategory, { size: "thumb" });
           return (
             <button
               key={item.id}
@@ -97,9 +86,24 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
               </div>
 
               <div className="housing-plan-card-content">
-                <span className={`housing-cat-badge badge-${item.badgeType}`}>
-                  {t(`showroom.housing.${item.id}.badge`)}
-                </span>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className={`housing-cat-badge badge-${item.badgeType}`}>
+                    {t(`showroom.housing.${item.id}.badge`)}
+                  </span>
+                  {repImg && (
+                    <div className="flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded-full border border-border/40 text-[11px] text-muted-foreground">
+                      <img
+                        src={imageUrl(repImg.thumb)}
+                        alt={`${repImg.productName} ${repImg.colorName}`}
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        style={{ aspectRatio: "1/1", objectFit: "contain" }}
+                      />
+                      <span className="truncate max-w-[80px] text-[11px]">{repImg.productName}</span>
+                    </div>
+                  )}
+                </div>
                 <h3>{t(`showroom.housing.${item.id}.title`)}</h3>
                 <h4 className="housing-spec-line">{t(`showroom.housing.${item.id}.specSummary`)}</h4>
                 <p className="housing-appliance-line">
@@ -122,7 +126,6 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
         })}
       </div>
 
-      {/* 라이프스타일 맞춤 관리 방식 (자가관리 vs 방문관리) */}
       <CareModeSelectionWidget
         careMode={careMode}
         onSelectCareMode={setCareMode}

@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "请求新链接",
   "portal.reissue.notice": "若是已登记的号码，客服人员将向您发送新链接。",
-  "portal.reissue.submitting": "提交中..."
+  "portal.reissue.submitting": "提交中...",
+  "admin.product.imagePicker.button": "从图库中选择",
+  "admin.product.imagePicker.title": "产品图库浏览 (R2清单)",
+  "admin.product.imagePicker.searchPlaceholder": "搜索产品名称、型号代码、颜色...",
+  "admin.product.imagePicker.empty": "未找到符合条件的产品图片。",
+  "admin.product.imagePicker.apply": "应用选择",
+  "admin.product.autoMatch.button": "R2自动匹配",
+  "admin.product.autoMatch.checking": "检查中..."
 }

@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "Minta Tautan Baru",
   "portal.reissue.notice": "Jika nomor ini terdaftar, konsultan akan mengirimkan tautan baru.",
-  "portal.reissue.submitting": "Sedang mengirim..."
+  "portal.reissue.submitting": "Sedang mengirim...",
+  "admin.product.imagePicker.button": "Pilih dari Galeri Gambar",
+  "admin.product.imagePicker.title": "Jelajahi Galeri Gambar Produk (R2)",
+  "admin.product.imagePicker.searchPlaceholder": "Cari nama produk, kode model, warna...",
+  "admin.product.imagePicker.empty": "Tidak ada gambar produk yang cocok.",
+  "admin.product.imagePicker.apply": "Terapkan Pilihan",
+  "admin.product.autoMatch.button": "Pencocokan Otomatis R2",
+  "admin.product.autoMatch.checking": "Memeriksa..."
 }

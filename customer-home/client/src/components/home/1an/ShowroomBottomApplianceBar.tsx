@@ -1,6 +1,8 @@
 import React from "react";
 import { ShoppingBag } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { pickProductImage } from "@/lib/randomProductImage";
+import { imageUrl } from "@/lib/productImageUrl";
 import "./ShowroomBottomApplianceBar.css";
 
 export interface ApplianceItem {
@@ -59,6 +61,10 @@ export function ShowroomBottomApplianceBar({
         {APPLIANCE_LINEUP.map((item) => {
           const isActive = item.id === selectedApplianceId;
           const itemName = t(`showroom.dock.${item.id}`);
+          const randomImg = pickProductImage(item.id, { size: "thumb" });
+          const thumbSrc = randomImg ? imageUrl(randomImg.thumb) : item.icon;
+          const altText = randomImg ? `${randomImg.productName} ${randomImg.colorName}` : itemName;
+
           return (
             <button
               key={item.id}
@@ -68,7 +74,14 @@ export function ShowroomBottomApplianceBar({
               aria-label={t("a11y.showroom.viewItem", { name: itemName })}
             >
               <div className="dock-item-thumb">
-                <img src={item.icon} alt={itemName} />
+                <img
+                  src={thumbSrc}
+                  alt={altText}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  style={{ aspectRatio: "1/1", objectFit: "contain" }}
+                />
               </div>
               <span className="dock-item-name">{itemName}</span>
             </button>

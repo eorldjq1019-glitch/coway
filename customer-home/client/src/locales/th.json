@@ -1155,5 +1155,12 @@
   "portal.reissue.phonePlaceholder": "010-1234-5678",
   "portal.reissue.btn": "ขอลิงก์ใหม่",
   "portal.reissue.notice": "หากเป็นหมายเลขที่ลงทะเบียนไว้ เจ้าหน้าที่จะส่งลิงก์ใหม่ให้คุณ",
-  "portal.reissue.submitting": "กำลังส่ง..."
+  "portal.reissue.submitting": "กำลังส่ง...",
+  "admin.product.imagePicker.button": "เลือกจากคลังรูปภาพ",
+  "admin.product.imagePicker.title": "ค้นหาคลังรูปภาพสินค้า (R2)",
+  "admin.product.imagePicker.searchPlaceholder": "ค้นหาชื่อสินค้า รหัสรุ่น สี...",
+  "admin.product.imagePicker.empty": "ไม่พบรูปภาพสินค้าที่ตรงกัน",
+  "admin.product.imagePicker.apply": "ใช้ตัวเลือก",
+  "admin.product.autoMatch.button": "จับคู่อัตโนมัติ R2",
+  "admin.product.autoMatch.checking": "กำลังตรวจสอบ..."
 }
