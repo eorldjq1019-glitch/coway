@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
+import { monthKeyKst } from "../../shared/kst.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote,
@@ -155,7 +156,7 @@ export const partnerAdminRouter = router({
       );
       return upload;
     }),
-  exportSettlementCsv: firebaseAgentProcedure
+  exportSettlementCsv: presidentProcedure
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
@@ -167,8 +168,19 @@ export const partnerAdminRouter = router({
         branchId: input.branchId,
       });
     }),
+  revealBankAccount: presidentProcedure
+    .input(z.object({ partnerId: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const { revealPartnerBankAccount } = await import("../db/partnerBankAccounts.js");
+      return await revealPartnerBankAccount(input.partnerId, {
+        id: ctx.user.openId,
+        name: ctx.user.name || "president",
+        role: ctx.user.role,
+        email: ctx.user.email,
+      });
+    }),
   settlementSummary: firebaseAgentProcedure
-    .input(z.object({ yearMonth: z.string().default(() => new Date().toISOString().slice(0, 7)) }))
+    .input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) }))
     .query(async ({ input }) => {
       const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
       return await getMonthlySettlementSummary(input.yearMonth);

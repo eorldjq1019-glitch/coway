@@ -29,9 +29,16 @@ function checkAuditGate(baseDir) {
     const isNetworkError =
       err.code === "ETIMEDOUT" ||
       err.code === "ENOTFOUND" ||
+      err.code === "ECONNRESET" ||
       output.includes("ETIMEDOUT") ||
       output.includes("ENOTFOUND") ||
-      output.includes("audit endpoint returned an error");
+      output.includes("ECONNRESET") ||
+      output.includes("ECONNREFUSED") ||
+      output.includes("EAI_AGAIN") ||
+      output.includes("Service Unavailable") ||
+      output.includes("audit endpoint returned an error") ||
+      output.includes("request to https://registry.npmjs.org") ||
+      output.includes("ERR_SOCKET_TIMEOUT");
 
     if (isNetworkError) {
       return {

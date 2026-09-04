@@ -8,6 +8,11 @@ import {
   getPartnerPortalInbox,
 } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
+import {
+  savePartnerBankAccount,
+  getPartnerBankAccountMasked,
+  SUPPORTED_BANKS,
+} from "../db/partnerBankAccounts.js";
 import { createAuditLog } from "../db.js";
 import { storagePut } from "../storage.js";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
@@ -145,5 +150,37 @@ export const partnerPortalRouter = router({
         });
       }
       return getPartnerDocs(payload.partnerId);
+    }),
+
+  getBankAccount: publicProcedure
+    .input(z.object({ token: z.string() }))
+    .query(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
+        });
+      }
+      return getPartnerBankAccountMasked(payload.partnerId);
+    }),
+
+  saveBankAccount: publicProcedure
+    .input(
+      z.object({
+        token: z.string(),
+        bankName: z.enum(SUPPORTED_BANKS),
+        accountNumber: z.string().min(8).max(25).regex(/^[0-9-]+$/),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const payload = verifyPartnerPortalToken(input.token);
+      if (!payload) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
+        });
+      }
+      return savePartnerBankAccount(payload.partnerId, input.bankName, input.accountNumber);
     }),
 });

@@ -1,5 +1,7 @@
 import { listReferralCodes, listReferralUsages } from "./partnerReferrals.js";
 import { createAuditLog } from "./admin.js";
+import { monthKeyKst } from "../../shared/kst.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 
 export type SettlementRecord = {
   code: string;
@@ -27,30 +29,53 @@ export async function exportPartnerSettlementCsv(params: {
   actorId: string;
   actorEmail?: string | null;
   branchId?: string;
-}): Promise<{ fileName: string; csvContent: string; totalPayout: number; recordCount: number }> {
+}): Promise<{
+  fileName: string;
+  csvContent: string;
+  totalPayout: number;
+  recordCount: number;
+  unregisterCount: number;
+  summary: string;
+}> {
   const codes = await listReferralCodes();
   const usages = await listReferralUsages();
+  const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
 
   const usagesByCode = new Map<string, typeof usages>();
   for (const u of usages) {
-    const list = usagesByCode.get(u.referralCode) ?? [];
-    list.push(u);
-    usagesByCode.set(u.referralCode, list);
+    if (u.createdAt && monthKeyKst(u.createdAt) === ym) {
+      const list = usagesByCode.get(u.referralCode) ?? [];
+      list.push(u);
+      usagesByCode.set(u.referralCode, list);
+    }
   }
 
-  const commissionPerUnit = 50000; // 1건당 기본 수수료 50,000원
+  const commissionPerUnit = 50000;
   const records: SettlementRecord[] = [];
+  let unregisterCount = 0;
 
   for (const c of codes) {
     const codeUsages = usagesByCode.get(c.code) ?? [];
     const usageCount = codeUsages.length;
     const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
 
+    const partnerKey = (c as any).ownerId || c.ownerConsultationId || (c as any).partnerId || c.code;
+    const bank = await getDecryptedBankAccountForExport(partnerKey);
+
+    let bankName = "계좌 미등록";
+    let accountNumber = "계좌 미등록";
+    if (bank) {
+      bankName = bank.bankName;
+      accountNumber = bank.accountNumber;
+    } else {
+      unregisterCount++;
+    }
+
     records.push({
       code: c.code,
       partnerName: c.ownerName || c.label || "파트너",
-      bankName: "국민은행",
-      accountNumber: "123-****-5678",
+      bankName,
+      accountNumber,
       usageCount,
       grossAmount,
       incomeTax,
@@ -59,10 +84,7 @@ export async function exportPartnerSettlementCsv(params: {
     });
   }
 
-  // UTF-8 BOM CSV 생성 (국세청 원천징수이행상황신고 표준 양식 호환)
   const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,유치건수,총지급액(원),사업소득세(3%),지방소득세(0.3%),실수령액(96.7%),지급상태\n";
-  const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
-  
   const rows = records.map((r) =>
     `"${ym}","${r.code}","${r.partnerName}","${r.bankName} ${r.accountNumber}",${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},"지급예정"`
   );
@@ -70,7 +92,6 @@ export async function exportPartnerSettlementCsv(params: {
   const csvContent = header + rows.join("\n");
   const totalPayout = records.reduce((sum, r) => sum + r.netPayout, 0);
 
-  // WORM 감사로그 영구 기록
   await createAuditLog({
     actorId: params.actorId,
     actorEmail: params.actorEmail ?? null,
@@ -80,6 +101,7 @@ export async function exportPartnerSettlementCsv(params: {
     afterJson: {
       yearMonth: ym,
       recordCount: records.length,
+      unregisterCount,
       totalPayout,
       exportedAt: new Date(),
     },
@@ -90,6 +112,8 @@ export async function exportPartnerSettlementCsv(params: {
     csvContent,
     totalPayout,
     recordCount: records.length,
+    unregisterCount,
+    summary: `미등록 ${unregisterCount}명`,
   };
 }
 
@@ -99,14 +123,7 @@ export async function getMonthlySettlementSummary(yearMonth: string) {
 
   const usagesByCode = new Map<string, typeof usages>();
   for (const u of usages) {
-    let match = true;
-    if (u.createdAt && yearMonth) {
-      try {
-        const uYm = (u.createdAt instanceof Date ? u.createdAt : new Date(u.createdAt)).toISOString().slice(0, 7);
-        if (uYm !== yearMonth) match = false;
-      } catch { /* ignore date parse failure */ }
-    }
-    if (match) {
+    if (u.createdAt && monthKeyKst(u.createdAt) === yearMonth) {
       const list = usagesByCode.get(u.referralCode) ?? [];
       list.push(u);
       usagesByCode.set(u.referralCode, list);
@@ -124,8 +141,8 @@ export async function getMonthlySettlementSummary(yearMonth: string) {
     records.push({
       code: c.code,
       partnerName: c.ownerName || c.label || "파트너",
-      bankName: "국민은행",
-      accountNumber: "123-****-5678",
+      bankName: "계좌 미등록",
+      accountNumber: "계좌 미등록",
       usageCount,
       grossAmount,
       incomeTax,
