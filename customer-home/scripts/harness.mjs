@@ -1,3 +1,4 @@
+import { execSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
 import { runStaticGuard } from "./harness/01-static-guard.mjs";
@@ -10,6 +11,29 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const baseDir = path.resolve(__dirname, "..");
 
+function checkAuditGate(baseDir) {
+  try {
+    const isWin = process.platform === "win32";
+    const npmCmd = isWin ? "npm.cmd" : "npm";
+    execSync(`${npmCmd} audit --omit=dev --audit-level=high`, {
+      cwd: baseDir,
+      stdio: "pipe",
+      timeout: 30000,
+    });
+    return {
+      name: "의존성 보안 감사 (npm audit high 0건)",
+      pass: true,
+    };
+  } catch (err) {
+    const output = err.stdout?.toString() || err.stderr?.toString() || err.message;
+    return {
+      name: "의존성 보안 감사 (npm audit high 0건)",
+      pass: false,
+      error: `npm audit failed: ${output.slice(0, 300)}`,
+    };
+  }
+}
+
 async function main() {
   console.log("\n============================================================");
   console.log("🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)");
@@ -19,7 +43,8 @@ async function main() {
   const tier1 = await runStaticGuard(baseDir);
   const publicProcGate = await checkPublicProcedures(baseDir);
   const secretScanGate = await checkSecretScan(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate);
+  const auditGate = checkAuditGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 
