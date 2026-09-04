@@ -231,3 +231,14 @@
     padding: 16px 12px 36px;
   }
 }
+
+@media (max-width: 768px) {
+  .admin-shell-topbar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .admin-shell-content {
+    padding: 14px 12px 32px;
+  }
+}
+

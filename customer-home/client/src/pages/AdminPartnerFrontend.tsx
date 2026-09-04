@@ -33,10 +33,18 @@ function FrontendContentScreen() {
   );
 }
 
-export default function AdminPartnerFrontend() {
+export function AdminPartnerFrontendContent() {
+  return <FrontendContentScreen />;
+}
+
+export function AdminPartnerFrontendPage() {
   return (
     <AdminShell eyebrow="PARTNERS FRONTEND" title="파트너스 프론트엔드 콘텐츠 관리자">
-      <FrontendContentScreen />
+      <AdminPartnerFrontendContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerFrontendContent as AdminPartnerFrontend };
+export default AdminPartnerFrontendPage;
+

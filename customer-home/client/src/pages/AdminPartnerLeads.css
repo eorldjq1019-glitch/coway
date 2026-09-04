@@ -109,8 +109,24 @@
   .lead-table-head-advanced, .lead-row-advanced { min-width: 700px; }
 }
 
+@media (max-width: 768px) {
+  .lead-table-head-advanced { display: none; }
+  .lead-table-head-advanced, .lead-row-advanced {
+    min-width: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+  .lead-split-layout, .partner-split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 700px) {
   .admin-heading { flex-direction: column; gap: 12px; }
   .btn-partner-approve, .btn-partner-reject { min-height: 44px; }
 }
+
 

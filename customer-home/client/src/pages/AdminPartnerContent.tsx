@@ -147,10 +147,18 @@ function ContentScreen() {
   );
 }
 
-export default function AdminPartnerContent() {
+export function AdminPartnerContentContent() {
+  return <ContentScreen />;
+}
+
+export function AdminPartnerContentPage() {
   return (
     <AdminShell eyebrow="PARTNERS CONTENT" title="파트너스 콘텐츠 스튜디오">
-      <ContentScreen />
+      <AdminPartnerContentContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerContentContent as AdminPartnerContent };
+export default AdminPartnerContentPage;
+

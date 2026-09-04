@@ -8,7 +8,7 @@ import "./AdminPartnerStyles.css";
 
 type MessagingProvider = "unconfigured" | "solapi" | "aligo" | "twilio" | "webhook";
 
-function SettingsContent() {
+export function AdminPartnerSiteSettingsContent() {
   const settings = trpc.partnerAdmin.settings.useQuery();
   const utils = trpc.useUtils();
 
@@ -37,13 +37,7 @@ function SettingsContent() {
   });
 
   const handleSave = () => {
-    save.mutate({
-      kakaoChannelUrl,
-      messagingProvider,
-      heroTopEarning,
-      heroAvgEarning,
-      heroOfficeWorkerAvg,
-    });
+    save.mutate({ kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg });
   };
 
   return (
@@ -58,19 +52,9 @@ function SettingsContent() {
       </div>
 
       {settings.isLoading && !settings.data ? (
-        <ExperienceState
-          kind="loading"
-          title="운영 설정을 불러오고 있어요."
-          description="상담 채널과 메시지 제공자 정보를 확인하는 중입니다."
-        />
+        <ExperienceState kind="loading" title="운영 설정을 불러오고 있어요." description="상담 채널과 메시지 제공자 정보를 확인하는 중입니다." />
       ) : settings.isError ? (
-        <ExperienceState
-          kind="error"
-          title="운영 설정을 불러오지 못했어요."
-          description="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-          actionLabel="다시 시도"
-          onAction={() => settings.refetch()}
-        />
+        <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => settings.refetch()} />
       ) : (
         <>
           <section className="partner-section">
@@ -83,21 +67,11 @@ function SettingsContent() {
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
                 카카오 채널 URL
-                <input
-                  type="text"
-                  value={kakaoChannelUrl}
-                  onChange={(event) => setKakaoChannelUrl(event.target.value)}
-                  placeholder="https://pf.kakao.com/..."
-                  style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }}
-                />
+                <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
                 자동 발송 제공자
-                <select
-                  value={messagingProvider}
-                  onChange={(event) => setMessagingProvider(event.target.value as MessagingProvider)}
-                  style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px", background: "#fff" }}
-                >
+                <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value as MessagingProvider)} style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px", background: "#fff" }}>
                   <option value="unconfigured">연결 전 (발송 준비만)</option>
                   <option value="solapi">Solapi</option>
                   <option value="aligo">알리고</option>
@@ -106,22 +80,11 @@ function SettingsContent() {
                 </select>
               </label>
               <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", marginTop: "0.5rem" }}>
-                <button
-                  type="button"
-                  className="partner-btn-outline"
-                  style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }}
-                  onClick={handleSave}
-                  disabled={save.isPending}
-                >
+                <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }} onClick={handleSave} disabled={save.isPending}>
                   <Save size={16} /> {save.isPending ? "저장 중..." : "채널 설정 저장"}
                 </button>
                 {kakaoChannelUrl ? (
-                  <a
-                    href={kakaoChannelUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.85rem", color: "#8a644c" }}
-                  >
+                  <a href={kakaoChannelUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.85rem", color: "#8a644c" }}>
                     <ExternalLink size={14} /> 채널 링크 확인
                   </a>
                 ) : null}
@@ -139,42 +102,18 @@ function SettingsContent() {
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
                 최고 수익 (예: 249,694)
-                <input
-                  type="text"
-                  value={heroTopEarning}
-                  onChange={(event) => setHeroTopEarning(event.target.value)}
-                  placeholder="예: 249,694"
-                  style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }}
-                />
+                <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="예: 249,694" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
                 월 평균 수익 (예: 18,819)
-                <input
-                  type="text"
-                  value={heroAvgEarning}
-                  onChange={(event) => setHeroAvgEarning(event.target.value)}
-                  placeholder="예: 18,819"
-                  style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }}
-                />
+                <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="예: 18,819" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
                 직장인 평균 (예: 95만원)
-                <input
-                  type="text"
-                  value={heroOfficeWorkerAvg}
-                  onChange={(event) => setHeroOfficeWorkerAvg(event.target.value)}
-                  placeholder="예: 95만원"
-                  style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }}
-                />
+                <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="예: 95만원" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
               </label>
               <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>
-                <button
-                  type="button"
-                  className="partner-btn-outline"
-                  style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }}
-                  onClick={handleSave}
-                  disabled={save.isPending}
-                >
+                <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }} onClick={handleSave} disabled={save.isPending}>
                   <Save size={16} /> {save.isPending ? "저장 중..." : "수익 문구 저장"}
                 </button>
               </div>
@@ -186,10 +125,14 @@ function SettingsContent() {
   );
 }
 
-export default function AdminPartnerSiteSettings() {
+export function AdminPartnerSiteSettingsPage() {
   return (
     <AdminShell eyebrow="PARTNERS" title="파트너스 사이트 설정">
-      <SettingsContent />
+      <AdminPartnerSiteSettingsContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerSiteSettingsContent as AdminPartnerSiteSettings };
+export default AdminPartnerSiteSettingsPage;
+

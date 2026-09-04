@@ -1,13 +1,13 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, Settings2 } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
-import AdminPartnerContent from "./AdminPartnerContent";
-import AdminPartnerFrontend from "./AdminPartnerFrontend";
-import AdminPartnerCampaigns from "./AdminPartnerCampaigns";
-import AdminPartnerMessages from "./AdminPartnerMessages";
-import AdminPartnerAnalytics from "./AdminPartnerAnalytics";
-import AdminPartnerSiteSettings from "./AdminPartnerSiteSettings";
+import { AdminPartnerContentContent } from "./AdminPartnerContent";
+import { AdminPartnerFrontendContent } from "./AdminPartnerFrontend";
+import { AdminPartnerCampaignsContent } from "./AdminPartnerCampaigns";
+import { AdminPartnerMessagesContent } from "./AdminPartnerMessages";
+import { AdminPartnerAnalyticsContent } from "./AdminPartnerAnalytics";
+import { AdminPartnerSiteSettingsContent } from "./AdminPartnerSiteSettings";
 import "./AdminPartnerStyles.css";
 
 const TABS = [
@@ -58,12 +58,12 @@ function PartnerHubContent() {
 
         {/* 탭별 화면 렌더링 */}
         <div className="partner-tab-body">
-          {activeTab === "analytics" && <AdminPartnerAnalytics />}
-          {activeTab === "content" && <AdminPartnerContent />}
-          {activeTab === "frontend" && <AdminPartnerFrontend />}
-          {activeTab === "campaigns" && <AdminPartnerCampaigns />}
-          {activeTab === "messages" && <AdminPartnerMessages />}
-          {activeTab === "settings" && <AdminPartnerSiteSettings />}
+          {activeTab === "analytics" && <AdminPartnerAnalyticsContent />}
+          {activeTab === "content" && <AdminPartnerContentContent />}
+          {activeTab === "frontend" && <AdminPartnerFrontendContent />}
+          {activeTab === "campaigns" && <AdminPartnerCampaignsContent />}
+          {activeTab === "messages" && <AdminPartnerMessagesContent />}
+          {activeTab === "settings" && <AdminPartnerSiteSettingsContent />}
         </div>
       </div>
     </AdminShell>

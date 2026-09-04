@@ -159,10 +159,18 @@ function CampaignsScreen() {
   );
 }
 
-export default function AdminPartnerCampaigns() {
+export function AdminPartnerCampaignsContent() {
+  return <CampaignsScreen />;
+}
+
+export function AdminPartnerCampaignsPage() {
   return (
     <AdminShell eyebrow="PARTNERS CAMPAIGNS" title="추천 캠페인·전환 분석">
-      <CampaignsScreen />
+      <AdminPartnerCampaignsContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerCampaignsContent as AdminPartnerCampaigns };
+export default AdminPartnerCampaignsPage;
+

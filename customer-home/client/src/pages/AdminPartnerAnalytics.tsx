@@ -167,10 +167,18 @@ function AnalyticsContent() {
   );
 }
 
-export default function AdminPartnerAnalytics() {
+export function AdminPartnerAnalyticsContent() {
+  return <AnalyticsContent />;
+}
+
+export function AdminPartnerAnalyticsPage() {
   return (
     <AdminShell eyebrow="PARTNERS" title="파트너스 운영 분석">
-      <AnalyticsContent />
+      <AdminPartnerAnalyticsContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerAnalyticsContent as AdminPartnerAnalytics };
+export default AdminPartnerAnalyticsPage;
+

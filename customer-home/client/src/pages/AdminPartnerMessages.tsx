@@ -136,10 +136,18 @@ function MessagesContent() {
   );
 }
 
-export default function AdminPartnerMessages() {
+export function AdminPartnerMessagesContent() {
+  return <MessagesContent />;
+}
+
+export function AdminPartnerMessagesPage() {
   return (
     <AdminShell eyebrow="PARTNERS" title="자동 발송 준비">
-      <MessagesContent />
+      <AdminPartnerMessagesContent />
     </AdminShell>
   );
 }
+
+export { AdminPartnerMessagesContent as AdminPartnerMessages };
+export default AdminPartnerMessagesPage;
+

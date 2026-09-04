@@ -5,6 +5,8 @@ import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer
 import { ExperienceState } from "@/components/ExperienceState";
 import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
+const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
+
 export const AdminInbox: React.FC = () => {
   const { t } = useI18n();
   const [scope, setScope] = useState<"my" | "branch">("my");
@@ -14,8 +16,8 @@ export const AdminInbox: React.FC = () => {
   const leads = leadsQuery.data || [];
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
+    <div className="flex h-full flex-col gap-4 p-3 sm:gap-6 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-slate-100">
             <Inbox className="h-6 w-6 text-cyan-400" />
@@ -80,7 +82,7 @@ export const AdminInbox: React.FC = () => {
               <div
                 key={lead.id}
                 onClick={() => setSelectedLead(lead)}
-                className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                className={`cursor-pointer rounded-xl border p-3.5 sm:p-4 transition-all ${
                   isSelected
                     ? "border-cyan-500/60 bg-slate-900/90 shadow-lg shadow-cyan-950/40 ring-1 ring-cyan-500/30"
                     : "border-slate-800/80 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900/80"
@@ -89,13 +91,18 @@ export const AdminInbox: React.FC = () => {
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-slate-200">{lead.name}</span>
                   <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                    {lead.leadStage}
+                    {lead.leadStage || "신규"}
                   </span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-400">
-                  <div className="flex items-center gap-1.5">
-                    <Phone className="h-3 w-3 text-slate-500" />
-                    <span>{lead.phone}</span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Phone className="h-3 w-3 text-slate-500" />
+                      <span>{maskPhone(lead.phone)}</span>
+                    </div>
+                    <span className="text-[11px] text-slate-400 font-medium">
+                      담당: {lead.assigneeName || "미배정"}
+                    </span>
                   </div>
                   <div className={`flex items-center gap-1.5 ${isUrgent ? "font-semibold text-rose-400" : ""}`}>
                     <Clock className="h-3 w-3" />
