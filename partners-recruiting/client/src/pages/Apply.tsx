@@ -8,6 +8,7 @@ import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePh
 import { privacyConsentSections, resolveConsentToggle } from "@/lib/privacyConsent";
 import { PrivacyConsentDialog } from "@/components/PrivacyConsentDialog";
 import { TextSizeControl } from "@/components/TextSizeControl";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const timeOptions = [
   { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
@@ -113,11 +114,7 @@ export default function Apply() {
         <button className="apply-submit" type="submit" disabled={submit.isPending}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
       </form>
       <button type="button" className="apply-back" onClick={() => setLocation("/")}>소개 페이지로 돌아가기</button>
-      <div className="apply-legal-links" style={{ textAlign: "center", fontSize: "11px", color: "#64748b", margin: "16px 0" }}>
-        <a href={`${import.meta.env.VITE_CUSTOMER_SITE_URL || ""}/privacy`} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>개인정보처리방침</a>
-        <span style={{ margin: "0 8px" }}>|</span>
-        <a href={`${import.meta.env.VITE_CUSTOMER_SITE_URL || ""}/terms`} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>이용약관</a>
-      </div>
+      <SiteFooter />
     </main>
     <PrivacyConsentDialog open={privacyDialogOpen} onOpenChange={setPrivacyDialogOpen} onAccept={acceptPrivacy} />
   </div>;

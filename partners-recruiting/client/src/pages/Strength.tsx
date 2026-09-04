@@ -1,8 +1,9 @@
 /* Coway Partners strengths — 소개 페이지의 고정 폭, 화이트·블루 리듬을 계승하고 고해상도 캠페인 이미지를 핵심으로 사용한다. */
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowUp, ChevronRight, Share2 } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { TextSizeControl } from "@/components/TextSizeControl";
+import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -34,11 +35,11 @@ const features = [
   {
     number: "04",
     title: <>처음 시작하는 파트너스를 위한<br />활동지원금 운영</>,
-    body: <>초기 활동하시는 분들을 위해 최대 <strong>300만원의 활동지원금</strong>을 지급하고 있어요! 한 달에 한 건만 해도 충분히 받아 가실 수 있어요.</>,
-    note: "* 내부기준 충족시 지급",
+    body: null,
+    note: null,
     image: "/manus-storage/coway-merit-support_1adb263d.jpg",
     alt: "스마트폰으로 프로그램을 학습하는 여성",
-    tags: ["#지원금최대", "#수익창출도전하기"],
+    tags: ["#지원금", "#수익창출도전하기"],
   },
 ];
 
@@ -47,8 +48,22 @@ export default function Strength() {
   const attribution = useMemo(() => getAttribution(), []);
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
+  const config = trpc.public.config.useQuery();
   const isEntering = usePageEntrance();
   const { isLeaving, navigateWithTransition } = useTabPageTransition();
+
+  const claims = config.data?.recruitingClaims;
+  const supportMaxAmount = claims?.supportMaxAmount;
+  const supportCondition = claims?.supportCondition || "내부기준 충족시 지급";
+  const asOf = claims?.asOf || "2026-09";
+
+  const featureFourBody = supportMaxAmount ? (
+    <>초기 활동하시는 분들을 위해 최대 <strong>{(supportMaxAmount / 10000).toLocaleString()}만원의 활동지원금</strong>을 지급하고 있어요! 한 달에 한 건만 해도 충분히 받아 가실 수 있어요.</>
+  ) : (
+    <>활동지원금 제도 운영(세부 기준은 상담 시 안내)</>
+  );
+  const featureFourNote = `* ${supportCondition} (기준: ${asOf})`;
+
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -98,18 +113,24 @@ export default function Strength() {
         <section className="strength-intro section-pad public-section" data-reveal="true"><p>삶의 흐름을 바꾸지 않고도,<br /><strong>새로운 가능성</strong>을 더할 수 있어요.</p><span>SCROLL TO DISCOVER</span></section>
 
         <div className="strength-features">
-          {features.map((feature, index) => <section className="strength-feature public-section" key={feature.number} data-reveal="true">
-            <div className="section-pad"><div className="strength-count"><span>{feature.number}</span><i /></div><h2>{feature.title}</h2><p className="strength-description">{feature.body}</p>{feature.note && <p className="strength-note">{feature.note}</p>}</div>
-            <figure className="merit-photo"><img src={feature.image} alt={feature.alt} loading="lazy" decoding="async" /><figcaption className="photo-index">COWAY PARTNERS / {feature.number}</figcaption></figure>
-            <div className="section-pad tag-wrap">{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-            {index < features.length - 1 && <div className="feature-line" />}
-          </section>)}
+          {features.map((feature, index) => {
+            const body = feature.number === "04" ? featureFourBody : feature.body;
+            const note = feature.number === "04" ? featureFourNote : feature.note;
+            return (
+              <section className="strength-feature public-section" key={feature.number} data-reveal="true">
+                <div className="section-pad"><div className="strength-count"><span>{feature.number}</span><i /></div><h2>{feature.title}</h2><p className="strength-description">{body}</p>{note && <p className="strength-note">{note}</p>}</div>
+                <figure className="merit-photo"><img src={feature.image} alt={feature.alt} loading="lazy" decoding="async" /><figcaption className="photo-index">COWAY PARTNERS / {feature.number}</figcaption></figure>
+                <div className="section-pad tag-wrap">{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                {index < features.length - 1 && <div className="feature-line" />}
+              </section>
+            );
+          })}
         </div>
 
         <section className="strength-close section-pad public-section" data-reveal="true"><p className="strength-kicker">FIND YOUR WAY</p><h2>지금 내게 맞는<br />활동 방식을 알아보세요.</h2><a href="/" className="strength-back"><ArrowLeft size={16} /> 파트너스 소개로 돌아가기</a></section>
       </main>
 
-      <footer className="coway-footer"><button type="button">개인정보처리방침</button><p>Copyright © Coway Co.Ltd. All Rights Reserved.</p></footer>
+      <SiteFooter />
       <button type="button" className="to-top" onClick={() => document.getElementById("strength-top")?.scrollIntoView({ behavior: "smooth" })} aria-label="맨 위로 이동"><ArrowUp size={16} /></button>
       <a className="consult-bar" href="/apply" onClick={() => track({ eventType: "cta_click", path: "/strength", visitorId, ...attribution })}>상담 신청하기 <ChevronRight size={17} /></a>
     </div>

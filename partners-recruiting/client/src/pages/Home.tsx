@@ -4,6 +4,7 @@ import { ArrowUp, ChevronRight, MessageCircle, Search, Share2, X } from "lucide-
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { HomeHeroSwiper } from "@/components/HomeHeroSwiper";
 import { TextSizeControl } from "@/components/TextSizeControl";
+import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -11,7 +12,7 @@ const faqs = [
   { id: "eligibility", category: "지원", question: "지원 자격이 있나요?", answer: "만 19세 이상 내국인이라면 누구나 지원할 수 있어요. 성별, 연령, 학력, 경력, 직업은 무관합니다." },
   { id: "anyone", category: "활동", question: "정말 누구나 할 수 있나요?", answer: "상담 신청을 완료하면 담당자가 배정되어 교육안내부터 수수료 발생까지 활동하시는데 어려움이 없도록 적극 도와드릴 거예요." },
   { id: "training", category: "교육", question: "교육은 어떻게 진행되나요?", answer: "총 20분의 업무교육과 2시간의 산업안전교육, 12분의 정보보안교육 등 온라인 교육이 진행됩니다." },
-  { id: "insurance", category: "보험", question: "산재/고용보험에 가입 되나요?", answer: "코웨이 파트너스는 코웨이와 근로계약 관계에 있는 직원이 아닙니다. 다만 관련 법령상 특수형태근로종사자로서 산재보험과 고용보험에 의무가입 됩니다." },
+  { id: "insurance", category: "보험", question: "산재/고용보험에 가입 되나요?", answer: "코웨이 파트너스는 코웨이와 근로계약 관계에 있는 직원이 아닙니다. 다만 관련 법령상 특수형태근로종사자로서 산재보험과 고용보험에 의무가입 됩니다.\n※ 관련 법령 및 코웨이 파트너스 운영 기준에 따름(기준: 2026-09)" },
 ];
 
 const activityScenarios = [
@@ -172,7 +173,7 @@ export default function Home() {
         <section className="coway-link-banner"><h2 className="banner-title">우리 집에 필요한<br /><strong>코웨이 제품을<br />더 알고 싶다면?</strong></h2><a href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/" target="_blank" rel="noreferrer" className="banner-button">홈페이지 방문하기 <ChevronRight size={14} /></a></section>
       </main>
 
-      <footer className="coway-footer"><button type="button">개인정보처리방침</button><p>Copyright © Coway Co.Ltd. All Rights Reserved.</p></footer>
+      <SiteFooter />
       <button type="button" className="to-top" onClick={() => goTo("top")} aria-label="맨 위로 이동"><ArrowUp size={16} /></button>
       <a className="consult-bar" href="/apply" onClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}>상담 신청하기</a>
     </div>

@@ -3,6 +3,7 @@ import { BookOpen, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, Coi
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { SiteFooter } from "@/components/SiteFooter";
 
 type Locale = "ko" | "en";
 type ContentType = "education" | "resource" | "notice" | "event" | "region" | "product" | "comparison";
@@ -54,5 +55,6 @@ export default function PartnerTools() {
       <section className="tool-grid tool-onboarding"><div className="tool-card-heading"><span><CheckCircle2 size={20} /></span><div><h2>{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div><ol>{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))}>{steps[index] ? <CheckCircle2 size={19} /> : <span>{index + 1}</span>} {step}</button></li>)}</ol><a href="/apply">{copy.onboardingLink} <ChevronRight size={15} /></a></section>
       {copy.sections.map((section) => <ContentList key={section.type} type={section.type} icon={icons[section.type]} title={section.title} description={section.description} locale={locale} loading={copy.loading} empty={copy.empty} open={copy.open} />)}
     </div>
+    <SiteFooter />
   </main>;
 }

@@ -85,3 +85,19 @@ export const messageTemplateInputSchema = z.object({
   body: z.string().trim().min(4).max(2000),
   enabled: z.boolean(),
 });
+
+export const recruitingClaimsSchema = z.object({
+  supportMaxAmount: z.number().nullable(),
+  supportCondition: z.string(),
+  asOf: z.string(),
+});
+export type RecruitingClaims = z.infer<typeof recruitingClaimsSchema>;
+
+export const businessInfoSchema = z.object({
+  companyName: z.string().optional(),
+  bizNumber: z.string().optional(),
+  address: z.string().optional(),
+  csPhone: z.string().optional(),
+});
+export type BusinessInfo = z.infer<typeof businessInfoSchema>;
+
