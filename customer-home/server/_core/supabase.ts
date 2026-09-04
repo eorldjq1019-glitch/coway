@@ -10,17 +10,25 @@ export interface SupabaseQueryResult<T = any> {
   error: Error | null;
 }
 
+export const supabaseMirrorEnabled: boolean = Boolean(
+  (process.env.SUPABASE_URL || ENV.supabaseUrl) &&
+  (process.env.SUPABASE_SERVICE_ROLE_KEY || ENV.supabaseServiceRoleKey)
+);
+
 export class SupabaseClient {
   private url: string;
   private key: string;
 
-  constructor(url = ENV.supabaseUrl, key = ENV.supabaseServiceRoleKey || ENV.supabaseAnonKey) {
+  constructor(
+    url = process.env.SUPABASE_URL || ENV.supabaseUrl,
+    key = process.env.SUPABASE_SERVICE_ROLE_KEY || ENV.supabaseServiceRoleKey
+  ) {
     this.url = url.replace(/\/+$/, "");
     this.key = key;
   }
 
   get isConfigured(): boolean {
-    return Boolean(this.url && this.key);
+    return Boolean(this.url && this.key && supabaseMirrorEnabled);
   }
 
   /**
@@ -38,7 +46,7 @@ export class SupabaseClient {
     return {
       select: async (columns = "*"): Promise<SupabaseQueryResult<T[]>> => {
         if (!this.isConfigured) {
-          return { data: null, error: new Error("[Supabase] Not configured: SUPABASE_URL and key required.") };
+          return { data: null, error: new Error("[Supabase] Mirror disabled: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required.") };
         }
         try {
           const res = await fetch(`${baseUrl}?select=${encodeURIComponent(columns)}`, { headers });
@@ -52,7 +60,7 @@ export class SupabaseClient {
 
       insert: async (rows: Partial<T> | Partial<T>[]): Promise<SupabaseQueryResult<T[]>> => {
         if (!this.isConfigured) {
-          return { data: null, error: new Error("[Supabase] Not configured: SUPABASE_URL and key required.") };
+          return { data: null, error: new Error("[Supabase] Mirror disabled: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required.") };
         }
         try {
           const res = await fetch(baseUrl, {
@@ -70,7 +78,7 @@ export class SupabaseClient {
 
       update: async (values: Partial<T>, filter: { column: string; value: any }): Promise<SupabaseQueryResult<T[]>> => {
         if (!this.isConfigured) {
-          return { data: null, error: new Error("[Supabase] Not configured: SUPABASE_URL and key required.") };
+          return { data: null, error: new Error("[Supabase] Mirror disabled: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required.") };
         }
         try {
           const res = await fetch(`${baseUrl}?${encodeURIComponent(filter.column)}=eq.${encodeURIComponent(filter.value)}`, {
@@ -97,7 +105,7 @@ export class SupabaseClient {
       const res = await fetch(`${this.url}/rest/v1/`, {
         headers: { apikey: this.key, Authorization: `Bearer ${this.key}` },
       });
-      return res.ok || res.status === 404; // 404 with auth is healthy root
+      return res.ok || res.status === 404;
     } catch {
       return false;
     }
@@ -110,11 +118,5 @@ export function getSupabaseClient() {
 }
 
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.SUPABASE_URL || ENV.supabaseUrl;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    ENV.supabaseServiceRoleKey ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    ENV.supabaseAnonKey;
-  return Boolean(url && key);
+  return supabaseMirrorEnabled;
 }

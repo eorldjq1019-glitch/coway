@@ -9,3 +9,12 @@ export function initClientMonitoring(): void {
     });
   }
 }
+
+export function captureClientError(error: Error, errorInfo?: { componentStack?: string | null }): void {
+  const dsn = import.meta.env.VITE_SENTRY_DSN;
+  if (dsn) {
+    Sentry.captureException(error, errorInfo ? { extra: errorInfo } : undefined);
+  } else {
+    console.error("[ClientError]", error, errorInfo);
+  }
+}

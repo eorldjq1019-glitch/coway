@@ -24,6 +24,7 @@ export const ENV = {
   upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
   sensitiveEnvelopeKey: process.env.SENSITIVE_ENVELOPE_KEY ?? "",
   calendarFeedSecret: process.env.CALENDAR_FEED_SECRET ?? "",
+  ipHashSecret: process.env.IP_HASH_SECRET ?? "",
 };
 
 export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
@@ -139,6 +140,11 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
         const calSecret = env.CALENDAR_FEED_SECRET ?? "";
         if (!calSecret || calSecret.length < 32) {
           errors.push("CALENDAR_FEED_SECRET must be configured and at least 32 characters long in production.");
+        }
+
+        const ipSecret = env.IP_HASH_SECRET ?? "";
+        if (!ipSecret || ipSecret.length < 32) {
+          errors.push("IP_HASH_SECRET must be configured and at least 32 characters long in production.");
         }
       }
     }

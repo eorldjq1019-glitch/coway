@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import crypto from "crypto";
 import { firestore } from "./firestore.js";
+import { isSupabaseConfigured } from "./supabase.js";
 
 function safeCompareTokens(a: string | undefined, b: string | undefined): boolean {
   if (typeof a !== "string" || typeof b !== "string") return false;
@@ -78,6 +79,7 @@ export function buildHealthHandler(
         checks: {
           config: configStatus,
           firestore: firestoreStatus,
+          supabase: isSupabaseConfigured() ? "ok" : "disabled",
           r2: isR2Configured ? "configured" : "missing",
           redis: isRedisConfigured ? "configured" : "missing",
           sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",

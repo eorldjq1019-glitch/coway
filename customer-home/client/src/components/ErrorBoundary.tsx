@@ -1,5 +1,6 @@
-import { Component, ReactNode } from "react";
+import { Component, ReactNode, ErrorInfo } from "react";
 import { ErrorFallback } from "./ErrorFallback";
+import { captureClientError } from "@/lib/monitoring";
 
 interface Props {
   children: ReactNode;
@@ -18,6 +19,10 @@ class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    captureClientError(error, { componentStack: errorInfo.componentStack });
   }
 
   handleReset = () => {
