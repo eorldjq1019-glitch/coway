@@ -57,17 +57,17 @@ export function ReferralBanner() {
   }
 
   return (
-    <div className="w-full bg-gradient-to-r from-cyan-900/40 via-blue-900/30 to-cyan-900/40 border-b border-cyan-500/30 text-cyan-200 px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md z-50 shadow-sm shadow-cyan-950/20">
+    <div className="w-full bg-gradient-to-r from-primary/30 via-accent/40 to-primary/30 border-b border-primary/40 text-foreground px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md z-50 shadow-sm">
       <div className="flex items-center gap-2 max-w-4xl mx-auto">
-        <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0 animate-pulse" />
+        <Sparkles className="w-3.5 h-3.5 text-primary shrink-0 animate-pulse" />
         <span>
-          <b className="text-white font-semibold">{data.partnerName}</b> 파트너님의 추천으로 방문하셨습니다 (파트너스 특별 혜택 자동 적용)
+          <b className="text-foreground font-semibold">{data.partnerName}</b> 파트너님의 추천으로 방문하셨습니다 (파트너스 특별 혜택 자동 적용)
         </span>
       </div>
       <button
         type="button"
         onClick={() => setClosed(true)}
-        className="text-cyan-300 hover:text-white p-1 transition"
+        className="text-muted-foreground hover:text-foreground p-1 transition"
         aria-label="닫기"
       >
         <X className="w-3.5 h-3.5" />

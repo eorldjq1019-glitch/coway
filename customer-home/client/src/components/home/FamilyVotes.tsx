@@ -30,7 +30,7 @@ export function FamilyVotes({ token }: Props) {
         <div className="flex items-center gap-1.5 font-bold text-foreground">
           <Users size={14} className="text-primary" />
           <span>가족 투표 및 의견 현황</span>
-          <Badge variant="secondary" className="text-[10px] py-0 px-1.5 ml-1">
+          <Badge variant="secondary" className="text-[11px] py-0 px-1.5 ml-1">
             {votes.length}개 의견
           </Badge>
         </div>
@@ -38,7 +38,7 @@ export function FamilyVotes({ token }: Props) {
           <span className="flex items-center gap-1 text-emerald-600">
             <ThumbsUp size={12} /> {likeCount}
           </span>
-          <span className="flex items-center gap-1 text-rose-500">
+          <span className="flex items-center gap-1 text-destructive">
             <ThumbsDown size={12} /> {dislikeCount}
           </span>
         </div>
@@ -55,7 +55,7 @@ export function FamilyVotes({ token }: Props) {
                 {v.type === "like" ? (
                   <ThumbsUp size={12} className="text-emerald-500 shrink-0" />
                 ) : (
-                  <ThumbsDown size={12} className="text-rose-500 shrink-0" />
+                  <ThumbsDown size={12} className="text-destructive shrink-0" />
                 )}
                 <span className="font-bold text-[11px] text-foreground truncate">
                   제품 ID: {v.productId}
@@ -67,7 +67,7 @@ export function FamilyVotes({ token }: Props) {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-1 text-[9px] text-muted-foreground shrink-0">
+            <div className="flex items-center gap-1 text-[11px] text-muted-foreground shrink-0">
               <Clock size={10} />
               <span>{new Date(v.createdAt).toLocaleDateString()}</span>
             </div>

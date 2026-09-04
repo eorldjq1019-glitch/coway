@@ -81,7 +81,7 @@ export function CardCompareWidget({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5">
                   <span className="font-semibold text-foreground">{card.issuer}카드</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     ({card.annualFee === null ? "연회비 카드사 확인" : `연회비 ${card.annualFee.toLocaleString()}원`})
                   </span>
                 </div>
@@ -92,7 +92,7 @@ export function CardCompareWidget({
 
               <div className="flex items-center gap-2">
                 <div className="text-right">
-                  <span className="text-[10px] text-muted-foreground block">실제 월 부담</span>
+                  <span className="text-[11px] text-muted-foreground block">실제 월 부담</span>
                   <span className="font-bold text-foreground font-mono text-xs">
                     {card.netMonthlyFee.toLocaleString()}원
                   </span>

@@ -28,7 +28,7 @@ export function FilterHealthGauge({
   const isDanger = percent <= 10;
   const isAutoDelivery = percent <= 5;
 
-  const colorClass = isDanger ? "text-amber-400" : "text-cyan-400";
+  const colorClass = isDanger ? "text-amber-400" : "text-primary";
   const strokeColor = isDanger ? "var(--destructive)" : "var(--primary)";
 
   return (
@@ -61,7 +61,7 @@ export function FilterHealthGauge({
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-bold text-slate-200">{productName}</span>
-            <span className="text-[10px] text-slate-400">({filterName})</span>
+            <span className="text-[11px] text-slate-400">({filterName})</span>
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">
             {t("filterGauge.literInfo", { accumulated: accumulatedLiters.toLocaleString(), max: maxLiters.toLocaleString() })}
@@ -71,17 +71,17 @@ export function FilterHealthGauge({
 
       <div>
         {isAutoDelivery ? (
-          <div className="flex items-center gap-1 px-2 py-1 bg-amber-950/80 border border-amber-600/50 rounded-md text-[10px] text-amber-300 font-semibold">
+          <div className="flex items-center gap-1 px-2 py-1 bg-amber-950/80 border border-amber-600/50 rounded-md text-[11px] text-amber-300 font-semibold">
             <Truck size={11} className="animate-bounce" />
             <span>{t("filterGauge.autoDelivering")}</span>
           </div>
         ) : isDanger ? (
-          <div className="flex items-center gap-1 px-2 py-1 bg-amber-900/40 border border-amber-700/40 rounded-md text-[10px] text-amber-300">
+          <div className="flex items-center gap-1 px-2 py-1 bg-amber-900/40 border border-amber-700/40 rounded-md text-[11px] text-amber-300">
             <AlertTriangle size={11} />
             <span>{t("filterGauge.replaceImminent")}</span>
           </div>
         ) : (
-          <div className="flex items-center gap-1 px-2 py-1 bg-emerald-950/50 border border-emerald-800/40 rounded-md text-[10px] text-emerald-400">
+          <div className="flex items-center gap-1 px-2 py-1 bg-emerald-950/50 border border-emerald-800/40 rounded-md text-[11px] text-emerald-400">
             <CheckCircle2 size={11} />
             <span>{t("filterGauge.safeQuality")}</span>
           </div>

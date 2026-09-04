@@ -69,7 +69,7 @@ export function HowItWorks({ className = "" }: { className?: string }) {
                 </span>
                 {s.badge && (
                   <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                    className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
                       s.isNoCallBadge
                         ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                         : "bg-muted text-muted-foreground"

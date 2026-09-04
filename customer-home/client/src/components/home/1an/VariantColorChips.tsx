@@ -45,7 +45,7 @@ export function VariantColorChips({ variants, selectedVariantId, onSelectVariant
               {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
               <span>{v.colorName}</span>
               {isSoldOut && (
-                <span className="ml-1 text-[10px] px-1 py-0.2 rounded bg-destructive/10 text-destructive font-bold">
+                <span className="ml-1 text-[11px] px-1 py-0.2 rounded bg-destructive/10 text-destructive font-bold">
                   품절
                 </span>
               )}

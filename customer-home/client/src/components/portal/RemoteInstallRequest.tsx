@@ -181,7 +181,7 @@ export function RemoteInstallRequest({
       </div>
 
       {/* 허위 약속 금지 준수 고지 */}
-      <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground/80 bg-muted/30 p-2.5 rounded-xl leading-relaxed">
+      <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground/80 bg-muted/30 p-2.5 rounded-xl leading-relaxed">
         <ShieldCheck size={14} className="text-primary flex-shrink-0 mt-0.5" />
         <span>{t("remoteInstall.contractNotice")}</span>
       </div>

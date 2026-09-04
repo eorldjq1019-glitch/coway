@@ -84,7 +84,7 @@ export function SharedPlanPage() {
     <div className="min-h-screen bg-muted/20 py-8 px-4">
       <div className="max-w-xl mx-auto space-y-5">
         <div className="bg-card border rounded-2xl p-5 shadow-sm space-y-2 text-center">
-          <Badge variant="outline" className="text-primary border-primary/30 text-[10px] py-0.5 px-2 mb-1">
+          <Badge variant="outline" className="text-primary border-primary/30 text-[11px] py-0.5 px-2 mb-1">
             <Share2 size={10} className="mr-1" /> 가족 공유 플랜
           </Badge>
           <h1 className="text-xl font-bold text-foreground">우리 집 맞춤 렌탈 추천안</h1>
@@ -120,7 +120,7 @@ export function SharedPlanPage() {
                       <Button size="sm" variant="outline" onClick={() => handleVote(it.productId, "like")} disabled={voteMutation.isPending} className="flex-1 h-8 text-xs gap-1.5 hover:text-emerald-600">
                         <ThumbsUp size={13} /> 좋아요
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => handleVote(it.productId, "dislike")} disabled={voteMutation.isPending} className="flex-1 h-8 text-xs gap-1.5 hover:text-rose-600">
+                      <Button size="sm" variant="outline" onClick={() => handleVote(it.productId, "dislike")} disabled={voteMutation.isPending} className="flex-1 h-8 text-xs gap-1.5 hover:text-destructive">
                         <ThumbsDown size={13} /> 별로예요
                       </Button>
                     </div>
@@ -138,7 +138,7 @@ export function SharedPlanPage() {
                       <CheckCircle2 size={13} className="text-emerald-600" />
                       <span>투표 완료 ({myVote.type === "like" ? "👍 좋아요" : "👎 별로예요"})</span>
                     </div>
-                    {myVote.comment && <span className="text-[10px] text-muted-foreground truncate max-w-[200px]">"{myVote.comment}"</span>}
+                    {myVote.comment && <span className="text-[11px] text-muted-foreground truncate max-w-[200px]">"{myVote.comment}"</span>}
                   </div>
                 )}
               </div>

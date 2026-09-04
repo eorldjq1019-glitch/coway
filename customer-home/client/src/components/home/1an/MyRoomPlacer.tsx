@@ -121,7 +121,7 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
             <Camera className="w-4 h-4 text-primary" />
             <span className="font-bold text-sm text-foreground">우리 집 사진에 놓아보기</span>
             {referenceOnly && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-medium">
+              <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-medium">
                 참고용 (비율 미확인)
               </span>
             )}

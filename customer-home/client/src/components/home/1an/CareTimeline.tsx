@@ -52,7 +52,7 @@ export function CareTimeline({
           <Sparkles size={14} className="text-primary" />
           <span>렌탈 라이프사이클 관리 일정 미리보기</span>
         </div>
-        <Badge variant="secondary" className="text-[10px] py-0 px-2 font-mono">
+        <Badge variant="secondary" className="text-[11px] py-0 px-2 font-mono">
           {termMonths}개월 · {careType === "visit" ? "전문 방문관리" : "셀프 필터배송"}
         </Badge>
       </div>
@@ -86,7 +86,7 @@ export function CareTimeline({
                 </div>
 
                 {/* 날짜 표시 */}
-                <span className="text-[10px] font-bold text-primary mt-2 font-mono">
+                <span className="text-[11px] font-bold text-primary mt-2 font-mono">
                   {formatCareDate(stage.date, lang)}
                 </span>
 
@@ -96,7 +96,7 @@ export function CareTimeline({
                 </strong>
 
                 {/* 상세 설명 */}
-                <p className="text-[10px] text-muted-foreground mt-1 max-w-[100px] leading-tight">
+                <p className="text-[11px] text-muted-foreground mt-1 max-w-[100px] leading-tight">
                   {stage.description}
                 </p>
               </div>

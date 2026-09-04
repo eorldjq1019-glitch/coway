@@ -113,7 +113,7 @@ export function SelfQuoteSheet({
               <Clock size={13} className="text-amber-500" />
               {t("selfQuote.saveLinkTitle")}
             </span>
-            <span className="text-[10px] text-muted-foreground">{t("selfQuote.valid30Days")}</span>
+            <span className="text-[11px] text-muted-foreground">{t("selfQuote.valid30Days")}</span>
           </div>
 
           {!shareUrl ? (

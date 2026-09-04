@@ -57,7 +57,7 @@ export function QuizEntryCard({ onStartQuiz }: QuizEntryCardProps) {
           <div>
             <div className="flex items-center gap-1.5 font-bold text-sm text-foreground">
               <span>{t("quiz.entry.title", { defaultValue: "30초 우리 집 진단" })}</span>
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
                 {t("quiz.entry.badge", { defaultValue: "맞춤 추천" })}
               </span>
             </div>

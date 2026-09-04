@@ -28,7 +28,7 @@ export function DailyPriceBadge({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/85 text-emerald-300 border border-emerald-500/40 shadow-sm ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950/85 text-emerald-300 border border-emerald-500/40 shadow-sm ${className}`}
     >
       <Droplet size={11} className="text-emerald-400 fill-emerald-400/40 animate-pulse" />
       <span>{label}</span>

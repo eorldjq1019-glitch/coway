@@ -66,7 +66,7 @@ export function BudgetSlider({
           </div>
         </div>
         <div className="text-right">
-          <span className="text-[10px] text-muted-foreground block">설정 예산</span>
+          <span className="text-[11px] text-muted-foreground block">설정 예산</span>
           <strong className="text-sm font-bold text-primary font-mono">
             월 {budget.toLocaleString()}원
           </strong>
@@ -83,7 +83,7 @@ export function BudgetSlider({
           onValueChange={handleBudgetChange}
           className="cursor-pointer"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+        <div className="flex justify-between text-[11px] text-muted-foreground font-mono">
           <span>1만</span>
           <span>10만</span>
           <span>20만</span>
@@ -113,7 +113,7 @@ export function BudgetSlider({
             <span>추천 조합 ({result.selectedProducts.length}개 제품)</span>
           </div>
           {result.savingMessage && (
-            <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] py-0 px-2">
+            <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[11px] py-0 px-2">
               🎉 {result.savingMessage} (-{result.savedAmount.toLocaleString()}원)
             </Badge>
           )}
@@ -132,10 +132,10 @@ export function BudgetSlider({
                   alt={prod.name}
                   className="w-10 h-10 object-contain mb-1"
                 />
-                <span className="font-bold text-[10px] text-foreground truncate w-full">
+                <span className="font-bold text-[11px] text-foreground truncate w-full">
                   {prod.name}
                 </span>
-                <span className="text-[9px] text-muted-foreground font-mono">
+                <span className="text-[11px] text-muted-foreground font-mono">
                   {formatMonthlyOrInquiry(prod.monthlyFee)}
                 </span>
               </div>
@@ -150,13 +150,13 @@ export function BudgetSlider({
         {/* 최종 합계 & 장바구니 담기 버튼 */}
         <div className="pt-2 border-t flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-muted-foreground block">예상 월 렌탈료</span>
+            <span className="text-[11px] text-muted-foreground block">예상 월 렌탈료</span>
             <div className="flex items-baseline gap-1">
               <strong className="text-sm font-bold text-foreground font-mono">
                 월 {result.effectiveMonthly.toLocaleString()}원
               </strong>
               {result.discountRate > 0 && (
-                <span className="text-[10px] text-muted-foreground line-through font-mono">
+                <span className="text-[11px] text-muted-foreground line-through font-mono">
                   {result.baseTotal.toLocaleString()}원
                 </span>
               )}

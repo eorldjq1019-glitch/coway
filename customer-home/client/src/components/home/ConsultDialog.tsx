@@ -165,7 +165,7 @@ export function ConsultDialog({
               isSubmitting={isSubmitting} fieldErrors={fieldErrors} onSubmitConsultation={onSubmitConsultation}
             />
             <div className="text-right text-[11px] text-slate-400 mt-1">
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-cyan-300">개인정보처리방침 [전문 보기]</a>
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">개인정보처리방침 [전문 보기]</a>
             </div>
           </>
         )}

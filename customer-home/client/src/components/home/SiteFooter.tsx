@@ -26,7 +26,7 @@ export function SiteFooter() {
           {/* 좌측: 상호 및 사업자 정보 */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-cyan-400 shrink-0" />
+              <Building2 className="w-5 h-5 text-primary shrink-0" />
               <span className="text-base font-bold text-slate-100">{companyName}</span>
             </div>
             <div className="text-xs leading-relaxed text-slate-400 space-y-1">
@@ -37,7 +37,7 @@ export function SiteFooter() {
               {address && <p>사업장 소재지: {address}</p>}
               {csPhone && (
                 <p className="flex items-center gap-1.5 pt-1 text-slate-300">
-                  <PhoneCall className="w-3.5 h-3.5 text-cyan-400" />
+                  <PhoneCall className="w-3.5 h-3.5 text-primary" />
                   <span>고객 상담 / 접수 안내: {csPhone}</span>
                 </p>
               )}
@@ -47,11 +47,11 @@ export function SiteFooter() {
           {/* 우측: 약관 링크 및 안전 고지 */}
           <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between gap-4 border-t border-slate-900 md:border-t-0 pt-4 md:pt-0">
             <div className="flex flex-wrap gap-4 text-xs">
-              <Link href="/privacy" className="font-semibold text-slate-300 hover:text-cyan-400 transition-colors">
+              <Link href="/privacy" className="font-semibold text-slate-300 hover:text-primary transition-colors">
                 개인정보처리방침
               </Link>
               <span className="text-slate-700">|</span>
-              <Link href="/terms" className="text-slate-400 hover:text-cyan-400 transition-colors">
+              <Link href="/terms" className="text-slate-400 hover:text-primary transition-colors">
                 서비스이용약관
               </Link>
             </div>

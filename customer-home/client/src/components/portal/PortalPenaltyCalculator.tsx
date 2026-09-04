@@ -56,7 +56,7 @@ export function PortalPenaltyCalculator({
           onChange={(e) => setUsedMonths(parseInt(e.target.value, 10))}
           className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+        <div className="flex justify-between text-[11px] text-muted-foreground font-mono">
           <span>1개월</span>
           <span>{Math.round(termMonths / 2)}개월</span>
           <span>{termMonths}개월 (만기)</span>

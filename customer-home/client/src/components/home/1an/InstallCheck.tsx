@@ -61,17 +61,17 @@ export function InstallCheck({
         </div>
         <div>
           {result.status === "ok" && (
-            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] py-0 gap-1">
+            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[11px] py-0 gap-1">
               <CheckCircle2 size={11} /> 설치 가능 (적합)
             </Badge>
           )}
           {result.status === "needs" && (
-            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[10px] py-0 gap-1">
+            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[11px] py-0 gap-1">
               <AlertTriangle size={11} /> 사전 조치 필요
             </Badge>
           )}
           {result.status === "unknown" && (
-            <Badge variant="outline" className="text-[10px] py-0 gap-1 text-muted-foreground">
+            <Badge variant="outline" className="text-[11px] py-0 gap-1 text-muted-foreground">
               <HelpCircle size={11} /> 확인 필요 ({result.answeredCount}/{result.totalCount})
             </Badge>
           )}
@@ -95,7 +95,7 @@ export function InstallCheck({
                       size="sm"
                       variant={currentVal === true ? "default" : "outline"}
                       onClick={() => handleBoolAnswer(q.id, true)}
-                      className="h-6 px-2 text-[10px] gap-1"
+                      className="h-6 px-2 text-[11px] gap-1"
                     >
                       <Check size={10} /> 예
                     </Button>
@@ -103,7 +103,7 @@ export function InstallCheck({
                       size="sm"
                       variant={currentVal === false ? "destructive" : "outline"}
                       onClick={() => handleBoolAnswer(q.id, false)}
-                      className="h-6 px-2 text-[10px] gap-1"
+                      className="h-6 px-2 text-[11px] gap-1"
                     >
                       <X size={10} /> 아니오
                     </Button>
@@ -117,7 +117,7 @@ export function InstallCheck({
                       placeholder={String(q.minNumber || 20)}
                       className="h-6 text-[11px] px-1 text-right"
                     />
-                    <span className="text-[10px] text-muted-foreground">cm</span>
+                    <span className="text-[11px] text-muted-foreground">cm</span>
                   </div>
                 )}
               </div>
@@ -145,7 +145,7 @@ export function InstallCheck({
               : "ℹ️ 안내사항"}
           </strong>
           {result.notes.map((note, idx) => (
-            <p key={idx} className="leading-tight text-[10px]">
+            <p key={idx} className="leading-tight text-[11px]">
               • {note}
             </p>
           ))}

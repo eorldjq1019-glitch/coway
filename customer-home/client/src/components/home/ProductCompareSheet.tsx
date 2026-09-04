@@ -86,7 +86,7 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
                         )}
                       </div>
                       <div className="space-y-0.5">
-                        <span className="text-[10px] text-muted-foreground block">{prod.category}</span>
+                        <span className="text-[11px] text-muted-foreground block">{prod.category}</span>
                         <h4 className="font-bold text-sm text-foreground line-clamp-1">{prod.name}</h4>
                         <p className="text-xs text-muted-foreground">{prod.placementLabel || prod.model || "-"}</p>
                       </div>

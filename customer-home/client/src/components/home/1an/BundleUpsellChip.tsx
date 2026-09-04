@@ -32,9 +32,9 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
           <div>
             <div className="flex items-center gap-1">
               <span className="text-[11px] font-bold text-amber-300">{t("showroom.upsell.bidetComboTitle")}</span>
-              <span className="text-[9px] bg-amber-500/30 text-amber-200 px-1 rounded font-bold">{t("showroom.upsell.discount10Percent")}</span>
+              <span className="text-[11px] bg-amber-500/30 text-amber-200 px-1 rounded font-bold">{t("showroom.upsell.discount10Percent")}</span>
             </div>
-            <p className="text-[10px] text-slate-300">
+            <p className="text-[11px] text-slate-300">
               {t("showroom.upsell.bidetComboDescPrefix")}<strong className="text-amber-400">{t("showroom.upsell.bidetComboDescHighlight")}</strong>
             </p>
           </div>
@@ -56,24 +56,24 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
     const recommendedAir = defaultProducts.find((p) => p.id === "air-purifier") || defaultProducts[0];
 
     return (
-      <div className="my-2 p-2.5 bg-gradient-to-r from-cyan-950/70 via-slate-900 to-cyan-950/70 border border-cyan-500/50 rounded-xl flex items-center justify-between gap-2 shadow-sm">
+      <div className="my-2 p-2.5 bg-gradient-to-r from-primary/20 via-card to-primary/20 border border-primary/40 rounded-xl flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-cyan-500/20 rounded-lg text-cyan-400">
+          <div className="p-1.5 bg-primary/20 rounded-lg text-primary">
             <Sparkles size={14} />
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold text-cyan-300">{t("showroom.upsell.airComboTitle")}</span>
+              <span className="text-[11px] font-bold text-primary">{t("showroom.upsell.airComboTitle")}</span>
             </div>
-            <p className="text-[10px] text-slate-300">
-              {t("showroom.upsell.airComboDescText1")}<strong className="text-cyan-400">{t("showroom.upsell.airComboDescText2")}</strong>
+            <p className="text-[11px] text-muted-foreground">
+              {t("showroom.upsell.airComboDescText1")}<strong className="text-primary font-semibold">{t("showroom.upsell.airComboDescText2")}</strong>
             </p>
           </div>
         </div>
 
         <button
           onClick={() => onAddProduct(recommendedAir)}
-          className="px-2.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
+          className="px-2.5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 whitespace-nowrap shadow"
         >
           <Plus size={12} />
           <span>{t("showroom.upsell.quickAdd")}</span>

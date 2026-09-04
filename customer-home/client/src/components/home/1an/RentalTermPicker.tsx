@@ -65,7 +65,7 @@ export function RentalTermPicker({
               >
                 <div>{term / 12}년 ({term}개월)</div>
                 {fee !== null && (
-                  <div className={`text-[10px] ${isSelected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
+                  <div className={`text-[11px] ${isSelected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
                     월 {fee.toLocaleString()}원
                   </div>
                 )}
@@ -100,7 +100,7 @@ export function RentalTermPicker({
               >
                 <div className="flex items-center justify-between">
                   <span>{care.label}</span>
-                  <span className="text-[10px] font-normal text-muted-foreground">
+                  <span className="text-[11px] font-normal text-muted-foreground">
                     {care.cycleMonths}개월 주기
                   </span>
                 </div>

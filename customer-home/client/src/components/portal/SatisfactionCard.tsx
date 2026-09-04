@@ -91,12 +91,12 @@ export const SatisfactionCard: React.FC<SatisfactionCardProps> = ({
             onChange={(e) => setComment(e.target.value)}
             placeholder={t("satisfaction.commentPlaceholder")}
             maxLength={100}
-            className="flex-1 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-primary focus:outline-none"
           />
           <button
             type="submit"
             disabled={submitMut.isPending}
-            className="flex items-center gap-1 rounded-xl bg-cyan-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {submitMut.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
             <span>{t("satisfaction.submitBtn")}</span>

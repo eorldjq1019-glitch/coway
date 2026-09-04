@@ -108,7 +108,7 @@ export function ShowroomTourMode({
 
         {/* 현재 방 배치 제품 오버레이 리스트 */}
         <div className="space-y-1">
-          <span className="text-[10px] text-muted-foreground font-semibold">이 공간의 코웨이 배치 제품</span>
+          <span className="text-[11px] text-muted-foreground font-semibold">이 공간의 코웨이 배치 제품</span>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {roomProducts.length === 0 ? (
               <span className="text-xs text-muted-foreground py-1">배치된 제품이 없습니다.</span>
@@ -116,7 +116,7 @@ export function ShowroomTourMode({
               roomProducts.map((p) => (
                 <div key={p.id} className="p-2 rounded-lg bg-muted/40 border text-[11px] shrink-0 max-w-[200px]">
                   <strong className="block text-foreground truncate">{p.name}</strong>
-                  <span className="text-[10px] text-muted-foreground truncate block">
+                  <span className="text-[11px] text-muted-foreground truncate block">
                     {p.placementLabel || p.model || "공간 맞춤 제품"}
                   </span>
                 </div>

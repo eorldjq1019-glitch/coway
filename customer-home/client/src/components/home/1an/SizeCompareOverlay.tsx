@@ -73,7 +73,7 @@ export function SizeCompareOverlay({ product, selectedVariant, onClose }: Props)
           >
             <img src={imgUrl} alt={product.name} className="h-full object-contain" />
           </div>
-          <span className="text-[10px] font-bold text-foreground truncate max-w-[100px]">
+          <span className="text-[11px] font-bold text-foreground truncate max-w-[100px]">
             {product.name} ({(dims.heightMm / 10).toFixed(0)}cm)
           </span>
         </div>
@@ -86,7 +86,7 @@ export function SizeCompareOverlay({ product, selectedVariant, onClose }: Props)
           >
             <refObj.icon size={Math.min(24, Math.max(12, refScaleHeight / 4))} />
           </div>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {refObj.label.split(" ")[0]}
           </span>
         </div>

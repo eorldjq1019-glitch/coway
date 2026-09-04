@@ -72,7 +72,7 @@ export function PortalMessages({
           <MessageSquare size={14} className="text-primary" />
           {t("portalMsg.title")}
         </h3>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t("portalMsg.asyncNotice")}
         </span>
       </div>
@@ -92,7 +92,7 @@ export function PortalMessages({
                 key={m.id}
                 className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
-                <div className="flex items-center gap-1 mb-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1 mb-1 text-[11px] text-muted-foreground">
                   <span>{isMe ? customerName : `${m.senderName || "코웨이 플래너"}`}</span>
                   <span>•</span>
                   <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
@@ -134,7 +134,7 @@ export function PortalMessages({
             {t("portalMsg.send")}
           </Button>
         </div>
-        <div className="flex items-center justify-between text-[10px] text-muted-foreground px-1">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
           <span>{t("portalMsg.charLimitNote")}</span>
           <span>{inputText.length}/1000자</span>
         </div>
