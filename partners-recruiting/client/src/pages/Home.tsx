@@ -97,11 +97,11 @@ export default function Home() {
     <div className={`coway-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <header className="coway-header">
         <div className="coway-topbar">
-          <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
+          <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" width={24} height={24} className="coway-logo-mark" /><small>파트너스</small></a>
           <TextSizeControl />
           <button type="button" className="share-button" onClick={() => void share()}><Share2 size={12} />공유</button>
         </div>
-        <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
+        <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" aria-current="page" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
       </header>
 
       <main id="top">
@@ -133,6 +133,8 @@ export default function Home() {
                   <img
                     src={scenario.image}
                     alt={scenario.alt}
+                    width={760}
+                    height={570}
                     loading="lazy"
                     decoding="async"
                     className="career-card-img"

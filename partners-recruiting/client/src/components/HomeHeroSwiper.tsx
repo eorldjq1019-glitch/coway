@@ -107,6 +107,8 @@ export function HomeHeroSwiper({ config }: HomeHeroSwiperProps = {}) {
                   <img
                     src={slide.image}
                     alt={slide.alt}
+                    width={760}
+                    height={570}
                     decoding="async"
                     loading={isFirst ? "eager" : "lazy"}
                     fetchPriority={isFirst ? "high" : "auto"}
