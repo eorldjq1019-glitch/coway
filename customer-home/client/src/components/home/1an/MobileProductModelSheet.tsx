@@ -7,36 +7,21 @@ import { EmptyCatalogNotice } from "./EmptyCatalogNotice";
 import { isApplianceMatch } from "@/lib/applianceCategoryMap";
 import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
+import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import "./MobileProductModelSheet.css";
 
 interface MobileProductModelSheetProps {
-  isOpen: boolean;
-  onClose: () => void;
-  categoryKey: string;
-  categoryName: string;
-  selectedModelId: string;
-  products?: any[];
-  status?: "loading" | "ready" | "empty" | "error";
-  onRetry?: () => void;
-  onSelectModel: (model: any) => void;
-  onAddToCart?: (item: any) => void;
-  isAddedToCart?: boolean;
-  onOpenConsult?: () => void;
+  isOpen: boolean; onClose: () => void;
+  categoryKey: string; categoryName: string; selectedModelId: string;
+  products?: any[]; status?: "loading" | "ready" | "empty" | "error";
+  onRetry?: () => void; onSelectModel: (model: any) => void;
+  onAddToCart?: (item: any) => void; isAddedToCart?: boolean; onOpenConsult?: () => void;
 }
 
 export function MobileProductModelSheet({
-  isOpen,
-  onClose,
-  categoryKey,
-  categoryName,
-  selectedModelId,
-  products = [],
-  status = "ready",
-  onRetry,
-  onSelectModel,
-  onAddToCart,
-  isAddedToCart = false,
-  onOpenConsult,
+  isOpen, onClose, categoryKey, categoryName, selectedModelId,
+  products = [], status = "ready", onRetry, onSelectModel,
+  onAddToCart, isAddedToCart = false, onOpenConsult,
 }: MobileProductModelSheetProps) {
   const { t } = useI18n();
   const models = products.filter(
@@ -110,7 +95,7 @@ export function MobileProductModelSheet({
                     >
                       <img src={m.image} alt={m.name || m.id} className="w-14 h-14 object-contain mx-auto" />
                       <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
-                      <div className="text-[11px] text-primary font-bold">월 {(m.monthlyFee || 0).toLocaleString()}원~</div>
+                      <div className="text-[11px] text-primary font-bold">{formatMonthlyOrInquiry(m.monthlyFee, t, { suffix: "~" })}</div>
                     </button>
                   );
                 })}

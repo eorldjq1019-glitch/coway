@@ -140,6 +140,16 @@ export function useHomeDialogs({
     const [hour, minute] = (bookingTime || "10:00").split(":").map(Number);
     const preferredAt = new Date(bookingDate!);
     preferredAt.setHours(hour, minute, 0, 0);
+    const mode = (typeof window !== "undefined" && (window as any).__coway_contact_mode) || "call";
+    const contactPreference = {
+      mode: mode as "call" | "no-call",
+      channels: mode === "no-call" ? (["sms", "portal"] as ("sms" | "portal")[]) : (["phone"] as ("phone")[]),
+    };
+    const quoteSnapshot = {
+      monthlyFee: totalMonthlyFee,
+      channel: "general" as const,
+      items: selectedProducts.map((p) => ({ productId: p.id, name: p.name, monthlyFee: p.monthlyFee })),
+    };
     createConsultation.mutate({
       idempotencyKey,
       name: customerName.trim(),
@@ -147,51 +157,30 @@ export function useHomeDialogs({
       preferredAt: preferredAt.toISOString(),
       timezone: "Asia/Seoul",
       planJson: { productIds: selectedProducts.map((p) => p.id), monthlyTotal: totalMonthlyFee, term: String(term), budget },
+      quoteSnapshot,
+      contactPreference,
+      preferredChannel: mode === "no-call" ? "sms" : "phone",
       sourceToken: sharedToken || undefined,
       source: extractLeadSource("form") as unknown as Record<string, unknown>,
       referralCode: referralCode.trim() || undefined,
-      preferredChannel: "phone",
       marketingConsent,
       consent: true,
     });
   };
 
   return {
-    summaryOpen, setSummaryOpen,
-    summaryRoom, setSummaryRoom,
-    shareOpen, setShareOpen,
-    shareFeedback,
-    shortLinkExpiry, setShortLinkExpiry,
-    recommendedPlanOpen, setRecommendedPlanOpen,
-    expiredShareOpen, setExpiredShareOpen,
-    bookingOpen, setBookingOpen,
-    bookingDate, setBookingDate,
-    bookingTime, setBookingTime,
-    bookingPurpose, setBookingPurpose,
-    bookingManageOpen, setBookingManageOpen,
-    bookingCancelConfirmOpen, setBookingCancelConfirmOpen,
-    bookingCancelled, setBookingCancelled,
-    bookingManageNotice, setBookingManageNotice,
-    mobileGuideOpen, setMobileGuideOpen,
-    roomSheetOpen, setRoomSheetOpen,
-    consultOpen, setConsultOpen,
-    consultSent, setConsultSent,
-    customerName, setCustomerName,
-    customerPhone, setCustomerPhone,
-    referralCode, setReferralCode,
-    consentAgreed, setConsentAgreed,
-    marketingConsent, setMarketingConsent,
-    portalToken,
-    copiedPortalLink,
-    shareText,
-    planShareUrl,
-    createShortLink,
-    createConsultation,
-    copyShareLink,
-    copyPortalLink,
-    shareToKakao,
-    submitConsultation,
-    fieldErrors,
-    setFieldErrors,
+    summaryOpen, setSummaryOpen, summaryRoom, setSummaryRoom,
+    shareOpen, setShareOpen, shareFeedback, shortLinkExpiry, setShortLinkExpiry,
+    recommendedPlanOpen, setRecommendedPlanOpen, expiredShareOpen, setExpiredShareOpen,
+    bookingOpen, setBookingOpen, bookingDate, setBookingDate, bookingTime, setBookingTime,
+    bookingPurpose, setBookingPurpose, bookingManageOpen, setBookingManageOpen,
+    bookingCancelConfirmOpen, setBookingCancelConfirmOpen, bookingCancelled, setBookingCancelled,
+    bookingManageNotice, setBookingManageNotice, mobileGuideOpen, setMobileGuideOpen,
+    roomSheetOpen, setRoomSheetOpen, consultOpen, setConsultOpen,
+    consultSent, setConsultSent, customerName, setCustomerName, customerPhone, setCustomerPhone,
+    referralCode, setReferralCode, consentAgreed, setConsentAgreed, marketingConsent, setMarketingConsent,
+    portalToken, copiedPortalLink, shareText, planShareUrl,
+    createShortLink, createConsultation, copyShareLink, copyPortalLink, shareToKakao,
+    submitConsultation, fieldErrors, setFieldErrors,
   };
 }

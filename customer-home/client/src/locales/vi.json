@@ -503,7 +503,7 @@
   "portal.rescheduleError": "Yêu cầu thay đổi lịch thất bại. Vui lòng thử lại sau giây lát.",
   "portal.loading": "Đang tải thông tin Cổng thông tin khách hàng...",
   "portal.errorTitle": "Vui lòng kiểm tra liên kết Cổng thông tin khách hàng.",
-  "portal.errorDesc": "Liên kết không hợp lệ hoặc đã hết hạn. Vui lòng dùng liên kết trong tin nhắn đăng ký.",
+  "portal.errorDesc": "Bạn làm mất liên kết? Nhập số điện thoại và nhân viên tư vấn sẽ gửi lại cho bạn.",
   "portal.headerTitle": "Trạng thái tư vấn & Lắp đặt",
   "portal.welcomeName": "Xin chào, {name}",
   "portal.welcomeTitleLine1": "Kế hoạch cuộc sống bạn đã chọn",
@@ -1147,5 +1147,7 @@
   "footer.terms": "Điều khoản dịch vụ",
   "footer.rights": "Đã đăng ký bản quyền.",
   "footer.desc": "Trang web này cung cấp dịch vụ tư vấn và đăng ký thuê thiết bị từ đối tác chính thức Coway.",
-  "partnerPortal.linkExpired": "Liên kết đã hết hạn. Vui lòng yêu cầu đại diện cấp liên kết mới."
+  "partnerPortal.linkExpired": "Liên kết đã hết hạn. Vui lòng yêu cầu đại diện cấp liên kết mới.",
+  "price.inquiry": "Liên hệ báo giá",
+  "realscene.noProductForCategory": "Chưa có sản phẩm đề xuất nào được đăng ký cho danh mục này."
 }

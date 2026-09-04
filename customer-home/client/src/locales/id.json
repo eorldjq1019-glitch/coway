@@ -503,7 +503,7 @@
   "portal.rescheduleError": "Gagal meminta perubahan jadwal. Silakan coba lagi sebentar lagi.",
   "portal.loading": "Memuat informasi Portal Pelanggan...",
   "portal.errorTitle": "Silakan periksa tautan Portal Pelanggan Anda.",
-  "portal.errorDesc": "Tautan tidak valid atau kadaluarsa. Gunakan tautan yang terdapat pada pesan janji Anda.",
+  "portal.errorDesc": "Kehilangan tautan Anda? Masukkan nomor telepon dan agen kami akan mengirimkannya kembali.",
   "portal.headerTitle": "Status Konsultasi & Pemasangan",
   "portal.welcomeName": "Halo, {name}",
   "portal.welcomeTitleLine1": "Rencana gaya hidup yang Anda pilih",
@@ -1147,5 +1147,7 @@
   "footer.terms": "Syarat dan Ketentuan",
   "footer.rights": "Seluruh hak cipta dilindungi undang-undang.",
   "footer.desc": "Situs ini menyediakan layanan konsultasi dan pengajuan sewa dari mitra resmi Coway.",
-  "partnerPortal.linkExpired": "Tautan telah kedaluwarsa. Silakan minta tautan baru dari perwakilan Anda."
+  "partnerPortal.linkExpired": "Tautan telah kedaluwarsa. Silakan minta tautan baru dari perwakilan Anda.",
+  "price.inquiry": "Hubungi untuk harga",
+  "realscene.noProductForCategory": "Tidak ada produk rekomendasi yang terdaftar untuk kategori ini."
 }

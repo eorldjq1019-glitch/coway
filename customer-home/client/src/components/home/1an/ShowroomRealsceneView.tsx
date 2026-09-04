@@ -8,6 +8,7 @@ import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage } from "./realsceneTypes";
 import { useGpuDetector } from "../../../hooks/useGpuDetector";
 import { SceneImage } from "./SceneImage";
+import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -108,7 +109,7 @@ export function ShowroomRealsceneView({
   };
 
   const categoryProducts = products.filter((p) => p.category === currentAppliance.category || p.room === currentAppliance.room);
-  const matchedProduct = categoryProducts[0] ?? products[0];
+  const matchedProduct = categoryProducts[0] ?? null;
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
 
   return (
@@ -143,7 +144,7 @@ export function ShowroomRealsceneView({
         <div className="slim-floating-capsule-bar">
           <button type="button" className="capsule-info-toggle-btn" onClick={() => setIsSheetOpen(true)}>
             <span className="capsule-name">{activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : ""}</span>
-            <span className="capsule-price">{t("showroom.product.monthlyFee", { fee: activeModel?.monthlyFee.toLocaleString() ?? "0" })}</span>
+            <span className="capsule-price">{formatMonthlyOrInquiry(activeModel?.monthlyFee, t)}</span>
           </button>
 
           <div className="capsule-actions-row">
@@ -156,6 +157,8 @@ export function ShowroomRealsceneView({
               type="button"
               className={`capsule-cart-toggle-btn ${isSelected ? "is-active" : ""}`}
               onClick={() => matchedProduct && onToggleProduct(matchedProduct)}
+              disabled={!matchedProduct}
+              title={!matchedProduct ? t("realscene.noProductForCategory") : undefined}
               aria-label={t("a11y.realscene.addPlan")}
             >
               {isSelected ? <><Check size={13} /> {t("showroom.cart.added")}</> : <><Plus size={13} /> {t("showroom.realscene.addBtn")}</>}

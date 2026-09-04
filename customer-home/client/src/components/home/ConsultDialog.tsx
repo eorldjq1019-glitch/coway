@@ -79,6 +79,7 @@ export function ConsultDialog({
   const { t } = useI18n();
 
   const [selfQuoteOpen, setSelfQuoteOpen] = React.useState(false);
+  const [contactMode, setContactMode] = React.useState<"call" | "no-call" | null>(null);
 
   React.useEffect(() => {
     if (open && !referralCode) {
@@ -147,8 +148,8 @@ export function ConsultDialog({
 
             <div className="my-2">
               <ConsultEntryChooser
-                onSelectCall={() => {}}
-                onSelectNoCall={() => {}}
+                onSelectCall={() => { setContactMode("call"); if (typeof window !== "undefined") (window as any).__coway_contact_mode = "call"; }}
+                onSelectNoCall={() => { setContactMode("no-call"); if (typeof window !== "undefined") (window as any).__coway_contact_mode = "no-call"; }}
                 onSelectSelfQuote={() => setSelfQuoteOpen(true)}
               />
             </div>

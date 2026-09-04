@@ -8,6 +8,7 @@
   "appointments.submitSatisfaction",
   "consultationPortal.get",
   "consultationPortal.recordEvent",
+  "consultationPortal.reissueLink",
   "consultationPortal.reschedule",
   "consultations.create",
   "featureFlags.publicFlags",

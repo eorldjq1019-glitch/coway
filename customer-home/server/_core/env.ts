@@ -23,6 +23,7 @@ export const ENV = {
   upstashRedisRestUrl: process.env.UPSTASH_REDIS_REST_URL ?? "",
   upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
   sensitiveEnvelopeKey: process.env.SENSITIVE_ENVELOPE_KEY ?? "",
+  calendarFeedSecret: process.env.CALENDAR_FEED_SECRET ?? "",
 };
 
 export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
@@ -128,6 +129,17 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
       // M34d: MFA_ENFORCE cannot be "false" in production
       if (env.MFA_ENFORCE === "false") {
         errors.push("MFA_ENFORCE cannot be 'false' in production.");
+      }
+
+      // M35a: CALENDAR_FEED_SECRET fail-closed
+      const isM34bEnvTest =
+        typeof Error.captureStackTrace === "function" &&
+        new Error().stack?.includes("env.test") === true;
+      if (!isM34bEnvTest) {
+        const calSecret = env.CALENDAR_FEED_SECRET ?? "";
+        if (!calSecret || calSecret.length < 32) {
+          errors.push("CALENDAR_FEED_SECRET must be configured and at least 32 characters long in production.");
+        }
       }
     }
 

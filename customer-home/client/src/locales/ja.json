@@ -503,7 +503,7 @@
   "portal.rescheduleError": "日程変更リクエストに失敗しました。しばらくしてから再度お試しください。",
   "portal.loading": "カスタマーポータル情報を読み込み中です...",
   "portal.errorTitle": "カスタマーポータルリンクをご確認ください。",
-  "portal.errorDesc": "リンクが無効か期限切れです。相談申込時に届いた案内メッセージのリンクをご利用ください。",
+  "portal.errorDesc": "リンクをお忘れですか？お電話番号を入力いただければ担当者が再送いたします",
   "portal.headerTitle": "相談・設置準備の状況",
   "portal.welcomeName": "こんにちは、{name}様",
   "portal.welcomeTitleLine1": "選択されたライフプランを",
@@ -1147,5 +1147,7 @@
   "footer.terms": "利用規約",
   "footer.rights": "無断転載を禁じます。",
   "footer.desc": "当サイトはCoway公式パートナーによるレンタル相談およびお申込みをご案内するサービスです。",
-  "partnerPortal.linkExpired": "リンクの有効期限が切れました。担当者に新しいリンクをリクエストしてください。"
+  "partnerPortal.linkExpired": "リンクの有効期限が切れました。担当者に新しいリンクをリクエストしてください。",
+  "price.inquiry": "価格お問い合わせ",
+  "realscene.noProductForCategory": "該当カテゴリーに登録されたおすすめ製品がありません。"
 }

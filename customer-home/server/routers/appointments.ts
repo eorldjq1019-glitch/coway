@@ -1,6 +1,7 @@
 import { z } from "zod";
+import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
-import { agentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { agentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import {
   createAppointment,
   listAppointments,
@@ -62,6 +63,19 @@ export const appointmentsRouter = router({
     const all = await listAppointments({});
     return getUpcomingAppointmentsForNotification(all);
   }),
+
+  issueCalendarToken: managerProcedure
+    .input(z.object({ assigneeId: z.string().min(1), expiresInHours: z.number().default(168) }))
+    .mutation(async ({ input }) => {
+      const secret = process.env.CALENDAR_FEED_SECRET ?? "";
+      if (!secret) {
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "CALENDAR_FEED_SECRET is not configured." });
+      }
+      const expiresAt = Date.now() + (input.expiresInHours || 168) * 3600 * 1000;
+      const sig = crypto.createHmac("sha256", secret).update(`${input.assigneeId}:${expiresAt}`).digest("hex");
+      const token = `${input.assigneeId}.${expiresAt}.${sig}`;
+      return { token, url: `/api/calendar.ics?token=${encodeURIComponent(token)}` };
+    }),
 
   // 견적 재생성 및 서브컬렉션 저장
   saveEstimate: agentProcedure

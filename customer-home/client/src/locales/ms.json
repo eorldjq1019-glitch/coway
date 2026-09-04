@@ -503,7 +503,7 @@
   "portal.rescheduleError": "Gagal meminta pertukaran jadual. Sila cuba lagi sebentar lagi.",
   "portal.loading": "Memuatkan maklumat Portal Pelanggan...",
   "portal.errorTitle": "Sila semak pautan Portal Pelanggan anda.",
-  "portal.errorDesc": "Pautan tidak sah atau telah tamat tempoh. Sila guna pautan dalam mesej tempahan anda.",
+  "portal.errorDesc": "Kehilangan pautan anda? Masukkan nombor telefon anda dan ejen akan menghantarnya semula kepada anda.",
   "portal.headerTitle": "Status Rundingan & Pemasangan",
   "portal.welcomeName": "Helo, {name}",
   "portal.welcomeTitleLine1": "Pelan gaya hidup yang anda pilih",
@@ -1147,5 +1147,7 @@
   "footer.terms": "Syarat Perkhidmatan",
   "footer.rights": "Hak cipta terpelihara.",
   "footer.desc": "Laman ini menyediakan perkhidmatan rundingan dan permohonan sewaan daripada rakan kongsi rasmi Coway.",
-  "partnerPortal.linkExpired": "Pautan telah tamat tempoh. Sila minta pautan baharu daripada wakil anda."
+  "partnerPortal.linkExpired": "Pautan telah tamat tempoh. Sila minta pautan baharu daripada wakil anda.",
+  "price.inquiry": "Pertanyaan harga",
+  "realscene.noProductForCategory": "Tiada produk disyorkan didaftarkan untuk kategori ini."
 }

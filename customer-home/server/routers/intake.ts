@@ -9,6 +9,7 @@ import {
   getIntakePacket,
   buildOrUpdateIntakePacket,
   submitIntakeToHq,
+  confirmHqTransferred,
   updateLeadHqStage,
 } from "../db/intakePackets.js";
 import { storeSensitiveEnvelope, revealSensitiveEnvelope } from "../db/sensitiveEnvelopes.js";
@@ -119,6 +120,26 @@ export const intakeRouter = router({
         entityType: "consultation",
         entityId: input.consultationId,
         afterJson: { submitted: true },
+      });
+      return res;
+    }),
+
+  confirmHqTransferred: firebaseAgentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const actorId = ctx.user?.openId ?? "agent";
+      const actorRole = ctx.user?.role ?? "agent";
+      const actorName = ctx.user?.name ?? "상담원";
+      const res = await confirmHqTransferred(input.consultationId, {
+        id: actorId, role: actorRole, name: actorName,
+      });
+      await createAuditLog({
+        action: "intake.confirm_hq_transferred",
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { confirmed: true, envelopeDeleted: true },
       });
       return res;
     }),

@@ -45,12 +45,11 @@ const productUpsertInput = z.object({
   tags: z.array(z.string().max(96)).optional(),
   visible: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
-  positions: z.object({
-    desktop: z.object({ left: z.number(), top: z.number() }).optional(),
-    tablet: z.object({ left: z.number(), top: z.number() }).optional(),
-    mobile: z.object({ left: z.number(), top: z.number() }).optional(),
-  }).optional(),
-}).merge(productPricingFieldsSchema);
+  positions: z.object({ desktop: z.object({ left: z.number(), top: z.number() }).optional(), tablet: z.object({ left: z.number(), top: z.number() }).optional(), mobile: z.object({ left: z.number(), top: z.number() }).optional() }).optional(),
+}).merge(productPricingFieldsSchema).refine(
+  (data) => (data as any).status !== "active" || Boolean((data as any).priceTable?.cells && (data as any).priceTable.cells.length > 0),
+  { message: "게시 상품은 가격 셀이 1개 이상 필요합니다" }
+);
 
 export const productsRouter = router({
   published: publicProcedure.query(async () => {

@@ -503,7 +503,7 @@
   "portal.rescheduleError": "Failed to request schedule change. Please try again in a moment.",
   "portal.loading": "Loading Customer Portal information...",
   "portal.errorTitle": "Please check your Customer Portal link.",
-  "portal.errorDesc": "The link is invalid or expired. Please use the link provided in your initial booking message.",
+  "portal.errorDesc": "Lost your link? Enter your phone number and an agent will resend it to you.",
   "portal.headerTitle": "Consultation & Installation Status",
   "portal.welcomeName": "Hello, {name}",
   "portal.welcomeTitleLine1": "Your selected lifestyle plan",
@@ -1147,5 +1147,7 @@
   "footer.terms": "Terms of Service",
   "footer.rights": "All rights reserved.",
   "footer.desc": "This site provides rental consultation and application services by an authorized Coway partner.",
-  "partnerPortal.linkExpired": "The link has expired. Please request a new link from your representative."
+  "partnerPortal.linkExpired": "The link has expired. Please request a new link from your representative.",
+  "price.inquiry": "Inquire for price",
+  "realscene.noProductForCategory": "No recommended products registered for this category."
 }

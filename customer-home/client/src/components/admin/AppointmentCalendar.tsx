@@ -18,13 +18,21 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   });
 
   const appointments = appointmentsQuery.data || [];
+  const issueTokenMut = trpc.appointments.issueCalendarToken.useMutation();
 
-  const handleCopyIcsUrl = () => {
-    const origin = window.location.origin;
-    const url = `${origin}/api/calendar.ics?token=coway-admin-calendar-token`;
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyIcsUrl = async () => {
+    try {
+      const res = await issueTokenMut.mutateAsync({
+        assigneeId: agentId || "all",
+      });
+      const origin = window.location.origin;
+      const url = `${origin}${res.url}`;
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore
+    }
   };
 
   return (

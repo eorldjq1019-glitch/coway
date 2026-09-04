@@ -503,7 +503,7 @@
   "portal.rescheduleError": "일정 변경 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.",
   "portal.loading": "고객 포털 정보를 불러오는 중입니다.",
   "portal.errorTitle": "고객 포털 링크를 확인해 주세요.",
-  "portal.errorDesc": "링크가 만료되었거나 올바르지 않습니다. 상담 신청 시 받은 안내 메시지의 링크를 이용해 주세요.",
+  "portal.errorDesc": "링크를 잃으셨나요? 전화번호를 입력하면 상담원이 다시 보내드립니다",
   "portal.headerTitle": "상담·설치 준비 현황",
   "portal.welcomeName": "안녕하세요, {name}님",
   "portal.welcomeTitleLine1": "선택하신 생활 플랜을",
@@ -1147,5 +1147,7 @@
   "footer.terms": "서비스 이용약관",
   "footer.rights": "모든 권리 보유.",
   "footer.desc": "본 사이트는 코웨이 공식 파트너의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다.",
-  "partnerPortal.linkExpired": "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요"
+  "partnerPortal.linkExpired": "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
+  "price.inquiry": "가격 문의",
+  "realscene.noProductForCategory": "해당 카테고리에 등록된 추천 제품이 없습니다."
 }

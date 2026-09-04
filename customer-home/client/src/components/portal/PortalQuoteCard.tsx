@@ -3,6 +3,7 @@ import { FileText, CheckCircle2, Download, AlertTriangle, Clock } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { renderQuoteToPng } from "@/lib/quoteImage";
+import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { toast } from "sonner";
 
 interface Props {
@@ -90,7 +91,7 @@ export function PortalQuoteCard({ consultationId, quote, onQuoteAccepted }: Prop
         </div>
         <div className="flex justify-between items-baseline pt-2 border-t font-bold">
           <span className="text-foreground">정규 월 렌탈료</span>
-          <span className="text-foreground font-mono text-sm">월 {monthlyFee.toLocaleString()}원</span>
+          <span className="text-foreground font-mono text-sm">{formatMonthlyOrInquiry(monthlyFee)}</span>
         </div>
         <div className="flex justify-between items-baseline text-primary font-bold">
           <span>제휴카드 최대 청구할인 시</span>

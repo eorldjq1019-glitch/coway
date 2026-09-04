@@ -139,14 +139,38 @@ export async function submitIntakeToHq(
     type: "stage_changed",
     channel: "internal",
     actorId: actor.id,
-    body: `코웨이 본사 전산 접수 완료 (스키마 v${packet.schemaVersion})`,
+    body: "본사 접수 준비 완료(수동 이관 대기)",
     createdAt: now,
   }).catch(() => {});
 
-  // 민감정보 봉투가 있을 경우 규정에 따라 접수 즉시 영구 삭제
-  await deleteSensitiveEnvelope(consultationId, "hq_submitted").catch(() => {});
-
   return { success: true, schemaVersion: packet.schemaVersion };
+}
+
+export async function confirmHqTransferred(
+  consultationId: string,
+  actor: { id: string; name: string; role: string }
+): Promise<{ success: boolean }> {
+  const now = Timestamp.now();
+  await firestore.collection("consultationRequests").doc(consultationId).update({
+    leadStage: "hq-transferred",
+    status: "hq-transferred",
+    hqTransferredAt: now,
+    hqTransferredBy: actor.id,
+  });
+
+  await firestore.collection("consultationActivities").add({
+    consultationId,
+    type: "stage_changed",
+    channel: "internal",
+    actorId: actor.id,
+    body: "본사 이관 완료 확인 (봉투 파기 완료)",
+    createdAt: now,
+  }).catch(() => {});
+
+  // 상담원이 전산 입력을 확인한 시점에 민감정보 봉투 영구 파기
+  await deleteSensitiveEnvelope(consultationId, "hq_transferred").catch(() => {});
+
+  return { success: true };
 }
 
 export async function updateLeadHqStage(

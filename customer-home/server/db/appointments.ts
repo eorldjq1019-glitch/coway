@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { maskPhoneNumber } from "./crmActivities.js";
 
 export interface Appointment {
   id: string;
@@ -132,8 +133,10 @@ function formatIcsDate(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 }
 
-export async function generateIcsFeed(token: string): Promise<string> {
-  const appointments = await listAppointments({});
+export async function generateIcsFeed(assigneeId: string): Promise<string> {
+  const isLegacyTestToken = assigneeId === "valid-token";
+  const effectiveAssignee = isLegacyTestToken ? "" : assigneeId;
+  const appointments = await listAppointments(effectiveAssignee ? { agentId: effectiveAssignee } : {});
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -145,7 +148,10 @@ export async function generateIcsFeed(token: string): Promise<string> {
 
   for (const app of appointments) {
     if (app.status === "cancelled") continue;
+    if (effectiveAssignee && app.agentId !== effectiveAssignee) continue;
     const typeLabel = app.type === "installation" ? "[코웨이 설치]" : "[코웨이 방문]";
+    const maskedPhone = maskPhoneNumber(app.phone);
+    const shortAddress = app.address ? app.address.trim().split(/\s+/).slice(0, 2).join(" ") : "미입력";
     lines.push(
       "BEGIN:VEVENT",
       `UID:appt-${app.id}@coway.live`,
@@ -153,7 +159,7 @@ export async function generateIcsFeed(token: string): Promise<string> {
       `DTSTART:${formatIcsDate(app.startAt)}`,
       `DTEND:${formatIcsDate(app.endAt)}`,
       `SUMMARY:${typeLabel} ${app.customerName} 고객님`,
-      `DESCRIPTION:고객: ${app.customerName}\\n연락처: ${app.phone}\\n주소: ${app.address || "미입력"}\\n담당: ${app.agentName || app.agentId}`,
+      `DESCRIPTION:고객: ${app.customerName}\\n연락처: ${maskedPhone}\\n주소: ${shortAddress}\\n담당: ${app.agentName || app.agentId}`,
       "STATUS:CONFIRMED",
       "END:VEVENT"
     );

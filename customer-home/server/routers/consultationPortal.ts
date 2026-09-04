@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { randomBytes, createHash } from "crypto";
 import { publicProcedure, router } from "../_core/trpc.js";
+import { firestore } from "../_core/firestore.js";
 import {
   createConsultationActivity,
   getConsultationRequestByPortalToken,
@@ -82,5 +84,59 @@ export const consultationPortalRouter = router({
         metadataJson: { preferredAt },
       });
       return { success: true };
+    }),
+
+  reissueLink: publicProcedure
+    .input(z.object({ phone: z.string().min(8).max(20) }))
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      const normPhone = input.phone.replace(/[^0-9]/g, "");
+      const phoneHash = createHash("sha256").update(normPhone).digest("hex").slice(0, 16);
+      if (process.env.NODE_ENV !== "test") {
+        await assertRateLimit(`reissue-ip:${ip}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
+        await assertRateLimit(`reissue-ph:${phoneHash}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
+      }
+
+      try {
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        const snap = await firestore
+          .collection("consultationRequests")
+          .where("phone", "==", normPhone)
+          .get();
+        if (!snap.empty) {
+          const docs = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as any) }))
+            .filter((d) => {
+              const ca = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt || 0);
+              return ca >= thirtyDaysAgo;
+            })
+            .sort((a, b) => {
+              const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+              const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+              return tb - ta;
+            });
+          if (docs.length > 0) {
+            const latest = docs[0];
+            const newPortalToken = randomBytes(24).toString("base64url");
+            const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            await firestore.collection("consultationRequests").doc(latest.id).update({
+              portalToken: newPortalToken,
+              portalExpiresAt: newExpiresAt,
+              portalReissuedAt: new Date(),
+            });
+            await createConsultationActivity({
+              consultationId: latest.id,
+              type: "stage_changed",
+              channel: "internal",
+              actorId: "system",
+              body: "고객 포털 링크 재발급 요청 접수 (상담원 수동 전달 대기)",
+            });
+          }
+        }
+      } catch {
+        // Prevent enumeration
+      }
+
+      return { ok: true };
     }),
 });

@@ -60,18 +60,19 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   };
 }
 
-export async function sendQuickSmsTemplate(params: {
+export async function prepareSmsTemplate(params: {
   consultationId: string;
   templateType: SmsTemplateType;
   actorId: string;
   actorName?: string | null;
   customerName: string;
   customerPhone: string;
-}): Promise<{ success: boolean; message: string }> {
+}): Promise<{ text: string; phoneMasked: string; message: string }> {
   const template = SMS_TEMPLATES[params.templateType];
   if (!template) throw new Error("지원하지 않는 SMS 템플릿입니다.");
 
   const body = template.body(params.customerName || "고객");
+  const phoneMasked = params.customerPhone ? params.customerPhone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const now = new Date();
 
   await addCrmActivity({
@@ -79,24 +80,26 @@ export async function sendQuickSmsTemplate(params: {
     type: params.templateType === "showroom_link" ? "quote_sent" : "call",
     actorId: params.actorId,
     actorName: params.actorName ?? "상담원",
-    note: `[SMS 발송 - ${template.title}] 수신자: ${params.customerPhone} / 내용: ${body}`,
+    note: "문자 문구 생성(수동 발송)",
     createdAt: now,
   });
 
   await createAuditLog({
     actorId: params.actorId,
-    action: "crm.send_quick_sms",
+    action: "crm.prepare_sms_template",
     entityType: "consultation",
     entityId: params.consultationId,
     afterJson: {
       templateType: params.templateType,
-      phone: params.customerPhone,
-      sentAt: now,
+      phoneMasked,
+      preparedAt: now,
     },
   });
 
-  return { success: true, message: `[${template.title}] 문자가 발송되었습니다.` };
+  return { text: body, phoneMasked, message: "문자 문구가 생성되었습니다. (수동 발송)" };
 }
+
+export const sendQuickSmsTemplate = prepareSmsTemplate;
 
 export async function dispatchLeadPostCreation(params: {
   id: string;

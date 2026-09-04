@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, CreditCard, ShoppingBag, Layers, ArrowRight } from "lucide-react";
 import { fillProductsByBudget, BudgetProductCandidate } from "@/lib/budgetFill";
+import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { track } from "@/lib/track";
 import { toast } from "sonner";
 
@@ -135,7 +136,7 @@ export function BudgetSlider({
                   {prod.name}
                 </span>
                 <span className="text-[9px] text-muted-foreground font-mono">
-                  월 {(prod.monthlyFee || 0).toLocaleString()}원
+                  {formatMonthlyOrInquiry(prod.monthlyFee)}
                 </span>
               </div>
             ))}

@@ -34,6 +34,15 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
     onError: (err) => toast.error(err.message || "본사 접수 실패"),
   });
 
+  const confirmHqTransferredMutation = trpc.intake.confirmHqTransferred.useMutation({
+    onSuccess: () => {
+      toast.success("본사 이관 확인 및 민감정보 봉투 파기가 완료되었습니다.");
+      utils.intake.getPacketByConsultationId.invalidate({ consultationId });
+      onStatusChanged?.();
+    },
+    onError: (err) => toast.error(err.message || "이관 확인 실패"),
+  });
+
   const updateStageMutation = trpc.intake.updateHqStage.useMutation({
     onSuccess: (res) => {
       toast.success(`진행 상태가 [${res.stage}]로 갱신되었습니다.`);
@@ -107,14 +116,23 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
       </div>
 
       {/* 액션 버튼들 */}
-      <div style={{ display: "flex", gap: "8px", borderTop: "1px solid #f1f5f9", paddingTop: "12px" }}>
+      <div style={{ display: "flex", gap: "8px", borderTop: "1px solid #f1f5f9", paddingTop: "12px", flexDirection: "column" }}>
         <Button
           onClick={() => submitHqMutation.mutate({ consultationId })}
           disabled={!packet.isReady || submitHqMutation.isPending}
-          style={{ flex: 1, backgroundColor: packet.isReady ? "#0284c7" : "#94a3b8", color: "#fff", fontWeight: 700 }}
+          style={{ width: "100%", backgroundColor: packet.isReady ? "#0284c7" : "#94a3b8", color: "#fff", fontWeight: 700 }}
         >
           <Send size={15} style={{ marginRight: "6px" }} />
           코웨이 본사 접수 완료 (submitted-to-hq)
+        </Button>
+        <Button
+          onClick={() => confirmHqTransferredMutation.mutate({ consultationId })}
+          disabled={confirmHqTransferredMutation.isPending}
+          variant="outline"
+          style={{ width: "100%", borderColor: "#dc2626", color: "#dc2626", fontWeight: 700 }}
+        >
+          <Lock size={14} style={{ marginRight: "6px" }} />
+          본사 이관 완료 확인 (봉투 파기)
         </Button>
       </div>
 

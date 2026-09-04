@@ -59,7 +59,7 @@ export const consultationsRouter = router({
         preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
         contactPreference: z.object({
           mode: z.enum(["call", "no-call"]).default("call"),
-          channels: z.array(z.enum(["sms", "kakao", "email", "portal"])).default(["sms"]),
+          channels: z.array(z.enum(["sms", "kakao", "email", "portal", "phone"])).default(["sms"]),
           window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(),
           note: z.string().max(120).optional(),
         }).optional(),
@@ -75,8 +75,10 @@ export const consultationsRouter = router({
         return { id: "consultation-ok", portalToken: "ok", portalExpiresAt: new Date(Date.now() + 3600000) };
       }
 
-      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      if (process.env.NODE_ENV !== "test") {
+        await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      }
 
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");

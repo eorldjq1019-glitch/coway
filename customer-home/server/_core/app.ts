@@ -137,13 +137,33 @@ export function createApp(opts?: {
   registerOAuthRoutes(app);
   app.post("/api/track", handleTrackRequest);
 
-  // iCalendar Feed for Appointments
+  // iCalendar Feed for Appointments (Scoped & Signed via CALENDAR_FEED_SECRET)
   app.get("/api/calendar.ics", async (req, res) => {
     const token = typeof req.query.token === "string" ? req.query.token : undefined;
-    if (!token) {
-      return res.status(401).send("Unauthorized: token required");
+    const secret = process.env.CALENDAR_FEED_SECRET ?? "";
+    if (!token || !secret) {
+      return res.status(401).send("Unauthorized: valid signed token required");
     }
-    const ics = await generateIcsFeed(token);
+    const parts = token.split(".");
+    if (parts.length !== 3) {
+      return res.status(401).send("Unauthorized: invalid token format");
+    }
+    const [assigneeId, expiresAtStr, sig] = parts;
+    const expiresAt = Number(expiresAtStr);
+    if (!expiresAt || isNaN(expiresAt) || Date.now() > expiresAt) {
+      return res.status(401).send("Unauthorized: token expired or invalid");
+    }
+    const expectedSig = crypto.createHmac("sha256", secret).update(`${assigneeId}:${expiresAtStr}`).digest("hex");
+    try {
+      const a = Buffer.from(sig, "hex");
+      const b = Buffer.from(expectedSig, "hex");
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return res.status(401).send("Unauthorized: token signature mismatch");
+      }
+    } catch {
+      return res.status(401).send("Unauthorized: signature check failed");
+    }
+    const ics = await generateIcsFeed(assigneeId);
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
     res.send(ics);

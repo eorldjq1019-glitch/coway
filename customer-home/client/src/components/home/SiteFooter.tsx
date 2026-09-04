@@ -13,11 +13,11 @@ export function SiteFooter() {
   const configs = configQuery.data || [];
   const businessInfo = (configs.find((c: any) => c.key === "business_info")?.valueJson || {}) as any;
   const companyName = businessInfo?.companyName || "코웨이 공식 판매 파트너";
-  const ceoName = businessInfo?.ceoName || "지점 대표";
-  const bizNumber = businessInfo?.bizNumber || "101-86-00000 (사업자정보 확인)";
-  const mailOrderNumber = businessInfo?.mailOrderNumber || "2026-서울강남-0000";
-  const address = businessInfo?.address || "서울특별시 강남구 테헤란로 (지점 관할 쇼룸)";
-  const csPhone = businessInfo?.csPhone || "1588-5200 (코웨이 본사 및 지점 안내)";
+  const ceoName = businessInfo?.ceoName;
+  const bizNumber = businessInfo?.bizNumber;
+  const mailOrderNumber = businessInfo?.mailOrderNumber;
+  const address = businessInfo?.address;
+  const csPhone = businessInfo?.csPhone;
 
   return (
     <footer className="w-full border-t border-slate-800/80 bg-slate-950 text-slate-400 font-sans mt-auto">
@@ -30,13 +30,17 @@ export function SiteFooter() {
               <span className="text-base font-bold text-slate-100">{companyName}</span>
             </div>
             <div className="text-xs leading-relaxed text-slate-400 space-y-1">
-              <p>대표자: {ceoName} | 사업자등록번호: {bizNumber}</p>
-              <p>통신판매업신고: {mailOrderNumber}</p>
-              <p>사업장 소재지: {address}</p>
-              <p className="flex items-center gap-1.5 pt-1 text-slate-300">
-                <PhoneCall className="w-3.5 h-3.5 text-cyan-400" />
-                <span>고객 상담 / 접수 안내: {csPhone}</span>
-              </p>
+              {(ceoName || bizNumber) && (
+                <p>{[ceoName ? `대표자: ${ceoName}` : null, bizNumber ? `사업자등록번호: ${bizNumber}` : null].filter(Boolean).join(" | ")}</p>
+              )}
+              {mailOrderNumber && <p>통신판매업신고: {mailOrderNumber}</p>}
+              {address && <p>사업장 소재지: {address}</p>}
+              {csPhone && (
+                <p className="flex items-center gap-1.5 pt-1 text-slate-300">
+                  <PhoneCall className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>고객 상담 / 접수 안내: {csPhone}</span>
+                </p>
+              )}
             </div>
           </div>
 

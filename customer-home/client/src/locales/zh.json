@@ -503,7 +503,7 @@
   "portal.rescheduleError": "改期请求失败，请稍后再试。",
   "portal.loading": "正在加载客户门户信息...",
   "portal.errorTitle": "请检查您的客户门户链接。",
-  "portal.errorDesc": "链接已失效或不正确。请使用申请咨询时收到的通知短信中的链接。",
+  "portal.errorDesc": "丢失了链接？输入您的电话号码，客服专员将重新发送给您。",
   "portal.headerTitle": "咨询·安装准备进度",
   "portal.welcomeName": "您好，{name}",
   "portal.welcomeTitleLine1": "您选择的生活方案",
@@ -1147,5 +1147,7 @@
   "footer.terms": "服务条款",
   "footer.rights": "版权所有。",
   "footer.desc": "本网站是由Coway官方授权合作伙伴提供的租赁咨询与申请服务平台。",
-  "partnerPortal.linkExpired": "链接已过期。请向负责人申请新链接。"
+  "partnerPortal.linkExpired": "链接已过期。请向负责人申请新链接。",
+  "price.inquiry": "价格咨询",
+  "realscene.noProductForCategory": "该类别下未找到推荐产品。"
 }
