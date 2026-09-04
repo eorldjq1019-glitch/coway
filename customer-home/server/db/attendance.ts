@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { upsertUser } from "./admin.users.js";
 
 export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
 
@@ -44,8 +45,14 @@ export async function setAgentWorkStatus(
       updatedAt: now,
     };
     await ref.set(newRecord);
-    // users 컬렉션에도 최신 상태 미러링
-    await firestore.collection("users").doc(openId).set({ workStatus, lastCheckInAt: now }, { merge: true });
+    // users 컬렉션에도 최신 상태 미러링 (정규 upsertUser 사용)
+    await upsertUser({ openId, branchId, workStatus });
+    try {
+      const uSnap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+      if (!uSnap.empty) {
+        await uSnap.docs[0].ref.update({ workStatus, lastCheckInAt: now });
+      }
+    } catch {}
     return newRecord;
   }
 
@@ -56,7 +63,13 @@ export async function setAgentWorkStatus(
     ...(workStatus === "off_duty" ? { checkOutAt: now } : {}),
   };
   await ref.update(updateData);
-  await firestore.collection("users").doc(openId).set({ workStatus }, { merge: true });
+  await upsertUser({ openId, branchId, workStatus });
+  try {
+    const uSnap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+    if (!uSnap.empty) {
+      await uSnap.docs[0].ref.update({ workStatus });
+    }
+  } catch {}
 
   return { ...existing, ...updateData };
 }

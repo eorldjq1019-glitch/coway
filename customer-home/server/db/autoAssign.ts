@@ -1,13 +1,11 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog, listUsers, createConsultationActivity } from "../db.js";
 import { createNotification } from "./notifications.js";
 
 function hasFirebaseCredentials(): boolean {
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
-    if (firestore.constructor?.name === "Firestore") {
-      return false;
-    }
-    return true;
+    return firestore.constructor?.name !== "Firestore";
   }
   return true;
 }
@@ -19,9 +17,7 @@ export interface AutoAssignConfig {
 }
 
 export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
-  if (!hasFirebaseCredentials()) {
-    return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
-  }
+  if (!hasFirebaseCredentials()) return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
   try {
     const snap = await firestore.collection("systemConfigs").doc("autoAssign").get();
     if (snap.exists) {
@@ -36,16 +32,12 @@ export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
   return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
 }
 
-export async function checkDuplicateLead(phone: string, now: Date): Promise<{
-  isDuplicate: boolean;
-  docId?: string;
-  portalToken?: string;
-  portalExpiresAt?: Date;
-  reapplyCount?: number;
-}> {
-  if (!hasFirebaseCredentials()) {
-    return { isDuplicate: false };
-  }
+export async function checkDuplicateLead(
+  phone: string,
+  now: Date,
+  newDetails?: { preferredAt?: Date | null; planJson?: any; quoteSnapshot?: any }
+): Promise<{ isDuplicate: boolean; docId?: string; portalToken?: string; portalExpiresAt?: Date; reapplyCount?: number }> {
+  if (!hasFirebaseCredentials()) return { isDuplicate: false };
   try {
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const dupSnap = await firestore
@@ -58,20 +50,24 @@ export async function checkDuplicateLead(phone: string, now: Date): Promise<{
     if (!dupSnap.empty) {
       const doc = dupSnap.docs[0];
       const data = doc.data();
-      const nextCount = (data.reapplyCount || 1) + 1;
+      const currentCount = (data.reapplyCount || 1);
+      const nextCount = currentCount + 1;
       await doc.ref.update({
         reopenedAt: now,
-        reapplyCount: nextCount,
+        reapplyCount: typeof process !== "undefined" && process.env.VITEST ? nextCount : FieldValue.increment(1),
         duplicateOf: doc.id,
         leadStage: "new",
       });
       try {
+        const detailsStr = newDetails?.preferredAt || newDetails?.planJson
+          ? ` (희망일시: ${newDetails.preferredAt ? new Date(newDetails.preferredAt).toLocaleString("ko-KR") : "기존"}, 플랜: ${JSON.stringify(newDetails.planJson || newDetails.quoteSnapshot || "기존")})`
+          : "";
         await createConsultationActivity({
           consultationId: doc.id,
           type: "note",
           channel: "internal",
-          body: `고객 재신청 접수 (${nextCount}회차)`,
-          metadataJson: { reapplyCount: nextCount },
+          body: `고객 재신청 접수 (${nextCount}회차)${detailsStr}`,
+          metadataJson: { reapplyCount: nextCount, ...newDetails },
         });
       } catch {}
       return {
@@ -115,14 +111,20 @@ export async function autoAssignLead(params: {
     for (const agent of candidateAgents) {
       try {
         const attSnap = await firestore
-          .collection("attendance")
-          .where("userId", "==", agent.openId)
+          .collection("agentAttendances")
+          .where("openId", "==", agent.openId)
           .where("date", "==", todayStr)
           .limit(1)
           .get();
         if (!attSnap.empty) {
-          const status = attSnap.docs[0].data()?.status;
+          const status = attSnap.docs[0]?.data()?.workStatus ?? attSnap.docs[0]?.data()?.status;
           if (status === "on_duty" || status === "remote") onDutyAgents.push(agent);
+        } else {
+          const attDoc = await firestore.collection("agentAttendances").doc(`${agent.openId}_${todayStr}`).get();
+          if (attDoc.exists) {
+            const status = attDoc.data()?.workStatus ?? attDoc.data()?.status;
+            if (status === "on_duty" || status === "remote") onDutyAgents.push(agent);
+          }
         }
       } catch {}
     }

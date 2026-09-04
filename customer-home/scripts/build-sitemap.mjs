@@ -8,14 +8,45 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
 const LANGUAGES = ["ko", "en", "ms", "th", "id", "vi", "zh", "ja"];
-
 async function main() {
+  const distTargets = [
+    path.join(rootDir, "dist"),
+    path.join(rootDir, "dist", "public"),
+  ].filter((d) => fs.existsSync(d));
+
   const siteUrl = resolveSiteUrl();
   if (!siteUrl) {
     console.warn(
       "⚠️  [build-sitemap] SITE_URL / VERCEL_PROJECT_PRODUCTION_URL not set. Skipping sitemap generation."
     );
+    const staleFiles = [
+      path.join(rootDir, "dist", "sitemap.xml"),
+      path.join(rootDir, "dist", "public", "sitemap.xml"),
+    ];
+    for (const file of staleFiles) {
+      if (fs.existsSync(file)) {
+        fs.rmSync(file, { force: true });
+        console.log(`[build-sitemap] Removed stale ${path.relative(rootDir, file)}`);
+      }
+    }
+    for (const distDir of distTargets) {
+      const robotsPath = path.join(distDir, "robots.txt");
+      if (fs.existsSync(robotsPath)) {
+        const content = fs.readFileSync(robotsPath, "utf8");
+        const cleaned = content
+          .split(/\r?\n/)
+          .filter((line) => !line.trim().toLowerCase().startsWith("sitemap:"))
+          .join("\n")
+          .trimEnd();
+        fs.writeFileSync(robotsPath, cleaned + "\n", "utf8");
+      }
+    }
     return;
+  }
+
+  if (siteUrl.includes("example.com")) {
+    console.error("❌ [build-sitemap] example.com detected in siteUrl!");
+    process.exit(1);
   }
 
   const today = new Date().toISOString().split("T")[0];
@@ -30,10 +61,10 @@ async function main() {
     "\n"
   )}\n</urlset>\n`;
 
-  const distTargets = [
-    path.join(rootDir, "dist"),
-    path.join(rootDir, "dist", "public"),
-  ].filter((d) => fs.existsSync(d));
+  if (sitemapXml.includes("example.com")) {
+    console.error("❌ [build-sitemap] example.com detected in sitemap XML!");
+    process.exit(1);
+  }
 
   for (const distDir of distTargets) {
     // 1. Write sitemap.xml
@@ -60,6 +91,13 @@ async function main() {
       console.log(
         `[build-sitemap] Updated ${path.relative(rootDir, robotsPath)} with Sitemap directive`
       );
+    }
+
+    // Verify written file
+    const written = fs.readFileSync(sitemapPath, "utf8");
+    if (written.includes("example.com")) {
+      console.error(`❌ [build-sitemap] example.com found in ${sitemapPath}!`);
+      process.exit(1);
     }
   }
 

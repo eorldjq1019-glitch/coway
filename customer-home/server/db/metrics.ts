@@ -96,7 +96,8 @@ export function computeMetricsFromDocs(
   const todayStr = now.toISOString().slice(0, 10);
   for (const att of attendances) {
     const data = typeof att.data === "function" ? att.data() : att;
-    if (data.date === todayStr && data.status === "on") {
+    const st = data.workStatus || data.status;
+    if (data.date === todayStr && (st === "on_duty" || st === "on")) {
       onDutyAgents++;
     }
   }
@@ -105,7 +106,13 @@ export function computeMetricsFromDocs(
     todayNewLeads,
     inProgress,
     goldenTimeViolations,
-    onDutyAgents: Math.max(onDutyAgents, attendances.filter((a: any) => (a.status || a.data?.()?.status) === "on").length),
+    onDutyAgents: Math.max(
+      onDutyAgents,
+      attendances.filter((a: any) => {
+        const s = a.workStatus || a.status || a.data?.()?.workStatus || a.data?.()?.status;
+        return s === "on_duty" || s === "on";
+      }).length
+    ),
     completionRate,
     todayAssigned,
     totalToday,
@@ -124,7 +131,7 @@ export async function getOpsLiveMetrics(forceRefresh = false): Promise<OpsLiveMe
   try {
     const [leadsSnap, attSnap] = await Promise.all([
       firestore.collection("consultationRequests").limit(300).get(),
-      firestore.collection("attendance").limit(100).get(),
+      firestore.collection("agentAttendances").limit(100).get(),
     ]);
 
     const result = computeMetricsFromDocs(leadsSnap.docs, attSnap.docs, now);
