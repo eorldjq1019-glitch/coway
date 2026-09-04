@@ -2,7 +2,21 @@ import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
-const PORTAL_SECRET = process.env.PARTNER_PORTAL_SECRET || process.env.JWT_SECRET || "coway-partner-portal-secret-key-32b";
+function resolvePartnerPortalSecret(): string {
+  const secret = process.env.PARTNER_PORTAL_SECRET;
+  if (secret && secret.length >= 32) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("[SECURITY] PARTNER_PORTAL_SECRET (32자 이상) 환경변수가 프로덕션에 설정되어야 합니다.");
+  }
+  if (process.env.NODE_ENV !== "test") {
+    console.warn("[SECURITY WARN] PARTNER_PORTAL_SECRET 미설정: 개발 전용 임시 키를 사용합니다.");
+  }
+  return "dev-only-partner-portal-secret-key-32b";
+}
+
+const PORTAL_SECRET = resolvePartnerPortalSecret();
 
 export interface PartnerPortalTokenPayload {
   partnerId: string;

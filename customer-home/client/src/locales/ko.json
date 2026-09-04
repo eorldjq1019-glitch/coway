@@ -1146,5 +1146,6 @@
   "footer.privacy": "개인정보처리방침",
   "footer.terms": "서비스 이용약관",
   "footer.rights": "모든 권리 보유.",
-  "footer.desc": "본 사이트는 코웨이 공식 파트너의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다."
+  "footer.desc": "본 사이트는 코웨이 공식 파트너의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다.",
+  "partnerPortal.linkExpired": "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요"
 }

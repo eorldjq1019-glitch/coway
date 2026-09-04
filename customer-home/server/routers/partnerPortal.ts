@@ -63,7 +63,7 @@ export const partnerPortalRouter = router({
       if (!payload) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
         });
       }
       return getPartnerPortalSummary(payload.partnerId, payload.code, payload.branchId);
@@ -77,7 +77,7 @@ export const partnerPortalRouter = router({
       if (!payload) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
         });
       }
       return getPartnerPortalInbox(payload.code);
@@ -98,7 +98,7 @@ export const partnerPortalRouter = router({
       if (!payload) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
         });
       }
       const docId = await savePartnerDoc({
@@ -118,7 +118,7 @@ export const partnerPortalRouter = router({
       if (!payload) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "유효하지 않거나 만료된 파트너 접근 링크입니다.",
+          message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
         });
       }
       return getPartnerDocs(payload.partnerId);

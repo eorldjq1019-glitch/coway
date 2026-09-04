@@ -4,6 +4,7 @@ import { runStaticGuard } from "./harness/01-static-guard.mjs";
 import { runBusinessGuard } from "./harness/02-business-guard.mjs";
 import { runLifecycleSimulation } from "./harness/03-lifecycle-simulation.mjs";
 import { checkPublicProcedures } from "./harness/scan-public-procedures.mjs";
+import { checkSecretScan } from "./harness/secret-scan.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,7 +18,8 @@ async function main() {
   const start = Date.now();
   const tier1 = await runStaticGuard(baseDir);
   const publicProcGate = await checkPublicProcedures(baseDir);
-  tier1.gates.push(publicProcGate);
+  const secretScanGate = await checkSecretScan(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

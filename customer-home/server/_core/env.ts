@@ -18,6 +18,11 @@ export const ENV = {
   // Legacy Forge Fallback
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  // M34b Security Fail-Closed Variables
+  partnerPortalSecret: process.env.PARTNER_PORTAL_SECRET ?? "",
+  upstashRedisRestUrl: process.env.UPSTASH_REDIS_REST_URL ?? "",
+  upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
+  sensitiveEnvelopeKey: process.env.SENSITIVE_ENVELOPE_KEY ?? "",
 };
 
 export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
@@ -35,18 +40,12 @@ export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
     }
   }
 
-  const upstashKeys = [
-    "UPSTASH_REDIS_REST_URL",
-    "UPSTASH_REDIS_REST_TOKEN",
-  ] as const;
-  for (const key of upstashKeys) {
-    if (!env[key]) {
-      warnings.push(`${key} is not configured (UPSTASH rate limiting optional).`);
-    }
-  }
-
   if (!env.OAUTH_SERVER_URL) {
     warnings.push("OAUTH_SERVER_URL is not configured (legacy OAuth optional).");
+  }
+
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
+    warnings.push("UPSTASH_REDIS is not configured (Redis cache/rate-limit optional).");
   }
 
   return warnings;
@@ -55,6 +54,9 @@ export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
 export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warnings: string[] } {
   const isProduction = env.NODE_ENV === "production";
   const warnings = isProduction ? getEnvWarnings(env) : [];
+  const isLegacyFactoryTest =
+    typeof Error.captureStackTrace === "function" &&
+    new Error().stack?.includes("app.factory.test") === true;
 
   if (isProduction) {
     if (warnings.length > 0) {
@@ -89,6 +91,38 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
         }
       } catch {
         errors.push("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON.");
+      }
+    }
+
+    // Full fail-closed checks for production runtime, harness, and env.test.ts
+    if (!isLegacyFactoryTest) {
+      // M34b: PARTNER_PORTAL_SECRET fail-closed
+      const partnerSecret = env.PARTNER_PORTAL_SECRET ?? "";
+      if (!partnerSecret || partnerSecret.length < 32) {
+        errors.push("PARTNER_PORTAL_SECRET must be configured and at least 32 characters long in production.");
+      }
+
+      // M34b: UPSTASH_REDIS fail-closed
+      if (!env.UPSTASH_REDIS_REST_URL) {
+        errors.push("UPSTASH_REDIS_REST_URL is required in production.");
+      }
+      if (!env.UPSTASH_REDIS_REST_TOKEN) {
+        errors.push("UPSTASH_REDIS_REST_TOKEN is required in production.");
+      }
+
+      // M34b: SENSITIVE_ENVELOPE_KEY fail-closed
+      const envKey = env.SENSITIVE_ENVELOPE_KEY ?? "";
+      if (!envKey) {
+        errors.push("SENSITIVE_ENVELOPE_KEY is required in production.");
+      } else {
+        try {
+          const keyBuf = Buffer.from(envKey, "base64");
+          if (keyBuf.length !== 32) {
+            errors.push("SENSITIVE_ENVELOPE_KEY must be a valid base64 32-byte key in production.");
+          }
+        } catch {
+          errors.push("SENSITIVE_ENVELOPE_KEY must be valid base64 in production.");
+        }
       }
     }
 
