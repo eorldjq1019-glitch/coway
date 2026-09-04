@@ -38,7 +38,7 @@ export const consultationStatusSchema = z.enum(consultationStatuses);
 
 export const leadPrioritySchema = z.enum(["low", "normal", "high", "urgent"]);
 export const leadResultSchema = z.enum(["상담 예정", "관심 있음", "보류", "관심 없음", "전환 완료"]);
-export const contentTypeSchema = z.enum(["education", "resource", "notice", "event", "region", "product", "comparison"]);
+export const contentTypeSchema = z.enum(["education", "resource", "notice", "event", "region", "product", "comparison", "faq", "testimonial"]);
 
 export const leadUpdateSchema = z.object({
   id: z.string().min(1),
@@ -64,6 +64,14 @@ export const contentInputSchema = z.object({
   eventEndsAt: z.date().nullable().optional(),
   published: z.boolean(),
   sortOrder: z.number().int().min(0).max(9999).default(0),
+  category: z.string().trim().max(80).optional(),
+  asOf: z.string().trim().max(20).optional(),
+  consentRecordedAt: z.date().nullable().optional(),
+  role: z.string().trim().max(80).optional(),
+  name: z.string().trim().max(80).optional(),
+  quote: z.string().trim().max(2000).optional(),
+  question: z.string().trim().max(300).optional(),
+  answer: z.string().trim().max(2000).optional(),
 });
 
 export const campaignInputSchema = z.object({

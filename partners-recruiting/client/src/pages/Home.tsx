@@ -1,4 +1,3 @@
-/* Coway Partners faithful recreation — 원본의 고정 폭 캠페인 흐름, 카피, 자산과 하단 CTA를 우선한다. */
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUp, ChevronRight, MessageCircle, Search, Share2, X } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
@@ -7,18 +6,11 @@ import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
+import { TestimonialCards } from "@/components/TestimonialCards";
+import { fallbackFaqs, defaultFaqCategories, defaultFaqKeywords } from "@/data/faqFallback";
+import { share } from "@/lib/share";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
-
-const faqs = [
-  { id: "eligibility", category: "지원", question: "지원 자격이 있나요?", answer: "만 19세 이상 내국인이라면 누구나 지원할 수 있어요. 성별, 연령, 학력, 경력, 직업은 무관합니다." },
-  { id: "anyone", category: "활동", question: "정말 누구나 할 수 있나요?", answer: "상담 신청을 완료하면 담당자가 배정되어 교육안내부터 수수료 발생까지 활동하시는데 어려움이 없도록 적극 도와드릴 거예요." },
-  { id: "training", category: "교육", question: "교육은 어떻게 진행되나요?", answer: "총 20분의 업무교육과 2시간의 산업안전교육, 12분의 정보보안교육 등 온라인 교육이 진행됩니다." },
-  { id: "insurance", category: "보험", question: "산재/고용보험에 가입 되나요?", answer: "코웨이 파트너스는 코웨이와 근로계약 관계에 있는 직원이 아닙니다. 다만 관련 법령상 특수형태근로종사자로서 산재보험과 고용보험에 의무가입 됩니다.\n※ 관련 법령 및 코웨이 파트너스 운영 기준에 따름(기준: 2026-09)" },
-  { id: "faq-work-notice", category: "직장인", question: "회사에 부업 사실이 통보되나요?", answer: "아닙니다. 코웨이 파트너스는 3.3% 사업소득으로 처리되어 회사나 외부 기관에 별도 통보되지 않습니다." },
-  { id: "faq-work-insurance", category: "직장인", question: "현재 직장의 4대보험에 영향이 있나요?", answer: "직장 가입자의 4대보험 자격이나 납부 기준에 변동이 없으므로 안심하고 활동하실 수 있습니다." },
-  { id: "faq-work-freedom", category: "직장인", question: "출퇴근이나 정해진 활동 시간이 있나요?", answer: "출퇴근이나 의무 실적 없이 원하는 시간에 스마트폰으로 자유롭게 활동하실 수 있습니다." },
-];
 
 const activityScenarios = [
   {
@@ -50,25 +42,12 @@ const activityScenarios = [
   },
 ];
 
-const faqKeywords = ["지원 자격", "교육", "보험", "수수료", "직장인"];
-const faqCategories = ["전체", "지원", "활동", "교육", "보험", "직장인"];
-
 function goTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
 
-export function resolveCareerScenarios(
-  data: Array<{ pretext: string; title: string; story: string; tag: string; imageUrl: string; alt: string }> | undefined
-) {
+export function resolveCareerScenarios(data: Array<{ pretext: string; title: string; story: string; tag: string; imageUrl: string; alt: string }> | undefined) {
   if (!data || data.length === 0) return activityScenarios;
   const classes = ["card-a", "card-b", "card-c"];
-  return data.map((item, index) => ({
-    cls: classes[index % 3] ?? "card-a",
-    pre: item.pretext,
-    title: item.title,
-    story: item.story,
-    tag: item.tag,
-    image: item.imageUrl,
-    alt: item.alt,
-  }));
+  return data.map((item, index) => ({ cls: classes[index % 3] ?? "card-a", pre: item.pretext, title: item.title, story: item.story, tag: item.tag, image: item.imageUrl, alt: item.alt }));
 }
 
 export default function Home() {
@@ -82,19 +61,37 @@ export default function Home() {
   const { mutate: track } = trpc.public.track.useMutation();
   const config = trpc.public.config.useQuery();
   const careerCardsQuery = trpc.public.careerCards.useQuery();
+  const faqsQuery = trpc.public.content.useQuery({ type: "faq" });
 
   const scenarios = useMemo(() => {
     return resolveCareerScenarios(careerCardsQuery.data);
   }, [careerCardsQuery.data]);
 
+  const faqs = useMemo(() => {
+    if (faqsQuery.data && faqsQuery.data.length > 0) {
+      return faqsQuery.data.map((item) => ({
+        id: String(item.id),
+        category: item.category || "지원",
+        question: item.question || item.title,
+        answer: item.answer || item.body || item.summary || "",
+      }));
+    }
+    return fallbackFaqs;
+  }, [faqsQuery.data]);
+
+  const faqCategories = useMemo(() => {
+    const cats = new Set<string>(["전체"]);
+    for (const f of faqs) {
+      if (f.category) cats.add(f.category);
+    }
+    return Array.from(cats);
+  }, [faqs]);
+
+  const faqKeywords = defaultFaqKeywords;
+
   useEffect(() => { track({ eventType: "page_view", path: "/", visitorId, ...attribution }); }, [attribution, track, visitorId]);
   const normalizedFaqQuery = faqQuery.trim().toLowerCase();
   const filteredFaqs = faqs.filter(({ category, question, answer }) => (faqCategory === "전체" || category === faqCategory) && `${question} ${answer}`.toLowerCase().includes(normalizedFaqQuery));
-  const share = async () => {
-    const data = { title: "코웨이 파트너스", text: "코웨이 파트너스 상담신청", url: window.location.href };
-    if (navigator.share) await navigator.share(data);
-    else await navigator.clipboard?.writeText(window.location.href);
-  };
 
   return (
     <div className={`coway-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
@@ -102,7 +99,7 @@ export default function Home() {
         <div className="coway-topbar">
           <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" className="coway-logo-mark" /><small>파트너스</small></a>
           <TextSizeControl />
-          <button type="button" className="share-button" onClick={share}><Share2 size={12} />공유</button>
+          <button type="button" className="share-button" onClick={() => void share()}><Share2 size={12} />공유</button>
         </div>
         <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
       </header>
@@ -154,6 +151,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <TestimonialCards />
 
         <section className="faq-section section-pad">
           <h2 className="section-title">자주묻는 질문</h2>

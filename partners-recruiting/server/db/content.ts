@@ -1,13 +1,15 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
-export const contentTypes = ["education", "resource", "notice", "event", "region", "product", "comparison"] as const;
+export const contentTypes = ["education", "resource", "notice", "event", "region", "product", "comparison", "faq", "testimonial"] as const;
 export type ContentType = (typeof contentTypes)[number];
 
 export type ContentItem = {
   id: string; contentType: ContentType; locale: string; title: string; summary?: string | null;
   body?: string | null; tags?: string | null; region?: string | null; resourceUrl?: string | null;
   eventStartsAt?: Date | null; eventEndsAt?: Date | null; published: boolean; sortOrder: number;
+  category?: string | null; asOf?: string | null; consentRecordedAt?: Date | null; role?: string | null;
+  name?: string | null; quote?: string | null; question?: string | null; answer?: string | null;
   createdAt: Date; updatedAt: Date;
 };
 
@@ -56,28 +58,25 @@ export async function listContent(type?: ContentType, locale = "ko", publishedOn
   if (type) query = query.where("contentType", "==", type);
   if (publishedOnly) query = query.where("published", "==", true);
   const snap = await query.get();
-  return snap.docs.map((doc) => fromFirestoreDoc<ContentItem>(doc)).sort((a, b) => {
-    const orderDiff = (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
-    if (orderDiff !== 0) return orderDiff;
-    const timeA = a.createdAt instanceof Date ? a.createdAt.getTime() : 0;
-    const timeB = b.createdAt instanceof Date ? b.createdAt.getTime() : 0;
-    return timeB - timeA;
-  });
+  return snap.docs
+    .map((doc) => fromFirestoreDoc<ContentItem>(doc))
+    .filter((item) => !publishedOnly || item.contentType !== "testimonial" || Boolean(item.consentRecordedAt))
+    .sort((a, b) => ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || ((b.createdAt instanceof Date ? b.createdAt.getTime() : 0) - (a.createdAt instanceof Date ? a.createdAt.getTime() : 0)));
 }
 
 export async function upsertContent(input: {
   id?: string | number; contentType: ContentType; locale: string; title: string; summary?: string | null;
   body?: string | null; tags?: string | null; region?: string | null; resourceUrl?: string | null;
   eventStartsAt?: Date | null; eventEndsAt?: Date | null; published: boolean; sortOrder?: number;
+  category?: string | null; asOf?: string | null; consentRecordedAt?: Date | null; role?: string | null;
+  name?: string | null; quote?: string | null; question?: string | null; answer?: string | null;
 }): Promise<string | number> {
   const now = new Date();
-  if (input.id !== undefined && input.id !== null) {
-    const docId = String(input.id);
-    const { id: _id, ...rest } = input;
-    await firestore.collection("contentItems").doc(docId).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
-    return input.id;
+  const { id, ...rest } = input;
+  if (id !== undefined && id !== null) {
+    await firestore.collection("contentItems").doc(String(id)).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
+    return id;
   }
-  const { id: _id, ...rest } = input;
   const docRef = await firestore.collection("contentItems").add(
     toFirestoreDoc({ ...rest, sortOrder: input.sortOrder ?? 0, published: input.published ?? false, createdAt: now, updatedAt: now })
   );
