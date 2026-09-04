@@ -13,6 +13,7 @@ import {
 } from "../db/intakePackets.js";
 import { storeSensitiveEnvelope, revealSensitiveEnvelope } from "../db/sensitiveEnvelopes.js";
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
+import { createAuditLog } from "../db.js";
 
 const contractorTypeSchema = z.enum([
   "individual",
@@ -108,11 +109,18 @@ export const intakeRouter = router({
       const actorId = ctx.user?.openId ?? "agent";
       const actorRole = ctx.user?.role ?? "agent";
       const actorName = ctx.user?.name ?? "상담원";
-      return submitIntakeToHq(input.consultationId, {
-        id: actorId,
-        role: actorRole,
-        name: actorName,
+      const res = await submitIntakeToHq(input.consultationId, {
+        id: actorId, role: actorRole, name: actorName,
       });
+      await createAuditLog({
+        action: "intake.submit_to_hq",
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { submitted: true },
+      });
+      return res;
     }),
 
   updateHqStage: firebaseAgentProcedure
@@ -128,6 +136,14 @@ export const intakeRouter = router({
       await updateLeadHqStage(input.consultationId, input.stage, {
         id: actorId,
         name: actorName,
+      });
+      await createAuditLog({
+        action: "intake.update_hq_stage",
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { stage: input.stage },
       });
       return { success: true, stage: input.stage };
     }),

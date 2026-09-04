@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
+import { createAuditLog } from "../db.js";
 import {
   closeMonth,
   confirmSettlement,
@@ -28,16 +29,33 @@ export const partnerSettlementRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      return closeMonth(input.yearMonth, ctx.user.openId, {
+      const res = await closeMonth(input.yearMonth, ctx.user.openId, {
         grossAmount: input.grossAmount,
         totalContracts: input.totalContracts,
       });
+      await createAuditLog({
+        action: "settlement.close",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement",
+        entityId: input.yearMonth,
+        afterJson: { yearMonth: input.yearMonth, grossAmount: input.grossAmount, totalContracts: input.totalContracts },
+      });
+      return res;
     }),
 
   confirm: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await confirmSettlement(input.yearMonth, ctx.user.openId);
+      await createAuditLog({
+        action: "settlement.confirm",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement",
+        entityId: input.yearMonth,
+        afterJson: { yearMonth: input.yearMonth, status: "confirmed" },
+      });
       return { success: true };
     }),
 
@@ -45,6 +63,14 @@ export const partnerSettlementRouter = router({
     .input(z.object({ yearMonth: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await markPaid(input.yearMonth, ctx.user.openId);
+      await createAuditLog({
+        action: "settlement.mark_paid",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement",
+        entityId: input.yearMonth,
+        afterJson: { yearMonth: input.yearMonth, status: "paid" },
+      });
       return { success: true };
     }),
 
@@ -61,6 +87,14 @@ export const partnerSettlementRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       await resolveAttributionDispute(input.disputeId, input.resolvedCode, ctx.user.openId);
+      await createAuditLog({
+        action: "settlement.resolve_dispute",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "attribution_dispute",
+        entityId: input.disputeId,
+        afterJson: { disputeId: input.disputeId, resolvedCode: input.resolvedCode },
+      });
       return { success: true };
     }),
 
@@ -78,8 +112,16 @@ export const partnerSettlementRouter = router({
         })
       )
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       await updateCommissionTiers(input);
+      await createAuditLog({
+        action: "settlement.update_tiers",
+        actorId: ctx.user?.openId ?? "admin",
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "commission_tiers",
+        entityId: "tiers",
+        afterJson: { tiers: input },
+      });
       return { success: true };
     }),
 });

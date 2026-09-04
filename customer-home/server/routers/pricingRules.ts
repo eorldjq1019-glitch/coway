@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, publicProcedure, presidentProcedure, managerProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
+import { createAuditLog } from "../db.js";
 import {
   DEFAULT_PRICING_RULES,
   GlobalPricingRules,
@@ -29,6 +30,14 @@ export const pricingRulesRouter = router({
     .input(z.object({ rules: z.any(), note: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const newVersion = await savePricingRulesHistory(input.rules, ctx.user.openId, input.note);
+      await createAuditLog({
+        action: "pricing_rules.save",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "pricing_rules",
+        entityId: String(newVersion),
+        afterJson: { version: newVersion, note: input.note },
+      });
       return { success: true, version: newVersion };
     }),
 
@@ -38,26 +47,32 @@ export const pricingRulesRouter = router({
       return snap.docs.map((d) => ({ ...d.data(), code: d.id } as SpecialCode));
     }),
 
-    create: presidentProcedure
-      .input(SpecialCodeSchema)
-      .mutation(async ({ input }) => {
-        await firestore.collection("special_codes").doc(input.code).set(input);
-        return { success: true };
-      }),
+    create: presidentProcedure.input(SpecialCodeSchema).mutation(async ({ ctx, input }) => {
+      await firestore.collection("special_codes").doc(input.code).set(input);
+      await createAuditLog({
+        action: "special_code.create", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "special_code", entityId: input.code, afterJson: { code: input.code, active: input.active },
+      });
+      return { success: true };
+    }),
 
-    update: presidentProcedure
-      .input(SpecialCodeSchema)
-      .mutation(async ({ input }) => {
-        await firestore.collection("special_codes").doc(input.code).set(input, { merge: true });
-        return { success: true };
-      }),
+    update: presidentProcedure.input(SpecialCodeSchema).mutation(async ({ ctx, input }) => {
+      await firestore.collection("special_codes").doc(input.code).set(input, { merge: true });
+      await createAuditLog({
+        action: "special_code.update", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "special_code", entityId: input.code, afterJson: { code: input.code, active: input.active },
+      });
+      return { success: true };
+    }),
 
-    delete: presidentProcedure
-      .input(z.object({ code: z.string() }))
-      .mutation(async ({ input }) => {
-        await firestore.collection("special_codes").doc(input.code).delete();
-        return { success: true };
-      }),
+    delete: presidentProcedure.input(z.object({ code: z.string() })).mutation(async ({ ctx, input }) => {
+      await firestore.collection("special_codes").doc(input.code).delete();
+      await createAuditLog({
+        action: "special_code.delete", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "special_code", entityId: input.code, afterJson: { deleted: true },
+      });
+      return { success: true };
+    }),
   }),
 
   validateSpecialCode: publicProcedure
@@ -120,11 +135,29 @@ export const pricingRulesRouter = router({
   importPriceTables: presidentProcedure
     .input(z.object({ csv: z.string(), dryRun: z.boolean().default(true) }))
     .mutation(async ({ ctx, input }) => {
-      return importPriceTablesCsv(input.csv, input.dryRun, ctx.user.openId);
+      const res = await importPriceTablesCsv(input.csv, input.dryRun, ctx.user.openId);
+      await createAuditLog({
+        action: "pricing_rules.import_csv",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "price_tables",
+        entityId: "bulk_import",
+        afterJson: { dryRun: input.dryRun, count: res?.totalRows ?? 0 },
+      });
+      return res;
     }),
 
-  applyScheduled: presidentProcedure.mutation(async () => {
-    return applyScheduledPricing();
+  applyScheduled: presidentProcedure.mutation(async ({ ctx }) => {
+    const res = await applyScheduledPricing();
+    await createAuditLog({
+      action: "pricing_rules.apply_scheduled",
+      actorId: ctx.user?.openId ?? "admin",
+      actorEmail: ctx.user?.email ?? null,
+      entityType: "pricing_schedule",
+      entityId: "scheduled_apply",
+      afterJson: { applied: true },
+    });
+    return res;
   }),
 
   history: router({

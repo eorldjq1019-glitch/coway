@@ -124,6 +124,11 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
           errors.push("SENSITIVE_ENVELOPE_KEY must be valid base64 in production.");
         }
       }
+
+      // M34d: MFA_ENFORCE cannot be "false" in production
+      if (env.MFA_ENFORCE === "false") {
+        errors.push("MFA_ENFORCE cannot be 'false' in production.");
+      }
     }
 
     if (errors.length > 0) {
