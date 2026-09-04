@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { pickProductImage } from "@/lib/randomProductImage";
 import { imageUrl } from "@/lib/productImageUrl";
+import { toDisplayName } from "../../../../../shared/productImageSlug";
 import "./HousingSelectionScreen.css";
 
 export type HousingTypeId = "studio" | "tworoom" | "apt84";
@@ -67,6 +68,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
           const isSelected = item.id === selectedId;
           const displayCount = activeCount > 0 ? activeCount : (item.id === "studio" ? 5 : item.id === "tworoom" ? 6 : 12);
           const repImg = pickProductImage(item.repCategory, { size: "thumb" });
+          const displayName = repImg ? ((repImg as any).displayName || toDisplayName(repImg.productName)) : "";
           return (
             <button
               key={item.id}
@@ -83,6 +85,17 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
                   <span className="chip-sqm">📖 {t(`showroom.housing.${item.id}.sqmBadge`)}</span>
                   <span className="chip-type-tag">{item.id === "studio" ? t("showroom.housing.chipStudio") : item.id === "tworoom" ? t("showroom.housing.chipTworoom") : t("showroom.housing.chipApt")}</span>
                 </div>
+                {repImg && (
+                  <div className="housing-rep-thumb-badge">
+                    <img
+                      src={imageUrl(repImg.thumb)}
+                      alt={`${displayName} ${repImg.colorName}`}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="housing-plan-card-content">
@@ -91,17 +104,9 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
                     {t(`showroom.housing.${item.id}.badge`)}
                   </span>
                   {repImg && (
-                    <div className="flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded-full border border-border/40 text-[11px] text-muted-foreground">
-                      <img
-                        src={imageUrl(repImg.thumb)}
-                        alt={`${repImg.productName} ${repImg.colorName}`}
-                        width={20}
-                        height={20}
-                        loading="lazy"
-                        style={{ aspectRatio: "1/1", objectFit: "contain" }}
-                      />
-                      <span className="truncate max-w-[80px] text-[11px]">{repImg.productName}</span>
-                    </div>
+                    <span className="truncate max-w-[130px] text-[11px] text-muted-foreground">
+                      {displayName}
+                    </span>
                   )}
                 </div>
                 <h3>{t(`showroom.housing.${item.id}.title`)}</h3>

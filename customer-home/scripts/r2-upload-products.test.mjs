@@ -7,6 +7,7 @@ import {
   toColorSlug,
   buildR2Key,
   getCategorySlug,
+  toDisplayName,
 } from "../shared/productImageSlug.ts";
 import { productImageManifestSchema } from "../shared/productImageManifest.schema.ts";
 
@@ -171,4 +172,26 @@ describe("r2-upload-products parser & slug tests", () => {
       assert.ok(!parsed.success);
     });
   });
+
+  describe("toDisplayName 4케이스", () => {
+    it("케이스 1: 모델코드 접두 및 언더스코어·연속 공백 정리 (AIS_아이스_ 3.0)", () => {
+      assert.equal(toDisplayName("AIS_아이스_ 3.0"), "아이스 3.0");
+    });
+
+    it("케이스 2: 언더스코어 앞뒤 공백 및 자연기화식 정리 (노블 가습기 _자연기화식)", () => {
+      assert.equal(toDisplayName("노블 가습기 _자연기화식"), "노블 가습기 자연기화식");
+    });
+
+    it("케이스 3: 언더스코어로 구분된 모델 서브타입 (스킨플러스 연수기_일반형)", () => {
+      assert.equal(toDisplayName("스킨플러스 연수기_일반형"), "스킨플러스 연수기 일반형");
+    });
+
+    it("케이스 4: 복수 언더스코어가 포함된 브랜드 모델명 (BEREX 마이 프레임 기본형 _플랫_볼륨)", () => {
+      assert.equal(
+        toDisplayName("BEREX 마이 프레임 기본형 _플랫_볼륨"),
+        "BEREX 마이 프레임 기본형 플랫 볼륨"
+      );
+    });
+  });
 });
+

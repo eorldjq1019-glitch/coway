@@ -17,7 +17,7 @@
 
 .admin-catalog-hero h1 {
   margin: 6px 0;
-  font: 600 26px 'ChosunGu',Georgia,serif;
+  font: 600 26px 'ChosunGu',var(--font-serif);
 }
 
 .admin-catalog-hero p {

@@ -17,6 +17,7 @@ import {
   buildR2Key,
   getCategorySlug,
   sanitizeModelCode,
+  toDisplayName,
 } from "../shared/productImageSlug.ts";
 import { productImageManifestSchema } from "../shared/productImageManifest.schema.ts";
 
@@ -31,6 +32,13 @@ dotenv.config({ path: path.join(projectRoot, ".env.local"), override: true });
 // 2. CLI 인자 파싱
 const args = process.argv.slice(2);
 const isApply = args.includes("--apply");
+const isManifestOnly = args.includes("--manifest-only");
+let quality = 80;
+const qIdx = args.indexOf("--quality");
+if (qIdx >= 0 && args[qIdx + 1]) {
+  const parsedQ = parseInt(args[qIdx + 1], 10);
+  if (!isNaN(parsedQ) && parsedQ >= 1 && parsedQ <= 100) quality = parsedQ;
+}
 let srcDir = "C:/Users/cs376/OneDrive/바탕 화면/01_코빌_사업관리/사업/코빌 사업자/코딩 웹앱/코웨이 특판앱/제품/제품 총정리";
 
 for (let i = 0; i < args.length; i++) {
@@ -40,7 +48,7 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-console.log(`[r2-upload-products] Mode: ${isApply ? "--apply (실제 R2 업로드)" : "dry-run (검사 및 매니페스트 준비)"}`);
+console.log(`[r2-upload-products] Mode: ${isManifestOnly ? "--manifest-only (매니페스트만 생성)" : isApply ? "--apply (실제 R2 업로드)" : "dry-run (검사 및 매니페스트 준비)"} (quality=${quality})`);
 console.log(`[r2-upload-products] Source: ${srcDir}`);
 
 if (!fs.existsSync(srcDir)) {
@@ -58,7 +66,7 @@ const {
 } = process.env;
 
 let s3Client = null;
-if (isApply) {
+if (isApply && !isManifestOnly) {
   const missing = [];
   if (!R2_ACCOUNT_ID) missing.push("R2_ACCOUNT_ID");
   if (!R2_ACCESS_KEY_ID) missing.push("R2_ACCESS_KEY_ID");
@@ -218,11 +226,14 @@ async function processItem(item) {
   if (!prodObj) {
     prodObj = {
       name: item.product,
+      displayName: toDisplayName(item.product),
       subtype: item.subtype,
       modelCodes: [],
       images: [],
     };
     catObj.products.push(prodObj);
+  } else if (!prodObj.displayName) {
+    prodObj.displayName = toDisplayName(item.product);
   }
 
   if (!prodObj.modelCodes.includes(item.modelCode)) {
@@ -239,16 +250,16 @@ async function processItem(item) {
     sha1: rawSha1,
   });
 
-  if (isApply && s3Client) {
+  if (isApply && !isManifestOnly && s3Client) {
     // 2종 webp 생성
     const [fullWebp, thumbWebp] = await Promise.all([
       sharp(fileBuf)
         .resize({ width: 750, height: 750, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 80 })
+        .webp({ quality })
         .toBuffer(),
       sharp(fileBuf)
         .resize({ width: 320, height: 320, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 75 })
+        .webp({ quality: Math.min(quality, 75) })
         .toBuffer(),
     ]);
 

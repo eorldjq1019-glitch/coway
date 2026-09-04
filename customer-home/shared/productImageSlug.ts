@@ -56,13 +56,8 @@ function pureSha1(str: string): string {
   const w = new Array(80);
 
   for (let i = 0; i < utf8.length; i += 64) {
-    for (let j = 0; j < 16; j++) {
-      w[j] = (utf8[i + j * 4] << 24) | (utf8[i + j * 4 + 1] << 16) | (utf8[i + j * 4 + 2] << 8) | (utf8[i + j * 4 + 3]);
-    }
-    for (let j = 16; j < 80; j++) {
-      const v = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16];
-      w[j] = (v << 1) | (v >>> 31);
-    }
+    for (let j = 0; j < 16; j++) w[j] = (utf8[i + j * 4] << 24) | (utf8[i + j * 4 + 1] << 16) | (utf8[i + j * 4 + 2] << 8) | (utf8[i + j * 4 + 3]);
+    for (let j = 16; j < 80; j++) { const v = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]; w[j] = (v << 1) | (v >>> 31); }
     let a = h0, b = h1, c = h2, d = h3, e = h4;
     for (let j = 0; j < 80; j++) {
       let f = 0, k = 0;
@@ -76,6 +71,14 @@ function pureSha1(str: string): string {
     h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
   }
   return [h0, h1, h2, h3, h4].map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+export function toDisplayName(name: string): string {
+  if (!name) return "";
+  let clean = name.normalize("NFC").trim();
+  clean = clean.replace(/^[A-Z0-9]+_/, "");
+  clean = clean.replace(/_/g, " ");
+  return clean.replace(/\s+/g, " ").trim();
 }
 
 export function getCategorySlug(categoryName: string): string {

@@ -8,6 +8,8 @@ export const contentTypes = [
   "region",
   "product",
   "comparison",
+  "faq",
+  "testimonial",
 ] as const;
 
 export type ContentType = (typeof contentTypes)[number];
@@ -26,6 +28,14 @@ export type ContentItem = {
   eventEndsAt?: Date | null;
   published: boolean;
   sortOrder: number;
+  category?: string | null;
+  question?: string | null;
+  answer?: string | null;
+  name?: string | null;
+  role?: string | null;
+  quote?: string | null;
+  asOf?: string | null;
+  consentRecordedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -52,6 +62,8 @@ export const contentTypeSchema = z.enum([
   "region",
   "product",
   "comparison",
+  "faq",
+  "testimonial",
 ]);
 
 export const contentInputSchema = z.object({
@@ -68,7 +80,20 @@ export const contentInputSchema = z.object({
   eventEndsAt: z.date().nullable().optional(),
   published: z.boolean().default(true),
   sortOrder: z.number().int().min(0).max(9999).default(0),
+  category: z.string().trim().max(100).optional(),
+  question: z.string().trim().max(1000).optional(),
+  answer: z.string().trim().max(10000).optional(),
+  name: z.string().trim().max(100).optional(),
+  role: z.string().trim().max(100).optional(),
+  quote: z.string().trim().max(2000).optional(),
+  asOf: z.string().trim().max(50).optional(),
+  consentRecordedAt: z.coerce.date().nullable().optional(),
 });
+
+export async function deleteContent(id: string | number): Promise<void> {
+  const { firestore } = await import("../_core/firestore.js");
+  await firestore.collection("contentItems").doc(String(id)).delete();
+}
 
 export const campaignInputSchema = z.object({
   id: z.string().optional(),

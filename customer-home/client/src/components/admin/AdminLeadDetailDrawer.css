@@ -1,4 +1,4 @@
-﻿.admin-drawer-overlay {
+.admin-drawer-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
@@ -35,7 +35,7 @@
 
 .admin-drawer-header h3 {
   margin: 4px 0 0;
-  font: 600 20px 'ChosunGu', Georgia, serif;
+  font: 600 20px 'ChosunGu', var(--font-serif);
   color: #3e2f24;
 }
 

@@ -1,6 +1,27 @@
-import { describe, expect, it } from "vitest";
-import { buildHeroSlides, resolveHeroSlides } from "./HomeHeroSwiper";
+// @vitest-environment jsdom
+import React from "react";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildHeroSlides, HomeHeroSwiper, resolveHeroSlides } from "./HomeHeroSwiper";
 import { resolveCareerScenarios } from "../pages/Home";
+
+vi.mock("embla-carousel-react", () => ({
+  default: () => [vi.fn(), { selectedScrollSnap: () => 0, on: vi.fn(), off: vi.fn() }],
+}));
+
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    public: {
+      heroSlides: {
+        useQuery: () => ({ data: undefined, isLoading: false }),
+      },
+    },
+  },
+}));
+
+afterEach(() => {
+  cleanup();
+});
 
 describe("Frontend content fallback resolution logic", () => {
   describe("resolveHeroSlides", () => {
@@ -87,6 +108,39 @@ describe("Frontend content fallback resolution logic", () => {
         image: "https://example.com/card.jpg",
         alt: "Custom Card Alt",
       });
+    });
+  });
+
+  describe("수치 없음 → stat 미렌더", () => {
+    it("수치 설정이 없으면 slide1의 statLine이 빈 문자열이며 .hero-slide-stat이 렌더되지 않는다", () => {
+      const slides = buildHeroSlides({});
+      expect(slides[0].statLine).toBe("");
+
+      const { container } = render(<HomeHeroSwiper config={{}} />);
+      const firstSlide = container.querySelector(".hero-swiper-slide");
+      expect(firstSlide).not.toBeNull();
+      expect(firstSlide?.querySelector(".hero-slide-stat")).toBeNull();
+    });
+
+    it("수치 설정이 제공되면 .hero-slide-stat이 정상 렌더된다", () => {
+      const slidesWithConfig = buildHeroSlides({
+        heroTopEarning: "8,500,000",
+        heroAvgEarning: "1,200,000",
+      });
+      expect(slidesWithConfig[0].statLine).toContain("8,500,000");
+
+      const { container } = render(
+        <HomeHeroSwiper
+          config={{
+            heroTopEarning: "8,500,000",
+            heroAvgEarning: "1,200,000",
+          }}
+        />
+      );
+      const firstSlide = container.querySelector(".hero-swiper-slide");
+      const statElem = firstSlide?.querySelector(".hero-slide-stat");
+      expect(statElem).not.toBeNull();
+      expect(statElem?.textContent).toContain("8,500,000");
     });
   });
 });

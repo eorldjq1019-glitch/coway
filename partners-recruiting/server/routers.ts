@@ -39,9 +39,9 @@ export const appRouter = router({
       ]);
       return {
         kakaoChannelUrl,
-        heroTopEarning: heroTopEarning || "000,000",
-        heroAvgEarning: heroAvgEarning || "00,000",
-        heroOfficeWorkerAvg: heroOfficeWorkerAvg || "00만원",
+        heroTopEarning: heroTopEarning || null,
+        heroAvgEarning: heroAvgEarning || null,
+        heroOfficeWorkerAvg: heroOfficeWorkerAvg || null,
         recruitingClaims,
         businessInfo,
         commission,

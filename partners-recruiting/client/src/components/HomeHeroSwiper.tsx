@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { buildHeroStatLines, HeroEarningsConfig } from "@/constants/earnings";
 import { trpc } from "@/lib/trpc";
@@ -117,7 +117,7 @@ export function HomeHeroSwiper({ config }: HomeHeroSwiperProps = {}) {
                   <div className="hero-slide-overlay">
                     <span className="hero-slide-eyebrow">{slide.eyebrow}</span>
                     <h2 className="hero-slide-title">{slide.headline}</h2>
-                    <p className="hero-slide-stat">{slide.statLine}</p>
+                    {Boolean(slide.statLine) && <p className="hero-slide-stat">{slide.statLine}</p>}
                   </div>
                 </div>
               </div>

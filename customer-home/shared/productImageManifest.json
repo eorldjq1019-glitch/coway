@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-09-04T05:12:59.236Z",
+  "generatedAt": "2026-09-04T08:00:09.804Z",
   "baseUrl": "https://pub-fa95750d40da48a88dbc112bd28afeed.r2.dev",
   "categories": {
     "humidifier": {
       "products": [
         {
           "name": "노블 가습기 _자연기화식",
+          "displayName": "노블 가습기 자연기화식",
           "subtype": null,
           "modelCodes": [
             "AM-1421G"
@@ -42,6 +43,7 @@
         },
         {
           "name": "듀얼클린 가습공기청정기",
+          "displayName": "듀얼클린 가습공기청정기",
           "subtype": null,
           "modelCodes": [
             "APMS-1020A"
@@ -60,6 +62,7 @@
         },
         {
           "name": "듀얼클린 가습공기청정기2",
+          "displayName": "듀얼클린 가습공기청정기2",
           "subtype": null,
           "modelCodes": [
             "APM-1226H"
@@ -82,6 +85,7 @@
       "products": [
         {
           "name": "공기청정기S (45㎡)",
+          "displayName": "공기청정기S (45㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1522C"
@@ -100,6 +104,7 @@
         },
         {
           "name": "노블 공기청정기 (100㎡)",
+          "displayName": "노블 공기청정기 (100㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-3021D"
@@ -136,6 +141,7 @@
         },
         {
           "name": "노블 공기청정기2 (100㎡)",
+          "displayName": "노블 공기청정기2 (100㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-3024H"
@@ -190,6 +196,7 @@
         },
         {
           "name": "노블 공기청정기2 (133㎡)",
+          "displayName": "노블 공기청정기2 (133㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-4025D"
@@ -244,6 +251,7 @@
         },
         {
           "name": "노블 공기청정기2 (53㎡)",
+          "displayName": "노블 공기청정기2 (53㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1623M"
@@ -298,6 +306,7 @@
         },
         {
           "name": "노블 공기청정기2 (67㎡)",
+          "displayName": "노블 공기청정기2 (67㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-2023K"
@@ -352,6 +361,7 @@
         },
         {
           "name": "멀티액션 공기청정기2",
+          "displayName": "멀티액션 공기청정기2",
           "subtype": null,
           "modelCodes": [
             "AP-1523D"
@@ -370,6 +380,7 @@
         },
         {
           "name": "벽걸이 공기청정기 _AP-3519A",
+          "displayName": "벽걸이 공기청정기 AP-3519A",
           "subtype": null,
           "modelCodes": [
             "AP-3519A"
@@ -388,6 +399,7 @@
         },
         {
           "name": "벽걸이 공기청정기2",
+          "displayName": "벽걸이 공기청정기2",
           "subtype": null,
           "modelCodes": [
             "AP-1225F"
@@ -406,6 +418,7 @@
         },
         {
           "name": "스퀘어핏 공기청정기 (38㎡)",
+          "displayName": "스퀘어핏 공기청정기 (38㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1125G"
@@ -451,6 +464,7 @@
         },
         {
           "name": "스퀘어핏 공기청정기 (50㎡)",
+          "displayName": "스퀘어핏 공기청정기 (50㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1526A"
@@ -496,6 +510,7 @@
         },
         {
           "name": "스퀘어핏 공기청정기 (66㎡)",
+          "displayName": "스퀘어핏 공기청정기 (66㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-2026B"
@@ -541,6 +556,7 @@
         },
         {
           "name": "스퀘어핏 공기청정기 (82㎡)",
+          "displayName": "스퀘어핏 공기청정기 (82㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-2425H"
@@ -586,6 +602,7 @@
         },
         {
           "name": "싱글파워 공기청정기",
+          "displayName": "싱글파워 공기청정기",
           "subtype": null,
           "modelCodes": [
             "AP-1023F"
@@ -604,6 +621,7 @@
         },
         {
           "name": "아이콘 공기청정기",
+          "displayName": "아이콘 공기청정기",
           "subtype": null,
           "modelCodes": [
             "AP-1019D"
@@ -622,6 +640,7 @@
         },
         {
           "name": "에어카트리지 공기청정기 (33㎡)",
+          "displayName": "에어카트리지 공기청정기 (33㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1019C",
@@ -687,6 +706,7 @@
         },
         {
           "name": "에어카트리지 공기청정기 (60㎡)",
+          "displayName": "에어카트리지 공기청정기 (60㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1821F"
@@ -732,6 +752,7 @@
         },
         {
           "name": "콰트로파워 공기청정기",
+          "displayName": "콰트로파워 공기청정기",
           "subtype": null,
           "modelCodes": [
             "AP-3018B"
@@ -750,6 +771,7 @@
         },
         {
           "name": "파워업 공기청정기",
+          "displayName": "파워업 공기청정기",
           "subtype": null,
           "modelCodes": [
             "AP-3522F"
@@ -768,6 +790,7 @@
         },
         {
           "name": "파워업 공기청정기 2",
+          "displayName": "파워업 공기청정기 2",
           "subtype": null,
           "modelCodes": [
             "AP-3525I"
@@ -804,6 +827,7 @@
         },
         {
           "name": "플로우360 공기청정기 (63㎡)",
+          "displayName": "플로우360 공기청정기 (63㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-1924A"
@@ -831,6 +855,7 @@
         },
         {
           "name": "플로우360 공기청정기 (76㎡)",
+          "displayName": "플로우360 공기청정기 (76㎡)",
           "subtype": null,
           "modelCodes": [
             "AP-2524B"
@@ -858,6 +883,7 @@
         },
         {
           "name": "히티브 온풍공기청정기",
+          "displayName": "히티브 온풍공기청정기",
           "subtype": null,
           "modelCodes": [
             "APH-0525F"
@@ -907,6 +933,7 @@
       "products": [
         {
           "name": "BEREX 더블 사이드 매트리스",
+          "displayName": "BEREX 더블 사이드 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMK-SE01",
@@ -945,6 +972,7 @@
         },
         {
           "name": "BEREX 루네어 매트리스",
+          "displayName": "BEREX 루네어 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMK-SE03H",
@@ -993,6 +1021,7 @@
         },
         {
           "name": "BEREX 모디 매트리스",
+          "displayName": "BEREX 모디 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMK-SE02H",
@@ -1041,6 +1070,7 @@
         },
         {
           "name": "BEREX 스마트 매트리스 S6+",
+          "displayName": "BEREX 스마트 매트리스 S6+",
           "subtype": null,
           "modelCodes": [
             "CMK-AS04",
@@ -1125,6 +1155,7 @@
         },
         {
           "name": "BEREX 스마트 매트리스 S8+",
+          "displayName": "BEREX 스마트 매트리스 S8+",
           "subtype": null,
           "modelCodes": [
             "CMK-AS05",
@@ -1209,6 +1240,7 @@
         },
         {
           "name": "BEREX 시그니처 매트리스",
+          "displayName": "BEREX 시그니처 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMGK-SP01S",
@@ -1267,6 +1299,7 @@
         },
         {
           "name": "BEREX 시그니처 파이어쉴드 매트리스",
+          "displayName": "BEREX 시그니처 파이어쉴드 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMGK-SP02S",
@@ -1325,6 +1358,7 @@
         },
         {
           "name": "BEREX 엘리트 매트리스",
+          "displayName": "BEREX 엘리트 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMQ-ST01EH",
@@ -1363,6 +1397,7 @@
         },
         {
           "name": "BEREX 프라임 플러스 2 매트리스",
+          "displayName": "BEREX 프라임 플러스 2 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMQ-S05",
@@ -1395,6 +1430,7 @@
       "products": [
         {
           "name": "더매너 비데 플러스",
+          "displayName": "더매너 비데 플러스",
           "subtype": null,
           "modelCodes": [
             "BAS51-A"
@@ -1440,6 +1476,7 @@
         },
         {
           "name": "더블케어 비데",
+          "displayName": "더블케어 비데",
           "subtype": null,
           "modelCodes": [
             "BAS37-C"
@@ -1458,6 +1495,7 @@
         },
         {
           "name": "더블케어 비데 플러스",
+          "displayName": "더블케어 비데 플러스",
           "subtype": null,
           "modelCodes": [
             "BAS38-C"
@@ -1476,6 +1514,7 @@
         },
         {
           "name": "스타일 비데",
+          "displayName": "스타일 비데",
           "subtype": null,
           "modelCodes": [
             "BAS40-B"
@@ -1494,6 +1533,7 @@
         },
         {
           "name": "스타일 비데 플러스",
+          "displayName": "스타일 비데 플러스",
           "subtype": null,
           "modelCodes": [
             "BAS41-B"
@@ -1530,6 +1570,7 @@
         },
         {
           "name": "슬리믹 비데",
+          "displayName": "슬리믹 비데",
           "subtype": null,
           "modelCodes": [
             "BAS49-A"
@@ -1575,6 +1616,7 @@
         },
         {
           "name": "저수압용 비데",
+          "displayName": "저수압용 비데",
           "subtype": null,
           "modelCodes": [
             "BAS39-A"
@@ -1593,6 +1635,7 @@
         },
         {
           "name": "컴팩트 비데1",
+          "displayName": "컴팩트 비데1",
           "subtype": null,
           "modelCodes": [
             "BAS25-B"
@@ -1611,6 +1654,7 @@
         },
         {
           "name": "컴팩트 비데2",
+          "displayName": "컴팩트 비데2",
           "subtype": null,
           "modelCodes": [
             "BAS47-AE"
@@ -1629,6 +1673,7 @@
         },
         {
           "name": "프라임 비데 (BA36-B)",
+          "displayName": "프라임 비데 (BA36-B)",
           "subtype": null,
           "modelCodes": [
             "BA36-B"
@@ -1647,6 +1692,7 @@
         },
         {
           "name": "프라임 비데 (BA52-A)",
+          "displayName": "프라임 비데 (BA52-A)",
           "subtype": null,
           "modelCodes": [
             "BA52-A"
@@ -1665,6 +1711,7 @@
         },
         {
           "name": "프라임 비데_건조기능 미포함",
+          "displayName": "프라임 비데 건조기능 미포함",
           "subtype": null,
           "modelCodes": [
             "BA20-D"
@@ -1687,6 +1734,7 @@
       "products": [
         {
           "name": "BEREX 리클라이닝 마사지셋",
+          "displayName": "BEREX 리클라이닝 마사지셋",
           "subtype": null,
           "modelCodes": [
             "MB-M05M"
@@ -1732,6 +1780,7 @@
         },
         {
           "name": "BEREX 리클라이닝 코어셋",
+          "displayName": "BEREX 리클라이닝 코어셋",
           "subtype": null,
           "modelCodes": [
             "MB-R05M"
@@ -1777,6 +1826,7 @@
         },
         {
           "name": "BEREX 마사지셋",
+          "displayName": "BEREX 마사지셋",
           "subtype": null,
           "modelCodes": [
             "MB-M03M"
@@ -1822,6 +1872,7 @@
         },
         {
           "name": "BEREX 코어셋",
+          "displayName": "BEREX 코어셋",
           "subtype": null,
           "modelCodes": [
             "MB-R03M"
@@ -1871,6 +1922,7 @@
       "products": [
         {
           "name": "BEREX 안마의자 마인",
+          "displayName": "BEREX 안마의자 마인",
           "subtype": null,
           "modelCodes": [
             "MC-B03"
@@ -1916,6 +1968,7 @@
         },
         {
           "name": "BEREX 안마의자 마인 플러스",
+          "displayName": "BEREX 안마의자 마인 플러스",
           "subtype": null,
           "modelCodes": [
             "MC-B02"
@@ -1961,6 +2014,7 @@
         },
         {
           "name": "BEREX 안마의자 시그니처",
+          "displayName": "BEREX 안마의자 시그니처",
           "subtype": null,
           "modelCodes": [
             "MC-SC01_Beige",
@@ -1999,6 +2053,7 @@
         },
         {
           "name": "BEREX 안마의자 페블체어",
+          "displayName": "BEREX 안마의자 페블체어",
           "subtype": null,
           "modelCodes": [
             "MC-C01_GR_MC-C01",
@@ -2045,6 +2100,7 @@
         },
         {
           "name": "BEREX 안마의자 페블체어2",
+          "displayName": "BEREX 안마의자 페블체어2",
           "subtype": null,
           "modelCodes": [
             "MC-C02AT_WT",
@@ -2109,6 +2165,7 @@
         },
         {
           "name": "BEREX 트리플체어",
+          "displayName": "BEREX 트리플체어",
           "subtype": null,
           "modelCodes": [
             "MC-R01M",
@@ -2177,6 +2234,7 @@
       "products": [
         {
           "name": "벽걸이에어컨",
+          "displayName": "벽걸이에어컨",
           "subtype": null,
           "modelCodes": [
             "ACAH-065AA"
@@ -2199,6 +2257,7 @@
       "products": [
         {
           "name": "스킨플러스 연수기_수전일체형",
+          "displayName": "스킨플러스 연수기 수전일체형",
           "subtype": null,
           "modelCodes": [
             "BB17-A"
@@ -2226,6 +2285,7 @@
         },
         {
           "name": "스킨플러스 연수기_일반형",
+          "displayName": "스킨플러스 연수기 일반형",
           "subtype": null,
           "modelCodes": [
             "BB16-A"
@@ -2253,6 +2313,7 @@
         },
         {
           "name": "연수기_BB15-A",
+          "displayName": "연수기 BB15-A",
           "subtype": null,
           "modelCodes": [
             "BB15-A"
@@ -2275,6 +2336,7 @@
       "products": [
         {
           "name": "제로 음식물 처리기 분쇄형 2L",
+          "displayName": "제로 음식물 처리기 분쇄형 2L",
           "subtype": null,
           "modelCodes": [
             "WMG-2005"
@@ -2311,6 +2373,7 @@
         },
         {
           "name": "제로 음식물 처리기 분쇄형 3L",
+          "displayName": "제로 음식물 처리기 분쇄형 3L",
           "subtype": null,
           "modelCodes": [
             "WMG-3004"
@@ -2351,6 +2414,7 @@
       "products": [
         {
           "name": "사계절 의류청정기 더블케어_FAD-01S",
+          "displayName": "사계절 의류청정기 더블케어 FAD-01S",
           "subtype": null,
           "modelCodes": [
             "FAD-01S"
@@ -2369,6 +2433,7 @@
         },
         {
           "name": "사계절 의류청정기 더블케어_FAD-02S",
+          "displayName": "사계절 의류청정기 더블케어 FAD-02S",
           "subtype": null,
           "modelCodes": [
             "FAD-02S"
@@ -2391,6 +2456,7 @@
       "products": [
         {
           "name": "BEREX 원바디 2 매트리스",
+          "displayName": "BEREX 원바디 2 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMQ-OB03",
@@ -2437,6 +2503,7 @@
         },
         {
           "name": "BEREX 원바디 제로 매트리스",
+          "displayName": "BEREX 원바디 제로 매트리스",
           "subtype": null,
           "modelCodes": [
             "CMQ-OB02"
@@ -2459,6 +2526,7 @@
       "products": [
         {
           "name": "S 인덕션",
+          "displayName": "S 인덕션",
           "subtype": null,
           "modelCodes": [
             "CUP-30KS"
@@ -2477,6 +2545,7 @@
         },
         {
           "name": "W 인덕션 프로",
+          "displayName": "W 인덕션 프로",
           "subtype": null,
           "modelCodes": [
             "CIP-31WGS",
@@ -2525,6 +2594,7 @@
         },
         {
           "name": "노블 인덕션 All-Free _4구",
+          "displayName": "노블 인덕션 All-Free 4구",
           "subtype": null,
           "modelCodes": [
             "CIR-F41BS",
@@ -2563,6 +2633,7 @@
         },
         {
           "name": "노블 인덕션 All-Free 와이드 _6구,전기공사형",
+          "displayName": "노블 인덕션 All-Free 와이드 6구,전기공사형",
           "subtype": null,
           "modelCodes": [
             "CIR-F60GS"
@@ -2581,6 +2652,7 @@
         },
         {
           "name": "프라임 인덕션 _3구",
+          "displayName": "프라임 인덕션 3구",
           "subtype": null,
           "modelCodes": [
             "NIP-31KE"
@@ -2599,6 +2671,7 @@
         },
         {
           "name": "프라임 하이브리드 _인덕션 2구+ 하이라이트 1구",
+          "displayName": "프라임 하이브리드 인덕션 2구+ 하이라이트 1구",
           "subtype": null,
           "modelCodes": [
             "NHP-31KE"
@@ -2617,6 +2690,7 @@
         },
         {
           "name": "프라임S 인덕션 _3구",
+          "displayName": "프라임S 인덕션 3구",
           "subtype": null,
           "modelCodes": [
             "CIR-303"
@@ -2635,6 +2709,7 @@
         },
         {
           "name": "프라임S 하이라이트 _3구",
+          "displayName": "프라임S 하이라이트 3구",
           "subtype": null,
           "modelCodes": [
             "CER-04"
@@ -2657,6 +2732,7 @@
       "products": [
         {
           "name": "RO 직수 스탠드",
+          "displayName": "RO 직수 스탠드",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHP-5700R"
@@ -2675,6 +2751,7 @@
         },
         {
           "name": "아이스 스탠드 1.0",
+          "displayName": "아이스 스탠드 1.0",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHPI-620L_BLACKV2",
@@ -2703,6 +2780,7 @@
         },
         {
           "name": "아이스 스탠드 3.0",
+          "displayName": "아이스 스탠드 3.0",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHPI-5820L"
@@ -2730,6 +2808,7 @@
         },
         {
           "name": "아이스 스탠드 3.8",
+          "displayName": "아이스 스탠드 3.8",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHPI-5810L"
@@ -2748,6 +2827,7 @@
         },
         {
           "name": "아이스 스탠드 5.2",
+          "displayName": "아이스 스탠드 5.2",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHPI-5830L"
@@ -2775,6 +2855,7 @@
         },
         {
           "name": "워터스탠드 정수기2",
+          "displayName": "워터스탠드 정수기2",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHP-5711L"
@@ -2793,6 +2874,7 @@
         },
         {
           "name": "워터스탠드 플러스",
+          "displayName": "워터스탠드 플러스",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHP-5730L"
@@ -2811,6 +2893,7 @@
         },
         {
           "name": "프라임 스탠드",
+          "displayName": "프라임 스탠드",
           "subtype": "스탠드형",
           "modelCodes": [
             "CHP-5720L"
@@ -2829,6 +2912,7 @@
         },
         {
           "name": "AIS_아이스_ 3.0",
+          "displayName": "아이스 3.0",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7511L",
@@ -2857,6 +2941,7 @@
         },
         {
           "name": "AIS_아이스_ 3.0 스파클링",
+          "displayName": "아이스 3.0 스파클링",
           "subtype": "탁상형",
           "modelCodes": [
             "CPSI-8510L"
@@ -2875,6 +2960,7 @@
         },
         {
           "name": "나노직수 미니",
+          "displayName": "나노직수 미니",
           "subtype": "탁상형",
           "modelCodes": [
             "P-350N_WT_ON_P-350N_WT_ON_",
@@ -2903,6 +2989,7 @@
         },
         {
           "name": "노블 빌트인 정수기",
+          "displayName": "노블 빌트인 정수기",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-3140N"
@@ -2948,6 +3035,7 @@
         },
         {
           "name": "노블 정수기 RO",
+          "displayName": "노블 정수기 RO",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-8310L"
@@ -2993,6 +3081,7 @@
         },
         {
           "name": "노블 정수기 가로",
+          "displayName": "노블 정수기 가로",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-8210N"
@@ -3038,6 +3127,7 @@
         },
         {
           "name": "노블 정수기 세로",
+          "displayName": "노블 정수기 세로",
           "subtype": "탁상형",
           "modelCodes": [
             "CP-8200N",
@@ -3111,6 +3201,7 @@
         },
         {
           "name": "스위치 정수기",
+          "displayName": "스위치 정수기",
           "subtype": "탁상형",
           "modelCodes": [
             "P-2200N"
@@ -3156,6 +3247,7 @@
         },
         {
           "name": "아이콘 얼음정수기 맥스",
+          "displayName": "아이콘 얼음정수기 맥스",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7420N"
@@ -3192,6 +3284,7 @@
         },
         {
           "name": "아이콘 얼음정수기 미니",
+          "displayName": "아이콘 얼음정수기 미니",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7430N_GR",
@@ -3250,6 +3343,7 @@
         },
         {
           "name": "아이콘 얼음정수기 스탠다드",
+          "displayName": "아이콘 얼음정수기 스탠다드",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7410N",
@@ -3332,6 +3426,7 @@
         },
         {
           "name": "아이콘 얼음정수기 오리지널",
+          "displayName": "아이콘 얼음정수기 오리지널",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7400N_V2",
@@ -3414,6 +3509,7 @@
         },
         {
           "name": "아이콘 정수기 2",
+          "displayName": "아이콘 정수기 2",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-7211N_V2",
@@ -3532,6 +3628,7 @@
         },
         {
           "name": "아이콘 정수기 3",
+          "displayName": "아이콘 정수기 3",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-7220N",
@@ -3650,6 +3747,7 @@
         },
         {
           "name": "아이콘 프로",
+          "displayName": "아이콘 프로",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-7212N"
@@ -3704,6 +3802,7 @@
         },
         {
           "name": "얼음정수기 RO",
+          "displayName": "얼음정수기 RO",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPI-7521L"
@@ -3731,6 +3830,7 @@
         },
         {
           "name": "엘리트 빌트인 정수기",
+          "displayName": "엘리트 빌트인 정수기",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-1111N"
@@ -3776,6 +3876,7 @@
         },
         {
           "name": "엘리트 정수기",
+          "displayName": "엘리트 정수기",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-6340L",
@@ -3804,6 +3905,7 @@
         },
         {
           "name": "카페 얼음정수기",
+          "displayName": "카페 얼음정수기",
           "subtype": "탁상형",
           "modelCodes": [
             "CHPCI-8400N"
@@ -3831,6 +3933,7 @@
         },
         {
           "name": "프라임 1.0",
+          "displayName": "프라임 1.0",
           "subtype": "탁상형",
           "modelCodes": [
             "CHP-264L"
@@ -3849,6 +3952,7 @@
         },
         {
           "name": "프라임 베이직",
+          "displayName": "프라임 베이직",
           "subtype": "탁상형",
           "modelCodes": [
             "P-6320L"
@@ -3871,6 +3975,7 @@
       "products": [
         {
           "name": "노블 제습공기청정기",
+          "displayName": "노블 제습공기청정기",
           "subtype": null,
           "modelCodes": [
             "APD-1025E"
@@ -3907,6 +4012,7 @@
         },
         {
           "name": "노블 제습기",
+          "displayName": "노블 제습기",
           "subtype": null,
           "modelCodes": [
             "AD-1221E"
@@ -3925,6 +4031,7 @@
         },
         {
           "name": "듀얼클린 제습공기청정기",
+          "displayName": "듀얼클린 제습공기청정기",
           "subtype": null,
           "modelCodes": [
             "APD-1023A"
@@ -3943,6 +4050,7 @@
         },
         {
           "name": "인버터 제습기 20L",
+          "displayName": "인버터 제습기 20L",
           "subtype": null,
           "modelCodes": [
             "AD-2026C"
@@ -3970,6 +4078,7 @@
         },
         {
           "name": "인버터 제습기 23L",
+          "displayName": "인버터 제습기 23L",
           "subtype": null,
           "modelCodes": [
             "AD-2325C"
@@ -3997,6 +4106,7 @@
         },
         {
           "name": "인버터 제습기 25L",
+          "displayName": "인버터 제습기 25L",
           "subtype": null,
           "modelCodes": [
             "AD-2526N"
@@ -4028,6 +4138,7 @@
       "products": [
         {
           "name": "BEREX 그레이스 프레임",
+          "displayName": "BEREX 그레이스 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-CB04_GR",
@@ -4123,6 +4234,7 @@
         },
         {
           "name": "BEREX 루나 프레임",
+          "displayName": "BEREX 루나 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-TM14",
@@ -4225,6 +4337,7 @@
         },
         {
           "name": "BEREX 마이 프레임 기본형 _플랫_볼륨",
+          "displayName": "BEREX 마이 프레임 기본형 플랫 볼륨",
           "subtype": null,
           "modelCodes": [
             "CFK-FP01",
@@ -4363,6 +4476,7 @@
         },
         {
           "name": "BEREX 마이 프레임 사이드형 _플랫_볼륨",
+          "displayName": "BEREX 마이 프레임 사이드형 플랫 볼륨",
           "subtype": null,
           "modelCodes": [
             "CFK-FP01S",
@@ -4501,6 +4615,7 @@
         },
         {
           "name": "BEREX 모던 라운드 프레임",
+          "displayName": "BEREX 모던 라운드 프레임",
           "subtype": null,
           "modelCodes": [
             "CFGK-CB02_BU",
@@ -4639,6 +4754,7 @@
         },
         {
           "name": "BEREX 모던 어반 프레임",
+          "displayName": "BEREX 모던 어반 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-L01_K"
@@ -4657,6 +4773,7 @@
         },
         {
           "name": "BEREX 모던 파운데이션",
+          "displayName": "BEREX 모던 파운데이션",
           "subtype": null,
           "modelCodes": [
             "CFK-F04",
@@ -4777,6 +4894,7 @@
         },
         {
           "name": "BEREX 모던 플러스 파운데이션",
+          "displayName": "BEREX 모던 플러스 파운데이션",
           "subtype": null,
           "modelCodes": [
             "CFK-F05",
@@ -4861,6 +4979,7 @@
         },
         {
           "name": "BEREX 볼륨 프레임",
+          "displayName": "BEREX 볼륨 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-TM12",
@@ -4945,6 +5064,7 @@
         },
         {
           "name": "BEREX 소프트 쿠션 프레임",
+          "displayName": "BEREX 소프트 쿠션 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-CB03",
@@ -5037,6 +5157,7 @@
         },
         {
           "name": "BEREX 수납형 프레임",
+          "displayName": "BEREX 수납형 프레임",
           "subtype": null,
           "modelCodes": [
             "CFSS-SB01",
@@ -5093,6 +5214,7 @@
         },
         {
           "name": "BEREX 스위트 호텔 프레임",
+          "displayName": "BEREX 스위트 호텔 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-HT01",
@@ -5177,6 +5299,7 @@
         },
         {
           "name": "BEREX 우디 프레임",
+          "displayName": "BEREX 우디 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-TM11",
@@ -5242,6 +5365,7 @@
         },
         {
           "name": "BEREX 원목 프레임",
+          "displayName": "BEREX 원목 프레임",
           "subtype": null,
           "modelCodes": [
             "CFSS-TM09W",
@@ -5290,6 +5414,7 @@
         },
         {
           "name": "BEREX 컴포트 프레임",
+          "displayName": "BEREX 컴포트 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-CB01",
@@ -5355,6 +5480,7 @@
         },
         {
           "name": "BEREX 코지 프레임",
+          "displayName": "BEREX 코지 프레임",
           "subtype": null,
           "modelCodes": [
             "CFK-TM13",
@@ -5502,6 +5628,7 @@
         },
         {
           "name": "BEREX 패밀리 프레임 _단독형",
+          "displayName": "BEREX 패밀리 프레임 단독형",
           "subtype": null,
           "modelCodes": [
             "CFQ-LM01G",

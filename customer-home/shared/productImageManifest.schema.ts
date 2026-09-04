@@ -12,6 +12,7 @@ export const manifestImageItemSchema = z.object({
 
 export const manifestProductSchema = z.object({
   name: z.string().min(1),
+  displayName: z.string().optional(),
   subtype: z.string().nullable().optional(),
   modelCodes: z.array(z.string()),
   images: z.array(manifestImageItemSchema),
