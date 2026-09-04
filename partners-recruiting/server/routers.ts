@@ -22,19 +22,20 @@ import {
 } from "./partnersSchemas.js";
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 import { assertRateLimit } from "./rateLimit.js";
-import { getRecruitingClaims, getBusinessInfo } from "./db/settingsConfig.js";
+import { getRecruitingClaims, getBusinessInfo, getCommissionConfig } from "./db/settingsConfig.js";
 
 export const appRouter = router({
   system: systemRouter,
   public: router({
     config: publicProcedure.query(async () => {
-      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo] = await Promise.all([
+      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission] = await Promise.all([
         getSetting("kakaoChannelUrl"),
         getSetting("heroTopEarning"),
         getSetting("heroAvgEarning"),
         getSetting("heroOfficeWorkerAvg"),
         getRecruitingClaims(),
         getBusinessInfo(),
+        getCommissionConfig(),
       ]);
       return {
         kakaoChannelUrl,
@@ -43,6 +44,7 @@ export const appRouter = router({
         heroOfficeWorkerAvg: heroOfficeWorkerAvg || "00만원",
         recruitingClaims,
         businessInfo,
+        commission,
       };
     }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {

@@ -101,3 +101,12 @@ export const businessInfoSchema = z.object({
 });
 export type BusinessInfo = z.infer<typeof businessInfoSchema>;
 
+export const commissionConfigSchema = z.object({
+  perUnitKrw: z.number().nullable(),
+  byCategory: z.record(z.string(), z.number()).optional(),
+  withholdingRate: z.number().default(0.033),
+  asOf: z.string(),
+});
+export type CommissionConfig = z.infer<typeof commissionConfigSchema>;
+
+

@@ -318,3 +318,45 @@
   .text-size-control button { width: 36px; height: 36px; }
   .share-button { min-height: 44px; }
 }
+
+/* IncomeSimulator "Wallet Card" */
+.income-simulator-section { padding: 0 24px; margin: 32px 0; }
+.wallet-card { background: #ffffff; border: 1px solid #e9e9e9; border-radius: 24px; padding: 28px 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 8px 24px rgba(38, 169, 224, 0.04); }
+.wallet-header { background: #e6f7fd; border-radius: 16px; padding: 20px; text-align: left; }
+.wallet-eyebrow { display: block; font-size: 11px; font-weight: 800; color: #178fc4; letter-spacing: 0.5px; margin-bottom: 4px; }
+.wallet-balance-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wallet-amount { font-size: 28px; font-weight: 800; color: #151515; }
+.wallet-badge { background: #26a9e0; color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 9999px; padding: 3px 8px; }
+.wallet-subtext { margin: 6px 0 0; font-size: 10px; color: #64748b; }
+.wallet-steppers { padding: 16px 0 8px; }
+.stepper-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+.stepper-label-wrap strong { display: block; font-size: 13px; color: #151515; }
+.stepper-label-wrap small { font-size: 11px; color: #64748b; }
+.stepper-controls { display: flex; align-items: center; gap: 8px; }
+.stepper-controls button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #dfeef5; background: #ffffff; font-weight: 800; color: #26a9e0; display: flex; align-items: center; justify-content: center; }
+.stepper-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+.stepper-count { font-size: 13px; font-weight: 700; min-width: 28px; text-align: center; }
+.wallet-chart-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.wallet-chart-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 12px; color: #64748b; }
+.wallet-chart-header strong { color: #151515; }
+.chart-bars { display: flex; gap: 4px; height: 75px; align-items: flex-end; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+.bar-track { width: 100%; height: 60px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden; }
+.bar-fill { width: 100%; background: linear-gradient(180deg, #3caee1 0%, #26a9e0 100%); border-radius: 4px; transition: height 0.3s ease; }
+.bar-label { font-size: 9px; color: #94a3b8; margin-top: 4px; }
+.simulator-disclaimer { margin: 18px 0 14px; font-size: 10px; line-height: 1.5; color: #8d8d8d; text-align: left; }
+.simulator-cta-btn { display: block; text-align: center; padding: 15px; border-radius: 28px; border: 1.5px solid #26a9e0; background: #26a9e0; color: #ffffff; font-weight: 800; font-size: 14px; text-decoration: none; transition: background 0.2s; }
+.simulator-cta-btn:hover { background: #1fa5dd; }
+
+/* AssuranceBadges */
+.assurance-badges-section { padding: 0 24px; margin: 16px 0 40px; }
+.assurance-kicker { font-size: 11px; font-weight: 800; color: #26a9e0; letter-spacing: 1px; margin-bottom: 4px; }
+.assurance-title { font-size: 20px; font-weight: 800; margin: 0 0 16px; color: #151515; }
+.assurance-title strong { color: #26a9e0; }
+.badges-grid { display: flex; flex-direction: column; gap: 10px; }
+.assurance-badge-card { background: #ffffff; border: 1px solid #e9e9e9; border-radius: 16px; padding: 16px; text-align: left; display: flex; align-items: center; gap: 14px; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+.assurance-badge-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(38, 169, 224, 0.08); }
+.badge-icon-wrap { width: 40px; height: 40px; border-radius: 12px; background: #e6f7fd; color: #26a9e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.badge-label { display: block; font-size: 13px; font-weight: 700; color: #151515; margin-bottom: 2px; }
+.badge-desc { margin: 0; font-size: 11px; color: #64748b; line-height: 1.4; }
+
