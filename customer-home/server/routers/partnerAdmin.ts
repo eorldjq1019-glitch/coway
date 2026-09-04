@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote,
@@ -116,12 +117,44 @@ export const partnerAdminRouter = router({
   careerCards: presidentProcedure.query(() => listCareerCards()),
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
-  uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
-    const data = Buffer.from(input.base64, "base64");
-    if (data.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
-    const upload = await storagePut(`partners-assets/${input.folder}/${input.fileName}`, data, input.mimeType);
-    return upload;
-  }),
+  uploadImage: presidentProcedure
+    .input(
+      z.object({
+        folder: z.enum(["hero-slides", "career-cards"]),
+        fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
+        mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"),
+        base64: z.string().min(1),
+      })
+    )
+    .mutation(async ({ input }) => {
+      let validated;
+      try {
+        validated = validateUploadFile({
+          base64: input.base64,
+          declaredMime: input.mimeType,
+          fileName: input.fileName,
+          allowedMimes: ["image/jpeg", "image/png", "image/webp"],
+        });
+      } catch (err: any) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: err?.message || "이미지 유효성 검증에 실패했습니다.",
+        });
+      }
+      const data = validated.buffer;
+      if (data.length > 5 * 1024 * 1024) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "이미지 크기는 5MB를 초과할 수 없습니다.",
+        });
+      }
+      const upload = await storagePut(
+        `partners-assets/${input.folder}/${validated.safeFileName}`,
+        data,
+        validated.detectedMime
+      );
+      return upload;
+    }),
   exportSettlementCsv: firebaseAgentProcedure
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {

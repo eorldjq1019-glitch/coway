@@ -1,8 +1,10 @@
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { generateImage } from "../_core/imageGeneration.js";
 import { firebaseAdminProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, createMediaAsset, listMediaAssets } from "../db.js";
 import { storageGetSignedUrl, storagePut } from "../storage.js";
+import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 
 export const adminAssetsRouter = router({
   list: firebaseAdminProcedure
@@ -20,8 +22,8 @@ export const adminAssetsRouter = router({
         fileName: z
           .string()
           .min(1)
-          .max(255)
-          .regex(/^[A-Za-z0-9._-]+$/, "파일명에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
+          .max(120)
+          .regex(/^[\w.-]{1,120}$/, "파일명에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
         mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
         byteSize: z.number().int().positive().max(8_000_000),
         base64: z.string().min(1),
@@ -29,19 +31,38 @@ export const adminAssetsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const data = Buffer.from(input.base64, "base64");
-      if (data.byteLength !== input.byteSize) throw new Error("업로드 파일 크기 검증에 실패했습니다.");
+      let validated;
+      try {
+        validated = validateUploadFile({
+          base64: input.base64,
+          declaredMime: input.mimeType,
+          fileName: input.fileName,
+          allowedMimes: ["image/jpeg", "image/png", "image/webp"],
+        });
+      } catch (err: any) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: err?.message || "파일 유효성 검증에 실패했습니다.",
+        });
+      }
+      const data = validated.buffer;
+      if (data.byteLength !== input.byteSize) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "업로드 파일 크기 검증에 실패했습니다.",
+        });
+      }
       const upload = await storagePut(
-        `admin-assets/${input.assetType}/${input.entityId}/${input.fileName}`,
+        `admin-assets/${input.assetType}/${input.entityId}/${validated.safeFileName}`,
         data,
-        input.mimeType
+        validated.detectedMime
       );
       const createdBy = ctx.user?.openId ?? "firebase-admin";
       const asset = await createMediaAsset({
         assetType: input.assetType,
         entityId: input.entityId,
-        fileName: input.fileName,
-        mimeType: input.mimeType,
+        fileName: validated.safeFileName,
+        mimeType: validated.detectedMime,
         byteSize: input.byteSize,
         fileKey: upload.key,
         url: upload.url,
@@ -53,7 +74,7 @@ export const adminAssetsRouter = router({
         action: "asset.upload",
         entityType: input.assetType,
         entityId: input.entityId,
-        afterJson: { fileName: input.fileName, byteSize: input.byteSize, removeBackground: input.removeBackground },
+        afterJson: { fileName: validated.safeFileName, byteSize: input.byteSize, removeBackground: input.removeBackground },
       });
       if (!input.removeBackground || input.assetType !== "product")
         return { original: { ...asset, url: upload.url }, processed: null };
@@ -62,21 +83,21 @@ export const adminAssetsRouter = router({
         const generated = await generateImage({
           prompt:
             "Remove the entire background from this product photo. Preserve the product exactly, create a clean transparent PNG cutout, no shadows or extra objects.",
-          originalImages: [{ url: sourceUrl, mimeType: input.mimeType }],
+          originalImages: [{ url: sourceUrl, mimeType: validated.detectedMime }],
         });
         if (!generated.url) throw new Error("AI 결과 URL이 없습니다.");
         const generatedResponse = await fetch(generated.url);
         if (!generatedResponse.ok) throw new Error("AI 결과 이미지를 가져오지 못했습니다.");
         const generatedBytes = Buffer.from(await generatedResponse.arrayBuffer());
         const processedUpload = await storagePut(
-          `admin-assets/processed/${input.entityId}/${input.fileName.replace(/\.[^.]+$/, "")}.png`,
+          `admin-assets/processed/${input.entityId}/${validated.safeFileName.replace(/\.[^.]+$/, "")}.png`,
           generatedBytes,
           "image/png"
         );
         const processed = await createMediaAsset({
           assetType: "product",
           entityId: input.entityId,
-          fileName: `${input.fileName.replace(/\.[^.]+$/, "")}-no-bg.png`,
+          fileName: `${validated.safeFileName.replace(/\.[^.]+$/, "")}-no-bg.png`,
           mimeType: "image/png",
           byteSize: generatedBytes.byteLength,
           fileKey: processedUpload.key,

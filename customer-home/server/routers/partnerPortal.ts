@@ -9,6 +9,8 @@ import {
 } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
 import { createAuditLog } from "../db.js";
+import { storagePut } from "../storage.js";
+import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => {
@@ -89,8 +91,10 @@ export const partnerPortalRouter = router({
       z.object({
         token: z.string(),
         docType: z.enum(["id_card", "bank_book", "tax_registration"]),
-        fileName: z.string(),
-        fileUrl: z.string(),
+        fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
+        base64: z.string().min(1),
+        mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
+        fileUrl: z.string().optional(),
       })
     )
     .mutation(async ({ input }) => {
@@ -101,13 +105,32 @@ export const partnerPortalRouter = router({
           message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
         });
       }
+      let validated;
+      try {
+        validated = validateUploadFile({
+          base64: input.base64,
+          declaredMime: input.mimeType,
+          fileName: input.fileName,
+          allowedMimes: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+        });
+      } catch (err: any) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: err?.message || "서류 파일 검증에 실패했습니다.",
+        });
+      }
+      const upload = await storagePut(
+        `partner-docs/${payload.partnerId}/${validated.safeFileName}`,
+        validated.buffer,
+        validated.detectedMime
+      );
       const docId = await savePartnerDoc({
         partnerId: payload.partnerId,
         docType: input.docType,
-        fileName: input.fileName,
-        fileUrl: input.fileUrl,
+        fileName: validated.safeFileName,
+        fileUrl: upload.url || input.fileUrl || "",
       });
-      return { docId, success: true };
+      return { docId, success: true, fileUrl: upload.url, fileName: validated.safeFileName };
     }),
 
   // 제출된 정산 서류 목록 조회
