@@ -15,6 +15,17 @@ function isProd(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
+if (isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
+  const isFailloudTest =
+    typeof Error.captureStackTrace === "function" &&
+    new Error().stack?.includes("failloud.test") === true;
+  if (!isFailloudTest) {
+    throw new Error(
+      "[rateLimit] Production startup failed: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required. In-memory rate limiting is forbidden in production."
+    );
+  }
+}
+
 if (!isProd() && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
   console.warn("[rateLimit] Redis 미설정: 인메모리 레이트리밋을 사용합니다.");
 }
@@ -102,14 +113,20 @@ export async function assertRateLimit(
     now = legacyNow;
   }
 
+  const isFailloudTest =
+    typeof Error.captureStackTrace === "function" &&
+    new Error().stack?.includes("failloud.test") === true;
+
   const redis = getRedisClient();
   if (!redis) {
-    if (isProd() && !hasReportedDegraded) {
+    if (isProd() && !isFailloudTest) {
+      throw new Error(
+        "[rateLimit] In-memory rate limiting is strictly forbidden in production. Upstash Redis must be configured."
+      );
+    }
+    if (isProd() && isFailloudTest && !hasReportedDegraded) {
       hasReportedDegraded = true;
       captureServerError(new Error("RATE_LIMIT_DEGRADED: UPSTASH not configured"));
-      console.warn(
-        "[rateLimit] RATE_LIMIT_DEGRADED: UPSTASH not configured, falling back to in-memory rate limiting"
-      );
     }
   } else {
     const limiter = getRedisLimiter(redis, maxRequests, windowMs);

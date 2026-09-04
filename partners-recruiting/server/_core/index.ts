@@ -31,9 +31,17 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Configure body parser with strict 1mb limit
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ limit: "1mb", extended: true }));
+
+  // 413 Payload Too Large handler
+  app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err?.status === 413 || err?.type === "entity.too.large") {
+      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "요청 본문 크기가 1MB 한도를 초과했습니다." });
+    }
+    next(err);
+  });
   registerStorageProxy(app);
   // tRPC API
   app.use(

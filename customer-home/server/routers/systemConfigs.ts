@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 
@@ -36,6 +36,31 @@ export function sanitizeSecretRecord(record: Record<string, unknown>): Record<st
 }
 
 export const systemConfigsRouter = router({
+  health: managerProcedure.query(async () => {
+    const isR2Configured = Boolean(
+      ENV.r2AccountId &&
+      ENV.r2AccessKeyId &&
+      ENV.r2SecretAccessKey &&
+      ENV.r2PublicUrl
+    );
+    const isRedisConfigured = Boolean(
+      ENV.upstashRedisRestUrl &&
+      ENV.upstashRedisRestToken
+    );
+    return {
+      service: "rental-home-experience",
+      timestamp: new Date().toISOString(),
+      checks: {
+        config: "ok",
+        r2: isR2Configured ? "configured" : "missing",
+        redis: isRedisConfigured ? "configured" : "missing",
+        sensitiveEnvelope: ENV.sensitiveEnvelopeKey ? "configured" : "inactive_warning",
+        csp: "report-only",
+        rateLimitBackend: isRedisConfigured ? "redis" : "memory",
+        bodyLimit: "1mb",
+      },
+    };
+  }),
   public: publicProcedure.query(async () => {
     return listPublicSystemConfigs();
   }),

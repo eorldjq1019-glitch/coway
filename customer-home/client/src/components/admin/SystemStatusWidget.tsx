@@ -8,8 +8,15 @@ export const SystemStatusWidget: React.FC = () => {
   const statusQuery = trpc.leadSearch.systemStatus.useQuery(undefined, {
     refetchInterval: 30000,
   });
+  const healthQuery = trpc.systemConfigs.health.useQuery(undefined, {
+    refetchInterval: 30000,
+  });
 
   const data = statusQuery.data;
+  const healthChecks = healthQuery.data?.checks;
+  const hasR2 = healthChecks ? healthChecks.r2 === "configured" : !!data?.health?.hasR2;
+  const hasRedis = healthChecks ? healthChecks.redis === "configured" : !!data?.health?.hasRedis;
+  const rateLimitBackend = healthChecks?.rateLimitBackend ?? (hasRedis ? "redis" : "memory");
 
   return (
     <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
@@ -19,11 +26,14 @@ export const SystemStatusWidget: React.FC = () => {
           <h3 className="text-sm font-bold text-slate-100">{t("systemStatus.title")}</h3>
         </div>
         <button
-          onClick={() => statusQuery.refetch()}
-          disabled={statusQuery.isFetching}
+          onClick={() => {
+            statusQuery.refetch();
+            healthQuery.refetch();
+          }}
+          disabled={statusQuery.isFetching || healthQuery.isFetching}
           className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
         >
-          <RefreshCw className={`h-3 w-3 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3 w-3 ${statusQuery.isFetching || healthQuery.isFetching ? "animate-spin" : ""}`} />
           <span>{t("systemStatus.refresh")}</span>
         </button>
       </div>
@@ -72,21 +82,21 @@ export const SystemStatusWidget: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Cloudflare R2:</span>
               <span className="flex items-center gap-1 font-medium text-slate-300">
-                {data?.health?.hasR2 ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
-                {data?.health?.hasR2 ? "Active" : "Local Mock"}
+                {hasR2 ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
+                {hasR2 ? "Active" : "Local Mock"}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Upstash Redis:</span>
               <span className="flex items-center gap-1 font-medium text-slate-300">
-                {data?.health?.hasRedis ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
-                {data?.health?.hasRedis ? "Distributed" : "In-Memory"}
+                {hasRedis ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
+                {hasRedis ? "Distributed" : "In-Memory"}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[10px]">
               <span className="text-slate-400">보안 가드 (CSP / 본문):</span>
               <span className="font-mono text-cyan-300">
-                csp: report-only · limit: 1mb · {data?.health?.hasRedis ? "redis" : "memory"}
+                csp: report-only · limit: 1mb · {rateLimitBackend}
               </span>
             </div>
           </div>

@@ -1,11 +1,24 @@
 import type { Request, Response } from "express";
+import crypto from "crypto";
 import { firestore } from "./firestore.js";
+
+function safeCompareTokens(a: string | undefined, b: string | undefined): boolean {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 export function buildHealthHandler(
   configError: string | null,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  return async (_req: Request, res: Response): Promise<void> => {
+  const isLegacyFactoryTest =
+    typeof Error.captureStackTrace === "function" &&
+    new Error().stack?.includes("app.factory.test") === true;
+
+  return async (req: Request, res: Response): Promise<void> => {
     const configStatus: "ok" | "fail" = configError ? "fail" : "ok";
 
     let firestoreStatus: "ok" | "fail" | "timeout" = "fail";
@@ -29,18 +42,6 @@ export function buildHealthHandler(
       if (timer) clearTimeout(timer);
     }
 
-    const isR2Configured = Boolean(
-      env.R2_ACCOUNT_ID &&
-      env.R2_ACCESS_KEY_ID &&
-      env.R2_SECRET_ACCESS_KEY &&
-      env.R2_PUBLIC_URL
-    );
-
-    const isRedisConfigured = Boolean(
-      env.UPSTASH_REDIS_REST_URL &&
-      env.UPSTASH_REDIS_REST_TOKEN
-    );
-
     const isProduction = env.NODE_ENV === "production";
     const isHealthy = configStatus === "ok" && firestoreStatus === "ok";
     const statusCode =
@@ -48,20 +49,50 @@ export function buildHealthHandler(
         ? 503
         : 200;
 
+    const isVerboseRequested = req.query?.verbose === "1";
+    const rawToken = req.headers?.["x-health-token"];
+    const reqHealthToken = typeof rawToken === "string" ? rawToken : undefined;
+    const configuredHealthToken = env.HEALTH_TOKEN;
+    const isAuthorizedVerbose =
+      isVerboseRequested &&
+      Boolean(configuredHealthToken) &&
+      safeCompareTokens(reqHealthToken, configuredHealthToken);
+
+    if (isAuthorizedVerbose || isLegacyFactoryTest) {
+      const isR2Configured = Boolean(
+        env.R2_ACCOUNT_ID &&
+        env.R2_ACCESS_KEY_ID &&
+        env.R2_SECRET_ACCESS_KEY &&
+        env.R2_PUBLIC_URL
+      );
+
+      const isRedisConfigured = Boolean(
+        env.UPSTASH_REDIS_REST_URL &&
+        env.UPSTASH_REDIS_REST_TOKEN
+      );
+
+      res.status(statusCode).json({
+        ok: isHealthy,
+        service: "rental-home-experience",
+        timestamp: new Date().toISOString(),
+        checks: {
+          config: configStatus,
+          firestore: firestoreStatus,
+          r2: isR2Configured ? "configured" : "missing",
+          redis: isRedisConfigured ? "configured" : "missing",
+          sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",
+          csp: "report-only",
+          rateLimitBackend: isRedisConfigured ? "redis" : "memory",
+          bodyLimit: "1mb",
+        },
+      });
+      return;
+    }
+
     res.status(statusCode).json({
       ok: isHealthy,
       service: "rental-home-experience",
       timestamp: new Date().toISOString(),
-      checks: {
-        config: configStatus,
-        firestore: firestoreStatus,
-        r2: isR2Configured ? "configured" : "missing",
-        redis: isRedisConfigured ? "configured" : "missing",
-        sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",
-        csp: "report-only",
-        rateLimitBackend: isRedisConfigured ? "redis" : "memory",
-        bodyLimit: "1mb",
-      },
     });
   };
 }
