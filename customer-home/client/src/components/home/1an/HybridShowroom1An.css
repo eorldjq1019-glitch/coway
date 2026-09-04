@@ -1,7 +1,16 @@
+.hybrid-1an-tour {
+  overscroll-behavior: none;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
 .hybrid-1an-showroom-wrapper {
   position: relative;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
   background: #070d18;
   overflow: hidden;
   display: flex;

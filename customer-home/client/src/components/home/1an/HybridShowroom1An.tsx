@@ -60,6 +60,8 @@ export function HybridShowroom1An({
     APPLIANCE_LINEUP[0] ?? { id: "purifier", name: t("product.category.waterPurifier"), category: t("product.category.waterPurifier"), icon: "/products/coway_purifier.png", room: "kitchen" }
   );
   const [modelIndex, setModelIndex] = useState(0);
+  const [linkedApplianceId, setLinkedApplianceId] = useState<string | null>(null);
+  const [bouncingPinId, setBouncingPinId] = useState<string | null>(null);
   const housingMeta = HOUSING_OPTIONS.find((h) => h.id === housingTypeId) ?? HOUSING_OPTIONS[2];
 
   useEffect(() => {
@@ -72,6 +74,11 @@ export function HybridShowroom1An({
     setCurrentAppliance(item);
     setModelIndex(0);
     setViewMode("realscene");
+  };
+
+  const handlePinHighlight = (pinId: string) => {
+    setLinkedApplianceId(pinId);
+    setTimeout(() => setLinkedApplianceId((cur) => (cur === pinId ? null : cur)), 1500);
   };
 
   const handleBack = () => {
@@ -117,6 +124,8 @@ export function HybridShowroom1An({
             housingTypeId={housingTypeId}
             onEnterRealScene={handleSelectAppliance}
             lastVisitedAppliance={currentAppliance}
+            onPinHighlight={handlePinHighlight}
+            bouncingPinId={bouncingPinId}
           />
         ) : (
           <ShowroomRealsceneView
@@ -138,9 +147,17 @@ export function HybridShowroom1An({
       {/* 3. 하단 8대 가전 독 바 */}
       <ShowroomBottomApplianceBar
         selectedApplianceId={currentAppliance.id}
-        onSelectAppliance={handleSelectAppliance}
+        onSelectAppliance={(item) => {
+          if (viewMode === "floorplan") {
+            setBouncingPinId(item.id);
+            setTimeout(() => setBouncingPinId(null), 400);
+          }
+          handleSelectAppliance(item);
+        }}
         selectedCount={selectedIds.length}
         onOpenCart={handleOpenCart}
+        housingTypeId={housingTypeId}
+        linkedApplianceId={linkedApplianceId}
       />
 
       {/* 4. 모바일 프리미엄 슬라이드업 장바구니 바텀시트 */}

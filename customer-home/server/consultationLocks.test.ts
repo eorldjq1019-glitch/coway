@@ -60,6 +60,7 @@ vi.mock("./_core/firestore.js", () => {
 });
 
 vi.mock("firebase-admin/firestore", () => ({
+  getFirestore: vi.fn(() => ({})),
   Timestamp: {
     fromMillis: (ms: number) => ({
       toMillis: () => ms,
@@ -72,7 +73,6 @@ vi.mock("firebase-admin/firestore", () => ({
 }));
 
 vi.mock("./db/collections.js", () => {
-  const { firestore } = vi.importActual("./_core/firestore.js") as any;
   return {
     CONSULTATIONS: "consultationRequests",
     consultationDoc: (id: string) => {

@@ -17,6 +17,7 @@ export interface PinCollisionOptions {
   stageWidth?: number;
   stageHeight?: number;
   pillHeightPx?: number;
+  isPointMode?: boolean;
 }
 
 /**
@@ -54,7 +55,9 @@ export function resolvePinCollisions<T extends PinPosition>(
 
   const stageWidth = options?.stageWidth;
   const stageHeight = options?.stageHeight;
-  const pillHeightPx = options?.pillHeightPx ?? 30;
+  const isPointMode = options?.isPointMode ?? false;
+  const pillHeightPx = options?.pillHeightPx ?? (isPointMode ? 24 : 30);
+  const getWidth = (name?: string) => (isPointMode ? pillHeightPx : estimatePillWidth(name));
 
   const indexed = pins.map((p, index) => ({
     ...p,
@@ -66,7 +69,7 @@ export function resolvePinCollisions<T extends PinPosition>(
   if (typeof stageWidth === "number" && stageWidth > 0 && typeof stageHeight === "number" && stageHeight > 0) {
     const minCenterYPx = pillHeightPx / 2;
     const maxCenterYPx = stageHeight - pillHeightPx / 2;
-    const step = offsetStepY || 28;
+    const step = offsetStepY || (isPointMode ? 24 : 28);
 
     for (let i = 0; i < indexed.length; i++) {
       const current = indexed[i];
@@ -74,7 +77,7 @@ export function resolvePinCollisions<T extends PinPosition>(
       const clampedY = clamp(current.y, minY, maxY);
       const currentXpx = (clampedX / 100) * stageWidth;
       const currentBaseYpx = (clampedY / 100) * stageHeight;
-      const currentWidth = estimatePillWidth(current.name);
+      const currentWidth = getWidth(current.name);
 
       let chosenOffsetY = 0;
       let minOverlapScore = Infinity;
@@ -97,7 +100,7 @@ export function resolvePinCollisions<T extends PinPosition>(
           for (const placed of results) {
             const placedXpx = (placed.resolvedX / 100) * stageWidth;
             const placedCenterY = (placed.resolvedY / 100) * stageHeight + placed.resolvedOffsetY;
-            const placedWidth = estimatePillWidth(placed.name);
+            const placedWidth = getWidth(placed.name);
 
             const reqDistX = (currentWidth + placedWidth) / 2;
             const distXPx = Math.abs(currentXpx - placedXpx);

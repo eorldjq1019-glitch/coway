@@ -116,6 +116,7 @@ export default function Home() {
           onSelect={(typeId) => setSelectedHousingType(typeId)}
           selectedId="apt84"
         />
+        <SiteFooter />
       </>
     );
   }
@@ -181,7 +182,6 @@ export default function Home() {
           setIsCartOpen(true);
         }}
       />
-      <SiteFooter />
     </main>
   );
 }

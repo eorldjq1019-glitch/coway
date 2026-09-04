@@ -100,5 +100,48 @@ describe("M28b: 도면 핀 겹침 해소 및 클램프 알고리즘 검증 (pinC
       }
     }
   });
+
+  it("8. M39: 포인트 모드(24px 원형)에서 8개 핀(apt84)이 375px 스테이지(343x214)에서 겹침 0개임을 검증", async () => {
+    const { FLOORPLAN_PINS } = await import("../../../shared/floorplanPins");
+    const apt84Pins = FLOORPLAN_PINS.apt84;
+    expect(apt84Pins.length).toBe(8);
+
+    const stageWidth = 343;
+    const stageHeight = 214;
+    const pinSize = 24;
+
+    const resolved = resolvePinCollisions(apt84Pins, 8, 24, undefined, {
+      stageWidth,
+      stageHeight,
+      pillHeightPx: pinSize,
+      isPointMode: true,
+    });
+
+    expect(resolved.length).toBe(8);
+
+    for (const pin of resolved) {
+      const yCenterPx = (pin.resolvedY / 100) * stageHeight + pin.resolvedOffsetY;
+      expect(yCenterPx).toBeGreaterThanOrEqual(pinSize / 2 - 1);
+      expect(yCenterPx).toBeLessThanOrEqual(stageHeight - pinSize / 2 + 1);
+    }
+
+    for (let i = 0; i < resolved.length; i++) {
+      for (let j = i + 1; j < resolved.length; j++) {
+        const pinA = resolved[i];
+        const pinB = resolved[j];
+
+        const xA = (pinA.resolvedX / 100) * stageWidth;
+        const yA = (pinA.resolvedY / 100) * stageHeight + pinA.resolvedOffsetY;
+        const xB = (pinB.resolvedX / 100) * stageWidth;
+        const yB = (pinB.resolvedY / 100) * stageHeight + pinB.resolvedOffsetY;
+
+        const dx = Math.abs(xA - xB);
+        const dy = Math.abs(yA - yB);
+
+        const noOverlap = dx >= pinSize || dy >= pinSize;
+        expect(noOverlap, `포인트 핀 겹침 발생: ${pinA.name} vs ${pinB.name}, dx=${dx.toFixed(1)}, dy=${dy.toFixed(1)} (필요 ${pinSize})`).toBe(true);
+      }
+    }
+  });
 });
 

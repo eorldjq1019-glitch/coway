@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "wouter";
 import { ArrowLeft, Box, Image as ImageIcon, Calculator } from "lucide-react";
 import { LanguageSelector } from "../common/LanguageSelector";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -64,6 +65,16 @@ export function ShowroomHeader({
             {t("showroom.budget.btn", { defaultValue: "예산" })}
           </span>
         </button>
+
+        <div className="header-legal-links flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <Link href="/terms" className="hover:text-primary transition-colors">
+            {t("footer.terms", { defaultValue: "약관" })}
+          </Link>
+          <span>·</span>
+          <Link href="/privacy" className="hover:text-primary transition-colors">
+            {t("footer.privacy", { defaultValue: "개인정보" })}
+          </Link>
+        </div>
 
         <div className="header-lang-wrap">
           <LanguageSelector />

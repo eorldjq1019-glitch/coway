@@ -89,5 +89,19 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
     const matches = cssContent.match(rawHexColorPattern);
     expect(matches).toBeNull();
   });
+
+  it("M39: 쇼룸 컨테이너 3종 CSS(HybridShowroom1An.css, ShowroomFloorplanView.css, ShowroomRealsceneView.css)에 100dvh fallback이 선언되어 있어야 한다", () => {
+    const files = [
+      "../components/home/1an/HybridShowroom1An.css",
+      "../components/home/1an/ShowroomFloorplanView.css",
+      "../components/home/1an/ShowroomRealsceneView.css",
+    ];
+    for (const rel of files) {
+      const filePath = path.resolve(__dirname, rel);
+      const content = fs.readFileSync(filePath, "utf-8");
+      expect(content, `${rel}에 100vh 선언 필요`).toContain("100vh");
+      expect(content, `${rel}에 100dvh 선언 필요`).toContain("100dvh");
+    }
+  });
 });
 
