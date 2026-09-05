@@ -1,0 +1,31 @@
+title = "Coway Platform Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Global allowlist for public domains and non-sensitive test patterns"
+regexes = [
+  '''pub-[0-9a-f]{32}\.r2\.dev''',
+  '''https://pub-[0-9a-f]{32}\.r2\.dev''',
+]
+paths = [
+  '''_prod_batches/.*''',
+  '''.*\.test\.(ts|tsx|js|mjs)$''',
+  '''.*\.spec\.(ts|tsx|js|mjs)$''',
+  '''node_modules/.*''',
+  '''.*\.md$''',
+  '''allowUnbounded\.json''',
+]
+
+[[rules]]
+id = "partner-portal-secret"
+description = "Hardcoded PARTNER_PORTAL_SECRET key"
+regex = '''PARTNER_PORTAL_SECRET\s*=\s*['"][a-zA-Z0-9_\-]{16,}['"]'''
+tags = ["key", "coway", "secret"]
+
+[[rules]]
+id = "x-access-token"
+description = "Hardcoded x-access-token header secret"
+regex = '''(?i)['"]x-access-token['"]\s*:\s*['"][a-zA-Z0-9_\-]{20,}['"]'''
+tags = ["token", "coway", "secret"]

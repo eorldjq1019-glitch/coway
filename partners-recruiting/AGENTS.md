@@ -49,5 +49,6 @@
 Antigravity는 상위 폴더 `.agents/rules/`를 트리거로 로드하고, Claude Code는 여기서 import한다.
 검증 명령: `npm run check && npm run test && npm run build`.
 
+@.agents/rules/common-security.md
 @../.agents/rules/handoff.md
 

@@ -1,0 +1,24 @@
+rules:
+  - id: coway-no-hardcoded-secret-fallback
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Critical secrets must not use fallback literals in process.env (Fail-Fast required)."
+    patterns:
+      - pattern-either:
+          - pattern: process.env.JWT_SECRET || "..."
+          - pattern: process.env.DATABASE_URL || "..."
+          - pattern: process.env.CRON_SECRET || "..."
+          - pattern: process.env.ENCRYPTION_KEY || "..."
+          - pattern: process.env.PARTNER_PORTAL_SECRET || "..."
+
+  - id: coway-no-z-any-in-schemas
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Strict schema validation: z.any() is forbidden in Coway schemas. Use specific Zod types."
+    pattern: z.any()
+
+  - id: coway-no-dangerous-html
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "dangerouslySetInnerHTML is strictly restricted to prevent XSS. Use sanitized safe renderer."
+    pattern: dangerouslySetInnerHTML={{ ... }}

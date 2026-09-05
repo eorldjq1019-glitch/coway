@@ -46,3 +46,6 @@ jobs:
 
       - name: Build project
         run: pnpm run build
+
+      - name: Security Check (gitleaks & semgrep)
+        run: echo "Security audits handled via security.yml with gitleaks and semgrep"

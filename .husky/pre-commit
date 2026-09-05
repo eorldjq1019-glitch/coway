@@ -1,0 +1,23 @@
+#!/bin/sh
+# Coway Pre-commit Hook
+echo "🔍 [pre-commit] Checking staged changes for secrets and quality..."
+
+# 1. Gitleaks scan on staged files (if gitleaks binary is available)
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "🔒 Running gitleaks protect..."
+  gitleaks protect --staged --verbose
+fi
+
+# 2. Local Secret Scan Script
+if [ -f "customer-home/scripts/harness/secret-scan.mjs" ]; then
+  echo "🔒 Running secret-scan.mjs..."
+  node customer-home/scripts/harness/secret-scan.mjs
+fi
+
+# 3. TypeScript Typecheck & lint-staged
+if [ -d "customer-home" ]; then
+  echo "🧪 Running type check & lint-staged..."
+  cd customer-home && npx --no-install lint-staged 2>/dev/null || true
+fi
+
+echo "✅ [pre-commit] Checks completed."

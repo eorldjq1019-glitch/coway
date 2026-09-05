@@ -43,6 +43,13 @@ function checkAuditGate(baseDir) {
       output.includes("ERR_SOCKET_TIMEOUT");
 
     if (isNetworkError) {
+      if (process.env.CI) {
+        return {
+          name: "의존성 보안 감사 (npm audit high 0건)",
+          pass: false,
+          error: `CI 환경에서는 감사 네트워크 스킵이 허용되지 않습니다: ${output.slice(0, 300)}`,
+        };
+      }
       return {
         name: "의존성 보안 감사 (npm audit high 0건)",
         pass: true,

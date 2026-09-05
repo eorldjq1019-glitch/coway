@@ -26,5 +26,6 @@ Claude Code는 `.agents/rules/`를 직접 읽지 못하므로 여기서 import �
 @.agents/rules/coding-standards.md
 @.agents/rules/security-architecture.md
 @.agents/rules/verification-gates.md
+@.agents/rules/common-security.md
 @../.agents/rules/handoff.md
 

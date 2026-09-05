@@ -2,11 +2,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
-import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 import { siteUrlPlugin } from "./vite/siteUrlPlugin";
 import { manualChunks } from "./vite/chunks";
 
-const plugins = [react(), tailwindcss(), vitePluginManusRuntime(), siteUrlPlugin()];
+const plugins = [react(), tailwindcss(), siteUrlPlugin()];
 
 export default defineConfig({
   plugins,

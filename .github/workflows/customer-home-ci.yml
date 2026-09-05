@@ -42,3 +42,10 @@ jobs:
 
       - name: Build project
         run: npm run build
+
+      - name: Run harness verification
+        run: npm run harness
+        env:
+          NODE_ENV: test
+          VITE_FIREBASE_PROJECT_ID: test-coway-project
+          CRON_SECRET: ci_test_cron_secret_32_characters_long_val
