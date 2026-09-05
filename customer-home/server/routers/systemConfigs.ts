@@ -185,4 +185,11 @@ export const systemConfigsRouter = router({
       });
       return { success: true };
     }),
+  exportStaticSnapshot: managerProcedure.mutation(async () => {
+    const scriptPath = "../../scripts/export-static-snapshot.mjs";
+    const mod = (await import(scriptPath)) as {
+      exportStaticSnapshot: () => Promise<{ success: boolean; itemCount?: number }>;
+    };
+    return mod.exportStaticSnapshot();
+  }),
 });

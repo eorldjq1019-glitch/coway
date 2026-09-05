@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "文面をコピー",
   "agent.confirmSmsCopied": "文面をコピーしました。",
   "agent.confirmSmsTemplateTitle": "お客様同意確認SMS",
-  "agent.close": "閉じる"
+  "agent.close": "閉じる",
+  "systemConfig.staticShellTitle": "静的シェルとSEOスナップショット",
+  "systemConfig.staticShellDesc": "AIクローラーおよび検索エンジン用の静的HTMLシェルとJSON-LDスナップショットを更新します。",
+  "systemConfig.refreshStaticShellButton": "静的シェルを更新",
+  "systemConfig.staticShellRefreshed": "静的シェルスナップショットが正常に更新されました。",
+  "systemConfig.staticShellFailed": "静的シェルスナップショットの更新に失敗しました。"
 }

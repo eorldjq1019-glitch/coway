@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "复制短信",
   "agent.confirmSmsCopied": "短信内容已复制。",
   "agent.confirmSmsTemplateTitle": "客户同意确认短信",
-  "agent.close": "关闭"
+  "agent.close": "关闭",
+  "systemConfig.staticShellTitle": "静态Shell与SEO快照",
+  "systemConfig.staticShellDesc": "为AI爬虫和搜索引擎更新静态HTML Shell及JSON-LD快照。",
+  "systemConfig.refreshStaticShellButton": "更新静态Shell",
+  "systemConfig.staticShellRefreshed": "静态Shell快照已成功更新。",
+  "systemConfig.staticShellFailed": "更新静态Shell快照失败。"
 }

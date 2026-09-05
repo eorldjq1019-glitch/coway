@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "문구 복사",
   "agent.confirmSmsCopied": "문구가 복사되었습니다.",
   "agent.confirmSmsTemplateTitle": "고객 동의 확인 문자",
-  "agent.close": "닫기"
+  "agent.close": "닫기",
+  "systemConfig.staticShellTitle": "정적 셸 및 SEO 스냅샷",
+  "systemConfig.staticShellDesc": "AI 크롤러와 검색 엔진을 위한 정적 HTML 셸 및 JSON-LD 스냅샷을 갱신합니다.",
+  "systemConfig.refreshStaticShellButton": "정적 셸 갱신",
+  "systemConfig.staticShellRefreshed": "정적 셸 스냅샷이 성공적으로 갱신되었습니다.",
+  "systemConfig.staticShellFailed": "정적 셸 스냅샷 갱신에 실패했습니다."
 }

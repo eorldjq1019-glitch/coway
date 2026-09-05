@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "Copy Text",
   "agent.confirmSmsCopied": "SMS text copied.",
   "agent.confirmSmsTemplateTitle": "Consent Confirmation SMS",
-  "agent.close": "Close"
+  "agent.close": "Close",
+  "systemConfig.staticShellTitle": "Static Shell & SEO Snapshot",
+  "systemConfig.staticShellDesc": "Refresh static HTML shell and JSON-LD snapshot for AI crawlers and search engines.",
+  "systemConfig.refreshStaticShellButton": "Refresh Static Shell",
+  "systemConfig.staticShellRefreshed": "Static shell snapshot refreshed successfully.",
+  "systemConfig.staticShellFailed": "Failed to refresh static shell snapshot."
 }

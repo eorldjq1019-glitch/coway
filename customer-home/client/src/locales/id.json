@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "Salin Teks",
   "agent.confirmSmsCopied": "Teks SMS berhasil disalin.",
   "agent.confirmSmsTemplateTitle": "SMS Konfirmasi Persetujuan",
-  "agent.close": "Tutup"
+  "agent.close": "Tutup",
+  "systemConfig.staticShellTitle": "Shell Statis & Snapshot SEO",
+  "systemConfig.staticShellDesc": "Perbarui shell HTML statis dan snapshot JSON-LD untuk perayap AI dan mesin telusur.",
+  "systemConfig.refreshStaticShellButton": "Perbarui Shell Statis",
+  "systemConfig.staticShellRefreshed": "Snapshot shell statis berhasil diperbarui.",
+  "systemConfig.staticShellFailed": "Gagal memperbarui snapshot shell statis."
 }

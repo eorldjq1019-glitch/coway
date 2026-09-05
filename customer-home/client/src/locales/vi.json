@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "Sao chép nội dung",
   "agent.confirmSmsCopied": "Đã sao chép nội dung SMS.",
   "agent.confirmSmsTemplateTitle": "SMS xác nhận đồng ý của khách hàng",
-  "agent.close": "Đóng"
+  "agent.close": "Đóng",
+  "systemConfig.staticShellTitle": "Shell Tĩnh & Ảnh Chụp Nhanh SEO",
+  "systemConfig.staticShellDesc": "Cập nhật shell HTML tĩnh và ảnh chụp nhanh JSON-LD cho trình thu thập dữ liệu AI và công cụ tìm kiếm.",
+  "systemConfig.refreshStaticShellButton": "Cập nhật Shell Tĩnh",
+  "systemConfig.staticShellRefreshed": "Ảnh chụp nhanh shell tĩnh đã được cập nhật thành công.",
+  "systemConfig.staticShellFailed": "Không thể cập nhật ảnh chụp nhanh shell tĩnh."
 }

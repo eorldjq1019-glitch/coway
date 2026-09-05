@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "คัดลอกข้อความ",
   "agent.confirmSmsCopied": "คัดลอกข้อความ SMS แล้ว",
   "agent.confirmSmsTemplateTitle": "SMS ยืนยันความยินยอมของลูกค้า",
-  "agent.close": "ปิด"
+  "agent.close": "ปิด",
+  "systemConfig.staticShellTitle": "เชลล์คงที่และภาพรวม SEO",
+  "systemConfig.staticShellDesc": "อัปเดตเชลล์ HTML คงที่และข้อมูลสแนปช็อต JSON-LD สำหรับโปรแกรมรวบรวมข้อมูล AI และเครื่องมือค้นหา",
+  "systemConfig.refreshStaticShellButton": "อัปเดตเชลล์คงที่",
+  "systemConfig.staticShellRefreshed": "อัปเดตภาพรวมเชลล์คงที่เรียบร้อยแล้ว",
+  "systemConfig.staticShellFailed": "การอัปเดตภาพรวมเชลล์คงที่ล้มเหลว"
 }

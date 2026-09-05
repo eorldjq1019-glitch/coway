@@ -1234,5 +1234,10 @@
   "agent.copyConfirmSms": "Salin Teks",
   "agent.confirmSmsCopied": "Teks SMS telah disalin.",
   "agent.confirmSmsTemplateTitle": "SMS Pengesahan Persetujuan",
-  "agent.close": "Tutup"
+  "agent.close": "Tutup",
+  "systemConfig.staticShellTitle": "Shell Statik & Tangkapan Skrin SEO",
+  "systemConfig.staticShellDesc": "Kemas kini shell HTML statik dan tangkapan skrin JSON-LD untuk perayap AI dan enjin carian.",
+  "systemConfig.refreshStaticShellButton": "Kemas Kini Shell Statik",
+  "systemConfig.staticShellRefreshed": "Tangkapan skrin shell statik berjaya dikemas kini.",
+  "systemConfig.staticShellFailed": "Gagal mengemas kini tangkapan skrin shell statik."
 }

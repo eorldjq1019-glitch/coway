@@ -35,13 +35,17 @@ export function buildProductJsonLd(products: any[]): Record<string, any>[] {
 }
 
 export function ProductJsonLd({ products }: { products: any[] }) {
+  if (typeof document !== "undefined" && document.querySelector('script[type="application/ld+json"][data-static-products="true"]')) {
+    return null;
+  }
   const jsonLdData = buildProductJsonLd(products);
   if (!jsonLdData || jsonLdData.length === 0) return null;
 
   return (
     <script
+      id="client-product-jsonld"
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData).replace(/</g, "\\u003c") }}
     />
   );
 }
