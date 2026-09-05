@@ -4258,5 +4258,234 @@
         1
       ]
     ]
+  },
+  "M52": {
+    "files": [
+      "customer-home/client/src/components/admin/MfaRecoveryPanel.tsx",
+      "customer-home/client/src/components/admin/MfaRecoveryPanel.test.tsx",
+      "_prod_batches/M52/RECOVERY.md",
+      "_prod_batches/M52/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "qrSvg"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "regenerateBackupCodes"
+      ],
+      [
+        "customer-home/package.json",
+        "\"qrcode\""
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "data:image/svg\\+xml"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "^(?![\\s\\S]*dangerouslySetInnerHTML)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaChallenge.tsx",
+        "regenerate|백업코드|backup"
+      ],
+      [
+        "customer-home/client/src/pages/AdminStaffApprovals.tsx",
+        "MfaRecoveryPanel"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.test.tsx",
+        "svg\\+xml"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "qrSvg"
+      ],
+      [
+        "_prod_batches/M52/RECOVERY.md",
+        "Firebase"
+      ]
+    ],
+    "wired": [
+      "MfaRecoveryPanel"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        320
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/M52",
+        2
+      ]
+    ]
+  },
+  "FIX3-A": {
+    "files": [
+      "customer-home/server/authMe.test.ts",
+      "_prod_batches/FIX3-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/misc.ts",
+        "^(?![\\s\\S]*\\.\\.\\.user)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/authMe.test.ts",
+        "secretEnc"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "isTest()"
+      ],
+      [
+        "customer-home/server/env.test.ts",
+        "VITEST"
+      ],
+      [
+        "customer-home/server/routers/misc.ts",
+        "firebase|Firebase"
+      ],
+      [
+        "customer-home/server/_core/mfa.ts",
+        "^(?![\\s\\S]*(timeStep \\+ delta|timeStep\\+delta))[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "setSystemTime"
+      ],
+      [
+        "customer-home/server/_core/sdk.ts",
+        "isMfaFresh"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "isMfaFresh"
+      ],
+      [
+        "customer-home/server/_core/sdk.ts",
+        "^(?![\\s\\S]*dev-insecure-secret-key)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "^(?![\\s\\S]*isTest\\(\\))[\\s\\S]*$"
+      ]
+    ],
+    "wired": [
+      "isMfaFresh"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX3-A",
+        1
+      ]
+    ]
+  },
+  "FIX3-B": {
+    "files": [
+      "customer-home/client/src/components/admin/SettlementBoard.test.tsx",
+      "partners-recruiting/scripts/e2e/wallet-scroll.mjs",
+      "_prod_batches/FIX3-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "partnerId"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![\\s\\S]*arrive-start-btn)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![\\s\\S]*data-testid)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.test.tsx",
+        "useScroll"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.test.tsx",
+        "disabled"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "^(?![\\s\\S]*(sr-only\">.*FloorplanPinTooltip|FloorplanPinTooltip[^\n]*sr-only))[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/AssuranceBadges.tsx",
+        "^(?![\\s\\S]*부담 없이 시작하는 3대 안심 기준)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/vitest.config.ts",
+        "^(?![\\s\\S]*JWT_SECRET)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.test.tsx",
+        "getByRole"
+      ],
+      [
+        "_prod_batches/FIX3-B/REPORT.md",
+        "원"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX3-B",
+        1
+      ]
+    ]
+  },
+  "M52B": {
+    "files": [
+      "_prod_batches/M52B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/MfaRecoveryPanel.tsx",
+        "variant"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "backupCodesRemaining"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "8192"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "mfa.qrTitle"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaChallenge.tsx",
+        "^(?![\\s\\S]*backupCodeUsed &&)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "qrSvg"
+      ]
+    ],
+    "wired": [
+      "MfaRecoveryPanel"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M52B",
+        1
+      ]
+    ]
   }
 }

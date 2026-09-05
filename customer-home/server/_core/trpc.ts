@@ -1,15 +1,13 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
-import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
-import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG, COOKIE_NAME, MFA_VERIFIED_MAX_AGE_MS } from "../../shared/const.js";
-import { getUserByOpenId, upsertUser, createAuditLog, type User } from "../db.js";
+import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG, COOKIE_NAME } from "../../shared/const.js";
+import type { User } from "../db.js";
 import { ENV, isTest } from "./env.js";
-import { isOwnerClaims } from "./roles.js";
 import { ymdKst } from "../../shared/kst.js";
-import { captureServerError } from "./monitoring.js";
 import { parse as parseCookieHeader } from "cookie";
-import { sdk, validateSessionLiveness } from "./sdk.js";
+import { sdk, validateSessionLiveness, isMfaFresh } from "./sdk.js";
+import { resolveFirebaseUser } from "./firebaseAuth.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -31,37 +29,8 @@ const requireFirebaseUser = t.middleware(async opts => {
   }
   let user: User | null | undefined = (isTest() && opts.ctx.user) ? opts.ctx.user : null;
   if (!user) {
-    const token = getBearerToken(opts.ctx.req);
-    if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-    try {
-      const claims = await verifyFirebaseIdToken(token);
-      const openId = (claims.user_id || claims.sub) as string | undefined;
-      if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-
-      user = await getUserByOpenId(openId);
-      const userName = (claims.name as string | undefined) ?? null;
-      const isOwner = isOwnerClaims(claims, openId);
-
-      if (!user) {
-        await upsertUser({ openId, email: claims.email ?? null, name: userName, ...(isOwner ? { role: "super_admin" } : {}), lastSignedIn: new Date() });
-        user = await getUserByOpenId(openId);
-        if (isOwner) {
-          await createAuditLog({ actorId: openId, actorEmail: claims.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch((e) => { captureServerError(e, { stage: "owner.auto_promoted.audit" }); });
-        }
-      } else if (isOwner && user.role !== "super_admin") {
-        await upsertUser({ openId, email: claims.email ?? (user ? user.email : null), name: userName ?? (user ? user.name : null), role: "super_admin", lastSignedIn: new Date() });
-        user = await getUserByOpenId(openId);
-        await createAuditLog({ actorId: openId, actorEmail: claims.email ?? user?.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch((e) => { captureServerError(e, { stage: "owner.auto_promoted.audit" }); });
-      } else if (userName && !user.name) {
-        await upsertUser({ openId, name: userName });
-        user = await getUserByOpenId(openId);
-      }
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-    }
+    user = await resolveFirebaseUser(opts.ctx.req);
   }
-
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
 
   let mfaSetupRequired = false;
@@ -81,7 +50,7 @@ const requireFirebaseUser = t.middleware(async opts => {
       if (session && session.mfaVerifiedAt && session.sub === user.openId) {
         // sessionVersion and isSessionValid revocation check
         const isLive = await validateSessionLiveness(session, user);
-        const isFresh = Date.now() - session.mfaVerifiedAt <= MFA_VERIFIED_MAX_AGE_MS;
+        const isFresh = isMfaFresh(session);
         if (isLive && isFresh) mfaVerified = true;
       }
     } else if (isTest() && (opts.ctx.user as any)?.mfaVerified === true) {

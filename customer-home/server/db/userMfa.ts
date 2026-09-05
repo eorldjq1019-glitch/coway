@@ -3,6 +3,8 @@ import { Timestamp } from "@google-cloud/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import { isTest } from "../_core/env.js";
 
+import { createAuditLog } from "./admin.users.js";
+
 export interface UserMfaRecord {
   secretEnc: {
     cipherText: string;
@@ -20,12 +22,20 @@ export interface UserMfaRecord {
 // In-memory test store fallback
 const memoryMfaStore = new Map<string, UserMfaRecord>();
 
-export function clearMemoryMfaStore() {
-  memoryMfaStore.clear();
-}
+export function clearMemoryMfaStore() { memoryMfaStore.clear(); }
+export function setMemoryMfaRecord(openId: string, record: UserMfaRecord) { memoryMfaStore.set(openId, record); }
 
-export function setMemoryMfaRecord(openId: string, record: UserMfaRecord) {
-  memoryMfaStore.set(openId, record);
+export async function logMfaAudit(input: {
+  actorId: string;
+  actorEmail: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  beforeJson?: any;
+  afterJson?: any;
+}): Promise<void> {
+  if (isTest()) return;
+  await createAuditLog(input).catch((e) => console.warn(e));
 }
 
 export async function getUserMfa(openId: string): Promise<UserMfaRecord | null> {
@@ -107,70 +117,37 @@ export async function confirmUserMfa(openId: string): Promise<void> {
   });
 }
 
-export async function updateUserMfaTotpCounter(
-  openId: string,
-  lastTotpCounter: number
-): Promise<void> {
+export async function updateUserMfaTotpCounter(openId: string, lastTotpCounter: number): Promise<void> {
   const now = new Date();
   if (isTest()) {
     const existing = memoryMfaStore.get(openId);
-    if (existing) {
-      existing.lastTotpCounter = lastTotpCounter;
-      existing.updatedAt = now;
-      memoryMfaStore.set(openId, existing);
-    }
+    if (existing) { existing.lastTotpCounter = lastTotpCounter; existing.updatedAt = now; memoryMfaStore.set(openId, existing); }
     return;
   }
-
   const doc = await getUserDoc(openId);
-  await doc?.ref.update({
-    "mfa.lastTotpCounter": lastTotpCounter,
-    "mfa.updatedAt": Timestamp.fromDate(now),
-  });
+  await doc?.ref.update({ "mfa.lastTotpCounter": lastTotpCounter, "mfa.updatedAt": Timestamp.fromDate(now) });
 }
 
-export async function consumeUserBackupCode(
-  openId: string,
-  remainingHashedCodes: string[]
-): Promise<void> {
+export async function consumeUserBackupCode(openId: string, remainingHashedCodes: string[]): Promise<void> {
   const now = new Date();
   if (isTest()) {
     const existing = memoryMfaStore.get(openId);
-    if (existing) {
-      existing.backupCodeHashes = remainingHashedCodes;
-      existing.updatedAt = now;
-      memoryMfaStore.set(openId, existing);
-    }
+    if (existing) { existing.backupCodeHashes = remainingHashedCodes; existing.updatedAt = now; memoryMfaStore.set(openId, existing); }
     return;
   }
-
   const doc = await getUserDoc(openId);
-  await doc?.ref.update({
-    "mfa.backupCodeHashes": remainingHashedCodes,
-    "mfa.updatedAt": Timestamp.fromDate(now),
-  });
+  await doc?.ref.update({ "mfa.backupCodeHashes": remainingHashedCodes, "mfa.updatedAt": Timestamp.fromDate(now) });
 }
 
-export async function replaceUserBackupCodes(
-  openId: string,
-  backupCodeHashes: string[]
-): Promise<void> {
+export async function replaceUserBackupCodes(openId: string, backupCodeHashes: string[]): Promise<void> {
   const now = new Date();
   if (isTest()) {
     const existing = memoryMfaStore.get(openId);
-    if (existing) {
-      existing.backupCodeHashes = backupCodeHashes;
-      existing.updatedAt = now;
-      memoryMfaStore.set(openId, existing);
-    }
+    if (existing) { existing.backupCodeHashes = backupCodeHashes; existing.updatedAt = now; memoryMfaStore.set(openId, existing); }
     return;
   }
-
   const doc = await getUserDoc(openId);
-  await doc?.ref.update({
-    "mfa.backupCodeHashes": backupCodeHashes,
-    "mfa.updatedAt": Timestamp.fromDate(now),
-  });
+  await doc?.ref.update({ "mfa.backupCodeHashes": backupCodeHashes, "mfa.updatedAt": Timestamp.fromDate(now) });
 }
 
 export async function disableUserMfa(openId: string): Promise<void> {

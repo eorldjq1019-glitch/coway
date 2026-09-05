@@ -1,4 +1,4 @@
-import { AXIOS_TIMEOUT_MS, COOKIE_NAME, THIRTY_DAYS_MS, decodeOAuthState } from "../../shared/const.js";
+import { AXIOS_TIMEOUT_MS, COOKIE_NAME, THIRTY_DAYS_MS, decodeOAuthState, MFA_VERIFIED_MAX_AGE_MS } from "../../shared/const.js";
 import { ForbiddenError, UnauthorizedError } from "../../shared/_core/errors.js";
 import axios, { type AxiosInstance } from "axios";
 import { parse as parseCookieHeader } from "cookie";
@@ -25,12 +25,10 @@ class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {}
   async getTokenByCode(code: string, state: string): Promise<ExchangeTokenResponse> {
     const payload: ExchangeTokenRequest = { clientId: ENV.appId, grantType: "authorization_code", code, redirectUri: decodeOAuthState(state).redirectUri };
-    const { data } = await this.client.post<ExchangeTokenResponse>(EXCHANGE_TOKEN_PATH, payload);
-    return data;
+    return (await this.client.post<ExchangeTokenResponse>(EXCHANGE_TOKEN_PATH, payload)).data;
   }
   async getUserInfoByToken(token: ExchangeTokenResponse): Promise<GetUserInfoResponse> {
-    const { data } = await this.client.post<GetUserInfoResponse>(GET_USER_INFO_PATH, { accessToken: token.accessToken });
-    return data;
+    return (await this.client.post<GetUserInfoResponse>(GET_USER_INFO_PATH, { accessToken: token.accessToken })).data;
   }
 }
 
@@ -55,7 +53,7 @@ class SDKServer {
   }
 
   private getSessionSecret(): Uint8Array {
-    const secret = ENV.cookieSecret || (!ENV.isProduction ? "dev-insecure-secret-key-for-local-testing-only-32chars" : "");
+    const secret = ENV.cookieSecret;
     if (!secret) throw new Error("JWT_SECRET is required");
     return new TextEncoder().encode(secret);
   }
@@ -111,7 +109,7 @@ class SDKServer {
     return { ...(data as any), platform: loginMethod, loginMethod } as GetUserInfoResponse;
   }
   async getUserInfoWithJwt(jwtToken: string): Promise<GetUserInfoWithJwtResponse> {
-    const { data } = await this.client.post<GetUserInfoWithJwtResponse>(GET_USER_INFO_WITH_JWT_PATH, { jwtToken, projectId: ENV.appId });
+    const data = (await this.client.post<GetUserInfoWithJwtResponse>(GET_USER_INFO_WITH_JWT_PATH, { jwtToken, projectId: ENV.appId })).data;
     const loginMethod = this.deriveLoginMethod((data as any)?.platforms, (data as any)?.platform ?? data.platform ?? null);
     return { ...(data as any), platform: loginMethod, loginMethod } as GetUserInfoWithJwtResponse;
   }
@@ -164,10 +162,15 @@ class SDKServer {
     const authenticatedUser: AuthenticatedUser = {
       ...user,
       mfaVerifiedAt: session.mfaVerifiedAt ?? null,
-      mfaVerified: Boolean(session.mfaVerifiedAt && (!session.sub || session.sub === user.openId)),
+      mfaVerified: Boolean(session.mfaVerifiedAt && (!session.sub || session.sub === user.openId) && isMfaFresh(session)),
     };
     return authenticatedUser;
   }
+}
+
+export function isMfaFresh(session: { mfaVerifiedAt?: number | null }): boolean {
+  if (!session?.mfaVerifiedAt) return false;
+  return Date.now() - session.mfaVerifiedAt <= MFA_VERIFIED_MAX_AGE_MS;
 }
 
 export async function validateSessionLiveness(

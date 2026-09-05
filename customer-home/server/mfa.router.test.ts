@@ -122,27 +122,39 @@ describe("Security MFA Router (M47b)", () => {
   it("(5) [깨뜨려 확인] 같은 TOTP 2회 제출 및 이전 창 토큰은 lastTotpCounter replay로 거부된다", async () => {
     const manager = makeManager("t5_replay");
     const caller = createCaller(manager);
-    const startRes = await caller.securityMfa.enroll.start();
-    const token = generateSync({ secret: startRes.secret });
-    await caller.securityMfa.enroll.confirm({ token });
 
-    // 1회째 verify를 위해 lastTotpCounter를 0으로 초기화
-    await updateUserMfaTotpCounter(manager.openId, 0);
-    const validToken = generateSync({ secret: startRes.secret });
-    const firstRes = await caller.securityMfa.challenge.verify({ token: validToken });
-    expect(firstRes.success).toBe(true);
+    const T0 = Date.now();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(T0);
+      const startRes = await caller.securityMfa.enroll.start();
+      const tokenA = generateSync({ secret: startRes.secret, epoch: Math.floor(T0 / 1000) });
+      const confirmRes = await caller.securityMfa.enroll.confirm({ token: tokenA });
+      expect(confirmRes.success).toBe(true);
 
-    // 2nd verify with exact same token -> replay rejected
-    await expect(
-      caller.securityMfa.challenge.verify({ token: validToken })
-    ).rejects.toThrow(/이미 사용된 인증번호/);
+      // 토큰 A를 같은 창(T0)에서 재제출 시 거부
+      await expect(
+        caller.securityMfa.challenge.verify({ token: tokenA })
+      ).rejects.toThrow(/이미 사용된 인증번호/);
 
-    // 이전 창 토큰 (counter <= lastTotpCounter) replay 거부
-    const dbRecord = await getUserMfa(manager.openId);
-    await updateUserMfaTotpCounter(manager.openId, (dbRecord?.lastTotpCounter ?? 0) + 10);
-    await expect(
-      caller.securityMfa.challenge.verify({ token: validToken })
-    ).rejects.toThrow(/이미 사용된 인증번호/);
+      // T + 30s 시점으로 이동 (이전 창 토큰 A 재제출 시 거부되어야 함)
+      vi.setSystemTime(T0 + 30_000);
+      await expect(
+        caller.securityMfa.challenge.verify({ token: tokenA })
+      ).rejects.toThrow(/이미 사용된 인증번호/);
+
+      // 새 창의 토큰 B 생성 및 검증 -> 허용
+      const tokenB = generateSync({ secret: startRes.secret, epoch: Math.floor((T0 + 30_000) / 1000) });
+      const verifyBRes = await caller.securityMfa.challenge.verify({ token: tokenB });
+      expect(verifyBRes.success).toBe(true);
+
+      // 다시 이전 토큰 A 제출 -> 거부
+      await expect(
+        caller.securityMfa.challenge.verify({ token: tokenA })
+      ).rejects.toThrow(/이미 사용된 인증번호/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("(6) challenge.verify: 백업코드로 검증 가능하며 1회성 소진 및 잔여 개수를 반환한다", async () => {

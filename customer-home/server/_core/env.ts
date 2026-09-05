@@ -41,8 +41,8 @@ export const ENV = {
   mfaSetupGraceUntil: process.env.MFA_SETUP_GRACE_UNTIL ?? "",
 };
 
-export function isTest(): boolean {
-  return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+export function isTest(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === "test" || Boolean(env.VITEST);
 }
 
 export function getProcessEnv(): NodeJS.ProcessEnv {
@@ -51,33 +51,23 @@ export function getProcessEnv(): NodeJS.ProcessEnv {
 
 export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
   const warnings: string[] = [];
-
-  const r2Keys = [
-    "R2_ACCOUNT_ID",
-    "R2_ACCESS_KEY_ID",
-    "R2_SECRET_ACCESS_KEY",
-    "R2_PUBLIC_URL",
-  ] as const;
+  const r2Keys = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_PUBLIC_URL"] as const;
   for (const key of r2Keys) {
-    if (!env[key]) {
-      warnings.push(`${key} is not configured (R2 storage optional).`);
-    }
+    if (!env[key]) warnings.push(`${key} is not configured (R2 storage optional).`);
   }
-
-  if (!env.OAUTH_SERVER_URL) {
-    warnings.push("OAUTH_SERVER_URL is not configured (legacy OAuth optional).");
-  }
-
+  if (!env.OAUTH_SERVER_URL) warnings.push("OAUTH_SERVER_URL is not configured (legacy OAuth optional).");
   if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
     warnings.push("UPSTASH_REDIS is not configured (Redis cache/rate-limit optional).");
   }
-
   return warnings;
 }
 
 export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warnings: string[] } {
   if (env.NODE_ENV === "test" && !env.VITEST) {
     throw new Error("[SECURITY] NODE_ENV=test without VITEST is prohibited in server runtime.");
+  }
+  if (env.NODE_ENV === "production" && (env === process.env ? isTest() : isTest(env))) {
+    throw new Error("[SECURITY] 테스트 플래그가 프로덕션에서 감지됨");
   }
   const isProduction = env.NODE_ENV === "production";
   const warnings = isProduction ? getEnvWarnings(env) : [];

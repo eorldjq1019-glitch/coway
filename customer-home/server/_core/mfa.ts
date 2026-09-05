@@ -63,7 +63,7 @@ export function checkDelta(
     const res = verifySync({ token: token.trim(), secret: secret.trim(), epochTolerance: 30 });
     if (res && typeof res === "object" && res.valid) {
       const delta = res.delta ?? 0;
-      const counter = ((res as any).timeStep ?? Math.floor(Date.now() / 30000)) + delta;
+      const counter = typeof (res as any).timeStep === "number" ? (res as any).timeStep : Math.floor(Date.now() / 30000);
       return { valid: true, delta, counter };
     }
     return null;

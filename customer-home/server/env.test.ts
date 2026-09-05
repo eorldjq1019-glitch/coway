@@ -52,4 +52,12 @@ describe("Fail-Closed Production Environment Validation (M34b)", () => {
     const envMissingSa = { ...validProductionEnv, FIREBASE_SERVICE_ACCOUNT_JSON: "" };
     expect(() => validateCoreEnv(envMissingSa)).toThrow(/FIREBASE_SERVICE_ACCOUNT_JSON/);
   });
+
+  it("throws when NODE_ENV=production and VITEST is present (MFA bypass prevention)", () => {
+    const envWithVitest = {
+      ...validProductionEnv,
+      VITEST: "1",
+    };
+    expect(() => validateCoreEnv(envWithVitest)).toThrow("테스트 플래그가 프로덕션에서 감지됨");
+  });
 });

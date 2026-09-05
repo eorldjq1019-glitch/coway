@@ -4,20 +4,61 @@ import { getSessionCookieOptions } from "../_core/cookies.js";
 import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createMarkerClick, getMarkerClickStats } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { resolveFirebaseUser } from "../_core/firebaseAuth.js";
+import { getUserMfa } from "../db/userMfa.js";
+import { parse as parseCookieHeader } from "cookie";
+import { sdk, validateSessionLiveness, isMfaFresh } from "../_core/sdk.js";
 
 export const authRouter = router({
-  me: publicProcedure.query((opts) => {
-    if (!opts.ctx.user) return null;
-    const user = opts.ctx.user;
-    const mfaVerified = Boolean((user as any)?.mfaVerified);
-    const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
+  me: publicProcedure.query(async (opts) => {
+    let user = opts.ctx.user;
+    if (!user && opts.ctx.req) {
+      try {
+        user = await resolveFirebaseUser(opts.ctx.req);
+      } catch {
+        user = null;
+      }
+    }
+    if (!user) return null;
+
+    const mfaRecord = await getUserMfa(user.openId);
+    const mfaEnabled = Boolean(mfaRecord?.enabled ?? (user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
     const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
     const mfaSetupRequired = isManagerPlus && !mfaEnabled;
+    const backupCodesRemaining = mfaRecord?.backupCodeHashes
+      ? mfaRecord.backupCodeHashes.length
+      : ((user as any)?.mfa?.backupCodeHashes?.length ?? 0);
+
+    let mfaVerified = false;
+    const cookieHeader = opts.ctx.req?.headers?.cookie;
+    let sessionToken: string | null = cookieHeader ? parseCookieHeader(cookieHeader)[COOKIE_NAME] || null : null;
+    if (!sessionToken && typeof opts.ctx.req?.headers?.authorization === "string" && opts.ctx.req.headers.authorization.startsWith("Bearer ")) {
+      const candidate = opts.ctx.req.headers.authorization.slice(7).trim();
+      const verified = await sdk.verifySession(candidate);
+      if (verified) sessionToken = candidate;
+    }
+    if (sessionToken) {
+      const session = await sdk.verifySession(sessionToken);
+      if (session && session.mfaVerifiedAt && session.sub === user.openId) {
+        const isLive = await validateSessionLiveness(session, user);
+        if (isLive && isMfaFresh(session)) mfaVerified = true;
+      }
+    } else if (Boolean((user as any)?.mfaVerified)) {
+      mfaVerified = true;
+    }
+
     return {
-      ...user,
-      mfaSetupRequired,
+      id: user.id || user.openId,
+      openId: user.openId,
+      email: user.email ?? null,
+      name: user.name ?? null,
+      role: user.role ?? "pending",
+      avatarUrl: (user as any).avatarUrl ?? null,
+      createdAt: user.createdAt ?? null,
       mfaEnabled,
       mfaVerified,
+      mfaSetupRequired,
+      backupCodesRemaining,
     };
   }),
   logout: publicProcedure.mutation(({ ctx }) => {
