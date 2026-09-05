@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 
-export type UserRole = "user" | "agent" | "manager" | "admin";
+import { UserRole } from "../../shared/roles.js";
+export type { UserRole };
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
 
@@ -60,14 +61,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   if (!snapshot.empty) {
     const doc = snapshot.docs[0];
     const existing = doc?.data() as { role?: UserRole } | undefined;
-    const role: UserRole = isOwner ? "admin" : (user.role ?? existing?.role ?? "user");
+    const role: UserRole = isOwner ? "super_admin" : (user.role ?? existing?.role ?? "pending");
     const updateData: Record<string, unknown> = { role, lastSignedIn: Timestamp.fromDate(user.lastSignedIn ?? now), updatedAt: Timestamp.fromDate(now) };
     if (user.name !== undefined) updateData.name = user.name ?? null;
     if (user.email !== undefined) updateData.email = user.email ?? null;
     if (user.loginMethod !== undefined) updateData.loginMethod = user.loginMethod ?? null;
     if (doc?.ref) await doc.ref.update(updateData);
   } else {
-    const role: UserRole = isOwner ? "admin" : (user.role ?? "user");
+    const role: UserRole = isOwner ? "super_admin" : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
       openId: user.openId, name: user.name ?? null, email: user.email ?? null, loginMethod: user.loginMethod ?? null,
       role, createdAt: user.createdAt ?? now, updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
@@ -103,7 +104,7 @@ export async function createConsultation(input: {
   const createdAt = new Date();
   const completionToken = randomUUID();
   const customerToken = randomUUID();
-  const staffSnap = await firestore.collection("users").where("role", "in", ["agent", "manager"]).get();
+  const staffSnap = await firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]).get();
   const staffIds = staffSnap.docs.map((d) => d.id).sort();
   const leadCountSnap = await firestore.collection("consultations").where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);

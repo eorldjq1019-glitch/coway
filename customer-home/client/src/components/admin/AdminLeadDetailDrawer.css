@@ -35,7 +35,7 @@
 
 .admin-drawer-header h3 {
   margin: 4px 0 0;
-  font: 600 20px 'ChosunGu', var(--font-serif);
+  font: 600 20px var(--font-sans, sans-serif);
   color: #3e2f24;
 }
 

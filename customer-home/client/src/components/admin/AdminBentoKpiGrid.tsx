@@ -17,7 +17,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
           <span>전체 상담 접수</span>
           <Users size={16} color="#d46f3a" />
         </div>
-        <div style={{ font: "600 28px 'ChosunGu', var(--font-serif)", color: "#3a2c22", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#3a2c22", marginTop: "8px" }}>
           {totalLeads.toLocaleString("ko-KR")}건
         </div>
         <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>신규 유입 리드 포함</div>
@@ -28,7 +28,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
           <span>상담 진행 중</span>
           <PhoneCall size={16} color="#3f55ab" />
         </div>
-        <div style={{ font: "600 28px 'ChosunGu', var(--font-serif)", color: "#3f55ab", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#3f55ab", marginTop: "8px" }}>
           {contactingLeads.toLocaleString("ko-KR")}건
         </div>
         <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>담당자 배정 및 통화 중</div>
@@ -39,7 +39,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
           <span>계약 체결 완료</span>
           <CheckCircle2 size={16} color="#2b7346" />
         </div>
-        <div style={{ font: "600 28px 'ChosunGu', var(--font-serif)", color: "#2b7346", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#2b7346", marginTop: "8px" }}>
           {closedLeads.toLocaleString("ko-KR")}건
         </div>
         <div style={{ fontSize: "11px", color: "#98877b", marginTop: "4px" }}>최종 렌탈 계약 성사</div>
@@ -50,7 +50,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
           <span>계약 전환율</span>
           <TrendingUp size={16} color="#d46f3a" />
         </div>
-        <div style={{ font: "600 28px 'ChosunGu', var(--font-serif)", color: "#a25530", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#a25530", marginTop: "8px" }}>
           {rate}%
         </div>
         <div style={{ fontSize: "11px", color: "#8c796d", marginTop: "4px" }}>접수 대비 전환 효율</div>

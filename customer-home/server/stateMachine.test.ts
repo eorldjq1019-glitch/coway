@@ -1,34 +1,24 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
-  assertConsultationTransition,
-  assertPartnerTransition,
-  InvalidStateTransitionError,
+  assertTransition,
   canTransition,
-} from "./_core/stateMachine";
+  InvalidStateTransitionError,
+} from "../shared/leadStage";
 
-describe("State Machine Transition Engine", () => {
-  it("allows valid transitions for consultation", () => {
-    expect(() => assertConsultationTransition("new", "assigned")).not.toThrow();
-    expect(() => assertConsultationTransition("assigned", "contacting")).not.toThrow();
-    expect(() => assertConsultationTransition("contacting", "quoted")).not.toThrow();
-    expect(() => assertConsultationTransition("quoted", "closed")).not.toThrow();
+describe("State Machine Transition Engine (M47 / shared/leadStage.ts)", () => {
+  it("allows valid transitions for consultation lead stages", () => {
+    expect(() => assertTransition("new", "consulting")).not.toThrow();
+    expect(() => assertTransition("consulting", "quote_sent")).not.toThrow();
+    expect(() => assertTransition("quote_sent", "won")).not.toThrow();
+    expect(() => assertTransition("won", "contract-sent")).not.toThrow();
   });
 
-  it("blocks illegal transition from closed to contacting", () => {
-    expect(() => assertConsultationTransition("closed", "contacting")).toThrow(InvalidStateTransitionError);
+  it("blocks illegal transition from installed to consulting", () => {
+    expect(() => assertTransition("installed", "consulting")).toThrow(InvalidStateTransitionError);
   });
 
   it("checks canTransition correctly", () => {
-    expect(canTransition("new", "assigned")).toBe(true);
-    expect(canTransition("closed", "assigned")).toBe(false);
-  });
-
-  it("allows valid partner transitions", () => {
-    expect(() => assertPartnerTransition("new", "reviewing")).not.toThrow();
-    expect(() => assertPartnerTransition("reviewing", "accepted")).not.toThrow();
-  });
-
-  it("blocks illegal partner transition from new directly to accepted", () => {
-    expect(() => assertPartnerTransition("new", "accepted")).toThrow(InvalidStateTransitionError);
+    expect(canTransition("new", "consulting")).toBe(true);
+    expect(canTransition("installed", "new")).toBe(false);
   });
 });

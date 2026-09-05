@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivacyConsentDialog } from "./PrivacyConsentDialog";
 
 function DialogHarness() {
@@ -31,5 +31,40 @@ describe("PrivacyConsentDialog", () => {
     expect(screen.getByText(/모달 열림/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "내용 확인하고 동의하기" }));
     expect(screen.getByText(/모달 닫힘 · 동의 완료/)).toBeTruthy();
+  });
+
+  it("동의 미체크/미완료 상태에서는 제출이 차단된다 (unchecked consent blocks form submission)", () => {
+    const handleSubmit = vi.fn();
+    function FormHarness() {
+      const [consented, setConsented] = useState(false);
+      const [dialogOpen, setDialogOpen] = useState(false);
+      return (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!consented) return;
+            handleSubmit();
+          }}
+        >
+          <button type="button" onClick={() => setDialogOpen(true)}>약관 보기</button>
+          <PrivacyConsentDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onAccept={() => {
+              setConsented(true);
+              setDialogOpen(false);
+            }}
+          />
+          <button type="submit" disabled={!consented}>상담 신청하기</button>
+          <output>{consented ? "동의 완료" : "미동의"}</output>
+        </form>
+      );
+    }
+    render(<FormHarness />);
+    const submitBtn = screen.getByRole("button", { name: "상담 신청하기" }) as HTMLButtonElement;
+    expect(submitBtn.disabled).toBe(true);
+    fireEvent.click(submitBtn);
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText("미동의")).toBeTruthy();
   });
 });

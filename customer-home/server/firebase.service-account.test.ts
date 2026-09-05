@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { importPKCS8, SignJWT } from "jose";
 
+if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  console.warn("⚠️ [SKIP] FIREBASE_SERVICE_ACCOUNT_JSON missing: skipping Firebase Admin service account test");
+}
+
 describe("Firebase Admin service account", () => {
   it.skipIf(!process.env.FIREBASE_SERVICE_ACCOUNT_JSON)(
     "authenticates against the Firebase project metadata endpoint",

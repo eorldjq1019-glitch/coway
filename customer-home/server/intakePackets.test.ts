@@ -130,4 +130,56 @@ describe("M26: 접수 패킷 라이프사이클 및 본사 접수 전이 테스�
 
     spyCol.mockRestore();
   });
+
+  it("5. 패킷 병합 우선순위 검증: 신규 입력값이 기존 패킷값을 덮어쓰고, 리드 불변 데이터(이름/연락처)는 리드 원본이 최우선", async () => {
+    const mockLead = {
+      exists: true,
+      data: () => ({
+        customerName: "원본고객명",
+        phone: "010-0000-1111",
+        installAddress: "서울시 강남구 리드주소",
+      }),
+    };
+    const mockExistingPacket = {
+      exists: true,
+      data: () => ({
+        values: {
+          installAddress: "서울시 강남구 기존패킷주소",
+          preferredDate1: "2026-09-10",
+          notes: "기존 메모",
+        },
+      }),
+    };
+
+    const spyCol = vi.spyOn(firestore, "collection").mockImplementation((colName: string) => {
+      if (colName === "consultationRequests") {
+        return { doc: () => ({ get: async () => mockLead }) } as any;
+      }
+      if (colName === "intakePackets") {
+        return {
+          doc: () => ({
+            get: async () => mockExistingPacket,
+            set: vi.fn().mockResolvedValue(undefined),
+          }),
+        } as any;
+      }
+      return { doc: () => ({ get: async () => ({ exists: false }) }) } as any;
+    });
+
+    const packet = await buildOrUpdateIntakePacket("lead-merge-test", {
+      installAddress: "서울시 서초구 신규입력주소",
+      contractorName: "위조고객명",
+      phone: "010-9999-9999",
+      customField: "신규 커스텀",
+    });
+
+    expect(packet.values.installAddress).toBe("서울시 서초구 신규입력주소");
+    expect(packet.values.contractorName).toBe("원본고객명");
+    expect(packet.values.phone).toBe("010-0000-1111");
+    expect(packet.values.preferredDate1).toBe("2026-09-10");
+    expect(packet.values.notes).toBe("기존 메모");
+    expect(packet.values.customField).toBe("신규 커스텀");
+
+    spyCol.mockRestore();
+  });
 });

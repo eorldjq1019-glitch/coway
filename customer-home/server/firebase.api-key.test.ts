@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+if (!process.env.VITE_FIREBASE_API_KEY) {
+  console.warn("⚠️ [SKIP] VITE_FIREBASE_API_KEY missing: skipping Firebase API key validation test");
+}
+
 describe("Firebase API key", () => {
   it.skipIf(!process.env.VITE_FIREBASE_API_KEY)(
     "is accepted by the Firebase Auth endpoint",

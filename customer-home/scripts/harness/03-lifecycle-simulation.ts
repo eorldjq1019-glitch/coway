@@ -1,34 +1,92 @@
-import fs from "fs";
-import path from "path";
-import { computeReferralPayout } from "../../server/db/partnerSettlementExport.ts";
+import { computeReferralPayout } from "../../server/db/partnerSettlementExport.js";
+import { consultationLocksRouter } from "../../server/routers/consultationLocks.js";
+import { firestore } from "../../server/_core/firestore.js";
+import { CONSULTATIONS } from "../../server/db/collections.js";
 
 export async function runLifecycleSimulation(baseDir: string) {
   const gates = [];
+  const docStore = new Map<string, any>();
+  const auditStore: any[] = [];
+  const origCollection = firestore.collection.bind(firestore);
 
-  // 시나리오 1: 상담 락 소유권 검증 및 15분 Stale-Lock 타임아웃 검증 (consultationLocks.ts 소스 정밀 검사)
+  firestore.collection = ((collName: string) => {
+    if (collName === CONSULTATIONS) {
+      return {
+        doc: (id: string) => ({
+          get: async () => ({ exists: true, data: () => docStore.get(id) || {} }),
+          update: async (patch: any) => {
+            const cur = docStore.get(id) || {};
+            for (const [k, v] of Object.entries(patch)) {
+              if (
+                !v ||
+                (typeof v === "object" &&
+                  ("_methodName" in (v as any) ||
+                    (v as any).constructor?.name?.includes("Delete") ||
+                    (v as any).constructor?.name?.includes("FieldValue") ||
+                    (v as any).constructor?.name?.includes("Sentinel")))
+              ) {
+                delete cur[k];
+              } else {
+                cur[k] = v;
+              }
+            }
+            docStore.set(id, cur);
+          },
+        }),
+      } as any;
+    }
+    if (collName === "auditLogs") {
+      return {
+        add: async (data: any) => {
+          auditStore.push(data);
+          return { id: `audit-${auditStore.length}` };
+        },
+      } as any;
+    }
+    return origCollection(collName);
+  }) as any;
+
+  // 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증 (실제 프로시저 호출)
   try {
-    const locksPath = path.join(baseDir, "server", "routers", "consultationLocks.ts");
-    const locksContent = fs.readFileSync(locksPath, "utf8");
+    const caller1 = consultationLocksRouter.createCaller({
+      user: { openId: "agent-1", role: "agent", name: "상담원1" },
+      req: { headers: {} },
+      res: {},
+    } as any);
+    const caller2 = consultationLocksRouter.createCaller({
+      user: { openId: "agent-2", role: "agent", name: "상담원2" },
+      req: { headers: {} },
+      res: {},
+    } as any);
 
-    const hasLockProcedure = locksContent.includes("lockConsultation:");
-    const hasOwnershipCheck = locksContent.includes("existingLock.openId !== actorId");
-    const hasStaleLockCheck = locksContent.includes("diffMinutes < 15");
-    const hasLockPayload = locksContent.includes("lockedBy:");
+    const r1 = await caller1.lockConsultation({ consultationId: "c-100" });
+    const r2 = await caller2.lockConsultation({ consultationId: "c-100" });
 
-    if (hasLockProcedure && hasOwnershipCheck && hasStaleLockCheck && hasLockPayload) {
+    // 16분 전으로 타임스탬프 수정하여 15분 stale 타임아웃 유도
+    const lockedData = docStore.get("c-100");
+    if (lockedData?.lockedBy) {
+      lockedData.lockedBy.lockedAt = new Date(Date.now() - 16 * 60 * 1000);
+    }
+    const r3 = await caller2.lockConsultation({ consultationId: "c-100" });
+
+    const pass1 = !r1.isLocked && r1.lockedBy.openId === "agent-1";
+    const pass2 = r2.isLocked && r2.lockedBy.openId === "agent-1";
+    const pass3 = !r3.isLocked && r3.lockedBy.openId === "agent-2";
+
+    if (pass1 && pass2 && pass3) {
       gates.push({ name: "시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증", pass: true });
     } else {
       gates.push({
         name: "시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증",
         pass: false,
-        error: "consultationLocks.ts 내 락 소유권 또는 15분 타임아웃 로직 누락",
+        error: `락 전이 실패: r1=${JSON.stringify(r1)}, r2=${JSON.stringify(r2)}, r3=${JSON.stringify(r3)}`,
       });
     }
   } catch (err: any) {
     gates.push({
       name: "시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증",
       pass: false,
-      error: "consultationLocks.ts 검사 실패: " + err.message,
+      error: "consultationLocks 호출 실패: " + err.message,
     });
   }
 
@@ -69,35 +127,42 @@ export async function runLifecycleSimulation(baseDir: string) {
     });
   }
 
-  // 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 생성 (consultationLocks.ts 규격 검사)
+  // 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 생성 (실제 프로시저 호출)
   try {
-    const locksPath = path.join(baseDir, "server", "routers", "consultationLocks.ts");
-    const locksContent = fs.readFileSync(locksPath, "utf8");
+    const mgrCaller = consultationLocksRouter.createCaller({
+      user: { openId: "mgr-01", role: "manager", email: "mgr@coway.test" },
+      req: { headers: {} },
+      res: {},
+    } as any);
 
-    const hasForceUnlock = locksContent.includes("forceUnlockConsultation:");
-    const hasAuditLog = locksContent.includes("createAuditLog");
-    const hasCorrectAction = locksContent.includes('action: "consultation.force_unlock"');
+    await mgrCaller.forceUnlockConsultation({ consultationId: "c-100", reason: "팀장 긴급 해제" });
 
-    if (hasForceUnlock && hasAuditLog && hasCorrectAction) {
+    const c100 = docStore.get("c-100");
+    const unlocked = !c100?.lockedBy;
+    const audit = auditStore.find((a) => a.action === "consultation.force_unlock" && a.entityId === "c-100");
+
+    if (unlocked && audit && audit.actorId === "mgr-01") {
       gates.push({ name: "시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증", pass: true });
     } else {
       gates.push({
         name: "시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증",
         pass: false,
-        error: 'forceUnlockConsultation 내 createAuditLog 또는 action: "consultation.force_unlock" 누락',
+        error: `강제 해제 결과 불일치: unlocked=${unlocked}, audit=${JSON.stringify(audit)}`,
       });
     }
   } catch (err: any) {
     gates.push({
       name: "시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증",
       pass: false,
-      error: "consultationLocks.ts 강제 잠금 해제 검사 실패: " + err.message,
+      error: "forceUnlockConsultation 호출 실패: " + err.message,
     });
   }
 
+  firestore.collection = origCollection;
   return { name: "3계층: 실무 라이프사이클 E2E 시뮬레이터", gates };
 }
 
 if (process.argv.includes("--run-child")) {
   runLifecycleSimulation(process.cwd()).then((res) => console.log(JSON.stringify(res)));
 }
+

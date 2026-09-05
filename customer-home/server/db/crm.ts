@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { appendStatusHistory } from "./statusHistory.js";
+import { assertTransition } from "../../shared/leadStage.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
   ConsultationRequest, ConsultationStatus, CustomerNotificationJob, InsertConsultationActivity, InsertConsultationQualityReview,
@@ -87,6 +88,9 @@ export async function updateConsultationLeadStage(input: {
   id: string | number; status?: ConsultationStatus; leadStage: ConsultationLeadStage; actorId: string; note?: string;
 }): Promise<void> {
   const docId = String(input.id);
+  const currentSnap = await consultationDoc(docId).get();
+  const fromStage = currentSnap.data()?.leadStage || "new";
+  assertTransition(fromStage, input.leadStage);
   const updateFields: Record<string, unknown> = { leadStage: input.leadStage, updatedAt: Timestamp.fromDate(new Date()) };
   if (input.status) updateFields.status = input.status;
   if (input.note) updateFields.operatorNote = input.note;

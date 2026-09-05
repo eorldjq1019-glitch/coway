@@ -131,7 +131,7 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
                     <td className="py-2.5 px-3 text-slate-300">{agent.avgResponseMinutes}분</td>
                     <td className="py-2.5 pr-3 pl-2">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                        className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
                           agent.slaComplianceRate >= 90
                             ? "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30"
                             : agent.slaComplianceRate >= 70

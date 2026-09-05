@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+if (!process.env.VITE_FIREBASE_API_KEY || !process.env.VITE_FIREBASE_PROJECT_ID) {
+  console.warn("⚠️ [SKIP] VITE_FIREBASE_API_KEY / VITE_FIREBASE_PROJECT_ID missing: skipping Firebase web config test");
+}
+
 describe("Firebase web configuration", () => {
   it.skipIf(!process.env.VITE_FIREBASE_API_KEY)(
     "reaches the configured Identity Toolkit endpoint without exposing credentials",

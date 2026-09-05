@@ -54,17 +54,17 @@ export function computeMetricsFromDocs(
       if (data.assigneeId) {
         todayAssigned++;
       }
-      if (data.leadStage === "won" || data.leadStage === "contract_ready") {
+      if (data.leadStage === "won") {
         todayCompleted++;
       }
     }
 
-    if (data.leadStage === "consulting" || data.leadStage === "contact_attempt" || data.leadStage === "installation_review") {
+    if (data.leadStage === "consulting" || data.leadStage === "installation_review") {
       inProgress++;
     }
 
     // 골든타임 30분 판정: 생성 후 30분이 지났는데 아직 new 단계이거나 미접촉 상태
-    const isNewOrUnassigned = data.leadStage === "new" || data.leadStage === "lead_received" || (!data.assigneeId && data.leadStage !== "won" && data.leadStage !== "cancelled");
+    const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!data.assigneeId && data.leadStage !== "won" && data.leadStage !== "lost");
     if (isNewOrUnassigned && createdAt < thirtyMinAgo) {
       goldenTimeViolations++;
     }

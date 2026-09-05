@@ -72,7 +72,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-white text-sm">{item.name}</span>
-                    <span className="font-mono text-[10px] text-cyan-400 bg-cyan-950/50 px-1.5 py-0.5 rounded border border-cyan-800/40">
+                    <span className="font-mono text-[11px] text-cyan-400 bg-cyan-950/50 px-1.5 py-0.5 rounded border border-cyan-800/40">
                       {item.code}
                     </span>
                   </div>
@@ -86,7 +86,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
                 <div className="text-xs font-extrabold text-emerald-400">
                   {item.amount.toLocaleString()}원
                 </div>
-                <div className="text-[10px] text-slate-500">당월 발생 수수료</div>
+                <div className="text-[11px] text-slate-500">당월 발생 수수료</div>
               </div>
             </div>
           ))}
@@ -103,7 +103,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
               <p className="text-[11px] text-slate-400">{t("leaderboard.inactiveSubtitle")}</p>
             </div>
           </div>
-          <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+          <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-300">
             {inactivePartners.length}명
           </span>
         </div>
@@ -119,15 +119,15 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
               >
                 <div>
                   <div className="font-semibold text-slate-200">{p.label || "파트너"}</div>
-                  <div className="font-mono text-[10px] text-slate-500">{p.code}</div>
+                  <div className="font-mono text-[11px] text-slate-500">{p.code}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-rose-950/60 px-2 py-0.5 text-[10px] text-rose-400 border border-rose-900/40">
+                  <span className="rounded bg-rose-950/60 px-2 py-0.5 text-[11px] text-rose-400 border border-rose-900/40">
                     {p.inactiveDays ?? 30}일 미유입
                   </span>
                   <button
                     type="button"
-                    className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] text-slate-300 hover:text-white"
+                    className="rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:text-white"
                   >
                     재활성
                   </button>

@@ -68,7 +68,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           {tooltip && (
             <div className="group/tip relative flex items-center">
               <Info className="h-3 w-3 text-slate-500" />
-              <div className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 hidden -translate-x-1/2 rounded bg-slate-950 px-2 py-1 text-[10px] text-slate-300 shadow-md ring-1 ring-slate-800 group-hover/tip:block whitespace-nowrap z-30">
+              <div className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 hidden -translate-x-1/2 rounded bg-slate-950 px-2 py-1 text-[11px] text-slate-300 shadow-md ring-1 ring-slate-800 group-hover/tip:block whitespace-nowrap z-30">
                 {tooltip}
               </div>
             </div>

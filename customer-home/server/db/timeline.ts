@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { assertTransition } from "../../shared/leadStage.js";
 
 export interface TimelineActivity {
   id: string;
@@ -40,6 +41,13 @@ export async function addTimelineActivity(params: {
     });
 
   if (params.newStage) {
+    const currentDoc = await firestore
+      .collection("consultationRequests")
+      .doc(params.consultationId)
+      .get();
+    const fromStage = currentDoc?.data?.()?.leadStage || "new";
+    assertTransition(fromStage, params.newStage);
+
     await firestore
       .collection("consultationRequests")
       .doc(params.consultationId)

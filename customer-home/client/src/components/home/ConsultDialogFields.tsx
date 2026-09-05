@@ -3,6 +3,7 @@ import { ArrowRight, Gift, PhoneCall, User } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { formatPhoneInput } from "@/lib/phone";
 import type { ConsultFieldErrors } from "@/hooks/useConsultValidation";
+import { PrimaryCta } from "@/components/home/ui/PrimaryCta";
 
 export interface ConsultDialogFieldsProps {
   customerName: string;
@@ -121,14 +122,14 @@ export function ConsultDialogFields({
 
       <p className="consult-governing-law">{t("legal.governingLaw")}</p>
 
-      <button
+      <PrimaryCta
         type="submit"
-        className="dialog-primary-cta"
+        className="w-full"
         disabled={isSubmitting || !consentAgreed}
+        icon={<ArrowRight size={16} />}
       >
-        <span>{isSubmitting ? t("dialog.consult.submitting") : t("dialog.consult.submitBtn")}</span>
-        <ArrowRight size={16} />
-      </button>
+        {isSubmitting ? t("dialog.consult.submitting") : t("dialog.consult.submitBtn")}
+      </PrimaryCta>
     </form>
   );
 }

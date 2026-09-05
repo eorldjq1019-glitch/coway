@@ -5,75 +5,89 @@ import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
+import { assertTransition } from "../../shared/leadStage.js";
 import {
   listNotificationsForOperator,
   markNotificationRead,
   markAllNotificationsRead,
 } from "../db/notifications.js";
 
+const formatDoc = (doc: FirebaseFirestore.DocumentSnapshot) => {
+  const data = doc.data() ?? {};
+  return {
+    id: doc.id,
+    ...data,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : data.createdAt,
+    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : data.updatedAt,
+  };
+};
+
 export const leadInboxRouter = router({
+  list: firebaseAgentProcedure
+    .input(z.object({ updatedAfter: z.string().optional(), source: z.string().optional(), scope: z.enum(["my", "branch", "all"]).optional() }).optional())
+    .query(async ({ input, ctx }) => {
+      let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
+      const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+      if (!isSuper && ctx.user?.branchId) {
+        query = query.where("branchId", "==", ctx.user.branchId);
+      }
+      if (input?.updatedAfter) {
+        const threshold = new Date(input.updatedAfter);
+        if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
+      }
+      const snap = await query.orderBy("updatedAt", "desc").limit(300).get();
+      let items = snap.docs.map(formatDoc);
+      if (input?.scope === "my" && ctx.user?.openId) {
+        items = items.filter((item) => (item as any).assigneeId === ctx.user?.openId);
+      }
+      if (input?.source === "partner") {
+        items = items.filter((item) => (item as any).source === "partner");
+      }
+      return { items, timestamp: new Date().toISOString() };
+    }),
+
+  updateStage: firebaseAgentProcedure
+    .input(z.object({ id: z.string().min(1), stage: z.string().min(1), note: z.string().optional() }))
+    .mutation(async ({ input }) => {
+      const docRef = consultationDoc(input.id);
+      const snap = await docRef.get();
+      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
+      const fromStage = snap.data()?.leadStage || "new";
+      assertTransition(fromStage, input.stage);
+      const now = new Date();
+      await docRef.update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
+      return { success: true };
+    }),
+
   consultationRequestsSince: firebaseAgentProcedure
     .input(z.object({ updatedAfter: z.string().optional() }))
     .query(async ({ input, ctx }) => {
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-
-      const callerRole = ctx.user?.role ?? "agent";
-      const isSuper = ["president", "developer", "super_admin"].includes(callerRole);
-      if (!isSuper && ctx.user?.branchId) {
-        query = query.where("branchId", "==", ctx.user.branchId);
-      }
-
+      const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+      if (!isSuper && ctx.user?.branchId) query = query.where("branchId", "==", ctx.user.branchId);
       if (input.updatedAfter) {
         const threshold = new Date(input.updatedAfter);
-        if (!isNaN(threshold.getTime())) {
-          query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
-        }
+        if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
       }
-
       const snap = await query.orderBy("updatedAt", "desc").limit(100).get();
-      const items = snap.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : data.createdAt,
-          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : data.updatedAt,
-        };
-      });
-
-      return {
-        items,
-        timestamp: new Date().toISOString(),
-      };
+      return { items: snap.docs.map(formatDoc), timestamp: new Date().toISOString() };
     }),
 
   notifications: firebaseAgentProcedure.query(async ({ ctx }) => {
-    const actor = {
-      openId: ctx.user?.openId ?? "anonymous",
-      role: ctx.user?.role ?? "agent",
-      branchId: ctx.user?.branchId ?? null,
-    };
+    const actor = { openId: ctx.user?.openId ?? "anonymous", role: ctx.user?.role ?? "agent", branchId: ctx.user?.branchId ?? null };
     const list = await listNotificationsForOperator(actor);
-    return list.map((item) => ({
-      ...item,
-      isRead: item.readBy.includes(actor.openId),
-    }));
+    return list.map((item) => ({ ...item, isRead: item.readBy.includes(actor.openId) }));
   }),
 
   readNotification: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const openId = ctx.user?.openId ?? "anonymous";
-      await markNotificationRead(input.id, openId);
+      await markNotificationRead(input.id, ctx.user?.openId ?? "anonymous");
       return { success: true };
     }),
 
   readAllNotifications: firebaseAgentProcedure.mutation(async ({ ctx }) => {
-    const actor = {
-      openId: ctx.user?.openId ?? "anonymous",
-      role: ctx.user?.role ?? "agent",
-      branchId: ctx.user?.branchId ?? null,
-    };
+    const actor = { openId: ctx.user?.openId ?? "anonymous", role: ctx.user?.role ?? "agent", branchId: ctx.user?.branchId ?? null };
     const count = await markAllNotificationsRead(actor);
     return { success: true, markedCount: count };
   }),
@@ -88,38 +102,17 @@ export const leadInboxRouter = router({
 
       const result = await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
-        if (!snap.exists) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
-        }
-
+        if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
         const data = snap.data();
         const existingLock = data?.lockedBy;
         if (existingLock && existingLock.openId !== actorId) {
-          const lockedTime = existingLock.lockedAt?.toMillis
-            ? existingLock.lockedAt.toMillis()
-            : new Date(existingLock.lockedAt).getTime();
-          const diffMinutes = (now - lockedTime) / (1000 * 60);
-          if (diffMinutes < 15) {
-            throw new TRPCError({
-              code: "CONFLICT",
-              message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.`,
-            });
+          const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
+          if ((now - lockedTime) / (1000 * 60) < 15) {
+            throw new TRPCError({ code: "CONFLICT", message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.` });
           }
         }
-
-        const lockPayload = {
-          openId: actorId,
-          name: actorName,
-          lockedAt: Timestamp.fromMillis(now),
-        };
-
-        tx.update(docRef, {
-          assigneeId: actorId,
-          assignedAt: Timestamp.fromMillis(now),
-          lockedBy: lockPayload,
-          updatedAt: Timestamp.fromMillis(now),
-        });
-
+        const lockPayload = { openId: actorId, name: actorName, lockedAt: Timestamp.fromMillis(now) };
+        tx.update(docRef, { assigneeId: actorId, assignedAt: Timestamp.fromMillis(now), lockedBy: lockPayload, updatedAt: Timestamp.fromMillis(now) });
         return { id: input.id, assigneeId: actorId, lockedBy: lockPayload };
       });
 

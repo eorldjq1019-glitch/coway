@@ -1,0 +1,109 @@
+import { describe, expect, it, vi } from "vitest";
+
+const mockUsers: any[] = [
+  { id: "u-3", openId: "admin-1", name: "최관리자", role: "super_admin" },
+  { id: "u-1", openId: "agent-1", name: "강상담", role: "agent" },
+  { id: "u-2", openId: "mgr-1", name: "박지점장", role: "manager" },
+  { id: "u-4", openId: "pending-1", name: "나대기", role: "pending" },
+];
+
+const mockLeads: any[] = [
+  {
+    id: "lead-1",
+    name: "고객1",
+    phone: "01011112222",
+    status: "new",
+    assignedToUserId: "agent-1",
+    createdAt: new Date("2026-09-01"),
+  },
+  {
+    id: "lead-2",
+    name: "고객2",
+    phone: "01011112222",
+    status: "consulting",
+    assignedToUserId: "mgr-1",
+    createdAt: new Date("2026-09-02"),
+  },
+  {
+    id: "lead-3",
+    name: "고객3",
+    phone: "01033334444",
+    status: "installed",
+    assignedToUserId: null,
+    createdAt: new Date("2026-09-03"),
+  },
+];
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (colName: string) => {
+      if (colName === "users") {
+        return {
+          where: (_field: string, _op: string, roles: string[]) => ({
+            get: async () => ({
+              docs: mockUsers
+                .filter((u) => roles.includes(u.role))
+                .map((u) => ({ id: u.id, data: () => u })),
+            }),
+          }),
+          doc: (uid: string) => ({ id: uid }),
+        };
+      }
+      if (colName === "consultationRequests") {
+        return {
+          orderBy: () => ({
+            limit: () => ({
+              get: async () => ({
+                docs: mockLeads.map((l) => ({
+                  id: l.id,
+                  data: () => l,
+                })),
+              }),
+            }),
+          }),
+        };
+      }
+      return {
+        where: () => ({ get: async () => ({ docs: [] }) }),
+      } as any;
+    },
+    getAll: async (...refs: any[]) => {
+      return refs.map((r) => {
+        const found = mockUsers.find((u) => u.id === r.id || u.openId === r.id);
+        return {
+          id: r.id,
+          exists: Boolean(found),
+          data: () => found,
+        };
+      });
+    },
+  },
+}));
+
+import { listStaffUsers, listOperationsLeads } from "./db/partnerLeads.js";
+
+describe("partnerLeads 운영 리드 및 스태프 조회 검증", () => {
+  it("listStaffUsers: staff 권한만 필터링하고 이름 가나다순으로 정렬한다", async () => {
+    const staff = await listStaffUsers();
+    expect(staff).toHaveLength(3);
+    expect(staff.map((s) => s.name)).toEqual(["강상담", "박지점장", "최관리자"]);
+    expect(staff.some((s) => (s as any).role === "pending")).toBe(false);
+  });
+
+  it("listOperationsLeads: 담당자 이름 매핑 및 전화번호 중복 건수를 정확히 산출한다", async () => {
+    const leads = await listOperationsLeads(50);
+    expect(leads).toHaveLength(3);
+
+    const lead1 = leads.find((l) => l.id === "lead-1");
+    expect(lead1?.assigneeName).toBe("강상담");
+    expect(lead1?.duplicateCount).toBe(2);
+
+    const lead2 = leads.find((l) => l.id === "lead-2");
+    expect(lead2?.assigneeName).toBe("박지점장");
+    expect(lead2?.duplicateCount).toBe(2);
+
+    const lead3 = leads.find((l) => l.id === "lead-3");
+    expect(lead3?.assigneeName).toBeNull();
+    expect(lead3?.duplicateCount).toBe(1);
+  });
+});

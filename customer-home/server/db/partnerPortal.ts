@@ -20,6 +20,7 @@ function resolvePartnerPortalSecret(): string {
 const PORTAL_SECRET = resolvePartnerPortalSecret();
 
 export interface PartnerPortalTokenPayload {
+  jti?: string;
   partnerId: string;
   branchId: string;
   code: string;
@@ -27,11 +28,12 @@ export interface PartnerPortalTokenPayload {
 }
 
 export function generatePartnerPortalToken(
-  payload: { partnerId: string; branchId: string; code: string },
+  payload: { partnerId: string; branchId: string; code: string; jti?: string },
   expiresInDays = 30
 ): string {
   const exp = Math.floor(Date.now() / 1000) + expiresInDays * 24 * 60 * 60;
   const data: PartnerPortalTokenPayload = {
+    jti: payload.jti || crypto.randomUUID(),
     partnerId: payload.partnerId,
     branchId: payload.branchId || "main",
     code: payload.code,
@@ -39,36 +41,32 @@ export function generatePartnerPortalToken(
   };
 
   const encodedData = Buffer.from(JSON.stringify(data)).toString("base64url");
-  const signature = crypto
-    .createHmac("sha256", PORTAL_SECRET)
-    .update(encodedData)
-    .digest("base64url");
-
+  const signature = crypto.createHmac("sha256", PORTAL_SECRET).update(encodedData).digest("base64url");
   return `${encodedData}.${signature}`;
+}
+
+export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId: string; code: string; exp: number }) {
+  await firestore.collection("partnerPortalTokens").doc(jti).set({ ...meta, createdAt: Timestamp.now(), revokedAt: null });
+}
+
+export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
+  const snap = await firestore.collection("partnerPortalTokens").doc(jti).get();
+  if (!snap.exists) return false;
+  return Boolean(snap.data()?.revokedAt);
+}
+
+export async function revokePortalToken(jti: string, reason?: string) {
+  await firestore.collection("partnerPortalTokens").doc(jti).set({ revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" }, { merge: true });
 }
 
 export function verifyPartnerPortalToken(token: string): PartnerPortalTokenPayload | null {
   try {
     const [encodedData, signature] = token.split(".");
     if (!encodedData || !signature) return null;
-
-    const expectedSig = crypto
-      .createHmac("sha256", PORTAL_SECRET)
-      .update(encodedData)
-      .digest("base64url");
-
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
-      return null;
-    }
-
-    const payload: PartnerPortalTokenPayload = JSON.parse(
-      Buffer.from(encodedData, "base64url").toString("utf8")
-    );
-
-    if (Date.now() / 1000 > payload.exp) {
-      return null; // Expired
-    }
-
+    const expectedSig = crypto.createHmac("sha256", PORTAL_SECRET).update(encodedData).digest("base64url");
+    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) return null;
+    const payload: PartnerPortalTokenPayload = JSON.parse(Buffer.from(encodedData, "base64url").toString("utf8"));
+    if (Date.now() / 1000 > payload.exp) return null;
     return payload;
   } catch {
     return null;

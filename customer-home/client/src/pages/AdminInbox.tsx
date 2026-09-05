@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { trpc } from "../lib/trpc";
+import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -12,8 +12,8 @@ export const AdminInbox: React.FC = () => {
   const [scope, setScope] = useState<"my" | "branch">("my");
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
 
-  const leadsQuery = trpc.leadTimeline.inboxLeads.useQuery({ scope });
-  const leads = leadsQuery.data || [];
+  const leadsQuery = useLeadInbox({ scope });
+  const leads = leadsQuery.leads as any[];
 
   return (
     <div className="flex h-full flex-col gap-4 p-3 sm:gap-6 sm:p-6">
@@ -63,7 +63,7 @@ export const AdminInbox: React.FC = () => {
         <ExperienceState
           kind="error"
           title="조회 실패"
-          description={leadsQuery.error.message || "리드 목록을 불러오지 못했습니다."}
+          description={leadsQuery.error?.message || "리드 목록을 불러오지 못했습니다."}
           actionLabel="다시 시도"
           onAction={() => leadsQuery.refetch()}
         />
@@ -92,11 +92,11 @@ export const AdminInbox: React.FC = () => {
                   <span className="font-semibold text-slate-200">{lead.name}</span>
                   <div className="flex items-center gap-1">
                     {(lead as any).reissueRequestedAt && (
-                      <span className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                      <span className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
                         {t("inbox.reissueRequested") || "재발급 요청"}
                       </span>
                     )}
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                    <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400">
                       {lead.leadStage || "신규"}
                     </span>
                   </div>

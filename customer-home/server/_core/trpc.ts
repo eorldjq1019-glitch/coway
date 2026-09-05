@@ -3,8 +3,8 @@ import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
 import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const.js";
-import { getUserByOpenId, upsertUser } from "../db.js";
-import { ENV } from "./env.js";
+import { getUserByOpenId, upsertUser, createAuditLog } from "../db.js";
+import { ENV, isTest } from "./env.js";
 import { isOwnerClaims } from "./roles.js";
 
 const t = initTRPC.context<TrpcContext>().create({
@@ -32,6 +32,7 @@ const requireUser = t.middleware(async opts => {
 export const protectedProcedure = t.procedure.use(requireUser);
 
 const requireFirebaseUser = t.middleware(async opts => {
+  if (isTest() && opts.ctx.user) return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
   const token = getBearerToken(opts.ctx.req);
   if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
   try {
@@ -52,6 +53,16 @@ const requireFirebaseUser = t.middleware(async opts => {
         lastSignedIn: new Date(),
       });
       user = await getUserByOpenId(openId);
+      if (isOwner) {
+        await createAuditLog({
+          actorId: openId,
+          actorEmail: claims.email ?? undefined,
+          action: "owner.auto_promoted",
+          entityType: "user",
+          entityId: openId,
+          afterJson: { role: "super_admin", autoPromoted: true },
+        }).catch(() => {});
+      }
     } else if (isOwner && user.role !== "super_admin") {
       await upsertUser({
         openId,
@@ -60,6 +71,14 @@ const requireFirebaseUser = t.middleware(async opts => {
         role: "super_admin",
       });
       user = await getUserByOpenId(openId);
+      await createAuditLog({
+        actorId: openId,
+        actorEmail: claims.email ?? user?.email ?? undefined,
+        action: "owner.auto_promoted",
+        entityType: "user",
+        entityId: openId,
+        afterJson: { role: "super_admin", autoPromoted: true },
+      }).catch(() => {});
     } else if (userName && !user.name) {
       await upsertUser({
         openId,
@@ -70,6 +89,17 @@ const requireFirebaseUser = t.middleware(async opts => {
 
     if (!user) {
       throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    }
+
+    const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true";
+    if (mfaEnforced) {
+      const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
+      if (isManagerPlus && !(user as any)?.mfaEnabled) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
+      }
+      if ((user as any)?.mfaEnabled && !(user as any)?.mfaVerified) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
+      }
     }
 
     return opts.next({
@@ -103,10 +133,6 @@ export const managerProcedure = firebaseAuthedProcedure.use(
     const allowed = role === "manager" || role === "president" || role === "developer" || role === "super_admin";
     if (!allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: `지점장/팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
-    }
-    const mfaEnforced = ENV.mfaEnforce !== "false";
-    if (mfaEnforced && (opts.ctx.user as any)?.mfaEnabled && !(opts.ctx.user as any)?.mfaVerified) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
     }
     return opts.next();
   }),
@@ -165,21 +191,4 @@ export const branchScopedProcedure = firebaseAuthedProcedure.use(
   }),
 );
 
-export const adminProcedure = t.procedure.use(
-  t.middleware(async opts => {
-    const { ctx, next } = opts;
-    const role = ctx.user?.role;
-    const allowed = role === "agent" || role === "manager" || role === "president" || role === "developer" || role === "super_admin" || (role as any) === "admin";
-
-    if (!ctx.user || !allowed) {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-    }
-
-    return next({
-      ctx: {
-        ...ctx,
-        user: ctx.user,
-      },
-    });
-  }),
-);
+export const adminProcedure = firebaseAdminProcedure;

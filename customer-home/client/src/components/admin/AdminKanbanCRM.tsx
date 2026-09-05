@@ -3,6 +3,7 @@ import { Download, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
@@ -18,10 +19,10 @@ export function AdminKanbanCRM() {
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number | "ALL">(new Date().getMonth() + 1);
   const meQuery = trpc.admin.me.useQuery();
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { refetchInterval: 15000 });
+  const leadInbox = useLeadInbox();
   const isExcelExportEnabled = useFeatureFlags().isEnabled("excel_data_export");
 
-  const allRequests = requestsQuery.data ?? [];
+  const allRequests = (leadInbox.items ?? []) as any[];
 
   const leadCountByMonth = useMemo(() => {
     const counts: Record<number, number> = {};
@@ -67,10 +68,10 @@ export function AdminKanbanCRM() {
       <AdminYearMonthArchiveBar selectedYear={selectedYear} selectedMonth={selectedMonth} onYearChange={setSelectedYear} onMonthChange={setSelectedMonth} leadCountByMonth={leadCountByMonth} />
       <AdminBentoKpiGrid totalLeads={totalLeads} contactingLeads={contactingLeads} closedLeads={closedLeads} />
 
-      {requestsQuery.isLoading ? (
+      {leadInbox.isLoading ? (
         <ExperienceState kind="loading" title="상담 파이프라인 로딩 중" description="상담 목록을 불러오고 있습니다..." className="my-6" />
-      ) : requestsQuery.isError ? (
-        <ExperienceState kind="error" title="조회 실패" description={requestsQuery.error.message || "파이프라인 조회 오류"} actionLabel="다시 시도" onAction={() => requestsQuery.refetch()} className="my-6" />
+      ) : leadInbox.isError ? (
+        <ExperienceState kind="error" title="조회 실패" description={leadInbox.error?.message || "파이프라인 조회 오류"} actionLabel="다시 시도" onAction={() => leadInbox.refetch()} className="my-6" />
       ) : (
         <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>

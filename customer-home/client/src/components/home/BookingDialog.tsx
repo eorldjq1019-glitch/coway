@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PrimaryCta } from "@/components/home/ui/PrimaryCta";
 import { Product, bookingTimes } from "./types";
 
 interface BookingDialogProps {
@@ -132,15 +133,15 @@ export function BookingDialog({
           </div>
         </section>
 
-        <button
+        <PrimaryCta
           type="button"
-          className="dialog-primary-cta"
+          className="w-full"
           disabled={!bookingDate || !bookingTime}
           onClick={onConfirmBooking}
+          icon={<ArrowRight size={16} />}
         >
-          <span>{bookingPurpose === "reschedule" ? t("dialog.booking.saveReschedule") : t("dialog.booking.nextContactInput")}</span>
-          <ArrowRight size={16} />
-        </button>
+          {bookingPurpose === "reschedule" ? t("dialog.booking.saveReschedule") : t("dialog.booking.nextContactInput")}
+        </PrimaryCta>
       </DialogContent>
     </Dialog>
   );

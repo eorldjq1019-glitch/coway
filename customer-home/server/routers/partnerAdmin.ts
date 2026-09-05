@@ -4,40 +4,13 @@ import { detectFileSignature, validateUploadFile } from "../../shared/fileSignat
 import { monthKeyKst } from "../../shared/kst.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
-  addOperationsNote,
-  approveConsultationAsPartner,
-  createAuditLog,
-  createLeadSurvey,
-  createReferralCode,
-  deleteCareerCard,
-  deleteHeroSlide,
-  ensureMessageTemplates,
-  getCampaign,
-  getOperationsLead,
-  getPartnerAdvancedAnalytics,
-  getPartnerAnalytics,
-  getPartnerSiteSettings,
-  listCampaigns,
-  listCareerCards,
-  listContent,
-  listHeroSlides,
-  listMessageQueue,
-  listOperationsLeads,
-  listPartnerAppNotifications,
-  listReferralCodes,
-  listReferralUsages,
-  listStaffUsers,
-  markPartnerAppNotificationRead,
-  rejectConsultationAsPartner,
-  setReferralCodeEnabled,
-  updateMessageJobStatus,
-  updateOperationsLead,
-  updatePartnerSiteSettings,
-  upsertCampaign,
-  upsertCareerCard,
-  upsertContent,
-  upsertHeroSlide,
-  upsertMessageTemplate,
+  addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode,
+  deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead,
+  getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards,
+  listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications,
+  listReferralCodes, listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner,
+  setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign,
+  upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
 } from "../db.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
@@ -184,5 +157,20 @@ export const partnerAdminRouter = router({
     .query(async ({ input }) => {
       const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
       return await getMonthlySettlementSummary(input.yearMonth);
+    }),
+  revokePortalToken: firebaseAdminProcedure
+    .input(z.object({ jti: z.string().min(1), reason: z.string().optional() }))
+    .mutation(async ({ input, ctx }) => {
+      const { revokePortalToken } = await import("../db/partnerPortal.js");
+      await revokePortalToken(input.jti, input.reason);
+      await createAuditLog({
+        actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin",
+        actorEmail: ctx.user?.email ?? null,
+        action: "partner.revoke_portal_token",
+        entityType: "partner_token",
+        entityId: input.jti,
+        afterJson: { reason: input.reason ?? "admin_revoked", revokedAt: new Date() },
+      });
+      return { success: true };
     }),
 });

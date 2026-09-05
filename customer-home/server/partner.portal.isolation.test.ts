@@ -5,24 +5,47 @@ import type { User } from "./db";
 import * as adminDb from "./db/admin";
 import * as firebaseToken from "./firebaseToken";
 
-vi.mock("./_core/firestore", () => {
-  const mockCollection = vi.fn().mockReturnValue({
-    where: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockReturnThis(),
-    get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
-    add: vi.fn().mockResolvedValue({ id: "mock-id" }),
-    doc: vi.fn().mockReturnValue({
-      get: vi.fn().mockResolvedValue({ exists: false }),
-      set: vi.fn().mockResolvedValue(undefined),
-      update: vi.fn().mockResolvedValue(undefined),
-    }),
-  });
-  return {
-    firestore: {
-      collection: mockCollection,
+import { generatePartnerPortalToken } from "./db/partnerPortal";
+
+const { mockConsultations } = vi.hoisted(() => ({
+  mockConsultations: [
+    { id: "c-1", referralCode: "CW_PARTNER_01", name: "홍길동", phone: "01012345678", status: "new" },
+    { id: "c-2", referralCode: "CW_PARTNER_01", name: "이순신", phone: "01098765432", status: "consulting" },
+    { id: "c-3", referralCode: "OTHER_PARTNER", name: "강감찬", phone: "01055556666", status: "new" },
+  ],
+}));
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (_colName: string) => {
+      let filterVal: any = null;
+      return {
+        where: (_field: string, _op: string, val: any) => {
+          filterVal = val;
+          return {
+            limit: () => ({
+              get: async () => {
+                const matches = mockConsultations.filter((c) => c.referralCode === filterVal);
+                return {
+                  empty: matches.length === 0,
+                  docs: matches.map((m) => ({ id: m.id, data: () => m })),
+                };
+              },
+            }),
+          };
+        },
+        limit: () => ({ get: async () => ({ empty: true, docs: [] }) }),
+        get: async () => ({ empty: true, docs: [] }),
+        add: async () => ({ id: "mock-id" }),
+        doc: () => ({
+          get: async () => ({ exists: false }),
+          set: async () => {},
+          update: async () => {},
+        }),
+      };
     },
-  };
-});
+  },
+}));
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -91,5 +114,27 @@ describe("파트너스 포털 API 격리 및 RBAC 차단 검증 (P-A/P1)", () =>
     await expect(
       caller.crmActivities.list({ consultationId: "non-existent-id" })
     ).rejects.toThrow();
+  });
+
+  it("파트너 포털 인박스는 본인 추천인 코드(CW_PARTNER_01) 데이터만 마스킹 격리 조회한다 (실데이터 3건 검증)", async () => {
+    const caller = callerFor(partnerUser);
+    const token = generatePartnerPortalToken({
+      partnerId: partnerUser.id,
+      branchId: partnerUser.branchId || "gangnam",
+      code: "CW_PARTNER_01",
+    });
+
+    const items = await caller.partnerPortal.inbox({ token });
+    expect(items).toHaveLength(2);
+    expect(items.map((i) => i.id)).toEqual(["c-1", "c-2"]);
+    expect(items.some((i) => i.id === "c-3")).toBe(false);
+
+    const first = items[0];
+    expect(first.maskedName).toBe("홍*동");
+    expect(first.maskedPhone).toBe("010-****-5678");
+
+    const second = items[1];
+    expect(second.maskedName).toBe("이*신");
+    expect(second.maskedPhone).toBe("010-****-5432");
   });
 });

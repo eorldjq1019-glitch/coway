@@ -49,7 +49,7 @@ export const SystemStatusWidget: React.FC = () => {
             <div className="text-sm font-semibold text-slate-200">
               {data?.lastBackupAt ? new Date(data.lastBackupAt).toLocaleString() : t("systemStatus.noBackupRecord")}
             </div>
-            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
               {data?.backupStatus || "HEALTHY"}
             </span>
           </div>
@@ -93,7 +93,7 @@ export const SystemStatusWidget: React.FC = () => {
                 {hasRedis ? "Distributed" : "In-Memory"}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[10px]">
+            <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[11px]">
               <span className="text-slate-400">보안 가드 (CSP / 본문):</span>
               <span className="font-mono text-cyan-300">
                 csp: report-only ({healthChecks?.cspViolationsCount ?? 0}건) · limit: 1mb · {rateLimitBackend}

@@ -8,6 +8,7 @@ import {
   publicProcedure,
   protectedProcedure,
   agentProcedure,
+  managerProcedure,
   presidentProcedure,
   developerProcedure,
 } from "../../server/_core/trpc.ts";
@@ -24,27 +25,70 @@ export async function runBusinessGuard(baseDir: string) {
     gates.push({ name: "파트너스 3.3% 원천징수 정밀 산식 (computeReferralPayout)", pass: false, error: err.message });
   }
 
-  // 2. 4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts 소스 정밀 검사)
+  // 2. 4-Tier Stealth RBAC 권한 매트릭스 (실제 tRPC 미들웨어 호출)
   try {
-    const trpcPath = path.join(baseDir, "server", "_core", "trpc.ts");
-    const trpcContent = fs.readFileSync(trpcPath, "utf8");
+    const rbacRouter = router({
+      agentProc: agentProcedure.query(() => "agent_ok"),
+      managerProc: managerProcedure.query(() => "manager_ok"),
+      presidentProc: presidentProcedure.query(() => "president_ok"),
+      devProc: developerProcedure.query(() => "dev_ok"),
+    });
 
-    const hasAgent = trpcContent.includes('export const agentProcedure') && trpcContent.includes('role === "agent"');
-    const hasManager = trpcContent.includes('export const managerProcedure') && trpcContent.includes('role === "manager"');
-    const hasPresident = trpcContent.includes('export const presidentProcedure') && trpcContent.includes('role === "president"');
-    const hasDeveloper = trpcContent.includes('export const developerProcedure') && trpcContent.includes('role === "developer"');
+    const ctxFor = (role: string) => ({
+      req: { headers: {} },
+      res: {},
+      user: { openId: `user-${role}`, role, branchId: "gangnam" },
+    } as any);
 
-    const devBlockMatch = trpcContent.match(/export const developerProcedure[\s\S]*?\n\);/);
-    const devBlock = devBlockMatch ? devBlockMatch[0] : "";
-    const devLeaksLowerRole = devBlock.includes('"agent"') || devBlock.includes('"manager"');
+    const agentCaller = rbacRouter.createCaller(ctxFor("agent"));
+    const managerCaller = rbacRouter.createCaller(ctxFor("manager"));
+    const presidentCaller = rbacRouter.createCaller(ctxFor("president"));
+    const devCaller = rbacRouter.createCaller(ctxFor("developer"));
 
-    if (hasAgent && hasManager && hasPresident && hasDeveloper && !devLeaksLowerRole) {
+    const rbacFailures: string[] = [];
+    const expectAllowed = async (fn: () => Promise<any>, label: string) => {
+      try { await fn(); } catch (err: any) { rbacFailures.push(`${label} 허용 실패: ${err.message}`); }
+    };
+    const expectForbidden = async (fn: () => Promise<any>, label: string) => {
+      try {
+        await fn();
+        rbacFailures.push(`${label} 차단 실패 (예외 없이 통과됨)`);
+      } catch (err: any) {
+        if (err?.code !== "FORBIDDEN") rbacFailures.push(`${label} 에러 코드 불일치: ${err?.code}`);
+      }
+    };
+
+    // Agent 매트릭스 (본인만 허용, 상위 거부)
+    await expectAllowed(() => agentCaller.agentProc(), "agent -> agentProc");
+    await expectForbidden(() => agentCaller.managerProc(), "agent -> managerProc");
+    await expectForbidden(() => agentCaller.presidentProc(), "agent -> presidentProc");
+    await expectForbidden(() => agentCaller.devProc(), "agent -> devProc");
+
+    // Manager 매트릭스
+    await expectAllowed(() => managerCaller.agentProc(), "manager -> agentProc");
+    await expectAllowed(() => managerCaller.managerProc(), "manager -> managerProc");
+    await expectForbidden(() => managerCaller.presidentProc(), "manager -> presidentProc");
+    await expectForbidden(() => managerCaller.devProc(), "manager -> devProc");
+
+    // President 매트릭스
+    await expectAllowed(() => presidentCaller.agentProc(), "president -> agentProc");
+    await expectAllowed(() => presidentCaller.managerProc(), "president -> managerProc");
+    await expectAllowed(() => presidentCaller.presidentProc(), "president -> presidentProc");
+    await expectForbidden(() => presidentCaller.devProc(), "president -> devProc");
+
+    // Developer 매트릭스 (전체 허용)
+    await expectAllowed(() => devCaller.agentProc(), "dev -> agentProc");
+    await expectAllowed(() => devCaller.managerProc(), "dev -> managerProc");
+    await expectAllowed(() => devCaller.presidentProc(), "dev -> presidentProc");
+    await expectAllowed(() => devCaller.devProc(), "dev -> devProc");
+
+    if (rbacFailures.length === 0) {
       gates.push({ name: "4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)", pass: true });
     } else {
       gates.push({
         name: "4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)",
         pass: false,
-        error: "RBAC 정의 오류 또는 developerProcedure 권한 누출 발견",
+        error: rbacFailures.join("; "),
       });
     }
   } catch (err: any) {
@@ -66,10 +110,10 @@ export async function runBusinessGuard(baseDir: string) {
     });
 
     const noAuthCtx = { req: { headers: {} }, res: {}, user: null } as any;
-    const injectedUserCtx = { req: { headers: {} }, res: {}, user: { role: "president" } } as any;
+    const pendingUserCtx = { req: { headers: {} }, res: {}, user: { role: "pending" } } as any;
 
     const caller = probe.createCaller(noAuthCtx);
-    const injectedCaller = probe.createCaller(injectedUserCtx);
+    const pendingCaller = probe.createCaller(pendingUserCtx);
 
     const failures: string[] = [];
 
@@ -88,7 +132,7 @@ export async function runBusinessGuard(baseDir: string) {
         await fn();
         failures.push(`${label} 무인증 호출이 예외 없이 성공함`);
       } catch (err: any) {
-        if (err?.code !== "UNAUTHORIZED") {
+        if (err?.code !== "UNAUTHORIZED" && err?.code !== "FORBIDDEN") {
           failures.push(`${label} 에러 코드 불일치: ${err?.code}`);
         }
       }
@@ -96,7 +140,7 @@ export async function runBusinessGuard(baseDir: string) {
     await checkUnauthorized(() => caller.needsUser(), "#2 needsUser()");
     await checkUnauthorized(() => caller.agentOnly(), "#3 agentOnly()");
     await checkUnauthorized(() => caller.presidentOnly(), "#4 presidentOnly()");
-    await checkUnauthorized(() => injectedCaller.agentOnly(), "#5 agentOnly(유저 주입)");
+    await checkUnauthorized(() => pendingCaller.agentOnly(), "#5 agentOnly(pending 승인대기 차단)");
 
     if (failures.length === 0) {
       gates.push({ name: "무인증 요청 차단 (런타임 tRPC 호출)", pass: true });

@@ -1,10 +1,20 @@
 /* [COWAY ADMIN SHELL] 프리미엄 딥 포레스트 & 에메랄드 그린 테마 */
+:root {
+  --admin-bg: #04150f;
+  --admin-card: #071f18;
+  --admin-card-border: rgba(52, 211, 153, 0.12);
+  --admin-accent: #10b981;
+  --admin-accent-glow: rgba(16, 185, 129, 0.2);
+  --admin-text-main: #f0fdf4;
+  --admin-text-muted: #94a3b8;
+}
+
 .admin-shell {
   min-height: 100vh;
   display: flex;
-  background: #04150f;
-  color: #f0fdf4;
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+  background: var(--admin-bg, #04150f);
+  color: var(--admin-text-main, #f0fdf4);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
 }
 
 .admin-shell-sidebar {

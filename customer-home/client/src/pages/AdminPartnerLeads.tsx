@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { filterLeads, statuses, priorities } from "@/components/admin/partner-leads/leadFilterUtils";
@@ -20,13 +21,13 @@ function PartnerLeadsContent() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
 
-  const leads = trpc.partnerAdmin.leads.useQuery();
+  const leadInbox = useLeadInbox({ source: "partner" });
   const staff = trpc.partnerAdmin.staffUsers.useQuery();
   const utils = trpc.useUtils();
   const detail = trpc.partnerAdmin.leadDetail.useQuery({ id: selectedId ?? "" }, { enabled: Boolean(selectedId) });
 
   const refresh = () => Promise.all([
-    utils.partnerAdmin.leads.invalidate(),
+    leadInbox.refetch(),
     selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve(),
   ]);
 
@@ -49,7 +50,7 @@ function PartnerLeadsContent() {
     onError: (e) => toast.error(e.message),
   });
 
-  const items = (leads.data ?? []) as PartnerLeadItem[];
+  const items = (leadInbox.leads ?? []) as unknown as PartnerLeadItem[];
   const counts = useMemo(() => ({
     all: items.length,
     new: items.filter((i) => i.status === "new").length,

@@ -1,56 +1,91 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 export interface UseLeadInboxOptions {
+  source?: string;
+  scope?: "my" | "branch" | "all";
+  refetchInterval?: number;
   onNewLeads?: (leads: any[]) => void;
-  enabled?: boolean;
 }
 
 export function useLeadInbox(options: UseLeadInboxOptions = {}) {
-  const { onNewLeads, enabled = true } = options;
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [pollInterval, setPollInterval] = useState<number>(3000);
-  const isInitialRef = useRef(true);
+  const { source, scope = "all", refetchInterval = 15000, onNewLeads } = options;
 
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setPollInterval(30000);
-      } else {
-        setPollInterval(3000);
-      }
-    };
+  const utils = trpc.useUtils();
 
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }, []);
-
-  const query = trpc.leadInbox.consultationRequestsSince.useQuery(
-    { updatedAfter: cursor },
+  const query = trpc.leadInbox.list.useQuery(
+    { source, scope },
     {
-      enabled,
-      refetchInterval: pollInterval,
-      refetchOnWindowFocus: true,
+      refetchInterval,
+      staleTime: 5000,
     }
   );
 
+  const items = useMemo(() => query.data?.items ?? [], [query.data?.items]);
+
+  const prevIdsRef = useRef<Set<string>>(new Set());
+  const isFirstRun = useRef(true);
+
   useEffect(() => {
-    if (query.data?.items && query.data.timestamp) {
-      if (!isInitialRef.current && query.data.items.length > 0) {
-        onNewLeads?.(query.data.items);
-      }
-      isInitialRef.current = false;
-      setCursor(query.data.timestamp);
+    if (!onNewLeads || items.length === 0) return;
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      prevIdsRef.current = new Set(items.map((i: any) => i.id));
+      return;
     }
-  }, [query.data, onNewLeads]);
+    const newItems = items.filter((i: any) => !prevIdsRef.current.has(i.id));
+    if (newItems.length > 0) {
+      onNewLeads(newItems);
+    }
+    prevIdsRef.current = new Set(items.map((i: any) => i.id));
+  }, [items, onNewLeads]);
+
+  const claimLeadMutation = trpc.leadInbox.claimLead.useMutation({
+    onSuccess: () => {
+      toast.success("상담 리드를 선점했습니다.");
+      utils.leadInbox.list.invalidate();
+    },
+    onError: (err) => {
+      toast.error(err.message || "리드 선점에 실패했습니다.");
+    },
+  });
+
+  const updateStageMutation = trpc.leadInbox.updateStage.useMutation({
+    onSuccess: () => {
+      toast.success("진행 단계가 변경되었습니다.");
+      utils.leadInbox.list.invalidate();
+    },
+    onError: (err) => {
+      toast.error(err.message || "단계 변경에 실패했습니다.");
+    },
+  });
+
+  const claimLead = useCallback(
+    async (id: string) => {
+      return await claimLeadMutation.mutateAsync({ id });
+    },
+    [claimLeadMutation]
+  );
+
+  const updateStage = useCallback(
+    async (id: string, stage: string, note?: string) => {
+      return await updateStageMutation.mutateAsync({ id, stage, note });
+    },
+    [updateStageMutation]
+  );
 
   return {
-    leads: query.data?.items ?? [],
-    cursor,
-    pollInterval,
-    refetch: query.refetch,
+    leads: items,
+    items,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
+    refetch: query.refetch,
+    claimLead,
+    updateStage,
+    isClaiming: claimLeadMutation.isPending,
+    isUpdatingStage: updateStageMutation.isPending,
   };
 }

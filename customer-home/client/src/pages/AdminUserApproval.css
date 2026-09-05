@@ -16,7 +16,7 @@
 
 .admin-approval-hero h1 {
   margin: 6px 0 4px;
-  font: 600 24px 'ChosunGu', var(--font-serif);
+  font: 600 24px var(--font-sans, sans-serif);
   color: #3e322a;
 }
 

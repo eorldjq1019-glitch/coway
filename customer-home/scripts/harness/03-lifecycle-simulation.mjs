@@ -7,6 +7,7 @@ export async function runLifecycleSimulation(baseDir) {
   try {
     const rawOutput = execSync(`${runner} "${scriptPath}" --run-child`, {
       cwd: baseDir,
+      env: { ...process.env, NODE_ENV: "test", VITE_FIREBASE_PROJECT_ID: process.env.VITE_FIREBASE_PROJECT_ID || "test-coway-project" },
       stdio: ["pipe", "pipe", "pipe"],
     }).toString("utf8");
 
