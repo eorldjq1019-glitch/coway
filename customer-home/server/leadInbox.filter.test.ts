@@ -10,12 +10,13 @@ const createMockQuery = (docs: any[]) => {
       const filtered = q._docs.filter((d: any) => {
         const data = typeof d.data === "function" ? d.data() : d;
         if (op === "==") return data[field] === val;
+        if (op === "in" && Array.isArray(val)) return val.includes(data[field]);
         return true;
       });
       return createMockQuery(filtered);
     }),
     orderBy: vi.fn(() => q),
-    limit: vi.fn(() => q),
+    limit: vi.fn((n: number) => createMockQuery(q._docs.slice(0, n))),
     get: vi.fn(async () => ({
       docs: q._docs,
       size: q._docs.length,
@@ -133,5 +134,47 @@ describe("leadInboxRouter status/source filter & agentPendingCount", () => {
       }),
       { merge: true }
     );
+  });
+
+  it("301건 중 마지막 301번째 미배정 건이 서버 필터링(where assignedToUserId == null)을 통해 결과에 포함된다", async () => {
+    const rawData: any[] = [];
+    for (let i = 1; i <= 300; i++) {
+      rawData.push({
+        id: `lead_${i}`,
+        name: `고객_${i}`,
+        status: "in_progress",
+        assignedToUserId: "agent_assigned",
+        assigneeId: "agent_assigned",
+        branchId: "gangnam",
+        updatedAt: new Date(Date.now() - i * 1000),
+      });
+    }
+    rawData.push({
+      id: "lead_301_unassigned",
+      name: "미배정고객_301",
+      status: "new",
+      assignedToUserId: null,
+      assigneeId: null,
+      branchId: "gangnam",
+      updatedAt: new Date(Date.now() - 301000),
+    });
+
+    const mockDocsWrapped = rawData.map((d) => ({
+      id: d.id,
+      data: () => d,
+    }));
+
+    queryChain = createMockQuery(mockDocsWrapped);
+
+    const caller = leadInboxRouter.createCaller({
+      user: { openId: "mgr_1", role: "manager", branchId: "gangnam" },
+    } as any);
+
+    const result = await caller.list({
+      status: "unassigned",
+    });
+
+    expect(result.items.length).toBe(1);
+    expect(result.items[0].id).toBe("lead_301_unassigned");
   });
 });

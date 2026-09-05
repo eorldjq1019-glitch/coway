@@ -1,0 +1,8 @@
+The command `npm.cmd test` in `partners-recruiting` is running in the background. I will await its completion.
+The verification harness (`npm.cmd run harness`) has been launched in `customer-home` and is currently running all gates across static integrity, business rules & security guards, and E2E lifecycle simulators. I am awaiting its completion.
+I have initiated the full harness suite (`npm run harness`) in `customer-home`. The system will automatically resume when the background task finishes.
+The full vitest test suite is running in the background. I will await its completion to identify any failing tests.
+Waiting for `vitest` background task to finish.
+`tsc --noEmit` is running in the background to verify zero compile errors. I am waiting for its completion.
+Running the full verification harness (`npm.cmd run harness`) in `customer-home`. Awaiting completion.
+Waiting for the verification harness task to complete.

@@ -102,11 +102,15 @@ export async function runLeadRetentionPurge(
 
 export async function purgeLeadImmediately(
   consultationId: string,
-  requestedBy: string
+  optionsOrRequestedBy?: string | { reason?: string; actorId?: string }
 ): Promise<void> {
   const ref = firestore.collection("consultationRequests").doc(String(consultationId));
   const snap = await ref.get();
   if (!snap.exists) throw new Error("해당 상담 건을 찾을 수 없습니다.");
+
+  const reason = typeof optionsOrRequestedBy === "object"
+    ? optionsOrRequestedBy.reason || "customer_deletion_request"
+    : optionsOrRequestedBy || "customer_deletion_request";
 
   const now = new Date();
   await ref.set(
@@ -114,9 +118,14 @@ export async function purgeLeadImmediately(
       name: "***",
       phone: "010-****-****",
       email: null,
+      region: null,
+      status: "deleted",
+      leadStage: "lost",
       isPurged: true,
       purgedAt: Timestamp.fromDate(now),
-      purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (요청자: ${requestedBy})`,
+      purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (${reason})`,
+      deletedAt: Timestamp.fromDate(now),
+      updatedAt: Timestamp.fromDate(now),
     },
     { merge: true }
   );
@@ -126,6 +135,6 @@ export async function purgeLeadImmediately(
     retentionDays: 0,
     cutoffDate: Timestamp.fromDate(now),
     processedCount: 1,
-    triggeredBy: `immediate_purge:${requestedBy}`,
+    triggeredBy: `immediate_purge:${reason}`,
   });
 }

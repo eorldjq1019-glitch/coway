@@ -12,6 +12,7 @@ import {
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { ENV } from "../_core/env.js";
+import { CANCEL_REASONS } from "../../shared/cancelReasons.js";
 
 function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
   return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
@@ -49,37 +50,22 @@ export const consultationPortalRouter = router({
   }),
 
   recordEvent: publicProcedure
-    .input(
-      z.object({
-        token: z.string().min(24).max(48),
-        eventType: z.enum(["view_portal", "view_quote", "view_appointment", "quote_accepted"]),
-      })
-    )
+    .input(z.object({ token: z.string().min(24).max(48), eventType: z.enum(["view_portal", "view_quote", "view_appointment", "quote_accepted"]) }))
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       const request = await getConsultationRequestByPortalToken(input.token);
-      if (!request) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
-      }
+      if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
       await recordPortalEvent(request.id, input.eventType, ip);
       return { success: true };
     }),
 
   reschedule: publicProcedure
-    .input(
-      z.object({
-        token: z.string().min(24).max(48),
-        preferredAt: z.string().datetime(),
-        timezone: z.string().max(64).default("Asia/Seoul"),
-      })
-    )
+    .input(z.object({ token: z.string().min(24).max(48), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul") }))
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
-      if (!request) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
-      }
+      if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 희망 시간은 현재 이후여야 합니다." });
       await updateConsultationRequest(request.id, {
@@ -145,18 +131,29 @@ export const consultationPortalRouter = router({
     }),
 
   requestCancel: portalCustomerProcedure
-    .input(z.object({ token: z.string().min(24).max(48), reason: z.string().min(1), reasonDetail: z.string().max(100).optional() }))
+    .input(z.object({ token: z.string().min(24).max(48), reason: z.custom<string>((val) => z.enum(CANCEL_REASONS).safeParse(val).success, { message: "유효하지 않은 취소 사유입니다." }), reasonDetail: z.string().max(100).optional() }))
     .mutation(async ({ input, ctx }) => {
-      // cancel_requested status transition for customer self cancellation
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      try {
+        await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 });
+      } catch {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
+      }
       const { requestConsultationCancel } = await import("../db/consultations.js");
-      return await requestConsultationCancel(input.token, input.reason, input.reasonDetail, ctx.req.ip);
+      return await requestConsultationCancel(input.token, input.reason, input.reasonDetail, ip);
     }),
 
   requestDeletion: portalCustomerProcedure
     .input(z.object({ token: z.string().min(24).max(48), reason: z.string().max(100).optional() }))
     .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      try {
+        await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 });
+      } catch {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
+      }
       const { requestConsultationDeletion } = await import("../db/consultations.js");
-      return await requestConsultationDeletion(input.token, input.reason, ctx.req.ip);
+      return await requestConsultationDeletion(input.token, input.reason, ip);
     }),
 
   getReissueStatus: agentProcedure

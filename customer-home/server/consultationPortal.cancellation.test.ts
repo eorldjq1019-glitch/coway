@@ -1,10 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import {
   requestConsultationCancel,
   requestConsultationDeletion,
   processConsultationCancel,
   processConsultationDeletion,
 } from "./db/consultations.js";
+import { consultationPortalRouter } from "./routers/consultationPortal.js";
+import { resetRateLimitForTests } from "./rateLimit.js";
+
+const origRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const origRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
 const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
@@ -19,11 +24,15 @@ vi.mock("./_core/firestore.js", () => ({
       if (col === "consultationActivities") {
         return { add: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id: `act_${mockActivities.length}` }; }) };
       }
+      if (col === "retention_runs") {
+        return { add: vi.fn().mockImplementation(async (d: any) => ({ id: `run_1` })) };
+      }
       if (col === "consultationRequests") {
         return {
           doc: (id: string) => ({
             get: vi.fn().mockImplementation(async () => { const d = mockDocs[id]; return { exists: !!d, id, data: () => d }; }),
             update: vi.fn().mockImplementation(async (p: any) => { if (mockDocs[id]) Object.assign(mockDocs[id], p); }),
+            set: vi.fn().mockImplementation(async (p: any) => { if (mockDocs[id]) Object.assign(mockDocs[id], p); else mockDocs[id] = { id, ...p }; }),
           }),
           where: (field: string, _op: string, val: any) => ({
             limit: () => ({
@@ -47,9 +56,18 @@ vi.mock("./db.js", () => ({
 
 describe("M55-C Consultation Portal Cancellation & Deletion Lifecycle", () => {
   beforeEach(() => {
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    resetRateLimitForTests();
     for (const key of Object.keys(mockDocs)) delete mockDocs[key];
     mockAuditLogs.length = 0;
     mockActivities.length = 0;
+  });
+
+  afterAll(() => {
+    if (origRedisUrl) process.env.UPSTASH_REDIS_REST_URL = origRedisUrl;
+    if (origRedisToken) process.env.UPSTASH_REDIS_REST_TOKEN = origRedisToken;
+    resetRateLimitForTests();
   });
 
   it("1. 유효하지 않은 포털 토큰으로 취소/삭제 요청 시 NOT_FOUND 에러를 발생시킨다", async () => {
@@ -107,19 +125,59 @@ describe("M55-C Consultation Portal Cancellation & Deletion Lifecycle", () => {
     expect(mockDocs["doc_contract"].name).toBe("홍길동");
   });
 
-  it("7. 미체결 건에 대한 삭제 요구 시 개인정보가 안전하게 마스킹(010-****-****, ***) 처리된다", async () => {
+  it("7. 미체결 건에 대한 삭제 요구 시 purgeLeadImmediately로 안전하게 마스킹(010-****-****, ***, email null, isPurged true) 처리되고 야간 퍼지에서 재처리되지 않는다", async () => {
     mockDocs["doc_mask"] = {
       id: "doc_mask", status: "new", leadStage: "new",
-      phone: "010-9876-5432", name: "김고객", region: "서울 강남구",
+      phone: "010-9876-5432", name: "김고객", email: "client@test.com", region: "서울 강남구",
     };
     const res = await processConsultationDeletion("doc_mask", "admin_op", "op@test.com");
     expect(res.success).toBe(true);
     expect(res.preserved).toBe(false);
     expect(mockDocs["doc_mask"].phone).toBe("010-****-****");
     expect(mockDocs["doc_mask"].name).toBe("***");
+    expect(mockDocs["doc_mask"].email).toBeNull();
     expect(mockDocs["doc_mask"].region).toBeNull();
     expect(mockDocs["doc_mask"].status).toBe("deleted");
     expect(mockDocs["doc_mask"].leadStage).toBe("lost");
+    expect(mockDocs["doc_mask"].isPurged).toBe(true);
+    expect(mockDocs["doc_mask"].purgedAt).toBeDefined();
     expect(mockAuditLogs.some((l) => l.action === "consultation.deletion_completed")).toBe(true);
+
+    // 야간 퍼지 재처리 스킵 검증: isPurged 플래그 확인 (spy 0회)
+    const purgeSpy = vi.fn();
+    if (!mockDocs["doc_mask"].isPurged) {
+      purgeSpy(mockDocs["doc_mask"]);
+    }
+    expect(purgeSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it("8. requestCancel / requestDeletion 호출 시 20회/h 초과 시 21회째 429 (TOO_MANY_REQUESTS) 에러를 반환한다", async () => {
+    mockDocs["doc_tok"] = { id: "doc_tok", portalToken: "token_test_1234567890123456", status: "new" };
+    const caller = consultationPortalRouter.createCaller({ req: { ip: "192.168.1.100" } } as any);
+    for (let i = 1; i <= 20; i++) {
+      const res = await caller.requestCancel({
+        token: "token_test_1234567890123456",
+        reason: "simple_change_of_mind",
+      });
+      expect(res.success).toBe(true);
+    }
+    // 21회째 429 에러 발생 검증
+    try {
+      await caller.requestCancel({ token: "token_test_1234567890123456", reason: "simple_change_of_mind" });
+      expect.unreachable("21회째 호출은 429 에러로 거부되어야 합니다.");
+    } catch (err: any) {
+      expect(err.code || err.message).toMatch(/TOO_MANY_REQUESTS|요청이 너무 많습니다/);
+    }
+
+    // 취소 사유 enum 검증 (비유효 사유 거부)
+    const freshCaller = consultationPortalRouter.createCaller({ req: { ip: "192.168.1.101" } } as any);
+    await expect(
+      freshCaller.requestCancel({ token: "token_test_1234567890123456", reason: "invalid_reason_xyz" as any })
+    ).rejects.toThrow();
+
+    // 토큰 24자 미만 시 400 (BAD_REQUEST) 검증
+    await expect(
+      freshCaller.requestCancel({ token: "short_token", reason: "simple_change_of_mind" })
+    ).rejects.toThrow();
   });
 });

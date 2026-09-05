@@ -70,4 +70,21 @@ describe("vercel.json configuration integrity guard", () => {
       expect(val).toBe(0);
     }
   });
+
+  it("firebase.json이 가리키는 모든 파일은 실제 디렉토리에 실존해야 한다", () => {
+    const firebaseJsonPath = path.join(customerHomeRoot, "firebase.json");
+    expect(fs.existsSync(firebaseJsonPath)).toBe(true);
+    const fbConfig = JSON.parse(fs.readFileSync(firebaseJsonPath, "utf-8"));
+    if (fbConfig.firestore) {
+      for (const [key, relPath] of Object.entries(fbConfig.firestore)) {
+        if (typeof relPath === "string") {
+          const targetPath = path.join(customerHomeRoot, relPath);
+          expect(
+            fs.existsSync(targetPath),
+            `firebase.json의 firestore.${key}가 가리키는 파일(${relPath})이 존재하지 않습니다.`
+          ).toBe(true);
+        }
+      }
+    }
+  });
 });

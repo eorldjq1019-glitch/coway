@@ -5206,5 +5206,78 @@
         1
       ]
     ]
+  },
+  "HOTFIX5": {
+    "files": [
+      "customer-home/shared/cancelReasons.ts",
+      "_prod_batches/HOTFIX5/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/consultations.ts",
+        "purgeLeadImmediately"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "assertRateLimit|rateGuard"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "cancelReasons|z.enum"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadInboxPanel.tsx",
+        "^(?![^]*\\?\\.useMutation)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerTokenIssuer.tsx",
+        "^(?![^]*/partner/p/temp)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerTokenIssuer.tsx",
+        "prepareSmsTemplate"
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "assignedToUserId"
+      ],
+      [
+        "customer-home/server/consultationPortal.cancellation.test.ts",
+        "isPurged"
+      ],
+      [
+        "customer-home/server/consultationPortal.cancellation.test.ts",
+        "429"
+      ],
+      [
+        "customer-home/server/partnerPortal.test.ts",
+        "변조|tamper|forg"
+      ],
+      [
+        "customer-home/server/partnerPortal.test.ts",
+        "5년|FiveYear|Retention"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "^(?![^]*catch {s*monthlySettlements = [])[^]*$"
+      ],
+      [
+        "partners-recruiting/vitest.config.ts",
+        "shared"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX5",
+        1
+      ],
+      [
+        "customer-home/server/",
+        1
+      ]
+    ]
   }
 }

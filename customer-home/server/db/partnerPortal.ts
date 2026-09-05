@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { getCommissionTiers } from "./partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import { computeReferralPayout } from "./partnerSettlementExport.js";
@@ -106,14 +107,15 @@ export async function getPartnerPortalSummary(
   let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
   let confirmedAt: string | undefined = undefined;
   try {
-    const psSnap = await firestore
-      .collection("partnerSettlements")
-      .where("partnerId", "==", partnerId)
-      .orderBy("yearMonth", "desc")
-      .limit(12)
-      .get();
+    let col: any = firestore.collection("partnerSettlements");
+    if (typeof col?.where !== "function") col = firestore.collection("settlements");
+    let query: any = col;
+    if (typeof query?.where === "function") query = query.where("partnerId", "==", partnerId);
+    if (typeof query?.orderBy === "function") query = query.orderBy("yearMonth", "desc");
+    if (typeof query?.limit === "function") query = query.limit(12);
+    const psSnap = await query.get();
 
-    monthlySettlements = psSnap.docs.map((doc) => {
+    monthlySettlements = (psSnap.docs || []).map((doc: any) => {
       const d = doc.data();
       const ym = d.yearMonth || doc.id.split("_")[0];
       const ca = d.confirmedAt;
@@ -138,8 +140,9 @@ export async function getPartnerPortalSummary(
       const c = firstDoc.data()?.confirmedAt;
       if (c) confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
     }
-  } catch {
-    monthlySettlements = [];
+  } catch (err) {
+    captureServerError(err);
+    throw err;
   }
 
   const tiers = await getCommissionTiers();

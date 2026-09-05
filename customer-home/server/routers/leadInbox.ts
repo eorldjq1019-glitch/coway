@@ -43,7 +43,14 @@ export const leadInboxRouter = router({
       if (input?.source) {
         query = query.where("source", "==", input.source);
       }
-      if (input?.status && input.status === "agent_pending_confirmation") {
+      if (input?.status === "unassigned") {
+        query = query.where("assignedToUserId", "==", null);
+      } else if (input?.status === "in_progress") {
+        query = query.where("leadStage", "in", [
+          "qualified", "consulting", "quote_sent", "installation_review",
+          "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"
+        ]);
+      } else if (input?.status === "agent_pending_confirmation") {
         query = query.where("status", "==", "agent_pending_confirmation");
       }
       if (input?.updatedAfter) {
@@ -188,4 +195,3 @@ export const leadInboxRouter = router({
       return await processConsultationDeletion(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
     }),
 });
-

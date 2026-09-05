@@ -20,25 +20,26 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const utils = (trpc as any).useUtils ? (trpc as any).useUtils() : null;
+  const utils = trpc.useUtils();
 
-  const cancelMut = trpc.leadInbox?.processCancel?.useMutation
-    ? trpc.leadInbox.processCancel.useMutation({
-        onSuccess: () => { toast.success("상담이 취소 처리되었습니다."); utils?.leadInbox?.list?.invalidate(); onRefresh?.(); },
-        onError: (err) => toast.error(err.message || "취소 처리 실패"),
-      })
-    : { mutate: (_args: any) => {}, isPending: false };
+  const cancelMut = trpc.leadInbox.processCancel.useMutation({
+    onSuccess: () => {
+      toast.success("상담이 취소 처리되었습니다.");
+      utils.leadInbox.list.invalidate();
+      onRefresh?.();
+    },
+    onError: (err) => toast.error(err.message || "취소 처리 실패"),
+  });
 
-  const deletionMut = trpc.leadInbox?.processDeletion?.useMutation
-    ? trpc.leadInbox.processDeletion.useMutation({
-        onSuccess: (res: any) => {
-          if (res?.preserved) toast.info(res.reason || "법정 보존 대상입니다.");
-          else toast.success("고객 개인정보가 안전하게 파기/마스킹되었습니다.");
-          utils?.leadInbox?.list?.invalidate(); onRefresh?.();
-        },
-        onError: (err) => toast.error(err.message || "삭제 처리 실패"),
-      })
-    : { mutate: (_args: any) => {}, isPending: false };
+  const deletionMut = trpc.leadInbox.processDeletion.useMutation({
+    onSuccess: (res: any) => {
+      if (res?.preserved) toast.info(res.reason || "법정 보존 대상입니다.");
+      else toast.success("고객 개인정보가 안전하게 파기/마스킹되었습니다.");
+      utils.leadInbox.list.invalidate();
+      onRefresh?.();
+    },
+    onError: (err) => toast.error(err.message || "삭제 처리 실패"),
+  });
 
   const isAgent = lead.source === "agent";
   const isPending = lead.status === "agent_pending_confirmation";

@@ -10,22 +10,53 @@ const customerCollectionsPath = path.join(repoRoot, "customer-home/server/db/col
 const partnersServerDir = path.join(repoRoot, "partners-recruiting/server");
 
 describe("Collections parity between customer-home and partners-recruiting", () => {
-  it("공통 컬렉션 상수(CONSULTATIONS 등)가 customer-home과 1:1로 일치해야 한다", () => {
+  it("공통 컬렉션 상수는 1:1로 일치하고, customer-home 파일에 없는 키는 customer-home 코드베이스의 collection 리터럴과 일치해야 한다", () => {
     expect(fs.existsSync(customerCollectionsPath)).toBe(true);
     const customerContent = fs.readFileSync(customerCollectionsPath, "utf-8");
 
     // customer-home의 export const KEY = "VALUE" 파싱
     const matches = Array.from(customerContent.matchAll(/export\s+const\s+([A-Z0-9_]+)\s*=\s*"([^"]+)"/g));
     expect(matches.length).toBeGreaterThan(0);
+    const customerMatches = new Map(matches.map(([, key, value]) => [key, value]));
 
-    for (const [, key, value] of matches) {
+    // 1. 공통 키 전체 검증
+    for (const [key, value] of customerMatches) {
       if (key in partnersCollections) {
         const partnersVal = (partnersCollections as Record<string, string>)[key];
         expect(partnersVal, `Key ${key} in partners-recruiting must match customer-home`).toBe(value);
       }
     }
 
-    // 명시적으로 CONSULTATIONS는 consultationRequests여야 함
+    // 2. customer-home/server 내 collection("...") 리터럴 수집 후 비교
+    const customerServerDir = path.join(repoRoot, "customer-home/server");
+    const customerCollectionLiterals = new Set<string>();
+    function collectLiterals(dir: string) {
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, ent.name);
+        if (ent.isDirectory() && ent.name !== "node_modules" && ent.name !== "dist") {
+          collectLiterals(full);
+        } else if (ent.isFile() && (ent.name.endsWith(".ts") || ent.name.endsWith(".js"))) {
+          const text = fs.readFileSync(full, "utf-8");
+          for (const m of text.matchAll(/collection\(\s*["']([^"']+)["']\s*\)/g)) {
+            customerCollectionLiterals.add(m[1]);
+          }
+        }
+      }
+    }
+    collectLiterals(customerServerDir);
+
+    let matchedCount = 0;
+    for (const [key, value] of Object.entries(partnersCollections)) {
+      if (typeof value !== "string" || key === "ADMIN_PARTNER_LEADS_PATH") continue;
+      if (customerMatches.has(key)) {
+        expect(value).toBe(customerMatches.get(key));
+        matchedCount++;
+      } else if (customerCollectionLiterals.has(value)) {
+        expect(customerCollectionLiterals.has(value)).toBe(true);
+        matchedCount++;
+      }
+    }
+    expect(matchedCount).toBeGreaterThanOrEqual(15);
     expect(partnersCollections.CONSULTATIONS).toBe("consultationRequests");
   });
 

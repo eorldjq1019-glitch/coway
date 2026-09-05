@@ -124,16 +124,9 @@ export async function processConsultationDeletion(id: string, actorId: string, a
   if (["installed", "completed"].includes(data.status) || data.contractNumber) {
     return { success: false, preserved: true, reason: "전자상거래법 제6조에 따른 계약 관련 5년 법정 보존 대상" };
   }
+  const { purgeLeadImmediately } = await import("./retention.js");
+  await purgeLeadImmediately(id, { reason: "customer_deletion_request" });
   const now = new Date();
-  await docRef.update({
-    phone: "010-****-****",
-    name: "***",
-    region: null,
-    status: "deleted",
-    leadStage: "lost",
-    deletedAt: Timestamp.fromDate(now),
-    updatedAt: Timestamp.fromDate(now),
-  });
   await createAuditLog({
     actorId,
     actorEmail: actorEmail ?? null,

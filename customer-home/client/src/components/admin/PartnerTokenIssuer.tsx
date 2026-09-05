@@ -3,6 +3,7 @@ import { Copy, Check, ExternalLink, ShieldCheck, AlertCircle } from "lucide-reac
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { prepareSmsTemplate } from "@/lib/smsTemplates";
 
 export interface PartnerTokenIssuerProps {
   partnerId: string;
@@ -57,8 +58,8 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   };
 
   const handleCopySms = () => {
-    const url = issuedUrl || `${window.location.origin}/partner/p/temp`;
-    const text = `[코웨이 파트너스] ${partnerName}님, 파트너 등록이 승인되었습니다. 전용 파트너 포털에 접속하여 추천인 코드 및 실적을 확인하세요: ${url}`;
+    if (!issuedUrl) return;
+    const text = prepareSmsTemplate({ partnerName, portalUrl: issuedUrl });
     navigator.clipboard.writeText(text);
     setSmsCopied(true);
     toast.success("포털 안내 문자 문구가 복사되었습니다.");
@@ -81,7 +82,8 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
           <button
             type="button"
             onClick={handleCopySms}
-            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300 hover:text-white"
+            disabled={!issuedUrl}
+            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {smsCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
             <span>{smsCopied ? "문자 복사됨" : "문자 문구"}</span>

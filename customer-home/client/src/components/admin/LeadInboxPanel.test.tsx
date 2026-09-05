@@ -54,12 +54,27 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
+    useUtils: () => ({
+      leadInbox: { list: { invalidate: vi.fn() } },
+    }),
     leadInbox: {
       list: {
         useQuery: () => ({
           data: { items: mockLeads, agentPendingCount: 0 },
           isLoading: false,
           refetch: vi.fn(),
+        }),
+      },
+      processCancel: {
+        useMutation: (opts?: any) => ({
+          mutate: (args: any) => opts?.onSuccess?.({ success: true }),
+          isPending: false,
+        }),
+      },
+      processDeletion: {
+        useMutation: (opts?: any) => ({
+          mutate: (args: any) => opts?.onSuccess?.({ success: true, preserved: false }),
+          isPending: false,
         }),
       },
     },
