@@ -10,11 +10,11 @@ describe("server/hqStatus: KST 16시 경계 및 익영업일/공휴일 롤오버
     expect(ymdKst(nextDay)).toBe("2026-09-04");
   });
 
-  it("2. KST 16:00 경계값 접수 건은 다음 영업일(월요일)로 기산", () => {
+  it("2. KST 16:00 경계값 접수 건은 다음 영업일(금요일)로 기산", () => {
     // 2026-09-03 Thu 16:00 KST (UTC 07:00)
     const thuAtCutoff = new Date("2026-09-03T07:00:00.000Z");
     const nextDay = getNextBusinessDay(thuAtCutoff);
-    expect(ymdKst(nextDay)).toBe("2026-09-07");
+    expect(ymdKst(nextDay)).toBe("2026-09-04");
   });
 
   it("3. 금요일 16시 이후 접수 건은 주말 건너뛰고 월요일 배정", () => {

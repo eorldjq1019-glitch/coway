@@ -121,7 +121,7 @@ export async function confirmSettlement(
   yearMonth: string,
   confirmedBy: string,
   idempotencyKey?: string,
-  options?: { hqAmount?: number; estimated?: number }
+  options?: { hqAmount?: number; estimated?: number; partnerId?: string }
 ): Promise<void> {
   const docRef = firestore.collection("settlements").doc(yearMonth);
   await runTxOrDirect(async (tx) => {
@@ -139,8 +139,12 @@ export async function confirmSettlement(
     if (options?.estimated !== undefined) updateData.estimated = options.estimated;
     else if (data.grossAmount !== undefined && data.estimated === undefined) updateData.estimated = data.grossAmount;
     tx.set(docRef, updateData, { merge: true });
-    // Also record in partnerSettlements doc
-    await firestore.collection("partnerSettlements").doc(yearMonth).set(updateData, { merge: true });
+    if (options?.partnerId) {
+      const pRef = firestore.collection("partnerSettlements").doc(`${yearMonth}_${options.partnerId}`);
+      tx.set(pRef, { ...updateData, partnerId: options.partnerId, yearMonth }, { merge: true });
+    }
+    const ymRef = firestore.collection("partnerSettlements").doc(yearMonth);
+    tx.set(ymRef, updateData, { merge: true });
   });
 }
 

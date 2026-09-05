@@ -3,6 +3,12 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import Home from "./Home";
 
+let mockConfigData: any = {
+  commission: null,
+  businessInfo: null,
+  kakaoChannelUrl: null,
+};
+
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
@@ -19,11 +25,7 @@ vi.mock("@/lib/trpc", () => ({
       },
       config: {
         useQuery: () => ({
-          data: {
-            commission: null,
-            businessInfo: null,
-            kakaoChannelUrl: null,
-          },
+          data: mockConfigData,
         }),
       },
       careerCards: {
@@ -84,5 +86,26 @@ describe("Home Page (Portrait Reskin)", () => {
     const { container } = render(<Home />);
     expect(container.textContent).not.toContain("fee500");
     expect(container.innerHTML).not.toContain("fee500");
+  });
+
+  it("recruitingClaims.evidenceNote가 비어 있으면 heroTopEarning이 있어도 배너가 렌더링되지 않는다", () => {
+    mockConfigData = {
+      heroTopEarning: "5,200,000",
+      recruitingClaims: { evidenceNote: "" },
+    };
+    render(<Home />);
+    expect(document.querySelector('[data-testid="hero-earnings-banner"]')).toBeNull();
+  });
+
+  it("recruitingClaims.evidenceNote가 존재하면 heroTopEarning 배너가 정상 렌더링된다", () => {
+    mockConfigData = {
+      heroTopEarning: "5,200,000",
+      recruitingClaims: { evidenceNote: "2026년 상반기 실적 기준" },
+    };
+    render(<Home />);
+    const banner = document.querySelector('[data-testid="hero-earnings-banner"]');
+    expect(banner).not.toBeNull();
+    expect(banner!.textContent).toContain("5,200,000");
+    expect(banner!.textContent).toContain("2026년 상반기 실적 기준");
   });
 });

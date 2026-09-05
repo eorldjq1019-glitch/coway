@@ -39,12 +39,7 @@ export function isKrHoliday(date: Date): boolean {
 }
 
 export function getNextBusinessDay(fromDate: Date = new Date()): Date {
-  const hKst = hourKst(fromDate);
-  let curMs = startOfDayKst(fromDate).getTime();
-  if (hKst >= 16) {
-    curMs += ONE_DAY_MS;
-  }
-  curMs += ONE_DAY_MS;
+  let curMs = startOfDayKst(fromDate).getTime() + ONE_DAY_MS;
   while (true) {
     const curDate = new Date(curMs);
     const ymd = ymdKst(curDate);

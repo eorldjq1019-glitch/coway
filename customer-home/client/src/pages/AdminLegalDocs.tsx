@@ -4,22 +4,18 @@ import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { ShieldCheck, FileText, Save, History, Eye, Edit3, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-export function hasLegalDocPlaceholders(contentMd?: string | null): boolean {
-  if (!contentMd) return false;
-  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
-}
+import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
+export { hasLegalDocPlaceholders };
 
 type DocType = "privacy_policy" | "terms_of_service";
 
 export function AdminLegalDocs() {
   const [activeDoc, setActiveDoc] = useState<DocType>("privacy_policy");
-  const [contentMd, setContentMd] = useState("");
-  const [effectiveDate, setEffectiveDate] = useState("");
+  const docQuery = trpc.legal.get.useQuery({ docId: activeDoc });
+  const [contentMd, setContentMd] = useState(docQuery.data?.contentMd || "");
+  const [effectiveDate, setEffectiveDate] = useState(docQuery.data?.effectiveDate || "");
   const [showConfirm, setShowConfirm] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
-
-  const docQuery = trpc.legal.get.useQuery({ docId: activeDoc });
   const historyQuery = trpc.legal.listVersions.useQuery({ docId: activeDoc });
   const updateMutation = trpc.legal.update.useMutation({
     onSuccess: () => {

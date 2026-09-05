@@ -18,9 +18,8 @@ export interface LegalDocHistoryItem {
   updatedBy: string;
 }
 
-export function hasLegalDocPlaceholders(contentMd: string): boolean {
-  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
-}
+import { hasLegalDocPlaceholders } from "../../shared/legalPlaceholders.js";
+export { hasLegalDocPlaceholders };
 
 const DEFAULT_PRIVACY_POLICY: Omit<LegalDoc, "docId"> = {
   title: "개인정보처리방침",

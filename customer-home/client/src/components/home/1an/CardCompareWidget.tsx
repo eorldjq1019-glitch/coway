@@ -33,7 +33,7 @@ export function CardCompareWidget({
   const isVerified = Boolean(rules?.cardsVerifiedAt);
 
   return (
-    <div className={`space-y-3 rounded-lg border bg-card p-3.5 text-xs ${!isVerified ? "opacity-50 pointer-events-none select-none" : ""}`}>
+    <div className={`space-y-3 rounded-lg border bg-card p-3.5 text-xs ${!isVerified ? "opacity-80" : ""}`}>
       {!isVerified && (
         <div className="p-2.5 rounded-md bg-muted text-center font-bold text-foreground text-xs border border-border">
           {t("cardCompare.consultNotice")}

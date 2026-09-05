@@ -1,9 +1,35 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   generatePartnerPortalToken,
   verifyPartnerPortalToken,
 } from "./db/partnerPortal.js";
 import { compute5YearRetentionExpiry } from "./db/partnerDocs.js";
+
+const mockStore = new Map<string, any>();
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (colName: string) => ({
+      doc: (docId: string) => ({
+        get: async () => {
+          const val = mockStore.get(`${colName}/${docId}`);
+          return { exists: Boolean(val), data: () => val };
+        },
+        set: async (val: any) => {
+          mockStore.set(`${colName}/${docId}`, val);
+        },
+      }),
+      where: () => ({
+        limit: () => ({
+          get: async () => ({ size: 0, docs: [] }),
+        }),
+      }),
+      limit: () => ({
+        get: async () => ({ docs: [] }),
+      }),
+    }),
+  },
+}));
 
 describe("M11: Partner Portal Token & Security Tests", () => {
   const samplePayload = {
@@ -81,5 +107,22 @@ describe("M11: Partner Portal Token & Security Tests", () => {
     }
     const sixth = await checkRateGuardLimit(key, 5, 3600_000, 2000, mockDb);
     expect(sixth.allowed).toBe(false);
+  });
+
+  it("6. 정산 확정 문서가 존재할 경우 stats.confirmedAt을 정상 반환", async () => {
+    const { firestore } = await import("./_core/firestore.js");
+    const { getPartnerPortalSummary } = await import("./db/partnerPortal.js");
+    const now = new Date();
+    const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const confirmedIso = "2026-09-01T10:00:00.000Z";
+
+    await firestore.collection("partnerSettlements").doc(`${currentYm}_partner-test-conf`).set({
+      confirmedAt: confirmedIso,
+      partnerId: "partner-test-conf",
+      status: "confirmed",
+    });
+
+    const summary = await getPartnerPortalSummary("partner-test-conf", "CODE-CONF");
+    expect(summary.stats.confirmedAt).toBe(confirmedIso);
   });
 });

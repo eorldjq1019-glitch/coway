@@ -5,11 +5,8 @@ import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { Printer, ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/useI18n";
-
-export function hasLegalDocPlaceholders(contentMd?: string | null): boolean {
-  if (!contentMd) return false;
-  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
-}
+import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
+export { hasLegalDocPlaceholders };
 
 export function LegalPage() {
   const { t } = useI18n();

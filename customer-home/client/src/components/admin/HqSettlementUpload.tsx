@@ -12,7 +12,7 @@ interface HqSettlementUploadProps {
 export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUploadProps) {
   const [csvText, setCsvText] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<"matched" | "onlyHq" | "onlyOurs">("matched");
+  const [activeTab, setActiveTab] = useState<"matched" | "onlyHq" | "onlyOurs" | "unmapped">("matched");
   const [matchResult, setMatchResult] = useState<any | null>(null);
 
   const matchHqMutation = trpc.partnerSettlement.matchHq.useMutation();
@@ -107,33 +107,25 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
               {matchResult && (
                 <div className="border border-gray-200 rounded-lg p-3 bg-gray-50 space-y-3">
                   <div className="flex gap-2 border-b border-gray-200 pb-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("matched")}
-                      className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1 ${
-                        activeTab === "matched" ? "bg-amber-600 text-white" : "bg-white text-gray-600 border"
-                      }`}
-                    >
-                      <CheckCircle size={12} /> 매칭 성공 ({matchResult.matched?.length ?? 0})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("onlyHq")}
-                      className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1 ${
-                        activeTab === "onlyHq" ? "bg-amber-600 text-white" : "bg-white text-gray-600 border"
-                      }`}
-                    >
-                      <AlertTriangle size={12} /> 본사 전용 ({matchResult.onlyHq?.length ?? 0})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("onlyOurs")}
-                      className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1 ${
-                        activeTab === "onlyOurs" ? "bg-amber-600 text-white" : "bg-white text-gray-600 border"
-                      }`}
-                    >
-                      <HelpCircle size={12} /> 당사 전용 ({matchResult.onlyOurs?.length ?? 0})
-                    </button>
+                    {(
+                      [
+                        { key: "matched", label: "매칭 성공", count: matchResult.matched?.length ?? 0, icon: CheckCircle },
+                        { key: "onlyHq", label: "본사 전용", count: matchResult.onlyHq?.length ?? 0, icon: AlertTriangle },
+                        { key: "onlyOurs", label: "당사 전용", count: matchResult.onlyOurs?.length ?? 0, icon: HelpCircle },
+                        { key: "unmapped", label: "미등록", count: matchResult.unmapped?.length ?? 0, icon: AlertTriangle },
+                      ] as const
+                    ).map(({ key, label, count, icon: Icon }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveTab(key)}
+                        className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1 ${
+                          activeTab === key ? "bg-amber-600 text-white" : "bg-white text-gray-600 border"
+                        }`}
+                      >
+                        <Icon size={12} /> {label} ({count})
+                      </button>
+                    ))}
                   </div>
 
                   <div className="max-h-48 overflow-y-auto text-xs bg-white rounded border border-gray-200 p-2">
@@ -165,6 +157,23 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                           <div key={idx} className="flex justify-between py-1 border-b border-gray-100 last:border-none text-blue-700">
                             <span>{o.sellerCode} ({o.orderDate})</span>
                             <span className="font-mono">{o.customerName}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {activeTab === "unmapped" && (
+                      <div className="space-y-1">
+                        {matchResult.unmapped?.map((u: any, idx: number) => (
+                          <div key={idx} className="flex justify-between items-center py-1 border-b border-gray-100 last:border-none text-red-600">
+                            <span>{u.sellerCode} ({u.orderDate})</span>
+                            <a
+                              href={`/admin/partners?registerCode=${encodeURIComponent(u.sellerCode)}`}
+                              className="text-xs text-blue-600 underline font-medium hover:text-blue-800"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              코드 등록
+                            </a>
                           </div>
                         ))}
                       </div>

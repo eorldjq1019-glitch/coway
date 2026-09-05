@@ -30,6 +30,7 @@ export interface MatchHqSettlementResult {
   matched: MatchedPair[];
   onlyHq: HqSettlementRow[];
   onlyOurs: OurReferralRecord[];
+  unmapped: HqSettlementRow[];
 }
 
 function parseDays(dStr: string): number {
@@ -84,8 +85,9 @@ export function matchHqSettlement(
 
   const onlyHq = hqRows.filter((h) => !matchedHqIds.has(h.id));
   const onlyOurs = ourRows.filter((o) => !matchedOurIds.has(o.id));
+  const unmapped = onlyHq.filter((h) => !ourBySeller.has(h.sellerCode));
 
-  return { matched, onlyHq, onlyOurs };
+  return { matched, onlyHq, onlyOurs, unmapped };
 }
 
 export async function saveHqSettlementRows(yearMonth: string, rows: HqSettlementRow[]): Promise<void> {

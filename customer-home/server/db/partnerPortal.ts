@@ -80,6 +80,7 @@ export interface PartnerPortalSummary {
     contracts: number;
     commissionTotal: number;
     pendingCommission: number;
+    confirmedAt?: string;
   };
   monthlySettlements: Array<{
     month: string;
@@ -98,19 +99,12 @@ export async function getPartnerPortalSummary(
   code: string,
   branchId = "main"
 ): Promise<PartnerPortalSummary> {
-  const snap = await firestore
-    .collection("consultationRequests")
-    .where("referralCode", "==", code)
-    .limit(500)
-    .get();
-
+  const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   const leadsCount = snap.size;
   let contractsCount = 0;
   snap.docs.forEach((d) => {
     const st = d.data().status;
-    if (st === "contract" || st === "installed" || st === "completed") {
-      contractsCount++;
-    }
+    if (st === "contract" || st === "installed" || st === "completed") contractsCount++;
   });
 
   let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
@@ -131,6 +125,25 @@ export async function getPartnerPortalSummary(
     monthlySettlements = [];
   }
 
+  let confirmedAt: string | undefined = undefined;
+  try {
+    const now = new Date();
+    const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const psSnap = await firestore.collection("partnerSettlements").doc(`${currentYm}_${partnerId}`).get();
+    if (psSnap.exists && psSnap.data()?.confirmedAt) {
+      const c = psSnap.data()?.confirmedAt;
+      confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
+    } else {
+      const sSnap = await firestore.collection("settlements").doc(currentYm).get();
+      if (sSnap.exists && sSnap.data()?.status === "confirmed" && sSnap.data()?.confirmedAt) {
+        const c = sSnap.data()?.confirmedAt;
+        confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
+      }
+    }
+  } catch {
+    confirmedAt = undefined;
+  }
+
   const commissionPerUnit = 50000;
   const commissionTotal = contractsCount * commissionPerUnit;
 
@@ -144,6 +157,7 @@ export async function getPartnerPortalSummary(
       contracts: contractsCount,
       commissionTotal,
       pendingCommission: Math.round(commissionTotal * 0.3),
+      confirmedAt,
     },
     monthlySettlements,
   };

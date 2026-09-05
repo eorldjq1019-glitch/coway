@@ -41,9 +41,9 @@ export const partnerSettlementRouter = router({
     }),
 
   confirm: managerProcedure
-    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional() }))
+    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional(), partnerId: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated });
+      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated, partnerId: input.partnerId });
       await createAuditLog({
         action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
         entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", ...input },
@@ -122,14 +122,14 @@ export const partnerSettlementRouter = router({
         }
       }
       const matchResult = matchHqSettlement(input.rows, ourRows);
-      const result = { ...matchResult, unmapped };
+      const result = { ...matchResult, unmapped: matchResult.unmapped, unmappedUsages: unmapped };
       await createAuditLog({
         action: "settlement.match_hq",
         actorId: ctx.user.openId,
         actorEmail: ctx.user?.email ?? null,
         entityType: "settlement",
         entityId: input.yearMonth,
-        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length, unmappedCount: unmapped.length },
+        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length, unmappedCount: result.unmapped.length },
       });
       return result;
     }),
