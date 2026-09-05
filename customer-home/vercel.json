@@ -8,10 +8,6 @@
     "api/**/*.ts": {
       "maxDuration": 30,
       "memory": 1024
-    },
-    "api/cron/aggregate-daily.ts": {
-      "maxDuration": 30,
-      "memory": 1024
     }
   },
 
