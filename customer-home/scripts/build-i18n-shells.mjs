@@ -34,10 +34,19 @@ async function loadI18nSource() {
 }
 
 async function main() {
+  if (process.argv.includes("--check-env")) {
+    const siteUrl = resolveSiteUrl();
+    console.log(`[build-i18n-shells] --check-env:`);
+    console.log(`  SITE_URL: ${process.env.SITE_URL || "(unset)"}`);
+    console.log(`  VERCEL_PROJECT_PRODUCTION_URL: ${process.env.VERCEL_PROJECT_PRODUCTION_URL || "(unset)"}`);
+    console.log(`  Resolved URL: ${siteUrl || "(none)"}`);
+    return;
+  }
+
   const { SEO_META, LANGUAGES } = await loadI18nSource();
   const siteUrl = resolveSiteUrl();
   if (!siteUrl) {
-    console.error("[build-i18n-shells] SITE_URL is required but missing. Exiting with code 1.");
+    console.error("[build-i18n-shells] Neither SITE_URL nor VERCEL_PROJECT_PRODUCTION_URL is set. Exiting with code 1.");
     process.exit(1);
   }
 

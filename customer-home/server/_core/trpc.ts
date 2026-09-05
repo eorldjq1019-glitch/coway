@@ -3,9 +3,10 @@ import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
 import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const.js";
-import { getUserByOpenId, upsertUser, createAuditLog } from "../db.js";
+import { getUserByOpenId, upsertUser, createAuditLog, type User } from "../db.js";
 import { ENV, isTest } from "./env.js";
 import { isOwnerClaims } from "./roles.js";
+import { ymdKst } from "../../shared/kst.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -32,86 +33,71 @@ const requireUser = t.middleware(async opts => {
 export const protectedProcedure = t.procedure.use(requireUser);
 
 const requireFirebaseUser = t.middleware(async opts => {
-  if (isTest() && opts.ctx.user) return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
-  const token = getBearerToken(opts.ctx.req);
-  if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  try {
-    const claims = await verifyFirebaseIdToken(token);
-    const openId = (claims.user_id || claims.sub) as string | undefined;
-    if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  if (isTest() && opts.ctx.user && opts.ctx.req?.headers?.["x-test-enforce-mfa"] !== "true") {
+    return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
+  }
+  let user: User | null | undefined = (isTest() && opts.ctx.user) ? opts.ctx.user : null;
+  if (!user) {
+    const token = getBearerToken(opts.ctx.req);
+    if (!token) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    try {
+      const claims = await verifyFirebaseIdToken(token);
+      const openId = (claims.user_id || claims.sub) as string | undefined;
+      if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
 
-    let user = await getUserByOpenId(openId);
-    const userName = (claims.name as string | undefined) ?? null;
-    const isOwner = isOwnerClaims(claims, openId);
-
-    if (!user) {
-      await upsertUser({
-        openId,
-        email: claims.email ?? null,
-        name: userName,
-        ...(isOwner ? { role: "super_admin" } : {}),
-        lastSignedIn: new Date(),
-      });
       user = await getUserByOpenId(openId);
-      if (isOwner) {
-        await createAuditLog({
-          actorId: openId,
-          actorEmail: claims.email ?? undefined,
-          action: "owner.auto_promoted",
-          entityType: "user",
-          entityId: openId,
-          afterJson: { role: "super_admin", autoPromoted: true },
-        }).catch(() => {});
+      const userName = (claims.name as string | undefined) ?? null;
+      const isOwner = isOwnerClaims(claims, openId);
+
+      if (!user) {
+        await upsertUser({ openId, email: claims.email ?? null, name: userName, ...(isOwner ? { role: "super_admin" } : {}), lastSignedIn: new Date() });
+        user = await getUserByOpenId(openId);
+        if (isOwner) {
+          await createAuditLog({ actorId: openId, actorEmail: claims.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch(() => {});
+        }
+      } else if (isOwner && user.role !== "super_admin") {
+        await upsertUser({ openId, email: claims.email ?? (user ? user.email : null), name: userName ?? (user ? user.name : null), role: "super_admin", lastSignedIn: new Date() });
+        user = await getUserByOpenId(openId);
+        await createAuditLog({ actorId: openId, actorEmail: claims.email ?? user?.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch(() => {});
+      } else if (userName && !user.name) {
+        await upsertUser({ openId, name: userName });
+        user = await getUserByOpenId(openId);
       }
-    } else if (isOwner && user.role !== "super_admin") {
-      await upsertUser({
-        openId,
-        email: claims.email ?? user.email ?? null,
-        name: userName ?? user.name ?? null,
-        role: "super_admin",
-      });
-      user = await getUserByOpenId(openId);
-      await createAuditLog({
-        actorId: openId,
-        actorEmail: claims.email ?? user?.email ?? undefined,
-        action: "owner.auto_promoted",
-        entityType: "user",
-        entityId: openId,
-        afterJson: { role: "super_admin", autoPromoted: true },
-      }).catch(() => {});
-    } else if (userName && !user.name) {
-      await upsertUser({
-        openId,
-        name: userName,
-      });
-      user = await getUserByOpenId(openId);
-    }
-
-    if (!user) {
+    } catch (error) {
+      if (error instanceof TRPCError) throw error;
       throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
     }
+  }
 
-    const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true";
-    if (mfaEnforced) {
-      const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
-      if (isManagerPlus && !(user as any)?.mfaEnabled) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
-      }
-      if ((user as any)?.mfaEnabled && !(user as any)?.mfaVerified) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
-      }
-    }
-
-    return opts.next({
-      ctx: {
-        ...opts.ctx,
-        user,
-      },
-    });
-  } catch (error) {
-    if (error instanceof TRPCError) throw error;
+  if (!user) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
   }
+
+  let mfaSetupRequired = false;
+  const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true";
+  if (mfaEnforced) {
+    const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
+    // (a) mfaEnabled && !mfaVerified: 등록 후 미인증 시 즉시 차단 (기존 M34d 동작, 유지)
+    if ((user as any)?.mfaEnabled && !(user as any)?.mfaVerified) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
+    }
+    // (b) isManagerPlus && !mfaEnabled: 차단하지 않고 표시만 유지 (M47b에서 강제 전환)
+    if (isManagerPlus && !(user as any)?.mfaEnabled) {
+      mfaSetupRequired = true;
+      const grace = ENV.mfaSetupGraceUntil;
+      if (grace && ymdKst() > grace) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
+      }
+    }
+  }
+
+  return opts.next({
+    ctx: {
+      ...opts.ctx,
+      user,
+      mfaSetupRequired,
+    },
+  });
 });
 
 export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);

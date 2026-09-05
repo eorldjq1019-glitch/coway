@@ -37,6 +37,7 @@ export const ENV = {
   calendarFeedSecret: process.env.CALENDAR_FEED_SECRET ?? "",
   ipHashSecret: process.env.IP_HASH_SECRET ?? "",
   cronSecret: process.env.CRON_SECRET ?? "",
+  mfaSetupGraceUntil: process.env.MFA_SETUP_GRACE_UNTIL ?? "",
 };
 
 export function isTest(): boolean {
@@ -150,6 +151,9 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
       // M34d: MFA_ENFORCE cannot be "false" in production
       if (env.MFA_ENFORCE === "false") {
         errors.push("MFA_ENFORCE cannot be 'false' in production.");
+      }
+      if (env.MFA_SETUP_GRACE_UNTIL && !/^\d{4}-\d{2}-\d{2}$/.test(env.MFA_SETUP_GRACE_UNTIL)) {
+        errors.push("MFA_SETUP_GRACE_UNTIL must be in YYYY-MM-DD format if provided.");
       }
 
       // M35a: CALENDAR_FEED_SECRET fail-closed
