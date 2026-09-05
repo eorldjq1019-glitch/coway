@@ -111,7 +111,7 @@ export default function Apply() {
         {attribution.referralCode && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
         <div className="consent-box"><div className="consent-copy"><ShieldCheck size={19} /><div><strong>개인정보 수집 및 이용 동의</strong><p>수집 항목·이용 목적·보유 기간을 확인해 주세요.</p><button type="button" onClick={() => setPrivacyDialogOpen(true)}>상세 내용 확인하기</button></div></div><div className="consent-summary"><span>보유·이용 기간</span><strong>상담 종료일로부터 1년</strong></div><label className="consent-check"><input type="checkbox" checked={consent} onChange={(event) => requestConsentChange(event.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? "consent-error" : undefined} /><span>상세 내용을 확인했으며, 개인정보 수집 및 이용에 동의합니다. <em>(필수)</em></span></label>{fieldError("consent")}</div>
         <p className="apply-draft-note">이름·연락처는 저장하지 않으며, 상담 선호 정보만 이 브라우저 탭에 잠시 보관됩니다.</p>
-        <button className="apply-submit" type="submit" disabled={submit.isPending}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
+        <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
       </form>
       <button type="button" className="apply-back" onClick={() => setLocation("/")}>소개 페이지로 돌아가기</button>
       <SiteFooter />

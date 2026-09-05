@@ -51,4 +51,14 @@ describe("Portrait Style Governance (PE2)", () => {
       }
     }
   });
+
+  it("(g) 모든 pages/*.tsx 파일에서 .rainbow-outline 등장 횟수가 최대 1개이다", () => {
+    const pagesDir = path.join(srcDir, "pages");
+    const files = fs.readdirSync(pagesDir).filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"));
+    for (const file of files) {
+      const content = fs.readFileSync(path.join(pagesDir, file), "utf-8");
+      const count = (content.match(/rainbow-outline/g) || []).length;
+      expect(count).toBeLessThanOrEqual(1);
+    }
+  });
 });

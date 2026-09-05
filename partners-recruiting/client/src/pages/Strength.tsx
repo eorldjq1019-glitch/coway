@@ -1,8 +1,6 @@
-/* Coway Partners strengths — 소개 페이지의 고정 폭, 화이트·블루 리듬을 계승하고 고해상도 캠페인 이미지를 핵심으로 사용한다. */
-import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowUp, ChevronRight, Share2 } from "lucide-react";
+import React, { useEffect, useMemo } from "react";
+import { ArrowLeft } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
-import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
@@ -44,13 +42,12 @@ const features = [
 ];
 
 export default function Strength() {
-  const [shared, setShared] = useState(false);
   const attribution = useMemo(() => getAttribution(), []);
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
   const config = trpc.public.config.useQuery();
   const isEntering = usePageEntrance();
-  const { isLeaving, navigateWithTransition } = useTabPageTransition();
+  const { isLeaving } = useTabPageTransition();
 
   const claims = config.data?.recruitingClaims;
   const supportMaxAmount = claims?.supportMaxAmount;
@@ -65,74 +62,103 @@ export default function Strength() {
   const featureFourNote = `* ${supportCondition} (기준: ${asOf})`;
 
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      sections.forEach((section) => section.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      }),
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const share = async () => {
-    const data = { title: "코웨이 파트너스 특장점", text: "코웨이 파트너스 특장점", url: window.location.href };
-    if (navigator.share) await navigator.share(data);
-    else { await navigator.clipboard?.writeText(window.location.href); setShared(true); window.setTimeout(() => setShared(false), 1600); }
-  };
+    track({ eventType: "page_view", path: "/strength", visitorId, ...attribution });
+  }, [attribution, track, visitorId]);
 
   return (
-    <div className={`coway-page strength-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
-      <header className="coway-header">
-        <div className="coway-topbar">
-          <a className="coway-logo" href="/" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" width={24} height={24} className="coway-logo-mark" /><small>파트너스</small></a>
-          <TextSizeControl />
-          <button type="button" className="share-button" onClick={share}><Share2 size={12} />{shared ? "복사됨" : "공유"}</button>
-        </div>
-        <nav className="coway-tabs" aria-label="주요 메뉴"><a href="/" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a className="active" href="/strength" aria-current="page" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
-      </header>
-
-      <main id="strength-top" className="public-content-frame">
-        <section className="strength-hero section-pad public-section">
-          <p className="strength-kicker">COWAY PARTNERS</p>
-          <h1>내 일상에 더하는<br /><span>네 가지 특장점</span></h1>
-          <p>나에게 맞는 시간과 방식으로 시작하고,<br />노력한 만큼 새로운 기회를 만들어 보세요.</p>
-          <div className="strength-orb orb-one" /><div className="strength-orb orb-two" /><div className="strength-grid" />
+    <div className={`page strength-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
+      <main id="strength-top" className="max-w-[1168px] mx-auto px-4 py-8">
+        <section className="text-center py-12 sm:py-16">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-3">
+            COWAY PARTNERS
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#08304c] leading-tight mb-4">
+            내 일상에 더하는<br />네 가지 특장점
+          </h1>
+          <p className="text-base text-[#797979] max-w-[480px] mx-auto leading-relaxed">
+            나에게 맞는 시간과 방식으로 시작하고,<br />노력한 만큼 새로운 기회를 만들어 보세요.
+          </p>
         </section>
 
-        <section className="strength-intro section-pad public-section" data-reveal="true"><p>삶의 흐름을 바꾸지 않고도,<br /><strong>새로운 가능성</strong>을 더할 수 있어요.</p><span>SCROLL TO DISCOVER</span></section>
+        <section className="text-center py-6 mb-8 border-y border-[oklab(0_0_0/0.06)]">
+          <p className="text-sm sm:text-base font-semibold text-[#08304c] m-0">
+            삶의 흐름을 바꾸지 않고도, <strong>새로운 가능성</strong>을 더할 수 있어요.
+          </p>
+        </section>
 
-        <div className="strength-features">
+        <div className="space-y-16">
           {features.map((feature, index) => {
             const body = feature.number === "04" ? featureFourBody : feature.body;
             const note = feature.number === "04" ? featureFourNote : feature.note;
+            const rotation = index % 2 === 0 ? -3 : 3;
+
             return (
-              <section className="strength-feature public-section" key={feature.number} data-reveal="true">
-                <div className="section-pad"><div className="strength-count"><span>{feature.number}</span><i /></div><h2>{feature.title}</h2><p className="strength-description">{body}</p>{note && <p className="strength-note">{note}</p>}</div>
-                <figure className="merit-photo"><img src={feature.image} alt={feature.alt} width={760} height={570} loading="lazy" decoding="async" /><figcaption className="photo-index">COWAY PARTNERS / {feature.number}</figcaption></figure>
-                <div className="section-pad tag-wrap">{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                {index < features.length - 1 && <div className="feature-line" />}
+              <section
+                key={feature.number}
+                className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 sm:p-10 shadow-[var(--shadow-subtle)]"
+              >
+                <div className="order-2 lg:order-1">
+                  <span className="text-xs font-bold text-[#797979] block mb-1">{feature.number}</span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-3 leading-snug">
+                    {feature.title}
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#797979] leading-relaxed mb-3">
+                    {body}
+                  </p>
+                  {note && (
+                    <p className="text-xs text-[#797979] mb-4">
+                      {note}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-1.5 mt-4">
+                    {feature.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e8f1ff] text-[#08304c]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <figure
+                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-white border border-[oklab(0_0_0/0.06)] p-3 shadow-md mx-auto max-w-[480px] w-full"
+                  style={{ transform: `rotate(${rotation}deg)` }}
+                >
+                  <img
+                    src={feature.image}
+                    alt={feature.alt}
+                    width={760}
+                    height={570}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full aspect-[4/3] object-cover rounded-[16px]"
+                  />
+                  <figcaption className="text-[10px] text-[#797979] text-center pt-2 font-mono">
+                    COWAY PARTNERS / {feature.number}
+                  </figcaption>
+                </figure>
               </section>
             );
           })}
         </div>
 
-        <section className="strength-close section-pad public-section" data-reveal="true"><p className="strength-kicker">FIND YOUR WAY</p><h2>지금 내게 맞는<br />활동 방식을 알아보세요.</h2><a href="/" className="strength-back"><ArrowLeft size={16} /> 파트너스 소개로 돌아가기</a></section>
+        <section className="text-center py-16 mt-12">
+          <span className="text-xs font-bold text-[#797979] block mb-2">FIND YOUR WAY</span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-6">
+            지금 내게 맞는<br />활동 방식을 알아보세요.
+          </h2>
+          <a
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity"
+          >
+            <ArrowLeft size={16} /> 파트너스 소개로 돌아가기
+          </a>
+        </section>
       </main>
 
       <SiteFooter />
-      <button type="button" className="to-top" onClick={() => document.getElementById("strength-top")?.scrollIntoView({ behavior: "smooth" })} aria-label="맨 위로 이동"><ArrowUp size={16} /></button>
-      <a className="consult-bar" href="/apply" onClick={() => track({ eventType: "cta_click", path: "/strength", visitorId, ...attribution })}>상담 신청하기 <ChevronRight size={17} /></a>
     </div>
   );
 }
