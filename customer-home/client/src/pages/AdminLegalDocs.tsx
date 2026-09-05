@@ -2,8 +2,13 @@ import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
-import { ShieldCheck, FileText, Save, History, Eye, Edit3 } from "lucide-react";
+import { ShieldCheck, FileText, Save, History, Eye, Edit3, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+export function hasLegalDocPlaceholders(contentMd?: string | null): boolean {
+  if (!contentMd) return false;
+  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
+}
 
 type DocType = "privacy_policy" | "terms_of_service";
 
@@ -23,9 +28,7 @@ export function AdminLegalDocs() {
       historyQuery.refetch();
       toast.success("약관이 성공적으로 개정되었으며 새 버전이 발행되었습니다.");
     },
-    onError: (err) => {
-      toast.error(`저장 실패: ${err.message}`);
-    },
+    onError: (err) => toast.error(`저장 실패: ${err.message}`),
   });
 
   useEffect(() => {
@@ -35,20 +38,16 @@ export function AdminLegalDocs() {
     }
   }, [docQuery.data, activeDoc]);
 
+  const hasPlaceholders = hasLegalDocPlaceholders(contentMd);
+
   const handleSave = () => {
-    if (!contentMd.trim() || !effectiveDate) {
-      toast.error("내용과 시행일자를 모두 입력해주세요.");
-      return;
-    }
+    if (!contentMd.trim() || !effectiveDate) return toast.error("내용과 시행일자를 모두 입력해주세요.");
+    if (hasPlaceholders) return toast.error("자리표시자({{...}})를 모두 실제 정보로 수정한 뒤 저장해주세요.");
     setShowConfirm(true);
   };
 
   const confirmSave = () => {
-    updateMutation.mutate({
-      docId: activeDoc,
-      contentMd,
-      effectiveDate,
-    });
+    updateMutation.mutate({ docId: activeDoc, contentMd, effectiveDate });
   };
 
   return (
@@ -62,21 +61,11 @@ export function AdminLegalDocs() {
           <p className="text-xs text-slate-400 mt-1">개인정보처리방침 및 이용약관 개정 시 이전 버전은 WORM 규격으로 불변 보관됩니다.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPreviewMode(!previewMode)}
-            className="border-slate-700 bg-slate-800/80 text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => setPreviewMode(!previewMode)} className="border-slate-700 bg-slate-800/80 text-xs">
             {previewMode ? <Edit3 className="w-3.5 h-3.5 mr-1.5" /> : <Eye className="w-3.5 h-3.5 mr-1.5" />}
             {previewMode ? "편집 모드" : "미리보기"}
           </Button>
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={updateMutation.isPending}
-            className="bg-cyan-600 hover:bg-cyan-500 text-xs text-white"
-          >
+          <Button size="sm" onClick={handleSave} disabled={updateMutation.isPending || hasPlaceholders} className="bg-cyan-600 hover:bg-cyan-500 text-xs text-white disabled:opacity-50">
             <Save className="w-3.5 h-3.5 mr-1.5" />
             개정 저장 (v{(docQuery.data?.version ?? 1) + 1})
           </Button>
@@ -124,6 +113,12 @@ export function AdminLegalDocs() {
             className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 text-xs"
           />
         </div>
+        {hasPlaceholders && (
+          <span className="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold text-[11px] flex items-center gap-1.5 ml-auto">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+            자리표시자 잔존 (공개 시 준비 중 표시 및 개정 불가)
+          </span>
+        )}
       </div>
 
       {/* 편집 영역 또는 미리보기 */}

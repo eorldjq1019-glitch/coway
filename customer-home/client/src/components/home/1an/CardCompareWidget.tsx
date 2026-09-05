@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { CreditCard, Check, Info } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { computeCardCompare } from "@/lib/cardCompare";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -23,14 +24,21 @@ export function CardCompareWidget({
   selectedCardTier = 300000,
   onSelectCard,
 }: Props) {
+  const { t } = useI18n();
   const [activeSpend, setActiveSpend] = useState<number>(selectedCardTier || 300000);
   const { data: rules } = trpc.pricingRules.get.useQuery(undefined, { staleTime: 60_000 });
 
   const cards = rules?.cards || [];
   const comparedList = computeCardCompare(baseMonthlyFee, cards, activeSpend);
+  const isVerified = Boolean(rules?.cardsVerifiedAt);
 
   return (
-    <div className="space-y-3 rounded-lg border bg-card p-3.5 text-xs">
+    <div className={`space-y-3 rounded-lg border bg-card p-3.5 text-xs ${!isVerified ? "opacity-50 pointer-events-none select-none" : ""}`}>
+      {!isVerified && (
+        <div className="p-2.5 rounded-md bg-muted text-center font-bold text-foreground text-xs border border-border">
+          {t("cardCompare.consultNotice")}
+        </div>
+      )}
       {/* 헤더 및 실적 구간 선택 */}
       <div className="flex items-center justify-between border-b pb-2">
         <div className="flex items-center gap-1.5 font-bold text-foreground">

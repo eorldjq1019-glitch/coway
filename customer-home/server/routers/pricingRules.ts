@@ -32,7 +32,8 @@ export const pricingRulesRouter = router({
   save: presidentProcedure
     .input(z.object({ rules: GlobalPricingRulesSchema, note: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const newVersion = await savePricingRulesHistory(input.rules, ctx.user.openId, input.note);
+      const updatedRules = { ...input.rules, cardsVerifiedAt: new Date().toISOString() };
+      const newVersion = await savePricingRulesHistory(updatedRules, ctx.user.openId, input.note);
       await createAuditLog({
         action: "pricing_rules.save",
         actorId: ctx.user.openId,

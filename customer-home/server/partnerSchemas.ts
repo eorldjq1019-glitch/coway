@@ -45,7 +45,8 @@ export const partnerSiteSettingsInputSchema = z.object({
   heroTopEarning: z.string().trim().default(""),
   heroAvgEarning: z.string().trim().default(""),
   heroOfficeWorkerAvg: z.string().trim().default(""),
-  evidenceNote: z.string().trim().default(""),
+  evidenceNote: z.string().trim().optional(),
+  selfRentalAllowed: z.boolean().default(true),
   commission: z
     .object({
       perUnitKrw: z.number().nullable(),
@@ -55,8 +56,17 @@ export const partnerSiteSettingsInputSchema = z.object({
     })
     .nullable()
     .optional(),
+  recruitingClaims: z
+    .object({
+      supportMaxAmount: z.number().nullable().optional(),
+      supportCondition: z.string().default(""),
+      asOf: z.string().default(""),
+      evidenceNote: z.string().default(""),
+      selfRentalAllowed: z.boolean().optional(),
+    })
+    .optional(),
 });
 
+export type PartnerSiteSettingsInput = z.infer<typeof partnerSiteSettingsInputSchema>;
 export type MessageTemplateInput = z.infer<typeof messageTemplateInputSchema>;
 export type UpdateMessageJobInput = z.infer<typeof updateMessageJobInputSchema>;
-export type PartnerSiteSettingsInput = z.infer<typeof partnerSiteSettingsInputSchema>;

@@ -103,12 +103,29 @@ export default function Home() {
       `${question} ${answer}`.toLowerCase().includes(normalizedFaqQuery)
   );
 
+  const evidenceNote = config.data?.recruitingClaims?.evidenceNote?.trim();
+  const hasEvidence = Boolean(evidenceNote);
+  const showEarnings = hasEvidence && Boolean(
+    config.data?.heroTopEarning ||
+    config.data?.heroAvgEarning ||
+    config.data?.heroOfficeWorkerAvg
+  );
+
   return (
     <div className={`page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <main id="top">
         <HeroCollage
           onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
         />
+
+        {showEarnings && (
+          <div data-testid="hero-earnings-banner" className="py-2.5 px-4 bg-[#e8f1ff] text-center text-xs font-semibold text-[#08304c] max-w-[1168px] mx-auto rounded-xl my-2">
+            {config.data?.heroTopEarning && <span className="mr-3">최고 {config.data.heroTopEarning}원</span>}
+            {config.data?.heroAvgEarning && <span className="mr-3">월 평균 {config.data.heroAvgEarning}원</span>}
+            {config.data?.heroOfficeWorkerAvg && <span>직장인 평균 {config.data.heroOfficeWorkerAvg}</span>}
+            <span className="block text-[10px] text-gray-500 mt-0.5">※ {evidenceNote}</span>
+          </div>
+        )}
 
         <WalletCard currentAmount={simulatedAmount} />
 

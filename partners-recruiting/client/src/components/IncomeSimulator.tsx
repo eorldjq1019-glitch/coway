@@ -171,7 +171,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
         </div>
 
         <p className="text-[11px] text-[#797979] mt-6 mb-2 leading-relaxed">
-          ※ 본 시뮬레이션은 기본 수수료 기준 예시이며, 실제 지급액은 제품군, 렌탈 약정 조건 및 원천징수(3.3%)에 따라 달라질 수 있습니다. (기준: {asOf})
+          ※ 관리자가 등록한 기본 수수료 단가(기준 {asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.{(!commission || commission.perUnitKrw == null) ? " (기본 단가 건당 18만원 기준)" : ""}
         </p>
 
         <div className="text-center mt-4">

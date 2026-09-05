@@ -52,7 +52,15 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
       ],
       DEFAULT_COMMISSION
     );
-    expect(screen.getByText("정수기 3대 + 공기청정기 2대")).toBeDefined();
+    expect(screen.getByText("정수기 3대 + 공기청정기 2대 추천 시")).toBeDefined();
     expect(screen.getByText(`${scenario2Payout!.net.toLocaleString()}원`)).toBeDefined();
+  });
+
+  it("라벨, 법적 고지 캡션, asOf가 렌더링되고 '벌기' 단어가 일체 포함되지 않는다", () => {
+    const { container } = render(<WalletCard />);
+    expect(screen.getByText("예시: 이렇게 추천하면")).toBeDefined();
+    expect(container.textContent).toContain("관리자가 등록한 기본 수수료 단가");
+    expect(container.textContent).toContain("기준: 2026-09");
+    expect(container.textContent).not.toContain("벌기");
   });
 });

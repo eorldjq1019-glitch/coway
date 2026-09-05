@@ -87,11 +87,16 @@ export default function PartnerPortal() {
           </div>
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-amber-500" /> 예상 수수료
+              <Award className="w-3.5 h-3.5 text-amber-500" /> 수수료
             </span>
             <div className="text-2xl font-bold text-amber-600 mt-1">
               {(summary?.stats?.commissionTotal ?? 0).toLocaleString()}원
             </div>
+            {!(summary?.stats as any)?.confirmedAt && (
+              <span className="inline-block mt-1 text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                정산 확정 전(추정치)
+              </span>
+            )}
           </div>
         </div>
 

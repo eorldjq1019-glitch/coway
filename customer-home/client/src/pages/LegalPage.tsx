@@ -4,8 +4,15 @@ import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { Printer, ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/useI18n";
+
+export function hasLegalDocPlaceholders(contentMd?: string | null): boolean {
+  if (!contentMd) return false;
+  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
+}
 
 export function LegalPage() {
+  const { t } = useI18n();
   const [location] = useLocation();
   const isTerms = location.includes("/terms");
   const docId = isTerms ? "terms_of_service" : "privacy_policy";
@@ -15,18 +22,39 @@ export function LegalPage() {
     { staleTime: 60000 }
   );
 
+  const isPendingDoc = Boolean(doc && hasLegalDocPlaceholders(doc.contentMd));
+
+  React.useEffect(() => {
+    if (isPendingDoc) {
+      let meta = document.querySelector('meta[name="robots"]');
+      let created = false;
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", "robots");
+        document.head.appendChild(meta);
+        created = true;
+      }
+      meta.setAttribute("content", "noindex");
+      return () => {
+        if (created) meta?.remove();
+        else meta?.removeAttribute("content");
+      };
+    }
+  }, [isPendingDoc]);
+
   const handlePrint = () => {
     window.print();
   };
 
   return (
     <div data-theme="showroom" className="min-h-screen bg-background text-foreground font-sans">
+      {isPendingDoc && <meta name="robots" content="noindex" />}
       {/* 상단 네비게이션 헤더 */}
       <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md">
         <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span>홈으로 돌아가기</span>
+            <span>{t("legal.goHome")}</span>
           </Link>
           <div className="flex items-center gap-2">
             <Button
@@ -49,6 +77,13 @@ export function LegalPage() {
             <div className="py-20 text-center text-muted-foreground">약관 문서를 불러오는 중입니다...</div>
           ) : error ? (
             <div className="py-20 text-center text-destructive">약관 문서를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>
+          ) : isPendingDoc && doc ? (
+            <div className="py-20 text-center space-y-3">
+              <ShieldCheck className="w-10 h-10 text-amber-500 mx-auto" />
+              <h2 className="text-xl font-bold text-foreground">{doc.title}</h2>
+              <p className="text-sm text-muted-foreground">{t("legal.preparing")}</p>
+              <Link href="/" className="inline-block mt-3 text-xs text-primary hover:underline">{t("legal.goHome")}</Link>
+            </div>
           ) : doc ? (
             <>
               {/* 문서 헤더 */}

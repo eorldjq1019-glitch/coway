@@ -7,6 +7,7 @@ export interface ImportPreviewRow {
   rowNum: number; productId: string; channel: Channel; term: TermMonths; careType: CareType;
   monthlyFee: number; autoDebitIncluded: boolean; version?: number; isNew: boolean; oldFee?: number; error?: string;
   widthMm?: number; heightMm?: number; depthMm?: number;
+  firstPurchase?: number; bundle?: number;
 }
 
 export interface ImportResult {
@@ -18,7 +19,7 @@ export interface ImportResult {
 export async function exportPriceTablesCsv(): Promise<string> {
   const snap = await firestore.collection("products").get();
   const rows: string[] = [
-    "\uFEFFproductId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version,widthMm,heightMm,depthMm"
+    "\uFEFFproductId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version,widthMm,heightMm,depthMm,firstPurchase,bundle"
   ];
 
   for (const doc of snap.docs) {
@@ -32,8 +33,10 @@ export async function exportPriceTablesCsv(): Promise<string> {
       const parts = key.split(":");
       if (parts.length < 3) continue;
       const [channel, term, careType] = parts;
+      const fp = (cell as any).firstPurchase ?? (cell as any).firstPurchaseDiscount ?? "";
+      const bd = (cell as any).bundle ?? (cell as any).bundleDiscount ?? "";
       rows.push(
-        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1},${dims.widthMm ?? ""},${dims.heightMm ?? ""},${dims.depthMm ?? ""}`
+        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1},${dims.widthMm ?? ""},${dims.heightMm ?? ""},${dims.depthMm ?? ""},${fp},${bd}`
       );
     }
   }
@@ -67,7 +70,7 @@ export async function importPriceTablesCsv(
       invalidRows.push({ rowNum, reason: "열 개수 부족 (최소 6개 필요)" });
       continue;
     }
-    const [productId, , channel, termStr, careType, feeStr, autoDebitStr, versionStr, widthStr, heightStr, depthStr] = parts;
+    const [productId, , channel, termStr, careType, feeStr, autoDebitStr, versionStr, widthStr, heightStr, depthStr, fpStr, bdStr] = parts;
 
     if (!productMap.has(productId)) {
       invalidRows.push({ rowNum, reason: `존재하지 않는 제품: ${productId}` });
@@ -101,6 +104,8 @@ export async function importPriceTablesCsv(
     const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined;
     const heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined;
     const depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined;
+    const firstPurchase = fpStr && !isNaN(parseInt(fpStr, 10)) ? parseInt(fpStr, 10) : undefined;
+    const bundle = bdStr && !isNaN(parseInt(bdStr, 10)) ? parseInt(bdStr, 10) : undefined;
 
     parsedRows.push({
       rowNum,
@@ -116,6 +121,8 @@ export async function importPriceTablesCsv(
       widthMm,
       heightMm,
       depthMm,
+      firstPurchase,
+      bundle,
     });
   }
 
@@ -156,7 +163,11 @@ export async function importPriceTablesCsv(
     const newCells = { ...oldPt.cells };
 
     for (const r of pRows) {
-      newCells[`${r.channel}:${r.term}:${r.careType}`] = { monthlyFee: r.monthlyFee } as any;
+      newCells[`${r.channel}:${r.term}:${r.careType}`] = {
+        monthlyFee: r.monthlyFee,
+        ...(r.firstPurchase !== undefined ? { firstPurchase: r.firstPurchase } : {}),
+        ...(r.bundle !== undefined ? { bundle: r.bundle } : {}),
+      } as any;
     }
 
     const newVer = await saveProductPriceHistory(prodId, { ...oldPt, cells: newCells }, actor);

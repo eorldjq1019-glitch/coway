@@ -108,8 +108,10 @@ export function computeRentalQuote(input: RentalQuoteInput): RentalQuoteResult |
           promoBundleDiscount = bAmount;
         }
       }
-    } else if (p.kind === "registrationWaived" || p.kind === "installWaived") {
+    } else if (p.kind === "registrationWaived") {
       regFee = 0;
+    } else if (p.kind === "installWaived") {
+      // 설치비 면제는 등록비(regFee)에 영향을 주지 않음
     }
   }
 

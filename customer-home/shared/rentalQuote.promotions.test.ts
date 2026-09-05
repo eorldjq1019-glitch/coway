@@ -126,4 +126,28 @@ describe("shared/rentalQuote: firstPurchaseDiscount & bundleDiscount 프로모�
     expect(quote?.bundleDiscount).toBe(0);
     expect(quote?.monthlyAfterCard).toBe(30000);
   });
+
+  it("5. installWaived: 설치비 면제 프로모션 적용 시 등록비(registrationFee)는 그대로 유지된다", () => {
+    const promo: Promotion = {
+      id: "promo-install-1",
+      label: "설치비 면제",
+      kind: "installWaived",
+      terms: [36],
+      channels: ["general"],
+      from: "2026-01-01",
+      to: "2026-12-31",
+    };
+
+    const quote = computeRentalQuote({
+      priceTable: sampleTable,
+      term: 36,
+      careType: "visit",
+      promotions: [promo],
+      signedAt: "2026-06-01",
+    });
+
+    expect(quote).not.toBeNull();
+    expect(quote?.registrationFee).toBe(100000);
+    expect(quote?.totalPayable).toBe(36 * 30000 + 100000);
+  });
 });

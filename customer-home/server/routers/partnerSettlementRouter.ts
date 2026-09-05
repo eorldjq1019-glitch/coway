@@ -11,6 +11,8 @@ import {
   listAttributionDisputes,
   resolveAttributionDispute,
   listReferralUsages,
+  listReferralCodes,
+  updatePartnerCowaySellerCode,
 } from "../db/partnerReferrals.js";
 import { getCommissionTiers, updateCommissionTiers } from "../db/partnerSettings.js";
 import {
@@ -24,45 +26,27 @@ import { ymdKst } from "../../shared/kst.js";
 export const partnerSettlementRouter = router({
   getMonthly: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => {
-      return getMonthlySettlement(input.yearMonth);
-    }),
+    .query(async ({ input }) => getMonthlySettlement(input.yearMonth)),
 
   close: managerProcedure
-    .input(
-      z.object({
-        yearMonth: z.string(),
-        grossAmount: z.number().optional(),
-        totalContracts: z.number().optional(),
-      })
-    )
+    .input(z.object({ yearMonth: z.string(), grossAmount: z.number().optional(), totalContracts: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const res = await closeMonth(input.yearMonth, ctx.user.openId, {
-        grossAmount: input.grossAmount,
-        totalContracts: input.totalContracts,
-      });
+      const res = await closeMonth(input.yearMonth, ctx.user.openId, { grossAmount: input.grossAmount, totalContracts: input.totalContracts });
       await createAuditLog({
-        action: "settlement.close",
-        actorId: ctx.user.openId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement",
-        entityId: input.yearMonth,
+        action: "settlement.close", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement", entityId: input.yearMonth,
         afterJson: { yearMonth: input.yearMonth, grossAmount: input.grossAmount, totalContracts: input.totalContracts },
       });
       return res;
     }),
 
   confirm: managerProcedure
-    .input(z.object({ yearMonth: z.string() }))
+    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await confirmSettlement(input.yearMonth, ctx.user.openId);
+      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated });
       await createAuditLog({
-        action: "settlement.confirm",
-        actorId: ctx.user.openId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement",
-        entityId: input.yearMonth,
-        afterJson: { yearMonth: input.yearMonth, status: "confirmed" },
+        action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", ...input },
       });
       return { success: true };
     }),
@@ -72,63 +56,34 @@ export const partnerSettlementRouter = router({
     .mutation(async ({ ctx, input }) => {
       await markPaid(input.yearMonth, ctx.user.openId);
       await createAuditLog({
-        action: "settlement.mark_paid",
-        actorId: ctx.user.openId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement",
-        entityId: input.yearMonth,
-        afterJson: { yearMonth: input.yearMonth, status: "paid" },
+        action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth, status: "paid" },
       });
       return { success: true };
     }),
 
-  listDisputes: agentProcedure.query(async () => {
-    return listAttributionDisputes();
-  }),
+  listDisputes: agentProcedure.query(async () => listAttributionDisputes()),
 
   resolveDispute: managerProcedure
-    .input(
-      z.object({
-        disputeId: z.string(),
-        resolvedCode: z.string(),
-      })
-    )
+    .input(z.object({ disputeId: z.string(), resolvedCode: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await resolveAttributionDispute(input.disputeId, input.resolvedCode, ctx.user.openId);
       await createAuditLog({
-        action: "settlement.resolve_dispute",
-        actorId: ctx.user.openId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "attribution_dispute",
-        entityId: input.disputeId,
-        afterJson: { disputeId: input.disputeId, resolvedCode: input.resolvedCode },
+        action: "settlement.resolve_dispute", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "attribution_dispute", entityId: input.disputeId, afterJson: { disputeId: input.disputeId, resolvedCode: input.resolvedCode },
       });
       return { success: true };
     }),
 
-  tiers: managerProcedure.query(async () => {
-    return getCommissionTiers();
-  }),
+  tiers: managerProcedure.query(async () => getCommissionTiers()),
 
   updateTiers: presidentProcedure
-    .input(
-      z.array(
-        z.object({
-          name: z.string(),
-          rate: z.number(),
-          minLeads: z.number(),
-        })
-      )
-    )
+    .input(z.array(z.object({ name: z.string(), rate: z.number(), minLeads: z.number() })))
     .mutation(async ({ ctx, input }) => {
       await updateCommissionTiers(input);
       await createAuditLog({
-        action: "settlement.update_tiers",
-        actorId: ctx.user?.openId ?? "admin",
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "commission_tiers",
-        entityId: "tiers",
-        afterJson: { tiers: input },
+        action: "settlement.update_tiers", actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null,
+        entityType: "commission_tiers", entityId: "tiers", afterJson: { tiers: input },
       });
       return { success: true };
     }),
@@ -139,42 +94,69 @@ export const partnerSettlementRouter = router({
         yearMonth: z.string(),
         rows: z.array(
           z.object({
-            id: z.string(),
-            sellerCode: z.string(),
-            orderDate: z.string(),
-            modelName: z.string().optional(),
-            status: z.string().optional(),
-            settlementAmount: z.number(),
+            id: z.string(), sellerCode: z.string(), orderDate: z.string(),
+            modelName: z.string().optional(), status: z.string().optional(), settlementAmount: z.number(),
           })
         ),
       })
     )
     .mutation(async ({ ctx, input }) => {
       await saveHqSettlementRows(input.yearMonth, input.rows);
-      const usages = await listReferralUsages();
-      const ourRows: OurReferralRecord[] = usages.map((u) => ({
-        id: u.id,
-        sellerCode: u.referralCode,
-        orderDate: u.createdAt ? ymdKst(u.createdAt) : "",
-        customerName: u.customerName,
-        estimatedAmount: u.monthlyTotal,
-        referralCode: u.referralCode,
-      }));
-      const result = matchHqSettlement(input.rows, ourRows);
+      const [usages, refCodes] = await Promise.all([listReferralUsages(), listReferralCodes()]);
+      const codeMap = new Map(refCodes.map((c) => [c.code, c]));
+      const ourRows: OurReferralRecord[] = [];
+      const unmapped: typeof usages = [];
+      for (const u of usages) {
+        const partner = codeMap.get(u.referralCode);
+        if (partner?.cowaySellerCode) {
+          ourRows.push({
+            id: u.id,
+            sellerCode: partner.cowaySellerCode,
+            orderDate: u.createdAt ? ymdKst(u.createdAt) : "",
+            customerName: u.customerName,
+            estimatedAmount: u.monthlyTotal,
+            referralCode: u.referralCode,
+          });
+        } else {
+          unmapped.push(u);
+        }
+      }
+      const matchResult = matchHqSettlement(input.rows, ourRows);
+      const result = { ...matchResult, unmapped };
       await createAuditLog({
         action: "settlement.match_hq",
         actorId: ctx.user.openId,
         actorEmail: ctx.user?.email ?? null,
         entityType: "settlement",
         entityId: input.yearMonth,
-        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length },
+        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length, unmappedCount: unmapped.length },
       });
       return result;
     }),
 
+  confirmHq: managerProcedure
+    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated });
+      await createAuditLog({
+        action: "settlement.confirm_hq", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement", entityId: input.yearMonth, afterJson: input,
+      });
+      return { success: true };
+    }),
+
+  updatePartnerCowaySellerCode: managerProcedure
+    .input(z.object({ code: z.string(), cowaySellerCode: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await updatePartnerCowaySellerCode(input.code, input.cowaySellerCode);
+      await createAuditLog({
+        action: "partner.update_coway_seller_code", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+        entityType: "referral_code", entityId: input.code, afterJson: input,
+      });
+      return { success: true };
+    }),
+
   listHq: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => {
-      return listHqSettlementRows(input.yearMonth);
-    }),
+    .query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
 });

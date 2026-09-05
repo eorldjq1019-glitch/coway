@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle2, Clock, FileSignature, Truck, ShieldCheck, AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { getNextBusinessDay } from "@/lib/hqIntakeCopy";
 
 interface PortalHqStatusProps {
   leadStage?: string;
@@ -46,6 +47,7 @@ const HQ_STEPS = [
 
 export function PortalHqStatus({ leadStage = "new" }: PortalHqStatusProps) {
   const { t } = useI18n();
+  const nextBusinessDay = getNextBusinessDay();
 
   const currentIdx = HQ_STEPS.findIndex((s) => s.key === leadStage);
   const isHqStageActive = currentIdx >= 0;
@@ -145,7 +147,7 @@ export function PortalHqStatus({ leadStage = "new" }: PortalHqStatusProps) {
         })}
       </div>
 
-      {/* 투명 고지 문구 (정직성 규정) */}
+      {/* 투명 고지 문구 및 16시 익영업일 안내 */}
       <div
         style={{
           marginTop: "20px",
@@ -157,11 +159,20 @@ export function PortalHqStatus({ leadStage = "new" }: PortalHqStatusProps) {
           color: "#64748b",
           lineHeight: 1.5,
           display: "flex",
+          flexDirection: "column",
           gap: "8px",
         }}
       >
-        <AlertCircle size={15} color="#94a3b8" style={{ flexShrink: 0, marginTop: "2px" }} />
-        <span>{t("hqStatus.honestNotice")}</span>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center", color: "#0369a1", fontWeight: 600 }}>
+          <Clock size={15} style={{ flexShrink: 0 }} />
+          <span>
+            {t("hqStatus.nextBusinessDay")} ({nextBusinessDay.getMonth() + 1}/{nextBusinessDay.getDate()})
+          </span>
+        </div>
+        <div style={{ display: "flex", gap: "8px", alignItems: "flex-start" }}>
+          <AlertCircle size={15} color="#94a3b8" style={{ flexShrink: 0, marginTop: "2px" }} />
+          <span>{t("hqStatus.honestNotice")}</span>
+        </div>
       </div>
     </div>
   );

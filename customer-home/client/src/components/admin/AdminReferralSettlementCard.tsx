@@ -13,10 +13,14 @@ interface AdminReferralSettlementCardProps {
 export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referrals: _referrals }: AdminReferralSettlementCardProps = {}) {
   const currentYm = new Date().toISOString().slice(0, 7);
   const [yearMonth, setYearMonth] = useState(currentYm);
+  const [editingCodes, setEditingCodes] = useState<Record<string, string>>({});
 
   const query = trpc.partnerAdmin.settlementSummary.useQuery({ yearMonth });
+  const codesQuery = trpc.partnerAdmin.referralCodes.useQuery();
   const exportCsv = trpc.partnerAdmin.exportSettlementCsv.useMutation();
+  const updateCodeMutation = trpc.partnerSettlement.updatePartnerCowaySellerCode.useMutation();
 
+  const codeMap = new Map((codesQuery.data ?? []).map((c: any) => [c.code, c]));
   const data = query.data;
   const records = data?.records ?? [];
 
@@ -99,6 +103,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             <tr style={{ backgroundColor: "#f9fafb", borderBottom: "1px solid #e5e7eb", color: "#6b7280", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>추천인 코드</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>파트너스명</th>
+              <th style={{ padding: "10px 14px", fontWeight: 600 }}>본사 판매인코드 (전산등록)</th>
               <th style={{ padding: "10px 14px", fontWeight: 600, textAlign: "right" }}>유치 건수</th>
               <th style={{ padding: "10px 14px", fontWeight: 600, textAlign: "right" }}>총 지급액</th>
               <th style={{ padding: "10px 14px", fontWeight: 600, textAlign: "right" }}>원천징수 (3.3%)</th>
@@ -109,26 +114,54 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: "32px 0", color: "#9ca3af" }}>
+                <td colSpan={8} style={{ textAlign: "center", padding: "32px 0", color: "#9ca3af" }}>
                   선택한 월({yearMonth})에 집계된 파트너스 정산 내역이 없습니다.
                 </td>
               </tr>
             ) : (
-              records.map((r) => (
-                <tr key={r.code} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                  <td style={{ padding: "10px 14px", fontWeight: 600, color: "#111827" }}>{r.code}</td>
-                  <td style={{ padding: "10px 14px", color: "#374151" }}>{r.partnerName}</td>
-                  <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: "#a25530" }}>{r.usageCount}건</td>
-                  <td style={{ padding: "10px 14px", textAlign: "right", color: "#4b5563" }}>{r.grossAmount.toLocaleString()}원</td>
-                  <td style={{ padding: "10px 14px", textAlign: "right", color: "#dc2626" }}>{(r.incomeTax + r.localIncomeTax).toLocaleString()}원</td>
-                  <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "#16a34a" }}>{r.netPayout.toLocaleString()}원</td>
-                  <td style={{ padding: "10px 14px", textAlign: "center" }}>
-                    <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 600, background: "#fef3c7", color: "#92400e" }}>
-                      지급예정
-                    </span>
-                  </td>
-                </tr>
-              ))
+              records.map((r) => {
+                const partner = codeMap.get(r.code);
+                const val = editingCodes[r.code] ?? partner?.cowaySellerCode ?? "";
+                const isRegistered = Boolean(partner?.cowayRegisteredAt || partner?.cowaySellerCode);
+                return (
+                  <tr key={r.code} style={{ borderBottom: "1px solid #f3f4f6" }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "#111827" }}>{r.code}</td>
+                    <td style={{ padding: "10px 14px", color: "#374151" }}>{r.partnerName}</td>
+                    <td style={{ padding: "10px 14px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <input
+                          type="text"
+                          placeholder="본사코드"
+                          value={val}
+                          onChange={(e) => setEditingCodes((prev) => ({ ...prev, [r.code]: e.target.value }))}
+                          style={{ width: "90px", height: "26px", padding: "0 6px", fontSize: "12px", border: "1px solid #d1d5db", borderRadius: "4px" }}
+                        />
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          style={{ height: "26px", padding: "0 8px", fontSize: "11px" }}
+                          disabled={updateCodeMutation.isPending || !val.trim()}
+                          onClick={() => updateCodeMutation.mutate(
+                            { code: r.code, cowaySellerCode: val.trim() },
+                            withFeedback(undefined, { success: "판매인코드가 등록되었습니다.", onSuccess: () => codesQuery.refetch() })
+                          )}
+                        >
+                          {isRegistered ? "등록완료" : "전산 등록 완료"}
+                        </Button>
+                      </div>
+                    </td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: "#a25530" }}>{r.usageCount}건</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", color: "#4b5563" }}>{r.grossAmount.toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", color: "#dc2626" }}>{(r.incomeTax + r.localIncomeTax).toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "#16a34a" }}>{r.netPayout.toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "center" }}>
+                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 600, background: "#fef3c7", color: "#92400e" }}>
+                        지급예정
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

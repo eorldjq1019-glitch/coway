@@ -71,8 +71,9 @@ describe("IncomeSimulator", () => {
     expect(container.textContent).toContain("이번 달 예상 수입");
     expect(container.textContent).toContain("12개월 누적");
     expect(container.textContent).toContain(
-      "※ 본 시뮬레이션은 기본 수수료 기준 예시이며, 실제 지급액은 제품군, 렌탈 약정 조건 및 원천징수(3.3%)에 따라 달라질 수 있습니다."
+      "※ 관리자가 등록한 기본 수수료 단가(기준 2026-09)로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다."
     );
+    expect(container.textContent).not.toContain("벌기");
     expect(container.textContent).toContain("이 예상 수입으로 파트너스 시작하기");
   });
 });

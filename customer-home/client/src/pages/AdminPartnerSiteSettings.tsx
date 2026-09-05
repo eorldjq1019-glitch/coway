@@ -6,33 +6,50 @@ import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import "./AdminPartnerStyles.css";
 
-type MessagingProvider = "unconfigured" | "solapi" | "aligo" | "twilio" | "webhook";
+const CATEGORIES = [
+  "정수기", "공기청정기", "비데", "연수기", "매트리스",
+  "의류청정기", "전기레인지", "안마의자", "가습기", "제습기",
+  "에어컨", "음식물처리기", "원바디", "안마베드", "침대프레임",
+];
 
 export function AdminPartnerSiteSettingsContent() {
   const settings = trpc.partnerAdmin.settings.useQuery();
   const utils = trpc.useUtils();
-
   const [kakaoChannelUrl, setKakaoChannelUrl] = useState("");
-  const [messagingProvider, setMessagingProvider] = useState<MessagingProvider>("unconfigured");
+  const [messagingProvider, setMessagingProvider] = useState<any>("unconfigured");
   const [heroTopEarning, setHeroTopEarning] = useState("");
   const [heroAvgEarning, setHeroAvgEarning] = useState("");
   const [heroOfficeWorkerAvg, setHeroOfficeWorkerAvg] = useState("");
-  const [evidenceNote, setEvidenceNote] = useState("");
   const [commissionPerUnit, setCommissionPerUnit] = useState("");
   const [commissionAsOf, setCommissionAsOf] = useState(new Date().toISOString().slice(0, 7));
+  const [byCategory, setByCategory] = useState<Record<string, string>>({});
+  const [selfRentalAllowed, setSelfRentalAllowed] = useState(true);
+  const [supportMaxAmount, setSupportMaxAmount] = useState("");
+  const [supportCondition, setSupportCondition] = useState("");
+  const [claimsAsOf, setClaimsAsOf] = useState("");
+  const [evidenceNote, setEvidenceNote] = useState("");
 
   useEffect(() => {
     if (settings.data) {
-      setKakaoChannelUrl(settings.data.kakaoChannelUrl ?? "");
-      setMessagingProvider((settings.data.messagingProvider as MessagingProvider) ?? "unconfigured");
-      setHeroTopEarning(settings.data.heroTopEarning ?? "");
-      setHeroAvgEarning(settings.data.heroAvgEarning ?? "");
-      setHeroOfficeWorkerAvg(settings.data.heroOfficeWorkerAvg ?? "");
-      setEvidenceNote((settings.data as any).evidenceNote ?? "");
-      const comm = (settings.data as any).commission;
-      if (comm) {
-        setCommissionPerUnit(comm.perUnitKrw != null ? String(comm.perUnitKrw) : "");
-        setCommissionAsOf(comm.asOf || new Date().toISOString().slice(0, 7));
+      const d = settings.data as any;
+      setKakaoChannelUrl(d.kakaoChannelUrl ?? "");
+      setMessagingProvider(d.messagingProvider ?? "unconfigured");
+      setHeroTopEarning(d.heroTopEarning ?? "");
+      setHeroAvgEarning(d.heroAvgEarning ?? "");
+      setHeroOfficeWorkerAvg(d.heroOfficeWorkerAvg ?? "");
+      setSelfRentalAllowed(d.selfRentalAllowed ?? d.recruitingClaims?.selfRentalAllowed ?? true);
+      if (d.commission) {
+        setCommissionPerUnit(d.commission.perUnitKrw != null ? String(d.commission.perUnitKrw) : "");
+        setCommissionAsOf(d.commission.asOf || new Date().toISOString().slice(0, 7));
+        const m: Record<string, string> = {};
+        for (const [k, v] of Object.entries(d.commission.byCategory || {})) m[k] = String(v);
+        setByCategory(m);
+      }
+      if (d.recruitingClaims) {
+        setSupportMaxAmount(d.recruitingClaims.supportMaxAmount != null ? String(d.recruitingClaims.supportMaxAmount) : "");
+        setSupportCondition(d.recruitingClaims.supportCondition ?? "");
+        setClaimsAsOf(d.recruitingClaims.asOf ?? "");
+        setEvidenceNote(d.recruitingClaims.evidenceNote ?? "");
       }
     }
   }, [settings.data]);
@@ -46,12 +63,26 @@ export function AdminPartnerSiteSettingsContent() {
   });
 
   const handleSave = () => {
-    const commission = commissionPerUnit
-      ? { perUnitKrw: Number(commissionPerUnit), withholdingRate: 0.033, asOf: commissionAsOf || new Date().toISOString().slice(0, 7) }
-      : null;
+    const catMap: Record<string, number> = {};
+    for (const [k, v] of Object.entries(byCategory)) {
+      if (v.trim() && !isNaN(Number(v))) catMap[k] = Number(v);
+    }
+    const commission = {
+      perUnitKrw: commissionPerUnit ? Number(commissionPerUnit) : null,
+      byCategory: catMap,
+      withholdingRate: 0.033,
+      asOf: commissionAsOf || new Date().toISOString().slice(0, 7),
+    };
+    const recruitingClaims = {
+      supportMaxAmount: supportMaxAmount ? Number(supportMaxAmount) : null,
+      supportCondition,
+      asOf: claimsAsOf,
+      evidenceNote,
+      selfRentalAllowed,
+    };
     save.mutate({
       kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
-      evidenceNote, commission,
+      selfRentalAllowed, commission, recruitingClaims, evidenceNote,
     });
   };
 
@@ -61,32 +92,27 @@ export function AdminPartnerSiteSettingsContent() {
         <div>
           <p>CHANNEL SETTINGS</p>
           <h1>파트너스 사이트 설정</h1>
-          <span>공개 파트너스 페이지의 상담 채널, 메시지 제공자, 히어로 수익 수치를 설정합니다.</span>
+          <span>공개 파트너스 페이지의 채널, 히어로 수익 수치 및 수수료 정책을 설정합니다.</span>
         </div>
         <Settings2 size={26} style={{ color: "#8a644c" }} />
       </div>
 
       {settings.isLoading && !settings.data ? (
-        <ExperienceState kind="loading" title="운영 설정을 불러오고 있어요." description="상담 채널과 메시지 제공자 정보를 확인하는 중입니다." />
+        <ExperienceState kind="loading" title="운영 설정을 불러오고 있어요." description="설정 정보를 확인하는 중입니다." />
       ) : settings.isError ? (
-        <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => settings.refetch()} />
+        <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel="다시 시도" onAction={() => settings.refetch()} />
       ) : (
         <>
           <section className="partner-section">
-            <div className="partner-section-heading">
-              <div>
-                <h2>상담 채널 및 메시지 제공자</h2>
-                <p>외부 메시지 채널 연결 전까지는 발송 큐가 준비 상태로 안전하게 보관됩니다.</p>
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
+            <h2>상담 채널 및 메시지 제공자</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>
+              <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 카카오 채널 URL
-                <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+                <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.45rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
+              <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 자동 발송 제공자
-                <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value as MessagingProvider)} style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px", background: "#fff" }}>
+                <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value)} style={{ width: "100%", padding: "0.45rem", border: "1px solid #d8d0c7", borderRadius: "6px", background: "#fff" }}>
                   <option value="unconfigured">연결 전 (발송 준비만)</option>
                   <option value="solapi">Solapi</option>
                   <option value="aligo">알리고</option>
@@ -94,74 +120,61 @@ export function AdminPartnerSiteSettingsContent() {
                   <option value="webhook">자체 웹훅</option>
                 </select>
               </label>
-              <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", marginTop: "0.5rem" }}>
-                <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }} onClick={handleSave} disabled={save.isPending}>
-                  <Save size={16} /> {save.isPending ? "저장 중..." : "채널 설정 저장"}
-                </button>
-                {kakaoChannelUrl ? (
-                  <a href={kakaoChannelUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.85rem", color: "#8a644c" }}>
-                    <ExternalLink size={14} /> 채널 링크 확인
-                  </a>
-                ) : null}
-              </div>
             </div>
           </section>
 
           <section className="partner-section">
-            <div className="partner-section-heading">
-              <div>
-                <h2>히어로 수익 수치 설정</h2>
-                <p>파트너스 메인 상단 히어로 영역에 노출되는 대표 수익 문구를 관리합니다.</p>
-              </div>
+            <h2>히어로 수익 수치 및 단정 문구 근거 (recruitingClaims)</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
+              <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>직장인 평균: <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                최고 수익 (예: 249,694)
-                <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="예: 249,694" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.6rem" }}>
+              <label style={{ fontSize: "0.85rem" }}>지원금 최대액: <input type="number" value={supportMaxAmount} onChange={(e) => setSupportMaxAmount(e.target.value)} placeholder="300000" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>지원 조건: <input type="text" value={supportCondition} onChange={(e) => setSupportCondition(e.target.value)} placeholder="첫 달 3건 이상" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>공지 기준월: <input type="text" value={claimsAsOf} onChange={(e) => setClaimsAsOf(e.target.value)} placeholder="2026-09" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+            </div>
+            <label style={{ fontSize: "0.85rem", display: "block", marginTop: "0.6rem" }}>
+              단정 문구 근거 (evidenceNote - 비어있으면 히어로 소득 미노출):
+              <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 파트너스 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} />
+            </label>
+          </section>
+
+          <section className="partner-section">
+            <h2>수수료 단가 및 정책 (commission)</h2>
+            <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
+              <label style={{ fontSize: "0.85rem" }}>기본 단가(원): <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="180000" style={{ padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>기준월: <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px" }} /></label>
+              <span style={{ fontSize: "0.85rem", color: "#64748b" }}>원천징수율: <strong>3.3%</strong> (고정)</span>
+              <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.3rem", cursor: "pointer" }}>
+                <input type="checkbox" checked={selfRentalAllowed} onChange={(e) => setSelfRentalAllowed(e.target.checked)} />
+                selfRentalAllowed (본인 렌탈 수수료 허용)
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                월 평균 수익 (예: 18,819)
-                <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="예: 18,819" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
-              </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                직장인 평균 (예: 95만원)
-                <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="예: 95만원" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
-              </label>
-              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>
-                <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600 }} onClick={handleSave} disabled={save.isPending}>
-                  <Save size={16} /> {save.isPending ? "저장 중..." : "수익 문구 저장"}
-                </button>
+            </div>
+            <div style={{ marginTop: "0.8rem" }}>
+              <p style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.4rem" }}>제품군별 단가 15종 (byCategory, 빈칸=기본 단가):</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "0.4rem" }}>
+                {CATEGORIES.map((cat) => (
+                  <div key={cat} style={{ fontSize: "0.75rem", border: "1px solid #e2e8f0", padding: "0.3rem", borderRadius: "4px", background: "#f8fafc" }}>
+                    <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat}</div>
+                    <input type="number" value={byCategory[cat] ?? ""} onChange={(e) => setByCategory({ ...byCategory, [cat]: e.target.value })} placeholder="기본" style={{ width: "100%", padding: "0.2rem 0.3rem", fontSize: "0.75rem", border: "1px solid #cbd5e1", borderRadius: "2px" }} />
+                  </div>
+                ))}
               </div>
             </div>
           </section>
 
-          <section className="partner-section">
-            <div className="partner-section-heading">
-              <div>
-                <h2>수수료 (commission) 및 기준월 (asOf) 설정</h2>
-                <p>수입 예시 계산 단가와 표시광고법 근거 자료(evidenceNote)를 관리합니다.</p>
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                  기본 단가 (원/대)
-                  <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="예: 50000" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                  기준월 (asOf)
-                  <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
-                </label>
-              </div>
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
-                소득 단정 문구 근거 (evidenceNote)
-                <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="예: 2026년 실적 기준 (비어있으면 최고/평균 수익 숨김)" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
-              </label>
-              <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600, width: "fit-content" }} onClick={handleSave} disabled={save.isPending}>
-                <Save size={16} /> {save.isPending ? "저장 중..." : "수수료 및 근거 저장"}
-              </button>
-            </div>
-          </section>
+          <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
+            <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.6rem 1.2rem", fontWeight: 600, borderRadius: "6px" }} onClick={handleSave} disabled={save.isPending}>
+              <Save size={16} /> {save.isPending ? "저장 중..." : "전체 설정 저장"}
+            </button>
+            {kakaoChannelUrl && (
+              <a href={kakaoChannelUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.85rem", color: "#8a644c" }}>
+                <ExternalLink size={14} /> 채널 확인
+              </a>
+            )}
+          </div>
         </>
       )}
     </div>
@@ -178,4 +191,3 @@ export function AdminPartnerSiteSettingsPage() {
 
 export { AdminPartnerSiteSettingsContent as AdminPartnerSiteSettings };
 export default AdminPartnerSiteSettingsPage;
-

@@ -32,14 +32,14 @@ export async function partnerUpsertSetting(
 }
 
 export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput> {
-  const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, evidenceNote, commissionRaw] =
+  const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, claimsRaw, commissionRaw] =
     await Promise.all([
       partnerGetSetting("kakaoChannelUrl"),
       partnerGetSetting("messagingProvider"),
       partnerGetSetting("heroTopEarning"),
       partnerGetSetting("heroAvgEarning"),
       partnerGetSetting("heroOfficeWorkerAvg"),
-      partnerGetSetting("evidenceNote"),
+      partnerGetSetting("recruitingClaims"),
       partnerGetSetting("commission"),
     ]);
 
@@ -57,26 +57,48 @@ export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput
     }
   }
 
+  let recruitingClaims: any = null;
+  if (claimsRaw) {
+    try {
+      recruitingClaims = JSON.parse(claimsRaw);
+    } catch (e) {
+      captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" });
+    }
+  }
+
   return {
     kakaoChannelUrl,
     messagingProvider: provider,
     heroTopEarning,
     heroAvgEarning,
     heroOfficeWorkerAvg,
-    evidenceNote,
+    evidenceNote: recruitingClaims?.evidenceNote ?? "",
+    selfRentalAllowed: recruitingClaims?.selfRentalAllowed ?? true,
     commission,
+    recruitingClaims,
   };
 }
 
 export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput): Promise<void> {
+  const recruitingClaimsData = {
+    supportMaxAmount: input.recruitingClaims?.supportMaxAmount ?? null,
+    supportCondition: input.recruitingClaims?.supportCondition ?? "",
+    asOf: input.recruitingClaims?.asOf || input.commission?.asOf || "2026-09",
+    evidenceNote: input.recruitingClaims?.evidenceNote ?? input.evidenceNote ?? "",
+    selfRentalAllowed: input.selfRentalAllowed ?? true,
+  };
+
   await Promise.all([
     partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
     partnerUpsertSetting("messagingProvider", input.messagingProvider),
     partnerUpsertSetting("heroTopEarning", input.heroTopEarning),
     partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning),
     partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
-    partnerUpsertSetting("evidenceNote", input.evidenceNote ?? ""),
     partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""),
+    partnerUpsertSetting("recruitingClaims", JSON.stringify(recruitingClaimsData)),
+    firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {
+      captureServerError(e, { stage: "partnerSettings.deleteOldEvidenceNote" });
+    }),
   ]);
 }
 

@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { monthKeyKst } from "../../shared/kst.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode,
   deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead,
@@ -78,8 +78,19 @@ export const partnerAdminRouter = router({
     return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
   }),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
-  settings: presidentProcedure.query(() => getPartnerSiteSettings()),
-  updateSettings: presidentProcedure.input(partnerSiteSettingsInputSchema).mutation(({ input }) => updatePartnerSiteSettings(input)),
+  settings: managerProcedure.query(() => getPartnerSiteSettings()),
+  updateSettings: managerProcedure.input(partnerSiteSettingsInputSchema).mutation(async ({ input, ctx }) => {
+    await updatePartnerSiteSettings(input);
+    await createAuditLog({
+      action: "partner_settings_updated",
+      actorId: ctx.user?.openId ?? "manager",
+      actorEmail: ctx.user?.email ?? null,
+      entityType: "site_settings",
+      entityId: "partnerSiteSettings",
+      afterJson: input,
+    });
+    return { success: true };
+  }),
   content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
   upsertContent: firebaseAdminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
   campaigns: firebaseAdminProcedure.query(() => listCampaigns()),

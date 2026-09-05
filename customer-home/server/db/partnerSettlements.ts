@@ -18,6 +18,8 @@ export interface MonthlySettlementRecord {
   withholdingTax: number; // 3.3%
   netAmount: number;
   idempotencyKey?: string;
+  hqAmount?: number;
+  estimated?: number;
   updatedAt: Date;
 }
 
@@ -118,7 +120,8 @@ export async function closeMonth(
 export async function confirmSettlement(
   yearMonth: string,
   confirmedBy: string,
-  idempotencyKey?: string
+  idempotencyKey?: string,
+  options?: { hqAmount?: number; estimated?: number }
 ): Promise<void> {
   const docRef = firestore.collection("settlements").doc(yearMonth);
   await runTxOrDirect(async (tx) => {
@@ -127,11 +130,17 @@ export async function confirmSettlement(
     if (idempotencyKey && data?.idempotencyKey === idempotencyKey && data?.status === "confirmed") return;
     if (!data || data.status !== "closed") throw new Error("마감(closed) 상태의 정산만 확정할 수 있습니다.");
     const now = new Date();
-    tx.set(docRef, {
+    const updateData: any = {
       status: "confirmed", confirmedBy,
       confirmedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
       ...(idempotencyKey ? { idempotencyKey } : {}),
-    }, { merge: true });
+    };
+    if (options?.hqAmount !== undefined) updateData.hqAmount = options.hqAmount;
+    if (options?.estimated !== undefined) updateData.estimated = options.estimated;
+    else if (data.grossAmount !== undefined && data.estimated === undefined) updateData.estimated = data.grossAmount;
+    tx.set(docRef, updateData, { merge: true });
+    // Also record in partnerSettlements doc
+    await firestore.collection("partnerSettlements").doc(yearMonth).set(updateData, { merge: true });
   });
 }
 

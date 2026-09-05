@@ -42,18 +42,18 @@ export function WalletCard({ heroCategories, currentAmount, onAmountChange }: Wa
   const scenarios = useMemo(() => {
     const list: Array<{ label: string; sublabel?: string; items: PayoutItem[] }> = [
       {
-        label: "정수기 3대",
+        label: "정수기 3대 추천 시",
         items: [{ category: "정수기", units: 3 }],
       },
       {
-        label: "정수기 3대 + 공기청정기 2대",
+        label: "정수기 3대 + 공기청정기 2대 추천 시",
         items: [
           { category: "정수기", units: 3 },
           { category: "공기청정기", units: 2 },
         ],
       },
       {
-        label: "월 10대",
+        label: "월 10대 추천 시",
         items: [
           { category: "정수기", units: 4 },
           { category: "공기청정기", units: 3 },
@@ -64,7 +64,7 @@ export function WalletCard({ heroCategories, currentAmount, onAmountChange }: Wa
 
     if (commission.selfRentalAllowed) {
       list.push({
-        label: "우리 집 가전부터 바꾸면",
+        label: "우리 집 가전 3대부터 바꾸면",
         sublabel: "정수기·공기청정기·비데 각 1대 기준 예시",
         items: [
           { category: "정수기", units: 1 },
@@ -94,12 +94,17 @@ export function WalletCard({ heroCategories, currentAmount, onAmountChange }: Wa
     setScenarioIdx((prev) => (prev < scenarios.length - 1 ? prev + 1 : 0));
   };
 
+  const caption = `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.${commission.isDefault ? " (기본 단가 건당 18만원 기준)" : ""}`;
+
   return (
     <section
       ref={containerRef}
       className="py-12 px-4 flex flex-col items-center justify-center relative z-20"
       aria-label="예상 수입 지갑"
     >
+      <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">
+        예시: 이렇게 추천하면
+      </div>
       <motion.div
         className="w-full max-w-[420px] aspect-[5/3] rounded-[28px] p-4 relative flex flex-col justify-between shadow-lg select-none"
         style={{
@@ -132,11 +137,16 @@ export function WalletCard({ heroCategories, currentAmount, onAmountChange }: Wa
         </div>
 
         <div className="flex flex-col items-center justify-center my-auto z-10 text-center px-4">
-          <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
-            {displayAmount.toLocaleString()}원
-          </span>
-          <span className="text-white/80 text-xs mt-1 font-medium">
-            {activeScenario.sublabel ? `최대 (기준: ${activeScenario.sublabel})` : "이번 달 예상 수입"}
+          <div className="flex items-baseline justify-center gap-1.5">
+            <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
+              {displayAmount.toLocaleString()}원
+            </span>
+            <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
+          </div>
+          <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[340px]">
+            {activeScenario.sublabel
+              ? `최대 ${displayAmount.toLocaleString()}원 (${activeScenario.sublabel})`
+              : `최대 ${displayAmount.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
           </span>
         </div>
 
@@ -145,10 +155,9 @@ export function WalletCard({ heroCategories, currentAmount, onAmountChange }: Wa
         </div>
       </motion.div>
 
-      <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
-        <p className="text-xs text-[#797979]">
-          기본 수수료 기준 예시 · 원천징수 3.3% 별도
-          {commission.isDefault && " · 기본 단가 기준 예시"}
+      <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">
+        <p className="text-[11px] text-[#797979] leading-relaxed">
+          {caption}
         </p>
         <a
           href="#income-simulator"
