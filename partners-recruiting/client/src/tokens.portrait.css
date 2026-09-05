@@ -1,0 +1,139 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
+}
+
+@theme {
+  /* Colors */
+  --color-portrait-ink: #08304c;
+  --color-nautical-teal: #084e72;
+  --color-rainbow-spectrum: #26c0ff;
+  --color-lavender-violet: #8e51ff;
+  --color-cobalt-pop: #3b82f6;
+  --color-grape-vibrant: #ad46ff;
+  --color-cherry-red: #ff4940;
+  --color-tangerine-warm: #ffa130;
+  --color-sunflower-yellow: #ffc837;
+  --color-leaf-green: #00cc3d;
+  --color-charcoal-outline: #353535;
+  --color-graphite-body: #2c2c2c;
+  --color-slate-helper: #797979;
+  --color-iron-quiet: #585858;
+  --color-ash-divider: #dedede;
+  --color-fog-edge: #c7c7c7;
+  --color-mist-hairline: #eeeeee;
+  --color-white-canvas: #ffffff;
+  --color-mint-wash: #d7ffe2;
+  --color-sky-wash: #e8f1ff;
+  --color-peach-wash: #ffebd6;
+
+  /* Rainbow Gradient Token */
+  --gradient-rainbow-spectrum: linear-gradient(90deg, #26c0ff, #e600c2 20%, #ff4940 40%, #ffa130 60%, #ffc837 80%, #00cc3d);
+
+  /* Typography */
+  --font-sans: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Display', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+
+  /* Typography Scale */
+  --text-caption: 10px;
+  --leading-caption: 1.5;
+  --tracking-caption: 0.06em;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: 0em;
+  --text-body-lg: 18px;
+  --leading-body-lg: 1.45;
+  --text-subheading: 20px;
+  --leading-subheading: 1.43;
+  --tracking-subheading: -0.01em;
+  --text-heading-sm: 31px;
+  --leading-heading-sm: 1.1;
+  --tracking-heading-sm: -0.015em;
+  --text-heading: 44px;
+  --leading-heading: 1.08;
+  --tracking-heading: -0.025em;
+  --text-heading-lg: 49px;
+  --leading-heading-lg: 1.04;
+  --tracking-heading-lg: -0.025em;
+  --text-display: 76px;
+  --leading-display: 1;
+  --tracking-display: -0.03em;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-64: 64px;
+  --spacing-80: 80px;
+  --spacing-128: 128px;
+  --spacing-144: 144px;
+  --spacing-160: 160px;
+
+  /* Border Radius */
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-2xl-2: 20px;
+  --radius-3xl: 24px;
+  --radius-3xl-2: 28px;
+  --radius-3xl-3: 32px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-md: rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px;
+  --shadow-subtle: oklab(0 0 0 / 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px;
+  --shadow-subtle-2: oklab(0 0 0 / 0.04) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px;
+  --shadow-subtle-3: oklab(0 0 0 / 0.06) 0px 0px 0px 1px, rgba(0, 0, 0, 0.07) 0px 20px 20px -10px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px;
+  --shadow-subtle-4: oklab(0 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.04) 10px 16px 14px 0px;
+  --shadow-subtle-5: oklab(0 0 0 / 0.1) 0px 0px 0px 1px;
+}
+
+/* 3 Exclusive Rainbow Elements */
+.rainbow-outline {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-rainbow-spectrum) border-box;
+  color: var(--color-portrait-ink, #08304c);
+  border-radius: 28px;
+  transition: opacity 0.15s ease;
+}
+
+.rainbow-outline:hover {
+  opacity: 0.92;
+}
+
+.rainbow-word {
+  background: var(--gradient-rainbow-spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-style: italic;
+}
+
+.rainbow-mark {
+  width: 10px;
+  height: 10px;
+  background: var(--gradient-rainbow-spectrum);
+  border-radius: 2px;
+  display: inline-block;
+}

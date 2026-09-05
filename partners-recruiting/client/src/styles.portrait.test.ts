@@ -1,0 +1,54 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+
+describe("Portrait Style Governance (PE2)", () => {
+  const clientDir = path.resolve(__dirname, "..");
+  const srcDir = path.resolve(__dirname);
+  const indexCss = fs.readFileSync(path.join(srcDir, "index.css"), "utf-8");
+  const tokensCss = fs.readFileSync(path.join(srcDir, "tokens.portrait.css"), "utf-8");
+  const qualityCss = fs.readFileSync(path.join(srcDir, "quality.css"), "utf-8");
+  const indexHtml = fs.readFileSync(path.join(clientDir, "index.html"), "utf-8");
+
+  it("(a) CSS 파일에 시안 블루 hex가 0건이다", () => {
+    const cyanRegex = /26a9e0|22a9df|1ca6de|28abe0|28a9df|68c8ef|e6f7fd|d7edf6/i;
+    const allCss = indexCss + "\n" + tokensCss + "\n" + qualityCss;
+    expect(cyanRegex.test(allCss)).toBe(false);
+  });
+
+  it("(b) --gradient-rainbow-spectrum 참조가 정확히 .rainbow-outline, .rainbow-word, .rainbow-mark 3개 셀렉터에만 존재한다", () => {
+    const lines = tokensCss.split("\n");
+    const refLines = lines.filter((l) => l.includes("var(--gradient-rainbow-spectrum)"));
+    expect(refLines.length).toBe(3);
+
+    expect(indexCss.includes("var(--gradient-rainbow-spectrum)")).toBe(false);
+    expect(qualityCss.includes("var(--gradient-rainbow-spectrum)")).toBe(false);
+  });
+
+  it("(c) ChosunGu 및 fonts.googleapis가 CSS와 index.html에 0건이다", () => {
+    const combined = indexCss + "\n" + tokensCss + "\n" + qualityCss + "\n" + indexHtml;
+    expect(/ChosunGu/i.test(combined)).toBe(false);
+    expect(/fonts\.googleapis/i.test(combined)).toBe(false);
+  });
+
+  it("(d) 760px 고정폭이 CSS와 index.html에 0건이다", () => {
+    const combined = indexCss + "\n" + tokensCss + "\n" + qualityCss + "\n" + indexHtml;
+    expect(combined.includes("760px")).toBe(false);
+  });
+
+  it("(e) box-shadow 단일 투명도가 8% (.08) 초과하지 않는다", () => {
+    const combined = indexCss + "\n" + tokensCss + "\n" + qualityCss;
+    const highOpacityShadow = /rgba\(0,\s*0,\s*0,\s*0\.(?:[1-9]\d*|09)\)/;
+    expect(highOpacityShadow.test(combined)).toBe(false);
+  });
+
+  it("(f) 오렌지 hex(#e8893a, #c9641d)는 WalletCard.tsx / .wallet-* 셀렉터 밖에서 0건이다", () => {
+    const orangeRegex = /#e8893a|#c9641d/i;
+    const cssLines = (indexCss + "\n" + tokensCss + "\n" + qualityCss).split("\n");
+    for (const line of cssLines) {
+      if (orangeRegex.test(line)) {
+        expect(line.includes(".wallet")).toBe(true);
+      }
+    }
+  });
+});

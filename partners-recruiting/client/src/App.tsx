@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LoadingSkeleton } from "./components/LoadingSkeleton";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { SiteHeader } from "./components/SiteHeader";
+import { ConsultBar } from "./components/ConsultBar";
 
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Home = lazy(() => import("@/pages/Home"));
@@ -26,9 +28,13 @@ function RouteLoading() {
 }
 
 function Router() {
+  const [location] = useLocation();
+  const isApply = location.startsWith("/apply");
+
   return (
     <>
       <a className="skip-link" href="#app-main">본문으로 바로가기</a>
+      <SiteHeader />
       <div id="app-main" tabIndex={-1}>
         <Switch>
           <Route path="/" component={Home} />
@@ -43,6 +49,7 @@ function Router() {
           <Route component={NotFound} />
         </Switch>
       </div>
+      {!isApply && <ConsultBar />}
     </>
   );
 }
