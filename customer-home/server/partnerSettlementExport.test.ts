@@ -3,11 +3,16 @@ import { exportPartnerSettlementCsv } from "./db/partnerSettlementExport.js";
 import * as partnerReferralsDb from "./db/partnerReferrals.js";
 import * as partnerBankAccountsDb from "./db/partnerBankAccounts.js";
 import * as adminDb from "./db/admin.js";
+import * as partnerSettingsDb from "./db/partnerSettings.js";
+import { DEFAULT_COMMISSION } from "../shared/commissionDefaults.js";
 
 describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue({} as any);
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
+      { name: "Standard", rate: 0.10, minLeads: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw } as any,
+    ]);
   });
 
   it("excludes usages from other months based on KST month boundaries", async () => {
@@ -46,9 +51,9 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     expect(lines.length).toBe(3);
 
     // PARTNER_01 should have exactly 1 usage in Sep
-    expect(lines[1]).toContain(`"PARTNER_01","김철수","계좌 미등록 계좌 미등록",1,50000`);
+    expect(lines[1]).toContain(`"PARTNER_01","김철수","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
     // PARTNER_02 should have exactly 1 usage in Sep
-    expect(lines[2]).toContain(`"PARTNER_02","이영희","계좌 미등록 계좌 미등록",1,50000`);
+    expect(lines[2]).toContain(`"PARTNER_02","이영희","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
   });
 
   it("marks unregistered accounts as '계좌 미등록', returns summary, and decrypts registered accounts", async () => {
@@ -104,5 +109,27 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
 
     expect(result.csvContent).not.toContain("123-****-5678");
     expect(result.csvContent).not.toContain("국민은행 123-****-5678");
+  });
+
+  it("dynamically adjusts unit commission when commission tiers change", async () => {
+    const mockCodes = [
+      { id: "c1", code: "CW_PRO", ownerId: "p_pro", ownerName: "프로파트너", enabled: true },
+    ];
+    const mockUsages = [
+      { id: "u1", referralCode: "CW_PRO", createdAt: new Date("2026-09-02T10:00:00Z") },
+    ];
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
+    vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
+      { name: "CustomTier", rate: 0.20, minLeads: 0, perUnitKrw: 250000 } as any,
+    ]);
+
+    const result = await exportPartnerSettlementCsv({
+      year: 2026,
+      month: 9,
+      actorId: "test-admin",
+    });
+    expect(result.csvContent).toContain("250000");
   });
 });

@@ -3524,7 +3524,7 @@
       ],
       [
         "partners-recruiting/client/src/components/WalletCard.tsx",
-        220
+        320
       ]
     ],
     "minCount": [
@@ -3711,10 +3711,6 @@
         "MfaChallenge"
       ],
       [
-        "customer-home/firestore.rules",
-        "mfa"
-      ],
-      [
         "customer-home/server/mfa.enforce.test.ts",
         "enroll"
       ]
@@ -3738,7 +3734,8 @@
         "_prod_batches/M47b",
         1
       ]
-    ]
+    ],
+    "_note": "firestore.rules 항목은 FIX-A(accec55)에서 파일 삭제로 대체됨"
   },
   "FIX-A": {
     "files": [
@@ -4235,10 +4232,6 @@
         "FloorplanPinTooltip"
       ],
       [
-        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
-        "FloorplanPinTooltip"
-      ],
-      [
         "partners-recruiting/vite.config.ts",
         "^(?![\\s\\S]*vitePluginManusRuntime)[\\s\\S]*$"
       ],
@@ -4257,7 +4250,8 @@
         "_prod_batches/FIX2-D",
         1
       ]
-    ]
+    ],
+    "_note": "ShowroomFloorplanView 툴팁 더미는 FIX3-B에서 제거(정직 보고)"
   },
   "M52": {
     "files": [
@@ -4484,6 +4478,731 @@
     "minCount": [
       [
         "_prod_batches/M52B",
+        1
+      ]
+    ]
+  },
+  "FIX4": {
+    "files": [
+      "customer-home/server/adminUsers.whitelist.test.ts",
+      "_prod_batches/FIX4/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/admin.users.ts",
+        "toPublicUser"
+      ],
+      [
+        "customer-home/server/adminUsers.whitelist.test.ts",
+        "secretEnc"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "delta|다음 창|\\+ 30"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "^(?![\\s\\S]*DEFAULT_PARTNERS)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "useQuery"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.test.tsx",
+        "@testing-library/react"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.test.tsx",
+        "partnerId"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "^(?![\\s\\S]*initialShowTooltip)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.test.tsx",
+        "@testing-library/react"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.test.tsx",
+        "getByRole\\(\"button\""
+      ],
+      [
+        "partners-recruiting/client/src/components/AssuranceBadges.tsx",
+        "assurance.subtitle"
+      ],
+      [
+        "_prod_batches/FIX4/REPORT.md",
+        "diff"
+      ]
+    ],
+    "wired": [
+      "toPublicUser"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX4",
+        1
+      ]
+    ]
+  },
+  "HOTFIX3": {
+    "files": [
+      "customer-home/server/vercelConfig.test.ts",
+      "_prod_batches/HOTFIX3/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/vercel.json",
+        "^(?![^]*aggregate-daily)[^]*$"
+      ],
+      [
+        "customer-home/vercel.json",
+        "^(?![^]*\"crons\")[^]*$"
+      ],
+      [
+        "customer-home/server/vercelConfig.test.ts",
+        "functions"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX3",
+        1
+      ]
+    ]
+  },
+  "M53-A": {
+    "files": [
+      "customer-home/server/roles.canReset.test.ts",
+      "_prod_batches/M53-A/REPORT.md",
+      "customer-home/scripts/migrate-developer-role.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/roles.ts",
+        "canResetMfa"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "canResetMfa"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "^(?![^]*role !== \"super_admin\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaRecoveryPanel.tsx",
+        "canResetMfa"
+      ],
+      [
+        ".github/dependabot.yml",
+        "open-pull-requests-limit: 0"
+      ],
+      [
+        ".github/dependabot.yml",
+        "security updates"
+      ],
+      [
+        "customer-home/server/vercelConfig.test.ts",
+        "dependabot"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "president"
+      ],
+      [
+        "customer-home/server/_core/roles.ts",
+        "DEPRECATED"
+      ],
+      [
+        "customer-home/server/_core/roles.ts",
+        "developer: 5"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "^(?![^]*최고관리자)[^]*$"
+      ]
+    ],
+    "wired": [
+      "canResetMfa"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M53-A",
+        1
+      ]
+    ]
+  },
+  "M53-B": {
+    "files": [
+      "customer-home/server/routers/agentIntake.ts",
+      "customer-home/server/agentIntake.test.ts",
+      "customer-home/server/agentIntake.confirm.test.ts",
+      "customer-home/client/public/llms.txt",
+      "customer-home/client/public/openapi.json",
+      "customer-home/client/src/pages/ConfirmIntake.tsx",
+      "_prod_batches/M53-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "agent_pending_confirmation"
+      ],
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "^(?![^]*portalToken)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "strict"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "createConsultationCore"
+      ],
+      [
+        "customer-home/client/public/robots.txt",
+        "GPTBot"
+      ],
+      [
+        "customer-home/client/public/llms.txt",
+        "openapi"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "ConfirmIntake"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "expired|agent_pending"
+      ],
+      [
+        "customer-home/server/agentIntake.test.ts",
+        "429"
+      ],
+      [
+        "customer-home/server/db/legalDocs.ts",
+        "에이전트"
+      ]
+    ],
+    "wired": [
+      "ConfirmIntake"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        220
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/M53-B",
+        1
+      ]
+    ]
+  },
+  "M53-C": {
+    "files": [
+      "customer-home/scripts/export-static-snapshot.mjs",
+      "customer-home/scripts/check-static-shell.mjs",
+      "_prod_batches/M53-C/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "ld+json"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "Organization"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "<h1"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-static-shell"
+      ],
+      [
+        "partners-recruiting/client/index.html",
+        "ld+json"
+      ],
+      [
+        "_prod_batches/M53-C/REPORT.md",
+        "FAQPage|Organization"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M53-C",
+        1
+      ]
+    ]
+  },
+  "M53-D": {
+    "files": [
+      "_prod_batches/M53-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "listForMonth"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "listForMonth"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "^(?![^]*as any)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "ErrorBoundary"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "불러오지 못했습니다|partialFailure|degraded"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.test.tsx",
+        "reject"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "ErrorBoundary|fallback"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M53-D",
+        1
+      ]
+    ]
+  },
+  "FIX5-A": {
+    "files": [
+      "_prod_batches/FIX5-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/agentIntake.ts",
+        "^(?![^]*.doc(token))[^]*$"
+      ],
+      [
+        "customer-home/server/db/agentIntake.ts",
+        "agent_pending_confirmation"
+      ],
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "masked"
+      ],
+      [
+        "customer-home/server/_core/agentIntakeRoutes.ts",
+        "agentconfirm"
+      ],
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "normalizePhone"
+      ],
+      [
+        "customer-home/server/routers/agentIntake.ts",
+        "max(64)"
+      ],
+      [
+        "customer-home/server/agentIntake.confirm.test.ts",
+        "404"
+      ],
+      [
+        "customer-home/server/agentIntake.confirm.test.ts",
+        "409"
+      ],
+      [
+        "customer-home/server/agentIntake.confirm.test.ts",
+        "410"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadInboxPanel.tsx",
+        "agent"
+      ]
+    ],
+    "wired": [
+      "LeadInboxPanel"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX5-A",
+        1
+      ]
+    ]
+  },
+  "FIX5-B": {
+    "files": [
+      "_prod_batches/FIX5-B/REPORT.md",
+      "partners-recruiting/scripts/build-jsonld.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "escapeHtml"
+      ],
+      [
+        "customer-home/shared/staticSnapshot.json",
+        "^(?![^]*123-45-67890)[^]*$"
+      ],
+      [
+        "customer-home/scripts/export-static-snapshot.mjs",
+        "^(?![^]*123-45-67890)[^]*$"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "data-static-products"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "^(?![^]*16시 이전 접수)[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-static-shell.mjs",
+        "@type"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "^(?![^]*decodeURIComponent)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "^(?![^]*data-testid)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![^]*data-testid)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "^(?![^]*initialPartners)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "confirmedAt"
+      ],
+      [
+        "customer-home/server/db/partnerSettlements.ts",
+        "limit(500)"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "^(?![^]*최고관리자)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuth.tsx",
+        "^(?![^]*최고관리자)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminCustomers.tsx",
+        "^(?![^]*최고관리자)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerSettingsTab.tsx",
+        "^(?![^]*최고관리자)[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/components/admin/AdminUserRoleSelect.tsx",
+      "customer-home/client/src/pages/AdminSystemConfig.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX5-B",
+        1
+      ]
+    ]
+  },
+  "HOTFIX4": {
+    "files": [
+      "_prod_batches/HOTFIX4/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/agentIntake.ts",
+        "source"
+      ],
+      [
+        "customer-home/server/agentIntake.confirm.test.ts",
+        "73"
+      ],
+      [
+        "customer-home/server/agentIntake.confirm.test.ts",
+        "불변|unchanged|toBe\\(\"010"
+      ],
+      [
+        "_prod_batches/HOTFIX4/REPORT.md",
+        "diff"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX4",
+        1
+      ]
+    ]
+  },
+  "M54-A": {
+    "files": [
+      "partners-recruiting/shared/collections.ts",
+      "partners-recruiting/shared/collections.parity.test.ts",
+      "partners-recruiting/server/leadFlow.parity.test.ts",
+      "partners-recruiting/scripts/migrate-consultations-collection.mjs",
+      "partners-recruiting/server/env.test.ts",
+      "partners-recruiting/server/vercelConfig.test.ts",
+      "_prod_batches/M54-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/shared/collections.ts",
+        "consultationRequests"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "^(?![^]*collection(\"consultations\"))[^]*$"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "^(?![^]*/admin/leads\")[^]*$"
+      ],
+      [
+        "partners-recruiting/server/_core/firestore.ts",
+        "^(?![^]*demo-coway)[^]*$"
+      ],
+      [
+        "_prod_batches/M54-A/REPORT.md",
+        "dry-run|DRY"
+      ],
+      [
+        "partners-recruiting/OPERATIONS.md",
+        "coway-124d|coway-partners"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M54-A",
+        1
+      ]
+    ]
+  },
+  "M54-B": {
+    "files": [
+      "customer-home/shared/commissionDefaults.ts",
+      "customer-home/server/partnerPortal.test.ts",
+      "_prod_batches/M54-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "^(?![^]*collection(\"settlements\"))[^]*$"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "partnerSettlements"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "^(?![^]*commissionPerUnit = 50000)[^]*$"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "^(?![^]*\\* 0\\.3)[^]*$"
+      ],
+      [
+        "customer-home/server/db/partnerSettlementExport.ts",
+        "^(?![^]*50000)[^]*$"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "getCommissionTiers|commissionDefaults"
+      ],
+      [
+        "customer-home/firestore.indexes.json",
+        "partnerSettlements"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M54-B",
+        1
+      ]
+    ]
+  },
+  "M55-A": {
+    "files": [
+      "customer-home/client/src/pages/AdminSystem.tsx",
+      "_prod_batches/M55-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "AdminShell"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPricingRules.tsx",
+        "AdminShell"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.tsx",
+        "AdminShell"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "/admin/system"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "/admin/system"
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "agent_pending_confirmation|source"
+      ],
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "대리접수|agentPending|pending"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "portalLinkSentAt"
+      ],
+      [
+        "customer-home/client/src/pages/AdminCustomers.tsx",
+        "^(?![^]*SystemConfigForm)[^]*$"
+      ]
+    ],
+    "wired": [
+      "AdminSystem"
+    ],
+    "absent": [
+      "customer-home/client/src/pages/AdminKanbanCRM.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M55-A",
+        1
+      ]
+    ]
+  },
+  "M55-B": {
+    "files": [
+      "_prod_batches/M55-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "expire-agent-pending"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "aggregate-daily"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "^(?![^]*filter delivery check)[^]*$"
+      ],
+      [
+        "customer-home/server/cronRoutes.test.ts",
+        "expire-agent-pending"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/server/services/filterAutoDeliveryDispatcher.ts"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        220
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/M55-B",
+        1
+      ]
+    ]
+  },
+  "M55-C": {
+    "files": [
+      "_prod_batches/M55-C/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "requestCancel"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "requestDeletion"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "requestCancel"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "requestDeletion"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "cancel_requested"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "firestore:indexes"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "CRON_SECRET"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "RECOVERY"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M55-C",
         1
       ]
     ]

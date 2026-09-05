@@ -66,7 +66,10 @@ vi.mock("./_core/firestore.js", () => {
           };
         }
         return {
-          doc: vi.fn(() => ({ get: vi.fn(), set: vi.fn() })),
+          doc: vi.fn(() => ({
+            get: vi.fn(async () => ({ exists: true, data: () => ({ settingValue: "" }) })),
+            set: vi.fn(),
+          })),
         };
       }),
     },
@@ -74,6 +77,7 @@ vi.mock("./_core/firestore.js", () => {
 });
 
 import { getPartnerPortalSummary, getPartnerPortalInbox } from "./db/partnerPortal.js";
+import { DEFAULT_COMMISSION } from "../shared/commissionDefaults.js";
 
 describe("M43: getPartnerPortalSummary & getPartnerPortalInbox integrity", () => {
   beforeEach(() => {
@@ -96,7 +100,7 @@ describe("M43: getPartnerPortalSummary & getPartnerPortalInbox integrity", () =>
     const summary = await getPartnerPortalSummary("partner-1", "CODE-999");
     expect(summary.stats.leads).toBe(2);
     expect(summary.stats.contracts).toBe(1);
-    expect(summary.stats.commissionTotal).toBe(50000); // 1건 * 50,000원 단일 소스
+    expect(summary.stats.commissionTotal).toBe(DEFAULT_COMMISSION.perUnitKrw); // 1건 * tiers 단가 (기본 180,000원)
     expect(summary.stats.visitors).toBe(2); // 인위적 Math.max(leads * 4, 12) 미적용
   });
 

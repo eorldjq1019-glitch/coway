@@ -2,6 +2,8 @@ import { listReferralCodes, listReferralUsages } from "./partnerReferrals.js";
 import { createAuditLog } from "./admin.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
+import { getCommissionTiers } from "./partnerSettings.js";
+import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 
 export type SettlementRecord = {
   code: string;
@@ -15,7 +17,7 @@ export type SettlementRecord = {
   netPayout: number;
 };
 
-export function computeReferralPayout(usageCount: number, commissionPerUnit = 50000) {
+export function computeReferralPayout(usageCount: number, commissionPerUnit: number = DEFAULT_COMMISSION.perUnitKrw) {
   const grossAmount = usageCount * commissionPerUnit;
   const incomeTax = Math.floor(grossAmount * 0.03); // 사업소득세 3%
   const localIncomeTax = Math.floor(grossAmount * 0.003); // 지방소득세 0.3%
@@ -50,13 +52,18 @@ export async function exportPartnerSettlementCsv(params: {
     }
   }
 
-  const commissionPerUnit = 50000;
+  const tiers = await getCommissionTiers();
+  const sorted = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
+  const defaultTier = sorted[sorted.length - 1];
+  const defaultCommissionPerUnit = (defaultTier as any)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;
   const records: SettlementRecord[] = [];
   let unregisterCount = 0;
 
   for (const c of codes) {
     const codeUsages = usagesByCode.get(c.code) ?? [];
     const usageCount = codeUsages.length;
+    const matchedTier = sorted.find((t) => usageCount >= (t.minLeads ?? 0)) ?? defaultTier;
+    const commissionPerUnit = (matchedTier as any)?.perUnitKrw ?? defaultCommissionPerUnit;
     const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
 
     const partnerKey = (c as any).ownerId || c.ownerConsultationId || (c as any).partnerId || c.code;
@@ -130,12 +137,17 @@ export async function getMonthlySettlementSummary(yearMonth: string) {
     }
   }
 
-  const commissionPerUnit = 50000;
+  const tiers = await getCommissionTiers();
+  const sorted = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
+  const defaultTier = sorted[sorted.length - 1];
+  const defaultCommissionPerUnit = (defaultTier as any)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;
   const records: SettlementRecord[] = [];
 
   for (const c of codes) {
     const codeUsages = usagesByCode.get(c.code) ?? [];
     const usageCount = codeUsages.length;
+    const matchedTier = sorted.find((t) => usageCount >= (t.minLeads ?? 0)) ?? defaultTier;
+    const commissionPerUnit = (matchedTier as any)?.perUnitKrw ?? defaultCommissionPerUnit;
     const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
 
     records.push({

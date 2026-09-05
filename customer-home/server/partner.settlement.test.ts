@@ -1,14 +1,19 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { computeReferralPayout, getMonthlySettlementSummary } from "./db/partnerSettlementExport";
 import * as partnerReferralsDb from "./db/partnerReferrals";
+import * as partnerSettingsDb from "./db/partnerSettings";
+import { DEFAULT_COMMISSION } from "../shared/commissionDefaults";
 
 describe("파트너스 정산 집계 및 3.3% 원천징수 정밀 산식 검증 (D3/R17)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
+      { name: "Standard", rate: 0.10, minLeads: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw } as any,
+    ]);
   });
 
   it("computeReferralPayout: 1원 단위 절사 및 3.3% 원천징수 정확성 검증", () => {
-    // 7건 * 50,000원 = 350,000원
+    // 7건 * 50,000원 = 350,000원 (수동 단가 파라미터 전달 시)
     const payout7 = computeReferralPayout(7, 50000);
     expect(payout7.grossAmount).toBe(350000);
     expect(payout7.incomeTax).toBe(10500); // 3%
@@ -23,6 +28,14 @@ describe("파트너스 정산 집계 및 3.3% 원천징수 정밀 산식 검증 
     expect(payout1.localIncomeTax).toBe(150);
     expect(payout1.netPayout).toBe(48350);
     expect(payout1.netPayout + payout1.incomeTax + payout1.localIncomeTax).toBe(50000);
+
+    // tiers 기본 수수료(180,000원) 생략 시 단일 출처 적용
+    const payoutDefault = computeReferralPayout(1);
+    expect(payoutDefault.grossAmount).toBe(180000);
+    expect(payoutDefault.incomeTax).toBe(5400);
+    expect(payoutDefault.localIncomeTax).toBe(540);
+    expect(payoutDefault.netPayout).toBe(174060);
+    expect(payoutDefault.netPayout + payoutDefault.incomeTax + payoutDefault.localIncomeTax).toBe(180000);
   });
 
   it("getMonthlySettlementSummary: 파트너별 월별 실적 집합 및 합산 무결성 검증", async () => {
@@ -46,19 +59,19 @@ describe("파트너스 정산 집계 및 3.3% 원천징수 정밀 산식 검증 
 
     expect(summary.yearMonth).toBe("2026-09");
     expect(summary.totalDeals).toBe(3); // 9월 실적만 합산 (2건 + 1건)
-    expect(summary.totalGrossAmount).toBe(150000); // 3건 * 50,000원
+    expect(summary.totalGrossAmount).toBe(540000); // 3건 * 180,000원 (tiers 기본 단가)
 
     const partnerKim = summary.records.find((r) => r.code === "CW0001");
     expect(partnerKim).toBeDefined();
     expect(partnerKim?.usageCount).toBe(2);
-    expect(partnerKim?.grossAmount).toBe(100000);
-    expect(partnerKim?.netPayout).toBe(96700);
+    expect(partnerKim?.grossAmount).toBe(360000); // 2건 * 180,000원
+    expect(partnerKim?.netPayout).toBe(348120);
 
     const partnerLee = summary.records.find((r) => r.code === "CW0002");
     expect(partnerLee).toBeDefined();
     expect(partnerLee?.usageCount).toBe(1);
-    expect(partnerLee?.grossAmount).toBe(50000);
-    expect(partnerLee?.netPayout).toBe(48350);
+    expect(partnerLee?.grossAmount).toBe(180000); // 1건 * 180,000원
+    expect(partnerLee?.netPayout).toBe(174060);
 
     expect(summary.totalNetAmount + summary.totalTaxAmount).toBe(summary.totalGrossAmount);
   });

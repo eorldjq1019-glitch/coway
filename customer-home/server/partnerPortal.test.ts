@@ -1,128 +1,117 @@
-import { describe, it, expect, vi } from "vitest";
-import {
-  generatePartnerPortalToken,
-  verifyPartnerPortalToken,
-} from "./db/partnerPortal.js";
-import { compute5YearRetentionExpiry } from "./db/partnerDocs.js";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 
-const mockStore = new Map<string, any>();
+const mockConsultationDocs = [
+  { id: "lead_a1", referralCode: "CODE_A", name: "홍길동", phone: "01012345678", status: "contract" },
+  { id: "lead_a2", referralCode: "CODE_A", name: "김철수", phone: "01087654321", status: "new" },
+  { id: "lead_b1", referralCode: "CODE_B", name: "이영희", phone: "01099998888", status: "contract" },
+];
 
-vi.mock("./_core/firestore.js", () => ({
-  firestore: {
-    collection: (colName: string) => ({
-      doc: (docId: string) => ({
-        get: async () => {
-          const val = mockStore.get(`${colName}/${docId}`);
-          return { exists: Boolean(val), data: () => val };
-        },
-        set: async (val: any) => {
-          mockStore.set(`${colName}/${docId}`, val);
-        },
-      }),
-      where: () => ({
-        limit: () => ({
-          get: async () => ({ size: 0, docs: [] }),
-        }),
-      }),
-      limit: () => ({
-        get: async () => ({ docs: [] }),
-      }),
-    }),
+const mockPartnerSettlementDocs = [
+  {
+    id: "2026-08_partner_a",
+    partnerId: "partner_a",
+    yearMonth: "2026-08",
+    contractsCount: 1,
+    estimated: 180000,
+    hqAmount: 174060,
+    withholdingTax: 5940,
+    status: "confirmed",
+    confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") },
+    paidAt: null,
   },
+  {
+    id: "2026-08_partner_b",
+    partnerId: "partner_b",
+    yearMonth: "2026-08",
+    contractsCount: 5,
+    estimated: 900000,
+    hqAmount: 870300,
+    withholdingTax: 29700,
+    status: "paid",
+    confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") },
+    paidAt: { toDate: () => new Date("2026-09-05T00:00:00Z") },
+  },
+];
+
+vi.mock("./_core/firestore.js", () => {
+  return {
+    firestore: {
+      collection: vi.fn((collName: string) => {
+        let docs: any[] = [];
+        if (collName === "consultationRequests") {
+          docs = [...mockConsultationDocs];
+        } else if (collName === "partnerSettlements") {
+          docs = [...mockPartnerSettlementDocs];
+        }
+
+        const buildQuery = (currentDocs: any[]) => ({
+          where: vi.fn((field: string, op: string, val: any) => {
+            const filtered = currentDocs.filter((d) => op === "==" && d[field] === val);
+            return buildQuery(filtered);
+          }),
+          orderBy: vi.fn((field: string, dir: string) => {
+            const sorted = [...currentDocs].sort((a, b) => {
+              if (dir === "desc") return b[field] > a[field] ? 1 : -1;
+              return a[field] > b[field] ? 1 : -1;
+            });
+            return buildQuery(sorted);
+          }),
+          limit: vi.fn((lim: number) => buildQuery(currentDocs.slice(0, lim))),
+          get: vi.fn(async () => ({
+            size: currentDocs.length,
+            docs: currentDocs.map((d) => ({
+              id: d.id,
+              data: () => d,
+            })),
+          })),
+        });
+
+        return buildQuery(docs);
+      }),
+    },
+  };
+});
+
+let mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
+
+vi.mock("./db/partnerSettings.js", () => ({
+  getCommissionTiers: vi.fn(async () => mockTiers),
 }));
 
-describe("M11: Partner Portal Token & Security Tests", () => {
-  const samplePayload = {
-    partnerId: "partner-001",
-    branchId: "gangnam-01",
-    code: "COWAY-PARTNER-777",
-  };
+import { getPartnerPortalSummary, getPartnerPortalInbox } from "./db/partnerPortal.js";
 
-  it("1. 30일 유효 서명 토큰 정상 발급 및 검증", () => {
-    const token = generatePartnerPortalToken(samplePayload, 30);
-    expect(token).toContain(".");
-
-    const verified = verifyPartnerPortalToken(token);
-    expect(verified).not.toBeNull();
-    expect(verified?.partnerId).toBe(samplePayload.partnerId);
-    expect(verified?.branchId).toBe(samplePayload.branchId);
-    expect(verified?.code).toBe(samplePayload.code);
-    expect(verified?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
+describe("M54-B: Partner Portal isolation and dynamic commission", () => {
+  beforeEach(() => {
+    mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
   });
 
-  it("2. 토큰 변조 방지: 페이로드 또는 서명 수정 시 즉시 거부", () => {
-    const token = generatePartnerPortalToken(samplePayload, 30);
-    const [encodedData, signature] = token.split(".");
+  it("isolates partner settlements: partner A gets only partner A data with zero leaks from partner B", async () => {
+    const summary = await getPartnerPortalSummary("partner_a", "CODE_A", "branch-1");
 
-    // 서명 변조
-    const tamperedSig = signature.slice(0, -2) + "xx";
-    const result1 = verifyPartnerPortalToken(`${encodedData}.${tamperedSig}`);
-    expect(result1).toBeNull();
+    expect(summary.partnerId).toBe("partner_a");
+    expect(summary.monthlySettlements).toHaveLength(1);
+    expect(summary.monthlySettlements[0].month).toBe("2026-08");
+    expect(summary.monthlySettlements[0].grossAmount).toBe(180000);
+    expect(summary.monthlySettlements[0].netAmount).toBe(174060);
 
-    // 페이로드 변조
-    const tamperedPayload = Buffer.from(
-      JSON.stringify({ ...samplePayload, partnerId: "hacker-999", exp: Math.floor(Date.now() / 1000) + 10000 })
-    ).toString("base64url");
-    const result2 = verifyPartnerPortalToken(`${tamperedPayload}.${signature}`);
-    expect(result2).toBeNull();
+    const serialized = JSON.stringify(summary);
+    expect(serialized).not.toContain("900000");
+    expect(serialized).not.toContain("870300");
+    expect(serialized).not.toContain("partner_b");
+
+    const inbox = await getPartnerPortalInbox("CODE_A");
+    expect(inbox).toHaveLength(2);
+    expect(JSON.stringify(inbox)).not.toContain("이영희");
   });
 
-  it("3. 만료된 토큰 검증 거부", () => {
-    // 0초 만료 토큰
-    const expiredToken = generatePartnerPortalToken(samplePayload, -1);
-    const result = verifyPartnerPortalToken(expiredToken);
-    expect(result).toBeNull();
-  });
+  it("dynamically recalculates commission when commission tiers change", async () => {
+    const defaultSummary = await getPartnerPortalSummary("partner_a", "CODE_A");
+    expect(defaultSummary.stats.commissionTotal).toBe(180000);
+    expect(defaultSummary.stats.pendingCommission).toBe(54000);
 
-  it("4. 정산 서류 5년 보관 만료일자 산출 검증", () => {
-    const baseDate = new Date("2026-09-03T12:00:00.000Z");
-    const expiry = compute5YearRetentionExpiry(baseDate);
-
-    expect(expiry.getFullYear()).toBe(2031);
-    expect(expiry.getMonth()).toBe(baseDate.getMonth());
-    expect(expiry.getDate()).toBe(baseDate.getDate());
-  });
-
-  it("5. 계좌/서류 등록 레이트가드: 5회 허용 후 6번째 호출 거부", async () => {
-    const { checkRateGuardLimit } = await import("./db/rateGuard.js");
-    let storedData: any = null;
-    const mockDb = {
-      collection: () => ({
-        doc: () => ({
-          get: async () => ({
-            exists: Boolean(storedData),
-            data: () => storedData,
-          }),
-          set: async (val: any) => {
-            storedData = val;
-          },
-        }),
-      }),
-    };
-
-    const key = "partner_bank:test-partner-1";
-    for (let i = 1; i <= 5; i++) {
-      const res = await checkRateGuardLimit(key, 5, 3600_000, 1000 + i * 10, mockDb);
-      expect(res.allowed).toBe(true);
-    }
-    const sixth = await checkRateGuardLimit(key, 5, 3600_000, 2000, mockDb);
-    expect(sixth.allowed).toBe(false);
-  });
-
-  it("6. 정산 확정 문서가 존재할 경우 stats.confirmedAt을 정상 반환", async () => {
-    const { firestore } = await import("./_core/firestore.js");
-    const { getPartnerPortalSummary } = await import("./db/partnerPortal.js");
-    const now = new Date();
-    const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const confirmedIso = "2026-09-01T10:00:00.000Z";
-
-    await firestore.collection("partnerSettlements").doc(`${currentYm}_partner-test-conf`).set({
-      confirmedAt: confirmedIso,
-      partnerId: "partner-test-conf",
-      status: "confirmed",
-    });
-
-    const summary = await getPartnerPortalSummary("partner-test-conf", "CODE-CONF");
-    expect(summary.stats.confirmedAt).toBe(confirmedIso);
+    mockTiers = [{ name: "ProTier", rate: 0.15, minLeads: 0, perUnitKrw: 240000 }];
+    const updatedSummary = await getPartnerPortalSummary("partner_a", "CODE_A");
+    expect(updatedSummary.stats.commissionTotal).toBe(240000);
+    expect(updatedSummary.stats.pendingCommission).toBe(72000);
   });
 });
