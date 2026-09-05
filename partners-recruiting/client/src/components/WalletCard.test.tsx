@@ -6,6 +6,18 @@ import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import * as framerMotion from "framer-motion";
 
+const mockScrollYProgress = framerMotion.motionValue(0);
+
+vi.mock("framer-motion", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("framer-motion")>();
+  return {
+    ...actual,
+    useScroll: () => ({
+      scrollYProgress: mockScrollYProgress,
+    }),
+  };
+});
+
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
@@ -35,12 +47,15 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(sum).toBe(payout!.net);
   });
 
-  it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시된다", () => {
+  it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시되고 화살표가 즉시 활성화된다", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     const { container } = render(<WalletCard prefersReducedMotion={true} />);
     const amountSpan = container.querySelector(".font-display");
     expect(amountSpan).not.toBeNull();
     expect(amountSpan?.textContent).toContain(payout!.net.toLocaleString());
+
+    const nextBtn = screen.getByLabelText("다음 시나리오");
+    expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 
   it("중복 실행 방지: sequenceDone=true일 때 날아가는 누끼 애니메이션 컨테이너가 렌더링되지 않는다", () => {
@@ -86,24 +101,33 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(container.textContent).not.toContain("벌기");
   });
 
-  it("도착 이벤트 2회 후 표시 금액이 단가 × 2와 일치한다 (vi.useFakeTimers)", () => {
-    vi.useFakeTimers();
+  it("useScroll 진행도에 따라 카드가 도착하고 누적 금액이 단가 × 도착 수로 증가하며 완료 시 화살표가 활성화된다", () => {
+    mockScrollYProgress.set(0);
     const { container } = render(<WalletCard sequenceDone={false} />);
-    const startBtn = screen.getByTestId("arrive-start-btn");
-
-    // 1번째 카드 도착
-    fireEvent.click(startBtn);
-
-    // 60ms 경과 -> 2번째 카드 도착 이벤트 발생
-    act(() => {
-      vi.advanceTimersByTime(60);
-    });
+    const nextBtn = screen.getByLabelText("다음 시나리오");
+    expect(nextBtn.hasAttribute("disabled")).toBe(true);
 
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     const cardAmounts = calculateSequenceAmounts(payout!.net, 4);
-    const expectedAmount = (cardAmounts[0]! + cardAmounts[1]!).toLocaleString();
 
-    expect(container.textContent).toContain(expectedAmount);
-    vi.useRealTimers();
+    // 스크롤 진행도 0.25 (1번째 카드 도착)
+    act(() => {
+      mockScrollYProgress.set(0.25);
+    });
+    expect(container.textContent).toContain(cardAmounts[0]!.toLocaleString());
+
+    // 스크롤 진행도 0.40 (2번째 카드 도착)
+    act(() => {
+      mockScrollYProgress.set(0.40);
+    });
+    const expected2 = (cardAmounts[0]! + cardAmounts[1]!).toLocaleString();
+    expect(container.textContent).toContain(expected2);
+
+    // 스크롤 진행도 0.65 (전체 카드 도착 완료)
+    act(() => {
+      mockScrollYProgress.set(0.65);
+    });
+    expect(container.textContent).toContain(payout!.net.toLocaleString());
+    expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 });

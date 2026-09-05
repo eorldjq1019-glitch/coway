@@ -143,8 +143,6 @@ export async function confirmSettlement(
       const pRef = firestore.collection("partnerSettlements").doc(`${yearMonth}_${options.partnerId}`);
       tx.set(pRef, { ...updateData, partnerId: options.partnerId, yearMonth }, { merge: true });
     }
-    const ymRef = firestore.collection("partnerSettlements").doc(yearMonth);
-    tx.set(ymRef, updateData, { merge: true });
   });
 }
 

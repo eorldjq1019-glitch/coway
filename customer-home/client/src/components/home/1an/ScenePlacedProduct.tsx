@@ -19,6 +19,7 @@ export interface ScenePlacedProductProps {
   selectedColor?: string;
   selectedModel?: string;
   stageHeight?: number;
+  initialShowTooltip?: boolean;
 }
 
 export function ScenePlacedProduct({
@@ -29,9 +30,10 @@ export function ScenePlacedProduct({
   selectedColor,
   selectedModel,
   stageHeight = 714,
+  initialShowTooltip = false,
 }: ScenePlacedProductProps) {
   const reducedMotion = useReducedMotion();
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(initialShowTooltip);
 
   const categorySlug = useMemo(() => {
     return getApplianceForCategory(product.category || product.id);

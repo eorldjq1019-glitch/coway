@@ -132,6 +132,11 @@ export function WalletCard({
     if (currentAmount != null) setSource("simulator");
   }, [currentAmount]);
 
+  const arrivedRef = useRef(arrivedCount);
+  useEffect(() => {
+    arrivedRef.current = arrivedCount;
+  }, [arrivedCount]);
+
   useEffect(() => {
     if (shouldReduceMotion) {
       setInternalDone(true);
@@ -139,21 +144,18 @@ export function WalletCard({
       return;
     }
     const unsub = scrollYProgress.on("change", (v) => {
-      if (v >= 0.25 && arrivedCount === 0) {
-        arrive(1);
-        setTimeout(() => {
-          arrive(2);
-          setTimeout(() => {
-            arrive(3);
-            setTimeout(() => {
-              arrive(4);
-            }, 60);
-          }, 60);
-        }, 60);
+      let target = 0;
+      if (v >= 0.60) target = 4;
+      else if (v >= 0.48) target = 3;
+      else if (v >= 0.36) target = 2;
+      else if (v >= 0.24) target = 1;
+
+      if (target > arrivedRef.current) {
+        arrive(target);
       }
     });
     return () => unsub();
-  }, [scrollYProgress, shouldReduceMotion, arrivedCount]);
+  }, [scrollYProgress, shouldReduceMotion]);
 
   // Card fly transforms
   const card0Scale = useTransform(scrollYProgress, [0.1, 0.25], [1, 0.15]);
@@ -224,27 +226,6 @@ export function WalletCard({
       className="py-12 px-4 flex flex-col items-center justify-center relative z-20"
       aria-label="예상 수입 지갑"
     >
-      <button
-        type="button"
-        data-testid="arrive-start-btn"
-        onClick={() => {
-          arrive(1);
-          setTimeout(() => {
-            arrive(2);
-            setTimeout(() => {
-              arrive(3);
-              setTimeout(() => {
-                arrive(4);
-              }, 60);
-            }, 60);
-          }, 60);
-        }}
-        className="sr-only"
-        aria-hidden="true"
-      >
-        start arrival
-      </button>
-
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">
         예시: 이렇게 추천하면
       </div>

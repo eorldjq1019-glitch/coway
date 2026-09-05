@@ -52,7 +52,7 @@ export function AssuranceBadges() {
           안심 활동 기준
         </span>
         <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-          부담 없이 시작하는 3대 안심 기준
+          부담 없이 시작하는 <strong>3대 안심 기준</strong>
         </h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

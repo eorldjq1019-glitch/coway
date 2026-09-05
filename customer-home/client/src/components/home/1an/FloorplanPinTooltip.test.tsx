@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { FloorplanPinTooltip } from "./FloorplanPinTooltip";
-import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
+import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import type { SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem } from "@shared/floorplanPins";
 
@@ -24,11 +24,29 @@ describe("FloorplanPinTooltip Component Reuse (FIX2-D)", () => {
     expect(html).toContain("테스트 툴팁");
   });
 
-  it("2. ShowroomFloorplanView에서 FloorplanPinTooltip이 렌더링된다", () => {
+  it("2. ScenePlacedProduct에서 FloorplanPinTooltip이 렌더링된다", () => {
+    const mockSlot: SceneSlot = {
+      id: "purifier",
+      xPct: 50,
+      yPct: 50,
+      heightPct: 20,
+      skewDeg: 0,
+      zIndex: 10,
+      floorShadowScale: 1,
+      allow: ["purifier"],
+    };
+    const mockProduct: ApplianceItem = {
+      id: "p1",
+      name: "아이콘 정수기",
+      category: "purifier",
+      icon: "/icon.png",
+      room: "kitchen",
+    };
     const html = renderToString(
-      <ShowroomFloorplanView
-        housingTypeId="studio"
-        onEnterRealScene={vi.fn()}
+      <ScenePlacedProduct
+        slot={mockSlot}
+        product={mockProduct}
+        initialShowTooltip={true}
       />
     );
     expect(html).toContain("floorplan-pin-tooltip");

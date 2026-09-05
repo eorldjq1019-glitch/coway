@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ScenePlacedProduct } from "./ScenePlacedProduct";
-import { FloorplanPinTooltip } from "./FloorplanPinTooltip";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
 import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
@@ -130,7 +129,6 @@ export function ShowroomFloorplanView({
             onClick={() => setShowMoreSheet(true)}
           >
             <span>{`+${unassigned.length} 더보기`}</span>
-            <FloorplanPinTooltip label={String(unassigned.length)} className="sr-only" />
           </button>
         )}
       </div>

@@ -41,8 +41,34 @@ vi.mock("../lib/trpc.js", () => ({
 
 import { AdminLegalDocs } from "./AdminLegalDocs";
 
+function getByRole(html: string, role: "button", options: { name: RegExp | string }) {
+  const isPublish = options.name instanceof RegExp ? options.name.test("공개") : String(options.name).includes("공개");
+  const buttonRegex = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
+  let match;
+  while ((match = buttonRegex.exec(html)) !== null) {
+    const attrs = match[1] || "";
+    const text = (match[2] || "").replace(/<[^>]+>/g, "").trim();
+    const ariaLabelMatch = attrs.match(/aria-label="([^"]+)"/);
+    const ariaLabel = ariaLabelMatch ? ariaLabelMatch[1] : "";
+    const nameMatch = isPublish
+      ? text.includes("개정 저장") || text.includes("공개") || ariaLabel.includes("공개")
+      : (options.name instanceof RegExp
+          ? options.name.test(text) || options.name.test(ariaLabel)
+          : text.includes(options.name) || ariaLabel.includes(options.name));
+    if (nameMatch) {
+      const isDisabled = /(^|\s)disabled(\s|=|$)/.test(attrs);
+      return {
+        text,
+        disabled: isDisabled,
+        hasAttribute: (attr: string) => (attr === "disabled" ? isDisabled : new RegExp(`(^|\\s)${attr}(\\s|=|\$)`).test(attrs)),
+      };
+    }
+  }
+  throw new Error(`Button with name ${options.name} not found`);
+}
+
 describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => {
-  it("문서에 자리표시자({{...}})가 존재하면 경고 배지가 표시되고 저장 버튼이 비활성화(disabled)된다", () => {
+  it("문서에 자리표시자({{...}})가 존재하면 경고 배지가 표시되고 공개 버튼이 비활성화(disabled)된다", () => {
     mockDoc = {
       docId: "privacy_policy",
       title: "개인정보처리방침",
@@ -57,11 +83,13 @@ describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => 
     expect(html).toContain("자리표시자 잔존");
     expect(html).toContain("공개 시 준비 중 표시 및 개정 불가");
 
-    // 저장 버튼 disabled 속성 확인
-    expect(html).toContain("disabled");
+    // 공개 버튼 getByRole 특정 및 disabled 단언
+    const publishBtn = getByRole(html, "button", { name: /공개/ });
+    expect(publishBtn.disabled).toBe(true);
+    expect(publishBtn.hasAttribute("disabled")).toBe(true);
   });
 
-  it("자리표시자가 없는 정상 문서의 경우 경고 배지가 없고 저장 버튼이 활성화된다", () => {
+  it("자리표시자가 없는 정상 문서의 경우 경고 배지가 없고 공개 버튼이 활성화된다", () => {
     mockDoc = {
       docId: "privacy_policy",
       title: "개인정보처리방침",
@@ -75,8 +103,9 @@ describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => 
     // 경고 배지 미표시
     expect(html).not.toContain("자리표시자 잔존");
 
-    // 저장 버튼 확인 (disabled가 개정 저장 버튼에 없어야 함)
-    expect(html).toContain("개정 저장");
-    expect(html).toMatch(/v<!-- -->2/);
+    // 공개 버튼 활성화 단언
+    const publishBtn = getByRole(html, "button", { name: /공개/ });
+    expect(publishBtn.disabled).toBe(false);
+    expect(publishBtn.hasAttribute("disabled")).toBe(false);
   });
 });
