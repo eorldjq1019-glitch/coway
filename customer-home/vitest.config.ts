@@ -14,6 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["./vitest.setup.ts"],
     env: {
       JWT_SECRET: "test-only-secret-key-for-vitest-runner-32chars",
     },

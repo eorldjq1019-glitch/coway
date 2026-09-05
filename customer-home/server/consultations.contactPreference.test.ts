@@ -24,6 +24,10 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
+vi.mock("./rateLimit.js", () => ({
+  assertRateLimit: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("./_core/supabase.js", () => ({
   isSupabaseConfigured: () => false,
   getSupabaseClient: () => ({}),

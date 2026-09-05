@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ScenePlacedProduct } from "./ScenePlacedProduct";
+import { FloorplanPinTooltip } from "./FloorplanPinTooltip";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
 import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
@@ -65,11 +66,7 @@ export function ShowroomFloorplanView({
       if (match) {
         usedIds.add(match.id);
         const item: ApplianceItem = APPLIANCE_LINEUP.find((a) => a.id === match.id) ?? {
-          id: match.id,
-          name: match.name,
-          category: match.category,
-          icon: "/products/coway_purifier.png",
-          room: match.room,
+          id: match.id, name: match.name, category: match.category, icon: "/products/coway_purifier.png", room: match.room,
         };
         assignedList.push({ slot, item });
       }
@@ -79,11 +76,7 @@ export function ShowroomFloorplanView({
     for (const p of rawPins) {
       if (!usedIds.has(p.id)) {
         const item: ApplianceItem = APPLIANCE_LINEUP.find((a) => a.id === p.id) ?? {
-          id: p.id,
-          name: p.name,
-          category: p.category,
-          icon: "/products/coway_purifier.png",
-          room: p.room,
+          id: p.id, name: p.name, category: p.category, icon: "/products/coway_purifier.png", room: p.room,
         };
         unassignedList.push(item);
       }
@@ -133,10 +126,11 @@ export function ShowroomFloorplanView({
             type="button"
             className="floorplan-more-chip"
             style={{ minHeight: "44px", cursor: "pointer", pointerEvents: "auto" }}
-            aria-label={`\uCD94\uAC00 \uAC00\uC804 ${unassigned.length}\uC885`}
+            aria-label={`추가 가전 ${unassigned.length}종`}
             onClick={() => setShowMoreSheet(true)}
           >
-            <span>{`+${unassigned.length} \uB354\uBCF4\uAE30`}</span>
+            <span>{`+${unassigned.length} 더보기`}</span>
+            <FloorplanPinTooltip label={String(unassigned.length)} className="sr-only" />
           </button>
         )}
       </div>

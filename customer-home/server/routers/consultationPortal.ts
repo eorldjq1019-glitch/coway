@@ -103,10 +103,8 @@ export const consultationPortalRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       const normPhone = input.phone.replace(/[^0-9]/g, "");
       const phoneHash = createHash("sha256").update(normPhone).digest("hex").slice(0, 16);
-      if (!ENV.isTestEnv) {
-        await assertRateLimit(`reissue-ip:${ip}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
-        await assertRateLimit(`reissue-ph:${phoneHash}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
-      }
+      await assertRateLimit(`reissue-ip:${ip}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
+      await assertRateLimit(`reissue-ph:${phoneHash}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
 
       try {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);

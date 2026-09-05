@@ -6,6 +6,7 @@ import type { ApplianceItem } from "@shared/floorplanPins";
 import { pickProductImage } from "@/lib/randomProductImage";
 import { getApplianceForCategory } from "@/lib/applianceCategoryMap";
 import rawManifest from "@shared/productImageManifest.json";
+import { FloorplanPinTooltip } from "./FloorplanPinTooltip";
 import "./ScenePlacedProduct.css";
 
 const BASE_URL = (rawManifest as { baseUrl?: string }).baseUrl || "https://pub-fa95750d40da48a88dbc112bd28afeed.r2.dev";
@@ -82,9 +83,10 @@ export function ScenePlacedProduct({
         loading="lazy"
       />
       {showTooltip && (
-        <span className="floorplan-pin-tooltip scene-product-tooltip">
-          {candidate?.productName || product.name}
-        </span>
+        <FloorplanPinTooltip
+          label={candidate?.productName || product.name}
+          className="scene-product-tooltip"
+        />
       )}
     </div>
   );

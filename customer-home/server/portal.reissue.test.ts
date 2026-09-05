@@ -91,6 +91,10 @@ vi.mock("./db/portalEvents.js", () => ({
   recordPortalEvent: vi.fn(),
 }));
 
+vi.mock("./rateLimit.js", () => ({
+  assertRateLimit: vi.fn().mockResolvedValue(undefined),
+}));
+
 import { consultationPortalRouter } from "./routers/consultationPortal.js";
 
 function createCaller(isAgent = false) {

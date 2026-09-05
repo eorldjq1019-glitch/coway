@@ -79,9 +79,7 @@ export const consultationsRouter = router({
       }
 
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
-      if (!ENV.isTestEnv) {
-        await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      }
+      await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
 
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");

@@ -38,6 +38,10 @@ vi.mock("./db/autoAssign", () => ({
   getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
 }));
 
+vi.mock("./rateLimit.js", () => ({
+  assertRateLimit: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("./db/rateGuard", () => ({
   rateGuard: {
     checkPhoneRateGuard: vi.fn().mockResolvedValue({ allowed: true }),
