@@ -1,0 +1,39 @@
+name: Production Cron Scheduler
+
+on:
+  schedule:
+    # 매일 UTC 18:30 (KST 03:30) - 야간 일괄 작업 (retention, envelopes, filter, publications, sync)
+    - cron: '30 18 * * *'
+    # 매 10분마다 예약 발행 틱 실행
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: '실행할 크론 작업 선택'
+        required: true
+        default: 'nightly'
+        type: choice
+        options:
+          - nightly
+          - run-publications
+
+jobs:
+  cron:
+    name: Execute Scheduled Cron
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Nightly Batch Cron
+        if: github.event_name == 'schedule' && github.event.schedule == '30 18 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'nightly')
+        run: |
+          echo "Triggering /api/cron/nightly..."
+          curl --fail --max-time 60 -sS -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/nightly
+
+      - name: Trigger Publications Cron
+        if: github.event_name == 'schedule' && github.event.schedule == '*/10 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'run-publications')
+        run: |
+          echo "Triggering /api/cron/run-publications..."
+          curl --fail --max-time 60 -sS -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/run-publications

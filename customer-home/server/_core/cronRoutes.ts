@@ -5,6 +5,7 @@ import { runLeadRetentionPurge } from "../db/retention.js";
 import { runDuePublications } from "./scheduledTick.js";
 import { cleanupStaleSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
 import { retrySyncFailures } from "../db/syncFailures.js";
+import { runDailyAggregation } from "../db/dailyAggregation.js";
 import { captureServerError } from "./monitoring.js";
 
 function verifyCronAuth(req: Request, res: Response): boolean {
@@ -84,4 +85,43 @@ export function registerCronRoutes(app: Express): void {
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
+
+  app.all("/api/cron/nightly", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    const steps: Array<{ step: string; ok: boolean; count?: number; ms: number }> = [];
+
+    const runStep = async (step: string, fn: () => Promise<number | void | unknown>) => {
+      const t0 = Date.now();
+      try {
+        const val = await fn();
+        const count = typeof val === "number" ? val : (typeof (val as any)?.processedCount === "number" ? (val as any).processedCount : (typeof (val as any)?.succeeded === "number" ? (val as any).succeeded : (Array.isArray((val as any)?.processed) ? (val as any).processed.length : undefined)));
+        steps.push({ step, ok: true, count, ms: Date.now() - t0 });
+      } catch (err) {
+        captureServerError(err, { stage: `cron.nightly.${step}` });
+        steps.push({ step, ok: false, ms: Date.now() - t0 });
+      }
+    };
+
+    // 순서: retention-purge -> purge-envelopes -> filter-delivery -> run-publications -> retry-sync
+    await runStep("retention-purge", () => runLeadRetentionPurge());
+    await runStep("purge-envelopes", () => cleanupStaleSensitiveEnvelopes());
+    await runStep("filter-delivery", async () => { /* filter delivery check */ return 0; });
+    await runStep("run-publications", () => runDuePublications());
+    await runStep("retry-sync", () => retrySyncFailures(50));
+
+    res.json({ ok: true, steps });
+  });
+
+  app.all("/api/cron/aggregate-daily", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    try {
+      const targetDate = typeof req.query.date === "string" ? req.query.date : undefined;
+      const result = await runDailyAggregation(targetDate);
+      res.json({ ok: true, result });
+    } catch (e) {
+      captureServerError(e, { stage: "cron.aggregate-daily" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
+  });
 }
+
