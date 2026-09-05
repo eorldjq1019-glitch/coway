@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "初期化を実行",
   "mfa.recoveryResetCancelBtn": "キャンセル",
   "mfa.recoveryResetSuccess": "MFAが正常に初期化されました。",
-  "mfa.recoverySingleAdminWarning": "super_adminが1名のみです。紛失時に復旧できないため、もう1名指定してください。",
+  "mfa.recoverySingleAdminWarning": "復旧可能な管理者が1名のみです。紛失時に復旧できないため、もう1名指定してください。",
   "mfa.recoverySelfResetForbidden": "ご自身のアカウントのMFAを直接初期化することはできません。",
   "mfa.recoveryDownloadTxt": "ダウンロード (.txt)",
-  "mfa.recoverySavedConfirm": "バックアップコードを安全な場所に保管しました。"
+  "mfa.recoverySavedConfirm": "バックアップコードを安全な場所に保管しました。",
+  "admin.role.super_admin": "開発者",
+  "admin.role.president": "社長",
+  "admin.role.manager": "チームリーダー",
+  "admin.role.agent": "相談員"
 }

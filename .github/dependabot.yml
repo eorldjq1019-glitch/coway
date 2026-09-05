@@ -1,10 +1,12 @@
+# 보안 업데이트는 GitHub Settings -> Code security -> Dependabot security updates ON 필요(사장님)
+# 버전 업데이트 PR(dependencies)은 open-pull-requests-limit: 0으로 비활성화합니다.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/customer-home"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     allow:
       - dependency-type: "production"
     labels:
@@ -15,7 +17,7 @@ updates:
     directory: "/partners-recruiting"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     allow:
       - dependency-type: "production"
     labels:

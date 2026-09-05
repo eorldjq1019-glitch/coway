@@ -41,8 +41,8 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
     }
   }
 
-  if ((input.role === "president" || input.role === "developer") && callerRole !== "super_admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "사장/개발자 권한 지정은 최고관리자만 가능합니다." });
+  if ((input.role === "president" || input.role === "developer" || input.role === "super_admin") && callerRole !== "super_admin" && callerRole !== "developer") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "사장/개발자 권한 지정은 개발자만 가능합니다." });
   }
 
   await updateUserRole(input.openId, input.role as any);

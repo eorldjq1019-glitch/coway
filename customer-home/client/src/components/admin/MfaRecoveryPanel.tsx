@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { canResetMfa, type UserRole } from "@/../../server/_core/roles";
 
 export interface MfaRecoveryPanelProps {
   variant?: "banner" | "row";
@@ -49,24 +50,35 @@ export function MfaRecoveryPanel({
   const isBanner = variant === "banner" || (!variant && !targetUser);
 
   if (isBanner) {
-    const superAdminCount = (users || []).filter((u) => u.role === "super_admin").length;
-    if (users === undefined || superAdminCount !== 1) return null;
+    const recoveryAdminCount = (users || []).filter(
+      (u) => u.role === "super_admin" || u.role === "president" || u.role === "developer"
+    ).length;
+    if (users === undefined || recoveryAdminCount >= 2) return null;
     return (
       <div
         className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-300 flex items-center gap-2 mb-4 text-xs font-semibold"
         role="alert"
       >
         <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-        <span>{t("mfa.recoverySingleAdminWarning") || "super_admin이 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요."}</span>
+        <span>{t("mfa.recoverySingleAdminWarning") || "복구 가능한 관리자가 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요."}</span>
       </div>
     );
   }
 
-  if (!targetUser || currentUserRole !== "super_admin") {
+  if (!targetUser || !currentUserRole) {
     return null;
   }
 
-  const isSelf = currentUserId === targetUser.openId;
+  const canSee = canResetMfa(currentUserRole as UserRole, (targetUser.role || "agent") as UserRole);
+  if (!canSee) {
+    return null;
+  }
+
+  const isSelf = Boolean(currentUserId && currentUserId === targetUser.openId);
+  const canAct = canResetMfa(
+    { openId: currentUserId, role: currentUserRole as UserRole },
+    { openId: targetUser.openId, role: (targetUser.role || "agent") as UserRole }
+  );
 
   const handleReset = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,8 +95,8 @@ export function MfaRecoveryPanel({
         type="button"
         size="sm"
         variant="outline"
-        disabled={isSelf}
-        title={isSelf ? (t("mfa.recoverySelfResetForbidden") || "본인 계정의 MFA는 직접 초기화할 수 없습니다.") : undefined}
+        disabled={!canAct}
+        title={!canAct ? (t("mfa.recoverySelfResetForbidden") || "본인 계정의 MFA는 직접 초기화할 수 없습니다.") : undefined}
         onClick={() => setDialogOpen(true)}
         className="text-xs border-amber-500/30 text-amber-300 hover:bg-amber-500/10 hover:text-amber-200"
       >

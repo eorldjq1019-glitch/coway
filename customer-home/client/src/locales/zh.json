@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "执行重置",
   "mfa.recoveryResetCancelBtn": "取消",
   "mfa.recoveryResetSuccess": "MFA 已成功重置。",
-  "mfa.recoverySingleAdminWarning": "当前仅有 1 位超级管理员(super_admin)。一旦遗失将无法恢复，请增设一名。",
+  "mfa.recoverySingleAdminWarning": "当前仅有 1 位可恢复管理员。一旦遗失将无法恢复，请增设一名。",
   "mfa.recoverySelfResetForbidden": "无法直接重置您自己账户的 MFA。",
   "mfa.recoveryDownloadTxt": "下载 (.txt)",
-  "mfa.recoverySavedConfirm": "我已将备用验证码妥善保存在安全位置。"
+  "mfa.recoverySavedConfirm": "我已将备用验证码妥善保存在安全位置。",
+  "admin.role.super_admin": "开发者",
+  "admin.role.president": "社长",
+  "admin.role.manager": "组长",
+  "admin.role.agent": "客服顾问"
 }

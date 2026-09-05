@@ -9,6 +9,9 @@ import { getSessionCookieOptions } from "../_core/cookies.js";
 import { sdk } from "../_core/sdk.js";
 import { COOKIE_NAME } from "../../shared/const.js";
 
+import { canResetMfa } from "../_core/roles.js";
+import { getUserByOpenId } from "../db/admin.users.js";
+
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
 const ADMIN_ROLES = ["manager", "president", "developer", "super_admin"];
 
@@ -16,6 +19,10 @@ export type MfaAuditLogger = typeof logMfaAudit;
 let mfaAuditLogger: MfaAuditLogger = logMfaAudit;
 export function setMfaAuditLoggerForTests(fn: MfaAuditLogger) { mfaAuditLogger = fn; }
 export function resetMfaAuditLoggerForTests() { mfaAuditLogger = logMfaAudit; }
+
+let userLookupFn = getUserByOpenId;
+export function setUserLookupForTests(fn: typeof getUserByOpenId) { userLookupFn = fn; }
+export function resetUserLookupForTests() { userLookupFn = getUserByOpenId; }
 
 function getClientIp(req: any): string {
   const fwd = req?.headers?.["x-forwarded-for"];
@@ -42,18 +49,16 @@ export const securityMfaRouter = router({
           if (/^\d{6}$/.test(cleanToken)) {
             const delta = checkDelta(cleanToken, secret);
             if (delta?.valid) {
-              ok = true;
               if (existingMfa.lastTotpCounter !== undefined && delta.counter <= existingMfa.lastTotpCounter) {
                 throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다." });
               }
-              await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
+              ok = true; await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
             }
           }
           if (!ok) {
             const backupRes = verifyAndConsumeBackupCode(cleanToken, existingMfa.backupCodeHashes);
             if (backupRes.valid) {
-              ok = true;
-              await replaceUserBackupCodes(ctx.user.openId, backupRes.remainingHashedCodes);
+              ok = true; await replaceUserBackupCodes(ctx.user.openId, backupRes.remainingHashedCodes);
             }
           }
           if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다." });
@@ -147,13 +152,7 @@ export const securityMfaRouter = router({
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId });
 
-        return {
-          success: true,
-          sessionToken,
-          backupCodeUsed: usedBackup,
-          backupCodesRemaining: remainingCodesCount,
-          remainingBackupCodes: remainingCodesCount,
-        };
+        return { success: true, sessionToken, backupCodeUsed: usedBackup, backupCodesRemaining: remainingCodesCount, remainingBackupCodes: remainingCodesCount };
       }),
   }),
 
@@ -183,10 +182,16 @@ export const securityMfaRouter = router({
   disable: firebaseAuthedProcedure
     .input(z.object({ targetOpenId: z.string(), reason: z.string().min(5) }))
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user.role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자만 다른 관리자의 MFA를 재설정할 수 있습니다." });
       if (ctx.user.openId === input.targetOpenId) throw new TRPCError({ code: "BAD_REQUEST", message: "본인의 MFA는 직접 비활성화할 수 없습니다." });
+      const targetUser = await userLookupFn(input.targetOpenId);
+      if (!targetUser) throw new TRPCError({ code: "NOT_FOUND", message: "대상 사용자를 찾을 수 없습니다." });
+      if (!canResetMfa(ctx.user as any, targetUser as any)) throw new TRPCError({ code: "FORBIDDEN", message: "MFA를 재설정할 권한이 없습니다." });
       await disableUserMfa(input.targetOpenId);
-      await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reset", entityType: "user", entityId: input.targetOpenId, beforeJson: { reason: input.reason } });
+      await mfaAuditLogger({
+        actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
+        action: "mfa_reset", entityType: "user", entityId: input.targetOpenId,
+        beforeJson: { reason: input.reason, actorRole: ctx.user.role },
+      });
       return { success: true };
     }),
 });

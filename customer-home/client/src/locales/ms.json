@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "Laksanakan Penetapan Semula",
   "mfa.recoveryResetCancelBtn": "Batal",
   "mfa.recoveryResetSuccess": "MFA telah berjaya ditetapkan semula.",
-  "mfa.recoverySingleAdminWarning": "Hanya terdapat 1 super_admin. Jika hilang, akaun tidak dapat dipulihkan. Sila tetapkan seorang lagi.",
+  "mfa.recoverySingleAdminWarning": "Hanya terdapat 1 pentadbir pemulihan. Jika hilang, akaun tidak dapat dipulihkan. Sila tetapkan seorang lagi.",
   "mfa.recoverySelfResetForbidden": "Anda tidak boleh menetapkan semula MFA untuk akaun anda sendiri secara langsung.",
   "mfa.recoveryDownloadTxt": "Muat Turun (.txt)",
-  "mfa.recoverySavedConfirm": "Saya telah menyimpan kod sandaran di tempat yang selamat."
+  "mfa.recoverySavedConfirm": "Saya telah menyimpan kod sandaran di tempat yang selamat.",
+  "admin.role.super_admin": "Pembangun",
+  "admin.role.president": "Presiden",
+  "admin.role.manager": "Ketua Pasukan",
+  "admin.role.agent": "Perunding"
 }

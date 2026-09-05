@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "Thực hiện đặt lại",
   "mfa.recoveryResetCancelBtn": "Hủy",
   "mfa.recoveryResetSuccess": "MFA đã được đặt lại thành công.",
-  "mfa.recoverySingleAdminWarning": "Hiện chỉ có 1 super_admin. Nếu thất lạc sẽ không thể khôi phục, vui lòng chỉ định thêm 1 người.",
+  "mfa.recoverySingleAdminWarning": "Hiện chỉ có 1 quản trị viên có thể khôi phục. Nếu thất lạc sẽ không thể khôi phục, vui lòng chỉ định thêm 1 người.",
   "mfa.recoverySelfResetForbidden": "Bạn không thể tự đặt lại MFA cho tài khoản của chính mình.",
   "mfa.recoveryDownloadTxt": "Tải xuống (.txt)",
-  "mfa.recoverySavedConfirm": "Tôi đã lưu mã dự phòng ở nơi an toàn."
+  "mfa.recoverySavedConfirm": "Tôi đã lưu mã dự phòng ở nơi an toàn.",
+  "admin.role.super_admin": "Nhà phát triển",
+  "admin.role.president": "Giám đốc",
+  "admin.role.manager": "Trưởng nhóm",
+  "admin.role.agent": "Tư vấn viên"
 }

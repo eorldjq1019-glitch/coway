@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "Execute Reset",
   "mfa.recoveryResetCancelBtn": "Cancel",
   "mfa.recoveryResetSuccess": "MFA has been successfully reset.",
-  "mfa.recoverySingleAdminWarning": "There is only 1 super_admin. If lost, account cannot be recovered. Please designate one more.",
+  "mfa.recoverySingleAdminWarning": "There is only 1 recoverable administrator. If lost, account cannot be recovered. Please designate one more.",
   "mfa.recoverySelfResetForbidden": "You cannot reset MFA for your own account directly.",
   "mfa.recoveryDownloadTxt": "Download (.txt)",
-  "mfa.recoverySavedConfirm": "I have stored the backup codes in a safe place."
+  "mfa.recoverySavedConfirm": "I have stored the backup codes in a safe place.",
+  "admin.role.super_admin": "Developer",
+  "admin.role.president": "President",
+  "admin.role.manager": "Team Leader",
+  "admin.role.agent": "Consultant"
 }

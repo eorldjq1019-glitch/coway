@@ -4,12 +4,13 @@ import QRCode from "qrcode";
 import { appRouter } from "./routers.js";
 import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/userMfa.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
-import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests } from "./routers/securityMfa.js";
+import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests, setUserLookupForTests, resetUserLookupForTests } from "./routers/securityMfa.js";
 
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
     clearMemoryMfaStore();
     resetRateLimitForTests();
+    resetUserLookupForTests();
   });
 
   function makeManager(suffix: string) {
@@ -243,6 +244,11 @@ describe("Security MFA Router (M47b)", () => {
     });
 
     const superCaller = createCaller(superAdminUser);
+    setUserLookupForTests(async (openId: string) => {
+      if (openId === manager.openId) return manager as any;
+      if (openId === superAdminUser.openId) return superAdminUser as any;
+      return undefined;
+    });
 
     await expect(
       superCaller.securityMfa.disable({ targetOpenId: "super-001", reason: "자가 리셋 시도" })
@@ -256,6 +262,42 @@ describe("Security MFA Router (M47b)", () => {
 
     const checkRecord = await getUserMfa(manager.openId);
     expect(checkRecord).toBeNull();
+  });
+
+  it("(8-b) disable: president(사장)는 manager(팀장) 리셋 성공, developer(개발자) 리셋 시 FORBIDDEN 거부된다 (M53-A)", async () => {
+    const presidentUser = { id: "u_pres1", openId: "pres-001", email: "pres@coway.test", role: "president" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+    const devUser = { id: "u_dev1", openId: "dev-001", email: "dev@coway.test", role: "developer" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+    const manager = makeManager("t8b_mgr");
+
+    setUserLookupForTests(async (openId: string) => {
+      if (openId === presidentUser.openId) return presidentUser as any;
+      if (openId === devUser.openId) return devUser as any;
+      if (openId === manager.openId) return manager as any;
+      return undefined;
+    });
+
+    const mgrCaller = createCaller(manager);
+    const startRes = await mgrCaller.securityMfa.enroll.start();
+    await mgrCaller.securityMfa.enroll.confirm({ token: generateSync({ secret: startRes.secret }) });
+
+    const devCaller = createCaller(devUser);
+    const devStart = await devCaller.securityMfa.enroll.start();
+    await devCaller.securityMfa.enroll.confirm({ token: generateSync({ secret: devStart.secret }) });
+
+    const presCaller = createCaller(presidentUser);
+
+    // 1) president -> developer 리셋 시 FORBIDDEN
+    await expect(
+      presCaller.securityMfa.disable({ targetOpenId: devUser.openId, reason: "사장 권한 리셋 시도" })
+    ).rejects.toThrow(/MFA를 재설정할 권한이 없습니다/);
+
+    // 2) president -> manager 리셋 성공
+    const presResetRes = await presCaller.securityMfa.disable({
+      targetOpenId: manager.openId,
+      reason: "팀장 단말 분실 리셋",
+    });
+    expect(presResetRes.success).toBe(true);
+    expect(await getUserMfa(manager.openId)).toBeNull();
   });
 
   it("(9) regenerateBackupCodes: TOTP 불일치 시 거부, 성공 시 8개 신규 발급 및 이전 코드 무효화", async () => {

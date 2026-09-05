@@ -53,4 +53,21 @@ describe("vercel.json configuration integrity guard", () => {
     const deadMatches = fs.globSync("api/cron/aggregate-daily.ts", { cwd: customerHomeRoot });
     expect(deadMatches).toHaveLength(0);
   });
+
+  it("dependabot.yml은 보안 업데이트 전용으로 open-pull-requests-limit: 0이어야 한다", () => {
+    const repoRoot = path.resolve(customerHomeRoot, "..");
+    const dependabotPath = path.join(repoRoot, ".github/dependabot.yml");
+    expect(fs.existsSync(dependabotPath)).toBe(true);
+
+    const content = fs.readFileSync(dependabotPath, "utf-8");
+    expect(content).toContain("open-pull-requests-limit: 0");
+    expect(content).toContain("security updates");
+
+    const limitMatches = content.match(/open-pull-requests-limit:\s*(\d+)/g) || [];
+    expect(limitMatches.length).toBeGreaterThanOrEqual(2);
+    for (const match of limitMatches) {
+      const val = Number(match.split(":")[1]?.trim());
+      expect(val).toBe(0);
+    }
+  });
 });

@@ -65,7 +65,13 @@ export function AdminStaffApprovals() {
                       <td className="p-3 font-mono text-slate-300">{u.email || "-"}</td>
                       <td className="p-3">
                         <span className="inline-block rounded px-2 py-0.5 text-[11px] font-mono bg-slate-800 text-cyan-300">
-                          {u.role}
+                          {u.role === "super_admin" || u.role === "developer"
+                            ? (t("admin.role.super_admin") || "개발자")
+                            : u.role === "president"
+                            ? (t("admin.role.president") || "사장")
+                            : u.role === "manager"
+                            ? (t("admin.role.manager") || "팀장")
+                            : (t("admin.role.agent") || "상담원")}
                         </span>
                       </td>
                       <td className="p-3">

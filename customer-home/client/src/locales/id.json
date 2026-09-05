@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "Jalankan Reset",
   "mfa.recoveryResetCancelBtn": "Batal",
   "mfa.recoveryResetSuccess": "MFA berhasil direset.",
-  "mfa.recoverySingleAdminWarning": "Hanya ada 1 super_admin. Jika hilang, akun tidak dapat dipulihkan. Harap tunjuk 1 orang lagi.",
+  "mfa.recoverySingleAdminWarning": "Hanya ada 1 administrator pemulihan. Jika hilang, akun tidak dapat dipulihkan. Harap tunjuk 1 orang lagi.",
   "mfa.recoverySelfResetForbidden": "Anda tidak dapat mereset MFA untuk akun Anda sendiri secara langsung.",
   "mfa.recoveryDownloadTxt": "Unduh (.txt)",
-  "mfa.recoverySavedConfirm": "Saya telah menyimpan kode cadangan di tempat yang aman."
+  "mfa.recoverySavedConfirm": "Saya telah menyimpan kode cadangan di tempat yang aman.",
+  "admin.role.super_admin": "Pengembang",
+  "admin.role.president": "Presiden Direktur",
+  "admin.role.manager": "Ketua Tim",
+  "admin.role.agent": "Konsultan"
 }

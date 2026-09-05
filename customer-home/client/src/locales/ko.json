@@ -567,7 +567,7 @@
   "a11y.language.select": "언어 선택",
   "a11y.language.list": "언어 목록",
   "admin.auth.pending.title": "승인 대기 중",
-  "admin.auth.pending.desc": "가입이 접수되었습니다. 최고관리자 승인 후 이용할 수 있습니다.",
+  "admin.auth.pending.desc": "가입이 접수되었습니다. 개발자 승인 후 이용할 수 있습니다.",
   "admin.auth.pending.rejected_title": "가입 거절",
   "admin.auth.pending.rejected_desc": "가입이 거절되었습니다. 관리자에게 문의하세요.",
   "admin.auth.pending.logout": "로그아웃",
@@ -1203,8 +1203,12 @@
   "mfa.recoveryResetConfirmBtn": "초기화 실행",
   "mfa.recoveryResetCancelBtn": "취소",
   "mfa.recoveryResetSuccess": "MFA가 성공적으로 초기화되었습니다.",
-  "mfa.recoverySingleAdminWarning": "super_admin이 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요.",
+  "mfa.recoverySingleAdminWarning": "복구 가능한 관리자가 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요.",
   "mfa.recoverySelfResetForbidden": "본인 계정의 MFA는 직접 초기화할 수 없습니다.",
   "mfa.recoveryDownloadTxt": "다운로드 (.txt)",
-  "mfa.recoverySavedConfirm": "백업 코드를 안전한 곳에 저장했습니다."
+  "mfa.recoverySavedConfirm": "백업 코드를 안전한 곳에 저장했습니다.",
+  "admin.role.super_admin": "개발자",
+  "admin.role.president": "사장",
+  "admin.role.manager": "팀장",
+  "admin.role.agent": "상담원"
 }
