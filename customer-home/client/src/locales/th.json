@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "สามารถคำนวณได้หลังจากยืนยันใบเสนอราคาแล้ว",
   "inbox.reissueRequested": "คำขอออกใหม่",
   "inbox.copyNewLink": "คัดลอกลิงก์ใหม่",
-  "showroom.footerHandle": "ข้อมูลธุรกิจ ∨"
+  "showroom.footerHandle": "ข้อมูลธุรกิจ ∨",
+  "portal.penaltyNeedsQuote": "จำเป็นต้องมีข้อมูลใบเสนอราคาเพื่อคำนวณค่าปรับการยกเลิก"
 }

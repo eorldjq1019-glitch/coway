@@ -81,3 +81,4 @@ export async function getRecentCspViolationCount(hours = 24): Promise<number> {
     return 0;
   }
 }
+

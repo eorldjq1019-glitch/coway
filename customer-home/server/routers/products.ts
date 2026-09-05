@@ -11,7 +11,7 @@ import {
 } from "../db.js";
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
-import { autoMatchProductImages } from "../db/catalogMutations.js";
+import { autoMatchProductImages, invalidateCatalogCache } from "../db/catalogMutations.js";
 import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
@@ -128,6 +128,7 @@ export const productsRouter = router({
         }
       }
       await batch.commit();
+      await invalidateCatalogCache();
       const actorId = ctx.user?.openId ?? "firebase-admin";
       await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: `product.bulk_tag_${input.mode}`, entityType: "product", entityId: input.tagSlug, afterJson: { productIds: input.productIds, tagSlug: input.tagSlug, mode: input.mode } });
       return { success: true, count: input.productIds.length };

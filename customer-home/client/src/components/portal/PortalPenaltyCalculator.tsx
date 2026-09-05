@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { AlertCircle, HelpCircle } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
@@ -11,6 +12,21 @@ interface Props {
   quoteSnapshot?: any;
 }
 
+export function calculateRentalPenalty(
+  quote: { penaltyAt?: (months: number) => number } | null | undefined,
+  usedMonths: number,
+  termMonths: number,
+  waivedRegistrationFee: number
+): { rentalPenalty: number; registrationRecovery: number; totalEstimatedPenalty: number } | null {
+  if (!quote?.penaltyAt) return null;
+  const remainingMonths = Math.max(0, termMonths - usedMonths);
+  const rentalPenalty = quote.penaltyAt(usedMonths);
+  const registrationRecovery = Math.round(
+    waivedRegistrationFee * (remainingMonths / termMonths)
+  );
+  return { rentalPenalty, registrationRecovery, totalEstimatedPenalty: rentalPenalty + registrationRecovery };
+}
+
 export function PortalPenaltyCalculator({
   termMonths = 60,
   monthlyFee = 33900,
@@ -18,6 +34,7 @@ export function PortalPenaltyCalculator({
   waivedRegistrationFee = 100000,
   quoteSnapshot,
 }: Props) {
+  const { t } = useI18n();
   const [usedMonths, setUsedMonths] = useState<number>(12);
 
   // shared/rentalQuote.ts의 표준 산식 및 penaltyAt 사용
@@ -32,14 +49,17 @@ export function PortalPenaltyCalculator({
   });
 
   const remainingMonths = Math.max(0, termMonths - usedMonths);
-  const rentalPenalty = quote?.penaltyAt ? quote.penaltyAt(usedMonths) : Math.floor(remainingMonths * monthlyFee * 0.1);
+  const penalty = calculateRentalPenalty(quote, usedMonths, termMonths, waivedRegistrationFee);
 
-  // 면제 등록비 잔여 회수금 (잔여 기간 비례)
-  const registrationRecovery = Math.round(
-    waivedRegistrationFee * (remainingMonths / termMonths)
-  );
+  if (!penalty) {
+    return (
+      <div className="border rounded-xl p-4 bg-card text-xs text-muted-foreground text-center">
+        {t("portal.penaltyNeedsQuote", { defaultValue: "위약금 계산을 위해 견적 데이터가 필요합니다." })}
+      </div>
+    );
+  }
 
-  const totalEstimatedPenalty = rentalPenalty + registrationRecovery;
+  const { rentalPenalty, registrationRecovery, totalEstimatedPenalty } = penalty;
 
   return (
     <div className="border rounded-xl p-4 bg-card space-y-4 text-xs">

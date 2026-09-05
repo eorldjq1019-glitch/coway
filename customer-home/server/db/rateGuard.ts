@@ -17,9 +17,6 @@ export interface RateGuardCheckResult {
 
 /**
  * 전화번호 기반 10분 내 중복 신규 신청 차단 Firestore 2차 방어
- * @param phone 입력 전화번호
- * @param now 현재 시각 (테스트용)
- * @param customDb Firestore 모의 객체 (테스트용)
  */
 export async function checkPhoneRateGuard(
   phone: string,
@@ -27,11 +24,7 @@ export async function checkPhoneRateGuard(
   customDb?: any
 ): Promise<RateGuardCheckResult> {
   if (!phone) return { allowed: true };
-
-  // 테스트 환경에서 별도 mockDb가 주어지지 않은 경우 네트워크 호출 차단
-  if (isTest() && !customDb) {
-    return { allowed: true };
-  }
+  if (isTest() && !customDb && firestore.constructor?.name === "Firestore") return { allowed: true };
 
   try {
     const db = customDb ?? firestore;
@@ -40,8 +33,7 @@ export async function checkPhoneRateGuard(
     const phoneHash = hashPhoneNumber(phone);
     const docRef = db.collection("rate_guard").doc(phoneHash);
 
-    // 1초 타임아웃 레이스 (테스트 환경 또는 네트워크 단절 시 통과)
-    const getPromise = docRef.get();
+    const getPromise = docRef.get().catch(() => null);
     const timeoutPromise = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error("RATE_GUARD_TIMEOUT")), 1000)
     );
@@ -64,7 +56,6 @@ export async function checkPhoneRateGuard(
       }
     }
 
-    // 갱신 또는 신규 등록 (백그라운드 처리 또는 에러 무시)
     docRef.set({
       phoneHash,
       createdAt: new Date(now),
@@ -80,8 +71,59 @@ export async function checkPhoneRateGuard(
   }
 }
 
+/**
+ * 파트너 계좌/서류 등 일반 키 기반 Firestore 레이트가드 (서버리스 유지)
+ */
+export async function checkRateGuardLimit(
+  key: string,
+  maxAttempts: number = 5,
+  windowMs: number = 3600_000,
+  now: number = Date.now(),
+  customDb?: any
+): Promise<RateGuardCheckResult> {
+  if (!key) return { allowed: true };
+
+  try {
+    const db = customDb ?? firestore;
+    if (!db) return { allowed: true };
+
+    const keyHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
+    const docRef = db.collection("rate_guard").doc(`limit_${keyHash}`);
+
+    const getPromise = docRef.get();
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("RATE_GUARD_TIMEOUT")), 1000)
+    );
+    const snap = (await Promise.race([getPromise, timeoutPromise])) as any;
+
+    let timestamps: number[] = [];
+    if (snap && snap.exists) {
+      const data = snap.data();
+      const raw = Array.isArray(data?.timestamps) ? data.timestamps : [];
+      timestamps = raw.filter((t: number) => now - t < windowMs);
+      if (timestamps.length >= maxAttempts) {
+        return { allowed: false, remainingMs: windowMs - (now - timestamps[0]) };
+      }
+    }
+
+    timestamps.push(now);
+    await docRef.set({
+      key,
+      timestamps,
+      updatedAt: new Date(now),
+      expiresAt: new Date(now + windowMs),
+    });
+
+    return { allowed: true };
+  } catch (e) {
+    captureServerError(e, { stage: "rateGuard.checkKey" });
+    return { allowed: true };
+  }
+}
+
 export const rateGuard = {
   checkPhoneRateGuard,
+  checkRateGuardLimit,
   hashPhoneNumber,
 };
 

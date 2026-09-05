@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import { ENV, isTest } from "../_core/env.js";
+import { ENV } from "../_core/env.js";
 
 function resolvePartnerPortalSecret(): string {
   const secret = ENV.partnerPortalSecret;
@@ -10,9 +10,6 @@ function resolvePartnerPortalSecret(): string {
   }
   if (ENV.isProduction) {
     throw new Error("[SECURITY] PARTNER_PORTAL_SECRET (32자 이상) 환경변수가 프로덕션에 설정되어야 합니다.");
-  }
-  if (!isTest()) {
-    console.warn("[SECURITY WARN] PARTNER_PORTAL_SECRET 미설정: 개발 전용 임시 키를 사용합니다.");
   }
   return "dev-only-partner-portal-secret-key-32b";
 }

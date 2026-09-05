@@ -13,6 +13,10 @@ import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { isTest } from "../_core/env.js";
 
+function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
+  return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
+}
+
 /**
  * 🔒 고객 전용 포털 라우터 (조회, 일정 변경, 재발급 전달)
  * 200-Line Single Responsibility Principle Compliant.
@@ -106,10 +110,10 @@ export const consultationPortalRouter = router({
 
       try {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-        const snap = await firestore
-          .collection("consultationRequests")
-          .where("phone", "==", normPhone)
-          .get();
+        const snap = await safeLimit(
+          firestore.collection("consultationRequests").where("phone", "==", normPhone),
+          20
+        ).get();
         if (!snap.empty) {
           const docs = snap.docs
             .map((d) => ({ id: d.id, ...(d.data() as any) }))

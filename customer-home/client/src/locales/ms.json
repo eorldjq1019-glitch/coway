@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "Boleh dikira selepas sebut harga disahkan",
   "inbox.reissueRequested": "Permintaan Pengeluaran Semula",
   "inbox.copyNewLink": "Salin Pautan Baharu",
-  "showroom.footerHandle": "Maklumat Perniagaan ∨"
+  "showroom.footerHandle": "Maklumat Perniagaan ∨",
+  "portal.penaltyNeedsQuote": "Data sebut harga diperlukan untuk mengira penalti pembatalan."
 }

@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "견적 확정 후 계산할 수 있어요",
   "inbox.reissueRequested": "재발급 요청",
   "inbox.copyNewLink": "새 링크 복사",
-  "showroom.footerHandle": "사업자 정보 ∨"
+  "showroom.footerHandle": "사업자 정보 ∨",
+  "portal.penaltyNeedsQuote": "위약금 계산을 위해 견적 데이터가 필요합니다."
 }

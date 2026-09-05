@@ -1,15 +1,14 @@
 import { FieldValue, QuerySnapshot, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import type { DbCatalogProduct, InsertProduct } from "./catalogTypes.js";
+import type { DbCatalogProduct, InsertProduct, CatalogProductWithVersion } from "./catalogTypes.js";
 import { CatalogUnavailableError } from "./catalogErrors.js";
 
 export * from "./catalogTypes.js";
 export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
-
-export type CatalogProductWithVersion = DbCatalogProduct & { version: number };
-
+export { invalidateCatalogCache, CATALOG_CACHE_KEY } from "./catalogCache.js";
+import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache } from "./catalogCache.js";
 function buildCatalogMaps(planSnap: QuerySnapshot, posSnap: QuerySnapshot) {
   const plansByProduct = new Map<string, Record<string, number>>();
   planSnap.docs.forEach((doc) => {
@@ -66,6 +65,11 @@ function mapDocToCatalogProduct(
 
 async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProductWithVersion[]> {
   try {
+    const cached = await getCachedCatalogProducts();
+    if (cached) {
+      const result = filterVisible ? cached.filter((p) => p.visible) : cached;
+      return result.sort((a, b) => a.sortOrder - b.sortOrder);
+    }
     const [productSnap, planSnap, posSnap] = await Promise.all([
       firestore.collection("products").get(),
       firestore.collection("productRentalPlans").get(),
@@ -75,6 +79,7 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
     const list = productSnap.docs.map((doc) =>
       mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
     );
+    await setCachedCatalogProducts(list);
     const result = filterVisible ? list.filter((p) => p.visible) : list;
     return result.sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (err) {
@@ -83,13 +88,8 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
   }
 }
 
-export async function getPublishedProducts(): Promise<CatalogProductWithVersion[]> {
-  return fetchCatalogProducts(true);
-}
-
-export async function listAllAdminProducts(): Promise<CatalogProductWithVersion[]> {
-  return fetchCatalogProducts(false);
-}
+export async function getPublishedProducts(): Promise<CatalogProductWithVersion[]> { return fetchCatalogProducts(true); }
+export async function listAllAdminProducts(): Promise<CatalogProductWithVersion[]> { return fetchCatalogProducts(false); }
 
 export async function reorderProducts(items: Array<{ id: string; sortOrder: number }>): Promise<void> {
   await firestore.runTransaction(async (transaction) => {
@@ -102,16 +102,13 @@ export async function reorderProducts(items: Array<{ id: string; sortOrder: numb
       }
     }
   });
+  await invalidateCatalogCache();
 }
 
 export async function upsertProductCatalogItem(
   productData: InsertProduct & { expectedVersion?: number },
   rentalPlans?: Record<string, number>,
-  positions?: {
-    desktop?: { left: number; top: number };
-    tablet?: { left: number; top: number };
-    mobile?: { left: number; top: number };
-  }
+  positions?: { desktop?: { left: number; top: number }; tablet?: { left: number; top: number }; mobile?: { left: number; top: number } }
 ): Promise<{ version: number }> {
   const productId = productData.id;
   const now = new Date();
@@ -166,7 +163,7 @@ export async function upsertProductCatalogItem(
     });
     await batch.commit();
   }
-
+  await invalidateCatalogCache();
   return { version: newVersion };
 }
 
@@ -180,4 +177,5 @@ export async function deleteProductCatalogItem(productId: string): Promise<void>
   plansSnap.docs.forEach((d) => batch.delete(d.ref));
   posSnap.docs.forEach((d) => batch.delete(d.ref));
   await batch.commit();
+  await invalidateCatalogCache();
 }

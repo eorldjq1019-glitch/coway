@@ -16,20 +16,8 @@ import {
 import { createAuditLog } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { storagePut } from "../storage.js";
-import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
-
-const bankLimits = new Map<string, number[]>();
-function checkBankLimit(k: string): boolean {
-  const now = Date.now(), ts = (bankLimits.get(k) || []).filter(t => now - t < 3600_000);
-  if (ts.length >= 5) return false;
-  ts.push(now); bankLimits.set(k, ts); return true;
-}
-const docLimits = new Map<string, number[]>();
-function checkDocLimit(k: string): boolean {
-  const now = Date.now(), ts = (docLimits.get(k) || []).filter(t => now - t < 86400_000);
-  if (ts.length >= 5) return false;
-  ts.push(now); docLimits.set(k, ts); return true;
-}
+import { validateUploadFile } from "../../shared/fileSignature.js";
+import { checkRateGuardLimit } from "../db/rateGuard.js";
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => ({
@@ -107,7 +95,8 @@ export const partnerPortalRouter = router({
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
-      if (!checkDocLimit(payload.partnerId)) {
+      const rateRes = await checkRateGuardLimit(`partner_doc:${payload.partnerId}`, 5, 86400_000);
+      if (!rateRes.allowed) {
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "일일 서류 업로드 한도(5건)를 초과했습니다." });
       }
       let validated;
@@ -170,7 +159,8 @@ export const partnerPortalRouter = router({
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
       const clientIp = ctx.req?.ip || (ctx.req?.headers && (ctx.req.headers["x-forwarded-for"] as string)) || "unknown";
-      if (!checkBankLimit(`bank:${payload.partnerId}:${clientIp}`)) {
+      const rateRes = await checkRateGuardLimit(`partner_bank:${payload.partnerId}`, 5, 3600_000);
+      if (!rateRes.allowed) {
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "계좌 등록 시도 한도(시간당 5회)를 초과했습니다." });
       }
       const result = await savePartnerBankAccount(

@@ -41,12 +41,15 @@ export async function checkOutdatedLeads(branchId?: string): Promise<OutdatedChe
   }
 
   // 3. 미완료 리드 조회
+  function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 300): T {
+    return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
+  }
   let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
   if (branchId) {
     query = query.where("branchId", "==", branchId);
   }
 
-  const snap = await query.get();
+  const snap = await safeLimit(query, 300).get();
   const updatedIds: string[] = [];
 
   for (const doc of snap.docs) {

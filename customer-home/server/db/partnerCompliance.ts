@@ -22,6 +22,10 @@ export interface ComplianceFlag {
   createdAt: Date;
 }
 
+function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 100): T {
+  return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
+}
+
 export function hashIp(ip: string): string {
   return crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16);
 }
@@ -38,9 +42,9 @@ export async function recordPrivacyConsent(params: {
   const ref = await firestore.collection("privacy_consents").add({
     userId: params.userId ?? null,
     version: params.version,
-    consentedAt: Timestamp.fromDate(now),
     ipHash,
     userAgent: params.userAgent ?? null,
+    agreedAt: Timestamp.fromDate(now),
   });
 
   return ref.id;
@@ -48,7 +52,7 @@ export async function recordPrivacyConsent(params: {
 
 export async function checkReferralAbuse(params: {
   code: string;
-  ip: string;
+  ip?: string;
   threshold?: number;
 }): Promise<{ isAbuse: boolean; count: number; flagId?: string }> {
   const threshold = params.threshold ?? 5;
@@ -56,12 +60,12 @@ export async function checkReferralAbuse(params: {
   const past24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   try {
-    const snap = await firestore
+    const q = firestore
       .collection(CONSULTATIONS)
       .where("referralCode", "==", params.code)
       .where("ipHash", "==", ipHash)
-      .where("createdAt", ">=", Timestamp.fromDate(past24h))
-      .get();
+      .where("createdAt", ">=", Timestamp.fromDate(past24h));
+    const snap = await safeLimit(q, 100).get();
 
     const count = snap.size;
 

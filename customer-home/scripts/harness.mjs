@@ -7,6 +7,7 @@ import { runLifecycleSimulation } from "./harness/03-lifecycle-simulation.mjs";
 import { checkPublicProcedures } from "./harness/scan-public-procedures.mjs";
 import { checkSecretScan } from "./harness/secret-scan.mjs";
 import { checkIndexesGate } from "./harness/check-indexes.mjs";
+import { checkUnboundedQueriesGate } from "./harness/check-unbounded-queries.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,7 +69,8 @@ async function main() {
   const secretScanGate = await checkSecretScan(baseDir);
   const auditGate = checkAuditGate(baseDir);
   const indexesGate = checkIndexesGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate);
+  const unboundedGate = checkUnboundedQueriesGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

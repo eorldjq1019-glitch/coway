@@ -64,14 +64,13 @@ describe("M4: autoAssignLead Unit Tests", () => {
       { openId: "agent_B", name: "이상담", role: "agent", status: "active" },
     ]);
 
-    // Attendance checks: both on_duty
+    // Attendance checks: single batch query returning both on_duty
     mockGet.mockResolvedValueOnce({
       empty: false,
-      docs: [{ data: () => ({ status: "on_duty" }) }],
-    });
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [{ data: () => ({ status: "on_duty" }) }],
+      docs: [
+        { data: () => ({ openId: "agent_A", status: "on_duty" }) },
+        { data: () => ({ openId: "agent_B", status: "on_duty" }) },
+      ],
     });
 
     // Today assignment counts: agent_A has 3, agent_B has 1

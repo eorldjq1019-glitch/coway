@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "Can be calculated after quote is confirmed",
   "inbox.reissueRequested": "Reissue Requested",
   "inbox.copyNewLink": "Copy New Link",
-  "showroom.footerHandle": "Business Info ∨"
+  "showroom.footerHandle": "Business Info ∨",
+  "portal.penaltyNeedsQuote": "Quote data is required to calculate cancellation penalty."
 }

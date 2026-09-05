@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "見積もり確定後に計算できます",
   "inbox.reissueRequested": "再発行リクエスト",
   "inbox.copyNewLink": "新しいリンクをコピー",
-  "showroom.footerHandle": "事業者情報 ∨"
+  "showroom.footerHandle": "事業者情報 ∨",
+  "portal.penaltyNeedsQuote": "違約金計算のための見積もりデータが必要です。"
 }

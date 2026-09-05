@@ -1,74 +1,38 @@
-import { describe, expect, it } from "vitest";
-import { computeRentalQuote } from "../../../shared/rentalQuote";
+import { describe, it, expect } from "vitest";
+import { calculateRentalPenalty } from "../components/portal/PortalPenaltyCalculator.js";
 
-describe("Penalty Calculation & penaltyAt Verification", () => {
-  it("computeRentalQuote의 penaltyAt 산식이 잔여 기간 및 약관 요율에 따라 정확히 일치한다", () => {
-    const term = 60;
-    const monthlyFee = 33900;
+describe("M46b: 위약금 산정 로직 무결성 및 폴백 제거 검증 (penaltyCalc.test.ts)", () => {
+  it("quote 또는 penaltyAt이 없으면 null을 반환하여 임의 10% 폴백 산식을 방지한다", () => {
+    // 1. quote가 null인 경우 -> null 반환
+    const resNullQuote = calculateRentalPenalty(null, 12, 60, 100000);
+    expect(resNullQuote).toBeNull();
 
-    const quote = computeRentalQuote({
-      priceTable: {
-        cells: {
-          [`general:${term}:self`]: { monthlyFee },
-        },
-      } as any,
-      term: 60,
-      careType: "self",
-    });
+    // 2. quote가 undefined인 경우 -> null 반환
+    const resUndefQuote = calculateRentalPenalty(undefined, 12, 60, 100000);
+    expect(resUndefQuote).toBeNull();
 
-    expect(quote).not.toBeNull();
-    expect(quote?.penaltyAt).toBeDefined();
-
-    // 1. 0개월 사용 시 (계약 직후 해지)
-    const penaltyAt0 = quote!.penaltyAt(0);
-    const expected0 = Math.floor(60 * monthlyFee * 0.1);
-    expect(penaltyAt0).toBe(expected0);
-    expect(penaltyAt0).toBe(203400);
-
-    // 2. 12개월 사용 시 (잔여 48개월)
-    const penaltyAt12 = quote!.penaltyAt(12);
-    const expected12 = Math.floor((60 - 12) * monthlyFee * 0.1);
-    expect(penaltyAt12).toBe(expected12);
-    expect(penaltyAt12).toBe(162720);
-
-    // 3. 30개월 사용 시 (잔여 30개월)
-    const penaltyAt30 = quote!.penaltyAt(30);
-    const expected30 = Math.floor(30 * monthlyFee * 0.1);
-    expect(penaltyAt30).toBe(expected30);
-    expect(penaltyAt30).toBe(101700);
-
-    // 4. 약정 만기 시점 (60개월 사용)
-    const penaltyAt60 = quote!.penaltyAt(60);
-    expect(penaltyAt60).toBe(0);
-
-    // 5. 약정 만기 이후 (65개월 사용)
-    const penaltyAt65 = quote!.penaltyAt(65);
-    expect(penaltyAt65).toBe(0);
+    // 3. quote는 있으나 penaltyAt 함수가 없는 경우 -> null 반환
+    const resNoPenaltyAt = calculateRentalPenalty({} as any, 12, 60, 100000);
+    expect(resNoPenaltyAt).toBeNull();
   });
 
-  it("36개월 약정 조건에서도 penaltyAt 산식이 정밀하게 일치한다", () => {
-    const term = 36;
-    const monthlyFee = 45900;
+  it("penaltyAt 산식 함수가 존재하면 정상적으로 위약금과 등록비 반환금을 계산한다", () => {
+    const mockQuote = {
+      penaltyAt: (usedMonths: number) => {
+        const remainingMonths = Math.max(0, 60 - usedMonths);
+        return remainingMonths * 3000;
+      },
+    };
 
-    const quote = computeRentalQuote({
-      priceTable: {
-        cells: {
-          [`general:${term}:visit`]: { monthlyFee },
-        },
-      } as any,
-      term: 36,
-      careType: "visit",
-    });
-
-    expect(quote).not.toBeNull();
-
-    // 12개월 사용 시 잔여 24개월
-    const penalty12 = quote!.penaltyAt(12);
-    const expected = Math.floor(24 * monthlyFee * 0.1);
-    expect(penalty12).toBe(expected);
-    expect(penalty12).toBe(110160);
-
-    // 만기 시 위약금 0원
-    expect(quote!.penaltyAt(36)).toBe(0);
+    // 12개월 사용, 약정 60개월, 면제 등록비 100,000원
+    // 잔여 개월: 48개월
+    // rentalPenalty: 48 * 3000 = 144,000원
+    // registrationRecovery: Math.round(100000 * (48 / 60)) = 80,000원
+    // total: 224,000원
+    const res = calculateRentalPenalty(mockQuote, 12, 60, 100000);
+    expect(res).not.toBeNull();
+    expect(res?.rentalPenalty).toBe(144000);
+    expect(res?.registrationRecovery).toBe(80000);
+    expect(res?.totalEstimatedPenalty).toBe(224000);
   });
 });

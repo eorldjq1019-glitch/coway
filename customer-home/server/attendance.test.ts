@@ -26,6 +26,15 @@ vi.mock("./_core/firestore.js", () => {
               }),
             })),
             where: vi.fn((field: string, op: string, val: any) => ({
+              get: vi.fn(async () => {
+                const matched: any[] = [];
+                for (const [id, data] of mockAttendanceStore.entries()) {
+                  if (data[field] === val) {
+                    matched.push({ id, data: () => data });
+                  }
+                }
+                return { empty: matched.length === 0, docs: matched };
+              }),
               where: vi.fn(() => ({
                 limit: vi.fn(() => ({
                   get: vi.fn(async () => {

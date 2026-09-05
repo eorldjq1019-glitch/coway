@@ -23,7 +23,7 @@ export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
   if (!hasFirebaseCredentials()) return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
   try {
     const snap = await firestore.collection("systemConfigs").doc("autoAssign").get();
-    if (snap.exists) {
+    if (snap?.exists) {
       const data = snap.data();
       return { enabled: data?.enabled ?? true, mode: data?.mode ?? "roundRobin", onlyOnDuty: data?.onlyOnDuty ?? true };
     }
@@ -88,40 +88,22 @@ export async function autoAssignLead(params: {
 
   if (config.onlyOnDuty) {
     const todayStr = ymdKst(new Date());
-    if (isTest()) {
-      const onDutyAgents: typeof candidateAgents = [];
-      for (const agent of candidateAgents) {
-        try {
-          const attSnap = await firestore.collection("agentAttendances").where("openId", "==", agent.openId).where("date", "==", todayStr).limit(1).get();
-          if (attSnap && !attSnap.empty && attSnap.docs?.[0]) {
-            const st = attSnap.docs[0].data?.()?.workStatus ?? attSnap.docs[0].data?.()?.status;
-            if (st === "on_duty" || st === "remote") onDutyAgents.push(agent);
-          } else {
-            const attDoc = await firestore.collection("agentAttendances").doc(`${agent.openId}_${todayStr}`).get();
-            const st = attDoc?.data?.()?.workStatus ?? attDoc?.data?.()?.status;
-            if (attDoc?.exists && (st === "on_duty" || st === "remote")) onDutyAgents.push(agent);
-          }
-        } catch (e) {
-          captureServerError(e, { stage: "autoAssign.dutyLookup" });
+    try {
+      const attSnap = await firestore.collection("agentAttendances").where("date", "==", todayStr).get();
+      const dutyMap = new Set<string>();
+      for (const doc of attSnap?.docs || []) {
+        const st = doc.data?.()?.workStatus ?? doc.data?.()?.status;
+        if (st === "on_duty" || st === "remote") {
+          if (doc.data?.()?.openId) dutyMap.add(doc.data().openId);
+          const prefix = doc.id?.replace(`_${todayStr}`, "");
+          if (prefix) dutyMap.add(prefix);
         }
       }
-      candidateAgents = onDutyAgents;
-    } else {
-      try {
-        const attSnap = await firestore.collection("agentAttendances").where("date", "==", todayStr).get();
-        const dutyMap = new Set<string>();
-        for (const doc of attSnap.docs || []) {
-          const st = doc.data?.()?.workStatus ?? doc.data?.()?.status;
-          if (st === "on_duty" || st === "remote") {
-            if (doc.data?.()?.openId) dutyMap.add(doc.data().openId);
-            const prefix = doc.id?.replace(`_${todayStr}`, "");
-            if (prefix) dutyMap.add(prefix);
-          }
-        }
-        candidateAgents = candidateAgents.filter((a) => dutyMap.has(a.openId));
-      } catch (e) {
-        captureServerError(e, { stage: "autoAssign.dutyLookup" });
-      }
+      candidateAgents = candidateAgents.filter(
+        (a) => dutyMap.has(a.openId) || dutyMap.has(a.id)
+      );
+    } catch (e) {
+      captureServerError(e, { stage: "autoAssign.dutyLookup" });
     }
   }
 

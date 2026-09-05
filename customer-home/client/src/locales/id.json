@@ -1178,5 +1178,6 @@
   "portal.quotePendingPenalty": "Dapat dihitung setelah penawaran dikonfirmasi",
   "inbox.reissueRequested": "Permintaan Penerbitan Ulang",
   "inbox.copyNewLink": "Salin Tautan Baru",
-  "showroom.footerHandle": "Informasi Bisnis ∨"
+  "showroom.footerHandle": "Informasi Bisnis ∨",
+  "portal.penaltyNeedsQuote": "Data penawaran diperlukan untuk menghitung penalti pembatalan."
 }

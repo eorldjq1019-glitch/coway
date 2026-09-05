@@ -2,6 +2,9 @@ import { createRequire } from "node:module";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import type { InsertProduct } from "./catalogTypes.js";
+import { invalidateCatalogCache } from "./catalogCache.js";
+
+export { invalidateCatalogCache };
 
 export async function upsertProductCatalogItem(
   productData: InsertProduct,
@@ -55,6 +58,7 @@ export async function upsertProductCatalogItem(
     });
     await batch.commit();
   }
+  await invalidateCatalogCache();
 }
 
 export async function deleteProductCatalogItem(productId: string): Promise<void> {
@@ -67,6 +71,7 @@ export async function deleteProductCatalogItem(productId: string): Promise<void>
   plansSnap.docs.forEach((d) => batch.delete(d.ref));
   posSnap.docs.forEach((d) => batch.delete(d.ref));
   await batch.commit();
+  await invalidateCatalogCache();
 }
 
 export interface AutoMatchResult {
@@ -164,6 +169,7 @@ export async function autoMatchProductImages(options?: { apply?: boolean; produc
       batch.update(firestore.collection("products").doc(prodId), updatePayload);
     }
     await batch.commit();
+    await invalidateCatalogCache();
   }
   return result;
 }

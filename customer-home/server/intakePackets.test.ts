@@ -10,6 +10,12 @@ import "../shared/intakeRules.test.js";
 describe("M26: 접수 패킷 라이프사이클 및 본사 접수 전이 테스트 (intakePackets.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(firestore, "runTransaction").mockImplementation(async (fn: any) =>
+      fn({
+        get: async (ref: any) => ref.get(),
+        set: (ref: any, data: any) => ref.set(data),
+      })
+    );
   });
 
   it("1. 패킷 조립 및 미완결 판정: 필수 항목 누락 시 isReady=false 및 missingKeys 산출", async () => {

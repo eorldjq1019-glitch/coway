@@ -172,11 +172,16 @@ export function createApp(opts?: {
   });
 
   // tRPC API
+  const PUBLIC_CACHEABLE = new Set(["products.published", "systemConfigs.public", "legal.get", "featureFlags.publicFlags", "pricingRules.get"]);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      responseMeta({ paths, type, errors }) {
+        const canCache = errors.length === 0 && type === "query" && paths && paths.every((p) => PUBLIC_CACHEABLE.has(p));
+        return { headers: { "cache-control": canCache ? "public, s-maxage=60, stale-while-revalidate=300" : "no-store" } };
+      },
       onError({ error, path }) {
         captureServerError(error, { path });
       },

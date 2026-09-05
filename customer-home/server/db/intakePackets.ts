@@ -1,5 +1,4 @@
 import { firestore } from "../_core/firestore.js";
-import { isTest } from "../_core/env.js";
 import { Timestamp } from "@google-cloud/firestore";
 import {
   DEFAULT_INTAKE_SCHEMA,
@@ -75,15 +74,7 @@ export async function buildOrUpdateIntakePacket(
   const now = new Date();
   let packetData!: any;
 
-  const runTx = async (fn: (tx: any) => Promise<void>) => {
-    if (isTest() || typeof firestore.runTransaction !== "function") {
-      await fn({ get: async (ref: any) => ref.get(), set: (ref: any, data: any) => ref.set(data) });
-    } else {
-      await firestore.runTransaction(fn);
-    }
-  };
-
-  await runTx(async (tx) => {
+  await firestore.runTransaction(async (tx) => {
     const [leadDoc, packetDoc] = await Promise.all([tx.get(leadRef), tx.get(packetRef)]);
     const leadData = (leadDoc.exists ? leadDoc.data() : {}) as any;
     const existingValues = packetDoc.exists ? (packetDoc.data()?.values || {}) : {};

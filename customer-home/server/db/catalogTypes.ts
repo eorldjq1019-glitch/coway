@@ -141,3 +141,5 @@ export type DbCatalogProduct = {
   i18n?: ProductI18nMap;
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
 };
+
+export type CatalogProductWithVersion = DbCatalogProduct & { version: number };

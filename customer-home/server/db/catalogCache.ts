@@ -1,0 +1,90 @@
+import { Redis } from "@upstash/redis";
+import { ENV } from "../_core/env.js";
+import type { CatalogProductWithVersion } from "./catalogTypes.js";
+
+/**
+ * 📦 Catalog Server-Side Dual-Layer Cache
+ * Layer 1: In-memory process cache (TTL 60s)
+ * Layer 2: Upstash Redis distributed cache (TTL 300s, key: "catalog:v1")
+ * 200-Line Single Responsibility Principle Compliant.
+ */
+
+export const CATALOG_CACHE_KEY = "catalog:v1";
+const MEMORY_CACHE_TTL_MS = 60_000;
+const REDIS_CACHE_TTL_SEC = 300;
+
+let memoryCache: { data: CatalogProductWithVersion[]; timestamp: number } | null = null;
+let redisClient: Redis | null = null;
+
+function getRedis(): Redis | null {
+  const url = ENV.upstashRedisRestUrl;
+  const token = ENV.upstashRedisRestToken;
+  if (!url || !token) return null;
+  if (!redisClient) {
+    redisClient = new Redis({ url, token });
+  }
+  return redisClient;
+}
+
+export function getMemoryCatalogCache(): CatalogProductWithVersion[] | null {
+  if (memoryCache && Date.now() - memoryCache.timestamp < MEMORY_CACHE_TTL_MS) {
+    return memoryCache.data;
+  }
+  return null;
+}
+
+export function setMemoryCatalogCache(data: CatalogProductWithVersion[]): void {
+  memoryCache = { data, timestamp: Date.now() };
+}
+
+export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[] | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  try {
+    const raw = await redis.get<CatalogProductWithVersion[] | string>(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    if (typeof raw === "string") return JSON.parse(raw) as CatalogProductWithVersion[];
+    return raw as CatalogProductWithVersion[];
+  } catch {
+    return null;
+  }
+}
+
+export async function setRedisCatalogCache(data: CatalogProductWithVersion[]): Promise<void> {
+  const redis = getRedis();
+  if (!redis) return;
+  try {
+    await redis.set(CATALOG_CACHE_KEY, JSON.stringify(data), { ex: REDIS_CACHE_TTL_SEC });
+  } catch {
+    // Non-blocking on Redis error
+  }
+}
+
+export async function getCachedCatalogProducts(): Promise<CatalogProductWithVersion[] | null> {
+  const mem = getMemoryCatalogCache();
+  if (mem) return mem;
+
+  const redisData = await getRedisCatalogCache();
+  if (redisData && Array.isArray(redisData) && redisData.length > 0) {
+    setMemoryCatalogCache(redisData);
+    return redisData;
+  }
+  return null;
+}
+
+export async function setCachedCatalogProducts(data: CatalogProductWithVersion[]): Promise<void> {
+  setMemoryCatalogCache(data);
+  await setRedisCatalogCache(data);
+}
+
+export async function invalidateCatalogCache(): Promise<void> {
+  memoryCache = null;
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.del(CATALOG_CACHE_KEY);
+    } catch {
+      // Non-blocking
+    }
+  }
+}
