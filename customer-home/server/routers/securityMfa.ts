@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, firebaseAuthedProcedure } from "../_core/trpc.js";
-import { generateTotpSecret, generateBackupCodes, verifyTotpToken, verifyAndConsumeBackupCode } from "../_core/mfa.js";
+import { generateTotpSecret, generateBackupCodes, verifyTotpToken, verifyAndConsumeBackupCode, checkDelta } from "../_core/mfa.js";
 import { getUserMfa, saveUserMfaEnrollment, confirmUserMfa, consumeUserBackupCode, disableUserMfa, getDecryptedMfaSecret, updateUserMfaTotpCounter } from "../db/userMfa.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { createAuditLog } from "../db.js";
@@ -39,7 +39,16 @@ export const securityMfaRouter = router({
           const cleanToken = input.currentToken.trim();
           const secret = getDecryptedMfaSecret(existingMfa);
           let ok = false;
-          if (/^\d{6}$/.test(cleanToken)) ok = verifyTotpToken(cleanToken, secret);
+          if (/^\d{6}$/.test(cleanToken)) {
+            const delta = checkDelta(cleanToken, secret);
+            if (delta?.valid) {
+              ok = true;
+              if (existingMfa.lastTotpCounter !== undefined && delta.counter <= existingMfa.lastTotpCounter) {
+                throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다." });
+              }
+              await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
+            }
+          }
           if (!ok) {
             const { valid } = verifyAndConsumeBackupCode(cleanToken, existingMfa.backupCodeHashes);
             ok = valid;
@@ -65,15 +74,22 @@ export const securityMfaRouter = router({
 
         const mfa = await getUserMfa(ctx.user.openId);
         if (!mfa) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA 등록 정보를 찾을 수 없습니다." });
+        if (mfa.enabled) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화된 계정입니다." });
+        }
 
         const secret = getDecryptedMfaSecret(mfa);
-        if (!verifyTotpToken(input.token, secret)) {
+        const delta = checkDelta(input.token, secret);
+        if (!delta || !delta.valid) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호가 일치하지 않습니다." });
         }
 
-        const counter = Math.floor(Date.now() / 30000);
+        if (mfa.lastTotpCounter !== undefined && delta.counter <= mfa.lastTotpCounter) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
+        }
+
         await confirmUserMfa(ctx.user.openId);
-        await updateUserMfaTotpCounter(ctx.user.openId, counter);
+        await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
 
         const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
@@ -102,13 +118,13 @@ export const securityMfaRouter = router({
         const cleanToken = input.token.trim();
 
         if (/^\d{6}$/.test(cleanToken)) {
-          const counter = Math.floor(Date.now() / 30000);
-          if (mfa.lastTotpCounter !== undefined && counter <= mfa.lastTotpCounter) {
-            throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
-          }
-          if (verifyTotpToken(cleanToken, secret)) {
+          const delta = checkDelta(cleanToken, secret);
+          if (delta && delta.valid) {
+            if (mfa.lastTotpCounter !== undefined && delta.counter <= mfa.lastTotpCounter) {
+              throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
+            }
             ok = true;
-            await updateUserMfaTotpCounter(ctx.user.openId, counter);
+            await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
           }
         }
 

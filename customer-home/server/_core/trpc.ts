@@ -2,15 +2,14 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
 import { getBearerToken, verifyFirebaseIdToken } from "../firebaseToken.js";
-import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const.js";
+import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG, COOKIE_NAME, MFA_VERIFIED_MAX_AGE_MS } from "../../shared/const.js";
 import { getUserByOpenId, upsertUser, createAuditLog, type User } from "../db.js";
 import { ENV, isTest } from "./env.js";
 import { isOwnerClaims } from "./roles.js";
 import { ymdKst } from "../../shared/kst.js";
 import { captureServerError } from "./monitoring.js";
-import { COOKIE_NAME } from "../../shared/const.js";
 import { parse as parseCookieHeader } from "cookie";
-import { sdk } from "./sdk.js";
+import { sdk, validateSessionLiveness } from "./sdk.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -79,7 +78,12 @@ const requireFirebaseUser = t.middleware(async opts => {
     }
     if (sessionToken) {
       const session = await sdk.verifySession(sessionToken);
-      if (session && session.mfaVerifiedAt && session.sub === user.openId) mfaVerified = true;
+      if (session && session.mfaVerifiedAt && session.sub === user.openId) {
+        // sessionVersion and isSessionValid revocation check
+        const isLive = await validateSessionLiveness(session, user);
+        const isFresh = Date.now() - session.mfaVerifiedAt <= MFA_VERIFIED_MAX_AGE_MS;
+        if (isLive && isFresh) mfaVerified = true;
+      }
     } else if (isTest() && (opts.ctx.user as any)?.mfaVerified === true) {
       const u = opts.ctx.user as any;
       if (!u.sub || u.sub === user.openId) mfaVerified = true;

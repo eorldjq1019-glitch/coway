@@ -23,8 +23,10 @@ const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function getBackupHmacKey(): Buffer {
   const rawKey =
     (isTest() ? getProcessEnv().SENSITIVE_ENVELOPE_KEY : undefined) ??
-    ENV.sensitiveEnvelopeKey ??
-    "default-sensitive-envelope-mfa-backup-key";
+    ENV.sensitiveEnvelopeKey;
+  if (!rawKey) {
+    throw new Error("[MFA] SENSITIVE_ENVELOPE_KEY is required for backup codes HMAC");
+  }
   return crypto.createHmac("sha256", "mfa-backup-hmac-key").update(rawKey).digest();
 }
 
@@ -53,11 +55,27 @@ export function generateBackupCodes(count = 8): {
   return { backupCodes, hashedBackupCodes };
 }
 
+export function checkDelta(
+  token: string,
+  secret: string
+): { valid: boolean; delta: number; counter: number } | null {
+  try {
+    const res = verifySync({ token: token.trim(), secret: secret.trim(), epochTolerance: 30 });
+    if (res && typeof res === "object" && res.valid) {
+      const delta = res.delta ?? 0;
+      const counter = ((res as any).timeStep ?? Math.floor(Date.now() / 30000)) + delta;
+      return { valid: true, delta, counter };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function verifyTotpToken(token: string, secret: string): boolean {
   try {
-    // otplib v13: epochTolerance 30s corresponds to window: 1 (30s time step)
-    const res = verifySync({ token: token.trim(), secret: secret.trim(), epochTolerance: 30 });
-    return res && typeof res === "object" ? res.valid : Boolean(res);
+    const res = checkDelta(token, secret);
+    return Boolean(res?.valid);
   } catch {
     return false;
   }

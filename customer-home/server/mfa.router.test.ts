@@ -12,38 +12,21 @@ describe("Security MFA Router (M47b)", () => {
 
   function makeManager(suffix: string) {
     return {
-      id: `u_mgr_${suffix}`,
-      openId: `mgr_${suffix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      email: `mgr_${suffix}@coway.test`,
-      role: "manager" as const,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      lastSignedIn: new Date(),
+      id: `u_mgr_${suffix}`, openId: `mgr_${suffix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      email: `mgr_${suffix}@coway.test`, role: "manager" as const,
+      createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
     };
   }
 
-  const agentUser = {
-    id: "u_agt1", openId: "agt-001", email: "agent@coway.test", role: "agent" as const,
-    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
-  };
-
-  const superAdminUser = {
-    id: "u_super1", openId: "super-001", email: "super@coway.test", role: "super_admin" as const,
-    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
-  };
+  const agentUser = { id: "u_agt1", openId: "agt-001", email: "agent@coway.test", role: "agent" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+  const superAdminUser = { id: "u_super1", openId: "super-001", email: "super@coway.test", role: "super_admin" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
 
   function createCaller(user: any, headers: Record<string, string> = {}) {
     const defaultIp = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
     return appRouter.createCaller({
       user,
-      req: {
-        headers: { "x-test-enforce-mfa": "true", "x-forwarded-for": defaultIp, ...headers },
-        cookies: {},
-      },
-      res: {
-        cookie: () => {},
-        clearCookie: () => {},
-      },
+      req: { headers: { "x-test-enforce-mfa": "true", "x-forwarded-for": defaultIp, ...headers }, cookies: {} },
+      res: { cookie: () => {}, clearCookie: () => {} },
     } as any);
   }
 
@@ -108,13 +91,27 @@ describe("Security MFA Router (M47b)", () => {
       caller.securityMfa.enroll.start({ currentToken: "999999" })
     ).rejects.toThrow(/현재 인증번호 또는 백업 코드가 일치하지 않습니다/);
 
-    // 3) 올바른 currentToken -> 재등록 허용
+    // 3) 올바른 currentToken -> 재등록 허용 (counter 초기화 후)
+    await updateUserMfaTotpCounter(manager.openId, 0);
     const reenrollToken = generateSync({ secret: startRes.secret });
     const reenrollRes = await caller.securityMfa.enroll.start({ currentToken: reenrollToken });
     expect(reenrollRes.secret).toBeDefined();
+
   });
 
-  it("(5) [깨뜨려 확인] 같은 TOTP 2회 제출 시 2회째는 lastTotpCounter에 의해 replay로 거부된다", async () => {
+  it("(4-b) [깨뜨려 확인] enabled 계정의 enroll.confirm 재호출 시 거부된다", async () => {
+    const manager = makeManager("t4b_confirm_enabled");
+    const caller = createCaller(manager);
+    const startRes = await caller.securityMfa.enroll.start();
+    const validToken = generateSync({ secret: startRes.secret });
+    await caller.securityMfa.enroll.confirm({ token: validToken });
+
+    await expect(
+      caller.securityMfa.enroll.confirm({ token: validToken })
+    ).rejects.toThrow(/이미 MFA가 활성화/);
+  });
+
+  it("(5) [깨뜨려 확인] 같은 TOTP 2회 제출 및 이전 창 토큰은 lastTotpCounter replay로 거부된다", async () => {
     const manager = makeManager("t5_replay");
     const caller = createCaller(manager);
     const startRes = await caller.securityMfa.enroll.start();
@@ -130,7 +127,14 @@ describe("Security MFA Router (M47b)", () => {
     // 2nd verify with exact same token -> replay rejected
     await expect(
       caller.securityMfa.challenge.verify({ token: validToken })
-    ).rejects.toThrow(/이미 사용된 인증번호입니다/);
+    ).rejects.toThrow(/이미 사용된 인증번호/);
+
+    // 이전 창 토큰 (counter <= lastTotpCounter) replay 거부
+    const dbRecord = await getUserMfa(manager.openId);
+    await updateUserMfaTotpCounter(manager.openId, (dbRecord?.lastTotpCounter ?? 0) + 10);
+    await expect(
+      caller.securityMfa.challenge.verify({ token: validToken })
+    ).rejects.toThrow(/이미 사용된 인증번호/);
   });
 
   it("(6) challenge.verify: 백업코드로 검증 가능하며 1회성 소진 및 잔여 개수를 반환한다", async () => {

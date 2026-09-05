@@ -8,11 +8,14 @@ import { assertRateLimit } from "../rateLimit.js";
 export const authRouter = router({
   me: publicProcedure.query((opts) => {
     if (!opts.ctx.user) return null;
-    const mfaVerified = Boolean((opts.ctx.user as any)?.mfaVerified);
-    const mfaEnabled = Boolean((opts.ctx.user as any)?.mfa?.enabled ?? (opts.ctx.user as any)?.mfaEnabled);
+    const user = opts.ctx.user;
+    const mfaVerified = Boolean((user as any)?.mfaVerified);
+    const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
+    const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
+    const mfaSetupRequired = isManagerPlus && !mfaEnabled;
     return {
-      ...opts.ctx.user,
-      mfaSetupRequired: Boolean((opts.ctx as any).mfaSetupRequired),
+      ...user,
+      mfaSetupRequired,
       mfaEnabled,
       mfaVerified,
     };

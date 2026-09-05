@@ -76,6 +76,9 @@ export function getEnvWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
 }
 
 export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warnings: string[] } {
+  if (env.NODE_ENV === "test" && !env.VITEST) {
+    throw new Error("[SECURITY] NODE_ENV=test without VITEST is prohibited in server runtime.");
+  }
   const isProduction = env.NODE_ENV === "production";
   const warnings = isProduction ? getEnvWarnings(env) : [];
   const isLegacyFactoryTest =

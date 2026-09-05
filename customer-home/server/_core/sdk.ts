@@ -105,16 +105,13 @@ class SDKServer {
   async exchangeCodeForToken(code: string, state: string): Promise<ExchangeTokenResponse> {
     return this.oauthService.getTokenByCode(code, state);
   }
-
   async getUserInfo(accessToken: string): Promise<GetUserInfoResponse> {
     const data = await this.oauthService.getUserInfoByToken({ accessToken } as ExchangeTokenResponse);
     const loginMethod = this.deriveLoginMethod((data as any)?.platforms, (data as any)?.platform ?? data.platform ?? null);
     return { ...(data as any), platform: loginMethod, loginMethod } as GetUserInfoResponse;
   }
-
   async getUserInfoWithJwt(jwtToken: string): Promise<GetUserInfoWithJwtResponse> {
-    const payload: GetUserInfoWithJwtRequest = { jwtToken, projectId: ENV.appId };
-    const { data } = await this.client.post<GetUserInfoWithJwtResponse>(GET_USER_INFO_WITH_JWT_PATH, payload);
+    const { data } = await this.client.post<GetUserInfoWithJwtResponse>(GET_USER_INFO_WITH_JWT_PATH, { jwtToken, projectId: ENV.appId });
     const loginMethod = this.deriveLoginMethod((data as any)?.platforms, (data as any)?.platform ?? data.platform ?? null);
     return { ...(data as any), platform: loginMethod, loginMethod } as GetUserInfoWithJwtResponse;
   }
@@ -123,24 +120,16 @@ class SDKServer {
     const cookies = this.parseCookies(req.headers.cookie);
     let sessionToken = cookies.get(COOKIE_NAME);
     let session = sessionToken ? await this.verifySession(sessionToken) : null;
-
-    if (!session) {
-      const authHeader = req.headers.authorization;
-      if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
-        const candidate = authHeader.slice(7).trim();
-        const candidateSession = await this.verifySession(candidate);
-        if (candidateSession) {
-          sessionToken = candidate;
-          session = candidateSession;
-        }
-      }
+    if (!session && typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ")) {
+      const candidate = req.headers.authorization.slice(7).trim();
+      const candidateSession = await this.verifySession(candidate);
+      if (candidateSession) { sessionToken = candidate; session = candidateSession; }
     }
     if (!session) throw ForbiddenError("Invalid session cookie");
 
     if (session.openId.startsWith(CRON_OPEN_ID_PREFIX)) {
       const userInfo = await this.getUserInfoWithJwt(sessionToken ?? "");
-      const taskUid = userInfo.taskUid ?? null;
-      if (!taskUid) throw ForbiddenError("Cron session missing task_uid");
+      if (!userInfo.taskUid) throw ForbiddenError("Cron session missing task_uid");
       return buildCronUser(userInfo);
     }
 
@@ -159,13 +148,15 @@ class SDKServer {
     }
     if (!user) throw ForbiddenError("User not found");
 
-    const tokenSv = session.sv ?? 1;
-    const dbSv = user.sessionVersion ?? 1;
-    if (tokenSv !== dbSv) throw UnauthorizedError("Session version mismatch");
+    const isLive = await validateSessionLiveness(session, user);
+    if (!isLive) {
+      const tokenSv = session.sv ?? 1;
+      const dbSv = user.sessionVersion ?? 1;
+      if (tokenSv !== dbSv) throw UnauthorizedError("Session version mismatch");
+      throw UnauthorizedError("Session has been revoked");
+    }
 
     if (session.sid) {
-      const valid = await isSessionValid(user.openId, session.sid);
-      if (!valid) throw UnauthorizedError("Session has been revoked");
       touchSessionDoc(user.openId, session.sid).catch((e) => captureServerError(e, { stage: "sdk.touchSessionDoc" }));
     }
 
@@ -177,6 +168,20 @@ class SDKServer {
     };
     return authenticatedUser;
   }
+}
+
+export async function validateSessionLiveness(
+  session: { sv?: number; sid?: string; openId?: string },
+  user: { openId: string; sessionVersion?: number }
+): Promise<boolean> {
+  const tokenSv = session.sv ?? 1;
+  const dbSv = user.sessionVersion ?? 1;
+  if (tokenSv !== dbSv) return false;
+  if (session.sid) {
+    const valid = await isSessionValid(user.openId, session.sid);
+    if (!valid) return false;
+  }
+  return true;
 }
 
 const CRON_OPEN_ID_PREFIX = "cron_";

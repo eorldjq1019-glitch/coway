@@ -1,19 +1,27 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { router, firebaseAuthedProcedure } from "./_core/trpc.js";
 import { ENV } from "./_core/env.js";
 import { securityMfaRouter } from "./routers/securityMfa.js";
+import { authRouter } from "./routers/misc.js";
 import { clearMemoryMfaStore } from "./db/userMfa.js";
 import { sdk } from "./_core/sdk.js";
 import { COOKIE_NAME } from "../shared/const.js";
 
+const revokedSids = new Set<string>();
+vi.mock("./db/sessions.js", () => ({
+  isSessionValid: vi.fn(async (_uid: string, sid: string) => !revokedSids.has(sid)),
+  createSessionDoc: vi.fn(async () => {}),
+  touchSessionDoc: vi.fn(async () => {}),
+  revokeSessionDoc: vi.fn(async (_uid: string, sid: string) => { revokedSids.add(sid); }),
+}));
+
 const testRouter = router({
-  statusCheck: firebaseAuthedProcedure.query(({ ctx }) => {
-    return {
-      role: ctx.user?.role,
-      mfaSetupRequired: (ctx as any).mfaSetupRequired ?? false,
-    };
-  }),
+  statusCheck: firebaseAuthedProcedure.query(({ ctx }) => ({
+    role: ctx.user?.role,
+    mfaSetupRequired: (ctx as any).mfaSetupRequired ?? false,
+  })),
   securityMfa: securityMfaRouter,
+  auth: authRouter,
 });
 
 describe("M47b: MFA Enforcement & Promotion Guard", () => {
@@ -21,6 +29,7 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
 
   beforeEach(() => {
     clearMemoryMfaStore();
+    revokedSids.clear();
     originalGrace = ENV.mfaSetupGraceUntil;
     (ENV as any).mfaSetupGraceUntil = "";
   });
@@ -130,5 +139,39 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
     } as any);
 
     await expect(caller.statusCheck()).rejects.toThrow(/MFA_SETUP_REQUIRED/);
+  });
+
+  it("(8) 폐기된 sid 세션은 validateSessionLiveness 실패로 MFA 미인증 처리된다", async () => {
+    const sid = "revoked-sid-123";
+    revokedSids.add(sid);
+    const revokedToken = await sdk.createSessionToken("mgr-003", { sid, mfaVerifiedAt: Date.now() });
+    const caller = testRouter.createCaller({
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true, sessionVersion: 1 },
+      req: { headers: { "x-test-enforce-mfa": "true", cookie: `${COOKIE_NAME}=${revokedToken}` } },
+    } as any);
+
+    await expect(caller.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("(9) mfaVerifiedAt이 12시간 초과(13시간 전)인 세션은 재챌린지 거부된다", async () => {
+    const thirteenHoursAgo = Date.now() - 13 * 60 * 60 * 1000;
+    const expiredToken = await sdk.createSessionToken("mgr-003", { mfaVerifiedAt: thirteenHoursAgo });
+    const caller = testRouter.createCaller({
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true, sessionVersion: 1 },
+      req: { headers: { "x-test-enforce-mfa": "true", cookie: `${COOKIE_NAME}=${expiredToken}` } },
+    } as any);
+
+    await expect(caller.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("(10) 미등록 manager 호출 시 auth.me는 mfaSetupRequired: true를 반환한다", async () => {
+    const caller = testRouter.createCaller({
+      user: { openId: `mgr-me-${Date.now()}`, role: "manager" },
+      req: { headers: { "x-test-enforce-mfa": "true" } },
+    } as any);
+
+    const me = await caller.auth.me();
+    expect(me.mfaSetupRequired).toBe(true);
+    expect(me.mfaEnabled).toBe(false);
   });
 });

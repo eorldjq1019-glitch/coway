@@ -4,6 +4,8 @@ export const THIRTY_DAYS_MS = 1000 * 60 * 60 * 24 * 30;
 export const AXIOS_TIMEOUT_MS = 30_000;
 export const UNAUTHED_ERR_MSG = 'Please login (10001)';
 export const NOT_ADMIN_ERR_MSG = 'You do not have required permission (10002)';
+export const MFA_VERIFIED_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours
+export const MFA_VERIFIED_MAX_AGE = MFA_VERIFIED_MAX_AGE_MS;
 
 // One-time nonce cookie that binds an OAuth login to the browser that started
 // it. The `__Host-` prefix forces the cookie host-only (Secure, Path=/, no
