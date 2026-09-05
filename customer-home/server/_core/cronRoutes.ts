@@ -65,16 +65,6 @@ export function registerCronRoutes(app: Express): void {
     }
   });
 
-  app.all("/api/cron/filter-delivery", async (req: Request, res: Response) => {
-    if (!verifyCronAuth(req, res)) return;
-    try {
-      res.json({ ok: true, message: "Filter auto delivery dispatcher checked", timestamp: new Date().toISOString() });
-    } catch (e) {
-      captureServerError(e, { stage: "cron.filter-delivery" });
-      res.status(500).json({ error: "INTERNAL_ERROR" });
-    }
-  });
-
   app.all("/api/cron/retry-sync", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {
@@ -94,7 +84,7 @@ export function registerCronRoutes(app: Express): void {
       const t0 = Date.now();
       try {
         const val = await fn();
-        const count = typeof val === "number" ? val : (typeof (val as any)?.processedCount === "number" ? (val as any).processedCount : (typeof (val as any)?.succeeded === "number" ? (val as any).succeeded : (Array.isArray((val as any)?.processed) ? (val as any).processed.length : undefined)));
+        const count = typeof val === "number" ? val : (typeof (val as any)?.processedCount === "number" ? (val as any).processedCount : (typeof (val as any)?.expiredCount === "number" ? (val as any).expiredCount : (typeof (val as any)?.succeeded === "number" ? (val as any).succeeded : (Array.isArray((val as any)?.processed) ? (val as any).processed.length : undefined))));
         steps.push({ step, ok: true, count, ms: Date.now() - t0 });
       } catch (err) {
         captureServerError(err, { stage: `cron.nightly.${step}` });
@@ -102,10 +92,14 @@ export function registerCronRoutes(app: Express): void {
       }
     };
 
-    // 순서: retention-purge -> purge-envelopes -> filter-delivery -> run-publications -> retry-sync
+    // 순서: retention-purge -> purge-envelopes -> expire-agent-pending -> aggregate-daily -> run-publications -> retry-sync
     await runStep("retention-purge", () => runLeadRetentionPurge());
     await runStep("purge-envelopes", () => cleanupStaleSensitiveEnvelopes());
-    await runStep("filter-delivery", async () => { /* filter delivery check */ return 0; });
+    await runStep("expire-agent-pending", async () => {
+      const { expireUnconfirmedAgentIntakes } = await import("../db/agentIntake.js");
+      return await expireUnconfirmedAgentIntakes();
+    });
+    await runStep("aggregate-daily", () => runDailyAggregation());
     await runStep("run-publications", () => runDuePublications());
     await runStep("retry-sync", () => retrySyncFailures(50));
 

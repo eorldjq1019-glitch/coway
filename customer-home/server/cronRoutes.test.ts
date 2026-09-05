@@ -13,6 +13,7 @@ const mockRunPublications = vi.fn();
 const mockCleanupEnvelopes = vi.fn();
 const mockRetrySync = vi.fn();
 const mockDailyAggregation = vi.fn();
+const mockExpireAgentPending = vi.fn();
 
 vi.mock("./db/retention.js", () => ({
   runLeadRetentionPurge: () => mockRetentionPurge(),
@@ -34,6 +35,10 @@ vi.mock("./db/dailyAggregation.js", () => ({
   runDailyAggregation: (d?: string) => mockDailyAggregation(d),
 }));
 
+vi.mock("./db/agentIntake.js", () => ({
+  expireUnconfirmedAgentIntakes: () => mockExpireAgentPending(),
+}));
+
 vi.mock("./_core/env.js", () => ({
   ENV: {
     cronSecret: "test-cron-secret-12345678",
@@ -52,6 +57,8 @@ describe("cronRoutes and vercelConfig tests", () => {
     vi.clearAllMocks();
     mockRetentionPurge.mockResolvedValue({ processedCount: 2, cutoffDate: new Date() });
     mockCleanupEnvelopes.mockResolvedValue(3);
+    mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
+    mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
     mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 });
   });
@@ -90,7 +97,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(body.error).toBe("UNAUTHORIZED");
   });
 
-  it("3. nightly 5단계 순서 및 결과 배열 정상 반환", async () => {
+  it("3. nightly 6단계 순서 및 결과 배열 정상 반환 (expire-agent-pending 포함)", async () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
       method: "POST",
@@ -100,13 +107,14 @@ describe("cronRoutes and vercelConfig tests", () => {
     const body = await res.json() as any;
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.steps)).toBe(true);
-    expect(body.steps).toHaveLength(5);
+    expect(body.steps).toHaveLength(6);
 
     const stepNames = body.steps.map((s: any) => s.step);
     expect(stepNames).toEqual([
       "retention-purge",
       "purge-envelopes",
-      "filter-delivery",
+      "expire-agent-pending",
+      "aggregate-daily",
       "run-publications",
       "retry-sync",
     ]);
@@ -114,8 +122,11 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(body.steps.every((s: any) => s.ok === true)).toBe(true);
     expect(body.steps[0].count).toBe(2);
     expect(body.steps[1].count).toBe(3);
-    expect(body.steps[3].count).toBe(1);
+    expect(body.steps[2].count).toBe(4);
+    expect(mockExpireAgentPending).toHaveBeenCalledTimes(1);
+    expect(mockDailyAggregation).toHaveBeenCalledTimes(1);
     expect(body.steps[4].count).toBe(1);
+    expect(body.steps[5].count).toBe(1);
   });
 
   it("4. 한 단계 throw 시에도 다음 단계 계속 실행 (resilience)", async () => {
@@ -129,7 +140,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(res.status).toBe(200);
     const body = await res.json() as any;
     expect(body.ok).toBe(true);
-    expect(body.steps).toHaveLength(5);
+    expect(body.steps).toHaveLength(6);
 
     const purgeStep = body.steps.find((s: any) => s.step === "purge-envelopes");
     expect(purgeStep?.ok).toBe(false);
