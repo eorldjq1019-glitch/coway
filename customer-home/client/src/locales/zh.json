@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "请检查网络连接后重试。",
   "portal.quotePendingPenalty": "报价确认后即可计算",
   "inbox.reissueRequested": "重新签发请求",
-  "inbox.copyNewLink": "复制新链接"
+  "inbox.copyNewLink": "复制新链接",
+  "showroom.footerHandle": "企业信息 ∨"
 }

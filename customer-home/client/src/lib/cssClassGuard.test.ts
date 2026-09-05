@@ -103,5 +103,13 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
       expect(content, `${rel}에 100dvh 선언 필요`).toContain("100dvh");
     }
   });
+
+  it("M39b: 쇼룸 main 뒤에 SiteFooter 렌더", () => {
+    const homePath = path.resolve(__dirname, "../pages/Home.tsx");
+    const homeContent = fs.readFileSync(homePath, "utf-8");
+    expect(homeContent).toContain("SiteFooter");
+    const showroomSection = homeContent.slice(homeContent.indexOf("hybrid-1an-tour"));
+    expect(showroomSection).toContain("<SiteFooter");
+  });
 });
 

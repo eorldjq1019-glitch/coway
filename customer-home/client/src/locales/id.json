@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "Silakan periksa koneksi internet Anda dan coba lagi.",
   "portal.quotePendingPenalty": "Dapat dihitung setelah penawaran dikonfirmasi",
   "inbox.reissueRequested": "Permintaan Penerbitan Ulang",
-  "inbox.copyNewLink": "Salin Tautan Baru"
+  "inbox.copyNewLink": "Salin Tautan Baru",
+  "showroom.footerHandle": "Informasi Bisnis ∨"
 }

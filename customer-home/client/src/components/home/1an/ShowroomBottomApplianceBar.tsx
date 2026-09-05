@@ -20,6 +20,7 @@ interface ShowroomBottomApplianceBarProps {
   onOpenCart?: () => void;
   housingTypeId?: string;
   linkedApplianceId?: string | null;
+  onScrollToFooter?: () => void;
 }
 
 export function ShowroomBottomApplianceBar({
@@ -29,12 +30,24 @@ export function ShowroomBottomApplianceBar({
   onOpenCart,
   housingTypeId = "apt84",
   linkedApplianceId,
+  onScrollToFooter,
 }: ShowroomBottomApplianceBarProps) {
   const { t } = useI18n();
   const pinIndexMap = getPinIndexMap(housingTypeId);
 
   return (
-    <nav className="showroom-bottom-dock-nav" aria-label={t("a11y.showroom.dockNav")}>
+    <div className="showroom-bottom-dock-wrapper">
+      <div className="showroom-footer-handle">
+        <button
+          type="button"
+          className="showroom-footer-handle-btn"
+          onClick={onScrollToFooter}
+          aria-label={t("showroom.footerHandle")}
+        >
+          {t("showroom.footerHandle")}
+        </button>
+      </div>
+      <nav className="showroom-bottom-dock-nav" aria-label={t("a11y.showroom.dockNav")}>
       {/* 1. 고정 장바구니 뱃지 버튼 */}
       {onOpenCart && (
         <button
@@ -91,5 +104,6 @@ export function ShowroomBottomApplianceBar({
         })}
       </div>
     </nav>
+    </div>
   );
 }

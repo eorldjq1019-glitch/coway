@@ -27,6 +27,7 @@ interface HybridShowroom1AnProps {
   isCartOpen?: boolean;
   onOpenCart?: () => void;
   onCloseCart?: () => void;
+  onScrollToFooter?: () => void;
 }
 
 export function HybridShowroom1An({
@@ -45,6 +46,7 @@ export function HybridShowroom1An({
   isCartOpen: controlledIsCartOpen,
   onOpenCart: controlledOnOpenCart,
   onCloseCart: controlledOnCloseCart,
+  onScrollToFooter,
 }: HybridShowroom1AnProps) {
   const { t } = useI18n();
   const [viewMode, setViewMode] = useState<"floorplan" | "realscene">("floorplan");
@@ -158,6 +160,7 @@ export function HybridShowroom1An({
         onOpenCart={handleOpenCart}
         housingTypeId={housingTypeId}
         linkedApplianceId={linkedApplianceId}
+        onScrollToFooter={onScrollToFooter}
       />
 
       {/* 4. 모바일 프리미엄 슬라이드업 장바구니 바텀시트 */}

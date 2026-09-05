@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
   "portal.quotePendingPenalty": "สามารถคำนวณได้หลังจากยืนยันใบเสนอราคาแล้ว",
   "inbox.reissueRequested": "คำขอออกใหม่",
-  "inbox.copyNewLink": "คัดลอกลิงก์ใหม่"
+  "inbox.copyNewLink": "คัดลอกลิงก์ใหม่",
+  "showroom.footerHandle": "ข้อมูลธุรกิจ ∨"
 }

@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "インターネット接続を確認して、もう一度お試しください。",
   "portal.quotePendingPenalty": "見積もり確定後に計算できます",
   "inbox.reissueRequested": "再発行リクエスト",
-  "inbox.copyNewLink": "新しいリンクをコピー"
+  "inbox.copyNewLink": "新しいリンクをコピー",
+  "showroom.footerHandle": "事業者情報 ∨"
 }

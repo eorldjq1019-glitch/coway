@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { SiteFooter } from "@/components/home/SiteFooter";
+import { useShowroomSnapEffect } from "@/lib/snapResistance";
 import "./HomeUx.css";
 
 const HomeDialogHub = React.lazy(() => import("@/components/home/HomeDialogHub").then((m) => ({ default: m.HomeDialogHub })));
@@ -94,6 +95,8 @@ export default function Home() {
   };
 
   const hasAnyDialogOpen = dlg.shareOpen || dlg.bookingOpen || dlg.bookingManageOpen || dlg.bookingCancelConfirmOpen || dlg.mobileGuideOpen || dlg.roomSheetOpen || dlg.consultOpen || dlg.recommendedPlanOpen || dlg.expiredShareOpen;
+  const isSheetOpen = Boolean(isCartOpen || isCompareOpen || isQuizOpen || isTourOpen || hasAnyDialogOpen);
+  const { snapContainerRef, footerRef, scrollToFooter } = useShowroomSnapEffect(isSheetOpen);
 
   // 1단계: 주거 형태 3종 선택 진입
   if (!selectedHousingType) {
@@ -122,54 +125,61 @@ export default function Home() {
 
   // 2단계 & 3단계: 1안 하이브리드 쇼룸 (3D 도면 ↔ 센터 쇼룸)
   return (
-    <main className="home-tour hybrid-1an-tour">
-      <ProductJsonLd products={products} />
-      <ReferralBanner />
-      {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
-      <HybridShowroom1An
-        housingTypeId={selectedHousingType}
-        onChangeHousingType={() => setSelectedHousingType(null)}
-        products={products}
-        selectedProducts={plan.selectedProducts}
-        selectedIds={plan.selectedIds}
-        onToggleProduct={handleToggleProduct}
-        term={plan.term}
-        onSelectTerm={plan.setTerm}
-        onRemoveProduct={(id) => plan.setSelectedIds(plan.selectedIds.filter((i) => i !== id))}
-        onClearPlan={() => plan.setSelectedIds([])}
-        isCartOpen={isCartOpen}
-        onOpenCart={() => setIsCartOpen(true)}
-        onCloseCart={() => setIsCartOpen(false)}
-        onProceedToBooking={() => {
-          setIsCartOpen(false);
-          dlg.setBookingPurpose("initial");
-          dlg.setBookingOpen(true);
-        }}
-        onOpenShareDialog={() => dlg.setShareOpen(true)}
-      />
+    <div className="showroom-snap-container" ref={snapContainerRef}>
+      <main className="home-tour hybrid-1an-tour">
+        <ProductJsonLd products={products} />
+        <ReferralBanner />
+        {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
+        <HybridShowroom1An
+          housingTypeId={selectedHousingType}
+          onChangeHousingType={() => setSelectedHousingType(null)}
+          products={products}
+          selectedProducts={plan.selectedProducts}
+          selectedIds={plan.selectedIds}
+          onToggleProduct={handleToggleProduct}
+          term={plan.term}
+          onSelectTerm={plan.setTerm}
+          onRemoveProduct={(id) => plan.setSelectedIds(plan.selectedIds.filter((i) => i !== id))}
+          onClearPlan={() => plan.setSelectedIds([])}
+          isCartOpen={isCartOpen}
+          onOpenCart={() => setIsCartOpen(true)}
+          onCloseCart={() => setIsCartOpen(false)}
+          onProceedToBooking={() => {
+            setIsCartOpen(false);
+            dlg.setBookingPurpose("initial");
+            dlg.setBookingOpen(true);
+          }}
+          onOpenShareDialog={() => dlg.setShareOpen(true)}
+          onScrollToFooter={scrollToFooter}
+        />
 
-      <div className="flex justify-center py-3">
-        <SpecialCodeEntry />
-      </div>
+        <div className="flex justify-center py-3">
+          <SpecialCodeEntry />
+        </div>
 
-      {isCompareOpen && (
-        <React.Suspense fallback={null}>
-          <ProductCompareSheet open={isCompareOpen} onClose={() => setIsCompareOpen(false)} onAddToCart={handleToggleProduct} />
-        </React.Suspense>
-      )}
+        {isCompareOpen && (
+          <React.Suspense fallback={null}>
+            <ProductCompareSheet open={isCompareOpen} onClose={() => setIsCompareOpen(false)} onAddToCart={handleToggleProduct} />
+          </React.Suspense>
+        )}
 
-      {isTourOpen && (
-        <React.Suspense fallback={null}>
-          <ShowroomTourMode open={isTourOpen} onClose={() => setIsTourOpen(false)} currentSceneId={dlg.summaryRoom === "all" ? "living" : dlg.summaryRoom} onChangeScene={(scene) => dlg.setSummaryRoom(scene as any)} products={products} onStartWithHousing={() => setIsTourOpen(false)} />
-        </React.Suspense>
-      )}
+        {isTourOpen && (
+          <React.Suspense fallback={null}>
+            <ShowroomTourMode open={isTourOpen} onClose={() => setIsTourOpen(false)} currentSceneId={dlg.summaryRoom === "all" ? "living" : dlg.summaryRoom} onChangeScene={(scene) => dlg.setSummaryRoom(scene as any)} products={products} onStartWithHousing={() => setIsTourOpen(false)} />
+          </React.Suspense>
+        )}
 
-      {/* 4단계: 상시 연결 다이얼로그 허브 */}
-      {hasAnyDialogOpen && (
-        <React.Suspense fallback={null}>
-          <HomeDialogHub dlg={dlg} plan={plan} nav={nav} products={products} summaryTabs={summaryTabs} summaryProducts={summaryProducts} bookingDateLabel={bookingDateLabel} onBackToCart={() => { dlg.setBookingOpen(false); setIsCartOpen(true); }} />
-        </React.Suspense>
-      )}
-    </main>
+        {/* 4단계: 상시 연결 다이얼로그 허브 */}
+        {hasAnyDialogOpen && (
+          <React.Suspense fallback={null}>
+            <HomeDialogHub dlg={dlg} plan={plan} nav={nav} products={products} summaryTabs={summaryTabs} summaryProducts={summaryProducts} bookingDateLabel={bookingDateLabel} onBackToCart={() => { dlg.setBookingOpen(false); setIsCartOpen(true); }} />
+          </React.Suspense>
+        )}
+      </main>
+
+      <section className="showroom-snap-footer" ref={footerRef}>
+        <SiteFooter configs={publicConfigs.data} />
+      </section>
+    </div>
   );
 }

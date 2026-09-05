@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "Vui lòng kiểm tra kết nối internet và thử lại.",
   "portal.quotePendingPenalty": "Có thể tính toán sau khi báo giá được xác nhận",
   "inbox.reissueRequested": "Yêu cầu cấp lại",
-  "inbox.copyNewLink": "Sao chép liên kết mới"
+  "inbox.copyNewLink": "Sao chép liên kết mới",
+  "showroom.footerHandle": "Thông tin doanh nghiệp ∨"
 }

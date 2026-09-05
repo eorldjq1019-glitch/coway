@@ -1177,5 +1177,6 @@
   "portal.networkErrorDesc": "Please check your internet connection and try again.",
   "portal.quotePendingPenalty": "Can be calculated after quote is confirmed",
   "inbox.reissueRequested": "Reissue Requested",
-  "inbox.copyNewLink": "Copy New Link"
+  "inbox.copyNewLink": "Copy New Link",
+  "showroom.footerHandle": "Business Info ∨"
 }

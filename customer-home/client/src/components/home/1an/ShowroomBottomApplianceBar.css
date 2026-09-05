@@ -1,8 +1,45 @@
-.showroom-bottom-dock-nav {
+.showroom-bottom-dock-wrapper {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.showroom-footer-handle {
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(4, 21, 15, 0.7);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(52, 211, 153, 0.1);
+}
+.showroom-footer-handle-btn {
+  background: transparent;
+  border: none;
+  color: rgba(242, 247, 244, 0.7);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 1px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transition: color 0.15s ease;
+}
+.showroom-footer-handle-btn:hover {
+  color: #34d399;
+}
+.showroom-bottom-dock-nav {
+  position: relative;
+  width: 100%;
   z-index: 60;
   display: flex;
   align-items: center;
@@ -15,8 +52,8 @@
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.7);
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
   overflow: hidden;
+  pointer-events: auto;
 }
-
 .dock-cart-lead-btn {
   display: flex;
   flex-direction: column;
@@ -34,14 +71,12 @@
   flex-shrink: 0;
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
 }
-
 .dock-cart-icon-wrap {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
 .dock-cart-badge {
   position: absolute;
   top: -5px;
@@ -58,13 +93,11 @@
   justify-content: center;
   border: 1.5px solid #04150f;
 }
-
 .dock-cart-label {
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
-
 .dock-appliances-track {
   display: flex;
   align-items: center;
@@ -75,11 +108,9 @@
   flex: 1;
   padding: 2px 0;
 }
-
 .dock-appliances-track::-webkit-scrollbar {
   display: none;
 }
-
 .dock-item-btn {
   position: relative;
   display: flex;
@@ -98,24 +129,20 @@
   transition: all 0.15s ease;
   flex-shrink: 0;
 }
-
 .dock-item-btn.active {
   background: rgba(5, 150, 105, 0.25);
   border-color: rgba(52, 211, 153, 0.6);
   color: #34d399;
 }
-
 .dock-item-btn.is-linked {
   border-color: #34d399;
   animation: linkedPulse 1.5s ease-out;
 }
-
 @keyframes linkedPulse {
   0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.9); background: rgba(5, 150, 105, 0.45); }
   50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); background: rgba(5, 150, 105, 0.2); }
   100% { box-shadow: none; }
 }
-
 .dock-item-badge {
   position: absolute;
   top: -2px;
@@ -134,7 +161,6 @@
   z-index: 2;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
-
 .dock-item-thumb {
   width: 28px;
   height: 28px;
@@ -148,7 +174,6 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
-
 .dock-item-thumb img {
   width: 22px;
   height: 22px;
@@ -156,7 +181,6 @@
   max-height: 22px;
   object-fit: contain;
 }
-
 .dock-item-name {
   font-size: 8.5px;
   font-weight: 700;
