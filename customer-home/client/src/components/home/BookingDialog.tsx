@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Calendar } from "@/components/ui/calendar";
 import { Product, bookingTimes } from "./types";
 
 interface BookingDialogProps {
@@ -88,13 +87,21 @@ export function BookingDialog({
             </div>
             <span className="selected-tag">{bookingDateLabel}</span>
           </div>
-          <div className="calendar-dark-wrapper">
-            <Calendar
-              mode="single"
-              selected={bookingDate}
-              onSelect={onSelectBookingDate}
-              disabled={{ before: new Date() }}
-              className="booking-calendar-dark"
+          <div className="calendar-dark-wrapper py-2">
+            <input
+              type="date"
+              min={new Date().toISOString().split("T")[0]}
+              value={bookingDate ? bookingDate.toISOString().split("T")[0] : ""}
+              onChange={(e) => {
+                if (e.target.value) {
+                  const [y, m, d] = e.target.value.split("-").map(Number);
+                  onSelectBookingDate(new Date(y, m - 1, d));
+                } else {
+                  onSelectBookingDate(undefined);
+                }
+              }}
+              aria-label={t("dialog.booking.desiredDate")}
+              className="w-full bg-slate-900 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary font-mono"
             />
           </div>
         </section>

@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
@@ -43,9 +44,10 @@ const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ def
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
 function PageLoading() {
+  const { t } = useI18n();
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-[#f7f2ea] text-sm text-[#7a6452]">
-      화면을 준비하고 있습니다...
+      {t("common.loadingScreen")}
     </div>
   );
 }

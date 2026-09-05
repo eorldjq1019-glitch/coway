@@ -2,6 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import { Camera, Download, Undo2, X, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
   isDimensionsValid,
   calculateProductPixelSize,
   PlacedProductItem,
@@ -114,8 +120,10 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md">
-      <div className="bg-background w-full max-w-2xl rounded-2xl shadow-2xl border overflow-hidden flex flex-col max-h-[95vh]">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[95vh] rounded-2xl">
+        <DialogTitle className="sr-only">우리 집 사진에 놓아보기</DialogTitle>
+        <DialogDescription className="sr-only">코웨이 제품이 실제 배치된 모습을 즉시 시뮬레이션할 수 있습니다.</DialogDescription>
         <div className="p-3.5 border-b flex items-center justify-between bg-card text-xs">
           <div className="flex items-center gap-2">
             <Camera className="w-4 h-4 text-primary" />
@@ -126,7 +134,7 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
               </span>
             )}
           </div>
-          <button onClick={onClose} className="p-1 rounded-full text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button onClick={onClose} aria-label="닫기" className="p-1 rounded-full text-muted-foreground hover:bg-muted"><X size={16} /></button>
         </div>
 
         <div className="bg-emerald-500/10 border-b border-emerald-500/20 px-3 py-1.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
@@ -163,8 +171,8 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
           <div>{bgImage && (<Button size="sm" variant="outline" onClick={handleUndo} className="h-8 text-xs gap-1"><Undo2 size={13} /> 되돌리기</Button>)}</div>
           {bgImage && (<Button size="sm" onClick={handleExportPng} className="h-8 text-xs font-bold gap-1.5"><Download size={13} /> 완성 사진 저장 (PNG)</Button>)}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 export default MyRoomPlacer;

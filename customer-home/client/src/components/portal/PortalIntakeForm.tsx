@@ -114,6 +114,7 @@ export function PortalIntakeForm({ consultationId, portalToken }: PortalIntakeFo
           return (
             <div key={field.key}>
               <label
+                htmlFor={`intake-field-${field.key}`}
                 style={{
                   display: "block",
                   fontSize: "13px",
@@ -130,6 +131,7 @@ export function PortalIntakeForm({ consultationId, portalToken }: PortalIntakeFo
                 </div>
               )}
               <input
+                id={`intake-field-${field.key}`}
                 type={field.type === "date" ? "date" : "text"}
                 placeholder={`${field.label} 입력`}
                 value={formValues[field.key] ?? packet.values[field.key] ?? ""}

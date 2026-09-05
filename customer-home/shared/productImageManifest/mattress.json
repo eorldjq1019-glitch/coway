@@ -1,0 +1,497 @@
+{
+  "products": [
+    {
+      "name": "BEREX 더블 사이드 매트리스",
+      "displayName": "BEREX 더블 사이드 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMK-SE01",
+        "CMQ-SE01",
+        "CMSS-SE01"
+      ],
+      "images": [
+        {
+          "modelCode": "CMK-SE01",
+          "colorName": "기본",
+          "colorCode": "PE050101",
+          "prdno": "1112",
+          "full": "products/mattress/p-e82d78c0/CMK-SE01_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-e82d78c0/CMK-SE01_c-7f1d8c.thumb.webp",
+          "sha1": "baf53cab638b74146aef227254bfc1f5b49799a4"
+        },
+        {
+          "modelCode": "CMQ-SE01",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1112",
+          "full": "products/mattress/p-e82d78c0/CMQ-SE01_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-e82d78c0/CMQ-SE01_c-7f1d8c.thumb.webp",
+          "sha1": "baf53cab638b74146aef227254bfc1f5b49799a4"
+        },
+        {
+          "modelCode": "CMSS-SE01",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1112",
+          "full": "products/mattress/p-e82d78c0/CMSS-SE01_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-e82d78c0/CMSS-SE01_c-7f1d8c.thumb.webp",
+          "sha1": "b76f948c61a5f095c643ce437780d3c790917f68"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 루네어 매트리스",
+      "displayName": "BEREX 루네어 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMK-SE03H",
+        "CMLK-SE03H",
+        "CMQ-SE03H",
+        "CMSS-SE03H"
+      ],
+      "images": [
+        {
+          "modelCode": "CMK-SE03H",
+          "colorName": "기본",
+          "colorCode": "PE050101",
+          "prdno": "1352",
+          "full": "products/mattress/p-1a09f51b/CMK-SE03H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-1a09f51b/CMK-SE03H_c-7f1d8c.thumb.webp",
+          "sha1": "c5bd1d898f1ab9c8491860a310e6f64f80245c5b"
+        },
+        {
+          "modelCode": "CMLK-SE03H",
+          "colorName": "기본",
+          "colorCode": "PE050102",
+          "prdno": "1352",
+          "full": "products/mattress/p-1a09f51b/CMLK-SE03H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-1a09f51b/CMLK-SE03H_c-7f1d8c.thumb.webp",
+          "sha1": "5bbe30fa5cae538922b7f3887c9e27aa76d40f56"
+        },
+        {
+          "modelCode": "CMQ-SE03H",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1352",
+          "full": "products/mattress/p-1a09f51b/CMQ-SE03H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-1a09f51b/CMQ-SE03H_c-7f1d8c.thumb.webp",
+          "sha1": "5a280887b3fba56e4d9d910c38e6b3867beba8f4"
+        },
+        {
+          "modelCode": "CMSS-SE03H",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1352",
+          "full": "products/mattress/p-1a09f51b/CMSS-SE03H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-1a09f51b/CMSS-SE03H_c-7f1d8c.thumb.webp",
+          "sha1": "3566197f04a9eb33543133c2b7c868cc994775cd"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 모디 매트리스",
+      "displayName": "BEREX 모디 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMK-SE02H",
+        "CMLK-SE02H",
+        "CMQ-SE02H",
+        "CMSS-SE02H"
+      ],
+      "images": [
+        {
+          "modelCode": "CMK-SE02H",
+          "colorName": "기본",
+          "colorCode": "PE050101",
+          "prdno": "1300",
+          "full": "products/mattress/p-0697148c/CMK-SE02H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-0697148c/CMK-SE02H_c-7f1d8c.thumb.webp",
+          "sha1": "b2acaf699f2723c0236208f15a19b34723877bbb"
+        },
+        {
+          "modelCode": "CMLK-SE02H",
+          "colorName": "기본",
+          "colorCode": "PE050102",
+          "prdno": "1300",
+          "full": "products/mattress/p-0697148c/CMLK-SE02H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-0697148c/CMLK-SE02H_c-7f1d8c.thumb.webp",
+          "sha1": "12c09fffea26d32d543a5efb1c778ee32694d03d"
+        },
+        {
+          "modelCode": "CMQ-SE02H",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1300",
+          "full": "products/mattress/p-0697148c/CMQ-SE02H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-0697148c/CMQ-SE02H_c-7f1d8c.thumb.webp",
+          "sha1": "2a90f5c9201bea1cb97c15f9dd83c0f60b902d62"
+        },
+        {
+          "modelCode": "CMSS-SE02H",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1300",
+          "full": "products/mattress/p-0697148c/CMSS-SE02H_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-0697148c/CMSS-SE02H_c-7f1d8c.thumb.webp",
+          "sha1": "8950d8daa14aed078b02f6f9b8c97ea13d42a5c8"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 스마트 매트리스 S6+",
+      "displayName": "BEREX 스마트 매트리스 S6+",
+      "subtype": null,
+      "modelCodes": [
+        "CMK-AS04",
+        "CMLK-AS04",
+        "CMQ-AS04",
+        "CMSS-AS04"
+      ],
+      "images": [
+        {
+          "modelCode": "CMK-AS04",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMK-AS04_nv.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMK-AS04_nv.thumb.webp",
+          "sha1": "fe159b6f1119882118b6b94ef4909862297d2efe"
+        },
+        {
+          "modelCode": "CMLK-AS04",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMLK-AS04_nv.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMLK-AS04_nv.thumb.webp",
+          "sha1": "785b9b0d4bbd892ae5f215e17756cb97f4647b9a"
+        },
+        {
+          "modelCode": "CMQ-AS04",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMQ-AS04_nv.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMQ-AS04_nv.thumb.webp",
+          "sha1": "fe159b6f1119882118b6b94ef4909862297d2efe"
+        },
+        {
+          "modelCode": "CMSS-AS04",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMSS-AS04_nv.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMSS-AS04_nv.thumb.webp",
+          "sha1": "adf3650c3518c9f3d1879d8d359452c225e2185c"
+        },
+        {
+          "modelCode": "CMK-AS04",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMK-AS04_bg.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMK-AS04_bg.thumb.webp",
+          "sha1": "ae225b6200db4cfb5f5d774b2ab26c1e6505fd0d"
+        },
+        {
+          "modelCode": "CMLK-AS04",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMLK-AS04_bg.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMLK-AS04_bg.thumb.webp",
+          "sha1": "5d43b6adf5194cd8bd257f4ea979a4b9cd0ee737"
+        },
+        {
+          "modelCode": "CMQ-AS04",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMQ-AS04_bg.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMQ-AS04_bg.thumb.webp",
+          "sha1": "ae225b6200db4cfb5f5d774b2ab26c1e6505fd0d"
+        },
+        {
+          "modelCode": "CMSS-AS04",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-88b90f9c/CMSS-AS04_bg.full.webp",
+          "thumb": "products/mattress/p-88b90f9c/CMSS-AS04_bg.thumb.webp",
+          "sha1": "907d123132526f135f3931dace03ea798b4f41ee"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 스마트 매트리스 S8+",
+      "displayName": "BEREX 스마트 매트리스 S8+",
+      "subtype": null,
+      "modelCodes": [
+        "CMK-AS05",
+        "CMLK-AS05",
+        "CMQ-AS05",
+        "CMSS-AS05"
+      ],
+      "images": [
+        {
+          "modelCode": "CMK-AS05",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMK-AS05_nv.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMK-AS05_nv.thumb.webp",
+          "sha1": "2895c5fc16bfab377c6f05432fd887dbb581b818"
+        },
+        {
+          "modelCode": "CMLK-AS05",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMLK-AS05_nv.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMLK-AS05_nv.thumb.webp",
+          "sha1": "0da2b9d395df72ae6e05b6be2f31874ed565942f"
+        },
+        {
+          "modelCode": "CMQ-AS05",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMQ-AS05_nv.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMQ-AS05_nv.thumb.webp",
+          "sha1": "2895c5fc16bfab377c6f05432fd887dbb581b818"
+        },
+        {
+          "modelCode": "CMSS-AS05",
+          "colorName": "네이비",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMSS-AS05_nv.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMSS-AS05_nv.thumb.webp",
+          "sha1": "c5870764c196b22af3b246722e2ed2e4ca092411"
+        },
+        {
+          "modelCode": "CMK-AS05",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMK-AS05_bg.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMK-AS05_bg.thumb.webp",
+          "sha1": "d6f8ef879af98b0fff2a0c05a38c3d3d809ddd8a"
+        },
+        {
+          "modelCode": "CMLK-AS05",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMLK-AS05_bg.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMLK-AS05_bg.thumb.webp",
+          "sha1": "7468b4cc85617f1db0d2f40a408fc27626311572"
+        },
+        {
+          "modelCode": "CMQ-AS05",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMQ-AS05_bg.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMQ-AS05_bg.thumb.webp",
+          "sha1": "d6f8ef879af98b0fff2a0c05a38c3d3d809ddd8a"
+        },
+        {
+          "modelCode": "CMSS-AS05",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/mattress/p-3dfbe5df/CMSS-AS05_bg.full.webp",
+          "thumb": "products/mattress/p-3dfbe5df/CMSS-AS05_bg.thumb.webp",
+          "sha1": "94fadba99ed9b27323e763ffcdf716b3a338e210"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 시그니처 매트리스",
+      "displayName": "BEREX 시그니처 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMGK-SP01S",
+        "CMK-SP01S",
+        "CMLK-SP01S",
+        "CMQ-SP01S",
+        "CMSS-SP01S"
+      ],
+      "images": [
+        {
+          "modelCode": "CMGK-SP01S",
+          "colorName": "기본",
+          "colorCode": "PE050106",
+          "prdno": "1111",
+          "full": "products/mattress/p-67d42477/CMGK-SP01S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-67d42477/CMGK-SP01S_c-7f1d8c.thumb.webp",
+          "sha1": "8b08de171f1b4b5dab7f43631fddb97edcb27daa"
+        },
+        {
+          "modelCode": "CMK-SP01S",
+          "colorName": "기본",
+          "colorCode": "PE050101",
+          "prdno": "1111",
+          "full": "products/mattress/p-67d42477/CMK-SP01S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-67d42477/CMK-SP01S_c-7f1d8c.thumb.webp",
+          "sha1": "66de0fe040e0783d00d80e90dd9e94d4a94760cf"
+        },
+        {
+          "modelCode": "CMLK-SP01S",
+          "colorName": "기본",
+          "colorCode": "PE050102",
+          "prdno": "1111",
+          "full": "products/mattress/p-67d42477/CMLK-SP01S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-67d42477/CMLK-SP01S_c-7f1d8c.thumb.webp",
+          "sha1": "1e22171a181a3f2f791bfd9cbb559f1c3ce48f40"
+        },
+        {
+          "modelCode": "CMQ-SP01S",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1111",
+          "full": "products/mattress/p-67d42477/CMQ-SP01S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-67d42477/CMQ-SP01S_c-7f1d8c.thumb.webp",
+          "sha1": "66de0fe040e0783d00d80e90dd9e94d4a94760cf"
+        },
+        {
+          "modelCode": "CMSS-SP01S",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1111",
+          "full": "products/mattress/p-67d42477/CMSS-SP01S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-67d42477/CMSS-SP01S_c-7f1d8c.thumb.webp",
+          "sha1": "dc296fcf8a543ddb978e15825d85d5ebbc29c0ed"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 시그니처 파이어쉴드 매트리스",
+      "displayName": "BEREX 시그니처 파이어쉴드 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMGK-SP02S",
+        "CMK-SP02S",
+        "CMLK-SP02S",
+        "CMQ-SP02S",
+        "CMSS-SP02S"
+      ],
+      "images": [
+        {
+          "modelCode": "CMGK-SP02S",
+          "colorName": "기본",
+          "colorCode": "PE050106",
+          "prdno": "1311",
+          "full": "products/mattress/p-03276bb0/CMGK-SP02S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-03276bb0/CMGK-SP02S_c-7f1d8c.thumb.webp",
+          "sha1": "83419f935d50739db7ed368f3b8df9e0dd69f3f1"
+        },
+        {
+          "modelCode": "CMK-SP02S",
+          "colorName": "기본",
+          "colorCode": "PE050101",
+          "prdno": "1311",
+          "full": "products/mattress/p-03276bb0/CMK-SP02S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-03276bb0/CMK-SP02S_c-7f1d8c.thumb.webp",
+          "sha1": "1d421659401001adabbab6d69afb6d71c4ce99d4"
+        },
+        {
+          "modelCode": "CMLK-SP02S",
+          "colorName": "기본",
+          "colorCode": "PE050102",
+          "prdno": "1311",
+          "full": "products/mattress/p-03276bb0/CMLK-SP02S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-03276bb0/CMLK-SP02S_c-7f1d8c.thumb.webp",
+          "sha1": "458c3e04e928bdb1d0b02ec8b4195148e5ad75bd"
+        },
+        {
+          "modelCode": "CMQ-SP02S",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1311",
+          "full": "products/mattress/p-03276bb0/CMQ-SP02S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-03276bb0/CMQ-SP02S_c-7f1d8c.thumb.webp",
+          "sha1": "e3bf57b1936114a7f2f2ebce5206637ddbef0ec7"
+        },
+        {
+          "modelCode": "CMSS-SP02S",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1311",
+          "full": "products/mattress/p-03276bb0/CMSS-SP02S_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-03276bb0/CMSS-SP02S_c-7f1d8c.thumb.webp",
+          "sha1": "f33cdaf9c48dc3852b718c1a9ec5ba3587745328"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 엘리트 매트리스",
+      "displayName": "BEREX 엘리트 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMQ-ST01EH",
+        "CMS-ST01EH",
+        "CMSS-ST01EH"
+      ],
+      "images": [
+        {
+          "modelCode": "CMQ-ST01EH",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1082",
+          "full": "products/mattress/p-10b68fb3/CMQ-ST01EH_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-10b68fb3/CMQ-ST01EH_c-7f1d8c.thumb.webp",
+          "sha1": "3c6b9b08f36853f45b8dfeaedc5447cc3943dcbe"
+        },
+        {
+          "modelCode": "CMS-ST01EH",
+          "colorName": "기본",
+          "colorCode": "PE050104",
+          "prdno": "1082",
+          "full": "products/mattress/p-10b68fb3/CMS-ST01EH_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-10b68fb3/CMS-ST01EH_c-7f1d8c.thumb.webp",
+          "sha1": "597dee750bcd1593b231848eef1b719888fc41f0"
+        },
+        {
+          "modelCode": "CMSS-ST01EH",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1082",
+          "full": "products/mattress/p-10b68fb3/CMSS-ST01EH_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-10b68fb3/CMSS-ST01EH_c-7f1d8c.thumb.webp",
+          "sha1": "597dee750bcd1593b231848eef1b719888fc41f0"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 프라임 플러스 2 매트리스",
+      "displayName": "BEREX 프라임 플러스 2 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMQ-S05",
+        "CMSS-S05"
+      ],
+      "images": [
+        {
+          "modelCode": "CMQ-S05",
+          "colorName": "기본",
+          "colorCode": "PE050103",
+          "prdno": "1027",
+          "full": "products/mattress/p-47de4ae2/CMQ-S05_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-47de4ae2/CMQ-S05_c-7f1d8c.thumb.webp",
+          "sha1": "fa8ffac09024387c976e39759d4edda146b3008e"
+        },
+        {
+          "modelCode": "CMSS-S05",
+          "colorName": "기본",
+          "colorCode": "PE050105",
+          "prdno": "1027",
+          "full": "products/mattress/p-47de4ae2/CMSS-S05_c-7f1d8c.full.webp",
+          "thumb": "products/mattress/p-47de4ae2/CMSS-S05_c-7f1d8c.thumb.webp",
+          "sha1": "d2f5dbab9ca1685d020889e3ebcca2867ce184a8"
+        }
+      ]
+    }
+  ]
+}

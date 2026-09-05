@@ -1,0 +1,23 @@
+{
+  "products": [
+    {
+      "name": "벽걸이에어컨",
+      "displayName": "벽걸이에어컨",
+      "subtype": null,
+      "modelCodes": [
+        "ACAH-065AA"
+      ],
+      "images": [
+        {
+          "modelCode": "ACAH-065AA",
+          "colorName": "기본",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.full.webp",
+          "thumb": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.thumb.webp",
+          "sha1": "82473e48ea96d393b5d867e2410a54f442b0674b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 export function manualChunks(id: string): string | undefined {
   if (id.includes("node_modules")) {
-    if (id.includes("react") || id.includes("react-dom") || id.includes("wouter")) {
+    // node_modules/(react|react-dom|scheduler)/
+    if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id) || id.includes("wouter")) {
       return "vendor-react";
     }
     if (id.includes("@trpc") || id.includes("@tanstack")) {

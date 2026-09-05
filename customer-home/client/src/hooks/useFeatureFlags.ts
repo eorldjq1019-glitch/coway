@@ -2,8 +2,9 @@ import { trpc } from "@/lib/trpc";
 
 export function useFeatureFlags() {
   const query = trpc.featureFlags.publicFlags.useQuery(undefined, {
-    refetchInterval: 30000,
-    staleTime: 15000,
+    refetchInterval: 300000,
+    refetchIntervalInBackground: false,
+    staleTime: 60000,
   });
 
   const isEmergency = query.data?.isEmergency ?? false;

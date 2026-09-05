@@ -7,23 +7,26 @@ import { useHomeDialogs } from "@/hooks/useHomeDialogs";
 import { HousingSelectionScreen, HousingTypeId } from "@/components/home/1an/HousingSelectionScreen";
 import { HybridShowroom1An } from "@/components/home/1an/HybridShowroom1An";
 import { CatalogUnavailable } from "@/components/home/CatalogUnavailable";
-import { HomeDialogHub } from "@/components/home/HomeDialogHub";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { ReferralBanner } from "@/components/home/ReferralBanner";
 import { SpecialCodeEntry } from "@/components/home/SpecialCodeEntry";
 import { ProductJsonLd } from "@/components/home/ProductJsonLd";
-import { ProductCompareSheet } from "@/components/home/ProductCompareSheet";
-import { HomeQuiz } from "@/components/home/HomeQuiz";
 import { QuizEntryCard } from "@/components/home/QuizEntryCard";
 import { ResumeCard } from "@/components/home/ResumeCard";
-import { ShowroomTourMode } from "@/components/home/1an/ShowroomTourMode";
 import { handleSpecialCodeSearch } from "@/lib/specialChannel";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import "./HomeUx.css";
 
+const HomeDialogHub = React.lazy(() => import("@/components/home/HomeDialogHub").then((m) => ({ default: m.HomeDialogHub })));
+const HomeQuiz = React.lazy(() => import("@/components/home/HomeQuiz").then((m) => ({ default: m.HomeQuiz })));
+const ProductCompareSheet = React.lazy(() => import("@/components/home/ProductCompareSheet").then((m) => ({ default: m.ProductCompareSheet })));
+const ShowroomTourMode = React.lazy(() => import("@/components/home/1an/ShowroomTourMode").then((m) => ({ default: m.ShowroomTourMode })));
+
 export default function Home() {
+  const { t } = useI18n();
   const [selectedHousingType, setSelectedHousingType] = useState<HousingTypeId | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -31,6 +34,7 @@ export default function Home() {
   const [isTourOpen, setIsTourOpen] = useState(false);
 
   const utils = trpc.useUtils();
+  const publicConfigs = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 300_000 });
   const { products, status, refetch } = useHomeProducts();
 
   React.useEffect(() => {
@@ -42,10 +46,10 @@ export default function Home() {
         },
         {
           onValid: (info) => {
-            toast.success(`${info.label} 특판이 적용되었습니다.`);
+            toast.success(t("home.specialCode.applied", { label: info.label }) || `${info.label} 특판이 적용되었습니다.`);
           },
           onInvalid: () => {
-            toast.error("유효하지 않거나 기간이 만료된 특판 코드입니다.");
+            toast.error(t("home.specialCode.invalid") || "유효하지 않거나 기간이 만료된 특판 코드입니다.");
           },
         }
       );
@@ -89,6 +93,8 @@ export default function Home() {
     plan.toggleProduct(product);
   };
 
+  const hasAnyDialogOpen = dlg.shareOpen || dlg.bookingOpen || dlg.bookingManageOpen || dlg.bookingCancelConfirmOpen || dlg.mobileGuideOpen || dlg.roomSheetOpen || dlg.consultOpen || dlg.recommendedPlanOpen || dlg.expiredShareOpen;
+
   // 1단계: 주거 형태 3종 선택 진입
   if (!selectedHousingType) {
     return (
@@ -102,21 +108,14 @@ export default function Home() {
           onReset={() => plan.setSelectedIds([])}
         />
         <QuizEntryCard onStartQuiz={() => setIsQuizOpen(true)} />
-        <HomeQuiz
-          open={isQuizOpen}
-          onClose={() => setIsQuizOpen(false)}
-          onComplete={(res) => {
-            setIsQuizOpen(false);
-            setSelectedHousingType(res.housingId as any);
-            plan.setSelectedIds(res.recommendedProductIds);
-          }}
-        />
+        {isQuizOpen && (
+          <React.Suspense fallback={null}>
+            <HomeQuiz open={isQuizOpen} onClose={() => setIsQuizOpen(false)} onComplete={(res) => { setIsQuizOpen(false); setSelectedHousingType(res.housingId as any); plan.setSelectedIds(res.recommendedProductIds); }} />
+          </React.Suspense>
+        )}
         {status === "error" && <CatalogUnavailable onRetry={() => refetch()} />}
-        <HousingSelectionScreen
-          onSelect={(typeId) => setSelectedHousingType(typeId)}
-          selectedId="apt84"
-        />
-        <SiteFooter />
+        <HousingSelectionScreen onSelect={(typeId) => setSelectedHousingType(typeId)} selectedId="apt84" />
+        <SiteFooter configs={publicConfigs.data} />
       </>
     );
   }
@@ -153,35 +152,24 @@ export default function Home() {
         <SpecialCodeEntry />
       </div>
 
-      <ProductCompareSheet
-        open={isCompareOpen}
-        onClose={() => setIsCompareOpen(false)}
-        onAddToCart={handleToggleProduct}
-      />
+      {isCompareOpen && (
+        <React.Suspense fallback={null}>
+          <ProductCompareSheet open={isCompareOpen} onClose={() => setIsCompareOpen(false)} onAddToCart={handleToggleProduct} />
+        </React.Suspense>
+      )}
 
-      <ShowroomTourMode
-        open={isTourOpen}
-        onClose={() => setIsTourOpen(false)}
-        currentSceneId={dlg.summaryRoom === "all" ? "living" : dlg.summaryRoom}
-        onChangeScene={(scene) => dlg.setSummaryRoom(scene as any)}
-        products={products}
-        onStartWithHousing={() => setIsTourOpen(false)}
-      />
+      {isTourOpen && (
+        <React.Suspense fallback={null}>
+          <ShowroomTourMode open={isTourOpen} onClose={() => setIsTourOpen(false)} currentSceneId={dlg.summaryRoom === "all" ? "living" : dlg.summaryRoom} onChangeScene={(scene) => dlg.setSummaryRoom(scene as any)} products={products} onStartWithHousing={() => setIsTourOpen(false)} />
+        </React.Suspense>
+      )}
 
       {/* 4단계: 상시 연결 다이얼로그 허브 */}
-      <HomeDialogHub
-        dlg={dlg}
-        plan={plan}
-        nav={nav}
-        products={products}
-        summaryTabs={summaryTabs}
-        summaryProducts={summaryProducts}
-        bookingDateLabel={bookingDateLabel}
-        onBackToCart={() => {
-          dlg.setBookingOpen(false);
-          setIsCartOpen(true);
-        }}
-      />
+      {hasAnyDialogOpen && (
+        <React.Suspense fallback={null}>
+          <HomeDialogHub dlg={dlg} plan={plan} nav={nav} products={products} summaryTabs={summaryTabs} summaryProducts={summaryProducts} bookingDateLabel={bookingDateLabel} onBackToCart={() => { dlg.setBookingOpen(false); setIsCartOpen(true); }} />
+        </React.Suspense>
+      )}
     </main>
   );
 }

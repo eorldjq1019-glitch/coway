@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { getCoverFrame } from "@/lib/coverMarkerPosition";
 import { getSpatialTarget, type SpatialDirection } from "@/lib/spatialNavigation";
 import { scenes, SceneId, TransitionDirection, TransitionMode, verticalScenes } from "@/components/home/types";

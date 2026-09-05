@@ -1,0 +1,312 @@
+{
+  "products": [
+    {
+      "name": "BEREX 안마의자 마인",
+      "displayName": "BEREX 안마의자 마인",
+      "subtype": null,
+      "modelCodes": [
+        "MC-B03"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-B03",
+          "colorName": "로즈 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-a4ebf1f6/MC-B03_br.full.webp",
+          "thumb": "products/massage/p-a4ebf1f6/MC-B03_br.thumb.webp",
+          "sha1": "a4ec9e2920bc3e13f3f99c518b5b68fabc02828c"
+        },
+        {
+          "modelCode": "MC-B03",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-a4ebf1f6/MC-B03_bg.full.webp",
+          "thumb": "products/massage/p-a4ebf1f6/MC-B03_bg.thumb.webp",
+          "sha1": "59de1aa562e8b743b5376ca864aaabe46ebdf732"
+        },
+        {
+          "modelCode": "MC-B03",
+          "colorName": "아틱 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-a4ebf1f6/MC-B03_gr.full.webp",
+          "thumb": "products/massage/p-a4ebf1f6/MC-B03_gr.thumb.webp",
+          "sha1": "f4bd691835f67c20554e5f43db0c75548115836f"
+        },
+        {
+          "modelCode": "MC-B03",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-a4ebf1f6/MC-B03_bk.full.webp",
+          "thumb": "products/massage/p-a4ebf1f6/MC-B03_bk.thumb.webp",
+          "sha1": "17ae3e7d4ad4982868b5cd1407aa692cf9f7b7fd"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 안마의자 마인 플러스",
+      "displayName": "BEREX 안마의자 마인 플러스",
+      "subtype": null,
+      "modelCodes": [
+        "MC-B02"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-B02",
+          "colorName": "로즈 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-0402d667/MC-B02_br.full.webp",
+          "thumb": "products/massage/p-0402d667/MC-B02_br.thumb.webp",
+          "sha1": "7d3d43b8d02bce7ac1c56f9d9e2ce32f6d5820ca"
+        },
+        {
+          "modelCode": "MC-B02",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-0402d667/MC-B02_bg.full.webp",
+          "thumb": "products/massage/p-0402d667/MC-B02_bg.thumb.webp",
+          "sha1": "9c6f12983394ff9ecfa77d98682249300ec3188a"
+        },
+        {
+          "modelCode": "MC-B02",
+          "colorName": "아틱 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-0402d667/MC-B02_gr.full.webp",
+          "thumb": "products/massage/p-0402d667/MC-B02_gr.thumb.webp",
+          "sha1": "1c942034153959269913e2abd389c36d90bfa838"
+        },
+        {
+          "modelCode": "MC-B02",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-0402d667/MC-B02_bk.full.webp",
+          "thumb": "products/massage/p-0402d667/MC-B02_bk.thumb.webp",
+          "sha1": "c447fb10350cb5e9e491d78a7856be4d3e80f897"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 안마의자 시그니처",
+      "displayName": "BEREX 안마의자 시그니처",
+      "subtype": null,
+      "modelCodes": [
+        "MC-SC01_Beige",
+        "MC-SC01",
+        "MC-SC01_Black"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-SC01_Beige",
+          "colorName": "샌드 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-9f36b797/MC-SC01_Beige_c-822fb4.full.webp",
+          "thumb": "products/massage/p-9f36b797/MC-SC01_Beige_c-822fb4.thumb.webp",
+          "sha1": "a65b158953b9821574169390d193c5626e860145"
+        },
+        {
+          "modelCode": "MC-SC01",
+          "colorName": "애쉬 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-9f36b797/MC-SC01_gray.full.webp",
+          "thumb": "products/massage/p-9f36b797/MC-SC01_gray.thumb.webp",
+          "sha1": "3d68972ed2186da17c6f1a670c5ef408d922d67d"
+        },
+        {
+          "modelCode": "MC-SC01_Black",
+          "colorName": "차콜 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-9f36b797/MC-SC01_Black_c-18ceb9.full.webp",
+          "thumb": "products/massage/p-9f36b797/MC-SC01_Black_c-18ceb9.thumb.webp",
+          "sha1": "f210047c8ba674737d200ab5f0f94ae5d0c3dd27"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 안마의자 페블체어",
+      "displayName": "BEREX 안마의자 페블체어",
+      "subtype": null,
+      "modelCodes": [
+        "MC-C01_GR_MC-C01",
+        "MC-C01"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-C01_GR_MC-C01",
+          "colorName": "미스틱 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-19c6f6a6/MC-C01_GR_MC-C01_c-b04917.full.webp",
+          "thumb": "products/massage/p-19c6f6a6/MC-C01_GR_MC-C01_c-b04917.thumb.webp",
+          "sha1": "7d8ccd6b7c501c828e884e088dfee4738e9a4516"
+        },
+        {
+          "modelCode": "MC-C01",
+          "colorName": "샌드 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-19c6f6a6/MC-C01_bg.full.webp",
+          "thumb": "products/massage/p-19c6f6a6/MC-C01_bg.thumb.webp",
+          "sha1": "18a2667909db911a892a8ca3cb4c30e641045e8d"
+        },
+        {
+          "modelCode": "MC-C01",
+          "colorName": "테라코타 핑크",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-19c6f6a6/MC-C01_pk.full.webp",
+          "thumb": "products/massage/p-19c6f6a6/MC-C01_pk.thumb.webp",
+          "sha1": "5fdba636705abc30333af96abae7995306878570"
+        },
+        {
+          "modelCode": "MC-C01",
+          "colorName": "헤이지 블루",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-19c6f6a6/MC-C01_bu.full.webp",
+          "thumb": "products/massage/p-19c6f6a6/MC-C01_bu.thumb.webp",
+          "sha1": "6f543e1297dbfa4af166c640c2e8c8541760fc72"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 안마의자 페블체어2",
+      "displayName": "BEREX 안마의자 페블체어2",
+      "subtype": null,
+      "modelCodes": [
+        "MC-C02AT_WT",
+        "MC-C02AT"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-C02AT_WT",
+          "colorName": "린넨 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_WT_fb.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_WT_fb.thumb.webp",
+          "sha1": "c1422c26964ac6dbe7634d9495b71ca075545a07"
+        },
+        {
+          "modelCode": "MC-C02AT",
+          "colorName": "버터 옐로우",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_yl.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_yl.thumb.webp",
+          "sha1": "b6ae697d03db61cd43af931a13cdc13e64fbaf80"
+        },
+        {
+          "modelCode": "MC-C02AT",
+          "colorName": "에토프 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_bg.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_bg.thumb.webp",
+          "sha1": "71c3e9d56728de503bd4fe86b87c3bd32b9cf278"
+        },
+        {
+          "modelCode": "MC-C02AT",
+          "colorName": "테라코타 핑크",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_pk.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_pk.thumb.webp",
+          "sha1": "889bae1fc853101f79154a453e65f30e74864f69"
+        },
+        {
+          "modelCode": "MC-C02AT_WT",
+          "colorName": "페더 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_WT_vv.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_WT_vv.thumb.webp",
+          "sha1": "9385b7125a7899f61f70b511f5224a0758070b84"
+        },
+        {
+          "modelCode": "MC-C02AT",
+          "colorName": "헤이지 블루",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-1120e198/MC-C02AT_bu.full.webp",
+          "thumb": "products/massage/p-1120e198/MC-C02AT_bu.thumb.webp",
+          "sha1": "68cc1111b2b44be080b54779f9183fc93ff75143"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 트리플체어",
+      "displayName": "BEREX 트리플체어",
+      "subtype": null,
+      "modelCodes": [
+        "MC-R01M",
+        "MC-R01"
+      ],
+      "images": [
+        {
+          "modelCode": "MC-R01M",
+          "colorName": "기본",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01M_bg.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01M_bg.thumb.webp",
+          "sha1": "4ff4193221a2b84b3614fec24554abbd18af3a69"
+        },
+        {
+          "modelCode": "MC-R01M",
+          "colorName": "기본",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01M_br.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01M_br.thumb.webp",
+          "sha1": "0c51eb176a4f26f0efb88da54027d771b1f169cc"
+        },
+        {
+          "modelCode": "MC-R01M",
+          "colorName": "기본",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01M_or.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01M_or.thumb.webp",
+          "sha1": "91096e5e2dcf55f69c43fa8b8512f4f3607c5011"
+        },
+        {
+          "modelCode": "MC-R01",
+          "colorName": "와인 레드",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01_rd.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01_rd.thumb.webp",
+          "sha1": "0d525216c4b4eb39be9612ff94c5bed457b30eae"
+        },
+        {
+          "modelCode": "MC-R01M",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01M_bk.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01M_bk.thumb.webp",
+          "sha1": "581a39ea3aee433130d4a7efabf4d2e481db4445"
+        },
+        {
+          "modelCode": "MC-R01",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage/p-44fb82d0/MC-R01_bk.full.webp",
+          "thumb": "products/massage/p-44fb82d0/MC-R01_bk.thumb.webp",
+          "sha1": "6b25a2dd5c81d9dd2085ce073809856eb7896c62"
+        }
+      ]
+    }
+  ]
+}

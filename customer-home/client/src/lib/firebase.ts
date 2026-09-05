@@ -23,6 +23,10 @@ try {
 }
 export const firebaseAuth = auth as Auth;
 
+export async function getFirebase() {
+  return { firebaseApp, auth: firebaseAuth };
+}
+
 export async function initializeFirebaseAnalytics() {
   if (typeof window === "undefined" || !firebaseConfig.measurementId) return null;
   if (!(await analyticsSupported())) return null;

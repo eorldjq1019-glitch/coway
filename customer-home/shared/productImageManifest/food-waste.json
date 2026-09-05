@@ -1,0 +1,78 @@
+{
+  "products": [
+    {
+      "name": "제로 음식물 처리기 분쇄형 2L",
+      "displayName": "제로 음식물 처리기 분쇄형 2L",
+      "subtype": null,
+      "modelCodes": [
+        "WMG-2005"
+      ],
+      "images": [
+        {
+          "modelCode": "WMG-2005",
+          "colorName": "다크 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-b2693d56/WMG-2005_gr.full.webp",
+          "thumb": "products/food-waste/p-b2693d56/WMG-2005_gr.thumb.webp",
+          "sha1": "bc0e4e1a05ff45775267f176c94bf1e60dff5248"
+        },
+        {
+          "modelCode": "WMG-2005",
+          "colorName": "마일드 핑크",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-b2693d56/WMG-2005_pk.full.webp",
+          "thumb": "products/food-waste/p-b2693d56/WMG-2005_pk.thumb.webp",
+          "sha1": "35ffb3a6310e9e476b112eaa9eb95fd2423ab401"
+        },
+        {
+          "modelCode": "WMG-2005",
+          "colorName": "포슬린 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-b2693d56/WMG-2005_wt.full.webp",
+          "thumb": "products/food-waste/p-b2693d56/WMG-2005_wt.thumb.webp",
+          "sha1": "a92715a10e03e5e89cbe7035d8cce2e802491a3a"
+        }
+      ]
+    },
+    {
+      "name": "제로 음식물 처리기 분쇄형 3L",
+      "displayName": "제로 음식물 처리기 분쇄형 3L",
+      "subtype": null,
+      "modelCodes": [
+        "WMG-3004"
+      ],
+      "images": [
+        {
+          "modelCode": "WMG-3004",
+          "colorName": "다크 그레이",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-c3dcc4a7/WMG-3004_gr.full.webp",
+          "thumb": "products/food-waste/p-c3dcc4a7/WMG-3004_gr.thumb.webp",
+          "sha1": "7126251b5faebb5c84f547e091be9af43cdab144"
+        },
+        {
+          "modelCode": "WMG-3004",
+          "colorName": "마일드 핑크",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-c3dcc4a7/WMG-3004_pk.full.webp",
+          "thumb": "products/food-waste/p-c3dcc4a7/WMG-3004_pk.thumb.webp",
+          "sha1": "1d25161955f98f61bd8391c4d5f026b3824152b1"
+        },
+        {
+          "modelCode": "WMG-3004",
+          "colorName": "포슬린 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/food-waste/p-c3dcc4a7/WMG-3004_wt.full.webp",
+          "thumb": "products/food-waste/p-c3dcc4a7/WMG-3004_wt.thumb.webp",
+          "sha1": "32de92ec9b0467bef37298e27f1dcc0773a1474d"
+        }
+      ]
+    }
+  ]
+}

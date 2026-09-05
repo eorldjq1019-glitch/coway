@@ -1,8 +1,14 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/contexts/ThemeContext";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  let theme: "light" | "dark" | "system" = "system";
+  try {
+    const ctx = useTheme();
+    theme = ctx.theme;
+  } catch {
+    // default to system
+  }
 
   return (
     <Sonner

@@ -1,0 +1,70 @@
+{
+  "products": [
+    {
+      "name": "BEREX 원바디 2 매트리스",
+      "displayName": "BEREX 원바디 2 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMQ-OB03",
+        "CMSS-OB03"
+      ],
+      "images": [
+        {
+          "modelCode": "CMQ-OB03",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/onebody/p-560e7a21/CMQ-OB03_bg.full.webp",
+          "thumb": "products/onebody/p-560e7a21/CMQ-OB03_bg.thumb.webp",
+          "sha1": "6bbfe6498c1a306e29c4fa2a3f7360315962d425"
+        },
+        {
+          "modelCode": "CMSS-OB03",
+          "colorName": "베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/onebody/p-560e7a21/CMSS-OB03_bg.full.webp",
+          "thumb": "products/onebody/p-560e7a21/CMSS-OB03_bg.thumb.webp",
+          "sha1": "121f902474716ed9a8df154c4fd95627da5c8e06"
+        },
+        {
+          "modelCode": "CMQ-OB03",
+          "colorName": "챠콜",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/onebody/p-560e7a21/CMQ-OB03_bk.full.webp",
+          "thumb": "products/onebody/p-560e7a21/CMQ-OB03_bk.thumb.webp",
+          "sha1": "28aa1c51a83722dc8f263cd8f284396199c6960c"
+        },
+        {
+          "modelCode": "CMSS-OB03",
+          "colorName": "챠콜",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/onebody/p-560e7a21/CMSS-OB03_bk.full.webp",
+          "thumb": "products/onebody/p-560e7a21/CMSS-OB03_bk.thumb.webp",
+          "sha1": "32826573998b763aecb8ea2731411fd3219ec624"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 원바디 제로 매트리스",
+      "displayName": "BEREX 원바디 제로 매트리스",
+      "subtype": null,
+      "modelCodes": [
+        "CMQ-OB02"
+      ],
+      "images": [
+        {
+          "modelCode": "CMQ-OB02",
+          "colorName": "핑크",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/onebody/p-f79b71f9/CMQ-OB02_pk.full.webp",
+          "thumb": "products/onebody/p-f79b71f9/CMQ-OB02_pk.thumb.webp",
+          "sha1": "cfa9771c20f9b67f7642d04f0a24a78dbc22c34f"
+        }
+      ]
+    }
+  ]
+}

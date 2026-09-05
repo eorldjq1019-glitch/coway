@@ -71,7 +71,8 @@ export const SatisfactionCard: React.FC<SatisfactionCardProps> = ({
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
                 onClick={() => setRating(star)}
-                className="p-1 transition-transform hover:scale-110 focus:outline-none"
+                aria-label={`${star}점`}
+                className="p-1 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
               >
                 <Star
                   className={`h-5 w-5 ${

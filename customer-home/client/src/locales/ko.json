@@ -1162,5 +1162,13 @@
   "admin.product.imagePicker.empty": "검색 조건에 일치하는 제품 이미지가 없습니다.",
   "admin.product.imagePicker.apply": "선택 적용",
   "admin.product.autoMatch.button": "R2 자동 매칭",
-  "admin.product.autoMatch.checking": "검사 중..."
+  "admin.product.autoMatch.checking": "검사 중...",
+  "common.loadingScreen": "화면을 준비하고 있습니다...",
+  "home.specialCode.applied": "{label} 특판이 적용되었습니다.",
+  "home.specialCode.invalid": "유효하지 않거나 기간이 만료된 특판 코드입니다.",
+  "showroom.sheet.applyShowroom": "쇼룸에 적용",
+  "showroom.sheet.added": "담김",
+  "showroom.sheet.add": "담기",
+  "portal.ratingStar": "{star}점",
+  "selfQuote.shareUrl": "공유 링크"
 }

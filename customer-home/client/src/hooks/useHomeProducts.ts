@@ -41,7 +41,7 @@ function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
 }
 
 export function useHomeProducts(isAdminPreview: boolean = false) {
-  const publishedOrders = trpc.adminOps.sceneOrders.useQuery({}, { staleTime: 30_000, retry: false });
+  const publishedOrders = trpc.products.sceneOrders.useQuery({}, { staleTime: 30_000, retry: false });
   const dbProductsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000, retry: false });
 
   const publishedRank = useMemo(

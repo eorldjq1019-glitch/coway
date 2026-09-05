@@ -1,0 +1,79 @@
+{
+  "products": [
+    {
+      "name": "노블 가습기 _자연기화식",
+      "displayName": "노블 가습기 자연기화식",
+      "subtype": null,
+      "modelCodes": [
+        "AM-1421G"
+      ],
+      "images": [
+        {
+          "modelCode": "AM-1421G",
+          "colorName": "샌드 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/humidifier/p-42dac5ef/AM-1421G_bg.full.webp",
+          "thumb": "products/humidifier/p-42dac5ef/AM-1421G_bg.thumb.webp",
+          "sha1": "0e485fcb5c8deb80afc30efde4a367e0088d877e"
+        },
+        {
+          "modelCode": "AM-1421G",
+          "colorName": "포슬린 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/humidifier/p-42dac5ef/AM-1421G_wh.full.webp",
+          "thumb": "products/humidifier/p-42dac5ef/AM-1421G_wh.thumb.webp",
+          "sha1": "c0c127fd6e7e08787712c81b8db80c14b19db3b8"
+        },
+        {
+          "modelCode": "AM-1421G",
+          "colorName": "헤이지 블루",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/humidifier/p-42dac5ef/AM-1421G_bl.full.webp",
+          "thumb": "products/humidifier/p-42dac5ef/AM-1421G_bl.thumb.webp",
+          "sha1": "c683dc5699762f380911bfc14fd279ce334be5dd"
+        }
+      ]
+    },
+    {
+      "name": "듀얼클린 가습공기청정기",
+      "displayName": "듀얼클린 가습공기청정기",
+      "subtype": null,
+      "modelCodes": [
+        "APMS-1020A"
+      ],
+      "images": [
+        {
+          "modelCode": "APMS-1020A",
+          "colorName": "화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/humidifier/p-c71f42d1/APMS-1020A_c-11e4ce.full.webp",
+          "thumb": "products/humidifier/p-c71f42d1/APMS-1020A_c-11e4ce.thumb.webp",
+          "sha1": "d5cb1544dd35e609e2666e48c510ce7b3e1ffa07"
+        }
+      ]
+    },
+    {
+      "name": "듀얼클린 가습공기청정기2",
+      "displayName": "듀얼클린 가습공기청정기2",
+      "subtype": null,
+      "modelCodes": [
+        "APM-1226H"
+      ],
+      "images": [
+        {
+          "modelCode": "APM-1226H",
+          "colorName": "화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/humidifier/p-08e370ff/APM-1226H_c-11e4ce.full.webp",
+          "thumb": "products/humidifier/p-08e370ff/APM-1226H_c-11e4ce.thumb.webp",
+          "sha1": "92acfbe9d9b098f4191206fa8474be314c7377b6"
+        }
+      ]
+    }
+  ]
+}

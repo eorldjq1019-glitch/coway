@@ -132,6 +132,7 @@ export function SelfQuoteSheet({
                 type="text"
                 readOnly
                 value={shareUrl}
+                aria-label={t("selfQuote.copy") || "공유 링크"}
                 className="flex-1 text-[11px] bg-background border border-input rounded-lg px-2.5 py-1.5 font-mono text-ellipsis overflow-hidden"
               />
               <Button size="sm" onClick={handleCopy} className="h-8 px-3 text-xs gap-1">

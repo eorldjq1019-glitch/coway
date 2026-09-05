@@ -4,13 +4,14 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "../../lib/trpc";
 import { ShieldCheck, PhoneCall, Building2 } from "lucide-react";
 
-export function SiteFooter() {
+export function SiteFooter({ configs: propConfigs }: { configs?: any[] } = {}) {
   const { t } = useI18n();
   const configQuery = trpc.systemConfigs.public.useQuery(undefined, {
     staleTime: 300000,
+    enabled: !propConfigs,
   });
 
-  const configs = configQuery.data || [];
+  const configs = propConfigs || configQuery.data || [];
   const businessInfo = (configs.find((c: any) => c.key === "business_info")?.valueJson || {}) as any;
   const companyName = businessInfo?.companyName || "코웨이 공식 판매 파트너";
   const ceoName = businessInfo?.ceoName;

@@ -7,8 +7,13 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
-import { firebaseAuth } from "./lib/firebase";
 import "./index.css";
+
+try {
+  localStorage.removeItem("coway_offline_consultation_queue_v1");
+} catch {
+  // Ignore
+}
 
 initClientMonitoring();
 
@@ -29,7 +34,9 @@ queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.query.state.error;
     redirectToLoginIfUnauthorized(error);
-    console.error("[API Query Error]", error);
+    const code = (error as any)?.data?.code ?? (error as any)?.code ?? "QUERY_ERROR";
+    const path = typeof event.query.queryKey?.[0] === "string" ? event.query.queryKey[0] : (event.query.queryKey?.[0] as any)?.join?.(".") ?? "query";
+    console.error(`[API Query Error] code=${code} path=${path}`);
   }
 });
 
@@ -37,7 +44,9 @@ queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
     redirectToLoginIfUnauthorized(error);
-    console.error("[API Mutation Error]", error);
+    const code = (error as any)?.data?.code ?? (error as any)?.code ?? "MUTATION_ERROR";
+    const path = typeof event.mutation.options?.mutationKey?.[0] === "string" ? event.mutation.options.mutationKey[0] : (event.mutation.options?.mutationKey?.[0] as any)?.join?.(".") ?? "mutation";
+    console.error(`[API Mutation Error] code=${code} path=${path}`);
   }
 });
 
@@ -47,8 +56,16 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       async headers() {
-        const firebaseToken = await firebaseAuth?.currentUser?.getIdToken();
-        if (firebaseToken) return { Authorization: `Bearer ${firebaseToken}` };
+        if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+          try {
+            const { getFirebase } = await import("./lib/firebase");
+            const { auth } = await getFirebase();
+            const firebaseToken = await auth?.currentUser?.getIdToken();
+            if (firebaseToken) return { Authorization: `Bearer ${firebaseToken}` };
+          } catch {
+            // Ignore if firebase not configured
+          }
+        }
         // Preview auto-login fallback: when the browser blocks iframe cookies
         // (Safari ITP / private browsing / WebView), the runtime mirrors the
         // session into sessionStorage so we can forward it as a Bearer token.

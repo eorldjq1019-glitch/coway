@@ -67,7 +67,7 @@ export function MobileCartSheet({
             </div>
             <div className="header-actions">
               {selectedProducts.length > 0 && (
-                <button type="button" className="cart-clear-btn" onClick={onClearPlan} title={t("showroom.cart.clearCartTooltip")}>
+                <button type="button" className="cart-clear-btn" onClick={onClearPlan} title={t("showroom.cart.clearCartTooltip")} aria-label={t("showroom.cart.clearCartTooltip")}>
                   <RotateCcw size={12} />
                   <span>{t("showroom.cart.clearAll")}</span>
                 </button>

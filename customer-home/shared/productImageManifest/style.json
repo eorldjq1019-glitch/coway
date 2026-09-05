@@ -1,0 +1,42 @@
+{
+  "products": [
+    {
+      "name": "사계절 의류청정기 더블케어_FAD-01S",
+      "displayName": "사계절 의류청정기 더블케어 FAD-01S",
+      "subtype": null,
+      "modelCodes": [
+        "FAD-01S"
+      ],
+      "images": [
+        {
+          "modelCode": "FAD-01S",
+          "colorName": "미러실버",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/style/p-e2f10fa3/FAD-01S_c-e7b28b.full.webp",
+          "thumb": "products/style/p-e2f10fa3/FAD-01S_c-e7b28b.thumb.webp",
+          "sha1": "2135b8007f24617425aa298144793d8f4121c151"
+        }
+      ]
+    },
+    {
+      "name": "사계절 의류청정기 더블케어_FAD-02S",
+      "displayName": "사계절 의류청정기 더블케어 FAD-02S",
+      "subtype": null,
+      "modelCodes": [
+        "FAD-02S"
+      ],
+      "images": [
+        {
+          "modelCode": "FAD-02S",
+          "colorName": "화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/style/p-aa67ebc1/FAD-02S_c-11e4ce.full.webp",
+          "thumb": "products/style/p-aa67ebc1/FAD-02S_c-11e4ce.thumb.webp",
+          "sha1": "a53d70e797cc1dd36c3a32fe7d24faf15932e5c4"
+        }
+      ]
+    }
+  ]
+}

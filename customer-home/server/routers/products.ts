@@ -12,6 +12,7 @@ import {
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { autoMatchProductImages } from "../db/catalogMutations.js";
+import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 
@@ -156,4 +157,7 @@ export const productsRouter = router({
     const rawName = data.partnerName || data.ownerName || data.label || "코웨이 파트너";
     return { valid: true, code: trimmed, partnerName: maskPartnerName(rawName) };
   }),
+  sceneOrders: publicProcedure
+    .input(z.object({ sceneId: z.string().max(64).optional() }).optional())
+    .query(({ input }) => getPublishedSceneProductOrders(input?.sceneId)),
 });

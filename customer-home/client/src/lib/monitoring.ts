@@ -15,6 +15,8 @@ export function captureClientError(error: Error, errorInfo?: { componentStack?: 
   if (dsn) {
     Sentry.captureException(error, errorInfo ? { extra: errorInfo } : undefined);
   } else {
-    console.error("[ClientError]", error, errorInfo);
+    const code = error?.name ?? "Error";
+    const path = errorInfo?.componentStack?.trim().slice(0, 120) ?? error?.message ?? "unknown";
+    console.error(`[ClientError] code=${code} path=${path}`);
   }
 }

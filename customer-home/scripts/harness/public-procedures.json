@@ -32,6 +32,7 @@
   "pricingRules.get",
   "pricingRules.validateSpecialCode",
   "products.published",
+  "products.sceneOrders",
   "products.validateReferralCode",
   "sharePlan.create",
   "sharePlan.getVotes",

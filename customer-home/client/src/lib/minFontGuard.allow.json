@@ -48,6 +48,5 @@
   "pages/AdminSceneEditor.css",
   "pages/AdminShell.css",
   "pages/AdminTagManager.css",
-  "pages/AdminUserApproval.css",
-  "pages/MarkerCropAlignment.css"
+  "pages/AdminUserApproval.css"
 ]

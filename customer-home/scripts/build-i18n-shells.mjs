@@ -1,3 +1,4 @@
+import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -35,6 +36,10 @@ async function loadI18nSource() {
 async function main() {
   const { SEO_META, LANGUAGES } = await loadI18nSource();
   const siteUrl = resolveSiteUrl();
+  if (!siteUrl) {
+    console.error("[build-i18n-shells] SITE_URL is required but missing. Exiting with code 1.");
+    process.exit(1);
+  }
 
   const distTargets = [
     path.join(rootDir, "dist"),

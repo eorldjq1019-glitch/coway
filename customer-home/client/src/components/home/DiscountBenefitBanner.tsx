@@ -6,19 +6,25 @@ import { trpc } from "@/lib/trpc";
 interface DiscountBenefitBannerProps {
   selectedProductCount: number;
   totalMonthlyFee: number;
+  configs?: any[];
 }
 
 export function DiscountBenefitBanner({
   selectedProductCount,
   totalMonthlyFee,
+  configs: propConfigs,
 }: DiscountBenefitBannerProps) {
   const { t } = useI18n();
-  const publicConfigsQuery = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 60_000 });
+  const publicConfigsQuery = trpc.systemConfigs.public.useQuery(undefined, {
+    staleTime: 300_000,
+    enabled: !propConfigs,
+  });
 
-  if (!publicConfigsQuery.data || publicConfigsQuery.data.length === 0) return null;
+  const configs = propConfigs || publicConfigsQuery.data || [];
+  if (configs.length === 0) return null;
 
-  const bundleCfg = publicConfigsQuery.data.find((c) => c.key === "bundle_discount")?.valueJson as any;
-  const cardCfg = publicConfigsQuery.data.find((c) => c.key === "affiliate_card")?.valueJson as any;
+  const bundleCfg = configs.find((c: any) => c.key === "bundle_discount")?.valueJson as any;
+  const cardCfg = configs.find((c: any) => c.key === "affiliate_card")?.valueJson as any;
 
   const isBundleActive = Boolean(bundleCfg?.enabled && selectedProductCount >= (bundleCfg.minCount ?? 2));
   const isCardActive = Boolean(cardCfg?.enabled);

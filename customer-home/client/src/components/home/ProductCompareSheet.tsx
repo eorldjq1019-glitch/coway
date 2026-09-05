@@ -3,6 +3,12 @@ import { X, Check, ShoppingCart, Trash2, Scale } from "lucide-react";
 import { getCompareProducts, removeCompareProduct, clearCompareProducts } from "@/lib/productCompare";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 interface Props {
@@ -34,8 +40,10 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="bg-background w-full max-w-4xl rounded-2xl shadow-2xl border overflow-hidden flex flex-col max-h-[90vh]">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-4xl p-0 overflow-hidden max-h-[90vh] flex flex-col rounded-2xl">
+        <DialogTitle className="sr-only">모델 비교표</DialogTitle>
+        <DialogDescription className="sr-only">선택한 모델의 사양과 요금을 비교합니다.</DialogDescription>
         {/* 헤더 */}
         <div className="p-4 border-b flex items-center justify-between bg-card">
           <div className="flex items-center gap-2">
@@ -48,7 +56,7 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
                 전체 비우기
               </Button>
             )}
-            <button onClick={onClose} className="p-1 rounded-full hover:bg-muted text-muted-foreground">
+            <button onClick={onClose} aria-label="닫기" className="p-1 rounded-full hover:bg-muted text-muted-foreground">
               <X size={18} />
             </button>
           </div>
@@ -64,39 +72,44 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {items.map((prod) => {
-                const quote36 = computeRentalQuote({ priceTable: prod.priceTable, term: 36, careType: "visit" });
-                const quote60 = computeRentalQuote({ priceTable: prod.priceTable, term: 60, careType: "self" });
+                const quote36 = prod.priceTable?.cells?.length
+                  ? computeRentalQuote({ priceTable: prod.priceTable, term: 36, careType: "visit" })
+                  : null;
+                const quote60 = prod.priceTable?.cells?.length
+                  ? computeRentalQuote({ priceTable: prod.priceTable, term: 60, careType: "self" })
+                  : null;
 
                 return (
-                  <div key={prod.id} className="border rounded-xl p-3.5 bg-card flex flex-col justify-between space-y-3 relative">
+                  <div key={prod.id} className="border rounded-xl p-3.5 bg-card flex flex-col justify-between space-y-3 relative group">
                     <button
                       onClick={() => handleRemove(prod.id)}
-                      className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-destructive transition-colors"
-                      title="비교 삭제"
+                      className="absolute top-2.5 right-2.5 p-1 text-muted-foreground hover:text-destructive rounded-md hover:bg-muted"
+                      title="비교에서 제거"
+                      aria-label="비교에서 제거"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
 
                     <div className="space-y-2">
-                      <div className="aspect-square w-full rounded-lg bg-muted/40 overflow-hidden flex items-center justify-center p-2">
-                        {prod.image ? (
-                          <img src={prod.image} alt={prod.name} className="object-contain h-full w-full" />
-                        ) : (
-                          <span className="text-xs text-muted-foreground">이미지 없음</span>
-                        )}
+                      <div className="h-32 bg-muted/30 rounded-lg flex items-center justify-center p-2">
+                        <img src={prod.image} alt={prod.name} className="max-h-full max-w-full object-contain" />
                       </div>
-                      <div className="space-y-0.5">
-                        <span className="text-[11px] text-muted-foreground block">{prod.category}</span>
-                        <h4 className="font-bold text-sm text-foreground line-clamp-1">{prod.name}</h4>
-                        <p className="text-xs text-muted-foreground">{prod.placementLabel || prod.model || "-"}</p>
+                      <div>
+                        <span className="text-[11px] text-muted-foreground font-medium">{prod.placementLabel || prod.category}</span>
+                        <h4 className="font-bold text-sm text-foreground leading-tight line-clamp-1">{prod.name}</h4>
+                        <p className="text-[11px] text-muted-foreground line-clamp-1">{prod.model}</p>
                       </div>
                     </div>
 
-                    {/* 스펙 및 요금 표 */}
-                    <div className="space-y-2 pt-2 border-t text-xs">
+                    {/* 사양 비교 테이블 */}
+                    <div className="text-[11px] space-y-1.5 bg-muted/20 p-2.5 rounded-lg">
                       <div className="flex justify-between py-1 border-b border-muted">
-                        <span className="text-muted-foreground">색상 옵션</span>
-                        <span className="font-medium text-foreground">{prod.variants?.length ? `${prod.variants.length}가지 색상` : "단일 색상"}</span>
+                        <span className="text-muted-foreground">사이즈/규격</span>
+                        <span className="font-medium text-foreground">{prod.size || "표준"}</span>
+                      </div>
+                      <div className="flex justify-between py-1 border-b border-muted">
+                        <span className="text-muted-foreground">주요 사양</span>
+                        <span className="font-medium text-foreground text-right max-w-[150px] truncate">{prod.specs?.[0] || "-"}</span>
                       </div>
                       <div className="flex justify-between py-1 border-b border-muted">
                         <span className="text-muted-foreground">36개월 방문</span>
@@ -105,10 +118,6 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
                       <div className="flex justify-between py-1 border-b border-muted">
                         <span className="text-muted-foreground">60개월 셀프</span>
                         <span className="font-bold font-mono text-primary">{quote60 ? `월 ${quote60.monthlyFee.toLocaleString()}원` : "별도 문의"}</span>
-                      </div>
-                      <div className="flex justify-between py-1 border-b border-muted">
-                        <span className="text-muted-foreground">제휴카드 할인 시</span>
-                        <span className="font-bold font-mono text-emerald-600">{quote60 ? `월 ${quote60.monthlyAfterCard.toLocaleString()}원~` : "-"}</span>
                       </div>
                     </div>
 
@@ -121,8 +130,8 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 export default ProductCompareSheet;

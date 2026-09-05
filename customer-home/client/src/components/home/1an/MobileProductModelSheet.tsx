@@ -117,7 +117,7 @@ export function MobileProductModelSheet({
 
               <div className="sheet-bottom-actions-bar flex gap-2 pt-4 border-t mt-4">
                 <button type="button" className="sheet-apply-showroom-btn flex-1 py-2.5 bg-primary text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5" onClick={handleApply}>
-                  <Eye size={15} /> <span>쇼룸에 적용</span>
+                  <Eye size={15} /> <span>{t("showroom.sheet.applyShowroom")}</span>
                 </button>
                 {onAddToCart && activeProduct && (
                   <button
@@ -125,7 +125,7 @@ export function MobileProductModelSheet({
                     className="py-2.5 px-4 bg-muted text-foreground text-xs font-bold rounded-lg flex items-center gap-1"
                     onClick={() => onAddToCart({ ...activeProduct, selectedVariantId, selectedTerm, selectedCareType })}
                   >
-                    {isAddedToCart ? <><Check size={15} /> 담김</> : <><Plus size={15} /> 담기</>}
+                    {isAddedToCart ? <><Check size={15} /> {t("showroom.sheet.added")}</> : <><Plus size={15} /> {t("showroom.sheet.add")}</>}
                   </button>
                 )}
               </div>

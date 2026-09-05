@@ -1,0 +1,188 @@
+{
+  "products": [
+    {
+      "name": "BEREX 리클라이닝 마사지셋",
+      "displayName": "BEREX 리클라이닝 마사지셋",
+      "subtype": null,
+      "modelCodes": [
+        "MB-M05M"
+      ],
+      "images": [
+        {
+          "modelCode": "MB-M05M",
+          "colorName": "모카 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8c42c564/MB-M05M_br.full.webp",
+          "thumb": "products/massage-bed/p-8c42c564/MB-M05M_br.thumb.webp",
+          "sha1": "1be1ea8c5d4c3637a0a914771e97c6f8d0205932"
+        },
+        {
+          "modelCode": "MB-M05M",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8c42c564/MB-M05M_bg.full.webp",
+          "thumb": "products/massage-bed/p-8c42c564/MB-M05M_bg.thumb.webp",
+          "sha1": "fe3f88006e13e1c5bd78c10e4bfb81139c3ee29a"
+        },
+        {
+          "modelCode": "MB-M05M",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8c42c564/MB-M05M_bk.full.webp",
+          "thumb": "products/massage-bed/p-8c42c564/MB-M05M_bk.thumb.webp",
+          "sha1": "f2a508aa0a28125d12949811aa2f25bd046a0123"
+        },
+        {
+          "modelCode": "MB-M05M",
+          "colorName": "크림 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8c42c564/MB-M05M_wt.full.webp",
+          "thumb": "products/massage-bed/p-8c42c564/MB-M05M_wt.thumb.webp",
+          "sha1": "786165c38eada24486ab37d940587e1a5779c163"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 리클라이닝 코어셋",
+      "displayName": "BEREX 리클라이닝 코어셋",
+      "subtype": null,
+      "modelCodes": [
+        "MB-R05M"
+      ],
+      "images": [
+        {
+          "modelCode": "MB-R05M",
+          "colorName": "모카 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8b96bcdb/MB-R05M_br.full.webp",
+          "thumb": "products/massage-bed/p-8b96bcdb/MB-R05M_br.thumb.webp",
+          "sha1": "5ef72817cafa995b0fc33229684021f06ca3c939"
+        },
+        {
+          "modelCode": "MB-R05M",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8b96bcdb/MB-R05M_bg.full.webp",
+          "thumb": "products/massage-bed/p-8b96bcdb/MB-R05M_bg.thumb.webp",
+          "sha1": "7118d3528f836de5ede852e2e0b3ab14d2bf66f0"
+        },
+        {
+          "modelCode": "MB-R05M",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8b96bcdb/MB-R05M_bk.full.webp",
+          "thumb": "products/massage-bed/p-8b96bcdb/MB-R05M_bk.thumb.webp",
+          "sha1": "64ac427727e5a9e4e3410b28632b092daf4997fb"
+        },
+        {
+          "modelCode": "MB-R05M",
+          "colorName": "크림 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-8b96bcdb/MB-R05M_wt.full.webp",
+          "thumb": "products/massage-bed/p-8b96bcdb/MB-R05M_wt.thumb.webp",
+          "sha1": "88b24a93bf6b3e374dbb64bbf86cf9965ed9f795"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 마사지셋",
+      "displayName": "BEREX 마사지셋",
+      "subtype": null,
+      "modelCodes": [
+        "MB-M03M"
+      ],
+      "images": [
+        {
+          "modelCode": "MB-M03M",
+          "colorName": "모카 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-4959fa31/MB-M03M_br.full.webp",
+          "thumb": "products/massage-bed/p-4959fa31/MB-M03M_br.thumb.webp",
+          "sha1": "02695c6d07c78f24c66d7659b94c77c19c46bf86"
+        },
+        {
+          "modelCode": "MB-M03M",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-4959fa31/MB-M03M_bg.full.webp",
+          "thumb": "products/massage-bed/p-4959fa31/MB-M03M_bg.thumb.webp",
+          "sha1": "2d83104319164dc9e0ffd2f6acc75740b0e369f1"
+        },
+        {
+          "modelCode": "MB-M03M",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-4959fa31/MB-M03M_bk.full.webp",
+          "thumb": "products/massage-bed/p-4959fa31/MB-M03M_bk.thumb.webp",
+          "sha1": "f753591541f51d7068e0c6de584c8ac3738e7590"
+        },
+        {
+          "modelCode": "MB-M03M",
+          "colorName": "크림 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-4959fa31/MB-M03M_wt.full.webp",
+          "thumb": "products/massage-bed/p-4959fa31/MB-M03M_wt.thumb.webp",
+          "sha1": "4aa9320879d856773a2f0f1123686d5c336bb067"
+        }
+      ]
+    },
+    {
+      "name": "BEREX 코어셋",
+      "displayName": "BEREX 코어셋",
+      "subtype": null,
+      "modelCodes": [
+        "MB-R03M"
+      ],
+      "images": [
+        {
+          "modelCode": "MB-R03M",
+          "colorName": "모카 브라운",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-cfe5d4c3/MB-R03M_br.full.webp",
+          "thumb": "products/massage-bed/p-cfe5d4c3/MB-R03M_br.thumb.webp",
+          "sha1": "1016186e893f94c0bd7f7ccc01de08de895aa1de"
+        },
+        {
+          "modelCode": "MB-R03M",
+          "colorName": "샴페인 베이지",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-cfe5d4c3/MB-R03M_bg.full.webp",
+          "thumb": "products/massage-bed/p-cfe5d4c3/MB-R03M_bg.thumb.webp",
+          "sha1": "937292bd2da2a20dc217ef9900afe70cbf311a6c"
+        },
+        {
+          "modelCode": "MB-R03M",
+          "colorName": "잉크 블랙",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-cfe5d4c3/MB-R03M_bk.full.webp",
+          "thumb": "products/massage-bed/p-cfe5d4c3/MB-R03M_bk.thumb.webp",
+          "sha1": "307a5e0363de3e768cdf0620855cc903e55ebdf6"
+        },
+        {
+          "modelCode": "MB-R03M",
+          "colorName": "크림 화이트",
+          "colorCode": null,
+          "prdno": null,
+          "full": "products/massage-bed/p-cfe5d4c3/MB-R03M_wt.full.webp",
+          "thumb": "products/massage-bed/p-cfe5d4c3/MB-R03M_wt.thumb.webp",
+          "sha1": "a58e1127a3c6186fbcb62b8cbeededb7b39df551"
+        }
+      ]
+    }
+  ]
+}

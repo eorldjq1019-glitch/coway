@@ -64,10 +64,11 @@ export async function checkI18n(baseDir = rootDir) {
     }
   }
 
-  // 2. 언어 파일 간 키 대조 (기존)
+  // 2. 언어 파일 간 키 대조 및 비-ko 한글 복사 미번역 검사
   const langFiles = ["en.json", "ms.json", "th.json", "id.json", "vi.json", "zh.json", "ja.json"];
   const missingByLang = {};
   let totalI18nMissing = 0;
+  let totalIdenticalKorean = 0;
 
   for (const file of langFiles) {
     const filePath = path.join(localesDir, file);
@@ -85,21 +86,31 @@ export async function checkI18n(baseDir = rootDir) {
       missingByLang[langCode] = missing.length;
       totalI18nMissing += missing.length;
     }
+    const identical = koKeys.filter((k) => typeof koDict[k] === "string" && /[가-힣]/.test(koDict[k]) && dict[k] === koDict[k]);
+    totalIdenticalKorean += identical.length;
   }
 
-  // 3. 래칫 기준선 확인
+  // 3. 고객 TSX 한글 리터럴 카운트 스캔 (admin 제외)
+  let customerTsxKoreanLiterals = 0;
+  for (const file of tsFiles) {
+    if (file.endsWith(".tsx") && !file.includes(`${path.sep}admin${path.sep}`) && !path.basename(file).startsWith("Admin")) {
+      const code = fs.readFileSync(file, "utf8");
+      const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*</g) || [];
+      customerTsxKoreanLiterals += matches.length;
+    }
+  }
+
+  // 4. 래칫 기준선 확인
   let maxMissingI18nAllowed = 0;
   let maxMissingCodeAllowed = 0;
+  let maxCustomerTsxKoreanAllowed = 484;
 
   if (fs.existsSync(baselinePath)) {
     try {
       const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-      if (typeof baseline.maxMissingI18nKeys === "number") {
-        maxMissingI18nAllowed = baseline.maxMissingI18nKeys;
-      }
-      if (typeof baseline.maxMissingCodeKeys === "number") {
-        maxMissingCodeAllowed = baseline.maxMissingCodeKeys;
-      }
+      if (typeof baseline.maxMissingI18nKeys === "number") maxMissingI18nAllowed = baseline.maxMissingI18nKeys;
+      if (typeof baseline.maxMissingCodeKeys === "number") maxMissingCodeAllowed = baseline.maxMissingCodeKeys;
+      if (typeof baseline.maxCustomerTsxKoreanLiterals === "number") maxCustomerTsxKoreanAllowed = baseline.maxCustomerTsxKoreanLiterals;
     } catch {
       // ignore
     }
@@ -107,28 +118,26 @@ export async function checkI18n(baseDir = rootDir) {
 
   const codePass = missingCodeCalls.length <= maxMissingCodeAllowed;
   const i18nPass = totalI18nMissing <= maxMissingI18nAllowed;
+  const identicalPass = totalIdenticalKorean === 0;
+  const literalPass = customerTsxKoreanLiterals <= maxCustomerTsxKoreanAllowed;
 
   const errors = [];
-  if (!codePass) {
-    errors.push(
-      `코드→사전 누락 (${missingCodeCalls.length}건, 고유 키 ${missingCodeUniqueKeys.size}개)이 래칫 기준선 (${maxMissingCodeAllowed}건)을 초과했습니다.`
-    );
-  }
-  if (!i18nPass) {
-    errors.push(
-      `언어별 미번역 키 누락 (${totalI18nMissing}개)이 래칫 기준선 (${maxMissingI18nAllowed}개)을 초과했습니다: ` +
-        Object.entries(missingByLang).map(([l, c]) => `${l}:${c}개`).join(", ")
-    );
-  }
+  if (!codePass) errors.push(`코드→사전 누락 (${missingCodeCalls.length}건)이 기준선 (${maxMissingCodeAllowed}건) 초과`);
+  if (!i18nPass) errors.push(`언어별 미번역 키 (${totalI18nMissing}개)가 기준선 (${maxMissingI18nAllowed}개) 초과`);
+  if (!identicalPass) errors.push(`비-ko 로케일 내 한글 복사 미번역 키 (${totalIdenticalKorean}개) 발견`);
+  if (!literalPass) errors.push(`고객 TSX 한글 리터럴 (${customerTsxKoreanLiterals}개)이 기준선 (${maxCustomerTsxKoreanAllowed}개) 초과`);
 
   return {
-    pass: codePass && i18nPass,
+    pass: codePass && i18nPass && identicalPass && literalPass,
     totalCodeMissingCalls: missingCodeCalls.length,
     uniqueCodeMissingKeys: missingCodeUniqueKeys.size,
     dynamicKeysExcluded,
     maxMissingCodeAllowed,
     totalI18nMissing,
     maxMissingI18nAllowed,
+    totalIdenticalKorean,
+    customerTsxKoreanLiterals,
+    maxCustomerTsxKoreanAllowed,
     missingByLang,
     error: errors.join(" / "),
   };
@@ -138,8 +147,10 @@ export async function checkI18n(baseDir = rootDir) {
 if (process.argv[1] && process.argv[1].endsWith("check-i18n.mjs")) {
   checkI18n(rootDir).then((res) => {
     console.log(`[check-i18n] 동적 키 제외        : ${res.dynamicKeysExcluded}건 (\${} 포함 템플릿 리터럴)`);
-    console.log(`[check-i18n] 코드→사전 누락     : ${res.totalCodeMissingCalls}건 (고유 키 ${res.uniqueCodeMissingKeys}개) / 허용: ${res.maxMissingCodeAllowed}건`);
+    console.log(`[check-i18n] 코드→사전 누락     : ${res.totalCodeMissingCalls}건 / 허용: ${res.maxMissingCodeAllowed}건`);
     console.log(`[check-i18n] 언어별 미번역       : ${res.totalI18nMissing}건 / 허용: ${res.maxMissingI18nAllowed}건`);
+    console.log(`[check-i18n] 비-ko 한글 복사     : ${res.totalIdenticalKorean}건 (목표: 0)`);
+    console.log(`[check-i18n] 고객 TSX 한글 리터럴: ${res.customerTsxKoreanLiterals}건 / 기준: ${res.maxCustomerTsxKoreanAllowed}건`);
 
     if (res.pass) {
       console.log(`✅ [check-i18n] 모든 다국어 검사 통과`);
