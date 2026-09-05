@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "Ditambahkan",
   "showroom.sheet.add": "Tambah",
   "portal.ratingStar": "{star} bintang",
-  "selfQuote.shareUrl": "Tautan bagikan"
+  "selfQuote.shareUrl": "Tautan bagikan",
+  "portal.expired": "Tautan konsultasi ini telah kedaluwarsa",
+  "portal.notFound": "Informasi konsultasi tidak ditemukan",
+  "portal.networkError": "Kesalahan koneksi jaringan",
+  "portal.networkErrorDesc": "Silakan periksa koneksi internet Anda dan coba lagi.",
+  "portal.quotePendingPenalty": "Dapat dihitung setelah penawaran dikonfirmasi",
+  "inbox.reissueRequested": "Permintaan Penerbitan Ulang",
+  "inbox.copyNewLink": "Salin Tautan Baru"
 }

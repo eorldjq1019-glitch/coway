@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "Added",
   "showroom.sheet.add": "Add",
   "portal.ratingStar": "{star} stars",
-  "selfQuote.shareUrl": "Share link"
+  "selfQuote.shareUrl": "Share link",
+  "portal.expired": "This consultation link has expired",
+  "portal.notFound": "Consultation information could not be found",
+  "portal.networkError": "Network connection error",
+  "portal.networkErrorDesc": "Please check your internet connection and try again.",
+  "portal.quotePendingPenalty": "Can be calculated after quote is confirmed",
+  "inbox.reissueRequested": "Reissue Requested",
+  "inbox.copyNewLink": "Copy New Link"
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MessageSquare, Send, Copy, Check, Sparkles } from "lucide-react";
+import { Send, Copy, Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -20,7 +20,6 @@ const DEFAULT_TEMPLATES = [
 export function LeadMessagesPanel({
   consultationId,
   customerName = "고객",
-  customerPhone = "",
 }: LeadMessagesPanelProps) {
   const [replyText, setReplyText] = useState("");
   const [copiedSms, setCopiedSms] = useState(false);
@@ -40,6 +39,23 @@ export function LeadMessagesPanel({
     },
     onError: (err) => toast.error(err.message || "답변 전송 실패"),
   });
+
+  const reissueQuery = trpc.consultationPortal?.getReissueStatus
+    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId }, { refetchInterval: 15000 })
+    : { data: null };
+  const confirmReissueMut = trpc.consultationPortal?.confirmReissue
+    ? trpc.consultationPortal.confirmReissue.useMutation({
+        onSuccess: (res) => {
+          const link = `${window.location.origin}/my-consultation/${res.portalToken}`;
+          if (typeof navigator !== "undefined" && navigator.clipboard) {
+            navigator.clipboard.writeText(link).catch(() => {});
+          }
+          utils.consultationPortal?.getReissueStatus?.invalidate({ consultationId });
+          toast.success("새 포털 링크가 복사되었습니다. (이전 링크 무효화 완료)");
+        },
+        onError: (err) => toast.error(err.message || "링크 복사 처리 실패"),
+      })
+    : ({ mutate: () => {}, isPending: false } as any);
 
   const messages = listQuery.data || [];
 
@@ -70,8 +86,26 @@ export function LeadMessagesPanel({
 
   return (
     <div className="space-y-3 text-xs">
+      {reissueQuery.data?.hasReissueRequest && (
+        <div className="flex items-center justify-between gap-2 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-lg">
+          <div className="flex items-center gap-1.5 font-medium text-amber-900 dark:text-amber-200">
+            <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[11px] font-bold">재발급 요청</span>
+            <span>고객 포털 링크 재발급 대기 중</span>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-6 text-[11px] px-2 border-amber-400 text-amber-900 hover:bg-amber-100"
+            disabled={confirmReissueMut.isPending}
+            onClick={() => confirmReissueMut.mutate({ consultationId })}
+          >
+            <Copy size={11} className="mr-1" /> 새 링크 복사
+          </Button>
+        </div>
+      )}
+
       {/* 메시지 히스토리 */}
-      <div className="h-48 overflow-y-auto space-y-2 p-2.5 bg-slate-900/40 border border-slate-800 rounded-xl">
+      <div className="h-44 overflow-y-auto space-y-2 p-2.5 bg-slate-900/40 border border-slate-800 rounded-xl">
         {messages.length === 0 ? (
           <div className="h-full flex items-center justify-center text-slate-500">
             고객과 주고받은 포털 메시지가 없습니다.
@@ -119,31 +153,20 @@ export function LeadMessagesPanel({
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             maxLength={1000}
-            placeholder="포털에 등록할 답변을 작성하세요 (최대 1,000자)..."
+            placeholder="포털에 등록할 답변을 작성하세요..."
             className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
           />
-          <Button
-            type="submit"
-            disabled={!replyText.trim() || sendMut.isPending}
-            className="h-auto px-4 bg-cyan-600 hover:bg-cyan-500 text-xs"
-          >
-            <Send size={13} className="mr-1" />
-            등록
+          <Button type="submit" disabled={!replyText.trim() || sendMut.isPending} className="h-auto px-4 bg-cyan-600 hover:bg-cyan-500 text-xs">
+            <Send size={13} className="mr-1" /> 등록
           </Button>
         </div>
       </form>
 
       {/* 문자 알림 직접 발송 지원 박스 */}
       <div className="flex items-center justify-between p-2.5 bg-cyan-950/30 border border-cyan-800/40 rounded-lg text-[11px] text-cyan-300">
-        <span>고객에게 &apos;포털에 답변 남겼습니다&apos; 안내 문구:</span>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleCopySmsNotice}
-          className="h-6 text-[10px] px-2 border-cyan-700 text-cyan-300 hover:bg-cyan-900/50"
-        >
-          {copiedSms ? <Check size={11} className="mr-1 text-emerald-400" /> : <Copy size={11} className="mr-1" />}
-          문구 복사
+        <span>고객 안내 문자 문구:</span>
+        <Button size="sm" variant="outline" onClick={handleCopySmsNotice} className="h-6 text-[10px] px-2 border-cyan-700 text-cyan-300 hover:bg-cyan-900/50">
+          {copiedSms ? <Check size={11} className="mr-1 text-emerald-400" /> : <Copy size={11} className="mr-1" />} 문구 복사
         </Button>
       </div>
     </div>

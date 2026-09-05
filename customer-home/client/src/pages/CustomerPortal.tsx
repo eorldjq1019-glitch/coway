@@ -38,12 +38,7 @@ export default function CustomerPortal() {
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
   const input = useMemo(() => ({ token }), [token]);
-  const request = trpc.consultations.portal.get.useQuery(input, {
-    enabled: Boolean(token),
-    retry: false,
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: false,
-  });
+  const request = trpc.consultations.portal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 15_000, refetchIntervalInBackground: false });
   const productsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000 });
   const [preferredAt, setPreferredAt] = useState("");
   const [message, setMessage] = useState("");
@@ -52,18 +47,25 @@ export default function CustomerPortal() {
     onSuccess: () => { setMessage(t("portal.rescheduleSuccess")); setErrorMessage(""); request.refetch(); },
     onError: (error) => { setErrorMessage(error.message || t("portal.rescheduleError")); setMessage(""); },
   });
+
   if (request.isLoading) return <main className="customer-portal"><div className="portal-card">{t("portal.loading")}</div></main>;
   if (request.error || !request.data) {
+    const errMsg = request.error?.message || "";
+    const isNet = errMsg.includes("fetch") || errMsg.includes("Network");
+    const isExp = errMsg.includes("portal.expired") || errMsg.includes("만료");
+    const title = isNet ? t("portal.networkError") : isExp ? t("portal.expired") : t("portal.notFound");
+    const desc = isNet ? t("portal.networkErrorDesc") : t("portal.errorDesc");
     return (
       <main className="customer-portal">
         <div className="portal-card portal-error">
-          <strong>{t("portal.errorTitle")}</strong>
-          <p>{t("portal.errorDesc")}</p>
-          <PortalReissueLinkSection /* consultationPortal.reissueLink */ />
+          <strong>{title}</strong>
+          <p>{desc}</p>
+          <PortalReissueLinkSection />
         </div>
       </main>
     );
   }
+
   const item = request.data;
   const selectedProducts = (productsQuery.data ?? []).filter((product) => item.planJson.productIds.includes(product.id));
 
@@ -122,10 +124,7 @@ export default function CustomerPortal() {
         <div className="portal-reschedule">
           <div>
             <Clock3 size={17} />
-            <span>
-              <b>{t("portal.rescheduleTitle")}</b>
-              <small>{t("portal.rescheduleDesc")}</small>
-            </span>
+            <span><b>{t("portal.rescheduleTitle")}</b><small>{t("portal.rescheduleDesc")}</small></span>
           </div>
           <input
             type="datetime-local"
@@ -134,56 +133,47 @@ export default function CustomerPortal() {
             onChange={(event) => setPreferredAt(event.target.value)}
             aria-label={t("a11y.portal.rescheduleTime")}
           />
-          <Button
-            disabled={!preferredAt || reschedule.isPending}
-            onClick={() => reschedule.mutate({ token, preferredAt: new Date(preferredAt).toISOString() })}
-          >
+          <Button disabled={!preferredAt || reschedule.isPending} onClick={() => reschedule.mutate({ token, preferredAt: new Date(preferredAt).toISOString() })}>
             {t("portal.rescheduleBtn")}
           </Button>
         </div>
         {message && <div className="portal-success"><CheckCircle2 size={15} /> {message}</div>}
         {errorMessage && <div className="portal-error-message"><X size={15} /> {errorMessage}</div>}
 
-        {/* 맞춤 전자 견적서 카드 */}
         <div style={{ marginTop: "16px" }}>
-          <PortalQuoteCard consultationId={String(item.id)} quote={item.quoteSnapshot} />
+          <PortalQuoteCard consultationId={String(item.id)} portalToken={token} quote={item.quoteSnapshot} />
         </div>
 
-        {/* 중도 해지 위약금 자가 진단 */}
         <div style={{ marginTop: "16px" }}>
-          <PortalPenaltyCalculator
-            termMonths={item.quoteSnapshot?.term ?? 60}
-            monthlyFee={item.quoteSnapshot?.monthlyFee ?? 33900}
-            category={selectedProducts[0]?.category}
-          />
+          {item.quoteSnapshot ? (
+            <PortalPenaltyCalculator
+              termMonths={item.quoteSnapshot.term}
+              monthlyFee={item.quoteSnapshot.monthlyFee}
+              category={selectedProducts[0]?.category}
+              quoteSnapshot={item.quoteSnapshot}
+            />
+          ) : (
+            <div className="border rounded-xl p-4 bg-card text-center text-xs text-muted-foreground">
+              {t("portal.quotePendingPenalty") || "견적 확정 후 계산할 수 있어요"}
+            </div>
+          )}
         </div>
 
-        {/* 고객 만족도 평가 카드 */}
         <div style={{ marginTop: "20px" }}>
           <SatisfactionCard consultationId={String(item.id)} portalToken={token} />
         </div>
-
-        {/* 비동기 문답 메시지 */}
         <div style={{ marginTop: "20px" }}>
           <PortalMessages consultationId={String(item.id)} portalToken={token} customerName={item.name} />
         </div>
-
-        {/* 비대면 설치 요청서 */}
         <div style={{ marginTop: "20px" }}>
           <RemoteInstallRequest consultationId={String(item.id)} portalToken={token} />
         </div>
-
-        {/* 본사 접수 진행 상태 및 타임라인 */}
         <div style={{ marginTop: "20px" }}>
           <PortalHqStatus leadStage={item.leadStage} />
         </div>
-
-        {/* 본사 접수 보완 입력 폼 */}
         <div style={{ marginTop: "20px" }}>
           <PortalIntakeForm consultationId={String(item.id)} portalToken={token} />
         </div>
-
-        {/* 렌탈 진행 절차 안내 */}
         <div style={{ marginTop: "20px" }}>
           <HowItWorks />
         </div>

@@ -18,14 +18,19 @@ export async function submitSatisfaction(params: {
 }): Promise<string> {
   const rating = Math.min(5, Math.max(1, Math.round(params.rating)));
   const now = new Date();
+  const docRef = firestore.collection("satisfactionSurveys").doc(String(params.consultationId));
 
-  const ref = await firestore.collection("satisfactionSurveys").add({
-    consultationId: String(params.consultationId),
-    rating,
-    comment: params.comment?.trim() || null,
-    customerName: params.customerName || null,
-    createdAt: Timestamp.fromDate(now),
-  });
+  await docRef.set(
+    {
+      consultationId: String(params.consultationId),
+      rating,
+      comment: params.comment?.trim() || null,
+      customerName: params.customerName || null,
+      createdAt: Timestamp.fromDate(now),
+      updatedAt: Timestamp.fromDate(now),
+    },
+    { merge: true }
+  );
 
   // Also update consultation document with satisfaction survey info
   try {
@@ -35,7 +40,7 @@ export async function submitSatisfaction(params: {
       .set(
         {
           satisfaction: {
-            surveyId: ref.id,
+            surveyId: docRef.id,
             rating,
             comment: params.comment?.trim() || null,
             submittedAt: Timestamp.fromDate(now),
@@ -48,13 +53,31 @@ export async function submitSatisfaction(params: {
     // ignore
   }
 
-  return ref.id;
+  return docRef.id;
 }
 
 export async function getSatisfactionByConsultation(
   consultationId: string
 ): Promise<SatisfactionRecord | null> {
   try {
+    const directDoc = await firestore
+      .collection("satisfactionSurveys")
+      .doc(String(consultationId))
+      .get();
+    if (directDoc.exists) {
+      const data = directDoc.data()!;
+      const rawDate = data.createdAt;
+      const createdAt = rawDate?.toDate ? rawDate.toDate() : rawDate ? new Date(rawDate) : new Date();
+      return {
+        id: directDoc.id,
+        consultationId: data.consultationId,
+        rating: Number(data.rating) || 5,
+        comment: data.comment || undefined,
+        customerName: data.customerName || undefined,
+        createdAt,
+      };
+    }
+
     const snap = await firestore
       .collection("satisfactionSurveys")
       .where("consultationId", "==", String(consultationId))

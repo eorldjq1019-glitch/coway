@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "已添加",
   "showroom.sheet.add": "添加",
   "portal.ratingStar": "{star}星",
-  "selfQuote.shareUrl": "分享链接"
+  "selfQuote.shareUrl": "分享链接",
+  "portal.expired": "此咨询链接已过期",
+  "portal.notFound": "找不到咨询信息",
+  "portal.networkError": "网络连接错误",
+  "portal.networkErrorDesc": "请检查网络连接后重试。",
+  "portal.quotePendingPenalty": "报价确认后即可计算",
+  "inbox.reissueRequested": "重新签发请求",
+  "inbox.copyNewLink": "复制新链接"
 }

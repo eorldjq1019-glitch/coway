@@ -8,11 +8,12 @@ import { toast } from "sonner";
 
 interface Props {
   consultationId: string;
+  portalToken?: string;
   quote?: any;
   onQuoteAccepted?: () => void;
 }
 
-export function PortalQuoteCard({ consultationId, quote, onQuoteAccepted }: Props) {
+export function PortalQuoteCard({ consultationId, portalToken, quote, onQuoteAccepted }: Props) {
   const [accepted, setAccepted] = useState(false);
   const recordEventMut = trpc.consultationPortal.recordEvent.useMutation();
 
@@ -30,10 +31,12 @@ export function PortalQuoteCard({ consultationId, quote, onQuoteAccepted }: Prop
 
   const handleAcceptQuote = async () => {
     try {
-      await recordEventMut.mutateAsync({
-        consultationId,
-        eventType: "quote_accepted",
-      });
+      if (portalToken) {
+        await recordEventMut.mutateAsync({
+          token: portalToken,
+          eventType: "quote_accepted",
+        });
+      }
       setAccepted(true);
       toast.success("견적 수락이 완료되었습니다. 담당 플래너가 신속히 연락드립니다.");
       onQuoteAccepted?.();

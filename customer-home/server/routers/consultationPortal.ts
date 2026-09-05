@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { randomBytes, createHash } from "crypto";
-import { publicProcedure, router } from "../_core/trpc.js";
+import { TRPCError } from "@trpc/server";
+import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import {
   createConsultationActivity,
@@ -13,7 +14,7 @@ import { assertRateLimit } from "../rateLimit.js";
 import { isTest } from "../_core/env.js";
 
 /**
- * 🔒 고객 전용 포털 라우터 (조회 및 일정 변경)
+ * 🔒 고객 전용 포털 라우터 (조회, 일정 변경, 재발급 전달)
  * 200-Line Single Responsibility Principle Compliant.
  */
 export const consultationPortalRouter = router({
@@ -21,7 +22,12 @@ export const consultationPortalRouter = router({
     const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
     await assertRateLimit(`portal-view:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
     const request = await getConsultationRequestByPortalToken(input.token);
-    if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
+    if (!request) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
+    }
+    if (request.portalExpiresAt && new Date(request.portalExpiresAt).getTime() < Date.now()) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "portal.expired" });
+    }
     await touchConsultationPortal(request.id);
     await recordPortalEvent(request.id, "view_portal", ip);
     return {
@@ -35,26 +41,24 @@ export const consultationPortalRouter = router({
       quoteSnapshot: (request as any).quoteSnapshot || null,
     };
   }),
+
   recordEvent: publicProcedure
     .input(
       z.object({
-        token: z.string().optional(),
-        consultationId: z.string().optional(),
+        token: z.string().min(24).max(48),
         eventType: z.enum(["view_portal", "view_quote", "view_appointment", "quote_accepted"]),
       })
     )
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
-      let reqId = input.consultationId;
-      if (!reqId && input.token) {
-        const request = await getConsultationRequestByPortalToken(input.token);
-        if (request) reqId = request.id;
+      const request = await getConsultationRequestByPortalToken(input.token);
+      if (!request) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
       }
-      if (reqId) {
-        await recordPortalEvent(reqId, input.eventType, ip);
-      }
+      await recordPortalEvent(request.id, input.eventType, ip);
       return { success: true };
     }),
+
   reschedule: publicProcedure
     .input(
       z.object({
@@ -67,9 +71,11 @@ export const consultationPortalRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
-      if (!request) throw new Error("유효하지 않거나 만료된 고객 포털 링크입니다.");
+      if (!request) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
+      }
       const preferredAt = new Date(input.preferredAt);
-      if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
+      if (preferredAt.getTime() <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 희망 시간은 현재 이후여야 합니다." });
       await updateConsultationRequest(request.id, {
         preferredAt,
         timezone: input.timezone,
@@ -119,11 +125,10 @@ export const consultationPortalRouter = router({
           if (docs.length > 0) {
             const latest = docs[0];
             const newPortalToken = randomBytes(24).toString("base64url");
-            const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            // 기존 토큰은 유지하고 새 토큰만 예약 (즉시 무효화 금지)
             await firestore.collection("consultationRequests").doc(latest.id).update({
-              portalToken: newPortalToken,
-              portalExpiresAt: newExpiresAt,
-              portalReissuedAt: new Date(),
+              newPortalToken,
+              reissueRequestedAt: new Date(),
             });
             await createConsultationActivity({
               consultationId: latest.id,
@@ -139,5 +144,48 @@ export const consultationPortalRouter = router({
       }
 
       return { ok: true };
+    }),
+
+  getReissueStatus: agentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
+    .query(async ({ input }) => {
+      const doc = await firestore.collection("consultationRequests").doc(input.consultationId).get();
+      if (!doc.exists) return { hasReissueRequest: false, newPortalToken: null, reissueRequestedAt: null };
+      const data = doc.data() as any;
+      return {
+        hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt),
+        newPortalToken: data.newPortalToken || null,
+        reissueRequestedAt: data.reissueRequestedAt?.toDate ? data.reissueRequestedAt.toDate() : data.reissueRequestedAt || null,
+      };
+    }),
+
+  confirmReissue: agentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const docRef = firestore.collection("consultationRequests").doc(input.consultationId);
+      const doc = await docRef.get();
+      if (!doc.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const data = doc.data() as any;
+      if (!data.newPortalToken) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
+      }
+      const newToken = data.newPortalToken;
+      const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      // 상담원 복사 시점에 기존 토큰 무효화
+      await docRef.update({
+        portalToken: newToken,
+        portalExpiresAt: newExpiresAt,
+        portalReissuedAt: new Date(),
+        newPortalToken: null,
+        reissueRequestedAt: null,
+      });
+      await createConsultationActivity({
+        consultationId: input.consultationId,
+        type: "stage_changed",
+        channel: "internal",
+        actorId: ctx.user?.openId ?? "agent",
+        body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)",
+      });
+      return { success: true, portalToken: newToken };
     }),
 });

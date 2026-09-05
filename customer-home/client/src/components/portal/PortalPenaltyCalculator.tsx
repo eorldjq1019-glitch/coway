@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { AlertCircle, HelpCircle } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { computeRentalQuote } from "../../../../shared/rentalQuote";
 
 interface Props {
   termMonths?: number;
   monthlyFee?: number;
   category?: string;
   waivedRegistrationFee?: number;
+  quoteSnapshot?: any;
 }
 
 export function PortalPenaltyCalculator({
@@ -14,15 +16,23 @@ export function PortalPenaltyCalculator({
   monthlyFee = 33900,
   category = "purifier",
   waivedRegistrationFee = 100000,
+  quoteSnapshot,
 }: Props) {
   const [usedMonths, setUsedMonths] = useState<number>(12);
 
-  // 약관 산식: 정수기군 10%, 매트리스군 20%
-  const isMattress = category.toLowerCase().includes("mattress") || category.includes("매트리스");
-  const penaltyRate = isMattress ? 0.2 : 0.1;
+  // shared/rentalQuote.ts의 표준 산식 및 penaltyAt 사용
+  const quote = computeRentalQuote({
+    priceTable: {
+      cells: {
+        [`general:${termMonths}:self`]: { monthlyFee },
+      },
+    } as any,
+    term: termMonths as any,
+    careType: "self",
+  });
 
   const remainingMonths = Math.max(0, termMonths - usedMonths);
-  const rentalPenalty = Math.round(remainingMonths * monthlyFee * penaltyRate);
+  const rentalPenalty = quote?.penaltyAt ? quote.penaltyAt(usedMonths) : Math.floor(remainingMonths * monthlyFee * 0.1);
 
   // 면제 등록비 잔여 회수금 (잔여 기간 비례)
   const registrationRecovery = Math.round(
@@ -66,7 +76,7 @@ export function PortalPenaltyCalculator({
       {/* 산정 내역 */}
       <div className="bg-muted/30 p-3 rounded-lg space-y-1.5 border">
         <div className="flex justify-between text-muted-foreground">
-          <span>잔여 렌탈료 위약금 ({penaltyRate * 100}%)</span>
+          <span>잔여 렌탈료 위약금 (약관 산정)</span>
           <span className="font-mono font-medium text-foreground">{rentalPenalty.toLocaleString()}원</span>
         </div>
         <div className="flex justify-between text-muted-foreground">

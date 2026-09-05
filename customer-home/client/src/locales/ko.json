@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "담김",
   "showroom.sheet.add": "담기",
   "portal.ratingStar": "{star}점",
-  "selfQuote.shareUrl": "공유 링크"
+  "selfQuote.shareUrl": "공유 링크",
+  "portal.expired": "만료된 상담 링크입니다",
+  "portal.notFound": "상담 정보를 찾을 수 없습니다",
+  "portal.networkError": "네트워크 연결 오류",
+  "portal.networkErrorDesc": "인터넷 연결 상태를 확인 후 다시 시도해 주세요.",
+  "portal.quotePendingPenalty": "견적 확정 후 계산할 수 있어요",
+  "inbox.reissueRequested": "재발급 요청",
+  "inbox.copyNewLink": "새 링크 복사"
 }

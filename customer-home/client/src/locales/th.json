@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "เพิ่มแล้ว",
   "showroom.sheet.add": "เพิ่ม",
   "portal.ratingStar": "{star} ดาว",
-  "selfQuote.shareUrl": "ลิงก์แชร์"
+  "selfQuote.shareUrl": "ลิงก์แชร์",
+  "portal.expired": "ลิงก์การให้คำปรึกษานี้หมดอายุแล้ว",
+  "portal.notFound": "ไม่พบข้อมูลการให้คำปรึกษา",
+  "portal.networkError": "ข้อผิดพลาดการเชื่อมต่อเครือข่าย",
+  "portal.networkErrorDesc": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+  "portal.quotePendingPenalty": "สามารถคำนวณได้หลังจากยืนยันใบเสนอราคาแล้ว",
+  "inbox.reissueRequested": "คำขอออกใหม่",
+  "inbox.copyNewLink": "คัดลอกลิงก์ใหม่"
 }

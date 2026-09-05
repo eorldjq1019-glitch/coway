@@ -90,9 +90,16 @@ export const AdminInbox: React.FC = () => {
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-slate-200">{lead.name}</span>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                    {lead.leadStage || "신규"}
-                  </span>
+                  <div className="flex items-center gap-1">
+                    {(lead as any).reissueRequestedAt && (
+                      <span className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                        {t("inbox.reissueRequested") || "재발급 요청"}
+                      </span>
+                    )}
+                    <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                      {lead.leadStage || "신규"}
+                    </span>
+                  </div>
                 </div>
                 <div className="space-y-1 text-xs text-slate-400">
                   <div className="flex items-center justify-between">

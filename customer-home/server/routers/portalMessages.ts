@@ -26,6 +26,7 @@ export const portalMessagesRouter = router({
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       }
+      await assertRateLimit(`portal_msg:${consultation.id}`, { maxRequests: 20, windowMs: 15 * 60 * 1000 });
       return await sendPortalMessage(String(consultation.id), {
         sender: "customer",
         senderName: (consultation as any).name || (consultation as any).customerName || "고객",

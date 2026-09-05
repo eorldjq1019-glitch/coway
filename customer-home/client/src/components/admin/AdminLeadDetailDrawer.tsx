@@ -16,8 +16,7 @@ import "./AdminLeadDetailDrawer.css";
 
 interface LeadDetailDrawerProps {
   consultation: {
-    id: string; customerName: string; phone: string; region?: string | null; status: string;
-    preferredTime?: string | null; assigneeId?: string | null; assigneeName?: string | null; quoteSnapshot?: any;
+    id: string; customerName: string; phone: string; region?: string | null; status: string; preferredTime?: string | null; assigneeId?: string | null; assigneeName?: string | null; quoteSnapshot?: any;
   };
   onClose: () => void;
 }
@@ -30,6 +29,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
 
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
+  const reissueQuery = trpc.consultationPortal?.getReissueStatus
+    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 15000 })
+    : { data: null };
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();
@@ -82,6 +84,12 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기"><X size={18} /></Button>
         </header>
+
+        {reissueQuery.data?.hasReissueRequest && (
+          <div style={{ background: "#fffbeb", borderBottom: "1px solid #fde68a", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "11px", color: "#92400e" }}>
+            <span style={{ fontWeight: 700 }}>⚠️ [재발급 요청] 고객 포털 링크 재발급 대기 (하단 메시지 패널에서 새 링크 복사 시 기존 링크 무효화)</span>
+          </div>
+        )}
 
         {isLockedByOther && (
           <div style={{ background: "#fef2f2", borderBottom: "1px solid #fecaca", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "#991b1b" }}>
@@ -172,19 +180,13 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
           {activeTab === "estimate" && (
             <div className="space-y-4">
-              <section className="admin-drawer-section">
-                <LeadQuoteSimulator lead={consultation} onQuoteSaved={() => utils.consultations.invalidate()} />
-              </section>
-              <section className="admin-drawer-section">
-                <EstimateEditor consultationId={consultation.id} onSaved={() => utils.consultations.invalidate()} />
-              </section>
+              <section className="admin-drawer-section"><LeadQuoteSimulator lead={consultation} onQuoteSaved={() => utils.consultations.invalidate()} /></section>
+              <section className="admin-drawer-section"><EstimateEditor consultationId={consultation.id} onSaved={() => utils.consultations.invalidate()} /></section>
             </div>
           )}
 
           {activeTab === "appointment" && (
-            <section className="admin-drawer-section">
-              <AppointmentCalendar consultationId={consultation.id} />
-            </section>
+            <section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} /></section>
           )}
         </div>
       </aside>

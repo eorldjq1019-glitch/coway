@@ -1170,5 +1170,12 @@
   "showroom.sheet.added": "追加済み",
   "showroom.sheet.add": "追加",
   "portal.ratingStar": "{star}つ星",
-  "selfQuote.shareUrl": "共有リンク"
+  "selfQuote.shareUrl": "共有リンク",
+  "portal.expired": "この相談リンクは有効期限が切れています",
+  "portal.notFound": "相談情報が見つかりません",
+  "portal.networkError": "ネットワーク接続エラー",
+  "portal.networkErrorDesc": "インターネット接続を確認して、もう一度お試しください。",
+  "portal.quotePendingPenalty": "見積もり確定後に計算できます",
+  "inbox.reissueRequested": "再発行リクエスト",
+  "inbox.copyNewLink": "新しいリンクをコピー"
 }
