@@ -52,6 +52,20 @@ vi.mock("./db/syncFailures", () => ({
   recordSyncFailure: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("./db/autoAssign", () => ({
+  checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
+  autoAssignLead: vi.fn().mockResolvedValue({ assigned: false, assigneeId: null }),
+  getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
+}));
+
+vi.mock("./db/rateGuard", () => ({
+  rateGuard: {
+    checkPhoneRateGuard: vi.fn().mockResolvedValue({ allowed: true }),
+  },
+  checkPhoneRateGuard: vi.fn().mockResolvedValue({ allowed: true }),
+  hashPhoneNumber: vi.fn((p) => p),
+}));
+
 vi.mock("./_core/supabase", () => ({
   getSupabaseClient: vi.fn(() => ({
     isConfigured: true,

@@ -5,6 +5,7 @@ import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
 import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
+import sceneAssets from "@shared/sceneAssets.generated.json";
 import "./ShowroomFloorplanView.css";
 
 export { FLOORPLAN_PINS };
@@ -18,25 +19,13 @@ interface ShowroomFloorplanViewProps {
   bouncingPinId?: string | null;
 }
 
-const EMPTY_BG_FILES: Record<string, string> = {
-  studio: "/assets/plan_studio_empty.jpg",
-  tworoom: "/assets/plan_tworoom_empty.jpg",
-  "84a": "/assets/plan_84a_empty.jpg",
-  apt84: "/assets/plan_84a_empty.jpg",
-};
-
-const DEFAULT_BG_FILES: Record<string, string> = {
-  studio: "/assets/plan_studio.jpg",
-  tworoom: "/assets/plan_tworoom.jpg",
-  "84a": "/assets/plan_84a.jpg",
-  apt84: "/assets/plan_84a.jpg",
-};
+const EMPTY_BG_FILES: Record<string, string> = { studio: "/assets/plan_studio_empty.jpg", tworoom: "/assets/plan_tworoom_empty.jpg", "84a": "/assets/plan_84a_empty.jpg", apt84: "/assets/plan_84a_empty.jpg" };
+const DEFAULT_BG_FILES: Record<string, string> = { studio: "/assets/plan_studio.jpg", tworoom: "/assets/plan_tworoom.jpg", "84a": "/assets/plan_84a.jpg", apt84: "/assets/plan_84a.jpg" };
 
 function getFloorplanBackground(housingTypeId: string): string {
-  const emptyCandidates = import.meta.glob("/public/assets/plan_*_empty.{jpg,webp}", { eager: true });
   const keyBase = housingTypeId === "studio" ? "studio" : housingTypeId === "tworoom" ? "tworoom" : "84a";
-  const emptyKey = `/public/assets/plan_${keyBase}_empty.jpg`;
-  if (emptyCandidates[emptyKey]) {
+  const available: string[] = (sceneAssets as any).emptyAssets || [];
+  if (available.includes(`plan_${keyBase}_empty.jpg`) || available.includes(`plan_${keyBase}_empty.webp`)) {
     return EMPTY_BG_FILES[housingTypeId] || DEFAULT_BG_FILES[housingTypeId] || "/assets/plan_84a.jpg";
   }
   return DEFAULT_BG_FILES[housingTypeId] || "/assets/plan_84a.jpg";
@@ -103,6 +92,8 @@ export function ShowroomFloorplanView({
     return { assigned: assignedList, unassigned: unassignedList };
   }, [slots, rawPins]);
 
+  const [showMoreSheet, setShowMoreSheet] = useState(false);
+
   return (
     <div className="floorplan-view-container">
       {lastVisitedAppliance && (
@@ -138,11 +129,60 @@ export function ShowroomFloorplanView({
         ))}
 
         {unassigned.length > 0 && (
-          <div className="floorplan-more-chip" aria-label={`추가 가전 ${unassigned.length}종`}>
-            <span>+{unassigned.length} 더보기</span>
-          </div>
+          <button
+            type="button"
+            className="floorplan-more-chip"
+            style={{ minHeight: "44px", cursor: "pointer", pointerEvents: "auto" }}
+            aria-label={`\uCD94\uAC00 \uAC00\uC804 ${unassigned.length}\uC885`}
+            onClick={() => setShowMoreSheet(true)}
+          >
+            <span>{`+${unassigned.length} \uB354\uBCF4\uAE30`}</span>
+          </button>
         )}
       </div>
+
+      {showMoreSheet && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4"
+          onClick={() => setShowMoreSheet(false)}
+        >
+          <div
+            className="bg-neutral-900 border border-emerald-500/20 rounded-2xl p-5 w-full max-w-sm shadow-2xl text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
+              <h3 className="text-sm font-bold text-emerald-400">
+                {`\uCD94\uAC00 \uAC00\uC804 (${unassigned.length}\uC885)`}
+              </h3>
+              <button
+                type="button"
+                className="text-white/60 hover:text-white p-1 text-sm cursor-pointer"
+                onClick={() => setShowMoreSheet(false)}
+                aria-label={`\uB2EB\uAE30`}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pt-1">
+              {unassigned.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition-colors min-h-[44px] cursor-pointer"
+                  onClick={() => {
+                    setShowMoreSheet(false);
+                    onPinHighlight?.(item.id);
+                    onEnterRealScene(item);
+                  }}
+                >
+                  <img src={item.icon} alt={item.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-semibold text-white/90">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="floorplan-summary-card">
         <div className="text-xs font-bold text-foreground">

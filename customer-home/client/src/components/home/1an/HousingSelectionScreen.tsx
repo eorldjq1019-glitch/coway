@@ -7,6 +7,7 @@ import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { pickProductImage } from "@/lib/randomProductImage";
 import { imageUrl } from "@/lib/productImageUrl";
 import { toDisplayName } from "../../../../../shared/productImageSlug";
+import sceneAssets from "@shared/sceneAssets.generated.json";
 import "./HousingSelectionScreen.css";
 
 export type HousingTypeId = "studio" | "tworoom" | "apt84";
@@ -19,10 +20,21 @@ export interface HousingPlanOption {
   repCategory: string;
 }
 
+function getSlide3Image(id: HousingTypeId, fallback: string): string {
+  const keyBase = id === "studio" ? "studio" : id === "tworoom" ? "tworoom" : "84a";
+  const emptyJpg = `slide3_${keyBase}_empty.jpg`;
+  const emptyWebp = `slide3_${keyBase}_empty.webp`;
+  const available: string[] = (sceneAssets as any).emptyAssets || [];
+  if (available.includes(emptyJpg) || available.includes(emptyWebp)) {
+    return `/assets/${available.includes(emptyWebp) ? emptyWebp : emptyJpg}`;
+  }
+  return fallback;
+}
+
 export const HOUSING_OPTIONS: HousingPlanOption[] = [
-  { id: "studio", badgeType: "cyan", image: "/assets/slide3_studio.jpg", featureCount: 2, repCategory: "purifier" },
-  { id: "tworoom", badgeType: "blue", image: "/assets/slide3_tworoom.jpg", featureCount: 2, repCategory: "air" },
-  { id: "apt84", badgeType: "emerald", image: "/assets/slide3_84a.jpg", featureCount: 2, repCategory: "massage" },
+  { id: "studio", badgeType: "cyan", image: getSlide3Image("studio", "/assets/slide3_studio.jpg"), featureCount: 2, repCategory: "purifier" },
+  { id: "tworoom", badgeType: "blue", image: getSlide3Image("tworoom", "/assets/slide3_tworoom.jpg"), featureCount: 2, repCategory: "air" },
+  { id: "apt84", badgeType: "emerald", image: getSlide3Image("apt84", "/assets/slide3_84a.jpg"), featureCount: 2, repCategory: "massage" },
 ];
 
 interface HousingSelectionScreenProps {

@@ -47,5 +47,18 @@ jobs:
       - name: Build project
         run: pnpm run build
 
-      - name: Security Check (gitleaks & semgrep)
-        run: echo "Security audits handled via security.yml with gitleaks and semgrep"
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+        continue-on-error: true
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/typescript
+            p/react
+            p/owasp-top-ten
+        continue-on-error: true

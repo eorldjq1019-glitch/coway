@@ -4,14 +4,6 @@ import { captureServerError } from "../_core/monitoring.js";
 import { createAuditLog, listUsers, createConsultationActivity } from "../db.js";
 import { createNotification } from "./notifications.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
-import { ENV } from "../_core/env.js";
-
-function hasFirebaseCredentials(): boolean {
-  if (ENV.isTestEnv) {
-    return firestore.constructor?.name !== "Firestore";
-  }
-  return true;
-}
 
 export interface AutoAssignConfig {
   enabled: boolean;
@@ -20,7 +12,6 @@ export interface AutoAssignConfig {
 }
 
 export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
-  if (!hasFirebaseCredentials()) return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
   try {
     const snap = await firestore.collection("systemConfigs").doc("autoAssign").get();
     if (snap?.exists) {
@@ -38,7 +29,6 @@ export async function checkDuplicateLead(
   now: Date,
   newDetails?: { preferredAt?: Date | null; planJson?: any; quoteSnapshot?: any }
 ): Promise<{ isDuplicate: boolean; docId?: string; portalToken?: string; portalExpiresAt?: Date; reapplyCount?: number }> {
-  if (!hasFirebaseCredentials()) return { isDuplicate: false };
   try {
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const dupSnap = await firestore.collection("consultationRequests").where("phone", "==", phone).where("createdAt", ">=", thirtyDaysAgo).limit(1).get();
@@ -68,9 +58,6 @@ export async function autoAssignLead(params: {
   customerName: string;
   branchId?: string | null;
 }): Promise<{ assigned: boolean; assigneeId: string | null; reason?: string }> {
-  if (!hasFirebaseCredentials()) {
-    return { assigned: false, assigneeId: null, reason: "no_credentials" };
-  }
   const config = await getAutoAssignConfig();
   if (!config.enabled) {
     return { assigned: false, assigneeId: null, reason: "auto_assign_disabled" };

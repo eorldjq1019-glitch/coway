@@ -38,17 +38,28 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
     expect(maskIp("123.45.67.89")).toBe("123.45.*.*");
     expect(maskIp("")).toBe("");
 
-    const reportId = await saveCspReport({
-      report: { "blocked-uri": "http://evil.com/xss.js", "violated-directive": "script-src" },
-      userAgent: "Mozilla/5.0 Test",
-      ip: "123.45.67.89",
-    });
+    const mockDb = {
+      collection: () => ({
+        add: () => Promise.resolve({ id: "mock-csp-report-id" }),
+        where: () => ({
+          get: () => Promise.resolve({ size: 3 }),
+        }),
+      }),
+    };
 
-    expect(reportId).toBeDefined();
-    expect(typeof reportId).toBe("string");
+    const reportId = await saveCspReport(
+      {
+        report: { "blocked-uri": "http://evil.com/xss.js", "violated-directive": "script-src" },
+        userAgent: "Mozilla/5.0 Test",
+        ip: "123.45.67.89",
+      },
+      mockDb
+    );
 
-    const count = await getRecentCspViolationCount(24);
+    expect(reportId).toBe("mock-csp-report-id");
+
+    const count = await getRecentCspViolationCount(24, mockDb);
     expect(typeof count).toBe("number");
-    expect(count).toBeGreaterThanOrEqual(0);
+    expect(count).toBe(3);
   });
 });

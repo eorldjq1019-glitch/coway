@@ -60,4 +60,28 @@ describe("ScenePlacedProduct (M51)", () => {
     );
     expect(html).toContain("aria-label=\"아이콘 정수기2 누끼 제품\"");
   });
+
+  it("4. 연수기를 air 허용 슬롯에 놓아도 슬롯의 allow[0]가 아니라 제품 카테고리(연수기) 이미지를 사용한다", () => {
+    const airSlot: SceneSlot = {
+      ...mockSlot,
+      id: "slot_air_only",
+      allow: ["air"],
+    };
+    const softenerProduct: ApplianceItem = {
+      id: "softener",
+      name: "스킨플러스 연수기",
+      category: "연수기",
+      icon: "/products/coway_softener.png",
+      room: "bathroom",
+    };
+    const html = renderToString(
+      React.createElement(ScenePlacedProduct, {
+        slot: airSlot,
+        product: softenerProduct,
+      })
+    );
+    expect(html).toContain("alt=\"스킨플러스 연수기\"");
+    expect(html).not.toContain("coway_air.png");
+    expect(html).toContain("softener");
+  });
 });

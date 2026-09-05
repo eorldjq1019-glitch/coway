@@ -4,6 +4,7 @@ import type { SceneSlot } from "@shared/sceneSlots";
 import { getCategoryHeightScale } from "@shared/sceneSlots";
 import type { ApplianceItem } from "@shared/floorplanPins";
 import { pickProductImage } from "@/lib/randomProductImage";
+import { getApplianceForCategory } from "@/lib/applianceCategoryMap";
 import rawManifest from "@shared/productImageManifest.json";
 import "./ScenePlacedProduct.css";
 
@@ -32,8 +33,8 @@ export function ScenePlacedProduct({
   const [showTooltip, setShowTooltip] = useState(false);
 
   const categorySlug = useMemo(() => {
-    return slot.allow[0] || product.id || "purifier";
-  }, [slot.allow, product.id]);
+    return getApplianceForCategory(product.category || product.id);
+  }, [product.category, product.id]);
 
   const candidate = useMemo(() => {
     const picked = pickProductImage(categorySlug, {
@@ -81,9 +82,9 @@ export function ScenePlacedProduct({
         loading="lazy"
       />
       {showTooltip && (
-        <div className="scene-product-tooltip">
+        <span className="floorplan-pin-tooltip scene-product-tooltip">
           {candidate?.productName || product.name}
-        </div>
+        </span>
       )}
     </div>
   );

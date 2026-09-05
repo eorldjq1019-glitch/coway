@@ -1,6 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import { ENV } from "../_core/env.js";
 
 /**
  * CSP Report 수집 및 통계 DB 계층
@@ -16,8 +15,6 @@ export interface CspReportRecord {
   expiresAt: Date; // 7일 TTL
 }
 
-const inMemoryReports: Array<{ id: string; report: any; createdAt: Date }> = [];
-
 export function maskIp(ip: string): string {
   if (!ip) return "";
   if (ip.includes(".")) {
@@ -30,19 +27,17 @@ export function maskIp(ip: string): string {
 /**
  * CSP 위반 보고서를 cspReports 컬렉션에 7일 TTL로 저장
  */
-export async function saveCspReport(params: {
-  report: Record<string, unknown>;
-  userAgent?: string;
-  ip?: string;
-}): Promise<string> {
+export async function saveCspReport(
+  params: {
+    report: Record<string, unknown>;
+    userAgent?: string;
+    ip?: string;
+  },
+  customDb?: any
+): Promise<string> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-
-  if (ENV.isTestEnv) {
-    const id = `test-csp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    inMemoryReports.push({ id, report: params.report, createdAt: now });
-    return id;
-  }
+  const db = customDb ?? firestore;
 
   const docData = {
     report: params.report,
@@ -53,7 +48,7 @@ export async function saveCspReport(params: {
   };
 
   try {
-    const ref = await firestore.collection("cspReports").add(docData);
+    const ref = await db.collection("cspReports").add(docData);
     return ref.id;
   } catch (err) {
     console.error("[cspReports] Firestore 저장 실패 (fallback ID 생성):", err);
@@ -64,15 +59,14 @@ export async function saveCspReport(params: {
 /**
  * 최근 N시간 동안 수집된 CSP 위반 건수 조회
  */
-export async function getRecentCspViolationCount(hours = 24): Promise<number> {
-  if (ENV.isTestEnv) {
-    const threshold = new Date(Date.now() - hours * 60 * 60 * 1000);
-    return inMemoryReports.filter((r) => r.createdAt >= threshold).length;
-  }
-
+export async function getRecentCspViolationCount(
+  hours = 24,
+  customDb?: any
+): Promise<number> {
+  const db = customDb ?? firestore;
   try {
     const threshold = new Date(Date.now() - hours * 60 * 60 * 1000);
-    const snap = await firestore
+    const snap = await db
       .collection("cspReports")
       .where("createdAt", ">=", Timestamp.fromDate(threshold))
       .get();

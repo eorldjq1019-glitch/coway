@@ -10,11 +10,9 @@ regexes = [
   '''https://pub-[0-9a-f]{32}\.r2\.dev''',
 ]
 paths = [
-  '''_prod_batches/.*''',
   '''.*\.test\.(ts|tsx|js|mjs)$''',
   '''.*\.spec\.(ts|tsx|js|mjs)$''',
   '''node_modules/.*''',
-  '''.*\.md$''',
   '''allowUnbounded\.json''',
 ]
 

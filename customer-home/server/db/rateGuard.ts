@@ -1,7 +1,6 @@
 import crypto from "crypto";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { ENV } from "../_core/env.js";
 
 const RATE_GUARD_WINDOW_MS = 10 * 60 * 1000; // 10분
 
@@ -24,7 +23,6 @@ export async function checkPhoneRateGuard(
   customDb?: any
 ): Promise<RateGuardCheckResult> {
   if (!phone) return { allowed: true };
-  if (ENV.isTestEnv && !customDb && firestore.constructor?.name === "Firestore") return { allowed: true };
 
   try {
     const db = customDb ?? firestore;
