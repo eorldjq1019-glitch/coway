@@ -13,7 +13,7 @@ export function AdminStaffApprovals() {
 
   const me = meQuery.data;
   const users = usersQuery.data ?? [];
-  const isAuthorized = me?.role === "president" || me?.role === "developer" || me?.role === "super_admin";
+  const isAuthorized = me?.role === "manager" || me?.role === "president" || me?.role === "developer" || me?.role === "super_admin";
 
   if (meQuery.isLoading || usersQuery.isLoading) {
     return (
@@ -35,7 +35,7 @@ export function AdminStaffApprovals() {
     <AdminShell eyebrow="ADMINISTRATION" title="직원 승인 및 MFA 복구 관리">
       <div className="space-y-6 max-w-5xl mx-auto p-4">
         {/* Super admin single warning banner */}
-        <MfaRecoveryPanel users={users} />
+        <MfaRecoveryPanel variant="banner" users={users} />
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg space-y-4">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -70,6 +70,7 @@ export function AdminStaffApprovals() {
                       </td>
                       <td className="p-3">
                         <MfaRecoveryPanel
+                          variant="row"
                           currentUserRole={me?.role}
                           currentUserId={me?.openId}
                           targetUser={u}

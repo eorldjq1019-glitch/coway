@@ -82,4 +82,30 @@ describe("MfaRecoveryPanel Component (M52)", () => {
     );
     expect(html).toContain("mfa.recoveryResetBtn");
   });
+
+  it("super_admin 1명 + 행 3개 렌더 시 배너 DOM 1개", () => {
+    const users = [
+      { openId: "admin_01", role: "super_admin" },
+      { openId: "mgr_01", role: "manager" },
+      { openId: "mgr_02", role: "manager" },
+    ];
+    const bannerHtml = renderToString(
+      <MfaRecoveryPanel variant="banner" users={users} />
+    );
+    const row1 = renderToString(
+      <MfaRecoveryPanel variant="row" currentUserRole="super_admin" targetUser={users[0]} users={users} />
+    );
+    const row2 = renderToString(
+      <MfaRecoveryPanel variant="row" currentUserRole="super_admin" targetUser={users[1]} users={users} />
+    );
+    const row3 = renderToString(
+      <MfaRecoveryPanel variant="row" currentUserRole="super_admin" targetUser={users[2]} users={users} />
+    );
+    const totalHtml = bannerHtml + row1 + row2 + row3;
+    const bannerMatches = totalHtml.match(/mfa\.recoverySingleAdminWarning/g) || [];
+    expect(bannerMatches.length).toBe(1);
+    expect(row1).not.toContain("mfa.recoverySingleAdminWarning");
+    expect(row2).not.toContain("mfa.recoverySingleAdminWarning");
+    expect(row3).not.toContain("mfa.recoverySingleAdminWarning");
+  });
 });

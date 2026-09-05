@@ -17,7 +17,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   const { t } = useI18n();
   const [step, setStep] = useState<"loading" | "setup" | "backup" | "done">("loading");
   const [tokenInput, setTokenInput] = useState("");
-  const [secretData, setSecretData] = useState<{ secret: string; otpauthUrl: string; backupCodes: string[]; qrSvg?: string } | null>(null);
+  const [secretData, setSecretData] = useState<{ secret: string; otpauthUrl: string; backupCodes: string[]; qrSvg?: string | null } | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedBackup, setCopiedBackup] = useState(false);
   const [backupSaved, setBackupSaved] = useState(false);
@@ -88,8 +88,12 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
         <div className="space-y-3">
           <p className="text-slate-300 leading-relaxed text-center">{t("mfa.setupInstructions")}</p>
           {secretData.qrSvg && (
-            <div className="flex justify-center p-2">
-              <img src={`data:image/svg+xml;utf8,${encodeURIComponent(secretData.qrSvg)}`} alt={t("mfa.qrAlt") || "MFA QR Code"} className="w-40 h-40 rounded-xl bg-white p-2 shadow-md" />
+            <div className="space-y-1 text-center">
+              <div className="font-semibold text-slate-200">{t("mfa.qrTitle")}</div>
+              <p className="text-[11px] text-slate-400">{t("mfa.qrDesc")}</p>
+              <div className="flex justify-center p-2">
+                <img src={`data:image/svg+xml;utf8,${encodeURIComponent(secretData.qrSvg)}`} alt={t("mfa.qrAlt") || "MFA QR Code"} className="w-40 h-40 rounded-xl bg-white p-2 shadow-md" />
+              </div>
             </div>
           )}
           <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-[11px]">

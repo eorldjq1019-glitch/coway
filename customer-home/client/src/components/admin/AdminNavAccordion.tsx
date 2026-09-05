@@ -70,8 +70,9 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "operations",
     title: "운영 설정",
     icon: Sliders,
-    minRole: "president",
+    minRole: "manager",
     items: [
+      { href: "/admin/staff-approvals", label: "직원 권한·MFA", icon: ShieldCheck, minRole: "manager" },
       { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
       { href: "/admin/pricing-rules", label: "가격 규칙", icon: Sliders, minRole: "president" },
       { href: "/admin/legal", label: "약관 관리", icon: BookOpen, minRole: "president" },

@@ -226,4 +226,14 @@ describe("MfaSetup Component (M47b)", () => {
     expect(updatedCompleteBtn).toBeDefined();
     expect(updatedCompleteBtn?.props?.disabled).toBe(false);
   });
+
+  it("qrSvg가 존재할 때 mfa.qrTitle과 mfa.qrDesc가 렌더링된다", () => {
+    const harness = createHookHarness();
+    harness.renderComponent(() => MfaSetup({}));
+    const vdom = harness.renderComponent(() => MfaSetup({}));
+    const titleEl = findElement(vdom, (el) => el?.props?.children === "mfa.qrTitle");
+    const descEl = findElement(vdom, (el) => el?.props?.children === "mfa.qrDesc");
+    expect(titleEl).not.toBeNull();
+    expect(descEl).not.toBeNull();
+  });
 });

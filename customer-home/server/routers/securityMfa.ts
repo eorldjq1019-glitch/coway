@@ -12,6 +12,11 @@ import { COOKIE_NAME } from "../../shared/const.js";
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
 const ADMIN_ROLES = ["manager", "president", "developer", "super_admin"];
 
+export type MfaAuditLogger = typeof logMfaAudit;
+let mfaAuditLogger: MfaAuditLogger = logMfaAudit;
+export function setMfaAuditLoggerForTests(fn: MfaAuditLogger) { mfaAuditLogger = fn; }
+export function resetMfaAuditLoggerForTests() { mfaAuditLogger = logMfaAudit; }
+
 function getClientIp(req: any): string {
   const fwd = req?.headers?.["x-forwarded-for"];
   return (typeof fwd === "string" ? fwd.split(",")[0]?.trim() : null) || req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
@@ -52,15 +57,17 @@ export const securityMfaRouter = router({
             }
           }
           if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다." });
-          await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId });
+          await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId });
         }
 
         const issuer = "Coway 대리점 관리자";
         const label = ctx.user.email || ctx.user.openId;
         const { secret, otpauthUrl } = generateTotpSecret(label, issuer);
         const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
-        const qrSvg = await QRCode.toString(otpauthUrl, { type: "svg", margin: 1 });
+        const rawQrSvg = await QRCode.toString(otpauthUrl, { type: "svg", margin: 1 });
+        const qrSvg = rawQrSvg && rawQrSvg.length <= 8192 ? rawQrSvg : null;
         await saveUserMfaEnrollment(ctx.user.openId, secret, hashedBackupCodes);
+        await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enroll_start", entityType: "user", entityId: ctx.user.openId });
         return { secret, otpauthUrl, backupCodes, qrSvg };
       }),
 
@@ -92,7 +99,7 @@ export const securityMfaRouter = router({
 
         const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
-        await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enrolled", entityType: "user", entityId: ctx.user.openId });
+        await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enrolled", entityType: "user", entityId: ctx.user.openId });
         return { success: true, sessionToken };
       }),
   }),
@@ -130,7 +137,7 @@ export const securityMfaRouter = router({
             usedBackup = true;
             remainingCodesCount = remainingHashedCodes.length;
             await consumeUserBackupCode(ctx.user.openId, remainingHashedCodes);
-            await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_used", entityType: "user", entityId: ctx.user.openId, afterJson: { remainingCount: remainingCodesCount } });
+            await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_used", entityType: "user", entityId: ctx.user.openId, afterJson: { remainingCount: remainingCodesCount } });
           }
         }
 
@@ -138,12 +145,14 @@ export const securityMfaRouter = router({
 
         const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
-        await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId });
+        await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId });
 
         return {
           success: true,
           sessionToken,
-          ...(usedBackup ? { backupCodeUsed: true, remainingBackupCodes: remainingCodesCount } : {}),
+          backupCodeUsed: usedBackup,
+          backupCodesRemaining: remainingCodesCount,
+          remainingBackupCodes: remainingCodesCount,
         };
       }),
   }),
@@ -167,7 +176,7 @@ export const securityMfaRouter = router({
       await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
       const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
       await replaceUserBackupCodes(ctx.user.openId, hashedBackupCodes);
-      await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_regenerated", entityType: "user", entityId: ctx.user.openId, afterJson: { count: 8 } });
+      await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_regenerated", entityType: "user", entityId: ctx.user.openId, afterJson: { count: 8 } });
       return { success: true, backupCodes };
     }),
 
@@ -177,7 +186,7 @@ export const securityMfaRouter = router({
       if (ctx.user.role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자만 다른 관리자의 MFA를 재설정할 수 있습니다." });
       if (ctx.user.openId === input.targetOpenId) throw new TRPCError({ code: "BAD_REQUEST", message: "본인의 MFA는 직접 비활성화할 수 없습니다." });
       await disableUserMfa(input.targetOpenId);
-      await logMfaAudit({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reset", entityType: "user", entityId: input.targetOpenId, beforeJson: { reason: input.reason } });
+      await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reset", entityType: "user", entityId: input.targetOpenId, beforeJson: { reason: input.reason } });
       return { success: true };
     }),
 });

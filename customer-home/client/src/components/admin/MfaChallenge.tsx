@@ -24,8 +24,13 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
     onSuccess: async (data: any) => {
       toast.success(t("mfa.verified"));
       await utils.auth.me.invalidate();
-      if (data?.backupCodeUsed && typeof data?.remainingBackupCodes === "number" && data.remainingBackupCodes <= 2) {
-        setLowBackupCount(data.remainingBackupCodes);
+      const remaining = typeof data?.backupCodesRemaining === "number"
+        ? data.backupCodesRemaining
+        : typeof data?.remainingBackupCodes === "number"
+          ? data.remainingBackupCodes
+          : null;
+      if (typeof remaining === "number" && remaining <= 2) {
+        setLowBackupCount(remaining);
       } else {
         onSuccess?.();
       }

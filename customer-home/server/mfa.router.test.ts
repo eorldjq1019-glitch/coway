@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { generateSync } from "otplib";
+import QRCode from "qrcode";
 import { appRouter } from "./routers.js";
 import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/userMfa.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
+import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests } from "./routers/securityMfa.js";
 
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
@@ -35,9 +37,12 @@ describe("Security MFA Router (M47b)", () => {
     await expect(caller.securityMfa.enroll.start()).rejects.toThrow(/관리자만 MFA를 등록할 수 있습니다/);
   });
 
-  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 backupCodes, qrSvg(<svg)를 반환하며 로그에 노출되지 않는다", async () => {
+  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 backupCodes, qrSvg(<svg)를 반환하며 감사로그 및 콘솔에 시크릿/qrSvg가 노출되지 않는다", async () => {
     const manager = makeManager("t2");
     const caller = createCaller(manager);
+    const auditSpy = vi.fn();
+    setMfaAuditLoggerForTests(auditSpy);
+
     const logSpy = vi.spyOn(console, "log");
     const warnSpy = vi.spyOn(console, "warn");
     const startRes = await caller.securityMfa.enroll.start();
@@ -47,12 +52,19 @@ describe("Security MFA Router (M47b)", () => {
     expect(startRes.backupCodes).toHaveLength(8);
     expect(startRes.backupCodes[0]).toMatch(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/);
     expect(startRes.qrSvg).toBeDefined();
-    expect(startRes.qrSvg.startsWith("<svg")).toBe(true);
+    expect(startRes.qrSvg?.startsWith("<svg")).toBe(true);
+
+    expect(auditSpy).toHaveBeenCalled();
+    const auditPayloadStr = JSON.stringify(auditSpy.mock.calls);
+    expect(auditPayloadStr).not.toContain(startRes.secret);
+    expect(auditPayloadStr).not.toContain(startRes.qrSvg);
 
     const logged = [...logSpy.mock.calls, ...warnSpy.mock.calls].flat().join(" ");
     expect(logged).not.toContain(startRes.secret);
+    expect(logged).not.toContain(startRes.qrSvg);
     logSpy.mockRestore();
     warnSpy.mockRestore();
+    resetMfaAuditLoggerForTests();
 
     const dbRecord = await getUserMfa(manager.openId);
     expect(dbRecord).not.toBeNull();
@@ -60,6 +72,16 @@ describe("Security MFA Router (M47b)", () => {
     expect(dbRecord?.secretEnc.cipherText).toBeDefined();
     expect(dbRecord?.secretEnc.iv).toBeDefined();
     expect(dbRecord?.enabled).toBe(false);
+  });
+
+  it("(2-b) qrSvg 길이가 8192바이트(8KB) 초과 시 qrSvg: null로 반환되고 시크릿만 제공된다", async () => {
+    const manager = makeManager("t2_cap");
+    const caller = createCaller(manager);
+    const qrSpy = vi.spyOn(QRCode, "toString").mockResolvedValueOnce("<svg>".padEnd(8193, "x") + "</svg>");
+    const startRes = await caller.securityMfa.enroll.start();
+    expect(startRes.secret).toBeDefined();
+    expect(startRes.qrSvg).toBeNull();
+    qrSpy.mockRestore();
   });
 
   it("(3) enroll.confirm 시 잘못된 코드는 실패하고, 올바른 TOTP 토큰으로 활성화되며 세션 토큰이 발급된다", async () => {
@@ -174,6 +196,29 @@ describe("Security MFA Router (M47b)", () => {
     await expect(
       caller.securityMfa.challenge.verify({ token: backupCode })
     ).rejects.toThrow(/인증번호 또는 백업 코드가 일치하지 않습니다/);
+  });
+
+  it("(6-b) challenge.verify: TOTP 인증 성공 시에도 backupCodesRemaining 및 remainingBackupCodes를 반환한다", async () => {
+    const manager = makeManager("t6_totp_remaining");
+    const caller = createCaller(manager);
+    const T0 = 1_740_000_000_000;
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(T0);
+      const startRes = await caller.securityMfa.enroll.start();
+      const validToken = generateSync({ secret: startRes.secret, epoch: Math.floor(T0 / 1000) });
+      await caller.securityMfa.enroll.confirm({ token: validToken });
+
+      vi.setSystemTime(T0 + 30_000);
+      const totp = generateSync({ secret: startRes.secret, epoch: Math.floor((T0 + 30_000) / 1000) });
+      const verifyRes = await caller.securityMfa.challenge.verify({ token: totp });
+      expect(verifyRes.success).toBe(true);
+      expect(verifyRes.backupCodesRemaining).toBe(8);
+      expect(verifyRes.remainingBackupCodes).toBe(8);
+      expect(verifyRes.backupCodeUsed).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("(7) 레이트리밋: enroll 5회 초과 시도 시 차단된다", async () => {

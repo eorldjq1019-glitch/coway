@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 export interface MfaRecoveryPanelProps {
+  variant?: "banner" | "row";
   currentUserRole?: string;
   currentUserId?: string;
   targetUser?: {
@@ -22,6 +23,7 @@ export interface MfaRecoveryPanelProps {
 }
 
 export function MfaRecoveryPanel({
+  variant,
   currentUserRole,
   currentUserId,
   targetUser,
@@ -44,27 +46,25 @@ export function MfaRecoveryPanel({
     },
   });
 
-  const superAdminCount = (users || []).filter((u) => u.role === "super_admin").length;
-  const showSingleAdminBanner = users !== undefined && superAdminCount === 1;
+  const isBanner = variant === "banner" || (!variant && !targetUser);
 
-  const renderBanner = showSingleAdminBanner ? (
-    <div
-      className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-300 flex items-center gap-2 mb-4 text-xs font-semibold"
-      role="alert"
-    >
-      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-      <span>{t("mfa.recoverySingleAdminWarning") || "super_admin이 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요."}</span>
-    </div>
-  ) : null;
-
-  if (!targetUser) {
-    return renderBanner;
+  if (isBanner) {
+    const superAdminCount = (users || []).filter((u) => u.role === "super_admin").length;
+    if (users === undefined || superAdminCount !== 1) return null;
+    return (
+      <div
+        className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-300 flex items-center gap-2 mb-4 text-xs font-semibold"
+        role="alert"
+      >
+        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+        <span>{t("mfa.recoverySingleAdminWarning") || "super_admin이 1명입니다. 분실 시 복구할 수 없으니 1명 더 지정하세요."}</span>
+      </div>
+    );
   }
 
-  if (currentUserRole !== "super_admin") {
-    return renderBanner;
+  if (!targetUser || currentUserRole !== "super_admin") {
+    return null;
   }
-
 
   const isSelf = currentUserId === targetUser.openId;
 
@@ -79,7 +79,6 @@ export function MfaRecoveryPanel({
 
   return (
     <>
-      {renderBanner}
       <Button
         type="button"
         size="sm"
