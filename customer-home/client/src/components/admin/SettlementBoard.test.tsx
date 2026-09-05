@@ -39,7 +39,7 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     partnerSettlement: {
-      getMonthly: {
+      listForMonth: {
         useQuery: () => ({ data: mockQueryData, isLoading: mockIsLoading }),
       },
       close: {

@@ -5,18 +5,12 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 export interface PartnerSettlementRow {
-  partnerId: string;
-  name: string;
-  code: string;
-  contracts: number;
-  gross: number;
-  net: number;
-  unmapped?: boolean;
+  partnerId: string; name: string; code: string; contracts: number;
+  gross: number; net: number; unmapped?: boolean;
 }
 
 export interface SettlementBoardProps {
-  className?: string;
-  initialPartners?: PartnerSettlementRow[];
+  className?: string; initialPartners?: PartnerSettlementRow[];
 }
 
 export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "", initialPartners }) => {
@@ -25,17 +19,27 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   const [status, setStatus] = useState<"open" | "closed" | "confirmed" | "paid">("closed");
   const [confirmedPartnerIds, setConfirmedPartnerIds] = useState<Set<string>>(new Set());
 
-  const query = ((trpc.partnerSettlement as any).listForMonth ?? trpc.partnerSettlement.getMonthly).useQuery({ yearMonth });
-  const rawData = query?.data;
-  const partners: PartnerSettlementRow[] = (Array.isArray(rawData) ? rawData : (rawData?.partners ?? initialPartners ?? [])).map((p: any) => ({
-    partnerId: p.partnerId || p.id || "",
-    name: p.name || "파트너",
-    code: p.cowaySellerCode || p.code || "CW0000",
-    contracts: p.contracts ?? 0,
-    gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0,
-    net: p.net ?? p.netAmount ?? p.hqAmount ?? 0,
-    unmapped: p.unmapped ?? false,
-  }));
+  const query = trpc.partnerSettlement.listForMonth.useQuery({ yearMonth });
+  const rawData = query.data ?? initialPartners ?? [];
+  const partners: PartnerSettlementRow[] = rawData.map((p) => {
+    const item = p as Partial<PartnerSettlementRow> & {
+      cowaySellerCode?: string;
+      estimated?: number;
+      hqAmount?: number;
+      id?: string;
+      grossAmount?: number;
+      netAmount?: number;
+    };
+    return {
+      partnerId: item.partnerId || item.id || "",
+      name: item.name || "파트너",
+      code: item.cowaySellerCode || item.code || "CW0000",
+      contracts: item.contracts ?? 0,
+      gross: item.gross ?? item.grossAmount ?? item.estimated ?? 0,
+      net: item.net ?? item.netAmount ?? item.hqAmount ?? 0,
+      unmapped: item.unmapped ?? false,
+    };
+  });
 
   const closeMutation = trpc.partnerSettlement.close.useMutation({
     onSuccess: () => {

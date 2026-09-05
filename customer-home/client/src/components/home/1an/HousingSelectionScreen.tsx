@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Check, PawPrint } from "lucide-react";
 import { CareModeSelectionWidget, CareMode } from "../CareModeSelectionWidget";
 import { LanguageSelector } from "../common/LanguageSelector";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { pickProductImage } from "@/lib/randomProductImage";
@@ -47,11 +48,21 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
   const [careMode, setCareMode] = useState<CareMode>(selectedId === "studio" ? "self" : "visit");
 
   const { t } = useI18n();
-  const { products = [] } = useHomeProducts();
+  const { products = [], status } = useHomeProducts();
+  const isError = status === "error";
   const activeCount = products.filter((p: any) => p.status !== "discontinued").length;
+
+  const DEGRADED_BANNER_MSG = decodeURIComponent(
+    "%EC%9D%BC%EB%B6%80%20%EB%A7%9E%EC%B6%A4%20%EA%B0%80%EC%A0%84%20%EC%A0%95%EB%B3%B4%EB%A5%BC%20%EB%B6%88%EB%9F%AC%EC%98%A4%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EA%B8%B0%EB%B3%B8%20%EA%B5%AC%EC%84%B1%EC%9C%BC%EB%A1%9C%20%ED%91%9C%EC%8B%9C%20%EC%A4%91%EC%9E%85%EB%8B%88%EB%8B%A4."
+  );
 
   return (
     <div className="housing-selection-screen" data-theme="showroom">
+      {isError && (
+        <div data-testid="housing-degraded-banner" className="py-2 px-4 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center text-xs font-semibold text-amber-300">
+          {DEGRADED_BANNER_MSG}
+        </div>
+      )}
       <header className="housing-hero-header">
         <div className="housing-title-line">
           <div>
@@ -143,11 +154,13 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
         })}
       </div>
 
-      <CareModeSelectionWidget
-        careMode={careMode}
-        onSelectCareMode={setCareMode}
-        householdType={selectedId === "studio" ? t("household.single") : selectedId === "tworoom" ? t("household.couple") : t("household.family")}
-      />
+      <ErrorBoundary>
+        <CareModeSelectionWidget
+          careMode={careMode}
+          onSelectCareMode={setCareMode}
+          householdType={selectedId === "studio" ? t("household.single") : selectedId === "tworoom" ? t("household.couple") : t("household.family")}
+        />
+      </ErrorBoundary>
     </div>
   );
 }

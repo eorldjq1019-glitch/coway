@@ -6,6 +6,7 @@ import {
   confirmSettlement,
   markPaid,
   getMonthlySettlement,
+  listPartnerSettlementsForMonth,
 } from "../db/partnerSettlements.js";
 import {
   listAttributionDisputes,
@@ -24,6 +25,10 @@ import {
 import { ymdKst } from "../../shared/kst.js";
 
 export const partnerSettlementRouter = router({
+  listForMonth: managerProcedure
+    .input(z.object({ yearMonth: z.string() }))
+    .query(async ({ input }) => listPartnerSettlementsForMonth(input.yearMonth)),
+
   getMonthly: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
     .query(async ({ input }) => getMonthlySettlement(input.yearMonth)),

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import Home from "./Home";
 
+let mockIsError = false;
 let mockConfigData: any = {
   commission: null,
   businessInfo: null,
@@ -14,28 +15,36 @@ vi.mock("@/lib/trpc", () => ({
     public: {
       heroSlides: {
         useQuery: () => ({
-          data: [
+          data: mockIsError ? undefined : [
             {
               eyebrow: "코웨이 공식 세일즈 파트너 모집",
               headline: "상담만 연결해도 쌓이는 수수료",
               statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너",
             },
           ],
+          isError: mockIsError,
+          error: mockIsError ? new Error("reject heroSlides") : null,
         }),
       },
       config: {
         useQuery: () => ({
-          data: mockConfigData,
+          data: mockIsError ? undefined : mockConfigData,
+          isError: mockIsError,
+          error: mockIsError ? new Error("reject config") : null,
         }),
       },
       careerCards: {
         useQuery: () => ({
-          data: [],
+          data: mockIsError ? undefined : [],
+          isError: mockIsError,
+          error: mockIsError ? new Error("reject careerCards") : null,
         }),
       },
       content: {
         useQuery: () => ({
-          data: [],
+          data: mockIsError ? undefined : [],
+          isError: mockIsError,
+          error: mockIsError ? new Error("reject content") : null,
         }),
       },
       track: {
@@ -60,6 +69,7 @@ vi.mock("@/lib/attribution", () => ({
 describe("Home Page (Portrait Reskin)", () => {
   afterEach(() => {
     cleanup();
+    mockIsError = false;
   });
 
   it("홈 화면 전체에서 .rainbow-outline 클래스를 가진 요소가 정확히 1개 존재한다 (유일한 주 CTA)", () => {
@@ -107,5 +117,23 @@ describe("Home Page (Portrait Reskin)", () => {
     expect(banner).not.toBeNull();
     expect(banner!.textContent).toContain("5,200,000");
     expect(banner!.textContent).toContain("2026년 상반기 실적 기준");
+  });
+
+  it("tRPC mock이 reject / 오류로 실패해도 지갑 금액, FAQ 4개, CTA가 정상 렌더링되고 degraded 안내 배너가 표시된다", () => {
+    mockIsError = true;
+    const { container } = render(<Home />);
+
+    const banner = container.querySelector('[data-testid="degraded-banner"]');
+    expect(banner).not.toBeNull();
+    expect(banner!.textContent).toContain("일부 정보를 불러오지 못했습니다");
+
+    const rainbowOutlines = container.querySelectorAll(".rainbow-outline");
+    expect(rainbowOutlines.length).toBe(1);
+    expect(rainbowOutlines[0]!.textContent).toContain("파트너스 신청하기");
+
+    expect(container.querySelector("[aria-label='예상 수입 지갑']")).not.toBeNull();
+
+    const faqQuestions = container.querySelectorAll("button[aria-controls^='faq-answer-']");
+    expect(faqQuestions.length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
 import { TestimonialCards } from "@/components/TestimonialCards";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { fallbackFaqs, defaultFaqKeywords } from "@/data/faqFallback";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
@@ -119,14 +120,22 @@ export default function Home() {
     config.data?.heroAvgEarning ||
     config.data?.heroOfficeWorkerAvg
   );
+  const isDegraded = Boolean(config.isError || careerCardsQuery.isError || faqsQuery.isError);
 
   return (
     <div className={`page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
+      {isDegraded && (
+        <div data-testid="degraded-banner" className="py-2.5 px-4 bg-amber-500/10 border-b border-amber-500/30 text-center text-xs font-semibold text-amber-800 max-w-[1168px] mx-auto rounded-xl my-2">
+          일부 정보를 불러오지 못했습니다. 기본 설정으로 표시 중입니다.
+        </div>
+      )}
       <main id="top">
-        <HeroCollage
-          onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
-          onItemsPicked={(items) => setHeroItems(items)}
-        />
+        <ErrorBoundary>
+          <HeroCollage
+            onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
+            onItemsPicked={(items) => setHeroItems(items)}
+          />
+        </ErrorBoundary>
 
         <div className="flex justify-center -mt-8 mb-4 relative z-20">
           <button
@@ -153,112 +162,125 @@ export default function Home() {
           </div>
         )}
 
-        <WalletCard
-          heroItems={heroItems}
-          currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
-          sequenceDone={sequenceDone}
-          onSequenceDone={() => setSequenceDone(true)}
-          onScenarioChange={() => setAmountSource("scenario")}
-        />
+        <ErrorBoundary>
+          <WalletCard
+            heroItems={heroItems}
+            currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
+            sequenceDone={sequenceDone}
+            onSequenceDone={() => setSequenceDone(true)}
+            onScenarioChange={() => setAmountSource("scenario")}
+          />
+        </ErrorBoundary>
 
-        <section id="strength" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="활동 절차">
-          <div className="text-center mb-8">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
-              활동 절차
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-              간편한 3단계 활동 절차
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
-                <UserCheck size={20} strokeWidth={1.5} />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-[#797979] block mb-1">01 상담신청</span>
-                <strong className="text-base font-bold text-[#08304c] block mb-2">전담 매니저 배정</strong>
-                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
-                  담당자가 배정되어 교육안내부터 수수료 발생까지 도와줄 거예요!
-                </p>
-              </div>
+        <ErrorBoundary>
+          <section id="strength" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="활동 절차">
+            <div className="text-center mb-8">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+                활동 절차
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+                간편한 3단계 활동 절차
+              </h2>
             </div>
-
-            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
-                <BookOpen size={20} strokeWidth={1.5} />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-[#797979] block mb-1">02 온라인 강의</span>
-                <strong className="text-base font-bold text-[#08304c] block mb-2">20분 모바일 수강</strong>
-                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
-                  휴대폰으로 20분만 수강하면 즉시 활동 가능해요.
-                </p>
-                <span className="text-[11px] text-[#797979] mt-2 block leading-snug">
-                  ※ 이수 후 산업안전교육(120분), 정보보안교육(12분) 추가수강(법정필수교육)
-                </span>
-              </div>
-            </div>
-
-            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
-              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
-                <TrendingUp size={20} strokeWidth={1.5} />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-[#797979] block mb-1">03 수익창출</span>
-                <strong className="text-base font-bold text-[#08304c] block mb-2">파트너스 앱 주문</strong>
-                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
-                  파트너스 전용 앱으로 상담부터 주문입력까지 한번에 OK!
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
-        <AssuranceBadges />
-
-        <section className="career-section py-14 px-4 max-w-[1168px] mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
-              시작 가이드
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-              내게 맞는 활동 시작 방식
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 파트너스 활동 시나리오">
-            {scenarios.map((scenario, index) => (
-              <article key={`${scenario.tag}-${index}`} className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)] flex flex-col">
-                <div className="w-full aspect-[4/3] overflow-hidden bg-[#e8f1ff]">
-                  <img
-                    src={scenario.image}
-                    alt={scenario.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
-                  />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+                <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                  <UserCheck size={20} strokeWidth={1.5} />
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs text-[#797979] block mb-1">{scenario.pre}</span>
-                    <h3 className="text-base font-bold text-[#08304c] mb-2">{scenario.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#797979] leading-relaxed mb-4">{scenario.story}</p>
-                  </div>
-                  <div className="pt-3 border-t border-[oklab(0_0_0/0.06)]">
-                    <span className="inline-block px-2.5 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-[11px] font-semibold">
-                      {scenario.tag}
-                    </span>
-                  </div>
+                <div>
+                  <span className="text-xs font-bold text-[#797979] block mb-1">01 상담신청</span>
+                  <strong className="text-base font-bold text-[#08304c] block mb-2">전담 매니저 배정</strong>
+                  <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                    담당자가 배정되어 교육안내부터 수수료 발생까지 도와줄 거예요!
+                  </p>
                 </div>
-              </article>
-            ))}
-          </div>
-        </section>
+              </div>
 
-        <TestimonialCards />
+              <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+                <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                  <BookOpen size={20} strokeWidth={1.5} />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#797979] block mb-1">02 온라인 강의</span>
+                  <strong className="text-base font-bold text-[#08304c] block mb-2">20분 모바일 수강</strong>
+                  <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                    휴대폰으로 20분만 수강하면 즉시 활동 가능해요.
+                  </p>
+                  <span className="text-[11px] text-[#797979] mt-2 block leading-snug">
+                    ※ 이수 후 산업안전교육(120분), 정보보안교육(12분) 추가수강(법정필수교육)
+                  </span>
+                </div>
+              </div>
 
-        <section className="faq-section py-14 px-4 max-w-[1168px] mx-auto">
+              <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+                <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                  <TrendingUp size={20} strokeWidth={1.5} />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#797979] block mb-1">03 수익창출</span>
+                  <strong className="text-base font-bold text-[#08304c] block mb-2">파트너스 앱 주문</strong>
+                  <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                    파트너스 전용 앱으로 상담부터 주문입력까지 한번에 OK!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </ErrorBoundary>
+
+        <ErrorBoundary>
+          <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <AssuranceBadges />
+        </ErrorBoundary>
+
+        <ErrorBoundary>
+          <section className="career-section py-14 px-4 max-w-[1168px] mx-auto">
+            <div className="text-center mb-8">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+                시작 가이드
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+                내게 맞는 활동 시작 방식
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 파트너스 활동 시나리오">
+              {scenarios.map((scenario, index) => (
+                <article key={`${scenario.tag}-${index}`} className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)] flex flex-col">
+                  <div className="w-full aspect-[4/3] overflow-hidden bg-[#e8f1ff]">
+                    <img
+                      src={scenario.image}
+                      alt={scenario.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-xs text-[#797979] block mb-1">{scenario.pre}</span>
+                      <h3 className="text-base font-bold text-[#08304c] mb-2">{scenario.title}</h3>
+                      <p className="text-xs sm:text-sm text-[#797979] leading-relaxed mb-4">{scenario.story}</p>
+                    </div>
+                    <div className="pt-3 border-t border-[oklab(0_0_0/0.06)]">
+                      <span className="inline-block px-2.5 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-[11px] font-semibold">
+                        {scenario.tag}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </ErrorBoundary>
+
+        <ErrorBoundary>
+          <TestimonialCards />
+        </ErrorBoundary>
+
+        <ErrorBoundary>
+          <section className="faq-section py-14 px-4 max-w-[1168px] mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">자주 묻는 질문</h2>
           </div>
@@ -345,6 +367,7 @@ export default function Home() {
             )}
           </div>
         </section>
+        </ErrorBoundary>
 
         <section className="py-12 px-4 max-w-[800px] mx-auto text-center">
           <span className="text-xs font-bold text-[#797979] block mb-2">상담 채널 안내</span>
@@ -387,7 +410,9 @@ export default function Home() {
         </section>
       </main>
 
-      <SiteFooter />
+      <ErrorBoundary>
+        <SiteFooter />
+      </ErrorBoundary>
     </div>
   );
 }

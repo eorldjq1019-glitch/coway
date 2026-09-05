@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { closeMonth, confirmSettlement } from "./db/partnerSettlements.js";
+import { closeMonth, confirmSettlement, listPartnerSettlementsForMonth } from "./db/partnerSettlements.js";
 
 const settlementsStore: Record<string, any> = {};
 const partnerSettlementsStore: Record<string, any> = {};
@@ -31,6 +31,18 @@ vi.mock("./_core/firestore.js", () => ({
               partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
             }),
           })),
+          where: vi.fn((field: string, op: string, val: any) => {
+            const query: any = {
+              limit: vi.fn(() => query),
+              get: vi.fn().mockImplementation(async () => {
+                const docs = Object.entries(partnerSettlementsStore)
+                  .filter(([_, d]) => d && d[field] === val)
+                  .map(([id, d]) => ({ id, data: () => d }));
+                return { docs };
+              }),
+            };
+            return query;
+          }),
         };
       }
       return {
@@ -38,6 +50,7 @@ vi.mock("./_core/firestore.js", () => ({
           get: vi.fn().mockResolvedValue({ exists: false, data: () => null }),
           set: vi.fn().mockResolvedValue(undefined),
         })),
+        get: vi.fn().mockResolvedValue({ docs: [] }),
       };
     }),
   },
@@ -64,5 +77,28 @@ describe("partnerSettlements - Partner-specific confirm and monthly fallback rem
 
     // 월 단위 폴백 문서는 제거되어 존재하지 않아야 함
     expect(partnerSettlementsStore[ym]).toBeUndefined();
+  });
+
+  it("listPartnerSettlementsForMonth 호출 시 파트너별 필드가 정상 반환된다", async () => {
+    partnerSettlementsStore[`${ym}_partner-01`] = {
+      partnerId: "partner-01",
+      name: "홍길동",
+      cowaySellerCode: "CW1234",
+      estimated: 500000,
+      hqAmount: 483500,
+      confirmedAt: new Date("2026-08-31"),
+      contracts: 3,
+      yearMonth: ym,
+    };
+
+    const items = await listPartnerSettlementsForMonth(ym);
+    expect(items.length).toBeGreaterThanOrEqual(1);
+    const item = items.find((p) => p.partnerId === "partner-01");
+    expect(item).toBeDefined();
+    expect(item?.name).toBe("홍길동");
+    expect(item?.cowaySellerCode).toBe("CW1234");
+    expect(item?.estimated).toBe(500000);
+    expect(item?.hqAmount).toBe(483500);
+    expect(item?.unmapped).toBe(false);
   });
 });

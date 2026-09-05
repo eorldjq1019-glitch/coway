@@ -4,35 +4,16 @@ import { firestore } from "../_core/firestore.js";
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 
 export interface MonthlySettlementRecord {
-  yearMonth: string; // "2026-08"
-  status: SettlementStatus;
-  closedAt?: Date;
-  closedBy?: string;
-  confirmedAt?: Date;
-  confirmedBy?: string;
-  paidAt?: Date;
-  paidBy?: string;
-  totalPartners: number;
-  totalContracts: number;
-  grossAmount: number;
-  withholdingTax: number; // 3.3%
-  netAmount: number;
-  idempotencyKey?: string;
-  hqAmount?: number;
-  estimated?: number;
-  updatedAt: Date;
+  yearMonth: string; status: SettlementStatus;
+  closedAt?: Date; closedBy?: string; confirmedAt?: Date; confirmedBy?: string; paidAt?: Date; paidBy?: string;
+  totalPartners: number; totalContracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
+  idempotencyKey?: string; hqAmount?: number; estimated?: number; updatedAt: Date;
 }
 
 export interface PartnerSettlementDetail {
-  partnerId: string;
-  code: string;
-  name: string;
-  contracts: number;
-  grossAmount: number;
-  withholdingTax: number;
-  netAmount: number;
-  disputeReason?: string;
-  disputeStatus?: "open" | "resolved" | "rejected";
+  partnerId: string; code: string; name: string;
+  contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
+  disputeReason?: string; disputeStatus?: "open" | "resolved" | "rejected";
 }
 
 export async function getMonthlySettlement(yearMonth: string): Promise<MonthlySettlementRecord | null> {
@@ -40,35 +21,21 @@ export async function getMonthlySettlement(yearMonth: string): Promise<MonthlySe
   if (!doc.exists) return null;
   const d = doc.data();
   return {
-    yearMonth,
-    status: d?.status || "open",
-    closedAt: d?.closedAt?.toDate ? d.closedAt.toDate() : undefined,
-    closedBy: d?.closedBy,
-    confirmedAt: d?.confirmedAt?.toDate ? d.confirmedAt.toDate() : undefined,
-    confirmedBy: d?.confirmedBy,
-    paidAt: d?.paidAt?.toDate ? d.paidAt.toDate() : undefined,
-    paidBy: d?.paidBy,
-    totalPartners: d?.totalPartners || 0,
-    totalContracts: d?.totalContracts || 0,
-    grossAmount: d?.grossAmount || 0,
-    withholdingTax: d?.withholdingTax || 0,
-    netAmount: d?.netAmount || 0,
+    yearMonth, status: d?.status || "open",
+    closedAt: d?.closedAt?.toDate ? d.closedAt.toDate() : undefined, closedBy: d?.closedBy,
+    confirmedAt: d?.confirmedAt?.toDate ? d.confirmedAt.toDate() : undefined, confirmedBy: d?.confirmedBy,
+    paidAt: d?.paidAt?.toDate ? d.paidAt.toDate() : undefined, paidBy: d?.paidBy,
+    totalPartners: d?.totalPartners || 0, totalContracts: d?.totalContracts || 0,
+    grossAmount: d?.grossAmount || 0, withholdingTax: d?.withholdingTax || 0, netAmount: d?.netAmount || 0,
     updatedAt: d?.updatedAt?.toDate ? d.updatedAt.toDate() : new Date(),
   };
 }
 
 async function runTxOrDirect(fn: (tx: any) => Promise<void>): Promise<void> {
-  if (typeof firestore.runTransaction === "function") {
-    await firestore.runTransaction(fn);
-  } else {
-    const fakeTx = {
-      get: (ref: any) => ref.get(),
-      set: (ref: any, data: any, opts?: any) => ref.set(data, opts),
-      update: (ref: any, data: any) => ref.update(data),
-    };
-    await fn(fakeTx);
-  }
+  if (typeof firestore.runTransaction === "function") return firestore.runTransaction(fn);
+  await fn({ get: (r: any) => r.get(), set: (r: any, d: any, o?: any) => r.set(d, o), update: (r: any, d: any) => r.update(d) });
 }
+
 
 export async function closeMonth(
   yearMonth: string,
@@ -168,16 +135,47 @@ export async function markPaid(
   });
 }
 
-export async function raiseSettlementDispute(
-  yearMonth: string,
-  partnerId: string,
-  reason: string
-): Promise<void> {
-  await firestore.collection("settlement_disputes").add({
-    yearMonth,
-    partnerId,
-    reason,
-    status: "open",
-    createdAt: Timestamp.fromDate(new Date()),
-  });
+export async function raiseSettlementDispute(yearMonth: string, partnerId: string, reason: string): Promise<void> {
+  await firestore.collection("settlement_disputes").add({ yearMonth, partnerId, reason, status: "open", createdAt: Timestamp.fromDate(new Date()) });
 }
+
+export interface PartnerSettlementMonthItem {
+  partnerId: string;
+  name: string;
+  cowaySellerCode: string;
+  contracts?: number;
+  estimated: number;
+  hqAmount: number;
+  confirmedAt?: string | null;
+  unmapped: boolean;
+}
+
+export async function listPartnerSettlementsForMonth(yearMonth: string): Promise<PartnerSettlementMonthItem[]> {
+  const [pSnap, rSnap] = await Promise.all([
+    firestore.collection("partnerSettlements").where("yearMonth", "==", yearMonth).limit(200).get().catch(() => ({ docs: [] } as any)),
+    firestore.collection("referralCodes").get().catch(() => ({ docs: [] } as any)),
+  ]);
+  const map = new Map<string, PartnerSettlementMonthItem>();
+  for (const d of rSnap.docs) {
+    const r = d.data();
+    const pid = r.code || d.id;
+    map.set(pid, { partnerId: pid, name: r.ownerName || r.label || "파트너", cowaySellerCode: r.cowaySellerCode || "", contracts: 0, estimated: 0, hqAmount: 0, confirmedAt: null, unmapped: !r.cowaySellerCode });
+  }
+  for (const d of pSnap.docs) {
+    const p = d.data();
+    const pid = p.partnerId || d.id.replace(`${yearMonth}_`, "");
+    const ex = map.get(pid);
+    map.set(pid, {
+      partnerId: pid,
+      name: p.name || ex?.name || "파트너",
+      cowaySellerCode: p.cowaySellerCode || ex?.cowaySellerCode || "",
+      contracts: p.contracts ?? ex?.contracts ?? 0,
+      estimated: p.estimated ?? p.grossAmount ?? ex?.estimated ?? 0,
+      hqAmount: p.hqAmount ?? p.netAmount ?? ex?.hqAmount ?? 0,
+      confirmedAt: p.confirmedAt?.toDate ? p.confirmedAt.toDate().toISOString() : (p.confirmedAt ?? ex?.confirmedAt ?? null),
+      unmapped: !(p.cowaySellerCode || ex?.cowaySellerCode),
+    });
+  }
+  return Array.from(map.values());
+}
+
