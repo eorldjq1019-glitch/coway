@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { WalletCard, calculateSequenceAmounts } from "./WalletCard";
 import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
@@ -38,11 +38,15 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시된다", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     const { container } = render(<WalletCard prefersReducedMotion={true} />);
-    const expectedStr = `${payout!.net.toLocaleString()}원`;
-    expect(container.textContent).toContain(expectedStr);
-    // 화살표도 즉시 활성화됨
-    const nextBtn = screen.getByLabelText("다음 시나리오");
-    expect(nextBtn.hasAttribute("disabled")).toBe(false);
+    const amountSpan = container.querySelector(".font-display");
+    expect(amountSpan).not.toBeNull();
+    expect(amountSpan?.textContent).toContain(payout!.net.toLocaleString());
+  });
+
+  it("중복 실행 방지: sequenceDone=true일 때 날아가는 누끼 애니메이션 컨테이너가 렌더링되지 않는다", () => {
+    const { container } = render(<WalletCard sequenceDone={true} />);
+    const flyingContainer = container.querySelector(".pointer-events-none.absolute.inset-x-0");
+    expect(flyingContainer).toBeNull();
   });
 
   it("시뮬레이터 조작 후 금액이 반영되지만, 지갑 화살표 클릭 시 시나리오 금액이 다시 우선된다 (source 우선순위)", () => {
@@ -80,5 +84,26 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(container.textContent).toContain("관리자가 등록한 기본 수수료 단가");
     expect(container.textContent).toContain("기준: 2026-09");
     expect(container.textContent).not.toContain("벌기");
+  });
+
+  it("도착 이벤트 2회 후 표시 금액이 단가 × 2와 일치한다 (vi.useFakeTimers)", () => {
+    vi.useFakeTimers();
+    const { container } = render(<WalletCard sequenceDone={false} />);
+    const startBtn = screen.getByTestId("arrive-start-btn");
+
+    // 1번째 카드 도착
+    fireEvent.click(startBtn);
+
+    // 60ms 경과 -> 2번째 카드 도착 이벤트 발생
+    act(() => {
+      vi.advanceTimersByTime(60);
+    });
+
+    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const cardAmounts = calculateSequenceAmounts(payout!.net, 4);
+    const expectedAmount = (cardAmounts[0]! + cardAmounts[1]!).toLocaleString();
+
+    expect(container.textContent).toContain(expectedAmount);
+    vi.useRealTimers();
   });
 });

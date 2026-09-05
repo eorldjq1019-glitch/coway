@@ -29,11 +29,34 @@ export function HeroCollage({
   const shouldReduceMotion = useReducedMotion();
   const { data: slidesData } = trpc.public.heroSlides.useQuery();
 
-  const heroItems = useMemo(() => pickHeroProductImages(6), []);
+  const heroItems = useMemo(() => pickHeroProductImages(4), []);
+
+  const desktopCards = useMemo(() => {
+    const list = [...heroItems.slice(0, 4)];
+    list.push({
+      category: "partners",
+      categoryLabel: "파트너스",
+      productName: "코웨이 파트너스",
+      modelCode: "PARTNERS-OG",
+      colorName: "",
+      imageUrl: "/og-partners.png",
+      isFallback: false,
+    });
+    list.push({
+      category: "merit",
+      categoryLabel: "공식 혜택",
+      productName: "파트너 수익 혜택",
+      modelCode: "MERIT-01",
+      colorName: "",
+      imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp",
+      isFallback: false,
+    });
+    return list;
+  }, [heroItems]);
 
   useEffect(() => {
-    if (onItemsPicked) onItemsPicked(heroItems);
-  }, [heroItems, onItemsPicked]);
+    if (onItemsPicked) onItemsPicked(desktopCards);
+  }, [desktopCards, onItemsPicked]);
 
   const slide = slidesData?.[0];
   const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세일즈 파트너 모집";
@@ -61,21 +84,21 @@ export function HeroCollage({
       />
 
       <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
-        {heroItems.slice(0, 6).map((item, idx) => {
+        {desktopCards.map((item, idx) => {
           const deg = shouldReduceMotion ? 0 : cardRotations[idx] ?? 0;
           const posClasses = [
-            "top-4 left-3 sm:top-6 sm:left-4",
-            "top-4 right-3 sm:top-10 sm:right-6",
-            "bottom-12 left-3 sm:bottom-12 sm:left-8",
-            "bottom-8 right-3 sm:bottom-10 sm:right-8",
-            "hidden sm:flex sm:top-1/2 sm:-translate-y-1/2 sm:left-4 lg:left-10",
-            "hidden sm:flex sm:top-1/2 sm:-translate-y-1/2 sm:right-4 lg:right-10",
+            "top-3 left-3 lg:top-8 lg:left-8",
+            "top-3 right-3 lg:top-8 lg:right-8",
+            "bottom-3 left-3 lg:bottom-12 lg:left-8",
+            "bottom-3 right-3 lg:bottom-12 lg:right-8",
+            "hidden lg:flex lg:top-1/2 lg:-translate-y-1/2 lg:left-8",
+            "hidden lg:flex lg:top-1/2 lg:-translate-y-1/2 lg:right-8",
           ][idx] ?? "hidden";
 
           return (
             <div
               key={`${item.category}-${idx}`}
-              className={`absolute w-24 h-32 sm:w-36 sm:h-48 rounded-[24px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-[14px] transition-transform ${posClasses}`}
+              className={`absolute w-24 h-32 lg:w-36 lg:h-48 rounded-[24px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-[14px] transition-transform ${posClasses}`}
               style={{
                 backgroundColor: BG_CYCLE[idx % BG_CYCLE.length],
                 transform: `rotate(${deg}deg)`,
@@ -85,7 +108,7 @@ export function HeroCollage({
                 <img
                   src={item.imageUrl}
                   alt={item.productName || "coway-merit"}
-                  className="w-full h-full object-contain filter drop-shadow-[0_6px_6px_rgba(8,48,76,0.08)]"
+                  className="w-full h-full min-w-[90px] object-contain filter drop-shadow-[0_6px_6px_rgba(8,48,76,0.08)]"
                   loading="eager"
                   onError={(e) => {
                     const fallback = `/manus-storage/coway-merit-${(idx % 4) + 1}.webp`;

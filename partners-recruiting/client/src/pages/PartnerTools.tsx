@@ -29,7 +29,37 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
   const content = trpc.public.content.useQuery({ type, locale });
   const errorTitle = locale === "ko" ? "콘텐츠를 불러오지 못했어요." : "We could not load this content.";
   const errorDescription = locale === "ko" ? "네트워크 상태를 확인한 뒤 다시 시도해 주세요." : "Check your connection and try again.";
-  return <section className="tool-content-card"><div className="tool-card-heading"><span><Icon size={19} /></span><div><h2>{title}</h2><p>{description}</p></div></div>{content.isLoading ? <div className="tool-content-skeleton"><LoadingSkeleton lines={3} /><span className="sr-only">{loading}</span></div> : content.isError ? <ExperienceState kind="error" title={errorTitle} description={errorDescription} actionLabel={locale === "ko" ? "다시 시도" : "Try again"} onAction={() => content.refetch()} className="tool-state-card" /> : content.data?.length ? <div className="tool-content-list">{content.data.map((item) => <article key={item.id}><div><strong>{item.title}</strong><p>{item.summary || item.body || empty}</p>{item.region && <small><MapPin size={12} /> {item.region}</small>}</div>{item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer">{open} <ChevronRight size={14} /></a> : null}</article>)}</div> : <p className="tool-empty">{empty}</p>}</section>;
+  return (
+    <section className="tool-content-card rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white text-[#08304c] p-6 shadow-[var(--shadow-subtle)]">
+      <div className="tool-card-heading">
+        <span className="text-[#08304c]"><Icon size={19} /></span>
+        <div>
+          <h2 className="text-[#08304c]">{title}</h2>
+          <p>{description}</p>
+        </div>
+      </div>
+      {content.isLoading ? (
+        <div className="tool-content-skeleton"><LoadingSkeleton lines={3} /><span className="sr-only">{loading}</span></div>
+      ) : content.isError ? (
+        <ExperienceState kind="error" title={errorTitle} description={errorDescription} actionLabel={locale === "ko" ? "다시 시도" : "Try again"} onAction={() => content.refetch()} className="tool-state-card" />
+      ) : content.data?.length ? (
+        <div className="tool-content-list">
+          {content.data.map((item) => (
+            <article key={item.id} className="border-b border-[oklab(0_0_0/0.06)] last:border-b-0 py-3">
+              <div>
+                <strong className="text-[#08304c]">{item.title}</strong>
+                <p>{item.summary || item.body || empty}</p>
+                {item.region && <small><MapPin size={12} /> {item.region}</small>}
+              </div>
+              {item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer" className="text-[#08304c]">{open} <ChevronRight size={14} /></a> : null}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="tool-empty">{empty}</p>
+      )}
+    </section>
+  );
 }
 
 const icons: Record<ContentType, typeof BookOpen> = { education: BookOpen, resource: PackageSearch, notice: Sparkles, event: CalendarDays, region: MapPin, product: PackageSearch, comparison: PackageSearch };
@@ -48,13 +78,37 @@ export default function PartnerTools() {
   useEffect(() => { setSteps(toolCopy[locale].steps.map(() => false)); setAnswers({}); }, [locale]);
 
   const assessmentMessage = score === 4 ? copy.assessmentMessages[2] : score >= 2 ? copy.assessmentMessages[1] : copy.assessmentMessages[0];
-  return <main className="tools-page"><a className="skip-link" href="#tools-main">{copy.skip}</a><header className="tools-hero"><a href="/" className="tools-brand">coway <span>파트너스</span></a><button type="button" className="locale-toggle" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button><p>{copy.eyebrow}</p><h1>{copy.title}</h1><span>{copy.description}</span></header>
-    <div id="tools-main" className="tools-container">
-      <section className="tool-grid tool-assessment"><div className="tool-card-heading"><span><ClipboardCheck size={20} /></span><div><h2>{copy.assessmentTitle}</h2><p>{copy.assessmentDescription}</p></div></div><div className="assessment-list">{copy.questions.map((question, index) => <label key={question}><input type="checkbox" checked={Boolean(answers[index])} onChange={(event) => setAnswers((current) => ({ ...current, [index]: event.target.checked }))} /><span>{question}</span></label>)}</div><div className="assessment-result"><strong>{score}/4</strong><p>{assessmentMessage}</p><a href="/apply">{copy.apply} <ChevronRight size={15} /></a></div></section>
-      <section className="tool-grid tool-calculator"><div className="tool-card-heading"><span><Coins size={20} /></span><div><h2>{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div><label className="tool-range">{copy.shareGoal} <strong>{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label><label className="tool-range">{copy.referenceReward} <strong>{referenceReward.toLocaleString()}{copy.won}</strong><input type="range" min="10000" max="100000" step="5000" value={referenceReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label><div className="calculator-total"><span>{copy.monthlyEstimate}</span><strong>{estimate.toLocaleString()}{copy.won}</strong></div><small>{copy.disclaimer}</small></section>
-      <section className="tool-grid tool-onboarding"><div className="tool-card-heading"><span><CheckCircle2 size={20} /></span><div><h2>{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div><ol>{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))}>{steps[index] ? <CheckCircle2 size={19} /> : <span>{index + 1}</span>} {step}</button></li>)}</ol><a href="/apply">{copy.onboardingLink} <ChevronRight size={15} /></a></section>
-      {copy.sections.map((section) => <ContentList key={section.type} type={section.type} icon={icons[section.type]} title={section.title} description={section.description} locale={locale} loading={copy.loading} empty={copy.empty} open={copy.open} />)}
-    </div>
-    <SiteFooter />
-  </main>;
+  return (
+    <main className="tools-page bg-white text-[#08304c]">
+      <a className="skip-link" href="#tools-main">{copy.skip}</a>
+      <header className="tools-hero border-b border-[oklab(0_0_0/0.06)]">
+        <a href="/" className="tools-brand text-[#08304c]">coway <span>파트너스</span></a>
+        <button type="button" className="locale-toggle" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
+        <p className="text-xs font-bold text-[#797979]">{copy.eyebrow}</p>
+        <h1 className="text-2xl font-bold text-[#08304c]">{copy.title}</h1>
+        <span className="text-[#797979]">{copy.description}</span>
+      </header>
+      <div id="tools-main" className="tools-container">
+        <section className="tool-grid tool-assessment rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
+          <div className="tool-card-heading"><span className="text-[#08304c]"><ClipboardCheck size={20} /></span><div><h2 className="text-[#08304c]">{copy.assessmentTitle}</h2><p>{copy.assessmentDescription}</p></div></div>
+          <div className="assessment-list">{copy.questions.map((question, index) => <label key={question}><input type="checkbox" checked={Boolean(answers[index])} onChange={(event) => setAnswers((current) => ({ ...current, [index]: event.target.checked }))} /><span>{question}</span></label>)}</div>
+          <div className="assessment-result"><strong className="text-[#08304c]">{score}/4</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
+        </section>
+        <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
+          <div className="tool-card-heading"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>
+          <label className="tool-range text-[#08304c]">{copy.shareGoal} <strong className="text-[#08304c]">{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label>
+          <label className="tool-range text-[#08304c]">{copy.referenceReward} <strong className="text-[#08304c]">{referenceReward.toLocaleString()}{copy.won}</strong><input type="range" min="10000" max="100000" step="5000" value={referenceReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label>
+          <div className="calculator-total text-[#08304c]"><span>{copy.monthlyEstimate}</span><strong className="text-[#08304c]">{estimate.toLocaleString()}{copy.won}</strong></div>
+          <small className="text-[#797979]">{copy.disclaimer}</small>
+        </section>
+        <section className="tool-grid tool-onboarding rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
+          <div className="tool-card-heading"><span className="text-[#08304c]"><CheckCircle2 size={20} /></span><div><h2 className="text-[#08304c]">{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div>
+          <ol>{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))}>{steps[index] ? <CheckCircle2 size={19} /> : <span>{index + 1}</span>} {step}</button></li>)}</ol>
+          <a href="/apply" className="text-[#08304c] font-semibold">{copy.onboardingLink} <ChevronRight size={15} /></a>
+        </section>
+        {copy.sections.map((section) => <ContentList key={section.type} type={section.type} icon={icons[section.type]} title={section.title} description={section.description} locale={locale} loading={copy.loading} empty={copy.empty} open={copy.open} />)}
+      </div>
+      <SiteFooter />
+    </main>
+  );
 }

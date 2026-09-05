@@ -20,6 +20,7 @@ export interface WalletCardProps {
   onSequenceDone?: () => void;
   onScenarioChange?: (items: PayoutItem[]) => void;
   prefersReducedMotion?: boolean;
+  onArrive?: (arrivedCount: number, currentSum: number) => void;
 }
 
 export function calculateSequenceAmounts(firstScenarioNet: number, count: number = 4): number[] {
@@ -36,6 +37,7 @@ export function WalletCard({
   onSequenceDone,
   onScenarioChange,
   prefersReducedMotion: propReducedMotion,
+  onArrive,
 }: WalletCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hookReducedMotion = useReducedMotion();
@@ -45,6 +47,7 @@ export function WalletCard({
   const [scenarioIdx, setScenarioIdx] = useState(0);
 
   const isDone = Boolean(shouldReduceMotion || propSequenceDone || internalDone);
+  const [arrivedCount, setArrivedCount] = useState(isDone ? 4 : 0);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -109,6 +112,22 @@ export function WalletCard({
   const firstScenarioNet = useMemo(() => computePayout(scenarios[0]!.items, commission)?.net ?? 0, [scenarios, commission]);
   const cardAmounts = useMemo(() => calculateSequenceAmounts(firstScenarioNet, 4), [firstScenarioNet]);
 
+  const arrive = (targetStep?: number) => {
+    setArrivedCount((prev) => {
+      const next = targetStep !== undefined ? targetStep : Math.min(4, prev + 1);
+      let sum = 0;
+      for (let i = 0; i < next && i < cardAmounts.length; i++) {
+        sum += cardAmounts[i] ?? 0;
+      }
+      onArrive?.(next, sum);
+      if (next >= 4) {
+        setInternalDone(true);
+        onSequenceDone?.();
+      }
+      return next;
+    });
+  };
+
   useEffect(() => {
     if (currentAmount != null) setSource("simulator");
   }, [currentAmount]);
@@ -120,13 +139,21 @@ export function WalletCard({
       return;
     }
     const unsub = scrollYProgress.on("change", (v) => {
-      if (v >= 0.7 && !internalDone) {
-        setInternalDone(true);
-        onSequenceDone?.();
+      if (v >= 0.25 && arrivedCount === 0) {
+        arrive(1);
+        setTimeout(() => {
+          arrive(2);
+          setTimeout(() => {
+            arrive(3);
+            setTimeout(() => {
+              arrive(4);
+            }, 60);
+          }, 60);
+        }, 60);
       }
     });
     return () => unsub();
-  }, [scrollYProgress, shouldReduceMotion, internalDone, onSequenceDone]);
+  }, [scrollYProgress, shouldReduceMotion, arrivedCount]);
 
   // Card fly transforms
   const card0Scale = useTransform(scrollYProgress, [0.1, 0.25], [1, 0.15]);
@@ -169,6 +196,17 @@ export function WalletCard({
   const scenarioAmount = calculatedPayout?.net ?? 0;
   const displayAmount = source === "simulator" && currentAmount != null ? currentAmount : scenarioAmount;
 
+  const accumulatedAmount = useMemo(() => {
+    if (isDone) return displayAmount;
+    let sum = 0;
+    for (let i = 0; i < arrivedCount && i < cardAmounts.length; i++) {
+      sum += cardAmounts[i] ?? 0;
+    }
+    return sum;
+  }, [isDone, displayAmount, arrivedCount, cardAmounts]);
+
+  const targetValue = isDone ? displayAmount : accumulatedAmount;
+
   const caption = `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.${commission.isDefault ? " (기본 단가 건당 18만원 기준)" : ""}`;
 
   const defaultHero = [
@@ -186,6 +224,27 @@ export function WalletCard({
       className="py-12 px-4 flex flex-col items-center justify-center relative z-20"
       aria-label="예상 수입 지갑"
     >
+      <button
+        type="button"
+        data-testid="arrive-start-btn"
+        onClick={() => {
+          arrive(1);
+          setTimeout(() => {
+            arrive(2);
+            setTimeout(() => {
+              arrive(3);
+              setTimeout(() => {
+                arrive(4);
+              }, 60);
+            }, 60);
+          }, 60);
+        }}
+        className="sr-only"
+        aria-hidden="true"
+      >
+        start arrival
+      </button>
+
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">
         예시: 이렇게 추천하면
       </div>
@@ -240,14 +299,14 @@ export function WalletCard({
         <div className="flex flex-col items-center justify-center my-auto z-10 text-center px-4">
           <div className="flex items-baseline justify-center gap-1.5">
             <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
-              {shouldReduceMotion ? `${displayAmount.toLocaleString()}원` : <><AnimatedNumber value={displayAmount} />원</>}
+              {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : <><AnimatedNumber value={targetValue} />원</>}
             </span>
             <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
           </div>
           <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[340px]">
             {activeScenario.sublabel
-              ? `최대 ${displayAmount.toLocaleString()}원 (${activeScenario.sublabel})`
-              : `최대 ${displayAmount.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
+              ? `최대 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})`
+              : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
           </span>
         </div>
 

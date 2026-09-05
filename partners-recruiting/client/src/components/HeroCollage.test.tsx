@@ -60,7 +60,7 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     expect(images.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("카드 컨테이너의 z-index가 배경 위(z-0)이며 -z-10이 아니고, 카드가 display:none/opacity:0이 아니다", () => {
+  it("카드 컨테이너의 z-index가 배경 위(z-0)이며 -z-10이 아니고, 카드가 hidden/opacity-0/invisible/-z-가 아니다", () => {
     const { container } = render(<HeroCollage />);
     const cardContainer = container.querySelector(".select-none");
     expect(cardContainer).not.toBeNull();
@@ -71,8 +71,10 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     expect(cards.length).toBeGreaterThanOrEqual(4);
     for (let i = 0; i < 4; i++) {
       const card = cards[i] as HTMLElement;
-      expect(card.style.display).not.toBe("none");
-      expect(card.style.opacity).not.toBe("0");
+      expect(card.className).not.toContain("hidden");
+      expect(card.className).not.toContain("opacity-0");
+      expect(card.className).not.toContain("invisible");
+      expect(card.className).not.toMatch(/-z-/);
     }
   });
 });

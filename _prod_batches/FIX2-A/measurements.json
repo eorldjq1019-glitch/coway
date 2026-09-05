@@ -1,0 +1,23 @@
+{
+  "--spacing-4": "",
+  "spacing4": "",
+  "paddingLeft": "16px",
+  "cards": [
+    {
+      "width": 109,
+      "height": 137
+    },
+    {
+      "width": 107,
+      "height": 136
+    },
+    {
+      "width": 105,
+      "height": 134
+    },
+    {
+      "width": 109,
+      "height": 137
+    }
+  ]
+}

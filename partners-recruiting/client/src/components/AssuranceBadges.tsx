@@ -49,7 +49,7 @@ export function AssuranceBadges() {
     <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="안심 활동 기준">
       <div className="text-center mb-8">
         <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
-          ASSURANCE FOR PARTNERS
+          안심 활동 기준
         </span>
         <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
           부담 없이 시작하는 3대 안심 기준

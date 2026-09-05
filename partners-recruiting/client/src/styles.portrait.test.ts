@@ -85,20 +85,28 @@ describe("Portrait Style Governance (PE2)", () => {
     }
   });
 
-  it("(i) 기본 Tailwind shadow-(sm|md|lg)가 커스텀 TSX 파일들에 0건이다", () => {
-    const targetFiles = [
-      path.join(srcDir, "components/HeroCollage.tsx"),
-      path.join(srcDir, "components/WalletCard.tsx"),
-      path.join(srcDir, "components/AssuranceBadges.tsx"),
-      path.join(srcDir, "pages/Strength.tsx"),
-      path.join(srcDir, "pages/Home.tsx"),
-      path.join(srcDir, "pages/CampaignLanding.tsx"),
-      path.join(srcDir, "pages/LeadSurvey.tsx"),
-      path.join(srcDir, "pages/PartnerTools.tsx"),
-      path.join(srcDir, "pages/NotFound.tsx"),
-    ];
+  it("(i) 기본 Tailwind shadow-(sm|md|lg)가 client/src/**/*.tsx 커스텀 파일들에 0건이다", () => {
+    function findTsxFiles(dir: string): string[] {
+      const results: string[] = [];
+      const list = fs.readdirSync(dir, { withFileTypes: true });
+      for (const ent of list) {
+        if (ent.name === "node_modules" || ent.name === "ui") continue;
+        const full = path.join(dir, ent.name);
+        if (ent.isDirectory()) {
+          results.push(...findTsxFiles(full));
+        } else if (ent.isFile() && ent.name.endsWith(".tsx") && !ent.name.endsWith(".test.tsx")) {
+          if (ent.name !== "AIChatBox.tsx" && ent.name !== "PartnerContractModal.tsx") {
+            results.push(full);
+          }
+        }
+      }
+      return results;
+    }
+
+    const allTsxFiles = findTsxFiles(srcDir);
+    expect(allTsxFiles.length).toBeGreaterThanOrEqual(10);
     const rawShadowRegex = /(?<!var\(--)shadow-(?:sm|md|lg)\b(?![^[]*\])/;
-    for (const file of targetFiles) {
+    for (const file of allTsxFiles) {
       const content = fs.readFileSync(file, "utf-8");
       expect(rawShadowRegex.test(content)).toBe(false);
     }

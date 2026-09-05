@@ -133,7 +133,7 @@ export default function Home() {
             type="button"
             id="share-button"
             onClick={async () => {
-              track({ eventType: "share_click" as any, path: "/", visitorId, ...attribution });
+              track({ eventType: "share_click", path: "/", visitorId, ...attribution });
               await share();
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[oklab(0_0_0/0.1)] bg-white text-xs font-semibold text-[#08304c] hover:bg-black/5 transition-colors cursor-pointer shadow-[var(--shadow-subtle)]"
@@ -167,7 +167,7 @@ export default function Home() {
               활동 절차
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-              방법은 쉽고 간단해요!
+              간편한 3단계 활동 절차
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -221,7 +221,7 @@ export default function Home() {
         <section className="career-section py-14 px-4 max-w-[1168px] mx-auto">
           <div className="text-center mb-8">
             <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
-              START GUIDE
+              시작 가이드
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
               내게 맞는 활동 시작 방식
@@ -347,7 +347,7 @@ export default function Home() {
         </section>
 
         <section className="py-12 px-4 max-w-[800px] mx-auto text-center">
-          <span className="text-xs font-bold text-[#797979] block mb-2">ONE MORE WAY</span>
+          <span className="text-xs font-bold text-[#797979] block mb-2">상담 채널 안내</span>
           <h2 className="text-2xl font-bold text-[#08304c] mb-3">더 빠른 상담이 필요하다면</h2>
           <p className="text-xs sm:text-sm text-[#797979] mb-6">카카오 채널을 통해 간편하게 문의하실 수 있어요.</p>
           {config.data?.kakaoChannelUrl ? (
@@ -379,7 +379,7 @@ export default function Home() {
               href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#08304c] text-[#08304c] font-bold text-xs sm:text-sm hover:bg-[#08304c] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#08304c] text-[#08304c] font-bold text-xs sm:text-sm hover:opacity-80 transition-opacity"
             >
               홈페이지 방문하기 <ChevronRight size={14} />
             </a>

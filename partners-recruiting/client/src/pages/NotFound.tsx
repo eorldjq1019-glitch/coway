@@ -14,26 +14,24 @@ export default function NotFound() {
           </div>
         </div>
 
-        <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
+        <h1 className="text-4xl font-extrabold text-[#08304c] mb-2 font-display">404</h1>
 
-        <h2 className="text-xl font-semibold text-slate-700 mb-4">
-          Page Not Found
+        <h2 className="text-lg font-bold text-[#08304c] mb-3">
+          페이지를 찾을 수 없습니다
         </h2>
 
-        <p className="text-slate-600 mb-8 leading-relaxed">
-          Sorry, the page you are looking for doesn't exist.
-          <br />
-          It may have been moved or deleted.
+        <p className="text-sm text-[#797979] mb-6 leading-relaxed">
+          요청하신 페이지가 존재하지 않거나 주소가 변경되었을 수 있습니다.
         </p>
 
         <div className="flex justify-center">
           <button
             type="button"
             onClick={() => setLocation("/")}
-            className="inline-flex items-center gap-2 bg-[#08304c] hover:opacity-90 text-white px-6 py-2.5 rounded-[28px] text-sm font-semibold transition-opacity cursor-pointer"
+            className="rainbow-outline inline-flex items-center gap-2 px-6 py-2.5 rounded-[28px] text-sm font-semibold transition-opacity cursor-pointer"
           >
             <Home className="w-4 h-4" />
-            Go Home
+            홈으로 이동
           </button>
         </div>
       </div>

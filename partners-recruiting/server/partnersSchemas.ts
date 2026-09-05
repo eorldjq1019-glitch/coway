@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TrackingEventType } from "./db/core";
 
 export const consultationStatuses = ["new", "contacted", "qualified", "closed", "archived"] as const;
 export const contactMethods = ["전화", "문자 메시지", "카카오톡"] as const;
@@ -19,7 +20,7 @@ export const consultationInputSchema = z.object({
 });
 
 export const trackingEventSchema = z.object({
-  eventType: z.enum(["page_view", "cta_click", "form_started", "form_submitted", "kakao_click", "referral_visit"]),
+  eventType: z.enum(["page_view", "cta_click", "form_started", "form_submitted", "kakao_click", "referral_visit", "share_click"]).transform((val) => val as TrackingEventType),
   path: z.string().trim().max(255),
   visitorId: z.string().trim().min(8).max(80),
   referralCode: z.string().trim().max(32).optional(),

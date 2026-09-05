@@ -4031,5 +4031,232 @@
         1
       ]
     ]
+  },
+  "FIX2-A": {
+    "files": [
+      "_prod_batches/FIX2-A/hero_375.png",
+      "_prod_batches/FIX2-A/hero_1200.png",
+      "_prod_batches/FIX2-A/wallet_375.png",
+      "_prod_batches/FIX2-A/measurements.json",
+      "_prod_batches/FIX2-A/REPORT.md",
+      "partners-recruiting/client/src/tailwindSpacing.test.ts"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/tokens.portrait.css",
+        "^(?![\\s\\S]*--spacing-)[\\s\\S]*$"
+      ],
+      [
+        "_prod_batches/FIX2-A/measurements.json",
+        "\"width\":\\s*9[0-9]|\"width\":\\s*1[0-3][0-9]"
+      ],
+      [
+        "_prod_batches/FIX2-A/measurements.json",
+        "--spacing-4\":\\s*\"\"|spacing4\":\\s*\"\"|\"paddingLeft\":\\s*\"16px\""
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "share_click"
+      ],
+      [
+        "partners-recruiting/client/src/pages/NotFound.tsx",
+        "페이지를 찾을 수 없습니다"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*START GUIDE)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*ONE MORE WAY)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*hover:bg\\[#08304c\\])[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/AssuranceBadges.tsx",
+        "^(?![\\s\\S]*ASSURANCE FOR PARTNERS)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "lg:"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "useFakeTimers|arrive|onArrive"
+      ],
+      [
+        "partners-recruiting/client/src/pages/PartnerTools.tsx",
+        "08304c"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "vite build && vitest|build && vitest"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX2-A",
+        5
+      ]
+    ]
+  },
+  "FIX2-B": {
+    "files": [
+      "customer-home/client/src/pages/AdminAuth.test.tsx",
+      "_prod_batches/FIX2-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "checkDelta"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "isSessionValid|sessionVersion"
+      ],
+      [
+        "customer-home/shared/const.ts",
+        "MFA_VERIFIED_MAX_AGE|MFA_REVERIFY"
+      ],
+      [
+        "customer-home/server/routers/misc.ts",
+        "mfaSetupRequired"
+      ],
+      [
+        "customer-home/server/_core/mfa.ts",
+        "^(?![\\s\\S]*default-sensitive-envelope)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "VITEST"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.test.tsx",
+        "fireEvent|userEvent"
+      ],
+      [
+        "customer-home/server/mfa.router.test.ts",
+        "enabled.*confirm|confirm.*enabled"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        280
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/FIX2-B",
+        1
+      ]
+    ]
+  },
+  "FIX2-C": {
+    "files": [
+      "customer-home/shared/legalPlaceholders.ts",
+      "customer-home/client/src/pages/LegalPage.test.tsx",
+      "customer-home/client/src/pages/AdminLegalDocs.test.tsx",
+      "customer-home/server/partnerPortal.test.ts",
+      "_prod_batches/FIX2-C/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "confirmedAt"
+      ],
+      [
+        "customer-home/client/src/pages/LegalPage.tsx",
+        "legalPlaceholders"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.tsx",
+        "legalPlaceholders"
+      ],
+      [
+        "customer-home/client/src/components/admin/HqSettlementUpload.tsx",
+        "unmapped"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.test.tsx",
+        "evidenceNote"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CardCompareWidget.tsx",
+        "^(?![\\s\\S]*pointer-events-none)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/hqStatus.test.ts",
+        "금요일|Friday|fri"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX2-C",
+        1
+      ]
+    ]
+  },
+  "FIX2-D": {
+    "files": [
+      "customer-home/vitest.setup.ts",
+      "customer-home/client/src/components/home/1an/FloorplanPinTooltip.tsx",
+      "_prod_batches/FIX2-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/consultations.ts",
+        "^(?![\\s\\S]*isTest)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "^(?![\\s\\S]*isTest)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/vitest.config.ts",
+        "setupFiles"
+      ],
+      [
+        "customer-home/vitest.setup.ts",
+        "test-only-"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "FloorplanPinTooltip"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "FloorplanPinTooltip"
+      ],
+      [
+        "partners-recruiting/vite.config.ts",
+        "^(?![\\s\\S]*vitePluginManusRuntime)[\\s\\S]*$"
+      ],
+      [
+        "_prod_batches/FIX2-D/REPORT.md",
+        "worktree"
+      ]
+    ],
+    "wired": [
+      "FloorplanPinTooltip"
+    ],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX2-D",
+        1
+      ]
+    ]
   }
 }
