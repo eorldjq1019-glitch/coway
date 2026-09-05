@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   confirmAgentConsultation,
@@ -16,36 +17,21 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: (col: string) => {
       if (col === "auditLogs") {
-        return {
-          add: vi.fn().mockImplementation(async (d: any) => {
-            mockAuditLogs.push(d);
-            return { id: `audit_${mockAuditLogs.length}` };
-          }),
-        };
+        return { add: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id: `audit_${mockAuditLogs.length}` }; }) };
       }
       if (col === "rate_guard") {
         return {
           doc: (key: string) => ({
-            get: vi.fn().mockImplementation(async () => {
-              const d = mockRateGuard[key];
-              return { exists: !!d, data: () => d };
-            }),
-            set: vi.fn().mockImplementation(async (d: any) => {
-              mockRateGuard[key] = d;
-            }),
+            get: vi.fn().mockImplementation(async () => { const d = mockRateGuard[key]; return { exists: !!d, data: () => d }; }),
+            set: vi.fn().mockImplementation(async (d: any) => { mockRateGuard[key] = d; }),
           }),
         };
       }
       if (col === "consultationRequests") {
         return {
           doc: (id: string) => ({
-            get: vi.fn().mockImplementation(async () => {
-              const d = mockDocs[id];
-              return { exists: !!d, id, data: () => d };
-            }),
-            update: vi.fn().mockImplementation(async (p: any) => {
-              if (mockDocs[id]) Object.assign(mockDocs[id], p);
-            }),
+            get: vi.fn().mockImplementation(async () => { const d = mockDocs[id]; return { exists: !!d, id, data: () => d }; }),
+            update: vi.fn().mockImplementation(async (p: any) => { if (mockDocs[id]) Object.assign(mockDocs[id], p); }),
           }),
           where: (field: string, _op: string, val: any) => ({
             where: () => ({
@@ -60,9 +46,7 @@ vi.mock("./_core/firestore.js", () => ({
             }),
             limit: () => ({
               get: vi.fn().mockImplementation(async () => {
-                // (h) Firestore 목은 필드 일치만 매칭 (doc-ID 매칭 k === val 제거)
-                const matched = Object.entries(mockDocs)
-                  .filter(([_, v]) => v[field] === val)
+                const matched = Object.entries(mockDocs).filter(([_, v]) => v[field] === val)
                   .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
                 return { empty: matched.length === 0, docs: matched };
               }),
@@ -72,24 +56,17 @@ vi.mock("./_core/firestore.js", () => ({
       }
       return { doc: vi.fn(), where: vi.fn(), get: vi.fn(), add: vi.fn() };
     },
-    batch: () => ({
-      update: (ref: any, patch: any) => ref.update(patch),
-      commit: vi.fn().mockResolvedValue(undefined),
-    }),
+    batch: () => ({ update: (ref: any, patch: any) => ref.update(patch), commit: vi.fn().mockResolvedValue(undefined) }),
   },
 }));
 
 function mockReqRes(body: any = {}, params: any = {}, ip: string = "127.0.0.1") {
-  const req: any = { body, params, ip, headers: {} };
   let status = 200, json: any = null;
-  const res: any = {
-    status: (c: number) => { status = c; return res; },
-    json: (d: any) => { json = d; return res; },
-  };
-  return { req, res, getStatus: () => status, getJson: () => json };
+  const res: any = { status: (c: number) => { status = c; return res; }, json: (d: any) => { json = d; return res; } };
+  return { req: { body, params, ip, headers: {} }, res, getStatus: () => status, getJson: () => json };
 }
 
-describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A)", () => {
+describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", () => {
   beforeEach(() => {
     for (const k of Object.keys(mockDocs)) delete mockDocs[k];
     for (const k of Object.keys(mockRateGuard)) delete mockRateGuard[k];
@@ -104,13 +81,10 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A)", () => {
       source: "agent",
       phone: "010-9876-5432",
     };
-
-    // Attack: 에이전트가 응답 id(문서 ID)로 확정 시도 -> 404
     const attack = mockReqRes({ token: "lead-uuid-101" }, {}, "1.1.1.1");
     await handleAgentConfirmPost(attack.req, attack.res);
     expect(attack.getStatus()).toBe(404);
 
-    // Normal: 실제 confirmationToken으로 고객 확정 -> 200
     const normal = mockReqRes({ token: "secret_tok_101" }, {}, "1.1.1.2");
     await handleAgentConfirmPost(normal.req, normal.res);
     expect(normal.getStatus()).toBe(200);
@@ -180,18 +154,42 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A)", () => {
 
   it("(f) confirm 21회 호출 시 21회째 429 레이트리밋 반환", async () => {
     const fixedIp = "192.168.10.99";
-    mockDocs["lead-rate-01"] = {
-      id: "lead-rate-01",
-      confirmationToken: "rate_tok_01",
-      status: "agent_pending_confirmation",
-      source: "agent",
-    };
+    const failKeyHash = crypto.createHash("sha256").update(`agentconfirm:fail:ip:${fixedIp}`).digest("hex").slice(0, 32);
     let lastStatus = 200;
+    let lastJson: any = null;
     for (let i = 0; i < 21; i++) {
-      const call = mockReqRes({ token: `dummy_token_${i}` }, {}, fixedIp);
+      mockDocs["lead-rate-01"] = {
+        id: "lead-rate-01",
+        confirmationToken: "rate_tok_01",
+        status: "agent_pending_confirmation",
+        source: "agent",
+      };
+      // 실패 한도 카운터는 mock으로 0 유지 (토큰 실패 누적 방지)
+      delete mockRateGuard[`limit_${failKeyHash}`];
+
+      const call = mockReqRes({ token: "rate_tok_01" }, {}, fixedIp);
       await handleAgentConfirmPost(call.req, call.res);
       lastStatus = call.getStatus();
+      lastJson = call.getJson();
     }
     expect(lastStatus).toBe(429);
+    expect(lastJson?.message).toContain("확인 요청 한도를 초과했습니다");
+  });
+
+  it("(i) 73시간 경과 웹 리드(source: web) 토큰으로 confirm 시 409 거부 및 phone·status 불변", async () => {
+    mockDocs["lead-web-stale"] = {
+      id: "lead-web-stale",
+      confirmationToken: "web_stale_tok",
+      status: "new",
+      source: "web",
+      phone: "010-1234-5678",
+      createdAt: new Date(Date.now() - 73 * 3600_000),
+    };
+    const call = mockReqRes({ token: "web_stale_tok" });
+    await handleAgentConfirmPost(call.req, call.res);
+    expect(call.getStatus()).toBe(409);
+    // 문서의 phone·status 불변(unchanged) 단언
+    expect(mockDocs["lead-web-stale"].phone).toBe("010-1234-5678");
+    expect(mockDocs["lead-web-stale"].status).toBe("new");
   });
 });

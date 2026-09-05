@@ -76,6 +76,17 @@ export async function confirmAgentConsultation(token: string): Promise<{ id: str
     err.code = "NOT_FOUND";
     throw err;
   }
+
+  if (record.source !== "agent" || record.status !== "agent_pending_confirmation") {
+    if (record.source === "agent" && record.status === "confirmed") {
+      return { id: record.id, status: "confirmed", alreadyConfirmed: true };
+    }
+    const err: any = new Error(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`);
+    err.statusCode = 409;
+    err.code = "INVALID_STATUS";
+    throw err;
+  }
+
   const now = new Date();
   const createdAt = record.createdAt?.toDate
     ? record.createdAt.toDate()
@@ -96,16 +107,6 @@ export async function confirmAgentConsultation(token: string): Promise<{ id: str
     const err: any = new Error("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.");
     err.statusCode = 410;
     err.code = "EXPIRED";
-    throw err;
-  }
-
-  if (record.status !== "agent_pending_confirmation") {
-    if (record.status === "confirmed") {
-      return { id: record.id, status: "confirmed", alreadyConfirmed: true };
-    }
-    const err: any = new Error(`확인할 수 없는 상담 상태입니다: ${record.status}`);
-    err.statusCode = 409;
-    err.code = "INVALID_STATUS";
     throw err;
   }
 
