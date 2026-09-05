@@ -53,6 +53,7 @@
 
 - **Vercel 프로젝트**: `eorldjq1019-glitch-coway-partners` (운영 배포 URL: `https://eorldjq1019-glitch-coway-124d.vercel.app`)
 - **저장소 루트**: 동일 코웨이 모노레포, Root Directory: `partners-recruiting`
+- **빌드 컨텍스트 원칙**: Vercel 빌드는 Root Directory 밖을 보지 못한다 — prebuild는 폴더 안에서 자급해야 한다.
 - **Firestore 공유**: `customer-home`과 동일한 Firebase Firestore 인스턴스 사용 (`consultationRequests` 컬렉션 연동)
 - **Hobby 플랜 크론 금지**: Vercel Hobby 제약으로 인해 `vercel.json` 내 `crons` 설정 금지 (GitHub Actions 또는 고객 홈 크론에서 통합 관리)
 - **등록된 환경변수 (값 제외)**:

@@ -17,7 +17,12 @@ if (!fs.existsSync(destDir)) {
 if (fs.existsSync(srcManifest)) {
   fs.copyFileSync(srcManifest, destManifest);
   console.log("✅ Copied productImageManifest.json to partners-recruiting/shared");
+} else if (fs.existsSync(destManifest)) {
+  // existsSyncdestManifest fallback
+  console.warn("⚠️ Source productImageManifest.json not found, using committed copy in partners-recruiting/shared");
+  process.exit(0);
 } else {
-  console.error("❌ Source productImageManifest.json not found:", srcManifest);
+  console.error("❌ Source productImageManifest.json not found and no committed copy at:", destManifest);
   process.exit(1);
 }
+

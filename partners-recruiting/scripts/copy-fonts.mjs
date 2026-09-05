@@ -16,8 +16,10 @@ const pretendardDest = path.join(fontsDestDir, "PretendardVariable.woff2");
 if (fs.existsSync(pretendardSrc)) {
   fs.copyFileSync(pretendardSrc, pretendardDest);
   console.log("✅ Copied PretendardVariable.woff2 to client/public/fonts");
+} else if (fs.existsSync(pretendardDest)) {
+  console.warn("⚠️ Pretendard source not found, using committed copy in client/public/fonts");
 } else {
-  console.error("❌ Pretendard source not found:", pretendardSrc);
+  console.error("❌ Pretendard source and copy not found:", pretendardSrc);
 }
 
 // 2. Plus Jakarta Sans Latin 600
@@ -26,8 +28,10 @@ const jakartaDest = path.join(fontsDestDir, "plus-jakarta-sans-latin-600-normal.
 if (fs.existsSync(jakartaSrc)) {
   fs.copyFileSync(jakartaSrc, jakartaDest);
   console.log("✅ Copied plus-jakarta-sans-latin-600-normal.woff2 to client/public/fonts");
+} else if (fs.existsSync(jakartaDest)) {
+  console.warn("⚠️ Plus Jakarta Sans source not found, using committed copy in client/public/fonts");
 } else {
-  console.error("❌ Plus Jakarta Sans source not found:", jakartaSrc);
+  console.error("❌ Plus Jakarta Sans source and copy not found:", jakartaSrc);
 }
 
 // 3. Clean up legacy ChosunGu if present

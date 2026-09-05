@@ -5,13 +5,13 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx watch server/_core/index.ts",
-    "prebuild": "node scripts/copy-shared.mjs && node scripts/copy-fonts.mjs && node scripts/build-jsonld.mjs",
-    "build": "vite build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist && node copy-dist.cjs",
+    "prebuild": "node scripts/copy-shared.mjs && node scripts/copy-fonts.mjs",
+    "build": "vite build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist && node copy-dist.cjs && node scripts/build-jsonld.mjs",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc --noEmit",
     "check:assets": "node scripts/check-assets.mjs",
     "format": "prettier --write .",
-    "test": "npm run check:assets && npm run prebuild && vite build && vitest run"
+    "test": "npm run check:assets && node scripts/prebuild.test.mjs && npm run prebuild && vite build && node scripts/build-jsonld.mjs && vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",
