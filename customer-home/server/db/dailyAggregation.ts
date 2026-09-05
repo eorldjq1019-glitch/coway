@@ -1,0 +1,95 @@
+import { firestore } from "../_core/firestore.js";
+import { Timestamp } from "firebase-admin/firestore";
+import { CONSULTATIONS } from "./collections.js";
+import { ymdKst } from "../../shared/kst.js";
+
+/**
+ * 📊 Daily Stats Precomputation Engine
+ * Aggregates dashboard, partner analytics, special code, and catalog metrics
+ * into daily documents under `dailyStats/{YYYY-MM-DD}` to eliminate full collection scans.
+ * 200-Line Single Responsibility Principle Compliant.
+ */
+
+export interface DailyAggregatedStats {
+  date: string;
+  totalLeads: number;
+  newLeads: number;
+  wonLeads: number;
+  partnerReferrals: number;
+  leadsByStage: Record<string, number>;
+  leadsByBranch: Record<string, number>;
+  totalProducts: number;
+  publishedProducts: number;
+  computedAt: string;
+}
+
+export function formatKstDate(d: Date = new Date()): string {
+  return ymdKst(d);
+}
+
+export async function runDailyAggregation(targetDateStr?: string): Promise<DailyAggregatedStats> {
+  const dateStr = targetDateStr || formatKstDate();
+  const startOfDay = new Date(`${dateStr}T00:00:00+09:00`);
+  const endOfDay = new Date(`${dateStr}T23:59:59.999+09:00`);
+
+  const [leadsSnap, productsSnap] = await Promise.all([
+    firestore
+      .collection(CONSULTATIONS)
+      .where("createdAt", ">=", Timestamp.fromDate(startOfDay))
+      .where("createdAt", "<=", Timestamp.fromDate(endOfDay))
+      .limit(500)
+      .get(),
+    firestore.collection("products").limit(200).get(),
+  ]);
+
+  let totalLeads = leadsSnap.size;
+  let newLeads = 0;
+  let wonLeads = 0;
+  let partnerReferrals = 0;
+  const leadsByStage: Record<string, number> = {};
+  const leadsByBranch: Record<string, number> = {};
+
+  for (const doc of leadsSnap.docs) {
+    const data = doc.data();
+    const stage = String(data.leadStage || "new");
+    const branch = String(data.branchId || "gangnam");
+    leadsByStage[stage] = (leadsByStage[stage] || 0) + 1;
+    leadsByBranch[branch] = (leadsByBranch[branch] || 0) + 1;
+    if (stage === "new") newLeads++;
+    if (stage === "won" || stage === "completed") wonLeads++;
+    if (data.source === "partner" || data.referralCode) partnerReferrals++;
+  }
+
+  let totalProducts = productsSnap.size;
+  let publishedProducts = 0;
+  for (const doc of productsSnap.docs) {
+    const data = doc.data();
+    if (data.visible === true || data.visible === 1) publishedProducts++;
+  }
+
+  const result: DailyAggregatedStats = {
+    date: dateStr,
+    totalLeads,
+    newLeads,
+    wonLeads,
+    partnerReferrals,
+    leadsByStage,
+    leadsByBranch,
+    totalProducts,
+    publishedProducts,
+    computedAt: new Date().toISOString(),
+  };
+
+  await firestore.collection("dailyStats").doc(dateStr).set({
+    ...result,
+    updatedAt: Timestamp.fromDate(new Date()),
+  }, { merge: true });
+
+  return result;
+}
+
+export async function getDailyStats(dateStr: string): Promise<DailyAggregatedStats | null> {
+  const doc = await firestore.collection("dailyStats").doc(dateStr).get();
+  if (!doc.exists) return null;
+  return doc.data() as DailyAggregatedStats;
+}
