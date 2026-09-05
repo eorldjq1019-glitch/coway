@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { ShieldCheck, Copy, Check, Lock, KeyRound, AlertTriangle } from "lucide-react";
+import { ShieldCheck, Copy, Check, AlertTriangle, KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
 
 export interface MfaSetupProps {
   onComplete?: () => void;
@@ -9,17 +11,42 @@ export interface MfaSetupProps {
 
 export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   const { t } = useI18n();
-  const [step, setStep] = useState<"setup" | "backup" | "done">("setup");
+  const [step, setStep] = useState<"loading" | "setup" | "backup" | "done">("loading");
   const [tokenInput, setTokenInput] = useState("");
+  const [secretData, setSecretData] = useState<{
+    secret: string;
+    otpauthUrl: string;
+    backupCodes: string[];
+  } | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedBackup, setCopiedBackup] = useState(false);
 
-  // Mock initial setup data for admin UX
-  const mockSecret = "JBSWY3DPEHPK3PXP";
-  const mockBackupCodes = [
-    "4B2A-91C0", "8D1E-33A9", "5F7C-12E4", "9A0B-44C1",
-    "2C8D-67E3", "1E9F-55A2", "7A3B-88D4", "3F6C-99B1"
-  ];
+  const utils = trpc.useUtils();
+
+  const startMutation = trpc.securityMfa.enroll.start.useMutation({
+    onSuccess: (data) => {
+      setSecretData(data);
+      setStep("setup");
+    },
+    onError: (err) => {
+      toast.error(err.message || "MFA 설정을 시작할 수 없습니다.");
+    },
+  });
+
+  const confirmMutation = trpc.securityMfa.enroll.confirm.useMutation({
+    onSuccess: async () => {
+      toast.success(t("mfa.verified"));
+      await utils.auth.me.invalidate();
+      setStep("backup");
+    },
+    onError: (err) => {
+      toast.error(err.message || t("mfa.invalidLength"));
+    },
+  });
+
+  useEffect(() => {
+    startMutation.mutate();
+  }, []);
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,25 +54,25 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
       toast.error(t("mfa.invalidLength"));
       return;
     }
-    // Simulate verification
-    setStep("backup");
-    toast.success(t("mfa.verified"));
+    confirmMutation.mutate({ token: tokenInput });
   };
 
   const copySecret = () => {
-    navigator.clipboard.writeText(mockSecret);
+    if (!secretData?.secret) return;
+    navigator.clipboard.writeText(secretData.secret);
     setCopiedSecret(true);
     setTimeout(() => setCopiedSecret(false), 2000);
   };
 
   const copyBackupCodes = () => {
-    navigator.clipboard.writeText(mockBackupCodes.join("\n"));
+    if (!secretData?.backupCodes) return;
+    navigator.clipboard.writeText(secretData.backupCodes.join("\n"));
     setCopiedBackup(true);
     setTimeout(() => setCopiedBackup(false), 2000);
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 text-xs text-slate-200 shadow-xl backdrop-blur-sm space-y-4">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 text-xs text-slate-200 shadow-xl backdrop-blur-sm space-y-4">
       <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
         <ShieldCheck className="h-5 w-5 text-cyan-400" />
         <div>
@@ -54,16 +81,25 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
         </div>
       </div>
 
-      {step === "setup" && (
+      {step === "loading" && (
+        <div className="py-8 text-center text-slate-400 space-y-2">
+          <KeyRound className="h-6 w-6 animate-pulse mx-auto text-cyan-400" />
+          <p>MFA 보안 키를 생성하고 있습니다...</p>
+        </div>
+      )}
+
+      {step === "setup" && secretData && (
         <div className="space-y-3">
           <p className="text-slate-300 leading-relaxed">{t("mfa.setupInstructions")}</p>
-          
+
           <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
-            <span className="font-mono text-cyan-300 font-bold tracking-wider">{mockSecret}</span>
+            <span className="font-mono text-cyan-300 font-bold tracking-wider select-all break-all">
+              {secretData.secret}
+            </span>
             <button
               type="button"
               onClick={copySecret}
-              className="flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:text-white"
+              className="flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:text-white shrink-0 ml-2"
             >
               {copiedSecret ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
               <span>{copiedSecret ? t("mfa.copied") : t("mfa.copyKey")}</span>
@@ -79,18 +115,18 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
               placeholder="000000"
               className="flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-center font-mono text-base font-bold tracking-widest text-cyan-300 focus:border-cyan-500 focus:outline-none"
             />
-            <button
+            <Button
               type="submit"
-              disabled={tokenInput.length !== 6}
+              disabled={tokenInput.length !== 6 || confirmMutation.isPending}
               className="rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
             >
-              {t("mfa.verifyBtn")}
-            </button>
+              {confirmMutation.isPending ? "확인 중..." : t("mfa.verifyBtn")}
+            </Button>
           </form>
         </div>
       )}
 
-      {step === "backup" && (
+      {step === "backup" && secretData && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-amber-400">
             <AlertTriangle className="h-4 w-4" />
@@ -98,37 +134,44 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
           </div>
           <p className="text-slate-400">{t("mfa.backupDesc")}</p>
 
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-center text-slate-300">
-            {mockBackupCodes.map((code) => (
-              <span key={code} className="py-0.5">{code}</span>
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-[11px] text-amber-300">
+            {secretData.backupCodes.map((code) => (
+              <div key={code} className="rounded bg-slate-900 px-2 py-1 text-center select-all">
+                {code}
+              </div>
             ))}
           </div>
 
-          <div className="flex justify-between pt-1">
+          <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={copyBackupCodes}
-              className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-1.5 font-medium text-slate-300 hover:text-white"
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-200 hover:bg-slate-700"
             >
-              {copiedBackup ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedBackup ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
               <span>{copiedBackup ? t("mfa.copied") : t("mfa.copyCodes")}</span>
             </button>
-            <button
+            <Button
               type="button"
-              onClick={() => { setStep("done"); onComplete?.(); }}
-              className="rounded-xl bg-emerald-600 px-4 py-1.5 font-bold text-white hover:bg-emerald-500"
+              onClick={() => {
+                setStep("done");
+                onComplete?.();
+              }}
+              className="flex-1 rounded-xl bg-emerald-600 py-2 font-bold text-white hover:bg-emerald-500"
             >
               {t("mfa.completeBtn")}
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {step === "done" && (
         <div className="py-4 text-center space-y-2">
-          <Check className="mx-auto h-8 w-8 text-emerald-400" />
-          <h5 className="font-bold text-white">{t("mfa.activatedTitle")}</h5>
-          <p className="text-slate-400">{t("mfa.activatedDesc")}</p>
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <h5 className="font-bold text-white text-sm">{t("mfa.activatedTitle")}</h5>
+          <p className="text-slate-400 text-[11px]">{t("mfa.activatedDesc")}</p>
         </div>
       )}
     </div>

@@ -9,6 +9,7 @@ import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
 import { MfaSetup } from "@/components/admin/MfaSetup";
+import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {
@@ -114,17 +115,29 @@ function RoleGate({
   const userRank = ROLE_RANK[role] ?? 0;
   const requiredRank = ROLE_RANK[minRole] ?? 1;
 
-  const [mfaSetupDone, setMfaSetupDone] = useState(false);
-  const needsMfa = userRank >= 2 && !(meQuery.data as any)?.mfaVerified && !mfaSetupDone && role !== "developer" && role !== "super_admin";
+  const mfaSetupRequired = Boolean((meQuery.data as any)?.mfaSetupRequired);
+  const mfaEnabled = Boolean((meQuery.data as any)?.mfaEnabled);
+  const mfaVerified = Boolean((meQuery.data as any)?.mfaVerified);
 
-  if (needsMfa) {
-    return (
-      <main className="admin-auth-page">
-        <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
-          <MfaSetup onComplete={() => setMfaSetupDone(true)} />
-        </div>
-      </main>
-    );
+  if (userRank >= 2 && role !== "developer" && role !== "super_admin") {
+    if (!mfaEnabled || mfaSetupRequired) {
+      return (
+        <main className="admin-auth-page">
+          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
+            <MfaSetup onComplete={() => meQuery.refetch()} />
+          </div>
+        </main>
+      );
+    }
+    if (!mfaVerified) {
+      return (
+        <main className="admin-auth-page">
+          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
+            <MfaChallenge onSuccess={() => meQuery.refetch()} onLogout={() => signOut(firebaseAuth)} />
+          </div>
+        </main>
+      );
+    }
   }
 
   if (userRank >= requiredRank) {

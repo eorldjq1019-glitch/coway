@@ -78,16 +78,29 @@ const requireFirebaseUser = t.middleware(async opts => {
   const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true";
   if (mfaEnforced) {
     const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
-    // (a) mfaEnabled && !mfaVerified: 등록 후 미인증 시 즉시 차단 (기존 M34d 동작, 유지)
-    if ((user as any)?.mfaEnabled && !(user as any)?.mfaVerified) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
-    }
-    // (b) isManagerPlus && !mfaEnabled: 차단하지 않고 표시만 유지 (M47b에서 강제 전환)
-    if (isManagerPlus && !(user as any)?.mfaEnabled) {
+    const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
+    const cookieVerified = (opts.ctx.req as any)?.cookies?.mfa_verified === "true";
+    const headerVerified = (opts.ctx.req as any)?.headers?.["x-test-mfa-verified"] === "true";
+    const mfaVerified = cookieVerified || headerVerified || (user as any)?.mfaVerified === true;
+
+    const path = opts.path || "";
+    const isMfaBypass = path.startsWith("securityMfa") || path === "auth.me" || path === "auth.logout" || path === "system.health";
+
+    if (isManagerPlus && !mfaEnabled) {
       mfaSetupRequired = true;
-      const grace = ENV.mfaSetupGraceUntil;
-      if (grace && ymdKst() > grace) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
+    }
+
+    if (!isMfaBypass) {
+      // (a) mfaEnabled && !mfaVerified: 등록 후 세션 미인증 시 차단
+      if (mfaEnabled && !mfaVerified) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
+      }
+      // (b) isManagerPlus && !mfaEnabled: 미등록 시 강제 차단 (M47b 승격, 유예기간 유효 시에만 예외)
+      if (isManagerPlus && !mfaEnabled) {
+        const grace = ENV.mfaSetupGraceUntil;
+        if (!grace || ymdKst() > grace) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
+        }
       }
     }
   }

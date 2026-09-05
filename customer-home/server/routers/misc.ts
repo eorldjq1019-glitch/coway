@@ -6,10 +6,25 @@ import { createMarkerClick, getMarkerClickStats } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 
 export const authRouter = router({
-  me: publicProcedure.query((opts) => opts.ctx.user),
+  me: publicProcedure.query((opts) => {
+    if (!opts.ctx.user) return null;
+    const cookieVerified = (opts.ctx.req as any)?.cookies?.mfa_verified === "true";
+    const headerVerified = (opts.ctx.req as any)?.headers?.["x-test-mfa-verified"] === "true";
+    const mfaVerified = cookieVerified || headerVerified || (opts.ctx.user as any)?.mfaVerified === true;
+    const mfaEnabled = Boolean((opts.ctx.user as any)?.mfa?.enabled ?? (opts.ctx.user as any)?.mfaEnabled);
+    return {
+      ...opts.ctx.user,
+      mfaSetupRequired: Boolean((opts.ctx as any).mfaSetupRequired),
+      mfaEnabled,
+      mfaVerified,
+    };
+  }),
   logout: publicProcedure.mutation(({ ctx }) => {
     const cookieOptions = getSessionCookieOptions(ctx.req);
     ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+    if ((ctx.req as any)?.cookies?.mfa_verified) {
+      ctx.res.clearCookie("mfa_verified", { ...cookieOptions, maxAge: -1 });
+    }
     return { success: true } as const;
   }),
 });

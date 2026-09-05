@@ -1,0 +1,3743 @@
+{
+  "_comment": "배치별 완료 산출물 명세. scripts/check-artifacts.mjs <ID> 가 읽는다. 경로는 코웨이 루트 기준. files=존재해야 함, grep=[파일, 정규식] 매치 필수, wired=심볼이 정의 파일·테스트 외의 다른 파일에서 import/사용돼야 함(죽은 코드 금지).",
+  "M0": {
+    "files": [
+      "customer-home/scripts/check-artifacts.mjs",
+      "customer-home/scripts/check-artifacts.test.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-artifacts.mjs",
+        "wired"
+      ]
+    ],
+    "wired": []
+  },
+  "M1": {
+    "files": [
+      "customer-home/server/routers/leadInbox.ts",
+      "customer-home/server/db/notifications.ts",
+      "customer-home/server/leadInbox.test.ts",
+      "customer-home/client/src/hooks/useLeadInbox.ts",
+      "customer-home/client/src/hooks/useNewLeadAlert.ts",
+      "customer-home/client/src/components/admin/NotificationBell.tsx",
+      "customer-home/client/src/components/admin/NewLeadToast.tsx",
+      "customer-home/client/src/components/admin/ClaimLeadButton.tsx",
+      "customer-home/client/public/sounds/new-lead.mp3"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "consultationRequestsSince"
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "claimLead"
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "readAllNotifications"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "leadInbox"
+      ],
+      [
+        "customer-home/client/src/hooks/useLeadInbox.ts",
+        "visibilitychange"
+      ],
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "NotificationBell"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "newLeadToast"
+      ]
+    ],
+    "wired": [
+      "useLeadInbox",
+      "useNewLeadAlert",
+      "NotificationBell",
+      "NewLeadToast",
+      "ClaimLeadButton"
+    ]
+  },
+  "M2": {
+    "files": [
+      "customer-home/client/src/demo/AdminHappyCallQueueWidget.tsx",
+      "customer-home/client/src/components/admin/OnboardingChecklist.tsx",
+      "customer-home/client/src/components/admin/PendingApprovalNotice.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "minRole=\"developer\""
+      ],
+      [
+        "customer-home/server/routers/admin.ts",
+        "resendApproval"
+      ],
+      [
+        "customer-home/server/routers/admin.ts",
+        "onboardingDone"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "onboarding"
+      ]
+    ],
+    "wired": [
+      "OnboardingChecklist",
+      "PendingApprovalNotice"
+    ]
+  },
+  "M3": {
+    "files": [
+      "customer-home/shared/analytics.ts",
+      "customer-home/client/src/lib/track.ts",
+      "customer-home/server/_core/track.ts",
+      "customer-home/server/db/analyticsEvents.ts",
+      "customer-home/server/routers/analytics.ts",
+      "customer-home/server/analytics.test.ts",
+      "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+      "customer-home/client/src/components/admin/charts/BarChart.tsx",
+      "customer-home/client/src/components/admin/charts/FunnelBars.tsx",
+      "partners-recruiting/client/src/lib/track.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/app.ts",
+        "/api/track"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "analytics"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "admin/visitors"
+      ],
+      [
+        "customer-home/client/src/lib/track.ts",
+        "sendBeacon"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HomeConsultModal.tsx",
+        "track\\("
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "track\\("
+      ],
+      [
+        "partners-recruiting/server/index.ts",
+        "/api/track"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "visitorAnalytics"
+      ]
+    ],
+    "wired": [
+      "AdminVisitorAnalytics",
+      "FunnelBars",
+      "BarChart"
+    ]
+  },
+  "M4": {
+    "files": [
+      "customer-home/server/db/autoAssign.ts",
+      "customer-home/server/autoAssign.test.ts",
+      "customer-home/server/consultations.dedupe.test.ts",
+      "customer-home/client/src/lib/leadSource.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/consultations.ts",
+        "duplicateOf"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "autoAssign"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "source"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        "leadSource"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "source"
+      ]
+    ],
+    "wired": [
+      "leadSource",
+      "autoAssign"
+    ]
+  },
+  "M5": {
+    "files": [
+      "customer-home/client/src/pages/AdminInbox.tsx",
+      "customer-home/client/src/components/admin/CallbackScheduler.tsx",
+      "customer-home/client/src/components/admin/ConsultResultForm.tsx",
+      "customer-home/server/db/timeline.ts",
+      "customer-home/server/routers/leadTimeline.ts",
+      "customer-home/server/timeline.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/App.tsx",
+        "admin/inbox"
+      ],
+      [
+        "customer-home/server/routers/leadTimeline.ts",
+        "callbackAt"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "leadTimeline"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "inbox"
+      ]
+    ],
+    "wired": [
+      "AdminInbox",
+      "CallbackScheduler",
+      "ConsultResultForm"
+    ]
+  },
+  "M6": {
+    "files": [
+      "customer-home/server/routers/leadSearch.ts",
+      "customer-home/server/db/savedFilters.ts",
+      "customer-home/server/leadSearch.test.ts",
+      "customer-home/client/src/components/admin/LeadSearchBar.tsx",
+      "customer-home/client/src/components/admin/BulkActionBar.tsx",
+      "customer-home/client/src/components/admin/SystemConfigForm.tsx",
+      "customer-home/client/src/components/admin/SystemStatusWidget.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/leadSearch.ts",
+        "searchLeads"
+      ],
+      [
+        "customer-home/server/routers/leadSearch.ts",
+        "bulkUpdate"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "leadSearch"
+      ],
+      [
+        "customer-home/scripts/backupFirestore.mjs",
+        "backups"
+      ]
+    ],
+    "wired": [
+      "LeadSearchBar",
+      "BulkActionBar",
+      "SystemConfigForm",
+      "SystemStatusWidget"
+    ]
+  },
+  "M7": {
+    "files": [
+      "customer-home/server/db/analyticsLeads.ts",
+      "customer-home/server/db/statusHistory.ts",
+      "customer-home/server/routers/leadReports.ts",
+      "customer-home/server/analyticsLeads.test.ts",
+      "customer-home/client/src/pages/AdminReports.tsx",
+      "customer-home/client/src/components/admin/FunnelChart.tsx",
+      "customer-home/client/src/components/admin/AgentPerformanceTable.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/App.tsx",
+        "admin/reports"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "leadReports"
+      ],
+      [
+        "customer-home/server/db/crm.ts",
+        "statusHistory"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "referral"
+      ]
+    ],
+    "wired": [
+      "AdminReports",
+      "FunnelChart",
+      "AgentPerformanceTable"
+    ]
+  },
+  "M8": {
+    "files": [
+      "customer-home/server/db/portalEvents.ts",
+      "customer-home/server/db/estimates.ts",
+      "customer-home/server/db/appointments.ts",
+      "customer-home/server/db/satisfaction.ts",
+      "customer-home/server/routers/appointments.ts",
+      "customer-home/server/appointments.test.ts",
+      "customer-home/client/src/components/admin/EstimateEditor.tsx",
+      "customer-home/client/src/components/admin/AppointmentCalendar.tsx",
+      "customer-home/client/src/components/portal/SatisfactionCard.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/app.ts",
+        "calendar.ics"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "appointments"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "portalEvents"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "SatisfactionCard"
+      ]
+    ],
+    "wired": [
+      "EstimateEditor",
+      "AppointmentCalendar",
+      "SatisfactionCard"
+    ]
+  },
+  "M9": {
+    "files": [
+      "customer-home/server/_core/mfa.ts",
+      "customer-home/server/db/securityAlerts.ts",
+      "customer-home/server/db/retention.ts",
+      "customer-home/server/mfa.test.ts",
+      "customer-home/server/retention.test.ts",
+      "customer-home/client/src/components/admin/MfaSetup.tsx",
+      "customer-home/client/src/components/admin/SecurityAlerts.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "mfa"
+      ],
+      [
+        "customer-home/server/_core/sdk.ts",
+        "mfa"
+      ],
+      [
+        "customer-home/server/db/retention.ts",
+        "retentionDays"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "actor"
+      ],
+      [
+        "customer-home/package.json",
+        "otplib"
+      ]
+    ],
+    "wired": [
+      "MfaSetup",
+      "SecurityAlerts"
+    ]
+  },
+  "M10": {
+    "files": [
+      "customer-home/client/public/fonts/Pretendard-Regular.woff2",
+      "customer-home/client/public/fonts/OFL.txt",
+      "customer-home/scripts/convert-webp.mjs",
+      "customer-home/docs/qa/admin-mobile.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/index.html",
+        "preload"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/SceneImage.tsx",
+        "<picture"
+      ],
+      [
+        "customer-home/package.json",
+        "\"sharp\""
+      ]
+    ],
+    "wired": []
+  },
+  "M11": {
+    "files": [
+      "customer-home/server/db/partnerPortal.ts",
+      "customer-home/server/db/partnerDocs.ts",
+      "customer-home/server/partnerPortal.test.ts",
+      "customer-home/client/src/components/admin/PartnerTokenIssuer.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerHome.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerInbox.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerDocs.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "issueToken"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "inbox"
+      ],
+      [
+        "partners-recruiting/client/src/App.tsx",
+        "/partner/p/"
+      ],
+      [
+        "partners-recruiting/server/index.ts",
+        "partner-portal"
+      ]
+    ],
+    "wired": [
+      "PartnerTokenIssuer",
+      "PartnerHome",
+      "PartnerInbox",
+      "PartnerDocs"
+    ]
+  },
+  "M12": {
+    "files": [
+      "customer-home/server/db/partnerSettlements.ts",
+      "customer-home/server/partnerSettlement.workflow.test.ts",
+      "customer-home/client/src/components/admin/SettlementBoard.tsx",
+      "customer-home/client/src/components/admin/AttributionDisputes.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerSettlement.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerSettlements.ts",
+        "closeMonth"
+      ],
+      [
+        "customer-home/server/db/partnerSettlements.ts",
+        "markPaid"
+      ],
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        "tiers"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "attributionDisputes"
+      ]
+    ],
+    "wired": [
+      "SettlementBoard",
+      "AttributionDisputes",
+      "PartnerSettlement",
+      "PartnerContractModal"
+    ]
+  },
+  "M13": {
+    "files": [
+      "customer-home/server/db/partnerCampaigns.ts",
+      "customer-home/client/src/components/admin/PartnerLeaderboard.tsx",
+      "customer-home/client/src/components/admin/ApplicantKanban.tsx",
+      "customer-home/client/src/components/admin/LinkQrGenerator.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/LinkQrGenerator.tsx",
+        "utm_"
+      ],
+      [
+        "customer-home/server/db/partnerAnalytics.ts",
+        "inactive"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "localStorage"
+      ]
+    ],
+    "wired": [
+      "PartnerLeaderboard",
+      "ApplicantKanban",
+      "LinkQrGenerator"
+    ]
+  },
+  "M14": {
+    "files": [
+      "customer-home/server/db/partnerOnboarding.ts",
+      "customer-home/server/db/partnerCompliance.ts",
+      "customer-home/server/partnerCompliance.test.ts",
+      "customer-home/client/src/components/admin/PartnerReviewPanel.tsx",
+      "customer-home/client/src/components/admin/ComplianceFlags.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerCompliance.ts",
+        "ipHash"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "privacyConsent"
+      ]
+    ],
+    "wired": [
+      "PartnerReviewPanel",
+      "ComplianceFlags",
+      "PartnerOnboardingQuestWidget"
+    ]
+  },
+  "M15": {
+    "files": [
+      "customer-home/shared/pricing.ts",
+      "customer-home/shared/rentalQuote.ts",
+      "customer-home/shared/rentalQuote.test.ts",
+      "customer-home/server/db/productPricingSchema.ts",
+      "customer-home/server/productPricingSchema.test.ts",
+      "customer-home/server/routers/pricingRules.ts",
+      "customer-home/scripts/migrate-product-pricing.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/pricing.ts",
+        "DEFAULT_PRICING_RULES"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "autoDebitIncluded"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "\"special\""
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "discontinued"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "SpecialCode"
+      ],
+      [
+        "customer-home/shared/rentalQuote.ts",
+        "export function computeRentalQuote"
+      ],
+      [
+        "customer-home/shared/rentalQuote.ts",
+        "export function minMonthlyFee"
+      ],
+      [
+        "customer-home/shared/rentalQuote.ts",
+        "manualDiscount"
+      ],
+      [
+        "customer-home/shared/rentalQuote.ts",
+        "channelUsed"
+      ],
+      [
+        "customer-home/server/db/catalogTypes.ts",
+        "sceneImages"
+      ],
+      [
+        "customer-home/server/db/catalogTypes.ts",
+        "priceTable"
+      ],
+      [
+        "customer-home/server/db/pricingHistory.ts",
+        "pricing_rules_history"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "productPricingSchema"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "specialCodes"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "pricingRules"
+      ],
+      [
+        "customer-home/scripts/harness/02-business-guard.ts",
+        "computeRentalQuote"
+      ],
+      [
+        "customer-home/server/seedProducts.ts",
+        "priceTable"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "validUntil"
+      ],
+      [
+        "customer-home/scripts/migrate-product-pricing.mjs",
+        "--apply"
+      ]
+    ],
+    "wired": [
+      "computeRentalQuote",
+      "DEFAULT_PRICING_RULES"
+    ]
+  },
+  "M16": {
+    "files": [
+      "customer-home/client/src/components/admin/AdminProductVariantsTab.tsx",
+      "customer-home/client/src/components/admin/AdminProductSceneImagesTab.tsx",
+      "customer-home/client/src/components/admin/AdminProductPriceTableTab.tsx",
+      "customer-home/client/src/components/admin/AdminProductPromotionsTab.tsx",
+      "customer-home/client/src/pages/AdminPricingRules.tsx",
+      "customer-home/client/src/lib/sceneImageMatcher.ts",
+      "customer-home/client/src/lib/sceneImageMatcher.test.ts",
+      "customer-home/client/src/lib/productPricingWarnings.ts",
+      "customer-home/client/src/lib/productPricingWarnings.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/sceneImageMatcher.ts",
+        "tworoom"
+      ],
+      [
+        "customer-home/client/src/lib/sceneImageMatcher.ts",
+        "apt84"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductSceneImagesTab.tsx",
+        "sceneImageMatcher"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductPriceTableTab.tsx",
+        "minMonthlyFee"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductPriceTableTab.tsx",
+        "special"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductVariantsTab.tsx",
+        "soldout"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPricingRules.tsx",
+        "minRole=\"president\""
+      ],
+      [
+        "customer-home/client/src/pages/AdminPricingRules.tsx",
+        "specialCodes"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "admin/pricing-rules"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "priceTable"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "pricingRules"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "productStatus"
+      ],
+      [
+        "customer-home/server/storage.ts",
+        "webp"
+      ]
+    ],
+    "wired": [
+      "AdminProductVariantsTab",
+      "AdminProductSceneImagesTab",
+      "AdminProductPriceTableTab",
+      "AdminProductPromotionsTab",
+      "AdminPricingRules",
+      "matchSceneImageFile",
+      "productPricingWarnings"
+    ]
+  },
+  "M17": {
+    "files": [
+      "customer-home/client/src/components/home/1an/VariantColorChips.tsx",
+      "customer-home/client/src/components/home/1an/RentalTermPicker.tsx",
+      "customer-home/client/src/lib/resolveProductSceneImage.test.ts",
+      "customer-home/client/src/lib/specialChannel.ts",
+      "customer-home/client/src/lib/specialChannel.test.ts",
+      "customer-home/client/src/components/home/SpecialCodeEntry.tsx",
+      "customer-home/server/consultations.quote.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/realsceneTypes.ts",
+        "export function resolveProductSceneImage"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "resolveProductSceneImage"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeProducts.ts",
+        "sceneImages"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "computeRentalQuote"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "bundleRule"
+      ],
+      [
+        "customer-home/client/src/components/home/EstimateReceiptWidget.tsx",
+        "computeRentalQuote"
+      ],
+      [
+        "customer-home/client/src/lib/specialChannel.ts",
+        "sessionStorage"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "validateSpecialCode"
+      ],
+      [
+        "customer-home/server/routers/sharePlan.ts",
+        "careType"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "quoteSnapshot"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "specialCode"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "quoteSnapshot"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "showroom.variant"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "special\\."
+      ]
+    ],
+    "wired": [
+      "VariantColorChips",
+      "RentalTermPicker",
+      "resolveProductSceneImage",
+      "SpecialCodeEntry"
+    ]
+  },
+  "M18": {
+    "files": [
+      "customer-home/server/db/pricingBulk.ts",
+      "customer-home/server/pricingBulk.test.ts",
+      "customer-home/client/src/components/admin/pricing/AdminPriceTableBulk.tsx",
+      "customer-home/client/src/components/admin/pricing/AdminPricingHistory.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "expirePromotions"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "exportPriceTables"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "importPriceTables"
+      ],
+      [
+        "customer-home/server/db/pricingBulk.ts",
+        "dryRun"
+      ],
+      [
+        "customer-home/client/src/hooks/useRunDuePublications.ts",
+        "expirePromotions"
+      ],
+      [
+        "customer-home/client/src/hooks/useRunDuePublications.ts",
+        "applyScheduled"
+      ],
+      [
+        "customer-home/server/db/pricingSchedule.ts",
+        "effectiveFrom"
+      ],
+      [
+        "customer-home/server/db/quoteOutdated.ts",
+        "quoteOutdated"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "quoteOutdated"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/VariantColorChips.tsx",
+        "soldout"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "pricingBulk"
+      ]
+    ],
+    "wired": [
+      "AdminPriceTableBulk",
+      "AdminPricingHistory"
+    ]
+  },
+  "M19": {
+    "files": [
+      "customer-home/client/src/components/home/1an/CardCompareWidget.tsx",
+      "customer-home/client/src/lib/cardCompare.ts",
+      "customer-home/client/src/lib/cardCompare.test.ts",
+      "customer-home/client/src/components/admin/LeadQuoteSimulator.tsx",
+      "customer-home/server/routers/adminQuotes.ts",
+      "customer-home/server/db/adminQuotes.ts",
+      "customer-home/server/adminQuotes.test.ts",
+      "customer-home/client/src/components/portal/PortalPenaltyCalculator.tsx",
+      "customer-home/client/src/components/portal/PortalQuoteCard.tsx",
+      "customer-home/client/src/lib/quoteImage.ts",
+      "customer-home/client/src/lib/quoteImage.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers.ts",
+        "adminQuotes"
+      ],
+      [
+        "customer-home/server/routers/adminQuotes.ts",
+        "manualDiscount"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "manualDiscountMax"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "LeadQuoteSimulator"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadQuoteSimulator.tsx",
+        "quoteImage"
+      ],
+      [
+        "customer-home/client/src/components/home/EstimateReceiptWidget.tsx",
+        "quoteImage"
+      ],
+      [
+        "customer-home/client/src/lib/quoteImage.ts",
+        "logoUrl"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "PortalPenaltyCalculator"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "PortalQuoteCard"
+      ],
+      [
+        "customer-home/server/db/portalEvents.ts",
+        "quote_accepted"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "cardCompare"
+      ]
+    ],
+    "wired": [
+      "CardCompareWidget",
+      "LeadQuoteSimulator",
+      "PortalPenaltyCalculator",
+      "PortalQuoteCard"
+    ]
+  },
+  "M20": {
+    "files": [
+      "customer-home/server/db/specialCodeStats.ts",
+      "customer-home/server/specialCodeStats.test.ts",
+      "customer-home/client/src/components/admin/pricing/AdminSpecialCodeStats.tsx",
+      "customer-home/client/src/lib/productCompare.ts",
+      "customer-home/client/src/lib/productCompare.test.ts",
+      "customer-home/client/src/components/home/ProductCompareSheet.tsx",
+      "customer-home/client/src/components/home/ProductJsonLd.tsx",
+      "customer-home/client/src/components/home/ProductJsonLd.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "specialCodeStats"
+      ],
+      [
+        "customer-home/client/src/lib/specialChannel.ts",
+        "special_enter"
+      ],
+      [
+        "customer-home/client/src/components/home/ProductJsonLd.tsx",
+        "schema.org"
+      ],
+      [
+        "customer-home/client/src/pages/Home.tsx",
+        "ProductJsonLd"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "compare\\."
+      ]
+    ],
+    "wired": [
+      "AdminSpecialCodeStats",
+      "ProductCompareSheet",
+      "ProductJsonLd"
+    ]
+  },
+  "M21": {
+    "files": [
+      "customer-home/client/src/components/home/HomeQuiz.tsx",
+      "customer-home/client/src/components/home/ResumeCard.tsx",
+      "customer-home/client/src/components/home/1an/ShowroomTourMode.tsx",
+      "customer-home/client/src/lib/homeQuiz.ts",
+      "customer-home/client/src/lib/homeQuiz.test.ts",
+      "customer-home/client/src/lib/resumeState.ts",
+      "customer-home/client/src/lib/resumeState.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/homeQuiz.ts",
+        "quizRules"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomTourMode.tsx",
+        "prefers-reduced-motion"
+      ],
+      [
+        "customer-home/client/src/components/home/HomeQuiz.tsx",
+        "quiz_complete"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "quiz\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "tour\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "resume\\."
+      ]
+    ],
+    "wired": [
+      "HomeQuiz",
+      "ResumeCard",
+      "ShowroomTourMode"
+    ]
+  },
+  "M22": {
+    "files": [
+      "customer-home/client/src/components/home/1an/MyRoomPlacer.tsx",
+      "customer-home/client/src/components/home/1an/SizeCompareOverlay.tsx",
+      "customer-home/client/src/lib/roomPlacer.ts",
+      "customer-home/client/src/lib/roomPlacer.test.ts",
+      "customer-home/client/src/components/home/1an/SizeCompareOverlay.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/productPricingSchema.ts",
+        "dimensions"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductFormBasic.tsx",
+        "widthMm"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MyRoomPlacer.tsx",
+        "capture=\"environment\""
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MyRoomPlacer.tsx",
+        "placer_export"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/KitchenSpaceScaleWidget.tsx",
+        "SizeCompareOverlay"
+      ],
+      [
+        "customer-home/client/src/lib/roomPlacer.ts",
+        "referenceOnly"
+      ],
+      [
+        "customer-home/client/src/lib/roomPlacer.test.ts",
+        "referenceOnly"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/SizeCompareOverlay.test.tsx",
+        "dimensions"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductList.tsx",
+        "dimensions"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "placer\\."
+      ]
+    ],
+    "wired": [
+      "MyRoomPlacer",
+      "SizeCompareOverlay"
+    ]
+  },
+  "M23": {
+    "files": [
+      "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
+      "customer-home/client/src/lib/budgetFill.ts",
+      "customer-home/client/src/lib/budgetFill.test.ts",
+      "customer-home/client/src/pages/SharedPlanPage.tsx",
+      "customer-home/client/src/components/home/FamilyVotes.tsx",
+      "customer-home/server/db/sharedPlans.ts",
+      "customer-home/server/sharePlan.vote.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/budgetFill.ts",
+        "computeRentalQuote"
+      ],
+      [
+        "customer-home/server/routers/sharePlan.ts",
+        "vote"
+      ],
+      [
+        "customer-home/server/routers/sharePlan.ts",
+        "snapshot"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "/plan/:token"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "budget\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "vote\\."
+      ]
+    ],
+    "wired": [
+      "BudgetSlider",
+      "SharedPlanPage",
+      "FamilyVotes"
+    ]
+  },
+  "M24": {
+    "files": [
+      "customer-home/client/src/components/home/1an/CareTimeline.tsx",
+      "customer-home/client/src/components/home/1an/InstallCheck.tsx",
+      "customer-home/client/src/lib/careSchedule.ts",
+      "customer-home/client/src/lib/careSchedule.test.ts",
+      "customer-home/client/src/lib/installCheck.ts",
+      "customer-home/client/src/lib/installCheck.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/careSchedule.ts",
+        "installLeadDays"
+      ],
+      [
+        "customer-home/client/src/lib/installCheck.ts",
+        "installRules"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "installCheck"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "installCheck"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "careTimeline\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "installCheck\\."
+      ]
+    ],
+    "wired": [
+      "CareTimeline",
+      "InstallCheck"
+    ]
+  },
+  "M25": {
+    "files": [
+      "customer-home/client/src/components/home/ConsultEntryChooser.tsx",
+      "customer-home/client/src/components/home/SelfQuoteSheet.tsx",
+      "customer-home/client/src/components/home/HowItWorks.tsx",
+      "customer-home/client/src/components/portal/PortalMessages.tsx",
+      "customer-home/client/src/components/portal/RemoteInstallRequest.tsx",
+      "customer-home/client/src/components/admin/LeadMessagesPanel.tsx",
+      "customer-home/client/src/lib/contactGuard.ts",
+      "customer-home/client/src/lib/contactGuard.test.ts",
+      "customer-home/server/routers/portalMessages.ts",
+      "customer-home/server/db/portalMessages.ts",
+      "customer-home/server/portalMessages.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/consultations.ts",
+        "contactPreference"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "no-call"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "remote-request"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "portalMessages"
+      ],
+      [
+        "customer-home/client/src/lib/contactGuard.ts",
+        "window"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "contactGuard"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "remote-request"
+      ],
+      [
+        "customer-home/client/src/components/home/SelfQuoteSheet.tsx",
+        "self_quote"
+      ],
+      [
+        "customer-home/client/src/pages/AdminReports.tsx",
+        "entry"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "contactPref\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "selfQuote\\."
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "howItWorks\\."
+      ]
+    ],
+    "wired": [
+      "ConsultEntryChooser",
+      "SelfQuoteSheet",
+      "HowItWorks",
+      "PortalMessages",
+      "RemoteInstallRequest",
+      "LeadMessagesPanel"
+    ]
+  },
+  "M26": {
+    "files": [
+      "customer-home/shared/intakeRules.ts",
+      "customer-home/shared/intakeRules.test.ts",
+      "customer-home/server/db/intakePackets.ts",
+      "customer-home/server/routers/intake.ts",
+      "customer-home/server/intakePackets.test.ts",
+      "customer-home/client/src/components/portal/PortalIntakeForm.tsx",
+      "customer-home/client/src/components/portal/PortalHqStatus.tsx",
+      "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+      "customer-home/client/src/components/admin/AdminIntakeSchemaEditor.tsx",
+      "customer-home/client/src/components/portal/PortalSensitiveField.tsx",
+      "customer-home/server/_core/sensitiveEnvelope.ts",
+      "customer-home/server/db/sensitiveEnvelopes.ts",
+      "customer-home/server/sensitiveEnvelope.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers.ts",
+        "intake"
+      ],
+      [
+        "customer-home/shared/intakeRules.ts",
+        "corporate"
+      ],
+      [
+        "customer-home/shared/intakeRules.ts",
+        "hqOrder"
+      ],
+      [
+        "customer-home/server/routers/systemConfigs.ts",
+        "intakeSchema"
+      ],
+      [
+        "customer-home/server/_core/sensitiveEnvelope.ts",
+        "SENSITIVE_ENVELOPE_KEY"
+      ],
+      [
+        "customer-home/server/_core/sensitiveEnvelope.ts",
+        "aes-256-gcm"
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        "SENSITIVE_ENVELOPE_KEY"
+      ],
+      [
+        "customer-home/.env.example",
+        "SENSITIVE_ENVELOPE_KEY"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "hqOrder"
+      ],
+      [
+        "customer-home/server/db/crmTypes.ts",
+        "submitted-to-hq"
+      ],
+      [
+        "customer-home/server/db/crmTypes.ts",
+        "contract-sent"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "submitted-to-hq"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "PortalHqStatus"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "hqStatus\\."
+      ]
+    ],
+    "wired": [
+      "PortalIntakeForm",
+      "PortalHqStatus",
+      "LeadIntakePanel",
+      "AdminIntakeSchemaEditor",
+      "PortalSensitiveField"
+    ]
+  },
+  "M27": {
+    "files": [
+      "customer-home/client/src/components/home/1an/EmptyCatalogNotice.tsx",
+      "customer-home/client/src/components/home/1an/EmptyCatalogNotice.test.tsx",
+      "customer-home/client/src/hooks/useApplianceModels.ts",
+      "customer-home/client/src/hooks/useApplianceModels.test.ts",
+      "customer-home/client/src/lib/applianceCategoryMap.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/vitest.config.ts",
+        "client/src/\\*\\*/\\*\\.test\\.tsx"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "useApplianceModels"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx",
+        "EmptyCatalogNotice"
+      ],
+      [
+        "customer-home/scripts/migrate-product-pricing.mjs",
+        "applianceCategoryMap"
+      ],
+      [
+        "customer-home/client/src/hooks/useApplianceModels.test.ts",
+        "CATEGORY_MODELS"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "catalog\\.empty"
+      ]
+    ],
+    "wired": [
+      "EmptyCatalogNotice",
+      "useApplianceModels",
+      "applianceCategoryMap"
+    ]
+  },
+  "M28": {
+    "files": [
+      "customer-home/client/src/components/home/QuizEntryCard.tsx",
+      "customer-home/client/src/components/home/1an/ShowroomHeader.tsx",
+      "customer-home/client/src/components/home/1an/ShowroomRealsceneView.name.test.tsx",
+      "customer-home/client/src/lib/pinCollisions.ts",
+      "customer-home/client/src/lib/pinCollisions.test.ts",
+      "customer-home/client/src/lib/copyGuard.ts",
+      "customer-home/client/src/lib/copyGuard.test.ts",
+      "customer-home/scripts/check-product-images.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/Home.tsx",
+        "setIsQuizOpen\\(true\\)"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "activeModel\\.name"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "computeRentalQuote"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "pricingRules"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "27000"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "annualFee: null"
+      ],
+      [
+        "customer-home/client/src/pages/Home.tsx",
+        "validateSpecialCode"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HybridShowroom1An.tsx",
+        "ShowroomHeader"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "resolvePinCollisions"
+      ],
+      [
+        "customer-home/client/src/index.css",
+        "data-theme=\"showroom\""
+      ],
+      [
+        "customer-home/scripts/check-artifacts.mjs",
+        "trigger"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "trigger"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductList.tsx",
+        "imageBroken"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "quiz\\.entry"
+      ]
+    ],
+    "wired": [
+      "QuizEntryCard",
+      "ShowroomHeader",
+      "resolvePinCollisions",
+      "copyGuard"
+    ]
+  },
+  "M28b": {
+    "files": [
+      "customer-home/client/src/lib/containRect.ts",
+      "customer-home/client/src/lib/containRect.test.ts",
+      "customer-home/client/src/lib/cssClassGuard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.css",
+        "\\.housing-hero-header"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.css",
+        "\\.housing-main-title"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.css",
+        "\\.pet-filter-pill"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "containRect"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "ResizeObserver"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.css",
+        "aspect-ratio"
+      ],
+      [
+        "customer-home/client/src/lib/pinCollisions.ts",
+        "clamp"
+      ]
+    ],
+    "wired": [
+      "containRect"
+    ]
+  },
+  "M29": {
+    "files": [
+      "customer-home/client/src/lib/colorLiteralGuard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/copyGuard.ts",
+        "캐시백"
+      ],
+      [
+        "customer-home/client/src/lib/copyGuard.ts",
+        "하트서비스"
+      ],
+      [
+        "customer-home/client/src/lib/copyGuard.test.ts",
+        "ja.json"
+      ],
+      [
+        "customer-home/client/src/lib/copyGuard.test.ts",
+        "careMode"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "\"careMode.visitPeriod\": \"방문관리 4개월 주기\""
+      ],
+      [
+        "customer-home/client/src/components/home/CareModeSelectionWidget.tsx",
+        "var\\(--"
+      ],
+      [
+        "customer-home/client/src/components/home/EstimateReceiptWidget.tsx",
+        "var\\(--"
+      ]
+    ],
+    "wired": []
+  },
+  "M30": {
+    "files": [
+      "customer-home/scripts/check-csp.mjs",
+      "customer-home/server/db/rateGuard.ts",
+      "customer-home/server/csp.test.ts",
+      "customer-home/server/bodyLimit.test.ts",
+      "customer-home/server/consultations.guard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/vercel.json",
+        "Content-Security-Policy"
+      ],
+      [
+        "customer-home/vercel.json",
+        "frame-ancestors 'none'"
+      ],
+      [
+        "customer-home/server/_core/app.ts",
+        "limit: \"1mb\""
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "rateGuard"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "website"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultDialog.tsx",
+        "website"
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        "csp"
+      ],
+      [
+        "customer-home/client/src/components/admin/SystemStatusWidget.tsx",
+        "csp"
+      ]
+    ],
+    "wired": [
+      "rateGuard"
+    ]
+  },
+  "M31": {
+    "files": [
+      "customer-home/server/routers/legal.ts",
+      "customer-home/server/db/legalDocs.ts",
+      "customer-home/server/legal.test.ts",
+      "customer-home/client/src/pages/LegalPage.tsx",
+      "customer-home/client/src/pages/AdminLegalDocs.tsx",
+      "customer-home/client/src/components/home/SiteFooter.tsx",
+      "customer-home/client/src/lib/miniMarkdown.ts",
+      "customer-home/client/src/lib/miniMarkdown.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers.ts",
+        "legal"
+      ],
+      [
+        "customer-home/server/routers/legal.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/db/legalDocs.ts",
+        "history"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "/privacy"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "/terms"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "admin/legal"
+      ],
+      [
+        "customer-home/client/src/pages/Home.tsx",
+        "SiteFooter"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "SiteFooter"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultDialog.tsx",
+        "/privacy"
+      ],
+      [
+        "customer-home/client/src/lib/miniMarkdown.test.ts",
+        "escape"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "legal\\.consent\\.age"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "footer\\."
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "VITE_CUSTOMER_SITE_URL"
+      ]
+    ],
+    "wired": [
+      "LegalPage",
+      "AdminLegalDocs",
+      "SiteFooter",
+      "miniMarkdown"
+    ]
+  },
+  "M31b": {
+    "files": [
+      "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+      "../COBIL-web/reference/coway-home-tour-legacy/MANIFEST.json",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/components/home/HomeTourStage.tsx",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/components/home/RoomSheet.tsx",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/pages/Home.tsx",
+      "customer-home/scripts/verify-legacy-tour-manifest.mjs"
+    ],
+    "grep": [
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+        "92d2766"
+      ],
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+        "C4 Level 3"
+      ],
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/MANIFEST.json",
+        "92d2766"
+      ],
+      [
+        "customer-home/scripts/verify-legacy-tour-manifest.mjs",
+        "git show"
+      ]
+    ],
+    "wired": []
+  },
+  "M32": {
+    "files": [
+      "customer-home/server/moduleSurface.test.ts",
+      "customer-home/server/seedProducts.data.ts",
+      "customer-home/server/db/catalogPricingTypes.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/catalogTypes.ts",
+        "catalogPricingTypes"
+      ],
+      [
+        "customer-home/server/seedProducts.ts",
+        "seedProducts.data"
+      ],
+      [
+        "customer-home/server/moduleSurface.test.ts",
+        "business"
+      ],
+      [
+        "customer-home/server/moduleSurface.test.ts",
+        "admin"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/server/_core/llm.ts",
+      "customer-home/server/_core/map.ts",
+      "customer-home/server/_core/voiceTranscription.ts",
+      "customer-home/client/src/components/home/HomeTourStage.tsx",
+      "customer-home/client/src/components/DashboardLayout.tsx",
+      "customer-home/client/src/components/DashboardLayoutSkeleton.tsx"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/db/business.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/admin.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/catalogTypes.ts",
+        200
+      ],
+      [
+        "customer-home/server/seedProducts.ts",
+        200
+      ]
+    ]
+  },
+  "M33a": {
+    "files": [
+      "customer-home/scripts/check-artifacts.test.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-artifacts.mjs",
+        "\\[ABSENT\\]"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.mjs",
+        "\\[MAXLINES\\]"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.mjs",
+        "\\[MINCOUNT\\]"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "absent"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "maxLines"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "minCount"
+      ]
+    ],
+    "wired": []
+  },
+  "M33b": {
+    "files": [],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "data-theme=\"showroom\""
+      ],
+      [
+        "customer-home/client/src/lib/cssClassGuard.test.ts",
+        "data-theme"
+      ],
+      [
+        "customer-home/client/src/lib/cssClassGuard.test.ts",
+        "f2f7f4|a7f3d0"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        200
+      ]
+    ]
+  },
+  "M33c": {
+    "files": [],
+    "grep": [
+      [
+        "customer-home/client/src/lib/pinCollisions.ts",
+        "stageWidth"
+      ],
+      [
+        "customer-home/client/src/lib/pinCollisions.test.ts",
+        "343"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "stageWidth"
+      ]
+    ],
+    "wired": [
+      "estimatePillWidth"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/lib/pinCollisions.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        200
+      ]
+    ]
+  },
+  "M33d": {
+    "files": [
+      "../COBIL-web/reference/coway-home-tour-legacy/MANIFEST.json",
+      "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/components/home/HomeMinimap.tsx",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/components/home/PlannerBar.tsx",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/hooks/useHomeNavigation.ts",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/index.css",
+      "../COBIL-web/reference/coway-home-tour-legacy/src/customer-home/client/src/locales/ko.json",
+      "../COBIL-web/reference/coway-home-tour-legacy/assets/manus-storage/rental-exterior_bb502fb8.jpg"
+    ],
+    "grep": [
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+        "C4 Level 3"
+      ],
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+        "704dbcc"
+      ],
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/README.md",
+        "spatial\\."
+      ],
+      [
+        "customer-home/scripts/verify-legacy-tour-manifest.mjs",
+        "45"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/legacy_reference"
+    ],
+    "minCount": [
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/src",
+        30
+      ],
+      [
+        "../COBIL-web/reference/coway-home-tour-legacy/assets",
+        10
+      ]
+    ]
+  },
+  "M33e": {
+    "files": [
+      "customer-home/server/db/business.sharedPlan.ts",
+      "customer-home/server/db/business.rules.ts",
+      "customer-home/server/db/business.org.ts",
+      "customer-home/server/db/business.ops.ts",
+      "customer-home/server/db/admin.users.ts",
+      "customer-home/server/db/admin.publications.ts",
+      "customer-home/server/db/admin.notifications.ts",
+      "customer-home/server/db/admin.systemConfig.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/business.ts",
+        "export \\* from"
+      ],
+      [
+        "customer-home/server/db/admin.ts",
+        "export \\* from"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/server/_core/llm.ts",
+      "customer-home/server/_core/map.ts",
+      "customer-home/server/_core/voiceTranscription.ts",
+      "customer-home/client/src/components/home/HomeTourStage.tsx",
+      "customer-home/client/src/components/DashboardLayout.tsx",
+      "customer-home/client/src/components/DashboardLayoutSkeleton.tsx"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/db/business.ts",
+        10
+      ],
+      [
+        "customer-home/server/db/admin.ts",
+        10
+      ],
+      [
+        "customer-home/server/db/business.sharedPlan.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/business.rules.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/business.org.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/business.ops.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/admin.publications.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/admin.notifications.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/admin.systemConfig.ts",
+        200
+      ]
+    ]
+  },
+  "M34a": {
+    "files": [
+      "customer-home/scripts/harness/scan-public-procedures.mjs",
+      "customer-home/scripts/harness/public-procedures.json",
+      "customer-home/server/idor.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/harness.mjs",
+        "scan-public-procedures"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "portalToken"
+      ],
+      [
+        "customer-home/server/routers/portalMessages.ts",
+        "portalToken"
+      ],
+      [
+        "customer-home/server/routers/adminQuotes.ts",
+        "portalToken"
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        "portalToken"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "issueToken:\\s*managerProcedure"
+      ],
+      [
+        "customer-home/server/idor.test.ts",
+        "NOT_FOUND"
+      ],
+      [
+        "customer-home/server/idor.test.ts",
+        "FORBIDDEN"
+      ]
+    ],
+    "wired": [
+      "getConsultationRequestByPortalToken"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/routers/intake.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        200
+      ]
+    ]
+  },
+  "M34b": {
+    "files": [
+      "customer-home/scripts/harness/secret-scan.mjs",
+      "customer-home/server/env.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/env.ts",
+        "PARTNER_PORTAL_SECRET"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "UPSTASH_REDIS_REST_TOKEN"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "SENSITIVE_ENVELOPE_KEY"
+      ],
+      [
+        "customer-home/.env.example",
+        "PARTNER_PORTAL_SECRET"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "secret-scan"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "partnerPortal.linkExpired"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/_core/env.ts",
+        200
+      ]
+    ]
+  },
+  "M34c": {
+    "files": [
+      "customer-home/server/health.test.ts",
+      "partners-recruiting/server/bodyLimit.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/rateLimit.ts",
+        "production"
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        "HEALTH_TOKEN"
+      ],
+      [
+        "partners-recruiting/api/index.ts",
+        "limit:\\s*\"1mb\""
+      ],
+      [
+        "partners-recruiting/server/_core/index.ts",
+        "limit:\\s*\"1mb\""
+      ],
+      [
+        "partners-recruiting/vercel.json",
+        "Strict-Transport-Security"
+      ],
+      [
+        "partners-recruiting/vercel.json",
+        "Content-Security-Policy-Report-Only"
+      ]
+    ],
+    "wired": []
+  },
+  "M34d": {
+    "files": [
+      "customer-home/server/auditCoverage.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "createAuditLog"
+      ],
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        "createAuditLog"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "createAuditLog"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "MFA_ENFORCE"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/pricingRules.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        200
+      ]
+    ]
+  },
+  "M34e": {
+    "files": [
+      "customer-home/shared/fileSignature.ts",
+      "customer-home/shared/fileSignature.test.ts",
+      "customer-home/client/src/components/ProductJsonLd.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/adminAssets.ts",
+        "fileSignature"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "fileSignature"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "fileSignature"
+      ],
+      [
+        "customer-home/client/src/components/ProductJsonLd.tsx",
+        "\\\\u003c"
+      ]
+    ],
+    "wired": [
+      "detectFileSignature"
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/fileSignature.ts",
+        200
+      ]
+    ]
+  },
+  "M34f": {
+    "files": [
+      "customer-home/shared/csp.ts",
+      "customer-home/server/db/cspReports.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/app.ts",
+        "csp-report"
+      ],
+      [
+        "customer-home/scripts/check-csp.mjs",
+        "shared/csp"
+      ],
+      [
+        "customer-home/server/csp.test.ts",
+        "unsafe-inline"
+      ]
+    ],
+    "wired": []
+  },
+  "M34g": {
+    "files": [
+      "_prod_batches/M34g/REPORT.md"
+    ],
+    "grep": [
+      [
+        "_prod_batches/M34g/REPORT.md",
+        "npm audit"
+      ],
+      [
+        "_prod_batches/M34g/REPORT.md",
+        "critical"
+      ]
+    ],
+    "wired": []
+  },
+  "M35a": {
+    "files": [
+      "customer-home/client/src/lib/priceLabel.ts",
+      "customer-home/client/src/lib/priceLabel.test.ts",
+      "customer-home/server/consultations.contactPreference.test.ts",
+      "customer-home/server/calendarFeed.test.ts",
+      "customer-home/server/intake.hqTransfer.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        "contactPreference"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        "quoteSnapshot"
+      ],
+      [
+        "customer-home/server/routers/crmDispatcherRouter.ts",
+        "prepareSmsTemplate"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "confirmHqTransferred"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "CALENDAR_FEED_SECRET"
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        "issueCalendarToken"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "reissueLink"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "price.inquiry"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "refine"
+      ]
+    ],
+    "wired": [
+      "formatMonthlyOrInquiry"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        200
+      ]
+    ]
+  },
+  "M35b": {
+    "files": [
+      "customer-home/server/db/partnerBankAccounts.ts",
+      "customer-home/shared/kst.ts",
+      "customer-home/shared/kst.test.ts",
+      "customer-home/server/partnerSettlementExport.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerSettlementExport.ts",
+        "monthKeyKst"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "saveBankAccount"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "revealBankAccount"
+      ],
+      [
+        "customer-home/server/partnerSettlementExport.test.ts",
+        "123-\\*\\*\\*\\*-5678"
+      ]
+    ],
+    "wired": [
+      "monthKeyKst"
+    ]
+  },
+  "M35c": {
+    "files": [
+      "firestore.indexes.json",
+      "customer-home/scripts/harness/check-indexes.mjs",
+      "customer-home/scripts/harness/check-indexes.test.mjs",
+      "customer-home/server/attendance.test.ts",
+      "customer-home/server/consultationLocks.test.ts"
+    ],
+    "grep": [
+      [
+        "firebase.json",
+        "firestore.indexes.json"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-indexes"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "agentAttendances"
+      ],
+      [
+        "customer-home/server/db/metrics.ts",
+        "agentAttendances"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "increment"
+      ],
+      [
+        "customer-home/scripts/build-sitemap.mjs",
+        "example\\.com"
+      ]
+    ],
+    "wired": [],
+    "minCount": []
+  },
+  "M35d": {
+    "files": [
+      "customer-home/client/src/lib/minFontGuard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/index.css",
+        "--brand-green-500"
+      ],
+      [
+        "customer-home/client/src/index.css",
+        "--font-serif"
+      ],
+      [
+        "customer-home/client/src/pages/LegalPage.tsx",
+        "data-theme=\"showroom\""
+      ],
+      [
+        "customer-home/client/src/lib/colorLiteralGuard.test.ts",
+        "\\.css"
+      ]
+    ],
+    "wired": [],
+    "maxLines": []
+  },
+  "M35e": {
+    "files": [
+      "customer-home/shared/pii.ts",
+      "customer-home/shared/pii.test.ts",
+      "customer-home/server/track.test.ts",
+      "customer-home/docs/SUPABASE_RLS.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/env.ts",
+        "IP_HASH_SECRET"
+      ],
+      [
+        "customer-home/server/_core/monitoring.ts",
+        "beforeSend"
+      ],
+      [
+        "customer-home/client/src/components/ErrorBoundary.tsx",
+        "componentDidCatch"
+      ],
+      [
+        "customer-home/server/_core/supabase.ts",
+        "supabaseMirrorEnabled"
+      ],
+      [
+        "customer-home/server/_core/track.ts",
+        "createHmac"
+      ]
+    ],
+    "wired": [
+      "maskPii"
+    ]
+  },
+  "P-E1": {
+    "files": [
+      "partners-recruiting/client/src/components/SiteFooter.tsx",
+      "partners-recruiting/client/src/components/SiteFooter.test.tsx",
+      "partners-recruiting/client/src/pages/Strength.test.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "recruitingClaims"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "supportMaxAmount"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteFooter.test.tsx",
+        "Coway Co"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "SiteFooter"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "SiteFooter"
+      ]
+    ],
+    "wired": [
+      "SiteFooter"
+    ],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        200
+      ]
+    ]
+  },
+  "P-E2": {
+    "files": [
+      "partners-recruiting/shared/referralPayout.ts",
+      "partners-recruiting/shared/referralPayout.test.ts",
+      "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+      "partners-recruiting/client/src/components/AssuranceBadges.tsx",
+      "partners-recruiting/client/src/components/IncomeSimulator.test.tsx",
+      "partners-recruiting/DESIGN.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "원천징수\\(3\\.3%\\)"
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "perUnitKrw"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "IncomeSimulator"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "AssuranceBadges"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "12개월"
+      ],
+      [
+        "partners-recruiting/DESIGN.md",
+        "Don"
+      ],
+      [
+        "partners-recruiting/shared/referralPayout.ts",
+        "lines"
+      ]
+    ],
+    "wired": [
+      "computePayout"
+    ],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        200
+      ]
+    ]
+  },
+  "P-E3": {
+    "files": [
+      "partners-recruiting/client/src/data/faqFallback.ts",
+      "partners-recruiting/client/src/components/TestimonialCards.tsx",
+      "partners-recruiting/client/src/lib/share.ts",
+      "partners-recruiting/client/src/lib/share.test.ts",
+      "partners-recruiting/server/content.test.ts",
+      "partners-recruiting/client/public/og-partners.png"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "\"faq\""
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "\"testimonial\""
+      ],
+      [
+        "partners-recruiting/client/src/lib/share.ts",
+        "추천인에게 수수료"
+      ],
+      [
+        "partners-recruiting/client/index.html",
+        "og:image"
+      ],
+      [
+        "partners-recruiting/server/content.test.ts",
+        "consentRecordedAt"
+      ]
+    ],
+    "wired": [
+      "TestimonialCards"
+    ]
+  },
+  "P-E4": {
+    "files": [
+      "partners-recruiting/scripts/check-assets.mjs"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/package.json",
+        "check:assets"
+      ],
+      [
+        "partners-recruiting/client/src/components/HomeHeroSwiper.tsx",
+        "fetchpriority|fetchPriority"
+      ]
+    ],
+    "wired": []
+  },
+  "M35f": {
+    "files": [
+      "customer-home/client/src/lib/minFontGuard.allow.json"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "prepareSmsTemplate"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "clipboard"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "commTemplates.sms"
+      ],
+      [
+        "customer-home/client/src/pages/CustomerPortal.tsx",
+        "reissueLink"
+      ],
+      [
+        "customer-home/scripts/harness/check-indexes.mjs",
+        "orderBy"
+      ],
+      [
+        "customer-home/server/_core/track.ts",
+        "shared/kst"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/BundleUpsellChip.tsx",
+        "accent-orange"
+      ]
+    ],
+    "wired": [
+      "reissueLink"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        200
+      ],
+      [
+        "customer-home/scripts/harness/check-indexes.mjs",
+        200
+      ]
+    ]
+  },
+  "M40a": {
+    "files": [
+      "customer-home/scripts/r2-upload-products.mjs",
+      "customer-home/scripts/r2-upload-products.test.mjs",
+      "customer-home/shared/productImageSlug.ts",
+      "customer-home/shared/productImageManifest.schema.ts",
+      "customer-home/shared/productImageManifest.json",
+      "customer-home/client/src/lib/productImageUrl.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/r2-upload-products.mjs",
+        "--apply"
+      ],
+      [
+        "customer-home/scripts/r2-upload-products.mjs",
+        "PutObjectCommand"
+      ],
+      [
+        "customer-home/scripts/r2-upload-products.mjs",
+        "x-amz-meta-sha1|sha1"
+      ],
+      [
+        "customer-home/shared/applianceCategoryMap.json",
+        "bed-frame"
+      ],
+      [
+        "customer-home/shared/applianceCategoryMap.json",
+        "dehumidifier"
+      ],
+      [
+        "customer-home/.env.example",
+        "VITE_R2_PUBLIC_URL"
+      ],
+      [
+        "customer-home/shared/productImageManifest.json",
+        "\"thumb\""
+      ]
+    ],
+    "wired": [
+      "toSlug"
+    ],
+    "minCount": [],
+    "maxLines": [
+      [
+        "customer-home/shared/productImageSlug.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/lib/productImageUrl.ts",
+        200
+      ]
+    ]
+  },
+  "M40b": {
+    "files": [
+      "customer-home/client/src/lib/randomProductImage.ts",
+      "customer-home/client/src/lib/randomProductImage.test.ts",
+      "customer-home/client/src/components/admin/AdminProductImagePicker.tsx",
+      "customer-home/server/products.autoMatch.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/randomProductImage.ts",
+        "sessionStorage"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "pickProductImage"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        "pickProductImage"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/realsceneTypes.ts",
+        "pickProductImage"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "autoMatchImages"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "createAuditLog"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductForm.tsx",
+        "AdminProductImagePicker"
+      ]
+    ],
+    "wired": [
+      "pickProductImage",
+      "AdminProductImagePicker"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/admin/AdminProductImagePicker.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/lib/randomProductImage.ts",
+        200
+      ]
+    ]
+  },
+  "M41": {
+    "files": [
+      "customer-home/server/partnerContent.faq.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminPartnerContent.tsx",
+        "testimonial"
+      ],
+      [
+        "customer-home/server/db/partnerContentSchemas.ts",
+        "consentRecordedAt"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "displayName"
+      ],
+      [
+        "customer-home/shared/productImageManifest.json",
+        "\"displayName\""
+      ],
+      [
+        "customer-home/scripts/r2-upload-products.mjs",
+        "--manifest-only"
+      ],
+      [
+        "partners-recruiting/client/src/components/HomeHeroSwiper.fallback.test.tsx",
+        "stat"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerContent.tsx",
+        200
+      ]
+    ]
+  },
+  "M42a": {
+    "files": [
+      "customer-home/client/src/lib/adminNav.test.ts",
+      "customer-home/client/src/lib/adminMutationFeedback.ts",
+      "customer-home/client/src/lib/adminMutationFeedback.test.ts",
+      "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tabs.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "AdminLeadDetailDrawer"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "EstimateEditor"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "AppointmentCalendar"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "/admin/reports"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "/admin/pricing-rules"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "/admin/legal"
+      ]
+    ],
+    "wired": [
+      "withFeedback"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/lib/adminMutationFeedback.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        200
+      ]
+    ]
+  },
+  "M42b": {
+    "files": [
+      "customer-home/client/src/pages/AdminPartnerHub.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminShell.css",
+        "768px"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerHub.tsx",
+        "Content"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/pages/AdminCatalog.tsx",
+      "customer-home/client/src/components/admin/AgentGoalTracker.tsx",
+      "customer-home/client/src/pages/AdminAuditLog.css",
+      "customer-home/client/src/pages/AdminBulkEditPanel.css",
+      "customer-home/client/src/pages/AdminEnterpriseCenter.css",
+      "customer-home/client/src/pages/AdminImageEditor.css",
+      "customer-home/client/src/components/admin/AdminProductList.css",
+      "customer-home/client/src/components/admin/AdminReferralSettlementCard.css"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/pages/AdminPartnerHub.tsx",
+        200
+      ]
+    ]
+  },
+  "M39": {
+    "files": [
+      "customer-home/shared/floorplanGeometry.ts",
+      "customer-home/shared/floorplanPins.ts",
+      "customer-home/client/src/lib/floorplanGeometry.test.ts",
+      "customer-home/scripts/measure-floorplan-offset.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "plan_studio\\.jpg"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "paddedToOriginalPercent"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        "floorplanPins"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HybridShowroom1An.css",
+        "100dvh"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.css",
+        "100dvh"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "100dvh"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HybridShowroom1An.css",
+        "overscroll-behavior"
+      ],
+      [
+        "customer-home/client/src/lib/cssClassGuard.test.ts",
+        "100dvh"
+      ]
+    ],
+    "wired": [
+      "paddedToOriginalPercent"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        200
+      ]
+    ]
+  },
+  "M43": {
+    "files": [
+      "customer-home/shared/partnerPortalTypes.ts",
+      "customer-home/server/partnerPortal.summary.test.ts",
+      "customer-home/client/src/pages/PartnerPortal.test.tsx",
+      "partners-recruiting/server/redirect.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/App.tsx",
+        "/partner/p/:token"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerTokenIssuer.tsx",
+        "window.location.origin\\}/partner/p/"
+      ],
+      [
+        "customer-home/client/index.html",
+        "name=\"referrer\""
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "createAuditLog"
+      ],
+      [
+        "partners-recruiting/server/index.ts",
+        "301"
+      ]
+    ],
+    "wired": [
+      "PartnerPortalInboxItem"
+    ],
+    "absent": [
+      "partners-recruiting/client/src/pages/partner/PartnerHome.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerInbox.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerDocs.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerSettlement.tsx",
+      "partners-recruiting/client/src/pages/partner/PartnerLayout.tsx"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/pages/PartnerPortal.tsx",
+        200
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        200
+      ]
+    ]
+  },
+  "M44": {
+    "files": [
+      "customer-home/server/kstGuard.test.ts",
+      "customer-home/server/envGuard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/vercel.json",
+        "\"crons\""
+      ],
+      [
+        "customer-home/vercel.json",
+        "retention-purge"
+      ],
+      [
+        "customer-home/vercel.json",
+        "retry-sync"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "CRON_SECRET"
+      ],
+      [
+        "customer-home/server/db/syncFailures.ts",
+        "retrySyncFailures"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "runTransaction"
+      ],
+      [
+        "customer-home/server/db/partnerSettlements.ts",
+        "runTransaction"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "ymdKst"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "INTAKE_FIELDS"
+      ],
+      [
+        "customer-home/server/db/partnerAnalytics.ts",
+        "limit\\("
+      ]
+    ],
+    "wired": [
+      "retrySyncFailures",
+      "ymdKst"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/db/autoAssign.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/partnerAnalytics.ts",
+        200
+      ]
+    ]
+  },
+  "M45": {
+    "files": [
+      "customer-home/shared/productImageManifest/purifier.json"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/randomProductImage.ts",
+        "import\\("
+      ],
+      [
+        "customer-home/vite/chunks.ts",
+        "node_modules/\\(react"
+      ],
+      [
+        "customer-home/client/src/hooks/useFeatureFlags.ts",
+        "refetchIntervalInBackground"
+      ],
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "한글|hangul|[가-힣]"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "process.exit\\(1\\)"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileCartSheet.tsx",
+        "aria-label"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/lib/offlineSyncManager.ts",
+      "customer-home/client/src/components/home/PlanSummaryDialog.tsx",
+      "customer-home/client/src/components/home/PlannerBar.tsx",
+      "customer-home/client/src/components/home/HomeMinimap.tsx",
+      "customer-home/client/src/components/ManusDialog.tsx",
+      "customer-home/client/src/components/ui/command.tsx",
+      "customer-home/client/src/components/ui/drawer.tsx",
+      "customer-home/client/src/components/ui/calendar.tsx",
+      "customer-home/client/src/components/ui/resizable.tsx",
+      "customer-home/client/src/components/ui/form.tsx"
+    ]
+  },
+  "M46": {
+    "files": [
+      "customer-home/server/portal.reissue.test.ts",
+      "customer-home/server/satisfaction.idempotent.test.ts",
+      "customer-home/client/src/lib/penaltyCalc.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/portal/PortalPenaltyCalculator.tsx",
+        "penaltyAt"
+      ],
+      [
+        "customer-home/server/db/satisfaction.ts",
+        "merge"
+      ],
+      [
+        "customer-home/server/routers/consultationPortal.ts",
+        "newPortalToken"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "portal.expired"
+      ],
+      [
+        "customer-home/server/routers/portalMessages.ts",
+        "portal_msg:\\$\\{"
+      ]
+    ],
+    "wired": [
+      "penaltyAt"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/portal/PortalPenaltyCalculator.tsx",
+        200
+      ]
+    ]
+  },
+  "M47": {
+    "files": [
+      "customer-home/shared/roles.ts",
+      "customer-home/shared/leadStage.ts",
+      "customer-home/scripts/migrate-user-roles.mjs",
+      "customer-home/client/src/hooks/useLeadInbox.ts",
+      "customer-home/client/src/components/home/ui/PrimaryCta.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "MFA_SETUP_REQUIRED"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "jti"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "revokePortalToken"
+      ],
+      [
+        "customer-home/scripts/harness/03-lifecycle-simulation.ts",
+        "runTransaction|acquireLock|consultationLocks\\.js"
+      ],
+      [
+        "customer-home/server/db/timeline.ts",
+        "assertTransition"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "roles"
+      ],
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "useLeadInbox"
+      ],
+      [
+        "customer-home/client/src/pages/AdminKanbanCRM.tsx",
+        "useLeadInbox"
+      ]
+    ],
+    "wired": [
+      "assertTransition",
+      "PrimaryCta"
+    ],
+    "absent": [
+      "customer-home/server/_core/stateMachine.ts"
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/leadStage.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/hooks/useLeadInbox.ts",
+        200
+      ]
+    ]
+  },
+  "M48": {
+    "files": [
+      "customer-home/scripts/harness/check-unbounded-queries.mjs",
+      "customer-home/scripts/harness/allowUnbounded.json"
+    ],
+    "grep": [
+      [
+        "customer-home/vercel.json",
+        "icn1"
+      ],
+      [
+        "customer-home/vercel.json",
+        "maxDuration"
+      ],
+      [
+        "customer-home/server/db/catalog.ts",
+        "invalidateCatalogCache|catalog:"
+      ],
+      [
+        "customer-home/server/db/catalogMutations.ts",
+        "invalidateCatalogCache"
+      ],
+      [
+        "customer-home/client/src/main.tsx",
+        "staleTime"
+      ],
+      [
+        "customer-home/server/_core/app.ts",
+        "s-maxage"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-unbounded-queries"
+      ],
+      [
+        "customer-home/vercel.json",
+        "aggregate-daily"
+      ]
+    ],
+    "wired": [
+      "invalidateCatalogCache"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/db/catalog.ts",
+        200
+      ]
+    ]
+  },
+  "M49": {
+    "files": [
+      ".github/workflows/security.yml",
+      ".github/dependabot.yml",
+      ".gitleaks.toml",
+      ".semgrep.yml",
+      ".husky/pre-commit"
+    ],
+    "grep": [
+      [
+        ".github/workflows/security.yml",
+        "gitleaks"
+      ],
+      [
+        ".github/workflows/security.yml",
+        "semgrep"
+      ],
+      [
+        ".github/workflows/security.yml",
+        "codeql"
+      ],
+      [
+        ".github/workflows/customer-home-ci.yml",
+        "npm run harness"
+      ],
+      [
+        ".github/workflows/partners-recruiting-ci.yml",
+        "gitleaks|semgrep"
+      ],
+      [
+        ".semgrep.yml",
+        "z\\.any"
+      ],
+      [
+        ".husky/pre-commit",
+        "gitleaks"
+      ],
+      [
+        "customer-home/package.json",
+        "lint-staged"
+      ]
+    ],
+    "wired": []
+  },
+  "M39b": {
+    "files": [
+      "customer-home/client/src/lib/snapResistance.ts",
+      "customer-home/client/src/lib/snapResistance.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/Home.tsx",
+        "SiteFooter"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HybridShowroom1An.css",
+        "scroll-snap-type"
+      ],
+      [
+        "customer-home/client/src/lib/snapResistance.ts",
+        "200"
+      ],
+      [
+        "customer-home/client/src/lib/cssClassGuard.test.ts",
+        "SiteFooter"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        "showroom-footer-handle"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "showroom.footerHandle"
+      ],
+      [
+        "customer-home/client/src/lib/snapResistance.ts",
+        "isFooterGestureZone"
+      ]
+    ],
+    "wired": [
+      "snapResistance|useSnapResistance|createOverscrollAccumulator"
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/lib/snapResistance.ts",
+        200
+      ]
+    ]
+  },
+  "M46b": {
+    "files": [
+      "customer-home/server/silentCatchGuard.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "partner_bank:"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "partner_doc:"
+      ],
+      [
+        "customer-home/client/src/lib/penaltyCalc.test.ts",
+        "null"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomHeader.tsx",
+        "showroom.footerHandle"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/portal/PortalPenaltyCalculator.tsx",
+        200
+      ]
+    ]
+  },
+  "M50": {
+    "files": [
+      "customer-home/shared/krHolidays.json",
+      "customer-home/shared/rentalQuote.promotions.test.ts",
+      "customer-home/server/db/hqSettlement.ts",
+      "customer-home/server/legalDocs.placeholder.test.ts",
+      "customer-home/server/hqSettlement.match.test.ts",
+      "customer-home/client/src/lib/hqIntakeCopy.ts",
+      "customer-home/client/src/lib/hqIntakeCopy.test.ts",
+      "customer-home/client/src/components/admin/HqSettlementUpload.tsx",
+      "customer-home/shared/brandAssets.json"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/pricing.ts",
+        "firstPurchaseDiscount"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "bundleDiscount"
+      ],
+      [
+        "customer-home/shared/pricing.ts",
+        "cardsVerifiedAt"
+      ],
+      [
+        "customer-home/server/db/legalDocs.ts",
+        "코웨이\\(주\\)"
+      ],
+      [
+        "customer-home/server/db/legalDocs.ts",
+        "PRIVACY_OFFICER_NAME"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "공식대리점"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "hqStatus\\.nextBusinessDay|hqStatus.*익영업일|hqStatus"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "hqIntakeCopy"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "cowaySellerCode"
+      ],
+      [
+        "customer-home/client/src/components/home/SiteFooter.tsx",
+        "brandAssets"
+      ],
+      [
+        ".gitignore",
+        "제품"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerSiteSettings.tsx",
+        "commission"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerSiteSettings.tsx",
+        "asOf"
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "evidenceNote"
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "selfRentalAllowed"
+      ]
+    ],
+    "wired": [
+      "buildHqIntakeCopy",
+      "matchHqSettlement"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/db/hqSettlement.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/HqSettlementUpload.tsx",
+        200
+      ]
+    ]
+  },
+  "HOTFIX-M47-MFA": {
+    "files": [
+      "customer-home/server/mfa.enforce.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "mfaSetupRequired"
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        "MFA_SETUP_GRACE_UNTIL"
+      ],
+      [
+        "customer-home/server/mfa.enforce.test.ts",
+        "mfaSetupRequired"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "VERCEL_PROJECT_PRODUCTION_URL"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        250
+      ]
+    ]
+  },
+  "HOTFIX2-VERCEL-CRON": {
+    "files": [
+      "customer-home/server/cronRoutes.test.ts",
+      ".github/workflows/cron.yml"
+    ],
+    "grep": [
+      [
+        ".github/workflows/cron.yml",
+        "api/cron/nightly"
+      ],
+      [
+        ".github/workflows/cron.yml",
+        "CRON_SECRET"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "/api/cron/nightly"
+      ],
+      [
+        "customer-home/server/cronRoutes.test.ts",
+        "crons"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        200
+      ]
+    ]
+  },
+  "PE2a": {
+    "files": [
+      "partners-recruiting/client/src/tokens.portrait.css",
+      "partners-recruiting/client/src/components/SiteHeader.tsx",
+      "partners-recruiting/client/src/components/ConsultBar.tsx",
+      "partners-recruiting/client/src/styles.portrait.test.ts",
+      "partners-recruiting/client/src/components/SiteHeader.test.tsx",
+      "partners-recruiting/client/public/fonts/PretendardVariable.woff2",
+      "partners-recruiting/scripts/copy-fonts.mjs"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/tokens.portrait.css",
+        "--gradient-rainbow-spectrum"
+      ],
+      [
+        "partners-recruiting/client/src/tokens.portrait.css",
+        "#08304c"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "tokens.portrait.css"
+      ],
+      [
+        "partners-recruiting/client/src/App.tsx",
+        "SiteHeader"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsultBar.tsx",
+        "IntersectionObserver"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*26a9e0)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*22a9df)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*ChosunGu)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*760px)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/index.html",
+        "^(?![\\s\\S]*fonts.googleapis)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "\"pretendard\""
+      ]
+    ],
+    "wired": [
+      "SiteHeader",
+      "ConsultBar"
+    ],
+    "absent": [
+      "partners-recruiting/client/public/fonts/ChosunGu/ChosunGu.ttf"
+    ],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsultBar.tsx",
+        120
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/PE2a",
+        1
+      ],
+      [
+        "partners-recruiting/client/public/fonts",
+        2
+      ]
+    ]
+  },
+  "PE2b": {
+    "files": [
+      "partners-recruiting/client/src/components/HeroCollage.tsx",
+      "partners-recruiting/client/src/components/RainbowWord.tsx",
+      "partners-recruiting/client/src/components/HeroCollage.test.tsx",
+      "partners-recruiting/client/src/pages/Home.test.tsx",
+      "partners-recruiting/client/src/components/WalletCard.tsx",
+      "partners-recruiting/client/src/components/WalletCard.test.tsx",
+      "partners-recruiting/shared/productImageManifest.json",
+      "partners-recruiting/shared/categoryLabels.ts",
+      "partners-recruiting/client/src/lib/randomProductImage.ts",
+      "partners-recruiting/client/src/lib/randomProductImage.test.ts",
+      "partners-recruiting/scripts/copy-shared.mjs",
+      "partners-recruiting/shared/commissionDefaults.ts"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "HeroCollage"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "heroSlides"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "useReducedMotion"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "e8f1ff"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*HomeHeroSwiper)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*consult-bar)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "^(?![\\s\\S]*e6f7fd)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.test.tsx",
+        "rainbow-word"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "WalletCard"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "computePayout"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "nowrap"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "e8893a"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "rotate"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "randomProductImage"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "coway-merit"
+      ],
+      [
+        "partners-recruiting/shared/productImageManifest.json",
+        "pub-fa95750d40da48a88dbc112bd28afeed"
+      ],
+      [
+        "partners-recruiting/client/src/lib/randomProductImage.ts",
+        "partners.heroLastCategories"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "useScroll|useTransform"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "useReducedMotion"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "selfRentalAllowed"
+      ],
+      [
+        "partners-recruiting/shared/commissionDefaults.ts",
+        "180000"
+      ],
+      [
+        "partners-recruiting/server/db/settingsConfig.ts",
+        "DEFAULT_COMMISSION"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![\\s\\S]*180000)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/lib/randomProductImage.ts",
+        "_bg"
+      ]
+    ],
+    "wired": [
+      "HeroCollage",
+      "RainbowWord",
+      "WalletCard"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        220
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        220
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/PE2b",
+        1
+      ]
+    ]
+  },
+  "PE2c": {
+    "files": [
+      "partners-recruiting/DESIGN.md",
+      "_prod_batches/PE2c/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/DESIGN.md",
+        "Pretendard"
+      ],
+      [
+        "partners-recruiting/DESIGN.md",
+        "Portrait"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "polaroid"
+      ],
+      [
+        "_prod_batches/PE2c/REPORT.md",
+        "375"
+      ],
+      [
+        "partners-recruiting/DESIGN.md",
+        "^(?![\\s\\S]*ChosunGu)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/DESIGN.md",
+        "^(?![\\s\\S]*26a9e0)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "^(?![\\s\\S]*consult-bar)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*coway-tabs)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*hero-swiper)[\\s\\S]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/index.css",
+        250
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/PE2c",
+        1
+      ]
+    ]
+  },
+  "M51": {
+    "files": [
+      "customer-home/shared/sceneSlots.ts",
+      "customer-home/shared/sceneSlots.test.ts",
+      "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+      "customer-home/client/src/components/home/1an/ScenePlacedProduct.test.tsx",
+      "customer-home/client/src/components/home/1an/ScenePlacedProduct.css",
+      "_prod_batches/M51/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/sceneSlots.ts",
+        "heightPct"
+      ],
+      [
+        "customer-home/shared/sceneSlots.ts",
+        "allow"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "useReducedMotion"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.css",
+        "skewY|skew\\("
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.css",
+        "sepia"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "ScenePlacedProduct"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "^(?![\\s\\S]*resolvePinCollisions\\(\\))[\\s\\S]*$"
+      ],
+      [
+        "_prod_batches/M51/REPORT.md",
+        "375"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "_empty"
+      ],
+      [
+        "_prod_batches/M51/REPORT.md",
+        "_empty"
+      ]
+    ],
+    "wired": [
+      "ScenePlacedProduct"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        220
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/M51",
+        4
+      ]
+    ]
+  },
+  "M47b": {
+    "files": [
+      "customer-home/server/routers/securityMfa.ts",
+      "customer-home/server/db/userMfa.ts",
+      "customer-home/server/mfa.router.test.ts",
+      "customer-home/client/src/components/admin/MfaChallenge.tsx",
+      "customer-home/client/src/components/admin/MfaSetup.test.tsx",
+      "_prod_batches/M47b/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "verifyTotpToken"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "verifyAndConsumeBackupCode"
+      ],
+      [
+        "customer-home/server/db/userMfa.ts",
+        "sensitiveEnvelope|sealSensitive|encrypt"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "MFA_SETUP_REQUIRED"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "securityMfa"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "^(?![\\s\\S]*JBSWY3DPEHPK3PXP)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "useMutation|trpc."
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuth.tsx",
+        "^(?![\\s\\S]*mfaSetupDone)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuth.tsx",
+        "MfaChallenge"
+      ],
+      [
+        "customer-home/firestore.rules",
+        "mfa"
+      ],
+      [
+        "customer-home/server/mfa.enforce.test.ts",
+        "enroll"
+      ]
+    ],
+    "wired": [
+      "MfaChallenge"
+    ],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        200
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        250
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/M47b",
+        1
+      ]
+    ]
+  }
+}

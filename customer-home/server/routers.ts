@@ -35,8 +35,10 @@ import { adminQuotesRouter } from "./routers/adminQuotes.js";
 import { portalMessagesRouter } from "./routers/portalMessages.js";
 import { intakeRouter } from "./routers/intake.js";
 import { legalRouter } from "./routers/legal.js";
+import { securityMfaRouter } from "./routers/securityMfa.js";
 
 export const appRouter = router({
+  securityMfa: securityMfaRouter,
   system: systemRouter,
   products: productsRouter,
   auth: authRouter,
