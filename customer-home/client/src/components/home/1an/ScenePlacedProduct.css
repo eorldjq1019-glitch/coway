@@ -1,0 +1,73 @@
+/* Scene Placed Product (M51) */
+
+.scene-placed-product-wrapper {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.scene-placed-product-img {
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  transform: skewY(var(--skew-deg, -6deg)) scaleX(0.94);
+  filter: sepia(0.08) brightness(0.96) saturate(1.05) drop-shadow(6px 4px 6px rgba(20, 15, 10, 0.22));
+  transition: transform 0.2s ease, filter 0.2s ease;
+  pointer-events: auto;
+}
+
+.scene-placed-product-wrapper:hover .scene-placed-product-img,
+.scene-placed-product-wrapper.is-highlighted .scene-placed-product-img {
+  filter: sepia(0.04) brightness(1.03) saturate(1.1) drop-shadow(8px 6px 12px rgba(20, 15, 10, 0.35));
+  transform: skewY(var(--skew-deg, -6deg)) scaleX(0.96) translateY(-2px);
+}
+
+.scene-product-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  width: 140%;
+  height: 28%;
+  background: radial-gradient(ellipse at center, rgba(8, 48, 76, 0.35) 0%, rgba(8, 48, 76, 0) 70%);
+  border-radius: 50%;
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scene-product-tooltip {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 48, 76, 0.92);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.scene-product-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 4px;
+  border-style: solid;
+  border-color: rgba(8, 48, 76, 0.92) transparent transparent transparent;
+}
