@@ -43,4 +43,29 @@ describe("partners-recruiting vercel.json configuration integrity", () => {
     expect(config.crons).toBeUndefined();
     expect(Object.prototype.hasOwnProperty.call(config, "crons")).toBe(false);
   });
+
+  it("Vercel npm 단일화: 폴더에 락파일이 정확히 1개(package-lock.json)여야 하며 pnpm-lock.yaml이 부재해야 한다", () => {
+    const lockCandidates = [
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "bun.lockb",
+      "bun.lock",
+    ];
+    const existingLockfiles = lockCandidates.filter((file) =>
+      fs.existsSync(path.join(partnersRoot, file)),
+    );
+
+    expect(existingLockfiles).toEqual(["package-lock.json"]);
+    expect(existingLockfiles.length).toBe(1);
+    expect(fs.existsSync(path.join(partnersRoot, "pnpm-lock.yaml"))).toBe(false);
+  });
+
+  it("Vercel npm 단일화: package.json에 packageManager 필드가 부재해야 한다", () => {
+    const pkgPath = path.join(partnersRoot, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+    expect(pkg.packageManager).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(pkg, "packageManager")).toBe(false);
+  });
 });
+
