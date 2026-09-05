@@ -29,24 +29,20 @@ export function setMemoryMfaRecord(openId: string, record: UserMfaRecord) {
 }
 
 export async function getUserMfa(openId: string): Promise<UserMfaRecord | null> {
-  if (isTest() || memoryMfaStore.has(openId)) {
+  if (isTest()) {
     return memoryMfaStore.get(openId) || null;
   }
-  try {
-    const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-    if (!snap.empty) {
-      const data = snap.docs[0]!.data();
-      if (data?.mfa) {
-        const mfa = data.mfa;
-        return {
-          ...mfa,
-          verifiedAt: mfa.verifiedAt?.toDate ? mfa.verifiedAt.toDate() : mfa.verifiedAt,
-          updatedAt: mfa.updatedAt?.toDate ? mfa.updatedAt.toDate() : (mfa.updatedAt || new Date()),
-        };
-      }
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (!snap.empty) {
+    const data = snap.docs[0]!.data();
+    if (data?.mfa) {
+      const mfa = data.mfa;
+      return {
+        ...mfa,
+        verifiedAt: mfa.verifiedAt?.toDate ? mfa.verifiedAt.toDate() : mfa.verifiedAt,
+        updatedAt: mfa.updatedAt?.toDate ? mfa.updatedAt.toDate() : (mfa.updatedAt || new Date()),
+      };
     }
-  } catch (err) {
-    console.warn("[userMfa] getUserMfa failed:", err);
   }
   return null;
 }
@@ -71,94 +67,113 @@ export async function saveUserMfaEnrollment(
     updatedAt: now,
   };
 
-  memoryMfaStore.set(openId, mfaRecord);
-  if (isTest()) return;
-
-  try {
-    const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-    if (!snap.empty) {
-      await snap.docs[0]!.ref.update({
-        mfa: {
-          ...mfaRecord,
-          updatedAt: Timestamp.fromDate(now),
-        },
-        mfaEnabled: false,
-      });
-    }
-  } catch (err) {
-    console.warn("[userMfa] saveUserMfaEnrollment failed:", err);
+  if (isTest()) {
+    memoryMfaStore.set(openId, mfaRecord);
+    return;
   }
+
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) {
+    throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  }
+  await snap.docs[0]!.ref.update({
+    mfa: {
+      ...mfaRecord,
+      updatedAt: Timestamp.fromDate(now),
+    },
+    mfaEnabled: false,
+  });
 }
 
 export async function confirmUserMfa(openId: string): Promise<void> {
-  const existing = await getUserMfa(openId);
   const now = new Date();
-  if (existing) {
-    existing.enabled = true;
-    existing.verifiedAt = now;
-    existing.updatedAt = now;
-    memoryMfaStore.set(openId, existing);
-  }
-
-  if (isTest()) return;
-
-  try {
-    const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-    if (!snap.empty) {
-      await snap.docs[0]!.ref.update({
-        "mfa.enabled": true,
-        "mfa.verifiedAt": Timestamp.fromDate(now),
-        "mfa.updatedAt": Timestamp.fromDate(now),
-        mfaEnabled: true,
-      });
+  if (isTest()) {
+    const existing = memoryMfaStore.get(openId);
+    if (existing) {
+      existing.enabled = true;
+      existing.verifiedAt = now;
+      existing.updatedAt = now;
+      memoryMfaStore.set(openId, existing);
     }
-  } catch (err) {
-    console.warn("[userMfa] confirmUserMfa failed:", err);
+    return;
   }
+
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) {
+    throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  }
+  await snap.docs[0]!.ref.update({
+    "mfa.enabled": true,
+    "mfa.verifiedAt": Timestamp.fromDate(now),
+    "mfa.updatedAt": Timestamp.fromDate(now),
+    mfaEnabled: true,
+  });
+}
+
+export async function updateUserMfaTotpCounter(
+  openId: string,
+  lastTotpCounter: number
+): Promise<void> {
+  const now = new Date();
+  if (isTest()) {
+    const existing = memoryMfaStore.get(openId);
+    if (existing) {
+      existing.lastTotpCounter = lastTotpCounter;
+      existing.updatedAt = now;
+      memoryMfaStore.set(openId, existing);
+    }
+    return;
+  }
+
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) {
+    throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  }
+  await snap.docs[0]!.ref.update({
+    "mfa.lastTotpCounter": lastTotpCounter,
+    "mfa.updatedAt": Timestamp.fromDate(now),
+  });
 }
 
 export async function consumeUserBackupCode(
   openId: string,
   remainingHashedCodes: string[]
 ): Promise<void> {
-  const existing = await getUserMfa(openId);
   const now = new Date();
-  if (existing) {
-    existing.backupCodeHashes = remainingHashedCodes;
-    existing.updatedAt = now;
-    memoryMfaStore.set(openId, existing);
-  }
-
-  if (isTest()) return;
-
-  try {
-    const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-    if (!snap.empty) {
-      await snap.docs[0]!.ref.update({
-        "mfa.backupCodeHashes": remainingHashedCodes,
-        "mfa.updatedAt": Timestamp.fromDate(now),
-      });
+  if (isTest()) {
+    const existing = memoryMfaStore.get(openId);
+    if (existing) {
+      existing.backupCodeHashes = remainingHashedCodes;
+      existing.updatedAt = now;
+      memoryMfaStore.set(openId, existing);
     }
-  } catch (err) {
-    console.warn("[userMfa] consumeUserBackupCode failed:", err);
+    return;
   }
+
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) {
+    throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  }
+  await snap.docs[0]!.ref.update({
+    "mfa.backupCodeHashes": remainingHashedCodes,
+    "mfa.updatedAt": Timestamp.fromDate(now),
+  });
 }
 
 export async function disableUserMfa(openId: string): Promise<void> {
-  memoryMfaStore.delete(openId);
-  if (isTest()) return;
-
-  try {
-    const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-    if (!snap.empty) {
-      await snap.docs[0]!.ref.update({
-        mfa: null,
-        mfaEnabled: false,
-      });
-    }
-  } catch (err) {
-    console.warn("[userMfa] disableUserMfa failed:", err);
+  if (isTest()) {
+    memoryMfaStore.delete(openId);
+    return;
   }
+
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) {
+    throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  }
+  await snap.docs[0]!.ref.update({
+    mfa: null,
+    mfaEnabled: false,
+  });
 }
 
 export function getDecryptedMfaSecret(mfa: UserMfaRecord): string {

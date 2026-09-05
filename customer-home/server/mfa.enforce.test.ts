@@ -3,6 +3,8 @@ import { router, firebaseAuthedProcedure } from "./_core/trpc.js";
 import { ENV } from "./_core/env.js";
 import { securityMfaRouter } from "./routers/securityMfa.js";
 import { clearMemoryMfaStore } from "./db/userMfa.js";
+import { sdk } from "./_core/sdk.js";
+import { COOKIE_NAME } from "../shared/const.js";
 
 const testRouter = router({
   statusCheck: firebaseAuthedProcedure.query(({ ctx }) => {
@@ -56,14 +58,46 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
     await expect(caller.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
   });
 
-  it("(4) manager 인증 세션(쿠키 또는 헤더) 통과 시 정상 호출된다", async () => {
+  it("(4-a) [깨뜨려 확인] x-test-mfa-verified 헤더 전달 시 더 이상 우회되지 않고 FORBIDDEN 차단된다", async () => {
     const caller = testRouter.createCaller({
-      user: { openId: "mgr-003", role: "manager", mfaEnabled: true, mfaVerified: true },
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true },
       req: { headers: { "x-test-enforce-mfa": "true", "x-test-mfa-verified": "true" } },
     } as any);
 
-    const res = await caller.statusCheck();
+    await expect(caller.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("(4-b) [깨뜨려 확인] 위조 mfa_verified=true 쿠키는 무시되고 FORBIDDEN 차단된다", async () => {
+    const caller = testRouter.createCaller({
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true },
+      req: {
+        headers: { "x-test-enforce-mfa": "true", cookie: "mfa_verified=true" },
+        cookies: { mfa_verified: "true" },
+      },
+    } as any);
+
+    await expect(caller.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("(4-c) 서명 세션에 mfaVerifiedAt 있으면 통과하고, 다른 openId의 세션이면 FORBIDDEN 거부된다", async () => {
+    // 1) 정상: 본인 openId의 서명 세션 + mfaVerifiedAt
+    const validToken = await sdk.createSessionToken("mgr-003", { mfaVerifiedAt: Date.now() });
+    const callerValid = testRouter.createCaller({
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true },
+      req: { headers: { "x-test-enforce-mfa": "true", cookie: `${COOKIE_NAME}=${validToken}` } },
+    } as any);
+
+    const res = await callerValid.statusCheck();
     expect(res.role).toBe("manager");
+
+    // 2) 비정상: 타인의 서명 세션
+    const otherToken = await sdk.createSessionToken("other-open-id", { mfaVerifiedAt: Date.now() });
+    const callerOther = testRouter.createCaller({
+      user: { openId: "mgr-003", role: "manager", mfaEnabled: true },
+      req: { headers: { "x-test-enforce-mfa": "true", cookie: `${COOKIE_NAME}=${otherToken}` } },
+    } as any);
+
+    await expect(callerOther.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
   });
 
   it("(5) agent 역할은 MFA 미등록이어도 일반 프로시저를 정상 호출할 수 있다", async () => {
@@ -87,5 +121,14 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
     const res = await caller.statusCheck();
     expect(res.role).toBe("manager");
     expect(res.mfaSetupRequired).toBe(true);
+  });
+
+  it("(7) [깨뜨려 확인] super_admin 미등록 시 예외 없이 FORBIDDEN MFA_SETUP_REQUIRED 차단된다", async () => {
+    const caller = testRouter.createCaller({
+      user: { openId: "super-001", role: "super_admin", mfaEnabled: false },
+      req: { headers: { "x-test-enforce-mfa": "true" } },
+    } as any);
+
+    await expect(caller.statusCheck()).rejects.toThrow(/MFA_SETUP_REQUIRED/);
   });
 });

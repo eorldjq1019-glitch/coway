@@ -1,6 +1,6 @@
 import { generateSecret, generateURI, verifySync } from "otplib";
 import crypto from "crypto";
-import { ENV, getProcessEnv } from "./env.js";
+import { ENV, getProcessEnv, isTest } from "./env.js";
 
 export interface MfaSetupData {
   secret: string;
@@ -18,8 +18,20 @@ export function generateTotpSecret(
   return { secret, otpauthUrl };
 }
 
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+function getBackupHmacKey(): Buffer {
+  const rawKey =
+    (isTest() ? getProcessEnv().SENSITIVE_ENVELOPE_KEY : undefined) ??
+    ENV.sensitiveEnvelopeKey ??
+    "default-sensitive-envelope-mfa-backup-key";
+  return crypto.createHmac("sha256", "mfa-backup-hmac-key").update(rawKey).digest();
+}
+
 export function hashBackupCode(code: string): string {
-  return crypto.createHash("sha256").update(code.trim().toUpperCase()).digest("hex");
+  const clean = code.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const key = getBackupHmacKey();
+  return crypto.createHmac("sha256", key).update(clean).digest("hex");
 }
 
 export function generateBackupCodes(count = 8): {
@@ -30,9 +42,10 @@ export function generateBackupCodes(count = 8): {
   const hashedBackupCodes: string[] = [];
 
   for (let i = 0; i < count; i++) {
-    // 8-character hex code, e.g. 4B2A-91C0
-    const raw = crypto.randomBytes(4).toString("hex").toUpperCase();
-    const formatted = `${raw.slice(0, 4)}-${raw.slice(4)}`;
+    // 10-character base32 code (50 bits), formatted as 5-5
+    const bytes = crypto.randomBytes(10);
+    const chars = Array.from(bytes).map((b) => BASE32_ALPHABET[b % 32]).join("");
+    const formatted = `${chars.slice(0, 5)}-${chars.slice(5)}`;
     backupCodes.push(formatted);
     hashedBackupCodes.push(hashBackupCode(formatted));
   }
@@ -42,7 +55,8 @@ export function generateBackupCodes(count = 8): {
 
 export function verifyTotpToken(token: string, secret: string): boolean {
   try {
-    const res = verifySync({ token: token.trim(), secret: secret.trim() });
+    // otplib v13: epochTolerance 30s corresponds to window: 1 (30s time step)
+    const res = verifySync({ token: token.trim(), secret: secret.trim(), epochTolerance: 30 });
     return res && typeof res === "object" ? res.valid : Boolean(res);
   } catch {
     return false;
@@ -54,14 +68,23 @@ export function verifyAndConsumeBackupCode(
   hashedCodes: string[]
 ): { valid: boolean; remainingHashedCodes: string[] } {
   const inputHash = hashBackupCode(inputCode);
-  const index = hashedCodes.indexOf(inputHash);
+  const inputBuf = Buffer.from(inputHash, "hex");
+  let foundIndex = -1;
 
-  if (index === -1) {
+  for (let i = 0; i < hashedCodes.length; i++) {
+    const codeBuf = Buffer.from(hashedCodes[i]!, "hex");
+    if (codeBuf.length === inputBuf.length && crypto.timingSafeEqual(codeBuf, inputBuf)) {
+      foundIndex = i;
+      break;
+    }
+  }
+
+  if (foundIndex === -1) {
     return { valid: false, remainingHashedCodes: hashedCodes };
   }
 
   const remaining = [...hashedCodes];
-  remaining.splice(index, 1);
+  remaining.splice(foundIndex, 1);
   return { valid: true, remainingHashedCodes: remaining };
 }
 

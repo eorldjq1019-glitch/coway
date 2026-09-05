@@ -8,6 +8,9 @@ import { ENV, isTest } from "./env.js";
 import { isOwnerClaims } from "./roles.js";
 import { ymdKst } from "../../shared/kst.js";
 import { captureServerError } from "./monitoring.js";
+import { COOKIE_NAME } from "../../shared/const.js";
+import { parse as parseCookieHeader } from "cookie";
+import { sdk } from "./sdk.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -16,19 +19,9 @@ const t = initTRPC.context<TrpcContext>().create({
 export const router = t.router;
 export const publicProcedure = t.procedure;
 
-const requireUser = t.middleware(async opts => {
-  const { ctx, next } = opts;
-
-  if (!ctx.user) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  }
-
-  return next({
-    ctx: {
-      ...ctx,
-      user: ctx.user,
-    },
-  });
+const requireUser = t.middleware(async ({ ctx, next }) => {
+  if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
 export const protectedProcedure = t.procedure.use(requireUser);
@@ -70,32 +63,36 @@ const requireFirebaseUser = t.middleware(async opts => {
     }
   }
 
-  if (!user) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  }
+  if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
 
   let mfaSetupRequired = false;
-  const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true";
+  const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
   if (mfaEnforced) {
     const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
     const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
-    const cookieVerified = (opts.ctx.req as any)?.cookies?.mfa_verified === "true";
-    const headerVerified = (opts.ctx.req as any)?.headers?.["x-test-mfa-verified"] === "true";
-    const mfaVerified = cookieVerified || headerVerified || (user as any)?.mfaVerified === true;
 
-    const path = opts.path || "";
-    const isMfaBypass = path.startsWith("securityMfa") || path === "auth.me" || path === "auth.logout" || path === "system.health";
-
-    if (isManagerPlus && !mfaEnabled) {
-      mfaSetupRequired = true;
+    let mfaVerified = false;
+    const cookieHeader = opts.ctx.req?.headers?.cookie;
+    let sessionToken: string | null = cookieHeader ? parseCookieHeader(cookieHeader)[COOKIE_NAME] || null : null;
+    if (!sessionToken && typeof opts.ctx.req?.headers?.authorization === "string" && opts.ctx.req.headers.authorization.startsWith("Bearer ")) {
+      sessionToken = opts.ctx.req.headers.authorization.slice(7).trim();
+    }
+    if (sessionToken) {
+      const session = await sdk.verifySession(sessionToken);
+      if (session && session.mfaVerifiedAt && session.sub === user.openId) mfaVerified = true;
+    } else if (isTest() && (opts.ctx.user as any)?.mfaVerified === true) {
+      const u = opts.ctx.user as any;
+      if (!u.sub || u.sub === user.openId) mfaVerified = true;
     }
 
+    const path = opts.path || "";
+    const isMfaBypass = path.startsWith("securityMfa") || path === "auth.me" || path === "admin.me" || path === "auth.logout" || path === "system.health";
+    if (isManagerPlus && !mfaEnabled) mfaSetupRequired = true;
+
     if (!isMfaBypass) {
-      // (a) mfaEnabled && !mfaVerified: 등록 후 세션 미인증 시 차단
       if (mfaEnabled && !mfaVerified) {
         throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
       }
-      // (b) isManagerPlus && !mfaEnabled: 미등록 시 강제 차단 (M47b 승격, 유예기간 유효 시에만 예외)
       if (isManagerPlus && !mfaEnabled) {
         const grace = ENV.mfaSetupGraceUntil;
         if (!grace || ymdKst() > grace) {
@@ -105,36 +102,26 @@ const requireFirebaseUser = t.middleware(async opts => {
     }
   }
 
-  return opts.next({
-    ctx: {
-      ...opts.ctx,
-      user,
-      mfaSetupRequired,
-    },
-  });
+  return opts.next({ ctx: { ...opts.ctx, user, mfaSetupRequired } });
 });
 
 export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
 
 export const agentProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const role = opts.ctx.user?.role;
-    const allowed = role === "agent" || role === "manager" || role === "president" || role === "developer" || role === "super_admin";
-    if (!allowed) {
+  t.middleware(async ({ ctx, next }) => {
+    if (!["agent", "manager", "president", "developer", "super_admin"].includes(ctx.user?.role ?? "")) {
       throw new TRPCError({ code: "FORBIDDEN", message: "승인 대기 중입니다." });
     }
-    return opts.next();
+    return next();
   }),
 );
 
 export const managerProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const role = opts.ctx.user?.role;
-    const allowed = role === "manager" || role === "president" || role === "developer" || role === "super_admin";
-    if (!allowed) {
+  t.middleware(async ({ ctx, next }) => {
+    if (!["manager", "president", "developer", "super_admin"].includes(ctx.user?.role ?? "")) {
       throw new TRPCError({ code: "FORBIDDEN", message: `지점장/팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
     }
-    return opts.next();
+    return next();
   }),
 );
 
@@ -142,52 +129,35 @@ export const firebaseAgentProcedure = agentProcedure;
 export const firebaseAdminProcedure = managerProcedure;
 
 export const presidentProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const role = opts.ctx.user?.role;
-    const allowed = role === "president" || role === "developer" || role === "super_admin";
-    if (!allowed) {
+  t.middleware(async ({ ctx, next }) => {
+    if (!["president", "developer", "super_admin"].includes(ctx.user?.role ?? "")) {
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
-    return opts.next();
+    return next();
   }),
 );
 
 export const developerProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const role = opts.ctx.user?.role;
-    const allowed = role === "developer" || role === "super_admin";
-    if (!allowed) {
+  t.middleware(async ({ ctx, next }) => {
+    if (!["developer", "super_admin"].includes(ctx.user?.role ?? "")) {
       throw new TRPCError({ code: "FORBIDDEN", message: "개발자(시스템 총괄) 권한이 필요합니다." });
     }
-    return opts.next();
+    return next();
   }),
 );
 
 export const superAdminProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const role = opts.ctx.user?.role;
-    if (role !== "super_admin") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자 권한이 필요합니다." });
-    }
-    return opts.next();
+  t.middleware(async ({ ctx, next }) => {
+    if (ctx.user?.role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자 권한이 필요합니다." });
+    return next();
   }),
 );
 
 export const branchScopedProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async opts => {
-    const { ctx, next } = opts;
+  t.middleware(async ({ ctx, next }) => {
     const role = ctx.user?.role;
     const isGlobalAdmin = role === "president" || role === "developer" || role === "super_admin";
-    const userBranch = ctx.user?.branchId || "gangnam";
-
-    return next({
-      ctx: {
-        ...ctx,
-        user: ctx.user,
-        isGlobalAdmin,
-        enforcedBranchId: isGlobalAdmin ? null : userBranch,
-      },
-    });
+    return next({ ctx: { ...ctx, user: ctx.user, isGlobalAdmin, enforcedBranchId: isGlobalAdmin ? null : (ctx.user?.branchId || "gangnam") } });
   }),
 );
 

@@ -9,6 +9,15 @@ export interface MfaSetupProps {
   onComplete?: () => void;
 }
 
+export function submitMfaVerification(
+  token: string,
+  mutate: (input: { token: string }) => void
+): boolean {
+  if (token.length !== 6) return false;
+  mutate({ token });
+  return true;
+}
+
 export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   const { t } = useI18n();
   const [step, setStep] = useState<"loading" | "setup" | "backup" | "done">("loading");
@@ -54,7 +63,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
       toast.error(t("mfa.invalidLength"));
       return;
     }
-    confirmMutation.mutate({ token: tokenInput });
+    submitMfaVerification(tokenInput, confirmMutation.mutate);
   };
 
   const copySecret = () => {
@@ -84,7 +93,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
       {step === "loading" && (
         <div className="py-8 text-center text-slate-400 space-y-2">
           <KeyRound className="h-6 w-6 animate-pulse mx-auto text-cyan-400" />
-          <p>MFA 보안 키를 생성하고 있습니다...</p>
+          <p>{t("mfa.generating")}</p>
         </div>
       )}
 
@@ -120,7 +129,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
               disabled={tokenInput.length !== 6 || confirmMutation.isPending}
               className="rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
             >
-              {confirmMutation.isPending ? "확인 중..." : t("mfa.verifyBtn")}
+              {confirmMutation.isPending ? t("mfa.verifying") : t("mfa.verifyBtn")}
             </Button>
           </form>
         </div>

@@ -65,7 +65,7 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
           disabled={verifyMutation.isPending || code.length < 6}
           className="w-full rounded-xl bg-cyan-600 py-2.5 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
         >
-          {verifyMutation.isPending ? "확인 중..." : t("mfa.verifyBtn")}
+          {verifyMutation.isPending ? t("mfa.verifying") : t("mfa.verifyBtn")}
           <ArrowRight className="ml-1.5 h-4 w-4" />
         </Button>
       </form>
@@ -89,7 +89,7 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
             onClick={onLogout}
             className="text-slate-400 hover:text-slate-200"
           >
-            로그아웃
+            {t("mfa.logout")}
           </button>
         )}
       </div>

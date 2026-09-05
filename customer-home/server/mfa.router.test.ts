@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { generateSecret, generateSync } from "otplib";
+import { generateSync } from "otplib";
 import { appRouter } from "./routers.js";
-import { clearMemoryMfaStore, getUserMfa } from "./db/userMfa.js";
-import { setMemoryLimit } from "./rateLimit.js";
+import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/userMfa.js";
+import { resetRateLimitForTests } from "./rateLimit.js";
 
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
     clearMemoryMfaStore();
+    resetRateLimitForTests();
   });
 
   function makeManager(suffix: string) {
@@ -22,30 +23,21 @@ describe("Security MFA Router (M47b)", () => {
   }
 
   const agentUser = {
-    id: "u_agt1",
-    openId: "agt-001",
-    email: "agent@coway.test",
-    role: "agent" as const,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    lastSignedIn: new Date(),
+    id: "u_agt1", openId: "agt-001", email: "agent@coway.test", role: "agent" as const,
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
 
   const superAdminUser = {
-    id: "u_super1",
-    openId: "super-001",
-    email: "super@coway.test",
-    role: "super_admin" as const,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    lastSignedIn: new Date(),
+    id: "u_super1", openId: "super-001", email: "super@coway.test", role: "super_admin" as const,
+    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
 
   function createCaller(user: any, headers: Record<string, string> = {}) {
+    const defaultIp = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
     return appRouter.createCaller({
       user,
       req: {
-        headers: { "x-test-enforce-mfa": "true", ...headers },
+        headers: { "x-test-enforce-mfa": "true", "x-forwarded-for": defaultIp, ...headers },
         cookies: {},
       },
       res: {
@@ -60,7 +52,7 @@ describe("Security MFA Router (M47b)", () => {
     await expect(caller.securityMfa.enroll.start()).rejects.toThrow(/관리자만 MFA를 등록할 수 있습니다/);
   });
 
-  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 backupCodes를 반환하며 DB에 평문 시크릿이 저장되지 않는다", async () => {
+  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 10자리 base32 backupCodes를 반환하며 secretEnc가 저장된다", async () => {
     const manager = makeManager("t2");
     const caller = createCaller(manager);
     const startRes = await caller.securityMfa.enroll.start();
@@ -68,8 +60,9 @@ describe("Security MFA Router (M47b)", () => {
     expect(startRes.secret).toBeDefined();
     expect(startRes.otpauthUrl).toContain("otpauth://totp");
     expect(startRes.backupCodes).toHaveLength(8);
+    // 10-char base32 formatted as 5-5
+    expect(startRes.backupCodes[0]).toMatch(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/);
 
-    // Verify DB record: secretEnc should exist, no plaintext secret field
     const dbRecord = await getUserMfa(manager.openId);
     expect(dbRecord).not.toBeNull();
     expect((dbRecord as any).secret).toBeUndefined();
@@ -78,7 +71,7 @@ describe("Security MFA Router (M47b)", () => {
     expect(dbRecord!.enabled).toBe(false);
   });
 
-  it("(3) enroll.confirm 시 잘못된 코드는 실패하고, 올바른 TOTP 토큰으로 활성화된다", async () => {
+  it("(3) enroll.confirm 시 잘못된 코드는 실패하고, 올바른 TOTP 토큰으로 활성화되며 세션 토큰이 발급된다", async () => {
     const manager = makeManager("t3");
     const caller = createCaller(manager);
     const startRes = await caller.securityMfa.enroll.start();
@@ -92,51 +85,88 @@ describe("Security MFA Router (M47b)", () => {
     const validToken = generateSync({ secret: startRes.secret });
     const confirmRes = await caller.securityMfa.enroll.confirm({ token: validToken });
     expect(confirmRes.success).toBe(true);
+    expect(confirmRes.sessionToken).toBeDefined();
 
     const dbRecord = await getUserMfa(manager.openId);
     expect(dbRecord!.enabled).toBe(true);
     expect(dbRecord!.verifiedAt).toBeDefined();
+    expect(dbRecord!.lastTotpCounter).toBeDefined();
   });
 
-  it("(4) challenge.verify: TOTP 및 백업코드로 검증 가능하며, 사용된 백업코드는 1회성으로 소진된다", async () => {
-    const manager = makeManager("t4");
+  it("(4) [깨뜨려 확인] enabled 계정의 enroll.start를 현재 코드 없이 호출 시 거부된다", async () => {
+    const manager = makeManager("t4_reenroll");
     const caller = createCaller(manager);
     const startRes = await caller.securityMfa.enroll.start();
     const validToken = generateSync({ secret: startRes.secret });
     await caller.securityMfa.enroll.confirm({ token: validToken });
 
-    // 1) TOTP 정상 통과
-    const challengeRes = await caller.securityMfa.challenge.verify({ token: validToken });
-    expect(challengeRes.success).toBe(true);
+    // 1) 활성화 상태에서 currentToken 없이 enroll.start 호출 -> 거부
+    await expect(caller.securityMfa.enroll.start()).rejects.toThrow(/이미 MFA가 활성화되어 있습니다/);
 
-    // 2) 백업코드 첫 1회 사용 성공
+    // 2) 잘못된 currentToken -> 거부
+    await expect(
+      caller.securityMfa.enroll.start({ currentToken: "999999" })
+    ).rejects.toThrow(/현재 인증번호 또는 백업 코드가 일치하지 않습니다/);
+
+    // 3) 올바른 currentToken -> 재등록 허용
+    const reenrollToken = generateSync({ secret: startRes.secret });
+    const reenrollRes = await caller.securityMfa.enroll.start({ currentToken: reenrollToken });
+    expect(reenrollRes.secret).toBeDefined();
+  });
+
+  it("(5) [깨뜨려 확인] 같은 TOTP 2회 제출 시 2회째는 lastTotpCounter에 의해 replay로 거부된다", async () => {
+    const manager = makeManager("t5_replay");
+    const caller = createCaller(manager);
+    const startRes = await caller.securityMfa.enroll.start();
+    const token = generateSync({ secret: startRes.secret });
+    await caller.securityMfa.enroll.confirm({ token });
+
+    // 1회째 verify를 위해 lastTotpCounter를 0으로 초기화
+    await updateUserMfaTotpCounter(manager.openId, 0);
+    const validToken = generateSync({ secret: startRes.secret });
+    const firstRes = await caller.securityMfa.challenge.verify({ token: validToken });
+    expect(firstRes.success).toBe(true);
+
+    // 2nd verify with exact same token -> replay rejected
+    await expect(
+      caller.securityMfa.challenge.verify({ token: validToken })
+    ).rejects.toThrow(/이미 사용된 인증번호입니다/);
+  });
+
+  it("(6) challenge.verify: 백업코드로 검증 가능하며 1회성 소진 및 잔여 개수를 반환한다", async () => {
+    const manager = makeManager("t6_backup");
+    const caller = createCaller(manager);
+    const startRes = await caller.securityMfa.enroll.start();
+    const validToken = generateSync({ secret: startRes.secret });
+    await caller.securityMfa.enroll.confirm({ token: validToken });
+
     const backupCode = startRes.backupCodes[0]!;
     const backupRes = await caller.securityMfa.challenge.verify({ token: backupCode });
     expect(backupRes.success).toBe(true);
+    expect(backupRes.backupCodeUsed).toBe(true);
+    expect(backupRes.remainingBackupCodes).toBe(7);
 
-    // 3) 동일 백업코드 2회째 재사용 시 실패 (1회성 소진)
+    // 재사용 시 실패
     await expect(
       caller.securityMfa.challenge.verify({ token: backupCode })
     ).rejects.toThrow(/인증번호 또는 백업 코드가 일치하지 않습니다/);
   });
 
-  it("(5) 레이트리밋: 5회 초과 시도 시 차단된다", async () => {
-    const manager = makeManager("t5");
+  it("(7) 레이트리밋: enroll 5회 초과 시도 시 차단된다", async () => {
+    const manager = makeManager("t7_rate");
     const caller = createCaller(manager);
     await caller.securityMfa.enroll.start();
 
-    // Consume remaining 4 calls
     for (let i = 0; i < 4; i++) {
       await expect(caller.securityMfa.enroll.confirm({ token: "999999" })).rejects.toThrow();
     }
-    // 6th call rate limited
     await expect(
       caller.securityMfa.enroll.confirm({ token: "999999" })
     ).rejects.toThrow(/요청이 너무 많습니다|요청 한도|Too many requests|과도한/i);
   });
 
-  it("(6) disable: super_admin은 다른 관리자의 MFA를 리셋할 수 있으나 본인 리셋은 거부된다", async () => {
-    const manager = makeManager("t6");
+  it("(8) disable: super_admin은 다른 관리자의 MFA를 리셋할 수 있으나 본인 리셋은 거부된다", async () => {
+    const manager = makeManager("t8_disable");
     const mgrCaller = createCaller(manager);
     const startRes = await mgrCaller.securityMfa.enroll.start();
     await mgrCaller.securityMfa.enroll.confirm({
@@ -145,12 +175,10 @@ describe("Security MFA Router (M47b)", () => {
 
     const superCaller = createCaller(superAdminUser);
 
-    // 본인 리셋 불가
     await expect(
       superCaller.securityMfa.disable({ targetOpenId: "super-001", reason: "자가 리셋 시도" })
     ).rejects.toThrow(/본인의 MFA는 직접 비활성화할 수 없습니다/);
 
-    // 다른 관리자 리셋 성공
     const disableRes = await superCaller.securityMfa.disable({
       targetOpenId: manager.openId,
       reason: "단말기 분실로 인한 리셋",

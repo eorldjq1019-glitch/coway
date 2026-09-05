@@ -3739,5 +3739,297 @@
         1
       ]
     ]
+  },
+  "FIX-A": {
+    "files": [
+      "customer-home/server/mfa.router.test.ts",
+      "customer-home/server/mfa.enforce.test.ts",
+      "_prod_batches/FIX-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "^(?![\\s\\S]*x-test-mfa-verified)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/routers/misc.ts",
+        "^(?![\\s\\S]*x-test-mfa-verified)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "^(?![\\s\\S]*mfa_verified)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/_core/sdk.ts",
+        "mfaVerifiedAt"
+      ],
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        "lastTotpCounter"
+      ],
+      [
+        "customer-home/server/_core/mfa.ts",
+        "timingSafeEqual"
+      ],
+      [
+        "customer-home/server/mfa.enforce.test.ts",
+        "x-test-mfa-verified"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuth.tsx",
+        "^(?![\\s\\S]*role !== \"developer\")[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuth.tsx",
+        "MFA_SETUP_REQUIRED"
+      ],
+      [
+        "customer-home/client/src/components/admin/MfaSetup.test.tsx",
+        "toHaveBeenCalled"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/securityMfa.ts",
+        260
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        250
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/FIX-A",
+        1
+      ]
+    ]
+  },
+  "FIX-B": {
+    "files": [
+      "customer-home/server/hqStatus.test.ts",
+      "_prod_batches/FIX-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/rentalQuote.promotions.test.ts",
+        "installWaived"
+      ],
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "cowaySellerCode"
+      ],
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "^(?![\\s\\S]*sellerCode: u.referralCode)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/LegalPage.tsx",
+        "hasLegalDocPlaceholders"
+      ],
+      [
+        "customer-home/client/src/pages/AdminLegalDocs.tsx",
+        "hasLegalDocPlaceholders"
+      ],
+      [
+        "customer-home/client/src/components/portal/PortalHqStatus.tsx",
+        "nextBusinessDay"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "evidenceNote"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "예시"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![\\s\\S]*벌기)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CardCompareWidget.tsx",
+        "cardsVerifiedAt"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerSiteSettings.tsx",
+        "selfRentalAllowed"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerSiteSettings.tsx",
+        "byCategory"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX-B",
+        1
+      ]
+    ]
+  },
+  "FIX-C": {
+    "files": [
+      "_prod_batches/FIX-C/hero_375.png",
+      "_prod_batches/FIX-C/hero_1200.png",
+      "_prod_batches/FIX-C/wallet_375.png",
+      "_prod_batches/FIX-C/REPORT.md",
+      "partners-recruiting/client/src/pages/Home.test.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "^(?![\\s\\S]*-z-10)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "useTransform"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "AnimatedNumber"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "sequenceDone|onSequenceDone"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteFooter.tsx",
+        "TextSizeControl"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "share"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*fee500)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*760px)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "^(?![\\s\\S]*f8f9fa)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.test.tsx",
+        "reduced|prefers-reduced-motion"
+      ],
+      [
+        "partners-recruiting/client/src/styles.portrait.test.ts",
+        "tsx"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "copy-shared"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "^(?![\\s\\S]*vite-plugin-manus-runtime)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/CampaignLanding.tsx",
+        "HeroCollage"
+      ],
+      [
+        "partners-recruiting/client/src/pages/LeadSurvey.tsx",
+        "08304c|rainbow-outline"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        320
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        260
+      ]
+    ],
+    "minCount": [
+      [
+        "_prod_batches/FIX-C",
+        4
+      ]
+    ]
+  },
+  "FIX-D": {
+    "files": [
+      "customer-home/scripts/build-scene-assets.mjs",
+      "customer-home/shared/sceneAssets.generated.json",
+      "customer-home/client/src/components/home/1an/ShowroomFloorplanView.test.tsx",
+      "_prod_batches/FIX-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "^(?![\\s\\S]*allow[0])[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "^(?![\\s\\S]*import.meta.glob)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "sceneAssets"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HousingSelectionScreen.tsx",
+        "sceneAssets"
+      ],
+      [
+        ".github/workflows/partners-recruiting-ci.yml",
+        "gitleaks"
+      ],
+      [
+        ".github/workflows/partners-recruiting-ci.yml",
+        "^(?![\\s\\S]*echo \"Security audits)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/package.json",
+        "\"prepare\""
+      ],
+      [
+        ".gitleaks.toml",
+        "^(?![\\s\\S]*.md$)[\\s\\S]*$"
+      ],
+      [
+        ".github/dependabot.yml",
+        "production|security"
+      ],
+      [
+        ".github/workflows/security.yml",
+        "audit-level=critical"
+      ],
+      [
+        "customer-home/server/db/cspReports.ts",
+        "^(?![\\s\\S]*isTestEnv)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/db/rateGuard.ts",
+        "^(?![\\s\\S]*isTestEnv)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "^(?![\\s\\S]*isTestEnv)[\\s\\S]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/FIX-D",
+        1
+      ]
+    ]
   }
 }

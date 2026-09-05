@@ -78,7 +78,7 @@ function RoleGate({
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
-  const meQuery = trpc.admin.me.useQuery(undefined, {
+  const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: 1,
     refetchOnWindowFocus: true,
   });
@@ -88,6 +88,15 @@ function RoleGate({
   }
 
   if (meQuery.isError) {
+    if (meQuery.error.message?.includes("MFA_SETUP_REQUIRED")) {
+      return (
+        <main className="admin-auth-page">
+          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
+            <MfaSetup onComplete={() => meQuery.refetch()} />
+          </div>
+        </main>
+      );
+    }
     return (
       <main className="admin-auth-page">
         <section className="admin-auth-card">
@@ -119,7 +128,7 @@ function RoleGate({
   const mfaEnabled = Boolean((meQuery.data as any)?.mfaEnabled);
   const mfaVerified = Boolean((meQuery.data as any)?.mfaVerified);
 
-  if (userRank >= 2 && role !== "developer" && role !== "super_admin") {
+  if (userRank >= 2) {
     if (!mfaEnabled || mfaSetupRequired) {
       return (
         <main className="admin-auth-page">

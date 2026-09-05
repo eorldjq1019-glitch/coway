@@ -1,86 +1,86 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, firebaseAuthedProcedure } from "../_core/trpc.js";
-import {
-  generateTotpSecret,
-  generateBackupCodes,
-  verifyTotpToken,
-  verifyAndConsumeBackupCode,
-} from "../_core/mfa.js";
-import {
-  getUserMfa,
-  saveUserMfaEnrollment,
-  confirmUserMfa,
-  consumeUserBackupCode,
-  disableUserMfa,
-  getDecryptedMfaSecret,
-} from "../db/userMfa.js";
+import { generateTotpSecret, generateBackupCodes, verifyTotpToken, verifyAndConsumeBackupCode } from "../_core/mfa.js";
+import { getUserMfa, saveUserMfaEnrollment, confirmUserMfa, consumeUserBackupCode, disableUserMfa, getDecryptedMfaSecret, updateUserMfaTotpCounter } from "../db/userMfa.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { createAuditLog } from "../db.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
 import { isTest } from "../_core/env.js";
+import { sdk } from "../_core/sdk.js";
+import { COOKIE_NAME } from "../../shared/const.js";
 
 const ADMIN_ROLES = ["manager", "president", "developer", "super_admin"];
 
+function getClientIp(req: any): string {
+  const fwd = req?.headers?.["x-forwarded-for"];
+  if (typeof fwd === "string") return fwd.split(",")[0]?.trim() || "127.0.0.1";
+  return req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
+}
+
 export const securityMfaRouter = router({
   enroll: router({
-    start: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
-      const role = ctx.user?.role;
-      if (!role || !ADMIN_ROLES.includes(role)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "관리자만 MFA를 등록할 수 있습니다." });
-      }
-      await assertRateLimit(`mfa:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+    start: firebaseAuthedProcedure
+      .input(z.object({ currentToken: z.string().optional() }).optional())
+      .mutation(async ({ ctx, input }) => {
+        const role = ctx.user?.role;
+        if (!role || !ADMIN_ROLES.includes(role)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "관리자만 MFA를 등록할 수 있습니다." });
+        }
+        const ip = getClientIp(ctx.req);
+        await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+        await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
-      const { secret, otpauthUrl } = generateTotpSecret(
-        ctx.user.email || ctx.user.openId,
-        "Coway Platform"
-      );
-      const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
+        const existingMfa = await getUserMfa(ctx.user.openId);
+        if (existingMfa?.enabled) {
+          if (!input?.currentToken) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화되어 있습니다. 재등록을 위해 현재 인증번호 또는 백업 코드를 입력하세요." });
+          }
+          const cleanToken = input.currentToken.trim();
+          const secret = getDecryptedMfaSecret(existingMfa);
+          let ok = false;
+          if (/^\d{6}$/.test(cleanToken)) ok = verifyTotpToken(cleanToken, secret);
+          if (!ok) {
+            const { valid } = verifyAndConsumeBackupCode(cleanToken, existingMfa.backupCodeHashes);
+            ok = valid;
+          }
+          if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다." });
+          if (!isTest()) {
+            await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId }).catch((e) => console.warn(e));
+          }
+        }
 
-      await saveUserMfaEnrollment(ctx.user.openId, secret, hashedBackupCodes);
-
-      return {
-        secret,
-        otpauthUrl,
-        backupCodes,
-      };
-    }),
+        const { secret, otpauthUrl } = generateTotpSecret(ctx.user.email || ctx.user.openId, "Coway Platform");
+        const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
+        await saveUserMfaEnrollment(ctx.user.openId, secret, hashedBackupCodes);
+        return { secret, otpauthUrl, backupCodes };
+      }),
 
     confirm: firebaseAuthedProcedure
       .input(z.object({ token: z.string().length(6) }))
       .mutation(async ({ ctx, input }) => {
-        await assertRateLimit(`mfa:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+        const ip = getClientIp(ctx.req);
+        await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+        await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
         const mfa = await getUserMfa(ctx.user.openId);
-        if (!mfa) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "MFA 등록 정보를 찾을 수 없습니다." });
-        }
+        if (!mfa) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA 등록 정보를 찾을 수 없습니다." });
 
         const secret = getDecryptedMfaSecret(mfa);
-        const valid = verifyTotpToken(input.token, secret);
-        if (!valid) {
+        if (!verifyTotpToken(input.token, secret)) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호가 일치하지 않습니다." });
         }
 
+        const counter = Math.floor(Date.now() / 30000);
         await confirmUserMfa(ctx.user.openId);
+        await updateUserMfaTotpCounter(ctx.user.openId, counter);
 
-        if (ctx.res?.cookie) {
-          ctx.res.cookie("mfa_verified", "true", getSessionCookieOptions(ctx.req));
-        }
-
+        const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
+        if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         if (!isTest()) {
-          await createAuditLog({
-            actorId: ctx.user.openId,
-            actorEmail: ctx.user.email ?? null,
-            action: "mfa_enrolled",
-            entityType: "user",
-            entityId: ctx.user.openId,
-          }).catch((err) => {
-            console.warn("[securityMfa] audit log failed:", err);
-          });
+          await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enrolled", entityType: "user", entityId: ctx.user.openId }).catch((e) => console.warn(e));
         }
-
-        return { success: true };
+        return { success: true, sessionToken };
       }),
   }),
 
@@ -88,7 +88,9 @@ export const securityMfaRouter = router({
     verify: firebaseAuthedProcedure
       .input(z.object({ token: z.string().min(6) }))
       .mutation(async ({ ctx, input }) => {
-        await assertRateLimit(`mfa:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+        const ip = getClientIp(ctx.req);
+        await assertRateLimit(`mfa:challenge:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+        await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
         const mfa = await getUserMfa(ctx.user.openId);
         if (!mfa || !mfa.enabled) {
@@ -96,48 +98,46 @@ export const securityMfaRouter = router({
         }
 
         const secret = getDecryptedMfaSecret(mfa);
-        let ok = false;
-
+        let ok = false, usedBackup = false, remainingCodesCount = mfa.backupCodeHashes.length;
         const cleanToken = input.token.trim();
-        if (/^\d{6}$/.test(cleanToken)) {
-          ok = verifyTotpToken(cleanToken, secret);
-        }
 
-        if (!ok) {
-          const { valid, remainingHashedCodes } = verifyAndConsumeBackupCode(
-            cleanToken,
-            mfa.backupCodeHashes
-          );
-          if (valid) {
+        if (/^\d{6}$/.test(cleanToken)) {
+          const counter = Math.floor(Date.now() / 30000);
+          if (mfa.lastTotpCounter !== undefined && counter <= mfa.lastTotpCounter) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
+          }
+          if (verifyTotpToken(cleanToken, secret)) {
             ok = true;
-            await consumeUserBackupCode(ctx.user.openId, remainingHashedCodes);
+            await updateUserMfaTotpCounter(ctx.user.openId, counter);
           }
         }
 
         if (!ok) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "인증번호 또는 백업 코드가 일치하지 않습니다.",
-          });
+          const { valid, remainingHashedCodes } = verifyAndConsumeBackupCode(cleanToken, mfa.backupCodeHashes);
+          if (valid) {
+            ok = true;
+            usedBackup = true;
+            remainingCodesCount = remainingHashedCodes.length;
+            await consumeUserBackupCode(ctx.user.openId, remainingHashedCodes);
+            if (!isTest()) {
+              await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_used", entityType: "user", entityId: ctx.user.openId, afterJson: { remainingCount: remainingCodesCount } }).catch((e) => console.warn(e));
+            }
+          }
         }
 
-        if (ctx.res?.cookie) {
-          ctx.res.cookie("mfa_verified", "true", getSessionCookieOptions(ctx.req));
-        }
+        if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호 또는 백업 코드가 일치하지 않습니다." });
 
+        const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
+        if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         if (!isTest()) {
-          await createAuditLog({
-            actorId: ctx.user.openId,
-            actorEmail: ctx.user.email ?? null,
-            action: "mfa_verified",
-            entityType: "user",
-            entityId: ctx.user.openId,
-          }).catch((err) => {
-            console.warn("[securityMfa] audit log failed:", err);
-          });
+          await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId }).catch((e) => console.warn(e));
         }
 
-        return { success: true };
+        return {
+          success: true,
+          sessionToken,
+          ...(usedBackup ? { backupCodeUsed: true, remainingBackupCodes: remainingCodesCount } : {}),
+        };
       }),
   }),
 
@@ -145,31 +145,16 @@ export const securityMfaRouter = router({
     .input(z.object({ targetOpenId: z.string(), reason: z.string().min(5) }))
     .mutation(async ({ ctx, input }) => {
       if (ctx.user.role !== "super_admin") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "최고관리자만 다른 관리자의 MFA를 재설정할 수 있습니다.",
-        });
+        throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자만 다른 관리자의 MFA를 재설정할 수 있습니다." });
       }
       if (ctx.user.openId === input.targetOpenId) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "본인의 MFA는 직접 비활성화할 수 없습니다.",
-        });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "본인의 MFA는 직접 비활성화할 수 없습니다." });
       }
 
       await disableUserMfa(input.targetOpenId);
 
       if (!isTest()) {
-        await createAuditLog({
-          actorId: ctx.user.openId,
-          actorEmail: ctx.user.email ?? null,
-          action: "mfa_reset",
-          entityType: "user",
-          entityId: input.targetOpenId,
-          beforeJson: { reason: input.reason },
-        }).catch((err) => {
-          console.warn("[securityMfa] audit log failed:", err);
-        });
+        await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reset", entityType: "user", entityId: input.targetOpenId, beforeJson: { reason: input.reason } }).catch((e) => console.warn(e));
       }
 
       return { success: true };

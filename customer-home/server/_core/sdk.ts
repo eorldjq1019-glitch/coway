@@ -7,7 +7,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../db.js";
 import * as db from "../db.js";
 import { createSessionDoc, isSessionValid, touchSessionDoc } from "../db/sessions.js";
-import { ENV } from "./env.js";
+import { ENV, isTest } from "./env.js";
 import { captureServerError } from "./monitoring.js";
 import type {
   ExchangeTokenRequest, ExchangeTokenResponse, GetUserInfoResponse,
@@ -15,7 +15,7 @@ import type {
 } from "./types/manusTypes.js";
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string; mfa?: boolean };
+export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string; mfa?: boolean; mfaVerifiedAt?: number; sub?: string };
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
@@ -47,8 +47,7 @@ class SDKServer {
       REGISTERED_PLATFORM_AZURE: "microsoft", REGISTERED_PLATFORM_GITHUB: "github",
     };
     for (const p of platforms) { if (typeof p === "string" && map[p]) return map[p]; }
-    const first = platforms[0];
-    return typeof first === "string" ? first.toLowerCase() : null;
+    return typeof platforms[0] === "string" ? platforms[0].toLowerCase() : null;
   }
 
   private parseCookies(cookieHeader: string | undefined) {
@@ -63,48 +62,40 @@ class SDKServer {
 
   async createSessionToken(
     openId: string,
-    options: { expiresInMs?: number; name?: string; sessionVersion?: number; sv?: number; sid?: string; ua?: string; ip?: string } = {}
+    options: { expiresInMs?: number; name?: string; sessionVersion?: number; sv?: number; sid?: string; ua?: string; ip?: string; mfaVerifiedAt?: number } = {}
   ): Promise<string> {
     let sv = options.sessionVersion ?? options.sv;
     if (sv === undefined) {
-      const user = await db.getUserByOpenId(openId);
-      sv = user?.sessionVersion ?? 1;
+      sv = isTest() ? 1 : ((await db.getUserByOpenId(openId))?.sessionVersion ?? 1);
     }
     const sid = options.sid || crypto.randomUUID();
-    await createSessionDoc(openId, sid, options.ua, options.ip).catch((e) => {
-      captureServerError(e, { stage: "sdk.createSessionDoc" });
-    });
-    return this.signSession({ openId, appId: ENV.appId, name: options.name || "", sv, sid }, options);
+    if (!isTest()) {
+      await createSessionDoc(openId, sid, options.ua, options.ip).catch((e) => { captureServerError(e, { stage: "sdk.createSessionDoc" }); });
+    }
+    return this.signSession({ openId, appId: ENV.appId, name: options.name || "", sv, sid, mfaVerifiedAt: options.mfaVerifiedAt }, options);
   }
 
   async signSession(payload: SessionPayload, options: { expiresInMs?: number } = {}): Promise<string> {
-    const issuedAt = Date.now();
-    const expiresInMs = options.expiresInMs ?? THIRTY_DAYS_MS;
-    const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
-    const secretKey = this.getSessionSecret();
-    const appId = payload.appId || ENV.appId || "coway";
-    const name = payload.name || "User";
-    const jwtPayload: Record<string, unknown> = { openId: payload.openId, appId, name };
-    if (payload.sv !== undefined) jwtPayload.sv = payload.sv;
-    if (payload.sid !== undefined) jwtPayload.sid = payload.sid;
-    return new SignJWT(jwtPayload)
-      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-      .setExpirationTime(expirationSeconds)
-      .sign(secretKey);
+    const expirationSeconds = Math.floor((Date.now() + (options.expiresInMs ?? THIRTY_DAYS_MS)) / 1000);
+    const jwtPayload: Record<string, unknown> = {
+      openId: payload.openId, sub: payload.sub || payload.openId, appId: payload.appId || ENV.appId || "coway", name: payload.name || "User",
+      ...(payload.sv !== undefined ? { sv: payload.sv } : {}),
+      ...(payload.sid !== undefined ? { sid: payload.sid } : {}),
+      ...(payload.mfaVerifiedAt !== undefined ? { mfaVerifiedAt: payload.mfaVerifiedAt } : {}),
+    };
+    return new SignJWT(jwtPayload).setProtectedHeader({ alg: "HS256", typ: "JWT" }).setExpirationTime(expirationSeconds).sign(this.getSessionSecret());
   }
 
   async verifySession(cookieValue: string | undefined | null): Promise<SessionPayload | null> {
     if (!cookieValue) return null;
     try {
       const { payload } = await jwtVerify(cookieValue, this.getSessionSecret(), { algorithms: ["HS256"] });
-      const { openId, appId, name, sv, sid } = payload as Record<string, unknown>;
-      if (!isNonEmptyString(openId)) return null;
+      const { openId, appId, name, sv, sid, mfaVerifiedAt, sub } = payload as Record<string, unknown>;
+      if (!isNonEmptyString(openId) || (typeof sub === "string" && sub !== openId)) return null;
       return {
-        openId,
-        appId: typeof appId === "string" ? appId : "coway",
-        name: typeof name === "string" ? name : "",
-        sv: typeof sv === "number" ? sv : undefined,
-        sid: typeof sid === "string" ? sid : undefined,
+        openId, sub: typeof sub === "string" ? sub : openId, appId: typeof appId === "string" ? appId : "coway",
+        name: typeof name === "string" ? name : "", sv: typeof sv === "number" ? sv : undefined,
+        sid: typeof sid === "string" ? sid : undefined, mfaVerifiedAt: typeof mfaVerifiedAt === "number" ? mfaVerifiedAt : undefined,
       };
     } catch {
       return null;
@@ -179,12 +170,17 @@ class SDKServer {
     }
 
     await db.upsertUser({ openId: user.openId, lastSignedIn: signedInAt });
-    return user;
+    const authenticatedUser: AuthenticatedUser = {
+      ...user,
+      mfaVerifiedAt: session.mfaVerifiedAt ?? null,
+      mfaVerified: Boolean(session.mfaVerifiedAt && (!session.sub || session.sub === user.openId)),
+    };
+    return authenticatedUser;
   }
 }
 
 const CRON_OPEN_ID_PREFIX = "cron_";
-export type AuthenticatedUser = User & { taskUid?: string; isCron?: boolean };
+export type AuthenticatedUser = User & { taskUid?: string; isCron?: boolean; mfaVerifiedAt?: number | null; mfaVerified?: boolean };
 
 function buildCronUser(userInfo: GetUserInfoWithJwtResponse): AuthenticatedUser {
   const now = new Date();

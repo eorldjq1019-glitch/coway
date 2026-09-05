@@ -8,9 +8,7 @@ import { assertRateLimit } from "../rateLimit.js";
 export const authRouter = router({
   me: publicProcedure.query((opts) => {
     if (!opts.ctx.user) return null;
-    const cookieVerified = (opts.ctx.req as any)?.cookies?.mfa_verified === "true";
-    const headerVerified = (opts.ctx.req as any)?.headers?.["x-test-mfa-verified"] === "true";
-    const mfaVerified = cookieVerified || headerVerified || (opts.ctx.user as any)?.mfaVerified === true;
+    const mfaVerified = Boolean((opts.ctx.user as any)?.mfaVerified);
     const mfaEnabled = Boolean((opts.ctx.user as any)?.mfa?.enabled ?? (opts.ctx.user as any)?.mfaEnabled);
     return {
       ...opts.ctx.user,
@@ -22,9 +20,6 @@ export const authRouter = router({
   logout: publicProcedure.mutation(({ ctx }) => {
     const cookieOptions = getSessionCookieOptions(ctx.req);
     ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-    if ((ctx.req as any)?.cookies?.mfa_verified) {
-      ctx.res.clearCookie("mfa_verified", { ...cookieOptions, maxAge: -1 });
-    }
     return { success: true } as const;
   }),
 });
