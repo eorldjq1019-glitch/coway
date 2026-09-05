@@ -50,21 +50,24 @@ export async function checkStaticShellGate(baseDir = rootDir) {
       errors.push(`${lang}: application/ld+json 스크립트가 최소 2개 이상이어야 함 (발견: ${jsonLdScripts.length}개)`);
     }
 
-    // 3. Organization 스키마 존재
-    if (!html.includes("Organization")) {
-      errors.push(`${lang}: JSON-LD 내 Organization 스키마 누락`);
-    }
-
-    // 4. JSON 파싱 가능 여부 검증
+    // 3. Organization 스키마 존재 및 JSON 파싱 검증
+    let hasOrg = false;
     for (const scriptTag of jsonLdScripts) {
       const match = scriptTag.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
       if (match && match[1]) {
         try {
-          JSON.parse(match[1].trim());
+          const parsed = JSON.parse(match[1].trim());
+          if (parsed["@type"] === "Organization") {
+            hasOrg = true;
+          }
         } catch (err) {
           errors.push(`${lang}: JSON-LD 파싱 실패: ${err.message}`);
         }
       }
+    }
+
+    if (!hasOrg) {
+      errors.push(`${lang}: JSON-LD 내 Organization @type 스키마 누락`);
     }
   }
 

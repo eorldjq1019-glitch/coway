@@ -76,7 +76,7 @@ describe("Home Page (Portrait Reskin)", () => {
     const { container } = render(<Home />);
     const rainbowOutlines = container.querySelectorAll(".rainbow-outline");
     expect(rainbowOutlines.length).toBe(1);
-    expect(rainbowOutlines[0]!.textContent).toContain("파트너스 신청하기");
+    expect(rainbowOutlines[0]?.textContent).toContain("파트너스 신청하기");
   });
 
   it("HeroCollage와 WalletCard가 홈에 렌더링된다", () => {
@@ -89,7 +89,7 @@ describe("Home Page (Portrait Reskin)", () => {
     render(<Home />);
     const shareBtn = document.getElementById("share-button");
     expect(shareBtn).not.toBeNull();
-    expect(shareBtn!.textContent).toContain("공유하기");
+    expect(shareBtn?.textContent).toContain("공유하기");
   });
 
   it("카카오 상담 CTA가 #fee500 배경이 아닌 잉크 아웃라인 스타일을 갖는다", () => {
@@ -104,7 +104,7 @@ describe("Home Page (Portrait Reskin)", () => {
       recruitingClaims: { evidenceNote: "" },
     };
     render(<Home />);
-    expect(document.querySelector('[data-testid="hero-earnings-banner"]')).toBeNull();
+    expect(document.querySelector(".hero-earnings-banner")).toBeNull();
   });
 
   it("recruitingClaims.evidenceNote가 존재하면 heroTopEarning 배너가 정상 렌더링된다", () => {
@@ -113,25 +113,26 @@ describe("Home Page (Portrait Reskin)", () => {
       recruitingClaims: { evidenceNote: "2026년 상반기 실적 기준" },
     };
     render(<Home />);
-    const banner = document.querySelector('[data-testid="hero-earnings-banner"]');
+    const banner = document.querySelector(".hero-earnings-banner");
     expect(banner).not.toBeNull();
-    expect(banner!.textContent).toContain("5,200,000");
-    expect(banner!.textContent).toContain("2026년 상반기 실적 기준");
+    expect(banner?.textContent).toContain("5,200,000");
+    expect(banner?.textContent).toContain("2026년 상반기 실적 기준");
   });
 
   it("tRPC mock이 reject / 오류로 실패해도 지갑 금액, FAQ 4개, CTA가 정상 렌더링되고 degraded 안내 배너가 표시된다", () => {
     mockIsError = true;
     const { container } = render(<Home />);
 
-    const banner = container.querySelector('[data-testid="degraded-banner"]');
+    const banner = container.querySelector('[role="status"]');
     expect(banner).not.toBeNull();
-    expect(banner!.textContent).toContain("일부 정보를 불러오지 못했습니다");
+    expect(banner?.textContent).toContain("일부 정보를 불러오지 못했습니다");
 
     const rainbowOutlines = container.querySelectorAll(".rainbow-outline");
     expect(rainbowOutlines.length).toBe(1);
-    expect(rainbowOutlines[0]!.textContent).toContain("파트너스 신청하기");
+    expect(rainbowOutlines[0]?.textContent).toContain("파트너스 신청하기");
 
     expect(container.querySelector("[aria-label='예상 수입 지갑']")).not.toBeNull();
+    expect(container.textContent).toMatch(/[\d,]+원/);
 
     const faqQuestions = container.querySelectorAll("button[aria-controls^='faq-answer-']");
     expect(faqQuestions.length).toBeGreaterThanOrEqual(4);

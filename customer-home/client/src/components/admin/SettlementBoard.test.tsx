@@ -16,7 +16,7 @@ const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></
 import React from "react";
 (globalThis as any).React = React;
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent, within } from "@testing-library/react";
+import { render, fireEvent, within, cleanup } from "@testing-library/react";
 import { SettlementBoard } from "./SettlementBoard";
 
 const screen = {
@@ -40,7 +40,7 @@ vi.mock("@/lib/trpc", () => ({
   trpc: {
     partnerSettlement: {
       listForMonth: {
-        useQuery: () => ({ data: mockQueryData, isLoading: mockIsLoading }),
+        useQuery: () => ({ data: mockQueryData, isLoading: mockIsLoading, refetch: vi.fn() }),
       },
       close: {
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
@@ -68,6 +68,7 @@ vi.mock("@/lib/trpc", () => ({
 
 describe("SettlementBoard Component - Partner-Level Confirmation", () => {
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
     mockQueryData = null;
     mockIsLoading = false;
@@ -88,7 +89,9 @@ describe("SettlementBoard Component - Partner-Level Confirmation", () => {
     const buttons = screen.getAllByRole("button", { name: "확정" });
     expect(buttons).toHaveLength(2);
 
-    fireEvent.click(buttons[0]!);
+    const firstBtn = buttons[0];
+    expect(firstBtn).toBeDefined();
+    if (firstBtn) fireEvent.click(firstBtn);
 
     expect(mockConfirmMutate).toHaveBeenCalledWith({
       yearMonth: "2026-08",
@@ -110,5 +113,15 @@ describe("SettlementBoard Component - Partner-Level Confirmation", () => {
 
     render(<SettlementBoard />);
     expect(screen.getByText("정산 대상 파트너가 없습니다.")).toBeDefined();
+  });
+
+  it("4. 서버 confirmedAt이 있는 파트너는 '확정됨'으로 표시되고 버튼이 비활성화된다", () => {
+    mockQueryData = [
+      { partnerId: "p1", name: "파트너1", cowaySellerCode: "CW0001", contracts: 5, gross: 600000, net: 580200, confirmedAt: "2026-08-31T00:00:00.000Z" },
+    ];
+    render(<SettlementBoard />);
+    const confirmedBtn = screen.getByRole("button", { name: "확정됨" });
+    expect(confirmedBtn).toBeDefined();
+    expect(confirmedBtn.getAttribute("disabled")).not.toBeNull();
   });
 });

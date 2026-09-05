@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import { getStoredCatalog } from "@/lib/adminCatalog";
+import { getStoredCatalog, initialCatalog } from "@/lib/adminCatalog";
 import { Product } from "@/components/home/types";
 
 export type CatalogStatus = "loading" | "ready" | "empty" | "error";
@@ -89,8 +89,19 @@ export function useHomeProducts(isAdminPreview: boolean = false) {
       return ordered.map((p) => mapToHomeProduct(p, isAdminPreview));
     }
 
+    if (dbProductsQuery.isError || !dbProductsQuery.data || dbProductsQuery.data.length === 0) {
+      const fallback = initialCatalog.products
+        .filter((product) => product.visible && (isAdminPreview || (product as any).status !== "discontinued"))
+        .sort(
+          (a, b) =>
+            (publishedRank.get(`${a.sceneId}:${a.id}`) ?? Number.MAX_SAFE_INTEGER) -
+            (publishedRank.get(`${b.sceneId}:${b.id}`) ?? Number.MAX_SAFE_INTEGER)
+        );
+      return fallback.map((p) => mapToHomeProduct(p, isAdminPreview));
+    }
+
     return [];
-  }, [dbProductsQuery.data, publishedRank, isAdminPreview]);
+  }, [dbProductsQuery.data, dbProductsQuery.isError, publishedRank, isAdminPreview]);
 
   return { products, publishedRank, status, refetch: dbProductsQuery.refetch };
 }

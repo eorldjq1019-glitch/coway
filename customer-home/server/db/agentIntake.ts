@@ -122,32 +122,38 @@ export async function confirmAgentConsultation(token: string): Promise<{ id: str
 
 export async function expireUnconfirmedAgentIntakes(): Promise<{ expiredCount: number }> {
   const cutoff = new Date(Date.now() - 72 * 60 * 60 * 1000);
-  const snap = await firestore
-    .collection("consultationRequests")
-    .where("status", "==", "agent_pending_confirmation")
-    .limit(100)
-    .get();
+  let totalExpired = 0;
+  for (let i = 0; i < 10; i++) {
+    const snap = await firestore
+      .collection("consultationRequests")
+      .where("status", "==", "agent_pending_confirmation")
+      .limit(100)
+      .get();
 
-  if (!snap || snap.empty) return { expiredCount: 0 };
-  const batch = firestore.batch();
-  const now = new Date();
-  let count = 0;
-  for (const doc of snap.docs) {
-    const data = doc.data();
-    if (data.source !== "agent") continue;
-    const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : null);
-    if (!createdAt || createdAt > cutoff) continue;
-    batch.update(doc.ref, {
-      status: "expired",
-      leadStage: "expired",
-      phone: "010-****-****",
-      expiredAt: Timestamp.fromDate(now),
-      expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
-    });
-    count++;
+    if (!snap || snap.empty) break;
+    const batch = firestore.batch();
+    const now = new Date();
+    let batchCount = 0;
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      if (data.source !== "agent") continue;
+      const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : null);
+      if (!createdAt || createdAt > cutoff) continue;
+      batch.update(doc.ref, {
+        status: "expired",
+        leadStage: "expired",
+        phone: "010-****-****",
+        expiredAt: Timestamp.fromDate(now),
+        expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
+        confirmationToken: null,
+      });
+      batchCount++;
+    }
+    if (batchCount > 0) {
+      await batch.commit();
+      totalExpired += batchCount;
+    }
+    if (snap.docs.length < 100 || batchCount === 0) break;
   }
-  if (count > 0) {
-    await batch.commit();
-  }
-  return { expiredCount: count };
+  return { expiredCount: totalExpired };
 }

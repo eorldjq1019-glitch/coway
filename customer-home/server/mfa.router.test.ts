@@ -266,7 +266,8 @@ describe("Security MFA Router (M47b)", () => {
 
   it("(8-b) disable: president(사장)는 manager(팀장) 리셋 성공, developer(개발자) 리셋 시 FORBIDDEN 거부된다 (M53-A)", async () => {
     const presidentUser = { id: "u_pres1", openId: "pres-001", email: "pres@coway.test", role: "president" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
-    const devUser = { id: "u_dev1", openId: "dev-001", email: "dev@coway.test", role: "developer" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+    const devSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const devUser = { id: `u_dev_${devSuffix}`, openId: `dev_${devSuffix}`, email: `dev_${devSuffix}@coway.test`, role: "developer" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
     const manager = makeManager("t8b_mgr");
 
     setUserLookupForTests(async (openId: string) => {

@@ -153,7 +153,7 @@ export interface PartnerSettlementMonthItem {
 export async function listPartnerSettlementsForMonth(yearMonth: string): Promise<PartnerSettlementMonthItem[]> {
   const [pSnap, rSnap] = await Promise.all([
     firestore.collection("partnerSettlements").where("yearMonth", "==", yearMonth).limit(200).get().catch(() => ({ docs: [] } as any)),
-    firestore.collection("referralCodes").get().catch(() => ({ docs: [] } as any)),
+    firestore.collection("referralCodes").limit(500).get().catch(() => ({ docs: [] } as any)), // limit500
   ]);
   const map = new Map<string, PartnerSettlementMonthItem>();
   for (const d of rSnap.docs) {

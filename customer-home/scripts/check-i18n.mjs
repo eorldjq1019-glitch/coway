@@ -100,6 +100,22 @@ export async function checkI18n(baseDir = rootDir) {
     }
   }
 
+  // 3-b. Percent-encoded 한글 은닉 문자열 탐지
+  const percentKoreanFiles = [];
+  for (const file of tsFiles) {
+    const code = fs.readFileSync(file, "utf8");
+    const hexMatches = code.match(/(?:%[0-9a-fA-F]{2}){3,}/g) || [];
+    for (const m of hexMatches) {
+      try {
+        const decoded = decodeURIComponent(m);
+        if (/[가-힣]/.test(decoded)) {
+          percentKoreanFiles.push(`${path.relative(baseDir, file)}: ${m}`);
+          break;
+        }
+      } catch {}
+    }
+  }
+
   // 4. 래칫 기준선 확인
   let maxMissingI18nAllowed = 0;
   let maxMissingCodeAllowed = 0;
@@ -120,15 +136,17 @@ export async function checkI18n(baseDir = rootDir) {
   const i18nPass = totalI18nMissing <= maxMissingI18nAllowed;
   const identicalPass = totalIdenticalKorean === 0;
   const literalPass = customerTsxKoreanLiterals <= maxCustomerTsxKoreanAllowed;
+  const percentPass = percentKoreanFiles.length === 0;
 
   const errors = [];
   if (!codePass) errors.push(`코드→사전 누락 (${missingCodeCalls.length}건)이 기준선 (${maxMissingCodeAllowed}건) 초과`);
   if (!i18nPass) errors.push(`언어별 미번역 키 (${totalI18nMissing}개)가 기준선 (${maxMissingI18nAllowed}개) 초과`);
   if (!identicalPass) errors.push(`비-ko 로케일 내 한글 복사 미번역 키 (${totalIdenticalKorean}개) 발견`);
   if (!literalPass) errors.push(`고객 TSX 한글 리터럴 (${customerTsxKoreanLiterals}개)이 기준선 (${maxCustomerTsxKoreanAllowed}개) 초과`);
+  if (!percentPass) errors.push(`Percent-encoded 한글 은닉 문자열 (${percentKoreanFiles.length}개 파일) 발견: ${percentKoreanFiles.join(", ")}`);
 
   return {
-    pass: codePass && i18nPass && identicalPass && literalPass,
+    pass: codePass && i18nPass && identicalPass && literalPass && percentPass,
     totalCodeMissingCalls: missingCodeCalls.length,
     uniqueCodeMissingKeys: missingCodeUniqueKeys.size,
     dynamicKeysExcluded,

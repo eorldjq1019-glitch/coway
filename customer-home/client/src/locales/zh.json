@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "选择住宅类型",
   "showroom.housing.subtitle": "在3D中体验量身定制的Coway家电套餐",
   "showroom.housing.configuredCount": "定制Coway家电 {count}款产品阵容",
+  "showroom.housing.degradedBanner": "未能加载部分定制家电信息。正在显示默认配置。",
   "common.back": "返回",
   "showroom.view.realscene": "实景视图",
   "showroom.view.floorplan": "户型图视图",

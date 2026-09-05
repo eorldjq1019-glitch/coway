@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "Chọn loại hình nhà ở",
   "showroom.housing.subtitle": "Trải nghiệm gói thiết bị Coway 3D phù hợp với không gian của bạn",
   "showroom.housing.configuredCount": "Dòng sản phẩm Coway {count} thiết bị tùy chỉnh",
+  "showroom.housing.degradedBanner": "Không thể tải một số thông tin thiết bị gia dụng tùy chỉnh. Đang hiển thị bố cục mặc định.",
   "common.back": "Quay lại",
   "showroom.view.realscene": "Chế độ thực tế",
   "showroom.view.floorplan": "Chế độ sơ đồ mặt bằng",

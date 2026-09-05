@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "Pilih Jenis Kediaman",
   "showroom.housing.subtitle": "Alami pakej perkakas Coway dalam 3D yang disesuaikan dengan ruang anda",
   "showroom.housing.configuredCount": "Barisan {count} perkakas Coway tersuai",
+  "showroom.housing.degradedBanner": "Gagal memuatkan beberapa maklumat perkakas tersuai. Menunjukkan susun atur lalai.",
   "common.back": "Kembali",
   "showroom.view.realscene": "Pandangan Sebenar",
   "showroom.view.floorplan": "Pandangan Pelan Lantai",

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { UserRound, LayoutGrid, ListFilter, Settings } from "lucide-react";
+import { UserRound, LayoutGrid, ListFilter, Settings, RefreshCw } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
@@ -9,6 +9,8 @@ import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
 import { BulkActionBar } from "@/components/admin/BulkActionBar";
 import { SystemConfigForm } from "@/components/admin/SystemConfigForm";
 import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/useI18n";
 import "./AdminCustomers.css";
 
 type TabMode = "kanban" | "table" | "settings";
@@ -22,6 +24,21 @@ export default function AdminCustomers() {
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
   const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
+  const { t } = useI18n();
+  const [snapshotLoading, setSnapshotLoading] = useState(false);
+  const exportSnapshotMut = trpc.systemConfigs.exportStaticSnapshot.useMutation();
+
+  const handleRefreshSnapshot = async () => {
+    setSnapshotLoading(true);
+    try {
+      await exportSnapshotMut.mutateAsync();
+      toast.success(t("systemConfig.staticShellRefreshed", { defaultValue: "정적 셸 스냅샷이 갱신되었습니다." }));
+    } catch (err: any) {
+      toast.error(err?.message || t("systemConfig.staticShellFailed", { defaultValue: "정적 셸 스냅샷 갱신 실패" }));
+    } finally {
+      setSnapshotLoading(false);
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -46,7 +63,7 @@ export default function AdminCustomers() {
               </span>
             </div>
             <h1>상담 전환 및 시스템 운영 관리</h1>
-            <p>상담 리드 칸반/테이블 목록, 결합할인·제휴카드 CMS, 최고관리자 전용 API 연동을 관리합니다.</p>
+            <p>상담 리드 칸반/테이블 목록, 결합할인·제휴카드 CMS, 개발자 전용 API 연동을 관리합니다.</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
@@ -157,6 +174,16 @@ export default function AdminCustomers() {
         )}
         {isManagerOrAbove && activeTab === "settings" && (
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#fff", padding: "14px 18px", borderRadius: "8px", border: "1px solid #e5e7eb" }}>
+              <div>
+                <h3 style={{ fontSize: "14px", fontWeight: 700, margin: 0, color: "#1f2937" }}>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</h3>
+                <p style={{ fontSize: "12px", color: "#6b7280", margin: "2px 0 0" }}>{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
+              </div>
+              <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", background: "#1e40af", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
+                <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
+              </button>
+            </div>
             <SystemConfigForm />
             <AdminCustomerSettingsTab />
           </div>

@@ -27,9 +27,13 @@ vi.mock("@/hooks/useHomeProducts", () => ({
   }),
 }));
 
+import koDict from "@/locales/ko.json";
+
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
     t: (key: string, fallback?: any) => {
+      const dictVal = (koDict as Record<string, string>)[key];
+      if (dictVal) return dictVal;
       if (typeof fallback === "object" && fallback?.defaultValue) return fallback.defaultValue;
       if (typeof fallback === "string") return fallback;
       return key;
@@ -60,7 +64,7 @@ describe("M53-D: HousingSelectionScreen API 장애 시 우아한 폴백 검증",
     const handleSelect = vi.fn();
     const { container } = render(<HousingSelectionScreen onSelect={handleSelect} selectedId="apt84" />);
 
-    const banner = container.querySelector('[data-testid="housing-degraded-banner"]');
+    const banner = container.querySelector('[role="status"]');
     expect(banner).not.toBeNull();
     expect(banner?.textContent).toContain("일부 맞춤 가전 정보를 불러오지 못했습니다");
 

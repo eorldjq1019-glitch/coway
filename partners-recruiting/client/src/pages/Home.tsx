@@ -79,6 +79,7 @@ export default function Home() {
   const config = trpc.public.config.useQuery();
   const careerCardsQuery = trpc.public.careerCards.useQuery();
   const faqsQuery = trpc.public.content.useQuery({ type: "faq" });
+  const heroSlidesQuery = trpc.public.heroSlides.useQuery();
 
   const scenarios = useMemo(() => resolveCareerScenarios(careerCardsQuery.data), [careerCardsQuery.data]);
 
@@ -120,12 +121,14 @@ export default function Home() {
     config.data?.heroAvgEarning ||
     config.data?.heroOfficeWorkerAvg
   );
-  const isDegraded = Boolean(config.isError || careerCardsQuery.isError || faqsQuery.isError);
+  const isDegraded = Boolean(
+    config.isError || careerCardsQuery.isError || faqsQuery.isError || heroSlidesQuery.isError
+  );
 
   return (
     <div className={`page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       {isDegraded && (
-        <div data-testid="degraded-banner" className="py-2.5 px-4 bg-amber-500/10 border-b border-amber-500/30 text-center text-xs font-semibold text-amber-800 max-w-[1168px] mx-auto rounded-xl my-2">
+        <div role="status" className="py-2.5 px-4 bg-amber-500/10 border-b border-amber-500/30 text-center text-xs font-semibold text-amber-800 max-w-[1168px] mx-auto rounded-xl my-2">
           일부 정보를 불러오지 못했습니다. 기본 설정으로 표시 중입니다.
         </div>
       )}
@@ -154,7 +157,7 @@ export default function Home() {
         </div>
 
         {showEarnings && (
-          <div data-testid="hero-earnings-banner" className="py-2.5 px-4 bg-[#e8f1ff] text-center text-xs font-semibold text-[#08304c] max-w-[1168px] mx-auto rounded-xl my-2">
+          <div className="hero-earnings-banner py-2.5 px-4 bg-[#e8f1ff] text-center text-xs font-semibold text-[#08304c] max-w-[1168px] mx-auto rounded-xl my-2">
             {config.data?.heroTopEarning && <span className="mr-3">최고 {config.data.heroTopEarning}원</span>}
             {config.data?.heroAvgEarning && <span className="mr-3">월 평균 {config.data.heroAvgEarning}원</span>}
             {config.data?.heroOfficeWorkerAvg && <span>직장인 평균 {config.data.heroOfficeWorkerAvg}</span>}

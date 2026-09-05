@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "เลือกประเภทที่อยู่อาศัย",
   "showroom.housing.subtitle": "สัมผัสแพ็กเกจเครื่องใช้ไฟฟ้าโคเวย์ในรูปแบบ 3D ที่เหมาะกับพื้นที่ของคุณ",
   "showroom.housing.configuredCount": "ไลน์อัปเครื่องใช้ไฟฟ้าโคเวย์ {count} รายการเฉพาะคุณ",
+  "showroom.housing.degradedBanner": "ไม่สามารถโหลดข้อมูลเครื่องใช้ไฟฟ้าบางรายการได้ กำลังแสดงผลการจัดวางเริ่มต้น",
   "common.back": "ย้อนกลับ",
   "showroom.view.realscene": "มุมมองจริง",
   "showroom.view.floorplan": "มุมมองแปลนบ้าน",

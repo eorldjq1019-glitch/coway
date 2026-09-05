@@ -130,7 +130,7 @@ export function AdminCustomerSettingsTab() {
             cursor: "pointer",
           }}
         >
-          <Lock size={15} /> 알림톡 & SMS API 연동 (최고관리자)
+          <Lock size={15} /> 알림톡 & SMS API 연동 (개발자)
         </button>
         <button
           type="button"

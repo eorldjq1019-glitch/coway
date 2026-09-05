@@ -7,20 +7,20 @@ import { useI18n } from "@/lib/i18n/useI18n";
 export interface PartnerSettlementRow {
   partnerId: string; name: string; code: string; contracts: number;
   gross: number; net: number; unmapped?: boolean;
+  confirmedAt?: string | Date | null;
 }
 
 export interface SettlementBoardProps {
-  className?: string; initialPartners?: PartnerSettlementRow[];
+  className?: string;
 }
 
-export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "", initialPartners }) => {
+export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "" }) => {
   const { t } = useI18n();
   const [yearMonth, setYearMonth] = useState("2026-08");
   const [status, setStatus] = useState<"open" | "closed" | "confirmed" | "paid">("closed");
-  const [confirmedPartnerIds, setConfirmedPartnerIds] = useState<Set<string>>(new Set());
 
   const query = trpc.partnerSettlement.listForMonth.useQuery({ yearMonth });
-  const rawData = query.data ?? initialPartners ?? [];
+  const rawData = query.data ?? [];
   const partners: PartnerSettlementRow[] = rawData.map((p) => {
     const item = p as Partial<PartnerSettlementRow> & {
       cowaySellerCode?: string;
@@ -38,6 +38,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
       gross: item.gross ?? item.grossAmount ?? item.estimated ?? 0,
       net: item.net ?? item.netAmount ?? item.hqAmount ?? 0,
       unmapped: item.unmapped ?? false,
+      confirmedAt: item.confirmedAt ?? null,
     };
   });
 
@@ -50,16 +51,8 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   });
 
   const confirmMutation = trpc.partnerSettlement.confirm.useMutation({
-    onSuccess: (_, vars) => {
-      if (vars.partnerId) {
-        const pid = vars.partnerId;
-        setConfirmedPartnerIds((prev) => {
-          const next = new Set<string>();
-          prev.forEach((id) => next.add(id));
-          next.add(pid);
-          return next;
-        });
-      }
+    onSuccess: () => {
+      query.refetch?.();
       setStatus("confirmed");
       toast.success(`${yearMonth} 정산이 확정되었습니다.`);
     },
@@ -145,7 +138,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
         ) : (
           <div className="space-y-1.5">
           {partners.map((p) => {
-            const isConfirmed = confirmedPartnerIds.has(p.partnerId) || status === "confirmed" || status === "paid";
+            const isConfirmed = Boolean(p.confirmedAt) || status === "confirmed" || status === "paid";
             return (
               <div key={p.partnerId} className="flex items-center justify-between p-2 rounded bg-slate-900/60 text-xs">
                 <div className="flex items-center gap-2">

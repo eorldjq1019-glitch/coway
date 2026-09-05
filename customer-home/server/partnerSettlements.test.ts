@@ -45,13 +45,15 @@ vi.mock("./_core/firestore.js", () => ({
           }),
         };
       }
-      return {
+      const defaultColl: any = {
         doc: vi.fn(() => ({
           get: vi.fn().mockResolvedValue({ exists: false, data: () => null }),
           set: vi.fn().mockResolvedValue(undefined),
         })),
+        limit: vi.fn(() => defaultColl),
         get: vi.fn().mockResolvedValue({ docs: [] }),
       };
+      return defaultColl;
     }),
   },
 }));

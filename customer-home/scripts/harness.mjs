@@ -1,3 +1,4 @@
+import fs from "fs";
 import { execSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -78,6 +79,14 @@ async function main() {
   const auditGate = checkAuditGate(baseDir);
   const indexesGate = checkIndexesGate(baseDir);
   const unboundedGate = checkUnboundedQueriesGate(baseDir);
+  const distKoIndex = path.join(baseDir, "dist", "public", "index.html");
+  if (!fs.existsSync(distKoIndex)) {
+    const isWin = process.platform === "win32";
+    const npxCmd = isWin ? "npx.cmd" : "npx";
+    const nodeCmd = isWin ? "node" : "node";
+    execSync(`${npxCmd} vite build`, { cwd: baseDir, stdio: "pipe" });
+    execSync(`${nodeCmd} scripts/build-i18n-shells.mjs`, { cwd: baseDir, stdio: "pipe" });
+  }
   const staticShellGate = await checkStaticShellGate(baseDir);
   tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate);
   const tier2 = await runBusinessGuard(baseDir);

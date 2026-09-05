@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "주거 형태 선택",
   "showroom.housing.subtitle": "공간에 딱 맞는 코웨이 가전 패키지를 3D로 경험해보세요",
   "showroom.housing.configuredCount": "맞춤 코웨이 가전 {count}종 라인업",
+  "showroom.housing.degradedBanner": "일부 맞춤 가전 정보를 불러오지 못했습니다. 기본 구성으로 표시 중입니다.",
   "common.back": "뒤로가기",
   "showroom.view.realscene": "실사 뷰",
   "showroom.view.floorplan": "도면 뷰",

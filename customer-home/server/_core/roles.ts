@@ -35,6 +35,10 @@ export function canResetMfa(
   const actorRole = normalizeRole(actorObj.role);
   const targetRole = normalizeRole(targetObj.role);
 
+  if (!MFA_RESET_ROLES.includes(actorRole)) {
+    return false;
+  }
+
   if (actorRole === "super_admin") {
     return true;
   }

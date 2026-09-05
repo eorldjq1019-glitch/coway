@@ -23,7 +23,7 @@ export function AdminLoginPage() {
         <p>
           {authMode === "login"
             ? "승인된 운영자만 제품 카탈로그와 장면 구성을 관리할 수 있습니다."
-            : "새로운 운영자 계정을 등록하면 최고관리자 승인 후 대시보드를 이용할 수 있습니다."}
+            : "새로운 운영자 계정을 등록하면 개발자 승인 후 대시보드를 이용할 수 있습니다."}
         </p>
 
         <div className="admin-auth-tabs" role="tablist">
@@ -51,7 +51,7 @@ export function AdminLoginPage() {
 
         <div className="admin-auth-security">
           <LockKeyhole size={14} />
-          <span>Firebase 인증 및 최고관리자 승인 권한을 확인한 뒤에만 접근이 허용됩니다.</span>
+          <span>Firebase 인증 및 개발자 승인 권한을 확인한 뒤에만 접근이 허용됩니다.</span>
         </div>
       </section>
     </main>

@@ -90,7 +90,7 @@ export function AdminApiKeyPanel() {
               🔑 AI / LLM 서비스 API 키 Write-Only 관리
             </h3>
             <span style={{ background: "#eff6ff", color: "#1e40af", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <Shield size={12} /> 최고관리자 전용
+              <Shield size={12} /> 개발자 전용
             </span>
           </div>
           <p style={{ fontSize: "12px", color: "#6b7280", margin: "4px 0 0 0" }}>

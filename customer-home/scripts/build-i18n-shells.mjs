@@ -3,12 +3,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveSiteUrl } from "../vite/siteUrlPlugin.ts";
-// application/ld+json (ldjson alias for regex matching)
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const snapshotPath = path.join(rootDir, "shared", "staticSnapshot.json");
+
+export function escapeHtml(str) {
+  if (typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function loadSnapshot() {
   if (fs.existsSync(snapshotPath)) {
@@ -38,31 +47,35 @@ async function loadI18nSource() {
 }
 
 function buildStaticShellHtml(lang, meta, dict, snapshot) {
-  const title = meta.title || dict["showroom.floorplan.title"] || "우리집 렌탈 가이드";
-  const sub = dict["howItWorks.subtitle"] || meta.description || "";
-  const s1 = dict["howItWorks.step1Desc"] || "전화 상담, 비대면 문자 상담, 견적 비교 중 자유 선택";
-  const s2 = dict["howItWorks.step2Desc"] || "고객이 선호하는 채널로만 필요한 조건 확인";
-  const s3 = dict["howItWorks.step3Desc"] || "지정된 일정에 맞춰 무상 방문 설치 진행";
-  const notice = dict["hqStatus.nextBusinessDay"] || "16시 이전 접수 건은 익영업일 설치기사가 배정되어 사전 연락드립니다.";
+  const title = escapeHtml(meta.title || dict["showroom.floorplan.title"] || "");
+  const sub = escapeHtml(dict["howItWorks.subtitle"] || meta.description || "");
+  const s1 = escapeHtml(dict["howItWorks.step1Desc"] || "");
+  const s2 = escapeHtml(dict["howItWorks.step2Desc"] || "");
+  const s3 = escapeHtml(dict["howItWorks.step3Desc"] || "");
+  const notice = escapeHtml(dict["hqStatus.nextBusinessDay"] || "");
   const cats = [
-    dict["product.category.waterPurifier"] || "정수기",
-    dict["product.category.airPurifier"] || "공기청정기",
-    dict["product.category.bidet"] || "비데",
-    dict["product.category.waterSoftener"] || "연수기",
-    dict["product.category.mattress"] || "매트리스",
-    dict["product.category.massageChair"] || "안마의자",
-  ];
-  const biz = snapshot?.organization ? `<footer class="static-biz"><span>${snapshot.organization.name}</span> ${snapshot.organization.phone ? `· ${snapshot.organization.phone}` : ""}</footer>` : "";
+    dict["product.category.waterPurifier"],
+    dict["product.category.airPurifier"],
+    dict["product.category.bidet"],
+    dict["product.category.waterSoftener"],
+    dict["product.category.mattress"],
+    dict["product.category.massageChair"],
+  ].filter(Boolean).map(c => escapeHtml(c));
 
-  return `<div id="root"><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p><ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul><div class="static-products"><h2>${dict["productDetail.coreSpecs"] || "주요 제품군"}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section></div>`;
+  const orgName = snapshot?.organization?.name ? escapeHtml(snapshot.organization.name) : "";
+  const orgPhone = snapshot?.organization?.phone ? escapeHtml(snapshot.organization.phone) : "";
+  const biz = orgName ? `<footer class="static-biz"><span>${orgName}</span>${orgPhone ? ` · ${orgPhone}` : ""}</footer>` : "";
+
+  return `<div id="root"><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p><ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul><div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section></div>`;
 }
 
-function buildJsonLdScripts(lang, meta, siteUrl, snapshot) {
+function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
   const baseUrl = siteUrl ? siteUrl.replace(/\/+$/, "") : "https://coway.com";
+  const orgName = snapshot?.organization?.name || dict["footer.company"] || "Coway";
   const org = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: snapshot?.organization?.name || "코웨이 공식대리점",
+    name: orgName,
     url: baseUrl,
     ...(snapshot?.organization?.phone ? { telephone: snapshot.organization.phone } : {}),
     ...(snapshot?.organization?.address ? { address: snapshot.organization.address } : {}),
@@ -95,7 +108,7 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot) {
       "@context": "https://schema.org",
       "@graph": snapshot.priceRanges.map(pr => ({
         "@type": "Product",
-        name: `코웨이 ${pr.name || pr.category}`,
+        name: pr.name || pr.category,
         category: pr.category,
         offers: {
           "@type": "AggregateOffer",
@@ -103,19 +116,22 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot) {
           lowPrice: pr.minMonthlyFee,
           highPrice: pr.maxMonthlyFee,
           offerCount: 1,
+          ...(pr.registrationFee !== undefined ? { registrationFee: pr.registrationFee } : {}),
+          ...(pr.installFee !== undefined ? { installFee: pr.installFee } : {}),
         },
       })),
     };
-    scripts.push(`<script type="application/ld+json">${JSON.stringify(productsGraph).replace(/</g, "\\u003c")}</script>`);
+    scripts.push(`<script type="application/ld+json" data-static-products="true">${JSON.stringify(productsGraph).replace(/</g, "\\u003c")}</script>`);
   }
   return scripts.join("\n    ");
 }
 
-async function main() {
+export async function buildI18nShells(options = {}) {
+  const baseDir = options.rootDir || rootDir;
   const { SEO_META, LANGUAGES } = await loadI18nSource();
   const siteUrl = resolveSiteUrl() || "https://coway.com";
-  const snapshot = loadSnapshot();
-  const distTargets = [path.join(rootDir, "dist"), path.join(rootDir, "dist", "public")].filter(d => fs.existsSync(d));
+  const snapshot = options.snapshot !== undefined ? options.snapshot : loadSnapshot();
+  const distTargets = [path.join(baseDir, "dist"), path.join(baseDir, "dist", "public")].filter(d => fs.existsSync(d));
 
   for (const distDir of distTargets) {
     const indexPath = path.join(distDir, "index.html");
@@ -129,14 +145,14 @@ async function main() {
       let html = baseHtml;
 
       html = html.replace(/<html lang="[^"]*">/, `<html lang="${langCode}">`);
-      html = html.replace(/<title>[^<]*<\/title>/, `<title>${meta.title}</title>`);
-      html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${meta.description}" />`);
-      html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${meta.title}" />`);
-      html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${meta.description}" />`);
-      html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${meta.title}" />`);
-      html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${meta.description}" />`);
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
+      html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(meta.description)}" />`);
+      html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtml(meta.title)}" />`);
+      html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtml(meta.description)}" />`);
+      html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`);
+      html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`);
 
-      const jsonLdBlocks = buildJsonLdScripts(langCode, meta, siteUrl, snapshot);
+      const jsonLdBlocks = buildJsonLdScripts(langCode, meta, siteUrl, snapshot, dict);
       html = html.replace(/<\/head>/, `  ${jsonLdBlocks}\n  </head>`);
 
       const shellBody = buildStaticShellHtml(langCode, meta, dict, snapshot);
@@ -151,7 +167,8 @@ async function main() {
       }
     }
   }
-  console.log("✅ [build-i18n-shells] 8개 언어 정적 셸 및 JSON-LD 생성 완료");
 }
 
-main().catch(err => { console.error("❌ [build-i18n-shells] 오류:", err); process.exit(1); });
+if (process.argv[1] && process.argv[1].endsWith("build-i18n-shells.mjs")) {
+  buildI18nShells().catch(err => { console.error("build-i18n-shells error:", err); process.exit(1); });
+}

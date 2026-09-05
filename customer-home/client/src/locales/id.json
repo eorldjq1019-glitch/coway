@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "Pilih Tipe Hunian",
   "showroom.housing.subtitle": "Rasakan paket peralatan Coway dalam 3D yang disesuaikan dengan ruangan Anda",
   "showroom.housing.configuredCount": "Lini {count} peralatan Coway khusus",
+  "showroom.housing.degradedBanner": "Gagal memuat beberapa informasi peralatan kustom. Menampilkan tata letak default.",
   "common.back": "Kembali",
   "showroom.view.realscene": "Tampilan Nyata",
   "showroom.view.floorplan": "Tampilan Denah",

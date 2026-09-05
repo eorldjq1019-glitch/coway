@@ -1142,6 +1142,7 @@
   "showroom.housing.mainTitle": "住居タイプの選択",
   "showroom.housing.subtitle": "空間に合わせたコーウェイ家電パッケージを3Dで体験",
   "showroom.housing.configuredCount": "カスタムコーウェイ家電 {count}種ラインナップ",
+  "showroom.housing.degradedBanner": "一部のカスタム家電情報を読み込めませんでした。デフォルト構成で表示しています。",
   "common.back": "戻る",
   "showroom.view.realscene": "実写ビュー",
   "showroom.view.floorplan": "間取りビュー",
