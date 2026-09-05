@@ -6,7 +6,7 @@ import { getAttribution, getVisitorId } from "@/lib/attribution";
 
 const CATEGORIES = ["정수기", "공기청정기", "비데", "매트리스", "연수기"] as const;
 
-function AnimatedNumber({ value }: { value: number }) {
+export function AnimatedNumber({ value }: { value: number }) {
   const spring = useSpring(value, { stiffness: 75, damping: 15 });
   const display = useTransform(spring, (current) => Math.round(current).toLocaleString());
 

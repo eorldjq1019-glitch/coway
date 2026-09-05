@@ -12,7 +12,7 @@ const features = [
     body: <>직장생활이나 내 사업을 하면서도 출/퇴근, 영업 강요도 없기에 <strong>내 상황에 맞게</strong> 일할 수 있어요!</>,
     image: "/manus-storage/coway-merit-flexible-time_10ecbb24.jpg",
     alt: "휴대폰을 확인하며 여유롭게 활동하는 남성",
-    tags: ["#프로N잡러", "#자유로운활동", "#직장인투잡", "#집에서돈벌기", "#용돈벌기"],
+    tags: ["#프로N잡러", "#자유로운활동", "#직장인투잡", "#집에서활동하기", "#용돈마련"],
   },
   {
     number: "02",
@@ -20,7 +20,7 @@ const features = [
     body: <>내가 필요한 코웨이 제품을 주문하고 수수료로 <strong>페이백</strong> 받으니 좋아요. 코웨이 제품이 필요한 지인에게 틈틈이 판매하며 부수입을 만들 수도 있어요!</>,
     image: "/manus-storage/coway-merit-income_db7096b6.jpg",
     alt: "태블릿으로 정보를 공유하는 두 사람",
-    tags: ["#부수입창출", "#직장인부업", "#주부부업", "#아이학원비벌기", "#비상금만들기"],
+    tags: ["#부수입창출", "#직장인부업", "#주부부업", "#아이학원비마련", "#비상금만들기"],
   },
   {
     number: "03",
@@ -123,7 +123,7 @@ export default function Strength() {
                 </div>
 
                 <figure
-                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-white border border-[oklab(0_0_0/0.06)] p-3 shadow-md mx-auto max-w-[480px] w-full"
+                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-white border border-[oklab(0_0_0/0.06)] p-3 shadow-[var(--shadow-md)] mx-auto max-w-[480px] w-full"
                   style={{ transform: `rotate(${rotation}deg)` }}
                 >
                   <img

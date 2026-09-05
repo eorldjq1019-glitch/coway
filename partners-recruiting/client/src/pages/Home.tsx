@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, MessageCircle, Search, X, UserCheck, BookOpen, TrendingUp } from "lucide-react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { ChevronDown, ChevronRight, MessageCircle, Search, X, UserCheck, BookOpen, TrendingUp, Share2 } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { HeroCollage } from "@/components/HeroCollage";
 import { WalletCard } from "@/components/WalletCard";
@@ -10,6 +10,8 @@ import { TestimonialCards } from "@/components/TestimonialCards";
 import { fallbackFaqs, defaultFaqKeywords } from "@/data/faqFallback";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { share } from "@/lib/share";
+import type { HeroProductCardItem } from "@/lib/randomProductImage";
 
 const activityScenarios = [
   {
@@ -60,6 +62,13 @@ export default function Home() {
   const [faqQuery, setFaqQuery] = useState("");
   const [faqCategory, setFaqCategory] = useState("전체");
   const [simulatedAmount, setSimulatedAmount] = useState<number | undefined>(undefined);
+  const [heroItems, setHeroItems] = useState<HeroProductCardItem[]>([]);
+  const [sequenceDone, setSequenceDone] = useState(false);
+  const [amountSource, setAmountSource] = useState<"scenario" | "simulator">("scenario");
+
+  const handleItemsPicked = useCallback((items: HeroProductCardItem[]) => {
+    setHeroItems(items);
+  }, []);
 
   const isEntering = usePageEntrance();
   const { isLeaving } = useTabPageTransition();
@@ -116,7 +125,24 @@ export default function Home() {
       <main id="top">
         <HeroCollage
           onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
+          onItemsPicked={(items) => setHeroItems(items)}
         />
+
+        <div className="flex justify-center -mt-8 mb-4 relative z-20">
+          <button
+            type="button"
+            id="share-button"
+            onClick={async () => {
+              track({ eventType: "share_click" as any, path: "/", visitorId, ...attribution });
+              await share();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[oklab(0_0_0/0.1)] bg-white text-xs font-semibold text-[#08304c] hover:bg-black/5 transition-colors cursor-pointer shadow-[var(--shadow-subtle)]"
+            aria-label="공유하기"
+          >
+            <Share2 size={13} />
+            <span>공유하기</span>
+          </button>
+        </div>
 
         {showEarnings && (
           <div data-testid="hero-earnings-banner" className="py-2.5 px-4 bg-[#e8f1ff] text-center text-xs font-semibold text-[#08304c] max-w-[1168px] mx-auto rounded-xl my-2">
@@ -127,12 +153,18 @@ export default function Home() {
           </div>
         )}
 
-        <WalletCard currentAmount={simulatedAmount} />
+        <WalletCard
+          heroItems={heroItems}
+          currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
+          sequenceDone={sequenceDone}
+          onSequenceDone={() => setSequenceDone(true)}
+          onScenarioChange={() => setAmountSource("scenario")}
+        />
 
         <section id="strength" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="활동 절차">
           <div className="text-center mb-8">
             <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
-              SIMPLE PROCESS
+              활동 절차
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
               방법은 쉽고 간단해요!
@@ -183,7 +215,7 @@ export default function Home() {
           </div>
         </section>
 
-        <IncomeSimulator onNetChange={setSimulatedAmount} />
+        <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
         <AssuranceBadges />
 
         <section className="career-section py-14 px-4 max-w-[1168px] mx-auto">
@@ -239,7 +271,7 @@ export default function Home() {
                 role="tab"
                 aria-selected={faqCategory === category}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                  faqCategory === category ? "bg-[#08304c] text-white" : "bg-[#e8f1ff] text-[#08304c]"
+                  faqCategory === category ? "bg-[#e8f1ff] text-[#08304c] font-bold" : "text-[#797979] hover:text-[#08304c]"
                 }`}
                 onClick={() => { setFaqCategory(category); setOpenFaq(null); }}
               >
@@ -282,7 +314,7 @@ export default function Home() {
             )}
           </div>
 
-          <div className="max-w-[760px] mx-auto space-y-3">
+          <div className="max-w-[800px] mx-auto space-y-3">
             {filteredFaqs.map(({ id, question, answer }) => {
               const isOpen = openFaq === id;
               return (
@@ -314,7 +346,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-12 px-4 max-w-[760px] mx-auto text-center">
+        <section className="py-12 px-4 max-w-[800px] mx-auto text-center">
           <span className="text-xs font-bold text-[#797979] block mb-2">ONE MORE WAY</span>
           <h2 className="text-2xl font-bold text-[#08304c] mb-3">더 빠른 상담이 필요하다면</h2>
           <p className="text-xs sm:text-sm text-[#797979] mb-6">카카오 채널을 통해 간편하게 문의하실 수 있어요.</p>
@@ -324,7 +356,7 @@ export default function Home() {
               href={config.data.kakaoChannelUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#fee500] text-[#191919] font-bold text-sm hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-[#08304c] text-[#08304c] bg-transparent font-bold text-sm hover:bg-[#e8f1ff]/50 transition-colors"
             >
               <MessageCircle size={17} /> 카카오 상담하기
             </a>
@@ -338,7 +370,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-14 px-4 bg-[#f8f9fa] border-t border-[oklab(0_0_0/0.06)] text-center">
+        <section className="py-14 px-4 bg-white border-t border-[oklab(0_0_0/0.06)] text-center">
           <div className="max-w-[600px] mx-auto">
             <h2 className="text-xl sm:text-2xl font-bold text-[#08304c] mb-4 leading-snug">
               우리 집에 필요한 코웨이 제품을 더 알고 싶다면?

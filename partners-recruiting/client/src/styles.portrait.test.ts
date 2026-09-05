@@ -31,9 +31,18 @@ describe("Portrait Style Governance (PE2)", () => {
     expect(/fonts\.googleapis/i.test(combined)).toBe(false);
   });
 
-  it("(d) 760px 고정폭이 CSS와 index.html에 0건이다", () => {
+  it("(d) 760px 고정폭이 CSS, index.html 및 TSX 파일들에 0건이다", () => {
     const combined = indexCss + "\n" + tokensCss + "\n" + qualityCss + "\n" + indexHtml;
     expect(combined.includes("760px")).toBe(false);
+
+    const checkDirs = [path.join(srcDir, "pages"), path.join(srcDir, "components")];
+    for (const dir of checkDirs) {
+      const files = fs.readdirSync(dir).filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"));
+      for (const f of files) {
+        const text = fs.readFileSync(path.join(dir, f), "utf-8");
+        expect(text.includes("760px")).toBe(false);
+      }
+    }
   });
 
   it("(e) box-shadow 단일 투명도가 8% (.08) 초과하지 않는다", () => {
@@ -59,6 +68,39 @@ describe("Portrait Style Governance (PE2)", () => {
       const content = fs.readFileSync(path.join(pagesDir, file), "utf-8");
       const count = (content.match(/rainbow-outline/g) || []).length;
       expect(count).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("(h) #fee500 카카오 노란색이 TSX 및 CSS 파일에 0건이다", () => {
+    const allCss = indexCss + "\n" + tokensCss + "\n" + qualityCss;
+    expect(/fee500/i.test(allCss)).toBe(false);
+
+    const checkDirs = [path.join(srcDir, "pages"), path.join(srcDir, "components")];
+    for (const dir of checkDirs) {
+      const files = fs.readdirSync(dir).filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"));
+      for (const f of files) {
+        const text = fs.readFileSync(path.join(dir, f), "utf-8");
+        expect(/fee500/i.test(text)).toBe(false);
+      }
+    }
+  });
+
+  it("(i) 기본 Tailwind shadow-(sm|md|lg)가 커스텀 TSX 파일들에 0건이다", () => {
+    const targetFiles = [
+      path.join(srcDir, "components/HeroCollage.tsx"),
+      path.join(srcDir, "components/WalletCard.tsx"),
+      path.join(srcDir, "components/AssuranceBadges.tsx"),
+      path.join(srcDir, "pages/Strength.tsx"),
+      path.join(srcDir, "pages/Home.tsx"),
+      path.join(srcDir, "pages/CampaignLanding.tsx"),
+      path.join(srcDir, "pages/LeadSurvey.tsx"),
+      path.join(srcDir, "pages/PartnerTools.tsx"),
+      path.join(srcDir, "pages/NotFound.tsx"),
+    ];
+    const rawShadowRegex = /(?<!var\(--)shadow-(?:sm|md|lg)\b(?![^[]*\])/;
+    for (const file of targetFiles) {
+      const content = fs.readFileSync(file, "utf-8");
+      expect(rawShadowRegex.test(content)).toBe(false);
     }
   });
 });

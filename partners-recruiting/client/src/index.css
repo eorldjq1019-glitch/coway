@@ -22,7 +22,7 @@
   button:not(:disabled), a[href] { cursor: pointer; }
 }
 
-.coway-page, .page { width: min(100%, 1200px); min-height: 100vh; margin: 0 auto; background: #fff; padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+.page { width: min(100%, 1200px); min-height: 100vh; margin: 0 auto; background: #fff; padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 :focus-visible { outline: 2px solid #08304c; outline-offset: 2px; }
 .text-size-control { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px; border: 1px solid #dedede; border-radius: 13px; background: #fff; color: #08304c; }
 .text-size-control span { font-size: 9px; font-weight: 700; opacity: .7; }
@@ -89,7 +89,7 @@
 
 /* PartnerTools */
 .tools-page { min-height: 100vh; background: #ffffff; color: #08304c; }
-.tools-hero { padding: 48px 24px 32px; text-align: center; background: #f8f9fa; border-bottom: 1px solid oklab(0 0 0 / 0.06); }
+.tools-hero { padding: 48px 24px 32px; text-align: center; background: #ffffff; border-bottom: 1px solid oklab(0 0 0 / 0.06); }
 .tools-hero p { font-size: 11px; font-weight: 800; color: #797979; margin: 0 0 8px; }
 .tools-hero h1 { font-size: 28px; font-weight: 800; color: #08304c; margin: 0 0 8px; }
 .tools-hero span { font-size: 13px; color: #797979; }

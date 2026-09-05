@@ -2,8 +2,8 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { HeroCollage } from "./HeroCollage";
+import { FALLBACK_HERO_ITEMS, pickHeroProductImages } from "@/lib/randomProductImage";
 
-// Mock trpc
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
@@ -42,9 +42,37 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     expect(cta.className).toContain("rainbow-outline");
   });
 
-  it("상품 카드가 4장 렌더링된다", () => {
+  it("뽑힌 카테고리는 서로 중복 없이 고유하다", () => {
+    let picked: any[] = [];
+    render(<HeroCollage onItemsPicked={(items) => { picked = items; }} />);
+    expect(picked.length).toBeGreaterThanOrEqual(4);
+    const categories = picked.map((item) => item.category);
+    const unique = new Set(categories);
+    expect(unique.size).toBe(categories.length);
+  });
+
+  it("매니페스트 부재 시 폴백 카드가 최소 4장 이상 제공된다", () => {
+    const fallbackPicks = pickHeroProductImages(4, { skipSessionStorage: true });
+    expect(fallbackPicks.length).toBe(4);
+    expect(FALLBACK_HERO_ITEMS.length).toBeGreaterThanOrEqual(4);
     const { container } = render(<HeroCollage />);
     const images = container.querySelectorAll("img[alt]");
     expect(images.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("카드 컨테이너의 z-index가 배경 위(z-0)이며 -z-10이 아니고, 카드가 display:none/opacity:0이 아니다", () => {
+    const { container } = render(<HeroCollage />);
+    const cardContainer = container.querySelector(".select-none");
+    expect(cardContainer).not.toBeNull();
+    expect(cardContainer!.className).toContain("z-0");
+    expect(cardContainer!.className).not.toContain("-z-10");
+
+    const cards = cardContainer!.querySelectorAll("div[class*='rounded-[24px]']");
+    expect(cards.length).toBeGreaterThanOrEqual(4);
+    for (let i = 0; i < 4; i++) {
+      const card = cards[i] as HTMLElement;
+      expect(card.style.display).not.toBe("none");
+      expect(card.style.opacity).not.toBe("0");
+    }
   });
 });

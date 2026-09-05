@@ -62,7 +62,7 @@ export function AssuranceBadges() {
             <button
               type="button"
               key={badge.id}
-              className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] text-left flex flex-col justify-between hover:shadow-md transition-shadow cursor-pointer"
+              className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] text-left flex flex-col justify-between hover:shadow-[var(--shadow-md)] transition-shadow cursor-pointer"
               onClick={() => handleClick(badge.targetFaqId)}
               aria-label={`${badge.label} 안내 확인하기`}
             >

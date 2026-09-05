@@ -1,9 +1,10 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { WalletCard } from "./WalletCard";
+import { WalletCard, calculateSequenceAmounts } from "./WalletCard";
 import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
+import * as framerMotion from "framer-motion";
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
@@ -22,42 +23,59 @@ vi.mock("@/lib/trpc", () => ({
 describe("WalletCard (Orange Leather Wallet Section)", () => {
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
-  it("commission 설정 부재 시 DEFAULT_COMMISSION으로 계산하여 렌더링한다", () => {
-    render(<WalletCard />);
+  it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     expect(payout).not.toBeNull();
+    const cardAmounts = calculateSequenceAmounts(payout!.net, 4);
+    expect(cardAmounts.length).toBe(4);
+    const sum = cardAmounts.reduce((acc, val) => acc + val, 0);
+    expect(sum).toBe(payout!.net);
+  });
+
+  it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시된다", () => {
+    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const { container } = render(<WalletCard prefersReducedMotion={true} />);
     const expectedStr = `${payout!.net.toLocaleString()}원`;
-    expect(screen.getByText(expectedStr)).toBeDefined();
+    expect(container.textContent).toContain(expectedStr);
+    // 화살표도 즉시 활성화됨
+    const nextBtn = screen.getByLabelText("다음 시나리오");
+    expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 
-  it("금액 요소에 whitespace-nowrap 클래스가 적용되어 한 줄 표시된다", () => {
-    const { container } = render(<WalletCard />);
-    const amountSpan = container.querySelector(".whitespace-nowrap");
-    expect(amountSpan).toBeDefined();
-    expect(amountSpan).not.toBeNull();
-  });
+  it("시뮬레이터 조작 후 금액이 반영되지만, 지갑 화살표 클릭 시 시나리오 금액이 다시 우선된다 (source 우선순위)", () => {
+    const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const { rerender, container } = render(<WalletCard sequenceDone={true} />);
+    expect(container.textContent).toContain(`${payout1!.net.toLocaleString()}원`);
 
-  it("화살표 클릭 시 시나리오가 순환되고 computePayout 금액과 일치한다", () => {
-    render(<WalletCard />);
+    // 사용자가 시뮬레이터에서 1,234,567원을 계산하여 주입
+    rerender(<WalletCard sequenceDone={true} currentAmount={1234567} />);
+    expect(container.textContent).toContain("1,234,567원");
+
+    // 지갑의 다음 화살표 클릭 시 시나리오로 돌아와 시나리오2 금액이 우선 표시됨
     const nextBtn = screen.getByLabelText("다음 시나리오");
     fireEvent.click(nextBtn);
 
-    // Scenario 2: 정수기 3 + 공기청정기 2
-    const scenario2Payout = computePayout(
+    const payout2 = computePayout(
       [
         { category: "정수기", units: 3 },
         { category: "공기청정기", units: 2 },
       ],
       DEFAULT_COMMISSION
     );
-    expect(screen.getByText("정수기 3대 + 공기청정기 2대 추천 시")).toBeDefined();
-    expect(screen.getByText(`${scenario2Payout!.net.toLocaleString()}원`)).toBeDefined();
+    expect(container.textContent).toContain(`${payout2!.net.toLocaleString()}원`);
+  });
+
+  it("금액 요소에 whitespace-nowrap 클래스가 적용되어 한 줄 표시된다", () => {
+    const { container } = render(<WalletCard sequenceDone={true} />);
+    const amountSpan = container.querySelector(".whitespace-nowrap");
+    expect(amountSpan).not.toBeNull();
   });
 
   it("라벨, 법적 고지 캡션, asOf가 렌더링되고 '벌기' 단어가 일체 포함되지 않는다", () => {
-    const { container } = render(<WalletCard />);
+    const { container } = render(<WalletCard sequenceDone={true} />);
     expect(screen.getByText("예시: 이렇게 추천하면")).toBeDefined();
     expect(container.textContent).toContain("관리자가 등록한 기본 수수료 단가");
     expect(container.textContent).toContain("기준: 2026-09");

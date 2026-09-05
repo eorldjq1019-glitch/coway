@@ -1,5 +1,6 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
+import { TextSizeControl } from "./TextSizeControl";
 
 interface SiteFooterProps {
   className?: string;
@@ -20,6 +21,9 @@ export function SiteFooter({ className = "" }: SiteFooterProps) {
 
   return (
     <footer className={`coway-footer site-footer ${className}`.trim()}>
+      <div className="flex justify-center mb-4 sm:hidden">
+        <TextSizeControl />
+      </div>
       <div className="footer-links">
         <a href={`${customerSiteUrl}/privacy`} target="_blank" rel="noopener noreferrer">
           개인정보처리방침

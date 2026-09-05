@@ -72,4 +72,17 @@ describe("Home Page (Portrait Reskin)", () => {
     expect(container.querySelector("#hero-cta")).not.toBeNull();
     expect(container.querySelector("[aria-label='예상 수입 지갑']")).not.toBeNull();
   });
+
+  it("히어로 아래에 공유하기 버튼(#share-button)이 존재한다", () => {
+    render(<Home />);
+    const shareBtn = document.getElementById("share-button");
+    expect(shareBtn).not.toBeNull();
+    expect(shareBtn!.textContent).toContain("공유하기");
+  });
+
+  it("카카오 상담 CTA가 #fee500 배경이 아닌 잉크 아웃라인 스타일을 갖는다", () => {
+    const { container } = render(<Home />);
+    expect(container.textContent).not.toContain("fee500");
+    expect(container.innerHTML).not.toContain("fee500");
+  });
 });
