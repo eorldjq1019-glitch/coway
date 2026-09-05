@@ -27,6 +27,7 @@ vi.mock("@/lib/trpc", () => ({
                 secret: "SECKEY1234567890",
                 otpauthUrl: "otpauth://totp/Coway:test",
                 backupCodes: ["ABCDE-12345", "FGHIJ-67890"],
+                qrSvg: "<svg width='100' height='100'></svg>",
               });
             },
             isPending: false,
@@ -59,7 +60,7 @@ function findElement(node: any, predicate: (el: any) => boolean): any {
 }
 
 const fireEvent = {
-  change: (element: any, event: { target: { value: string } }) => {
+  change: (element: any, event: { target: { value?: string; checked?: boolean } }) => {
     if (typeof element?.props?.onChange === "function") {
       element.props.onChange(event);
     }
@@ -73,7 +74,9 @@ const fireEvent = {
 
 function createHookHarness() {
   const states: any[] = [];
+  const runEffects = new Set<number>();
   let index = 0;
+  let effectIndex = 0;
   const dispatcher = {
     useState: (initial: any) => {
       const currentIndex = index++;
@@ -85,8 +88,16 @@ function createHookHarness() {
       };
       return [states[currentIndex], setState];
     },
-    useEffect: (fn: any) => {
-      fn();
+    useEffect: (fn: any, deps?: any[]) => {
+      const cur = effectIndex++;
+      if (deps && deps.length === 0) {
+        if (!runEffects.has(cur)) {
+          runEffects.add(cur);
+          fn();
+        }
+      } else {
+        fn();
+      }
     },
     useMemo: (fn: any) => fn(),
     useCallback: (fn: any) => fn(),
@@ -95,6 +106,7 @@ function createHookHarness() {
 
   const renderComponent = (componentFn: () => any) => {
     index = 0;
+    effectIndex = 0;
     const oldH = (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?.H;
     try {
       (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = dispatcher;
@@ -160,5 +172,58 @@ describe("MfaSetup Component (M47b)", () => {
     fireEvent.submit(form);
 
     expect(mockConfirmMutate).not.toHaveBeenCalled();
+  });
+
+  it("QR <img> src가 data:image/svg+xml 로 시작한다", () => {
+    const harness = createHookHarness();
+    harness.renderComponent(() => MfaSetup({}));
+    const vdom = harness.renderComponent(() => MfaSetup({}));
+    const img = findElement(vdom, (el) => el?.type === "img");
+    expect(img).not.toBeNull();
+    expect(img?.props?.src).toMatch(/^data:image\/svg\+xml/);
+    expect(img?.props?.src).toContain("svg+xml");
+  });
+
+  it("3단계 백업코드 저장 확인 체크 전에는 완료 버튼이 disabled 상태이고 체크 후 활성화된다", () => {
+    const harness = createHookHarness();
+    harness.renderComponent(() => MfaSetup({}));
+    harness.renderComponent(() => MfaSetup({}));
+
+    // Step state index 0 -> set to 'backup'
+    harness.states[0] = "backup";
+    const backupVdom = harness.renderComponent(() => MfaSetup({}));
+
+    const buttons: any[] = [];
+    const collectButtons = (node: any) => {
+      if (!node || typeof node !== "object") return;
+      if (node.type === "button" || node.props?.onClick) buttons.push(node);
+      const ch = node.props?.children;
+      if (Array.isArray(ch)) ch.forEach(collectButtons);
+      else if (ch) collectButtons(ch);
+    };
+    collectButtons(backupVdom);
+
+    const completeBtn = buttons.find((b: any) => b.props?.children === "mfa.completeBtn");
+    expect(completeBtn).toBeDefined();
+    expect(completeBtn?.props?.disabled).toBe(true);
+
+    const checkbox = findElement(backupVdom, (el) => el?.type === "input" && el?.props?.type === "checkbox");
+    expect(checkbox).not.toBeNull();
+    fireEvent.change(checkbox, { target: { checked: true } });
+
+    const updatedVdom = harness.renderComponent(() => MfaSetup({}));
+    const updatedButtons: any[] = [];
+    const collectUpdated = (node: any) => {
+      if (!node || typeof node !== "object") return;
+      if (node.type === "button" || node.props?.onClick) updatedButtons.push(node);
+      const ch = node.props?.children;
+      if (Array.isArray(ch)) ch.forEach(collectUpdated);
+      else if (ch) collectUpdated(ch);
+    };
+    collectUpdated(updatedVdom);
+
+    const updatedCompleteBtn = updatedButtons.find((b: any) => b.props?.children === "mfa.completeBtn");
+    expect(updatedCompleteBtn).toBeDefined();
+    expect(updatedCompleteBtn?.props?.disabled).toBe(false);
   });
 });

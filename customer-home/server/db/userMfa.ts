@@ -47,6 +47,12 @@ export async function getUserMfa(openId: string): Promise<UserMfaRecord | null> 
   return null;
 }
 
+async function getUserDoc(openId: string) {
+  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (snap.empty) throw new Error(`[userMfa] User not found for openId: ${openId}`);
+  return snap.docs[0];
+}
+
 export async function saveUserMfaEnrollment(
   openId: string,
   secret: string,
@@ -72,15 +78,9 @@ export async function saveUserMfaEnrollment(
     return;
   }
 
-  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snap.empty) {
-    throw new Error(`[userMfa] User not found for openId: ${openId}`);
-  }
-  await snap.docs[0]!.ref.update({
-    mfa: {
-      ...mfaRecord,
-      updatedAt: Timestamp.fromDate(now),
-    },
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
+    mfa: { ...mfaRecord, updatedAt: Timestamp.fromDate(now) },
     mfaEnabled: false,
   });
 }
@@ -98,11 +98,8 @@ export async function confirmUserMfa(openId: string): Promise<void> {
     return;
   }
 
-  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snap.empty) {
-    throw new Error(`[userMfa] User not found for openId: ${openId}`);
-  }
-  await snap.docs[0]!.ref.update({
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
     "mfa.enabled": true,
     "mfa.verifiedAt": Timestamp.fromDate(now),
     "mfa.updatedAt": Timestamp.fromDate(now),
@@ -125,11 +122,8 @@ export async function updateUserMfaTotpCounter(
     return;
   }
 
-  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snap.empty) {
-    throw new Error(`[userMfa] User not found for openId: ${openId}`);
-  }
-  await snap.docs[0]!.ref.update({
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
     "mfa.lastTotpCounter": lastTotpCounter,
     "mfa.updatedAt": Timestamp.fromDate(now),
   });
@@ -150,12 +144,31 @@ export async function consumeUserBackupCode(
     return;
   }
 
-  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snap.empty) {
-    throw new Error(`[userMfa] User not found for openId: ${openId}`);
-  }
-  await snap.docs[0]!.ref.update({
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
     "mfa.backupCodeHashes": remainingHashedCodes,
+    "mfa.updatedAt": Timestamp.fromDate(now),
+  });
+}
+
+export async function replaceUserBackupCodes(
+  openId: string,
+  backupCodeHashes: string[]
+): Promise<void> {
+  const now = new Date();
+  if (isTest()) {
+    const existing = memoryMfaStore.get(openId);
+    if (existing) {
+      existing.backupCodeHashes = backupCodeHashes;
+      existing.updatedAt = now;
+      memoryMfaStore.set(openId, existing);
+    }
+    return;
+  }
+
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
+    "mfa.backupCodeHashes": backupCodeHashes,
     "mfa.updatedAt": Timestamp.fromDate(now),
   });
 }
@@ -166,11 +179,8 @@ export async function disableUserMfa(openId: string): Promise<void> {
     return;
   }
 
-  const snap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snap.empty) {
-    throw new Error(`[userMfa] User not found for openId: ${openId}`);
-  }
-  await snap.docs[0]!.ref.update({
+  const doc = await getUserDoc(openId);
+  await doc?.ref.update({
     mfa: null,
     mfaEnabled: false,
   });
@@ -179,3 +189,4 @@ export async function disableUserMfa(openId: string): Promise<void> {
 export function getDecryptedMfaSecret(mfa: UserMfaRecord): string {
   return decryptSensitiveData(mfa.secretEnc);
 }
+

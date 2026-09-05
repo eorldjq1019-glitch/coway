@@ -2,7 +2,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, firebaseAuthedProcedure } from "../_core/trpc.js";
 import { generateTotpSecret, generateBackupCodes, verifyTotpToken, verifyAndConsumeBackupCode, checkDelta } from "../_core/mfa.js";
-import { getUserMfa, saveUserMfaEnrollment, confirmUserMfa, consumeUserBackupCode, disableUserMfa, getDecryptedMfaSecret, updateUserMfaTotpCounter } from "../db/userMfa.js";
+import { getUserMfa, saveUserMfaEnrollment, confirmUserMfa, consumeUserBackupCode, disableUserMfa, getDecryptedMfaSecret, updateUserMfaTotpCounter, replaceUserBackupCodes } from "../db/userMfa.js";
+import QRCode from "qrcode";
 import { assertRateLimit } from "../rateLimit.js";
 import { createAuditLog } from "../db.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
@@ -14,8 +15,7 @@ const ADMIN_ROLES = ["manager", "president", "developer", "super_admin"];
 
 function getClientIp(req: any): string {
   const fwd = req?.headers?.["x-forwarded-for"];
-  if (typeof fwd === "string") return fwd.split(",")[0]?.trim() || "127.0.0.1";
-  return req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
+  return (typeof fwd === "string" ? fwd.split(",")[0]?.trim() : null) || req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
 }
 
 export const securityMfaRouter = router({
@@ -24,18 +24,14 @@ export const securityMfaRouter = router({
       .input(z.object({ currentToken: z.string().optional() }).optional())
       .mutation(async ({ ctx, input }) => {
         const role = ctx.user?.role;
-        if (!role || !ADMIN_ROLES.includes(role)) {
-          throw new TRPCError({ code: "FORBIDDEN", message: "관리자만 MFA를 등록할 수 있습니다." });
-        }
+        if (!role || !ADMIN_ROLES.includes(role)) throw new TRPCError({ code: "FORBIDDEN", message: "관리자만 MFA를 등록할 수 있습니다." });
         const ip = getClientIp(ctx.req);
         await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
         const existingMfa = await getUserMfa(ctx.user.openId);
         if (existingMfa?.enabled) {
-          if (!input?.currentToken) {
-            throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화되어 있습니다. 재등록을 위해 현재 인증번호 또는 백업 코드를 입력하세요." });
-          }
+          if (!input?.currentToken) throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화되어 있습니다. 재등록을 위해 현재 인증번호 또는 백업 코드를 입력하세요." });
           const cleanToken = input.currentToken.trim();
           const secret = getDecryptedMfaSecret(existingMfa);
           let ok = false;
@@ -49,20 +45,20 @@ export const securityMfaRouter = router({
               await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
             }
           }
-          if (!ok) {
-            const { valid } = verifyAndConsumeBackupCode(cleanToken, existingMfa.backupCodeHashes);
-            ok = valid;
-          }
+          if (!ok) ok = verifyAndConsumeBackupCode(cleanToken, existingMfa.backupCodeHashes).valid;
           if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다." });
           if (!isTest()) {
             await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId }).catch((e) => console.warn(e));
           }
         }
 
-        const { secret, otpauthUrl } = generateTotpSecret(ctx.user.email || ctx.user.openId, "Coway Platform");
+        const issuer = "Coway 대리점 관리자";
+        const label = ctx.user.email || ctx.user.openId;
+        const { secret, otpauthUrl } = generateTotpSecret(label, issuer);
         const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
+        const qrSvg = await QRCode.toString(otpauthUrl, { type: "svg", margin: 1 });
         await saveUserMfaEnrollment(ctx.user.openId, secret, hashedBackupCodes);
-        return { secret, otpauthUrl, backupCodes };
+        return { secret, otpauthUrl, backupCodes, qrSvg };
       }),
 
     confirm: firebaseAuthedProcedure
@@ -156,6 +152,31 @@ export const securityMfaRouter = router({
         };
       }),
   }),
+
+  regenerateBackupCodes: firebaseAuthedProcedure
+    .input(z.object({ token: z.string().optional(), currentToken: z.string().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const token = (input.token || input.currentToken || "").trim();
+      if (!token) throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호를 입력해주세요." });
+      const ip = getClientIp(ctx.req);
+      await assertRateLimit(`mfa:regen:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+      await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
+      const mfa = await getUserMfa(ctx.user.openId);
+      if (!mfa?.enabled) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
+      const secret = getDecryptedMfaSecret(mfa);
+      const delta = checkDelta(token, secret);
+      if (!delta?.valid) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호가 일치하지 않습니다." });
+      if (mfa.lastTotpCounter !== undefined && delta.counter <= mfa.lastTotpCounter) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다." });
+      }
+      await updateUserMfaTotpCounter(ctx.user.openId, delta.counter);
+      const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
+      await replaceUserBackupCodes(ctx.user.openId, hashedBackupCodes);
+      if (!isTest()) {
+        await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_regenerated", entityType: "user", entityId: ctx.user.openId, afterJson: { count: 8 } }).catch((e) => console.warn(e));
+      }
+      return { success: true, backupCodes };
+    }),
 
   disable: firebaseAuthedProcedure
     .input(z.object({ targetOpenId: z.string(), reason: z.string().min(5) }))

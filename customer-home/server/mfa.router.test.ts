@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { generateSync } from "otplib";
 import { appRouter } from "./routers.js";
 import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/userMfa.js";
@@ -35,23 +35,31 @@ describe("Security MFA Router (M47b)", () => {
     await expect(caller.securityMfa.enroll.start()).rejects.toThrow(/관리자만 MFA를 등록할 수 있습니다/);
   });
 
-  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 10자리 base32 backupCodes를 반환하며 secretEnc가 저장된다", async () => {
+  it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 backupCodes, qrSvg(<svg)를 반환하며 로그에 노출되지 않는다", async () => {
     const manager = makeManager("t2");
     const caller = createCaller(manager);
+    const logSpy = vi.spyOn(console, "log");
+    const warnSpy = vi.spyOn(console, "warn");
     const startRes = await caller.securityMfa.enroll.start();
 
     expect(startRes.secret).toBeDefined();
     expect(startRes.otpauthUrl).toContain("otpauth://totp");
     expect(startRes.backupCodes).toHaveLength(8);
-    // 10-char base32 formatted as 5-5
     expect(startRes.backupCodes[0]).toMatch(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/);
+    expect(startRes.qrSvg).toBeDefined();
+    expect(startRes.qrSvg.startsWith("<svg")).toBe(true);
+
+    const logged = [...logSpy.mock.calls, ...warnSpy.mock.calls].flat().join(" ");
+    expect(logged).not.toContain(startRes.secret);
+    logSpy.mockRestore();
+    warnSpy.mockRestore();
 
     const dbRecord = await getUserMfa(manager.openId);
     expect(dbRecord).not.toBeNull();
     expect((dbRecord as any).secret).toBeUndefined();
-    expect(dbRecord!.secretEnc.cipherText).toBeDefined();
-    expect(dbRecord!.secretEnc.iv).toBeDefined();
-    expect(dbRecord!.enabled).toBe(false);
+    expect(dbRecord?.secretEnc.cipherText).toBeDefined();
+    expect(dbRecord?.secretEnc.iv).toBeDefined();
+    expect(dbRecord?.enabled).toBe(false);
   });
 
   it("(3) enroll.confirm 시 잘못된 코드는 실패하고, 올바른 TOTP 토큰으로 활성화되며 세션 토큰이 발급된다", async () => {
@@ -191,5 +199,42 @@ describe("Security MFA Router (M47b)", () => {
 
     const checkRecord = await getUserMfa(manager.openId);
     expect(checkRecord).toBeNull();
+  });
+
+  it("(9) regenerateBackupCodes: TOTP 불일치 시 거부, 성공 시 8개 신규 발급 및 이전 코드 무효화", async () => {
+    const manager = makeManager("t9_regen");
+    const caller = createCaller(manager);
+    const startRes = await caller.securityMfa.enroll.start();
+    const validToken = generateSync({ secret: startRes.secret });
+    await caller.securityMfa.enroll.confirm({ token: validToken });
+
+    // 1) TOTP token 없이 호출 시 거부
+    await expect(
+      caller.securityMfa.regenerateBackupCodes({ token: "" })
+    ).rejects.toThrow(/인증번호를 입력해주세요/);
+
+    // 2) 잘못된 TOTP token -> 거부
+    await expect(
+      caller.securityMfa.regenerateBackupCodes({ token: "000000" })
+    ).rejects.toThrow(/인증번호가 일치하지 않습니다/);
+
+    // 3) 올바른 TOTP token -> 8개 신규 발급
+    await updateUserMfaTotpCounter(manager.openId, 0);
+    const validToken2 = generateSync({ secret: startRes.secret });
+    const regenRes = await caller.securityMfa.regenerateBackupCodes({ token: validToken2 });
+    expect(regenRes.success).toBe(true);
+    expect(regenRes.backupCodes).toHaveLength(8);
+
+    // 4) 이전 백업코드는 무효화되어 사용 불가
+    const oldCode = startRes.backupCodes[0] || "";
+    await expect(
+      caller.securityMfa.challenge.verify({ token: oldCode })
+    ).rejects.toThrow(/인증번호 또는 백업 코드가 일치하지 않습니다/);
+
+    // 5) 신규 발급된 백업코드로 검증 가능
+    const newCode = regenRes.backupCodes[0] || "";
+    const verifyNewRes = await caller.securityMfa.challenge.verify({ token: newCode });
+    expect(verifyNewRes.success).toBe(true);
+    expect(verifyNewRes.remainingBackupCodes).toBe(7);
   });
 });
