@@ -144,44 +144,26 @@ export const partnerAdminRouter = router({
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
-      return await exportPartnerSettlementCsv({
-        year: input.year,
-        month: input.month,
-        actorId: ctx.user?.openId ?? "admin",
-        actorEmail: ctx.user?.email ?? null,
-        branchId: input.branchId,
-      });
+      return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
     }),
-  revealBankAccount: presidentProcedure
-    .input(z.object({ partnerId: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      const { revealPartnerBankAccount } = await import("../db/partnerBankAccounts.js");
-      return await revealPartnerBankAccount(input.partnerId, {
-        id: ctx.user.openId,
-        name: ctx.user.name || "president",
-        role: ctx.user.role,
-        email: ctx.user.email,
-      });
-    }),
-  settlementSummary: firebaseAgentProcedure
-    .input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) }))
-    .query(async ({ input }) => {
-      const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
-      return await getMonthlySettlementSummary(input.yearMonth);
-    }),
-  revokePortalToken: firebaseAdminProcedure
-    .input(z.object({ jti: z.string().min(1), reason: z.string().optional() }))
-    .mutation(async ({ input, ctx }) => {
-      const { revokePortalToken } = await import("../db/partnerPortal.js");
-      await revokePortalToken(input.jti, input.reason);
-      await createAuditLog({
-        actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin",
-        actorEmail: ctx.user?.email ?? null,
-        action: "partner.revoke_portal_token",
-        entityType: "partner_token",
-        entityId: input.jti,
-        afterJson: { reason: input.reason ?? "admin_revoked", revokedAt: new Date() },
-      });
-      return { success: true };
-    }),
+  revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
+    const { revealPartnerBankAccount } = await import("../db/partnerBankAccounts.js");
+    return await revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
+  }),
+  settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => {
+    const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
+    return await getMonthlySettlementSummary(input.yearMonth);
+  }),
+  revokePortalToken: firebaseAdminProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
+    const { revokePortalToken } = await import("../db/partnerPortal.js");
+    await revokePortalToken(input.jti, input.reason);
+    await createAuditLog({ actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, action: "partner.revoke_portal_token", entityType: "partner_token", entityId: input.jti, afterJson: { reason: input.reason ?? "admin_revoked", revokedAt: new Date() } });
+    return { success: true };
+  }),
+  markPortalLinkSent: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), sent: z.boolean().default(true) })).mutation(async ({ input, ctx }) => {
+    const { markPortalLinkSent } = await import("../db/partnerLeads.js");
+    const res = await markPortalLinkSent(input.consultationId, input.sent);
+    await createAuditLog({ actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, action: "partner.portal_link_sent", entityType: "consultation", entityId: input.consultationId, afterJson: { portalLinkSentAt: res.portalLinkSentAt } });
+    return res;
+  }),
 });

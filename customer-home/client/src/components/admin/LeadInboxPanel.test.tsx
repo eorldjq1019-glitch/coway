@@ -52,6 +52,20 @@ vi.mock("@/lib/i18n/useI18n", () => ({
   }),
 }));
 
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    leadInbox: {
+      list: {
+        useQuery: () => ({
+          data: { items: mockLeads, agentPendingCount: 0 },
+          isLoading: false,
+          refetch: vi.fn(),
+        }),
+      },
+    },
+  },
+}));
+
 vi.mock("@/hooks/useLeadInbox", () => ({
   useLeadInbox: () => ({
     leads: mockLeads,
@@ -64,6 +78,10 @@ vi.mock("@/hooks/useLeadInbox", () => ({
 
 vi.mock("../components/admin/AdminLeadDetailDrawer", () => ({
   AdminLeadDetailDrawer: () => <div data-testid="lead-drawer" />,
+}));
+
+vi.mock("../../pages/AdminShell", () => ({
+  default: ({ children }: any) => <div data-testid="admin-shell">{children}</div>,
 }));
 
 describe("LeadInboxPanel & Operational Inbox Integration (FIX5-A)", () => {

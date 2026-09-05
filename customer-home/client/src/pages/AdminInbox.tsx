@@ -1,80 +1,116 @@
 import React, { useState } from "react";
-import { useLeadInbox } from "@/hooks/useLeadInbox";
+import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import AdminShell from "./AdminShell";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
 import { ExperienceState } from "@/components/ExperienceState";
-import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
+import { Inbox, Clock, Calendar, Phone, RefreshCw, AlertCircle } from "lucide-react";
 
 const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
+
+type TabType = "all" | "agent_pending_confirmation" | "unassigned" | "in_progress";
 
 export const AdminInbox: React.FC = () => {
   const { t } = useI18n();
   const [scope, setScope] = useState<"my" | "branch">("my");
+  const [statusTab, setStatusTab] = useState<TabType>("all");
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
 
-  const leadsQuery = useLeadInbox({ scope });
-  const leads = leadsQuery.leads as any[];
+  const leadsQuery = trpc.leadInbox.list.useQuery({
+    scope,
+    status: statusTab === "all" ? undefined : statusTab,
+  }, { refetchInterval: 15000 });
+  const leads = (leadsQuery.data?.items ?? []) as any[];
+  const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
 
   return (
-    <div className="flex h-full flex-col gap-4 p-3 sm:gap-6 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-slate-100">
-            <Inbox className="h-6 w-6 text-cyan-400" />
-            <span>{t("inbox.title")}</span>
-          </h2>
-          <p className="text-xs text-slate-400">{t("inbox.subtitle")}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
+    <AdminShell eyebrow="LEAD INBOX" title={t("inbox.title", { defaultValue: "상담원 인박스" })}>
+      <div className="flex h-full flex-col gap-4 p-3 sm:gap-6 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-slate-100">
+              <Inbox className="h-6 w-6 text-cyan-400" />
+              <span>{t("inbox.title", { defaultValue: "상담원 인박스" })}</span>
+            </h2>
+            <p className="text-xs text-slate-400">{t("inbox.subtitle", { defaultValue: "내게 배정된 상담과 실시간 SLA 마감 리스트" })}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
+              <button
+                onClick={() => setScope("my")}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {t("inbox.myLeads", { defaultValue: "내 배정 상담" })}
+              </button>
+              <button
+                onClick={() => setScope("branch")}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {t("inbox.branchLeads", { defaultValue: "지점 전체 상담" })}
+              </button>
+            </div>
             <button
-              onClick={() => setScope("my")}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
-              }`}
+              onClick={() => leadsQuery.refetch()}
+              className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white"
             >
-              {t("inbox.myLeads")}
-            </button>
-            <button
-              onClick={() => setScope("branch")}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {t("inbox.branchLeads")}
+              <RefreshCw className={`h-4 w-4 ${leadsQuery.isFetching ? "animate-spin" : ""}`} />
             </button>
           </div>
+        </div>
+
+        {/* 상단 상태 탭 바 (전체 / 대리접수 대기 / 미배정 / 진행중) */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
           <button
-            onClick={() => leadsQuery.refetch()}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white"
+            onClick={() => setStatusTab("all")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              statusTab === "all" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
+            }`}
           >
-            <RefreshCw className={`h-4 w-4 ${leadsQuery.isFetching ? "animate-spin" : ""}`} />
+            전체
+          </button>
+          <button
+            onClick={() => setStatusTab("agent_pending_confirmation")}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              statusTab === "agent_pending_confirmation" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <span>대리접수 대기</span>
+            {agentPendingCount > 0 && (
+              <span className="rounded-full bg-amber-500/30 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
+                {agentPendingCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setStatusTab("unassigned")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              statusTab === "unassigned" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            미배정
+          </button>
+          <button
+            onClick={() => setStatusTab("in_progress")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              statusTab === "in_progress" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            진행중
           </button>
         </div>
-      </div>
 
-      {leadsQuery.isLoading ? (
-        <ExperienceState
-          kind="loading"
-          title="리드 인박스 조회 중"
-          description="배정된 상담 목록을 불러오고 있습니다..."
-        />
-      ) : leadsQuery.isError ? (
-        <ExperienceState
-          kind="error"
-          title="조회 실패"
-          description={leadsQuery.error?.message || "리드 목록을 불러오지 못했습니다."}
-          actionLabel="다시 시도"
-          onAction={() => leadsQuery.refetch()}
-        />
-      ) : leads.length === 0 ? (
-        <ExperienceState
-          kind="empty"
-          title="인박스가 비어 있습니다"
-          description={t("inbox.empty") || "배정된 상담 리드가 없습니다."}
-        />
-      ) : (
+        {leadsQuery.isLoading ? (
+          <ExperienceState kind="loading" title="리드 인박스 조회 중" description="배정된 상담 목록을 불러오고 있습니다..." />
+        ) : leadsQuery.isError ? (
+          <ExperienceState kind="error" title="조회 실패" description={leadsQuery.error?.message || "리드 목록을 불러오지 못했습니다."} actionLabel="다시 시도" onAction={() => leadsQuery.refetch()} />
+        ) : leads.length === 0 ? (
+          <ExperienceState kind="empty" title="인박스가 비어 있습니다" description={t("inbox.empty", { defaultValue: "배정된 상담 리드가 없습니다." })} />
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {leads.map((lead) => {
             const isUrgent = new Date(lead.slaDueAt).getTime() - Date.now() < 3600000;
@@ -150,6 +186,7 @@ export const AdminInbox: React.FC = () => {
         />
       )}
     </div>
+  </AdminShell>
   );
 };
 export default AdminInbox;

@@ -3,6 +3,10 @@ import { JSDOM } from "../../../../partners-recruiting/node_modules/jsdom/lib/ap
 const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "http://localhost" });
 (globalThis as any).window = dom.window;
 (globalThis as any).document = dom.window.document;
+(globalThis as any).location = dom.window.location;
+(globalThis as any).localStorage = dom.window.localStorage;
+(globalThis as any).addEventListener = dom.window.addEventListener.bind(dom.window);
+(globalThis as any).removeEventListener = dom.window.removeEventListener.bind(dom.window);
 (globalThis as any).HTMLElement = dom.window.HTMLElement;
 (globalThis as any).Element = dom.window.Element;
 (globalThis as any).Node = dom.window.Node;
@@ -38,8 +42,46 @@ vi.mock("sonner", () => ({
   },
 }));
 
+vi.mock("@/components/admin/NotificationBell", () => ({
+  NotificationBell: () => <div data-testid="notification-bell" />,
+}));
+vi.mock("@/components/admin/AgentStatusBar", () => ({
+  AgentStatusBar: () => <div data-testid="agent-status-bar" />,
+}));
+vi.mock("@/components/admin/MySessionsPanel", () => ({
+  MySessionsPanel: () => null,
+}));
+
 vi.mock("../lib/trpc.js", () => ({
   trpc: {
+    useUtils: () => ({
+      admin: { mySessions: { invalidate: vi.fn() } },
+    }),
+    admin: {
+      me: {
+        useQuery: () => ({
+          data: { role: "admin", email: "admin@coway.test" },
+          isLoading: false,
+        }),
+      },
+      listActiveSessions: {
+        useQuery: () => ({ data: [], isLoading: false }),
+      },
+      mySessions: {
+        useQuery: () => ({ data: [], isLoading: false }),
+      },
+      revokeSession: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
+    attendance: {
+      todayStatus: {
+        useQuery: () => ({ data: { status: "ready" }, isLoading: false }),
+      },
+      setWorkStatus: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
     legal: {
       get: {
         useQuery: () => ({

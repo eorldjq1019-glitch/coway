@@ -24,12 +24,27 @@ const formatDoc = (doc: FirebaseFirestore.DocumentSnapshot) => {
 
 export const leadInboxRouter = router({
   list: firebaseAgentProcedure
-    .input(z.object({ updatedAfter: z.string().optional(), source: z.string().optional(), scope: z.enum(["my", "branch", "all"]).optional() }).optional())
+    .input(
+      z
+        .object({
+          updatedAfter: z.string().optional(),
+          source: z.string().optional(),
+          scope: z.enum(["my", "branch", "all"]).optional(),
+          status: z.string().optional(),
+        })
+        .optional()
+    )
     .query(async ({ input, ctx }) => {
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
       const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
       if (!isSuper && ctx.user?.branchId) {
         query = query.where("branchId", "==", ctx.user.branchId);
+      }
+      if (input?.source) {
+        query = query.where("source", "==", input.source);
+      }
+      if (input?.status && input.status === "agent_pending_confirmation") {
+        query = query.where("status", "==", "agent_pending_confirmation");
       }
       if (input?.updatedAfter) {
         const threshold = new Date(input.updatedAfter);
@@ -38,13 +53,44 @@ export const leadInboxRouter = router({
       const snap = await query.orderBy("updatedAt", "desc").limit(300).get();
       let items = snap.docs.map(formatDoc);
       if (input?.scope === "my" && ctx.user?.openId) {
-        items = items.filter((item) => (item as any).assigneeId === ctx.user?.openId);
+        items = items.filter((item) => (item as any).assigneeId === ctx.user?.openId || (item as any).assignedToUserId === ctx.user?.openId);
       }
-      if (input?.source === "partner") {
-        items = items.filter((item) => (item as any).source === "partner");
+      if (input?.status) {
+        if (input.status === "agent_pending_confirmation") {
+          items = items.filter((item: any) => item.status === "agent_pending_confirmation");
+        } else if (input.status === "unassigned") {
+          items = items.filter((item: any) => !item.assigneeId && !item.assignedToUserId && item.status !== "agent_pending_confirmation");
+        } else if (input.status === "in_progress") {
+          items = items.filter((item: any) => (item.assigneeId || item.assignedToUserId) && item.status !== "agent_pending_confirmation" && item.status !== "completed" && item.status !== "cancelled");
+        } else {
+          items = items.filter((item: any) => item.status === input.status || item.leadStage === input.status);
+        }
       }
-      return { items, timestamp: new Date().toISOString() };
+      if (input?.source) {
+        items = items.filter((item: any) => item.source === input.source);
+      }
+
+      let agentPendingCount = 0;
+      try {
+        let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
+        if (!isSuper && ctx.user?.branchId) countQ = countQ.where("branchId", "==", ctx.user.branchId);
+        const countSnap = typeof (countQ as any).count === "function" ? await (countQ as any).count().get() : await countQ.get();
+        agentPendingCount = typeof countSnap.data === "function" ? countSnap.data().count : countSnap.size;
+      } catch {
+        agentPendingCount = items.filter((i: any) => i.status === "agent_pending_confirmation").length;
+      }
+
+      return { items, timestamp: new Date().toISOString(), agentPendingCount };
     }),
+
+  agentPendingCount: firebaseAgentProcedure.query(async ({ ctx }) => {
+    let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
+    const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+    if (!isSuper && ctx.user?.branchId) countQ = countQ.where("branchId", "==", ctx.user.branchId);
+    const countSnap = typeof (countQ as any).count === "function" ? await (countQ as any).count().get() : await countQ.get();
+    const count = typeof countSnap.data === "function" ? countSnap.data().count : countSnap.size;
+    return { count };
+  }),
 
   updateStage: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1), stage: z.string().min(1), note: z.string().optional() }))

@@ -81,6 +81,7 @@ export async function listOperationsLeads(limit = 250) {
       noResponseCount: typeof lead.noResponseCount === "number" ? lead.noResponseCount : 0,
       createdAt: (lead.createdAt as Date) ?? new Date(),
       duplicateCount: phone ? (phoneCounts.get(phone) ?? 1) : 1,
+      portalLinkSentAt: lead.portalLinkSentAt ? (lead.portalLinkSentAt instanceof Date ? lead.portalLinkSentAt.toISOString() : String(lead.portalLinkSentAt)) : null,
     };
   });
 }
@@ -145,15 +146,7 @@ export async function getOperationsLead(id: string | number) {
 }
 
 export async function updateOperationsLead(
-  input: {
-    id: string | number;
-    status?: LeadStatus;
-    priority?: LeadPriority;
-    resultType?: string | null;
-    assignedToUserId?: string | number | null;
-    nextFollowUpAt?: Date | null;
-    preferredDays?: string | null;
-  },
+  input: { id: string | number; status?: LeadStatus; priority?: LeadPriority; resultType?: string | null; assignedToUserId?: string | number | null; nextFollowUpAt?: Date | null; preferredDays?: string | null },
   actorUserId: string | number
 ) {
   const leadId = String(input.id);
@@ -169,7 +162,6 @@ export async function updateOperationsLead(
     update.updatedAt = Timestamp.fromDate(new Date());
     await consultationDoc(leadId).update(update);
   }
-
   await firestore.collection("consultationEvents").add({
     consultationId: leadId,
     actorUserId: String(actorUserId),
@@ -177,7 +169,6 @@ export async function updateOperationsLead(
     detail: JSON.stringify(update),
     createdAt: Timestamp.fromDate(new Date()),
   });
-
   return getOperationsLead(leadId);
 }
 
@@ -187,4 +178,11 @@ export async function addOperationsNote(consultationId: string | number, authorU
   const now = Timestamp.fromDate(new Date());
   await firestore.collection("consultationNotes").add({ consultationId: leadId, authorUserId: authorId, body, createdAt: now });
   await firestore.collection("consultationEvents").add({ consultationId: leadId, actorUserId: authorId, eventType: "note_added", detail: body.slice(0, 140), createdAt: now });
+}
+
+export async function markPortalLinkSent(consultationId: string | number, sent = true) {
+  const leadId = String(consultationId);
+  const portalLinkSentAt = sent ? new Date() : null;
+  await consultationDoc(leadId).set({ portalLinkSentAt: portalLinkSentAt ? Timestamp.fromDate(portalLinkSentAt) : null }, { merge: true });
+  return { success: true, portalLinkSentAt: portalLinkSentAt ? portalLinkSentAt.toISOString() : null };
 }

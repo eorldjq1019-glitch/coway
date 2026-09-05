@@ -42,6 +42,7 @@ const AdminPricingRules = lazy(() => import("./pages/AdminPricingRules"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const ConfirmIntake = lazy(() => import("./pages/ConfirmIntake"));
 const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
+const AdminSystem = lazy(() => import("./pages/AdminSystem"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 
@@ -97,6 +98,7 @@ function Router() {
         <Route path={"/admin/reports"} component={() => <AdminProtected minRole="manager"><AdminReports /></AdminProtected>} />
         <Route path={"/admin/pricing-rules"} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
         <Route path={"/admin/legal"} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
+        <Route path={"/admin/system"} component={() => <AdminProtected minRole="manager"><AdminSystem /></AdminProtected>} />
         <Route path={"/privacy"} component={LegalPage} />
         <Route path={"/terms"} component={LegalPage} />
         <Route path={"/:lang/privacy"} component={LegalPage} />

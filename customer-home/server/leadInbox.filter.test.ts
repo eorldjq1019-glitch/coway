@@ -1,0 +1,137 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+const mockDocs: any[] = [];
+let queryChain: any = null;
+
+const createMockQuery = (docs: any[]) => {
+  const q: any = {
+    _docs: docs,
+    where: vi.fn((field: string, op: string, val: any) => {
+      const filtered = q._docs.filter((d: any) => {
+        const data = typeof d.data === "function" ? d.data() : d;
+        if (op === "==") return data[field] === val;
+        return true;
+      });
+      return createMockQuery(filtered);
+    }),
+    orderBy: vi.fn(() => q),
+    limit: vi.fn(() => q),
+    get: vi.fn(async () => ({
+      docs: q._docs,
+      size: q._docs.length,
+      empty: q._docs.length === 0,
+    })),
+    count: vi.fn(() => ({
+      get: vi.fn(async () => ({
+        data: () => ({ count: q._docs.length }),
+      })),
+    })),
+  };
+  return q;
+};
+
+const mockDocRef = {
+  get: vi.fn(async () => ({
+    exists: true,
+    data: () => ({ name: "지원자1", phone: "010-1234-5678" }),
+  })),
+  set: vi.fn(async () => {}),
+  update: vi.fn(async () => {}),
+};
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((name: string) => {
+      if (!queryChain) queryChain = createMockQuery(mockDocs);
+      return {
+        ...queryChain,
+        doc: vi.fn(() => mockDocRef),
+      };
+    }),
+    runTransaction: vi.fn(),
+    batch: vi.fn(),
+  },
+}));
+
+vi.mock("./db.js", () => ({
+  createAuditLog: vi.fn().mockResolvedValue(undefined),
+}));
+
+import { leadInboxRouter } from "./routers/leadInbox.js";
+import { partnerAdminRouter } from "./routers/partnerAdmin.js";
+
+describe("leadInboxRouter status/source filter & agentPendingCount", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockDocs.length = 0;
+  });
+
+  it("대리접수 대기 필터(status: agent_pending_confirmation) 적용 시 해당 건만 반환하고 count를 반환한다", async () => {
+    const rawData = [
+      {
+        id: "lead_1",
+        name: "고객1",
+        status: "agent_pending_confirmation",
+        source: "agent_intake",
+        branchId: "gangnam",
+        updatedAt: new Date("2026-09-06T00:00:00Z"),
+      },
+      {
+        id: "lead_2",
+        name: "고객2",
+        status: "in_progress",
+        source: "online",
+        branchId: "gangnam",
+        assigneeId: "agent_1",
+        updatedAt: new Date("2026-09-06T00:00:00Z"),
+      },
+      {
+        id: "lead_3",
+        name: "고객3",
+        status: "agent_pending_confirmation",
+        source: "agent_intake",
+        branchId: "gangnam",
+        updatedAt: new Date("2026-09-06T00:00:00Z"),
+      },
+    ];
+
+    const mockDocsWrapped = rawData.map((d) => ({
+      id: d.id,
+      data: () => d,
+    }));
+
+    queryChain = createMockQuery(mockDocsWrapped);
+
+    const caller = leadInboxRouter.createCaller({
+      user: { openId: "mgr_1", role: "manager", branchId: "gangnam" },
+    } as any);
+
+    const result = await caller.list({
+      status: "agent_pending_confirmation",
+    });
+
+    expect(result.items.length).toBe(2);
+    expect(result.items.every((i: any) => i.status === "agent_pending_confirmation")).toBe(true);
+    expect(result.agentPendingCount).toBe(2);
+  });
+
+  it("partnerAdmin.markPortalLinkSent 호출 시 portalLinkSentAt이 정상 갱신된다", async () => {
+    const caller = partnerAdminRouter.createCaller({
+      user: { openId: "admin_1", role: "super_admin", email: "admin@coway.test" },
+    } as any);
+
+    const res = await caller.markPortalLinkSent({
+      consultationId: "lead_1",
+      sent: true,
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.portalLinkSentAt).toBeDefined();
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        portalLinkSentAt: expect.anything(),
+      }),
+      { merge: true }
+    );
+  });
+});

@@ -4,6 +4,7 @@ import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { ShieldCheck, FileText, Save, History, Eye, Edit3, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AdminShell from "./AdminShell";
 import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
 export { hasLegalDocPlaceholders };
 
@@ -47,7 +48,8 @@ export function AdminLegalDocs() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-slate-100 font-sans">
+    <AdminShell eyebrow="LEGAL POLICIES" title="약관 관리">
+      <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-slate-100 font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
@@ -173,7 +175,8 @@ export function AdminLegalDocs() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </AdminShell>
   );
 }
 

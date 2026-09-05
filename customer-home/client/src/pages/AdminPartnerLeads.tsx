@@ -113,13 +113,27 @@ function PartnerLeadsContent() {
       <div className="partner-split-layout">
         <div className="partner-lead-list">
           {filtered.map((lead) => (
-            <PartnerLeadRow
-              key={lead.id}
-              lead={lead}
-              isSelected={selectedId === lead.id}
-              onSelect={(id) => setSelectedId(id)}
-              onStatusChange={(id, status) => update.mutate({ id, status })}
-            />
+            <div key={lead.id} className="partner-lead-card">
+              <PartnerLeadRow
+                lead={lead}
+                isSelected={selectedId === lead.id}
+                onSelect={(id) => setSelectedId(id)}
+                onStatusChange={(id, status) => update.mutate({ id, status })}
+              />
+              {lead.partnerApprovalStatus === "approved" && (
+                <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "11px" }}>
+                  {(lead as any).portalLinkSentAt ? (
+                    <span style={{ background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                      포털 링크 발송 완료
+                    </span>
+                  ) : (
+                    <span style={{ background: "#fef3c7", color: "#b45309", border: "1px solid #fde68a", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                      ⚠️ 포털 링크 미발송 (안내 문자 필요)
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           ))}
           {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 파트너스 지원자가 없습니다.</p></div>}
         </div>
@@ -152,6 +166,9 @@ function PartnerLeadsContent() {
             />
             <PartnerTokenIssuer
               partnerId={selectedId}
+              consultationId={selectedId}
+              initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt}
+              onSentChanged={refresh}
               branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
               code={(detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode || "COWAY-PARTNER"}
               partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}

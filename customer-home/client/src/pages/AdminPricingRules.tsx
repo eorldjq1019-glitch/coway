@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Save, Plus, Trash2, CreditCard, Tag, ShieldCheck } from "lucide-react";
 import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
 
+import AdminShell from "./AdminShell";
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
@@ -76,8 +77,9 @@ export function AdminPricingRules() {
   };
 
   return (
-    <RoleGate minRole="president">
-      <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <AdminShell eyebrow="PRICING RULES" title="가격 규칙">
+      <RoleGate minRole="president">
+        <div className="p-6 max-w-6xl mx-auto space-y-6">
         <div className="flex items-center justify-between border-b pb-4">
           <div>
             <h1 className="text-xl font-bold text-foreground">전역 가격 규칙 및 특판 코드 관리</h1>
@@ -155,8 +157,9 @@ export function AdminPricingRules() {
             </div>
           </div>
         )}
-      </div>
-    </RoleGate>
+        </div>
+      </RoleGate>
+    </AdminShell>
   );
 }
 
