@@ -1,0 +1,253 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Coway Partner Agency Agent Intake API",
+    "version": "1.0.0",
+    "description": "코웨이 공식대리점 AI 에이전트 전용 상담 대리 접수 API"
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Production API Server"
+    }
+  ],
+  "paths": {
+    "/agent/consultations": {
+      "post": {
+        "summary": "AI 에이전트 상담 대리 접수",
+        "description": "고객의 사전 동의를 득한 AI 에이전트가 코웨이 렌탈 상담을 대리 접수합니다. 접수 후 고객 본인 확인 절차를 거쳐 확정됩니다.",
+        "operationId": "submitAgentConsultation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentConsultationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "대리 접수 성공 (고객 확인 대기)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentConsultationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 요청 파라미터 (전화번호 누락, 미허용 초과 필드 등)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "레이트리밋 초과 (IP 시간당 10회 또는 전화번호 일일 3회 초과)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/confirm": {
+      "post": {
+        "summary": "고객 본인 동의 확인",
+        "description": "고객이 SMS 링크를 통해 본인의 상담 신청임을 확인하고 접수를 확정합니다.",
+        "operationId": "confirmAgentIntake",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "확인 토큰"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "확인 완료",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "confirmed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "유효하지 않거나 만료된 토큰",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentConsultationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "phone",
+          "productInterest",
+          "consentAsserted",
+          "agent",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "고객 성명",
+            "example": "홍길동"
+          },
+          "phone": {
+            "type": "string",
+            "description": "고객 연락처 (휴대전화 번호)",
+            "example": "010-1234-5678"
+          },
+          "productInterest": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "관심 제품군 목록",
+            "example": [
+              "아이콘 정수기2",
+              "노블 공기청정기"
+            ]
+          },
+          "housingType": {
+            "type": "string",
+            "description": "주거 형태 (아파트, 빌라, 단독주택 등)",
+            "example": "아파트"
+          },
+          "preferredTime": {
+            "type": "string",
+            "description": "상담 희망 시간대",
+            "example": "평일 오후 2시~4시"
+          },
+          "consentAsserted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "고객 본인의 사전 정보 제공 및 상담 동의 확인 (반드시 true)",
+            "example": true
+          },
+          "agent": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "AI 에이전트 시스템명",
+                "example": "CowayAssistant"
+              },
+              "version": {
+                "type": "string",
+                "description": "에이전트 버전",
+                "example": "1.0.0"
+              },
+              "contact": {
+                "type": "string",
+                "description": "개발사 또는 에이전트 관리자 연락처",
+                "example": "admin@agent.example"
+              }
+            }
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "format": "uuid",
+            "description": "중복 접수 방지를 위한 UUID v4 멱등성 키",
+            "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+          }
+        }
+      },
+      "AgentConsultationResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "접수 번호",
+            "example": "consultation-uuid-123"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation"
+            ],
+            "description": "접수 상태 (고객 확인 대기)",
+            "example": "pending_confirmation"
+          },
+          "message": {
+            "type": "string",
+            "description": "안내 메시지",
+            "example": "고객 확인 후 접수가 확정됩니다"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "BAD_REQUEST"
+          },
+          "message": {
+            "type": "string",
+            "example": "필수 입력 항목(전화번호)이 누락되었습니다."
+          }
+        }
+      }
+    }
+  }
+}

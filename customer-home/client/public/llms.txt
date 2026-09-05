@@ -1,0 +1,15 @@
+# 코웨이 공식대리점 온라인 쇼룸 & AI 에이전트 접수 규격
+
+## 1. 개요 (Overview)
+코웨이 공식대리점의 렌탈 제품(정수기, 공기청정기, 비데, 매트리스, 안마의자 등) 카탈로그 정보 및 AI 에이전트 기반 상담 대리 접수 API를 제공합니다.
+
+## 2. 대리 접수 규칙 (Intake Rules)
+- 고객 동의 없는 제출 금지: 고객 본인의 사전 동의(consentAsserted: true)가 반드시 필요합니다. 동의 없는 대리 접수는 법적 제재를 받을 수 있습니다.
+- 고객 본인 확인 절차: 에이전트를 통해 접수된 건은 즉시 확정되지 않으며 (status: agent_pending_confirmation), 고객 본인 휴대전화로 전송되는 확인 링크(/confirm/{token})를 통해 고객이 '본인이 요청한 상담이 맞습니다'를 승인해야 정식 접수(confirmed)로 전환됩니다.
+- 72시간 미확인 시 자동 파기: 접수 후 72시간 내 고객이 확인하지 않은 대리 접수 건은 야간 배치 작업에 의해 자동으로 비식별화(마스킹) 및 파기(expired)됩니다.
+- 무분별한 자동화 방지: IP당 시간당 최대 10회, 전화번호당 일일 최대 3회로 요청이 제한됩니다.
+
+## 3. OpenAPI 명세 (OpenAPI Specification)
+- OpenAPI 명세서 위치: /openapi.json
+- 엔드포인트: POST /api/agent/consultations
+- 본문 규격: JSON (Content-Type: application/json)

@@ -36,6 +36,115 @@ async function handleFailure(stage: string, consultationId: string, err: unknown
   });
 }
 
+export async function createConsultationCore(input: any) {
+  if (input.website && input.website.trim().length > 0) {
+    return { id: "consultation-ok", portalToken: "ok", portalExpiresAt: new Date(Date.now() + 3600000) };
+  }
+
+  const preferredAt = input.preferredAt ? new Date(input.preferredAt) : new Date(Date.now() + 24 * 3600000);
+  if (input.status !== "agent_pending_confirmation" && preferredAt.getTime() <= Date.now()) {
+    throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
+  }
+  const now = new Date();
+  const portalToken = randomBytes(24).toString("base64url");
+  const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const confirmationToken = input.confirmationToken || randomBytes(24).toString("base64url");
+
+  let finalSnapshot = input.quoteSnapshot;
+  let finalSpecialCode = input.specialCode;
+  if (input.specialCode) {
+    try {
+      const spDoc = await firestore.collection("special_codes").doc(input.specialCode).get();
+      const spData = spDoc.exists ? (spDoc.data() as any) : null;
+      const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
+      if (!isSpValid) {
+        if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+        finalSpecialCode = undefined;
+      }
+    } catch {
+      if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+      finalSpecialCode = undefined;
+    }
+  }
+
+  const dup = await checkDuplicateLead(input.phone, now);
+  if (dup.isDuplicate && dup.docId) {
+    return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt, confirmationToken };
+  }
+
+  const guardResult = await rateGuard.checkPhoneRateGuard(input.phone, now.getTime());
+  if (!guardResult.allowed) {
+    throw new Error("너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요.");
+  }
+
+  let id: string;
+  const initialStatus = input.status === "agent_pending_confirmation"
+    ? "agent_pending_confirmation"
+    : input.status === "remote-request" ? "remote-request" : "new";
+  let finalChannel = input.preferredChannel || "phone";
+  if (input.contactPreference?.mode === "no-call") {
+    const nonPhone = input.contactPreference.channels?.find((c: any) => c !== "phone") || "sms";
+    finalChannel = nonPhone as any;
+  }
+  try {
+    id = await createConsultationRequest({
+      idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
+      email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone || "Asia/Seoul",
+      planJson: input.planJson || { productIds: [], monthlyTotal: 0 }, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode,
+      sourceToken: input.sourceToken ?? null, source: input.source ?? null,
+      portalToken, portalExpiresAt, confirmationToken, consentAt: now, status: initialStatus, leadStage: initialStatus,
+      reapplyCount: 1, priority: "normal", preferredChannel: finalChannel,
+      contactPreference: input.contactPreference,
+      marketingConsentAt: input.marketingConsent ? now : null, origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
+      contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      agent: input.agent ?? null,
+    } as any);
+  } catch (err: any) {
+    const isAlreadyExists =
+      err?.code === 6 ||
+      (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
+    if (isAlreadyExists) {
+      const existing = await getConsultationRequestById(input.idempotencyKey);
+      if (existing) {
+        return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: (existing as any).confirmationToken || "" };
+      }
+    }
+    throw err;
+  }
+
+  try {
+    await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent, source: input.source } });
+  } catch (e) { await handleFailure("activity", id, e); }
+
+  try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
+  try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
+
+  try {
+    const users = await listUsers();
+    const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
+    await Promise.all(ops.map((op) =>
+      Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) }))
+        .catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))
+    ));
+  } catch (e) { await handleFailure("operatorNotify", id, e); }
+
+  if (input.referralCode) {
+    try {
+      const v = await validateReferralCode(input.referralCode);
+      if (v?.valid) await recordReferralUsage({ referralCode: input.referralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson?.monthlyTotal || 0, productIds: input.planJson?.productIds || [] });
+    } catch (e) { await handleFailure("referral", id, e); }
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = getSupabaseClient();
+      await sb.from("consultation_leads").insert({ id: String(id), name: input.name, phone: input.phone, email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson?.monthlyTotal || 0, term: input.planJson?.term ?? "5년", product_count: input.planJson?.productIds?.length || 0, channel: input.preferredChannel || "phone", created_at: now.toISOString() });
+    } catch (e) { await handleFailure("supabaseSync", id, e); }
+  }
+
+  return { id, portalToken, portalExpiresAt, confirmationToken };
+}
+
 export const consultationsRouter = router({
   create: publicProcedure
     .input(
@@ -69,119 +178,13 @@ export const consultationsRouter = router({
         status: z.enum(["new", "remote-request"]).default("new"),
         marketingConsent: z.boolean().default(false),
         consent: z.literal(true),
-        website: z.string().optional(), // 봇 차단용 허니팟 필드
+        website: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      // 봇 차단용 허니팟 (입력 시 조용히 200 반환, 저장 안 함)
-      if (input.website && input.website.trim().length > 0) {
-        return { id: "consultation-ok", portalToken: "ok", portalExpiresAt: new Date(Date.now() + 3600000) };
-      }
-
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-
-      const preferredAt = new Date(input.preferredAt);
-      if (preferredAt.getTime() <= Date.now()) throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
-      const now = new Date();
-      const portalToken = randomBytes(24).toString("base64url");
-      const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-      // 특판 코드 유효성 검증 (무효/만료 시 general 강제)
-      let finalSnapshot = input.quoteSnapshot;
-      let finalSpecialCode = input.specialCode;
-      if (input.specialCode) {
-        try {
-          const spDoc = await firestore.collection("special_codes").doc(input.specialCode).get();
-          const spData = spDoc.exists ? (spDoc.data() as any) : null;
-          const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
-          if (!isSpValid) {
-            if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
-            finalSpecialCode = undefined;
-          }
-        } catch {
-          if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
-          finalSpecialCode = undefined;
-        }
-      }
-
-      // 1. R5 중복 리드 병합
-      const dup = await checkDuplicateLead(input.phone, now);
-      if (dup.isDuplicate && dup.docId) {
-        return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt };
-      }
-
-      // 2차 전화번호 기반 속도 제한 (10분 내 신규 재신청 방어, Redis 없이도 동작)
-      const guardResult = await rateGuard.checkPhoneRateGuard(input.phone, now.getTime());
-      if (!guardResult.allowed) {
-        throw new Error("너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요.");
-      }
-
-      // 2. 신규 상담 생성
-      let id: string;
-      const initialStatus = input.status === "remote-request" ? "remote-request" : "new";
-      let finalChannel = input.preferredChannel;
-      if (input.contactPreference?.mode === "no-call") {
-        const nonPhone = input.contactPreference.channels?.find((c) => c !== ("phone" as any)) || "sms";
-        finalChannel = nonPhone as any;
-      }
-      try {
-        id = await createConsultationRequest({
-          idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
-          email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone,
-          planJson: input.planJson, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode,
-          sourceToken: input.sourceToken ?? null, source: input.source ?? null,
-          portalToken, portalExpiresAt, consentAt: now, status: initialStatus, leadStage: initialStatus,
-          reapplyCount: 1, priority: "normal", preferredChannel: finalChannel,
-          contactPreference: input.contactPreference,
-          marketingConsentAt: input.marketingConsent ? now : null, origin: "home_tour",
-          contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
-        } as any);
-      } catch (err: any) {
-        const isAlreadyExists =
-          err?.code === 6 ||
-          (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
-        if (isAlreadyExists) {
-          const existing = await getConsultationRequestById(input.idempotencyKey);
-          if (existing) {
-            return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null };
-          }
-        }
-        throw err;
-      }
-
-      // 3. 후속 로직 - 전체 try-catch 격리
-      try {
-        await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent } });
-      } catch (e) { await handleFailure("activity", id, e); }
-
-      try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
-      try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
-
-      try {
-        const users = await listUsers();
-        const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-        await Promise.all(ops.map((op) =>
-          createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })
-            .catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))
-        ));
-      } catch (e) { await handleFailure("operatorNotify", id, e); }
-
-      if (input.referralCode) {
-        try {
-          const v = await validateReferralCode(input.referralCode);
-          if (v?.valid) await recordReferralUsage({ referralCode: input.referralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson.monthlyTotal, productIds: input.planJson.productIds });
-        } catch (e) { await handleFailure("referral", id, e); }
-      }
-
-      if (isSupabaseConfigured()) {
-        try {
-          const sb = getSupabaseClient();
-          await sb.from("consultation_leads").insert({ id: String(id), name: input.name, phone: input.phone, email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson.monthlyTotal, term: input.planJson.term ?? "5년", product_count: input.planJson.productIds.length, channel: input.preferredChannel, created_at: now.toISOString() });
-        } catch (e) { await handleFailure("supabaseSync", id, e); }
-      }
-
-      return { id, portalToken, portalExpiresAt };
+      return createConsultationCore(input);
     }),
   portal: consultationPortalRouter,
 });

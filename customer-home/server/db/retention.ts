@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
 
 export interface RetentionRunRecord {
   id: string;
@@ -78,6 +79,13 @@ export async function runLeadRetentionPurge(
     }
 
     if (snap.docs.length < 100) break;
+  }
+
+  try {
+    const { expiredCount } = await expireUnconfirmedAgentIntakes();
+    processedCount += expiredCount;
+  } catch {
+    // ignore
   }
 
   // Record retention run in retention_runs collection

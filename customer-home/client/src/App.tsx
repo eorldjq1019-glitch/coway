@@ -40,6 +40,7 @@ const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminPricingRules = lazy(() => import("./pages/AdminPricingRules"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
+const ConfirmIntake = lazy(() => import("./pages/ConfirmIntake"));
 const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
@@ -61,6 +62,8 @@ function Router() {
         <Route path={"/"} component={Home} />
         <Route path={"/r/:token"} component={Home} />
         <Route path={"/plan/:token"} component={SharedPlanPage} />
+        <Route path={"/confirm/:token"} component={ConfirmIntake} />
+        <Route path={"/confirm"} component={ConfirmIntake} />
         <Route path={"/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/admin/login"} component={AdminLoginPage} />

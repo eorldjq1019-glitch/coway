@@ -56,6 +56,10 @@
       "destination": "/$1/index.html"
     },
     {
+      "source": "/confirm/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

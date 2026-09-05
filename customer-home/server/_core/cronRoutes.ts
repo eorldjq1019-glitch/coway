@@ -112,6 +112,19 @@ export function registerCronRoutes(app: Express): void {
     res.json({ ok: true, steps });
   });
 
+  // 72시간 미확인 에이전트 접수 건 만료: expired|agent_pending
+  app.all("/api/cron/expire-agent-pending", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    try {
+      const { expireUnconfirmedAgentIntakes } = await import("../db/agentIntake.js");
+      const result = await expireUnconfirmedAgentIntakes();
+      res.json({ ok: true, result });
+    } catch (e) {
+      captureServerError(e, { stage: "cron.expire-agent-pending" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
+  });
+
   app.all("/api/cron/aggregate-daily", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {

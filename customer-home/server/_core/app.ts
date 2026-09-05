@@ -7,6 +7,7 @@ import { appRouter } from "../routers.js";
 import { createContext } from "./context.js";
 import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
+import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
@@ -137,6 +138,7 @@ export function createApp(opts?: {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerCronRoutes(app);
+  registerAgentIntakeRoutes(app);
   app.post("/api/track", handleTrackRequest);
 
   // iCalendar Feed for Appointments (Scoped & Signed via CALENDAR_FEED_SECRET)
