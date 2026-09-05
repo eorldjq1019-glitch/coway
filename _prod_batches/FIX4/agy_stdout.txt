@@ -1,0 +1,11 @@
+I am waiting for the `vitest run server/mfa.router.test.ts` test command to complete.
+Vitest 테스트 실행 중입니다. 완료될 때까지 대기합니다.
+customer-home harness 실행 중입니다. 잠시 대기합니다.
+하네스 검증이 진행 중입니다. 결과를 기다립니다.
+하네스 검증이 진행 중입니다. 백그라운드 완료 알림을 기다립니다.
+하네스 검증이 백그라운드에서 실행 중입니다. 완료 알림을 대기합니다.
+partners-recruiting 테스트 실행 중입니다. 백그라운드 완료 알림을 대기합니다.
+partners-recruiting 테스트가 진행 중입니다. 잠시 대기합니다.
+전체 검증 스크립트를 실행 중입니다. 완료 알림을 기다립니다.
+검증 하네스가 실행 중입니다. 완료 알림을 대기합니다.
+하네스 및 파트너스 테스트 파이프라인이 진행 중입니다. 완료 알림을 대기합니다.

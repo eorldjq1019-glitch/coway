@@ -294,4 +294,33 @@ describe("Security MFA Router (M47b)", () => {
     expect(verifyNewRes.success).toBe(true);
     expect(verifyNewRes.remainingBackupCodes).toBe(7);
   });
+
+  it("(8) [TOTP delta=+1 다음 창] vi.setSystemTime(T0)에서 다음 창(+ 30s) 토큰 제출 성공 후, 새 창에서 정상 토큰 제출이 허용된다", async () => {
+    vi.useFakeTimers();
+    try {
+      const T0 = 1788621900000;
+      vi.setSystemTime(T0);
+
+      const manager = makeManager("t8_delta_next");
+      const caller = createCaller(manager);
+      const startRes = await caller.securityMfa.enroll.start();
+
+      // T0 시점에 delta = +1 (다음 창 T0 + 30s) 토큰 제출 -> 성공
+      const epoch0 = Math.floor(T0 / 1000);
+      const nextWindowToken = generateSync({ secret: startRes.secret, epoch: epoch0 + 30 });
+      const confirmRes = await caller.securityMfa.enroll.confirm({ token: nextWindowToken });
+      expect(confirmRes.success).toBe(true);
+
+      // 이어서 시간이 새 창(T0 + 60s)으로 흘렀을 때의 정상 토큰 -> 허용되어야 한다
+      // (만약 옛 timeStep + delta 코드면 카운터가 부풀어 거부됨)
+      vi.setSystemTime(T0 + 60_000);
+      const epochNew = Math.floor((T0 + 60_000) / 1000);
+      const normalToken = generateSync({ secret: startRes.secret, epoch: epochNew });
+
+      const challengeRes = await caller.securityMfa.challenge.verify({ token: normalToken });
+      expect(challengeRes.success).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

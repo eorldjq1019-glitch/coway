@@ -2,15 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { firebaseAgentProcedure, firebaseAuthedProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { ROLE_RANK, type UserRole } from "../_core/roles.js";
-import {
-  bumpSessionVersion,
-  createAuditLog,
-  getUserByOpenId,
-  listAssignees,
-  listUsers,
-  updateUserRole,
-  upsertUser,
-} from "../db.js";
+import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, listUsers, updateUserRole, upsertUser, type PublicUser } from "../db.js";
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
@@ -113,9 +105,23 @@ export const adminRouter = router({
     }
     const isMaster = role === "president" || role === "developer" || role === "super_admin";
     const all = await listUsers(role === "developer" || role === "super_admin");
-    if (isMaster) return all;
+    const toPublicUser = (u: any): PublicUser => {
+      if (typeof (listUsers as any).toPublicUser === "function") return (listUsers as any).toPublicUser(u);
+      return {
+        id: u?.id || u?.openId || "", openId: u?.openId || u?.id || "",
+        email: u?.email ?? null, name: u?.name ?? null, role: u?.role ?? "pending",
+        phone: u?.phone ?? null, branchId: u?.branchId ?? null,
+        createdAt: u?.createdAt ? new Date(u.createdAt) : new Date(),
+        approvedAt: u?.approvedAt ? new Date(u.approvedAt) : null,
+        mfaEnabled: Boolean(u?.mfaEnabled ?? u?.mfa?.enabled ?? (u?.mfa?.secretEnc != null)),
+        workStatus: u?.workStatus ?? null, requestedRole: u?.requestedRole ?? null,
+        lastSignedIn: u?.lastSignedIn ? new Date(u.lastSignedIn) : null,
+      };
+    };
+    const sanitized: PublicUser[] = all.map(toPublicUser);
+    if (isMaster) return sanitized;
     const callerBranch = ctx.user?.branchId;
-    return all.filter((u) => (!u.branchId || u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));
+    return sanitized.filter((u: PublicUser) => (!u.branchId || u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));
   }),
   updateUserName: firebaseAuthedProcedure
     .input(z.object({ openId: z.string().min(1), name: z.string().min(1).max(50) }))
@@ -128,13 +134,9 @@ export const adminRouter = router({
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
       await upsertUser({ openId: input.openId, name: input.name.trim() });
       await createAuditLog({
-        actorId: ctx.user?.openId ?? "admin-system",
-        actorEmail: ctx.user?.email ?? null,
-        action: "user.name_change",
-        entityType: "user",
-        entityId: input.openId,
-        beforeJson: { name: existing.name },
-        afterJson: { name: input.name.trim() },
+        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
+        action: "user.name_change", entityType: "user", entityId: input.openId,
+        beforeJson: { name: existing.name }, afterJson: { name: input.name.trim() },
       });
       return { success: true, name: input.name.trim() };
     }),
@@ -156,8 +158,7 @@ export const adminRouter = router({
       if ((ROLE_RANK[targetRole] ?? 0) > (ROLE_RANK[callerRole] ?? 0)) {
         throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다." });
       }
-      const sessionVersion = await bumpSessionVersion(input.userId);
-      return { sessionVersion };
+      return { sessionVersion: await bumpSessionVersion(input.userId) };
     }),
   resendApproval: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
     const user = ctx.user;

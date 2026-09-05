@@ -44,33 +44,22 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       : (user.role ?? existing.role ?? "pending");
 
     const updateData: Record<string, unknown> = {
-      role,
-      lastSignedIn: Timestamp.fromDate(user.lastSignedIn ?? now),
-      updatedAt: Timestamp.fromDate(now),
+      role, lastSignedIn: Timestamp.fromDate(user.lastSignedIn ?? now), updatedAt: Timestamp.fromDate(now),
+      ...(user.name !== undefined ? { name: user.name ?? null } : {}),
+      ...(user.email !== undefined ? { email: user.email ?? null } : {}),
+      ...(user.phone !== undefined ? { phone: user.phone ?? null } : {}),
+      ...(user.requestedRole !== undefined ? { requestedRole: user.requestedRole ?? null } : {}),
+      ...(user.loginMethod !== undefined ? { loginMethod: user.loginMethod ?? null } : {}),
+      ...(user.sessionVersion !== undefined ? { sessionVersion: user.sessionVersion } : {}),
     };
-    if (user.name !== undefined) updateData.name = user.name ?? null;
-    if (user.email !== undefined) updateData.email = user.email ?? null;
-    if (user.phone !== undefined) updateData.phone = user.phone ?? null;
-    if (user.requestedRole !== undefined) updateData.requestedRole = user.requestedRole ?? null;
-    if (user.loginMethod !== undefined) updateData.loginMethod = user.loginMethod ?? null;
-    if (user.sessionVersion !== undefined) updateData.sessionVersion = user.sessionVersion;
     await doc.ref.update(updateData);
   } else {
-    const role: UserRole = isOwner
-      ? "developer"
-      : (user.role ?? "pending");
+    const role: UserRole = isOwner ? "developer" : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
-      openId: user.openId,
-      name: user.name ?? null,
-      email: user.email ?? null,
-      phone: user.phone ?? null,
-      requestedRole: user.requestedRole ?? null,
-      loginMethod: user.loginMethod ?? null,
-      role,
-      sessionVersion: user.sessionVersion ?? 1,
-      createdAt: user.createdAt ?? now,
-      updatedAt: user.updatedAt ?? now,
-      lastSignedIn: user.lastSignedIn ?? now,
+      openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
+      requestedRole: user.requestedRole ?? null, loginMethod: user.loginMethod ?? null, role,
+      sessionVersion: user.sessionVersion ?? 1, createdAt: user.createdAt ?? now,
+      updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
     }));
   }
 }
@@ -81,19 +70,11 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
   let snap = await docRef.get();
   if (!snap.exists) {
     const q = await usersRef.where("openId", "==", userId).limit(1).get();
-    if (!q.empty) {
-      docRef = q.docs[0].ref;
-      snap = q.docs[0];
-    } else {
-      throw new Error("User not found for bumpSessionVersion");
-    }
+    if (!q.empty) { docRef = q.docs[0].ref; snap = q.docs[0]; }
+    else throw new Error("User not found for bumpSessionVersion");
   }
-  const current = (snap.data()?.sessionVersion as number | undefined) ?? 1;
-  const next = current + 1;
-  await docRef.update({
-    sessionVersion: next,
-    updatedAt: Timestamp.fromDate(new Date()),
-  });
+  const next = ((snap.data()?.sessionVersion as number | undefined) ?? 1) + 1;
+  await docRef.update({ sessionVersion: next, updatedAt: Timestamp.fromDate(new Date()) });
   return next;
 }
 
@@ -103,35 +84,60 @@ export async function getUserByOpenId(openId: string): Promise<User | undefined>
   return fromFirestoreDoc<User>(snapshot.docs[0]);
 }
 
-let userCache: { users: User[]; cachedAt: number } | null = null;
+export type PublicUser = {
+  id: string; openId: string; email?: string | null; name?: string | null; role: UserRole;
+  phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null;
+  mfaEnabled: boolean; workStatus?: string | null;
+  requestedRole?: string | null; lastSignedIn?: Date | string | null;
+};
 
-function clearUserCache(): void {
-  userCache = null;
+function toPublicUser(docOrUser: any): PublicUser {
+  const d = typeof docOrUser?.data === "function" ? { id: docOrUser.id, ...docOrUser.data() } : (docOrUser || {});
+  const createdAt = d.createdAt?.toDate ? d.createdAt.toDate() : (d.createdAt ? new Date(d.createdAt) : new Date());
+  const approvedAt = d.approvedAt?.toDate ? d.approvedAt.toDate() : (d.approvedAt ? new Date(d.approvedAt) : null);
+  const mfaEnabled = Boolean(d.mfaEnabled ?? d.mfa?.enabled ?? (d.mfa?.secretEnc != null));
+  return {
+    id: d.id || d.openId || "",
+    openId: d.openId || d.id || "",
+    email: d.email ?? null,
+    name: d.name ?? null,
+    role: d.role ?? "pending",
+    phone: d.phone ?? null,
+    branchId: d.branchId ?? null,
+    createdAt,
+    approvedAt,
+    mfaEnabled,
+    workStatus: d.workStatus ?? null,
+    requestedRole: d.requestedRole ?? null,
+    lastSignedIn: d.lastSignedIn?.toDate ? d.lastSignedIn.toDate() : (d.lastSignedIn ? new Date(d.lastSignedIn) : null),
+  };
 }
 
-export async function listUsers(includeHiddenDev = false): Promise<User[]> {
+let userCache: { users: PublicUser[]; cachedAt: number } | null = null;
+
+export async function listUsers(includeHiddenDev = false): Promise<PublicUser[]> {
   const now = Date.now();
   if (userCache && now - userCache.cachedAt < 60_000) {
     const cached = userCache.users;
     return includeHiddenDev ? cached : cached.filter((u) => u.role !== "developer" && u.role !== "super_admin");
   }
 
-  let users: User[] = [];
+  let users: PublicUser[] = [];
   try {
-    const snapshot = await firestore
-      .collection("users")
-      .where("role", "in", ["agent", "manager", "president", "developer", "super_admin", "pending"])
-      .limit(200)
-      .get();
-    users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+    const snapshot = await firestore.collection("users")
+      .where("role", "in", ["agent", "manager", "president", "developer", "super_admin", "pending"]).limit(200).get();
+    users = snapshot.docs.map((doc) => toPublicUser(doc));
     userCache = { users, cachedAt: now };
   } catch {
     const snapshot = await firestore.collection("users").limit(200).get();
-    users = snapshot.docs.map((doc) => fromFirestoreDoc<User>(doc));
+    users = snapshot.docs.map((doc) => toPublicUser(doc));
     userCache = { users, cachedAt: now };
   }
   return includeHiddenDev ? users : users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
 }
+
+listUsers.toPublicUser = toPublicUser;
+listUsers.clearCache = () => { userCache = null; };
 
 export async function listAssignees(): Promise<Assignee[]> {
   const users = await listUsers(false);
@@ -143,6 +149,7 @@ export async function listAssignees(): Promise<Assignee[]> {
       name: u.name || u.email || "상담원",
       role: u.role,
       status: u.workStatus || "active",
+      branchId: u.branchId ?? null,
     }));
 }
 
@@ -150,48 +157,26 @@ export async function updateUserRole(openId: string, role: UserRole): Promise<vo
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
   if (snapshot.empty) throw new Error("User not found");
   const existing = snapshot.docs[0].data() as { role?: UserRole };
-
-  if (existing.role === "developer" || existing.role === "super_admin") {
-    throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
-  }
-  if (role === "super_admin") {
-    throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
-  }
-
-  await snapshot.docs[0].ref.update({
-    role,
-    updatedAt: Timestamp.fromDate(new Date()),
-  });
+  if (existing.role === "developer" || existing.role === "super_admin") throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
+  if (role === "super_admin") throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
+  await snapshot.docs[0].ref.update({ role, updatedAt: Timestamp.fromDate(new Date()) });
 }
 
 export async function createAuditLog(input: InsertAuditLog): Promise<void> {
   await firestore.collection("auditLogs").add(toFirestoreDoc({
-    actorId: input.actorId,
-    actorEmail: input.actorEmail ?? null,
-    action: input.action,
-    entityType: input.entityType,
-    entityId: input.entityId ?? null,
-    beforeJson: input.beforeJson ?? null,
-    afterJson: input.afterJson ?? null,
-    createdAt: input.createdAt ?? new Date(),
+    actorId: input.actorId, actorEmail: input.actorEmail ?? null, action: input.action,
+    entityType: input.entityType, entityId: input.entityId ?? null, beforeJson: input.beforeJson ?? null,
+    afterJson: input.afterJson ?? null, createdAt: input.createdAt ?? new Date(),
   }));
 }
 
-export async function listAuditLogs(filters: {
-  actorId?: string;
-  action?: string;
-  entityType?: string;
-  from?: Date;
-  to?: Date;
-  limit?: number;
-} = {}): Promise<AuditLog[]> {
+export async function listAuditLogs(filters: { actorId?: string; action?: string; entityType?: string; from?: Date; to?: Date; limit?: number } = {}): Promise<AuditLog[]> {
   let query: FirebaseFirestore.Query = firestore.collection("auditLogs");
   if (filters.actorId) query = query.where("actorId", "==", filters.actorId);
   if (filters.action) query = query.where("action", "==", filters.action);
   if (filters.entityType) query = query.where("entityType", "==", filters.entityType);
   if (filters.from) query = query.where("createdAt", ">=", Timestamp.fromDate(filters.from));
   if (filters.to) query = query.where("createdAt", "<=", Timestamp.fromDate(filters.to));
-  query = query.orderBy("createdAt", "desc").limit(filters.limit ?? 100);
-  const snapshot = await query.get();
+  const snapshot = await query.orderBy("createdAt", "desc").limit(filters.limit ?? 100).get();
   return snapshot.docs.map((doc) => fromFirestoreDoc<AuditLog>(doc));
 }

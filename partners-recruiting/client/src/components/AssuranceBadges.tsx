@@ -1,5 +1,6 @@
 import React from "react";
 import { ShieldCheck, UserCheck, Sparkles } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 interface BadgeItem {
   id: string;
@@ -38,6 +39,18 @@ const BADGES: BadgeItem[] = [
 ];
 
 export function AssuranceBadges() {
+  const contentQuery = (trpc.public.content as any).useQuery({ locale: "ko" });
+  const rawContent = contentQuery?.data;
+  let customSubtitle: string | undefined;
+  if (Array.isArray(rawContent)) {
+    const found = rawContent.find(
+      (item: any) => item.key === "assurance.subtitle" || item.id === "assurance.subtitle" || item.title === "assurance.subtitle"
+    );
+    customSubtitle = found?.body || found?.value || found?.summary || (found?.title !== "assurance.subtitle" ? found?.title : undefined);
+  } else if (rawContent && typeof rawContent === "object") {
+    customSubtitle = (rawContent as any)["assurance.subtitle"]?.body || (rawContent as any)["assurance.subtitle"]?.value || (rawContent as any)["assurance.subtitle"];
+  }
+
   const handleClick = (targetFaqId: string) => {
     const el = document.getElementById(targetFaqId) || document.querySelector(".faq-section");
     if (el) {
@@ -52,7 +65,13 @@ export function AssuranceBadges() {
           안심 활동 기준
         </span>
         <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-          부담 없이 시작하는 <strong>3대 안심 기준</strong>
+          {customSubtitle ? (
+            customSubtitle
+          ) : (
+            <>
+              부담 없이 시작하는 <strong>3대 안심 기준</strong>
+            </>
+          )}
         </h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

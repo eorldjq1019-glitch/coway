@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DollarSign, CheckCircle2, Lock, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { DollarSign, CheckCircle2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -19,19 +19,23 @@ export interface SettlementBoardProps {
   initialPartners?: PartnerSettlementRow[];
 }
 
-const DEFAULT_PARTNERS: PartnerSettlementRow[] = [
-  { partnerId: "partner-01", name: "김파트너", code: "CW0001", contracts: 14, gross: 1680000, net: 1624560 },
-  { partnerId: "partner-02", name: "이파트너", code: "CW0002", contracts: 10, gross: 1200000, net: 1160400 },
-  { partnerId: "unmapped-01", name: "미매핑", code: "UNMAPPED", contracts: 0, gross: 0, net: 0, unmapped: true },
-];
-
 export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "", initialPartners }) => {
   const { t } = useI18n();
   const [yearMonth, setYearMonth] = useState("2026-08");
   const [status, setStatus] = useState<"open" | "closed" | "confirmed" | "paid">("closed");
   const [confirmedPartnerIds, setConfirmedPartnerIds] = useState<Set<string>>(new Set());
 
-  const partners = initialPartners || DEFAULT_PARTNERS;
+  const query = ((trpc.partnerSettlement as any).listForMonth ?? trpc.partnerSettlement.getMonthly).useQuery({ yearMonth });
+  const rawData = query?.data;
+  const partners: PartnerSettlementRow[] = (Array.isArray(rawData) ? rawData : (rawData?.partners ?? initialPartners ?? [])).map((p: any) => ({
+    partnerId: p.partnerId || p.id || "",
+    name: p.name || "파트너",
+    code: p.cowaySellerCode || p.code || "CW0000",
+    contracts: p.contracts ?? 0,
+    gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0,
+    net: p.net ?? p.netAmount ?? p.hqAmount ?? 0,
+    unmapped: p.unmapped ?? false,
+  }));
 
   const closeMutation = trpc.partnerSettlement.close.useMutation({
     onSuccess: () => {
@@ -74,12 +78,20 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   };
 
   const summary = {
-    partners: 12,
-    contracts: 24,
-    gross: 2880000,
-    tax: 95040,
-    net: 2784960,
+    partners: partners.length,
+    contracts: partners.reduce((s, p) => s + p.contracts, 0),
+    gross: partners.reduce((s, p) => s + p.gross, 0),
+    tax: Math.floor(partners.reduce((s, p) => s + p.gross, 0) * 0.033),
+    net: partners.reduce((s, p) => s + p.net, 0),
   };
+
+  if (query?.isLoading) {
+    return (
+      <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-slate-400 ${className}`}>
+        정산 내역을 불러오는 중입니다...
+      </div>
+    );
+  }
 
   return (
     <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs text-slate-200 backdrop-blur-sm space-y-4 ${className}`}>
@@ -124,7 +136,10 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
 
       <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-3">
         <h5 className="text-[11px] font-semibold text-slate-300 mb-2">파트너별 개별 정산 내역</h5>
-        <div className="space-y-1.5">
+        {partners.length === 0 ? (
+          <div className="py-6 text-center text-slate-400 text-xs">정산 대상 파트너가 없습니다.</div>
+        ) : (
+          <div className="space-y-1.5">
           {partners.map((p) => {
             const isConfirmed = confirmedPartnerIds.has(p.partnerId) || status === "confirmed" || status === "paid";
             return (
@@ -150,6 +165,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
             );
           })}
         </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -159,24 +175,16 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
         </div>
         <div className="flex items-center gap-2">
           {status === "open" && (
-            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-500">
-              {t("settlement.closeMonthBtn")}
-            </button>
+            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-500">{t("settlement.closeMonthBtn")}</button>
           )}
           {status === "closed" && (
-            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending} className="rounded-xl bg-cyan-600 px-3 py-1.5 font-bold text-white hover:bg-cyan-500">
-              전체 확정
-            </button>
+            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending} className="rounded-xl bg-cyan-600 px-3 py-1.5 font-bold text-white hover:bg-cyan-500">전체 확정</button>
           )}
           {status === "confirmed" && (
-            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500">
-              {t("settlement.markPaidBtn")}
-            </button>
+            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500">{t("settlement.markPaidBtn")}</button>
           )}
           {status === "paid" && (
-            <span className="flex items-center gap-1 text-emerald-400 font-bold">
-              <CheckCircle2 className="h-4 w-4" /> {t("settlement.paidComplete")}
-            </span>
+            <span className="flex items-center gap-1 text-emerald-400 font-bold"><CheckCircle2 className="h-4 w-4" /> {t("settlement.paidComplete")}</span>
           )}
         </div>
       </div>

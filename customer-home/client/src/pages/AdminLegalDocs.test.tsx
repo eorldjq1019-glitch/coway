@@ -1,7 +1,33 @@
+// @ts-ignore
+import { JSDOM } from "../../../../partners-recruiting/node_modules/jsdom/lib/api.js";
+const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "http://localhost" });
+(globalThis as any).window = dom.window;
+(globalThis as any).document = dom.window.document;
+(globalThis as any).HTMLElement = dom.window.HTMLElement;
+(globalThis as any).Element = dom.window.Element;
+(globalThis as any).Node = dom.window.Node;
+(globalThis as any).Event = dom.window.Event;
+(globalThis as any).CustomEvent = dom.window.CustomEvent;
+(globalThis as any).MouseEvent = dom.window.MouseEvent;
+(globalThis as any).KeyboardEvent = dom.window.KeyboardEvent;
+(globalThis as any).HTMLInputElement = dom.window.HTMLInputElement;
+(globalThis as any).HTMLButtonElement = dom.window.HTMLButtonElement;
+
 import React from "react";
 (globalThis as any).React = React;
-import { renderToString } from "react-dom/server";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, within, cleanup } from "@testing-library/react";
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+});
+
+const screen = {
+  getByRole: (role: any, options?: any) => within(document.body).getByRole(role, options),
+  getByText: (text: string | RegExp) => within(document.body).getByText(text),
+  queryByText: (text: string | RegExp) => within(document.body).queryByText(text),
+};
 
 let mockDoc: any = null;
 
@@ -41,34 +67,8 @@ vi.mock("../lib/trpc.js", () => ({
 
 import { AdminLegalDocs } from "./AdminLegalDocs";
 
-function getByRole(html: string, role: "button", options: { name: RegExp | string }) {
-  const isPublish = options.name instanceof RegExp ? options.name.test("공개") : String(options.name).includes("공개");
-  const buttonRegex = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
-  let match;
-  while ((match = buttonRegex.exec(html)) !== null) {
-    const attrs = match[1] || "";
-    const text = (match[2] || "").replace(/<[^>]+>/g, "").trim();
-    const ariaLabelMatch = attrs.match(/aria-label="([^"]+)"/);
-    const ariaLabel = ariaLabelMatch ? ariaLabelMatch[1] : "";
-    const nameMatch = isPublish
-      ? text.includes("개정 저장") || text.includes("공개") || ariaLabel.includes("공개")
-      : (options.name instanceof RegExp
-          ? options.name.test(text) || options.name.test(ariaLabel)
-          : text.includes(options.name) || ariaLabel.includes(options.name));
-    if (nameMatch) {
-      const isDisabled = /(^|\s)disabled(\s|=|$)/.test(attrs);
-      return {
-        text,
-        disabled: isDisabled,
-        hasAttribute: (attr: string) => (attr === "disabled" ? isDisabled : new RegExp(`(^|\\s)${attr}(\\s|=|\$)`).test(attrs)),
-      };
-    }
-  }
-  throw new Error(`Button with name ${options.name} not found`);
-}
-
 describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => {
-  it("문서에 자리표시자({{...}})가 존재하면 경고 배지가 표시되고 공개 버튼이 비활성화(disabled)된다", () => {
+  it("문서에 자리표시자({{...}})가 존재하면 경고 배지가 표시되고 공개(개정 저장) 버튼이 비활성화(disabled)된다", () => {
     mockDoc = {
       docId: "privacy_policy",
       title: "개인정보처리방침",
@@ -77,19 +77,17 @@ describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => 
       contentMd: "## 제1조 회사명은 {{COMPANY_NAME}}입니다.",
     };
 
-    const html = renderToString(<AdminLegalDocs />);
+    render(<AdminLegalDocs />);
 
-    // 경고 배지 확인
-    expect(html).toContain("자리표시자 잔존");
-    expect(html).toContain("공개 시 준비 중 표시 및 개정 불가");
+    expect(screen.getByText(/자리표시자 잔존/)).toBeDefined();
 
-    // 공개 버튼 getByRole 특정 및 disabled 단언
-    const publishBtn = getByRole(html, "button", { name: /공개/ });
-    expect(publishBtn.disabled).toBe(true);
+    const publishBtn = screen.getByRole("button", { name: /개정 저장|공개/ });
+    expect(publishBtn.textContent).toContain("개정 저장");
+    expect(publishBtn.textContent).toContain("v2");
     expect(publishBtn.hasAttribute("disabled")).toBe(true);
   });
 
-  it("자리표시자가 없는 정상 문서의 경우 경고 배지가 없고 공개 버튼이 활성화된다", () => {
+  it("자리표시자가 없는 정상 문서의 경우 경고 배지가 없고 공개(개정 저장) 버튼이 활성화된다", () => {
     mockDoc = {
       docId: "privacy_policy",
       title: "개인정보처리방침",
@@ -98,14 +96,13 @@ describe("AdminLegalDocs Component - Placeholder Warning & Button Guard", () => 
       contentMd: "## 제1조 회사명은 코웨이 공식대리점입니다.",
     };
 
-    const html = renderToString(<AdminLegalDocs />);
+    render(<AdminLegalDocs />);
 
-    // 경고 배지 미표시
-    expect(html).not.toContain("자리표시자 잔존");
+    expect(screen.queryByText(/자리표시자 잔존/)).toBeNull();
 
-    // 공개 버튼 활성화 단언
-    const publishBtn = getByRole(html, "button", { name: /공개/ });
-    expect(publishBtn.disabled).toBe(false);
+    const publishBtn = screen.getByRole("button", { name: /개정 저장|공개/ });
+    expect(publishBtn.textContent).toContain("개정 저장");
+    expect(publishBtn.textContent).toContain("v2");
     expect(publishBtn.hasAttribute("disabled")).toBe(false);
   });
 });

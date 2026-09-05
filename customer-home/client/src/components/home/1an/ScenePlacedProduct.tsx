@@ -19,7 +19,6 @@ export interface ScenePlacedProductProps {
   selectedColor?: string;
   selectedModel?: string;
   stageHeight?: number;
-  initialShowTooltip?: boolean;
 }
 
 export function ScenePlacedProduct({
@@ -30,10 +29,9 @@ export function ScenePlacedProduct({
   selectedColor,
   selectedModel,
   stageHeight = 714,
-  initialShowTooltip = false,
 }: ScenePlacedProductProps) {
   const reducedMotion = useReducedMotion();
-  const [showTooltip, setShowTooltip] = useState(initialShowTooltip);
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const categorySlug = useMemo(() => {
     return getApplianceForCategory(product.category || product.id);
@@ -66,6 +64,13 @@ export function ScenePlacedProduct({
       onClick={() => {
         setShowTooltip((prev) => !prev);
         onClick?.();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setShowTooltip((prev) => !prev);
+          onClick?.();
+        }
       }}
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
