@@ -12,6 +12,7 @@ export const ENV = {
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
   ownerEmails: process.env.OWNER_EMAILS ?? "",
   isProduction: process.env.NODE_ENV === "production",
+  isTestEnv: process.env.NODE_ENV === "test" || Boolean(process.env.VITEST),
   port: process.env.PORT || "3000",
   canonicalOrigin: process.env.CANONICAL_ORIGIN ?? "",
   mfaEnforce: process.env.MFA_ENFORCE ?? "",

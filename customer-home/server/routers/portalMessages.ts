@@ -15,8 +15,6 @@ export const portalMessagesRouter = router({
       z.object({
         portalToken: z.string().min(24).max(48),
         text: z.string().trim().min(1).max(1000),
-        sender: z.string().optional(),
-        senderName: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {

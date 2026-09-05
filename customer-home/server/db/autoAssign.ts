@@ -1,13 +1,13 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import { isTest } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { createAuditLog, listUsers, createConsultationActivity } from "../db.js";
 import { createNotification } from "./notifications.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
+import { ENV } from "../_core/env.js";
 
 function hasFirebaseCredentials(): boolean {
-  if (isTest()) {
+  if (ENV.isTestEnv) {
     return firestore.constructor?.name !== "Firestore";
   }
   return true;

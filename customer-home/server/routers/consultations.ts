@@ -4,7 +4,7 @@ import { publicProcedure, router } from "../_core/trpc.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
-import { ENV, isTest } from "../_core/env.js";
+import { ENV } from "../_core/env.js";
 import { normalizePhone } from "../../shared/phone.js";
 import {
   createConsultationActivity, createConsultationRequest, createOperatorNotification,
@@ -79,7 +79,7 @@ export const consultationsRouter = router({
       }
 
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
-      if (!isTest()) {
+      if (!ENV.isTestEnv) {
         await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       }
 

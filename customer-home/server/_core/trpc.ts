@@ -7,6 +7,7 @@ import { getUserByOpenId, upsertUser, createAuditLog, type User } from "../db.js
 import { ENV, isTest } from "./env.js";
 import { isOwnerClaims } from "./roles.js";
 import { ymdKst } from "../../shared/kst.js";
+import { captureServerError } from "./monitoring.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -53,12 +54,12 @@ const requireFirebaseUser = t.middleware(async opts => {
         await upsertUser({ openId, email: claims.email ?? null, name: userName, ...(isOwner ? { role: "super_admin" } : {}), lastSignedIn: new Date() });
         user = await getUserByOpenId(openId);
         if (isOwner) {
-          await createAuditLog({ actorId: openId, actorEmail: claims.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch(() => {});
+          await createAuditLog({ actorId: openId, actorEmail: claims.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch((e) => { captureServerError(e, { stage: "owner.auto_promoted.audit" }); });
         }
       } else if (isOwner && user.role !== "super_admin") {
         await upsertUser({ openId, email: claims.email ?? (user ? user.email : null), name: userName ?? (user ? user.name : null), role: "super_admin", lastSignedIn: new Date() });
         user = await getUserByOpenId(openId);
-        await createAuditLog({ actorId: openId, actorEmail: claims.email ?? user?.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch(() => {});
+        await createAuditLog({ actorId: openId, actorEmail: claims.email ?? user?.email ?? undefined, action: "owner.auto_promoted", entityType: "user", entityId: openId, afterJson: { role: "super_admin", autoPromoted: true } }).catch((e) => { captureServerError(e, { stage: "owner.auto_promoted.audit" }); });
       } else if (userName && !user.name) {
         await upsertUser({ openId, name: userName });
         user = await getUserByOpenId(openId);

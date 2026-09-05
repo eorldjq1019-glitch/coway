@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { firestore } from "../_core/firestore.js";
-import { isTest } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { ENV } from "../_core/env.js";
 
 const RATE_GUARD_WINDOW_MS = 10 * 60 * 1000; // 10분
 
@@ -24,7 +24,7 @@ export async function checkPhoneRateGuard(
   customDb?: any
 ): Promise<RateGuardCheckResult> {
   if (!phone) return { allowed: true };
-  if (isTest() && !customDb && firestore.constructor?.name === "Firestore") return { allowed: true };
+  if (ENV.isTestEnv && !customDb && firestore.constructor?.name === "Firestore") return { allowed: true };
 
   try {
     const db = customDb ?? firestore;
@@ -33,7 +33,8 @@ export async function checkPhoneRateGuard(
     const phoneHash = hashPhoneNumber(phone);
     const docRef = db.collection("rate_guard").doc(phoneHash);
 
-    const getPromise = docRef.get().catch(() => null);
+    const getRes = docRef?.get?.();
+    const getPromise = Promise.resolve(getRes).catch(() => null);
     const timeoutPromise = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error("RATE_GUARD_TIMEOUT")), 1000)
     );
@@ -56,11 +57,11 @@ export async function checkPhoneRateGuard(
       }
     }
 
-    docRef.set({
+    Promise.resolve(docRef.set?.({
       phoneHash,
       createdAt: new Date(now),
       expiresAt: new Date(now + RATE_GUARD_WINDOW_MS),
-    }).catch((e: unknown) => {
+    })).catch((e: unknown) => {
       captureServerError(e, { stage: "rateGuard.setDoc" });
     });
 

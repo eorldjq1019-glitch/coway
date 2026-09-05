@@ -44,8 +44,6 @@ export function RemoteInstallRequest({
     sendMsgMut.mutate(
       {
         portalToken,
-        sender: "customer",
-        senderName: "고객 (비대면 설치신청)",
         text: summary,
       },
       {

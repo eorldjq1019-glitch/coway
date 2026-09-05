@@ -56,4 +56,30 @@ describe("M11: Partner Portal Token & Security Tests", () => {
     expect(expiry.getMonth()).toBe(baseDate.getMonth());
     expect(expiry.getDate()).toBe(baseDate.getDate());
   });
+
+  it("5. 계좌/서류 등록 레이트가드: 5회 허용 후 6번째 호출 거부", async () => {
+    const { checkRateGuardLimit } = await import("./db/rateGuard.js");
+    let storedData: any = null;
+    const mockDb = {
+      collection: () => ({
+        doc: () => ({
+          get: async () => ({
+            exists: Boolean(storedData),
+            data: () => storedData,
+          }),
+          set: async (val: any) => {
+            storedData = val;
+          },
+        }),
+      }),
+    };
+
+    const key = "partner_bank:test-partner-1";
+    for (let i = 1; i <= 5; i++) {
+      const res = await checkRateGuardLimit(key, 5, 3600_000, 1000 + i * 10, mockDb);
+      expect(res.allowed).toBe(true);
+    }
+    const sixth = await checkRateGuardLimit(key, 5, 3600_000, 2000, mockDb);
+    expect(sixth.allowed).toBe(false);
+  });
 });

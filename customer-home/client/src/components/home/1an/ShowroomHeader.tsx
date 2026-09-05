@@ -1,6 +1,5 @@
 import React from "react";
-import { Link } from "wouter";
-import { ArrowLeft, Box, Image as ImageIcon, Calculator } from "lucide-react";
+import { ArrowLeft, Box, Image as ImageIcon, Calculator, Info } from "lucide-react";
 import { LanguageSelector } from "../common/LanguageSelector";
 import { useI18n } from "@/lib/i18n/useI18n";
 import "./ShowroomHeader.css";
@@ -66,15 +65,19 @@ export function ShowroomHeader({
           </span>
         </button>
 
-        <div className="header-legal-links flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Link href="/terms" className="hover:text-primary transition-colors">
-            {t("footer.terms", { defaultValue: "약관" })}
-          </Link>
-          <span>·</span>
-          <Link href="/privacy" className="hover:text-primary transition-colors">
-            {t("footer.privacy", { defaultValue: "개인정보" })}
-          </Link>
-        </div>
+        <button
+          type="button"
+          className="header-icon-btn legal-info-btn"
+          onClick={() => {
+            const footerEl = document.querySelector("footer") || document.getElementById("site-footer");
+            footerEl?.scrollIntoView({ behavior: "smooth" });
+          }}
+          aria-label={t("showroom.footerHandle", { defaultValue: "사업자 정보" })}
+          title={t("showroom.footerHandle", { defaultValue: "사업자 정보" })}
+        >
+          <Info size={19} />
+          <span className="sr-only">{t("showroom.footerHandle", { defaultValue: "사업자 정보" })}</span>
+        </button>
 
         <div className="header-lang-wrap">
           <LanguageSelector />

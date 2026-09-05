@@ -59,8 +59,6 @@ export function PortalMessages({
     if (!inputText.trim() || !portalToken) return;
     sendMut.mutate({
       portalToken,
-      sender: "customer",
-      senderName: customerName,
       text: inputText.trim(),
     });
   };

@@ -11,7 +11,7 @@ import {
 } from "../db.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
-import { isTest } from "../_core/env.js";
+import { ENV } from "../_core/env.js";
 
 function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
   return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
@@ -103,7 +103,7 @@ export const consultationPortalRouter = router({
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       const normPhone = input.phone.replace(/[^0-9]/g, "");
       const phoneHash = createHash("sha256").update(normPhone).digest("hex").slice(0, 16);
-      if (!isTest()) {
+      if (!ENV.isTestEnv) {
         await assertRateLimit(`reissue-ip:${ip}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
         await assertRateLimit(`reissue-ph:${phoneHash}`, { maxRequests: 3, windowMs: 60 * 60 * 1000 });
       }
