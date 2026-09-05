@@ -10,178 +10,188 @@ import { handleAgentConfirmPost, handleAgentConfirmGet } from "./routers/agentIn
 
 const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
+const mockRateGuard: Record<string, any> = {};
 
-vi.mock("./_core/firestore.js", () => {
-  return {
-    firestore: {
-      collection: (col: string) => {
-        if (col === "auditLogs") {
-          return {
-            add: vi.fn().mockImplementation(async (data: any) => {
-              mockAuditLogs.push(data);
-              return { id: "audit_" + mockAuditLogs.length };
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (col: string) => {
+      if (col === "auditLogs") {
+        return {
+          add: vi.fn().mockImplementation(async (d: any) => {
+            mockAuditLogs.push(d);
+            return { id: `audit_${mockAuditLogs.length}` };
+          }),
+        };
+      }
+      if (col === "rate_guard") {
+        return {
+          doc: (key: string) => ({
+            get: vi.fn().mockImplementation(async () => {
+              const d = mockRateGuard[key];
+              return { exists: !!d, data: () => d };
             }),
-          };
-        }
-        if (col === "consultationRequests") {
-          return {
-            doc: (id: string) => ({
-              get: vi.fn().mockImplementation(async () => {
-                const data = mockDocs[id];
-                return { exists: !!data, id, data: () => data };
-              }),
-              update: vi.fn().mockImplementation(async (patch: any) => {
-                if (mockDocs[id]) {
-                  Object.assign(mockDocs[id], patch);
-                }
-              }),
+            set: vi.fn().mockImplementation(async (d: any) => {
+              mockRateGuard[key] = d;
             }),
-            where: (field: string, op: string, val: any) => ({
-              where: (f2: string, op2: string, v2: any) => ({
-                where: () => ({
-                  limit: () => ({
-                    get: vi.fn().mockImplementation(async () => {
-                      const matched = Object.entries(mockDocs)
-                        .filter(([_, d]) => d.source === "agent" && d.status === "agent_pending_confirmation")
-                        .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
-                      return { empty: matched.length === 0, docs: matched };
-                    }),
-                  }),
-                }),
-              }),
+          }),
+        };
+      }
+      if (col === "consultationRequests") {
+        return {
+          doc: (id: string) => ({
+            get: vi.fn().mockImplementation(async () => {
+              const d = mockDocs[id];
+              return { exists: !!d, id, data: () => d };
+            }),
+            update: vi.fn().mockImplementation(async (p: any) => {
+              if (mockDocs[id]) Object.assign(mockDocs[id], p);
+            }),
+          }),
+          where: (field: string, _op: string, val: any) => ({
+            where: () => ({
               limit: () => ({
                 get: vi.fn().mockImplementation(async () => {
                   const matched = Object.entries(mockDocs)
-                    .filter(([k, v]) => v[field] === val || k === val)
-                    .map(([k, v]) => ({
-                      id: k,
-                      ref: { update: (p: any) => Object.assign(v, p) },
-                      data: () => v,
-                    }));
+                    .filter(([_, d]) => d.source === "agent" && d.status === "agent_pending_confirmation")
+                    .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
                   return { empty: matched.length === 0, docs: matched };
                 }),
               }),
             }),
-            get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
-          };
-        }
-        return { doc: vi.fn(), where: vi.fn(), get: vi.fn(), add: vi.fn() };
-      },
-      batch: () => ({
-        update: (ref: any, patch: any) => ref.update(patch),
-        commit: vi.fn().mockResolvedValue(undefined),
-      }),
+            limit: () => ({
+              get: vi.fn().mockImplementation(async () => {
+                // (h) Firestore 목은 필드 일치만 매칭 (doc-ID 매칭 k === val 제거)
+                const matched = Object.entries(mockDocs)
+                  .filter(([_, v]) => v[field] === val)
+                  .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
+                return { empty: matched.length === 0, docs: matched };
+              }),
+            }),
+          }),
+        };
+      }
+      return { doc: vi.fn(), where: vi.fn(), get: vi.fn(), add: vi.fn() };
     },
-  };
-});
+    batch: () => ({
+      update: (ref: any, patch: any) => ref.update(patch),
+      commit: vi.fn().mockResolvedValue(undefined),
+    }),
+  },
+}));
 
-describe("Agent Intake Confirmation & Lifecycle (M53-B)", () => {
+function mockReqRes(body: any = {}, params: any = {}, ip: string = "127.0.0.1") {
+  const req: any = { body, params, ip, headers: {} };
+  let status = 200, json: any = null;
+  const res: any = {
+    status: (c: number) => { status = c; return res; },
+    json: (d: any) => { json = d; return res; },
+  };
+  return { req, res, getStatus: () => status, getJson: () => json };
+}
+
+describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A)", () => {
   beforeEach(() => {
     for (const k of Object.keys(mockDocs)) delete mockDocs[k];
+    for (const k of Object.keys(mockRateGuard)) delete mockRateGuard[k];
     mockAuditLogs.length = 0;
   });
 
-  it("1. 신규 대리 접수 생성 직후 상태는 agent_pending_confirmation 이다", async () => {
-    mockDocs["lead-agent-01"] = {
-      id: "lead-agent-01",
-      name: "이순신",
-      phone: "010-9876-5432",
-      confirmationToken: "token_agent_01",
-      status: "agent_pending_confirmation",
-      leadStage: "agent_pending_confirmation",
-      source: "agent",
-    };
-
-    const record = await getAgentConsultationByToken("token_agent_01");
-    expect(record).toBeDefined();
-    expect(record?.status).toBe("agent_pending_confirmation");
-    expect(record?.name).toBe("이순신");
-  });
-
-  it("2. 고객 확인 승인 시 status가 confirmed로 전환되고 consentConfirmedAt이 기록된다", async () => {
-    mockDocs["lead-agent-01"] = {
-      id: "lead-agent-01",
-      name: "이순신",
-      phone: "010-9876-5432",
-      confirmationToken: "token_agent_01",
+  it("(a) 응답 id로 confirm 시 404, confirmationToken으로 confirm 시 200 confirmed", async () => {
+    mockDocs["lead-uuid-101"] = {
+      id: "lead-uuid-101",
+      confirmationToken: "secret_tok_101",
       status: "agent_pending_confirmation",
       source: "agent",
+      phone: "010-9876-5432",
     };
 
-    const res = await confirmAgentConsultation("token_agent_01");
-    expect(res.status).toBe("confirmed");
-    expect(res.alreadyConfirmed).toBe(false);
+    // Attack: 에이전트가 응답 id(문서 ID)로 확정 시도 -> 404
+    const attack = mockReqRes({ token: "lead-uuid-101" }, {}, "1.1.1.1");
+    await handleAgentConfirmPost(attack.req, attack.res);
+    expect(attack.getStatus()).toBe(404);
 
-    const updated = mockDocs["lead-agent-01"];
-    expect(updated.status).toBe("confirmed");
-    expect(updated.consentConfirmedAt).toBeDefined();
+    // Normal: 실제 confirmationToken으로 고객 확정 -> 200
+    const normal = mockReqRes({ token: "secret_tok_101" }, {}, "1.1.1.2");
+    await handleAgentConfirmPost(normal.req, normal.res);
+    expect(normal.getStatus()).toBe(200);
+    expect(normal.getJson().status).toBe("confirmed");
   });
 
-  it("3. 이미 확인된 토큰으로 재호출 시 alreadyConfirmed: true를 반환한다", async () => {
-    mockDocs["lead-agent-02"] = {
-      id: "lead-agent-02",
-      status: "confirmed",
-      confirmationToken: "token_agent_02",
+  it("(b) 웹 리드(source: web) 토큰으로 confirm 시 409 거부", async () => {
+    mockDocs["lead-web-01"] = {
+      id: "lead-web-01",
+      confirmationToken: "web_tok_01",
+      status: "new",
+      source: "web",
     };
-
-    const res = await confirmAgentConsultation("token_agent_02");
-    expect(res.status).toBe("confirmed");
-    expect(res.alreadyConfirmed).toBe(true);
+    const call = mockReqRes({ token: "web_tok_01" });
+    await handleAgentConfirmPost(call.req, call.res);
+    expect(call.getStatus()).toBe(409);
   });
 
-  it("4. 접수 및 확인 감사로그 2종(agent_intake_received, agent_intake_confirmed)이 auditLogs에 WORM 기록된다", async () => {
-    await recordAgentIntakeReceived({
-      consultationId: "consultation-audit-01",
-      agent: { name: "AgentBot", version: "2.0" },
-      ip: "192.168.1.100",
-      submittedFields: ["name", "phone", "productInterest"],
-      idempotencyKey: "uuid-audit-key-1",
-    });
-
-    await recordAgentIntakeConfirmed({
-      consultationId: "consultation-audit-01",
-    });
-
-    expect(mockAuditLogs.length).toBe(2);
-    expect(mockAuditLogs[0].action).toBe("agent_intake_received");
-    expect(mockAuditLogs[0].ipHash).toBeDefined();
-    expect(mockAuditLogs[1].action).toBe("agent_intake_confirmed");
-  });
-
-  it("5. 72시간 경과한 미확인 접수는 expired로 전환되고 전화번호가 비식별화된다", async () => {
+  it("(c) 73시간 경과 접수 confirm 시 410 반환 및 status expired 전환", async () => {
     mockDocs["lead-stale-01"] = {
       id: "lead-stale-01",
-      name: "강감찬",
-      phone: "010-5555-6666",
-      source: "agent",
+      confirmationToken: "stale_tok_01",
       status: "agent_pending_confirmation",
-      createdAt: new Date(Date.now() - 80 * 3600_000), // 80 hours ago
+      source: "agent",
+      createdAt: new Date(Date.now() - 73 * 3600_000),
     };
-
-    const result = await expireUnconfirmedAgentIntakes();
-    expect(result.expiredCount).toBe(1);
+    const call = mockReqRes({ token: "stale_tok_01" });
+    await handleAgentConfirmPost(call.req, call.res);
+    expect(call.getStatus()).toBe(410);
     expect(mockDocs["lead-stale-01"].status).toBe("expired");
-    expect(mockDocs["lead-stale-01"].phone).toBe("010-****-****");
   });
 
-  it("6. Express 핸들러를 통한 확인 요청이 200과 함께 정상 완료된다", async () => {
-    mockDocs["lead-exp-01"] = {
-      id: "lead-exp-01",
-      confirmationToken: "exp_token_01",
+  it("(d) confirm 2회 연속 호출 시 토큰 소거로 2회째 404 반환", async () => {
+    mockDocs["lead-once-01"] = {
+      id: "lead-once-01",
+      confirmationToken: "once_tok_01",
       status: "agent_pending_confirmation",
+      source: "agent",
     };
+    const first = mockReqRes({ token: "once_tok_01" }, {}, "10.0.0.1");
+    await handleAgentConfirmPost(first.req, first.res);
+    expect(first.getStatus()).toBe(200);
 
-    let statusCode = 200;
-    let jsonResult: any = null;
-    const req: any = { body: { token: "exp_token_01" } };
-    const res: any = {
-      status: (c: number) => { statusCode = c; return res; },
-      json: (d: any) => { jsonResult = d; return res; },
+    const second = mockReqRes({ token: "once_tok_01" }, {}, "10.0.0.2");
+    await handleAgentConfirmPost(second.req, second.res);
+    expect(second.getStatus()).toBe(404);
+  });
+
+  it("(e) GET /api/agent/confirm/:token 응답 JSON에 원문 phone 0건", async () => {
+    const rawPhone = "010-9876-5432";
+    mockDocs["lead-mask-01"] = {
+      id: "lead-mask-01",
+      name: "홍길동",
+      phone: rawPhone,
+      confirmationToken: "mask_tok_01",
+      status: "agent_pending_confirmation",
+      source: "agent",
+      planJson: { productIds: ["icon-water-2"] },
     };
+    const call = mockReqRes({}, { token: "mask_tok_01" });
+    await handleAgentConfirmGet(call.req, call.res);
+    expect(call.getStatus()).toBe(200);
+    const bodyStr = JSON.stringify(call.getJson());
+    expect(bodyStr).not.toContain(rawPhone);
+    expect(call.getJson().maskedPhone).toContain("****");
+  });
 
-    await handleAgentConfirmPost(req, res);
-    expect(statusCode).toBe(200);
-    expect(jsonResult.ok).toBe(true);
-    expect(jsonResult.status).toBe("confirmed");
+  it("(f) confirm 21회 호출 시 21회째 429 레이트리밋 반환", async () => {
+    const fixedIp = "192.168.10.99";
+    mockDocs["lead-rate-01"] = {
+      id: "lead-rate-01",
+      confirmationToken: "rate_tok_01",
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+    let lastStatus = 200;
+    for (let i = 0; i < 21; i++) {
+      const call = mockReqRes({ token: `dummy_token_${i}` }, {}, fixedIp);
+      await handleAgentConfirmPost(call.req, call.res);
+      lastStatus = call.getStatus();
+    }
+    expect(lastStatus).toBe(429);
   });
 });

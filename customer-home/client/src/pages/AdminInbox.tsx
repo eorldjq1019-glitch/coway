@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
+import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
 import { ExperienceState } from "@/components/ExperienceState";
 import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
@@ -121,6 +122,7 @@ export const AdminInbox: React.FC = () => {
                       <span>재통화: {new Date(lead.callbackAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                     </div>
                   )}
+                  <LeadInboxPanel lead={lead} />
                 </div>
               </div>
             );

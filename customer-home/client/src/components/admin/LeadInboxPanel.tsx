@@ -25,38 +25,49 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead }) => {
 
   const isAgent = lead.source === "agent";
   const isPendingConfirmation = lead.status === "agent_pending_confirmation";
-  const confirmUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/confirm/${lead.confirmationToken || lead.id}`;
+  const isConfirmed = lead.status === "confirmed";
+  const isExpired = lead.status === "expired";
+
+  const confirmUrl = lead.confirmationToken
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/confirm/${encodeURIComponent(lead.confirmationToken)}`
+    : "";
   const smsText = `[코웨이 공식대리점] ${lead.name}님, AI 에이전트를 통한 상담 접수 확인 요청입니다. 아래 링크를 눌러 접수를 확정해 주세요:\n${confirmUrl}`;
 
   const handleCopy = () => {
+    if (!confirmUrl) return;
     navigator.clipboard.writeText(smsText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  if (!isAgent) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          {isAgent ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 text-[11px] font-semibold text-purple-300">
-              <Bot className="w-3 h-3" />
-              <span>{t("agent.badge") || "AI 에이전트"}</span>
-            </span>
-          ) : (
-            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-400">
-              홈투어
-            </span>
-          )}
-          {isPendingConfirmation ? (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 text-[11px] font-semibold text-purple-300">
+            <Bot className="w-3 h-3" />
+            <span>{t("agent.badge") || "AI 에이전트"}</span>
+          </span>
+
+          {isPendingConfirmation && (
             <span className="rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[11px] font-medium text-amber-300">
               {t("agent.pendingConfirmation") || "대리 접수 대기"}
             </span>
-          ) : isAgent ? (
+          )}
+          {isConfirmed && (
             <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-              {t("agent.confirmed") || "고객 확인 완료"}
+              {t("agent.confirmed") || "대리 접수 확정"}
             </span>
-          ) : null}
+          )}
+          {isExpired && (
+            <span className="rounded-md bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[11px] font-medium text-rose-300">
+              {t("agent.expired") || "대리 접수 만료"}
+            </span>
+          )}
         </div>
         {lead.agent?.name && (
           <span className="text-[11px] text-slate-500 font-mono">
@@ -65,7 +76,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead }) => {
         )}
       </div>
 
-      {isPendingConfirmation && (
+      {isPendingConfirmation && lead.confirmationToken && (
         <div className="mt-1 flex items-center gap-2">
           <Button
             size="sm"
@@ -77,7 +88,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead }) => {
             <span>{t("agent.createConfirmSms") || "확인 문자 문구 생성"}</span>
           </Button>
           <a
-            href={`/confirm/${lead.confirmationToken || lead.id}`}
+            href={`/confirm/${encodeURIComponent(lead.confirmationToken)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-slate-400 hover:text-slate-200 inline-flex items-center gap-0.5 text-[11px]"

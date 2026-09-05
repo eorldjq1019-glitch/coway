@@ -1214,6 +1214,7 @@
   "agent.badge": "AI Agent Intake",
   "agent.pendingConfirmation": "Pending Customer Confirmation",
   "agent.confirmed": "Customer Confirmed",
+  "agent.expired": "Intake Expired",
   "agent.createConfirmSms": "Generate Confirmation SMS",
   "agent.confirmSmsTitle": "Customer Confirmation SMS",
   "confirmIntake.title": "Confirm Consultation Request",

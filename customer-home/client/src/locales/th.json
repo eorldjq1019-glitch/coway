@@ -1214,6 +1214,7 @@
   "agent.badge": "รับเรื่องโดยตัวแทน AI",
   "agent.pendingConfirmation": "รอยืนยันจากลูกค้า",
   "agent.confirmed": "ลูกค้ายืนยันแล้ว",
+  "agent.expired": "การรับเรื่องหมดอายุ",
   "agent.createConfirmSms": "สร้างข้อความ SMS ยืนยัน",
   "agent.confirmSmsTitle": "SMS ยืนยันสำหรับลูกค้า",
   "confirmIntake.title": "ยืนยันคำขอนัดหมายปรึกษา",

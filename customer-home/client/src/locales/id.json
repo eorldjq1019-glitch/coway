@@ -1214,6 +1214,7 @@
   "agent.badge": "Penerimaan Agen AI",
   "agent.pendingConfirmation": "Menunggu Konfirmasi Pelanggan",
   "agent.confirmed": "Telah Dikonfirmasi Pelanggan",
+  "agent.expired": "Penerimaan Kedaluwarsa",
   "agent.createConfirmSms": "Buat Teks SMS Konfirmasi",
   "agent.confirmSmsTitle": "SMS Konfirmasi Pelanggan",
   "confirmIntake.title": "Konfirmasi Pengajuan Konsultasi",

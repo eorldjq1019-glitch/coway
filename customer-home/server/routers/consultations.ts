@@ -69,6 +69,7 @@ export async function createConsultationCore(input: any) {
 
   const dup = await checkDuplicateLead(input.phone, now);
   if (dup.isDuplicate && dup.docId) {
+    if (input.source === "agent") return { id: "", isDuplicate: true, portalToken: "", portalExpiresAt, confirmationToken: "" };
     return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt, confirmationToken };
   }
 

@@ -180,17 +180,19 @@
             "properties": {
               "name": {
                 "type": "string",
-                "description": "AI 에이전트 시스템명",
+                "maxLength": 64,
+                "description": "AI 에이전트 시스템명 (최대 64자)",
                 "example": "CowayAssistant"
               },
               "version": {
                 "type": "string",
+                "maxLength": 32,
                 "description": "에이전트 버전",
                 "example": "1.0.0"
               },
               "contact": {
                 "type": "string",
-                "description": "개발사 또는 에이전트 관리자 연락처",
+                "description": "개발사 또는 에이전트 관리자 연락처 (이메일 또는 URL)",
                 "example": "admin@agent.example"
               }
             }
@@ -206,22 +208,22 @@
       "AgentConsultationResponse": {
         "type": "object",
         "required": [
-          "id",
           "status",
           "message"
         ],
         "properties": {
           "id": {
             "type": "string",
-            "description": "접수 번호",
+            "description": "접수 번호 (중복 접수 시 생략)",
             "example": "consultation-uuid-123"
           },
           "status": {
             "type": "string",
             "enum": [
-              "pending_confirmation"
+              "pending_confirmation",
+              "duplicate"
             ],
-            "description": "접수 상태 (고객 확인 대기)",
+            "description": "접수 상태 (고객 확인 대기 또는 중복)",
             "example": "pending_confirmation"
           },
           "message": {

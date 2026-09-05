@@ -1214,6 +1214,7 @@
   "agent.badge": "Đăng ký qua Trợ lý AI",
   "agent.pendingConfirmation": "Chờ khách hàng xác nhận",
   "agent.confirmed": "Khách hàng đã xác nhận",
+  "agent.expired": "Tiếp nhận đã hết hạn",
   "agent.createConfirmSms": "Tạo mẫu tin nhắn SMS xác nhận",
   "agent.confirmSmsTitle": "SMS hướng dẫn xác nhận",
   "confirmIntake.title": "Xác nhận yêu cầu tư vấn",

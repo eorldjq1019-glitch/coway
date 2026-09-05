@@ -1214,6 +1214,7 @@
   "agent.badge": "Diterima oleh Ejen AI",
   "agent.pendingConfirmation": "Menunggu Pengesahan Pelanggan",
   "agent.confirmed": "Disahkan oleh Pelanggan",
+  "agent.expired": "Penerimaan Tamat Tempoh",
   "agent.createConfirmSms": "Jana SMS Pengesahan",
   "agent.confirmSmsTitle": "SMS Pengesahan Pelanggan",
   "confirmIntake.title": "Pengesahan Permohonan Konsultasi",

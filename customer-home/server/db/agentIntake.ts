@@ -41,6 +41,21 @@ export async function recordAgentIntakeConfirmed(params: {
     timestamp: now.toISOString(),
   });
   return docRef.id;
+}export async function isTokenFailBlocked(ip: string): Promise<boolean> {
+  try {
+    const key = `agentconfirm:fail:ip:${ip}`;
+    const keyHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
+    const snap = await firestore.collection("rate_guard").doc(`limit_${keyHash}`).get();
+    if (snap && snap.exists) {
+      const data = snap.data();
+      const raw = Array.isArray(data?.timestamps) ? data.timestamps : [];
+      const now = Date.now();
+      return raw.filter((t: number) => now - t < 3600_000).length >= 5;
+    }
+  } catch (err) {
+    return false;
+  }
+  return false;
 }
 
 export async function getAgentConsultationByToken(token: string): Promise<any> {
@@ -50,29 +65,55 @@ export async function getAgentConsultationByToken(token: string): Promise<any> {
     const doc = snap.docs[0];
     return { id: doc.id, ...doc.data() };
   }
-  const byId = await firestore.collection("consultationRequests").doc(token).get();
-  if (byId.exists) {
-    return { id: byId.id, ...byId.data() };
-  }
   return null;
 }
 
 export async function confirmAgentConsultation(token: string): Promise<{ id: string; status: string; alreadyConfirmed: boolean }> {
   const record = await getAgentConsultationByToken(token);
   if (!record) {
-    throw new Error("유효하지 않은 확인 링크이거나 만료되었습니다.");
-  }
-  if (record.status === "confirmed") {
-    return { id: record.id, status: "confirmed", alreadyConfirmed: true };
-  }
-  if (record.status === "expired") {
-    throw new Error("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.");
+    const err: any = new Error("유효하지 않은 확인 링크이거나 만료되었습니다.");
+    err.statusCode = 404;
+    err.code = "NOT_FOUND";
+    throw err;
   }
   const now = new Date();
+  const createdAt = record.createdAt?.toDate
+    ? record.createdAt.toDate()
+    : record.createdAt
+    ? new Date(record.createdAt)
+    : now;
+
+  if (now.getTime() - createdAt.getTime() > 72 * 3600_000 || record.status === "expired") {
+    await firestore.collection("consultationRequests").doc(record.id).update({
+      status: "expired",
+      leadStage: "expired",
+      phone: "010-****-****",
+      confirmationToken: null,
+      expiredAt: Timestamp.fromDate(now),
+      expiredReason: "72시간 고객 미확인에 따른 자동 파기",
+      updatedAt: Timestamp.fromDate(now),
+    });
+    const err: any = new Error("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.");
+    err.statusCode = 410;
+    err.code = "EXPIRED";
+    throw err;
+  }
+
+  if (record.status !== "agent_pending_confirmation") {
+    if (record.status === "confirmed") {
+      return { id: record.id, status: "confirmed", alreadyConfirmed: true };
+    }
+    const err: any = new Error(`확인할 수 없는 상담 상태입니다: ${record.status}`);
+    err.statusCode = 409;
+    err.code = "INVALID_STATUS";
+    throw err;
+  }
+
   await firestore.collection("consultationRequests").doc(record.id).update({
     status: "confirmed",
     leadStage: "confirmed",
     consentConfirmedAt: Timestamp.fromDate(now),
+    confirmationToken: null,
     updatedAt: Timestamp.fromDate(now),
   });
   await recordAgentIntakeConfirmed({ consultationId: record.id, confirmedAt: now });

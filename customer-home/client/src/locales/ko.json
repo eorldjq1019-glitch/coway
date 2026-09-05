@@ -1214,6 +1214,7 @@
   "agent.badge": "AI 에이전트 접수",
   "agent.pendingConfirmation": "대리 접수 대기",
   "agent.confirmed": "고객 확인 완료",
+  "agent.expired": "대리 접수 만료",
   "agent.createConfirmSms": "확인 문자 문구 생성",
   "agent.confirmSmsTitle": "고객 확인 안내 문자",
   "confirmIntake.title": "상담 접수 확인",

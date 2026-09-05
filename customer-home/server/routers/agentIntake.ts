@@ -4,24 +4,35 @@ import { router } from "../_core/trpc.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { rateGuard } from "../db/rateGuard.js";
 import { createConsultationCore } from "./consultations.js";
-import { recordAgentIntakeReceived, confirmAgentConsultation, getAgentConsultationByToken } from "../db/agentIntake.js";
+import { recordAgentIntakeReceived, confirmAgentConsultation, getAgentConsultationByToken, isTokenFailBlocked } from "../db/agentIntake.js";
 import { getConsultationRequestById } from "../db.js";
+import { normalizePhone } from "../../shared/phone.js";
 
 export const agentIntakeRouter = router({});
 
 export const AgentIntakeSchema = z
   .object({
     name: z.string().trim().min(1, "name is required").max(120),
-    phone: z.string().trim().min(1, "phone is required"),
+    phone: z.string().trim().transform((val, ctx) => {
+      const norm = normalizePhone(val);
+      if (!norm || !/^01[016789]\d{7,8}$/.test(norm)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "유효한 한국 휴대전화 번호여야 합니다." });
+        return z.NEVER;
+      }
+      return norm;
+    }),
     productInterest: z.array(z.string().max(96)).min(1, "at least one product interest required"),
     housingType: z.string().max(64).optional(),
     preferredTime: z.string().max(64).optional(),
     consentAsserted: z.literal(true),
     agent: z
       .object({
-        name: z.string().trim().min(1, "agent.name is required"),
+        name: z.string().trim().min(1, "agent.name is required").max(64), // max64
         version: z.string().max(32).optional(),
-        contact: z.string().max(120).optional(),
+        contact: z.string().refine(
+          (v) => !v || z.string().email().safeParse(v).success || z.string().url().safeParse(v).success,
+          "agent.contact must be a valid email or URL"
+        ).optional(),
       })
       .strict(),
     idempotencyKey: z.string().uuid("idempotencyKey must be a valid UUID"),
@@ -30,114 +41,123 @@ export const AgentIntakeSchema = z
 
 export type AgentIntakeInput = z.infer<typeof AgentIntakeSchema>;
 
+function getReqIp(req: Request): string {
+  return (req.ip || req.headers["x-forwarded-for"] || "127.0.0.1").toString().split(",")[0].trim();
+}
+
 export async function handleAgentConsultationPost(req: Request, res: Response) {
-  // If phone is missing or invalid, or extra fields present -> 400
   const parsed = AgentIntakeSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error: "BAD_REQUEST",
-      message: parsed.error.issues.map((i) => i.message).join(", "),
-      issues: parsed.error.issues,
-    });
+    return res.status(400).json({ error: "BAD_REQUEST", message: parsed.error.issues.map((i) => i.message).join(", ") });
+  }
+  const input = parsed.data;
+
+  // 1. 멱등성 선조회 (재시도는 레이트리밋 카운트 소모 안 함)
+  const existing = await getConsultationRequestById(input.idempotencyKey);
+  if (existing) {
+    return res.status(200).json({ id: existing.id, status: "pending_confirmation", message: "고객 확인 후 접수가 확정됩니다" });
   }
 
-  const input = parsed.data;
-  const rawIp = (req.ip || req.headers["x-forwarded-for"] || "127.0.0.1").toString();
-  const ip = rawIp.split(",")[0].trim();
+  // 2. 레이트리밋 검사
+  const ip = getReqIp(req);
   const phoneHash = rateGuard.hashPhoneNumber(input.phone);
-
-  // Rate limiting: agent:ip 10/hr + agent:phone 3/day
   const [ipLimit, phoneLimit] = await Promise.all([
     rateGuard.checkRateGuardLimit(`agent:ip:${ip}`, 10, 3600_000),
     rateGuard.checkRateGuardLimit(`agent:phone:${phoneHash}`, 3, 86400_000),
   ]);
-
   if (!ipLimit.allowed || !phoneLimit.allowed) {
-    return res.status(429).json({
-      error: "TOO_MANY_REQUESTS",
-      message: "요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.",
-    });
+    return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요." });
   }
-
-  // Idempotency check: if existing with same key, return identical response
-  const existing = await getConsultationRequestById(input.idempotencyKey);
-  if (existing) {
-    return res.status(200).json({
-      id: existing.id,
-      status: "pending_confirmation",
-      message: "고객 확인 후 접수가 확정됩니다",
-    });
-  }
-
-  const submittedFields = Object.keys(req.body || {});
-  const preferredDate = new Date(Date.now() + 24 * 3600_000);
 
   const created = await createConsultationCore({
     idempotencyKey: input.idempotencyKey,
     name: input.name,
     phone: input.phone,
-    preferredAt: preferredDate,
-    planJson: {
-      productIds: input.productInterest,
-      monthlyTotal: 0,
-      term: "5년",
-    },
+    preferredAt: new Date(Date.now() + 24 * 3600_000),
+    planJson: { productIds: input.productInterest, monthlyTotal: 0, term: "5년" },
     source: "agent",
     status: "agent_pending_confirmation",
     origin: "agent",
     agent: input.agent,
-    contactPreference: {
-      mode: "call",
-      channels: ["sms", "phone"],
-      note: input.preferredTime || input.housingType || "",
-    },
+    contactPreference: { mode: "call", channels: ["sms", "phone"], note: input.preferredTime || input.housingType || "" },
     consent: true,
   } as any);
+
+  if ((created as any).isDuplicate) {
+    return res.status(200).json({ status: "duplicate", message: "이미 24시간 이내에 접수된 상담 내역이 있습니다." });
+  }
 
   await recordAgentIntakeReceived({
     consultationId: created.id,
     agent: input.agent,
     ip,
-    submittedFields,
+    submittedFields: Object.keys(req.body || {}),
     idempotencyKey: input.idempotencyKey,
-  }).catch((err) => {
-    captureServerError(err, { stage: "agentIntake.auditLog" });
-  });
+  }).catch((err) => captureServerError(err, { stage: "agentIntake.auditLog" }));
 
-  return res.status(200).json({
-    id: created.id,
-    status: "pending_confirmation",
-    message: "고객 확인 후 접수가 확정됩니다",
-  });
+  return res.status(200).json({ id: created.id, status: "pending_confirmation", message: "고객 확인 후 접수가 확정됩니다" });
 }
 
 export async function handleAgentConfirmPost(req: Request, res: Response) {
+  const ip = getReqIp(req);
+  const ipLimit = await rateGuard.checkRateGuardLimit(`agentconfirm:ip:${ip}`, 20, 3600_000);
+  if (!ipLimit.allowed) {
+    return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 요청 한도를 초과했습니다." });
+  }
+  if (await isTokenFailBlocked(ip)) {
+    return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
+  }
+
   try {
-    const token = req.body?.token || req.query?.token;
+    const token = req.body?.token || req.query?.token || req.params?.token;
     if (!token || typeof token !== "string") {
+      await rateGuard.checkRateGuardLimit(`agentconfirm:fail:ip:${ip}`, 5, 3600_000);
       return res.status(400).json({ error: "BAD_REQUEST", message: "token이 필요합니다." });
     }
     const result = await confirmAgentConsultation(token);
-    return res.json({ ok: true, ...result });
+    return res.status(200).json({ ok: true, ...result });
   } catch (err: any) {
-    return res.status(400).json({ error: "CONFIRM_FAILED", message: err.message });
+    const status = err.statusCode || 400;
+    if (status === 404) {
+      const failCheck = await rateGuard.checkRateGuardLimit(`agentconfirm:fail:ip:${ip}`, 5, 3600_000);
+      if (!failCheck.allowed) return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
+    }
+    return res.status(status).json({
+      error: err.code || (status === 404 ? "NOT_FOUND" : status === 409 ? "INVALID_STATUS" : status === 410 ? "EXPIRED" : "CONFIRM_FAILED"),
+      message: err.message,
+    });
   }
 }
 
 export async function handleAgentConfirmGet(req: Request, res: Response) {
+  const ip = getReqIp(req);
+  const ipLimit = await rateGuard.checkRateGuardLimit(`agentconfirm:ip:${ip}`, 20, 3600_000);
+  if (!ipLimit.allowed) {
+    return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 요청 한도를 초과했습니다." });
+  }
+  if (await isTokenFailBlocked(ip)) {
+    return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
+  }
+
   try {
     const { token } = req.params;
     const record = await getAgentConsultationByToken(token);
     if (!record) {
+      const failCheck = await rateGuard.checkRateGuardLimit(`agentconfirm:fail:ip:${ip}`, 5, 3600_000);
+      if (!failCheck.allowed) return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
       return res.status(404).json({ error: "NOT_FOUND", message: "상담 접수 내역을 찾을 수 없습니다." });
     }
-    return res.json({
-      id: record.id,
-      name: record.name,
-      phone: record.phone,
+
+    const rawName = String(record.name || "고객");
+    const maskedName = rawName.length > 2 ? `${rawName[0]}*${rawName.slice(-1)}` : `${rawName[0]}*`;
+    const digits = String(record.phone || "").replace(/\D/g, "");
+    const maskedPhone = digits.length >= 10 ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : "010-****-****";
+
+    return res.status(200).json({
       status: record.status,
+      maskedName,
+      maskedPhone,
       productInterest: record.planJson?.productIds || [],
-      createdAt: record.createdAt,
     });
   } catch (err: any) {
     return res.status(500).json({ error: "INTERNAL_ERROR", message: err.message });
