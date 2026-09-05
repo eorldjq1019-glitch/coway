@@ -59,3 +59,29 @@
 - `npx vitest run`: **통과**
 - `npm run build`: **성공**
 - `npm run harness`: **100% PASS (Exit Code 0)**
+
+---
+
+## 4. HOTFIX2B — 누락 파일 추가 커밋 (2026-09-05)
+
+- **커밋 해시**: `41d3b3e` (`41d3b3e62f6c292823740b9730b86ce4cb88a7aa`)
+- **커밋 메시지**: `HOTFIX2B: cronRoutes가 import하는 dailyAggregation 누락 커밋`
+- **추가된 파일**:
+  - `customer-home/server/db/dailyAggregation.ts`
+  - `customer-home/server/dailyAggregation.test.ts`
+- **Verify 실행 결과 (Exit Code 0)**:
+```text
+> rental-home-experience@1.0.0 check
+> tsc --noEmit
+
+ RUN  v2.1.9 C:/Users/cs376/안티그래비티/코웨이/customer-home
+
+ ✓ server/cronRoutes.test.ts (5 tests) 38ms
+ ✓ server/dailyAggregation.test.ts (3 tests) 34ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  11:10:05
+   Duration  3.10s (transform 811ms, setup 0ms, collect 3.48s, tests 72ms, environment 0ms, prepare 260ms)
+```
+
