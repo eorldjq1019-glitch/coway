@@ -7,15 +7,17 @@ interface BadgeItem {
   description: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   targetFaqId: string;
+  chipBg: string;
 }
 
 const BADGES: BadgeItem[] = [
   {
     id: "notice",
-    label: "회사 통보 없음(3.3% 사업소득)",
+    label: "회사 통보 없음 (3.3% 사업소득)",
     description: "회사나 타 기관에 별도 통보되지 않는 개인 사업소득입니다.",
     icon: ShieldCheck,
     targetFaqId: "faq-work-notice",
+    chipBg: "#d7ffe2", // Mint
   },
   {
     id: "insurance",
@@ -23,6 +25,7 @@ const BADGES: BadgeItem[] = [
     description: "직장 가입자의 4대보험 자격이나 보험료에 영향을 주지 않아요.",
     icon: UserCheck,
     targetFaqId: "faq-work-insurance",
+    chipBg: "#e8f1ff", // Sky
   },
   {
     id: "freedom",
@@ -30,6 +33,7 @@ const BADGES: BadgeItem[] = [
     description: "출퇴근이나 의무 실적 없이 원하는 시간에 자유롭게 활동해요.",
     icon: Sparkles,
     targetFaqId: "faq-work-freedom",
+    chipBg: "#ffebd6", // Peach
   },
 ];
 
@@ -42,30 +46,43 @@ export function AssuranceBadges() {
   };
 
   return (
-    <section className="assurance-badges-section" aria-label="안심 활동 기준">
-      <div className="assurance-container">
-        <p className="assurance-kicker">ASSURANCE FOR PARTNERS</p>
-        <h2 className="assurance-title">부담 없이 시작하는 <strong>3대 안심 기준</strong></h2>
-        <div className="badges-grid">
-          {BADGES.map((badge) => {
-            const Icon = badge.icon;
-            return (
-              <button
-                type="button"
-                key={badge.id}
-                className="assurance-badge-card"
-                onClick={() => handleClick(badge.targetFaqId)}
-                aria-label={`${badge.label} 안내 확인하기`}
+    <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="안심 활동 기준">
+      <div className="text-center mb-8">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+          ASSURANCE FOR PARTNERS
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+          부담 없이 시작하는 3대 안심 기준
+        </h2>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {BADGES.map((badge) => {
+          const Icon = badge.icon;
+          return (
+            <button
+              type="button"
+              key={badge.id}
+              className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] text-left flex flex-col justify-between hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => handleClick(badge.targetFaqId)}
+              aria-label={`${badge.label} 안내 확인하기`}
+            >
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center mb-4 text-[#08304c]"
+                style={{ backgroundColor: badge.chipBg }}
               >
-                <div className="badge-icon-wrap">
-                  <Icon size={20} />
-                </div>
-                <strong className="badge-label">{badge.label}</strong>
-                <p className="badge-desc">{badge.description}</p>
-              </button>
-            );
-          })}
-        </div>
+                <Icon size={20} />
+              </div>
+              <div>
+                <strong className="text-base font-bold text-[#08304c] block mb-2">
+                  {badge.label}
+                </strong>
+                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                  {badge.description}
+                </p>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

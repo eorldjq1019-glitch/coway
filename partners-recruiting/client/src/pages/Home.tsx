@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUp, ChevronRight, MessageCircle, Search, Share2, X } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, MessageCircle, Search, X, UserCheck, BookOpen, TrendingUp } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
-import { HomeHeroSwiper } from "@/components/HomeHeroSwiper";
-import { TextSizeControl } from "@/components/TextSizeControl";
+import { HeroCollage } from "@/components/HeroCollage";
+import { WalletCard } from "@/components/WalletCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
 import { TestimonialCards } from "@/components/TestimonialCards";
-import { fallbackFaqs, defaultFaqCategories, defaultFaqKeywords } from "@/data/faqFallback";
-import { share } from "@/lib/share";
+import { fallbackFaqs, defaultFaqKeywords } from "@/data/faqFallback";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
@@ -42,20 +41,28 @@ const activityScenarios = [
   },
 ];
 
-function goTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-
 export function resolveCareerScenarios(data: Array<{ pretext: string; title: string; story: string; tag: string; imageUrl: string; alt: string }> | undefined) {
   if (!data || data.length === 0) return activityScenarios;
   const classes = ["card-a", "card-b", "card-c"];
-  return data.map((item, index) => ({ cls: classes[index % 3] ?? "card-a", pre: item.pretext, title: item.title, story: item.story, tag: item.tag, image: item.imageUrl, alt: item.alt }));
+  return data.map((item, index) => ({
+    cls: classes[index % 3] ?? "card-a",
+    pre: item.pretext,
+    title: item.title,
+    story: item.story,
+    tag: item.tag,
+    image: item.imageUrl,
+    alt: item.alt,
+  }));
 }
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [faqQuery, setFaqQuery] = useState("");
   const [faqCategory, setFaqCategory] = useState("전체");
+  const [simulatedAmount, setSimulatedAmount] = useState<number | undefined>(undefined);
+
   const isEntering = usePageEntrance();
-  const { isLeaving, navigateWithTransition } = useTabPageTransition();
+  const { isLeaving } = useTabPageTransition();
   const attribution = useMemo(() => getAttribution(), []);
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
@@ -63,9 +70,7 @@ export default function Home() {
   const careerCardsQuery = trpc.public.careerCards.useQuery();
   const faqsQuery = trpc.public.content.useQuery({ type: "faq" });
 
-  const scenarios = useMemo(() => {
-    return resolveCareerScenarios(careerCardsQuery.data);
-  }, [careerCardsQuery.data]);
+  const scenarios = useMemo(() => resolveCareerScenarios(careerCardsQuery.data), [careerCardsQuery.data]);
 
   const faqs = useMemo(() => {
     if (faqsQuery.data && faqsQuery.data.length > 0) {
@@ -87,66 +92,114 @@ export default function Home() {
     return Array.from(cats);
   }, [faqs]);
 
-  const faqKeywords = defaultFaqKeywords;
+  useEffect(() => {
+    track({ eventType: "page_view", path: "/", visitorId, ...attribution });
+  }, [attribution, track, visitorId]);
 
-  useEffect(() => { track({ eventType: "page_view", path: "/", visitorId, ...attribution }); }, [attribution, track, visitorId]);
   const normalizedFaqQuery = faqQuery.trim().toLowerCase();
-  const filteredFaqs = faqs.filter(({ category, question, answer }) => (faqCategory === "전체" || category === faqCategory) && `${question} ${answer}`.toLowerCase().includes(normalizedFaqQuery));
+  const filteredFaqs = faqs.filter(
+    ({ category, question, answer }) =>
+      (faqCategory === "전체" || category === faqCategory) &&
+      `${question} ${answer}`.toLowerCase().includes(normalizedFaqQuery)
+  );
 
   return (
-    <div className={`coway-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
-      <header className="coway-header">
-        <div className="coway-topbar">
-          <a className="coway-logo" href="#top" aria-label="코웨이 파트너스 홈"><img src="/manus-storage/rental-guide-logo.webp" alt="코웨이" width={24} height={24} className="coway-logo-mark" /><small>파트너스</small></a>
-          <TextSizeControl />
-          <button type="button" className="share-button" onClick={() => void share()}><Share2 size={12} />공유</button>
-        </div>
-        <nav className="coway-tabs" aria-label="주요 메뉴"><a className="active" href="/" aria-current="page" onClick={(event) => navigateWithTransition(event, "/")}>파트너스란?</a><a href="/strength" onClick={(event) => navigateWithTransition(event, "/strength")}>특장점</a></nav>
-      </header>
-
+    <div className={`page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <main id="top">
-        <section id="about" className="intro">
-          <div className="section-pad"><p className="eyeline">직장이 있어도 OK!</p><h1 className="section-title">코웨이 파트너스란?</h1></div>
-          <HomeHeroSwiper config={config.data} />
-          <div className="intro-copy"><p className="lead-copy">코웨이의 새로운 세일즈 플랫폼!</p><p className="body-copy">코웨이 제품 구매 또는 판매로 수익 창출을 할 수 있어요. 언제 어디서나 희망하는 주변 지인에게 추천 제품 링크를 보내고 상담하여 부수입을 만들어 보세요!</p></div>
+        <HeroCollage
+          onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
+        />
+
+        <WalletCard currentAmount={simulatedAmount} />
+
+        <section id="strength" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="활동 절차">
+          <div className="text-center mb-8">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+              SIMPLE PROCESS
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+              방법은 쉽고 간단해요!
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                <UserCheck size={20} strokeWidth={1.5} />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-[#797979] block mb-1">01 상담신청</span>
+                <strong className="text-base font-bold text-[#08304c] block mb-2">전담 매니저 배정</strong>
+                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                  담당자가 배정되어 교육안내부터 수수료 발생까지 도와줄 거예요!
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                <BookOpen size={20} strokeWidth={1.5} />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-[#797979] block mb-1">02 온라인 강의</span>
+                <strong className="text-base font-bold text-[#08304c] block mb-2">20분 모바일 수강</strong>
+                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                  휴대폰으로 20분만 수강하면 즉시 활동 가능해요.
+                </p>
+                <span className="text-[11px] text-[#797979] mt-2 block leading-snug">
+                  ※ 이수 후 산업안전교육(120분), 정보보안교육(12분) 추가수강(법정필수교육)
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
+              <div className="w-10 h-10 rounded-full bg-[#e8f1ff] flex items-center justify-center text-[#08304c] mb-4">
+                <TrendingUp size={20} strokeWidth={1.5} />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-[#797979] block mb-1">03 수익창출</span>
+                <strong className="text-base font-bold text-[#08304c] block mb-2">파트너스 앱 주문</strong>
+                <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
+                  파트너스 전용 앱으로 상담부터 주문입력까지 한번에 OK!
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section id="strength" className="square-section section-pad">
-          <p className="eyeline">시간과 장소 상관없이 언제 어디서나<br />휴대폰 하나로 부수입 창출!</p>
-          <h2 className="section-title">방법은 쉽고 간단해요!</h2>
-          <ol className="process-list">
-            <li className="process-item"><span className="process-icon"><img src="/manus-storage/coway-title-icon-1_d8c32152.svg" alt="" loading="lazy" decoding="async" /></span><div><p className="process-label">01<span>상담신청</span></p><p className="process-desc">담당자가 배정되어 교육안내부터<br />수수료 발생까지 도와줄 거예요!</p></div></li>
-            <li className="process-item"><span className="process-icon"><img src="/manus-storage/ico_sub_bg_02-2dd7faa2da0335ac2a2d4175a506d9f2_753476ef.svg" alt="" loading="lazy" decoding="async" /></span><div><p className="process-label">02<span>온라인 강의 수강</span></p><p className="process-desc">휴대폰으로 20분만 수강하면<br />즉시 활동 가능!</p><p className="process-warn">※ 이수 후 산업안전교육(120분), 정보보안교육(12분) 추가수강(법정필수교육)</p></div></li>
-            <li className="process-item"><span className="process-icon"><img src="/manus-storage/coway-title-icon-5_15dac75c.svg" alt="" loading="lazy" decoding="async" /></span><div><p className="process-label">03<span>수익창출</span></p><p className="process-desc">파트너스 전용 앱으로 상담부터<br />주문입력까지 한번에 OK!</p></div></li>
-          </ol>
-        </section>
-
-        <IncomeSimulator />
+        <IncomeSimulator onNetChange={setSimulatedAmount} />
         <AssuranceBadges />
 
-        <section className="career-section section-pad">
-          <p className="eyeline">처음부터 혼자 고민하지 않도록</p><h2 className="section-title">내게 맞는<br />활동 시작 방식</h2>
-          <div className="career-track" aria-label="코웨이 파트너스 활동 시나리오">
+        <section className="career-section py-14 px-4 max-w-[1168px] mx-auto">
+          <div className="text-center mb-8">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+              START GUIDE
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+              내게 맞는 활동 시작 방식
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 파트너스 활동 시나리오">
             {scenarios.map((scenario, index) => (
-              <article key={`${scenario.tag}-${index}`} className={`career-card ${scenario.cls}`}>
-                <div className="career-card-img-wrap">
+              <article key={`${scenario.tag}-${index}`} className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)] flex flex-col">
+                <div className="w-full aspect-[4/3] overflow-hidden bg-[#e8f1ff]">
                   <img
                     src={scenario.image}
                     alt={scenario.alt}
-                    width={760}
-                    height={570}
                     loading="lazy"
                     decoding="async"
-                    className="career-card-img"
+                    className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="career-card-body">
-                  <p className="career-pre">{scenario.pre}</p>
-                  <h3 className="career-amount">{scenario.title}</h3>
-                  <p className="career-story">{scenario.story}</p>
-                  <div className="career-bottom">
-                    <p className="career-job">{scenario.tag}</p>
-                    <p className="career-name">상담 신청 후 현재 단계에 맞는 안내를 받아보세요.</p>
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs text-[#797979] block mb-1">{scenario.pre}</span>
+                    <h3 className="text-base font-bold text-[#08304c] mb-2">{scenario.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#797979] leading-relaxed mb-4">{scenario.story}</p>
+                  </div>
+                  <div className="pt-3 border-t border-[oklab(0_0_0/0.06)]">
+                    <span className="inline-block px-2.5 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-[11px] font-semibold">
+                      {scenario.tag}
+                    </span>
                   </div>
                 </div>
               </article>
@@ -156,35 +209,136 @@ export default function Home() {
 
         <TestimonialCards />
 
-        <section className="faq-section section-pad">
-          <h2 className="section-title">자주묻는 질문</h2>
-          <div className="faq-categories" role="tablist" aria-label="FAQ 카테고리">{faqCategories.map((category) => <button key={category} type="button" role="tab" aria-selected={faqCategory === category} className={faqCategory === category ? "active" : ""} onClick={() => { setFaqCategory(category); setOpenFaq(null); }}>{category}</button>)}</div>
-          <div className="faq-keywords" aria-label="추천 검색어">{faqKeywords.map((keyword) => <button type="button" key={keyword} onClick={() => { setFaqQuery(keyword); setOpenFaq(null); }}>{keyword}</button>)}</div>
-          <div className="faq-search-wrap">
-            <Search size={18} aria-hidden="true" />
-            <input value={faqQuery} onChange={(event) => { setFaqQuery(event.target.value); setOpenFaq(null); }} placeholder="궁금한 내용을 검색해 보세요" aria-label="자주 묻는 질문 검색" />
-            {faqQuery && <button type="button" onClick={() => { setFaqQuery(""); setOpenFaq(null); }} className="faq-clear" aria-label="검색어 지우기"><X size={16} /></button>}
+        <section className="faq-section py-14 px-4 max-w-[1168px] mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">자주 묻는 질문</h2>
           </div>
-          <p className="faq-result-status" aria-live="polite">{normalizedFaqQuery ? <><strong>{filteredFaqs.length}</strong>개의 질문을 찾았어요.</> : "질문 또는 답변의 키워드를 검색할 수 있어요."}</p>
-          <div className="faq-list">
+
+          <div className="flex flex-wrap gap-2 justify-center mb-4" role="tablist" aria-label="FAQ 카테고리">
+            {faqCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={faqCategory === category}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  faqCategory === category ? "bg-[#08304c] text-white" : "bg-[#e8f1ff] text-[#08304c]"
+                }`}
+                onClick={() => { setFaqCategory(category); setOpenFaq(null); }}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2 justify-center mb-6" aria-label="추천 검색어">
+            {defaultFaqKeywords.map((keyword) => (
+              <button
+                type="button"
+                key={keyword}
+                onClick={() => { setFaqQuery(keyword); setOpenFaq(null); }}
+                className="text-xs text-[#797979] hover:text-[#08304c] bg-white border border-[oklab(0_0_0/0.08)] px-2.5 py-1 rounded-full cursor-pointer"
+              >
+                #{keyword}
+              </button>
+            ))}
+          </div>
+
+          <div className="max-w-[640px] mx-auto mb-6 relative">
+            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#797979]" aria-hidden="true" />
+            <input
+              value={faqQuery}
+              onChange={(event) => { setFaqQuery(event.target.value); setOpenFaq(null); }}
+              placeholder="궁금한 내용을 검색해 보세요"
+              aria-label="자주 묻는 질문 검색"
+              className="w-full pl-10 pr-10 py-3 rounded-[16px] border border-[oklab(0_0_0/0.08)] bg-white text-sm text-[#08304c] outline-none focus:border-[#08304c]"
+            />
+            {faqQuery && (
+              <button
+                type="button"
+                onClick={() => { setFaqQuery(""); setOpenFaq(null); }}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#797979]"
+                aria-label="검색어 지우기"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          <div className="max-w-[760px] mx-auto space-y-3">
             {filteredFaqs.map(({ id, question, answer }) => {
               const isOpen = openFaq === id;
-              return <div className="faq-item" key={id}>
-                <button type="button" onClick={() => setOpenFaq(isOpen ? null : id)} className={`faq-question ${isOpen ? "open" : ""}`} aria-expanded={isOpen} aria-controls={`faq-answer-${id}`}><span>Q. {question}</span><span className="plus">+</span></button>
-                <div id={`faq-answer-${id}`} className={`faq-answer-wrap ${isOpen ? "open" : ""}`}><div className="faq-answer">{answer}</div></div>
-              </div>;
+              return (
+                <div key={id} className="rounded-[20px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)]">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : id)}
+                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${id}`}
+                  >
+                    <span className="font-bold text-sm sm:text-base text-[#08304c]">Q. {question}</span>
+                    <ChevronDown size={18} className={`text-[#797979] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {isOpen && (
+                    <div id={`faq-answer-${id}`} className="px-5 pb-5 text-xs sm:text-sm text-[#797979] leading-relaxed border-t border-[oklab(0_0_0/0.04)] pt-4">
+                      {answer}
+                    </div>
+                  )}
+                </div>
+              );
             })}
-            {filteredFaqs.length === 0 && <div className="faq-empty"><p>검색 결과가 없어요.</p><span>다른 키워드로 다시 검색해 보세요.</span></div>}
+            {filteredFaqs.length === 0 && (
+              <div className="text-center py-8 text-[#797979] text-sm">
+                <p>검색 결과가 없어요.</p>
+                <span>다른 키워드로 다시 검색해 보세요.</span>
+              </div>
+            )}
           </div>
         </section>
 
-        <section className="contact-panel section-pad"><span>ONE MORE WAY</span><h2>더 빠른 상담이 필요하다면</h2><p>카카오 채널을 통해 간편하게 문의하실 수 있어요.</p>{config.data?.kakaoChannelUrl ? <a onClick={() => track({ eventType: "kakao_click", path: "/", visitorId, ...attribution })} href={config.data.kakaoChannelUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> 카카오 상담하기</a> : <p className="contact-preparing">카카오 상담 채널은 곧 연결됩니다.</p>}<a className="tools-entry" href="/tools">활동 도구·교육 자료 둘러보기 <ChevronRight size={15} /></a></section>
-        <section className="coway-link-banner"><h2 className="banner-title">우리 집에 필요한<br /><strong>코웨이 제품을<br />더 알고 싶다면?</strong></h2><a href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/" target="_blank" rel="noreferrer" className="banner-button">홈페이지 방문하기 <ChevronRight size={14} /></a></section>
+        <section className="py-12 px-4 max-w-[760px] mx-auto text-center">
+          <span className="text-xs font-bold text-[#797979] block mb-2">ONE MORE WAY</span>
+          <h2 className="text-2xl font-bold text-[#08304c] mb-3">더 빠른 상담이 필요하다면</h2>
+          <p className="text-xs sm:text-sm text-[#797979] mb-6">카카오 채널을 통해 간편하게 문의하실 수 있어요.</p>
+          {config.data?.kakaoChannelUrl ? (
+            <a
+              onClick={() => track({ eventType: "kakao_click", path: "/", visitorId, ...attribution })}
+              href={config.data.kakaoChannelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#fee500] text-[#191919] font-bold text-sm hover:opacity-90 transition-opacity"
+            >
+              <MessageCircle size={17} /> 카카오 상담하기
+            </a>
+          ) : (
+            <p className="text-xs text-[#797979]">카카오 상담 채널은 곧 연결됩니다.</p>
+          )}
+          <div className="mt-6">
+            <a href="/tools" className="text-xs font-semibold text-[#08304c] hover:opacity-75 inline-flex items-center gap-1">
+              활동 도구·교육 자료 둘러보기 <ChevronRight size={15} />
+            </a>
+          </div>
+        </section>
+
+        <section className="py-14 px-4 bg-[#f8f9fa] border-t border-[oklab(0_0_0/0.06)] text-center">
+          <div className="max-w-[600px] mx-auto">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#08304c] mb-4 leading-snug">
+              우리 집에 필요한 코웨이 제품을 더 알고 싶다면?
+            </h2>
+            <a
+              href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#08304c] text-[#08304c] font-bold text-xs sm:text-sm hover:bg-[#08304c] hover:text-white transition-colors"
+            >
+              홈페이지 방문하기 <ChevronRight size={14} />
+            </a>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />
-      <button type="button" className="to-top" onClick={() => goTo("top")} aria-label="맨 위로 이동"><ArrowUp size={16} /></button>
-      <a className="consult-bar" href="/apply" onClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}>상담 신청하기</a>
     </div>
   );
 }

@@ -32,14 +32,23 @@ export async function getBusinessInfo(): Promise<BusinessInfo | null> {
   }
 }
 
-export async function getCommissionConfig(): Promise<CommissionConfig | null> {
+import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
+
+export async function getCommissionConfig(): Promise<(CommissionConfig & { selfRentalAllowed?: boolean; isDefault?: boolean }) | null> {
   const raw = await getSetting("commission");
-  if (!raw) return null;
+  if (!raw) return DEFAULT_COMMISSION;
   try {
     const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
     const validated = commissionConfigSchema.safeParse(parsed);
-    return validated.success ? validated.data : null;
+    if (!validated.success || validated.data.perUnitKrw == null) {
+      return DEFAULT_COMMISSION;
+    }
+    return {
+      ...validated.data,
+      selfRentalAllowed: (parsed as any)?.selfRentalAllowed ?? true,
+      isDefault: false,
+    };
   } catch {
-    return null;
+    return DEFAULT_COMMISSION;
   }
 }

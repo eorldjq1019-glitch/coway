@@ -1,5 +1,4 @@
 import React from "react";
-import { Quote } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
 export function TestimonialCards() {
@@ -10,24 +9,36 @@ export function TestimonialCards() {
   }
 
   return (
-    <section className="testimonials-section section-pad" aria-label="파트너스 생생 후기">
-      <div className="testimonials-header">
-        <p className="eyeline">REAL STORY</p>
-        <h2 className="section-title">함께 활동하는<br /><strong>파트너들의 생생한 후기</strong></h2>
+    <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="파트너스 생생 후기">
+      <div className="text-center mb-8">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+          REAL STORY
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+          함께 활동하는 파트너들의 생생한 후기
+        </h2>
       </div>
 
-      <div className="testimonials-grid" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {testimonials.map((item) => (
-          <article className="testimonial-card" key={item.id} style={{ background: "#ffffff", borderRadius: 16, padding: "20px 18px", border: "1px solid #e5e7eb", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-            <Quote className="quote-icon" size={20} style={{ color: "#28a9df", marginBottom: 8 }} aria-hidden="true" />
-            <blockquote className="testimonial-quote" style={{ fontSize: 15, lineHeight: 1.6, color: "#1f2937", margin: "0 0 12px 0" }}>
-              "{item.quote || item.body || item.summary}"
-            </blockquote>
-            <div className="testimonial-author" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#6b7280" }}>
-              <strong style={{ color: "#111827" }}>{item.name || item.title}</strong>
-              {item.role && <span>{item.role}</span>}
-              {item.asOf && <small className="testimonial-asof" style={{ marginLeft: "auto", fontSize: 11, color: "#9ca3af" }}>기준: {item.asOf}</small>}
+          <article
+            className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between"
+            key={item.id}
+          >
+            <div>
+              <div className="flex items-center justify-between text-xs text-[#797979] mb-3">
+                <span className="font-semibold text-[#08304c]">{item.name || item.title}</span>
+                {item.asOf && <span>기준: {item.asOf}</span>}
+              </div>
+              <blockquote className="text-base font-medium text-[#08304c] leading-snug line-clamp-2 m-0">
+                "{item.quote || item.body || item.summary}"
+              </blockquote>
             </div>
+            {item.role && (
+              <p className="text-xs text-[#797979] mt-4 mb-0">
+                {item.role}
+              </p>
+            )}
           </article>
         ))}
       </div>
