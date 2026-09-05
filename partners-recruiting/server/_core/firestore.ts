@@ -9,7 +9,14 @@ function loadServiceAccount(): Record<string, unknown> {
   if (process.env.NODE_ENV === "production") {
     throw new Error("[CONFIG] FIREBASE_SERVICE_ACCOUNT_JSON is required in production.");
   }
-  return { projectId: "demo-coway" };
+  const fallbackProject =
+    process.env.VITE_FIREBASE_PROJECT_ID ||
+    process.env.FIREBASE_PROJECT_ID ||
+    (process.env.NODE_ENV === "test" || process.env.VITEST ? "test-coway-project" : "");
+  if (!fallbackProject) {
+    throw new Error("[CONFIG] VITE_FIREBASE_PROJECT_ID is required for non-production fallback.");
+  }
+  return { projectId: fallbackProject };
 }
 
 const app = getApps().length
@@ -19,7 +26,7 @@ const app = getApps().length
       if (typeof sa.client_email === "string" && typeof sa.private_key === "string") {
         return initializeApp({ credential: cert(sa) });
       }
-      return initializeApp({ projectId: (sa.projectId as string) || "demo-coway" });
+      return initializeApp({ projectId: sa.projectId as string });
     })();
 
 export const firestore = getFirestore(app);

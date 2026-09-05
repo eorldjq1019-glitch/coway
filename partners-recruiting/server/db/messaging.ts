@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { MESSAGE_TEMPLATES, CONSULTATIONS, MESSAGE_JOBS, CONSULTATION_EVENTS } from "../../shared/collections.js";
 
 export type MessageChannel = "sms" | "kakao";
 export type MessageJobStatus = "draft" | "scheduled" | "ready" | "sent" | "failed" | "cancelled";
@@ -50,13 +51,13 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 }
 
 export async function listMessageTemplates(): Promise<MessageTemplate[]> {
-  const snapshot = await firestore.collection("messageTemplates").orderBy("name", "asc").get();
+  const snapshot = await firestore.collection(MESSAGE_TEMPLATES).orderBy("name", "asc").get();
   return snapshot.docs.map((doc) => fromFirestoreDoc<MessageTemplate>(doc));
 }
 
 export async function ensureMessageTemplates(): Promise<MessageTemplate[]> {
   const now = new Date();
-  const collectionRef = firestore.collection("messageTemplates");
+  const collectionRef = firestore.collection(MESSAGE_TEMPLATES);
   for (const template of defaultTemplates) {
     const snap = await collectionRef.where("templateKey", "==", template.templateKey).limit(1).get();
     const doc = snap.docs[0];
@@ -75,7 +76,7 @@ export async function ensureMessageTemplates(): Promise<MessageTemplate[]> {
 export async function upsertMessageTemplate(input: {
   templateKey: string; name: string; channel: MessageChannel; body: string; enabled: boolean;
 }): Promise<void> {
-  const collectionRef = firestore.collection("messageTemplates");
+  const collectionRef = firestore.collection(MESSAGE_TEMPLATES);
   const snap = await collectionRef.where("templateKey", "==", input.templateKey).limit(1).get();
   const now = new Date();
   const doc = snap.docs[0];
@@ -103,7 +104,7 @@ export function getAutomationSchedule(templateKey: string, now: Date): Date {
 
 export async function queueLeadAutomations(consultationId: string | number): Promise<void> {
   const leadId = String(consultationId);
-  const leadDoc = await firestore.collection("consultations").doc(leadId).get();
+  const leadDoc = await firestore.collection(CONSULTATIONS).doc(leadId).get();
   if (!leadDoc.exists) return;
   const lead = fromFirestoreDoc<{
     name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod?: string;
@@ -115,28 +116,28 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
   const allowedTemplates = new Set(["thank_you", "reminder", "no_response"]);
   for (const template of templates.filter((item) => item.enabled && allowedTemplates.has(item.templateKey))) {
     const scheduledAt = getAutomationSchedule(template.templateKey, now);
-    await firestore.collection("messageJobs").add(toFirestoreDoc({
+    await firestore.collection(MESSAGE_JOBS).add(toFirestoreDoc({
       consultationId: leadId, templateKey: template.templateKey,
       channel: lead.preferredContactMethod === "카카오톡" ? "kakao" : template.channel,
       recipient: lead.phone, body: renderMessageTemplate(template.body, lead),
       scheduledAt, status: "scheduled", attemptCount: 0, lastError: null, sentAt: null, createdAt: now,
     }));
   }
-  await firestore.collection("consultationEvents").add(toFirestoreDoc({
+  await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({
     consultationId: leadId, eventType: "automations_queued",
     detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.", createdAt: now,
   }));
 }
 
 export async function listMessageQueue(limit = 250) {
-  const snap = await firestore.collection("messageJobs").orderBy("scheduledAt", "asc").limit(limit).get();
+  const snap = await firestore.collection(MESSAGE_JOBS).orderBy("scheduledAt", "asc").limit(limit).get();
   const jobs = snap.docs.map((doc) => fromFirestoreDoc<MessageJob>(doc));
   if (!jobs.length) return [];
 
   const consultationIds = Array.from(new Set(jobs.map((j) => j.consultationId).filter(Boolean)));
   const leadNameMap = new Map<string, string>();
   if (consultationIds.length > 0) {
-    const refs = consultationIds.map((id) => firestore.collection("consultations").doc(id));
+    const refs = consultationIds.map((id) => firestore.collection(CONSULTATIONS).doc(id));
     const leadDocs = await firestore.getAll(...refs);
     for (const doc of leadDocs) {
       if (doc.exists) {
@@ -159,7 +160,7 @@ export async function updateMessageJobStatus(
   id: string | number, status: MessageJobStatus, error?: string,
 ): Promise<void> {
   const jobId = String(id);
-  const docRef = firestore.collection("messageJobs").doc(jobId);
+  const docRef = firestore.collection(MESSAGE_JOBS).doc(jobId);
   const docSnap = await docRef.get();
   if (!docSnap.exists) throw new Error("메시지 작업을 찾을 수 없습니다.");
   const updateData: Record<string, unknown> = {

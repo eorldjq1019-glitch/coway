@@ -23,6 +23,7 @@ import {
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 import { assertRateLimit } from "./rateLimit.js";
 import { getRecruitingClaims, getBusinessInfo, getCommissionConfig } from "./db/settingsConfig.js";
+import { ADMIN_PARTNER_LEADS_PATH } from "../shared/collections.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -54,8 +55,8 @@ export const appRouter = router({
       const created = await createConsultation(consultation);
       await queueLeadAutomations(created.id);
       await Promise.all([
-        createAppNotification({ targetRole: "manager", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: "/admin/leads" }),
-        createAppNotification({ targetRole: "admin", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: "/admin/leads" }),
+        createAppNotification({ targetRole: "manager", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: ADMIN_PARTNER_LEADS_PATH }),
+        createAppNotification({ targetRole: "admin", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: ADMIN_PARTNER_LEADS_PATH }),
       ]);
       await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: input.referralCode, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
       return created;

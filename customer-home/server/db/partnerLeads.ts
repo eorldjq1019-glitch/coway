@@ -72,6 +72,8 @@ export async function listOperationsLeads(limit = 250) {
       partnerApprovalStatus: (lead.partnerApprovalStatus as "pending" | "approved" | "rejected") ?? "pending",
       issuedReferralCode: (lead.issuedReferralCode as string | null) ?? null,
       referralCode: (lead.referralCode as string | null) ?? null,
+      source: (lead.source as string | null) ?? null,
+      leadStage: (lead.leadStage as string | null) ?? null,
       utmSource: (lead.utmSource as string | null) ?? null,
       utmMedium: (lead.utmMedium as string | null) ?? null,
       utmCampaign: (lead.utmCampaign as string | null) ?? null,
@@ -82,6 +84,8 @@ export async function listOperationsLeads(limit = 250) {
     };
   });
 }
+
+export const listPartnerLeads = listOperationsLeads;
 
 export async function getOperationsLead(id: string | number) {
   const leadId = String(id);

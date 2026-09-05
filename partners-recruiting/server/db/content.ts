@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { firestore } from "../_core/firestore.js";
+import { firestore } from "../_core/firestore.js"; import { CONTENT_ITEMS, CAMPAIGNS, APP_NOTIFICATIONS, CONSULTATIONS, TRACKING_EVENTS } from "../../shared/collections.js";
 
 export const contentTypes = ["education", "resource", "notice", "event", "region", "product", "comparison", "faq", "testimonial"] as const;
 export type ContentType = (typeof contentTypes)[number];
@@ -53,7 +53,7 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 }
 
 export async function listContent(type?: ContentType, locale = "ko", publishedOnly = false): Promise<ContentItem[]> {
-  let query: FirebaseFirestore.Query = firestore.collection("contentItems");
+  let query: FirebaseFirestore.Query = firestore.collection(CONTENT_ITEMS);
   if (locale) query = query.where("locale", "==", locale);
   if (type) query = query.where("contentType", "==", type);
   if (publishedOnly) query = query.where("published", "==", true);
@@ -74,22 +74,22 @@ export async function upsertContent(input: {
   const now = new Date();
   const { id, ...rest } = input;
   if (id !== undefined && id !== null) {
-    await firestore.collection("contentItems").doc(String(id)).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
+    await firestore.collection(CONTENT_ITEMS).doc(String(id)).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
     return id;
   }
-  const docRef = await firestore.collection("contentItems").add(
+  const docRef = await firestore.collection(CONTENT_ITEMS).add(
     toFirestoreDoc({ ...rest, sortOrder: input.sortOrder ?? 0, published: input.published ?? false, createdAt: now, updatedAt: now })
   );
   return docRef.id;
 }
 
 export async function listCampaigns(): Promise<Campaign[]> {
-  const snap = await firestore.collection("campaigns").orderBy("createdAt", "desc").get();
+  const snap = await firestore.collection(CAMPAIGNS).orderBy("createdAt", "desc").get();
   return snap.docs.map((doc) => fromFirestoreDoc<Campaign>(doc));
 }
 
 export async function getCampaign(slug: string): Promise<Campaign | null> {
-  const snap = await firestore.collection("campaigns").where("slug", "==", slug).where("enabled", "==", true).limit(1).get();
+  const snap = await firestore.collection(CAMPAIGNS).where("slug", "==", slug).where("enabled", "==", true).limit(1).get();
   return snap.empty || !snap.docs[0] ? null : fromFirestoreDoc<Campaign>(snap.docs[0]);
 }
 
@@ -101,38 +101,38 @@ export async function upsertCampaign(input: {
   if (input.id !== undefined && input.id !== null) {
     const docId = String(input.id);
     const { id: _id, ...rest } = input;
-    await firestore.collection("campaigns").doc(docId).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
+    await firestore.collection(CAMPAIGNS).doc(docId).set(toFirestoreDoc({ ...rest, updatedAt: now }), { merge: true });
     return input.id;
   }
   const { id: _id, ...rest } = input;
-  const docRef = await firestore.collection("campaigns").add(
+  const docRef = await firestore.collection(CAMPAIGNS).add(
     toFirestoreDoc({ ...rest, spendKrw: input.spendKrw ?? 0, enabled: input.enabled ?? true, createdAt: now, updatedAt: now })
   );
   return docRef.id;
 }
 
 export async function listAppNotifications(role: "agent" | "manager" | "admin"): Promise<AppNotification[]> {
-  const snap = await firestore.collection("appNotifications").where("targetRole", "==", role).where("isRead", "==", false).orderBy("createdAt", "desc").limit(50).get();
+  const snap = await firestore.collection(APP_NOTIFICATIONS).where("targetRole", "==", role).where("isRead", "==", false).orderBy("createdAt", "desc").limit(50).get();
   return snap.docs.map((doc) => fromFirestoreDoc<AppNotification>(doc));
 }
 
 export async function createAppNotification(input: {
   targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null;
 }): Promise<void> {
-  await firestore.collection("appNotifications").add(
+  await firestore.collection(APP_NOTIFICATIONS).add(
     toFirestoreDoc({ targetRole: input.targetRole, type: input.type, title: input.title, body: input.body ?? null, actionUrl: input.actionUrl ?? null, isRead: false, createdAt: new Date() })
   );
 }
 
 export async function markAppNotificationRead(id: string | number): Promise<void> {
-  await firestore.collection("appNotifications").doc(String(id)).update({ isRead: true });
+  await firestore.collection(APP_NOTIFICATIONS).doc(String(id)).update({ isRead: true });
 }
 
 export async function getAdvancedAnalytics() {
   const [consultationsSnap, campaignsSnap, trackingSnap] = await Promise.all([
-    firestore.collection("consultations").get(),
-    firestore.collection("campaigns").get(),
-    firestore.collection("trackingEvents").get(),
+    firestore.collection(CONSULTATIONS).get(),
+    firestore.collection(CAMPAIGNS).get(),
+    firestore.collection(TRACKING_EVENTS).get(),
   ]);
   const statusMap = new Map<string, number>();
   const channelMap = new Map<string, number>();

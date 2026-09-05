@@ -48,3 +48,19 @@
 ## 운영 전 확인 사항
 
 개인정보 동의 문구와 보유 기간은 운영 초안입니다. 실제 공개 전 귀사의 처리방침, 보유 기간, 위탁·제3자 제공 여부, 발신 메시지 수신 동의 요건을 내부 담당자 또는 법률 전문가와 검토해 확정해야 합니다.
+
+## Vercel 배포 사양 및 프로덕션 환경
+
+- **Vercel 프로젝트**: `eorldjq1019-glitch-coway-partners` (운영 배포 URL: `https://eorldjq1019-glitch-coway-124d.vercel.app`)
+- **저장소 루트**: 동일 코웨이 모노레포, Root Directory: `partners-recruiting`
+- **Firestore 공유**: `customer-home`과 동일한 Firebase Firestore 인스턴스 사용 (`consultationRequests` 컬렉션 연동)
+- **Hobby 플랜 크론 금지**: Vercel Hobby 제약으로 인해 `vercel.json` 내 `crons` 설정 금지 (GitHub Actions 또는 고객 홈 크론에서 통합 관리)
+- **등록된 환경변수 (값 제외)**:
+  - `FIREBASE_SERVICE_ACCOUNT_JSON` (필수)
+  - `SUPABASE_URL` (필수)
+  - `SUPABASE_SERVICE_ROLE_KEY` (필수)
+  - `OWNER_OPEN_ID`
+  - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`
+  - R2 관련 환경변수 5종
+  - *(참고: `JWT_SECRET` 및 `UPSTASH_*`는 미등록 상태이며, 서버에서 fail-open으로 정상 기동됨)*
+

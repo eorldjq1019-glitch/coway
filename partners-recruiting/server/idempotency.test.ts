@@ -1,13 +1,14 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { CONSULTATIONS, CONSULTATION_EVENTS, USERS } from "../shared/collections.js";
 
 type MockDoc = { id: string; data: Record<string, unknown> };
 const collections: Record<string, MockDoc[]> = {
-  users: [
+  [USERS]: [
     { id: "user-1", data: { role: "agent", name: "상담원1" } },
     { id: "user-2", data: { role: "agent", name: "상담원2" } },
   ],
-  consultations: [],
-  consultationEvents: [],
+  [CONSULTATIONS]: [],
+  [CONSULTATION_EVENTS]: [],
 };
 
 let autoId = 1;
@@ -75,8 +76,8 @@ import { createConsultation, getConsultationByIdempotencyKey } from "./db/core.j
 
 describe("Consultation Idempotency", () => {
   beforeEach(() => {
-    collections.consultations = [];
-    collections.consultationEvents = [];
+    collections[CONSULTATIONS] = [];
+    collections[CONSULTATION_EVENTS] = [];
     autoId = 1;
   });
 
@@ -92,8 +93,8 @@ describe("Consultation Idempotency", () => {
     });
 
     expect(res1.id).toBe("doc-1");
-    expect(collections.consultations.length).toBe(1);
-    expect(collections.consultationEvents.length).toBe(2);
+    expect(collections[CONSULTATIONS].length).toBe(1);
+    expect(collections[CONSULTATION_EVENTS].length).toBe(2);
   });
 
   it("returns existing consultation on second call with the same idempotencyKey without creating duplicates", async () => {
@@ -115,8 +116,8 @@ describe("Consultation Idempotency", () => {
     expect(res2.customerToken).toBe(res1.customerToken);
     expect(res2.assignedToUserId).toBe(res1.assignedToUserId);
 
-    expect(collections.consultations.length).toBe(1);
-    expect(collections.consultationEvents.length).toBe(2);
+    expect(collections[CONSULTATIONS].length).toBe(1);
+    expect(collections[CONSULTATION_EVENTS].length).toBe(2);
   });
 
   it("finds consultation by getConsultationByIdempotencyKey", async () => {

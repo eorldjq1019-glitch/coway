@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { PARTNER_HERO_SLIDES, PARTNER_CAREER_CARDS } from "../../shared/collections.js";
 
 export type PublicHeroSlide = {
   id: string;
@@ -24,7 +25,7 @@ export type PublicCareerCard = {
 
 export async function listPublicHeroSlides(): Promise<PublicHeroSlide[]> {
   const snap = await firestore
-    .collection("partnerHeroSlides")
+    .collection(PARTNER_HERO_SLIDES)
     .where("enabled", "==", true)
     .get();
 
@@ -46,7 +47,7 @@ export async function listPublicHeroSlides(): Promise<PublicHeroSlide[]> {
 
 export async function listPublicCareerCards(): Promise<PublicCareerCard[]> {
   const snap = await firestore
-    .collection("partnerCareerCards")
+    .collection(PARTNER_CAREER_CARDS)
     .where("enabled", "==", true)
     .get();
 

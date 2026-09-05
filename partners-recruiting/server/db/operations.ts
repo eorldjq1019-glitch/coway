@@ -2,12 +2,13 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus } from "./operationsTypes.js";
 import type { Consultation } from "./core.js";
+import { USERS, CONSULTATIONS, CONSULTATION_NOTES, CONSULTATION_EVENTS, MESSAGE_JOBS } from "../../shared/collections.js";
 
 export * from "./operationsTypes.js";
 export * from "./operationsSurveys.js";
 
 export async function listStaffUsers() {
-  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "admin"]).get();
+  const snap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "admin"]).get();
   const list = snap.docs.map((d) => {
     const data = d.data() ?? {};
     return {
@@ -21,7 +22,7 @@ export async function listStaffUsers() {
 }
 
 export async function listAllUsersForAdmin() {
-  const snap = await firestore.collection("users").orderBy("lastSignedIn", "desc").get();
+  const snap = await firestore.collection(USERS).orderBy("lastSignedIn", "desc").get();
   return snap.docs.map((d) => {
     const data = fromFirestoreDoc<{ name?: string | null; email?: string | null; role?: string; lastSignedIn?: Date }>(d);
     return {
@@ -35,20 +36,20 @@ export async function listAllUsersForAdmin() {
 }
 
 export async function setUserRole(userId: string | number, role: "user" | "agent" | "manager" | "admin") {
-  await firestore.collection("users").doc(String(userId)).update({
+  await firestore.collection(USERS).doc(String(userId)).update({
     role,
     updatedAt: Timestamp.fromDate(new Date()),
   });
 }
 
 export async function listOperationsLeads(limit = 250) {
-  const snap = await firestore.collection("consultations").orderBy("createdAt", "desc").limit(limit).get();
+  const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
   const leads = snap.docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));
 
   const userIds = Array.from(new Set(leads.map((l) => l.assignedToUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))).map(String);
   const userNameMap = new Map<string, string>();
   if (userIds.length > 0) {
-    const userSnaps = await Promise.all(userIds.map((uid) => firestore.collection("users").doc(uid).get()));
+    const userSnaps = await Promise.all(userIds.map((uid) => firestore.collection(USERS).doc(uid).get()));
     for (const us of userSnaps) {
       if (us.exists) userNameMap.set(us.id, (us.data()?.name as string) ?? "");
     }
@@ -92,14 +93,14 @@ export async function listOperationsLeads(limit = 250) {
 
 export async function getOperationsLead(id: string | number) {
   const leadId = String(id);
-  const leadSnap = await firestore.collection("consultations").doc(leadId).get();
+  const leadSnap = await firestore.collection(CONSULTATIONS).doc(leadId).get();
   if (!leadSnap.exists) return null;
   const lead = fromFirestoreDoc<Consultation>(leadSnap);
 
   const [notesSnap, eventsSnap, jobsSnap] = await Promise.all([
-    firestore.collection("consultationNotes").where("consultationId", "==", leadId).get(),
-    firestore.collection("consultationEvents").where("consultationId", "==", leadId).get(),
-    firestore.collection("messageJobs").where("consultationId", "==", leadId).get(),
+    firestore.collection(CONSULTATION_NOTES).where("consultationId", "==", leadId).get(),
+    firestore.collection(CONSULTATION_EVENTS).where("consultationId", "==", leadId).get(),
+    firestore.collection(MESSAGE_JOBS).where("consultationId", "==", leadId).get(),
   ]);
 
   const rawNotes = notesSnap.docs.map((d) => fromFirestoreDoc<{ id: string; body: string; createdAt: Date; authorUserId?: string | number }>(d));
@@ -108,7 +109,7 @@ export async function getOperationsLead(id: string | number) {
   const authorIds = Array.from(new Set(rawNotes.map((n) => n.authorUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))).map(String);
   const authorMap = new Map<string, string>();
   if (authorIds.length > 0) {
-    const userSnaps = await Promise.all(authorIds.map((uid) => firestore.collection("users").doc(uid).get()));
+    const userSnaps = await Promise.all(authorIds.map((uid) => firestore.collection(USERS).doc(uid).get()));
     for (const us of userSnaps) {
       if (us.exists) authorMap.set(us.id, (us.data()?.name as string) ?? "");
     }
@@ -155,10 +156,10 @@ export async function updateOperationsLead(
 
   if (Object.keys(update).length > 0) {
     update.updatedAt = Timestamp.fromDate(new Date());
-    await firestore.collection("consultations").doc(leadId).update(update);
+    await firestore.collection(CONSULTATIONS).doc(leadId).update(update);
   }
 
-  await firestore.collection("consultationEvents").add({
+  await firestore.collection(CONSULTATION_EVENTS).add({
     consultationId: leadId,
     actorUserId: String(actorUserId),
     eventType: "lead_updated",
@@ -173,6 +174,6 @@ export async function addOperationsNote(consultationId: string | number, authorU
   const leadId = String(consultationId);
   const authorId = String(authorUserId);
   const now = Timestamp.fromDate(new Date());
-  await firestore.collection("consultationNotes").add({ consultationId: leadId, authorUserId: authorId, body, createdAt: now });
-  await firestore.collection("consultationEvents").add({ consultationId: leadId, actorUserId: authorId, eventType: "note_added", detail: body.slice(0, 140), createdAt: now });
+  await firestore.collection(CONSULTATION_NOTES).add({ consultationId: leadId, authorUserId: authorId, body, createdAt: now });
+  await firestore.collection(CONSULTATION_EVENTS).add({ consultationId: leadId, actorUserId: authorId, eventType: "note_added", detail: body.slice(0, 140), createdAt: now });
 }

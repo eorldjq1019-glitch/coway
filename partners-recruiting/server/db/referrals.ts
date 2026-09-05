@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, toFirestoreDoc } from "./core.js";
+import { REFERRAL_CODES, CONSULTATIONS, CONSULTATION_EVENTS, REFERRAL_USAGES } from "../../shared/collections.js";
 
 export type ReferralCode = {
   id: string;
@@ -31,7 +32,7 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
       randomPart += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
     }
     const candidate = `CW${randomPart}`;
-    const snap = await firestore.collection("referralCodes").where("code", "==", candidate).limit(1).get();
+    const snap = await firestore.collection(REFERRAL_CODES).where("code", "==", candidate).limit(1).get();
     if (snap.empty) {
       return candidate;
     }
@@ -40,7 +41,7 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
 }
 
 export async function approveConsultationAsPartner(consultationId: string): Promise<{ code: string }> {
-  const consultSnap = await firestore.collection("consultations").doc(consultationId).get();
+  const consultSnap = await firestore.collection(CONSULTATIONS).doc(consultationId).get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
@@ -54,7 +55,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   const now = new Date();
   const ownerName = typeof consultData.name === "string" ? consultData.name : "";
 
-  await firestore.collection("referralCodes").add(
+  await firestore.collection(REFERRAL_CODES).add(
     toFirestoreDoc({
       code,
       label: ownerName || "파트너스",
@@ -65,13 +66,13 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
     })
   );
 
-  await firestore.collection("consultations").doc(consultationId).update({
+  await firestore.collection(CONSULTATIONS).doc(consultationId).update({
     partnerApprovalStatus: "approved",
     issuedReferralCode: code,
     updatedAt: Timestamp.fromDate(now),
   });
 
-  await firestore.collection("consultationEvents").add(
+  await firestore.collection(CONSULTATION_EVENTS).add(
     toFirestoreDoc({
       consultationId,
       eventType: "partner_approved",
@@ -84,17 +85,17 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
 }
 
 export async function rejectConsultationAsPartner(consultationId: string): Promise<void> {
-  const consultSnap = await firestore.collection("consultations").doc(consultationId).get();
+  const consultSnap = await firestore.collection(CONSULTATIONS).doc(consultationId).get();
   if (!consultSnap.exists) {
     throw new Error("존재하지 않는 상담 신청입니다.");
   }
   const now = new Date();
-  await firestore.collection("consultations").doc(consultationId).update({
+  await firestore.collection(CONSULTATIONS).doc(consultationId).update({
     partnerApprovalStatus: "rejected",
     updatedAt: Timestamp.fromDate(now),
   });
 
-  await firestore.collection("consultationEvents").add(
+  await firestore.collection(CONSULTATION_EVENTS).add(
     toFirestoreDoc({
       consultationId,
       eventType: "partner_rejected",
@@ -106,7 +107,7 @@ export async function rejectConsultationAsPartner(consultationId: string): Promi
 
 export async function listReferralUsages(referralCode?: string): Promise<ReferralUsage[]> {
   try {
-    let query: FirebaseFirestore.Query = firestore.collection("referralUsages");
+    let query: FirebaseFirestore.Query = firestore.collection(REFERRAL_USAGES);
     if (referralCode) {
       query = query.where("referralCode", "==", referralCode);
     }
@@ -124,7 +125,7 @@ export async function listReferralUsages(referralCode?: string): Promise<Referra
 }
 
 export async function listReferralCodes(): Promise<ReferralCode[]> {
-  const snap = await firestore.collection("referralCodes").orderBy("createdAt", "desc").get();
+  const snap = await firestore.collection(REFERRAL_CODES).orderBy("createdAt", "desc").get();
   return snap.docs.map((doc) => fromFirestoreDoc<ReferralCode>(doc));
 }
 
@@ -134,7 +135,7 @@ export async function createReferralCode(input: {
   ownerName?: string;
   ownerConsultationId?: string;
 }): Promise<void> {
-  await firestore.collection("referralCodes").add(
+  await firestore.collection(REFERRAL_CODES).add(
     toFirestoreDoc({
       code: input.code,
       label: input.label,
@@ -147,5 +148,5 @@ export async function createReferralCode(input: {
 }
 
 export async function setReferralCodeEnabled(id: string | number, enabled: boolean): Promise<void> {
-  await firestore.collection("referralCodes").doc(String(id)).update({ enabled });
+  await firestore.collection(REFERRAL_CODES).doc(String(id)).update({ enabled });
 }
