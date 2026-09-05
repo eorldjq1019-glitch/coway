@@ -8,3 +8,5 @@ build/
 Thumbs.db
 *.zip
 __pycache__/
+제품/
+customer-home/제품/**

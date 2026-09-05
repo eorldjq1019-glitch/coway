@@ -1119,7 +1119,7 @@
   "hqStatus.step5Title": "Visit Installation Completed",
   "hqStatus.step5Desc": "Product installed, on-site signature completed, and rental commenced.",
   "hqStatus.step5Action": "Coway Lifecycle Care service has started.",
-  "hqStatus.honestNotice": "Official Coway Contract & Installation Notice: This site is an official Coway Partners consultation and intake desk. Final contract signing, credit eligibility check, mobile e-signature, and product installation are performed directly by Coway HQ and official engineers. (Contract cancellation available within 14 days after installation; statutory consumable fees may apply)",
+  "hqStatus.honestNotice": "Official Coway Contract & Installation Notice: This site is a Coway Authorized Dealer consultation and intake desk. Final contract signing, credit eligibility check, mobile e-signature, and product installation are performed directly by Coway HQ and official engineers. (Contract cancellation available within 14 days after installation; statutory consumable fees may apply)",
   "catalog.empty.title": "This category is being prepared",
   "catalog.empty.desc": "Please contact us for consultation and we will recommend custom products for you.",
   "catalog.empty.consultBtn": "Request Consultation",
@@ -1142,11 +1142,11 @@
   "showroom.budget.title": "Budget Simulator",
   "showroom.budget.btn": "Budget",
   "legal.consent.age": "I confirm that I am at least 14 years old and have the authority to contract.",
-  "footer.company": "Coway Official Sales Partner",
+  "footer.company": "Coway Authorized Dealer",
   "footer.privacy": "Privacy Policy",
   "footer.terms": "Terms of Service",
   "footer.rights": "All rights reserved.",
-  "footer.desc": "This site provides rental consultation and application services by an authorized Coway partner.",
+  "footer.desc": "This site provides rental consultation and application services by a Coway Authorized Dealer.",
   "partnerPortal.linkExpired": "The link has expired. Please request a new link from your representative.",
   "price.inquiry": "Inquire for price",
   "realscene.noProductForCategory": "No recommended products registered for this category.",
@@ -1179,5 +1179,6 @@
   "inbox.reissueRequested": "Reissue Requested",
   "inbox.copyNewLink": "Copy New Link",
   "showroom.footerHandle": "Business Info ∨",
-  "portal.penaltyNeedsQuote": "Quote data is required to calculate cancellation penalty."
+  "portal.penaltyNeedsQuote": "Quote data is required to calculate cancellation penalty.",
+  "hqStatus.nextBusinessDay": "Orders submitted before 16:00 will have an installation technician assigned on the next business day."
 }

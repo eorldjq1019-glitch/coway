@@ -1,12 +1,4 @@
-import {
-  PriceTable,
-  Promotion,
-  GlobalPricingRules,
-  Channel,
-  TermMonths,
-  CareType,
-  DEFAULT_PRICING_RULES,
-} from "./pricing.js";
+import { PriceTable, Promotion, GlobalPricingRules, Channel, TermMonths, CareType, DEFAULT_PRICING_RULES } from "./pricing.js";
 
 export interface ManualDiscount {
   kind: "tradeIn" | "rerent";
@@ -26,6 +18,7 @@ export interface RentalQuoteInput {
   cardTier?: number; // minSpend
   bundleCount?: number;
   simultaneous?: boolean;
+  isFirstPurchase?: boolean;
   prepayMonths?: 12 | 24 | 36;
   isBusiness?: boolean;
   manualDiscount?: ManualDiscount;
@@ -92,6 +85,7 @@ export function computeRentalQuote(input: RentalQuoteInput): RentalQuoteResult |
 
   let promoDiscountMonths = 0;
   let promoDiscountAmount = 0;
+  let promoBundleDiscount = 0;
   let regFee = rules.registrationFee;
 
   for (const p of validPromos) {
@@ -101,7 +95,20 @@ export function computeRentalQuote(input: RentalQuoteInput): RentalQuoteResult |
     } else if (p.kind === "flatDiscountMonths") {
       promoDiscountMonths = p.months || 0;
       promoDiscountAmount = p.amount || 0;
-    } else if (p.kind === "registrationWaived") {
+    } else if (p.kind === "firstPurchaseDiscount") {
+      if (input.isFirstPurchase !== false) {
+        promoDiscountMonths = p.months || 0;
+        promoDiscountAmount = p.amount ?? (p.percent ? Math.floor((baseMonthly * p.percent) / 100) : 0);
+      }
+    } else if (p.kind === "bundleDiscount") {
+      const minQty = p.minQuantity ?? 2;
+      if ((input.bundleCount || 1) >= minQty) {
+        const bAmount = p.amount ?? (p.percent ? Math.floor((baseMonthly * p.percent) / 100) : 0);
+        if (bAmount > promoBundleDiscount) {
+          promoBundleDiscount = bAmount;
+        }
+      }
+    } else if (p.kind === "registrationWaived" || p.kind === "installWaived") {
       regFee = 0;
     }
   }
@@ -119,6 +126,11 @@ export function computeRentalQuote(input: RentalQuoteInput): RentalQuoteResult |
   }
 
   let bundleDiscount = Math.floor((baseMonthly * bundleDiscountRate) / 100);
+  // 프로모션 묶음할인과 기존 결합할인 중 큰 쪽 적용 (중복 불가)
+  if (promoBundleDiscount > bundleDiscount) {
+    bundleDiscount = promoBundleDiscount;
+    if (bundleRule === "none") bundleRule = "bundle";
+  }
 
   // 카드 할인
   let cardDiscount = 0;

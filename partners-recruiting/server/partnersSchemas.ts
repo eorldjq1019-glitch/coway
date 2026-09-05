@@ -98,6 +98,8 @@ export const recruitingClaimsSchema = z.object({
   supportMaxAmount: z.number().nullable(),
   supportCondition: z.string(),
   asOf: z.string(),
+  evidenceNote: z.string().optional(),
+  selfRentalAllowed: z.boolean().optional(),
 });
 export type RecruitingClaims = z.infer<typeof recruitingClaimsSchema>;
 

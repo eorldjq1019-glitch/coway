@@ -76,7 +76,7 @@ export function LegalPage() {
 
               {/* 하단 개정/열람 안내 */}
               <div className="mt-12 pt-6 border-t border-border text-xs text-muted-foreground flex flex-wrap justify-between gap-2">
-                <span>코웨이 공식 판매 파트너 법무팀 관리</span>
+                <span>코웨이 공식대리점 법무팀 관리</span>
                 <span>최종 수정: {new Date(doc.updatedAt).toLocaleDateString()}</span>
               </div>
             </>

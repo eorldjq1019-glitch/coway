@@ -10,8 +10,16 @@ import {
 import {
   listAttributionDisputes,
   resolveAttributionDispute,
+  listReferralUsages,
 } from "../db/partnerReferrals.js";
 import { getCommissionTiers, updateCommissionTiers } from "../db/partnerSettings.js";
+import {
+  matchHqSettlement,
+  saveHqSettlementRows,
+  listHqSettlementRows,
+  type OurReferralRecord,
+} from "../db/hqSettlement.js";
+import { ymdKst } from "../../shared/kst.js";
 
 export const partnerSettlementRouter = router({
   getMonthly: managerProcedure
@@ -123,5 +131,50 @@ export const partnerSettlementRouter = router({
         afterJson: { tiers: input },
       });
       return { success: true };
+    }),
+
+  matchHq: managerProcedure
+    .input(
+      z.object({
+        yearMonth: z.string(),
+        rows: z.array(
+          z.object({
+            id: z.string(),
+            sellerCode: z.string(),
+            orderDate: z.string(),
+            modelName: z.string().optional(),
+            status: z.string().optional(),
+            settlementAmount: z.number(),
+          })
+        ),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await saveHqSettlementRows(input.yearMonth, input.rows);
+      const usages = await listReferralUsages();
+      const ourRows: OurReferralRecord[] = usages.map((u) => ({
+        id: u.id,
+        sellerCode: u.referralCode,
+        orderDate: u.createdAt ? ymdKst(u.createdAt) : "",
+        customerName: u.customerName,
+        estimatedAmount: u.monthlyTotal,
+        referralCode: u.referralCode,
+      }));
+      const result = matchHqSettlement(input.rows, ourRows);
+      await createAuditLog({
+        action: "settlement.match_hq",
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "settlement",
+        entityId: input.yearMonth,
+        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length },
+      });
+      return result;
+    }),
+
+  listHq: managerProcedure
+    .input(z.object({ yearMonth: z.string() }))
+    .query(async ({ input }) => {
+      return listHqSettlementRows(input.yearMonth);
     }),
 });

@@ -1119,7 +1119,7 @@
   "hqStatus.step5Title": "Hoàn tất lắp đặt",
   "hqStatus.step5Desc": "Sản phẩm đã được lắp đặt, ký tên trực tiếp hoàn tất, hợp đồng thuê bắt đầu.",
   "hqStatus.step5Action": "Dịch vụ chăm sóc vòng đời Coway đã chính thức bắt đầu.",
-  "hqStatus.honestNotice": "Thông báo chính thức về hợp đồng & lắp đặt Coway: Trang web này là kênh tiếp nhận và tư vấn chính thức của Đối tác Coway. Việc ký hợp đồng cuối cùng, kiểm tra điều kiện tín dụng, chữ ký điện tử và lắp đặt sản phẩm được thực hiện trực tiếp bởi Trụ sở Coway và kỹ thuật viên chính thức. (Được quyền hủy hợp đồng trong 14 ngày sau lắp đặt; có thể phát sinh chi phí linh kiện tiêu hao theo quy định)",
+  "hqStatus.honestNotice": "Thông báo chính thức về hợp đồng & lắp đặt Coway: Trang web này là kênh tiếp nhận và tư vấn chính thức của Đại lý ủy quyền Coway. Việc ký hợp đồng cuối cùng, kiểm tra điều kiện tín dụng, chữ ký điện tử và lắp đặt sản phẩm được thực hiện trực tiếp bởi Trụ sở Coway và kỹ thuật viên chính thức. (Được quyền hủy hợp đồng trong 14 ngày sau lắp đặt; có thể phát sinh chi phí linh kiện tiêu hao theo quy định)",
   "catalog.empty.title": "Danh mục này đang được chuẩn bị",
   "catalog.empty.desc": "Vui lòng liên hệ để được tư vấn và chúng tôi sẽ giới thiệu sản phẩm phù hợp với bạn.",
   "catalog.empty.consultBtn": "Đăng ký tư vấn",
@@ -1142,11 +1142,11 @@
   "showroom.budget.title": "Mô phỏng ngân sách",
   "showroom.budget.btn": "Ngân sách",
   "legal.consent.age": "Tôi xác nhận từ 14 tuổi trở lên và có quyền ký kết hợp đồng.",
-  "footer.company": "Đối tác bán hàng chính thức Coway",
+  "footer.company": "Đại lý ủy quyền chính thức Coway",
   "footer.privacy": "Chính sách bảo mật",
   "footer.terms": "Điều khoản dịch vụ",
   "footer.rights": "Đã đăng ký bản quyền.",
-  "footer.desc": "Trang web này cung cấp dịch vụ tư vấn và đăng ký thuê thiết bị từ đối tác chính thức Coway.",
+  "footer.desc": "Trang web này cung cấp dịch vụ tư vấn và đăng ký thuê thiết bị từ Đại lý ủy quyền chính thức Coway.",
   "partnerPortal.linkExpired": "Liên kết đã hết hạn. Vui lòng yêu cầu đại diện cấp liên kết mới.",
   "price.inquiry": "Liên hệ báo giá",
   "realscene.noProductForCategory": "Chưa có sản phẩm đề xuất nào được đăng ký cho danh mục này.",
@@ -1179,5 +1179,6 @@
   "inbox.reissueRequested": "Yêu cầu cấp lại",
   "inbox.copyNewLink": "Sao chép liên kết mới",
   "showroom.footerHandle": "Thông tin doanh nghiệp ∨",
-  "portal.penaltyNeedsQuote": "Cần dữ liệu báo giá để tính phí hủy hợp đồng."
+  "portal.penaltyNeedsQuote": "Cần dữ liệu báo giá để tính phí hủy hợp đồng.",
+  "hqStatus.nextBusinessDay": "Các đơn đăng ký trước 16:00 sẽ được kỹ thuật viên lắp đặt liên hệ vào ngày làm việc tiếp theo."
 }

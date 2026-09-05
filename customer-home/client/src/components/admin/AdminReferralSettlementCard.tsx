@@ -3,6 +3,7 @@ import { Download, Calendar, DollarSign, Users, AlertCircle, RefreshCw } from "l
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { withFeedback } from "@/lib/adminMutationFeedback";
+import { HqSettlementUpload } from "./HqSettlementUpload";
 
 interface AdminReferralSettlementCardProps {
   totalUsages?: number;
@@ -64,6 +65,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           <Button variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
             <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
           </Button>
+          <HqSettlementUpload yearMonth={yearMonth} onMatchSuccess={() => query.refetch()} />
           <Button size="sm" onClick={handleDownloadCsv} disabled={exportCsv.isPending} style={{ backgroundColor: "#a25530", color: "#fff" }}>
             <Download size={13} className="mr-1" /> 국세청 양식 CSV 다운로드
           </Button>

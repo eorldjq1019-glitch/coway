@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { formatHqTabSeparated } from "@shared/intakeRules";
+import { buildHqIntakeCopy } from "@/lib/hqIntakeCopy";
 
 interface LeadIntakePanelProps {
   consultationId: string;
@@ -67,6 +68,14 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
     setTimeout(() => setAllCopied(false), 2000);
   };
 
+  const handleCopyHqFormatted = () => {
+    const formatted = buildHqIntakeCopy(packet.hqOrderedFields, {
+      revealSensitive: Boolean(revealedAccount),
+    });
+    navigator.clipboard.writeText(formatted);
+    toast.success("본사 홈페이지 입력용(라벨: 값) 포맷으로 복사되었습니다.");
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
       {/* 상태 헤더 */}
@@ -80,10 +89,16 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
             <span style={{ fontSize: "11px", color: "#64748b", marginLeft: "6px" }}>스키마 v{packet.schemaVersion}</span>
           </div>
         </div>
-        <Button size="sm" onClick={handleCopyAll} variant="outline" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
-          {allCopied ? <Check size={14} /> : <Copy size={14} />}
-          <span>전체 복사 (본사 순서)</span>
-        </Button>
+        <div style={{ display: "flex", gap: "6px" }}>
+          <Button size="sm" onClick={handleCopyHqFormatted} variant="secondary" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
+            <Copy size={14} />
+            <span>본사 홈페이지 입력용 복사</span>
+          </Button>
+          <Button size="sm" onClick={handleCopyAll} variant="outline" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
+            {allCopied ? <Check size={14} /> : <Copy size={14} />}
+            <span>전체 복사 (본사 순서)</span>
+          </Button>
+        </div>
       </div>
 
       {/* hqOrder 순서대로 항목 리스트 */}

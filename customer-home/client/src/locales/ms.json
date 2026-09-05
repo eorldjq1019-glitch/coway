@@ -1119,7 +1119,7 @@
   "hqStatus.step5Title": "Pemasangan Selesai",
   "hqStatus.step5Desc": "Produk dipasang, tandatangan di lokasi selesai, dan sewaan bermula.",
   "hqStatus.step5Action": "Perkhidmatan Penjagaan Kitaran Hayat Coway telah bermula.",
-  "hqStatus.honestNotice": "Notis Rasmi Kontrak & Pemasangan Coway: Laman web ini adalah kaunter rundingan dan pendaftaran rasmi Coway Partners. Pemeteraian kontrak akhir, semakan kelayakan kredit, e-tandatangan mudah alih, dan pemasangan produk dijalankan secara langsung oleh Ibu Pejabat Coway dan jurutera rasmi. (Pembatalan kontrak tersedia dalam 14 hari selepas pemasangan; caj statutori seperti kos bahan habis pakai mungkin dikenakan)",
+  "hqStatus.honestNotice": "Notis Rasmi Kontrak & Pemasangan Coway: Laman web ini adalah kaunter rundingan dan pendaftaran Pengedar Sah Coway. Pemeteraian kontrak akhir, semakan kelayakan kredit, e-tandatangan mudah alih, dan pemasangan produk dijalankan secara langsung oleh Ibu Pejabat Coway dan jurutera rasmi. (Pembatalan kontrak tersedia dalam 14 hari selepas pemasangan; caj statutori seperti kos bahan habis pakai mungkin dikenakan)",
   "catalog.empty.title": "Kategori ini sedang disediakan",
   "catalog.empty.desc": "Sila hubungi kami untuk rundingan dan kami akan mengesyorkan produk yang sesuai.",
   "catalog.empty.consultBtn": "Mohon Rundingan",
@@ -1142,11 +1142,11 @@
   "showroom.budget.title": "Simulator Bajet",
   "showroom.budget.btn": "Bajet",
   "legal.consent.age": "Saya mengesahkan bahawa saya berumur sekurang-kurangnya 14 tahun dan berhak membuat kontrak.",
-  "footer.company": "Rakan Kongsi Jualan Rasmi Coway",
+  "footer.company": "Pengedar Sah Coway",
   "footer.privacy": "Dasar Privasi",
   "footer.terms": "Syarat Perkhidmatan",
   "footer.rights": "Hak cipta terpelihara.",
-  "footer.desc": "Laman ini menyediakan perkhidmatan rundingan dan permohonan sewaan daripada rakan kongsi rasmi Coway.",
+  "footer.desc": "Laman ini menyediakan perkhidmatan rundingan dan permohonan sewaan daripada Pengedar Sah Coway.",
   "partnerPortal.linkExpired": "Pautan telah tamat tempoh. Sila minta pautan baharu daripada wakil anda.",
   "price.inquiry": "Pertanyaan harga",
   "realscene.noProductForCategory": "Tiada produk disyorkan didaftarkan untuk kategori ini.",
@@ -1179,5 +1179,6 @@
   "inbox.reissueRequested": "Permintaan Pengeluaran Semula",
   "inbox.copyNewLink": "Salin Pautan Baharu",
   "showroom.footerHandle": "Maklumat Perniagaan ∨",
-  "portal.penaltyNeedsQuote": "Data sebut harga diperlukan untuk mengira penalti pembatalan."
+  "portal.penaltyNeedsQuote": "Data sebut harga diperlukan untuk mengira penalti pembatalan.",
+  "hqStatus.nextBusinessDay": "Pesanan yang diterima sebelum jam 16:00 akan dihubungi oleh jurutera pemasangan pada hari bekerja berikutnya."
 }

@@ -45,6 +45,16 @@ export const partnerSiteSettingsInputSchema = z.object({
   heroTopEarning: z.string().trim().default(""),
   heroAvgEarning: z.string().trim().default(""),
   heroOfficeWorkerAvg: z.string().trim().default(""),
+  evidenceNote: z.string().trim().default(""),
+  commission: z
+    .object({
+      perUnitKrw: z.number().nullable(),
+      byCategory: z.record(z.string(), z.number()).optional(),
+      withholdingRate: z.number().default(0.033),
+      asOf: z.string(),
+    })
+    .nullable()
+    .optional(),
 });
 
 export type MessageTemplateInput = z.infer<typeof messageTemplateInputSchema>;

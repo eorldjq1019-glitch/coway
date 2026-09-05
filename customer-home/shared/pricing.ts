@@ -43,6 +43,8 @@ export const PromotionKindSchema = z.enum([
   "flatDiscountMonths",
   "registrationWaived",
   "installWaived",
+  "firstPurchaseDiscount",
+  "bundleDiscount",
 ]);
 export type PromotionKind = z.infer<typeof PromotionKindSchema>;
 
@@ -52,6 +54,8 @@ export const PromotionSchema = z.object({
   kind: PromotionKindSchema,
   months: z.number().optional(),
   amount: z.number().optional(),
+  percent: z.number().optional(),
+  minQuantity: z.number().optional(),
   terms: z.array(TermMonthsSchema),
   channels: z.array(ChannelSchema),
   from: z.string(),
@@ -122,12 +126,14 @@ export const GlobalPricingRulesSchema = z.object({
   }),
   totalTermMap: z.record(z.union([z.string(), z.number()]), z.number()),
   cards: z.array(AffiliateCardRuleSchema),
+  cardsVerifiedAt: z.string().optional(),
   manualDiscountMax: z.number().optional(),
 });
 export type GlobalPricingRules = z.infer<typeof GlobalPricingRulesSchema>;
 
 export const DEFAULT_PRICING_RULES: GlobalPricingRules = {
   version: 1,
+  cardsVerifiedAt: undefined,
   autoDebitDiscount: 1000,
   registrationFee: 100000,
   registrationInstallments: 10,

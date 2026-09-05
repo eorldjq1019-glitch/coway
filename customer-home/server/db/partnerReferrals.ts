@@ -63,27 +63,15 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
       throw new Error("이미 존재하는 추천인 코드입니다.");
     }
 
-    tx.set(
-      codeRef,
-      toFirestoreDoc({
-        code,
-        label: ownerName || "파트너스",
-        ownerName: ownerName || null,
-        partnerId: consultationId,
-        partnerName: ownerName || "파트너스",
-        commissionRate: 50000,
-        ownerConsultationId: consultationId,
-        enabled: true,
-        createdAt: now,
-      })
-    );
+    tx.set(codeRef, toFirestoreDoc({
+      code, label: ownerName || "파트너스", ownerName: ownerName || null, partnerId: consultationId,
+      partnerName: ownerName || "파트너스", commissionRate: 50000, ownerConsultationId: consultationId,
+      enabled: true, createdAt: now,
+    }));
 
     tx.update(consultRef, {
-      partnerApprovalStatus: "approved",
-      status: "active",
-      referralCode: code,
-      issuedReferralCode: code,
-      updatedAt: Timestamp.fromDate(now),
+      partnerApprovalStatus: "approved", status: "active", referralCode: code,
+      issuedReferralCode: code, updatedAt: Timestamp.fromDate(now),
     });
   });
 
@@ -139,14 +127,21 @@ export async function listReferralCodes(): Promise<ReferralCode[]> {
   return snap.docs.map((doc) => fromFirestoreDoc<ReferralCode>(doc));
 }
 
-export async function createReferralCode(input: { code: string; label: string; ownerName?: string; ownerConsultationId?: string }): Promise<void> {
+export async function createReferralCode(input: { code: string; label: string; ownerName?: string; ownerConsultationId?: string; cowaySellerCode?: string }): Promise<void> {
   await firestore.collection("referralCodes").add(toFirestoreDoc({
-    code: input.code, label: input.label, ownerName: input.ownerName ?? null, ownerConsultationId: input.ownerConsultationId ?? null, enabled: true, createdAt: new Date()
+    code: input.code, label: input.label, ownerName: input.ownerName ?? null, ownerConsultationId: input.ownerConsultationId ?? null, enabled: true, createdAt: new Date(), cowaySellerCode: input.cowaySellerCode ?? null,
   }));
 }
 
 export async function setReferralCodeEnabled(id: string | number, enabled: boolean): Promise<void> {
   await firestore.collection("referralCodes").doc(String(id)).update({ enabled });
+}
+
+export async function updatePartnerCowaySellerCode(code: string, cowaySellerCode: string, cowayRegisteredAt?: Date): Promise<void> {
+  await firestore.collection("referralCodes").doc(code).set({
+    cowaySellerCode,
+    cowayRegisteredAt: cowayRegisteredAt ? Timestamp.fromDate(cowayRegisteredAt) : Timestamp.fromDate(new Date()),
+  }, { merge: true });
 }
 
 export interface AttributionDispute {

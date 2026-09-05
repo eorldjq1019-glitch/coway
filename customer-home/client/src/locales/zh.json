@@ -1119,7 +1119,7 @@
   "hqStatus.step5Title": "上门安装完成",
   "hqStatus.step5Desc": "产品已安装就绪，现场电子签名完成，租赁正式生效。",
   "hqStatus.step5Action": "科威生命周期安心关怀服务已正式开启。",
-  "hqStatus.honestNotice": "科威官方合同与安装须知：本网站为科威官方合作商咨询与受理窗口。最终合同签署、征信资格审核、移动电子签名及上门安装均由科威总部与官方工程师直接执行。（安装后14天内享有撤约权，但依法可能产生耗材费等法定费用）",
+  "hqStatus.honestNotice": "科威官方合同与安装须知：本网站为科威官方授权代理店咨询与受理窗口。最终合同签署、征信资格审核、移动电子签名及上门安装均由科威总部与官方工程师直接执行。（安装后14天内享有撤约权，但依法可能产生耗材费等法定费用）",
   "catalog.empty.title": "该品类正在准备中",
   "catalog.empty.desc": "欢迎咨询，我们将为您推荐定制产品。",
   "catalog.empty.consultBtn": "申请咨询",
@@ -1142,11 +1142,11 @@
   "showroom.budget.title": "预算模拟器",
   "showroom.budget.btn": "预算",
   "legal.consent.age": "我确认已年满14周岁，并具有签署合同和支付的权限。",
-  "footer.company": "Coway官方销售合作伙伴",
+  "footer.company": "Coway官方授权代理店",
   "footer.privacy": "隐私政策",
   "footer.terms": "服务条款",
   "footer.rights": "版权所有。",
-  "footer.desc": "本网站是由Coway官方授权合作伙伴提供的租赁咨询与申请服务平台。",
+  "footer.desc": "本网站是由Coway官方授权代理店提供的租赁咨询与申请服务平台。",
   "partnerPortal.linkExpired": "链接已过期。请向负责人申请新链接。",
   "price.inquiry": "价格咨询",
   "realscene.noProductForCategory": "该类别下未找到推荐产品。",
@@ -1179,5 +1179,6 @@
   "inbox.reissueRequested": "重新签发请求",
   "inbox.copyNewLink": "复制新链接",
   "showroom.footerHandle": "企业信息 ∨",
-  "portal.penaltyNeedsQuote": "需要报价数据以计算解约违约金。"
+  "portal.penaltyNeedsQuote": "需要报价数据以计算解约违约金。",
+  "hqStatus.nextBusinessDay": "16点前受理的订单，将于次营业日安排安装工程师提前联络。"
 }

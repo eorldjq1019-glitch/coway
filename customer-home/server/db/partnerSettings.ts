@@ -32,13 +32,15 @@ export async function partnerUpsertSetting(
 }
 
 export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput> {
-  const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg] =
+  const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, evidenceNote, commissionRaw] =
     await Promise.all([
       partnerGetSetting("kakaoChannelUrl"),
       partnerGetSetting("messagingProvider"),
       partnerGetSetting("heroTopEarning"),
       partnerGetSetting("heroAvgEarning"),
       partnerGetSetting("heroOfficeWorkerAvg"),
+      partnerGetSetting("evidenceNote"),
+      partnerGetSetting("commission"),
     ]);
 
   const validProviders = ["unconfigured", "solapi", "aligo", "twilio", "webhook"] as const;
@@ -46,12 +48,23 @@ export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput
     ? (messagingProvider as (typeof validProviders)[number])
     : "unconfigured";
 
+  let commission = null;
+  if (commissionRaw) {
+    try {
+      commission = JSON.parse(commissionRaw);
+    } catch (e) {
+      captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.commission" });
+    }
+  }
+
   return {
     kakaoChannelUrl,
     messagingProvider: provider,
     heroTopEarning,
     heroAvgEarning,
     heroOfficeWorkerAvg,
+    evidenceNote,
+    commission,
   };
 }
 
@@ -62,6 +75,8 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     partnerUpsertSetting("heroTopEarning", input.heroTopEarning),
     partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning),
     partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
+    partnerUpsertSetting("evidenceNote", input.evidenceNote ?? ""),
+    partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""),
   ]);
 }
 

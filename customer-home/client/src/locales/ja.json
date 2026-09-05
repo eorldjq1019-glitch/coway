@@ -1119,7 +1119,7 @@
   "hqStatus.step5Title": "訪問設置完了",
   "hqStatus.step5Desc": "製品の設置と現地電子署名が完了し、レンタルが開始されました。",
   "hqStatus.step5Action": "コーウェイ ライフサイクルケアサービスが開始されました。",
-  "hqStatus.honestNotice": "コーウェイ公式契約および設置のご案内：当サイトはコーウェイ公式パートナーズ相談・受付窓口であり、最終的な契約締結、信用審査、電子署名、製品の訪問設置はコーウェイ本社および公式エンジニアが直接行います。（設置後14日以内はクーリングオフが可能ですが、消耗品費等の法定費用が発生する場合があります）",
+  "hqStatus.honestNotice": "コーウェイ公式契約および設置のご案内：当サイトはコーウェイ公式正規取扱店の相談・受付窓口であり、最終的な契約締結、信用審査、電子署名、製品の訪問設置はコーウェイ本社および公式エンジニアが直接行います。（設置後14日以内はクーリングオフが可能ですが、消耗品費等の法定費用が発生する場合があります）",
   "catalog.empty.title": "この品目は準備中です",
   "catalog.empty.desc": "ご相談いただければ、お客様に合った製品をご案内いたします。",
   "catalog.empty.consultBtn": "相談を申し込む",
@@ -1142,11 +1142,11 @@
   "showroom.budget.title": "予算シミュレーター",
   "showroom.budget.btn": "予算",
   "legal.consent.age": "14歳以上であり、契約および決済権限を有していることを確認します。",
-  "footer.company": "Coway公式販売パートナー",
+  "footer.company": "Coway公式正規取扱店",
   "footer.privacy": "プライバシーポリシー",
   "footer.terms": "利用規約",
   "footer.rights": "無断転載を禁じます。",
-  "footer.desc": "当サイトはCoway公式パートナーによるレンタル相談およびお申込みをご案内するサービスです。",
+  "footer.desc": "当サイトはCoway公式正規取扱店によるレンタル相談およびお申込みをご案内するサービスです。",
   "partnerPortal.linkExpired": "リンクの有効期限が切れました。担当者に新しいリンクをリクエストしてください。",
   "price.inquiry": "価格お問い合わせ",
   "realscene.noProductForCategory": "該当カテゴリーに登録されたおすすめ製品がありません。",
@@ -1179,5 +1179,6 @@
   "inbox.reissueRequested": "再発行リクエスト",
   "inbox.copyNewLink": "新しいリンクをコピー",
   "showroom.footerHandle": "事業者情報 ∨",
-  "portal.penaltyNeedsQuote": "違約金計算のための見積もりデータが必要です。"
+  "portal.penaltyNeedsQuote": "違約金計算のための見積もりデータが必要です。",
+  "hqStatus.nextBusinessDay": "16時までの受付分は、翌営業日に設置エンジニアが手配され事前連絡いたします。"
 }

@@ -17,6 +17,9 @@ export function AdminPartnerSiteSettingsContent() {
   const [heroTopEarning, setHeroTopEarning] = useState("");
   const [heroAvgEarning, setHeroAvgEarning] = useState("");
   const [heroOfficeWorkerAvg, setHeroOfficeWorkerAvg] = useState("");
+  const [evidenceNote, setEvidenceNote] = useState("");
+  const [commissionPerUnit, setCommissionPerUnit] = useState("");
+  const [commissionAsOf, setCommissionAsOf] = useState(new Date().toISOString().slice(0, 7));
 
   useEffect(() => {
     if (settings.data) {
@@ -25,6 +28,12 @@ export function AdminPartnerSiteSettingsContent() {
       setHeroTopEarning(settings.data.heroTopEarning ?? "");
       setHeroAvgEarning(settings.data.heroAvgEarning ?? "");
       setHeroOfficeWorkerAvg(settings.data.heroOfficeWorkerAvg ?? "");
+      setEvidenceNote((settings.data as any).evidenceNote ?? "");
+      const comm = (settings.data as any).commission;
+      if (comm) {
+        setCommissionPerUnit(comm.perUnitKrw != null ? String(comm.perUnitKrw) : "");
+        setCommissionAsOf(comm.asOf || new Date().toISOString().slice(0, 7));
+      }
     }
   }, [settings.data]);
 
@@ -37,7 +46,13 @@ export function AdminPartnerSiteSettingsContent() {
   });
 
   const handleSave = () => {
-    save.mutate({ kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg });
+    const commission = commissionPerUnit
+      ? { perUnitKrw: Number(commissionPerUnit), withholdingRate: 0.033, asOf: commissionAsOf || new Date().toISOString().slice(0, 7) }
+      : null;
+    save.mutate({
+      kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
+      evidenceNote, commission,
+    });
   };
 
   return (
@@ -117,6 +132,34 @@ export function AdminPartnerSiteSettingsContent() {
                   <Save size={16} /> {save.isPending ? "저장 중..." : "수익 문구 저장"}
                 </button>
               </div>
+            </div>
+          </section>
+
+          <section className="partner-section">
+            <div className="partner-section-heading">
+              <div>
+                <h2>수수료 (commission) 및 기준월 (asOf) 설정</h2>
+                <p>수입 예시 계산 단가와 표시광고법 근거 자료(evidenceNote)를 관리합니다.</p>
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
+                  기본 단가 (원/대)
+                  <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="예: 50000" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
+                  기준월 (asOf)
+                  <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+                </label>
+              </div>
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.9rem", fontWeight: 500 }}>
+                소득 단정 문구 근거 (evidenceNote)
+                <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="예: 2026년 실적 기준 (비어있으면 최고/평균 수익 숨김)" style={{ padding: "0.5rem 0.75rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+              </label>
+              <button type="button" className="partner-btn-outline" style={{ background: "#8a644c", color: "#fff", border: "none", padding: "0.55rem 1rem", fontWeight: 600, width: "fit-content" }} onClick={handleSave} disabled={save.isPending}>
+                <Save size={16} /> {save.isPending ? "저장 중..." : "수수료 및 근거 저장"}
+              </button>
             </div>
           </section>
         </>

@@ -52,6 +52,8 @@ export type ReferralCode = {
   ownerConsultationId?: string | null;
   enabled: boolean;
   createdAt: Date;
+  cowaySellerCode?: string | null;
+  cowayRegisteredAt?: Date | null;
 };
 
 export const consultationStatusSchema = z.enum(leadStatuses);

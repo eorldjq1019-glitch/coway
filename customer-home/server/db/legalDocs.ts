@@ -18,24 +18,42 @@ export interface LegalDocHistoryItem {
   updatedBy: string;
 }
 
+export function hasLegalDocPlaceholders(contentMd: string): boolean {
+  return /\{\{[A-Z0-9_]+\}\}/.test(contentMd);
+}
+
 const DEFAULT_PRIVACY_POLICY: Omit<LegalDoc, "docId"> = {
   title: "개인정보처리방침",
   version: 1,
   effectiveDate: "2026-09-01",
   updatedAt: new Date().toISOString(),
   updatedBy: "system_init",
-  contentMd: `## 1. 개인정보의 처리 목적
-코웨이 공식 판매 파트너(이하 "회사")는 렌탈 상담 신청, 견적 발송, 계약 체결 지원 및 고객 문의 응대를 위해 개인정보를 처리합니다.
+  contentMd: `## 1. 개인정보의 수집 및 처리 목적
+코웨이 공식대리점(이하 "회사")는 렌탈 상담 신청, 견적 발송, 코웨이 렌탈 계약 체결 및 접수 대행, 고객 문의 응대를 위해 개인정보를 처리합니다. 만 14세 미만 아동의 개인정보는 수집하지 않습니다.
 
-## 2. 처리하는 개인정보의 항목
-- 필수항목: 성명, 휴대전화번호, 상담 희망 일시, 관심 제품 정보
-- 자동수집항목: 서비스 이용 기록, 접속 로그, 쿠키(추천인 식별코드)
+## 2. 수집하는 개인정보의 항목
+- 필수항목: 성명, 전화번호(휴대전화), 설치 장소 주소, 상담 희망 일시, 견적 및 선택 제품 정보
+- 자동수집항목: 접속 IP, 쿠키(추천인 식별코드), 서비스 이용 기록
 
-## 3. 개인정보의 보유 및 이용 기간 (5년 법정 보관)
-- 전자상거래 등에서의 소비자보호에 관한 법률 및 방문판매 등에 관한 법률에 따라 **5년간 안전하게 보관** 후 복구 불가능한 방법으로 영구 파기합니다.
+## 3. 개인정보의 제3자 제공
+회사는 고객의 동의 하에 다음과 같이 개인정보를 제3자에게 제공합니다.
+- 제공받는 자: 코웨이(주)
+- 제공 목적: 렌탈 계약 체결, 제품 설치, 라이프케어 서비스 및 사후 관리
+- 제공 항목: 성명, 연락처, 설치 주소, 신청 모델, 희망 설치일
+- 보유 및 이용 기간: 렌탈 계약 종료 및 법정 보관 기간 만료 시까지
 
-## 4. 정보주체의 권리 및 행사 방법
-고객은 언제든지 개인정보 열람, 정정, 삭제, 처리정지를 요구할 수 있으며 담당 부서를 통해 즉시 조치됩니다.`,
+## 4. 개인정보 처리 위탁
+회사는 원활한 서비스 제공을 위해 다음과 같이 개인정보 처리 업무를 위탁하고 있습니다.
+- 인프라 및 데이터 호스팅: Vercel Inc., Cloudflare Inc., Google LLC (Firebase), Supabase Inc.
+- 알림 및 문자 발송: {{SMS_GATEWAY_PROVIDER}}
+
+## 5. 개인정보의 보유 및 이용 기간 (5년 법정 보관)
+- 전자상거래 등에서의 소비자보호에 관한 법률 및 방문판매법에 따라 계약 관련 기록은 **5년간 안전 보관**합니다.
+- 상담 후 계약 미체결 건: 접수일로부터 {{RETENTION_MONTHS_UNCONTRACTED}}개월 보관 후 파기
+
+## 6. 개인정보 보호책임자
+- 성명: {{PRIVACY_OFFICER_NAME}}
+- 연락처: {{PRIVACY_OFFICER_CONTACT}}`,
 };
 
 const DEFAULT_TERMS_OF_SERVICE: Omit<LegalDoc, "docId"> = {
@@ -45,7 +63,7 @@ const DEFAULT_TERMS_OF_SERVICE: Omit<LegalDoc, "docId"> = {
   updatedAt: new Date().toISOString(),
   updatedBy: "system_init",
   contentMd: `## 1. 목적
-본 약관은 코웨이 공식 판매 파트너가 제공하는 온라인 제품 체험, 렌탈 견적 계산 및 상담 예약 서비스의 이용 조건과 절차를 규정함을 목적으로 합니다.
+본 약관은 코웨이 공식대리점이 제공하는 온라인 제품 체험, 렌탈 견적 계산 및 상담 예약 서비스의 이용 조건과 절차를 규정함을 목적으로 합니다.
 
 ## 2. 서비스의 제공
 회사는 고객에게 최적의 환경을 제공하기 위해 3D 쇼룸 투어, 견적 시뮬레이션 및 전문 플래너 배정 상담 서비스를 제공합니다.
