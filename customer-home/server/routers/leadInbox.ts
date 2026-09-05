@@ -173,4 +173,19 @@ export const leadInboxRouter = router({
 
       return { success: true, ...result };
     }),
+
+  processCancel: firebaseAgentProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const { processConsultationCancel } = await import("../db/consultations.js");
+      return await processConsultationCancel(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
+    }),
+
+  processDeletion: firebaseAgentProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const { processConsultationDeletion } = await import("../db/consultations.js");
+      return await processConsultationDeletion(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
+    }),
 });
+

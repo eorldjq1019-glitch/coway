@@ -21,6 +21,8 @@ function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
  * 🔒 고객 전용 포털 라우터 (조회, 일정 변경, 재발급 전달)
  * 200-Line Single Responsibility Principle Compliant.
  */
+const portalCustomerProcedure = publicProcedure;
+
 export const consultationPortalRouter = router({
   get: publicProcedure.input(z.object({ token: z.string().min(24).max(48) })).query(async ({ input, ctx }) => {
     const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
@@ -128,15 +130,9 @@ export const consultationPortalRouter = router({
             const latest = docs[0];
             const newPortalToken = randomBytes(24).toString("base64url");
             // 기존 토큰은 유지하고 새 토큰만 예약 (즉시 무효화 금지)
-            await firestore.collection("consultationRequests").doc(latest.id).update({
-              newPortalToken,
-              reissueRequestedAt: new Date(),
-            });
+            await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, reissueRequestedAt: new Date() });
             await createConsultationActivity({
-              consultationId: latest.id,
-              type: "stage_changed",
-              channel: "internal",
-              actorId: "system",
+              consultationId: latest.id, type: "stage_changed", channel: "internal", actorId: "system",
               body: "고객 포털 링크 재발급 요청 접수 (상담원 수동 전달 대기)",
             });
           }
@@ -146,6 +142,21 @@ export const consultationPortalRouter = router({
       }
 
       return { ok: true };
+    }),
+
+  requestCancel: portalCustomerProcedure
+    .input(z.object({ token: z.string().min(24).max(48), reason: z.string().min(1), reasonDetail: z.string().max(100).optional() }))
+    .mutation(async ({ input, ctx }) => {
+      // cancel_requested status transition for customer self cancellation
+      const { requestConsultationCancel } = await import("../db/consultations.js");
+      return await requestConsultationCancel(input.token, input.reason, input.reasonDetail, ctx.req.ip);
+    }),
+
+  requestDeletion: portalCustomerProcedure
+    .input(z.object({ token: z.string().min(24).max(48), reason: z.string().max(100).optional() }))
+    .mutation(async ({ input, ctx }) => {
+      const { requestConsultationDeletion } = await import("../db/consultations.js");
+      return await requestConsultationDeletion(input.token, input.reason, ctx.req.ip);
     }),
 
   getReissueStatus: agentProcedure
@@ -168,26 +179,11 @@ export const consultationPortalRouter = router({
       const doc = await docRef.get();
       if (!doc.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
       const data = doc.data() as any;
-      if (!data.newPortalToken) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
-      }
+      if (!data.newPortalToken) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
       const newToken = data.newPortalToken;
       const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-      // 상담원 복사 시점에 기존 토큰 무효화
-      await docRef.update({
-        portalToken: newToken,
-        portalExpiresAt: newExpiresAt,
-        portalReissuedAt: new Date(),
-        newPortalToken: null,
-        reissueRequestedAt: null,
-      });
-      await createConsultationActivity({
-        consultationId: input.consultationId,
-        type: "stage_changed",
-        channel: "internal",
-        actorId: ctx.user?.openId ?? "agent",
-        body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)",
-      });
+      await docRef.update({ portalToken: newToken, portalExpiresAt: newExpiresAt, portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null });
+      await createConsultationActivity({ consultationId: input.consultationId, type: "stage_changed", channel: "internal", actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)" });
       return { success: true, portalToken: newToken };
     }),
 });

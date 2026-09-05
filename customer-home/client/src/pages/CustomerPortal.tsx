@@ -14,6 +14,7 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { PortalHqStatus } from "@/components/portal/PortalHqStatus";
 import { PortalIntakeForm } from "@/components/portal/PortalIntakeForm";
 import { PortalReissueLinkSection } from "@/components/portal/PortalReissueLinkSection";
+import { PortalCustomerActions } from "@/components/portal/PortalCustomerActions";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import "./CustomerPortal.css";
 
@@ -47,6 +48,8 @@ export default function CustomerPortal() {
     onSuccess: () => { setMessage(t("portal.rescheduleSuccess")); setErrorMessage(""); request.refetch(); },
     onError: (error) => { setErrorMessage(error.message || t("portal.rescheduleError")); setMessage(""); },
   });
+  const cancelMutation = trpc.consultations.portal.requestCancel.useMutation({ onSuccess: () => request.refetch() });
+  const deletionMutation = trpc.consultations.portal.requestDeletion.useMutation({ onSuccess: () => request.refetch() });
 
   if (request.isLoading) return <main className="customer-portal"><div className="portal-card">{t("portal.loading")}</div></main>;
   if (request.error || !request.data) {
@@ -159,24 +162,20 @@ export default function CustomerPortal() {
           )}
         </div>
 
-        <div style={{ marginTop: "20px" }}>
-          <SatisfactionCard consultationId={String(item.id)} portalToken={token} />
+        <div style={{ marginTop: "16px" }}><SatisfactionCard consultationId={String(item.id)} portalToken={token} /></div>
+        <div style={{ marginTop: "16px" }}><PortalMessages consultationId={String(item.id)} portalToken={token} customerName={item.name} /></div>
+        <div style={{ marginTop: "16px" }}><RemoteInstallRequest consultationId={String(item.id)} portalToken={token} /></div>
+        <div style={{ marginTop: "16px" }}><PortalHqStatus leadStage={item.leadStage} /></div>
+        <div style={{ marginTop: "16px" }}><PortalIntakeForm consultationId={String(item.id)} portalToken={token} /></div>
+        <div style={{ marginTop: "16px" }}>
+          <PortalCustomerActions
+            token={token} status={item.status} deletionRequestedAt={(item as any).deletionRequestedAt}
+            onCancel={(reason, reasonDetail) => cancelMutation.mutateAsync({ token, reason, reasonDetail })}
+            onDeletion={(reason) => deletionMutation.mutateAsync({ token, reason })}
+            isCancelPending={cancelMutation.isPending} isDeletionPending={deletionMutation.isPending}
+          />
         </div>
-        <div style={{ marginTop: "20px" }}>
-          <PortalMessages consultationId={String(item.id)} portalToken={token} customerName={item.name} />
-        </div>
-        <div style={{ marginTop: "20px" }}>
-          <RemoteInstallRequest consultationId={String(item.id)} portalToken={token} />
-        </div>
-        <div style={{ marginTop: "20px" }}>
-          <PortalHqStatus leadStage={item.leadStage} />
-        </div>
-        <div style={{ marginTop: "20px" }}>
-          <PortalIntakeForm consultationId={String(item.id)} portalToken={token} />
-        </div>
-        <div style={{ marginTop: "20px" }}>
-          <HowItWorks />
-        </div>
+        <div style={{ marginTop: "16px" }}><HowItWorks /></div>
       </section>
       <p className="portal-privacy">{t("portal.privacyNotice")}</p>
       <SiteFooter />
