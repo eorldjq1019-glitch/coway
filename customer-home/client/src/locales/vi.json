@@ -1284,5 +1284,6 @@
   "inbox.smsTextBtn": "Nội dung SMS",
   "inbox.sentCheckbox": "Đã gửi liên kết cổng thông tin",
   "inbox.sentBadge": "Đã gửi",
-  "inbox.unsentBadge": "Chưa gửi"
+  "inbox.unsentBadge": "Chưa gửi",
+  "showroom.floorplan.legend": "Chú giải mặt bằng"
 }

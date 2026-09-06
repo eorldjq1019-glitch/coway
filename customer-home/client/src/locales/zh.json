@@ -1284,5 +1284,6 @@
   "inbox.smsTextBtn": "短信文案",
   "inbox.sentCheckbox": "门户链接已发送",
   "inbox.sentBadge": "已发送",
-  "inbox.unsentBadge": "未发送"
+  "inbox.unsentBadge": "未发送",
+  "showroom.floorplan.legend": "户型图例"
 }
