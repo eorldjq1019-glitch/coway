@@ -46,3 +46,8 @@ export function startOfDayKst(input: Date | string | number = new Date()): Date 
   const ymd = ymdKst(input);
   return new Date(`${ymd}T00:00:00+09:00`);
 }
+
+export function toKstDateString(input: Date | string | number = new Date()): string {
+  return ymdKst(input);
+}
+

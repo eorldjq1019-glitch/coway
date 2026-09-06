@@ -9,7 +9,7 @@ function scanDir(dir: string): string[] {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       files = files.concat(scanDir(fullPath));
-    } else if (entry.isFile() && entry.name.endsWith(".ts")) {
+    } else if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx"))) {
       files.push(fullPath);
     }
   }
@@ -17,10 +17,11 @@ function scanDir(dir: string): string[] {
 }
 
 describe("KST Guard Test", () => {
+  const forbiddenRegex = /toISOString\(\)\.slice\(0,\s*10\)|toISOString\(\)\.split\(["']T["']\)|getHours\(\)|setHours\(0/;
+
   it("server/** 소스 파일에 KST 비준수 날짜 패턴이 0건이어야 한다", () => {
     const serverDir = path.resolve(__dirname);
     const tsFiles = scanDir(serverDir);
-    const forbiddenRegex = /toISOString\(\)\.slice\(0,\s*10\)|toISOString\(\)\.split\(["']T["']\)|getHours\(\)|setHours\(0/;
 
     const violations: { file: string; line: number; content: string }[] = [];
 
@@ -33,7 +34,7 @@ describe("KST Guard Test", () => {
       lines.forEach((line, index) => {
         if (forbiddenRegex.test(line)) {
           violations.push({
-            file: path.relative(serverDir, file),
+            file: path.relative(serverDir, file).replace(/\\/g, "/"),
             line: index + 1,
             content: line.trim(),
           });
@@ -42,5 +43,34 @@ describe("KST Guard Test", () => {
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it("client/src 소스 파일의 KST 비준수 날짜 패턴이 baseline.json(kstGuardClient) 이하이어야 한다 (래칫)", () => {
+    const clientDir = path.resolve(__dirname, "../client/src");
+    const files = scanDir(clientDir).filter(
+      (f) => !f.includes(".test.") && !f.includes(".spec.")
+    );
+
+    const violations: { file: string; line: number; content: string }[] = [];
+
+    for (const file of files) {
+      const content = fs.readFileSync(file, "utf8");
+      const lines = content.split("\n");
+      lines.forEach((line, index) => {
+        if (forbiddenRegex.test(line)) {
+          violations.push({
+            file: path.relative(clientDir, file).replace(/\\/g, "/"),
+            line: index + 1,
+            content: line.trim(),
+          });
+        }
+      });
+    }
+
+    const baselinePath = path.resolve(__dirname, "../scripts/harness/baseline.json");
+    const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+    const maxAllowed = baseline.kstGuardClient ?? 14;
+
+    expect(violations.length).toBeLessThanOrEqual(maxAllowed);
   });
 });

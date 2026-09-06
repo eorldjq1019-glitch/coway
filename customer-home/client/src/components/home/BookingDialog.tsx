@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PrimaryCta } from "@/components/home/ui/PrimaryCta";
+import { toKstDateString } from "@shared/kst";
 import { Product, bookingTimes } from "./types";
 
 interface BookingDialogProps {
@@ -91,8 +92,8 @@ export function BookingDialog({
           <div className="calendar-dark-wrapper py-2">
             <input
               type="date"
-              min={new Date().toISOString().split("T")[0]}
-              value={bookingDate ? bookingDate.toISOString().split("T")[0] : ""}
+              min={toKstDateString(new Date())}
+              value={bookingDate ? toKstDateString(bookingDate) : ""}
               onChange={(e) => {
                 if (e.target.value) {
                   const [y, m, d] = e.target.value.split("-").map(Number);

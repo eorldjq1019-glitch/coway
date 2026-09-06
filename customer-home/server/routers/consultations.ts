@@ -1,10 +1,10 @@
 import { randomBytes } from "crypto";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
-import { ENV } from "../_core/env.js";
 import { normalizePhone } from "../../shared/phone.js";
 import {
   createConsultationActivity, createConsultationRequest, createOperatorNotification,
@@ -13,6 +13,9 @@ import {
 import { assertRateLimit } from "../rateLimit.js";
 import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
+import { consultationPortalRouter } from "./consultationPortal.js";
+import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
+
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
   channel: z.enum(["general", "special"]).default("general"), specialCode: z.string().optional(),
@@ -21,13 +24,6 @@ export const QuoteSnapshotSchema = z.object({
   ownershipTransferMonth: z.number().int().positive().optional(), validUntil: z.string().optional(),
   items: z.array(z.record(z.string(), z.unknown())).optional(), summary: z.record(z.string(), z.unknown()).optional(),
 });
-
-import { consultationPortalRouter } from "./consultationPortal.js";
-import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
-
-function isProd(): boolean {
-  return ENV.isProduction;
-}
 
 async function handleFailure(stage: string, consultationId: string, err: unknown) {
   captureServerError(err, { stage, consultationId });
@@ -69,8 +65,7 @@ export async function createConsultationCore(input: any) {
 
   const dup = await checkDuplicateLead(input.phone, now);
   if (dup.isDuplicate && dup.docId) {
-    if (input.source === "agent") return { id: "", isDuplicate: true, portalToken: "", portalExpiresAt, confirmationToken: "" };
-    return { id: dup.docId, portalToken: dup.portalToken || portalToken, portalExpiresAt: dup.portalExpiresAt || portalExpiresAt, confirmationToken };
+    return { id: dup.docId, isDuplicate: true } as any;
   }
 
   const guardResult = await rateGuard.checkPhoneRateGuard(input.phone, now.getTime());
@@ -113,10 +108,7 @@ export async function createConsultationCore(input: any) {
     throw err;
   }
 
-  try {
-    await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent, source: input.source } });
-  } catch (e) { await handleFailure("activity", id, e); }
-
+  try { await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent, source: input.source } }); } catch (e) { await handleFailure("activity", id, e); }
   try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
   try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
 
@@ -146,46 +138,55 @@ export async function createConsultationCore(input: any) {
   return { id, portalToken, portalExpiresAt, confirmationToken };
 }
 
+const LeadInputSchema = z.object({
+  action: z.literal("create").optional(),
+  idempotencyKey: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+  phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
+  email: z.string().email().max(320).optional(),
+  preferredAt: z.string().datetime(),
+  timezone: z.string().max(64).default("Asia/Seoul"),
+  planJson: z.object({ productIds: z.array(z.string().max(96)).max(30), monthlyTotal: z.number().int().nonnegative(), term: z.string().max(16).optional(), budget: z.string().max(24).optional(), items: z.array(z.object({ productId: z.string(), variantId: z.string().optional(), term: z.number().optional(), careType: z.enum(["visit", "self"]).optional() })).optional(), installCheck: z.record(z.string(), z.unknown()).optional() }),
+  quoteSnapshot: QuoteSnapshotSchema.optional(),
+  specialCode: z.string().trim().max(32).optional(),
+  referralCode: z.string().trim().max(32).optional(),
+  sourceToken: z.string().max(64).optional(),
+  source: z.record(z.string(), z.unknown()).optional(),
+  preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
+  contactPreference: z.object({ mode: z.enum(["call", "no-call"]).default("call"), channels: z.array(z.enum(["sms", "kakao", "email", "portal", "phone"])).default(["sms"]), window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(), note: z.string().max(120).optional() }).optional(),
+  status: z.enum(["new", "remote-request"]).default("new"),
+  marketingConsent: z.boolean().default(false),
+  consent: z.literal(true),
+  website: z.string().optional(),
+});
+
+const ResendInputSchema = z.object({
+  action: z.literal("resendSms"),
+  phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
+  consultationId: z.string().optional(),
+});
+
 export const consultationsRouter = router({
   create: publicProcedure
-    .input(
-      z.object({
-        idempotencyKey: z.string().uuid(),
-        name: z.string().trim().min(1).max(120),
-        phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
-        email: z.string().email().max(320).optional(),
-        preferredAt: z.string().datetime(),
-        timezone: z.string().max(64).default("Asia/Seoul"),
-        planJson: z.object({
-          productIds: z.array(z.string().max(96)).max(30),
-          monthlyTotal: z.number().int().nonnegative(),
-          term: z.string().max(16).optional(),
-          budget: z.string().max(24).optional(),
-          items: z.array(z.object({ productId: z.string(), variantId: z.string().optional(), term: z.number().optional(), careType: z.enum(["visit", "self"]).optional() })).optional(),
-          installCheck: z.record(z.string(), z.unknown()).optional(),
-        }),
-        quoteSnapshot: QuoteSnapshotSchema.optional(),
-        specialCode: z.string().trim().max(32).optional(),
-        referralCode: z.string().trim().max(32).optional(),
-        sourceToken: z.string().max(64).optional(),
-        source: z.record(z.string(), z.unknown()).optional(),
-        preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
-        contactPreference: z.object({
-          mode: z.enum(["call", "no-call"]).default("call"),
-          channels: z.array(z.enum(["sms", "kakao", "email", "portal", "phone"])).default(["sms"]),
-          window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(),
-          note: z.string().max(120).optional(),
-        }).optional(),
-        status: z.enum(["new", "remote-request"]).default("new"),
-        marketingConsent: z.boolean().default(false),
-        consent: z.literal(true),
-        website: z.string().optional(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
+    .input(z.union([ResendInputSchema, LeadInputSchema]))
+    .mutation(async ({ input, ctx }): Promise<{ id: string; isDuplicate?: boolean; portalToken?: any; portalExpiresAt?: any; confirmationToken?: any; success?: boolean }> => {
+      if ("action" in input && input.action === "resendSms") {
+        const phone = input.phone;
+        try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); }
+        catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
+        let docId = input.consultationId || "";
+        if (!docId) {
+          const snap = await firestore.collection("consultationRequests").where("phone", "==", phone).limit(1).get();
+          if (snap.empty) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+          docId = snap.docs[0].id;
+        }
+        try { await queueLeadAutomations(docId); } catch (e) { captureServerError(e, { stage: "consultations.resendSms", docId }); }
+        try { await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" }); } catch (e) { captureServerError(e, { stage: "consultations.resendSms.activity", docId }); }
+        return { id: docId, isDuplicate: true, success: true };
+      }
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      return createConsultationCore(input);
+      return createConsultationCore(input as any);
     }),
   portal: consultationPortalRouter,
 });

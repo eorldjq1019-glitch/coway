@@ -28,15 +28,20 @@ export async function checkDuplicateLead(
   phone: string,
   now: Date,
   newDetails?: { preferredAt?: Date | null; planJson?: any; quoteSnapshot?: any }
-): Promise<{ isDuplicate: boolean; docId?: string; portalToken?: string; portalExpiresAt?: Date; reapplyCount?: number }> {
+): Promise<{ isDuplicate: boolean; docId?: string; reapplyCount?: number }> {
   try {
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const dupSnap = await firestore.collection("consultationRequests").where("phone", "==", phone).where("createdAt", ">=", thirtyDaysAgo).limit(1).get();
     if (!dupSnap.empty) {
       const doc = dupSnap.docs[0];
       const data = doc.data();
-      const nextCount = (data.reapplyCount || 1) + 1;
-      await doc.ref.update({ reopenedAt: now, reapplyCount: FieldValue.increment(1), duplicateOf: doc.id, leadStage: "new" });
+      const nextCount = (data.reapplyCount || data.reopenCount || 1) + 1;
+      await doc.ref.update({
+        reopenedAt: now,
+        reopenCount: FieldValue.increment(1),
+        reapplyCount: FieldValue.increment(1),
+        duplicateOf: doc.id,
+      });
       try {
         const detailsStr = newDetails?.preferredAt || newDetails?.planJson
           ? ` (희망일시: ${newDetails.preferredAt ? new Date(newDetails.preferredAt).toLocaleString("ko-KR") : "기존"}, 플랜: ${JSON.stringify(newDetails.planJson || newDetails.quoteSnapshot || "기존")})`
@@ -45,7 +50,7 @@ export async function checkDuplicateLead(
       } catch (e) {
         captureServerError(e, { stage: "autoAssign.duplicateActivity" });
       }
-      return { isDuplicate: true, docId: doc.id, portalToken: data.portalToken, portalExpiresAt: data.portalExpiresAt?.toDate ? data.portalExpiresAt.toDate() : undefined, reapplyCount: nextCount };
+      return { isDuplicate: true, docId: doc.id };
     }
   } catch (e) {
     captureServerError(e, { stage: "autoAssign.checkDuplicate" });
