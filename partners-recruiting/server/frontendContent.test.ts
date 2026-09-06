@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { TRPCError } from "@trpc/server";
 
 const mockGet = vi.fn();
 const mockWhere = vi.fn(() => ({ get: mockGet }));
@@ -139,22 +140,18 @@ describe("frontendContent public queries and tRPC fallback", () => {
   });
 
   describe("tRPC public.heroSlides & public.careerCards error handling", () => {
-    it("returns empty array when listPublicHeroSlides throws error", async () => {
+    it("throws TRPCError when listPublicHeroSlides throws error", async () => {
       mockGet.mockRejectedValueOnce(new Error("Firestore error"));
 
       const caller = appRouter.createCaller({});
-      const result = await caller.public.heroSlides();
-
-      expect(result).toEqual([]);
+      await expect(caller.public.heroSlides()).rejects.toThrow(TRPCError);
     });
 
-    it("returns empty array when listPublicCareerCards throws error", async () => {
+    it("throws TRPCError when listPublicCareerCards throws error", async () => {
       mockGet.mockRejectedValueOnce(new Error("Firestore error"));
 
       const caller = appRouter.createCaller({});
-      const result = await caller.public.careerCards();
-
-      expect(result).toEqual([]);
+      await expect(caller.public.careerCards()).rejects.toThrow(TRPCError);
     });
   });
 });

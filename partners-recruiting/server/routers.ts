@@ -13,6 +13,7 @@ import {
   submitLeadSurvey,
   toggleOnboardingTask,
 } from "./db.js";
+import { TRPCError } from "@trpc/server";
 import { systemRouter } from "./_core/systemRouter.js";
 import { publicProcedure, router } from "./_core/trpc.js";
 import {
@@ -84,7 +85,11 @@ export const appRouter = router({
         return await listPublicHeroSlides();
       } catch (error) {
         console.error("[public.heroSlides error]", error);
-        return [];
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to load hero slides",
+          cause: error,
+        });
       }
     }),
     careerCards: publicProcedure.query(async () => {
@@ -92,7 +97,11 @@ export const appRouter = router({
         return await listPublicCareerCards();
       } catch (error) {
         console.error("[public.careerCards error]", error);
-        return [];
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to load career cards",
+          cause: error,
+        });
       }
     }),
   }),

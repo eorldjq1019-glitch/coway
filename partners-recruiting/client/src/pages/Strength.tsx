@@ -4,6 +4,7 @@ import { usePageEntrance, useTabPageTransition } from "@/components/PageTransiti
 import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { CmsUnconfiguredBadge } from "@/components/CmsUnconfiguredBadge";
 
 const features = [
   {
@@ -50,7 +51,9 @@ export default function Strength() {
   const { isLeaving } = useTabPageTransition();
 
   const claims = config.data?.recruitingClaims;
-  const supportMaxAmount = claims?.supportMaxAmount;
+  const evidenceNote = claims?.evidenceNote?.trim();
+  const hasEvidence = Boolean(evidenceNote);
+  const supportMaxAmount = hasEvidence ? claims?.supportMaxAmount : undefined;
   const supportCondition = claims?.supportCondition || "내부기준 충족시 지급";
   const asOf = claims?.asOf || "2026-09";
 
@@ -59,7 +62,7 @@ export default function Strength() {
   ) : (
     <>활동지원금 제도 운영(세부 기준은 상담 시 안내)</>
   );
-  const featureFourNote = `* ${supportCondition} (기준: ${asOf})`;
+  const featureFourNote = supportMaxAmount ? `* ${supportCondition} (기준: ${asOf}) ※ ${evidenceNote}` : null;
 
   useEffect(() => {
     track({ eventType: "page_view", path: "/strength", visitorId, ...attribution });
@@ -101,6 +104,9 @@ export default function Strength() {
                   <span className="text-xs font-bold text-[#797979] block mb-1">{feature.number}</span>
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-3 leading-snug">
                     {feature.title}
+                    {feature.number === "04" && !hasEvidence && (
+                      <CmsUnconfiguredBadge label="활동지원금 근거" />
+                    )}
                   </h2>
                   <p className="text-sm sm:text-base text-[#797979] leading-relaxed mb-3">
                     {body}

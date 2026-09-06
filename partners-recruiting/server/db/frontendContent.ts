@@ -7,6 +7,7 @@ export type PublicHeroSlide = {
   alt: string;
   eyebrow: string;
   headline: string;
+  statLine?: string;
   order: number;
   enabled: boolean;
 };
@@ -38,6 +39,7 @@ export async function listPublicHeroSlides(): Promise<PublicHeroSlide[]> {
         alt: (data.alt as string) ?? "",
         eyebrow: (data.eyebrow as string) ?? "",
         headline: (data.headline as string) ?? "",
+        statLine: (data.statLine as string) ?? undefined,
         order: typeof data.order === "number" ? data.order : 0,
         enabled: data.enabled === true,
       };

@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import { trpc } from "@/lib/trpc";
 import { RainbowWord } from "./RainbowWord";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
+import { CmsUnconfiguredBadge } from "./CmsUnconfiguredBadge";
 
 export interface HeroCollageProps {
   onCtaClick?: () => void;
@@ -61,7 +62,7 @@ export function HeroCollage({
   const slide = slidesData?.[0];
   const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세일즈 파트너 모집";
   const rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료";
-  const statLine = propStatLine || (slide as any)?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너";
+  const statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너";
 
   const { titleMain, lastWord } = useMemo(() => {
     const words = rawHeadline.trim().split(" ");
@@ -129,6 +130,9 @@ export function HeroCollage({
       <div className="relative z-10 max-w-[680px] mx-auto text-center flex flex-col items-center gap-4">
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">
           {eyebrow}
+          {(!slidesData || slidesData.length === 0) && (
+            <CmsUnconfiguredBadge label="히어로 슬라이드" />
+          )}
         </span>
 
         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.15] tracking-tight">
