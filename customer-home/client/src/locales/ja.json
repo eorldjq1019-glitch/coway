@@ -1284,5 +1284,6 @@
   "inbox.smsTextBtn": "SMS文面",
   "inbox.sentCheckbox": "ポータルリンク送信完了",
   "inbox.sentBadge": "送信完了",
-  "inbox.unsentBadge": "未送信"
+  "inbox.unsentBadge": "未送信",
+  "showroom.floorplan.legend": "間取り図の凡例"
 }

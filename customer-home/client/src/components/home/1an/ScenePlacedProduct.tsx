@@ -14,6 +14,8 @@ const BASE_URL = (rawManifest as { baseUrl?: string }).baseUrl || "https://pub-f
 export interface ScenePlacedProductProps {
   slot: SceneSlot;
   product: ApplianceItem;
+  index?: number;
+  isBouncing?: boolean;
   onClick?: () => void;
   isHighlighted?: boolean;
   selectedColor?: string;
@@ -24,6 +26,8 @@ export interface ScenePlacedProductProps {
 export function ScenePlacedProduct({
   slot,
   product,
+  index,
+  isBouncing = false,
   onClick,
   isHighlighted = false,
   selectedColor,
@@ -82,6 +86,14 @@ export function ScenePlacedProduct({
         className="scene-product-shadow"
         style={{ transform: `translate(-50%, 50%) scale(${slot.floorShadowScale})` }}
       />
+      {typeof index === "number" && (
+        <span
+          className={`scene-placed-product-badge ${isBouncing ? "is-bouncing" : ""}`}
+          aria-label={`배치 순서 ${index}`}
+        >
+          {index}
+        </span>
+      )}
       <img
         src={imgSrc}
         alt={product.name}

@@ -1,9 +1,9 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { ShowroomFloorplanView } from "./ShowroomFloorplanView";
+import { ShowroomFloorplanView, FloorplanLegendBar } from "./ShowroomFloorplanView";
 import { getSceneSlots } from "@shared/sceneSlots";
-import { FLOORPLAN_PINS } from "@shared/floorplanPins";
+import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
 
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
@@ -15,15 +15,11 @@ vi.mock("@/lib/i18n/useI18n", () => ({
   }),
 }));
 
-describe("ShowroomFloorplanView (M51/FIX-D)", () => {
+describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
   it("1. 기존 도면 핀 마커(.floorplan-pin) DOM이 0개다", () => {
     const html = renderToString(
-      <ShowroomFloorplanView
-        housingTypeId="studio"
-        onEnterRealScene={vi.fn()}
-      />
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
     );
-    // 기존 핀 마커 버튼 및 비콘/필 DOM이 일체 없어야 함
     const pinMatches = html.match(/class="[^"]*\bfloorplan-pin\b(?!\s*scene|\s*-tooltip)[^"]*"/g) || [];
     expect(pinMatches.length).toBe(0);
     expect(html).not.toContain("floorplan-pin-beacon");
@@ -37,17 +33,13 @@ describe("ShowroomFloorplanView (M51/FIX-D)", () => {
     const expectedPlacedCount = Math.min(studioPins.length, studioSlots.length);
 
     const html = renderToString(
-      <ShowroomFloorplanView
-        housingTypeId="studio"
-        onEnterRealScene={vi.fn()}
-      />
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
     );
 
     const placedMatches = html.match(/scene-placed-product-wrapper/g) || [];
     expect(placedMatches.length).toBe(expectedPlacedCount);
     expect(expectedPlacedCount).toBe(4);
 
-    // 슬롯 4개를 초과하는 남은 3개 가전은 '+3 더보기' 칩에 표시됨
     const remainingCount = studioPins.length - expectedPlacedCount;
     expect(html).toContain(`+${remainingCount} 더보기`);
     expect(html).toContain(`aria-label="추가 가전 ${remainingCount}종"`);
@@ -55,18 +47,59 @@ describe("ShowroomFloorplanView (M51/FIX-D)", () => {
 
   it("3. 터치 조작 요소는 44px 이상의 터치 타깃을 갖는다", () => {
     const html = renderToString(
-      <ShowroomFloorplanView
-        housingTypeId="studio"
-        onEnterRealScene={vi.fn()}
-      />
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
     );
-
-    // '+N 더보기' 칩은 button 요소로 렌더링됨
     expect(html).toContain("floorplan-more-chip");
     expect(html).toContain("<button");
 
-    // 배치된 가전들은 role="button" 속성 및 44px 이상 타깃을 가짐
     const roleButtons = html.match(/role="button"/g) || [];
     expect(roleButtons.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("4. 슬롯 4개 배치 시 배지 텍스트 1..4 렌더", () => {
+    const html = renderToString(
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
+    );
+    expect(html).toContain(">1</span>");
+    expect(html).toContain(">2</span>");
+    expect(html).toContain(">3</span>");
+    expect(html).toContain(">4</span>");
+  });
+
+  it("5. 범례 칩 4개 렌더 및 번호 원문 포함", () => {
+    const html = renderToString(
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
+    );
+    const chipMatches = html.match(/class="[^"]*floorplan-legend-chip[^"]*"/g) || [];
+    expect(chipMatches.length).toBe(4);
+    expect(html).toContain("①");
+    expect(html).toContain("②");
+    expect(html).toContain("③");
+    expect(html).toContain("④");
+  });
+
+  it("6. 범례 칩 클릭 시 onEnterRealScene 해당 아이템으로 호출", () => {
+    const onEnterRealScene = vi.fn();
+    const testItems = APPLIANCE_LINEUP.slice(0, 4);
+
+    const element = FloorplanLegendBar({
+      items: testItems,
+      onSelect: onEnterRealScene,
+      t: (k: string) => k,
+    });
+
+    // element.props.children has the 4 chips
+    const chips = React.Children.toArray(element.props.children) as Array<React.ReactElement<{ onClick: () => void }>>;
+    expect(chips.length).toBe(4);
+
+    // Simulate clicking the 2nd chip (air purifier)
+    chips[1].props.onClick();
+    expect(onEnterRealScene).toHaveBeenCalledTimes(1);
+    expect(onEnterRealScene).toHaveBeenCalledWith(testItems[1]);
+
+    // Simulate clicking the 1st chip (water purifier)
+    chips[0].props.onClick();
+    expect(onEnterRealScene).toHaveBeenCalledTimes(2);
+    expect(onEnterRealScene).toHaveBeenCalledWith(testItems[0]);
   });
 });

@@ -1,6 +1,4 @@
-/**
- * 쇼룸 아이소 렌더 배경 위 제품 누끼 슬롯 정의 모듈 (M51)
- */
+import { getCropBox, type SceneCropBox, ORIGINAL_SCENE_WIDTH, ORIGINAL_SCENE_HEIGHT } from "./sceneCrops.js";
 
 export interface SceneSlot {
   id: string;
@@ -162,8 +160,31 @@ export const SCENE_SLOTS: Record<string, SceneSlot[]> = {
 
 SCENE_SLOTS.apt84 = SCENE_SLOTS["84a"];
 
+export function remapSlotToCrop(
+  slot: SceneSlot,
+  cropBox: SceneCropBox,
+  origWidth = ORIGINAL_SCENE_WIDTH,
+  origHeight = ORIGINAL_SCENE_HEIGHT
+): SceneSlot {
+  const xPx = (slot.xPct / 100) * origWidth;
+  const yPx = (slot.yPct / 100) * origHeight;
+
+  const newXPct = ((xPx - cropBox.left) / cropBox.width) * 100;
+  const newYPct = ((yPx - cropBox.top) / cropBox.height) * 100;
+  const newHeightPct = (slot.heightPct * origHeight) / cropBox.height;
+
+  return {
+    ...slot,
+    xPct: Math.round(newXPct * 10) / 10,
+    yPct: Math.round(newYPct * 10) / 10,
+    heightPct: Math.round(newHeightPct * 10) / 10,
+  };
+}
+
 export function getSceneSlots(housingTypeId: string): SceneSlot[] {
-  return SCENE_SLOTS[housingTypeId] || SCENE_SLOTS["84a"] || [];
+  const baseSlots = SCENE_SLOTS[housingTypeId] || SCENE_SLOTS["84a"] || [];
+  const crop = getCropBox(housingTypeId);
+  return baseSlots.map((slot) => remapSlotToCrop(slot, crop));
 }
 
 export function getCategoryHeightScale(category: string): number {
