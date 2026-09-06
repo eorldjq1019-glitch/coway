@@ -1284,6 +1284,5 @@
   "inbox.smsTextBtn": "Teks SMS",
   "inbox.sentCheckbox": "Tautan portal terkirim",
   "inbox.sentBadge": "Terkirim",
-  "inbox.unsentBadge": "Belum Terkirim",
-  "showroom.floorplan.legend": "Legenda Tata Letak"
+  "inbox.unsentBadge": "Belum Terkirim"
 }

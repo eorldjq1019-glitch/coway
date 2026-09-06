@@ -1284,6 +1284,5 @@
   "inbox.smsTextBtn": "ข้อความ SMS",
   "inbox.sentCheckbox": "ส่งลิงก์พอร์ทัลแล้ว",
   "inbox.sentBadge": "ส่งแล้ว",
-  "inbox.unsentBadge": "ยังไม่ส่ง",
-  "showroom.floorplan.legend": "คำอธิบายแปลนห้อง"
+  "inbox.unsentBadge": "ยังไม่ส่ง"
 }

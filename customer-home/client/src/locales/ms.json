@@ -1284,6 +1284,5 @@
   "inbox.smsTextBtn": "Teks SMS",
   "inbox.sentCheckbox": "Pautan portal dihantar",
   "inbox.sentBadge": "Dihantar",
-  "inbox.unsentBadge": "Belum Dihantar",
-  "showroom.floorplan.legend": "Petunjuk Pelan Lantai"
+  "inbox.unsentBadge": "Belum Dihantar"
 }

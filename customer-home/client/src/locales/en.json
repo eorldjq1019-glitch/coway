@@ -1284,6 +1284,5 @@
   "inbox.smsTextBtn": "SMS Text",
   "inbox.sentCheckbox": "Portal link sent",
   "inbox.sentBadge": "Sent",
-  "inbox.unsentBadge": "Not Sent",
-  "showroom.floorplan.legend": "Floorplan Legend"
+  "inbox.unsentBadge": "Not Sent"
 }
