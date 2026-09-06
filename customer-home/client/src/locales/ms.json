@@ -1310,10 +1310,10 @@
   "showroom.floorplan.placedBadgeAria": "Susunan penempatan {index}",
   "admin.drawer.leadIntelligence": "Perisikan Prospek & Pelindung Perlanggaran",
   "admin.intake.confirmTransfer": "Selesaikan Pemindahan ke Ibu Pejabat",
-  "admin.intake.confirmTransferCaption": "Hanya sampul maklumat sensitif (nombor pengenalan, alamat, dll.) yang dimusnahkan. Rekod perundingan, status pemindahan, dan prestasi penyelesaian dikekalkan.",
+  "admin.intake.confirmTransferCaption": "Nombor pendaftaran pemastautin akan dimusnahkan secara automatik dalam kelompok malam selepas penerimaan ibu pejabat. Rekod perundingan dan kontrak disimpan 5 tahun sebelum dimusnahkan automatik.",
   "admin.intake.dialogTitle": "Sahkan Penyelesaian Pemindahan Ibu Pejabat",
-  "admin.intake.dialogDescription": "Hanya sampul maklumat sensitif yang akan dimusnahkan. Rekod perundingan, status pemindahan, dan rekod penyelesaian dikekalkan. Tidak boleh dipulihkan selepas pemusnahan.",
+  "admin.intake.dialogDescription": "Nombor pendaftaran pemastautin akan dimusnahkan secara automatik dalam kelompok malam selepas penerimaan ibu pejabat. Rekod perundingan dan kontrak disimpan 5 tahun sebelum dimusnahkan automatik.",
   "admin.intake.dialogCancel": "Batal",
-  "admin.intake.dialogConfirm": "Musnahkan & Selesaikan",
-  "admin.intake.transferredToast": "Pemindahan ke ibu pejabat selesai. Hanya sampul maklumat sensitif dimusnahkan; rekod perundingan disimpan dengan selamat."
+  "admin.intake.dialogConfirm": "Sahkan Pemindahan",
+  "admin.intake.transferredToast": "Pemindahan ke ibu pejabat disahkan. Nombor pengenalan dimusnahkan kelompok malam, rekod disimpan 5 tahun."
 }

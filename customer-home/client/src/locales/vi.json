@@ -1310,10 +1310,10 @@
   "showroom.floorplan.placedBadgeAria": "Thứ tự đặt {index}",
   "admin.drawer.leadIntelligence": "Thông tin khách hàng tiềm năng & Bảo vệ xung đột",
   "admin.intake.confirmTransfer": "Hoàn tất chuyển giao trụ sở chính",
-  "admin.intake.confirmTransferCaption": "Chỉ phong bì thông tin nhạy cảm như số CMND/địa chỉ bị tiêu hủy. Hồ sơ tư vấn, trạng thái chuyển giao và kết quả quyết toán được giữ nguyên.",
+  "admin.intake.confirmTransferCaption": "Số đăng ký cư trú sẽ tự động tiêu hủy trong đợt xử lý ban đêm sau khi hoàn tất tiếp nhận tại trụ sở chính. Hồ sơ tư vấn và hợp đồng được lưu trữ 5 năm trước khi tự động tiêu hủy.",
   "admin.intake.dialogTitle": "Xác nhận hoàn tất chuyển giao trụ sở chính",
-  "admin.intake.dialogDescription": "Chỉ tiêu hủy phong bì thông tin nhạy cảm. Hồ sơ tư vấn, trạng thái chuyển giao và lịch sử thanh toán được giữ nguyên. Không thể khôi phục sau khi tiêu hủy.",
+  "admin.intake.dialogDescription": "Số đăng ký cư trú sẽ tự động tiêu hủy trong đợt xử lý ban đêm sau khi hoàn tất tiếp nhận tại trụ sở chính. Hồ sơ tư vấn và hợp đồng được lưu trữ 5 năm trước khi tự động tiêu hủy.",
   "admin.intake.dialogCancel": "Hủy",
-  "admin.intake.dialogConfirm": "Tiêu hủy & Hoàn tất",
-  "admin.intake.transferredToast": "Đã hoàn tất chuyển giao trụ sở chính. Chỉ phong bì thông tin nhạy cảm bị tiêu hủy; hồ sơ tư vấn được bảo lưu an toàn."
+  "admin.intake.dialogConfirm": "Xác nhận chuyển giao",
+  "admin.intake.transferredToast": "Đã xác nhận chuyển giao trụ sở chính. Số CMND sẽ được tiêu hủy trong đợt đêm, hồ sơ lưu trữ 5 năm."
 }

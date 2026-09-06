@@ -6,9 +6,9 @@ import {
   IntakeSchema,
   ContractorType,
   IntakeSchemaField,
+  isAllowedSensitiveField,
 } from "../../shared/intakeRules.js";
 import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
-import { deleteSensitiveEnvelope } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 
 export interface IntakePacket {
@@ -41,6 +41,9 @@ export async function saveIntakeSchema(
   for (const f of schema.fields) {
     if (f.type === "sensitive") {
       validateSensitiveFieldType("sensitive", `${f.key} ${f.label}`);
+      if (!isAllowedSensitiveField(f.key, f.label)) {
+        throw new Error("주민등록번호 및 외국인등록번호만 민감정보 봉투(sensitive)로 설정할 수 있습니다.");
+      }
     }
   }
 
@@ -50,11 +53,8 @@ export async function saveIntakeSchema(
   await firestore.collection("systemConfigs").doc("intakeSchema").set(updatedSchema);
   try {
     await firestore.collection("auditLogs").add({
-      action: "intake_schema_update",
-      actorId: actor.id,
-      actorName: actor.name,
-      version: newVersion,
-      createdAt: Timestamp.now(),
+      action: "intake_schema_update", actorId: actor.id, actorName: actor.name,
+      version: newVersion, createdAt: Timestamp.now(),
     });
   } catch (e) {
     captureServerError(e, { stage: "intakePackets.auditLog" });
@@ -106,7 +106,21 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
   const snap = await firestore.collection("intakePackets").doc(consultationId).get();
   if (!snap.exists) return null;
   const data = snap.data() as any;
-  return { ...data, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };
+  const values = { ...(data.values || {}) };
+  try {
+    const leadSnap = await firestore.collection("consultationRequests").doc(consultationId).get();
+    if (leadSnap.exists) {
+      const lead = leadSnap.data() as any;
+      if (!values.installAddress) values.installAddress = lead.installAddress || lead.remoteRequest?.installAddress || "";
+      if (!values.preferredDate1) values.preferredDate1 = lead.preferredDate1 || lead.remoteRequest?.preferredDate1 || "";
+      if (!values.birthOrRegNo) values.birthOrRegNo = lead.birthOrRegNo || lead.birthDate || "";
+      if (!values.contractorName) values.contractorName = lead.customerName || lead.name || "";
+      if (!values.phone) values.phone = lead.phone || "";
+    }
+  } catch (e) {
+    captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" });
+  }
+  return { ...data, values, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };
 }
 
 export async function submitIntakeToHq(
@@ -145,19 +159,12 @@ export async function confirmHqTransferred(
 
   try {
     await firestore.collection("consultationActivities").add({
-      consultationId,
-      type: "stage_changed",
-      channel: "internal",
-      actorId: actor.id,
-      body: "본사 이관 완료 확인 (봉투 파기 완료)",
-      createdAt: now,
+      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id,
+      body: "본사 이관 완료 확인 (주민번호는 야간 배치에서 자동 파기)", createdAt: now,
     });
   } catch (e) {
     captureServerError(e, { stage: "intakePackets.confirmHqActivity" });
   }
-
-  // 상담원이 전산 입력을 확인한 시점에 민감정보 봉투 영구 파기 (실패 시 throw)
-  await deleteSensitiveEnvelope(consultationId, "hq_transferred");
 
   return { success: true };
 }
@@ -175,14 +182,11 @@ export async function updateLeadHqStage(
 
   try {
     await firestore.collection("consultationActivities").add({
-      consultationId,
-      type: "stage_changed",
-      channel: "internal",
-      actorId: actor.id,
-      body: `진행 단계 변경: ${stage}`,
-      createdAt: now,
+      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id,
+      body: `진행 단계 변경: ${stage}`, createdAt: now,
     });
   } catch (e) {
     captureServerError(e, { stage: "intakePackets.updateStageActivity" });
   }
 }
+

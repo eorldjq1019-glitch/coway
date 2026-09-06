@@ -1310,10 +1310,10 @@
   "showroom.floorplan.placedBadgeAria": "Urutan penempatan {index}",
   "admin.drawer.leadIntelligence": "Intelijen Prospek & Pelindung Tabrakan",
   "admin.intake.confirmTransfer": "Selesaikan Pengalihan ke Kantor Pusat",
-  "admin.intake.confirmTransferCaption": "Hanya amplop informasi sensitif (NIK, alamat, dll.) yang dimusnahkan. Catatan konsultasi, status pengalihan, dan kinerja penyelesaian tetap dipertahankan.",
+  "admin.intake.confirmTransferCaption": "Nomor registrasi kependudukan dimusnahkan otomatis pada batch malam hari setelah penerimaan kantor pusat. Catatan konsultasi dan kontrak disimpan 5 tahun lalu dimusnahkan otomatis.",
   "admin.intake.dialogTitle": "Konfirmasi Penyelesaian Pengalihan Kantor Pusat",
-  "admin.intake.dialogDescription": "Hanya amplop informasi sensitif yang akan dimusnahkan. Catatan konsultasi, status pengalihan, dan kinerja tetap aman. Tidak dapat dipulihkan setelah dimusnahkan.",
+  "admin.intake.dialogDescription": "Nomor registrasi kependudukan dimusnahkan otomatis pada batch malam hari setelah penerimaan kantor pusat. Catatan konsultasi dan kontrak disimpan 5 tahun lalu dimusnahkan otomatis.",
   "admin.intake.dialogCancel": "Batal",
-  "admin.intake.dialogConfirm": "Musnahkan & Selesaikan Pengalihan",
-  "admin.intake.transferredToast": "Pengalihan ke kantor pusat selesai. Hanya amplop informasi sensitif yang dimusnahkan; catatan konsultasi tetap aman."
+  "admin.intake.dialogConfirm": "Konfirmasi Pengalihan",
+  "admin.intake.transferredToast": "Pengalihan ke kantor pusat telah dikonfirmasi. NIK akan dimusnahkan pada batch malam, catatan disimpan 5 tahun."
 }

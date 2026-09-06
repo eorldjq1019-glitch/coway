@@ -160,7 +160,7 @@ export const intakeRouter = router({
         actorEmail: ctx.user?.email ?? null,
         entityType: "consultation",
         entityId: input.consultationId,
-        afterJson: { confirmed: true, envelopeDeleted: true },
+        afterJson: { confirmed: true },
       });
       return res;
     }),

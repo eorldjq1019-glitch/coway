@@ -5,6 +5,7 @@ import {
   isDocumentDateValidWithinMonths,
   formatHqTabSeparated,
   IntakeSchema,
+  isAllowedSensitiveField,
 } from "./intakeRules.js";
 
 describe("M26: 본사 접수 스키마 및 패킷 완결성 검증 (intakeRules.test.ts)", () => {
@@ -90,4 +91,35 @@ describe("M26: 본사 접수 스키마 및 패킷 완결성 검증 (intakeRules.
     expect(tabText).toContain("1\t계약자 성명 / 법인명\t홍길동");
     expect(tabText).toContain("3\t연락처 (휴대폰)\t010-9999-8888");
   });
+
+  it("6. isAllowedSensitiveField: 주민등록번호·외국인등록번호만 민감정보 허용", () => {
+    expect(isAllowedSensitiveField("residentRegistrationNumber", "주민등록번호")).toBe(true);
+    expect(isAllowedSensitiveField("alienRegistrationNumber", "외국인등록번호")).toBe(true);
+    expect(isAllowedSensitiveField("rrn", "주민번호")).toBe(true);
+
+    expect(isAllowedSensitiveField("installAddress", "설치 장소 주소")).toBe(false);
+    expect(isAllowedSensitiveField("birthOrRegNo", "생년월일")).toBe(false);
+    expect(isAllowedSensitiveField("phone", "연락처")).toBe(false);
+  });
+
+  it("7. (d) 주소 필드는 민감 봉투가 아닌 일반 상담 기록(intakePackets)에 저장된다", () => {
+    const addressField = DEFAULT_INTAKE_SCHEMA.fields.find((f) => f.key === "installAddress");
+    expect(addressField).toBeDefined();
+    expect(addressField?.type).toBe("address");
+    expect(addressField?.type).not.toBe("sensitive");
+    expect(isAllowedSensitiveField(addressField?.key || "", addressField?.label)).toBe(false);
+
+    const evaluated = evaluateIntakePacket(DEFAULT_INTAKE_SCHEMA, "individual", {
+      contractorName: "홍길동",
+      birthOrRegNo: "900101-1",
+      phone: "010-1234-5678",
+      installAddress: "서울특별시 강남구 테헤란로 123",
+      preferredDate1: "2026-09-10",
+    });
+
+    const addrResult = evaluated.hqOrderedFields.find((f) => f.field.key === "installAddress");
+    expect(addrResult?.value).toBe("서울특별시 강남구 테헤란로 123");
+    expect(addrResult?.field.type).toBe("address");
+  });
 });
+

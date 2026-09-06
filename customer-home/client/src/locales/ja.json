@@ -1310,10 +1310,10 @@
   "showroom.floorplan.placedBadgeAria": "配置順序 {index}",
   "admin.drawer.leadIntelligence": "リードインテリジェンス＆重複防止ガード",
   "admin.intake.confirmTransfer": "本社移管完了処理",
-  "admin.intake.confirmTransferCaption": "住民番号・住所などの機微情報封筒のみが破棄されます。相談記録・移管状態・精算実績は保持されます。",
+  "admin.intake.confirmTransferCaption": "住民登録番号などの機微情報は本社受付完了後の夜間バッチで自動破棄されます。相談記録・契約情報は5年保存後に自動破棄されます。",
   "admin.intake.dialogTitle": "本社移管完了の確認",
-  "admin.intake.dialogDescription": "住民番号や住所などの機密情報は破棄され、復旧できません。相談記録、移管状態、精算実績は安全に保持されます。",
+  "admin.intake.dialogDescription": "住民登録番号などの機微情報は本社受付完了後の夜間バッチで自動破棄されます。相談記録・契約情報は5年保存後に自動破棄されます。",
   "admin.intake.dialogCancel": "キャンセル",
-  "admin.intake.dialogConfirm": "破棄して移管完了",
-  "admin.intake.transferredToast": "本社への移管が完了しました。機微情報封筒のみ破棄され、相談記録は安全に保持されます。"
+  "admin.intake.dialogConfirm": "移管完了を確認",
+  "admin.intake.transferredToast": "本社への移管が完了しました。機微情報（住民登録番号）は夜間バッチで自動破棄され、相談記録・契約情報は5年保存後に自動破棄されます。"
 }

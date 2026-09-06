@@ -1310,10 +1310,10 @@
   "showroom.floorplan.placedBadgeAria": "Placement order {index}",
   "admin.drawer.leadIntelligence": "Lead Intelligence & Collision Guard",
   "admin.intake.confirmTransfer": "Complete HQ Transfer",
-  "admin.intake.confirmTransferCaption": "Only sensitive envelope with personal info/address is destroyed. Consultation records, transfer status, and settlement performance are retained.",
+  "admin.intake.confirmTransferCaption": "Resident registration numbers are automatically purged in the nightly batch after HQ submission. Consultation records and contract info are automatically purged after 5 years.",
   "admin.intake.dialogTitle": "Confirm HQ Transfer Completion",
-  "admin.intake.dialogDescription": "Only sensitive information envelope will be destroyed. Consultation records, transfer status, and settlement records are retained. Irreversible after destruction.",
+  "admin.intake.dialogDescription": "Resident registration numbers are automatically purged in the nightly batch after HQ submission. Consultation records and contract info are automatically purged after 5 years.",
   "admin.intake.dialogCancel": "Cancel",
-  "admin.intake.dialogConfirm": "Destroy & Complete Transfer",
-  "admin.intake.transferredToast": "HQ transfer complete. Only sensitive envelope was destroyed; consultation records are safely retained."
+  "admin.intake.dialogConfirm": "Confirm Transfer",
+  "admin.intake.transferredToast": "HQ transfer confirmed. Resident registration numbers will be purged in nightly batch, and records/contracts retained for 5 years."
 }

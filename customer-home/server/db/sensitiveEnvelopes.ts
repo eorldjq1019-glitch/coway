@@ -75,16 +75,70 @@ export async function deleteSensitiveEnvelope(
   return true;
 }
 
+export async function purgeTransferredEnvelopes(): Promise<number> {
+  let purgedCount = 0;
+  const eligibleStatuses = new Set(["submitted-to-hq", "hq-transferred"]);
+
+  for (let round = 0; round < 10; round++) {
+    const snap = await firestore
+      .collection("sensitiveEnvelopes")
+      .limit(100)
+      .get();
+
+    if (!snap || !snap.docs || snap.docs.length === 0) break;
+
+    let deletedInRound = 0;
+    for (const doc of snap.docs) {
+      const consultationId = doc.id;
+      try {
+        const leadSnap = await firestore.collection("consultationRequests").doc(consultationId).get();
+        if (!leadSnap.exists) continue;
+        const leadData = leadSnap.data() as any;
+        const isEligible = eligibleStatuses.has(leadData.status) || eligibleStatuses.has(leadData.leadStage);
+        if (isEligible) {
+          await doc.ref.delete();
+          await firestore.collection("auditLogs").add({
+            action: "sensitive_envelope_delete",
+            targetType: "consultation",
+            targetId: consultationId,
+            reason: "hq_transferred_auto",
+            createdAt: Timestamp.now(),
+          }).catch((e) => {
+            captureServerError(e, { stage: "sensitiveEnvelopes.autoDeleteAudit" });
+          });
+          deletedInRound++;
+          purgedCount++;
+        }
+      } catch (e) {
+        captureServerError(e, { stage: "sensitiveEnvelopes.purgeRound" });
+      }
+    }
+
+    if (deletedInRound === 0 || snap.docs.length < 100) break;
+  }
+
+  return purgedCount;
+}
+
 export async function cleanupStaleSensitiveEnvelopes(): Promise<number> {
   const now = Timestamp.now();
+  let totalPurged = 0;
+
   const snap = await firestore
     .collection("sensitiveEnvelopes")
     .where("expiresAt", "<=", now)
     .get();
 
-  if (snap.empty) return 0;
-  const batch = firestore.batch();
-  snap.docs.forEach((doc) => batch.delete(doc.ref));
-  await batch.commit();
-  return snap.size;
+  if (snap && snap.docs && snap.docs.length > 0) {
+    const batch = firestore.batch();
+    snap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+    totalPurged += snap.size;
+  }
+
+  const transferredPurged = await purgeTransferredEnvelopes();
+  totalPurged += transferredPurged;
+
+  return totalPurged;
 }
+

@@ -10,14 +10,14 @@ import { LeadIntakePanel } from "./LeadIntakePanel";
 
 const mockConfirmHqTransferred = vi.fn();
 const mockI18nDict: Record<string, string> = {
-  "admin.drawer.leadIntelligence": "상담 인텔리전스 및 충돌 방지",
+  "admin.drawer.leadIntelligence": "상담 정보 및 중복 방지 가드",
   "admin.intake.confirmTransfer": "본사 이관 완료 처리",
-  "admin.intake.confirmTransferCaption": "주민번호·주소 등 민감정보 봉투만 파기됩니다. 상담 기록·이관 상태·정산 실적은 유지됩니다.",
-  "admin.intake.dialogTitle": "본사 이관 완료 및 민감정보 파기 확인",
-  "admin.intake.dialogDescription": "본사 접수가 정상 완료되어 주민번호, 상세주소 등 민감정보 봉투를 파기합니다. 파기 후 복구 불가하며 상담 기록과 정산 실적은 안전하게 유지됩니다.",
+  "admin.intake.confirmTransferCaption": "주민등록번호는 본사 접수 완료 후 야간 배치에서 자동 파기됩니다. 상담 기록·계약 정보는 5년 보존 후 자동 파기됩니다.",
+  "admin.intake.dialogTitle": "본사 이관 완료 확인",
+  "admin.intake.dialogDescription": "주민등록번호는 본사 접수 완료 후 야간 배치에서 자동 파기됩니다. 상담 기록·계약 정보는 5년 보존 후 자동 파기됩니다.",
   "admin.intake.dialogCancel": "취소",
-  "admin.intake.dialogConfirm": "파기 및 이관 완료",
-  "admin.intake.transferredToast": "본사 이관이 완료되어 민감정보 봉투가 안전하게 파기되었습니다.",
+  "admin.intake.dialogConfirm": "이관 완료 확인",
+  "admin.intake.transferredToast": "본사 이관이 완료되었습니다. 주민등록번호는 야간 배치에서 자동 파기되며, 상담 기록·계약 정보는 5년 보존 후 자동 파기됩니다.",
 };
 
 vi.mock("@/lib/i18n/useI18n", () => ({
@@ -155,7 +155,7 @@ describe("HOTFIX12: 상담 상세 드로어 & 인테이크 패널 검증", () =>
     const btn = getByRole("button", { name: /본사 이관 완료 처리/i });
     expect(btn).toBeDefined();
     expect(btn.textContent).not.toContain("봉투 파기");
-    const caption = getByText(/주민번호·주소 등 민감정보 봉투만 파기됩니다/i);
+    const caption = getByText(/주민등록번호는 본사 접수 완료 후 야간 배치에서 자동 파기됩니다/i);
     expect(caption.textContent).toContain("상담 기록");
   });
 
@@ -164,7 +164,7 @@ describe("HOTFIX12: 상담 상세 드로어 & 인테이크 패널 검증", () =>
     const triggerBtn = getByRole("button", { name: /본사 이관 완료 처리/i });
     fireEvent.click(triggerBtn);
     expect(mockConfirmHqTransferred).not.toHaveBeenCalled();
-    const confirmBtn = screen.getByRole("button", { name: /파기 및 이관 완료/i });
+    const confirmBtn = screen.getByRole("button", { name: /이관 완료 확인/i });
     fireEvent.click(confirmBtn);
     expect(mockConfirmHqTransferred).toHaveBeenCalledWith({ consultationId: "lead-1" });
   });
