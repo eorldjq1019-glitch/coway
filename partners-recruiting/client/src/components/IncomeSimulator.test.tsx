@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IncomeSimulator } from "./IncomeSimulator";
 import { computePayout } from "../../../shared/referralPayout";
@@ -75,5 +75,32 @@ describe("IncomeSimulator", () => {
     );
     expect(container.textContent).not.toContain("벌기");
     expect(container.textContent).toContain("이 예상 수입으로 파트너스 시작하기");
+  });
+
+  it("(a) 마운트 시점에는 onNetChange를 호출하지 않고, + 버튼 클릭 시 1회 호출된다", () => {
+    mockConfigData = {
+      commission: {
+        perUnitKrw: 50000,
+        withholdingRate: 0.033,
+        asOf: "2026-09",
+      },
+    };
+    const onNetChange = vi.fn();
+    render(<IncomeSimulator onNetChange={onNetChange} />);
+
+    expect(onNetChange).not.toHaveBeenCalled();
+
+    const plusBtn = screen.getByLabelText("정수기 대수 증가");
+    fireEvent.click(plusBtn);
+
+    expect(onNetChange).toHaveBeenCalledTimes(1);
+    const expected = computePayout([
+      { category: "정수기", units: 2 },
+      { category: "공기청정기", units: 1 },
+      { category: "비데", units: 0 },
+      { category: "매트리스", units: 0 },
+      { category: "연수기", units: 0 },
+    ], { perUnitKrw: 50000 });
+    expect(onNetChange).toHaveBeenCalledWith(expected?.net);
   });
 });

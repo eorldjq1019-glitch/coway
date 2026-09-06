@@ -67,11 +67,12 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   it("시뮬레이터 조작 후 금액이 반영되지만, 지갑 화살표 클릭 시 시나리오 금액이 다시 우선된다 (source 우선순위)", () => {
     const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     const { rerender, container } = render(<WalletCard sequenceDone={true} />);
-    expect(container.textContent).toContain(`${payout1!.net.toLocaleString()}원`);
+    expect(container.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
 
     // 사용자가 시뮬레이터에서 1,234,567원을 계산하여 주입
     rerender(<WalletCard sequenceDone={true} currentAmount={1234567} />);
     expect(container.textContent).toContain("1,234,567원");
+    expect(container.textContent).toContain("시뮬레이터 입력 기준");
 
     // 지갑의 다음 화살표 클릭 시 시나리오로 돌아와 시나리오2 금액이 우선 표시됨
     const nextBtn = screen.getByLabelText("다음 시나리오");
@@ -84,7 +85,48 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
       ],
       DEFAULT_COMMISSION
     );
-    expect(container.textContent).toContain(`${payout2!.net.toLocaleString()}원`);
+    expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
+    expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
+  });
+
+  it("(b) currentAmount 전달 시 시나리오 라벨이 없고 '내 조건으로 계산한 예시' 및 '시뮬레이터 입력 기준'이 노출된다", () => {
+    const { container } = render(<WalletCard sequenceDone={true} currentAmount={5221800} />);
+    expect(container.textContent).toContain("5,221,800원");
+    expect(container.textContent).toContain("내 조건으로 계산한 예시");
+    expect(container.textContent).toContain("시뮬레이터 입력 기준");
+    expect(container.textContent).not.toContain("정수기 3대 추천 시");
+    expect(container.textContent).not.toContain("우리 집 가전 3대부터 바꾸면");
+  });
+
+  it("(c) 좌우 전환 후 시나리오 라벨과 computePayout(items).net이 일치하며 시뮬레이터 라벨이 해제된다", () => {
+    const { container } = render(<WalletCard sequenceDone={true} currentAmount={5221800} />);
+    expect(container.textContent).toContain("시뮬레이터 입력 기준");
+
+    // 다음 화살표 클릭 -> 시나리오 2
+    const nextBtn = screen.getByLabelText("다음 시나리오");
+    fireEvent.click(nextBtn);
+
+    const payout2 = computePayout(
+      [
+        { category: "정수기", units: 3 },
+        { category: "공기청정기", units: 2 },
+      ],
+      DEFAULT_COMMISSION
+    );
+    expect(container.textContent).toContain("정수기 3대 + 공기청정기 2대 추천 시");
+    expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
+    expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
+    expect(container.textContent).not.toContain("내 조건으로 계산한 예시");
+
+    // 이전 화살표 클릭 -> 시나리오 1
+    const prevBtn = screen.getByLabelText("이전 시나리오");
+    fireEvent.click(prevBtn);
+
+    const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    expect(container.textContent).toContain("정수기 3대 추천 시");
+    expect(container.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
+    expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
+    expect(container.textContent).not.toContain("내 조건으로 계산한 예시");
   });
 
   it("금액 요소에 whitespace-nowrap 클래스가 적용되어 한 줄 표시된다", () => {

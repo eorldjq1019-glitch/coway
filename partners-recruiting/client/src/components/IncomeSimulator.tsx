@@ -28,23 +28,18 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   const visitorId = useMemo(() => getVisitorId(), []);
 
   const commission = data?.commission;
-  const rates = commission
-    ? {
-        perUnitKrw: commission.perUnitKrw,
-        byCategory: commission.byCategory,
-        withholdingRate: commission.withholdingRate ?? 0.033,
-        asOf: commission.asOf,
-      }
-    : null;
+  const rates = useMemo(() => (commission ? {
+    perUnitKrw: commission.perUnitKrw,
+    byCategory: commission.byCategory,
+    withholdingRate: commission.withholdingRate ?? 0.033,
+    asOf: commission.asOf,
+  } : null), [commission]);
 
   const [units, setUnits] = useState<Record<string, number>>({
-    정수기: 1,
-    공기청정기: 1,
-    비데: 0,
-    매트리스: 0,
-    연수기: 0,
+    정수기: 1, 공기청정기: 1, 비데: 0, 매트리스: 0, 연수기: 0,
   });
 
+  const touchedRef = useRef<boolean>(false);
   const prevNetRef = useRef<number>(0);
   const [delta, setDelta] = useState<number>(0);
 
@@ -56,11 +51,15 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   const payout = useMemo(() => computePayout(items, rates), [items, rates]);
 
   useEffect(() => {
+    if (!touchedRef.current) {
+      if (payout) prevNetRef.current = payout.net;
+      return;
+    }
     if (payout) {
       const diff = payout.net - prevNetRef.current;
       if (diff > 0) setDelta(diff);
       prevNetRef.current = payout.net;
-      if (onNetChange) onNetChange(payout.net);
+      if (diff !== 0 && onNetChange) onNetChange(payout.net);
     }
   }, [payout, onNetChange]);
 
@@ -74,6 +73,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   const twelveMonthsTotal = net * 12;
 
   const updateUnits = (cat: string, diff: number) => {
+    touchedRef.current = true;
     setUnits((prev) => {
       const current = prev[cat] ?? 0;
       const next = Math.max(0, Math.min(10, current + diff));

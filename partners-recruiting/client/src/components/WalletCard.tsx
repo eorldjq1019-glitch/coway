@@ -142,7 +142,11 @@ export function WalletCard({
   };
 
   useEffect(() => {
-    if (currentAmount != null) setSource("simulator");
+    if (currentAmount != null) {
+      setSource("simulator");
+    } else {
+      setSource("scenario");
+    }
   }, [currentAmount]);
 
   const arrivedRef = useRef(arrivedCount);
@@ -282,7 +286,7 @@ export function WalletCard({
             <ChevronLeft size={20} />
           </button>
           <span className="font-semibold tracking-wide text-center truncate max-w-[240px]">
-            {activeScenario.label}
+            {source === "simulator" ? "내 조건으로 계산한 예시" : activeScenario.label}
           </span>
           <button
             type="button"
@@ -309,7 +313,9 @@ export function WalletCard({
             <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
           </div>
           <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[340px]">
-            {activeScenario.sublabel
+            {source === "simulator"
+              ? `최대 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)`
+              : activeScenario.sublabel
               ? `최대 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})`
               : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
           </span>

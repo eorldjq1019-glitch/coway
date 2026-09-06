@@ -148,4 +148,11 @@ describe("Home Page (Portrait Reskin)", () => {
     const faqQuestions = container.querySelectorAll("button[aria-controls^='faq-answer-']");
     expect(faqQuestions.length).toBeGreaterThanOrEqual(4);
   });
+
+  it("초기 마운트 시 지갑 카드에 시뮬레이터 금액이 덮어써지지 않고 시나리오 라벨과 금액이 유지된다", () => {
+    const { container } = render(<Home />);
+    expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
+    expect(container.textContent).not.toContain("내 조건으로 계산한 예시");
+    expect(container.textContent).toContain("정수기 3대 추천 시");
+  });
 });
