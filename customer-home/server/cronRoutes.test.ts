@@ -8,34 +8,19 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const mockRetentionPurge = vi.fn();
-const mockPurgeAuditLogs = vi.fn();
-const mockRunPublications = vi.fn();
-const mockCleanupEnvelopes = vi.fn();
-const mockRetrySync = vi.fn();
-const mockDailyAggregation = vi.fn();
-const mockExpireAgentPending = vi.fn();
-const mockStorageDeleteStale = vi.fn();
+const mockRetentionPurge = vi.fn(), mockPurgeAuditLogs = vi.fn(), mockRunPublications = vi.fn();
+const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregation = vi.fn();
+const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn();
+const mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
 
-vi.mock("./db/retention.js", () => ({
-  runLeadRetentionPurge: () => mockRetentionPurge(),
-  purgeAuditLogs: () => mockPurgeAuditLogs(),
-}));
-vi.mock("./_core/scheduledTick.js", () => ({
-  runDuePublications: () => mockRunPublications(),
-}));
-vi.mock("./db/sensitiveEnvelopes.js", () => ({
-  cleanupStaleSensitiveEnvelopes: () => mockCleanupEnvelopes(),
-}));
-vi.mock("./db/syncFailures.js", () => ({
-  retrySyncFailures: (limit: number) => mockRetrySync(limit),
-}));
-vi.mock("./db/dailyAggregation.js", () => ({
-  runDailyAggregation: (d?: string) => mockDailyAggregation(d),
-}));
-vi.mock("./db/agentIntake.js", () => ({
-  expireUnconfirmedAgentIntakes: () => mockExpireAgentPending(),
-}));
+vi.mock("./db/retention.js", () => ({ runLeadRetentionPurge: () => mockRetentionPurge(), purgeAuditLogs: () => mockPurgeAuditLogs() }));
+vi.mock("./_core/scheduledTick.js", () => ({ runDuePublications: () => mockRunPublications() }));
+vi.mock("./db/sensitiveEnvelopes.js", () => ({ cleanupStaleSensitiveEnvelopes: () => mockCleanupEnvelopes() }));
+vi.mock("./db/syncFailures.js", () => ({ retrySyncFailures: (limit: number) => mockRetrySync(limit) }));
+vi.mock("./db/dailyAggregation.js", () => ({ runDailyAggregation: (d?: string) => mockDailyAggregation(d) }));
+vi.mock("./db/agentIntake.js", () => ({ expireUnconfirmedAgentIntakes: () => mockExpireAgentPending() }));
+vi.mock("./_core/firebaseAuth.js", () => ({ resolveFirebaseUser: (req: any) => mockResolveFirebaseUser(req) }));
+vi.mock("./db/admin.users.js", () => ({ createAuditLog: (data: any) => mockCreateAuditLog(data) }));
 vi.mock("./storage.js", () => ({
   storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args),
   storageDelete: vi.fn(async () => true),
@@ -69,6 +54,8 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockResolveFirebaseUser.mockReset();
+    mockCreateAuditLog.mockClear();
     mockRetentionPurge.mockResolvedValue({ processedCount: 2, cutoffDate: new Date() });
     mockCleanupEnvelopes.mockResolvedValue(3);
     mockPurgeAuditLogs.mockResolvedValue(5);
@@ -162,31 +149,44 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
   });
 
-  it("8. /api/hq-report/:token 1회용 토큰 다운로드 및 2회째 404 NOT_FOUND", async () => {
+  it("8. /api/hq-report/:token 헤더 우회 차단(403), 인증 주입 및 감사로그, 1회용 토큰 소거", async () => {
     const port = await getPort();
     const token = "test-token-single-use-12345";
     const buffer = Buffer.from("fake-excel-content");
-    hqReportTokens.set(token, {
-      key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer,
-    });
+    hqReportTokens.set(token, { key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer });
 
-    // 비대표 권한 403
+    // 1) x-test-role: president만 보내고 인증 없음 -> 403
+    mockResolveFirebaseUser.mockResolvedValueOnce(null);
+    const bypassRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
+      headers: { "x-test-role": "president" },
+    });
+    expect(bypassRes.status).toBe(403);
+    const bypassBody = await bypassRes.json();
+    console.log("[TEST LOG] 403 response without auth (x-test-role: president):", JSON.stringify(bypassBody));
+
+    // 2) 비대표 권한(manager) 주입 -> 403
+    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "mgr-1", openId: "mgr-1", role: "manager" });
     const forbiddenRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { "x-test-role": "manager" },
+      headers: { authorization: "Bearer fake-token" },
     });
     expect(forbiddenRes.status).toBe(403);
 
-    // 1회차 정상 다운로드 200
+    // 3) 대표 권한(president) 주입 -> 200 정상 다운로드 및 감사로그 검증
+    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test" });
     const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { "x-test-role": "president" },
+      headers: { authorization: "Bearer pres-token" },
     });
     expect(firstRes.status).toBe(200);
     const content = await firstRes.text();
     expect(content).toBe("fake-excel-content");
+    expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({
+      action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8),
+    }));
 
-    // 2회차 다운로드 404 (토큰 소거 및 1회용 보장)
+    // 4) 2회차 다운로드 404 (토큰 소거 및 1회용 보장)
+    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president" });
     const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { "x-test-role": "president" },
+      headers: { authorization: "Bearer pres-token" },
     });
     expect(secondRes.status).toBe(404);
     const errBody = (await secondRes.json()) as any;

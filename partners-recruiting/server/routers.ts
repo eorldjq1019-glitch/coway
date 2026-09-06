@@ -25,11 +25,23 @@ import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendConten
 import { assertRateLimit } from "./rateLimit.js";
 import { getRecruitingClaims, getBusinessInfo, getCommissionConfig } from "./db/settingsConfig.js";
 import { ADMIN_PARTNER_LEADS_PATH } from "../shared/collections.js";
+import { captureServerError } from "./_core/monitoring.js";
 
 export const appRouter = router({
   system: systemRouter,
   public: router({
     config: publicProcedure.query(async () => {
+      let cmsError = false;
+      const readCmsOrNull = async <T>(fn: () => Promise<T>, stage: string): Promise<T | null> => {
+        try {
+          return await fn();
+        } catch (err) {
+          cmsError = true;
+          captureServerError(err, { stage });
+          return null;
+        }
+      };
+
       const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission, slides, cards, faqList] = await Promise.all([
         getSetting("kakaoChannelUrl"),
         getSetting("heroTopEarning"),
@@ -38,16 +50,17 @@ export const appRouter = router({
         getRecruitingClaims(),
         getBusinessInfo(),
         getCommissionConfig(),
-        listPublicHeroSlides().catch(() => []),
-        listPublicCareerCards().catch(() => []),
-        listContent("faq", "ko").catch(() => []),
+        readCmsOrNull(() => listPublicHeroSlides(), "cmsStatus.slides"),
+        readCmsOrNull(() => listPublicCareerCards(), "cmsStatus.cards"),
+        readCmsOrNull(() => listContent("faq", "ko"), "cmsStatus.faq"),
       ]);
       const cmsStatus = {
-        hasSlides: Boolean(slides && slides.length > 0),
-        hasCards: Boolean(cards && cards.length > 0),
-        hasFaq: Boolean(faqList && faqList.length > 0),
+        hasSlides: slides !== null ? slides.length > 0 : null,
+        hasCards: cards !== null ? cards.length > 0 : null,
+        hasFaq: faqList !== null ? faqList.length > 0 : null,
         hasCommission: Boolean(commission && commission.perUnitKrw != null),
         hasBusinessInfo: Boolean(businessInfo && Object.keys(businessInfo).length > 0),
+        error: cmsError,
       };
       return {
         kakaoChannelUrl,

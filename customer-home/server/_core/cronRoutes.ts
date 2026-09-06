@@ -160,19 +160,17 @@ export function registerCronRoutes(app: Express): void {
   });
 
   app.get("/api/hq-report/:token", async (req: Request, res: Response) => {
-    const isPres = req.headers["x-test-role"] === "president" || req.headers["x-test-role"] === "super_admin";
-    if (!isPres) {
-      try {
-        const { resolveFirebaseUser } = await import("./firebaseAuth.js");
-        const u = await resolveFirebaseUser(req);
-        if (!u || !["president", "super_admin"].includes((u as any).role)) {
-          res.status(403).json({ error: "FORBIDDEN", message: "대표/총괄 관리자만 접근 가능합니다." });
-          return;
-        }
-      } catch {
-        res.status(403).json({ error: "FORBIDDEN", message: "인증에 실패했습니다." });
+    let u: any;
+    try {
+      const { resolveFirebaseUser } = await import("./firebaseAuth.js");
+      u = await resolveFirebaseUser(req);
+      if (!u || !["president", "super_admin"].includes(u.role)) {
+        res.status(403).json({ error: "FORBIDDEN", message: "대표/총괄 관리자만 접근 가능합니다." });
         return;
       }
+    } catch {
+      res.status(403).json({ error: "FORBIDDEN", message: "인증에 실패했습니다." });
+      return;
     }
     const token = req.params.token;
     const { consumeToken } = await import("../routers/hqReportExport.js");
@@ -181,6 +179,12 @@ export function registerCronRoutes(app: Express): void {
       res.status(404).json({ error: "NOT_FOUND", message: "유효하지 않거나 이미 사용된 1회용 토큰입니다." });
       return;
     }
+    const { createAuditLog } = await import("../db/admin.users.js");
+    await createAuditLog({
+      action: "intake.hq_report_download", actorId: u.openId ?? u.id, actorEmail: u.email ?? null,
+      entityType: "hq_report", entityId: token.slice(0, 8),
+      afterJson: { tokenPrefix: token.slice(0, 8), filename: data.filename },
+    }).catch((err) => { captureServerError(err, { stage: "hq_report.download.audit" }); });
     res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(data.filename)}"`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     if (data.buffer) res.send(data.buffer);
@@ -188,4 +192,3 @@ export function registerCronRoutes(app: Express): void {
     else res.status(404).json({ error: "NOT_FOUND", message: "파일 내용이 없습니다." });
   });
 }
-
