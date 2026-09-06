@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -10,8 +9,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 test("(a) escapeHtml escapes special characters and snapshot XSS payload appears only as escaped entity", async () => {
-  assert.equal(escapeHtml("<img onerror=1>"), "&lt;img onerror=1&gt;");
-  assert.equal(escapeHtml("A&B'\"C"), "A&amp;B&#39;&quot;C");
+  expect(escapeHtml("<img onerror=1>")).toBe("&lt;img onerror=1&gt;");
+  expect(escapeHtml("A&B'\"C")).toBe("A&amp;B&#39;&quot;C");
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-test-"));
   const distPublic = path.join(tmpDir, "dist", "public");
@@ -32,8 +31,8 @@ test("(a) escapeHtml escapes special characters and snapshot XSS payload appears
   });
 
   const outputHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  assert.equal(outputHtml.includes("<img onerror=1>"), false, "Unescaped XSS tag found");
-  assert.equal(outputHtml.includes("&lt;img onerror=1&gt;"), true, "Escaped HTML entity not found");
+  expect(outputHtml.includes("<img onerror=1>")).toBe(false);
+  expect(outputHtml.includes("&lt;img onerror=1&gt;")).toBe(true);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
@@ -59,9 +58,9 @@ test("(b) default snapshot produces HTML with zero occurrences of dummy business
   const koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
   const enHtml = fs.readFileSync(path.join(distPublic, "en", "index.html"), "utf8");
 
-  assert.equal(koHtml.includes("123-45-67890"), false, "Dummy business reg number found in ko HTML");
-  assert.equal(koHtml.includes("통일로 10"), false, "Dummy address found in ko HTML");
-  assert.equal(enHtml.includes("123-45-67890"), false, "Dummy business reg number found in en HTML");
+  expect(koHtml.includes("123-45-67890")).toBe(false);
+  expect(koHtml.includes("통일로 10")).toBe(false);
+  expect(enHtml.includes("123-45-67890")).toBe(false);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
@@ -94,8 +93,8 @@ test("(d) Product JSON-LD script contains data-static-products=\"true\" attribut
   });
 
   const koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  assert.equal(koHtml.includes("data-static-products=\"true\""), true, "data-static-products=\"true\" missing");
-  assert.equal(koHtml.includes("AggregateOffer"), true, "AggregateOffer missing");
+  expect(koHtml.includes("data-static-products=\"true\"")).toBe(true);
+  expect(koHtml.includes("AggregateOffer")).toBe(true);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
@@ -128,19 +127,20 @@ test("(e) schema.org UnitPriceSpecification for registrationFee and installFee",
   });
 
   let koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  assert.equal(koHtml.includes("UnitPriceSpecification"), true, "UnitPriceSpecification must be present");
-  assert.equal(koHtml.includes("\"name\":\"등록비\""), true, "등록비 must be present");
-  assert.equal(koHtml.includes("\"name\":\"설치비\""), false, "설치비 must not be present");
-  assert.equal(/"registrationFee":/.test(koHtml), false, "registrationFee key must not exist in output HTML");
+  expect(koHtml.includes("UnitPriceSpecification")).toBe(true);
+  expect(koHtml.includes("\"name\":\"등록비\"")).toBe(true);
+  expect(koHtml.includes("\"name\":\"설치비\"")).toBe(false);
+  expect(/"registrationFee":/.test(koHtml)).toBe(false);
 
   // Parse JSON-LD to assert priceSpecification array length is exactly 1
   const match = koHtml.match(/<script type="application\/ld\+json" data-static-products="true">([\s\S]*?)<\/script>/);
-  assert.ok(match, "JSON-LD script tag must exist");
+  expect(match).toBeTruthy();
   const parsed = JSON.parse(match[1]);
   const productOffer = parsed["@graph"][0].offers;
-  assert.equal(Array.isArray(productOffer.priceSpecification), true);
-  assert.equal(productOffer.priceSpecification.length, 1);
-  assert.equal(productOffer.priceSpecification[0].name, "등록비");
+  expect(Array.isArray(productOffer.priceSpecification)).toBe(true);
+  expect(productOffer.priceSpecification.length).toBe(1);
+  expect(productOffer.priceSpecification[0].name).toBe("등록비");
+
   // Case 2: neither fee present -> priceSpecification absent
   fs.writeFileSync(
     path.join(distPublic, "index.html"),
@@ -164,10 +164,9 @@ test("(e) schema.org UnitPriceSpecification for registrationFee and installFee",
   });
 
   koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  assert.equal(koHtml.includes("priceSpecification"), false, "priceSpecification must be absent when fees are missing");
-  assert.equal(/"registrationFee":/.test(koHtml), false, "registrationFee must be absent");
-  assert.equal(/"installFee":/.test(koHtml), false, "installFee must be absent");
+  expect(koHtml.includes("priceSpecification")).toBe(false);
+  expect(/"registrationFee":/.test(koHtml)).toBe(false);
+  expect(/"installFee":/.test(koHtml)).toBe(false);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
-
