@@ -6,42 +6,35 @@ import { RainbowWord } from "./RainbowWord";
 import { HeroCollage } from "./HeroCollage";
 import { WalletCard } from "./WalletCard";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
+import { getHeroCardSlots, getBoardCardSlots } from "./heroLayout";
 
 const BG_CYCLE = ["#e8f1ff", "#d7ffe2", "#ffebd6", "#e8f1ff", "#d7ffe2", "#ffebd6"];
-const CARD_OFFSETS = [
-  { x: ["-30vw", "0vw"], y: ["-26vh", "0vh"], rot: [-6, 0] },
-  { x: ["30vw", "0vw"], y: ["-28vh", "0vh"], rot: [5, 0] },
-  { x: ["28vw", "0vw"], y: ["-4vh", "0vh"], rot: [5, 0] },
-  { x: ["-30vw", "0vw"], y: ["26vh", "0vh"], rot: [-4, 0] },
-  { x: ["-28vw", "0vw"], y: ["-4vh", "0vh"], rot: [-5, 0] },
-  { x: ["30vw", "0vw"], y: ["28vh", "0vh"], rot: [6, 0] },
-] as const;
 
 export function useHeroMotionValues(progress: MotionValue<number>) {
-  const headlineOpacity = useTransform(progress, [0, 0.35, 1], [1, 0, 0]);
-  const headlineY = useTransform(progress, [0, 0.35, 1], [0, -40, -40]);
-  const boardOpacity = useTransform(progress, [0, 0.2, 0.35, 0.55, 1], [0, 0, 1, 0, 0]);
-  const boardScale = useTransform(progress, [0, 0.2, 0.35, 0.7], [0.92, 0.92, 1, 0.9]);
-  const boardY = useTransform(progress, [0, 0.35, 0.7], ["0vh", "0vh", "-60vh"]);
-  const cardOpacity = useTransform(progress, [0, 0.35, 0.55, 1], [1, 1, 0, 0]);
-  const walletOpacity = useTransform(progress, [0, 0.35, 0.7, 1], [0, 0, 1, 1]);
-  const walletY = useTransform(progress, [0, 0.35, 0.7, 1], ["60vh", "60vh", "0vh", "0vh"]);
+  const headlineOpacity = useTransform(progress, [0, 0.30, 0.42, 1], [1, 1, 0, 0]);
+  const headlineY = useTransform(progress, [0, 0.30, 0.42, 1], [0, 0, -60, -60]);
+  const boardOpacity = useTransform(progress, [0, 0.20, 0.30, 0.56, 0.62, 1], [0, 0, 1, 1, 0, 0]);
+  const boardScale = useTransform(progress, [0, 0.20, 0.30, 0.45, 0.62], [0.92, 0.92, 1, 1, 0.94]);
+  const boardY = useTransform(progress, [0, 0.45, 0.62, 1], ["0vh", "0vh", "-75vh", "-75vh"]);
+  const cardOpacity = useTransform(progress, [0, 0.56, 0.62, 1], [1, 1, 0, 0]);
+  const walletOpacity = useTransform(progress, [0, 0.50, 0.58, 1], [0, 0, 1, 1]);
+  const walletY = useTransform(progress, [0, 0.50, 0.68, 1], ["70vh", "70vh", "0vh", "0vh"]);
   return { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY };
 }
 
-function HeroMotionCard({ item, idx, progress, cardOpacity }: {
+function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, startRot, w }: {
   item: HeroProductCardItem; idx: number; progress: MotionValue<number>; cardOpacity: MotionValue<number>;
+  startX: number; startY: number; startRot: number; w: number;
 }) {
-  const off = CARD_OFFSETS[idx] ?? CARD_OFFSETS[0];
-  const x = useTransform(progress, [0, 0.35], [off.x[0], off.x[1]]);
-  const y = useTransform(progress, [0, 0.35], [off.y[0], off.y[1]]);
-  const rotate = useTransform(progress, [0, 0.35], [off.rot[0], off.rot[1]]);
+  const x = useTransform(progress, [0, 0.30], [startX, 0]);
+  const y = useTransform(progress, [0, 0.30], [startY, 0]);
+  const rotate = useTransform(progress, [0, 0.30], [startRot, 0]);
 
   return (
     <motion.div
       data-testid={`hero-scroll-card-${idx}`}
-      style={{ x, y, rotate, opacity: cardOpacity, backgroundColor: BG_CYCLE[idx % BG_CYCLE.length], willChange: "transform" }}
-      className="w-[min(26vw,180px)] aspect-[3/4] rounded-[16px] sm:rounded-[20px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-2 sm:p-3 shadow-xs"
+      style={{ x, y, rotate, opacity: cardOpacity, backgroundColor: BG_CYCLE[idx % BG_CYCLE.length], width: `${w}px`, willChange: "transform" }}
+      className="aspect-[3/4] rounded-[16px] sm:rounded-[20px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-2 sm:p-3 shadow-xs"
     >
       <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
         <img
@@ -84,7 +77,22 @@ export function HeroScrollSequence({
   const trackRef = useRef<HTMLDivElement>(null);
   const hookReducedMotion = useReducedMotion();
   const shouldReduceMotion = propReducedMotion ?? hookReducedMotion;
+  const [headlineActive, setHeadlineActive] = useState(true);
   const [walletActive, setWalletActive] = useState(false);
+  const [dims, setDims] = useState(() => ({
+    vw: typeof window !== "undefined" ? window.innerWidth : 1280,
+    vh: typeof window !== "undefined" ? window.innerHeight : 800,
+  }));
+
+  useEffect(() => {
+    const handleResize = () => setDims({ vw: window.innerWidth, vh: window.innerHeight });
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const cardSlots = useMemo(() => getHeroCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]);
+  const boardSlots = useMemo(() => getBoardCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]);
+
   const { data: slidesData } = trpc.public.heroSlides.useQuery();
   const heroItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
 
@@ -111,8 +119,10 @@ export function HeroScrollSequence({
   const progress = progressOverride ?? scrollYProgress;
 
   useEffect(() => {
-    const unsub = progress.on("change", (v) => setWalletActive(v >= 0.5));
-    return () => unsub();
+    return progress.on("change", (v) => {
+      setHeadlineActive(v < 0.42);
+      setWalletActive(v >= 0.50);
+    });
   }, [progress]);
 
   const { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY } = useHeroMotionValues(progress);
@@ -127,27 +137,27 @@ export function HeroScrollSequence({
   }
 
   return (
-    <section ref={trackRef} className="relative h-[260vh]" data-testid="hero-scroll-track">
+    <section ref={trackRef} className="relative h-[200vh]" data-testid="hero-scroll-track">
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center justify-center relative select-none">
         <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, rgba(142,81,255,0.12) 0%, rgba(38,192,255,0.10) 35%, rgba(255,161,48,0.10) 70%, transparent 85%)" }} />
 
         <motion.div
           data-testid="hero-scroll-headline"
-          style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: walletActive ? "none" : "auto" }}
-          className="relative z-10 max-w-[680px] mx-auto text-center flex flex-col items-center gap-4 px-4"
+          style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }}
+          className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4"
         >
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">
             {eyebrow}
           </span>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.2] tracking-tight">
+          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.25] tracking-tight">
             {titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
           </h1>
-          <p className="text-base sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
-          <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
-            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">
+          <p className="text-xs sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">
               {ctaText}
             </Link>
-            <Link href="/customer" className="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">
+            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">
               이미 파트너인가요? 포털 →
             </Link>
           </div>
@@ -159,16 +169,23 @@ export function HeroScrollSequence({
         >
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] shadow-[var(--shadow-subtle)]" />
           <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
-            {cards.map((item, idx) => (
-              <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} />
-            ))}
+            {cards.map((item, idx) => {
+              const slot = cardSlots[idx] ?? cardSlots[0]!;
+              const bSlot = boardSlots[idx] ?? boardSlots[0]!;
+              return (
+                <HeroMotionCard
+                  key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity}
+                  startX={slot.x - bSlot.x} startY={slot.y - bSlot.y} startRot={slot.rot} w={slot.w}
+                />
+              );
+            })}
           </div>
         </motion.div>
 
         <motion.div
           data-testid="hero-scroll-wallet"
           style={{ opacity: walletOpacity, y: walletY, willChange: "transform", pointerEvents: walletActive ? "auto" : "none" }}
-          className="absolute inset-x-0 flex items-center justify-center z-30"
+          className="absolute inset-x-0 flex items-center justify-center z-40"
         >
           <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={sequenceDone} onSequenceDone={onSequenceDone} onScenarioChange={onScenarioChange} progress={progress} />
         </motion.div>

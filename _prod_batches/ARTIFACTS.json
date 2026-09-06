@@ -6552,5 +6552,466 @@
         1
       ]
     ]
+  },
+  "HOTFIX16": {
+    "files": [
+      "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+      "_prod_batches/HOTFIX16/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "useScroll"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "useTransform"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "sticky"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "useReducedMotion"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Home.tsx",
+        "HeroScrollSequence"
+      ],
+      [
+        "partners-recruiting/client/src/tokens.portrait.css",
+        "\\.rainbow-word[^}]*padding"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "^(?![^]*leading-\\[1\\.15\\])[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX16",
+        5
+      ]
+    ]
+  },
+  "HOTFIX15-D": {
+    "files": [
+      "_prod_batches/HOTFIX15-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "hqReportTokens|oneTimeToken|consumeToken"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "deleteObject|deleteFromR2|removeObject"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "where\\(\"submittedToHqAt\""
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "^(?![^]*limit\\(1000\\)\\.get)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "failedIds"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "purge-hq-reports"
+      ],
+      [
+        "customer-home/client/src/lib/lazyWithReload.ts",
+        "isChunkLoadError\\("
+      ],
+      [
+        "customer-home/client/src/lib/ctiSalesCopilotCalc.ts",
+        "renderSalesCopy"
+      ],
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "^(?![^]*corePitch: \")[^]*$"
+      ],
+      [
+        "customer-home/server/routers/partnerCampaignRouter.ts",
+        "^(?![^]*\\.catch\\(\\(\\) => \\[\\]\\))[^]*$"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "cmsStatus"
+      ],
+      [
+        "customer-home/firestore.indexes.json",
+        "submittedToHqAt"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/lib/competitorBattleCardCalc.ts",
+      "partners-recruiting/client/src/constants/earnings.ts",
+      "partners-recruiting/client/src/components/CmsUnconfiguredBadge.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX15-D",
+        1
+      ]
+    ]
+  },
+  "HOTFIX17-A": {
+    "files": [
+      "_prod_batches/HOTFIX17-A/REPORT.md",
+      "customer-home/shared/kst.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "isDuplicate: true"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "reopenedAt"
+      ],
+      [
+        "customer-home/server/db/autoAssign.ts",
+        "^(?![^]*portalToken: data.portalToken)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultSentView.tsx",
+        "isDuplicate"
+      ],
+      [
+        "customer-home/client/src/components/home/BookingDialog.tsx",
+        "^(?![^]*toISOString())[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/BookingDialog.tsx",
+        "toKstDateString|kst"
+      ],
+      [
+        "customer-home/server/kstGuard.test.ts",
+        "client/src"
+      ],
+      [
+        "customer-home/scripts/harness/baseline.json",
+        "kstGuardClient"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX17-A",
+        1
+      ],
+      [
+        "customer-home/server/**/*.test.ts",
+        0
+      ]
+    ]
+  },
+  "HOTFIX16-B": {
+    "files": [
+      "_prod_batches/HOTFIX16-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "touchedRef"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "시뮬레이터 입력 기준"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.test.tsx",
+        "시뮬레이터 입력 기준"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.test.tsx",
+        "not.toHaveBeenCalled"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX16-B",
+        1
+      ]
+    ]
+  },
+  "HOTFIX15-E": {
+    "files": [
+      "_prod_batches/HOTFIX15-E/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "^(?![^]*x-test-role)[^]*$"
+      ],
+      [
+        "customer-home/server/cronRoutes.test.ts",
+        "x-test-role"
+      ],
+      [
+        "customer-home/server/cronRoutes.test.ts",
+        "403"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "^(?![^]*.catch(() => []))[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX15-E",
+        1
+      ]
+    ]
+  },
+  "HOTFIX16-C": {
+    "files": [
+      "_prod_batches/HOTFIX16-C/REPORT.md",
+      "_prod_batches/HOTFIX16-C/check_layout.py",
+      "partners-recruiting/client/src/components/WalletArt.tsx",
+      "partners-recruiting/client/src/components/heroLayout.ts",
+      "partners-recruiting/client/src/components/heroLayout.test.ts",
+      "partners-recruiting/client/src/components/WalletArt.test.tsx",
+      "_prod_batches/HOTFIX16-C/shots/m375-p0.png",
+      "_prod_batches/HOTFIX16-C/shots/m375-p0.75.png"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "h-\\[200vh\\]"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "getHeroCardSlots"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*h-\\[260vh\\])[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "feTurbulence"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "wallet-slot-card"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "WalletArt"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![^]*card0Scale)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        ".skip-link:focus"
+      ],
+      [
+        "_prod_batches/HOTFIX16-C/check_layout.py",
+        "channel=\"chrome\""
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX16-C/shots",
+        9
+      ]
+    ]
+  },
+  "HOTFIX19-A": {
+    "files": [
+      "_prod_batches/HOTFIX19-A/REPORT.md",
+      "customer-home/client/src/components/home/ConsentAccordion.tsx",
+      "customer-home/client/src/components/home/ConsentAccordion.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/ConsentAccordion.tsx",
+        "indeterminate"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsentAccordion.tsx",
+        "aria-expanded"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultDialogFields.tsx",
+        "ConsentAccordion"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultDialogFields.tsx",
+        "^(?![^]*consent-box-dark)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/consultations.ts",
+        "nightConsentAt"
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        "marketingConsent"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "마케팅동의"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "legal.consent.night"
+      ],
+      [
+        "customer-home/client/src/locales/th.json",
+        "legal.consent.night.body"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX19-A",
+        3
+      ]
+    ]
+  },
+  "HOTFIX19-B": {
+    "files": [
+      "_prod_batches/HOTFIX19-B/REPORT.md",
+      "partners-recruiting/client/src/components/ConsentAccordion.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "indeterminate"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "ConsentAccordion"
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "nightConsent"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "marketingConsentAt"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX19-B",
+        3
+      ]
+    ]
+  },
+  "HOTFIX19-C": {
+    "files": [
+      "_prod_batches/HOTFIX19-C/REPORT.md",
+      "customer-home/server/routers/marketingConsents.ts",
+      "customer-home/client/src/pages/AdminMarketingConsents.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "marketingOptOutAt"
+      ],
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "marketing.export"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "marketing-consents"
+      ],
+      [
+        "firestore.indexes.json",
+        "marketingConsentAt"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX19-C",
+        1
+      ]
+    ]
+  },
+  "HOTFIX16-D": {
+    "files": [
+      "_prod_batches/HOTFIX16-D/REPORT.md",
+      "_prod_batches/HOTFIX16-D/check_header.py",
+      "partners-recruiting/client/public/brand/coway-logo-circle-64.webp",
+      "_prod_batches/HOTFIX16-D/shots/m375.png"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "coway-logo-circle-64.webp"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "srcSet"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "^(?![^]*#797979)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "rainbow-outline"
+      ],
+      [
+        "partners-recruiting/client/src/components/TextSizeControl.tsx",
+        "aria-haspopup"
+      ],
+      [
+        "partners-recruiting/client/index.html",
+        "apple-touch-icon"
+      ],
+      [
+        "_prod_batches/HOTFIX16-D/check_header.py",
+        "channel=\"chrome\""
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX16-D/shots",
+        3
+      ]
+    ]
   }
 }

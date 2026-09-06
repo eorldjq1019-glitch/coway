@@ -80,7 +80,7 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
     expect(wallet).not.toBeNull();
   });
 
-  it("(b) progress 0 / 0.35 / 0.7 / 1에서 카드·보드·지갑의 opacity 목표값(MotionValue를 직접 set 하여 검사)", async () => {
+  it("(b) progress 0 / 0.30 / 0.62 / 1에서 카드·보드·지갑의 opacity 목표값(MotionValue를 직접 set 하여 검사)", async () => {
     const progress = framerMotion.motionValue(0);
     const { result } = renderHook(() => useHeroMotionValues(progress));
     const { cardOpacity, boardOpacity, walletOpacity } = result.current;
@@ -98,18 +98,18 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
     expect(boardOpacity.get()).toBe(0);
     expect(walletOpacity.get()).toBe(0);
 
-    // progress = 0.35: 카드=1, 보드=1, 지갑=0
+    // progress = 0.30: 카드=1, 보드=1, 지갑=0
     await act(async () => {
-      progress.set(0.35);
+      progress.set(0.30);
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(cardOpacity.get()).toBe(1);
     expect(boardOpacity.get()).toBe(1);
     expect(walletOpacity.get()).toBe(0);
 
-    // progress = 0.7: 카드=0, 보드=0, 지갑=1
+    // progress = 0.62: 카드=0, 보드=0, 지갑=1
     await act(async () => {
-      progress.set(0.7);
+      progress.set(0.62);
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(cardOpacity.get()).toBe(0);
@@ -134,7 +134,7 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
     expect(payout).not.toBeNull();
     const targetNet = payout ? payout.net : 0;
 
-    act(() => { mockScrollYProgress.set(0.7); });
+    act(() => { mockScrollYProgress.set(0.9); });
     expect(container.textContent).toContain(`${targetNet.toLocaleString()}원`);
   });
 

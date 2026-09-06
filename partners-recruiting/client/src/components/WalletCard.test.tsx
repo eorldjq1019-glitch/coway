@@ -6,18 +6,6 @@ import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import * as framerMotion from "framer-motion";
 
-const mockScrollYProgress = framerMotion.motionValue(0);
-
-vi.mock("framer-motion", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("framer-motion")>();
-  return {
-    ...actual,
-    useScroll: () => ({
-      scrollYProgress: mockScrollYProgress,
-    }),
-  };
-});
-
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
@@ -60,7 +48,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
 
   it("중복 실행 방지: sequenceDone=true일 때 날아가는 누끼 애니메이션 컨테이너가 렌더링되지 않는다", () => {
     const { container } = render(<WalletCard sequenceDone={true} />);
-    const flyingContainer = container.querySelector(".pointer-events-none.absolute.inset-x-0");
+    const flyingContainer = container.querySelector(".pointer-events-none.absolute.inset-x-0.top-0");
     expect(flyingContainer).toBeNull();
   });
 
@@ -69,12 +57,10 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const { rerender, container } = render(<WalletCard sequenceDone={true} />);
     expect(container.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
 
-    // 사용자가 시뮬레이터에서 1,234,567원을 계산하여 주입
     rerender(<WalletCard sequenceDone={true} currentAmount={1234567} />);
     expect(container.textContent).toContain("1,234,567원");
     expect(container.textContent).toContain("시뮬레이터 입력 기준");
 
-    // 지갑의 다음 화살표 클릭 시 시나리오로 돌아와 시나리오2 금액이 우선 표시됨
     const nextBtn = screen.getByLabelText("다음 시나리오");
     fireEvent.click(nextBtn);
 
@@ -102,7 +88,6 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const { container } = render(<WalletCard sequenceDone={true} currentAmount={5221800} />);
     expect(container.textContent).toContain("시뮬레이터 입력 기준");
 
-    // 다음 화살표 클릭 -> 시나리오 2
     const nextBtn = screen.getByLabelText("다음 시나리오");
     fireEvent.click(nextBtn);
 
@@ -118,7 +103,6 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
     expect(container.textContent).not.toContain("내 조건으로 계산한 예시");
 
-    // 이전 화살표 클릭 -> 시나리오 1
     const prevBtn = screen.getByLabelText("이전 시나리오");
     fireEvent.click(prevBtn);
 
@@ -143,33 +127,36 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(container.textContent).not.toContain("벌기");
   });
 
-  it("useScroll 진행도에 따라 카드가 도착하고 누적 금액이 단가 × 도착 수로 증가하며 완료 시 화살표가 활성화된다", () => {
-    mockScrollYProgress.set(0);
-    const { container } = render(<WalletCard sequenceDone={false} />);
+  it("progress 진행도에 따라 카운트업이 제어되며(0.72 미만 빈 문자열, 0.72~0.90 카운트업) 완료 시 화살표가 활성화된다", async () => {
+    const progress = framerMotion.motionValue(0);
+    const { container } = render(<WalletCard progress={progress} sequenceDone={false} />);
     const nextBtn = screen.getByLabelText("다음 시나리오");
     expect(nextBtn.hasAttribute("disabled")).toBe(true);
 
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
-    const cardAmounts = calculateSequenceAmounts(payout!.net, 4);
+    const targetNet = payout ? payout.net : 0;
 
-    // 스크롤 진행도 0.25 (1번째 카드 도착)
-    act(() => {
-      mockScrollYProgress.set(0.25);
+    // 0.72 미만: 빈 문자열 (0 표시 없음)
+    await act(async () => {
+      progress.set(0.5);
+      await new Promise((r) => setTimeout(r, 20));
     });
-    expect(container.textContent).toContain(cardAmounts[0]!.toLocaleString());
+    const displaySpan = container.querySelector(".font-display");
+    expect(displaySpan?.textContent?.trim()).toBe("");
 
-    // 스크롤 진행도 0.40 (2번째 카드 도착)
-    act(() => {
-      mockScrollYProgress.set(0.40);
+    // 0.75: 카운트업 진행 중
+    await act(async () => {
+      progress.set(0.75);
+      await new Promise((r) => setTimeout(r, 20));
     });
-    const expected2 = (cardAmounts[0]! + cardAmounts[1]!).toLocaleString();
-    expect(container.textContent).toContain(expected2);
+    expect(displaySpan?.textContent).not.toBe("");
 
-    // 스크롤 진행도 0.65 (전체 카드 도착 완료)
-    act(() => {
-      mockScrollYProgress.set(0.65);
+    // 0.90: 완료, 목표 금액 표시 및 화살표 활성화
+    await act(async () => {
+      progress.set(0.9);
+      await new Promise((r) => setTimeout(r, 20));
     });
-    expect(container.textContent).toContain(payout!.net.toLocaleString());
+    expect(container.textContent).toContain(`${targetNet.toLocaleString()}원`);
     expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 });
