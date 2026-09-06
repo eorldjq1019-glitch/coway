@@ -37,8 +37,10 @@ import { intakeRouter } from "./routers/intake.js";
 import { legalRouter } from "./routers/legal.js";
 import { securityMfaRouter } from "./routers/securityMfa.js";
 import { agentIntakeRouter } from "./routers/agentIntake.js";
+import { consultationsExportRouter } from "./routers/consultationsExport.js";
 
 export const appRouter = router({
+  consultationsExport: consultationsExportRouter,
   agentIntake: agentIntakeRouter,
   securityMfa: securityMfaRouter,
   system: systemRouter,

@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import AdminShell from "./AdminShell";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
+import { AdminInboxExportButton } from "../components/admin/AdminInboxExportButton";
 import { ExperienceState } from "@/components/ExperienceState";
 import { Inbox, Clock, Calendar, Phone, RefreshCw, AlertCircle } from "lucide-react";
 
@@ -36,6 +37,7 @@ export const AdminInbox: React.FC = () => {
             <p className="text-xs text-slate-400">{t("inbox.subtitle", { defaultValue: "내게 배정된 상담과 실시간 SLA 마감 리스트" })}</p>
           </div>
           <div className="flex items-center gap-2">
+            <AdminInboxExportButton />
             <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
               <button
                 onClick={() => setScope("my")}
@@ -179,10 +181,7 @@ export const AdminInbox: React.FC = () => {
             assigneeName: selectedLead.assigneeName,
             quoteSnapshot: selectedLead.quoteSnapshot,
           }}
-          onClose={() => {
-            setSelectedLead(null);
-            leadsQuery.refetch();
-          }}
+          onClose={() => { setSelectedLead(null); leadsQuery.refetch(); }}
         />
       )}
     </div>
@@ -190,3 +189,4 @@ export const AdminInbox: React.FC = () => {
   );
 };
 export default AdminInbox;
+

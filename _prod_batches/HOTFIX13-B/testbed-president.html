@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" class="admin-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Admin Inbox - President View (CSV Export Visible)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    :root {
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020617;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .top-bar {
+      height: 48px;
+      border-bottom: 1px solid #1e293b;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-01 {
+      background: #06b6d4;
+      color: #020617;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .brand-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .role-tag {
+      font-size: 10px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+    .content-area {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .title-group h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-group p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .export-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: #38bdf8;
+    }
+    .scope-toggle {
+      display: inline-flex;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .scope-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      font-weight: 600;
+    }
+    .refresh-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .tab-item {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #94a3b8;
+      background: transparent;
+      border: none;
+      white-space: nowrap;
+    }
+    .tab-item.active {
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .stage-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      background: #1e293b;
+      color: #94a3b8;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .card-info {
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-brand">
+      <span class="badge-01">01</span>
+      <span class="brand-title">RENTAL OPS</span>
+    </div>
+    <span class="role-tag">사장님 (president)</span>
+  </div>
+
+  <div class="content-area">
+    <div class="header-row">
+      <div class="title-group">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7"/><path d="M2 13h20"/><path d="m2 13 4 8h12l4-8"/></svg>
+          <span>상담원 인박스</span>
+        </h2>
+        <p>내게 배정된 상담과 실시간 SLA 마감 리스트</p>
+      </div>
+      <div class="actions-row">
+        <!-- 사장님 전용 CSV 내보내기 버튼 (VISIBLE) -->
+        <button class="export-btn" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+          <span>CSV 내보내기</span>
+        </button>
+
+        <div class="scope-toggle">
+          <button class="scope-btn active">내 배정 상담</button>
+          <button class="scope-btn">지점 전체</button>
+        </div>
+
+        <button class="refresh-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-item active">전체</button>
+      <button class="tab-item">대리접수 대기</button>
+      <button class="tab-item">미배정</button>
+      <button class="tab-item">진행중</button>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-name">홍길동 고객</span>
+        <span class="stage-badge">상담진행</span>
+      </div>
+      <div class="card-info">
+        <div class="info-row">
+          <span>연락처: 010-****-5678</span>
+          <span>담당: 김팀장</span>
+        </div>
+        <div class="info-row">
+          <span style="color:#f43f5e; font-weight:600;">SLA: 14:30 마감 (임박)</span>
+          <span>서울 강남구</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-name">이순신 고객</span>
+        <span class="stage-badge">본사접수</span>
+      </div>
+      <div class="card-info">
+        <div class="info-row">
+          <span>연락처: 010-****-5432</span>
+          <span>담당: 이상담</span>
+        </div>
+        <div class="info-row">
+          <span>계약번호: CW-2026-081</span>
+          <span>경기 성남시</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
