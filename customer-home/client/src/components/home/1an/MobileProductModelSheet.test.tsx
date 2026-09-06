@@ -1,5 +1,5 @@
 // @ts-ignore
-import { JSDOM } from "../../../../../../partners-recruiting/node_modules/jsdom/lib/api.js";
+import { JSDOM } from "jsdom";
 const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "http://localhost" });
 for (const key of Object.getOwnPropertyNames(dom.window)) {
   if (!(key in globalThis)) {

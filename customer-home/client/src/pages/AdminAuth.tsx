@@ -13,17 +13,18 @@ import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {
+  const { t } = useI18n();
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><ShieldCheck size={16} /> RENTAL OPERATIONS</div>
-        <h1>{authMode === "login" ? "관리자 로그인" : "관리자 계정 신청"}</h1>
+        <h1>{authMode === "login" ? t("admin.auth.loginTitle") : t("admin.auth.signupTitle")}</h1>
         <p>
           {authMode === "login"
-            ? "승인된 운영자만 제품 카탈로그와 장면 구성을 관리할 수 있습니다."
-            : "새로운 운영자 계정을 등록하면 개발자 승인 후 대시보드를 이용할 수 있습니다."}
+            ? t("admin.auth.loginDesc")
+            : t("admin.auth.signupDesc")}
         </p>
 
         <div className="admin-auth-tabs" role="tablist">
@@ -34,7 +35,7 @@ export function AdminLoginPage() {
             className={`admin-auth-tab ${authMode === "login" ? "active" : ""}`}
             onClick={() => setAuthMode("login")}
           >
-            기존 관리자 로그인
+            {t("admin.auth.loginTab")}
           </button>
           <button
             type="button"
@@ -43,7 +44,7 @@ export function AdminLoginPage() {
             className={`admin-auth-tab ${authMode === "signup" ? "active" : ""}`}
             onClick={() => setAuthMode("signup")}
           >
-            신규 계정 신청
+            {t("admin.auth.signupTab")}
           </button>
         </div>
 
@@ -51,21 +52,14 @@ export function AdminLoginPage() {
 
         <div className="admin-auth-security">
           <LockKeyhole size={14} />
-          <span>Firebase 인증 및 개발자 승인 권한을 확인한 뒤에만 접근이 허용됩니다.</span>
+          <span>{t("admin.auth.securityNotice")}</span>
         </div>
       </section>
     </main>
   );
 }
 
-const ROLE_RANK: Record<string, number> = {
-  super_admin: 4,
-  president: 3,
-  manager: 2,
-  agent: 1,
-  pending: 0,
-  rejected: 0,
-};
+const ROLE_RANK: Record<string, number> = { super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0, rejected: 0 };
 
 function RoleGate({
   user,
@@ -83,7 +77,7 @@ function RoleGate({
   });
 
   if (meQuery.isLoading) {
-    return <main className="admin-auth-page"><div className="admin-auth-loading">관리자 권한 확인 중...</div></main>;
+    return <main className="admin-auth-page"><div className="admin-auth-loading">{t("admin.auth.checkingPermission")}</div></main>;
   }
 
   if (meQuery.isError) {
@@ -100,9 +94,9 @@ function RoleGate({
       <main className="admin-auth-page">
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><ShieldAlert size={16} /> AUTH ERROR</div>
-          <h1>권한 확인 실패</h1>
-          <p>{meQuery.error.message || "서버로부터 권한 정보를 불러오지 못했습니다."}</p>
-          <Button onClick={() => signOut(firebaseAuth)}>로그아웃 / 다시 시도</Button>
+          <h1>{t("admin.auth.authErrorTitle")}</h1>
+          <p>{meQuery.error.message || t("admin.auth.authErrorDesc")}</p>
+          <Button onClick={() => signOut(firebaseAuth)}>{t("admin.auth.logoutRetry")}</Button>
         </section>
       </main>
     );
@@ -152,16 +146,16 @@ function RoleGate({
     return <>{children}</>;
   }
 
-  const targetLabel = minRole === "president" ? "사장님(대표)" : minRole === "manager" ? "지점장/팀장" : "관리자";
+  const targetLabel = minRole === "president" ? t("admin.auth.rolePresident") : minRole === "manager" ? t("admin.auth.roleManager") : t("admin.auth.roleAdmin");
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><LockKeyhole size={16} /> INSUFFICIENT PERMISSIONS</div>
-        <h1>상위 관리자 전용 메뉴입니다</h1>
-        <p>이 메뉴는 {targetLabel} 이상의 권한이 필요합니다. (현재 직책: {role})</p>
+        <h1>{t("admin.auth.insufficientTitle")}</h1>
+        <p>{t("admin.auth.insufficientDesc", { targetLabel, role })}</p>
         <div style={{ marginTop: "16px" }}>
-          <Button onClick={() => (window.location.href = "/admin")}>대시보드로 돌아가기</Button>
+          <Button onClick={() => (window.location.href = "/admin")}>{t("admin.auth.backToDashboard")}</Button>
         </div>
       </section>
     </main>
@@ -175,6 +169,7 @@ export function AdminProtected({
   minRole?: "agent" | "manager" | "president" | "super_admin";
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -186,7 +181,7 @@ export function AdminProtected({
   }, []);
 
   if (loading) {
-    return <main className="admin-auth-page"><div className="admin-auth-loading">관리자 로그인 확인 중...</div></main>;
+    return <main className="admin-auth-page"><div className="admin-auth-loading">{t("admin.auth.checkingLogin")}</div></main>;
   }
 
   if (!user) {

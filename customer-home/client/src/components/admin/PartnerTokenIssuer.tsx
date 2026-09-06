@@ -19,12 +19,13 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   partnerId,
   branchId = "main",
   code,
-  partnerName = "파트너",
+  partnerName,
   consultationId,
   initialPortalLinkSentAt = null,
   onSentChanged,
 }) => {
   const { t } = useI18n();
+  const effectivePartnerName = partnerName || t("partnerPortal.defaultPartnerName", { defaultValue: "파트너" });
   const [issuedUrl, setIssuedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [smsCopied, setSmsCopied] = useState(false);
@@ -47,10 +48,10 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   const markSentMutation = trpc.partnerAdmin.markPortalLinkSent.useMutation({
     onSuccess: (data) => {
       setPortalLinkSentAt(data.portalLinkSentAt ? String(data.portalLinkSentAt) : null);
-      toast.success(data.portalLinkSentAt ? t("inbox.linkSentMarked") : t("inbox.linkSentCancelled"));
+      toast.success(data.portalLinkSentAt ? t("inbox.linkSentMarked", { defaultValue: "포털 링크 발송 완료 처리되었습니다." }) : t("inbox.linkSentCancelled", { defaultValue: "포털 링크 발송 상태가 취소되었습니다." }));
       onSentChanged?.();
     },
-    onError: (err) => toast.error(err.message || t("inbox.statusChangeFail")),
+    onError: (err) => toast.error(err.message || t("inbox.statusChangeFail", { defaultValue: "발송 상태 변경 실패" })),
   });
 
   const handleIssue = () => {
@@ -59,10 +60,10 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
 
   const handleCopySms = () => {
     if (!issuedUrl) return;
-    const text = prepareSmsTemplate({ partnerName, portalUrl: issuedUrl });
+    const text = prepareSmsTemplate({ partnerName: effectivePartnerName, portalUrl: issuedUrl });
     navigator.clipboard.writeText(text);
     setSmsCopied(true);
-    toast.success(t("inbox.smsCopied"));
+    toast.success(t("inbox.smsCopied", { defaultValue: "문자 안내 문구가 복사되었습니다." }));
     setTimeout(() => setSmsCopied(false), 2500);
   };
 
@@ -76,7 +77,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 font-medium text-slate-300">
           <ShieldCheck className="h-4 w-4 text-cyan-400" />
-          <span>{partnerName} {t("partnerPortal.sessionTitle", { defaultValue: "포털 세션 링크" })}</span>
+          <span>{effectivePartnerName} {t("partnerPortal.sessionTitle", { defaultValue: "포털 세션 링크" })}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -110,7 +111,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
         </div>
       )}
 
-      {/* 승인 통지 체크리스트 */}
+      {/* Approval notice checklist */}
       <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px]">
         <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-300">
           <input
@@ -120,16 +121,16 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             disabled={markSentMutation.isPending}
             className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-cyan-500"
           />
-          <span>{t("inbox.sentCheckbox")}</span>
+          <span>{t("inbox.sentCheckbox", { defaultValue: "포털 링크 발송 완료" })}</span>
         </label>
         {portalLinkSentAt ? (
           <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-400 border border-emerald-500/20">
-            {t("inbox.sentBadge")}
+            {t("inbox.sentBadge", { defaultValue: "발송 완료" })}
           </span>
         ) : (
           <span className="flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-300 border border-amber-500/20">
             <AlertCircle className="h-3 w-3 text-amber-400" />
-            <span>{t("inbox.unsentBadge")}</span>
+            <span>{t("inbox.unsentBadge", { defaultValue: "미발송" })}</span>
           </span>
         )}
       </div>

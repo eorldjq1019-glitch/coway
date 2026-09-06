@@ -1,5 +1,6 @@
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { normalizeRole } from "../_core/roles.js";
 
 export interface OperatorNotificationDoc {
   id: string;
@@ -31,7 +32,7 @@ export async function createNotification(input: {
     title: input.title,
     message: input.message,
     recipientId: input.recipientId ?? null,
-    targetRoles: input.targetRoles ?? ["agent", "manager", "president", "developer"],
+    targetRoles: input.targetRoles ?? ["agent", "manager", "president", "super_admin"],
     branchId: input.branchId ?? null,
     readBy: [],
     consultationId: input.consultationId ?? null,
@@ -53,7 +54,8 @@ export async function listNotificationsForOperator(actor: {
     .get();
 
   const results: OperatorNotificationDoc[] = [];
-  const isSuper = ["president", "developer", "super_admin"].includes(actor.role);
+  const normalizedActorRole = normalizeRole(actor.role);
+  const isSuper = ["president", "super_admin"].includes(normalizedActorRole);
 
   for (const doc of snap.docs) {
     const data = doc.data();
@@ -61,7 +63,7 @@ export async function listNotificationsForOperator(actor: {
       continue;
     }
     const isDirectRecipient = data.recipientId === actor.openId;
-    const isTargetRole = Array.isArray(data.targetRoles) && data.targetRoles.includes(actor.role);
+    const isTargetRole = Array.isArray(data.targetRoles) && data.targetRoles.some((r: string) => normalizeRole(r) === normalizedActorRole);
     const isUnassignedBroadcast = !data.recipientId && (!data.targetRoles || data.targetRoles.length === 0);
 
     if (isDirectRecipient || isTargetRole || isUnassignedBroadcast || isSuper) {
@@ -121,7 +123,7 @@ export async function createSlaAlertNotification(
     type: "sla_alert",
     title: "SLA 긴급 경보 (4시간 초과)",
     message: `${customerName} 고객님의 상담 요청이 4시간 동안 응대되지 않았습니다. 즉시 확인 바랍니다.`,
-    targetRoles: ["manager", "president", "developer"],
+    targetRoles: ["manager", "president", "super_admin"],
     branchId: branchId ?? null,
     consultationId,
   });

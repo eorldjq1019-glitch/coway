@@ -47,14 +47,15 @@ export async function exportStaticSnapshot() {
           const fee = d.monthlyFee || 0;
           if (fee <= 0) return;
           if (!catMap.has(cat)) {
-            catMap.set(cat, {
+            const entry = {
               category: cat,
               name: d.categoryName || cat,
               minMonthlyFee: fee,
               maxMonthlyFee: fee,
-              registrationFee: d.registrationFee ?? 0,
-              installFee: d.installFee ?? 0,
-            });
+            };
+            if (typeof d.registrationFee === "number") entry.registrationFee = d.registrationFee;
+            if (typeof d.installFee === "number") entry.installFee = d.installFee;
+            catMap.set(cat, entry);
           } else {
             const cur = catMap.get(cat);
             cur.minMonthlyFee = Math.min(cur.minMonthlyFee, fee);
@@ -75,11 +76,12 @@ export async function exportStaticSnapshot() {
     priceRanges: categoryPriceRanges,
   };
 
-  if (!fs.existsSync(sharedDir)) {
-    fs.mkdirSync(sharedDir, { recursive: true });
+  if (!process.env.VITEST) {
+    if (!fs.existsSync(sharedDir)) {
+      fs.mkdirSync(sharedDir, { recursive: true });
+    }
+    fs.writeFileSync(snapshotFile, JSON.stringify(snapshotData, null, 2), "utf8");
   }
-
-  fs.writeFileSync(snapshotFile, JSON.stringify(snapshotData, null, 2), "utf8");
   return snapshotData;
 }
 

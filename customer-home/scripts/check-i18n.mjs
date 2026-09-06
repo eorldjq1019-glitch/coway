@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-function scanTsFiles(dir, fileList = []) {
+export function scanTsFiles(dir, fileList = []) {
   if (!fs.existsSync(dir)) return fileList;
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const ent of entries) {
@@ -90,10 +90,18 @@ export async function checkI18n(baseDir = rootDir) {
     totalIdenticalKorean += identical.length;
   }
 
-  // 3. 고객 TSX 한글 리터럴 카운트 스캔 (admin 제외)
+  // 3. 고객 TSX 한글 리터럴 카운트 스캔
+  const isCustomerSurface = (f) => {
+    const norm = f.replace(/\\/g, "/");
+    return norm.includes("/components/home/") || norm.includes("/components/portal/") ||
+      norm.includes("/components/partner/") || norm.includes("/components/ui/") ||
+      /pages\/(Home|CustomerPortal|PartnerPortal|SharedPlanPage|ConfirmIntake|LegalPage)\.tsx$/.test(norm) ||
+      /(App|LeadInboxPanel|PartnerTokenIssuer|AdminAuth)\.tsx$/.test(norm);
+  };
+
   let customerTsxKoreanLiterals = 0;
   for (const file of tsFiles) {
-    if (file.endsWith(".tsx") && !file.includes(`${path.sep}admin${path.sep}`) && !path.basename(file).startsWith("Admin")) {
+    if (file.endsWith(".tsx") && isCustomerSurface(file)) {
       const code = fs.readFileSync(file, "utf8");
       const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*</g) || [];
       customerTsxKoreanLiterals += matches.length;
