@@ -1,5 +1,5 @@
 import { firestore } from "../_core/firestore.js";
-import { Timestamp } from "@google-cloud/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 
 export interface PlanSnapshotItem {
   productId: string;

@@ -1,5 +1,5 @@
 import { firestore } from "../_core/firestore.js";
-import { Timestamp } from "@google-cloud/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import { isTest } from "../_core/env.js";
 
