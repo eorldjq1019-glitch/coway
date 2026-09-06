@@ -24,21 +24,21 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
 
   const cancelMut = trpc.leadInbox.processCancel.useMutation({
     onSuccess: () => {
-      toast.success("상담이 취소 처리되었습니다.");
+      toast.success(t("inbox.cancelSuccess"));
       utils.leadInbox.list.invalidate();
       onRefresh?.();
     },
-    onError: (err) => toast.error(err.message || "취소 처리 실패"),
+    onError: (err) => toast.error(err.message || t("inbox.cancelFail")),
   });
 
   const deletionMut = trpc.leadInbox.processDeletion.useMutation({
     onSuccess: (res: any) => {
-      if (res?.preserved) toast.info(res.reason || "법정 보존 대상입니다.");
-      else toast.success("고객 개인정보가 안전하게 파기/마스킹되었습니다.");
+      if (res?.preserved) toast.info(res.reason || t("inbox.deletionPreserved"));
+      else toast.success(t("inbox.deletionSuccess"));
       utils.leadInbox.list.invalidate();
       onRefresh?.();
     },
-    onError: (err) => toast.error(err.message || "삭제 처리 실패"),
+    onError: (err) => toast.error(err.message || t("inbox.deletionFail")),
   });
 
   const isAgent = lead.source === "agent";
@@ -72,26 +72,26 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
           {isPending && <span className="rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[11px] font-medium text-amber-300">{t("agent.pendingConfirmation") || "대리 접수 대기"}</span>}
           {isConfirmed && <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300">{t("agent.confirmed") || "대리 접수 확정"}</span>}
           {isExpired && <span className="rounded-md bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[11px] font-medium text-rose-300">{t("agent.expired") || "대리 접수 만료"}</span>}
-          {isCancelRequested && <span className="rounded-md bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[11px] font-bold text-rose-300">취소 요청</span>}
-          {isDeletionRequested && <span className="rounded-md bg-red-500/10 border border-red-500/30 px-2 py-0.5 text-[11px] font-bold text-red-400">삭제 요청 (기한: 10일)</span>}
+          {isCancelRequested && <span className="rounded-md bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[11px] font-bold text-rose-300">{t("inbox.cancelRequested")}</span>}
+          {isDeletionRequested && <span className="rounded-md bg-red-500/10 border border-red-500/30 px-2 py-0.5 text-[11px] font-bold text-red-400">{t("inbox.deletionRequested")}</span>}
         </div>
         {lead.agent?.name && <span className="text-[11px] text-slate-500 font-mono">{lead.agent.name}{lead.agent.version ? ` v${lead.agent.version}` : ""}</span>}
       </div>
 
       {isCancelRequested && (
         <div className="flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
-          <span className="text-[11px] text-slate-300 truncate">사유: {lead.cancelReason || "단순 변심"} {lead.cancelReasonDetail ? `(${lead.cancelReasonDetail})` : ""}</span>
+          <span className="text-[11px] text-slate-300 truncate">{t("inbox.reasonPrefix")} {lead.cancelReason || t("inbox.reasonSimpleChange")} {lead.cancelReasonDetail ? `(${lead.cancelReasonDetail})` : ""}</span>
           <Button size="sm" variant="outline" disabled={(cancelMut as any).isPending} onClick={(e) => { e.stopPropagation(); (cancelMut as any).mutate({ id: lead.id }); }} className="h-6 text-[11px] border-rose-500/40 text-rose-300 hover:bg-rose-500/10 shrink-0">
-            <XCircle className="w-3 h-3 mr-1" />취소 확정
+            <XCircle className="w-3 h-3 mr-1" />{t("inbox.confirmCancel")}
           </Button>
         </div>
       )}
 
       {isDeletionRequested && (
         <div className="flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2">
-          <span className="text-[11px] text-amber-300 truncate">개인정보 파기 요구 접수됨</span>
+          <span className="text-[11px] text-amber-300 truncate">{t("inbox.deletionNotice")}</span>
           <Button size="sm" variant="outline" disabled={(deletionMut as any).isPending} onClick={(e) => { e.stopPropagation(); (deletionMut as any).mutate({ id: lead.id }); }} className="h-6 text-[11px] border-red-500/40 text-red-300 hover:bg-red-500/10 shrink-0">
-            <Trash2 className="w-3 h-3 mr-1" />파기/마스킹
+            <Trash2 className="w-3 h-3 mr-1" />{t("inbox.destroyMask")}
           </Button>
         </div>
       )}
@@ -102,7 +102,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
             <MessageSquare className="w-3 h-3" /><span>{t("agent.createConfirmSms") || "확인 문자 문구 생성"}</span>
           </Button>
           <a href={`/confirm/${encodeURIComponent(lead.confirmationToken)}`} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-slate-400 hover:text-slate-200 inline-flex items-center gap-0.5 text-[11px]">
-            <span>미리보기</span><ExternalLink className="w-3 h-3" />
+            <span>{t("inbox.preview")}</span><ExternalLink className="w-3 h-3" />
           </a>
         </div>
       )}
@@ -111,12 +111,12 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={(e) => e.stopPropagation()}>
           <div className="max-w-sm w-full rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
             <h3 className="text-sm font-bold text-slate-100 mb-2">{t("agent.confirmSmsTitle") || "고객 확인 안내 문자"}</h3>
-            <p className="text-[11px] text-slate-400 mb-3">아래 문구를 복사하여 고객 휴대전화 번호({lead.phone})로 전송하세요.</p>
+            <p className="text-[11px] text-slate-400 mb-3">{t("inbox.copyPromptDesc")}</p>
             <textarea readOnly value={smsText} rows={4} className="w-full rounded-lg border border-slate-800 bg-slate-950 p-2.5 text-xs text-slate-200 font-mono mb-4 focus:outline-none" />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setShowModal(false)} className="text-xs">닫기</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowModal(false)} className="text-xs">{t("agent.close") || "닫기"}</Button>
               <Button size="sm" onClick={handleCopy} className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
-                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}<span>{copied ? "복사됨" : "문구 복사"}</span>
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}<span>{copied ? t("inbox.copied") : t("inbox.copyText")}</span>
               </Button>
             </div>
           </div>

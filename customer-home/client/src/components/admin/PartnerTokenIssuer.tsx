@@ -47,10 +47,10 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   const markSentMutation = trpc.partnerAdmin.markPortalLinkSent.useMutation({
     onSuccess: (data) => {
       setPortalLinkSentAt(data.portalLinkSentAt ? String(data.portalLinkSentAt) : null);
-      toast.success(data.portalLinkSentAt ? "포털 링크 발송 완료 처리되었습니다." : "발송 완료 상태가 취소되었습니다.");
+      toast.success(data.portalLinkSentAt ? t("inbox.linkSentMarked") : t("inbox.linkSentCancelled"));
       onSentChanged?.();
     },
-    onError: (err) => toast.error(err.message || "상태 변경 실패"),
+    onError: (err) => toast.error(err.message || t("inbox.statusChangeFail")),
   });
 
   const handleIssue = () => {
@@ -62,7 +62,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
     const text = prepareSmsTemplate({ partnerName, portalUrl: issuedUrl });
     navigator.clipboard.writeText(text);
     setSmsCopied(true);
-    toast.success("포털 안내 문자 문구가 복사되었습니다.");
+    toast.success(t("inbox.smsCopied"));
     setTimeout(() => setSmsCopied(false), 2500);
   };
 
@@ -86,7 +86,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {smsCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-            <span>{smsCopied ? "문자 복사됨" : "문자 문구"}</span>
+            <span>{smsCopied ? t("inbox.smsCopiedBtn", { defaultValue: "복사됨" }) : t("inbox.smsTextBtn", { defaultValue: "문자 문구" })}</span>
           </button>
           <button
             type="button"
@@ -120,16 +120,16 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             disabled={markSentMutation.isPending}
             className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-cyan-500"
           />
-          <span>포털 링크 발송 완료</span>
+          <span>{t("inbox.sentCheckbox")}</span>
         </label>
         {portalLinkSentAt ? (
           <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-400 border border-emerald-500/20">
-            발송 완료
+            {t("inbox.sentBadge")}
           </span>
         ) : (
           <span className="flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-300 border border-amber-500/20">
             <AlertCircle className="h-3 w-3 text-amber-400" />
-            <span>미발송</span>
+            <span>{t("inbox.unsentBadge")}</span>
           </span>
         )}
       </div>
