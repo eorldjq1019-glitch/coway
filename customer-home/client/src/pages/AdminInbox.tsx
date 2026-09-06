@@ -5,6 +5,7 @@ import AdminShell from "./AdminShell";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
 import { AdminInboxExportButton } from "../components/admin/AdminInboxExportButton";
+import { HqReportExportButton } from "../components/admin/HqReportExportButton";
 import { ExperienceState } from "@/components/ExperienceState";
 import { Inbox, Clock, Calendar, Phone, RefreshCw, AlertCircle } from "lucide-react";
 
@@ -38,6 +39,7 @@ export const AdminInbox: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <AdminInboxExportButton />
+            <HqReportExportButton />
             <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
               <button
                 onClick={() => setScope("my")}

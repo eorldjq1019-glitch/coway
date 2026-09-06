@@ -106,3 +106,19 @@ gcloud firestore import gs://$FIRESTORE_BACKUP_BUCKET/backups/<TARGET_BACKUP_DIR
   - 개인정보 접근 및 처리 기록(감사로그)은 1년(365일) 동안 안전하게 보존되며, 이후 야간 배치(`purge-audit-logs`)를 통해 일괄 자동 파기됩니다.
   - 파기 이력은 순환 기록 방지를 위해 감사로그 자체가 아닌 `retention_runs` 별도 컬렉션에 보존됩니다.
 
+---
+
+## 6. 본사 보고용 암호화 내보내기 (HQ Report Encrypted Export)
+
+지점의 월간 본사 위탁 보고 업무를 위해 주민등록번호가 포함된 암호화 XLSX 파일을 생성하는 절차입니다.
+
+### 6.1 보안 규격 및 접근 통제
+- **접근 권한**: 사장(`president`) 및 최고관리자(`super_admin`) 전용 (`presidentProcedure`, 팀장/상담원 접근 시 403 차단).
+- **대상 범위**: 본사 접수 완료일(`submittedToHqAt`) 기준 **60일 이내**이며, 민감정보 암호화 봉투가 보관 중인 건만 포함 (봉투 파기/만료 건 제외).
+- **암호화 규격**: 평문 CSV 내보내기 금지. `xlsx-populate` 기반 **AES-256 암호화 XLSX**로만 생성.
+- **1회용 비밀번호**: 16자 난수로 서버 생성되어 화면에 1회만 제공 (재조회 불가).
+- **파일 저장 및 만료**: Cloudflare R2 `hq-reports/`에 저장되며, **10분 유효 서명 URL** 발급.
+- **감사 추적**: WORM 감사로그 `hq_report.export`에 수행자, 사유(최소 5자), 건수, `consultationIds`, 파일 SHA-256 해시 영구 기록.
+- **운영 횟수**: 사장님 결정(2026-09-07)에 따라 횟수 제한 없음(사유 필수 및 감사로그 통제).
+
+

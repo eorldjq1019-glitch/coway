@@ -40,7 +40,6 @@ export async function deleteSensitiveEnvelope(consultationId: string, reason = "
   const docRef = firestore.collection("sensitiveEnvelopes").doc(consultationId);
   const snap = await docRef.get();
   if (!snap.exists) return false;
-
   await docRef.delete();
   await firestore.collection("auditLogs").add({
     action: "sensitive_envelope_delete", targetId: consultationId, reason: `민감정보 봉투 파기 (${reason})`, createdAt: Timestamp.now(),
@@ -169,13 +168,7 @@ export async function cleanupStaleSensitiveEnvelopes(): Promise<number> {
 
     for (const doc of snap.docs) {
       const leadData = leadMap.get(doc.id);
-      const isSubmitted = Boolean(
-        leadData && (
-          leadData.submittedToHqAt || leadData.hqTransferredAt ||
-          leadData.status === "submitted-to-hq" || leadData.status === "hq-transferred" ||
-          leadData.leadStage === "submitted-to-hq" || leadData.leadStage === "hq-transferred"
-        )
-      );
+      const isSubmitted = Boolean(leadData && (leadData.submittedToHqAt || leadData.hqTransferredAt || ["submitted-to-hq", "hq-transferred"].includes(leadData.status) || ["submitted-to-hq", "hq-transferred"].includes(leadData.leadStage)));
       if (isSubmitted) {
         batch.update(doc.ref, { expiresAt: FieldValue.delete() });
       } else {
@@ -186,9 +179,20 @@ export async function cleanupStaleSensitiveEnvelopes(): Promise<number> {
     await batch.commit();
     totalPurged += toDeleteDocs.length;
   }
-
-  const transferredPurged = await purgeTransferredEnvelopes();
-  totalPurged += transferredPurged;
-  return totalPurged;
+  return totalPurged + (await purgeTransferredEnvelopes());
 }
 
+export async function batchGetSensitiveEnvelopes(consultationIds: string[]): Promise<Map<string, { plainText: string; last4: string }>> {
+  const result = new Map<string, { plainText: string; last4: string }>();
+  if (consultationIds.length === 0) return result;
+  const refs = consultationIds.map((id) => firestore.collection("sensitiveEnvelopes").doc(id));
+  const snaps = typeof (firestore as any).getAll === "function" ? await (firestore as any).getAll(...refs) : await Promise.all(refs.map((r: any) => r.get()));
+  for (const s of snaps) {
+    if (!s.exists) continue;
+    const d = s.data();
+    try {
+      result.set(s.id, { plainText: decryptSensitiveData({ cipherText: d.cipherText, iv: d.iv, authTag: d.authTag }), last4: d.last4 });
+    } catch (err) { void err; }
+  }
+  return result;
+}

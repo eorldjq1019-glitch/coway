@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=375, initial-scale=1.0">
+  <title>HOTFIX15-C 375px Testbed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #020617; color: #f8fafc; }
+  </style>
+</head>
+<body class="p-3 max-w-[375px] mx-auto min-h-screen">
+  <div id="app"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "modal";
+
+    const app = document.getElementById("app");
+
+    if (mode === "modal") {
+      app.innerHTML = `
+        <div class="space-y-4">
+          <!-- Top bar -->
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[10px] font-bold tracking-widest text-cyan-400">LEAD INBOX</span>
+              <h1 class="text-base font-bold text-slate-100">상담원 인박스</h1>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+                📄 CSV
+              </span>
+              <span class="flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300">
+                🔒 본사 보고용
+              </span>
+            </div>
+          </div>
+
+          <!-- Dialog overlay -->
+          <div class="rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center gap-2">
+                <div class="rounded bg-amber-500/20 p-1 text-amber-400">🔒</div>
+                <h2 class="text-sm font-bold text-slate-100">본사 월간 보고용 암호화 내보내기</h2>
+              </div>
+              <span class="text-slate-400 text-xs">✕</span>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              주민등록번호가 포함된 본사 제출용 데이터입니다. AES-256으로 암호화된 XLSX 파일로 생성되며, 1회용 비밀번호로 보호됩니다.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-300 mb-1">접수 시작일</label>
+                <input type="text" value="2026-08-01" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-200" readonly>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-300 mb-1">접수 종료일</label>
+                <input type="text" value="2026-09-07" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-200" readonly>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">내보내기 사유 (필수, 5자 이상)</label>
+              <input type="text" value="2026년 9월 정기 본사 월간 보고 데이터 추출" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs text-slate-200" readonly>
+            </div>
+
+            <div class="rounded border border-amber-500/20 bg-amber-500/5 p-2 text-[10px] text-amber-300/90 leading-relaxed">
+              ※ 60일 보관 기간이 경과하거나 봉투가 파기된 데이터는 제외됩니다. 모든 다운로드 내역은 WORM 감사로그에 영구 기록됩니다.
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <button class="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-300">취소</button>
+              <button class="rounded bg-amber-600 px-3 py-1 text-xs font-semibold text-white">암호화 XLSX 생성</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      app.innerHTML = `
+        <div class="space-y-4">
+          <!-- Result Dialog -->
+          <div class="rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center gap-2">
+                <div class="rounded bg-emerald-500/20 p-1 text-emerald-400">✓</div>
+                <h2 class="text-sm font-bold text-slate-100">암호화 보고서 생성 완료</h2>
+              </div>
+              <span class="text-slate-400 text-xs">✕</span>
+            </div>
+
+            <div class="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-300 text-xs">
+              <p class="font-semibold">총 12건의 접수 완료 건이 포함되었습니다.</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">SHA-256: e3b0c44298fc1c149afbf4c8996fb924...</p>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              생성된 엑셀 파일은 아래 비밀번호로만 열 수 있습니다. 비밀번호는 다시 표시되지 않으므로 반드시 안전하게 복사하여 보관하세요.
+            </p>
+
+            <div class="rounded-lg border border-slate-700 bg-slate-800 p-2.5">
+              <span class="block text-[10px] font-medium text-slate-400 mb-1">열기 비밀번호 (1회용)</span>
+              <div class="flex items-center justify-between gap-2">
+                <code class="font-mono text-sm font-bold tracking-wider text-amber-300">7kQ#9mP$2vL@8xZ!</code>
+                <button class="flex items-center gap-1 rounded bg-slate-700 px-2 py-1 text-[10px] text-slate-200">
+                  <span>비밀번호 복사</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+              <button class="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-300">닫기</button>
+              <a href="#" class="flex items-center gap-1 rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white">
+                <span>파일 다운로드 (10분 유효)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
