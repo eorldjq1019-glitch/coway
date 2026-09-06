@@ -10,6 +10,7 @@ import { checkSecretScan } from "./harness/secret-scan.mjs";
 import { checkIndexesGate } from "./harness/check-indexes.mjs";
 import { checkUnboundedQueriesGate } from "./harness/check-unbounded-queries.mjs";
 import { checkStaticShellGate } from "./check-static-shell.mjs";
+import { checkJsonImportsGate } from "./check-json-imports.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,7 +89,8 @@ async function main() {
     execSync(`${nodeCmd} scripts/build-i18n-shells.mjs`, { cwd: baseDir, stdio: "pipe" });
   }
   const staticShellGate = await checkStaticShellGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate);
+  const jsonImportsGate = await checkJsonImportsGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 
