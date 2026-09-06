@@ -1383,5 +1383,16 @@
   "admin.inbox.hqExportCount": "Bao gồm tổng cộng {count} hồ sơ đã tiếp nhận thành công.",
   "admin.inbox.hqExportClose": "Đóng",
   "systemConfig.salesCopyTitle": "Quản lý văn bản bán hàng",
-  "systemConfig.salesCopySaved": "Đã lưu văn bản bán hàng."
+  "systemConfig.salesCopySaved": "Đã lưu văn bản bán hàng.",
+  "legal.consent.all": "Đồng ý tất cả (bao gồm các mục tùy chọn)",
+  "legal.consent.privacy.body": "1. Mục đích: Tiếp nhận tư vấn thuê, xác minh danh tính, báo giá phù hợp và sắp xếp lịch hẹn\n2. Thông tin thu thập: Họ tên, số điện thoại, thời gian hẹn, sản phẩm quan tâm và nội dung tư vấn\n3. Thời hạn lưu trữ: 5 năm khi ký hợp đồng (Luật Thương mại Điện tử), 1 năm nếu không ký hợp đồng rồi hủy vĩnh viễn\n※ Quý khách có quyền từ chối, nhưng không thể sử dụng dịch vụ tư vấn nếu từ chối mục bắt buộc.",
+  "legal.consent.marketing.body": "1. Bên gửi: Chi nhánh Đối tác Chính thức của Coway\n2. Kênh nhận: Tin nhắn SMS/LMS, KakaoTalk, Điện thoại\n3. Nội dung: Giảm giá combo, ưu đãi thẻ liên kết hằng tháng, sản phẩm mới và sự kiện\n4. Thời hạn lưu trữ: 2 năm từ khi hủy hoặc giao dịch cuối (thông báo gia hạn sau 2 năm)\n5. Cách hủy: Trả lời 'TU CHOI' qua tin nhắn hoặc liên hệ trung tâm hỗ trợ\n※ Đây là sự đồng ý tùy chọn, từ chối không ảnh hưởng đến việc tiếp nhận tư vấn.",
+  "legal.consent.night": "[Tùy chọn] Đồng ý nhận thông tin quảng cáo vào ban đêm (21:00~08:00)",
+  "legal.consent.night.body": "Theo Điều 50 Luật Mạng Thông tin, quý khách đồng ý nhận thông tin quảng cáo qua SMS, KakaoTalk hoặc điện thoại vào ban đêm (21:00~08:00). Nếu không đồng ý, việc gửi ban đêm bị nghiêm cấm và chỉ gửi vào ban ngày (08:00~21:00). Đây là mục tùy chọn.",
+  "legal.consent.requiredAlert": "Mục này là bắt buộc",
+  "admin.filter.marketing": "Đồng ý tiếp thị",
+  "admin.filter.marketingAll": "Tất cả tiếp thị",
+  "admin.drawer.consentMarketing": "Đồng ý nhận quảng cáo",
+  "admin.drawer.consentNight": "Ban đêm",
+  "admin.drawer.reconsentNeeded": "Cần đồng ý lại"
 }

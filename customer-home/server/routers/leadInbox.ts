@@ -6,11 +6,7 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
-import {
-  listNotificationsForOperator,
-  markNotificationRead,
-  markAllNotificationsRead,
-} from "../db/notifications.js";
+import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 
 const formatDoc = (doc: FirebaseFirestore.DocumentSnapshot) => {
   const data = doc.data() ?? {};
@@ -25,14 +21,13 @@ const formatDoc = (doc: FirebaseFirestore.DocumentSnapshot) => {
 export const leadInboxRouter = router({
   list: firebaseAgentProcedure
     .input(
-      z
-        .object({
-          updatedAfter: z.string().optional(),
-          source: z.string().optional(),
-          scope: z.enum(["my", "branch", "all"]).optional(),
-          status: z.string().optional(),
-        })
-        .optional()
+      z.object({
+        updatedAfter: z.string().optional(),
+        source: z.string().optional(),
+        scope: z.enum(["my", "branch", "all"]).optional(),
+        status: z.string().optional(),
+        marketingConsent: z.boolean().optional(),
+      }).optional()
     )
     .query(async ({ input, ctx }) => {
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
@@ -75,6 +70,9 @@ export const leadInboxRouter = router({
       }
       if (input?.source) {
         items = items.filter((item: any) => item.source === input.source);
+      }
+      if (input?.marketingConsent) {
+        items = items.filter((item: any) => item.marketingConsentAt != null);
       }
 
       let agentPendingCount = 0;

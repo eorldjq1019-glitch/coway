@@ -87,6 +87,8 @@ describe("HOTFIX13-B & C & D: consultationsExport Router", () => {
         status: "new",
         leadStage: "new",
         assigneeName: "이상담",
+        marketingConsentAt: "2026-09-06T10:00:00Z",
+        nightConsentAt: "2026-09-06T10:00:00Z",
         createdAt: new Date("2026-09-06T10:00:00Z"),
       },
     ];
@@ -106,10 +108,12 @@ describe("HOTFIX13-B & C & D: consultationsExport Router", () => {
     const res = await caller.exportCsv({ reason: "정기 감사 및 데이터 백업", includeContact: false });
     expect(res.csv.startsWith("\uFEFF")).toBe(true);
     const header = res.csv.split("\n")[0];
-    expect(header).toBe("\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액");
+    expect(header).toBe("\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일");
     expect(header).not.toMatch(/주민|rrn|resident/i);
     expect(res.csv).not.toMatch(/주민등록번호/);
     expect(res.csv).toContain("010-****-5678");
+    expect(res.csv).toContain('"N","N",""');
+    expect(res.csv).toContain('"Y","Y","2026-09-06 19:00:00"');
     expect(mockAuditLogs.length).toBe(1);
     expect(mockAuditLogs[0].action).toBe("consultations.export_csv");
     expect(mockAuditLogs[0].afterJson.reason).toBe("정기 감사 및 데이터 백업");

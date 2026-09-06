@@ -91,7 +91,7 @@ export async function createConsultationCore(input: any) {
       portalToken, portalExpiresAt, confirmationToken, consentAt: now, status: initialStatus, leadStage: initialStatus,
       reapplyCount: 1, priority: "normal", preferredChannel: finalChannel,
       contactPreference: input.contactPreference,
-      marketingConsentAt: input.marketingConsent ? now : null, origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
+      marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null, origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
       contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
       agent: input.agent ?? null,
     } as any);
@@ -156,6 +156,7 @@ const LeadInputSchema = z.object({
   contactPreference: z.object({ mode: z.enum(["call", "no-call"]).default("call"), channels: z.array(z.enum(["sms", "kakao", "email", "portal", "phone"])).default(["sms"]), window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(), note: z.string().max(120).optional() }).optional(),
   status: z.enum(["new", "remote-request"]).default("new"),
   marketingConsent: z.boolean().default(false),
+  nightConsent: z.boolean().default(false),
   consent: z.literal(true),
   website: z.string().optional(),
 });

@@ -1,0 +1,130 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+const mockCreateRequest = vi.fn();
+let mockDocs: any[] = [];
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((colName: string) => {
+      if (colName === "special_codes") {
+        return { doc: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ exists: false }) })) };
+      }
+      return {
+        where: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        get: vi.fn(async () => ({
+          docs: mockDocs.map((d) => ({ id: d.id, data: () => d })),
+          size: mockDocs.length,
+        })),
+        doc: vi.fn(() => ({
+          get: vi.fn().mockResolvedValue({ exists: false }),
+          set: vi.fn().mockResolvedValue(undefined),
+        })),
+      };
+    }),
+  },
+}));
+
+vi.mock("./rateLimit.js", () => ({
+  assertRateLimit: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("./db/rateGuard.js", () => ({
+  rateGuard: {
+    checkPhoneRateGuard: vi.fn().mockResolvedValue({ allowed: true }),
+  },
+}));
+
+vi.mock("./db.js", () => ({
+  createConsultationRequest: (...args: any[]) => mockCreateRequest(...args),
+  createConsultationActivity: vi.fn().mockResolvedValue(undefined),
+  getConsultationRequestById: vi.fn(),
+  listUsers: vi.fn().mockResolvedValue([]),
+  createOperatorNotification: vi.fn().mockResolvedValue(undefined),
+  queueLeadAutomations: vi.fn().mockResolvedValue(undefined),
+  recordReferralUsage: vi.fn().mockResolvedValue(undefined),
+  validateReferralCode: vi.fn().mockResolvedValue({ valid: false }),
+  createAuditLog: vi.fn().mockResolvedValue("log-1"),
+}));
+
+vi.mock("./db/autoAssign.js", () => ({
+  checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
+  autoAssignLead: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("./_core/supabase.js", () => ({
+  isSupabaseConfigured: () => false,
+  getSupabaseClient: () => ({}),
+}));
+
+import { consultationsRouter } from "./routers/consultations.js";
+import { leadInboxRouter } from "./routers/leadInbox.js";
+
+describe("HOTFIX19-A: 상담 접수 야간 동의 및 관리자 마케팅 동의 필터 검증", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCreateRequest.mockResolvedValue("test-lead-consent-id");
+    mockDocs = [
+      { id: "lead-1", customerName: "동의고객", marketingConsentAt: "2026-09-07T00:00:00.000Z", status: "new" },
+      { id: "lead-2", customerName: "미동의고객", marketingConsentAt: null, status: "new" },
+    ];
+  });
+
+  it("1. consultations.create 호출 시 nightConsent=true이면 nightConsentAt에 날짜가 저장된다", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await caller.create({
+      idempotencyKey: "11111111-1111-4111-8111-111111111111",
+      name: "테스트고객",
+      phone: "010-5555-6666",
+      consent: true,
+      planJson: { productIds: ["p1"], monthlyTotal: 29900 },
+      marketingConsent: true,
+      nightConsent: true,
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+    });
+
+    expect(mockCreateRequest).toHaveBeenCalled();
+    const passedArg = mockCreateRequest.mock.calls[0][0];
+    expect(passedArg.marketingConsentAt).not.toBeNull();
+    expect(passedArg.nightConsentAt).not.toBeNull();
+  });
+
+  it("2. consultations.create 호출 시 nightConsent=false이면 nightConsentAt은 null이다", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await caller.create({
+      idempotencyKey: "22222222-2222-4222-8222-222222222222",
+      name: "테스트고객2",
+      phone: "010-7777-8888",
+      consent: true,
+      planJson: { productIds: ["p1"], monthlyTotal: 29900 },
+      marketingConsent: true,
+      nightConsent: false,
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+    });
+
+    expect(mockCreateRequest).toHaveBeenCalled();
+    const passedArg = mockCreateRequest.mock.calls[0][0];
+    expect(passedArg.marketingConsentAt).not.toBeNull();
+    expect(passedArg.nightConsentAt).toBeNull();
+  });
+
+  it("3. leadInbox.list 호출 시 marketingConsent=true이면 마케팅 동의자만 필터링된다", async () => {
+    const caller = leadInboxRouter.createCaller({
+      user: { openId: "agent-test", role: "agent", branchId: "gangnam" },
+    } as any);
+
+    const res = await caller.list({ marketingConsent: true });
+    expect(res.items.length).toBe(1);
+    expect(res.items[0].id).toBe("lead-1");
+  });
+
+  it("4. leadInbox.list 호출 시 marketingConsent 필터가 없으면 전체 목록이 반환된다", async () => {
+    const caller = leadInboxRouter.createCaller({
+      user: { openId: "agent-test", role: "agent", branchId: "gangnam" },
+    } as any);
+
+    const res = await caller.list({});
+    expect(res.items.length).toBe(2);
+  });
+});

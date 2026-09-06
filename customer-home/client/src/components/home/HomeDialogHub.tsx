@@ -25,6 +25,28 @@ export function HomeDialogHub({
   onBackToCart,
 }: HomeDialogHubProps) {
   const { t } = useI18n();
+  const [nightConsent, setNightConsent] = React.useState(false);
+
+  const handleSubmitConsultation = React.useCallback(
+    (e: React.FormEvent, extra?: any) => {
+      const origMutate = dlg.createConsultation?.mutate;
+      if (typeof origMutate === "function") {
+        dlg.createConsultation.mutate = (input: any, options: any) => {
+          dlg.createConsultation.mutate = origMutate;
+          return origMutate({ ...input, nightConsent }, options);
+        };
+      }
+      try {
+        dlg.submitConsultation(e, extra);
+      } finally {
+        if (typeof origMutate === "function") {
+          dlg.createConsultation.mutate = origMutate;
+        }
+      }
+    },
+    [dlg, nightConsent]
+  );
+
   return (
     <>
       <PlanShareDialog
@@ -83,6 +105,8 @@ export function HomeDialogHub({
         onConsentAgreedChange={dlg.setConsentAgreed}
         marketingConsent={dlg.marketingConsent}
         onMarketingConsentChange={dlg.setMarketingConsent}
+        nightConsent={dlg.nightConsent !== undefined ? dlg.nightConsent : nightConsent}
+        onNightConsentChange={dlg.setNightConsent || setNightConsent}
         portalToken={dlg.portalToken}
         copiedPortalLink={dlg.copiedPortalLink}
         onCopyPortalLink={dlg.copyPortalLink}
@@ -91,7 +115,7 @@ export function HomeDialogHub({
         formattedTotalMonthlyFee={plan.formattedTotalMonthlyFee}
         bookingDateLabel={bookingDateLabel}
         bookingTime={dlg.bookingTime}
-        onSubmitConsultation={dlg.submitConsultation}
+        onSubmitConsultation={handleSubmitConsultation}
         isSubmitting={dlg.createConsultation.isPending}
         onOpenBookingManage={() => { dlg.setConsultOpen(false); dlg.setBookingManageOpen(true); }}
         onGoBack={() => { dlg.setConsultOpen(false); dlg.setBookingPurpose("initial"); dlg.setBookingOpen(true); }}

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>HOTFIX19-A Consent UX 375px Testbed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #020617;
+      --foreground: #f8fafc;
+      --card: #0f172a;
+      --card-foreground: #f8fafc;
+      --primary: #06b6d4;
+      --primary-foreground: #020617;
+      --border: #1e293b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, Roboto, "Noto Sans KR", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #020617;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .mobile-container {
+      width: 100%;
+      max-width: 375px;
+      min-height: 100vh;
+      background: #090d16;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      padding: 16px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .dialog-panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <div class="mobile-container">
+    <div class="dialog-panel space-y-4">
+      <!-- 헤더 -->
+      <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase">COWAY SHOWROOM</span>
+          <h2 class="text-base font-bold text-white">상담 예약 신청</h2>
+        </div>
+        <button class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <!-- 입력 필드 -->
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">고객 성함 <span class="text-cyan-400">*</span></label>
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2 text-slate-200">
+            <span class="text-slate-500">👤</span>
+            <input type="text" value="홍길동" class="bg-transparent text-xs w-full focus:outline-none text-white" readonly />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">연락처 <span class="text-cyan-400">*</span></label>
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2 text-slate-200">
+            <span class="text-slate-500">📞</span>
+            <input type="tel" value="010-1234-5678" class="bg-transparent text-xs w-full focus:outline-none text-white" readonly />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">추천인 코드</label>
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2 text-slate-200">
+            <span class="text-slate-500">🎁</span>
+            <input type="text" value="GANGNAM01" class="bg-transparent text-xs w-full focus:outline-none text-white" readonly />
+          </div>
+        </div>
+      </div>
+
+      <!-- 약관 동의 아코디언 컴포넌트 (ConsentAccordion) -->
+      <div id="consent-accordion-root" class="space-y-2 text-xs pt-1">
+        <!-- 마스터 전체 동의 -->
+        <div class="flex items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 shadow-xs">
+          <input
+            type="checkbox"
+            id="master-checkbox"
+            class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30 cursor-pointer"
+          />
+          <label for="master-checkbox" class="flex-1 cursor-pointer font-bold text-slate-100 select-none text-[13px]">
+            전체 동의 (선택 항목 포함)
+          </label>
+        </div>
+
+        <!-- 개별 항목 목록 -->
+        <div class="space-y-1.5 rounded-lg border border-slate-800/80 bg-slate-950/40 p-2">
+          <!-- 1. 필수: 개인정보 수집 및 이용 동의 -->
+          <div class="rounded-md border border-slate-800/60 bg-slate-900/50 p-2 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="checkbox" id="item-privacy" class="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30 cursor-pointer" />
+                <label for="item-privacy" class="flex-1 cursor-pointer select-none text-[12px] text-slate-300 leading-snug">
+                  <span class="font-semibold text-slate-100">[필수] 개인정보 수집 및 이용 동의</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="toggle-privacy" aria-expanded="false" aria-controls="body-privacy" aria-label="개인정보 수집 및 이용 동의 전문 보기" class="flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                  <svg id="chevron-privacy" class="h-3.5 w-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="body-privacy" class="overflow-hidden transition-all" style="max-height: 0px; transition-duration: 200ms;">
+              <div class="mt-2 rounded bg-slate-950/80 p-2.5 text-[11px] leading-relaxed text-slate-400 whitespace-pre-line border border-slate-800/40">1. 수집 및 이용 목적: 렌탈 상담 접수, 본인 확인, 맞춤 견적 안내 및 방문 일정 조율
+2. 수집하는 항목: 성함, 연락처(휴대폰 번호), 상담 희망 일시, 관심 제품 및 상담 내용
+3. 보유 및 이용 기간: 전자상거래법에 따라 계약 체결 시 5년 보관, 상담 미체결(비계약) 시 1년 후 영구 파기
+※ 고객님께서는 동의를 거부할 권리가 있으나, 필수 동의 거부 시 상담 접수 서비스 이용이 제한됩니다.</div>
+            </div>
+          </div>
+
+          <!-- 2. 선택: 마케팅 정보 수신 동의 -->
+          <div class="rounded-md border border-slate-800/60 bg-slate-900/50 p-2 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="checkbox" id="item-marketing" class="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30 cursor-pointer" />
+                <label for="item-marketing" class="flex-1 cursor-pointer select-none text-[12px] text-slate-300 leading-snug">
+                  <span class="text-slate-400">[선택] 마케팅 정보 수신 동의</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="toggle-marketing" aria-expanded="false" aria-controls="body-marketing" aria-label="마케팅 정보 수신 동의 전문 보기" class="flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                  <svg id="chevron-marketing" class="h-3.5 w-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="body-marketing" class="overflow-hidden transition-all" style="max-height: 0px; transition-duration: 200ms;">
+              <div class="mt-2 rounded bg-slate-950/80 p-2.5 text-[11px] leading-relaxed text-slate-400 whitespace-pre-line border border-slate-800/40">1. 전송자: 코웨이 공식 파트너 지점 (쇼룸 특장점)
+2. 수신 채널: 문자메시지(SMS/LMS), 카카오톡 알림톡/친구톡, 전화
+3. 안내 내용: 결합 할인, 월별 제휴 카드 프로모션, 신제품 출시 및 이벤트 안내
+4. 보유 및 이용 기간: 동의 철회 시 또는 마지막 거래일로부터 2년 (2년 경과 시 재동의 안내)
+5. 철회 방법: 수신 문자 회신 '수신거부' 입력 또는 지점 고객센터로 철회 요청
+※ 본 동의는 선택 사항이며, 동의하지 않으셔도 기본 상담 접수 및 서비스 이용에 어떠한 불이익도 없습니다.</div>
+            </div>
+          </div>
+
+          <!-- 3. 선택: 야간(21:00~08:00) 광고성 정보 수신 동의 -->
+          <div class="rounded-md border border-slate-800/60 bg-slate-900/50 p-2 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="checkbox" id="item-night" class="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30 cursor-pointer" />
+                <label for="item-night" class="flex-1 cursor-pointer select-none text-[12px] text-slate-300 leading-snug">
+                  <span class="text-slate-400">[선택] 야간(21:00~08:00) 광고성 정보 수신 동의</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="toggle-night" aria-expanded="false" aria-controls="body-night" aria-label="야간 광고성 정보 수신 동의 전문 보기" class="flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                  <svg id="chevron-night" class="h-3.5 w-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="body-night" class="overflow-hidden transition-all" style="max-height: 0px; transition-duration: 200ms;">
+              <div class="mt-2 rounded bg-slate-950/80 p-2.5 text-[11px] leading-relaxed text-slate-400 whitespace-pre-line border border-slate-800/40">정보통신망법 제50조에 따라 야간 시간대(21:00~08:00)에 문자, 알림톡, 전화 등을 통한 광고성 정보 전송에 동의합니다. 미동의 시 야간 발송이 엄격히 금지되며 주간(08:00~21:00)에만 안내가 발송됩니다. 본 동의는 선택 사항입니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-normal">
+        ※ 본 신청은 본사 직영 지점 전문 매니저의 1:1 상담으로 연결됩니다.
+      </p>
+
+      <!-- 제출 버튼 -->
+      <button
+        id="submit-btn"
+        class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-3 text-center text-sm font-bold text-white shadow-lg shadow-cyan-500/20 hover:brightness-110 active:scale-[0.98] transition-all"
+      >
+        상담 예약 신청하기 →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode') || 'collapsed';
+
+    const master = document.getElementById('master-checkbox');
+    const itemPrivacy = document.getElementById('item-privacy');
+    const itemMarketing = document.getElementById('item-marketing');
+    const itemNight = document.getElementById('item-night');
+
+    function updateMaster() {
+      const items = [itemPrivacy, itemMarketing, itemNight];
+      const all = items.every(i => i.checked);
+      const some = items.some(i => i.checked);
+      master.checked = all;
+      master.indeterminate = some && !all;
+    }
+
+    master.addEventListener('change', () => {
+      const val = master.checked;
+      itemPrivacy.checked = val;
+      itemMarketing.checked = val;
+      itemNight.checked = val;
+    });
+
+    [itemPrivacy, itemMarketing, itemNight].forEach(i => i.addEventListener('change', updateMaster));
+
+    function setupToggle(btnId, bodyId, chevronId) {
+      const btn = document.getElementById(btnId);
+      const body = document.getElementById(bodyId);
+      const chevron = document.getElementById(chevronId);
+      btn.addEventListener('click', () => {
+        const isExp = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', !isExp);
+        if (!isExp) {
+          body.style.maxHeight = '500px';
+          chevron.classList.add('rotate-180');
+        } else {
+          body.style.maxHeight = '0px';
+          chevron.classList.remove('rotate-180');
+        }
+      });
+    }
+
+    setupToggle('toggle-privacy', 'body-privacy', 'chevron-privacy');
+    setupToggle('toggle-marketing', 'body-marketing', 'chevron-marketing');
+    setupToggle('toggle-night', 'body-night', 'chevron-night');
+
+    if (mode === 'expanded') {
+      master.checked = true;
+      itemPrivacy.checked = true;
+      itemMarketing.checked = true;
+      itemNight.checked = true;
+      document.getElementById('toggle-privacy').click();
+      document.getElementById('toggle-marketing').click();
+    } else {
+      itemPrivacy.checked = true;
+      updateMaster();
+    }
+  </script>
+</body>
+</html>

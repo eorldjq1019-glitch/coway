@@ -1383,5 +1383,16 @@
   "admin.inbox.hqExportCount": "Total {count} data permohonan selesai telah disertakan.",
   "admin.inbox.hqExportClose": "Tutup",
   "systemConfig.salesCopyTitle": "Manajemen Salinan Penjualan",
-  "systemConfig.salesCopySaved": "Salinan penjualan berhasil disimpan."
+  "systemConfig.salesCopySaved": "Salinan penjualan berhasil disimpan.",
+  "legal.consent.all": "Setujui semua ketentuan (termasuk opsional)",
+  "legal.consent.privacy.body": "1. Tujuan: Penerimaan konsultasi sewa, verifikasi identitas, penawaran harga, dan penjadwalan kunjungan\n2. Data yang dikumpulkan: Nama, nomor telepon, waktu preferensi, produk yang diminati, dan catatan konsultasi\n3. Masa penyimpanan: 5 tahun jika terjadi kontrak (UU Perdagangan Elektronik), 1 tahun jika tidak ada kontrak lalu dimusnahkan permanen\n※ Anda berhak menolak, namun penerimaan konsultasi tidak dapat diproses tanpa persetujuan wajib.",
+  "legal.consent.marketing.body": "1. Pengirim: Cabang Mitra Resmi Coway\n2. Saluran: SMS/LMS, KakaoTalk, Panggilan telepon\n3. Konten: Diskon paket, promosi kartu bulanan, peluncuran produk baru dan acara\n4. Masa retensi: 2 tahun sejak penarikan persetujuan atau transaksi terakhir (pemberitahuan pembaruan setelah 2 tahun)\n5. Cara membatalkan: Balas SMS 'BERHENTI' atau hubungi pusat layanan pelanggan cabang\n※ Persetujuan ini bersifat opsional. Menolak tidak mempengaruhi proses pendaftaran konsultasi Anda.",
+  "legal.consent.night": "[Opsional] Persetujuan Menerima Informasi Pemasaran Malam Hari (21:00-08:00)",
+  "legal.consent.night.body": "Sesuai Pasal 50 Undang-Undang Jaringan Informasi, Anda menyetujui pengiriman informasi pemasaran melalui SMS, KakaoTalk, atau telepon pada malam hari (21:00-08:00). Jika tidak disetujui, pengiriman malam hari dilarang keras dan hanya dikirim pada siang hari (08:00-21:00). Persetujuan ini bersifat opsional.",
+  "legal.consent.requiredAlert": "Bagian ini wajib diisi",
+  "admin.filter.marketing": "Persetujuan Pemasaran",
+  "admin.filter.marketingAll": "Semua Pemasaran",
+  "admin.drawer.consentMarketing": "Persetujuan Iklan",
+  "admin.drawer.consentNight": "Malam Hari",
+  "admin.drawer.reconsentNeeded": "Perlu Persetujuan Ulang"
 }

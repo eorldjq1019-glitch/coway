@@ -1383,5 +1383,16 @@
   "admin.inbox.hqExportCount": "合計{count}件の受付完了データが含まれています。",
   "admin.inbox.hqExportClose": "閉じる",
   "systemConfig.salesCopyTitle": "セールスコピー管理",
-  "systemConfig.salesCopySaved": "セールスコピーが保存されました。"
+  "systemConfig.salesCopySaved": "セールスコピーが保存されました。",
+  "legal.consent.all": "すべての利用規約に同意する（選択項目を含む）",
+  "legal.consent.privacy.body": "1. 収集および利用目的: レンタル相談受付、本人確認、お見積り案内、訪問日程調整\n2. 収集項目: お名前、連絡先（携帯番号）、相談希望日時、関心製品および相談内容\n3. 保有・利用期間: 電子商取引法に基づき契約締結時は5年間保管、未契約時は1年後に完全破棄\n※ 同意を拒否する権利がありますが、必須項目に同意いただけない場合は相談受付が制限されます。",
+  "legal.consent.marketing.body": "1. 送信者: コーウェイ公式パートナー支店（ショールーム特長）\n2. 受信チャネル: SMS/LMS、カカオトーク、電話\n3. 案内内容: セット割引、月次提携カードプロモーション、新製品発売およびイベント案内\n4. 保有・利用期間: 同意撤回時または最終取引日から2年間（2年経過時に再同意案内）\n5. 撤回方法: 受信メッセージへの「配信停止」返信または支店サポートへの申請\n※ 本同意は任意であり、同意いただかなくても相談受付に不利益はありません。",
+  "legal.consent.night": "[任意] 夜間（21:00〜08:00）広告情報の受信への同意",
+  "legal.consent.night.body": "情報通信網法第50条に基づき、夜間（21:00〜08:00）のSMS、メッセージ、電話による広告情報の送信に同意します。未同意の場合は夜間送信が厳格に禁止され、昼間（08:00〜21:00）のみ配信されます。本同意は任意です。",
+  "legal.consent.requiredAlert": "必須項目です",
+  "admin.filter.marketing": "マーケティング同意",
+  "admin.filter.marketingAll": "マーケティング全体",
+  "admin.drawer.consentMarketing": "広告受信同意",
+  "admin.drawer.consentNight": "夜間",
+  "admin.drawer.reconsentNeeded": "再同意が必要"
 }

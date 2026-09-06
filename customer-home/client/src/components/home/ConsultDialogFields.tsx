@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { formatPhoneInput } from "@/lib/phone";
 import type { ConsultFieldErrors } from "@/hooks/useConsultValidation";
 import { PrimaryCta } from "@/components/home/ui/PrimaryCta";
+import { ConsentAccordion } from "./ConsentAccordion";
 
 export interface ConsultDialogFieldsProps {
   customerName: string;
@@ -16,6 +17,8 @@ export interface ConsultDialogFieldsProps {
   onConsentAgreedChange: (agreed: boolean) => void;
   marketingConsent: boolean;
   onMarketingConsentChange: (marketing: boolean) => void;
+  nightConsent?: boolean;
+  onNightConsentChange?: (night: boolean) => void;
   isSubmitting: boolean;
   fieldErrors?: ConsultFieldErrors;
   onSubmitConsultation: (e: React.FormEvent) => void;
@@ -32,6 +35,8 @@ export function ConsultDialogFields({
   onConsentAgreedChange,
   marketingConsent,
   onMarketingConsentChange,
+  nightConsent,
+  onNightConsentChange,
   isSubmitting,
   fieldErrors,
   onSubmitConsultation,
@@ -98,27 +103,39 @@ export function ConsultDialogFields({
         </label>
       </div>
 
-      {/* 약관 동의 */}
-      <div className="consent-box-dark">
-        <label className="consent-line-dark main-consent">
-          <input
-            type="checkbox"
-            required
-            checked={consentAgreed}
-            onChange={(e) => onConsentAgreedChange(e.target.checked)}
-          />
-          <span>{t("legal.consent.required")}</span>
-        </label>
-
-        <label className="consent-line-dark sub-consent">
-          <input
-            type="checkbox"
-            checked={marketingConsent}
-            onChange={(e) => onMarketingConsentChange(e.target.checked)}
-          />
-          <span>{t("legal.consent.marketing")}</span>
-        </label>
-      </div>
+      {/* 약관 동의 아코디언 (HOTFIX19-A) */}
+      <ConsentAccordion
+        items={[
+          {
+            key: "privacy",
+            required: true,
+            label: t("legal.consent.required"),
+            body: t("legal.consent.privacy.body"),
+          },
+          {
+            key: "marketing",
+            required: false,
+            label: t("legal.consent.marketing"),
+            body: t("legal.consent.marketing.body"),
+          },
+          {
+            key: "night",
+            required: false,
+            label: t("legal.consent.night"),
+            body: t("legal.consent.night.body"),
+          },
+        ]}
+        values={{
+          privacy: consentAgreed,
+          marketing: marketingConsent,
+          night: Boolean(nightConsent),
+        }}
+        onChange={(key, checked) => {
+          if (key === "privacy") onConsentAgreedChange(checked);
+          else if (key === "marketing") onMarketingConsentChange(checked);
+          else if (key === "night" && onNightConsentChange) onNightConsentChange(checked);
+        }}
+      />
 
       <p className="consult-governing-law">{t("legal.governingLaw")}</p>
 

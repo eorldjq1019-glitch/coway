@@ -1383,5 +1383,16 @@
   "admin.inbox.hqExportCount": "共包含{count}条已受理完成记录。",
   "admin.inbox.hqExportClose": "关闭",
   "systemConfig.salesCopyTitle": "销售文案管理",
-  "systemConfig.salesCopySaved": "销售文案已保存。"
+  "systemConfig.salesCopySaved": "销售文案已保存。",
+  "legal.consent.all": "全部同意（包含可选项目）",
+  "legal.consent.privacy.body": "1. 收集和使用目的：租赁咨询受理、身份确认、定制报价及访问日程协调\n2. 收集项目：姓名、联系电话、希望咨询时间、意向产品及咨询内容\n3. 保存及使用期限：签订合同时依据电子商务法保存5年，未签约时1年后永久销毁\n※ 您有权拒绝同意，但拒绝必填项目将无法使用咨询申请服务。",
+  "legal.consent.marketing.body": "1. 发送方：Coway官方合作分支机构（展示厅特长）\n2. 接收渠道：短信(SMS/LMS)、KakaoTalk、电话\n3. 通知内容：组合折扣、每月联名卡优惠、新品发布及活动通知\n4. 保留期限：撤回同意时或自最后交易日起2年（满2年发送重新同意提示）\n5. 撤销方式：回复短信'拒收'或联系分支客户中心申请撤销\n※ 本同意为自选项，不同意亦不影响咨询申请及基本服务使用。",
+  "legal.consent.night": "[可选] 同意夜间（21:00~08:00）接收商业广告信息",
+  "legal.consent.night.body": "根据信息通信网法第50条，同意在夜间（21:00~08:00）通过短信、KakaoTalk、电话等渠道接收商业信息。未同意时严格禁止夜间发送，仅在日间（08:00~21:00）发送。本同意为自选项目。",
+  "legal.consent.requiredAlert": "此为必填项",
+  "admin.filter.marketing": "营销同意",
+  "admin.filter.marketingAll": "全部营销",
+  "admin.drawer.consentMarketing": "广告接收同意",
+  "admin.drawer.consentNight": "夜间",
+  "admin.drawer.reconsentNeeded": "需要重新同意"
 }

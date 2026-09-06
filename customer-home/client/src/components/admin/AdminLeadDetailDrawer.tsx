@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { X, Eye, EyeOff, UserCheck, PhoneCall, Lock, Unlock, FileText, Calendar, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline";
-import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
-import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator";
-import { EstimateEditor } from "@/components/admin/EstimateEditor";
-import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
-import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
-import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel";
-import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline"; import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
+import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator"; import { EstimateEditor } from "@/components/admin/EstimateEditor";
+import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
+import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -21,20 +17,16 @@ export function formatPreferredTime(t: unknown): string {
   if (!t) return "상시 가능";
   if (typeof t === "string") return t.trim() || "상시 가능";
   if (typeof t === "object") {
-    const o = t as Record<string, unknown>;
-    const c = o.slot ?? o.preferredTimeSlot ?? o.time ?? o.label ?? o.text ?? o.value ?? o.formatted;
+    const o = t as Record<string, unknown>, c = o.slot ?? o.preferredTimeSlot ?? o.time ?? o.label ?? o.text ?? o.value ?? o.formatted;
     if (typeof c === "string" && c.trim()) return c.trim();
-    for (const v of Object.values(o)) {
-      if (typeof v === "string" && v.trim()) return v.trim();
-      if (typeof v === "number") return String(v);
-    }
+    for (const v of Object.values(o)) { if (typeof v === "string" && v.trim()) return v.trim(); if (typeof v === "number") return String(v); }
   }
   return "상시 가능";
 }
 
 interface LeadDetailDrawerProps {
   consultation: {
-    id: string; customerName: string; phone: string; region?: string | null; status: string; preferredTime?: any; assigneeId?: string | null; assigneeName?: string | null; quoteSnapshot?: any;
+    id: string; customerName: string; phone: string; region?: string | null; status: string; preferredTime?: any; assigneeId?: string | null; assigneeName?: string | null; quoteSnapshot?: any; marketingConsentAt?: string | null; nightConsentAt?: string | null;
   };
   onClose: () => void;
 }
@@ -53,8 +45,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();
   const forceUnlockMut = trpc.consultationLocks.forceUnlockConsultation.useMutation({
-    onSuccess: () => { toast.success("팀장 전결로 상담 잠금을 해제했습니다."); setLockInfo({ isLocked: false }); },
-    onError: (err) => toast.error(err.message || "해제 실패."),
+    onSuccess: () => { toast.success("팀장 전결로 상담 잠금을 해제했습니다."); setLockInfo({ isLocked: false }); }, onError: (err) => toast.error(err.message || "해제 실패."),
   });
 
   useEffect(() => {
@@ -76,8 +67,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const sendSmsMut = trpc.crmDispatcher.prepareSmsTemplate.useMutation({
     onSuccess: (res) => {
       if (typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(res.text).catch(() => {});
-      utils.crmActivities.list.invalidate({ consultationId: consultation.id });
-      toast.success("문자 문구를 복사했습니다. 상담원 휴대폰으로 발송하세요.");
+      utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success("문자 문구를 복사했습니다. 상담원 휴대폰으로 발송하세요.");
     }, onError: (err) => toast.error(err.message || "문자 문구 생성 실패."),
   });
 
@@ -138,6 +128,18 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                   <div><small>상담 희망 시간</small><strong>{formatPreferredTime(consultation.preferredTime)}</strong></div>
                   {consultation.quoteSnapshot && (<div style={{ gridColumn: "span 2", background: "var(--muted)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "var(--muted-foreground)" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>)}
                   {(consultation as any).planJson?.installCheck && (<div style={{ gridColumn: "span 2", background: "color-mix(in srgb, var(--primary) 15%, var(--card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--foreground)" }}><small style={{ color: "var(--primary)" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>)}
+                  {(() => {
+                    const mAt = (consultation as any).marketingConsentAt ? new Date((consultation as any).marketingConsentAt) : null;
+                    const isM = Boolean(mAt && !isNaN(mAt.getTime())), isN = Boolean((consultation as any).nightConsentAt);
+                    const isRe = isM && mAt && (Date.now() - mAt.getTime() > 2 * 365 * 24 * 60 * 60 * 1000);
+                    const dtStr = isM && mAt ? `${mAt.getFullYear()}.${String(mAt.getMonth() + 1).padStart(2, "0")}.${String(mAt.getDate()).padStart(2, "0")}` : "";
+                    return (
+                      <div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--muted)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}>
+                        <div><small style={{ color: "var(--muted-foreground)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small><strong>{isM ? `○ (${dtStr})` : "×"} · {t("admin.drawer.consentNight")} {isN ? "○" : "×"}</strong></div>
+                        {isRe && (<span style={{ fontSize: "11px", fontWeight: 700, color: "var(--destructive)", background: "color-mix(in srgb, var(--destructive) 15%, transparent)", padding: "1px 6px", borderRadius: "4px" }}>⚠️ {t("admin.drawer.reconsentNeeded")}</span>)}
+                      </div>
+                    );
+                  })()}
                   <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--destructive) 15%, var(--card))" : "color-mix(in srgb, var(--primary) 15%, var(--card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--foreground)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
                 </div>
                 <div style={{ marginTop: "10px", textAlign: "right" }}>

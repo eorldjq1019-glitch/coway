@@ -26,6 +26,8 @@ interface ConsultDialogProps {
   onConsentAgreedChange: (agreed: boolean) => void;
   marketingConsent: boolean;
   onMarketingConsentChange: (marketing: boolean) => void;
+  nightConsent?: boolean;
+  onNightConsentChange?: (night: boolean) => void;
   portalToken: string | null;
   copiedPortalLink: boolean;
   onCopyPortalLink: () => void;
@@ -42,36 +44,15 @@ interface ConsultDialogProps {
 }
 
 export function ConsultDialog({
-  open,
-  onOpenChange,
-  consultSent,
-  bookingCancelled,
-  customerName,
-  onCustomerNameChange,
-  customerPhone,
-  onCustomerPhoneChange,
-  referralCode,
-  onReferralCodeChange,
-  consentAgreed,
-  onConsentAgreedChange,
-  marketingConsent,
-  onMarketingConsentChange,
-  portalToken,
-  copiedPortalLink,
-  onCopyPortalLink,
-  selectedProducts,
-  term,
-  formattedTotalMonthlyFee,
-  bookingDateLabel,
-  bookingTime,
-  onSubmitConsultation,
-  isSubmitting,
-  fieldErrors,
-  onOpenBookingManage,
-  onGoBack,
+  open, onOpenChange, consultSent, bookingCancelled,
+  customerName, onCustomerNameChange, customerPhone, onCustomerPhoneChange,
+  referralCode, onReferralCodeChange, consentAgreed, onConsentAgreedChange,
+  marketingConsent, onMarketingConsentChange, nightConsent, onNightConsentChange,
+  portalToken, copiedPortalLink, onCopyPortalLink, selectedProducts, term,
+  formattedTotalMonthlyFee, bookingDateLabel, bookingTime, onSubmitConsultation,
+  isSubmitting, fieldErrors, onOpenBookingManage, onGoBack,
 }: ConsultDialogProps) {
   const { t } = useI18n();
-
   const [selfQuoteOpen, setSelfQuoteOpen] = React.useState(false);
   const [contactMode, setContactMode] = React.useState<"call" | "no-call" | null>(null);
 
@@ -101,7 +82,6 @@ export function ConsultDialog({
           />
         ) : (
           <>
-            {/* STEP 2 뒤로가기 버튼 */}
             {onGoBack && (
               <button
                 type="button"
@@ -123,7 +103,6 @@ export function ConsultDialog({
               </DialogDescription>
             </DialogHeader>
 
-            {/* 플랜 요약 스트립 */}
             <div className="request-card-dark">
               <div className="request-meta-row">
                 <span className="request-cat-list">{selectedProducts.map((p) => t(`product.category.${CATEGORY_KEY[p.category] ?? p.category}`, { defaultValue: p.category })).join(" · ")}</span>
@@ -147,7 +126,6 @@ export function ConsultDialog({
                 onSelectSelfQuote={() => setSelfQuoteOpen(true)}
               />
             </div>
-            {/* 봇 차단용 허니팟 (화면에 보이지 않음) */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
 
             <ConsultDialogFields
@@ -156,6 +134,7 @@ export function ConsultDialog({
               referralCode={referralCode} onReferralCodeChange={onReferralCodeChange}
               consentAgreed={consentAgreed} onConsentAgreedChange={onConsentAgreedChange}
               marketingConsent={marketingConsent} onMarketingConsentChange={onMarketingConsentChange}
+              nightConsent={nightConsent} onNightConsentChange={onNightConsentChange}
               isSubmitting={isSubmitting} fieldErrors={fieldErrors}
               onSubmitConsultation={(e) => onSubmitConsultation(e, { contactMode: contactMode ?? "call" })}
             />
@@ -174,3 +153,4 @@ export function ConsultDialog({
     </Dialog>
   );
 }
+export default ConsultDialog;

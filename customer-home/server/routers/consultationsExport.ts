@@ -6,7 +6,15 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
-import { ymdKst } from "../../shared/kst.js";
+import { ymdKst, toKstDate } from "../../shared/kst.js";
+
+function kstDateTime(val: any): string {
+  if (!val) return "";
+  const d = toKstDate(val);
+  if (isNaN(d.getTime())) return "";
+  const time = d.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return `${ymdKst(d)} ${time}`;
+}
 
 function escapeCsv(val: any): string {
   if (val === null || val === undefined) return '""';
@@ -97,7 +105,7 @@ export const consultationsExportRouter = router({
       }
 
       // UTF-8 BOM (\uFEFF) + Header (주민등록번호 열은 절대 포함하지 않음)
-      const header = "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액";
+      const header = "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일";
 
       const rows = docs.map((doc) => {
         const createdAt = doc.createdAt ? ymdKst(doc.createdAt) : "";
@@ -110,6 +118,9 @@ export const consultationsExportRouter = router({
         const hqDate = (doc.submittedToHqAt || doc.hqTransferredAt) ? ymdKst(doc.submittedToHqAt || doc.hqTransferredAt) : "";
         const installDate = (doc.installedAt || doc.installationDate || doc.installScheduledAt) ? ymdKst(doc.installedAt || doc.installationDate || doc.installScheduledAt) : "";
         const settlement = Number(doc.settlementAmount ?? doc.planJson?.monthlyTotal ?? doc.monthlyTotal ?? 0);
+        const marketingConsent = doc.marketingConsentAt ? "Y" : "N";
+        const nightConsent = doc.nightConsentAt ? "Y" : "N";
+        const consentDate = doc.marketingConsentAt ? kstDateTime(doc.marketingConsentAt) : (doc.consentAt ? kstDateTime(doc.consentAt) : "");
 
         return [
           escapeCsv(createdAt),
@@ -122,6 +133,9 @@ export const consultationsExportRouter = router({
           escapeCsv(hqDate),
           escapeCsv(installDate),
           escapeCsv(settlement),
+          escapeCsv(marketingConsent),
+          escapeCsv(nightConsent),
+          escapeCsv(consentDate),
         ].join(",");
       });
 
