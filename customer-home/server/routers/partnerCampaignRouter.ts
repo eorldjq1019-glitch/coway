@@ -6,6 +6,7 @@ import {
   createPartnerCampaign,
 } from "../db/partnerCampaigns.js";
 import { getInactivePartners } from "../db/partnerAnalytics.js";
+import { listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
 
 export const partnerCampaignRouter = router({
   list: agentProcedure.query(async () => {
@@ -37,14 +38,26 @@ export const partnerCampaignRouter = router({
     }),
 
   leaderboard: agentProcedure.query(async () => {
-    // Return sample top performers + inactive partners
+    const now = new Date();
+    const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth).catch(() => []);
+
+    const topPartners = monthlyList
+      .filter((p) => Boolean(p.confirmedAt) || p.hqAmount > 0)
+      .sort((a, b) => (b.hqAmount || 0) - (a.hqAmount || 0))
+      .slice(0, 3)
+      .map((p, idx) => ({
+        rank: idx + 1,
+        name: p.name,
+        code: p.cowaySellerCode || p.partnerId,
+        leads: 0,
+        closed: p.contracts ?? 0,
+        amount: p.hqAmount || 0,
+      }));
+
     return {
-      topPartners: [
-        { rank: 1, name: "김*호", code: "CW_KIM_01", leads: 42, closed: 18, amount: 2160000 },
-        { rank: 2, name: "박*진", code: "CW_PARK_08", leads: 35, closed: 14, amount: 1680000 },
-        { rank: 3, name: "이*수", code: "CW_LEE_03", leads: 28, closed: 11, amount: 1320000 },
-      ],
-      inactivePartners: await getInactivePartners(30),
+      topPartners,
+      inactivePartners: await getInactivePartners(30).catch(() => []),
     };
   }),
 });

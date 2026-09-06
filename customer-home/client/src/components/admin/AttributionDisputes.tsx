@@ -21,23 +21,13 @@ export interface AttributionDisputesProps {
 
 export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ className = "" }) => {
   const { t } = useI18n();
-  const [disputes, setDisputes] = useState<AttributionDisputeItem[]>([
-    {
-      id: "disp-01",
-      phone: "010-****-7712",
-      firstCode: "CW_KIM_01",
-      lastCode: "CW_LEE_09",
-      rule: "first",
-      status: "open",
-      createdAt: new Date(Date.now() - 3600 * 1000 * 4).toISOString(),
-    },
-  ]);
+  const utils = trpc.useUtils();
+  const disputesQuery = trpc.partnerSettlement.listDisputes.useQuery();
+  const disputes = (disputesQuery.data || []) as unknown as AttributionDisputeItem[];
 
   const resolveMutation = trpc.partnerSettlement.resolveDispute.useMutation({
     onSuccess: (_, vars) => {
-      setDisputes((prev) =>
-        prev.map((d) => (d.id === vars.disputeId ? { ...d, status: "resolved", resolvedCode: vars.resolvedCode } : d))
-      );
+      utils.partnerSettlement.listDisputes.invalidate();
       toast.success(`${vars.resolvedCode} 코드로 기여 귀속이 최종 확정되었습니다.`);
     },
     onError: (err) => toast.error(err.message || "분쟁 판정 처리 실패"),

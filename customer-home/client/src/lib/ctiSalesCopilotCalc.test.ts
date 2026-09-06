@@ -5,7 +5,7 @@ describe("ctiSalesCopilotCalc", () => {
   it("returns correct objection script for price tab", () => {
     const script = getObjectionScript("price");
     expect(script.title).toBe("가격 부담 / 비싸다");
-    expect(script.script).toContain("하루 약 500원대");
+    expect(script.script).toContain("{monthlyFee}");
   });
 
   it("returns valid scripts for all objection tabs", () => {

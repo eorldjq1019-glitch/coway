@@ -30,7 +30,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/products", label: "제품 관리", icon: Package, minRole: "manager" },
       { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes, minRole: "manager" },
       { href: "/admin/assets", label: "이미지 자산", icon: FileImage, minRole: "manager" },
-      { href: "/admin/inventory", label: "가전 실물 재고 & 배차", icon: Boxes, minRole: "manager", live: true },
       { href: "/admin/tags", label: "태그 사전", icon: Tags, minRole: "manager" },
     ],
   },
@@ -56,7 +55,6 @@ export const NAV_GROUPS: NavGroup[] = [
     minRole: "agent",
     items: [
       { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
-      { href: "/admin/mbo", label: "플래너 MBO 챌린지", icon: Award, minRole: "agent", live: true },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: "/admin/partner-hub", label: "파트너스 운영 허브", icon: Sliders, minRole: "manager" },
       { href: "/admin/partner-content", label: "파트너 콘텐츠", icon: BookOpen, minRole: "manager" },

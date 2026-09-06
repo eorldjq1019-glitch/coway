@@ -20,23 +20,13 @@ export interface ComplianceFlagsProps {
 
 export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = "" }) => {
   const { t } = useI18n();
-  const [flags, setFlags] = useState<ComplianceFlagItem[]>([
-    {
-      id: "flag-1",
-      targetCode: "CW_ABUSE_99",
-      ipHash: "a8f3b2c1d4e5f607",
-      reason: "동일 IP에서 24시간 내 7회 중복 신청 인입 감지",
-      occurrences: 7,
-      status: "held",
-      createdAt: new Date().toLocaleDateString("ko-KR"),
-    },
-  ]);
+  const utils = trpc.useUtils();
+  const flagsQuery = trpc.partnerReview.complianceFlags.useQuery();
+  const flags = (flagsQuery.data || []) as unknown as ComplianceFlagItem[];
 
   const resolveMutation = trpc.partnerReview.resolveFlag.useMutation({
     onSuccess: (_, vars) => {
-      setFlags((prev) =>
-        prev.map((f) => (f.id === vars.flagId ? { ...f, status: vars.status } : f))
-      );
+      utils.partnerReview.complianceFlags.invalidate();
       toast.success(`이상 징후 플래그 상태가 [${vars.status}] 처리되었습니다.`);
     },
     onError: (err) => toast.error(err.message || "플래그 상태 변경 실패"),

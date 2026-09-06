@@ -63,11 +63,11 @@ function DashboardContent() {
     { key: "inProgress", title: t("dashboard.metrics.inProgress"), value: metrics?.inProgress ?? 0, icon: PhoneCall, subtitle: t("dashboard.metrics.activeHandling") },
     { key: "goldenTime", title: t("dashboard.metrics.goldenTime"), value: metrics?.goldenTimeViolations ?? 0, icon: AlertTriangle, isAlert: (metrics?.goldenTimeViolations ?? 0) > 0, subtitle: t("dashboard.metrics.urgentSla"), tooltip: "30분 이상 미응대 방치 상담" },
     { key: "onDuty", title: t("dashboard.metrics.onDuty"), value: metrics?.onDutyAgents ?? 0, icon: UserCheck, subtitle: t("dashboard.metrics.activeAgents") },
-    { key: "completionRate", title: t("dashboard.metrics.completionRate"), value: metrics?.completionRate ?? 0, unit: "%", icon: CheckCircle2, subtitle: t("dashboard.metrics.wonRatio") },
+    { key: "completionRate", title: t("dashboard.metrics.completionRate"), value: metrics?.completionRate != null ? metrics.completionRate : "—", unit: metrics?.completionRate != null ? "%" : undefined, icon: CheckCircle2, subtitle: t("dashboard.metrics.wonRatio") },
     { key: "assigned", title: t("dashboard.metrics.assigned"), value: metrics?.todayAssigned ?? 0, icon: UserPlus, subtitle: t("dashboard.metrics.autoAssignedToday") },
     { key: "totalToday", title: t("dashboard.metrics.totalToday"), value: metrics?.totalToday ?? 0, icon: Layers, subtitle: t("dashboard.metrics.inboundTotal") },
     { key: "callbackDue", title: t("dashboard.metrics.callbackDue"), value: metrics?.callbackDueToday ?? 0, icon: CalendarClock, isWarning: (metrics?.callbackDueToday ?? 0) > 0, subtitle: t("dashboard.metrics.reservationCount") },
-    { key: "avgResponse", title: t("dashboard.metrics.avgResponse"), value: metrics?.avgResponseTimeMinutes ?? 12, unit: "분", icon: Clock, subtitle: t("dashboard.metrics.speedKpi") },
+    { key: "avgResponse", title: t("dashboard.metrics.avgResponse"), value: metrics?.avgResponseTimeMinutes != null ? metrics.avgResponseTimeMinutes : "—", unit: metrics?.avgResponseTimeMinutes != null ? "분" : undefined, icon: Clock, subtitle: t("dashboard.metrics.speedKpi") },
   ];
 
   return (

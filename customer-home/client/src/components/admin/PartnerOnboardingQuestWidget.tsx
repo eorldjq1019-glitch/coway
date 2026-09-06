@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 import { calculateNextStep } from "@/lib/partnerOnboardingQuestCalc";
 
 interface QuestConfig {
@@ -15,11 +16,16 @@ interface QuestConfig {
 export function PartnerOnboardingQuestWidget() {
   const [currentStep, setCurrentStep] = useState(1); // 1: 공유, 2: 상담, 3: 계약
   const [isConfigOpen, setIsConfigOpen] = useState(false);
-  const [questConfig, setQuestConfig] = useState<QuestConfig>({
-    q1Reward: "웰컴 보너스 30,000P",
-    q2Reward: "스타벅스 커피 기프티콘",
-    q3Reward: "첫 계약 축하금 50,000원",
-  });
+  const settingsQuery = trpc.partnerAdmin.settings.useQuery();
+
+  const siteRewards = (settingsQuery.data as any)?.questRewards as QuestConfig | undefined;
+  const [customConfig, setCustomConfig] = useState<QuestConfig | null>(null);
+
+  const questConfig = customConfig || siteRewards;
+
+  if (!questConfig || !questConfig.q1Reward) {
+    return null;
+  }
 
   const handleClaim = (step: number) => {
     toast.success(`[${step}단계 퀘스트 달성] 보상이 지급되었습니다!`);
@@ -93,15 +99,15 @@ export function PartnerOnboardingQuestWidget() {
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
             <div>
               <label style={{ fontWeight: 700 }}>1단계 (카톡 공유) 보상:</label>
-              <Input value={questConfig.q1Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q1Reward: e.target.value }))} />
+              <Input value={questConfig.q1Reward} onChange={(e) => setCustomConfig((p) => ({ ...(p || questConfig), q1Reward: e.target.value }))} />
             </div>
             <div>
               <label style={{ fontWeight: 700 }}>2단계 (첫 상담) 보상:</label>
-              <Input value={questConfig.q2Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q2Reward: e.target.value }))} />
+              <Input value={questConfig.q2Reward} onChange={(e) => setCustomConfig((p) => ({ ...(p || questConfig), q2Reward: e.target.value }))} />
             </div>
             <div>
               <label style={{ fontWeight: 700 }}>3단계 (첫 계약) 보상:</label>
-              <Input value={questConfig.q3Reward} onChange={(e) => setQuestConfig((p) => ({ ...p, q3Reward: e.target.value }))} />
+              <Input value={questConfig.q3Reward} onChange={(e) => setCustomConfig((p) => ({ ...(p || questConfig), q3Reward: e.target.value }))} />
             </div>
             <Button size="sm" onClick={() => { setIsConfigOpen(false); toast.success("퀘스트 보상이 수정되었습니다."); }} style={{ background: "#ea580c", color: "#fff", fontWeight: 700 }}>
               <Check size={13} className="mr-1" /> 보상 정책 저장

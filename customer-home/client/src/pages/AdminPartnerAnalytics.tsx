@@ -16,6 +16,7 @@ const metrics = [
 function AnalyticsContent() {
   const analytics = trpc.partnerAdmin.analytics.useQuery({ days: 30 });
   const notifications = trpc.partnerAdmin.notifications.useQuery();
+  const leaderboard = trpc.partnerCampaign?.leaderboard?.useQuery ? trpc.partnerCampaign.leaderboard.useQuery() : ({ data: null } as any);
   const utils = trpc.useUtils();
   const readNotification = trpc.partnerAdmin.readNotification.useMutation({
     onSuccess: () => utils.partnerAdmin.notifications.invalidate(),
@@ -110,7 +111,7 @@ function AnalyticsContent() {
           </section>
 
           <div style={{ marginTop: "1.5rem" }}>
-            <PartnerLeaderboard />
+            <PartnerLeaderboard topPartners={leaderboard.data?.topPartners} inactivePartners={leaderboard.data?.inactivePartners} />
           </div>
 
           <section className="partner-section">

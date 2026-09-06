@@ -30,8 +30,12 @@ function ReportsContent() {
     refetchInterval: 30000,
   });
 
+  const analyticsQuery = trpc.analytics.summary.useQuery({ app: "customer" });
+
   const reportsData = reportsQuery.data;
   const trend = trendQuery.data;
+  const sources = analyticsQuery.data?.sources;
+  const totalSources = sources ? (sources.direct + sources.utm + sources.referral + sources.share) : 0;
 
   return (
     <AdminShell eyebrow="PERFORMANCE REPORTS" title="성과 분석 & 전환 퍼널 리포트">
@@ -118,7 +122,7 @@ function ReportsContent() {
               <Target className="h-4 w-4 text-cyan-400" />
             </div>
             <div className="mt-2 text-2xl font-bold text-cyan-300">
-              {trend?.weeklyConversionRate ?? 0}%
+              {trend?.weeklyConversionRate != null ? `${trend.weeklyConversionRate}%` : "—"}
             </div>
           </div>
 
@@ -128,7 +132,7 @@ function ReportsContent() {
               <ShieldCheck className="h-4 w-4 text-amber-400" />
             </div>
             <div className="mt-2 text-2xl font-bold text-amber-300">
-              {trend?.weeklySlaRate ?? 100}%
+              {trend?.weeklySlaRate != null ? `${trend.weeklySlaRate}%` : "—"}
             </div>
           </div>
         </div>
@@ -148,11 +152,16 @@ function ReportsContent() {
         {/* M25: 고객 진입 경로별 (entry) 성과 분석 */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
           <h3 className="text-xs font-bold text-slate-200 mb-2">고객 진입 경로별 성과 (entry channel)</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">전화 상담</span><div className="text-base font-bold text-cyan-300 mt-0.5">68%</div></div>
-            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">비대면 문자/포털</span><div className="text-base font-bold text-emerald-400 mt-0.5">24%</div></div>
-            <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">연락 없이 견적만</span><div className="text-base font-bold text-amber-300 mt-0.5">8%</div></div>
-          </div>
+          {totalSources === 0 ? (
+            <div className="py-4 text-center text-slate-500 text-xs">유입 경로 데이터가 없습니다.</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">직접 방문</span><div className="text-base font-bold text-cyan-300 mt-0.5">{Math.round(((sources?.direct ?? 0) / totalSources) * 100)}%</div></div>
+              <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">마케팅</span><div className="text-base font-bold text-emerald-400 mt-0.5">{Math.round(((sources?.utm ?? 0) / totalSources) * 100)}%</div></div>
+              <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">파트너 추천</span><div className="text-base font-bold text-amber-300 mt-0.5">{Math.round(((sources?.referral ?? 0) / totalSources) * 100)}%</div></div>
+              <div className="p-2 bg-slate-800/50 rounded-lg"><span className="text-slate-400">공유 유입</span><div className="text-base font-bold text-indigo-300 mt-0.5">{Math.round(((sources?.share ?? 0) / totalSources) * 100)}%</div></div>
+            </div>
+          )}
         </div>
 
         {/* 주간 방문 및 설치 예약 캘린더 */}

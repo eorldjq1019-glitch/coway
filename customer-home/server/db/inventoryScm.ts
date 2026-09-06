@@ -24,86 +24,18 @@ export interface DispatchScheduleItem {
   status: "ASSIGNED" | "EN_ROUTE" | "COMPLETED" | "CANCELLED";
 }
 
-const SAMPLE_INVENTORIES: ProductInventoryItem[] = [
-  {
-    productId: "coway-icon-2",
-    productName: "아이콘 정수기 2 (CHP-7211N)",
-    category: "WATER_PURIFIER",
-    totalStock: 24,
-    allocatedStock: 6,
-    availableStock: 18,
-    safeStock: 10,
-    needsReorder: false,
-  },
-  {
-    productId: "coway-noble-air-2",
-    productName: "노블 공기청정기2 (AP-2021A)",
-    category: "AIR_PURIFIER",
-    totalStock: 12,
-    allocatedStock: 8,
-    availableStock: 4,
-    safeStock: 8,
-    needsReorder: true,
-  },
-  {
-    productId: "coway-lulu-bidet",
-    productName: "룰루 더블케어 비데 (BAS38-A)",
-    category: "BIDET",
-    totalStock: 16,
-    allocatedStock: 4,
-    availableStock: 12,
-    safeStock: 6,
-    needsReorder: false,
-  },
-  {
-    productId: "coway-berex-bed",
-    productName: "비렉스 안마베드 (MB-01)",
-    category: "MASSAGE_BED",
-    totalStock: 5,
-    allocatedStock: 3,
-    availableStock: 2,
-    safeStock: 4,
-    needsReorder: true,
-  },
-];
-
-const SAMPLE_DISPATCHES: DispatchScheduleItem[] = [
-  {
-    id: "disp-101",
-    customerName: "홍길동 고객님",
-    customerPhone: "010-****-1234",
-    address: "서울시 강남구 테헤란로 123",
-    productName: "아이콘 정수기 2",
-    engineerName: "김기사 엔지니어",
-    dispatchTime: "오늘 14:00",
-    status: "EN_ROUTE",
-  },
-  {
-    id: "disp-102",
-    customerName: "김영희 고객님",
-    customerPhone: "010-****-5678",
-    address: "서울시 서초구 반포대로 45",
-    productName: "룰루 더블케어 비데",
-    engineerName: "박기사 엔지니어",
-    dispatchTime: "오늘 16:30",
-    status: "ASSIGNED",
-  },
-  {
-    id: "disp-103",
-    customerName: "이철수 고객님",
-    customerPhone: "010-****-9876",
-    address: "서울시 송파구 올림픽로 88",
-    productName: "노블 공기청정기2",
-    engineerName: "최기사 엔지니어",
-    dispatchTime: "오늘 11:00",
-    status: "COMPLETED",
-  },
-];
+import { TRPCError } from "@trpc/server";
 
 export async function listProductInventories(): Promise<ProductInventoryItem[]> {
-  return SAMPLE_INVENTORIES;
+  throw new TRPCError({
+    code: "SERVICE_UNAVAILABLE",
+    message: "not_implemented",
+  });
 }
 
 export async function listDispatchSchedules(): Promise<DispatchScheduleItem[]> {
-  return SAMPLE_DISPATCHES;
+  throw new TRPCError({
+    code: "SERVICE_UNAVAILABLE",
+    message: "not_implemented",
+  });
 }

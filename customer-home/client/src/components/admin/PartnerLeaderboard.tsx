@@ -25,15 +25,8 @@ export interface PartnerLeaderboardProps {
 }
 
 export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
-  topPartners = [
-    { rank: 1, name: "김*호", code: "CW_KIM_01", leads: 42, closed: 18, amount: 2160000 },
-    { rank: 2, name: "박*진", code: "CW_PARK_08", leads: 35, closed: 14, amount: 1680000 },
-    { rank: 3, name: "이*수", code: "CW_LEE_03", leads: 28, closed: 11, amount: 1320000 },
-  ],
-  inactivePartners = [
-    { id: "p-inact-1", label: "최*우", code: "CW_CHOI_11", inactiveDays: 34 },
-    { id: "p-inact-2", label: "정*아", code: "CW_JUNG_04", inactiveDays: 45 },
-  ],
+  topPartners = [],
+  inactivePartners = [],
   className = "",
 }) => {
   const { t } = useI18n();
@@ -56,7 +49,10 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
         </div>
 
         <div className="space-y-2.5">
-          {topPartners.map((item) => (
+          {topPartners.length === 0 ? (
+            <p className="py-6 text-center text-slate-500 text-xs">우수 파트너 데이터가 없습니다.</p>
+          ) : (
+            topPartners.map((item) => (
             <div
               key={item.rank}
               className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/70 p-3.5"
@@ -89,7 +85,8 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
                 <div className="text-[11px] text-slate-500">당월 발생 수수료</div>
               </div>
             </div>
-          ))}
+          )))
+        }
         </div>
       </div>
 

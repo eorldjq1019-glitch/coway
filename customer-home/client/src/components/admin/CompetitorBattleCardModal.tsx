@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle, Zap, Send, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { buildCompetitorShareText } from "@/lib/competitorBattleCardCalc";
+import { trpc } from "@/lib/trpc";
 
 interface CompetitorBattleCardModalProps {
   open: boolean;
@@ -18,38 +18,14 @@ export function CompetitorBattleCardModal({
   customerName = "고객",
   onSendSmsSnippet,
 }: CompetitorBattleCardModalProps) {
-  const comparisonData = [
-    {
-      spec: "온수 최고 온도",
-      coway: "100°C 초고온수 (100도 완벽 끓는물)",
-      cowayWin: true,
-      competitor: "85°C ~ 90°C (일반 온수/미지근함)",
-      impact: "컵라면, 분유, 깊은 차 우림 완벽 지원",
-    },
-    {
-      spec: "필터 살균 기술",
-      coway: "6단계 나노트랩 + 바이러스 99.99% 제거",
-      cowayWin: true,
-      competitor: "기본 카본/중공사막 (미세 중금속 한계)",
-      impact: "노로바이러스·중금속 100% 안심 차단",
-    },
-    {
-      spec: "제품 가로폭 (슬림)",
-      coway: "초슬림 18.0cm (스마트폰 크기)",
-      cowayWin: true,
-      competitor: "22.0cm ~ 26.0cm (조리대 공간 차지)",
-      impact: "좁은 주방 조리대에도 도마 옆 쏙 여유",
-    },
-    {
-      spec: "제휴카드 실납부",
-      coway: "월 13,900원 (하루 약 463원)",
-      cowayWin: true,
-      competitor: "월 2~3만원대 (제휴 조건 복잡)",
-      impact: "하루 커피 1/8잔 가격으로 부담 제로",
-    },
-  ];
+  const configQuery = trpc.systemConfigs?.list?.useQuery ? trpc.systemConfigs.list.useQuery() : ({ data: null } as any);
+  const salesCopy = (configQuery.data as any)?.find((c: any) => c.key === "salesCopy")?.valueJson;
+  const comparisonData: Array<{ spec: string; coway: string; cowayWin?: boolean; competitor: string; impact: string }> =
+    salesCopy?.battleCard || [];
 
-  const shareText = buildCompetitorShareText(customerName);
+  const shareText =
+    salesCopy?.shareText ||
+    `[코웨이 공식 비교] ${customerName}님, 코웨이 정수기 상세 스펙 및 혜택 안내입니다. 렌탈료는 {monthlyFee} 기준으로 이용 가능합니다.`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareText);
@@ -68,42 +44,48 @@ export function CompetitorBattleCardModal({
             코웨이 vs 시중 일반 가전 3대 팩트 비교표
           </DialogTitle>
           <DialogDescription style={{ fontSize: "12px", color: "#6b7280" }}>
-            공인 시험 성적서 기반 객관적 스펙 비교로 고객의 고민을 1초 만에 해소합니다. (공정위 기준 준수)
+            공인 시험 성적서 기반 객관적 스펙 비교로 고객의 고민을 해소합니다. (공정위 기준 준수)
           </DialogDescription>
         </DialogHeader>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "10px" }}>
-          {comparisonData.map((item, idx) => (
-            <div
-              key={idx}
-              style={{
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                borderRadius: "10px",
-                padding: "10px 12px",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <strong style={{ fontSize: "12px", color: "#334155" }}>{item.spec}</strong>
-                <span style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700 }}>{item.impact}</span>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "11px" }}>
-                <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: "6px" }}>
-                  <div style={{ color: "#15803d", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
-                    <CheckCircle2 size={12} /> 코웨이 아이콘2
-                  </div>
-                  <div style={{ color: "#166534", marginTop: "2px", fontWeight: 600 }}>{item.coway}</div>
+        {comparisonData.length === 0 ? (
+          <div style={{ textAlign: "center", color: "#64748b", padding: "2.5rem 0", fontSize: "12px" }}>
+            등록된 비교 데이터가 없습니다. (시스템 설정 &gt; 영업 문안에서 등록해 주세요)
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "10px" }}>
+            {comparisonData.map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "10px",
+                  padding: "10px 12px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+                  <strong style={{ fontSize: "12px", color: "#334155" }}>{item.spec}</strong>
+                  <span style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700 }}>{item.impact}</span>
                 </div>
-                <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "6px 8px", borderRadius: "6px" }}>
-                  <div style={{ color: "#b91c1c", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
-                    <XCircle size={12} /> 시중 타사 일반형
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "11px" }}>
+                  <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: "6px" }}>
+                    <div style={{ color: "#15803d", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
+                      <CheckCircle2 size={12} /> 코웨이 제품
+                    </div>
+                    <div style={{ color: "#166534", marginTop: "2px", fontWeight: 600 }}>{item.coway}</div>
                   </div>
-                  <div style={{ color: "#7f1d1d", marginTop: "2px" }}>{item.competitor}</div>
+                  <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "6px 8px", borderRadius: "6px" }}>
+                    <div style={{ color: "#b91c1c", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
+                      <XCircle size={12} /> 시중 타사 일반형
+                    </div>
+                    <div style={{ color: "#7f1d1d", marginTop: "2px" }}>{item.competitor}</div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div
           style={{
@@ -118,7 +100,7 @@ export function CompetitorBattleCardModal({
         >
           <strong>💡 고객 반론 대응 핵심 멘트:</strong>
           <p style={{ margin: "4px 0 0", color: "#1e3a8a", lineHeight: 1.4 }}>
-            "고객님, 시중 일반 정수기는 온수가 85도라 라면 끓일 때 따로 주전자를 써야 하지만, 코웨이는 100도 초고온수가 바로 나와 삶의 질이 달라집니다."
+            {salesCopy?.corePitch || "고객님, 코웨이 정수기는 초고온수 추출과 정밀 필터 시스템으로 일상 생활의 편리함을 극대화해 드립니다."}
           </p>
         </div>
 

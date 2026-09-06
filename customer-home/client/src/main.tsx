@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
+import { CHUNK_RELOAD_KEY, isChunkLoadError } from "./lib/lazyWithReload";
 import "./index.css";
 
 try {
@@ -104,13 +105,46 @@ const trpcClient = trpc.createClient({
   ],
 });
 
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", () => {
+    try {
+      const alreadyAttempted = sessionStorage.getItem(CHUNK_RELOAD_KEY);
+      if (!alreadyAttempted) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, "true");
+        window.location.reload();
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+  });
+
+  window.addEventListener("unhandledrejection", (event) => {
+    if (isChunkLoadError(event.reason)) {
+      try {
+        const alreadyAttempted = sessionStorage.getItem(CHUNK_RELOAD_KEY);
+        if (!alreadyAttempted) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, "true");
+          window.location.reload();
+        }
+      } catch {
+        // sessionStorage unavailable
+      }
+    }
+  });
+}
+
 document.addEventListener("contextmenu", (event) => {
   const target = event.target as HTMLElement;
   if (target.closest("input, textarea, [contenteditable]")) return;
   event.preventDefault();
 });
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+if (!rootElement) {
+  throw new Error("Root element '#root' was not found in document");
+}
+
+createRoot(rootElement).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
       <App />

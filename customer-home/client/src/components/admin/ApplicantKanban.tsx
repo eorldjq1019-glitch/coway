@@ -17,11 +17,7 @@ export interface ApplicantKanbanProps {
 }
 
 export const ApplicantKanban: React.FC<ApplicantKanbanProps> = ({
-  applicants = [
-    { id: "app-1", name: "김*영", phone: "010-****-5521", stage: "applied", appliedAt: "09.02" },
-    { id: "app-2", name: "송*민", phone: "010-****-3312", stage: "interview", appliedAt: "09.01" },
-    { id: "app-3", name: "최*혁", phone: "010-****-9844", stage: "contracted", appliedAt: "08.30" },
-  ],
+  applicants = [],
   onMoveStage,
   className = "",
 }) => {

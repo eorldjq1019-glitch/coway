@@ -34,57 +34,11 @@ export function computeMboEstimatedPayout(revenue: number, bonusRate: number): n
   return totalGross - withholdingTax;
 }
 
-const SAMPLE_PLANNERS: PlannerMboRecord[] = [
-  {
-    plannerId: "p-001",
-    plannerName: "이지은 플래너",
-    branchId: "gangnam",
-    targetCount: 15,
-    currentCount: 18,
-    targetRevenue: 15000000,
-    currentRevenue: 18900000,
-    tier: "PLATINUM",
-    bonusRate: 0.10,
-    estimatedPayout: computeMboEstimatedPayout(18900000, 0.10),
-  },
-  {
-    plannerId: "p-002",
-    plannerName: "박민수 상담팀장",
-    branchId: "gangnam",
-    targetCount: 20,
-    currentCount: 21,
-    targetRevenue: 20000000,
-    currentRevenue: 21500000,
-    tier: "GOLD",
-    bonusRate: 0.05,
-    estimatedPayout: computeMboEstimatedPayout(21500000, 0.05),
-  },
-  {
-    plannerId: "p-003",
-    plannerName: "최영희 매니저",
-    branchId: "gangnam",
-    targetCount: 12,
-    currentCount: 9,
-    targetRevenue: 12000000,
-    currentRevenue: 9600000,
-    tier: "SILVER",
-    bonusRate: 0.02,
-    estimatedPayout: computeMboEstimatedPayout(9600000, 0.02),
-  },
-  {
-    plannerId: "p-004",
-    plannerName: "김태호 플래너",
-    branchId: "gangnam",
-    targetCount: 10,
-    currentCount: 6,
-    targetRevenue: 10000000,
-    currentRevenue: 6000000,
-    tier: "BRONZE",
-    bonusRate: 0.0,
-    estimatedPayout: computeMboEstimatedPayout(6000000, 0.0),
-  },
-];
+import { TRPCError } from "@trpc/server";
 
 export async function listPlannerMboRecords(branchId = "gangnam"): Promise<PlannerMboRecord[]> {
-  return SAMPLE_PLANNERS.filter(p => p.branchId === branchId || branchId === "all");
+  throw new TRPCError({
+    code: "SERVICE_UNAVAILABLE",
+    message: "not_implemented",
+  });
 }

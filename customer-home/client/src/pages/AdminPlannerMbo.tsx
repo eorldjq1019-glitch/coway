@@ -25,6 +25,9 @@ export default function AdminPlannerMbo() {
       eyebrow="COWAY PLANNER MBO REWARD HUB"
     >
       <div className="mbo-dashboard-shell">
+        <div style={{ padding: "12px 16px", background: "#fef3c7", border: "1px solid #fde68a", borderRadius: "8px", color: "#92400e", marginBottom: "16px", fontSize: "13px", fontWeight: 600 }}>
+          ⚠️ 현재 플래너 MBO 챌린지 기능은 실데이터 연동 준비 중입니다.
+        </div>
         {/* 상단 통계 카드 */}
         <section className="mbo-summary-row">
           <div className="mbo-stat-card primary">
@@ -44,8 +47,10 @@ export default function AdminPlannerMbo() {
           <div className="mbo-stat-card">
             <div>
               <span className="stat-label">당월 챌린지 1위 챔피언</span>
-              <strong>{planners[0]?.plannerName || "이지은 플래너"}</strong>
-              <small style={{ color: "#34d399" }}>달성률 {Math.round(((planners[0]?.currentCount || 1) / (planners[0]?.targetCount || 1)) * 100)}% 🚀</small>
+              <strong>{planners[0]?.plannerName || "—"}</strong>
+              <small style={{ color: "#34d399" }}>
+                달성률 {planners[0] && planners[0].targetCount > 0 ? `${Math.round((planners[0].currentCount / planners[0].targetCount) * 100)}%` : "—"} 🚀
+              </small>
             </div>
             <Sparkles size={28} className="stat-icon" />
           </div>
@@ -59,7 +64,12 @@ export default function AdminPlannerMbo() {
           </div>
 
           <div className="mbo-cards-grid">
-            {planners.map((p, idx) => {
+            {planners.length === 0 ? (
+              <div style={{ textAlign: "center", color: "#888", padding: "2rem 0", gridColumn: "1/-1" }}>
+                등록된 플래너 MBO 데이터가 없습니다.
+              </div>
+            ) : (
+              planners.map((p, idx) => {
               const rate = Math.round((p.currentCount / p.targetCount) * 100);
               const color = tierColors[p.tier] || "#34d399";
               return (
@@ -90,7 +100,7 @@ export default function AdminPlannerMbo() {
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
         </section>
       </div>

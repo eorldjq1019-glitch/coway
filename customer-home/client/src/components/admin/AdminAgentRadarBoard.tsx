@@ -13,10 +13,13 @@ const statusLabels: Record<string, { label: string; class: string }> = {
   off_duty: { label: "퇴근", class: "off_duty" },
 };
 
-export function AdminAgentRadarBoard({ branchId = "gangnam" }: Props) {
+export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
+  const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
+  const branchId = propBranchId || meQuery.data?.branchId;
+
   const agentsQuery = trpc.attendance.listAgentsWithStatus.useQuery(
-    { branchId },
-    { retry: false, refetchInterval: 10000 }
+    { branchId: branchId ?? "" },
+    { enabled: Boolean(branchId), retry: false, refetchInterval: 10000 }
   );
 
   const agents = agentsQuery.data ?? [];

@@ -25,6 +25,9 @@ export default function AdminInventoryScm() {
       eyebrow="COWAY SCM & INSTALLATION DISPATCH HUB"
     >
       <div className="scm-dashboard-shell">
+        <div style={{ padding: "12px 16px", background: "#fef3c7", border: "1px solid #fde68a", borderRadius: "8px", color: "#92400e", marginBottom: "16px", fontSize: "13px", fontWeight: 600 }}>
+          ⚠️ 현재 가전 실물 재고 및 설치 기사 출동 배차 기능은 실데이터 연동 준비 중입니다.
+        </div>
         {/* 1. 지점 8대 가전 실물 재고 현황 */}
         <section className="scm-panel">
           <div className="panel-title-row">

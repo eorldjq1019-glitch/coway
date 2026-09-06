@@ -9,7 +9,7 @@ import { filterLeads, statuses, priorities } from "@/components/admin/partner-le
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
-import { ApplicantKanban } from "@/components/admin/ApplicantKanban";
+import { ApplicantKanban, type KanbanApplicant } from "@/components/admin/ApplicantKanban";
 import { PartnerReviewPanel } from "@/components/admin/PartnerReviewPanel";
 import { ComplianceFlags } from "@/components/admin/ComplianceFlags";
 import "./AdminPartnerLeads.css";
@@ -60,6 +60,14 @@ function PartnerLeadsContent() {
 
   const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
 
+  const kanbanApplicants = useMemo<KanbanApplicant[]>(() => items.map((i) => ({
+    id: i.id,
+    name: i.name || "지원자",
+    phone: i.phone || "",
+    stage: i.partnerApprovalStatus === "approved" ? "contracted" : i.status === "qualified" || i.status === "contacted" ? "interview" : "applied",
+    appliedAt: i.createdAt ? new Date(i.createdAt).toLocaleDateString("ko-KR", { month: "2-digit", day: "2-digit" }) : "",
+  })), [items]);
+
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
   const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "super_admin";
@@ -83,7 +91,7 @@ function PartnerLeadsContent() {
 
       {/* 지원 상태 파이프라인 칸반 */}
       <div style={{ marginBottom: "16px" }}>
-        <ApplicantKanban />
+        <ApplicantKanban applicants={kanbanApplicants} />
       </div>
 
       {/* 상태별 원클릭 탭 바 */}
