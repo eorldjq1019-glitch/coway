@@ -7,6 +7,7 @@ import { AdminSceneEditorCanvas } from "@/components/admin/AdminSceneEditorCanva
 import { useAdminSceneEditorState } from "@/components/admin/useAdminSceneEditorState";
 import { useRunDuePublications } from "@/hooks/useRunDuePublications";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import "./AdminSceneEditor.css";
 import AdminShell from "./AdminShell";
 
@@ -46,6 +47,7 @@ export default function AdminSceneEditor() {
     updatePositionFromPointer,
   } = useAdminSceneEditorState();
   const { t } = useI18n();
+  const { onError } = useProductImageFallback();
   const { isRunning: isRunningDue, runNow: runDueNow } = useRunDuePublications();
 
   return (
@@ -116,7 +118,7 @@ export default function AdminSceneEditor() {
             <div className="admin-product-list">
               {products.map((product) => (
                 <button key={product.id} className={cn("admin-product-row", selected?.id === product.id && "is-selected")} onClick={() => setSelectedId(product.id)}>
-                  <img src={product.image} alt="" /><span><strong>{product.name}</strong><small>{product.category} · 월 {product.monthlyFee.toLocaleString("ko-KR")}원</small></span>
+                  <img src={product.image} alt="" onError={onError(product.category || product.id)} /><span><strong>{product.name}</strong><small>{product.category} · 월 {product.monthlyFee.toLocaleString("ko-KR")}원</small></span>
                   <span className={cn("admin-visibility-dot", product.visible && "is-visible")} />
                 </button>
               ))}

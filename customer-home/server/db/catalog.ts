@@ -9,6 +9,7 @@ export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
 export { invalidateCatalogCache, CATALOG_CACHE_KEY } from "./catalogCache.js";
 import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache } from "./catalogCache.js";
+import { normalizeProductImage } from "./productImageFallback.server.js";
 function buildCatalogMaps(planSnap: QuerySnapshot, posSnap: QuerySnapshot) {
   const plansByProduct = new Map<string, Record<string, number>>();
   planSnap.docs.forEach((doc) => {
@@ -68,7 +69,7 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
     const cached = await getCachedCatalogProducts();
     if (cached) {
       const result = filterVisible ? cached.filter((p) => p.visible) : cached;
-      return result.sort((a, b) => a.sortOrder - b.sortOrder);
+      return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
     }
     const [productSnap, planSnap, posSnap] = await Promise.all([
       firestore.collection("products").get(),
@@ -81,7 +82,7 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
     );
     await setCachedCatalogProducts(list);
     const result = filterVisible ? list.filter((p) => p.visible) : list;
-    return result.sort((a, b) => a.sortOrder - b.sortOrder);
+    return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (err) {
     if (err instanceof CatalogUnavailableError) throw err;
     throw new CatalogUnavailableError(err instanceof Error ? err.message : String(err));

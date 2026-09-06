@@ -8,6 +8,7 @@ import { isApplianceMatch } from "@/lib/applianceCategoryMap";
 import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
+import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import "./MobileProductModelSheet.css";
 
 interface MobileProductModelSheetProps {
@@ -44,6 +45,8 @@ export function MobileProductModelSheet({
       setSelectedVariantId(prod?.variants?.[0]?.id || "default");
     }
   }, [isOpen, selectedModelId, categoryKey, models.length]);
+
+  const { getProductImageOnError } = useProductImageFallback();
 
   if (!isOpen) return null;
 
@@ -93,7 +96,12 @@ export function MobileProductModelSheet({
                         isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border opacity-70"
                       }`}
                     >
-                      <img src={m.image} alt={m.name || m.id} className="w-14 h-14 object-contain mx-auto" />
+                      <img
+                        src={m.image}
+                        alt={m.name || m.id}
+                        className="w-14 h-14 object-contain mx-auto"
+                        onError={getProductImageOnError(m.category || m.id)}
+                      />
                       <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
                       <div className="text-[11px] text-primary font-bold">{formatMonthlyOrInquiry(m.monthlyFee, t, { suffix: "~" })}</div>
                     </button>
