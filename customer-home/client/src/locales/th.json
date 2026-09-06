@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "กลับไปยังแดชบอร์ด",
   "admin.auth.checkingLogin": "กำลังตรวจสอบการเข้าสู่ระบบของผู้ดูแล...",
   "showroom.floorplan.placedProductAria": "สินค้าที่จัดวาง: {name}",
-  "showroom.floorplan.placedBadgeAria": "ลำดับการจัดวาง {index}"
+  "showroom.floorplan.placedBadgeAria": "ลำดับการจัดวาง {index}",
+  "admin.drawer.leadIntelligence": "ระบบข่าวกรองลีดและการป้องกันการชนกัน",
+  "admin.intake.confirmTransfer": "ดำเนินการโอนย้ายไปยังสำนักงานใหญ่เสร็จสิ้น",
+  "admin.intake.confirmTransferCaption": "จะทำลายเฉพาะซองข้อมูลที่ละเอียดอ่อน เช่น หมายเลขบัตรประชาชน/ที่อยู่ บันทึกการให้คำปรึกษา สถานะการโอนย้าย และผลการคำนวณจะยังคงอยู่",
+  "admin.intake.dialogTitle": "ยืนยันการโอนย้ายไปยังสำนักงานใหญ่เสร็จสิ้น",
+  "admin.intake.dialogDescription": "จะทำลายเฉพาะซองข้อมูลที่ละเอียดอ่อนเท่านั้น บันทึกการให้คำปรึกษา สถานะการโอน และข้อมูลการจ่ายเงินจะยังคงอยู่ ไม่สามารถกู้คืนได้หลังการทำลาย",
+  "admin.intake.dialogCancel": "ยกเลิก",
+  "admin.intake.dialogConfirm": "ทำลายและเสร็จสิ้นการโอน",
+  "admin.intake.transferredToast": "การโอนย้ายไปยังสำนักงานใหญ่เสร็จสิ้น มีเพียงซองข้อมูลละเอียดอ่อนเท่านั้นที่ถูกทำลาย บันทึกการให้คำปรึกษาได้รับการเก็บรักษาอย่างปลอดภัย"
 }

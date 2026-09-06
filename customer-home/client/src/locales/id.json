@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "Kembali ke Dasbor",
   "admin.auth.checkingLogin": "Memeriksa proses masuk admin...",
   "showroom.floorplan.placedProductAria": "Produk ditempatkan: {name}",
-  "showroom.floorplan.placedBadgeAria": "Urutan penempatan {index}"
+  "showroom.floorplan.placedBadgeAria": "Urutan penempatan {index}",
+  "admin.drawer.leadIntelligence": "Intelijen Prospek & Pelindung Tabrakan",
+  "admin.intake.confirmTransfer": "Selesaikan Pengalihan ke Kantor Pusat",
+  "admin.intake.confirmTransferCaption": "Hanya amplop informasi sensitif (NIK, alamat, dll.) yang dimusnahkan. Catatan konsultasi, status pengalihan, dan kinerja penyelesaian tetap dipertahankan.",
+  "admin.intake.dialogTitle": "Konfirmasi Penyelesaian Pengalihan Kantor Pusat",
+  "admin.intake.dialogDescription": "Hanya amplop informasi sensitif yang akan dimusnahkan. Catatan konsultasi, status pengalihan, dan kinerja tetap aman. Tidak dapat dipulihkan setelah dimusnahkan.",
+  "admin.intake.dialogCancel": "Batal",
+  "admin.intake.dialogConfirm": "Musnahkan & Selesaikan Pengalihan",
+  "admin.intake.transferredToast": "Pengalihan ke kantor pusat selesai. Hanya amplop informasi sensitif yang dimusnahkan; catatan konsultasi tetap aman."
 }

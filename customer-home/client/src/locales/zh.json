@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "返回控制台",
   "admin.auth.checkingLogin": "正在检查管理员登录状态...",
   "showroom.floorplan.placedProductAria": "已摆放产品: {name}",
-  "showroom.floorplan.placedBadgeAria": "摆放顺序 {index}"
+  "showroom.floorplan.placedBadgeAria": "摆放顺序 {index}",
+  "admin.drawer.leadIntelligence": "线索智能与防冲突保护",
+  "admin.intake.confirmTransfer": "完成总公司移交处理",
+  "admin.intake.confirmTransferCaption": "仅销毁包含身份证号与地址等敏感信息信封。咨询记录、移交状态及结算业绩予以保留。",
+  "admin.intake.dialogTitle": "确认总公司移交完成",
+  "admin.intake.dialogDescription": "仅销毁身份证号和地址等敏感信息信封。咨询记录、移交状态及结算业绩均会保留。销毁后无法恢复。",
+  "admin.intake.dialogCancel": "取消",
+  "admin.intake.dialogConfirm": "销毁并完成移交",
+  "admin.intake.transferredToast": "总公司移交已完成。仅敏感信息信封被销毁，咨询记录安全保留。"
 }

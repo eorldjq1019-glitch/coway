@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "Quay lại bảng điều khiển",
   "admin.auth.checkingLogin": "Đang kiểm tra đăng nhập quản trị...",
   "showroom.floorplan.placedProductAria": "Sản phẩm đã đặt: {name}",
-  "showroom.floorplan.placedBadgeAria": "Thứ tự đặt {index}"
+  "showroom.floorplan.placedBadgeAria": "Thứ tự đặt {index}",
+  "admin.drawer.leadIntelligence": "Thông tin khách hàng tiềm năng & Bảo vệ xung đột",
+  "admin.intake.confirmTransfer": "Hoàn tất chuyển giao trụ sở chính",
+  "admin.intake.confirmTransferCaption": "Chỉ phong bì thông tin nhạy cảm như số CMND/địa chỉ bị tiêu hủy. Hồ sơ tư vấn, trạng thái chuyển giao và kết quả quyết toán được giữ nguyên.",
+  "admin.intake.dialogTitle": "Xác nhận hoàn tất chuyển giao trụ sở chính",
+  "admin.intake.dialogDescription": "Chỉ tiêu hủy phong bì thông tin nhạy cảm. Hồ sơ tư vấn, trạng thái chuyển giao và lịch sử thanh toán được giữ nguyên. Không thể khôi phục sau khi tiêu hủy.",
+  "admin.intake.dialogCancel": "Hủy",
+  "admin.intake.dialogConfirm": "Tiêu hủy & Hoàn tất",
+  "admin.intake.transferredToast": "Đã hoàn tất chuyển giao trụ sở chính. Chỉ phong bì thông tin nhạy cảm bị tiêu hủy; hồ sơ tư vấn được bảo lưu an toàn."
 }

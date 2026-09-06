@@ -1,0 +1,5 @@
+하네스 실행 결과를 확인하고 있습니다.
+하네스 실행 완료 알림을 대기 중입니다.
+하네스 전체 검증(`npm run harness`)을 백그라운드로 실행했습니다. 검증이 완료되면 결과를 확인하고 보고서(`REPORT.md`)를 작성하겠습니다.
+전체 검증 체인(`node scripts/check-artifacts.mjs HOTFIX12 && npx vitest run client/src/components/admin/ && npm run build && npm run harness`)을 실행했습니다. 완료되면 출력 원문을 확인하겠습니다.
+검증 하네스가 실행 중입니다. 완료 알림을 기다립니다.

@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "Kembali ke Papan Pemuka",
   "admin.auth.checkingLogin": "Memeriksa log masuk pentadbir...",
   "showroom.floorplan.placedProductAria": "Produk diletakkan: {name}",
-  "showroom.floorplan.placedBadgeAria": "Susunan penempatan {index}"
+  "showroom.floorplan.placedBadgeAria": "Susunan penempatan {index}",
+  "admin.drawer.leadIntelligence": "Perisikan Prospek & Pelindung Perlanggaran",
+  "admin.intake.confirmTransfer": "Selesaikan Pemindahan ke Ibu Pejabat",
+  "admin.intake.confirmTransferCaption": "Hanya sampul maklumat sensitif (nombor pengenalan, alamat, dll.) yang dimusnahkan. Rekod perundingan, status pemindahan, dan prestasi penyelesaian dikekalkan.",
+  "admin.intake.dialogTitle": "Sahkan Penyelesaian Pemindahan Ibu Pejabat",
+  "admin.intake.dialogDescription": "Hanya sampul maklumat sensitif yang akan dimusnahkan. Rekod perundingan, status pemindahan, dan rekod penyelesaian dikekalkan. Tidak boleh dipulihkan selepas pemusnahan.",
+  "admin.intake.dialogCancel": "Batal",
+  "admin.intake.dialogConfirm": "Musnahkan & Selesaikan",
+  "admin.intake.transferredToast": "Pemindahan ke ibu pejabat selesai. Hanya sampul maklumat sensitif dimusnahkan; rekod perundingan disimpan dengan selamat."
 }

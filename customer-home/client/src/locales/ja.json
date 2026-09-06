@@ -1307,5 +1307,13 @@
   "admin.auth.backToDashboard": "ダッシュボードに戻る",
   "admin.auth.checkingLogin": "管理者ログイン確認中...",
   "showroom.floorplan.placedProductAria": "配置された製品: {name}",
-  "showroom.floorplan.placedBadgeAria": "配置順序 {index}"
+  "showroom.floorplan.placedBadgeAria": "配置順序 {index}",
+  "admin.drawer.leadIntelligence": "リードインテリジェンス＆重複防止ガード",
+  "admin.intake.confirmTransfer": "本社移管完了処理",
+  "admin.intake.confirmTransferCaption": "住民番号・住所などの機微情報封筒のみが破棄されます。相談記録・移管状態・精算実績は保持されます。",
+  "admin.intake.dialogTitle": "本社移管完了の確認",
+  "admin.intake.dialogDescription": "住民番号や住所などの機密情報は破棄され、復旧できません。相談記録、移管状態、精算実績は安全に保持されます。",
+  "admin.intake.dialogCancel": "キャンセル",
+  "admin.intake.dialogConfirm": "破棄して移管完了",
+  "admin.intake.transferredToast": "本社への移管が完了しました。機微情報封筒のみ破棄され、相談記録は安全に保持されます。"
 }

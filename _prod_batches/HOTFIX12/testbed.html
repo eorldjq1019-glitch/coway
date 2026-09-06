@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Admin Lead Detail Drawer Preview</title>
+  <style>
+    :root {
+      --background: #04150f;
+      --foreground: #f0fdf4;
+      --card: #071f18;
+      --card-foreground: #f0fdf4;
+      --primary: #10b981;
+      --primary-foreground: #04150f;
+      --muted: #0c2b22;
+      --muted-foreground: #94a3b8;
+      --border: rgba(52, 211, 153, 0.15);
+      --destructive: #ef4444;
+      --destructive-foreground: #ffffff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #04150f;
+      color: #f0fdf4;
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .admin-background {
+      padding: 24px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(52, 211, 153, 0.15);
+      padding-bottom: 16px;
+    }
+    .admin-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0fdf4;
+    }
+    .admin-card-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .admin-dummy-card {
+      background: #071f18;
+      border: 1px solid rgba(52, 211, 153, 0.15);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .admin-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-drawer-panel,
+.admin-drawer-container {
+  width: min(100vw, 480px);
+  height: 100%;
+  max-height: 100dvh;
+  background: var(--card, #071f18);
+  color: var(--card-foreground, var(--foreground, #f0fdf4));
+  border-left: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes slideInUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.admin-drawer-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card, #071f18);
+  flex-shrink: 0;
+}
+
+.admin-drawer-header h3 {
+  margin: 4px 0 0;
+  font: 600 18px var(--font-sans, sans-serif);
+  color: var(--foreground, #f0fdf4);
+}
+
+.admin-drawer-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  background: var(--muted, rgba(16, 185, 129, 0.05));
+  padding: 0 12px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.admin-drawer-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--muted-foreground, #94a3b8);
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.admin-drawer-tab-btn.is-active {
+  color: var(--primary, #10b981);
+  border-bottom-color: var(--primary, #10b981);
+  font-weight: 700;
+}
+
+.admin-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-drawer-section {
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--card, #071f18) 85%, var(--background, #04150f));
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  border-radius: 8px;
+}
+
+.admin-drawer-section h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground, #f0fdf4);
+  letter-spacing: 0.05em;
+}
+
+.admin-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.admin-info-grid small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted-foreground, #94a3b8);
+  margin-bottom: 2px;
+}
+
+.admin-info-grid strong {
+  font-size: 13px;
+  color: var(--foreground, #f0fdf4);
+  word-break: break-all;
+}
+
+.admin-drawer-field {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border, rgba(52, 211, 153, 0.12));
+}
+
+.admin-drawer-field:last-child {
+  border-bottom: 0;
+}
+
+.admin-drawer-field span {
+  color: var(--muted-foreground, #94a3b8);
+}
+
+.admin-drawer-field strong {
+  color: var(--foreground, #f0fdf4);
+}
+
+.admin-timeline {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.admin-timeline-item {
+  position: relative;
+  padding-left: 18px;
+  border-left: 2px solid var(--border, rgba(52, 211, 153, 0.2));
+  font-size: 11px;
+}
+
+.admin-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary, #10b981);
+}
+
+.admin-timeline-meta {
+  color: var(--muted-foreground, #94a3b8);
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+.admin-timeline-note {
+  color: var(--foreground, #f0fdf4);
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .admin-drawer-overlay {
+    align-items: flex-end;
+  }
+  .admin-drawer-panel,
+  .admin-drawer-container {
+    width: 100vw;
+    height: 92dvh;
+    max-height: 92dvh;
+    border-left: none;
+    border-top: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    animation: slideInUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .admin-drawer-body {
+    padding: 14px 16px;
+  }
+}
+
+    .lead-intake-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lead-intake-status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--card, #071f18) 90%, var(--primary, #10b981));
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.2));
+}
+
+.lead-intake-status-header.is-pending {
+  background-color: color-mix(in srgb, var(--card, #071f18) 90%, #f59e0b);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.lead-intake-status-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--foreground, #f0fdf4);
+}
+
+.lead-intake-field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lead-intake-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--card, #071f18) 95%, var(--background, #04150f));
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  font-size: 12px;
+}
+
+.lead-intake-field-order {
+  font-weight: 700;
+  color: var(--primary, #10b981);
+}
+
+.lead-intake-field-label {
+  color: var(--foreground, #f0fdf4);
+  font-weight: 600;
+}
+
+.lead-intake-field-val {
+  flex: 1;
+  color: var(--foreground, #f0fdf4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+
+.lead-intake-field-val.is-empty {
+  color: var(--muted-foreground, #94a3b8);
+}
+
+.lead-intake-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  padding-top: 12px;
+}
+
+.lead-intake-caption {
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+  line-height: 1.4;
+  margin-top: 2px;
+  padding: 0 4px;
+}
+
+.lead-intake-stages {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+
+    
+    /* Button styles from ui/button */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: none;
+      transition: background 0.15s;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-background">
+    <div class="admin-header">
+      <div class="admin-title">상담원 인박스 (LEAD INBOX)</div>
+      <div style="font-size: 13px; color: var(--primary);">● 실시간 동기화 활성</div>
+    </div>
+    <div class="admin-card-row">
+      <div class="admin-dummy-card">
+        <div style="font-weight: 600; margin-bottom: 8px;">홍길동 고객님</div>
+        <div style="font-size: 12px; color: var(--muted-foreground);">010-****-5678 · 서울 강남구</div>
+      </div>
+      <div class="admin-dummy-card">
+        <div style="font-weight: 600; margin-bottom: 8px;">김영희 고객님</div>
+        <div style="font-size: 12px; color: var(--muted-foreground);">010-****-1234 · 경기 성남시</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-drawer-overlay">
+    <aside class="admin-drawer-panel" role="dialog" aria-modal="true" style="right: 0;">
+    <header class="admin-drawer-header">
+      <div class="admin-drawer-title-group">
+        <span class="admin-drawer-eyebrow">
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-right:4px;"></span>
+          상담 인텔리전스 및 충돌 방지
+        </span>
+        <h2 class="admin-drawer-title">
+          홍길동 고객 상담
+          <span class="admin-drawer-badge">신규 리드</span>
+        </h2>
+        <div style="font-size: 12px; color: var(--foreground); opacity: 0.9; margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <span>📞 010-****-5678</span>
+          <span>📍 서울 강남구 역삼동</span>
+        </div>
+      </div>
+      <button class="admin-drawer-close" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="admin-drawer-tabs">
+      <button type="button" class="admin-drawer-tab-btn is-active">👤 인테이크</button>
+      <button type="button" class="admin-drawer-tab-btn">📄 견적</button>
+      <button type="button" class="admin-drawer-tab-btn">📅 예약</button>
+    </div>
+
+    <div class="admin-drawer-body" style="overflow-y: auto;">
+      <section class="admin-drawer-section">
+        <div class="admin-info-grid">
+          <div class="admin-info-card">
+            <span class="admin-info-label">고객명</span>
+            <span class="admin-info-val">홍길동</span>
+          </div>
+          <div class="admin-info-card">
+            <span class="admin-info-label">연락처</span>
+            <span class="admin-info-val">010-****-5678</span>
+          </div>
+          <div class="admin-info-card">
+            <span class="admin-info-label">지역</span>
+            <span class="admin-info-val">서울 강남구 역삼동</span>
+          </div>
+          <div class="admin-info-card">
+            <span class="admin-info-label">상담 희망 시간</span>
+            <span class="admin-info-val" style="color: var(--primary); font-weight: 700;">14:00~15:00</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-drawer-section">
+        <div class="lead-intake-container">
+          <div class="lead-intake-status-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: var(--primary); font-size: 18px;">✔</span>
+              <div>
+                <span class="lead-intake-status-title">본사 접수 가능 (완결됨)</span>
+                <span style="font-size: 11px; color: var(--muted-foreground); margin-left: 6px;">스키마 v1.0</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button style="padding: 4px 8px; font-size: 12px; background: var(--muted); color: var(--foreground);">포맷 복사</button>
+              <button style="padding: 4px 8px; font-size: 12px; background: var(--muted); color: var(--foreground);">전체 복사</button>
+            </div>
+          </div>
+
+          <div class="lead-intake-field-list">
+            <div class="lead-intake-field-row">
+              <div style="display: flex; align-items: center; gap: 6px; width: 40%;">
+                <span class="lead-intake-field-order">#1</span>
+                <span class="lead-intake-field-label">고객명</span>
+              </div>
+              <div class="lead-intake-field-val">홍길동</div>
+              <div style="display: flex; gap: 4px;">
+                <button style="height: 26px; padding: 0 8px; font-size: 11px; background: transparent; border: 1px solid var(--border); color: var(--foreground);">복사</button>
+              </div>
+            </div>
+            <div class="lead-intake-field-row">
+              <div style="display: flex; align-items: center; gap: 6px; width: 40%;">
+                <span class="lead-intake-field-order">#2</span>
+                <span class="lead-intake-field-label">주민등록번호</span>
+              </div>
+              <div class="lead-intake-field-val">900101-1******</div>
+              <div style="display: flex; gap: 4px;">
+                <button style="height: 26px; padding: 0 8px; font-size: 11px; background: transparent; border: 1px solid var(--border); color: var(--foreground);">🔒 열람</button>
+              </div>
+            </div>
+            <div class="lead-intake-field-row">
+              <div style="display: flex; align-items: center; gap: 6px; width: 40%;">
+                <span class="lead-intake-field-order">#3</span>
+                <span class="lead-intake-field-label">설치 주소</span>
+              </div>
+              <div class="lead-intake-field-val">서울 강남구 테헤란로 152</div>
+              <div style="display: flex; gap: 4px;">
+                <button style="height: 26px; padding: 0 8px; font-size: 11px; background: transparent; border: 1px solid var(--border); color: var(--foreground);">복사</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lead-intake-actions">
+            <button style="width: 100%; padding: 10px; background-color: var(--primary); color: var(--primary-foreground); font-weight: 700; border-radius: 6px;">
+              ✈ 코웨이 본사 접수 완료 (submitted-to-hq)
+            </button>
+            <button style="width: 100%; padding: 10px; border: 1px solid var(--destructive); background: transparent; color: var(--destructive); font-weight: 700; border-radius: 6px; margin-top: 8px;">
+              🔒 본사 이관 완료 처리
+            </button>
+            <div class="lead-intake-caption" style="color: var(--muted-foreground); font-size: 11px; line-height: 1.4; margin-top: 6px;">
+              주민번호·주소 등 민감정보 봉투만 파기됩니다. 상담 기록·이관 상태·정산 실적은 유지됩니다.
+            </div>
+          </div>
+
+          <div class="lead-intake-stages" style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap;">
+            <button style="font-size: 11px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: transparent; color: var(--foreground);">hq-review</button>
+            <button style="font-size: 11px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: transparent; color: var(--foreground);">contract-sent</button>
+            <button style="font-size: 11px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: transparent; color: var(--foreground);">install-scheduled</button>
+            <button style="font-size: 11px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: transparent; color: var(--foreground);">installed</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-drawer-section">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--foreground);">담당 배정</span>
+          <button style="padding: 4px 8px; font-size: 11px; border: 1px solid var(--primary); color: var(--primary); background: transparent; font-weight: 700;">⚡ 자동 배정</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+  </div>
+</body>
+</html>
