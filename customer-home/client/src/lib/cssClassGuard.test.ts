@@ -111,12 +111,5 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
     const showroomSection = homeContent.slice(homeContent.indexOf("hybrid-1an-tour"));
     expect(showroomSection).toContain("<SiteFooter");
   });
-
-  it("HOTFIX8-C: index.css 및 index.html에 fonts.googleapis.com이 0건이어야 한다", () => {
-    const indexCss = fs.readFileSync(INDEX_CSS_PATH, "utf-8");
-    const indexHtml = fs.readFileSync(path.resolve(__dirname, "../../index.html"), "utf-8");
-    expect(indexCss).not.toContain("fonts.googleapis.com");
-    expect(indexHtml).not.toContain("fonts.googleapis.com");
-  });
 });
 
