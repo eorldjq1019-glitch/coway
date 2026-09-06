@@ -1,0 +1,16 @@
+{
+  "benchmark": {
+    "frames": 100,
+    "avgFrameTimeMs": 7.603999999761581,
+    "minFrameTimeMs": 1.399999976158142,
+    "maxFrameTimeMs": 15.800000011920929,
+    "effectiveFps": 131.5097317242707
+  },
+  "rainbow": {
+    "text": "\uc218\uc218\ub8cc",
+    "display": "inline-block",
+    "paddingBottom": "7.2px",
+    "marginBottom": "-7.2px",
+    "lineHeight": "75px"
+  }
+}

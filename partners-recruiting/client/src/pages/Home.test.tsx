@@ -61,6 +61,17 @@ vi.mock("@/components/PageTransition", () => ({
   useTabPageTransition: () => ({ isLeaving: false, navigateWithTransition: vi.fn() }),
 }));
 
+vi.mock("framer-motion", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("framer-motion")>();
+  const mockProgress = actual.motionValue(0);
+  return {
+    ...actual,
+    useScroll: () => ({
+      scrollYProgress: mockProgress,
+    }),
+  };
+});
+
 vi.mock("@/lib/attribution", () => ({
   getAttribution: () => ({}),
   getVisitorId: () => "test-visitor-id",

@@ -135,7 +135,7 @@ export function HeroCollage({
           )}
         </span>
 
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.15] tracking-tight">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.2] tracking-tight">
           {titleMain}{" "}
           {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
         </h1>

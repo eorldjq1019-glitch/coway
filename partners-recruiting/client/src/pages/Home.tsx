@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { ChevronDown, ChevronRight, MessageCircle, Search, X, UserCheck, BookOpen, TrendingUp, Share2 } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
-import { HeroCollage } from "@/components/HeroCollage";
-import { WalletCard } from "@/components/WalletCard";
+import { HeroScrollSequence } from "@/components/HeroScrollSequence";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
@@ -135,13 +134,18 @@ export default function Home() {
       )}
       <main id="top">
         <ErrorBoundary>
-          <HeroCollage
+          <HeroScrollSequence
+            heroItems={heroItems}
+            onItemsPicked={handleItemsPicked}
             onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
-            onItemsPicked={(items) => setHeroItems(items)}
+            currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
+            sequenceDone={sequenceDone}
+            onSequenceDone={() => setSequenceDone(true)}
+            onScenarioChange={() => setAmountSource("scenario")}
           />
         </ErrorBoundary>
 
-        <div className="flex justify-center -mt-8 mb-4 relative z-20">
+        <div className="flex justify-center my-6 relative z-20">
           <button
             type="button"
             id="share-button"
@@ -165,16 +169,6 @@ export default function Home() {
             <span className="block text-[10px] text-gray-500 mt-0.5">※ {evidenceNote}</span>
           </div>
         )}
-
-        <ErrorBoundary>
-          <WalletCard
-            heroItems={heroItems}
-            currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
-            sequenceDone={sequenceDone}
-            onSequenceDone={() => setSequenceDone(true)}
-            onScenarioChange={() => setAmountSource("scenario")}
-          />
-        </ErrorBoundary>
 
         <ErrorBoundary>
           <section id="strength" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="활동 절차">

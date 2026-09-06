@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
@@ -21,6 +21,7 @@ export interface WalletCardProps {
   onScenarioChange?: (items: PayoutItem[]) => void;
   prefersReducedMotion?: boolean;
   onArrive?: (arrivedCount: number, currentSum: number) => void;
+  progress?: MotionValue<number>;
 }
 
 export function calculateSequenceAmounts(firstScenarioNet: number, count: number = 4): number[] {
@@ -38,6 +39,7 @@ export function WalletCard({
   onScenarioChange,
   prefersReducedMotion: propReducedMotion,
   onArrive,
+  progress,
 }: WalletCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hookReducedMotion = useReducedMotion();
@@ -45,6 +47,17 @@ export function WalletCard({
   const [internalDone, setInternalDone] = useState(false);
   const [source, setSource] = useState<"scenario" | "simulator">("scenario");
   const [scenarioIdx, setScenarioIdx] = useState(0);
+
+  useEffect(() => {
+    if (!progress) return;
+    const unsub = progress.on("change", (v) => {
+      if (v >= 0.7) {
+        setInternalDone(true);
+        onSequenceDone?.();
+      }
+    });
+    return () => unsub();
+  }, [progress, onSequenceDone]);
 
   const isDone = Boolean(shouldReduceMotion || propSequenceDone || internalDone);
   const [arrivedCount, setArrivedCount] = useState(isDone ? 4 : 0);
@@ -209,6 +222,11 @@ export function WalletCard({
 
   const targetValue = isDone ? displayAmount : accumulatedAmount;
 
+  const animatedProgress = progress ?? scrollYProgress;
+  const countUpAmount = useTransform(animatedProgress, [0.45, 0.7], [0, targetValue]);
+  const countUpText = useTransform(countUpAmount, (v) => Math.round(v).toLocaleString());
+  const slotCardY = useTransform(animatedProgress, [0.6, 0.7], [24, 0]);
+
   const caption = `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.${commission.isDefault ? " (기본 단가 건당 18만원 기준)" : ""}`;
 
   const defaultHero = [
@@ -230,7 +248,7 @@ export function WalletCard({
         예시: 이렇게 추천하면
       </div>
 
-      {!shouldReduceMotion && !isDone && (
+      {!shouldReduceMotion && !isDone && !progress && (
         <div className="pointer-events-none absolute inset-x-0 top-0 h-48 overflow-hidden z-30 flex justify-center">
           <motion.img src={itemsToFly[0]?.imageUrl} alt="" style={{ scale: card0Scale, opacity: card0Opacity, y: card0Y, x: -60 }} className="absolute w-16 h-20 object-contain" />
           <motion.img src={itemsToFly[1]?.imageUrl} alt="" style={{ scale: card1Scale, opacity: card1Opacity, y: card1Y, x: -20 }} className="absolute w-16 h-20 object-contain" />
@@ -245,9 +263,9 @@ export function WalletCard({
       )}
 
       <motion.div
-        className="w-full max-w-[420px] aspect-[5/3] rounded-[28px] p-4 relative flex flex-col justify-between shadow-[var(--shadow-subtle-3)] select-none"
+        className="w-full max-w-[420px] aspect-[5/3] rounded-[28px] p-4 relative flex flex-col justify-between shadow-[var(--shadow-subtle-3)] select-none [will-change:transform]"
         style={{
-          ...(shouldReduceMotion ? {} : { y: translateY, opacity }),
+          ...(shouldReduceMotion || progress ? {} : { y: translateY, opacity }),
           background: "linear-gradient(165deg, #e8893a, #c9641d)",
         }}
       >
@@ -280,7 +298,13 @@ export function WalletCard({
         <div className="flex flex-col items-center justify-center my-auto z-10 text-center px-4">
           <div className="flex items-baseline justify-center gap-1.5">
             <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
-              {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : <><AnimatedNumber value={targetValue} />원</>}
+              {shouldReduceMotion ? (
+                `${targetValue.toLocaleString()}원`
+              ) : progress ? (
+                <><motion.span>{countUpText}</motion.span>원</>
+              ) : (
+                <><AnimatedNumber value={targetValue} />원</>
+              )}
             </span>
             <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
           </div>
@@ -292,7 +316,10 @@ export function WalletCard({
         </div>
 
         <div className="flex justify-center z-10 pb-0.5">
-          <div className="w-14 h-3.5 bg-[#e8f1ff] rounded-t-full opacity-90" />
+          <motion.div
+            style={progress ? { y: slotCardY } : undefined}
+            className="w-14 h-3.5 bg-[#e8f1ff] rounded-t-full opacity-90"
+          />
         </div>
       </motion.div>
 

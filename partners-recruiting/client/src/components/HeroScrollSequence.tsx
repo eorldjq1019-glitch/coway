@@ -1,0 +1,181 @@
+import React, { useMemo, useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
+import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { RainbowWord } from "./RainbowWord";
+import { HeroCollage } from "./HeroCollage";
+import { WalletCard } from "./WalletCard";
+import { CmsUnconfiguredBadge } from "./CmsUnconfiguredBadge";
+import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
+
+const BG_CYCLE = ["#e8f1ff", "#d7ffe2", "#ffebd6", "#e8f1ff", "#d7ffe2", "#ffebd6"];
+const CARD_OFFSETS = [
+  { x: ["-30vw", "0vw"], y: ["-26vh", "0vh"], rot: [-6, 0] },
+  { x: ["30vw", "0vw"], y: ["-28vh", "0vh"], rot: [5, 0] },
+  { x: ["28vw", "0vw"], y: ["-4vh", "0vh"], rot: [5, 0] },
+  { x: ["-30vw", "0vw"], y: ["26vh", "0vh"], rot: [-4, 0] },
+  { x: ["-28vw", "0vw"], y: ["-4vh", "0vh"], rot: [-5, 0] },
+  { x: ["30vw", "0vw"], y: ["28vh", "0vh"], rot: [6, 0] },
+] as const;
+
+export function useHeroMotionValues(progress: MotionValue<number>) {
+  const headlineOpacity = useTransform(progress, [0, 0.35, 1], [1, 0, 0]);
+  const headlineY = useTransform(progress, [0, 0.35, 1], [0, -40, -40]);
+  const boardOpacity = useTransform(progress, [0, 0.2, 0.35, 0.55, 1], [0, 0, 1, 0, 0]);
+  const boardScale = useTransform(progress, [0, 0.2, 0.35, 0.7], [0.92, 0.92, 1, 0.9]);
+  const boardY = useTransform(progress, [0, 0.35, 0.7], ["0vh", "0vh", "-60vh"]);
+  const cardOpacity = useTransform(progress, [0, 0.35, 0.55, 1], [1, 1, 0, 0]);
+  const walletOpacity = useTransform(progress, [0, 0.35, 0.7, 1], [0, 0, 1, 1]);
+  const walletY = useTransform(progress, [0, 0.35, 0.7, 1], ["60vh", "60vh", "0vh", "0vh"]);
+  return { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY };
+}
+
+function HeroMotionCard({ item, idx, progress, cardOpacity }: {
+  item: HeroProductCardItem; idx: number; progress: MotionValue<number>; cardOpacity: MotionValue<number>;
+}) {
+  const off = CARD_OFFSETS[idx] ?? CARD_OFFSETS[0];
+  const x = useTransform(progress, [0, 0.35], [off.x[0], off.x[1]]);
+  const y = useTransform(progress, [0, 0.35], [off.y[0], off.y[1]]);
+  const rotate = useTransform(progress, [0, 0.35], [off.rot[0], off.rot[1]]);
+
+  return (
+    <motion.div
+      data-testid={`hero-scroll-card-${idx}`}
+      style={{ x, y, rotate, opacity: cardOpacity, backgroundColor: BG_CYCLE[idx % BG_CYCLE.length], willChange: "transform" }}
+      className="w-[min(26vw,180px)] aspect-[3/4] rounded-[16px] sm:rounded-[20px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-2 sm:p-3 shadow-xs"
+    >
+      <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
+        <img
+          src={item.imageUrl} alt={item.productName || "coway-merit"}
+          className="w-full h-full object-contain filter drop-shadow-[0_4px_4px_rgba(8,48,76,0.08)]"
+          loading="eager"
+          onError={(e) => {
+            const fb = `/manus-storage/coway-merit-${(idx % 4) + 1}.webp`;
+            if ((e.currentTarget as HTMLImageElement).src !== fb) (e.currentTarget as HTMLImageElement).src = fb;
+          }}
+        />
+      </div>
+      <span className="text-[10px] sm:text-xs font-semibold text-[#08304c] truncate max-w-full">{item.categoryLabel}</span>
+    </motion.div>
+  );
+}
+
+export interface HeroScrollSequenceProps {
+  heroItems?: HeroProductCardItem[];
+  onItemsPicked?: (items: HeroProductCardItem[]) => void;
+  onCtaClick?: () => void;
+  eyebrow?: string;
+  headline?: string;
+  statLine?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  currentAmount?: number;
+  sequenceDone?: boolean;
+  onSequenceDone?: () => void;
+  onScenarioChange?: (items: any[]) => void;
+  prefersReducedMotion?: boolean;
+  progressOverride?: MotionValue<number>;
+}
+
+export function HeroScrollSequence({
+  heroItems: propHeroItems, onItemsPicked, onCtaClick, eyebrow: propEyebrow, headline: propHeadline,
+  statLine: propStatLine, ctaText = "파트너스 신청하기", ctaHref = "/apply", currentAmount,
+  sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
+}: HeroScrollSequenceProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const hookReducedMotion = useReducedMotion();
+  const shouldReduceMotion = propReducedMotion ?? hookReducedMotion;
+  const [walletActive, setWalletActive] = useState(false);
+  const { data: slidesData } = trpc.public.heroSlides.useQuery();
+  const heroItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
+
+  const cards = useMemo(() => [
+    ...heroItems.slice(0, 4),
+    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/og-partners.png", isFallback: false },
+    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp", isFallback: false },
+  ], [heroItems]);
+
+  useEffect(() => { if (onItemsPicked) onItemsPicked(cards); }, [cards, onItemsPicked]);
+
+  const slide = slidesData?.[0];
+  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세일즈 파트너 모집";
+  const rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료";
+  const statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너";
+
+  const { titleMain, lastWord } = useMemo(() => {
+    const words = rawHeadline.trim().split(" ");
+    if (words.length <= 1) return { titleMain: rawHeadline, lastWord: "" };
+    return { titleMain: words.slice(0, -1).join(" "), lastWord: words[words.length - 1] ?? "" };
+  }, [rawHeadline]);
+
+  const { scrollYProgress } = useScroll(progressOverride ? undefined : { target: trackRef, offset: ["start start", "end end"] });
+  const progress = progressOverride ?? scrollYProgress;
+
+  useEffect(() => {
+    const unsub = progress.on("change", (v) => setWalletActive(v >= 0.5));
+    return () => unsub();
+  }, [progress]);
+
+  const { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY } = useHeroMotionValues(progress);
+
+  if (shouldReduceMotion) {
+    return (
+      <div className="hero-scroll-static flex flex-col" data-testid="hero-scroll-static">
+        <HeroCollage eyebrow={eyebrow} headline={rawHeadline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} />
+        <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={true} onScenarioChange={onScenarioChange} prefersReducedMotion={true} />
+      </div>
+    );
+  }
+
+  return (
+    <section ref={trackRef} className="relative h-[260vh]" data-testid="hero-scroll-track">
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center justify-center relative select-none">
+        <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, rgba(142,81,255,0.12) 0%, rgba(38,192,255,0.10) 35%, rgba(255,161,48,0.10) 70%, transparent 85%)" }} />
+
+        <motion.div
+          data-testid="hero-scroll-headline"
+          style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: walletActive ? "none" : "auto" }}
+          className="relative z-10 max-w-[680px] mx-auto text-center flex flex-col items-center gap-4 px-4"
+        >
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">
+            {eyebrow} {(!slidesData || slidesData.length === 0) && <CmsUnconfiguredBadge label="히어로 슬라이드" />}
+          </span>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.2] tracking-tight">
+            {titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
+          </h1>
+          <p className="text-base sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
+          <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">
+              {ctaText}
+            </Link>
+            <Link href="/customer" className="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">
+              이미 파트너인가요? 포털 →
+            </Link>
+          </div>
+        </motion.div>
+
+        <motion.div
+          style={{ y: boardY, scale: boardScale, willChange: "transform" }}
+          className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center"
+        >
+          <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] shadow-[var(--shadow-subtle)]" />
+          <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
+            {cards.map((item, idx) => (
+              <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} />
+            ))}
+          </div>
+        </motion.div>
+
+        <motion.div
+          data-testid="hero-scroll-wallet"
+          style={{ opacity: walletOpacity, y: walletY, willChange: "transform", pointerEvents: walletActive ? "auto" : "none" }}
+          className="absolute inset-x-0 flex items-center justify-center z-30"
+        >
+          <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={sequenceDone} onSequenceDone={onSequenceDone} onScenarioChange={onScenarioChange} progress={progress} />
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export default HeroScrollSequence;
