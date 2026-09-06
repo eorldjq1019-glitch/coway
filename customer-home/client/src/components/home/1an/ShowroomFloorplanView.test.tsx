@@ -113,4 +113,12 @@ describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
     expect(html).toContain("clip-path");
     expect(html).toContain("polygon(");
   });
+
+  it("8. 모바일 상단 정렬 클래스(is-top-aligned)가 컨테이너에 적용되어 있다", () => {
+    const html = renderToString(
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
+    );
+    expect(html).toContain("floorplan-view-container");
+    expect(html).toContain("is-top-aligned");
+  });
 });

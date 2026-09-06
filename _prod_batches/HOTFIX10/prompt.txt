@@ -1,0 +1,1 @@
+Read _prod_batches/HOTFIX10_FLOORPLAN_LAYOUT_PLAN.md in this directory and implement it completely. Follow every rule exactly. No reinterpretation. One commit with the exact title. Do not push. No interactive commands. verify must exit 0. Write _prod_batches/HOTFIX10/REPORT.md with raw output and three 375x812 screenshots. /1

@@ -4,14 +4,20 @@
   height: 100vh;
   height: 100dvh;
   background: var(--background, #0f1c15);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 12px;
   padding: 16px;
   box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+}
+
+.floorplan-view-container.is-top-aligned {
+  justify-content: flex-start;
 }
 
 .floorplan-stage {
@@ -20,7 +26,7 @@
   max-width: 960px;
   height: auto;
   aspect-ratio: 16 / 10;
-  max-height: 60vh;
+  max-height: 52vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,7 +54,7 @@
   width: 100%;
   overflow-x: auto;
   padding: 8px 12px;
-  margin-top: 8px;
+  margin-top: 0;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -92,7 +98,7 @@
   z-index: 20;
   width: calc(100% - 32px);
   max-width: 480px;
-  margin-top: 12px;
+  margin-top: 0;
   padding: 10px 16px;
   border-radius: 12px;
   background: var(--card, rgba(21, 39, 30, 0.85));
@@ -103,9 +109,8 @@
 }
 
 .floorplan-resume-realscene-btn {
-  position: absolute;
-  top: 18px;
-  right: 18px;
+  position: relative;
+  align-self: flex-end;
   z-index: 30;
   background: var(--card, rgba(15, 28, 21, 0.85));
   border: 1px solid var(--border, rgba(52, 211, 153, 0.3));
@@ -144,4 +149,35 @@
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .floorplan-view-container {
+    justify-content: center;
+    overflow-y: hidden;
+    gap: 0;
+  }
+
+  .floorplan-view-container.is-top-aligned {
+    justify-content: center;
+  }
+
+  .floorplan-stage {
+    max-height: 60vh;
+  }
+
+  .floorplan-resume-realscene-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    align-self: auto;
+  }
+
+  .floorplan-legend-bar {
+    margin-top: 8px;
+  }
+
+  .floorplan-summary-card {
+    margin-top: 12px;
+  }
 }

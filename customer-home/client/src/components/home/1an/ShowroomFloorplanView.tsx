@@ -112,7 +112,7 @@ export function ShowroomFloorplanView({
   };
 
   return (
-    <div className="floorplan-view-container">
+    <div className="floorplan-view-container is-top-aligned">
       {lastVisitedAppliance && (
         <button type="button" className="floorplan-resume-realscene-btn" onClick={() => onEnterRealScene(lastVisitedAppliance)}>
           <Sparkles size={13} />
