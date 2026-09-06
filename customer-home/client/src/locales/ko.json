@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "포털 링크 발송 완료",
   "inbox.sentBadge": "발송 완료",
   "inbox.unsentBadge": "미발송",
-  "showroom.floorplan.legend": "배치 가전 범례"
+  "showroom.floorplan.legend": "배치 가전 범례",
+  "showroom.floorplan.placedProductAria": "{name} 누끼 제품",
+  "showroom.floorplan.placedBadgeAria": "배치 순서 {index}"
 }

@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "Tautan portal terkirim",
   "inbox.sentBadge": "Terkirim",
   "inbox.unsentBadge": "Belum Terkirim",
-  "showroom.floorplan.legend": "Legenda Tata Letak"
+  "showroom.floorplan.legend": "Legenda Tata Letak",
+  "showroom.floorplan.placedProductAria": "Produk ditempatkan: {name}",
+  "showroom.floorplan.placedBadgeAria": "Urutan penempatan {index}"
 }

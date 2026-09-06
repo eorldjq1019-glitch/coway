@@ -19,11 +19,9 @@
   max-width: none;
   object-fit: contain;
   transform: skewY(var(--skew-deg, -6deg)) scaleX(0.94);
-  outline: 2px solid rgba(255, 255, 255, 0.9);
   filter: sepia(0.08) brightness(0.96) saturate(1.05) drop-shadow(8px 6px 12px rgba(0, 0, 0, 0.45));
   transition: transform 0.2s ease, filter 0.2s ease;
   pointer-events: auto;
-  border-radius: 4px;
 }
 
 .scene-placed-product-wrapper:hover .scene-placed-product-img,

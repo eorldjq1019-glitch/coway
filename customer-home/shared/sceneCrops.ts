@@ -30,3 +30,63 @@ export const SCENE_CROPS: Record<string, SceneCropBox> = {
 export function getCropBox(housingTypeId: string): SceneCropBox {
   return SCENE_CROPS[housingTypeId] || SCENE_CROPS["84a"];
 }
+
+/**
+ * 중앙 세대 외곽 다각형 마스크 좌표 (크롭본 기준 백분율 [xPct, yPct])
+ */
+export const SCENE_UNIT_POLYGON: Record<string, Array<[number, number]>> = {
+  studio: [
+    [52.0, 1.5],
+    [96.0, 24.5],
+    [96.0, 74.0],
+    [53.5, 94.5],
+    [4.5, 74.0],
+    [4.5, 24.5],
+  ],
+  tworoom: [
+    [50.0, 2.5],
+    [96.5, 26.0],
+    [96.5, 75.0],
+    [52.0, 95.0],
+    [4.0, 75.0],
+    [4.0, 26.0],
+  ],
+  "84a": [
+    [50.0, 3.0],
+    [97.0, 27.0],
+    [97.0, 76.0],
+    [50.0, 96.0],
+    [3.5, 76.0],
+    [3.5, 27.0],
+  ],
+  apt84: [
+    [50.0, 3.0],
+    [97.0, 27.0],
+    [97.0, 76.0],
+    [50.0, 96.0],
+    [3.5, 76.0],
+    [3.5, 27.0],
+  ],
+};
+
+export function getUnitPolygon(housingTypeId: string): Array<[number, number]> {
+  return SCENE_UNIT_POLYGON[housingTypeId] || SCENE_UNIT_POLYGON["84a"];
+}
+
+export function getUnitPolygonClipPath(housingTypeId: string): string {
+  const poly = getUnitPolygon(housingTypeId);
+  const pts = poly.map(([x, y]) => `${x}% ${y}%`).join(", ");
+  return `polygon(${pts})`;
+}
+
+export function isPointInPolygon(point: [number, number], polygon: Array<[number, number]>): boolean {
+  const [x, y] = point;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
+    const intersect = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}

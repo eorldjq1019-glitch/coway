@@ -102,4 +102,15 @@ describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
     expect(onEnterRealScene).toHaveBeenCalledTimes(2);
     expect(onEnterRealScene).toHaveBeenCalledWith(testItems[0]);
   });
+
+  it("7. <picture> 요소에 webp, jpeg 2개의 <source>와 clip-path 스타일이 적용된 <img>가 렌더된다", () => {
+    const html = renderToString(
+      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
+    );
+    expect(html).toContain("<picture");
+    expect(html).toContain('type="image/webp"');
+    expect(html).toContain('type="image/jpeg"');
+    expect(html).toContain("clip-path");
+    expect(html).toContain("polygon(");
+  });
 });

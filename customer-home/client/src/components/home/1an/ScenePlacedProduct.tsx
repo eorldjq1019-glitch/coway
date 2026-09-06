@@ -7,6 +7,7 @@ import { pickProductImage } from "@/lib/randomProductImage";
 import { getApplianceForCategory } from "@/lib/applianceCategoryMap";
 import rawManifest from "@shared/productImageManifest.json";
 import { FloorplanPinTooltip } from "./FloorplanPinTooltip";
+import { useI18n } from "@/lib/i18n/useI18n";
 import "./ScenePlacedProduct.css";
 
 const BASE_URL = (rawManifest as { baseUrl?: string }).baseUrl || "https://pub-fa95750d40da48a88dbc112bd28afeed.r2.dev";
@@ -34,6 +35,7 @@ export function ScenePlacedProduct({
   selectedModel,
   stageHeight = 714,
 }: ScenePlacedProductProps) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -80,7 +82,7 @@ export function ScenePlacedProduct({
       onMouseLeave={() => setShowTooltip(false)}
       role="button"
       tabIndex={0}
-      aria-label={`${product.name} 누끼 제품`}
+      aria-label={t("showroom.floorplan.placedProductAria", { name: product.name, defaultValue: product.name })}
     >
       <div
         className="scene-product-shadow"
@@ -89,7 +91,7 @@ export function ScenePlacedProduct({
       {typeof index === "number" && (
         <span
           className={`scene-placed-product-badge ${isBouncing ? "is-bouncing" : ""}`}
-          aria-label={`배치 순서 ${index}`}
+          aria-label={t("showroom.floorplan.placedBadgeAria", { index, defaultValue: String(index) })}
         >
           {index}
         </span>

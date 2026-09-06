@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "Portal link sent",
   "inbox.sentBadge": "Sent",
   "inbox.unsentBadge": "Not Sent",
-  "showroom.floorplan.legend": "Floorplan Legend"
+  "showroom.floorplan.legend": "Floorplan Legend",
+  "showroom.floorplan.placedProductAria": "Placed product: {name}",
+  "showroom.floorplan.placedBadgeAria": "Placement order {index}"
 }

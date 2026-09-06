@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "门户链接已发送",
   "inbox.sentBadge": "已发送",
   "inbox.unsentBadge": "未发送",
-  "showroom.floorplan.legend": "户型图例"
+  "showroom.floorplan.legend": "户型图例",
+  "showroom.floorplan.placedProductAria": "已摆放产品: {name}",
+  "showroom.floorplan.placedBadgeAria": "摆放顺序 {index}"
 }

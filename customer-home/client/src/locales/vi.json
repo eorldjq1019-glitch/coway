@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "Đã gửi liên kết cổng thông tin",
   "inbox.sentBadge": "Đã gửi",
   "inbox.unsentBadge": "Chưa gửi",
-  "showroom.floorplan.legend": "Chú giải mặt bằng"
+  "showroom.floorplan.legend": "Chú giải mặt bằng",
+  "showroom.floorplan.placedProductAria": "Sản phẩm đã đặt: {name}",
+  "showroom.floorplan.placedBadgeAria": "Thứ tự đặt {index}"
 }

@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "ポータルリンク送信完了",
   "inbox.sentBadge": "送信完了",
   "inbox.unsentBadge": "未送信",
-  "showroom.floorplan.legend": "間取り図の凡例"
+  "showroom.floorplan.legend": "間取り図の凡例",
+  "showroom.floorplan.placedProductAria": "配置された製品: {name}",
+  "showroom.floorplan.placedBadgeAria": "配置順序 {index}"
 }

@@ -27,6 +27,10 @@
   margin: 0 auto;
 }
 
+.floorplan-picture {
+  display: contents;
+}
+
 .floorplan-img {
   width: 100%;
   height: 100%;

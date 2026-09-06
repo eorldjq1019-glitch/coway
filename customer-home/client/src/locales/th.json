@@ -1285,5 +1285,7 @@
   "inbox.sentCheckbox": "ส่งลิงก์พอร์ทัลแล้ว",
   "inbox.sentBadge": "ส่งแล้ว",
   "inbox.unsentBadge": "ยังไม่ส่ง",
-  "showroom.floorplan.legend": "คำอธิบายแปลนห้อง"
+  "showroom.floorplan.legend": "คำอธิบายแปลนห้อง",
+  "showroom.floorplan.placedProductAria": "สินค้าที่จัดวาง: {name}",
+  "showroom.floorplan.placedBadgeAria": "ลำดับการจัดวาง {index}"
 }

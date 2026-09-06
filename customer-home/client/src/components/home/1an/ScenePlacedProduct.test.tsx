@@ -1,9 +1,21 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import type { SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem } from "@shared/floorplanPins";
+import ko from "@/locales/ko.json";
+
+vi.mock("@/lib/i18n/useI18n", () => ({
+  useI18n: () => ({
+    t: (key: string, vars?: any) => {
+      const dict: Record<string, string> = ko;
+      const tmpl = dict[key] || vars?.defaultValue || key;
+      if (!vars) return tmpl;
+      return tmpl.replace(/\{(\w+)\}/g, (_: string, k: string) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+    },
+  }),
+}));
 
 const mockSlot: SceneSlot = {
   id: "slot_test",

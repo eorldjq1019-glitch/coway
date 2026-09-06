@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { SCENE_SLOTS, getSceneSlots } from "./sceneSlots";
+import { SCENE_UNIT_POLYGON, isPointInPolygon } from "./sceneCrops";
 
 const VALID_CATEGORIES = new Set([
   "purifier",
@@ -65,6 +66,17 @@ describe("Scene Slots Definition (M51)", () => {
         for (const cat of slot.allow) {
           expect(VALID_CATEGORIES.has(cat)).toBe(true);
         }
+      }
+    }
+  });
+
+  it("모든 슬롯이 세대 다각형(SCENE_UNIT_POLYGON) 내부에 위치한다", () => {
+    for (const room of rooms) {
+      const slots = getSceneSlots(room);
+      const polygon = SCENE_UNIT_POLYGON[room] || SCENE_UNIT_POLYGON["84a"];
+      for (const slot of slots) {
+        const inside = isPointInPolygon([slot.xPct, slot.yPct], polygon);
+        expect(inside).toBe(true);
       }
     }
   });

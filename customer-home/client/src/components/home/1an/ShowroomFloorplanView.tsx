@@ -5,14 +5,15 @@ import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
 import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
+import { getUnitPolygonClipPath } from "@shared/sceneCrops";
 import sceneAssets from "@shared/sceneAssets.generated.json";
 import "./ShowroomFloorplanView.css";
 
 export { FLOORPLAN_PINS };
 export type { AppliancePinConfig, ApplianceItem };
 
-const EMPTY_BG_FILES: Record<string, string> = { studio: "/assets/plan_studio_empty.webp", tworoom: "/assets/plan_tworoom_empty.webp", "84a": "/assets/plan_84a_empty.webp", apt84: "/assets/plan_84a_empty.webp" };
-const DEFAULT_BG_FILES: Record<string, string> = { studio: "/assets/plan_studio_center.webp", tworoom: "/assets/plan_tworoom_center.webp", "84a": "/assets/plan_84a_center.webp", apt84: "/assets/plan_84a_center.webp" };
+const BG_WEBP: Record<string, string> = { studio: "/assets/plan_studio_center.webp", tworoom: "/assets/plan_tworoom_center.webp", "84a": "/assets/plan_84a_center.webp", apt84: "/assets/plan_84a_center.webp" };
+const BG_JPG: Record<string, string> = { studio: "/assets/plan_studio_center.jpg", tworoom: "/assets/plan_tworoom_center.jpg", "84a": "/assets/plan_84a_center.jpg", apt84: "/assets/plan_84a_center.jpg" };
 
 const CATEGORY_KEY_MAP: Record<string, string> = {
   purifier: "product.category.waterPurifier", air: "product.category.airPurifier", bidet: "product.category.bidet",
@@ -20,13 +21,16 @@ const CATEGORY_KEY_MAP: Record<string, string> = {
   induction: "product.category.induction", massage: "product.category.massageBed",
 };
 
-function getFloorplanBackground(housingTypeId: string): string {
+function getFloorplanSources(housingTypeId: string): { webp: string; jpg: string } {
   const keyBase = housingTypeId === "studio" ? "studio" : housingTypeId === "tworoom" ? "tworoom" : "84a";
   const available: string[] = (sceneAssets as any).emptyAssets || [];
-  if (available.includes(`plan_${keyBase}_empty.jpg`) || available.includes(`plan_${keyBase}_empty.webp`)) {
-    return EMPTY_BG_FILES[housingTypeId] || DEFAULT_BG_FILES[housingTypeId] || "/assets/plan_84a_center.webp";
+  if (available.includes(`plan_${keyBase}_empty.webp`) || available.includes(`plan_${keyBase}_empty.jpg`)) {
+    return { webp: `/assets/plan_${keyBase}_empty.webp`, jpg: `/assets/plan_${keyBase}_empty.jpg` };
   }
-  return DEFAULT_BG_FILES[housingTypeId] || "/assets/plan_84a_center.webp";
+  return {
+    webp: BG_WEBP[housingTypeId] || "/assets/plan_84a_center.webp",
+    jpg: BG_JPG[housingTypeId] || "/assets/plan_84a_center.jpg",
+  };
 }
 
 export function FloorplanLegendBar({
@@ -53,10 +57,8 @@ export function FloorplanLegendBar({
 }
 
 interface ShowroomFloorplanViewProps {
-  housingTypeId: string;
-  onEnterRealScene: (appliance: ApplianceItem) => void;
-  lastVisitedAppliance?: ApplianceItem | null;
-  onPinHighlight?: (pinId: string) => void;
+  housingTypeId: string; onEnterRealScene: (appliance: ApplianceItem) => void;
+  lastVisitedAppliance?: ApplianceItem | null; onPinHighlight?: (pinId: string) => void;
   bouncingPinId?: string | null;
 }
 
@@ -79,7 +81,7 @@ export function ShowroomFloorplanView({
     return () => ro.disconnect();
   }, []);
 
-  const floorplanImg = useMemo(() => getFloorplanBackground(housingTypeId), [housingTypeId]);
+  const { webp: floorplanImgWebp, jpg: floorplanImgJpg } = useMemo(() => getFloorplanSources(housingTypeId), [housingTypeId]);
   const slots = useMemo(() => getSceneSlots(housingTypeId), [housingTypeId]);
   const rawPins: AppliancePinConfig[] = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
 
@@ -119,7 +121,16 @@ export function ShowroomFloorplanView({
       )}
 
       <div className="floorplan-stage" ref={stageRef}>
-        <img src={floorplanImg} alt={t("a11y.showroom.floorplanAlt")} className="floorplan-img object-contain" />
+        <picture className="floorplan-picture">
+          <source type="image/webp" srcSet={floorplanImgWebp} />
+          <source type="image/jpeg" srcSet={floorplanImgJpg} />
+          <img
+            src={floorplanImgJpg}
+            alt={t("a11y.showroom.floorplanAlt")}
+            className="floorplan-img object-contain"
+            style={{ clipPath: getUnitPolygonClipPath(housingTypeId) }}
+          />
+        </picture>
 
         {assigned.map(({ slot, item }, idx) => (
           <ScenePlacedProduct
