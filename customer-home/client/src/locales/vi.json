@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "ngày",
   "systemConfig.retentionSaving": "Đang lưu...",
   "systemConfig.retentionSave": "Lưu",
-  "systemConfig.retentionPresidentOnly": "※ Chỉ đại diện (từ president trở lên) mới có thể sửa đổi."
+  "systemConfig.retentionPresidentOnly": "※ Chỉ đại diện (từ president trở lên) mới có thể sửa đổi.",
+  "watermark.viewingPii": "Đang xem thông tin cá nhân",
+  "pii.clickToReveal": "Nhấp lại vào màn hình để hiển thị",
+  "pii.holdToReveal": "Chỉ hiển thị khi đang giữ",
+  "pii.holdButton": "Giữ để xem",
+  "pii.holdingButton": "Đang xem (Chỉ hiển thị khi giữ)",
+  "admin.intake.copyHqFormattedSuccess": "Đã sao chép định dạng nhập liệu trang chủ HQ."
 }

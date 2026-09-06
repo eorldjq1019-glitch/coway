@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "天",
   "systemConfig.retentionSaving": "保存中...",
   "systemConfig.retentionSave": "保存",
-  "systemConfig.retentionPresidentOnly": "※ 仅代表权限者（president以上）可修改。"
+  "systemConfig.retentionPresidentOnly": "※ 仅代表权限者（president以上）可修改。",
+  "watermark.viewingPii": "正在查看个人信息",
+  "pii.clickToReveal": "再次点击屏幕以显示",
+  "pii.holdToReveal": "仅在按住时显示",
+  "pii.holdButton": "按住（查看）",
+  "pii.holdingButton": "查看中（仅按住时显示）",
+  "admin.intake.copyHqFormattedSuccess": "已复制总部网站录入格式。"
 }

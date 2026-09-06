@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "days",
   "systemConfig.retentionSaving": "Saving...",
   "systemConfig.retentionSave": "Save",
-  "systemConfig.retentionPresidentOnly": "※ Only representatives (president or higher) can modify this."
+  "systemConfig.retentionPresidentOnly": "※ Only representatives (president or higher) can modify this.",
+  "watermark.viewingPii": "Viewing Personal Information",
+  "pii.clickToReveal": "Click the screen again to reveal",
+  "pii.holdToReveal": "Displayed only while holding",
+  "pii.holdButton": "Hold to Reveal",
+  "pii.holdingButton": "Viewing (Hold to display)",
+  "admin.intake.copyHqFormattedSuccess": "Copied in HQ website input format (Label: Value)."
 }

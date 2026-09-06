@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "วัน",
   "systemConfig.retentionSaving": "กำลังบันทึก...",
   "systemConfig.retentionSave": "บันทึก",
-  "systemConfig.retentionPresidentOnly": "※ เฉพาะผู้มีอำนาจตัวแทน (president ขึ้นไป) เท่านั้นที่สามารถแก้ไขได้"
+  "systemConfig.retentionPresidentOnly": "※ เฉพาะผู้มีอำนาจตัวแทน (president ขึ้นไป) เท่านั้นที่สามารถแก้ไขได้",
+  "watermark.viewingPii": "กำลังดูข้อมูลส่วนบุคคล",
+  "pii.clickToReveal": "คลิกหน้าจออีกครั้งเพื่อแสดง",
+  "pii.holdToReveal": "แสดงเฉพาะขณะกดค้างไว้เท่านั้น",
+  "pii.holdButton": "กดค้างเพื่อดู",
+  "pii.holdingButton": "กำลังดู (แสดงขณะกดค้าง)",
+  "admin.intake.copyHqFormattedSuccess": "คัดลอกในรูปแบบสำหรับการกรอกข้อมูลเว็บไซต์สำนักงานใหญ่แล้ว"
 }

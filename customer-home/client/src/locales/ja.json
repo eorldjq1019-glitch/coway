@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "日",
   "systemConfig.retentionSaving": "保存中...",
   "systemConfig.retentionSave": "保存",
-  "systemConfig.retentionPresidentOnly": "※ 代表権限者（president以上）のみ変更可能です。"
+  "systemConfig.retentionPresidentOnly": "※ 代表権限者（president以上）のみ変更可能です。",
+  "watermark.viewingPii": "個人情報閲覧中",
+  "pii.clickToReveal": "画面を再度クリックすると表示されます",
+  "pii.holdToReveal": "押している間のみ表示されます",
+  "pii.holdButton": "長押し（閲覧）",
+  "pii.holdingButton": "閲覧中（押している間のみ）",
+  "admin.intake.copyHqFormattedSuccess": "本社入力用フォーマットでコピーしました。"
 }

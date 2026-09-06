@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>HOTFIX14 PII Screen Guard Testbed</title>
+  <style>
+    :root {
+      --background: #04150f;
+      --foreground: #f0fdf4;
+      --card: #071f18;
+      --card-foreground: #f0fdf4;
+      --primary: #10b981;
+      --primary-foreground: #04150f;
+      --muted: #0c2b22;
+      --muted-foreground: #94a3b8;
+      --border: rgba(52, 211, 153, 0.15);
+      --destructive: #ef4444;
+      --destructive-foreground: #ffffff;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #04150f;
+      color: #f0fdf4;
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* PiiWatermark */
+    .pii-watermark-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pii-watermark-grid {
+      display: flex;
+      flex-wrap: wrap;
+      width: 200vw;
+      height: 200vh;
+      margin-left: -50vw;
+      margin-top: -50vh;
+      transform: rotate(-45deg);
+      transform-origin: center center;
+      align-content: space-around;
+      justify-content: space-around;
+      gap: 36px 48px;
+      pointer-events: none;
+    }
+    .pii-watermark-item {
+      font-size: 13px;
+      line-height: 1.3;
+      color: currentColor;
+      opacity: 0.14;
+      white-space: nowrap;
+      font-weight: 500;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    /* Blur & Overlay */
+    [data-pii="true"] {
+      position: relative;
+      transition: filter 0.15s ease;
+    }
+    [data-pii="true"].pii-blurred {
+      filter: blur(8px) !important;
+    }
+    .pii-guard-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .pii-guard-overlay-badge {
+      background: var(--card, #071f18);
+      color: var(--foreground, #f0fdf4);
+      border: 1px solid var(--border, rgba(52, 211, 153, 0.3));
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Drawer */
+    .admin-drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .admin-drawer-panel {
+      width: 100%;
+      max-width: 375px;
+      height: 100%;
+      background: var(--card);
+      color: var(--card-foreground);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-drawer-header h3 {
+      margin: 2px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .admin-drawer-body {
+      padding: 14px 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Lead Intake Panel */
+    .lead-intake-container {
+      background: rgba(12, 43, 34, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+    }
+    .lead-intake-status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .lead-intake-status-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .lead-intake-field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+    }
+    .lead-intake-field-label {
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+    .lead-intake-field-val {
+      font-family: monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--foreground);
+    }
+    .btn-hold {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .btn-holding {
+      background: var(--primary);
+      color: #04150f;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #04150f;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Watermark Layer -->
+  <aside class="pii-watermark-overlay" aria-hidden="true" data-testid="pii-watermark">
+    <div class="pii-watermark-grid" id="watermark-grid"></div>
+  </aside>
+
+  <!-- Drawer Shell -->
+  <div class="admin-drawer-overlay">
+    <div class="admin-drawer-panel">
+      <div class="admin-drawer-header">
+        <div>
+          <span style="font-size: 10px; color: #10b981; font-weight: 700;">● 상담 상세</span>
+          <h3>김철수 고객 상담 관리</h3>
+        </div>
+        <button class="btn" style="padding: 2px 8px;">✕</button>
+      </div>
+
+      <div class="admin-drawer-body">
+        <!-- Contact header (data-pii) -->
+        <div data-pii="true" id="contact-guard" style="padding: 10px; background: rgba(7, 31, 24, 0.8); border: 1px solid var(--border); border-radius: 8px;">
+          <div style="font-size: 11px; color: var(--muted-foreground); margin-bottom: 4px;">연락처 (PIPA 암호화 보호)</div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 14px; font-family: monospace;">010-****-5678</strong>
+            <button class="btn">연락처 복호화</button>
+          </div>
+        </div>
+
+        <!-- Intake panel (data-pii) -->
+        <div class="lead-intake-container" data-pii="true" id="intake-guard">
+          <!-- Departure Overlay -->
+          <div class="pii-guard-overlay" id="blur-overlay">
+            <span class="pii-guard-overlay-badge">🔒 화면을 다시 클릭하면 표시됩니다</span>
+          </div>
+
+          <div class="lead-intake-status-header">
+            <span class="lead-intake-status-title">✓ 본사 접수 가능 (완결됨)</span>
+            <button class="btn" style="font-size: 10px;">전체 복사</button>
+          </div>
+
+          <div class="lead-intake-field-list">
+            <div class="lead-intake-field-row">
+              <span class="lead-intake-field-label">#1 고객명</span>
+              <span class="lead-intake-field-val" style="color: #f0fdf4;">김철수</span>
+            </div>
+            <div class="lead-intake-field-row">
+              <span class="lead-intake-field-label">#2 연락처</span>
+              <span class="lead-intake-field-val">010-1234-5678</span>
+            </div>
+            <div class="lead-intake-field-row">
+              <span class="lead-intake-field-label">#3 설치 주소</span>
+              <span class="lead-intake-field-val" style="color: #f0fdf4;">서울시 강남구 테헤란로</span>
+            </div>
+            <div class="lead-intake-field-row">
+              <span class="lead-intake-field-label">#4 주문 제품</span>
+              <span class="lead-intake-field-val" style="color: #f0fdf4;">아이콘 정수기 2 (CHP-7211N)</span>
+            </div>
+            <div class="lead-intake-field-row" style="background: rgba(16, 185, 129, 0.05); padding: 8px 4px; border-radius: 4px;">
+              <div>
+                <div class="lead-intake-field-label" style="color: #34d399;">#5 주민등록번호 (민감)</div>
+                <div class="lead-intake-field-val" id="rrn-val" style="font-size: 13px; letter-spacing: 0.05em; margin-top: 2px;">****-****-1234</div>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-hold" id="hold-btn">🔒 누르고 있기 (열람)</button>
+              </div>
+            </div>
+            <div class="lead-intake-field-row">
+              <span class="lead-intake-field-label">#6 결제 계좌</span>
+              <span class="lead-intake-field-val">국민 123-****-456</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary">코웨이 본사 접수 완료 (submitted-to-hq)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById("watermark-grid");
+    const watermarkText = "홍길동(상담원) · admin- · 2026-09-07 04:30 · 개인정보 열람 중";
+    for (let i = 0; i < 48; i++) {
+      const el = document.createElement("div");
+      el.className = "pii-watermark-item";
+      el.textContent = watermarkText;
+      grid.appendChild(el);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+
+    if (mode === "revealed") {
+      document.getElementById("rrn-val").textContent = "900101-1234567";
+      const btn = document.getElementById("hold-btn");
+      btn.className = "btn btn-holding";
+      btn.textContent = "🔓 열람 중 (누르는 동안만 표시)";
+    } else if (mode === "blur") {
+      document.getElementById("contact-guard").classList.add("pii-blurred");
+      document.getElementById("intake-guard").classList.add("pii-blurred");
+      document.getElementById("blur-overlay").style.display = "flex";
+    }
+  </script>
+</body>
+</html>

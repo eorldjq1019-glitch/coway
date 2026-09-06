@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "일",
   "systemConfig.retentionSaving": "저장 중...",
   "systemConfig.retentionSave": "저장",
-  "systemConfig.retentionPresidentOnly": "※ 대표 권한자(president 이상)만 수정할 수 있습니다."
+  "systemConfig.retentionPresidentOnly": "※ 대표 권한자(president 이상)만 수정할 수 있습니다.",
+  "watermark.viewingPii": "개인정보 열람 중",
+  "pii.clickToReveal": "화면을 다시 클릭하면 표시됩니다",
+  "pii.holdToReveal": "누르고 있는 동안만 표시됩니다",
+  "pii.holdButton": "누르고 있기 (열람)",
+  "pii.holdingButton": "열람 중 (누르는 동안만 표시)",
+  "admin.intake.copyHqFormattedSuccess": "본사 홈페이지 입력용(라벨: 값) 포맷으로 복사되었습니다."
 }

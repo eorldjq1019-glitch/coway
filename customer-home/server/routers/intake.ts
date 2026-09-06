@@ -89,6 +89,21 @@ export const intakeRouter = router({
       });
     }),
 
+  logSensitiveCopy: firebaseAgentProcedure
+    .input(z.object({ consultationId: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const actorId = ctx.user?.openId ?? "agent";
+      await createAuditLog({
+        action: "intake.copy_sensitive",
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { copied: true },
+      });
+      return { success: true };
+    }),
+
   submitToHq: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {

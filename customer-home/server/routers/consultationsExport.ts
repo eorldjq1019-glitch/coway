@@ -25,6 +25,32 @@ function parseTime(val: any): number | null {
   return isNaN(d.getTime()) ? null : d.getTime();
 }
 
+async function fetchConsultations(
+  field?: "status" | "leadStage",
+  val?: string,
+  from?: string,
+  to?: string
+) {
+  let q: any = firestore.collection(CONSULTATIONS);
+  if (field && val) {
+    q = q.where(field, "==", val);
+  }
+  if (from) {
+    const fromDate = new Date(from);
+    if (!isNaN(fromDate.getTime())) {
+      q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
+    }
+  }
+  if (to) {
+    const toDate = new Date(to);
+    const toTime = to.length <= 10 ? toDate.getTime() + 24 * 60 * 60 * 1000 - 1 : toDate.getTime();
+    if (!isNaN(toTime)) {
+      q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
+    }
+  }
+  return await q.orderBy("createdAt", "desc").limit(1001).get();
+}
+
 export const consultationsExportRouter = router({
   exportCsv: presidentProcedure
     .input(
@@ -43,32 +69,22 @@ export const consultationsExportRouter = router({
         windowMs: 60 * 60 * 1000,
       });
 
-      let q: any = firestore.collection(CONSULTATIONS);
+      const hasDateFilter = Boolean(input.from || input.to);
+      let docs: any[] = [];
 
       if (input.status && input.status !== "all") {
-        q = q.where("status", "==", input.status);
+        const [statusSnap, stageSnap] = await Promise.all([
+          fetchConsultations("status", input.status, input.from, input.to),
+          fetchConsultations("leadStage", input.status, input.from, input.to),
+        ]);
+        const map = new Map<string, any>();
+        statusSnap.docs.forEach((d: any) => map.set(d.id, { id: d.id, ...d.data() }));
+        stageSnap.docs.forEach((d: any) => map.set(d.id, { id: d.id, ...d.data() }));
+        docs = Array.from(map.values()).sort((a, b) => (parseTime(b.createdAt) ?? 0) - (parseTime(a.createdAt) ?? 0));
+      } else {
+        const snap = await fetchConsultations(undefined, undefined, input.from, input.to);
+        docs = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
       }
-
-      const hasDateFilter = Boolean(input.from || input.to);
-
-      if (input.from) {
-        const fromDate = new Date(input.from);
-        if (!isNaN(fromDate.getTime())) {
-          q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
-        }
-      }
-
-      if (input.to) {
-        const toDate = new Date(input.to);
-        const toTime = input.to.length <= 10 ? toDate.getTime() + 24 * 60 * 60 * 1000 - 1 : toDate.getTime();
-        if (!isNaN(toTime)) {
-          q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
-        }
-      }
-
-      const snap = await q.orderBy("createdAt", "desc").limit(1001).get();
-
-      let docs = snap.docs.map((d: any) => ({ id: d.id, ...d.data() })) as any[];
 
       if (hasDateFilter) {
         docs = docs.filter((d) => parseTime(d.createdAt) !== null);

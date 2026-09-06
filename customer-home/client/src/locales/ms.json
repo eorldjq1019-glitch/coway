@@ -1350,5 +1350,11 @@
   "systemConfig.retentionDaysUnit": "hari",
   "systemConfig.retentionSaving": "Menyimpan...",
   "systemConfig.retentionSave": "Simpan",
-  "systemConfig.retentionPresidentOnly": "※ Hanya wakil (presiden ke atas) boleh mengubah suai ini."
+  "systemConfig.retentionPresidentOnly": "※ Hanya wakil (presiden ke atas) boleh mengubah suai ini.",
+  "watermark.viewingPii": "Melihat Maklumat Peribadi",
+  "pii.clickToReveal": "Klik skrin sekali lagi untuk memaparkan",
+  "pii.holdToReveal": "Dipaparkan hanya semasa menahan",
+  "pii.holdButton": "Tahan untuk melihat",
+  "pii.holdingButton": "Melihat (Tahan untuk memaparkan)",
+  "admin.intake.copyHqFormattedSuccess": "Disalin dalam format input laman web ibu pejabat."
 }

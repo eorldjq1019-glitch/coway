@@ -49,9 +49,10 @@ export async function deleteSensitiveEnvelope(consultationId: string, reason = "
 }
 
 export async function clearEnvelopeExpiresAt(consultationId: string): Promise<void> {
-  await firestore.collection("sensitiveEnvelopes").doc(consultationId).update({
-    expiresAt: FieldValue.delete(),
-  }).catch((e) => captureServerError(e, { stage: "sensitiveEnvelopes.clearExpiresAt" }));
+  const docRef = firestore.collection("sensitiveEnvelopes").doc(consultationId);
+  const snap = await docRef.get().catch((e) => { captureServerError(e, { stage: "sensitiveEnvelopes.clearExpiresAt.get" }); return null; });
+  if (!snap || !snap.exists) return;
+  await docRef.update({ expiresAt: FieldValue.delete() }).catch((e) => captureServerError(e, { stage: "sensitiveEnvelopes.clearExpiresAt" }));
 }
 
 export const DEFAULT_SENSITIVE_ENVELOPE_DAYS = 60;

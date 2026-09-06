@@ -5,51 +5,60 @@ import { resetRateLimitForTests } from "./rateLimit.js";
 const mockAuditLogs: any[] = [];
 let mockLeads: any[] = [];
 
-vi.mock("./_core/firestore.js", () => ({
-  firestore: {
-    collection: vi.fn((colName: string) => {
-      if (colName === "auditLogs") {
-        return {
-          add: vi.fn(async (data: any) => {
-            mockAuditLogs.push(data);
-            return { id: `audit-${mockAuditLogs.length}` };
-          }),
-        };
-      }
-      let filtered = [...mockLeads];
-      let queryLimit = 1001;
-      const colObj: any = {
-        where: vi.fn((field: string, op: string, val: any) => {
-          if (field === "status") {
-            filtered = filtered.filter((l) => l.status === val);
-          } else if (field === "createdAt") {
-            const targetTime = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
-            if (op === ">=") {
-              filtered = filtered.filter((l) => {
-                if (!l.createdAt) return false;
-                const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
-                return t >= targetTime;
-              });
-            } else if (op === "<=") {
-              filtered = filtered.filter((l) => {
-                if (!l.createdAt) return false;
-                const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
-                return t <= targetTime;
-              });
-            }
+vi.mock("./_core/firestore.js", () => {
+  function makeQuery(items: any[]) {
+    let filtered = [...items];
+    let queryLimit = 1001;
+    const qObj: any = {
+      where: vi.fn((field: string, op: string, val: any) => {
+        let next = [...filtered];
+        if (field === "status") {
+          next = next.filter((l) => l.status === val);
+        } else if (field === "leadStage") {
+          next = next.filter((l) => l.leadStage === val);
+        } else if (field === "createdAt") {
+          const targetTime = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
+          if (op === ">=") {
+            next = next.filter((l) => {
+              if (!l.createdAt) return false;
+              const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
+              return t >= targetTime;
+            });
+          } else if (op === "<=") {
+            next = next.filter((l) => {
+              if (!l.createdAt) return false;
+              const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
+              return t <= targetTime;
+            });
           }
-          return colObj;
-        }),
-        orderBy: vi.fn(() => colObj),
-        limit: vi.fn((n: number) => { queryLimit = n; return colObj; }),
-        get: vi.fn(async () => ({
-          docs: filtered.slice(0, queryLimit).map((l) => ({ id: l.id, data: () => l })),
-        })),
-      };
-      return colObj;
-    }),
-  },
-}));
+        }
+        return makeQuery(next);
+      }),
+      orderBy: vi.fn(() => qObj),
+      limit: vi.fn((n: number) => { queryLimit = n; return qObj; }),
+      get: vi.fn(async () => ({
+        docs: filtered.slice(0, queryLimit).map((l) => ({ id: l.id, data: () => l })),
+      })),
+    };
+    return qObj;
+  }
+
+  return {
+    firestore: {
+      collection: vi.fn((colName: string) => {
+        if (colName === "auditLogs") {
+          return {
+            add: vi.fn(async (data: any) => {
+              mockAuditLogs.push(data);
+              return { id: `audit-${mockAuditLogs.length}` };
+            }),
+          };
+        }
+        return makeQuery(mockLeads);
+      }),
+    },
+  };
+});
 
 describe("HOTFIX13-B & C & D: consultationsExport Router", () => {
   beforeEach(() => {
@@ -169,5 +178,15 @@ describe("HOTFIX13-B & C & D: consultationsExport Router", () => {
       includeContact: false,
     });
     expect(res.csv).not.toContain("무일자고객");
+  });
+
+  it("leadStage만 일치하고 status는 다른 문서도 합집합으로 포함된다", async () => {
+    mockLeads.push({
+      id: "lead-stage-match", customerName: "강감찬", phone: "010-3333-4444",
+      status: "consulting", leadStage: "completed", createdAt: new Date("2026-09-02T10:00:00Z"),
+    });
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-${Date.now()}-stage`, role: "president" } } as any);
+    const res = await caller.exportCsv({ reason: "leadStage 합집합 검증", status: "completed", includeContact: false });
+    expect(res.csv).toContain("강감찬");
   });
 });

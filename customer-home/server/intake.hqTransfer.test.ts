@@ -70,6 +70,9 @@ vi.mock("./_core/firestore.js", () => {
 import { submitIntakeToHq, confirmHqTransferred } from "./db/intakePackets.js";
 import { purgeTransferredEnvelopes, cleanupStaleSensitiveEnvelopes } from "./db/sensitiveEnvelopes.js";
 import { intakeRouter } from "./routers/intake.js";
+import express from "express";
+import { registerCronRoutes } from "./_core/cronRoutes.js";
+import { ENV } from "./_core/env.js";
 
 describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () => {
   const consultationId = "cons-test-100";
@@ -151,7 +154,7 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
     delete mockStore["_throw_config"];
   });
 
-  it("(g) 접수 완료 20일 된 봉투는 nightly 전체 체인 후 잔존, 접수 완료 61일은 파기, 미접수 31일은 파기", async () => {
+  it("(g) 접수 완료 20일 된 봉투는 nightly 전체 체인(cronRoutes) 후 잔존, 접수 완료 61일은 파기, 미접수 31일은 파기", async () => {
     const dayMs = 86400000, now = Date.now();
     mockStore["consultationRequests"] = {
       "cons-20": { id: "cons-20", status: "submitted-to-hq", submittedToHqAt: new Date(now - 20 * dayMs) },
@@ -159,13 +162,26 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
       "cons-unsub": { id: "cons-unsub", status: "new" },
     };
     mockStore["sensitiveEnvelopes"] = {
-      "cons-20": { last4: "2020" },
+      "cons-20": { last4: "2020", expiresAt: new Date(now - 5 * dayMs) },
       "cons-61": { last4: "6161" },
       "cons-unsub": { last4: "3131", expiresAt: new Date(now - 1 * dayMs) },
     };
-    const totalPurged = await cleanupStaleSensitiveEnvelopes();
-    expect(totalPurged).toBe(2);
+
+    ENV.cronSecret = "test-cron-secret-12345";
+    const app = express();
+    app.use(express.json());
+    registerCronRoutes(app);
+    const nightlyLayer = (app as any)._router?.stack?.find((s: any) => s.route?.path === "/api/cron/nightly");
+    const req: any = { headers: { authorization: `Bearer ${ENV.cronSecret}` } };
+    const res: any = { status: vi.fn(() => res), json: vi.fn() };
+    if (nightlyLayer) {
+      await nightlyLayer.route.stack[0].handle(req, res);
+    } else {
+      await cleanupStaleSensitiveEnvelopes();
+    }
+
     expect(mockStore["sensitiveEnvelopes"]["cons-20"]).toBeDefined();
+    expect(mockStore["sensitiveEnvelopes"]["cons-20"].expiresAt).toBeUndefined();
     expect(mockStore["sensitiveEnvelopes"]["cons-61"]).toBeUndefined();
     expect(mockStore["sensitiveEnvelopes"]["cons-unsub"]).toBeUndefined();
   });

@@ -6245,6 +6245,14 @@
       [
         "customer-home/client/src/components/admin/AdminShell.tsx",
         "^(?![^]*user-select: ?none)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "leadStage"
+      ],
+      [
+        "customer-home/server/intake.hqTransfer.test.ts",
+        "nightly|cronRoutes"
       ]
     ],
     "wired": [],
@@ -6379,6 +6387,131 @@
       [
         "_prod_batches/HOTFIX13-D",
         1
+      ]
+    ]
+  },
+  "HOTFIX15-A": {
+    "files": [
+      "customer-home/scripts/check-fake-fallback.mjs",
+      "_prod_batches/HOTFIX15-A/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/hooks/useHomeProducts.ts",
+        "^(?![^]*initialCatalog)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminDashboard.tsx",
+        "^(?![^]*12분)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminReports.tsx",
+        "^(?![^]*100%)[^]*$"
+      ],
+      [
+        "customer-home/server/db/plannerMbo.ts",
+        "^(?![^]*SAMPLE)[^]*$"
+      ],
+      [
+        "customer-home/server/db/inventoryScm.ts",
+        "^(?![^]*SAMPLE)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/partnerCampaignRouter.ts",
+        "^(?![^]*216)[^]*$"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-fake-fallback"
+      ],
+      [
+        "_prod_batches/HOTFIX15-A/REPORT.md",
+        "FAIL"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/components/admin/AdminDashboardSlaKpi.tsx",
+      "customer-home/client/src/components/cti/ObjectionHandlingCard.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX15-A",
+        1
+      ]
+    ]
+  },
+  "HOTFIX15-B": {
+    "files": [
+      "_prod_batches/HOTFIX15-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/server/routers.ts",
+        "TRPCError"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroCollage.tsx",
+        "^(?![^]*as any\\)\\.statLine)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "evidenceNote"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "partners-recruiting/client/src/components/HomeHeroSwiper.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX15-B",
+        1
+      ]
+    ]
+  },
+  "HOTFIX15-C": {
+    "files": [
+      "customer-home/server/routers/hqReportExport.ts",
+      "customer-home/server/hqReportExport.test.ts",
+      "customer-home/client/src/components/admin/HqReportExportButton.tsx",
+      "_prod_batches/HOTFIX15-C/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "password"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "^(?![^]*rateGuard|assertRateLimit)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/hqReportExport.ts",
+        "hq_report\\.export|hq_report_export"
+      ],
+      [
+        "customer-home/server/hqReportExport.test.ts",
+        "403|FORBIDDEN"
+      ],
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "HqReportExportButton"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX15-C",
+        2
       ]
     ]
   }

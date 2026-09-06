@@ -8,6 +8,8 @@ import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
 import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
 import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel";
+import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
@@ -43,10 +45,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [note, setNote] = useState(""), [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false), [callSeconds, setCallSeconds] = useState(0), [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
 
+  usePiiVisibilityGuard({ onHidden: () => setUnmaskedPhone(null) });
+
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
-  const reissueQuery = trpc.consultationPortal?.getReissueStatus
-    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 15000 })
-    : { data: null };
+  const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 15000 }) : { data: null };
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();
@@ -89,11 +91,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   return (
     <div className="admin-drawer-overlay" onClick={onClose}>
       <aside className="admin-drawer-panel" onClick={(e) => e.stopPropagation()}>
+        <PiiWatermark />
         <header className="admin-drawer-header">
           <div>
-            <div style={{ fontSize: "10px", color: "var(--primary)", fontWeight: 700 }}>
-              {t("admin.drawer.leadIntelligence")}
-            </div>
+            <div style={{ fontSize: "10px", color: "var(--primary)", fontWeight: 700 }}>{t("admin.drawer.leadIntelligence")}</div>
             <h3>{consultation.customerName} 고객 상담 관리</h3>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기"><X size={18} /></Button>
@@ -101,7 +102,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
         {reissueQuery.data?.hasReissueRequest && (
           <div style={{ background: "color-mix(in srgb, #eab308 15%, var(--card))", borderBottom: "1px solid rgba(234, 179, 8, 0.3)", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "11px", color: "var(--foreground)" }}>
-            <span style={{ fontWeight: 700 }}>⚠️ [재발급 요청] 고객 포털 링크 재발급 대기 (하단 메시지 패널에서 새 링크 복사 시 기존 링크 무효화)</span>
+            <span style={{ fontWeight: 700 }}>⚠️ [재발급 요청] 고객 포털 링크 재발급 대기</span>
           </div>
         )}
 
@@ -124,7 +125,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <section className="admin-drawer-section">
                 <div className="admin-info-grid">
                   <div><small>고객명</small><strong>{consultation.customerName}</strong></div>
-                  <div>
+                  <div data-pii="true">
                     <small>연락처 (PIPA)</small>
                     <strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       {unmaskedPhone ? (<a href={`tel:${unmaskedPhone}`} style={{ color: "var(--primary)", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>) : (masked)}
@@ -140,14 +141,11 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                   <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--destructive) 15%, var(--card))" : "color-mix(in srgb, var(--primary) 15%, var(--card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--foreground)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
                 </div>
                 <div style={{ marginTop: "10px", textAlign: "right" }}>
-                  <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--primary)", color: "var(--primary)", fontWeight: 700 }}
-                    onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
+                  <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--primary)", color: "var(--primary)", fontWeight: 700 }} onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
                 </div>
               </section>
 
-              <section className="admin-drawer-section">
-                <LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} />
-              </section>
+              <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} /></section>
 
               <section className="admin-drawer-section">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>

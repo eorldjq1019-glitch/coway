@@ -1,0 +1,77 @@
+/* PiiWatermark.css - HOTFIX14 */
+.pii-watermark-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pii-watermark-grid {
+  display: flex;
+  flex-wrap: wrap;
+  width: 200vw;
+  height: 200vh;
+  margin-left: -50vw;
+  margin-top: -50vh;
+  transform: rotate(-45deg);
+  transform-origin: center center;
+  align-content: space-around;
+  justify-content: space-around;
+  gap: 36px 48px;
+  pointer-events: none;
+}
+
+.pii-watermark-item {
+  font-size: 13px;
+  line-height: 1.3;
+  color: currentColor;
+  opacity: 0.1;
+  white-space: nowrap;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-weight: 500;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+/* Screen blur guard on visibility departure */
+[data-pii="true"] {
+  position: relative;
+  transition: filter 0.15s ease;
+}
+
+[data-pii="true"].pii-blurred {
+  filter: blur(8px) !important;
+}
+
+.pii-guard-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.pii-guard-overlay-badge {
+  background: var(--card, #071f18);
+  color: var(--foreground, #f0fdf4);
+  border: 1px solid var(--border, rgba(52, 211, 153, 0.3));
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
