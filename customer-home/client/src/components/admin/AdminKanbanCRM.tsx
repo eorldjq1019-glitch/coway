@@ -47,7 +47,7 @@ export function AdminKanbanCRM() {
   const closedLeads = filteredRequests.filter((r) => r.leadStage === "won").length;
 
   const role = meQuery.data?.role;
-  const canExport = role === "president" || role === "manager" || role === "developer" || role === "super_admin";
+  const canExport = role === "president" || role === "manager" || role === "super_admin";
 
   const handleExportCsv = () => {
     if (!canExport) return toast.error("엑셀 다운로드 권한이 없습니다.");

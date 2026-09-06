@@ -3,7 +3,7 @@ import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 
-export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
+export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "super_admin";
 
 export type User = {
   id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
@@ -40,7 +40,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     const doc = snapshot.docs[0];
     const existing = doc.data() as { role?: UserRole };
     const role: UserRole = isOwner
-      ? "developer"
+      ? "super_admin"
       : (user.role ?? existing.role ?? "pending");
 
     const updateData: Record<string, unknown> = {
@@ -54,7 +54,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     await doc.ref.update(updateData);
   } else {
-    const role: UserRole = isOwner ? "developer" : (user.role ?? "pending");
+    const role: UserRole = isOwner ? "super_admin" : (user.role ?? "pending");
     await usersRef.add(toFirestoreDoc({
       openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
       requestedRole: user.requestedRole ?? null, loginMethod: user.loginMethod ?? null, role,
@@ -119,13 +119,13 @@ export async function listUsers(includeHiddenDev = false): Promise<PublicUser[]>
   const now = Date.now();
   if (userCache && now - userCache.cachedAt < 60_000) {
     const cached = userCache.users;
-    return includeHiddenDev ? cached : cached.filter((u) => u.role !== "developer" && u.role !== "super_admin");
+    return includeHiddenDev ? cached : cached.filter((u) => u.role !== "super_admin");
   }
 
   let users: PublicUser[] = [];
   try {
     const snapshot = await firestore.collection("users")
-      .where("role", "in", ["agent", "manager", "president", "developer", "super_admin", "pending"]).limit(200).get();
+      .where("role", "in", ["agent", "manager", "president", "super_admin", "pending"]).limit(200).get();
     users = snapshot.docs.map((doc) => toPublicUser(doc));
     userCache = { users, cachedAt: now };
   } catch {
@@ -133,7 +133,7 @@ export async function listUsers(includeHiddenDev = false): Promise<PublicUser[]>
     users = snapshot.docs.map((doc) => toPublicUser(doc));
     userCache = { users, cachedAt: now };
   }
-  return includeHiddenDev ? users : users.filter((u) => u.role !== "developer" && u.role !== "super_admin");
+  return includeHiddenDev ? users : users.filter((u) => u.role !== "super_admin");
 }
 
 listUsers.toPublicUser = toPublicUser;
@@ -157,7 +157,7 @@ export async function updateUserRole(openId: string, role: UserRole): Promise<vo
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
   if (snapshot.empty) throw new Error("User not found");
   const existing = snapshot.docs[0].data() as { role?: UserRole };
-  if (existing.role === "developer" || existing.role === "super_admin") throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
+  if (existing.role === "super_admin") throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
   if (role === "super_admin") throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
   await snapshot.docs[0].ref.update({ role, updatedAt: Timestamp.fromDate(new Date()) });
 }

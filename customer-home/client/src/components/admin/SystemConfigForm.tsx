@@ -12,7 +12,7 @@ export const SystemConfigForm: React.FC = () => {
   const saveMut = trpc.systemConfigs.save.useMutation();
 
   const userRole = meQuery.data?.role || "agent";
-  const isPresident = userRole === "president" || userRole === "super_admin" || userRole === "developer";
+  const isPresident = userRole === "president" || userRole === "super_admin";
 
   const [emergencySla, setEmergencySla] = useState(30);
   const [normalSla, setNormalSla] = useState(240);

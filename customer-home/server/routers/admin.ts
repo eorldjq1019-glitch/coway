@@ -1,26 +1,26 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { firebaseAgentProcedure, firebaseAuthedProcedure, presidentProcedure, router } from "../_core/trpc.js";
-import { ROLE_RANK, type UserRole } from "../_core/roles.js";
+import { ROLE_RANK, normalizeRole, type UserRole } from "../_core/roles.js";
 import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, listUsers, updateUserRole, upsertUser, type PublicUser } from "../db.js";
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
-  const callerRole = (ctx.user?.role ?? "pending") as UserRole;
-  if (callerRole !== "manager" && callerRole !== "president" && callerRole !== "developer" && callerRole !== "super_admin") {
+  const callerRole = normalizeRole(ctx.user?.role);
+  if (callerRole !== "manager" && callerRole !== "president" && callerRole !== "super_admin") {
     throw new TRPCError({ code: "FORBIDDEN", message: "지점장/팀장 이상의 권한이 필요합니다." });
   }
 
   const existing = await getUserByOpenId(input.openId);
   if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
-  if (existing.role === "developer" || existing.role === "super_admin") {
+  if (normalizeRole(existing.role) === "super_admin") {
     throw new TRPCError({ code: "FORBIDDEN", message: "개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다." });
   }
   if (ctx.user?.openId === input.openId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "자기 자신의 권한은 변경할 수 없습니다." });
   }
 
-  const targetCurrentRole = (existing.role ?? "pending") as UserRole;
+  const targetCurrentRole = normalizeRole(existing.role);
   if ((ROLE_RANK[targetCurrentRole] ?? 0) > (ROLE_RANK[callerRole] ?? 0)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자의 권한은 변경할 수 없습니다." });
   }
@@ -41,8 +41,8 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
     }
   }
 
-  if ((input.role === "president" || input.role === "developer" || input.role === "super_admin") && callerRole !== "super_admin" && callerRole !== "developer") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "사장/개발자 권한 지정은 개발자만 가능합니다." });
+  if ((input.role === "president" || input.role === "super_admin") && callerRole !== "super_admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "사장/최고관리자 권한 지정은 최고관리자만 가능합니다." });
   }
 
   await updateUserRole(input.openId, input.role as any);
@@ -77,7 +77,7 @@ export const adminRouter = router({
     }),
   listAssignees: firebaseAgentProcedure.query(async ({ ctx }) => {
     const list = await listAssignees();
-    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "developer" || ctx.user?.role === "super_admin";
+    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
     if (isMaster) return list;
     const branch = ctx.user?.branchId ?? "gangnam";
     return list.filter((a: any) => !a.branchId || a.branchId === branch);
@@ -103,8 +103,8 @@ export const adminRouter = router({
     if (role === "manager" && !ctx.user?.branchId) {
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
-    const isMaster = role === "president" || role === "developer" || role === "super_admin";
-    const all = await listUsers(role === "developer" || role === "super_admin");
+    const isMaster = role === "president" || role === "super_admin";
+    const all = await listUsers(role === "super_admin");
     const toPublicUser = (u: any): PublicUser => {
       if (typeof (listUsers as any).toPublicUser === "function") return (listUsers as any).toPublicUser(u);
       return {
@@ -127,8 +127,8 @@ export const adminRouter = router({
     .input(z.object({ openId: z.string().min(1), name: z.string().min(1).max(50) }))
     .mutation(async ({ input, ctx }) => {
       const role = ctx.user?.role;
-      if (role !== "manager" && role !== "president" && role !== "developer" && role !== "super_admin") {
-        throw new TRPCError({ code: "FORBIDDEN", message: "직원 이름 수정 권한이 없습니다 (팀장/대표/개발자 전용)." });
+      if (role !== "manager" && role !== "president" && role !== "super_admin") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "직원 이름 수정 권한이 없습니다 (팀장/대표/최고관리자 전용)." });
       }
       const existing = await getUserByOpenId(input.openId);
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
@@ -141,10 +141,10 @@ export const adminRouter = router({
       return { success: true, name: input.name.trim() };
     }),
   setUserRole: firebaseAuthedProcedure
-    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "developer", "rejected", "pending"]) }))
+    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   updateUserRole: firebaseAuthedProcedure
-    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "developer", "rejected", "pending"]) }))
+    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   approveUser: firebaseAuthedProcedure
     .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") }))
@@ -153,8 +153,8 @@ export const adminRouter = router({
     .input(z.object({ userId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
       const existing = await getUserByOpenId(input.userId);
-      const callerRole = (ctx.user?.role ?? "pending") as UserRole;
-      const targetRole = (existing?.role ?? "pending") as UserRole;
+      const callerRole = normalizeRole(ctx.user?.role);
+      const targetRole = normalizeRole(existing?.role);
       if ((ROLE_RANK[targetRole] ?? 0) > (ROLE_RANK[callerRole] ?? 0)) {
         throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다." });
       }
@@ -181,7 +181,7 @@ export const adminRouter = router({
       type: "system",
       title: "승인 재요청",
       message: `${user.name || user.email}님이 계정 승인을 재요청했습니다.`,
-      targetRoles: ["president", "developer", "super_admin"],
+      targetRoles: ["president", "super_admin"],
       branchId: user.branchId ?? null,
     });
     return { success: true };

@@ -51,7 +51,7 @@ export function MfaRecoveryPanel({
 
   if (isBanner) {
     const recoveryAdminCount = (users || []).filter(
-      (u) => u.role === "super_admin" || u.role === "president" || u.role === "developer"
+      (u) => u.role === "super_admin" || u.role === "president"
     ).length;
     if (users === undefined || recoveryAdminCount >= 2) return null;
     return (

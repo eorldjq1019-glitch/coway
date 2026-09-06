@@ -74,14 +74,14 @@ function Router() {
         <Route path={"/admin/assets"} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
         <Route path={"/admin/audit"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
-        <Route path={"/admin/developer-console"} component={() => <AdminProtected minRole="developer"><AdminDeveloperConsole /></AdminProtected>} />
+        <Route path={"/admin/developer-console"} component={() => <AdminProtected minRole="super_admin"><AdminDeveloperConsole /></AdminProtected>} />
         <Route path={"/admin/tags"} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />
         <Route path={"/admin/approvals"} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
         <Route path={"/admin/staff-approvals"} component={() => <AdminProtected minRole="manager"><AdminStaffApprovals /></AdminProtected>} />
         <Route path={"/admin/operations"} component={() => <AdminProtected minRole="manager"><AdminOperationsMonitor /></AdminProtected>} />
         <Route path={"/admin/inbox"} component={() => <AdminProtected minRole="agent"><AdminInbox /></AdminProtected>} />
         <Route path={"/admin/customers"} component={() => <AdminProtected minRole="agent"><AdminCustomers /></AdminProtected>} />
-        <Route path={"/admin/callcenter"} component={() => <AdminProtected minRole="developer"><AdminCallCenter /></AdminProtected>} />
+        <Route path={"/admin/callcenter"} component={() => <AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected>} />
         <Route path={"/admin/mbo"} component={() => <AdminProtected minRole="agent"><AdminPlannerMbo /></AdminProtected>} />
         <Route path={"/admin/inventory"} component={() => <AdminProtected minRole="manager"><AdminInventoryScm /></AdminProtected>} />
         <Route path={"/admin/growth"} component={() => <AdminProtected minRole="manager"><AdminGrowthStudio /></AdminProtected>} />

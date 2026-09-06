@@ -8,15 +8,15 @@ import AdminShell from "./AdminShell";
 import "./AdminUserApproval.css";
 
 const ROLE_LABELS: Record<string, string> = {
-  developer: "개발자", super_admin: "개발자", president: "대표(사장님)",
+  super_admin: "개발자", president: "대표(사장님)",
   manager: "지점장/팀장", agent: "상담원", pending: "승인 대기", rejected: "거절됨",
 };
 
 export default function AdminUserApproval() {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
-  const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
-  const isDev = meQuery.data?.role === "developer" || meQuery.data?.role === "super_admin";
+  const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
+  const isDev = meQuery.data?.role === "super_admin";
 
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");

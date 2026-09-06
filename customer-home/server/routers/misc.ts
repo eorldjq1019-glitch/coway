@@ -23,7 +23,7 @@ export const authRouter = router({
 
     const mfaRecord = await getUserMfa(user.openId);
     const mfaEnabled = Boolean(mfaRecord?.enabled ?? (user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
-    const isManagerPlus = ["manager", "president", "developer", "super_admin"].includes(user.role);
+    const isManagerPlus = ["manager", "president", "super_admin"].includes(user.role);
     const mfaSetupRequired = isManagerPlus && !mfaEnabled;
     const backupCodesRemaining = mfaRecord?.backupCodeHashes
       ? mfaRecord.backupCodeHashes.length

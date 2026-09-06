@@ -13,7 +13,7 @@ export function AdminStaffApprovals() {
 
   const me = meQuery.data;
   const users = usersQuery.data ?? [];
-  const isAuthorized = me?.role === "manager" || me?.role === "president" || me?.role === "developer" || me?.role === "super_admin";
+  const isAuthorized = me?.role === "manager" || me?.role === "president" || me?.role === "super_admin";
 
   if (meQuery.isLoading || usersQuery.isLoading) {
     return (
@@ -65,7 +65,7 @@ export function AdminStaffApprovals() {
                       <td className="p-3 font-mono text-slate-300">{u.email || "-"}</td>
                       <td className="p-3">
                         <span className="inline-block rounded px-2 py-0.5 text-[11px] font-mono bg-slate-800 text-cyan-300">
-                          {u.role === "super_admin" || u.role === "developer"
+                          {u.role === "super_admin"
                             ? (t("admin.role.super_admin") || "개발자")
                             : u.role === "president"
                             ? (t("admin.role.president") || "사장")

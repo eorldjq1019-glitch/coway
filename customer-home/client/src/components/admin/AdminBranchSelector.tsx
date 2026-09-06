@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Building2, MapPin } from "lucide-react";
 import "./AdminBranchSelector.css";
 
@@ -23,7 +23,7 @@ interface AdminBranchSelectorProps {
 
 export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }: AdminBranchSelectorProps) {
   const [selectedBranch, setSelectedBranch] = useState("all");
-  const isMaster = userRole === "president" || userRole === "developer" || userRole === "super_admin";
+  const isMaster = userRole === "president" || userRole === "super_admin";
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;

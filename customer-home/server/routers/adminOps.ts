@@ -103,7 +103,7 @@ export const adminOpsRouter = router({
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())
     .query(async ({ input, ctx }) => {
       const list = await listConsultationRequests(input);
-      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "developer" || ctx.user?.role === "super_admin";
+      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
       if (isMaster && input?.branchId) return list.filter((r: any) => r.branchId === input.branchId);
       if (!isMaster) {
         const callerBranch = ctx.user?.branchId ?? "gangnam";

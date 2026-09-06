@@ -68,7 +68,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   });
 
   const isLockedByOther = lockInfo.isLocked;
-  const canForceUnlock = meQuery.data?.role === "manager" || meQuery.data?.role === "president" || meQuery.data?.role === "developer";
+  const canForceUnlock = meQuery.data?.role === "manager" || meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const masked = consultation.phone ? consultation.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager");
   const callGuard = canMakePhoneCall((consultation as any).contactPreference, { isManagerOverride: canForceUnlock });

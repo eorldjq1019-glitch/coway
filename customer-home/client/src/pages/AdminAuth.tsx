@@ -59,7 +59,6 @@ export function AdminLoginPage() {
 }
 
 const ROLE_RANK: Record<string, number> = {
-  developer: 4,
   super_admin: 4,
   president: 3,
   manager: 2,
@@ -74,7 +73,7 @@ function RoleGate({
   children,
 }: {
   user: User;
-  minRole?: "agent" | "manager" | "president" | "developer";
+  minRole?: "agent" | "manager" | "president" | "super_admin";
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
@@ -173,7 +172,7 @@ export function AdminProtected({
   minRole = "agent",
   children,
 }: {
-  minRole?: "agent" | "manager" | "president" | "developer";
+  minRole?: "agent" | "manager" | "president" | "super_admin";
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<User | null>(null);

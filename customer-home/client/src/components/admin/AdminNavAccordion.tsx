@@ -7,7 +7,7 @@ export interface NavItem {
   href: string;
   label: string;
   icon: any;
-  minRole: "agent" | "manager" | "president" | "developer";
+  minRole: "agent" | "manager" | "president" | "super_admin";
   live?: boolean;
 }
 
@@ -15,7 +15,7 @@ export interface NavGroup {
   id: string;
   title: string;
   icon: any;
-  minRole: "agent" | "manager" | "president" | "developer";
+  minRole: "agent" | "manager" | "president" | "super_admin";
   items: NavItem[];
 }
 
@@ -43,7 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/inbox", label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
       { href: "/admin/reports", label: "견적·예약", icon: ClipboardList, minRole: "manager" },
-      { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "developer" },
+      { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" },
       { href: "/admin/visitors", label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
       { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },
@@ -82,18 +82,18 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "developer",
+    id: "super_admin",
     title: "개발자",
     icon: KeyRound,
-    minRole: "developer",
+    minRole: "super_admin",
     items: [
-      { href: "/admin/developer-console", label: "개발자 기능 제어 센터", icon: Sliders, minRole: "developer", live: true },
+      { href: "/admin/developer-console", label: "개발자 기능 제어 센터", icon: Sliders, minRole: "super_admin", live: true },
     ],
   },
 ];
 
 export const ROLE_RANK: Record<string, number> = {
-  developer: 4, super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0,
+  super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0,
 };
 
 interface AdminNavAccordionProps {

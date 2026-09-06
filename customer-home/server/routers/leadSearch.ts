@@ -21,8 +21,8 @@ export const leadSearchRouter = router({
       })
     )
     .query(async ({ input, ctx }) => {
-      const user = ctx.user!;
-      const isSuper = user.role === "president" || user.role === "developer" || user.role === "super_admin";
+      const user = ctx.user;
+      const isSuper = user?.role === "president" || user?.role === "super_admin";
       let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
 
       // 1. 지점 스코프 격리

@@ -1,4 +1,4 @@
-﻿import { Eye, History, RotateCcw, Rocket, Save, Send, Lock } from "lucide-react";
+import { Eye, History, RotateCcw, Rocket, Save, Send, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
@@ -40,7 +40,7 @@ export function AdminSceneEditorHeader({
 }: Props) {
   const meQuery = trpc.admin.me.useQuery();
   const userRole = meQuery.data?.role ?? "agent";
-  const canPublish = userRole === "president" || userRole === "manager" || userRole === "developer" || userRole === "super_admin";
+  const canPublish = userRole === "president" || userRole === "manager" || userRole === "super_admin";
 
   return (
     <>

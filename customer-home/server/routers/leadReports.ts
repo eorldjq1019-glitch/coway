@@ -14,9 +14,9 @@ export const leadReportsRouter = router({
         .optional()
     )
     .query(async ({ input, ctx }) => {
-      const user = ctx.user!;
-      const isSuper = user.role === "president" || user.role === "developer" || user.role === "super_admin";
-      const branchId = isSuper ? undefined : user.branchId || undefined;
+      const user = ctx.user;
+      const isSuper = user?.role === "president" || user?.role === "super_admin";
+      const branchId = isSuper ? undefined : user?.branchId || undefined;
 
       const from = input?.from ? new Date(input.from) : undefined;
       const to = input?.to ? new Date(input.to) : undefined;
@@ -31,10 +31,10 @@ export const leadReportsRouter = router({
     }),
 
   getWeeklyTrend: managerProcedure.query(async ({ ctx }) => {
-    const user = ctx.user!;
-    const isSuper = user.role === "president" || user.role === "developer" || user.role === "super_admin";
+    const user = ctx.user;
+    const isSuper = user?.role === "president" || user?.role === "super_admin";
     let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
-    if (!isSuper && user.branchId) {
+    if (!isSuper && user?.branchId) {
       query = query.where("branchId", "==", user.branchId);
     }
 

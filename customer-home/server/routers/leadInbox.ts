@@ -36,7 +36,7 @@ export const leadInboxRouter = router({
     )
     .query(async ({ input, ctx }) => {
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-      const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+      const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
       if (!isSuper && ctx.user?.branchId) {
         query = query.where("branchId", "==", ctx.user.branchId);
       }
@@ -92,7 +92,7 @@ export const leadInboxRouter = router({
 
   agentPendingCount: firebaseAgentProcedure.query(async ({ ctx }) => {
     let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
-    const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+    const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
     if (!isSuper && ctx.user?.branchId) countQ = countQ.where("branchId", "==", ctx.user.branchId);
     const countSnap = typeof (countQ as any).count === "function" ? await (countQ as any).count().get() : await countQ.get();
     const count = typeof countSnap.data === "function" ? countSnap.data().count : countSnap.size;
@@ -116,7 +116,7 @@ export const leadInboxRouter = router({
     .input(z.object({ updatedAfter: z.string().optional() }))
     .query(async ({ input, ctx }) => {
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-      const isSuper = ["president", "developer", "super_admin"].includes(ctx.user?.role ?? "agent");
+      const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
       if (!isSuper && ctx.user?.branchId) query = query.where("branchId", "==", ctx.user.branchId);
       if (input.updatedAfter) {
         const threshold = new Date(input.updatedAfter);

@@ -130,7 +130,7 @@ export const systemConfigsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const role = ctx.user?.role;
-      const isPresidentOrAbove = role === "president" || role === "developer" || role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+      const isPresidentOrAbove = role === "president" || role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
       const isSecretConfig =
         input.isSecret === 1 ||
         input.key.includes("api") ||

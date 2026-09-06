@@ -13,7 +13,7 @@ import { canResetMfa } from "../_core/roles.js";
 import { getUserByOpenId } from "../db/admin.users.js";
 
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
-const ADMIN_ROLES = ["manager", "president", "developer", "super_admin"];
+const ADMIN_ROLES = ["manager", "president", "super_admin"];
 
 export type MfaAuditLogger = typeof logMfaAudit;
 let mfaAuditLogger: MfaAuditLogger = logMfaAudit;

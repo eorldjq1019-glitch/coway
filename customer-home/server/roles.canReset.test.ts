@@ -2,10 +2,9 @@ import { describe, it, expect } from "vitest";
 import { canResetMfa, normalizeRole, MFA_RESET_ROLES } from "./_core/roles.js";
 
 describe("canResetMfa permission rules (M53-A)", () => {
-  it("MFA_RESET_ROLES contains super_admin, president, developer", () => {
+  it("MFA_RESET_ROLES contains super_admin, president", () => {
     expect(MFA_RESET_ROLES).toContain("super_admin");
     expect(MFA_RESET_ROLES).toContain("president");
-    expect(MFA_RESET_ROLES).toContain("developer");
   });
 
   it("normalizeRole maps developer to super_admin", () => {

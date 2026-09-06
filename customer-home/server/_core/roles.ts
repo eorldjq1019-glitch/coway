@@ -1,4 +1,4 @@
-export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
+export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "super_admin";
 
 export const ROLE_RANK: Record<UserRole, number> = {
   pending: 0,
@@ -6,15 +6,13 @@ export const ROLE_RANK: Record<UserRole, number> = {
   agent: 1,
   manager: 2,
   president: 3,
-  /** DEPRECATED: developer is merged into super_admin (rank 5) */
-  developer: 5,
   super_admin: 5,
 };
 
-export const MFA_RESET_ROLES: readonly UserRole[] = ["super_admin", "president", "developer"] as const;
+export const MFA_RESET_ROLES: readonly UserRole[] = ["super_admin", "president"] as const;
 
-export function normalizeRole(role?: UserRole | string | null): UserRole {
-  if (role === "developer") return "super_admin";
+export function normalizeRole(role?: string | null): UserRole {
+  if (role === "developer") return "super_admin"; // normalizeRole alias
   return (role as UserRole) || "pending";
 }
 

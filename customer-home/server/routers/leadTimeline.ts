@@ -5,7 +5,7 @@ import { addTimelineActivity, getTimelineActivities, scheduleLeadCallback } from
 import { firestore } from "../_core/firestore.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
-  const isManager = user.role === "manager" || user.role === "president" || user.role === "developer" || user.role === "super_admin";
+  const isManager = user.role === "manager" || user.role === "president" || user.role === "super_admin";
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
   if (!doc.exists) {
     throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
@@ -83,7 +83,7 @@ export const leadTimelineRouter = router({
     )
     .query(async ({ input, ctx }) => {
       const user = ctx.user!;
-      const isManager = user.role === "manager" || user.role === "president" || user.role === "developer" || user.role === "super_admin";
+      const isManager = user.role === "manager" || user.role === "president" || user.role === "super_admin";
 
       let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
       if (input.scope === "my" || !isManager) {

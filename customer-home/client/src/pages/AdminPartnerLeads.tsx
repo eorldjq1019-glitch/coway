@@ -62,7 +62,7 @@ function PartnerLeadsContent() {
 
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
-  const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "developer" || userRole === "super_admin";
+  const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "super_admin";
 
   return (
     <div className="partner-screen">

@@ -29,7 +29,7 @@ export default function AdminShell({
 
   const userRole = meQuery.data?.role ?? "agent";
   const roleLabel =
-    userRole === "president" ? "사장님" : userRole === "developer" ? "개발자" : userRole === "manager" ? "지점장" : "상담원";
+    userRole === "president" ? "사장님" : userRole === "super_admin" ? "개발자" : userRole === "manager" ? "지점장" : "상담원";
 
   useEffect(() => {
     document.documentElement.classList.toggle("admin-dark", darkMode);
@@ -93,8 +93,8 @@ export default function AdminShell({
             <span className="admin-environment">
               <span /> PRODUCTION
             </span>
-            {userRole === "developer" && (
-              <span style={{ fontSize: "10px", background: "#3b82f6", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="developer"'>
+            {userRole === "super_admin" && (
+              <span style={{ fontSize: "10px", background: "#3b82f6", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
                 DEMO
               </span>
             )}
