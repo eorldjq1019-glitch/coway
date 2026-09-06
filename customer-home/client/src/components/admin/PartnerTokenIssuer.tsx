@@ -19,12 +19,13 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   partnerId,
   branchId = "main",
   code,
-  partnerName = "파트너",
+  partnerName,
   consultationId,
   initialPortalLinkSentAt = null,
   onSentChanged,
 }) => {
   const { t } = useI18n();
+  const effectivePartnerName = partnerName || t("partnerPortal.defaultPartnerName");
   const [issuedUrl, setIssuedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [smsCopied, setSmsCopied] = useState(false);
@@ -36,11 +37,11 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       setIssuedUrl(portalUrl);
       navigator.clipboard.writeText(portalUrl);
       setCopied(true);
-      toast.success(t("partnerPortal.linkCopied", { defaultValue: "포털 접속 링크가 복사되었습니다." }));
+      toast.success(t("partnerPortal.linkCopied"));
       setTimeout(() => setCopied(false), 2500);
     },
     onError: (err) => {
-      toast.error(err.message || t("partnerPortal.issueError", { defaultValue: "토큰 발급 실패" }));
+      toast.error(err.message || t("partnerPortal.issueError"));
     },
   });
 
@@ -59,7 +60,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
 
   const handleCopySms = () => {
     if (!issuedUrl) return;
-    const text = prepareSmsTemplate({ partnerName, portalUrl: issuedUrl });
+    const text = prepareSmsTemplate({ partnerName: effectivePartnerName, portalUrl: issuedUrl });
     navigator.clipboard.writeText(text);
     setSmsCopied(true);
     toast.success(t("inbox.smsCopied"));
@@ -76,7 +77,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 font-medium text-slate-300">
           <ShieldCheck className="h-4 w-4 text-cyan-400" />
-          <span>{partnerName} {t("partnerPortal.sessionTitle", { defaultValue: "포털 세션 링크" })}</span>
+          <span>{effectivePartnerName} {t("partnerPortal.sessionTitle")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -86,7 +87,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {smsCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-            <span>{smsCopied ? t("inbox.smsCopiedBtn", { defaultValue: "복사됨" }) : t("inbox.smsTextBtn", { defaultValue: "문자 문구" })}</span>
+            <span>{smsCopied ? t("inbox.smsCopiedBtn") : t("inbox.smsTextBtn")}</span>
           </button>
           <button
             type="button"
@@ -95,7 +96,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             className="flex items-center gap-1 rounded-lg bg-cyan-600/90 px-2.5 py-1 font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
           >
             {copied ? <Check className="h-3 w-3 text-emerald-300" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? t("partnerPortal.copied", { defaultValue: "복사됨" }) : t("partnerPortal.copyLink", { defaultValue: "링크 복사" })}</span>
+            <span>{copied ? t("partnerPortal.copied") : t("partnerPortal.copyLink")}</span>
           </button>
         </div>
       </div>
@@ -104,13 +105,13 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
         <div className="flex items-center justify-between rounded-lg bg-slate-900 px-2.5 py-1.5 font-mono text-[11px] text-slate-400">
           <span className="truncate max-w-[240px]">{issuedUrl}</span>
           <a href={issuedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-0.5 text-cyan-400 hover:text-cyan-300 ml-2">
-            <span>{t("partnerPortal.open", { defaultValue: "열기" })}</span>
+            <span>{t("partnerPortal.open")}</span>
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       )}
 
-      {/* 승인 통지 체크리스트 */}
+      {/* Approval notice checklist */}
       <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px]">
         <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-300">
           <input

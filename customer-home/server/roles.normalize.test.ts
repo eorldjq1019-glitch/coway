@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { normalizeRole } from "./_core/roles.js";
 import { router, developerProcedure, superAdminProcedure } from "./_core/trpc.js";
 import type { TrpcContext } from "./_core/context.js";
@@ -28,6 +28,7 @@ function createMockContext(user: Partial<User> & { role: any }): TrpcContext {
       updatedAt: new Date(),
       lastSignedIn: new Date(),
       ...user,
+      role: normalizeRole(user.role),
     } as User,
   };
 }
