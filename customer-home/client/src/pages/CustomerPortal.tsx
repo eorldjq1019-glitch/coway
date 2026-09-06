@@ -16,7 +16,6 @@ import { PortalIntakeForm } from "@/components/portal/PortalIntakeForm";
 import { PortalReissueLinkSection } from "@/components/portal/PortalReissueLinkSection";
 import { PortalCustomerActions } from "@/components/portal/PortalCustomerActions";
 import { SiteFooter } from "@/components/home/SiteFooter";
-import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = { ko: "ko-KR", en: "en-US", ms: "ms-MY", th: "th-TH", id: "id-ID", vi: "vi-VN", zh: "zh-CN", ja: "ja-JP" };
@@ -35,7 +34,6 @@ function getChannelLabel(channel: string, t: (k: string) => string): string {
 
 export default function CustomerPortal() {
   const { t, lang } = useI18n();
-  const { onError } = useProductImageFallback();
   const intlLocale = INTL_LOCALE_MAP[lang] ?? "ko-KR";
   const [match1, params1] = useRoute("/my-consultation/:token");
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
@@ -116,12 +114,7 @@ export default function CustomerPortal() {
             <div className="portal-product-grid">
               {selectedProducts.map((product) => (
                 <div key={product.id} className="portal-product-card">
-                  <img
-                    src={product.image}
-                    alt=""
-                    loading="lazy"
-                    onError={onError(product.category || product.id)}
-                  />
+                  <img src={product.image} alt="" loading="lazy" />
                   <span>
                     <small>{t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category })}</small>
                     <b>{product.name}</b>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { X, Check, ShoppingCart, Trash2, Scale } from "lucide-react";
 import { getCompareProducts, removeCompareProduct, clearCompareProducts } from "@/lib/productCompare";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
-import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,7 +19,6 @@ interface Props {
 
 export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
   const [items, setItems] = useState<any[]>([]);
-  const { onError } = useProductImageFallback();
 
   const reloadItems = () => setItems(getCompareProducts());
 
@@ -94,12 +92,7 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
 
                     <div className="space-y-2">
                       <div className="h-32 bg-muted/30 rounded-lg flex items-center justify-center p-2">
-                        <img
-                          src={prod.image}
-                          alt={prod.name}
-                          className="max-h-full max-w-full object-contain"
-                          onError={onError(prod.category || prod.id)}
-                        />
+                        <img src={prod.image} alt={prod.name} className="max-h-full max-w-full object-contain" />
                       </div>
                       <div>
                         <span className="text-[11px] text-muted-foreground font-medium">{prod.placementLabel || prod.category}</span>

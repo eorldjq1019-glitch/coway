@@ -4,7 +4,6 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
 import { Product, summaryRoomLabels } from "../types";
 import { resolveProductText } from "@/lib/i18n/resolveProductText";
-import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 
 interface CartProductListProps {
   selectedProducts: Product[];
@@ -18,7 +17,6 @@ export function CartProductList({
   onExploreMore,
 }: CartProductListProps) {
   const { t, lang } = useI18n();
-  const { onError } = useProductImageFallback();
   if (selectedProducts.length === 0) {
     return (
       <div className="cart-empty-state">
@@ -50,11 +48,7 @@ export function CartProductList({
           return (
             <div key={product.id} className="cart-item-card">
               <div className="cart-item-thumb">
-                <img
-                  src={product.image}
-                  alt={productName}
-                  onError={onError(product.category || product.id)}
-                />
+                <img src={product.image} alt={productName} />
               </div>
 
               <div className="cart-item-info">

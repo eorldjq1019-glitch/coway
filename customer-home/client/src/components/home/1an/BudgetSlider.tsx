@@ -7,7 +7,6 @@ import { fillProductsByBudget, BudgetProductCandidate } from "@/lib/budgetFill";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { track } from "@/lib/track";
 import { toast } from "sonner";
-import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 
 interface Props {
   candidateProducts: BudgetProductCandidate[];
@@ -23,7 +22,6 @@ export function BudgetSlider({
   recommendedProductIds = [],
 }: Props) {
   const [budget, setBudget] = useState<number>(50000);
-  const { onError } = useProductImageFallback();
   const [applyCardDiscount, setApplyCardDiscount] = useState<boolean>(false);
 
   const result = useMemo(() => {
@@ -133,7 +131,6 @@ export function BudgetSlider({
                   src={prod.image || "/products/coway_purifier.png"}
                   alt={prod.name}
                   className="w-10 h-10 object-contain mb-1"
-                  onError={onError(prod.category || prod.id)}
                 />
                 <span className="font-bold text-[11px] text-foreground truncate w-full">
                   {prod.name}

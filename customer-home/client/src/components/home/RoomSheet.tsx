@@ -2,7 +2,6 @@ import React from "react";
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
-import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Product, Scene } from "./types";
 
@@ -24,7 +23,6 @@ export function RoomSheet({
   onToggleProduct,
 }: RoomSheetProps) {
   const { t } = useI18n();
-  const { onError } = useProductImageFallback();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="room-product-sheet">
@@ -38,7 +36,7 @@ export function RoomSheet({
             const isSelected = selectedIds.includes(product.id);
             return (
               <button key={product.id} className={isSelected ? "is-selected" : ""} onClick={() => onToggleProduct(product)}>
-                <img src={product.image} alt="" loading="lazy" onError={onError(product.category || product.id)} />
+                <img src={product.image} alt="" loading="lazy" />
                 <span><small>{t(`product.category.${CATEGORY_KEY[product.category] ?? product.category}`, { defaultValue: product.category })}</small><b>{product.name}</b><em>{product.price}</em></span>
                 <i>{isSelected ? <Check size={16} /> : <Plus size={16} />}</i>
               </button>

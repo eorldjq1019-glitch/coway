@@ -31,8 +31,7 @@ export function registerStorageProxy(app: Express) {
     }
 
     if (!ENV.forgeApiUrl || !ENV.forgeApiKey) {
-      res.set("Cache-Control", "no-store");
-      res.status(404).send("Not found");
+      res.status(500).send("Storage proxy not configured");
       return;
     }
 
