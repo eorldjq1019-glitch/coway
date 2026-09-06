@@ -10,6 +10,7 @@ import { AgentStatusBar } from "@/components/admin/AgentStatusBar";
 import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
+import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import "./AdminShell.css";
 
 export default function AdminShell({
@@ -38,6 +39,7 @@ export default function AdminShell({
 
   return (
     <div className={cn("admin-shell", darkMode && "admin-shell-dark")}>
+      <PiiWatermark />
       <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />
       <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>
         <div className="admin-shell-logo">

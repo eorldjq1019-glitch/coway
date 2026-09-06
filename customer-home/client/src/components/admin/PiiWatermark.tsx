@@ -4,13 +4,24 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import "./PiiWatermark.css";
 
 function formatKstTime(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const year = d.getFullYear();
-  const month = pad(d.getMonth() + 1);
-  const day = pad(d.getDate());
-  const hours = pad(d.getHours());
-  const minutes = pad(d.getMinutes());
-  return `${year}-${month}-${day} ${hours}:${minutes}`;
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const parts = formatter.formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const year = get("year");
+  const month = get("month");
+  const day = get("day");
+  let hour = get("hour");
+  if (hour === "24") hour = "00";
+  const minute = get("minute");
+  return `${year}-${month}-${day} ${hour}:${minute}`;
 }
 
 export function PiiWatermark() {

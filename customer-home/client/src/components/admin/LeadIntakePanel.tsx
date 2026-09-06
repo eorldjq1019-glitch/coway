@@ -26,13 +26,19 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
   const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
+  const isHoldingRef = useRef(false);
   const cacheRef = useRef<{ text: string; expiresAt: number } | null>(null);
   const holdTimerRef = useRef<NodeJS.Timeout | null>(null);
   const cacheTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const stopReveal = () => {
-    setIsHolding(false); setRevealedAccount(null);
-    if (holdTimerRef.current) { clearTimeout(holdTimerRef.current); holdTimerRef.current = null; }
+    isHoldingRef.current = false;
+    setIsHolding(false);
+    setRevealedAccount(null);
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
   };
 
   const { isBlurred, unblur, overlayText } = usePiiVisibilityGuard({ onHidden: stopReveal });
@@ -42,22 +48,31 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
       cacheRef.current = { text: data.plainText, expiresAt: Date.now() + 10000 };
       if (cacheTimerRef.current) clearTimeout(cacheTimerRef.current);
       cacheTimerRef.current = setTimeout(() => { cacheRef.current = null; }, 10000);
-      setRevealedAccount(data.plainText);
+      if (isHoldingRef.current) {
+        setRevealedAccount(data.plainText);
+      }
     },
     onError: (err) => { stopReveal(); toast.error(err.message || "복호화 실패"); },
   });
 
   const startReveal = async () => {
+    isHoldingRef.current = true;
     setIsHolding(true);
-    const now = Date.now();
-    if (cacheRef.current && cacheRef.current.expiresAt > now) {
-      setRevealedAccount(cacheRef.current.text);
-    } else {
-      try { await revealMutation.mutateAsync({ consultationId }); }
-      catch { stopReveal(); return; }
-    }
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     holdTimerRef.current = setTimeout(stopReveal, 10000);
+
+    const now = Date.now();
+    if (cacheRef.current && cacheRef.current.expiresAt > now) {
+      if (isHoldingRef.current) {
+        setRevealedAccount(cacheRef.current.text);
+      }
+    } else {
+      try {
+        await revealMutation.mutateAsync({ consultationId });
+      } catch {
+        stopReveal();
+      }
+    }
   };
 
   useEffect(() => () => {

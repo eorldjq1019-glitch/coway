@@ -172,13 +172,13 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
     app.use(express.json());
     registerCronRoutes(app);
     const nightlyLayer = (app as any)._router?.stack?.find((s: any) => s.route?.path === "/api/cron/nightly");
+    expect(nightlyLayer).toBeDefined();
     const req: any = { headers: { authorization: `Bearer ${ENV.cronSecret}` } };
     const res: any = { status: vi.fn(() => res), json: vi.fn() };
-    if (nightlyLayer) {
-      await nightlyLayer.route.stack[0].handle(req, res);
-    } else {
-      await cleanupStaleSensitiveEnvelopes();
-    }
+    await nightlyLayer.route.stack[0].handle(req, res);
+
+    const totalPurged = res.json.mock.calls[0]?.[0]?.steps?.find((s: any) => s.step === "purge-envelopes")?.count;
+    expect(totalPurged).toBe(2);
 
     expect(mockStore["sensitiveEnvelopes"]["cons-20"]).toBeDefined();
     expect(mockStore["sensitiveEnvelopes"]["cons-20"].expiresAt).toBeUndefined();

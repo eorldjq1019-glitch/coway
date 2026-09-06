@@ -50,6 +50,7 @@ describe("PiiWatermark (HOTFIX14)", () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items[0].textContent).toContain("홍길동");
     expect(items[0].textContent).toContain("admin-");
+    expect(items[0].textContent).toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
   });
 
   it("pointer-events: none 으로 설정되어 화면 조작을 막지 않는다", () => {

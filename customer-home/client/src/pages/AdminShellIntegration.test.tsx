@@ -126,4 +126,11 @@ describe("Admin Pages Shell & Sidebar Integration (M55-A)", () => {
     render(<AdminPricingRules />);
     expect(screen.getAllByText("RENTAL OPS").length).toBeGreaterThanOrEqual(1);
   });
+
+  it("AdminShell을 포함한 관리자 페이지에 PiiWatermark가 렌더되어 열람자 정보가 표시된다", () => {
+    render(<AdminSystem />);
+    const watermarkEl = document.querySelector('[data-testid="pii-watermark"]');
+    expect(watermarkEl).toBeDefined();
+    expect(watermarkEl?.textContent).toContain("admin");
+  });
 });

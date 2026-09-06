@@ -138,4 +138,18 @@ describe("LeadIntakePanel Hold-to-reveal (HOTFIX14)", () => {
 
     expect(logCopyMutateMock).toHaveBeenCalledWith({ consultationId: "cons-test-1" });
   });
+
+  it("mutation이 pointerup 이후 resolve하는 지연 케이스에서 손을 뗀 후 원문이 표시되지 않는다", async () => {
+    let resolveDelayed!: (v: any) => void;
+    mutateAsyncMock.mockImplementationOnce(() => new Promise((res) => { resolveDelayed = res; }));
+    const { container, getByTestId } = render(<LeadIntakePanel consultationId="cons-test-delayed" />);
+    const holdBtn = getByTestId("pii-hold-reveal-btn");
+
+    act(() => { fireEvent.pointerDown(holdBtn); });
+    act(() => { fireEvent.pointerUp(holdBtn); });
+    await act(async () => { resolveDelayed({ plainText: "950101-1234567" }); });
+
+    const valEl = container.querySelector(".lead-intake-field-val");
+    expect(valEl?.textContent).toBe("****-****-4567");
+  });
 });

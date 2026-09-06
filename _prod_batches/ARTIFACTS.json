@@ -6219,7 +6219,7 @@
     ],
     "grep": [
       [
-        "customer-home/client/src/components/admin/AdminShell.tsx",
+        "customer-home/client/src/pages/AdminShell.tsx",
         "PiiWatermark"
       ],
       [
@@ -6243,7 +6243,7 @@
         "閲覧中|閲覧"
       ],
       [
-        "customer-home/client/src/components/admin/AdminShell.tsx",
+        "customer-home/client/src/pages/AdminShell.tsx",
         "^(?![^]*user-select: ?none)[^]*$"
       ],
       [
@@ -6512,6 +6512,44 @@
       [
         "_prod_batches/HOTFIX15-C",
         2
+      ]
+    ]
+  },
+  "HOTFIX14-B": {
+    "files": [
+      "_prod_batches/HOTFIX14-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "PiiWatermark"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "isHoldingRef|holdingRef"
+      ],
+      [
+        "customer-home/server/intake.hqTransfer.test.ts",
+        "toBeDefined()"
+      ],
+      [
+        "customer-home/server/intake.hqTransfer.test.ts",
+        "^(?![^]*else {[^}]*cleanupStaleSensitiveEnvelopes)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PiiWatermark.tsx",
+        "Asia/Seoul"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/components/admin/AdminShell.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX14-B",
+        1
       ]
     ]
   }

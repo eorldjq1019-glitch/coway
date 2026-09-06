@@ -80,7 +80,7 @@ export default function CustomerPortal() {
         <span>{t("portal.subHeader")}</span>
         <b>{t("portal.headerTitle")}</b>
       </header>
-      <section className="portal-card">
+      <section className="portal-card" data-pii="true">
         <div className="portal-welcome">
           <div>
             <span>{t("portal.welcomeName", { name: item.name })}</span>

@@ -116,7 +116,7 @@ export default function AdminCustomers() {
         {/* Tab Content */}
         {activeTab === "kanban" && <AdminKanbanCRM />}
         {activeTab === "table" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div data-pii="true" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <LeadSearchBar
               query={searchQuery}
               onQueryChange={setSearchQuery}
