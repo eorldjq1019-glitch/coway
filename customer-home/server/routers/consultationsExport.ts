@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, presidentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
+import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
@@ -42,25 +43,18 @@ export const consultationsExportRouter = router({
         windowMs: 60 * 60 * 1000,
       });
 
-      const snap = await firestore
-        .collection(CONSULTATIONS)
-        .orderBy("createdAt", "desc")
-        .limit(1001)
-        .get();
-
-      let docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as any[];
+      let q: any = firestore.collection(CONSULTATIONS);
 
       if (input.status && input.status !== "all") {
-        docs = docs.filter((d) => d.status === input.status || d.leadStage === input.status);
+        q = q.where("status", "==", input.status);
       }
 
+      const hasDateFilter = Boolean(input.from || input.to);
+
       if (input.from) {
-        const fromTime = new Date(input.from).getTime();
-        if (!isNaN(fromTime)) {
-          docs = docs.filter((d) => {
-            const t = parseTime(d.createdAt);
-            return t === null || t >= fromTime;
-          });
+        const fromDate = new Date(input.from);
+        if (!isNaN(fromDate.getTime())) {
+          q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
         }
       }
 
@@ -68,11 +62,16 @@ export const consultationsExportRouter = router({
         const toDate = new Date(input.to);
         const toTime = input.to.length <= 10 ? toDate.getTime() + 24 * 60 * 60 * 1000 - 1 : toDate.getTime();
         if (!isNaN(toTime)) {
-          docs = docs.filter((d) => {
-            const t = parseTime(d.createdAt);
-            return t === null || t <= toTime;
-          });
+          q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
         }
+      }
+
+      const snap = await q.orderBy("createdAt", "desc").limit(1001).get();
+
+      let docs = snap.docs.map((d: any) => ({ id: d.id, ...d.data() })) as any[];
+
+      if (hasDateFilter) {
+        docs = docs.filter((d) => parseTime(d.createdAt) !== null);
       }
 
       const totalMatched = docs.length;

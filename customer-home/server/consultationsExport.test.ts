@@ -16,19 +16,42 @@ vi.mock("./_core/firestore.js", () => ({
           }),
         };
       }
-      return {
-        where: vi.fn().mockReturnThis(),
-        orderBy: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockReturnThis(),
+      let filtered = [...mockLeads];
+      let queryLimit = 1001;
+      const colObj: any = {
+        where: vi.fn((field: string, op: string, val: any) => {
+          if (field === "status") {
+            filtered = filtered.filter((l) => l.status === val);
+          } else if (field === "createdAt") {
+            const targetTime = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
+            if (op === ">=") {
+              filtered = filtered.filter((l) => {
+                if (!l.createdAt) return false;
+                const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
+                return t >= targetTime;
+              });
+            } else if (op === "<=") {
+              filtered = filtered.filter((l) => {
+                if (!l.createdAt) return false;
+                const t = l.createdAt?.toDate ? l.createdAt.toDate().getTime() : l.createdAt instanceof Date ? l.createdAt.getTime() : new Date(l.createdAt).getTime();
+                return t <= targetTime;
+              });
+            }
+          }
+          return colObj;
+        }),
+        orderBy: vi.fn(() => colObj),
+        limit: vi.fn((n: number) => { queryLimit = n; return colObj; }),
         get: vi.fn(async () => ({
-          docs: mockLeads.map((l) => ({ id: l.id, data: () => l })),
+          docs: filtered.slice(0, queryLimit).map((l) => ({ id: l.id, data: () => l })),
         })),
       };
+      return colObj;
     }),
   },
 }));
 
-describe("HOTFIX13-B & C: consultationsExport Router", () => {
+describe("HOTFIX13-B & C & D: consultationsExport Router", () => {
   beforeEach(() => {
     resetRateLimitForTests();
     mockAuditLogs.length = 0;
@@ -82,6 +105,7 @@ describe("HOTFIX13-B & C: consultationsExport Router", () => {
     expect(mockAuditLogs[0].action).toBe("consultations.export_csv");
     expect(mockAuditLogs[0].afterJson.reason).toBe("정기 감사 및 데이터 백업");
     expect(mockAuditLogs[0].afterJson.rowCount).toBe(2);
+    expect(mockAuditLogs[0].afterJson.includeContact).toBe(false);
   });
 
   it("includeContact=true 시 실제 전화번호 노출", async () => {
@@ -95,18 +119,9 @@ describe("HOTFIX13-B & C: consultationsExport Router", () => {
 
   it("CSV 수식 주입(=SUM, +, -, @) 방어 검증 (formula 주입 방지)", async () => {
     mockLeads = [
-      {
-        id: "lead-inj",
-        name: "=SUM(1,2)",
-        phone: "+821011112222",
-        region: "@Gangnam",
-        status: "new",
-        createdAt: new Date(),
-      },
+      { id: "lead-inj", name: "=SUM(1,2)", phone: "+821011112222", region: "@Gangnam", status: "new", createdAt: new Date() },
     ];
-    const caller = consultationsExportRouter.createCaller({
-      user: { openId: `p-${Date.now()}-inj`, role: "president" },
-    } as any);
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-${Date.now()}-inj`, role: "president" } } as any);
     const res = await caller.exportCsv({ reason: "수식 주입 보안 테스트", includeContact: true });
     expect(res.csv).toContain("'=SUM(1,2)");
     expect(res.csv).toContain("'+821011112222");
@@ -114,15 +129,8 @@ describe("HOTFIX13-B & C: consultationsExport Router", () => {
   });
 
   it("1000건 초과 시 truncated: true 반환 및 감사로그에 기록", async () => {
-    mockLeads = Array.from({ length: 1001 }, (_, i) => ({
-      id: `lead-bulk-${i}`,
-      name: `고객${i}`,
-      status: "new",
-      createdAt: new Date(),
-    }));
-    const caller = consultationsExportRouter.createCaller({
-      user: { openId: `p-${Date.now()}-trunc`, role: "president" },
-    } as any);
+    mockLeads = Array.from({ length: 1001 }, (_, i) => ({ id: `lead-bulk-${i}`, name: `고객${i}`, status: "new", createdAt: new Date() }));
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-${Date.now()}-trunc`, role: "president" } } as any);
     const res = await caller.exportCsv({ reason: "대량 데이터 추출 목적", includeContact: false });
     expect(res.truncated).toBe(true);
     expect(res.rowCount).toBe(1000);
@@ -131,13 +139,35 @@ describe("HOTFIX13-B & C: consultationsExport Router", () => {
   });
 
   it("1시간 내 10회 초과 요청 시 레이트리밋 에러", async () => {
-    const caller = consultationsExportRouter.createCaller({
-      user: { openId: `p-rate-${Date.now()}`, role: "president" },
-    } as any);
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-rate-${Date.now()}`, role: "president" } } as any);
     for (let i = 0; i < 10; i++) {
       await caller.exportCsv({ reason: "레이트리밋 반복 테스트", includeContact: false });
     }
     await expect(caller.exportCsv({ reason: "11번째 초과 요청 시도", includeContact: false })).rejects.toThrow(/요청이 너무 많습니다/);
   });
-});
 
+  it("상태 및 기간 필터링 쿼리 적용 검증 (status, from, to filter)", async () => {
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-${Date.now()}-filter`, role: "president" } } as any);
+    const res = await caller.exportCsv({
+      reason: "필터링 테스트 실행",
+      status: "completed",
+      from: "2026-09-01",
+      to: "2026-09-03",
+      includeContact: false,
+    });
+    expect(res.rowCount).toBe(1);
+    expect(res.csv).toContain("CW-2026-001");
+    expect(res.csv).not.toContain("이순신");
+  });
+
+  it("createdAt 없는 문서는 기간 필터에서 제외됨 검증", async () => {
+    mockLeads.push({ id: "lead-no-created", name: "무일자고객", status: "completed", createdAt: null });
+    const caller = consultationsExportRouter.createCaller({ user: { openId: `p-${Date.now()}-nodate`, role: "president" } } as any);
+    const res = await caller.exportCsv({
+      reason: "일자 누락 필터 검증",
+      from: "2026-08-01",
+      includeContact: false,
+    });
+    expect(res.csv).not.toContain("무일자고객");
+  });
+});

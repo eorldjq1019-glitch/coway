@@ -6337,5 +6337,49 @@
         1
       ]
     ]
+  },
+  "HOTFIX13-D": {
+    "files": [
+      "_prod_batches/HOTFIX13-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "FieldValue.delete()|deleteField"
+      ],
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "^(?![^]*return 60;[^]*catch)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "^(?![^]*t === null \\|\\|)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "where\\(\"createdAt\""
+      ],
+      [
+        "customer-home/server/consultationsExport.test.ts",
+        "기간|filter|필터"
+      ],
+      [
+        "customer-home/shared/intakeRules.ts",
+        "^(?![^]*validateIntakeFieldType)[^]*$"
+      ],
+      [
+        "customer-home/server/retention.test.ts",
+        "364"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX13-D",
+        1
+      ]
+    ]
   }
 }

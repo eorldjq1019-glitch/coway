@@ -1,14 +1,11 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import {
-  DEFAULT_INTAKE_SCHEMA,
-  evaluateIntakePacket,
-  IntakeSchema,
-  ContractorType,
-  IntakeSchemaField,
-  isAllowedSensitiveField,
+  DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, IntakeSchema,
+  ContractorType, IntakeSchemaField, isAllowedSensitiveField,
 } from "../../shared/intakeRules.js";
 import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
+import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 
 export interface IntakePacket {
@@ -136,6 +133,7 @@ export async function submitIntakeToHq(
   await firestore.collection("consultationRequests").doc(consultationId).update({
     leadStage: "submitted-to-hq", status: "submitted-to-hq", submittedToHqAt: now, submittedBy: actor.id, schemaVersion: packet.schemaVersion,
   });
+  await clearEnvelopeExpiresAt(consultationId);
 
   try {
     await firestore.collection("consultationActivities").add({
@@ -156,6 +154,7 @@ export async function confirmHqTransferred(
   await firestore.collection("consultationRequests").doc(consultationId).update({
     leadStage: "hq-transferred", status: "hq-transferred", hqTransferredAt: now, hqTransferredBy: actor.id,
   });
+  await clearEnvelopeExpiresAt(consultationId);
 
   try {
     await firestore.collection("consultationActivities").add({

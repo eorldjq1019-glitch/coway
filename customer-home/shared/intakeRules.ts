@@ -168,10 +168,3 @@ export function isAllowedSensitiveField(key: string, label?: string): boolean {
   return false;
 }
 
-export function validateIntakeFieldType(field: IntakeSchemaField): boolean {
-  if (field.type === "sensitive") {
-    return isAllowedSensitiveField(field.key, field.label);
-  }
-  return true;
-}
-

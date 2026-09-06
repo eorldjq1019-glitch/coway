@@ -11,21 +11,42 @@ const mockBatchDelete = vi.fn();
 const mockBatchCommit = vi.fn().mockResolvedValue(undefined);
 const mockAdd = vi.fn().mockResolvedValue({ id: "run-123" });
 const mockGet = vi.fn();
+let mockAuditLogDocs: any[] = [];
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: vi.fn(() => ({
-      doc: vi.fn(() => ({
-        get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ retentionDays: 365 }) }),
-        set: vi.fn().mockResolvedValue(undefined),
-      })),
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: mockGet,
-      add: mockAdd,
-    })),
+    collection: vi.fn((collName: string) => {
+      const isAuditQuery = collName === "auditLogs";
+      let filterCutoff: number | null = null;
+      const colObj: any = {
+        doc: vi.fn(() => ({
+          get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ retentionDays: 365 }) }),
+          set: vi.fn().mockResolvedValue(undefined),
+        })),
+        where: vi.fn((field: string, _op: string, val: any) => {
+          if (field === "createdAt" && isAuditQuery) {
+            filterCutoff = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
+          }
+          return colObj;
+        }),
+        orderBy: vi.fn().mockReturnThis(),
+        startAfter: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        get: vi.fn(async () => {
+          if (isAuditQuery && mockAuditLogDocs.length > 0) {
+            const docs = mockAuditLogDocs.filter((d) => {
+              const ct = d.data().createdAt;
+              const t = ct?.toDate ? ct.toDate().getTime() : ct instanceof Date ? ct.getTime() : new Date(ct).getTime();
+              return filterCutoff === null || t < filterCutoff;
+            });
+            return { docs };
+          }
+          return mockGet();
+        }),
+        add: mockAdd,
+      };
+      return colObj;
+    }),
     batch: vi.fn(() => ({
       set: mockBatchSet,
       delete: mockBatchDelete,
@@ -34,9 +55,10 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
-describe("HOTFIX13-A & C: Retention Policy & Pagination Tests", () => {
+describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuditLogDocs = [];
   });
 
   it("1. 기준일 계산: retentionDays 기준 과거 시점 정확 계산", () => {
@@ -68,7 +90,17 @@ describe("HOTFIX13-A & C: Retention Policy & Pagination Tests", () => {
     mockGet.mockResolvedValueOnce({ docs: [expiredDoc] });
     const result = await runLeadRetentionPurge("auto_test", 365);
     expect(result.processedCount).toBe(1);
-    expect(mockBatchSet).toHaveBeenCalledWith(expiredDoc.ref, expect.objectContaining({ isPurged: true }), { merge: true });
+    expect(mockBatchSet).toHaveBeenCalledWith(
+      expiredDoc.ref,
+      expect.objectContaining({
+        name: "***",
+        phone: "010-****-****",
+        email: "***@***.***",
+        isPurged: true,
+        purgedReason: expect.stringContaining("365일"),
+      }),
+      { merge: true }
+    );
   });
 
   it("4. 5년 미만 계약 건은 제외, 5년 초과는 파기", async () => {
@@ -86,7 +118,16 @@ describe("HOTFIX13-A & C: Retention Policy & Pagination Tests", () => {
     const result = await runLeadRetentionPurge("auto_test", 365);
     expect(result.processedCount).toBe(1);
     expect(mockBatchSet).not.toHaveBeenCalledWith(contractUnder5Years.ref, expect.anything(), expect.anything());
-    expect(mockBatchSet).toHaveBeenCalledWith(contractOver5Years.ref, expect.objectContaining({ isPurged: true }), { merge: true });
+    expect(mockBatchSet).toHaveBeenCalledWith(
+      contractOver5Years.ref,
+      expect.objectContaining({
+        name: "***",
+        phone: "010-****-****",
+        isPurged: true,
+        purgedReason: expect.stringContaining("1826일"),
+      }),
+      { merge: true }
+    );
   });
 
   it("5. 커서 페이지네이션: 계약 건 120건 뒤 만료 비계약 리드 1건 정상 파기", async () => {
@@ -119,19 +160,23 @@ describe("HOTFIX13-A & C: Retention Policy & Pagination Tests", () => {
     );
   });
 
-  it("6. purgeAuditLogs: 365일 초과 감사로그 삭제 및 retention_runs 기록", async () => {
-    const expiredLogDoc = {
-      id: "log-366",
-      ref: { id: "log-366" },
-      data: () => ({ action: "intake.read", createdAt: new Date(Date.now() - 366 * 86400000) }),
-    };
+  it("6. purgeAuditLogs: 364일 경과 건은 유지, 366일 초과 건은 삭제 (365일 고정)", async () => {
+    const now = Date.now();
+    const log364 = { id: "log-364", ref: { id: "log-364" }, data: () => ({ action: "intake.read", createdAt: new Date(now - 364 * 86400000) }) };
+    const log366 = { id: "log-366", ref: { id: "log-366" }, data: () => ({ action: "intake.read", createdAt: new Date(now - 366 * 86400000) }) };
 
-    mockGet.mockResolvedValueOnce({ docs: [expiredLogDoc] });
+    mockAuditLogDocs = [log364, log366];
 
     const deleted = await purgeAuditLogs();
     expect(deleted).toBe(1);
-    expect(mockBatchDelete).toHaveBeenCalledWith(expiredLogDoc.ref);
+    expect(mockBatchDelete).toHaveBeenCalledWith(log366.ref);
+    expect(mockBatchDelete).not.toHaveBeenCalledWith(log364.ref);
     expect(mockBatchCommit).toHaveBeenCalled();
+
+    // 순수 함수 기준일 검증 (364일 유지 / 366일 파기)
+    const cutoff365 = computeCutoffDate(365, new Date(now));
+    expect(new Date(now - 364 * 86400000).getTime() < cutoff365.getTime()).toBe(false);
+    expect(new Date(now - 366 * 86400000).getTime() < cutoff365.getTime()).toBe(true);
 
     // retention_runs 기록 확인 (순환 방지)
     expect(mockAdd).toHaveBeenCalledWith(
@@ -143,5 +188,3 @@ describe("HOTFIX13-A & C: Retention Policy & Pagination Tests", () => {
     );
   });
 });
-
-
