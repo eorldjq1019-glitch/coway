@@ -1,3 +1,6 @@
+import { z } from "zod";
+z.config({ jitless: true });
+
 import { captureServerError } from "./monitoring.js";
 
 process.on("unhandledRejection", (reason) => {

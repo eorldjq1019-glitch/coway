@@ -7,9 +7,9 @@
 export const CSP_DIRECTIVES = {
   defaultSrc: ["'self'"],
   scriptSrc: ["'self'"], // 'unsafe-inline' 완전 제거
-  styleSrc: ["'self'", "'unsafe-inline'"],
+  styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
   imgSrc: ["'self'", "data:", "blob:", "https:"],
-  fontSrc: ["'self'", "data:"],
+  fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
   connectSrc: [
     "'self'",
     "https://*.googleapis.com",
@@ -28,9 +28,9 @@ export function buildCspHeaderString(): string {
   return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.supabase.co https://*.r2.cloudflarestorage.com https://*.r2.dev",
     "frame-ancestors 'none'",
     "base-uri 'self'",
