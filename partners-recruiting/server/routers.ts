@@ -30,7 +30,7 @@ export const appRouter = router({
   system: systemRouter,
   public: router({
     config: publicProcedure.query(async () => {
-      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission] = await Promise.all([
+      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission, slides, cards, faqList] = await Promise.all([
         getSetting("kakaoChannelUrl"),
         getSetting("heroTopEarning"),
         getSetting("heroAvgEarning"),
@@ -38,7 +38,17 @@ export const appRouter = router({
         getRecruitingClaims(),
         getBusinessInfo(),
         getCommissionConfig(),
+        listPublicHeroSlides().catch(() => []),
+        listPublicCareerCards().catch(() => []),
+        listContent("faq", "ko").catch(() => []),
       ]);
+      const cmsStatus = {
+        hasSlides: Boolean(slides && slides.length > 0),
+        hasCards: Boolean(cards && cards.length > 0),
+        hasFaq: Boolean(faqList && faqList.length > 0),
+        hasCommission: Boolean(commission && commission.perUnitKrw != null),
+        hasBusinessInfo: Boolean(businessInfo && Object.keys(businessInfo).length > 0),
+      };
       return {
         kakaoChannelUrl,
         heroTopEarning: heroTopEarning || null,
@@ -47,6 +57,7 @@ export const appRouter = router({
         recruitingClaims,
         businessInfo,
         commission,
+        cmsStatus,
       };
     }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {

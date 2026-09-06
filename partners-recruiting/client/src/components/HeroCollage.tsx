@@ -4,7 +4,6 @@ import { useReducedMotion } from "framer-motion";
 import { trpc } from "@/lib/trpc";
 import { RainbowWord } from "./RainbowWord";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
-import { CmsUnconfiguredBadge } from "./CmsUnconfiguredBadge";
 
 export interface HeroCollageProps {
   onCtaClick?: () => void;
@@ -130,9 +129,6 @@ export function HeroCollage({
       <div className="relative z-10 max-w-[680px] mx-auto text-center flex flex-col items-center gap-4">
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">
           {eyebrow}
-          {(!slidesData || slidesData.length === 0) && (
-            <CmsUnconfiguredBadge label="히어로 슬라이드" />
-          )}
         </span>
 
         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.2] tracking-tight">

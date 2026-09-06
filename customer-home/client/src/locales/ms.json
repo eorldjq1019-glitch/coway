@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "Kata Laluan Disalin",
   "admin.inbox.hqExportDownload": "Muat Turun Fail (Sah 10 Minit)",
   "admin.inbox.hqExportCount": "Termasuk sejumlah {count} penyerahan yang selesai.",
-  "admin.inbox.hqExportClose": "Tutup"
+  "admin.inbox.hqExportClose": "Tutup",
+  "systemConfig.salesCopyTitle": "Pengurusan Teks Jualan",
+  "systemConfig.salesCopySaved": "Teks jualan berjaya disimpan."
 }

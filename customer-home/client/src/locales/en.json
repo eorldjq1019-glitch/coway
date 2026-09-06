@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "Password Copied",
   "admin.inbox.hqExportDownload": "Download File (Valid for 10 min)",
   "admin.inbox.hqExportCount": "{count} completed submissions included.",
-  "admin.inbox.hqExportClose": "Close"
+  "admin.inbox.hqExportClose": "Close",
+  "systemConfig.salesCopyTitle": "Sales Copy Management",
+  "systemConfig.salesCopySaved": "Sales copy saved successfully."
 }

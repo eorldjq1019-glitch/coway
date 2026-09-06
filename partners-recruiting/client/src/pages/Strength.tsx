@@ -4,7 +4,6 @@ import { usePageEntrance, useTabPageTransition } from "@/components/PageTransiti
 import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
-import { CmsUnconfiguredBadge } from "@/components/CmsUnconfiguredBadge";
 
 const features = [
   {
@@ -104,9 +103,6 @@ export default function Strength() {
                   <span className="text-xs font-bold text-[#797979] block mb-1">{feature.number}</span>
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-3 leading-snug">
                     {feature.title}
-                    {feature.number === "04" && !hasEvidence && (
-                      <CmsUnconfiguredBadge label="활동지원금 근거" />
-                    )}
                   </h2>
                   <p className="text-sm sm:text-base text-[#797979] leading-relaxed mb-3">
                     {body}

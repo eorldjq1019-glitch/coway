@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "密码已复制",
   "admin.inbox.hqExportDownload": "下载文件 (10分钟有效)",
   "admin.inbox.hqExportCount": "共包含{count}条已受理完成记录。",
-  "admin.inbox.hqExportClose": "关闭"
+  "admin.inbox.hqExportClose": "关闭",
+  "systemConfig.salesCopyTitle": "销售文案管理",
+  "systemConfig.salesCopySaved": "销售文案已保存。"
 }

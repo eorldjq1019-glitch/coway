@@ -11,7 +11,6 @@ import { fallbackFaqs, defaultFaqKeywords } from "@/data/faqFallback";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { share } from "@/lib/share";
-import { CmsUnconfiguredBadge } from "@/components/CmsUnconfiguredBadge";
 import type { HeroProductCardItem } from "@/lib/randomProductImage";
 
 const activityScenarios = [
@@ -241,9 +240,6 @@ export default function Home() {
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
                 내게 맞는 활동 시작 방식
-                {(!careerCardsQuery.data || careerCardsQuery.data.length === 0) && (
-                  <CmsUnconfiguredBadge label="활동 카드" />
-                )}
               </h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 파트너스 활동 시나리오">
@@ -285,9 +281,6 @@ export default function Home() {
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
               자주 묻는 질문
-              {(!faqsQuery.data || faqsQuery.data.length === 0) && (
-                <CmsUnconfiguredBadge label="FAQ" />
-              )}
             </h2>
           </div>
 

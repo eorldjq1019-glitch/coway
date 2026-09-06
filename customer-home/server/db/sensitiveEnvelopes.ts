@@ -5,15 +5,11 @@ import { captureServerError } from "../_core/monitoring.js";
 
 export const UNATTENDED_ENVELOPE_DAYS = 30; // 접수 전 방치분 정리 (기본 30일)
 
-export async function storeSensitiveEnvelope(
-  consultationId: string,
-  plainText: string
-): Promise<{ last4: string }> {
+export async function storeSensitiveEnvelope(consultationId: string, plainText: string): Promise<{ last4: string }> {
   const enc = encryptSensitiveData(plainText);
   await firestore.collection("sensitiveEnvelopes").doc(consultationId).set({
     consultationId, cipherText: enc.cipherText, iv: enc.iv, authTag: enc.authTag, last4: enc.last4,
-    createdAt: Timestamp.now(),
-    expiresAt: Timestamp.fromDate(new Date(Date.now() + UNATTENDED_ENVELOPE_DAYS * 24 * 60 * 60 * 1000)),
+    createdAt: Timestamp.now(), expiresAt: Timestamp.fromDate(new Date(Date.now() + UNATTENDED_ENVELOPE_DAYS * 24 * 60 * 60 * 1000)),
   });
   return { last4: enc.last4 };
 }
@@ -61,13 +57,8 @@ export const MAX_SENSITIVE_ENVELOPE_DAYS = 90;
 export async function getSensitiveRetentionDays(): Promise<number | null> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("retention").get();
-    if (snap.exists) {
-      const val = snap.data()?.sensitiveEnvelopeDays;
-      if (typeof val === "number" && val >= MIN_SENSITIVE_ENVELOPE_DAYS && val <= MAX_SENSITIVE_ENVELOPE_DAYS) {
-        return val;
-      }
-    }
-    return DEFAULT_SENSITIVE_ENVELOPE_DAYS;
+    const val = snap.data()?.sensitiveEnvelopeDays;
+    return (typeof val === "number" && val >= MIN_SENSITIVE_ENVELOPE_DAYS && val <= MAX_SENSITIVE_ENVELOPE_DAYS) ? val : DEFAULT_SENSITIVE_ENVELOPE_DAYS;
   } catch (e) {
     captureServerError(e, { stage: "sensitiveEnvelopes.getSensitiveRetentionDays" });
     return null;
@@ -182,17 +173,23 @@ export async function cleanupStaleSensitiveEnvelopes(): Promise<number> {
   return totalPurged + (await purgeTransferredEnvelopes());
 }
 
-export async function batchGetSensitiveEnvelopes(consultationIds: string[]): Promise<Map<string, { plainText: string; last4: string }>> {
-  const result = new Map<string, { plainText: string; last4: string }>();
-  if (consultationIds.length === 0) return result;
+export async function batchGetSensitiveEnvelopes(consultationIds: string[]): Promise<{
+  envelopes: Map<string, { plainText: string; last4: string }>;
+  failedIds: string[];
+}> {
+  const envelopes = new Map<string, { plainText: string; last4: string }>();
+  const failedIds: string[] = [];
+  if (consultationIds.length === 0) return { envelopes, failedIds };
   const refs = consultationIds.map((id) => firestore.collection("sensitiveEnvelopes").doc(id));
   const snaps = typeof (firestore as any).getAll === "function" ? await (firestore as any).getAll(...refs) : await Promise.all(refs.map((r: any) => r.get()));
   for (const s of snaps) {
     if (!s.exists) continue;
     const d = s.data();
     try {
-      result.set(s.id, { plainText: decryptSensitiveData({ cipherText: d.cipherText, iv: d.iv, authTag: d.authTag }), last4: d.last4 });
-    } catch (err) { void err; }
+      envelopes.set(s.id, { plainText: decryptSensitiveData({ cipherText: d.cipherText, iv: d.iv, authTag: d.authTag }), last4: d.last4 });
+    } catch {
+      failedIds.push(s.id);
+    }
   }
-  return result;
+  return { envelopes, failedIds };
 }

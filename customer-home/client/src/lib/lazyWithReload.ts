@@ -1,4 +1,4 @@
-﻿import { ComponentType, lazy, LazyExoticComponent } from "react";
+import { ComponentType, lazy, LazyExoticComponent } from "react";
 
 export const CHUNK_RELOAD_KEY = "chunk_reload_attempted";
 
@@ -9,12 +9,13 @@ export function isChunkLoadError(error: unknown): boolean {
     msg.includes("Failed to fetch dynamically imported module") ||
     msg.includes("error loading dynamically imported module") ||
     msg.includes("Importing a module script failed") ||
+    msg.includes("Expected a JavaScript") ||
     (error instanceof Error && error.name === "ChunkLoadError")
   );
 }
 
 export function handleChunkLoadFailure(error: unknown): Promise<never> {
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && isChunkLoadError(error)) {
     try {
       const alreadyAttempted = sessionStorage.getItem(CHUNK_RELOAD_KEY);
       if (!alreadyAttempted) {
@@ -34,15 +35,7 @@ export function lazyWithReload<T extends ComponentType<any>>(
 ): LazyExoticComponent<T> {
   return lazy(async () => {
     try {
-      const mod = await factory();
-      try {
-        if (typeof window !== "undefined") {
-          sessionStorage.removeItem(CHUNK_RELOAD_KEY);
-        }
-      } catch {
-        // ignore
-      }
-      return mod;
+      return await factory();
     } catch (error) {
       return handleChunkLoadFailure(error);
     }

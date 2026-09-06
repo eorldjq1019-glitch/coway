@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "คัดลอกรหัสผ่านแล้ว",
   "admin.inbox.hqExportDownload": "ดาวน์โหลดไฟล์ (ใช้งานได้ 10 นาที)",
   "admin.inbox.hqExportCount": "รวมข้อมูลที่รับเรื่องเรียบร้อยทั้งหมด {count} รายการ",
-  "admin.inbox.hqExportClose": "ปิด"
+  "admin.inbox.hqExportClose": "ปิด",
+  "systemConfig.salesCopyTitle": "การจัดการข้อความการขาย",
+  "systemConfig.salesCopySaved": "บันทึกข้อความการขายเรียบร้อยแล้ว"
 }

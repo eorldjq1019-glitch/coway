@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "Kata Sandi Disalin",
   "admin.inbox.hqExportDownload": "Unduh File (Berlaku 10 Menit)",
   "admin.inbox.hqExportCount": "Total {count} data permohonan selesai telah disertakan.",
-  "admin.inbox.hqExportClose": "Tutup"
+  "admin.inbox.hqExportClose": "Tutup",
+  "systemConfig.salesCopyTitle": "Manajemen Salinan Penjualan",
+  "systemConfig.salesCopySaved": "Salinan penjualan berhasil disimpan."
 }

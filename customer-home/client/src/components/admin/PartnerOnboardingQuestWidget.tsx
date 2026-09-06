@@ -17,6 +17,10 @@ export function PartnerOnboardingQuestWidget() {
   const [currentStep, setCurrentStep] = useState(1); // 1: 공유, 2: 상담, 3: 계약
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const settingsQuery = trpc.partnerAdmin.settings.useQuery();
+  const updateSettingsMut = (trpc.partnerAdmin as any)?.updateSettings?.useMutation
+    ? (trpc.partnerAdmin as any).updateSettings.useMutation()
+    : { mutateAsync: async () => {} };
+  const [saving, setSaving] = useState(false);
 
   const siteRewards = (settingsQuery.data as any)?.questRewards as QuestConfig | undefined;
   const [customConfig, setCustomConfig] = useState<QuestConfig | null>(null);
@@ -109,8 +113,28 @@ export function PartnerOnboardingQuestWidget() {
               <label style={{ fontWeight: 700 }}>3단계 (첫 계약) 보상:</label>
               <Input value={questConfig.q3Reward} onChange={(e) => setCustomConfig((p) => ({ ...(p || questConfig), q3Reward: e.target.value }))} />
             </div>
-            <Button size="sm" onClick={() => { setIsConfigOpen(false); toast.success("퀘스트 보상이 수정되었습니다."); }} style={{ background: "#ea580c", color: "#fff", fontWeight: 700 }}>
-              <Check size={13} className="mr-1" /> 보상 정책 저장
+            <Button
+              size="sm"
+              disabled={saving}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await (updateSettingsMut as any).mutateAsync({
+                    ...((settingsQuery.data as any) || {}),
+                    questRewards: customConfig || questConfig,
+                  });
+                  setIsConfigOpen(false);
+                  toast.success("퀘스트 보상이 수정되었습니다.");
+                  settingsQuery.refetch();
+                } catch (err: any) {
+                  toast.error(err?.message || "보상 정책 저장에 실패했습니다.");
+                } finally {
+                  setSaving(false);
+                }
+              }}
+              style={{ background: "#ea580c", color: "#fff", fontWeight: 700 }}
+            >
+              <Check size={13} className="mr-1" /> {saving ? "저장 중..." : "보상 정책 저장"}
             </Button>
           </div>
         </DialogContent>

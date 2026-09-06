@@ -100,7 +100,7 @@ export function CompetitorBattleCardModal({
         >
           <strong>💡 고객 반론 대응 핵심 멘트:</strong>
           <p style={{ margin: "4px 0 0", color: "#1e3a8a", lineHeight: 1.4 }}>
-            {salesCopy?.corePitch || "고객님, 코웨이 정수기는 초고온수 추출과 정밀 필터 시스템으로 일상 생활의 편리함을 극대화해 드립니다."}
+            {salesCopy?.corePitch || ""}
           </p>
         </div>
 

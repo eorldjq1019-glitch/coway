@@ -40,7 +40,7 @@ export const partnerCampaignRouter = router({
   leaderboard: agentProcedure.query(async () => {
     const now = new Date();
     const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth).catch(() => []);
+    const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth);
 
     const topPartners = monthlyList
       .filter((p) => Boolean(p.confirmedAt) || p.hqAmount > 0)
@@ -57,7 +57,7 @@ export const partnerCampaignRouter = router({
 
     return {
       topPartners,
-      inactivePartners: await getInactivePartners(30).catch(() => []),
+      inactivePartners: await getInactivePartners(30),
     };
   }),
 });

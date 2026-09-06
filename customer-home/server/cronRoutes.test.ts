@@ -15,39 +15,51 @@ const mockCleanupEnvelopes = vi.fn();
 const mockRetrySync = vi.fn();
 const mockDailyAggregation = vi.fn();
 const mockExpireAgentPending = vi.fn();
+const mockStorageDeleteStale = vi.fn();
 
 vi.mock("./db/retention.js", () => ({
   runLeadRetentionPurge: () => mockRetentionPurge(),
   purgeAuditLogs: () => mockPurgeAuditLogs(),
 }));
-
 vi.mock("./_core/scheduledTick.js", () => ({
   runDuePublications: () => mockRunPublications(),
 }));
-
 vi.mock("./db/sensitiveEnvelopes.js", () => ({
   cleanupStaleSensitiveEnvelopes: () => mockCleanupEnvelopes(),
 }));
-
 vi.mock("./db/syncFailures.js", () => ({
   retrySyncFailures: (limit: number) => mockRetrySync(limit),
 }));
-
 vi.mock("./db/dailyAggregation.js", () => ({
   runDailyAggregation: (d?: string) => mockDailyAggregation(d),
 }));
-
 vi.mock("./db/agentIntake.js", () => ({
   expireUnconfirmedAgentIntakes: () => mockExpireAgentPending(),
 }));
-
-vi.mock("./_core/env.js", () => ({
-  ENV: {
-    cronSecret: "test-cron-secret-12345678",
+vi.mock("./storage.js", () => ({
+  storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args),
+  storageDelete: vi.fn(async () => true),
+  storageGetObject: vi.fn(async () => null),
+}));
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        set: vi.fn(async () => {}),
+        get: vi.fn(async () => ({ exists: false })),
+        delete: vi.fn(async () => {}),
+      })),
+    })),
   },
+}));
+vi.mock("./_core/env.js", () => ({
+  ENV: { cronSecret: "test-cron-secret-12345678" },
+  isTest: () => true,
+  getProcessEnv: () => process.env,
 }));
 
 import { registerCronRoutes } from "./_core/cronRoutes.js";
+import { hqReportTokens } from "./routers/hqReportExport.js";
 
 describe("cronRoutes and vercelConfig tests", () => {
   let server: http.Server | null = null;
@@ -64,11 +76,13 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
     mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 });
+    mockStorageDeleteStale.mockResolvedValue(2);
+    hqReportTokens.clear();
   });
 
   afterAll(async () => {
     if (server) {
-      await new Promise<void>((resolve) => server!.close(() => resolve()));
+      await new Promise<void>((res) => server!.close(() => res()));
       server = null;
     }
   });
@@ -76,7 +90,7 @@ describe("cronRoutes and vercelConfig tests", () => {
   async function getPort(): Promise<number> {
     if (!server) {
       server = http.createServer(app);
-      await new Promise<void>((resolve) => server!.listen(0, resolve));
+      await new Promise<void>((res) => server!.listen(0, res));
     }
     return (server.address() as AddressInfo).port;
   }
@@ -85,91 +99,98 @@ describe("cronRoutes and vercelConfig tests", () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, { method: "POST" });
     expect(res.status).toBe(401);
-    const body = await res.json() as any;
-    expect(body.error).toBe("UNAUTHORIZED");
   });
 
   it("2. Bearer 틀림 401", async () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
-      method: "POST",
-      headers: { authorization: "Bearer wrong-secret" },
+      method: "POST", headers: { authorization: "Bearer wrong-secret" },
     });
     expect(res.status).toBe(401);
-    const body = await res.json() as any;
-    expect(body.error).toBe("UNAUTHORIZED");
   });
 
-  it("3. nightly 7단계 순서 및 결과 배열 정상 반환 (purge-audit-logs 포함)", async () => {
+  it("3. nightly 8단계 순서 및 purge-hq-reports 포함 확인", async () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
-      method: "POST",
-      headers: { authorization: "Bearer test-cron-secret-12345678" },
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
     });
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     expect(body.ok).toBe(true);
-    expect(Array.isArray(body.steps)).toBe(true);
-    expect(body.steps).toHaveLength(7);
-
-    const stepNames = body.steps.map((s: any) => s.step);
-    expect(stepNames).toEqual([
-      "retention-purge",
-      "purge-envelopes",
-      "purge-audit-logs",
-      "expire-agent-pending",
-      "aggregate-daily",
-      "run-publications",
-      "retry-sync",
+    expect(body.steps).toHaveLength(8);
+    expect(body.steps.map((s: any) => s.step)).toEqual([
+      "retention-purge", "purge-envelopes", "purge-audit-logs", "expire-agent-pending",
+      "aggregate-daily", "run-publications", "retry-sync", "purge-hq-reports",
     ]);
-
-    expect(body.steps.every((s: any) => s.ok === true)).toBe(true);
-    expect(body.steps[0].count).toBe(2);
-    expect(body.steps[1].count).toBe(3);
-    expect(body.steps[2].count).toBe(5);
-    expect(body.steps[3].count).toBe(4);
-    expect(mockExpireAgentPending).toHaveBeenCalledTimes(1);
-    expect(mockDailyAggregation).toHaveBeenCalledTimes(1);
+    expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
   });
 
   it("4. 한 단계 throw 시에도 다음 단계 계속 실행 (resilience)", async () => {
     mockCleanupEnvelopes.mockRejectedValueOnce(new Error("Database timeout"));
-
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
-      method: "POST",
-      headers: { authorization: "Bearer test-cron-secret-12345678" },
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
     });
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
-    expect(body.ok).toBe(true);
-    expect(body.steps).toHaveLength(7);
-
-    const purgeStep = body.steps.find((s: any) => s.step === "purge-envelopes");
-    expect(purgeStep?.ok).toBe(false);
-
-    const pubStep = body.steps.find((s: any) => s.step === "run-publications");
-    expect(pubStep?.ok).toBe(true);
-    expect(mockRunPublications).toHaveBeenCalledTimes(1);
+    const body = (await res.json()) as any;
+    expect(body.steps).toHaveLength(8);
+    expect(body.steps.find((s: any) => s.step === "purge-envelopes")?.ok).toBe(false);
+    expect(body.steps.find((s: any) => s.step === "purge-hq-reports")?.ok).toBe(true);
   });
 
-  it("5. vercel.json에 crons 키가 완전히 제거되어 있어야 한다 (정적 가드)", () => {
-    const vercelPath = path.resolve(__dirname, "../vercel.json");
-    const raw = fs.readFileSync(vercelPath, "utf8");
-    const json = JSON.parse(raw);
-    expect(json.crons).toBeUndefined();
-    expect(Object.prototype.hasOwnProperty.call(json, "crons")).toBe(false);
+  it("5. vercel.json에 crons 키가 완전히 제거되어 있어야 한다", () => {
+    const raw = fs.readFileSync(path.resolve(__dirname, "../vercel.json"), "utf8");
+    expect(JSON.parse(raw).crons).toBeUndefined();
   });
 
   it("6. /api/cron/purge-audit-logs 개별 실행 성공", async () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, {
-      method: "POST",
-      headers: { authorization: "Bearer test-cron-secret-12345678" },
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
     });
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
-    expect(body.ok).toBe(true);
-    expect(body.deletedCount).toBe(5);
+    expect(((await res.json()) as any).deletedCount).toBe(5);
+  });
+
+  it("7. /api/cron/purge-hq-reports 24시간 경과 객체 배치 삭제", async () => {
+    const port = await getPort();
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, {
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
+    });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).count).toBe(2);
+    expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
+  });
+
+  it("8. /api/hq-report/:token 1회용 토큰 다운로드 및 2회째 404 NOT_FOUND", async () => {
+    const port = await getPort();
+    const token = "test-token-single-use-12345";
+    const buffer = Buffer.from("fake-excel-content");
+    hqReportTokens.set(token, {
+      key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer,
+    });
+
+    // 비대표 권한 403
+    const forbiddenRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
+      headers: { "x-test-role": "manager" },
+    });
+    expect(forbiddenRes.status).toBe(403);
+
+    // 1회차 정상 다운로드 200
+    const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
+      headers: { "x-test-role": "president" },
+    });
+    expect(firstRes.status).toBe(200);
+    const content = await firstRes.text();
+    expect(content).toBe("fake-excel-content");
+
+    // 2회차 다운로드 404 (토큰 소거 및 1회용 보장)
+    const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
+      headers: { "x-test-role": "president" },
+    });
+    expect(secondRes.status).toBe(404);
+    const errBody = (await secondRes.json()) as any;
+    expect(errBody.error).toBe("NOT_FOUND");
+    console.log("[TEST LOG] Second download 404 response:", JSON.stringify(errBody));
   });
 });

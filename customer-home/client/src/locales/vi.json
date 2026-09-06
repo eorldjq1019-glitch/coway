@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "Đã sao chép mật khẩu",
   "admin.inbox.hqExportDownload": "Tải tệp xuống (Có hiệu lực 10 phút)",
   "admin.inbox.hqExportCount": "Bao gồm tổng cộng {count} hồ sơ đã tiếp nhận thành công.",
-  "admin.inbox.hqExportClose": "Đóng"
+  "admin.inbox.hqExportClose": "Đóng",
+  "systemConfig.salesCopyTitle": "Quản lý văn bản bán hàng",
+  "systemConfig.salesCopySaved": "Đã lưu văn bản bán hàng."
 }

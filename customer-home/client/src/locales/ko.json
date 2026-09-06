@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "비밀번호 복사됨",
   "admin.inbox.hqExportDownload": "파일 다운로드 (10분 유효)",
   "admin.inbox.hqExportCount": "총 {count}건의 접수 완료 건이 포함되었습니다.",
-  "admin.inbox.hqExportClose": "닫기"
+  "admin.inbox.hqExportClose": "닫기",
+  "systemConfig.salesCopyTitle": "세일즈 문안 관리",
+  "systemConfig.salesCopySaved": "세일즈 문안이 저장되었습니다."
 }

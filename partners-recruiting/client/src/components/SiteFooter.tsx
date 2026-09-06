@@ -1,7 +1,6 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
 import { TextSizeControl } from "./TextSizeControl";
-import { CmsUnconfiguredBadge } from "./CmsUnconfiguredBadge";
 
 interface SiteFooterProps {
   className?: string;
@@ -43,7 +42,6 @@ export function SiteFooter({ className = "" }: SiteFooterProps) {
 
       <p className="footer-copyright">
         © {companyName || "코웨이 파트너스 지점 운영"}
-        {bizParts.length === 0 && <CmsUnconfiguredBadge label="사업자정보" />}
       </p>
     </footer>
   );

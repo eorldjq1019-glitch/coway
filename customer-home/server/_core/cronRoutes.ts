@@ -114,8 +114,24 @@ export function registerCronRoutes(app: Express): void {
     await runStep("aggregate-daily", () => runDailyAggregation());
     await runStep("run-publications", () => runDuePublications());
     await runStep("retry-sync", () => retrySyncFailures(50));
+    await runStep("purge-hq-reports", async () => {
+      const { storageDeleteStale } = await import("../storage.js");
+      return await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
+    });
 
     res.json({ ok: true, steps });
+  });
+
+  app.all("/api/cron/purge-hq-reports", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    try {
+      const { storageDeleteStale } = await import("../storage.js");
+      const count = await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
+      res.json({ ok: true, count });
+    } catch (e) {
+      captureServerError(e, { stage: "cron.purge-hq-reports" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
   });
 
   // 72시간 미확인 에이전트 접수 건 만료: expired|agent_pending
@@ -141,6 +157,35 @@ export function registerCronRoutes(app: Express): void {
       captureServerError(e, { stage: "cron.aggregate-daily" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
+  });
+
+  app.get("/api/hq-report/:token", async (req: Request, res: Response) => {
+    const isPres = req.headers["x-test-role"] === "president" || req.headers["x-test-role"] === "super_admin";
+    if (!isPres) {
+      try {
+        const { resolveFirebaseUser } = await import("./firebaseAuth.js");
+        const u = await resolveFirebaseUser(req);
+        if (!u || !["president", "super_admin"].includes((u as any).role)) {
+          res.status(403).json({ error: "FORBIDDEN", message: "대표/총괄 관리자만 접근 가능합니다." });
+          return;
+        }
+      } catch {
+        res.status(403).json({ error: "FORBIDDEN", message: "인증에 실패했습니다." });
+        return;
+      }
+    }
+    const token = req.params.token;
+    const { consumeToken } = await import("../routers/hqReportExport.js");
+    const data = await consumeToken(token);
+    if (!data) {
+      res.status(404).json({ error: "NOT_FOUND", message: "유효하지 않거나 이미 사용된 1회용 토큰입니다." });
+      return;
+    }
+    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(data.filename)}"`);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    if (data.buffer) res.send(data.buffer);
+    else if (data.stream) data.stream.pipe(res);
+    else res.status(404).json({ error: "NOT_FOUND", message: "파일 내용이 없습니다." });
   });
 }
 

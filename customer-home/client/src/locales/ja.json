@@ -1375,5 +1375,7 @@
   "admin.inbox.hqExportCopied": "パスワードがコピーされました",
   "admin.inbox.hqExportDownload": "ファイルダウンロード (10分間有効)",
   "admin.inbox.hqExportCount": "合計{count}件の受付完了データが含まれています。",
-  "admin.inbox.hqExportClose": "閉じる"
+  "admin.inbox.hqExportClose": "閉じる",
+  "systemConfig.salesCopyTitle": "セールスコピー管理",
+  "systemConfig.salesCopySaved": "セールスコピーが保存されました。"
 }

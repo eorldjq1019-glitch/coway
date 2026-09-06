@@ -3,7 +3,6 @@ import { motion, useSpring, useTransform } from "framer-motion";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
-import { CmsUnconfiguredBadge } from "./CmsUnconfiguredBadge";
 
 const CATEGORIES = ["정수기", "공기청정기", "비데", "매트리스", "연수기"] as const;
 
@@ -173,7 +172,6 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
 
         <p className="text-[11px] text-[#797979] mt-6 mb-2 leading-relaxed">
           ※ 관리자가 등록한 기본 수수료 단가(기준 {asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.{(!commission || commission.perUnitKrw == null) ? " (기본 단가 건당 18만원 기준)" : ""}
-          {(!commission || commission.perUnitKrw == null) && <CmsUnconfiguredBadge label="수수료 단가" />}
         </p>
 
         <div className="text-center mt-4">

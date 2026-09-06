@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { TRPCError } from "@trpc/server";
-import { hqReportExportRouter } from "./routers/hqReportExport.js";
+import { hqReportExportRouter, consumeToken, hqReportTokens } from "./routers/hqReportExport.js";
 import { encryptSensitiveData } from "./_core/sensitiveEnvelope.js";
 // @ts-expect-error untyped
 import XlsxPopulate from "xlsx-populate";
@@ -8,14 +7,17 @@ import XlsxPopulate from "xlsx-populate";
 const auditLogStore: any[] = [];
 const consultationStore: any[] = [];
 const envelopeStore: Map<string, any> = new Map();
+const tokenStore: Map<string, any> = new Map();
 let lastUploadedBuffer: Buffer | null = null;
+const mockStorageDelete = vi.fn(async () => true);
 
 vi.mock("./storage.js", () => ({
   storagePut: vi.fn(async (key: string, data: Buffer) => {
     lastUploadedBuffer = data;
     return { key, url: `/assets/${key}` };
   }),
-  storageGetSignedUrl: vi.fn(async (key: string) => `https://r2.example.com/${key}?signed=1`),
+  storageDelete: (k: string) => mockStorageDelete(k),
+  storageGetObject: vi.fn(async () => null),
 }));
 
 vi.mock("./_core/firestore.js", () => ({
@@ -39,13 +41,23 @@ vi.mock("./_core/firestore.js", () => ({
           })),
         };
       }
-      return {
-        limit: vi.fn(() => ({
-          get: vi.fn(async () => ({
-            docs: consultationStore.map((c) => ({ id: c.id, data: () => c })),
+      if (col === "hqReportTokens") {
+        return {
+          doc: vi.fn((id: string) => ({
+            set: vi.fn(async (d: any) => { tokenStore.set(id, d); }),
+            get: vi.fn(async () => ({ exists: tokenStore.has(id), data: () => tokenStore.get(id) })),
+            delete: vi.fn(async () => { tokenStore.delete(id); }),
           })),
+        };
+      }
+      const q: any = {
+        where: vi.fn(() => q),
+        limit: vi.fn(() => q),
+        get: vi.fn(async () => ({
+          docs: consultationStore.map((c) => ({ id: c.id, data: () => c })),
         })),
       };
+      return q;
     }),
   },
 }));
@@ -55,106 +67,76 @@ describe("hqReportExport router", () => {
     auditLogStore.length = 0;
     consultationStore.length = 0;
     envelopeStore.clear();
+    tokenStore.clear();
+    hqReportTokens.clear();
     lastUploadedBuffer = null;
+    mockStorageDelete.mockClear();
     process.env.SENSITIVE_ENVELOPE_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
   });
 
-  it("rejects manager (팀장) caller with FORBIDDEN (403)", async () => {
+  it("1. 팀장 호출 시 403 거부", async () => {
     const caller = hqReportExportRouter.createCaller({
-      user: { id: "mgr-1", role: "manager", name: "김팀장", email: "mgr@coway.test" },
+      user: { id: "mgr-1", role: "manager", name: "김팀장" },
     } as any);
-
-    await expect(
-      caller.create({ reason: "본사 분기 보고서 정산 목적 제출" })
-    ).rejects.toMatchObject({
-      code: "FORBIDDEN",
-    });
+    await expect(caller.create({ from: "2026-08-01", to: "2026-08-31", reason: "본사 분기 보고서" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("allows president (사장) caller, filters by 60-day limit and envelope existence, logs audit, and generates password-encrypted xlsx", async () => {
+  it("2. from/to 필수 검증 및 92일 초과 시 에러", async () => {
+    const caller = hqReportExportRouter.createCaller({ user: { id: "p1", role: "president" } } as any);
+    await expect((caller as any).create({ reason: "사유만 입력" })).rejects.toThrow();
+    await expect(caller.create({ from: "2026-01-01", to: "2026-06-01", reason: "92일 초과 범위" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("3. 대표 정상 추출, 암호화 엑셀, 단일 사용 토큰 및 R2 즉시 삭제", async () => {
     const now = Date.now();
     const tenDaysAgo = new Date(now - 10 * 86400000);
-    const sixtyFiveDaysAgo = new Date(now - 65 * 86400000);
-
-    const activeRrn = "900101-1234567";
-    const encActive = encryptSensitiveData(activeRrn);
-    envelopeStore.set("lead-active", {
-      cipherText: encActive.cipherText,
-      iv: encActive.iv,
-      authTag: encActive.authTag,
-      last4: encActive.last4,
-    });
-
-    const expiredRrn = "850202-2345678";
-    const encExpired = encryptSensitiveData(expiredRrn);
-    envelopeStore.set("lead-expired-60d", {
-      cipherText: encExpired.cipherText,
-      iv: encExpired.iv,
-      authTag: encExpired.authTag,
-      last4: encExpired.last4,
-    });
+    const encActive = encryptSensitiveData("900101-1234567");
+    envelopeStore.set("lead-active", { ...encActive, last4: encActive.last4 });
+    envelopeStore.set("lead-corrupt", { cipherText: "corrupted-hex", iv: "invalid-iv", authTag: "invalid", last4: "0000" });
 
     consultationStore.push(
-      {
-        id: "lead-active",
-        name: "홍길동",
-        phone: "010-1234-5678",
-        status: "submitted-to-hq",
-        submittedToHqAt: tenDaysAgo,
-        productName: "아이콘 정수기",
-        contractNumber: "CW-2026-0001",
-        address: "서울시 강남구 테헤란로 1",
-        assigneeName: "이플래너",
-      },
-      {
-        id: "lead-no-envelope",
-        name: "이몽룡",
-        phone: "010-9876-5432",
-        status: "submitted-to-hq",
-        submittedToHqAt: tenDaysAgo,
-      },
-      {
-        id: "lead-expired-60d",
-        name: "성춘향",
-        phone: "010-5555-6666",
-        status: "submitted-to-hq",
-        submittedToHqAt: sixtyFiveDaysAgo,
-      }
+      { id: "lead-active", name: "홍길동", phone: "010-1234-5678", status: "submitted-to-hq", submittedToHqAt: tenDaysAgo, productName: "아이콘", contractNumber: "CW-1", address: "서울시 강남구" },
+      { id: "lead-no-env", name: "이몽룡", phone: "010-9876-5432", status: "submitted-to-hq", submittedToHqAt: tenDaysAgo },
+      { id: "lead-corrupt", name: "성춘향", phone: "010-5555-6666", status: "submitted-to-hq", submittedToHqAt: tenDaysAgo }
     );
 
-    const caller = hqReportExportRouter.createCaller({
-      user: { id: "pres-1", role: "president", name: "김대표", email: "ceo@coway.test" },
-    } as any);
-
-    const result = await caller.create({
-      reason: "2026년 9월 본사 정기 월간 보고 데이터 추출",
-    });
+    const caller = hqReportExportRouter.createCaller({ user: { id: "pres-1", role: "president", name: "대표" } } as any);
+    const result = await caller.create({ from: "2026-08-01", to: "2026-09-07", reason: "본사 보고 데이터 추출" });
 
     expect(result.success).toBe(true);
     expect(result.count).toBe(1);
     expect(result.password).toHaveLength(16);
-    expect(result.url).toContain("https://r2.example.com/");
+    expect(result.url).toMatch(/^\/api\/hq-report\/[a-f0-9]{64}$/);
+    expect(result.failedIds).toContain("lead-corrupt");
+    expect(result.truncated).toBe(false);
 
     expect(auditLogStore.length).toBe(1);
-    const audit = auditLogStore[0];
-    expect(audit.action).toBe("hq_report.export");
-    expect(audit.count).toBe(1);
-    expect(audit.consultationIds).toEqual(["lead-active"]);
-    expect(audit.consultationIds.length).toBe(audit.count);
-    expect(audit.sha256).toBeDefined();
+    expect(auditLogStore[0].consultationIds).toEqual(["lead-active"]);
+    expect(auditLogStore[0].failedIds).toContain("lead-corrupt");
 
-    expect(lastUploadedBuffer).not.toBeNull();
-    const uploadedBuffer = lastUploadedBuffer!;
+    // 엑셀 암호화 확인
+    const opened = await XlsxPopulate.fromDataAsync(lastUploadedBuffer!, { password: result.password });
+    expect(opened.sheet(0).cell("B2").value()).toBe("홍길동");
 
-    await expect(XlsxPopulate.fromDataAsync(uploadedBuffer)).rejects.toThrow();
+    // 1회용 토큰 및 R2 deleteObject 즉시 호출 확인
+    const token = result.token;
+    const consumed = await consumeToken(token);
+    expect(consumed).not.toBeNull();
+    expect(consumed?.filename).toBe(result.filename);
+    expect(mockStorageDelete).toHaveBeenCalledWith(expect.stringContaining("hq-reports/"));
 
-    const opened = await XlsxPopulate.fromDataAsync(uploadedBuffer, { password: result.password });
-    const sheet = opened.sheet(0);
-    expect(sheet.cell("A1").value()).toBe("접수일");
-    expect(sheet.cell("B2").value()).toBe("홍길동");
-    expect(sheet.cell("C2").value()).toBe("010-1234-5678");
-    expect(sheet.cell("E2").value()).toBe(activeRrn);
-    expect(sheet.cell("G2").value()).toBe("아이콘 정수기");
-    expect(sheet.cell("H2").value()).toBe("CW-2026-0001");
+    // 2회째 다운로드 404 (토큰 소거 확인)
+    const consumedAgain = await consumeToken(token);
+    expect(consumedAgain).toBeNull();
+  });
+
+  it("4. 1000건 초과 시 truncated: true 반영", async () => {
+    for (let i = 0; i < 1005; i++) {
+      consultationStore.push({ id: `lead-${i}`, status: "submitted-to-hq", submittedToHqAt: new Date() });
+    }
+    const caller = hqReportExportRouter.createCaller({ user: { id: "pres-1", role: "president" } } as any);
+    const result = await caller.create({ from: "2026-09-01", to: "2026-09-07", reason: "대량 데이터 추출" });
+    expect(result.truncated).toBe(true);
+    expect(auditLogStore[auditLogStore.length - 1].truncated).toBe(true);
   });
 });

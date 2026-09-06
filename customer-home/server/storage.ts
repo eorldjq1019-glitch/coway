@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ENV, getProcessEnv, isTest } from "./_core/env.js";
 
@@ -24,20 +24,13 @@ function getR2Client(): { client: S3Client; bucket: string; publicUrl: string } 
   const client = new S3Client({
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId,
-      secretAccessKey,
-    },
+    credentials: { accessKeyId, secretAccessKey },
   });
 
   const bucket = ENV.r2BucketName || "coway-assets";
   const rawPublicUrl = ENV.r2PublicUrl || "";
 
-  return {
-    client,
-    bucket,
-    publicUrl: rawPublicUrl.replace(/\/+$/, ""),
-  };
+  return { client, bucket, publicUrl: rawPublicUrl.replace(/\/+$/, "") };
 }
 
 function normalizeKey(relKey: string): string {
@@ -56,33 +49,17 @@ export async function storagePut(
   data: Buffer | Uint8Array | string,
   contentType = "application/octet-stream",
 ): Promise<{ key: string; url: string; webpUrl?: string }> {
-  const isWebp = contentType.includes("webp");
   const key = appendHashSuffix(normalizeKey(relKey));
   const r2 = getR2Client();
 
   if (!r2) {
-    if (isProd()) {
-      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
-    }
+    if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED: R2 credentials missing");
     console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
     return { key, url: `/assets/${key}` };
   }
 
-  const body = Buffer.isBuffer(data)
-    ? data
-    : typeof data === "string"
-    ? Buffer.from(data, "utf8")
-    : Buffer.from(data);
-
-  await r2.client.send(
-    new PutObjectCommand({
-      Bucket: r2.bucket,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-    }),
-  );
-
+  const body = Buffer.isBuffer(data) ? data : typeof data === "string" ? Buffer.from(data, "utf8") : Buffer.from(data);
+  await r2.client.send(new PutObjectCommand({ Bucket: r2.bucket, Key: key, Body: body, ContentType: contentType }));
   const url = r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
   return { key, url };
 }
@@ -90,37 +67,59 @@ export async function storagePut(
 export async function storageGet(relKey: string): Promise<{ key: string; url: string }> {
   const key = normalizeKey(relKey);
   const r2 = getR2Client();
-
   if (!r2) {
-    if (isProd()) {
-      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
-    }
+    if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED: R2 credentials missing");
     console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
     return { key, url: `/assets/${key}` };
   }
-
-  if (r2.publicUrl) {
-    return { key, url: `${r2.publicUrl}/${key}` };
-  }
-
-  return { key, url: `/api/storage/${key}` };
+  return { key, url: r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}` };
 }
 
 export async function storageGetSignedUrl(relKey: string, expiresIn = 3600): Promise<string> {
   const key = normalizeKey(relKey);
   const r2 = getR2Client();
-
   if (!r2) {
-    if (isProd()) {
-      throw new Error("STORAGE_NOT_CONFIGURED: R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY missing");
-    }
-    console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
+    if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED: R2 credentials missing");
     return `/assets/${key}`;
   }
-
-  const command = new GetObjectCommand({
-    Bucket: r2.bucket,
-    Key: key,
-  });
-  return await getSignedUrl(r2.client, command, { expiresIn });
+  return await getSignedUrl(r2.client, new GetObjectCommand({ Bucket: r2.bucket, Key: key }), { expiresIn });
 }
+
+export async function storageGetObject(relKey: string): Promise<{ stream: any; contentType?: string; contentLength?: number } | null> {
+  const key = normalizeKey(relKey);
+  const r2 = getR2Client();
+  if (!r2) {
+    if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED");
+    return null;
+  }
+  const res = await r2.client.send(new GetObjectCommand({ Bucket: r2.bucket, Key: key }));
+  return { stream: res.Body, contentType: res.ContentType, contentLength: res.ContentLength };
+}
+
+export async function storageDelete(relKey: string): Promise<boolean> {
+  const key = normalizeKey(relKey);
+  const r2 = getR2Client();
+  if (!r2) {
+    if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED");
+    return true;
+  }
+  await r2.client.send(new DeleteObjectCommand({ Bucket: r2.bucket, Key: key }));
+  return true;
+}
+
+export async function storageDeleteStale(prefix: string, maxAgeMs: number): Promise<number> {
+  const r2 = getR2Client();
+  if (!r2) return 0;
+  const list = await r2.client.send(new ListObjectsV2Command({ Bucket: r2.bucket, Prefix: normalizeKey(prefix) }));
+  if (!list.Contents || list.Contents.length === 0) return 0;
+  const now = Date.now();
+  let count = 0;
+  for (const item of list.Contents) {
+    if (item.Key && item.LastModified && (now - item.LastModified.getTime()) > maxAgeMs) {
+      await r2.client.send(new DeleteObjectCommand({ Bucket: r2.bucket, Key: item.Key }));
+      count++;
+    }
+  }
+  return count;
+}
+

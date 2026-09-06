@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Sparkles, MessageSquare, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { getObjectionScript, ObjectionTab } from "@/lib/ctiSalesCopilotCalc";
+import { trpc } from "@/lib/trpc";
+import { renderSalesCopy, ObjectionTab, ObjectionScriptItem } from "@/lib/ctiSalesCopilotCalc";
 
 interface CtiSalesCopilotWidgetProps {
   onInsertNote?: (text: string) => void;
@@ -9,9 +10,31 @@ interface CtiSalesCopilotWidgetProps {
 
 export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetProps) {
   const [activeTab, setActiveTab] = useState<ObjectionTab>("price");
-  const current = getObjectionScript(activeTab);
+
+  const configQuery = trpc.systemConfigs?.list?.useQuery ? trpc.systemConfigs.list.useQuery() : ({ data: null } as any);
+  const pricingQuery = trpc.pricingRules?.get?.useQuery ? trpc.pricingRules.get.useQuery() : ({ data: null } as any);
+
+  const salesCopy = (configQuery.data as any)?.find((c: any) => c.key === "salesCopy")?.valueJson;
+  const scripts = salesCopy?.objectionScripts;
+  const currentRaw: ObjectionScriptItem | undefined = scripts?.[activeTab];
+
+  const pricing = pricingQuery.data
+    ? {
+        monthlyFee: (pricingQuery.data as any).defaultMonthlyFee ?? (pricingQuery.data as any).monthlyFee,
+        dailyFee: (pricingQuery.data as any).defaultDailyFee ?? (pricingQuery.data as any).dailyFee,
+      }
+    : null;
+
+  const current = currentRaw
+    ? {
+        title: currentRaw.title || "",
+        script: renderSalesCopy(currentRaw.script || "", pricing),
+        point: currentRaw.point || "",
+      }
+    : null;
 
   const handleCopyScript = () => {
+    if (!current?.script) return;
     navigator.clipboard.writeText(current.script);
     if (onInsertNote) onInsertNote(`[상담화법 적용: ${current.title}] `);
     toast.success("세일즈 스크립트가 복사되었습니다.");
@@ -28,24 +51,8 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
         marginBottom: "10px",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "8px",
-        }}
-      >
-        <span
-          style={{
-            fontSize: "11px",
-            fontWeight: 800,
-            color: "#c2410c",
-            display: "flex",
-            alignItems: "center",
-            gap: "4px",
-          }}
-        >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 800, color: "#c2410c", display: "flex", alignItems: "center", gap: "4px" }}>
           <Sparkles size={13} color="#ea580c" /> AI 실시간 반론 극복 코파일럿
         </span>
         <span style={{ fontSize: "9px", color: "#9a3412", background: "#ffedd5", padding: "1px 6px", borderRadius: "10px", fontWeight: 700 }}>
@@ -76,41 +83,41 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
         ))}
       </div>
 
-      <div
-        style={{
-          background: "#fffaf5",
-          border: "1px solid #ffedd5",
-          borderRadius: "6px",
-          padding: "8px 10px",
-          fontSize: "11px",
-        }}
-      >
-        <div style={{ color: "#9a3412", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
-          <MessageSquare size={11} /> 킬러 스크립트:
-        </div>
-        <p style={{ color: "#1f2937", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
-          "{current.script}"
-        </p>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed #fed7aa", paddingTop: "5px" }}>
-          <span style={{ fontSize: "9px", color: "#059669", fontWeight: 700 }}>🎯 {current.point}</span>
-          <button
-            type="button"
-            onClick={handleCopyScript}
-            style={{
-              border: "none",
-              background: "transparent",
-              color: "#ea580c",
-              fontSize: "10px",
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "2px",
-            }}
-          >
-            <Copy size={11} /> 멘트 복사
-          </button>
-        </div>
+      <div style={{ background: "#fffaf5", border: "1px solid #ffedd5", borderRadius: "6px", padding: "8px 10px", fontSize: "11px" }}>
+        {current ? (
+          <>
+            <div style={{ color: "#9a3412", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
+              <MessageSquare size={11} /> 킬러 스크립트:
+            </div>
+            <p style={{ color: "#1f2937", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
+              "{current.script}"
+            </p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed #fed7aa", paddingTop: "5px" }}>
+              <span style={{ fontSize: "9px", color: "#059669", fontWeight: 700 }}>🎯 {current.point}</span>
+              <button
+                type="button"
+                onClick={handleCopyScript}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  color: "#ea580c",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "2px",
+                }}
+              >
+                <Copy size={11} /> 멘트 복사
+              </button>
+            </div>
+          </>
+        ) : (
+          <div style={{ color: "#9ca3af", textAlign: "center", padding: "6px 0", fontSize: "10px" }}>
+            설정된 세일즈 화법 문안이 없습니다. (시스템 설정에서 등록)
+          </div>
+        )}
       </div>
     </div>
   );

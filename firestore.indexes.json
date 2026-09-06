@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "consultationRequests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "submittedToHqAt", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "consultationActivities",
       "queryScope": "COLLECTION",
       "fields": [

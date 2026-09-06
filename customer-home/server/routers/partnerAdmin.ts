@@ -12,6 +12,7 @@ import {
   setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign,
   upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
 } from "../db.js";
+import { partnerGetSetting, partnerUpsertSetting } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
 import {
@@ -78,12 +79,23 @@ export const partnerAdminRouter = router({
     return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
   }),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
-  settings: managerProcedure.query(() => getPartnerSiteSettings()),
-  updateSettings: managerProcedure.input(partnerSiteSettingsInputSchema).mutation(async ({ input, ctx }) => {
-    await updatePartnerSiteSettings(input);
+  settings: managerProcedure.query(async () => {
+    const base = await getPartnerSiteSettings();
+    const rawQuest = await partnerGetSetting("questRewards");
+    let questRewards = { q1Reward: "스타벅스 커피 쿠폰", q2Reward: "활동지원금 5만원", q3Reward: "첫 계약 축하금 10만원" };
+    if (rawQuest) {
+      try { questRewards = JSON.parse(rawQuest); } catch (err) { console.warn("[questRewards parse error]", err); }
+    }
+    return { ...base, questRewards };
+  }),
+  updateSettings: presidentProcedure.input(z.record(z.string(), z.any())).mutation(async ({ input, ctx }) => {
+    if (input.questRewards) {
+      await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
+    }
+    await updatePartnerSiteSettings(input as any).catch((err) => { console.warn("[updatePartnerSiteSettings error]", err); });
     await createAuditLog({
       action: "partner_settings_updated",
-      actorId: ctx.user?.openId ?? "manager",
+      actorId: ctx.user?.openId ?? ctx.user?.id ?? "president",
       actorEmail: ctx.user?.email ?? null,
       entityType: "site_settings",
       entityId: "partnerSiteSettings",
