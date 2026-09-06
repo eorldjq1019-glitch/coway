@@ -9,7 +9,11 @@ import { ymdKst } from "../../shared/kst.js";
 
 function escapeCsv(val: any): string {
   if (val === null || val === undefined) return '""';
-  return `"${String(val).replace(/"/g, '""')}"`;
+  let str = String(val);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 function parseTime(val: any): number | null {
@@ -28,6 +32,7 @@ export const consultationsExportRouter = router({
         to: z.string().optional(),
         status: z.string().optional(),
         includeContact: z.boolean().default(false),
+        reason: z.string().min(5, "내보내기 사유를 5자 이상 입력하세요").max(200),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -37,12 +42,12 @@ export const consultationsExportRouter = router({
         windowMs: 60 * 60 * 1000,
       });
 
-      let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-      if (input.status && input.status !== "all") {
-        query = query.where("status", "==", input.status);
-      }
+      const snap = await firestore
+        .collection(CONSULTATIONS)
+        .orderBy("createdAt", "desc")
+        .limit(1001)
+        .get();
 
-      const snap = await query.limit(1000).get();
       let docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as any[];
 
       if (input.status && input.status !== "all") {
@@ -70,6 +75,12 @@ export const consultationsExportRouter = router({
         }
       }
 
+      const totalMatched = docs.length;
+      const truncated = totalMatched > 1000;
+      if (truncated) {
+        docs = docs.slice(0, 1000);
+      }
+
       // UTF-8 BOM (\uFEFF) + Header (주민등록번호 열은 절대 포함하지 않음)
       const header = "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액";
 
@@ -77,7 +88,7 @@ export const consultationsExportRouter = router({
         const createdAt = doc.createdAt ? ymdKst(doc.createdAt) : "";
         const name = doc.name || doc.customerName || "";
         const phone = input.includeContact ? (doc.phone || "") : maskPhoneNumber(doc.phone || "");
-        const region = doc.region || doc.address || doc.city || "";
+        const region = doc.region || doc.city || "";
         const status = doc.leadStage || doc.status || "";
         const assignee = doc.assigneeName || doc.assignedToName || doc.agentName || "";
         const contractNumber = doc.contractNumber || "";
@@ -95,7 +106,7 @@ export const consultationsExportRouter = router({
           escapeCsv(contractNumber),
           escapeCsv(hqDate),
           escapeCsv(installDate),
-          settlement,
+          escapeCsv(settlement),
         ].join(",");
       });
 
@@ -110,6 +121,9 @@ export const consultationsExportRouter = router({
         entityId: null,
         afterJson: {
           rowCount: rows.length,
+          totalMatched,
+          truncated,
+          reason: input.reason,
           filters: { from: input.from, to: input.to, status: input.status },
           includeContact: input.includeContact,
           exportedAt: new Date().toISOString(),
@@ -121,6 +135,8 @@ export const consultationsExportRouter = router({
         csvContent,
         fileName,
         rowCount: rows.length,
+        truncated,
+        totalMatched,
       };
     }),
 });

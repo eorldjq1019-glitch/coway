@@ -98,8 +98,11 @@ gcloud firestore import gs://$FIRESTORE_BACKUP_BUCKET/backups/<TARGET_BACKUP_DIR
 - **보존 판정 이원화 (계약 5년 / 일반 1년)**:
   - **계약 체결 및 설치 완료 건 (`installed`, `completed`, 또는 `contractNumber` 보유)**: 전자상거래법 제6조에 따라 **5년(1826일)**간 법정 의무 보존. 완료 시점 기준 1826일 경과 후 야간 배치(`retention-purge`)를 통해 비식별화 자동 파기.
   - **일반 비계약 상담 건**: 개인정보보호법에 따라 기본 365일 보존 후 자동 파기.
-- **주민등록번호(민감정보 봉투) 야간 자동 파기**:
-  - 지점/대리점은 본사 접수 완료 후 주민등록번호(및 외국인등록번호)를 지속 보유할 법적 근거가 없습니다.
-  - 수동 파기 버튼을 배제하고, `submitted-to-hq` 또는 `hq-transferred` 상태의 리드는 매일 새벽 야간 배치(`purge-envelopes`)에서 **영구 자동 파기** (`sensitive_envelope_delete`, reason `hq_transferred_auto`).
-  - 주소, 연락처, 계약 이력 등 일반 비즈니스 데이터는 계약 5년 보존 규격에 따라 상담 기록에 유지됩니다.
+- **주민등록번호(민감정보 봉투) 보관 및 야간 자동 파기**:
+  - 지점의 본사 월간 보고 위탁 업무 수행을 위해, 본사 접수 완료일(`submittedToHqAt`) 기준 기본 **60일**(`sensitiveEnvelopeDays`, 관리자 설정에서 30~90일 범위 조정 가능) 보존 후 야간 배치(`purge-envelopes`)에서 영구 자동 파기 (`sensitive_envelope_delete`, reason `hq_transferred_auto`).
+  - 본사 접수일이 기록되지 않은 건은 오파기 방지를 위해 파기 대상에서 제외하고 경고 로그를 기록합니다.
+  - 주소, 연락처, 계약 이력 등 일반 비즈니스 데이터는 계약 5년 보존 규격에 따라 상담 기록에 안전하게 유지됩니다.
+- **개인정보 감사로그 1년(365일) 보존 및 자동 파기**:
+  - 개인정보 접근 및 처리 기록(감사로그)은 1년(365일) 동안 안전하게 보존되며, 이후 야간 배치(`purge-audit-logs`)를 통해 일괄 자동 파기됩니다.
+  - 파기 이력은 순환 기록 방지를 위해 감사로그 자체가 아닌 `retention_runs` 별도 컬렉션에 보존됩니다.
 

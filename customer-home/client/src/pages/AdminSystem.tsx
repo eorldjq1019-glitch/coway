@@ -1,14 +1,91 @@
-import React, { useState } from "react";
-import { Sliders, RefreshCw, Layers } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Sliders, RefreshCw, Layers, Shield } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { SystemConfigForm } from "@/components/admin/SystemConfigForm";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
 
+function RetentionCard({ isPresident }: { isPresident: boolean }) {
+  const { t } = useI18n();
+  const intakeTrpc = (trpc as any).intake;
+  const query = intakeTrpc?.getSensitiveRetentionDays?.useQuery
+    ? intakeTrpc.getSensitiveRetentionDays.useQuery()
+    : { data: { days: 60 }, refetch: () => {} };
+  const updateMut = intakeTrpc?.updateSensitiveRetentionDays?.useMutation
+    ? intakeTrpc.updateSensitiveRetentionDays.useMutation()
+    : { mutateAsync: async () => {} };
+  const [days, setDays] = useState<number>(60);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (query.data?.days) setDays(query.data.days);
+  }, [query.data?.days]);
+
+  const handleSave = async () => {
+    if (days < 30 || days > 90) {
+      toast.error(t("systemConfig.retentionRangeError"));
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateMut.mutateAsync({ days });
+      toast.success(t("systemConfig.retentionSaved"));
+      query.refetch();
+    } catch (err: any) {
+      toast.error(err?.message || t("systemConfig.retentionSaveFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-3">
+      <div className="flex items-center gap-2">
+        <Shield className="h-5 w-5 text-amber-400" />
+        <h3 className="text-sm font-bold text-slate-200">
+          {t("systemConfig.sensitiveRetentionTitle")}
+        </h3>
+      </div>
+      <p className="text-xs text-slate-400">
+        {t("systemConfig.sensitiveRetentionDesc")}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            min={30}
+            max={90}
+            value={days}
+            disabled={!isPresident || saving}
+            onChange={(e) => setDays(Number(e.target.value))}
+            className="w-24 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-100 disabled:opacity-50"
+          />
+          <span className="text-xs text-slate-300">{t("systemConfig.retentionDaysUnit")}</span>
+        </div>
+        {isPresident && (
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || days < 30 || days > 90}
+            className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
+          >
+            {saving ? t("systemConfig.retentionSaving") : t("systemConfig.retentionSave")}
+          </button>
+        )}
+      </div>
+      {!isPresident && (
+        <p className="text-[11px] text-slate-500">{t("systemConfig.retentionPresidentOnly")}</p>
+      )}
+    </div>
+  );
+}
+
 export function AdminSystem() {
   const { t } = useI18n();
   const [snapshotLoading, setSnapshotLoading] = useState(false);
+  const meQuery = trpc.admin.me.useQuery();
+  const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const exportSnapshotMut = trpc.systemConfigs.exportStaticSnapshot.useMutation();
 
   const handleRefreshSnapshot = async () => {
@@ -40,6 +117,9 @@ export function AdminSystem() {
             </p>
           </div>
         </header>
+
+        {/* 주민등록번호 보관 기간 설정 카드 */}
+        <RetentionCard isPresident={isPresident} />
 
         {/* SEO 정적 셸 스냅샷 갱신 카드 */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">

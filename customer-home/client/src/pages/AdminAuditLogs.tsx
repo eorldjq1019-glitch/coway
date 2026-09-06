@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 const ACTION_OPTIONS = [
   { value: "all", label: "전체 액션" },
@@ -20,6 +21,7 @@ const ACTION_OPTIONS = [
 ];
 
 function AuditViewer() {
+  const { t } = useI18n();
   const [actorId, setActorId] = useState("");
   const [action, setAction] = useState("all");
   const [from, setFrom] = useState("");
@@ -38,6 +40,28 @@ function AuditViewer() {
   );
 
   const logs = query.data ?? [];
+
+  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
+  const isSuperAdmin = meQuery.data?.role === "super_admin";
+
+  const exportCsvMutation = trpc.auditLogs?.exportCsv?.useMutation
+    ? trpc.auditLogs.exportCsv.useMutation({
+        onSuccess: (data: any) => {
+          const blob = new Blob([data.csv || data.csvContent], { type: "text/csv;charset=utf-8;" });
+          const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: data.fileName || "audit-logs.csv" });
+          a.click();
+          URL.revokeObjectURL(a.href);
+        },
+      })
+    : ({ mutate: () => {}, isPending: false } as any);
+
+  const handleServerExportCsv = () => {
+    exportCsvMutation.mutate({
+      from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
+      to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
+      action: action === "all" ? undefined : action,
+    });
+  };
 
   const handleExportCsv = () => {
     const csvHeader = "\uFEFF일시,작업자ID,이메일,액션,대상종류,대상ID,변경전데이터,변경후데이터\n";
@@ -75,6 +99,11 @@ function AuditViewer() {
             <Button variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
               <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
             </Button>
+            {isSuperAdmin && (
+              <Button size="sm" onClick={handleServerExportCsv} disabled={exportCsvMutation.isPending} style={{ backgroundColor: "#0284c7", color: "#fff" }}>
+                <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
+              </Button>
+            )}
             <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} style={{ backgroundColor: "#a25530", color: "#fff" }}>
               <Download size={13} className="mr-1" /> 법적 소명용 CSV 다운로드
             </Button>

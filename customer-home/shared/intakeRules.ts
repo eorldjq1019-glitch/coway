@@ -156,23 +156,16 @@ export function formatHqTabSeparated(
     .join("\n");
 }
 
-/**
- * 민감정보 봉투(sensitive) 허용 여부 판정 순수 함수
- * 오직 주민등록번호(및 외국인등록번호) 필드만 sensitive 타입 허용
- * 주소, 생년월일, 연락처 등은 일반 필드로 상담 기록에 보관
- */
+export const SENSITIVE_KEY_WHITELIST = new Set([
+  "residentRegistrationNumber",
+  "foreignerRegistrationNumber",
+]);
+export const SENSITIVE_LABEL_REGEX = /주민\s*등록\s*번호|외국인\s*등록\s*번호/;
+
 export function isAllowedSensitiveField(key: string, label?: string): boolean {
-  const combined = `${key} ${label || ""}`.toLowerCase();
-  return (
-    combined.includes("residentregistration") ||
-    combined.includes("residentnumber") ||
-    combined.includes("alienregistration") ||
-    combined.includes("resident_reg") ||
-    combined.includes("rrn") ||
-    combined.includes("주민등록번호") ||
-    combined.includes("외국인등록번호") ||
-    combined.includes("주민번호")
-  );
+  if (SENSITIVE_KEY_WHITELIST.has(key)) return true;
+  if (label && SENSITIVE_LABEL_REGEX.test(label)) return true;
+  return false;
 }
 
 export function validateIntakeFieldType(field: IntakeSchemaField): boolean {

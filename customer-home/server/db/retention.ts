@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface RetentionRunRecord {
   id: string;
@@ -14,16 +15,11 @@ export interface RetentionRunRecord {
 export async function getRetentionDays(): Promise<number> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("retention").get();
-    if (snap.exists) {
-      const data = snap.data();
-      if (typeof data?.retentionDays === "number") {
-        return data.retentionDays;
-      }
-    }
-  } catch {
-    // fallback
+    if (snap.exists && typeof snap.data()?.retentionDays === "number") return snap.data()!.retentionDays;
+  } catch (e) {
+    captureServerError(e, { stage: "retention.getRetentionDays" });
   }
-  return 365; // 기본 365일 (개인정보보호법 및 내부 규정)
+  return 365;
 }
 
 export const CONTRACT_RETENTION_DAYS = 1826; // 5년 (365*5 + 1)
@@ -32,9 +28,7 @@ export const DEFAULT_GENERAL_RETENTION_DAYS = 365;
 export function isContractLead(doc: any): boolean {
   if (!doc) return false;
   return Boolean(
-    doc.status === "installed" ||
-    doc.status === "completed" ||
-    doc.leadStage === "installed" ||
+    doc.status === "installed" || doc.status === "completed" || doc.leadStage === "installed" ||
     (typeof doc.contractNumber === "string" && doc.contractNumber.trim() !== "") ||
     (typeof doc.contractNumber === "number" && !isNaN(doc.contractNumber))
   );
@@ -55,13 +49,7 @@ export function getRetentionBaseDate(doc: any): Date {
     return isNaN(d.getTime()) ? null : d;
   };
   if (isContractLead(doc)) {
-    return (
-      toDate(doc.contractCompletedAt) ||
-      toDate(doc.installedAt) ||
-      toDate(doc.updatedAt) ||
-      toDate(doc.createdAt) ||
-      new Date()
-    );
+    return toDate(doc.contractCompletedAt) || toDate(doc.installedAt) || toDate(doc.updatedAt) || toDate(doc.createdAt) || new Date();
   }
   return toDate(doc.createdAt) || toDate(doc.updatedAt) || new Date();
 }
@@ -77,16 +65,20 @@ export async function runLeadRetentionPurge(
   const retentionDays = customRetentionDays ?? (await getRetentionDays());
   const now = new Date();
   const cutoffDate = computeCutoffDate(retentionDays, now);
-
   let processedCount = 0;
+  let lastDoc: any = null;
 
   for (let round = 0; round < 20; round++) {
-    const snap = await firestore
+    let q: any = firestore
       .collection("consultationRequests")
       .where("createdAt", "<=", Timestamp.fromDate(cutoffDate))
-      .limit(100)
-      .get();
+      .orderBy("createdAt", "asc");
 
+    if (lastDoc) {
+      q = q.startAfter(lastDoc);
+    }
+
+    const snap = await q.limit(100).get();
     if (!snap || !snap.docs || snap.docs.length === 0) break;
 
     const batch = firestore.batch();
@@ -122,10 +114,9 @@ export async function runLeadRetentionPurge(
 
     if (unpurgedInBatch > 0) {
       await batch.commit();
-    } else {
-      break;
     }
 
+    lastDoc = snap.docs[snap.docs.length - 1];
     if (snap.docs.length < 100) break;
   }
 
@@ -148,6 +139,25 @@ export async function runLeadRetentionPurge(
   return { processedCount, cutoffDate };
 }
 
+export async function purgeAuditLogs(): Promise<number> {
+  const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+  let totalDeleted = 0;
+  for (let round = 0; round < 20; round++) {
+    const snap = await firestore.collection("auditLogs").where("createdAt", "<", Timestamp.fromDate(cutoff)).limit(500).get();
+    if (!snap || !snap.docs || snap.docs.length === 0) break;
+    const batch = firestore.batch();
+    snap.docs.forEach((doc: any) => batch.delete(doc.ref));
+    await batch.commit();
+    totalDeleted += snap.docs.length;
+    if (snap.docs.length < 500) break;
+  }
+  await firestore.collection("retention_runs").add({
+    runAt: Timestamp.now(), type: "audit_logs_purge", retentionDays: 365,
+    cutoffDate: Timestamp.fromDate(cutoff), processedCount: totalDeleted, triggeredBy: "cron:purge-audit-logs",
+  });
+  return totalDeleted;
+}
+
 export async function purgeLeadImmediately(
   consultationId: string,
   optionsOrRequestedBy?: string | { reason?: string; actorId?: string }
@@ -155,34 +165,15 @@ export async function purgeLeadImmediately(
   const ref = firestore.collection("consultationRequests").doc(String(consultationId));
   const snap = await ref.get();
   if (!snap.exists) throw new Error("해당 상담 건을 찾을 수 없습니다.");
-
-  const reason = typeof optionsOrRequestedBy === "object"
-    ? optionsOrRequestedBy.reason || "customer_deletion_request"
-    : optionsOrRequestedBy || "customer_deletion_request";
-
+  const reason = typeof optionsOrRequestedBy === "object" ? optionsOrRequestedBy.reason || "customer_deletion_request" : optionsOrRequestedBy || "customer_deletion_request";
   const now = new Date();
-  await ref.set(
-    {
-      name: "***",
-      phone: "010-****-****",
-      email: null,
-      region: null,
-      status: "deleted",
-      leadStage: "lost",
-      isPurged: true,
-      purgedAt: Timestamp.fromDate(now),
-      purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (${reason})`,
-      deletedAt: Timestamp.fromDate(now),
-      updatedAt: Timestamp.fromDate(now),
-    },
-    { merge: true }
-  );
-
+  await ref.set({
+    name: "***", phone: "010-****-****", email: null, region: null, status: "deleted", leadStage: "lost",
+    isPurged: true, purgedAt: Timestamp.fromDate(now), purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (${reason})`,
+    deletedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+  }, { merge: true });
   await firestore.collection("retention_runs").add({
-    runAt: Timestamp.fromDate(now),
-    retentionDays: 0,
-    cutoffDate: Timestamp.fromDate(now),
-    processedCount: 1,
-    triggeredBy: `immediate_purge:${reason}`,
+    runAt: Timestamp.fromDate(now), retentionDays: 0, cutoffDate: Timestamp.fromDate(now),
+    processedCount: 1, triggeredBy: `immediate_purge:${reason}`,
   });
 }

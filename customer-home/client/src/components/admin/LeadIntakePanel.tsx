@@ -21,6 +21,8 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
   const { t } = useI18n();
   const utils = trpc.useUtils();
   const { data: packet, isLoading } = trpc.intake.getPacketByConsultationId.useQuery({ consultationId });
+  const retentionQuery = trpc.intake?.getSensitiveRetentionDays?.useQuery ? trpc.intake.getSensitiveRetentionDays.useQuery() : ({ data: { days: 60 } } as any);
+  const sensitiveDays = retentionQuery.data?.days ?? 60;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [allCopied, setAllCopied] = useState(false);
   const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
@@ -142,7 +144,8 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
           {t("admin.intake.confirmTransfer")}
         </Button>
         <div className="lead-intake-caption">
-          {t("admin.intake.confirmTransferCaption")}
+          {/* 본사 접수 완료 후 sensitiveDays 일 보관(월간 보고용) 안내 */}
+          {t("admin.intake.confirmTransferCaption", { days: sensitiveDays })}
         </div>
       </div>
 
@@ -153,7 +156,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
               {t("admin.intake.dialogTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription style={{ color: "var(--muted-foreground)", fontSize: "12px", lineHeight: "1.5" }}>
-              {t("admin.intake.dialogDescription")}
+              {t("admin.intake.dialogDescription", { days: sensitiveDays })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

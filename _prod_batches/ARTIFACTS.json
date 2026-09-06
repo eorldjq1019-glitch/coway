@@ -5279,5 +5279,1063 @@
         1
       ]
     ]
+  },
+  "HOTFIX6": {
+    "files": [
+      "partners-recruiting/scripts/prebuild.test.mjs",
+      "_prod_batches/HOTFIX6/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/scripts/copy-shared.mjs",
+        "existsSync(destManifest)"
+      ],
+      [
+        "partners-recruiting/scripts/copy-shared.mjs",
+        "^(?![^]*process.exit(1);s*}s*$)[^]*$"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "build-jsonld"
+      ],
+      [
+        "partners-recruiting/scripts/build-jsonld.mjs",
+        "dist"
+      ],
+      [
+        "partners-recruiting/OPERATIONS.md",
+        "Root Directory"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX6",
+        1
+      ]
+    ]
+  },
+  "HOTFIX7": {
+    "files": [
+      "_prod_batches/HOTFIX7/REPORT.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/package.json",
+        "^(?![^]*packageManager)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/vercelConfig.test.ts",
+        "pnpm-lock"
+      ],
+      [
+        "partners-recruiting/OPERATIONS.md",
+        "pnpm"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "partners-recruiting/pnpm-lock.yaml"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX7",
+        1
+      ]
+    ]
+  },
+  "M56-A": {
+    "files": [
+      "_prod_batches/M56-A/REPORT.md",
+      "customer-home/docs/product-operations-manual.md"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/server/_core/env.ts",
+        "UPSTASH_REDIS_REST_URL.*required|required.*UPSTASH"
+      ],
+      [
+        "partners-recruiting/server/_core/env.ts",
+        "^(?![^]*fail-open)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/_core/env.ts",
+        "^(?![^]*cookieSecret)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/_core/env.ts",
+        "^(?![^]*console\\.warn\\(\"\\[CONFIG WARN\\] UPSTASH)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/_core/env.test.ts",
+        "^(?![^]*fail-open\\))[^]*$"
+      ],
+      [
+        "partners-recruiting/server/_core/env.test.ts",
+        "toThrow"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "product-operations-manual"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "JWT_SECRET"
+      ],
+      [
+        "partners-recruiting/OPERATIONS.md",
+        "UPSTASH_REDIS_REST_TOKEN"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/docs/operations-runbook.md"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M56-A",
+        1
+      ]
+    ]
+  },
+  "M56-B": {
+    "files": [
+      "_prod_batches/M56-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/adminOps.ts",
+        "^(?![^]*auditLogs)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/auditLogsRouter.ts",
+        "1000"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "UnitPriceSpecification"
+      ],
+      [
+        "customer-home/scripts/build-i18n-shells.mjs",
+        "^(?![^]*registrationFee: pr\\.registrationFee)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/ProductJsonLd.tsx",
+        "data-static-products"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/server/db/securityAlerts.ts",
+      "customer-home/server/services/callSummaryWorker.ts",
+      "customer-home/server/services/settlementManager.ts",
+      "customer-home/client/src/components/ProductJsonLd.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M56-B",
+        1
+      ],
+      [
+        "customer-home/scripts/",
+        1
+      ]
+    ]
+  },
+  "M56-C": {
+    "files": [
+      "_prod_batches/M56-C/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/LeadInboxPanel.tsx",
+        "^(?![^]*toast\\.success\\(\"[가-힣])[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadInboxPanel.tsx",
+        "^(?![^]*\"단순 변심\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadInboxPanel.tsx",
+        "^(?![^]*\"문구 복사\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerTokenIssuer.tsx",
+        "^(?![^]*\"문자 복사됨\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/locales/en.json",
+        "copied|Copied"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "コピー"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M56-C",
+        1
+      ],
+      [
+        "customer-home/client/src/components/admin/",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-0": {
+    "files": [
+      "customer-home/scripts/check-json-imports.mjs",
+      "_prod_batches/HOTFIX9-0/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-json-imports"
+      ],
+      [
+        "customer-home/scripts/check-json-imports.mjs",
+        "with \\{ type: \"json\" \\}|type: ?\"json\""
+      ],
+      [
+        "_prod_batches/HOTFIX9-0/REPORT.md",
+        "FAIL"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/shared/_probe.ts"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-0",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-A": {
+    "files": [
+      "_prod_batches/HOTFIX9-A/REPORT.md",
+      "customer-home/shared/productImageFallback.ts",
+      "customer-home/client/src/hooks/useProductImageFallback.ts",
+      "customer-home/client/src/components/home/1an/MobileProductModelSheet.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/productImageFallback.ts",
+        "^(?![^]*KNOWN_MANUS_STORAGE_FILES)[^]*$"
+      ],
+      [
+        "customer-home/server/db/catalog.ts",
+        "normalizeProductImage"
+      ],
+      [
+        "customer-home/server/_core/storageProxy.ts",
+        "status\\(404\\)"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx",
+        "useProductImageFallback"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-A",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-B": {
+    "files": [
+      "_prod_batches/HOTFIX9-B/REPORT.md",
+      "customer-home/shared/sceneCrops.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/sceneCrops.ts",
+        "SCENE_UNIT_POLYGON"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "clip-path|clipPath"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "<picture"
+      ],
+      [
+        "customer-home/scripts/crop-scene-center.mjs",
+        "sceneCrops"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "^(?![^]*배치 순서)[^]*$"
+      ],
+      [
+        "customer-home/shared/sceneSlots.test.ts",
+        "polygon|Polygon"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-B",
+        4
+      ]
+    ]
+  },
+  "HOTFIX9-C": {
+    "files": [
+      "_prod_batches/HOTFIX9-C/REPORT.md",
+      "customer-home/server/zodJitless.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/main.tsx",
+        "jitless: true"
+      ],
+      [
+        "customer-home/server/_core/index.ts",
+        "jitless: true"
+      ],
+      [
+        "customer-home/server/zodJitless.test.ts",
+        "readFileSync"
+      ],
+      [
+        "customer-home/server/zodJitless.test.ts",
+        "^(?![^]*z\\.config\\()[^]*$"
+      ],
+      [
+        "customer-home/vercel.json",
+        "fonts\\.gstatic\\.com"
+      ],
+      [
+        "customer-home/client/src/index.css",
+        "^(?![^]*fonts\\.googleapis)[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-C",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-D0": {
+    "files": [
+      "_prod_batches/HOTFIX9-D0/REPORT.md",
+      "customer-home/server/trpc.noDeveloperLiteral.test.ts",
+      "customer-home/server/notifications.role.test.ts",
+      "customer-home/scripts/check-i18n.test.mjs",
+      "customer-home/scripts/export-static-snapshot.test.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/vitest.config.ts",
+        "scripts/\\*\\*/\\*\\.test\\.mjs"
+      ],
+      [
+        "customer-home/server/roles.normalize.test.ts",
+        "^(?![^]*role: normalizeRole\\()[^]*$"
+      ],
+      [
+        "customer-home/server/trpc.noDeveloperLiteral.test.ts",
+        "developer"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-D0",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-D": {
+    "files": [
+      "_prod_batches/HOTFIX9-D/REPORT.md",
+      "customer-home/client/src/components/home/ProductJsonLd.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*includes\\('/admin/'\\))[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*startsWith\\(\"Admin\"\\))[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*isIncludedAdmin)[^]*$"
+      ],
+      [
+        "customer-home/scripts/export-static-snapshot.mjs",
+        "^(?![^]*registrationFee \\?\\? 0)[^]*$"
+      ],
+      [
+        "customer-home/server/db/notifications.ts",
+        "normalizeRole"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/components/ProductJsonLd.test.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-D",
+        1
+      ]
+    ]
+  },
+  "HOTFIX8-A": {
+    "files": [
+      "_prod_batches/HOTFIX8-A/REPORT.md",
+      "customer-home/shared/productImageFallback.ts",
+      "customer-home/shared/productImageFallback.test.ts",
+      "customer-home/client/src/hooks/useProductImageFallback.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/catalog.ts",
+        "normalizeProductImage"
+      ],
+      [
+        "customer-home/server/_core/storageProxy.ts",
+        "status\\(404\\)"
+      ],
+      [
+        "customer-home/server/_core/storageProxy.ts",
+        "^(?![^]*Storage proxy not configured)[^]*$"
+      ],
+      [
+        "customer-home/shared/productImageFallback.test.ts",
+        "water-softener|mattress"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartProductList.tsx",
+        "useProductImageFallback|onError"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX8-A",
+        1
+      ],
+      [
+        "customer-home/server/",
+        1
+      ]
+    ]
+  },
+  "HOTFIX8-B": {
+    "files": [
+      "_prod_batches/HOTFIX8-B/REPORT.md",
+      "customer-home/scripts/crop-scene-center.mjs",
+      "customer-home/shared/sceneCrops.ts",
+      "customer-home/client/public/assets/plan_studio_center.webp",
+      "customer-home/client/public/assets/plan_tworoom_center.webp",
+      "customer-home/client/public/assets/plan_84a_center.webp"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/sceneSlots.ts",
+        "remapSlotToCrop|sceneCrops"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "_center"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "index"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.test.tsx",
+        "onEnterRealScene"
+      ],
+      [
+        "customer-home/client/src/locales/en.json",
+        "legend|Legend"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX8-B",
+        4
+      ],
+      [
+        "customer-home/client/src/components/home/1an/",
+        1
+      ]
+    ]
+  },
+  "HOTFIX8-C": {
+    "files": [
+      "_prod_batches/HOTFIX8-C/REPORT.md",
+      "customer-home/server/zodJitless.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/main.tsx",
+        "jitless: true"
+      ],
+      [
+        "customer-home/server/_core/index.ts",
+        "jitless: true"
+      ],
+      [
+        "customer-home/client/src/index.css",
+        "^(?![^]*fonts\\.googleapis)[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX8-C",
+        1
+      ]
+    ]
+  },
+  "HOTFIX8-D": {
+    "files": [
+      "_prod_batches/HOTFIX8-D/REPORT.md",
+      "customer-home/client/src/components/home/ProductJsonLd.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*includes\\('/admin/'\\))[^]*$"
+      ],
+      [
+        "customer-home/scripts/export-static-snapshot.mjs",
+        "^(?![^]*registrationFee \\?\\? 0)[^]*$"
+      ],
+      [
+        "customer-home/server/db/notifications.ts",
+        "^(?![^]*\"developer\")[^]*$"
+      ],
+      [
+        "customer-home/server/db/notifications.ts",
+        "normalizeRole"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "^(?![^]*normalizeRole\\()[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/client/src/components/ProductJsonLd.test.tsx"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX8-D",
+        1
+      ]
+    ]
+  },
+  "M56-D": {
+    "files": [
+      "_prod_batches/M56-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "normalizeRole"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "^(?![^]*\"developer\")[^]*$"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "^(?![^]*role: \"developer\")[^]*$"
+      ],
+      [
+        "customer-home/shared/roles.ts",
+        "^(?![^]*\\| \"developer\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/App.tsx",
+        "^(?![^]*minRole=\"developer\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "^(?![^]*minRole: \"developer\")[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/M56-D",
+        1
+      ],
+      [
+        "customer-home/server/",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-E": {
+    "files": [
+      "_prod_batches/HOTFIX9-E/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/build-i18n-shells.test.mjs",
+        "^(?![^]*node:test)[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "^(?![^]*node:test)[^]*$"
+      ],
+      [
+        "customer-home/scripts/r2-upload-products.test.mjs",
+        "^(?![^]*node:test)[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-artifacts.test.mjs",
+        "from \"vitest\""
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-E",
+        1
+      ]
+    ]
+  },
+  "HOTFIX9-F": {
+    "files": [
+      "_prod_batches/HOTFIX9-F/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*isCustomerSurface)[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-i18n.mjs",
+        "^(?![^]*LeadInboxPanel|PartnerTokenIssuer)[^]*$"
+      ],
+      [
+        "customer-home/scripts/export-static-snapshot.mjs",
+        "^(?![^]*process.env.VITEST)[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-i18n.test.mjs",
+        "AdminFoo"
+      ],
+      [
+        "customer-home/shared/sceneSlots.test.ts",
+        "x: 1|xPct: 1"
+      ],
+      [
+        "customer-home/client/src/components/home/ProductJsonLd.test.tsx",
+        "@vitest-environment jsdom"
+      ],
+      [
+        "customer-home/client/src/components/home/ProductJsonLd.test.tsx",
+        "not.toContain(\"</script>\")"
+      ],
+      [
+        "customer-home/scripts/harness/check-indexes.test.mjs",
+        "^(?![^]*node:test)[^]*$"
+      ],
+      [
+        "_prod_batches/HOTFIX9-F/REPORT.md",
+        "baseline"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX9-F",
+        1
+      ]
+    ]
+  },
+  "HOTFIX10": {
+    "files": [
+      "_prod_batches/HOTFIX10/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.css",
+        "flex-start"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.css",
+        "@media"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.test.tsx",
+        "is-top-aligned|flex-start"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX10",
+        4
+      ]
+    ]
+  },
+  "HOTFIX11": {
+    "files": [
+      "customer-home/server/firestoreTimestampSource.test.ts",
+      "_prod_batches/HOTFIX11/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/userMfa.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/server/db/userMfa.ts",
+        "firebase-admin/firestore"
+      ],
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/server/db/intakePackets.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/server/db/partnerBankAccounts.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/server/db/portalMessages.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/server/db/sharedPlans.ts",
+        "^(?![^]*@google-cloud/firestore)[^]*$"
+      ],
+      [
+        "customer-home/package.json",
+        "^(?![^]*\"@google-cloud/firestore\")[^]*$"
+      ],
+      [
+        "customer-home/server/firestoreTimestampSource.test.ts",
+        "instanceof"
+      ],
+      [
+        "_prod_batches/HOTFIX11/REPORT.md",
+        "FAIL"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX11",
+        1
+      ]
+    ]
+  },
+  "HOTFIX12": {
+    "files": [
+      "_prod_batches/HOTFIX12/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.css",
+        "^(?![^]*#fffdf9)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.css",
+        "overflow-y: ?auto"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.css",
+        "overscroll-behavior"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "formatPreferredTime"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "^(?![^]*COLLISION GUARD)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "^(?![^]*봉투 파기)[^]*$"
+      ],
+      [
+        "customer-home/client/src/locales/en.json",
+        "sensitive envelope|Sensitive data|sensitive information"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "機微|機密"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX12",
+        4
+      ]
+    ]
+  },
+  "HOTFIX13-A": {
+    "files": [
+      "_prod_batches/HOTFIX13-A/REPORT.md",
+      "customer-home/server/retention.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/intake.ts",
+        "^(?![^]*deleteSensitiveEnvelope)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "^(?![^]*envelopeDeleted: true)[^]*$"
+      ],
+      [
+        "customer-home/server/db/retention.ts",
+        "1826|resolveRetentionDays"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "purge-envelopes"
+      ],
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "hq_transferred_auto"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "^(?![^]*봉투만 파기)[^]*$"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "5년|1826"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX13-A",
+        1
+      ]
+    ]
+  },
+  "HOTFIX13-B": {
+    "files": [
+      "customer-home/server/routers/consultationsExport.ts",
+      "customer-home/server/consultationsExport.test.ts",
+      "customer-home/client/src/components/admin/AdminInboxExportButton.tsx",
+      "_prod_batches/HOTFIX13-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "\\ufeff|BOM"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "export_csv"
+      ],
+      [
+        "customer-home/server/consultationsExport.test.ts",
+        "403|FORBIDDEN"
+      ],
+      [
+        "customer-home/client/src/pages/AdminInbox.tsx",
+        "AdminInboxExportButton"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX13-B",
+        3
+      ]
+    ]
+  },
+  "HOTFIX14": {
+    "files": [
+      "customer-home/client/src/components/admin/PiiWatermark.tsx",
+      "customer-home/client/src/components/admin/usePiiVisibilityGuard.ts",
+      "_prod_batches/HOTFIX14/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminShell.tsx",
+        "PiiWatermark"
+      ],
+      [
+        "customer-home/client/src/components/admin/PiiWatermark.css",
+        "pointer-events: ?none"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "onPointerDown"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "usePiiVisibilityGuard|data-pii"
+      ],
+      [
+        "customer-home/server/routers/intake.ts",
+        "copy_sensitive|logSensitiveCopy"
+      ],
+      [
+        "customer-home/client/src/locales/ja.json",
+        "閲覧中|閲覧"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminShell.tsx",
+        "^(?![^]*user-select: ?none)[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX14",
+        4
+      ]
+    ]
+  },
+  "HOTFIX13-C": {
+    "files": [
+      "_prod_batches/HOTFIX13-C/REPORT.md",
+      "customer-home/server/auditLogsExport.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "sensitiveEnvelopeDays|getSensitiveRetentionDays"
+      ],
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "submittedToHqAt"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadIntakePanel.tsx",
+        "월간 보고|일 보관"
+      ],
+      [
+        "customer-home/client/src/locales/en.json",
+        "monthly report|monthly reporting"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "60일|sensitiveEnvelopeDays"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "purge-audit-logs"
+      ],
+      [
+        "docs/operations-runbook.md",
+        "1년|365"
+      ],
+      [
+        "customer-home/server/routers/auditLogsRouter.ts",
+        "exportCsv"
+      ],
+      [
+        "customer-home/server/routers/auditLogsRouter.ts",
+        "superAdminProcedure"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "exportCsv|내보내기"
+      ],
+      [
+        "customer-home/server/db/sensitiveEnvelopes.ts",
+        "startAfter"
+      ],
+      [
+        "customer-home/server/db/retention.ts",
+        "startAfter"
+      ],
+      [
+        "customer-home/shared/intakeRules.ts",
+        "residentRegistrationNumber"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "^(?![^]*doc.address)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/consultationsExport.ts",
+        "truncated"
+      ],
+      [
+        "customer-home/server/consultationsExport.test.ts",
+        "=SUM|\\+|formula|수식"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX13-C",
+        1
+      ]
+    ]
   }
 }

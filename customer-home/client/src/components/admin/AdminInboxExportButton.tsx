@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Download, X, AlertCircle, FileSpreadsheet, Loader2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { toast } from "sonner";
 
 export const AdminInboxExportButton: React.FC = () => {
   const { t } = useI18n();
@@ -11,44 +12,42 @@ export const AdminInboxExportButton: React.FC = () => {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [status, setStatus] = useState("all");
+  const [reason, setReason] = useState("");
   const [includeContact, setIncludeContact] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const exportMutation = trpc.consultationsExport?.exportCsv?.useMutation
     ? trpc.consultationsExport.exportCsv.useMutation({
         onSuccess: (data: any) => {
-          const blob = new Blob([data.csv || data.csvContent], {
-            type: "text/csv;charset=utf-8;",
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = data.fileName || "consultations.csv";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
+          if (data.truncated) {
+            toast.warning(t("admin.inbox.exportTruncatedWarning"));
+          }
+          const blob = new Blob([data.csv || data.csvContent], { type: "text/csv;charset=utf-8;" });
+          const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: data.fileName || "consultations.csv" });
+          a.click();
+          URL.revokeObjectURL(a.href);
           setOpen(false);
           setError(null);
+          setReason("");
         },
-        onError: (err: any) => {
-          setError(err.message || t("admin.inbox.exportError"));
-        },
+        onError: (err: any) => setError(err.message || t("admin.inbox.exportError")),
       })
     : ({ mutate: () => {}, isPending: false } as any);
 
-  // president or super_admin only
-  if (userRole !== "president" && userRole !== "super_admin") {
-    return null;
-  }
+  if (userRole !== "president" && userRole !== "super_admin") return null;
 
   const handleDownload = () => {
     setError(null);
+    if (!reason.trim() || reason.trim().length < 5) {
+      setError(t("admin.inbox.exportReasonRequired"));
+      return;
+    }
     exportMutation.mutate({
       from: from || undefined,
       to: to || undefined,
       status: status === "all" ? undefined : status,
       includeContact,
+      reason: reason.trim(),
     });
   };
 
@@ -69,21 +68,11 @@ export const AdminInboxExportButton: React.FC = () => {
             <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="h-5 w-5 text-cyan-400" />
-                <h3 className="text-base font-bold text-slate-100">
-                  {t("admin.inbox.exportModalTitle")}
-                </h3>
+                <h3 className="text-base font-bold text-slate-100">{t("admin.inbox.exportModalTitle")}</h3>
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                className="rounded p-1 text-slate-400 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setOpen(false)} className="rounded p-1 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
             </div>
-
-            <p className="mb-4 text-xs text-slate-400">
-              {t("admin.inbox.exportModalDesc")}
-            </p>
+            <p className="mb-4 text-xs text-slate-400">{t("admin.inbox.exportModalDesc")}</p>
 
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2">
@@ -129,6 +118,19 @@ export const AdminInboxExportButton: React.FC = () => {
                 </select>
               </div>
 
+              <div>
+                <label className="mb-1 block font-medium text-slate-300">
+                  {t("admin.inbox.exportReason")}
+                </label>
+                <input
+                  type="text"
+                  value={reason}
+                  placeholder={t("admin.inbox.exportReasonPlaceholder")}
+                  onChange={(e) => setReason(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-200 focus:border-cyan-500 focus:outline-none"
+                />
+              </div>
+
               <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
@@ -138,12 +140,8 @@ export const AdminInboxExportButton: React.FC = () => {
                     className="mt-0.5 rounded border-slate-700 text-cyan-500 focus:ring-cyan-500"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200">
-                      {t("admin.inbox.exportIncludeContact")}
-                    </span>
-                    <p className="mt-0.5 text-[11px] text-amber-400/90">
-                      {t("admin.inbox.unmaskWarning")}
-                    </p>
+                    <span className="font-semibold text-slate-200">{t("admin.inbox.exportIncludeContact")}</span>
+                    <p className="mt-0.5 text-[11px] text-amber-400/90">{t("admin.inbox.unmaskWarning")}</p>
                   </div>
                 </label>
               </div>

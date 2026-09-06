@@ -93,10 +93,13 @@ describe("M26: 본사 접수 스키마 및 패킷 완결성 검증 (intakeRules.
   });
 
   it("6. isAllowedSensitiveField: 주민등록번호·외국인등록번호만 민감정보 허용", () => {
-    expect(isAllowedSensitiveField("residentRegistrationNumber", "주민등록번호")).toBe(true);
-    expect(isAllowedSensitiveField("alienRegistrationNumber", "외국인등록번호")).toBe(true);
-    expect(isAllowedSensitiveField("rrn", "주민번호")).toBe(true);
+    expect(isAllowedSensitiveField("residentRegistrationNumber")).toBe(true);
+    expect(isAllowedSensitiveField("foreignerRegistrationNumber")).toBe(true);
+    expect(isAllowedSensitiveField("anyKey", "주민등록번호")).toBe(true);
+    expect(isAllowedSensitiveField("anyKey", "주민 등록 번호")).toBe(true);
+    expect(isAllowedSensitiveField("anyKey", "외국인등록번호")).toBe(true);
 
+    expect(isAllowedSensitiveField("rrn", "주민번호")).toBe(false);
     expect(isAllowedSensitiveField("installAddress", "설치 장소 주소")).toBe(false);
     expect(isAllowedSensitiveField("birthOrRegNo", "생년월일")).toBe(false);
     expect(isAllowedSensitiveField("phone", "연락처")).toBe(false);

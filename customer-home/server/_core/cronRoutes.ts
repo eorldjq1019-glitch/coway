@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import crypto from "node:crypto";
 import { ENV } from "./env.js";
-import { runLeadRetentionPurge } from "../db/retention.js";
+import { runLeadRetentionPurge, purgeAuditLogs } from "../db/retention.js";
 import { runDuePublications } from "./scheduledTick.js";
 import { cleanupStaleSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
 import { retrySyncFailures } from "../db/syncFailures.js";
@@ -76,6 +76,17 @@ export function registerCronRoutes(app: Express): void {
     }
   });
 
+  app.all("/api/cron/purge-audit-logs", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    try {
+      const deletedCount = await purgeAuditLogs();
+      res.json({ ok: true, deletedCount });
+    } catch (e) {
+      captureServerError(e, { stage: "cron.purge-audit-logs" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
+  });
+
   app.all("/api/cron/nightly", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     const steps: Array<{ step: string; ok: boolean; count?: number; ms: number }> = [];
@@ -92,9 +103,10 @@ export function registerCronRoutes(app: Express): void {
       }
     };
 
-    // 순서: retention-purge -> purge-envelopes -> expire-agent-pending -> aggregate-daily -> run-publications -> retry-sync
+    // 순서: retention-purge -> purge-envelopes -> purge-audit-logs -> expire-agent-pending -> aggregate-daily -> run-publications -> retry-sync
     await runStep("retention-purge", () => runLeadRetentionPurge());
     await runStep("purge-envelopes", () => cleanupStaleSensitiveEnvelopes());
+    await runStep("purge-audit-logs", () => purgeAuditLogs());
     await runStep("expire-agent-pending", async () => {
       const { expireUnconfirmedAgentIntakes } = await import("../db/agentIntake.js");
       return await expireUnconfirmedAgentIntakes();

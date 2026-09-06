@@ -1,55 +1,19 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import {
-  publicProcedure,
-  firebaseAgentProcedure,
-  router,
-} from "../_core/trpc.js";
-import {
-  getIntakePacket,
-  buildOrUpdateIntakePacket,
-  submitIntakeToHq,
-  confirmHqTransferred,
-  updateLeadHqStage,
-} from "../db/intakePackets.js";
-import { storeSensitiveEnvelope, revealSensitiveEnvelope } from "../db/sensitiveEnvelopes.js";
+import { publicProcedure, firebaseAgentProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { getIntakePacket, buildOrUpdateIntakePacket, submitIntakeToHq, confirmHqTransferred, updateLeadHqStage } from "../db/intakePackets.js";
+import { storeSensitiveEnvelope, revealSensitiveEnvelope, getSensitiveRetentionDays } from "../db/sensitiveEnvelopes.js";
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
 import { createAuditLog } from "../db.js";
+import { firestore } from "../_core/firestore.js";
 
-const contractorTypeSchema = z.enum([
-  "individual",
-  "soleProprietor",
-  "corporate",
-  "nonProfit",
-]);
-
-const hqStageSchema = z.enum([
-  "submitted-to-hq",
-  "hq-review",
-  "contract-sent",
-  "install-scheduled",
-  "installed",
-]);
+const contractorTypeSchema = z.enum(["individual", "soleProprietor", "corporate", "nonProfit"]);
+const hqStageSchema = z.enum(["submitted-to-hq", "hq-review", "contract-sent", "install-scheduled", "installed"]);
 
 export const INTAKE_FIELDS = [
-  "contractorName",
-  "birthOrRegNo",
-  "phone",
-  "emergencyPhone",
-  "birthDate",
-  "businessNumber",
-  "corporateNumber",
-  "installAddress",
-  "preferredDate1",
-  "preferredDate2",
-  "businessLicenseFile",
-  "corporateSealFile",
-  "bankName",
-  "accountNumber",
-  "accountHolder",
-  "residentRegistrationNumber",
-  "email",
-  "note",
+  "contractorName", "birthOrRegNo", "phone", "emergencyPhone", "birthDate", "businessNumber",
+  "corporateNumber", "installAddress", "preferredDate1", "preferredDate2", "businessLicenseFile",
+  "corporateSealFile", "bankName", "accountNumber", "accountHolder", "residentRegistrationNumber", "email", "note",
 ] as const;
 
 export const intakeRouter = router({
@@ -188,5 +152,27 @@ export const intakeRouter = router({
         afterJson: { stage: input.stage },
       });
       return { success: true, stage: input.stage };
+    }),
+
+  getSensitiveRetentionDays: firebaseAgentProcedure.query(async () => {
+    return { days: await getSensitiveRetentionDays() };
+  }),
+
+  updateSensitiveRetentionDays: presidentProcedure
+    .input(z.object({ days: z.number().int().min(30).max(90) }))
+    .mutation(async ({ input, ctx }) => {
+      await firestore.collection("systemConfigs").doc("retention").set({
+        sensitiveEnvelopeDays: input.days,
+      }, { merge: true });
+      const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+      await createAuditLog({
+        action: "system_config.sensitive_retention_update",
+        actorId,
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "system_configuration",
+        entityId: "retention",
+        afterJson: { sensitiveEnvelopeDays: input.days },
+      });
+      return { success: true, days: input.days };
     }),
 });

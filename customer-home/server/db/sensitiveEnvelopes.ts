@@ -1,5 +1,5 @@
 import { firestore } from "../_core/firestore.js";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, FieldPath } from "firebase-admin/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import { captureServerError } from "../_core/monitoring.js";
 
@@ -75,27 +75,78 @@ export async function deleteSensitiveEnvelope(
   return true;
 }
 
-export async function purgeTransferredEnvelopes(): Promise<number> {
+export const DEFAULT_SENSITIVE_ENVELOPE_DAYS = 60;
+export const MIN_SENSITIVE_ENVELOPE_DAYS = 30;
+export const MAX_SENSITIVE_ENVELOPE_DAYS = 90;
+
+export async function getSensitiveRetentionDays(): Promise<number> {
+  try {
+    const snap = await firestore.collection("systemConfigs").doc("retention").get();
+    if (snap.exists) {
+      const data = snap.data();
+      const val = data?.sensitiveEnvelopeDays;
+      if (typeof val === "number" && val >= MIN_SENSITIVE_ENVELOPE_DAYS && val <= MAX_SENSITIVE_ENVELOPE_DAYS) {
+        return val;
+      }
+    }
+  } catch (e) {
+    captureServerError(e, { stage: "sensitiveEnvelopes.getSensitiveRetentionDays" });
+  }
+  return DEFAULT_SENSITIVE_ENVELOPE_DAYS;
+}
+
+export async function purgeTransferredEnvelopes(customDays?: number): Promise<number> {
   let purgedCount = 0;
   const eligibleStatuses = new Set(["submitted-to-hq", "hq-transferred"]);
+  const sensitiveEnvelopeDays = customDays ?? (await getSensitiveRetentionDays());
+  const now = Date.now();
+  const thresholdMs = sensitiveEnvelopeDays * 24 * 60 * 60 * 1000;
+  let lastEnvelopeDoc: any = null;
 
   for (let round = 0; round < 10; round++) {
-    const snap = await firestore
-      .collection("sensitiveEnvelopes")
-      .limit(100)
-      .get();
-
+    let q: any = firestore.collection("sensitiveEnvelopes").orderBy(FieldPath.documentId(), "asc");
+    if (lastEnvelopeDoc) {
+      q = q.startAfter(lastEnvelopeDoc);
+    }
+    const snap = await q.limit(100).get();
     if (!snap || !snap.docs || snap.docs.length === 0) break;
 
-    let deletedInRound = 0;
+    const refs = snap.docs.map((d: any) => firestore.collection("consultationRequests").doc(d.id));
+    let leadDocs: any[] = [];
+    try {
+      leadDocs = typeof (firestore as any).getAll === "function" ? await (firestore as any).getAll(...refs) : await Promise.all(refs.map((r: any) => r.get()));
+    } catch {
+      leadDocs = await Promise.all(refs.map((r: any) => r.get()));
+    }
+    const leadMap = new Map<string, any>(leadDocs.filter((d: any) => d.exists).map((d: any) => [d.id, d.data()]));
+
     for (const doc of snap.docs) {
       const consultationId = doc.id;
       try {
-        const leadSnap = await firestore.collection("consultationRequests").doc(consultationId).get();
-        if (!leadSnap.exists) continue;
-        const leadData = leadSnap.data() as any;
+        const leadData = leadMap.get(consultationId);
+        if (!leadData) continue;
+
         const isEligible = eligibleStatuses.has(leadData.status) || eligibleStatuses.has(leadData.leadStage);
-        if (isEligible) {
+        if (!isEligible) continue;
+
+        const rawSubmittedAt = leadData.submittedToHqAt || leadData.hqTransferredAt;
+        if (!rawSubmittedAt) {
+          console.warn(`[sensitiveEnvelopes] Missing submittedToHqAt for ${consultationId}, skipping purge`);
+          continue;
+        }
+
+        const submittedTime = typeof rawSubmittedAt?.toDate === "function"
+          ? rawSubmittedAt.toDate().getTime()
+          : rawSubmittedAt instanceof Date
+          ? rawSubmittedAt.getTime()
+          : new Date(rawSubmittedAt).getTime();
+
+        if (isNaN(submittedTime)) {
+          console.warn(`[sensitiveEnvelopes] Invalid submittedToHqAt for ${consultationId}`);
+          continue;
+        }
+
+        if (submittedTime + thresholdMs <= now) {
           await doc.ref.delete();
           await firestore.collection("auditLogs").add({
             action: "sensitive_envelope_delete",
@@ -103,10 +154,7 @@ export async function purgeTransferredEnvelopes(): Promise<number> {
             targetId: consultationId,
             reason: "hq_transferred_auto",
             createdAt: Timestamp.now(),
-          }).catch((e) => {
-            captureServerError(e, { stage: "sensitiveEnvelopes.autoDeleteAudit" });
-          });
-          deletedInRound++;
+          }).catch((e) => captureServerError(e, { stage: "sensitiveEnvelopes.autoDeleteAudit" }));
           purgedCount++;
         }
       } catch (e) {
@@ -114,7 +162,8 @@ export async function purgeTransferredEnvelopes(): Promise<number> {
       }
     }
 
-    if (deletedInRound === 0 || snap.docs.length < 100) break;
+    lastEnvelopeDoc = snap.docs[snap.docs.length - 1];
+    if (snap.docs.length < 100) break;
   }
 
   return purgedCount;
