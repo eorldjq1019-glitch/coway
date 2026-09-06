@@ -25,11 +25,9 @@ import { PartnerTokenIssuer } from "./PartnerTokenIssuer";
 
 let issueSuccessCallback: ((data: { token: string }) => void) | null = null;
 
-import ko from "@/locales/ko.json";
-
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
-    t: (key: string, opts?: { defaultValue?: string }) => (ko as any)[key] || opts?.defaultValue || key,
+    t: (_key: string, opts?: { defaultValue?: string }) => opts?.defaultValue || _key,
   }),
 }));
 

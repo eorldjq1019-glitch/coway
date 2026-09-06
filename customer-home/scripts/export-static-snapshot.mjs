@@ -47,15 +47,14 @@ export async function exportStaticSnapshot() {
           const fee = d.monthlyFee || 0;
           if (fee <= 0) return;
           if (!catMap.has(cat)) {
-            const entry = {
+            catMap.set(cat, {
               category: cat,
               name: d.categoryName || cat,
               minMonthlyFee: fee,
               maxMonthlyFee: fee,
-            };
-            if (typeof d.registrationFee === "number") entry.registrationFee = d.registrationFee;
-            if (typeof d.installFee === "number") entry.installFee = d.installFee;
-            catMap.set(cat, entry);
+              registrationFee: d.registrationFee ?? 0,
+              installFee: d.installFee ?? 0,
+            });
           } else {
             const cur = catMap.get(cat);
             cur.minMonthlyFee = Math.min(cur.minMonthlyFee, fee);

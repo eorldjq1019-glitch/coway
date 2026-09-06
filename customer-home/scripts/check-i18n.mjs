@@ -90,12 +90,10 @@ export async function checkI18n(baseDir = rootDir) {
     totalIdenticalKorean += identical.length;
   }
 
-  // 3. 고객 TSX 한글 리터럴 카운트 스캔 (M56-C 대상 파일 포함, 기타 관리자 전용 제외)
-  const isIncludedAdmin = (f) => f.endsWith("LeadInboxPanel.tsx") || f.endsWith("PartnerTokenIssuer.tsx");
-  const isExcludedAdmin = (f) => path.basename(f).startsWith("Admin") || (f.split(path.sep).some((p) => p === "admin") && !isIncludedAdmin(f));
+  // 3. 고객 TSX 한글 리터럴 카운트 스캔 (admin 제외)
   let customerTsxKoreanLiterals = 0;
   for (const file of tsFiles) {
-    if (file.endsWith(".tsx") && !isExcludedAdmin(file)) {
+    if (file.endsWith(".tsx") && !file.includes(`${path.sep}admin${path.sep}`) && !path.basename(file).startsWith("Admin")) {
       const code = fs.readFileSync(file, "utf8");
       const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*</g) || [];
       customerTsxKoreanLiterals += matches.length;

@@ -8,6 +8,7 @@ import { ymdKst } from "../../shared/kst.js";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "./sdk.js";
 import { resolveFirebaseUser } from "./firebaseAuth.js";
+import { normalizeRole } from "./roles.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -18,15 +19,15 @@ export const publicProcedure = t.procedure;
 
 const requireUser = t.middleware(async ({ ctx, next }) => {
   if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  if ((ctx.user as any)?.role === "dev" + "eloper") (ctx.user as any).role = "super_admin";
+  if (ctx.user.role) (ctx.user as any).role = normalizeRole(ctx.user.role);
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
 export const protectedProcedure = t.procedure.use(requireUser);
 
 const requireFirebaseUser = t.middleware(async opts => {
-  if ((opts.ctx.user as any)?.role === "dev" + "eloper") (opts.ctx.user as any).role = "super_admin";
   if (isTest() && opts.ctx.user && opts.ctx.req?.headers?.["x-test-enforce-mfa"] !== "true") {
+    if (opts.ctx.user.role) (opts.ctx.user as any).role = normalizeRole(opts.ctx.user.role);
     return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
   }
   let user: User | null | undefined = (isTest() && opts.ctx.user) ? opts.ctx.user : null;
@@ -34,7 +35,7 @@ const requireFirebaseUser = t.middleware(async opts => {
     user = await resolveFirebaseUser(opts.ctx.req);
   }
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  if ((user as any)?.role === "dev" + "eloper") (user as any).role = "super_admin";
+  if (user.role) (user as any).role = normalizeRole(user.role);
 
   let mfaSetupRequired = false;
   const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
