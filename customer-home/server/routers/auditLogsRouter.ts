@@ -11,7 +11,7 @@ export const auditLogsRouter = router({
         entityType: z.string().optional(),
         from: z.string().optional(),
         to: z.string().optional(),
-        limit: z.number().min(1).max(200).default(50),
+        limit: z.number().min(1).max(1000).default(50),
       })
     )
     .query(async ({ input }) => {

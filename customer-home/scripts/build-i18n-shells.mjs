@@ -106,20 +106,38 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
   if (snapshot?.priceRanges && Array.isArray(snapshot.priceRanges) && snapshot.priceRanges.length > 0) {
     const productsGraph = {
       "@context": "https://schema.org",
-      "@graph": snapshot.priceRanges.map(pr => ({
-        "@type": "Product",
-        name: pr.name || pr.category,
-        category: pr.category,
-        offers: {
-          "@type": "AggregateOffer",
-          priceCurrency: "KRW",
-          lowPrice: pr.minMonthlyFee,
-          highPrice: pr.maxMonthlyFee,
-          offerCount: 1,
-          ...(pr.registrationFee !== undefined ? { registrationFee: pr.registrationFee } : {}),
-          ...(pr.installFee !== undefined ? { installFee: pr.installFee } : {}),
-        },
-      })),
+      "@graph": snapshot.priceRanges.map(pr => {
+        const priceSpecification = [];
+        if (pr.registrationFee !== undefined && pr.registrationFee !== null) {
+          priceSpecification.push({
+            "@type": "UnitPriceSpecification",
+            name: "등록비",
+            price: pr.registrationFee,
+            priceCurrency: "KRW",
+          });
+        }
+        if (pr.installFee !== undefined && pr.installFee !== null) {
+          priceSpecification.push({
+            "@type": "UnitPriceSpecification",
+            name: "설치비",
+            price: pr.installFee,
+            priceCurrency: "KRW",
+          });
+        }
+        return {
+          "@type": "Product",
+          name: pr.name || pr.category,
+          category: pr.category,
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "KRW",
+            lowPrice: pr.minMonthlyFee,
+            highPrice: pr.maxMonthlyFee,
+            offerCount: 1,
+            ...(priceSpecification.length > 0 ? { priceSpecification } : {}),
+          },
+        };
+      }),
     };
     scripts.push(`<script type="application/ld+json" data-static-products="true">${JSON.stringify(productsGraph).replace(/</g, "\\u003c")}</script>`);
   }

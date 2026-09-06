@@ -99,3 +99,75 @@ test("(d) Product JSON-LD script contains data-static-products=\"true\" attribut
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
+
+test("(e) schema.org UnitPriceSpecification for registrationFee and installFee", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-test-price-spec-"));
+  const distPublic = path.join(tmpDir, "dist", "public");
+  fs.mkdirSync(distPublic, { recursive: true });
+  fs.writeFileSync(
+    path.join(distPublic, "index.html"),
+    "<!DOCTYPE html><html lang=\"ko\"><head><title>Original</title></head><body><div id=\"root\"></div></body></html>",
+    "utf8"
+  );
+
+  // Case 1: only registrationFee present -> priceSpecification length 1, registrationFee key 0 in HTML
+  await buildI18nShells({
+    rootDir: tmpDir,
+    snapshot: {
+      organization: null,
+      faq: [],
+      priceRanges: [
+        {
+          category: "정수기",
+          minMonthlyFee: 19900,
+          maxMonthlyFee: 39900,
+          registrationFee: 100000,
+        },
+      ],
+    },
+  });
+
+  let koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
+  assert.equal(koHtml.includes("UnitPriceSpecification"), true, "UnitPriceSpecification must be present");
+  assert.equal(koHtml.includes("\"name\":\"등록비\""), true, "등록비 must be present");
+  assert.equal(koHtml.includes("\"name\":\"설치비\""), false, "설치비 must not be present");
+  assert.equal(/"registrationFee":/.test(koHtml), false, "registrationFee key must not exist in output HTML");
+
+  // Parse JSON-LD to assert priceSpecification array length is exactly 1
+  const match = koHtml.match(/<script type="application\/ld\+json" data-static-products="true">([\s\S]*?)<\/script>/);
+  assert.ok(match, "JSON-LD script tag must exist");
+  const parsed = JSON.parse(match[1]);
+  const productOffer = parsed["@graph"][0].offers;
+  assert.equal(Array.isArray(productOffer.priceSpecification), true);
+  assert.equal(productOffer.priceSpecification.length, 1);
+  assert.equal(productOffer.priceSpecification[0].name, "등록비");
+  // Case 2: neither fee present -> priceSpecification absent
+  fs.writeFileSync(
+    path.join(distPublic, "index.html"),
+    "<!DOCTYPE html><html lang=\"ko\"><head><title>Original</title></head><body><div id=\"root\"></div></body></html>",
+    "utf8"
+  );
+
+  await buildI18nShells({
+    rootDir: tmpDir,
+    snapshot: {
+      organization: null,
+      faq: [],
+      priceRanges: [
+        {
+          category: "공기청정기",
+          minMonthlyFee: 25000,
+          maxMonthlyFee: 45000,
+        },
+      ],
+    },
+  });
+
+  koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
+  assert.equal(koHtml.includes("priceSpecification"), false, "priceSpecification must be absent when fees are missing");
+  assert.equal(/"registrationFee":/.test(koHtml), false, "registrationFee must be absent");
+  assert.equal(/"installFee":/.test(koHtml), false, "installFee must be absent");
+
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
