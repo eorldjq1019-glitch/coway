@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { normalizeRole } from "./_core/roles.js";
 import { router, developerProcedure, superAdminProcedure } from "./_core/trpc.js";
 import type { TrpcContext } from "./_core/context.js";
@@ -74,5 +74,13 @@ describe("M56-D: developer alias normalization & procedure access", () => {
     const agentCaller = testProcedureRouter.createCaller(createMockContext({ role: "agent" }));
     await expect(agentCaller.checkDev()).rejects.toThrow("개발자(시스템 총괄) 권한이 필요합니다.");
     await expect(agentCaller.checkSuperAdmin()).rejects.toThrow("최고관리자 권한이 필요합니다.");
+  });
+
+  it("role: 'pending' 및 미지 값(unknown)은 superAdminProcedure 거부", async () => {
+    const pendingCaller = testProcedureRouter.createCaller(createMockContext({ role: "pending" as any }));
+    await expect(pendingCaller.checkSuperAdmin()).rejects.toThrow("최고관리자 권한이 필요합니다.");
+
+    const unknownCaller = testProcedureRouter.createCaller(createMockContext({ role: "unknown_custom_role" as any }));
+    await expect(unknownCaller.checkSuperAdmin()).rejects.toThrow("최고관리자 권한이 필요합니다.");
   });
 });
