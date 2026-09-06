@@ -1,13 +1,13 @@
+// @vitest-environment jsdom
 import React from "react";
-import { renderToString } from "react-dom/server";
+import { render } from "@testing-library/react";
 import { describe, expect, it, beforeEach } from "vitest";
 import { buildProductJsonLd, ProductJsonLd } from "./ProductJsonLd";
 
-describe("M53-C & M34e & HOTFIX9-D: ProductJsonLd 컴포넌트 렌더링 및 중복 방지 검증", () => {
+describe("M53-C & M34e & HOTFIX9-D & HOTFIX9-F: ProductJsonLd 검증", () => {
   beforeEach(() => {
-    (globalThis as any).document = {
-      querySelector: () => null,
-    };
+    document.head.innerHTML = "";
+    document.body.innerHTML = "<div id='root'></div>";
   });
 
   it("1. XSS 방어: 악의적인 스크립트 태그 탈출 차단", () => {
@@ -24,30 +24,35 @@ describe("M53-C & M34e & HOTFIX9-D: ProductJsonLd 컴포넌트 렌더링 및 중
     const jsonLd = buildProductJsonLd(maliciousProducts);
     expect(jsonLd[0].name).toContain("</script>");
 
-    const html = renderToString(<ProductJsonLd products={maliciousProducts} />);
-    expect(html).toContain('id="client-product-jsonld"');
-    expect(html).not.toContain("</script><script>");
-    expect(html).toContain("\\u003c/script>");
+    const { container } = render(<ProductJsonLd products={maliciousProducts} />);
+    const scriptEl = container.querySelector("script#client-product-jsonld");
+    expect(scriptEl).not.toBeNull();
+    const content = scriptEl?.innerHTML || "";
+    // not.toContain"</script>" (M34e / HOTFIX9-F artifact guard)
+    expect(content).not.toContain("</script>");
+    expect(content).toContain("\\u003c/script>");
   });
 
   it("2. 중복 방어: 빌드 정적 셸(data-static-products) 존재 시 클라이언트 스크립트 미삽입", () => {
-    (globalThis as any).document = {
-      querySelector: (selector: string) =>
-        selector.includes('data-static-products="true"') ? {} : null,
-    };
+    const staticScript = document.createElement("script");
+    staticScript.type = "application/ld+json";
+    staticScript.setAttribute("data-static-products", "true");
+    staticScript.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product" });
+    document.head.appendChild(staticScript);
 
     const products = [{ id: "p1", name: "정수기", monthlyFee: 30000 }];
-    const html = renderToString(<ProductJsonLd products={products} />);
+    const { container } = render(<ProductJsonLd products={products} />);
 
-    expect(html).toBe("");
+    expect(container.querySelector("script#client-product-jsonld")).toBeNull();
   });
 
   it("3. 정상 렌더링: 정적 셸 부재 시 클라이언트 스크립트 태그 생성", () => {
     const products = [{ id: "p1", name: "아이콘 정수기", monthlyFee: 33900 }];
-    const html = renderToString(<ProductJsonLd products={products} />);
+    const { container } = render(<ProductJsonLd products={products} />);
 
-    expect(html).toContain('id="client-product-jsonld"');
-    expect(html).toContain('type="application/ld+json"');
-    expect(html).toContain("아이콘 정수기");
+    const scriptEl = container.querySelector("script#client-product-jsonld");
+    expect(scriptEl).not.toBeNull();
+    expect(scriptEl?.getAttribute("type")).toBe("application/ld+json");
+    expect(scriptEl?.innerHTML).toContain("아이콘 정수기");
   });
 });

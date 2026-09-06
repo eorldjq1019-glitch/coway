@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, "..");
 const sharedDir = path.join(rootDir, "shared");
 const snapshotFile = path.join(sharedDir, "staticSnapshot.json");
 
-export async function exportStaticSnapshot() {
+export async function exportStaticSnapshot(outputPath = snapshotFile) {
   let firestore = null;
   try {
     const { firestore: fsInstance } = await import("../server/_core/firestore.js");
@@ -76,17 +76,19 @@ export async function exportStaticSnapshot() {
     priceRanges: categoryPriceRanges,
   };
 
-  if (!process.env.VITEST) {
-    if (!fs.existsSync(sharedDir)) {
-      fs.mkdirSync(sharedDir, { recursive: true });
+  if (outputPath) {
+    const outDir = path.dirname(outputPath);
+    if (!fs.existsSync(outDir)) {
+      fs.mkdirSync(outDir, { recursive: true });
     }
-    fs.writeFileSync(snapshotFile, JSON.stringify(snapshotData, null, 2), "utf8");
+    fs.writeFileSync(outputPath, JSON.stringify(snapshotData, null, 2), "utf8");
   }
   return snapshotData;
 }
 
 if (process.argv[1] && process.argv[1].endsWith("export-static-snapshot.mjs")) {
-  exportStaticSnapshot()
+  const targetPath = process.argv[2] ? path.resolve(process.argv[2]) : snapshotFile;
+  exportStaticSnapshot(targetPath)
     .then(() => process.exit(0))
     .catch((err) => {
       console.error("export-static-snapshot error:", err);

@@ -80,4 +80,13 @@ describe("Scene Slots Definition (M51)", () => {
       }
     }
   });
+
+  it("다각형 외부 좌표(예: xPct: 1, yPct: 1)를 가진 슬롯은 검사에 실패한다 (대조 케이스)", () => {
+    for (const room of rooms) {
+      const polygon = SCENE_UNIT_POLYGON[room] || SCENE_UNIT_POLYGON["84a"];
+      const outsideSlot = { xPct: 1, yPct: 1 };
+      const inside = isPointInPolygon([outsideSlot.xPct, outsideSlot.yPct], polygon);
+      expect(inside).toBe(false);
+    }
+  });
 });

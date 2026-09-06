@@ -22,6 +22,23 @@ export function scanTsFiles(dir, fileList = []) {
   return fileList;
 }
 
+export function scanKoreanLiterals(target) {
+  const files = Array.isArray(target) ? target : scanTsFiles(target);
+  const violations = [];
+  let total = 0;
+  for (const file of files) {
+    if (file.endsWith(".tsx")) {
+      const code = fs.readFileSync(file, "utf8");
+      const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*</g) || [];
+      if (matches.length > 0) {
+        violations.push({ file, count: matches.length, matches });
+        total += matches.length;
+      }
+    }
+  }
+  return { total, violations };
+}
+
 export async function checkI18n(baseDir = rootDir) {
   const clientSrcDir = path.join(baseDir, "client", "src");
   const localesDir = path.join(clientSrcDir, "locales");
@@ -90,23 +107,9 @@ export async function checkI18n(baseDir = rootDir) {
     totalIdenticalKorean += identical.length;
   }
 
-  // 3. 고객 TSX 한글 리터럴 카운트 스캔
-  const isCustomerSurface = (f) => {
-    const norm = f.replace(/\\/g, "/");
-    return norm.includes("/components/home/") || norm.includes("/components/portal/") ||
-      norm.includes("/components/partner/") || norm.includes("/components/ui/") ||
-      /pages\/(Home|CustomerPortal|PartnerPortal|SharedPlanPage|ConfirmIntake|LegalPage)\.tsx$/.test(norm) ||
-      /(App|LeadInboxPanel|PartnerTokenIssuer|AdminAuth)\.tsx$/.test(norm);
-  };
-
-  let customerTsxKoreanLiterals = 0;
-  for (const file of tsFiles) {
-    if (file.endsWith(".tsx") && isCustomerSurface(file)) {
-      const code = fs.readFileSync(file, "utf8");
-      const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*</g) || [];
-      customerTsxKoreanLiterals += matches.length;
-    }
-  }
+  // 3. TSX 한글 리터럴 카운트 스캔 (client/src/**/*.tsx 전체)
+  const literalResult = scanKoreanLiterals(tsFiles);
+  const customerTsxKoreanLiterals = literalResult.total;
 
   // 3-b. Percent-encoded 한글 은닉 문자열 탐지
   const percentKoreanFiles = [];

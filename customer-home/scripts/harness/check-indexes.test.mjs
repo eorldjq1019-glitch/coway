@@ -1,10 +1,8 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
 import { checkIndexes } from "./check-indexes.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,8 +11,8 @@ const baseDir = path.resolve(__dirname, "../..");
 
 test("check-indexes: 정상 firestore.indexes.json 구성 시 검증 통과", () => {
   const res = checkIndexes(baseDir);
-  assert.equal(res.pass, true);
-  assert.ok(res.count >= 15);
+  expect(res.pass).toBe(true);
+  expect(res.count).toBeGreaterThanOrEqual(15);
 });
 
 test("check-indexes: 인덱스가 누락된 경우 실패 및 exit 1 반환", () => {
@@ -33,8 +31,8 @@ test("check-indexes: 인덱스가 누락된 경우 실패 및 exit 1 반환", ()
     );
 
     const res = checkIndexes(baseDir, tmpFile);
-    assert.equal(res.pass, false);
-    assert.ok(res.error.includes("누락된 복합 인덱스"));
+    expect(res.pass).toBe(false);
+    expect(res.error).toContain("누락된 복합 인덱스");
   } finally {
     if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
   }
@@ -59,9 +57,9 @@ test("check-indexes: 코드에 새 복합 쿼리를 추가하면 FAIL", () => {
       `
     );
     const res = checkIndexes(baseDir, undefined, tmpServerDir);
-    assert.equal(res.pass, false);
-    assert.ok(res.error.includes("누락된 복합 인덱스"));
-    assert.ok(res.missing.some((m) => m.includes("unindexedTestCol")));
+    expect(res.pass).toBe(false);
+    expect(res.error).toContain("누락된 복합 인덱스");
+    expect(res.missing.some((m) => m.includes("unindexedTestCol"))).toBe(true);
   } finally {
     if (fs.existsSync(dummyTsFile)) fs.unlinkSync(dummyTsFile);
     if (fs.existsSync(tmpServerDir)) fs.rmdirSync(tmpServerDir);
