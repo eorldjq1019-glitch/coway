@@ -6,6 +6,7 @@ export const USERS = "users" as const;
 export const CONTENT_ITEMS = "contentItems" as const;
 export const CAMPAIGNS = "campaigns" as const;
 export const APP_NOTIFICATIONS = "appNotifications" as const;
+export const OPERATOR_NOTIFICATIONS = "operatorNotifications" as const;
 export const TRACKING_EVENTS = "trackingEvents" as const;
 export const SITE_SETTINGS = "siteSettings" as const;
 export const PARTNER_HERO_SLIDES = "partnerHeroSlides" as const;

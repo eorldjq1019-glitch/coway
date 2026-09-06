@@ -21,6 +21,26 @@ vi.mock("./_core/firestore.js", () => {
         let filterVal: unknown = null;
 
         const chain = {
+          doc: (docId: string) => ({
+            id: docId,
+            get: async () => {
+              const found = (collections[colName] ?? []).find((d) => d.id === docId);
+              return {
+                exists: Boolean(found),
+                id: docId,
+                data: () => found?.data,
+              };
+            },
+            set: async (data: Record<string, unknown>) => {
+              if (!collections[colName]) collections[colName] = [];
+              const idx = collections[colName].findIndex((d) => d.id === docId);
+              if (idx >= 0) {
+                collections[colName][idx].data = { ...data, id: docId };
+              } else {
+                collections[colName].push({ id: docId, data: { ...data, id: docId } });
+              }
+            },
+          }),
           where: (field: string, op: string, val: unknown) => {
             filterField = field;
             filterVal = val;
@@ -92,7 +112,7 @@ describe("Consultation Idempotency", () => {
       idempotencyKey: key,
     });
 
-    expect(res1.id).toBe("doc-1");
+    expect(res1.id).toBe(key);
     expect(collections[CONSULTATIONS].length).toBe(1);
     expect(collections[CONSULTATION_EVENTS].length).toBe(2);
   });

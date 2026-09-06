@@ -103,4 +103,30 @@ describe("IncomeSimulator", () => {
     ], { perUnitKrw: 50000 });
     expect(onNetChange).toHaveBeenCalledWith(expected?.net);
   });
+
+  it("hides asOf note when asOf is not provided in commission config", () => {
+    mockConfigData = {
+      commission: {
+        perUnitKrw: 60000,
+        withholdingRate: 0.033,
+      },
+    };
+    const { container } = render(<IncomeSimulator />);
+    expect(container.textContent).toContain("※ 관리자가 등록한 기본 수수료 단가로 계산한 예시입니다.");
+    expect(container.textContent).not.toContain("(기준");
+  });
+
+  it("disables stepper and shows '단가 미설정' for categories without rate", () => {
+    mockConfigData = {
+      commission: {
+        perUnitKrw: null,
+        byCategory: { 정수기: 70000 },
+        withholdingRate: 0.033,
+      },
+    };
+    render(<IncomeSimulator />);
+    expect(screen.getAllByText("단가 미설정").length).toBe(4);
+    const airPurifierPlus = screen.getByLabelText("공기청정기 대수 증가") as HTMLButtonElement;
+    expect(airPurifierPlus.disabled).toBe(true);
+  });
 });

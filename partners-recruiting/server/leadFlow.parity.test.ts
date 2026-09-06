@@ -120,9 +120,16 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
       utmMedium: "cpc",
       utmCampaign: "recruiting_2026",
       consent: true,
+      marketingConsent: true,
+      nightConsent: true,
+      idempotencyKey: "123e4567-e89b-12d3-a456-426614174000",
     });
 
-    expect(result.id).toBeDefined();
+    expect(result.id).toBe("123e4567-e89b-12d3-a456-426614174000");
+
+    const rawDoc = store[CONSULTATIONS].find((d) => d.id === result.id);
+    expect(rawDoc?.data?.marketingConsentAt).toBeDefined();
+    expect(rawDoc?.data?.nightConsentAt).toBeDefined();
 
     const leads = await listPartnerLeads(10);
     expect(leads.length).toBe(1);

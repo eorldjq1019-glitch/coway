@@ -1,0 +1,6 @@
+I have initiated the test execution in `partners-recruiting` to verify the baseline test suite. I will check the output once it completes.
+I have initiated the customer-home harness check in the background to verify the baseline harness state. I will review the results once it finishes.
+I have launched the `Apply.test.tsx` test run and will review the output once it finishes.
+파트너스 전체 테스트(`npm test`: check:fake-fallback, check:i18n, check:assets, prebuild, vite build, jsonld, vitest)를 백그라운드에서 실행하고 있습니다. 완료 알림을 기다립니다.
+Playwright를 통해 실제 프로덕션 빌드 앱(vite preview, 375px 모바일 뷰포트)에서 ConsentAccordion의 접힘/펼침 상태 스크린샷 2장을 촬영하고 있습니다. 완료 알림을 기다립니다.
+고객앱 검증 하네스(`npm run harness`)를 실행하고 있습니다. 완료 알림을 기다립니다.

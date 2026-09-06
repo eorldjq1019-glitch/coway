@@ -100,4 +100,17 @@ describe("Strength page", () => {
     expect(container.textContent).toContain("내부기준 충족시 지급");
     expect(container.textContent).toContain("2026년 내부 기준 충족자 한정");
   });
+
+  it("hides (기준: ...) when asOf is not provided in recruitingClaims", () => {
+    mockConfigData = {
+      recruitingClaims: {
+        supportMaxAmount: 3000000,
+        supportCondition: "내부기준 충족시 지급",
+        evidenceNote: "2026년 내부 기준 충족자 한정",
+      },
+    };
+    const { container } = render(<Strength />);
+    expect(container.textContent).toContain("300만원의 활동지원금");
+    expect(container.textContent).not.toContain("기준:");
+  });
 });

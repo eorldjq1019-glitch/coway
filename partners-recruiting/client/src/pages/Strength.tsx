@@ -54,14 +54,15 @@ export default function Strength() {
   const hasEvidence = Boolean(evidenceNote);
   const supportMaxAmount = hasEvidence ? claims?.supportMaxAmount : undefined;
   const supportCondition = claims?.supportCondition || "내부기준 충족시 지급";
-  const asOf = claims?.asOf || "2026-09";
+  const asOf = claims?.asOf;
+  const asOfText = asOf ? ` (기준: ${asOf})` : "";
 
   const featureFourBody = supportMaxAmount ? (
     <>초기 활동하시는 분들을 위해 최대 <strong>{(supportMaxAmount / 10000).toLocaleString()}만원의 활동지원금</strong>을 지급하고 있어요! 한 달에 한 건만 해도 충분히 받아 가실 수 있어요.</>
   ) : (
     <>활동지원금 제도 운영(세부 기준은 상담 시 안내)</>
   );
-  const featureFourNote = supportMaxAmount ? `* ${supportCondition} (기준: ${asOf}) ※ ${evidenceNote}` : null;
+  const featureFourNote = supportMaxAmount ? `* ${supportCondition}${asOfText} ※ ${evidenceNote}` : null;
 
   useEffect(() => {
     track({ eventType: "page_view", path: "/strength", visitorId, ...attribution });

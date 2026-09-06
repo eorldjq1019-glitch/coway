@@ -1,4 +1,4 @@
-﻿import fs from "node:fs";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,7 +6,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
 
-const TARGET_DIRS = ["client/src", "server"];
+const TARGET_DIRS = [
+  "customer-home/client/src",
+  "customer-home/server",
+  "partners-recruiting/client/src",
+  "partners-recruiting/server",
+];
 
 function getSourceFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -32,6 +37,9 @@ function getSourceFiles(dir) {
 }
 
 export function checkFakeFallback(baseDir = defaultBaseDir) {
+  const repoRoot = fs.existsSync(path.join(baseDir, "customer-home"))
+    ? baseDir
+    : path.resolve(baseDir, "..");
   const violations = [];
 
   const FALLBACK_PATTERNS = [
@@ -63,11 +71,11 @@ export function checkFakeFallback(baseDir = defaultBaseDir) {
   const RANDOM_KPI_REGEX = /(?:rate|sla|kpi|amount|revenue|price|fee|percent|target|score|won).*(?:Math\.random\(\)|\bMath\.random\b)|(?:Math\.random\(\)|\bMath\.random\b).*(?:rate|sla|kpi|amount|revenue|price|fee|percent|target|score|won)/i;
 
   for (const subDir of TARGET_DIRS) {
-    const dirPath = path.join(baseDir, subDir);
+    const dirPath = path.join(repoRoot, subDir);
     const files = getSourceFiles(dirPath);
 
     for (const filePath of files) {
-      const relPath = path.relative(baseDir, filePath).replace(/\\/g, "/");
+      const relPath = path.relative(repoRoot, filePath).replace(/\\/g, "/");
       const content = fs.readFileSync(filePath, "utf-8");
       const lines = content.split("\n");
 

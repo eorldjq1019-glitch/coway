@@ -67,8 +67,8 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
     return null;
   }
 
-  const asOf = commission?.asOf || "2026-09";
-  const defaultUnitRate = rates.perUnitKrw ?? 50000;
+  const asOf = commission?.asOf;
+  const defaultUnitRate = rates.perUnitKrw ?? null;
   const net = payout?.net ?? 0;
   const twelveMonthsTotal = net * 12;
 
@@ -96,7 +96,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
         <div className="mb-6 p-4 rounded-[16px] bg-[#e8f1ff] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <span className="text-xs font-bold text-[#08304c] block">이번 달 예상 수입 (상세 계산기)</span>
-            <span className="text-xs text-[#797979]">실수령액 기준 (3.3% 사업소득세 반영)</span>
+            <span className="text-xs text-[#08304c]/70">실수령액 기준 (3.3% 사업소득세 반영)</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-2xl font-bold text-[#08304c]">
@@ -113,21 +113,24 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
         <div className="wallet-steppers space-y-3">
           {CATEGORIES.map((cat) => {
             const count = units[cat] ?? 0;
-            const rate = rates.byCategory?.[cat] ?? defaultUnitRate;
-            const lineAmount = count * rate;
+            const catRate = rates.byCategory?.[cat] ?? defaultUnitRate;
+            const isConfigured = catRate != null && catRate > 0;
+            const lineAmount = isConfigured ? count * catRate : 0;
             return (
               <div className="flex items-center justify-between py-2 border-b border-[oklab(0_0_0/0.04)]" key={cat}>
                 <div>
                   <strong className="text-sm font-semibold text-[#08304c]">{cat}</strong>
-                  <small className="text-xs text-[#797979] block">
-                    {count}대 × {rate.toLocaleString()}원 = {lineAmount.toLocaleString()}원
+                  <small className="text-xs text-[#08304c]/70 block">
+                    {isConfigured
+                      ? `${count}대 × ${catRate.toLocaleString()}원 = ${lineAmount.toLocaleString()}원`
+                      : "단가 미설정"}
                   </small>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => updateUnits(cat, -1)}
-                    disabled={count <= 0}
+                    disabled={!isConfigured || count <= 0}
                     aria-label={`${cat} 대수 감소`}
                     className="w-8 h-8 rounded-full border border-[oklab(0_0_0/0.12)] bg-white text-[#08304c] font-bold disabled:opacity-30 cursor-pointer"
                   >
@@ -137,7 +140,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
                   <button
                     type="button"
                     onClick={() => updateUnits(cat, 1)}
-                    disabled={count >= 10}
+                    disabled={!isConfigured || count >= 10}
                     aria-label={`${cat} 대수 증가`}
                     className="w-8 h-8 rounded-full border border-[oklab(0_0_0/0.12)] bg-white text-[#08304c] font-bold disabled:opacity-30 cursor-pointer"
                   >
@@ -150,28 +153,16 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
         </div>
 
         <div className="mt-8 pt-6 border-t border-[oklab(0_0_0/0.06)]">
-          <div className="flex justify-between items-center mb-3">
-            <span className="text-xs text-[#797979]">12개월 누적 예상 수입</span>
+          <div className="flex justify-between items-center">
+            <span className="text-xs text-[#08304c]/70">12개월 누적 예상 수입</span>
             <strong className="text-sm font-bold text-[#08304c]">
               12개월 누적 {twelveMonthsTotal.toLocaleString()}원
             </strong>
           </div>
-          <div className="flex items-end gap-1 h-20" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => {
-              const month = i + 1;
-              const heightPct = Math.round((month / 12) * 100);
-              return (
-                <div className="flex-1 flex flex-col items-center gap-1 h-full justify-end" key={month}>
-                  <div className="w-full bg-[#e8f1ff] rounded-t-sm" style={{ height: `${heightPct}%` }} />
-                  <span className="text-[10px] text-[#797979]">{month}월</span>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
-        <p className="text-[11px] text-[#797979] mt-6 mb-2 leading-relaxed">
-          ※ 관리자가 등록한 기본 수수료 단가(기준 {asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.{(!commission || commission.perUnitKrw == null) ? " (기본 단가 건당 18만원 기준)" : ""}
+        <p className="text-[11px] text-[#08304c]/80 mt-6 mb-2 leading-relaxed">
+          ※ 관리자가 등록한 기본 수수료 단가{asOf ? `(기준 ${asOf})` : ""}로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.
         </p>
 
         <div className="text-center mt-4">

@@ -76,6 +76,9 @@ export const appRouter = router({
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      if (input.website && input.website.trim().length > 0) {
+        return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
+      }
       const { consent: _consent, ...consultation } = input;
       const created = await createConsultation(consultation);
       await queueLeadAutomations(created.id);
@@ -88,7 +91,9 @@ export const appRouter = router({
     }),
     completion: publicProcedure.input(z.object({ token: z.string().uuid() })).query(async ({ input }) => getConsultationCompletion(input.token)),
     customerPortal: publicProcedure.input(z.object({ token: z.string().uuid() })).query(async ({ input }) => getCustomerPortal(input.token)),
-    onboardingToggle: publicProcedure.input(z.object({ token: z.string().uuid(), taskKey: z.string().min(2).max(48), completed: z.boolean() })).mutation(async ({ input }) => {
+    onboardingToggle: publicProcedure.input(z.object({ token: z.string().uuid(), taskKey: z.string().min(2).max(48), completed: z.boolean() })).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`onboarding:${ip}`, { maxRequests: 30, windowMs: 15 * 60 * 1000 });
       const portal = await getCustomerPortal(input.token);
       if (!portal) throw new Error("유효하지 않은 고객 확인 링크입니다.");
       await toggleOnboardingTask(portal.lead.id, input.taskKey, input.completed);
@@ -97,7 +102,11 @@ export const appRouter = router({
     content: publicProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale, true)),
     campaign: publicProcedure.input(z.object({ slug: z.string().min(3).max(80) })).query(({ input }) => getCampaign(input.slug)),
     survey: publicProcedure.input(z.object({ token: z.string().uuid() })).query(({ input }) => getLeadSurvey(input.token)),
-    submitSurvey: publicProcedure.input(z.object({ token: z.string().uuid(), score: z.number().int().min(1).max(5), feedback: z.string().trim().max(1000).optional() })).mutation(({ input }) => submitLeadSurvey(input.token, input.score, input.feedback)),
+    submitSurvey: publicProcedure.input(z.object({ token: z.string().uuid(), score: z.number().int().min(1).max(5), feedback: z.string().trim().max(1000).optional() })).mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`survey:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      return submitLeadSurvey(input.token, input.score, input.feedback);
+    }),
     track: publicProcedure.input(trackingEventSchema).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 });

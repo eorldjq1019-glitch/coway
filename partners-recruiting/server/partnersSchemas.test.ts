@@ -12,6 +12,7 @@ describe("partner operation input schemas", () => {
       referralCode: "PARTNER01",
       utmSource: "kakao",
       consent: true,
+      idempotencyKey: "123e4567-e89b-12d3-a456-426614174000",
     });
 
     expect(result.success).toBe(true);
