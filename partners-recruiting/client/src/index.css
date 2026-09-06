@@ -24,8 +24,43 @@
 
 .skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .skip-link:focus { left: 16px; top: 16px; width: auto; height: auto; padding: 8px 12px; background: #fff; color: #08304c; z-index: 100; border-radius: 8px; box-shadow: var(--shadow-subtle); }
-.page { width: min(100%, 1200px); min-height: 100vh; margin: 0 auto; background: #fff; padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-:focus-visible { outline: 2px solid #08304c; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #26c0ff; outline-offset: 2px; }
+
+.site-header-nav {
+  height: 56px;
+  border-radius: 30px;
+  background: #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(8, 48, 76, 0.08);
+  box-shadow: var(--shadow-md);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+@media (min-width: 640px) {
+  .site-header-nav {
+    height: 60px;
+  }
+}
+.site-header-nav.scrolled {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 25px -5px rgba(8, 48, 76, 0.1), var(--shadow-md);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-header-nav,
+  .site-header-nav.scrolled {
+    background: #ffffff;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header-nav,
+  .site-header-nav.scrolled {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .text-size-control { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px; border: 1px solid #dedede; border-radius: 13px; background: #fff; color: #08304c; }
 .text-size-control span { font-size: 9px; font-weight: 700; opacity: .7; }
 .text-size-control button { display: grid; place-items: center; width: 16px; height: 16px; border: 0; background: transparent; color: #08304c; }

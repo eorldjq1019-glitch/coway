@@ -151,3 +151,12 @@
   border-radius: 2px;
   display: inline-block;
 }
+
+.rainbow-mark.accent-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  vertical-align: super;
+}
+

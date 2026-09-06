@@ -1,0 +1,2 @@
+I have launched `npm.cmd test` to verify the existing test suite in `partners-recruiting` and will wait for it to finish.
+I am waiting for the background test suite run to finish.
