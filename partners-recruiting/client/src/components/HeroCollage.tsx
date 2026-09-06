@@ -4,6 +4,15 @@ import { useReducedMotion } from "framer-motion";
 import { trpc } from "@/lib/trpc";
 import { RainbowWord } from "./RainbowWord";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
+import { buildHeroCards } from "./HeroScrollSequence";
+import {
+  getHeroCardTheme,
+  getCardBackground,
+  HERO_CARD_SHADOW,
+  HERO_PRODUCT_IMAGE_FILTER,
+  HERO_PHOTO_OVERLAY_GRADIENT,
+  HERO_LABEL_BG,
+} from "./heroCardTheme";
 
 export interface HeroCollageProps {
   onCtaClick?: () => void;
@@ -14,8 +23,6 @@ export interface HeroCollageProps {
   ctaText?: string;
   ctaHref?: string;
 }
-
-const BG_CYCLE = ["#e8f1ff", "#d7ffe2", "#ffebd6", "#e8f1ff", "#d7ffe2", "#ffebd6"];
 
 export function HeroCollage({
   onCtaClick,
@@ -30,29 +37,7 @@ export function HeroCollage({
   const { data: slidesData } = trpc.public.heroSlides.useQuery();
 
   const heroItems = useMemo(() => pickHeroProductImages(4), []);
-
-  const desktopCards = useMemo(() => {
-    const list = [...heroItems.slice(0, 4)];
-    list.push({
-      category: "partners",
-      categoryLabel: "파트너스",
-      productName: "코웨이 파트너스",
-      modelCode: "PARTNERS-OG",
-      colorName: "",
-      imageUrl: "/og-partners.png",
-      isFallback: false,
-    });
-    list.push({
-      category: "merit",
-      categoryLabel: "공식 혜택",
-      productName: "파트너 수익 혜택",
-      modelCode: "MERIT-01",
-      colorName: "",
-      imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp",
-      isFallback: false,
-    });
-    return list;
-  }, [heroItems]);
+  const desktopCards = useMemo(() => buildHeroCards(heroItems), [heroItems]);
 
   useEffect(() => {
     if (onItemsPicked) onItemsPicked(desktopCards);
@@ -86,6 +71,8 @@ export function HeroCollage({
       <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
         {desktopCards.map((item, idx) => {
           const deg = shouldReduceMotion ? 0 : cardRotations[idx] ?? 0;
+          const theme = getHeroCardTheme(idx);
+          const isPhoto = item.kind === "photo";
           const posClasses = [
             "top-3 left-3 lg:top-8 lg:left-8",
             "top-3 right-3 lg:top-8 lg:right-8",
@@ -98,29 +85,53 @@ export function HeroCollage({
           return (
             <div
               key={`${item.category}-${idx}`}
-              className={`absolute w-24 h-32 lg:w-36 lg:h-48 rounded-[24px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-[14px] transition-transform ${posClasses}`}
+              className={`absolute w-24 h-32 lg:w-36 lg:h-48 rounded-[24px] border relative flex flex-col items-center justify-between p-2 lg:p-[14px] transition-transform ${posClasses}`}
               style={{
-                backgroundColor: BG_CYCLE[idx % BG_CYCLE.length],
+                background: getCardBackground(idx),
+                borderColor: theme.border,
+                boxShadow: HERO_CARD_SHADOW,
                 transform: `rotate(${deg}deg)`,
               }}
             >
-              <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
-                <img
-                  src={item.imageUrl}
-                  alt={item.productName || "coway-merit"}
-                  className="w-full h-full min-w-[90px] object-contain filter drop-shadow-[0_6px_6px_rgba(8,48,76,0.08)]"
-                  loading="eager"
-                  onError={(e) => {
-                    const fallback = `/manus-storage/coway-merit-${(idx % 4) + 1}.webp`;
-                    if ((e.currentTarget as HTMLImageElement).src !== fallback) {
-                      (e.currentTarget as HTMLImageElement).src = fallback;
-                    }
-                  }}
-                />
-              </div>
-              <span className="text-[10px] sm:text-xs font-semibold text-[#08304c] truncate max-w-full">
-                {item.categoryLabel}
-              </span>
+              {isPhoto ? (
+                <>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.productName || item.categoryLabel}
+                    className="absolute inset-0 w-full h-full object-cover rounded-[24px]"
+                    loading="eager"
+                  />
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none rounded-b-[24px]"
+                    style={{ background: HERO_PHOTO_OVERLAY_GRADIENT }}
+                  />
+                  <div className="w-full flex-1" />
+                  <span
+                    style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }}
+                    className="relative z-10 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold truncate max-w-full shadow-xs"
+                  >
+                    {item.categoryLabel}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.productName || item.categoryLabel}
+                      className="w-full h-full min-w-[90px] object-contain"
+                      style={{ filter: HERO_PRODUCT_IMAGE_FILTER }}
+                      loading="eager"
+                    />
+                  </div>
+                  <span
+                    style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }}
+                    className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold truncate max-w-full shadow-xs"
+                  >
+                    {item.categoryLabel}
+                  </span>
+                </>
+              )}
             </div>
           );
         })}

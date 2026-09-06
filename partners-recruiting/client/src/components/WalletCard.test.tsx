@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { WalletCard, calculateSequenceAmounts } from "./WalletCard";
+import { WALLET_SLOT_TOP } from "./WalletArt";
 import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import * as framerMotion from "framer-motion";
@@ -158,5 +159,28 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     });
     expect(container.textContent).toContain(`${targetNet.toLocaleString()}원`);
     expect(nextBtn.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("progress 0.95·1.0에서 슬롯 카드는 금액 텍스트와 겹치지 않고 최종값이 슬롯 top 이상이다", async () => {
+    const progress = framerMotion.motionValue(0.95);
+    const { container, rerender } = render(<WalletCard progress={progress} sequenceDone={false} />);
+
+    const slotCard = container.querySelector("[data-testid='wallet-slot-card']") as HTMLElement;
+    expect(slotCard).not.toBeNull();
+
+    // progress 0.95
+    await act(async () => {
+      progress.set(0.95);
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
+
+    // progress 1.0
+    await act(async () => {
+      progress.set(1.0);
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
   });
 });

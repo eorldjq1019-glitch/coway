@@ -1,6 +1,9 @@
 import React from "react";
 import { motion, type MotionValue } from "framer-motion";
 
+export const WALLET_SLOT_TOP = 280;
+export const WALLET_CARD_HEIGHT = 45;
+
 export interface WalletArtProps {
   slotCardY?: MotionValue<number> | number;
   slotCardOpacity?: MotionValue<number> | number;
@@ -10,13 +13,13 @@ export interface WalletArtProps {
 }
 
 export function WalletArt({
-  slotCardY = 0,
+  slotCardY = WALLET_SLOT_TOP,
   slotCardOpacity = 1,
   cardImageUrl,
   prefersReducedMotion = false,
   className = "",
 }: WalletArtProps) {
-  const finalCardY = prefersReducedMotion ? 0 : slotCardY;
+  const finalCardY = prefersReducedMotion ? WALLET_SLOT_TOP : slotCardY;
   const finalCardOpacity = prefersReducedMotion ? 1 : slotCardOpacity;
 
   return (
@@ -63,7 +66,7 @@ export function WalletArt({
         </filter>
 
         <clipPath id="slot-card-clip">
-          <rect x="180" y="100" width="280" height="170" />
+          <rect x="180" y="260" width="280" height="25" />
         </clipPath>
       </defs>
 
@@ -115,10 +118,10 @@ export function WalletArt({
         >
           <rect
             x="210"
-            y="214"
+            y={0}
             width="220"
-            height="140"
-            rx="12"
+            height={WALLET_CARD_HEIGHT}
+            rx="8"
             fill="#ffffff"
             stroke="rgba(8, 48, 76, 0.08)"
             strokeWidth="1"
@@ -128,9 +131,9 @@ export function WalletArt({
             <image
               href={cardImageUrl}
               x="230"
-              y="222"
+              y={4}
               width="180"
-              height="44"
+              height="36"
               preserveAspectRatio="xMidYMid meet"
             />
           )}
@@ -141,7 +144,7 @@ export function WalletArt({
       <rect
         data-testid="wallet-slot"
         x="160"
-        y="270"
+        y={WALLET_SLOT_TOP}
         width="320"
         height="14"
         rx="7"

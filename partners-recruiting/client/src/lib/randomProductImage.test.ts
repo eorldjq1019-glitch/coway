@@ -62,4 +62,11 @@ describe("randomProductImage (Hero Products Selection)", () => {
       }
     }
   });
+
+  it("FALLBACK_HERO_ITEMS 및 결과에 og-partners.png가 포함되지 않는다", () => {
+    const items = pickHeroProductImages(6, { seed: "no-og-partners", skipSessionStorage: true });
+    for (const item of items) {
+      expect(item.imageUrl).not.toContain("og-partners.png");
+    }
+  });
 });

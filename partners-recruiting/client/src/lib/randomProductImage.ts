@@ -9,6 +9,7 @@ export interface HeroProductCardItem {
   colorName: string;
   imageUrl: string;
   isFallback?: boolean;
+  kind?: "product" | "photo";
 }
 
 export const FALLBACK_HERO_ITEMS: HeroProductCardItem[] = [
@@ -16,7 +17,7 @@ export const FALLBACK_HERO_ITEMS: HeroProductCardItem[] = [
   { category: "air", categoryLabel: "공기청정기", productName: "노블 공기청정기", modelCode: "AP-2021A", colorName: "샌드 베이지", imageUrl: "/manus-storage/coway-merit-2.webp", isFallback: true },
   { category: "bidet", categoryLabel: "비데", productName: "룰루 더블케어 비데", modelCode: "BAS38-A", colorName: "화이트", imageUrl: "/manus-storage/coway-merit-3.webp", isFallback: true },
   { category: "mattress", categoryLabel: "매트리스", productName: "비렉스 스마트 매트리스", modelCode: "CMQ-S03", colorName: "그레이", imageUrl: "/manus-storage/coway-merit-4.webp", isFallback: true },
-  { category: "massage", categoryLabel: "안마의자", productName: "비렉스 안마베드", modelCode: "MB-01", colorName: "베이지", imageUrl: "/og-partners.png", isFallback: true },
+  { category: "massage", categoryLabel: "안마의자", productName: "비렉스 안마베드", modelCode: "MB-01", colorName: "베이지", imageUrl: "/manus-storage/coway-merit-flexible-time_10ecbb24.webp", isFallback: true },
   { category: "water", categoryLabel: "연수기", productName: "클린워셔 연수기", modelCode: "BB-15", colorName: "화이트", imageUrl: "/manus-storage/coway-merit-1.webp", isFallback: true },
 ];
 

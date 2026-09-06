@@ -1,0 +1,21 @@
+export const CATEGORY_LABELS: Record<string, string> = {
+  purifier: "정수기",
+  air: "공기청정기",
+  bidet: "비데",
+  mattress: "매트리스",
+  softener: "연수기",
+  massage: "안마의자",
+  onebody: "원바디 매트리스",
+  style: "의류청정기",
+  "food-waste": "음식물처리기",
+  induction: "인덕션",
+  humidifier: "가습기",
+  dehumidifier: "제습기",
+  aircon: "에어컨",
+  "bed-frame": "침대프레임",
+  "massage-bed": "안마베드",
+};
+
+export function getCategoryLabel(slug: string): string {
+  return CATEGORY_LABELS[slug] || slug;
+}

@@ -4,13 +4,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import { trpc } from "@/lib/trpc";
-import { WalletArt } from "./WalletArt";
+import { WalletArt, WALLET_SLOT_TOP, WALLET_CARD_HEIGHT } from "./WalletArt";
 
 export interface HeroCardItem {
   category: string;
   imageUrl: string;
   productName?: string;
   categoryLabel?: string;
+  kind?: "product" | "photo";
 }
 
 export interface WalletCardProps {
@@ -94,11 +95,13 @@ export function WalletCard({
   const fallbackProgress = useMemo(() => motionValue(isDone ? 1 : 0), [isDone]);
   const activeProgress = progress ?? fallbackProgress;
 
-  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [28, 0]);
+  const peekHeight = WALLET_CARD_HEIGHT * 0.4;
+  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_SLOT_TOP - peekHeight, WALLET_SLOT_TOP]);
   const slotCardOpacity = useTransform(activeProgress, [0.68, 0.78], [0, 1]);
-  const countUpAmount = useTransform(activeProgress, [0.72, 0.9], [0, targetValue]);
+  const countUpAmount = useTransform(activeProgress, [0.72, 0.90], [0, targetValue]);
   const countUpText = useTransform(activeProgress, (v) => {
     if (v < 0.72 && !isDone) return "";
+    if (v >= 0.90 || isDone) return `${targetValue.toLocaleString()}원`;
     return `${Math.round(countUpAmount.get()).toLocaleString()}원`;
   });
 
@@ -125,19 +128,19 @@ export function WalletCard({
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">예시: 이렇게 추천하면</div>
       <div className="w-full max-w-[420px] aspect-[640/420] relative select-none [will-change:transform]">
         <WalletArt slotCardY={slotCardY} slotCardOpacity={slotCardOpacity} cardImageUrl={heroItems?.[0]?.imageUrl} prefersReducedMotion={shouldReduceMotion} />
-        <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5 pointer-events-none">
-          <div className="flex items-center justify-between text-white/90 text-xs px-2 pt-1 pointer-events-auto">
+        <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5 pointer-events-none z-10">
+          <div className="flex items-center justify-between text-white/90 text-xs px-2 pt-1 pointer-events-auto" style={{ marginTop: "12px" }}>
             <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
             </button>
-            <span className="font-semibold tracking-wide text-center truncate max-w-[240px]">
+            <span className="font-semibold tracking-wide text-center truncate max-w-[240px] px-3 py-1 rounded-full bg-black/20 backdrop-blur-xs">
               {source === "simulator" ? "내 조건으로 계산한 예시" : activeScenario.label}
             </span>
             <button type="button" onClick={handleNext} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="다음 시나리오">
               <ChevronRight size={20} />
             </button>
           </div>
-          <div className="flex flex-col items-center justify-center my-auto text-center px-4" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.25)" }}>
+          <div className="flex flex-col items-center justify-center my-auto text-center px-4 relative z-20" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.25)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
               <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
                 {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}

@@ -2,8 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, act, renderHook } from "@testing-library/react";
 import * as framerMotion from "framer-motion";
-import { HeroScrollSequence, useHeroMotionValues } from "./HeroScrollSequence";
+import { HeroScrollSequence, useHeroMotionValues, buildHeroCards } from "./HeroScrollSequence";
 import { RainbowWord } from "./RainbowWord";
+import { pickHeroProductImages } from "@/lib/randomProductImage";
 import { computePayout } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 
@@ -145,5 +146,32 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
     expect(word?.className).toContain("rainbow-word");
     expect(word?.textContent).toBe("수수료");
     expect(word?.tagName.toLowerCase()).toBe("span");
+  });
+
+  it("(e) buildHeroCards는 6장의 카드를 생성하며 중복 없이 6개의 고유 imageUrl을 가지고 og-partners.png를 포함하지 않는다", () => {
+    const heroItems = pickHeroProductImages(4, { seed: "build-hero-cards-test", skipSessionStorage: true });
+    const cards = buildHeroCards(heroItems);
+
+    expect(cards).toHaveLength(6);
+
+    const imageUrls = cards.map((c) => c.imageUrl);
+    const uniqueUrls = new Set(imageUrls);
+    expect(uniqueUrls.size).toBe(6);
+
+    for (const card of cards) {
+      expect(card.imageUrl).not.toContain("og-partners.png");
+    }
+
+    // 5번째 카드: 파트너스 photo
+    expect(cards[4]?.category).toBe("partners");
+    expect(cards[4]?.categoryLabel).toBe("파트너스");
+    expect(cards[4]?.kind).toBe("photo");
+    expect(cards[4]?.imageUrl).toContain("coway-merit-support");
+
+    // 6번째 카드: 공식 혜택 photo
+    expect(cards[5]?.category).toBe("merit");
+    expect(cards[5]?.categoryLabel).toBe("공식 혜택");
+    expect(cards[5]?.kind).toBe("photo");
+    expect(cards[5]?.imageUrl).toContain("coway-merit-income");
   });
 });

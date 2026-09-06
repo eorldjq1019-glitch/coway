@@ -5,7 +5,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   mattress: "매트리스",
   softener: "연수기",
   massage: "안마의자",
-  onebody: "정수기 얼음",
+  onebody: "원바디 매트리스",
   style: "의류청정기",
   "food-waste": "음식물처리기",
   induction: "인덕션",

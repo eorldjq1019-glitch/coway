@@ -7,8 +7,18 @@ import { HeroCollage } from "./HeroCollage";
 import { WalletCard } from "./WalletCard";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
 import { getHeroCardSlots, getBoardCardSlots } from "./heroLayout";
+import {
+  getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW,
+  HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG,
+} from "./heroCardTheme";
 
-const BG_CYCLE = ["#e8f1ff", "#d7ffe2", "#ffebd6", "#e8f1ff", "#d7ffe2", "#ffebd6"];
+export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
+  return [
+    ...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
+    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/manus-storage/coway-merit-support_1adb263d.webp", isFallback: false, kind: "photo" },
+    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp", isFallback: false, kind: "photo" },
+  ];
+}
 
 export function useHeroMotionValues(progress: MotionValue<number>) {
   const headlineOpacity = useTransform(progress, [0, 0.30, 0.42, 1], [1, 1, 0, 0]);
@@ -29,44 +39,47 @@ function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, star
   const x = useTransform(progress, [0, 0.30], [startX, 0]);
   const y = useTransform(progress, [0, 0.30], [startY, 0]);
   const rotate = useTransform(progress, [0, 0.30], [startRot, 0]);
+  const theme = getHeroCardTheme(idx);
+  const isPhoto = item.kind === "photo";
 
   return (
     <motion.div
       data-testid={`hero-scroll-card-${idx}`}
-      style={{ x, y, rotate, opacity: cardOpacity, backgroundColor: BG_CYCLE[idx % BG_CYCLE.length], width: `${w}px`, willChange: "transform" }}
-      className="aspect-[3/4] rounded-[16px] sm:rounded-[20px] border border-[oklab(0_0_0/0.06)] flex flex-col items-center justify-between p-2 sm:p-3 shadow-xs"
+      style={{
+        x, y, rotate, opacity: cardOpacity, background: getCardBackground(idx),
+        borderColor: theme.border, boxShadow: HERO_CARD_SHADOW, width: `${w}px`, willChange: "transform",
+      }}
+      className="aspect-[3/4] rounded-[16px] sm:rounded-[20px] border relative overflow-hidden flex flex-col items-center justify-between p-2 sm:p-3"
     >
-      <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
-        <img
-          src={item.imageUrl} alt={item.productName || "coway-merit"}
-          className="w-full h-full object-contain filter drop-shadow-[0_4px_4px_rgba(8,48,76,0.08)]"
-          loading="eager"
-          onError={(e) => {
-            const fb = `/manus-storage/coway-merit-${(idx % 4) + 1}.webp`;
-            if ((e.currentTarget as HTMLImageElement).src !== fb) (e.currentTarget as HTMLImageElement).src = fb;
-          }}
-        />
-      </div>
-      <span className="text-[10px] sm:text-xs font-semibold text-[#08304c] truncate max-w-full">{item.categoryLabel}</span>
+      {isPhoto ? (
+        <>
+          <img src={item.imageUrl} alt={item.productName || item.categoryLabel} className="absolute inset-0 w-full h-full object-cover" loading="eager" />
+          <div className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none" style={{ background: HERO_PHOTO_OVERLAY_GRADIENT }} />
+          <div className="w-full flex-1" />
+          <span style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }} className="relative z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight truncate max-w-full shadow-xs">
+            {item.categoryLabel}
+          </span>
+        </>
+      ) : (
+        <>
+          <div className="w-full flex-1 flex items-center justify-center relative p-0.5">
+            <img src={item.imageUrl} alt={item.productName || item.categoryLabel} className="w-full h-full object-contain" style={{ filter: HERO_PRODUCT_IMAGE_FILTER }} loading="eager" />
+          </div>
+          <span style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }} className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight truncate max-w-full shadow-xs">
+            {item.categoryLabel}
+          </span>
+        </>
+      )}
     </motion.div>
   );
 }
 
 export interface HeroScrollSequenceProps {
-  heroItems?: HeroProductCardItem[];
-  onItemsPicked?: (items: HeroProductCardItem[]) => void;
-  onCtaClick?: () => void;
-  eyebrow?: string;
-  headline?: string;
-  statLine?: string;
-  ctaText?: string;
-  ctaHref?: string;
-  currentAmount?: number;
-  sequenceDone?: boolean;
-  onSequenceDone?: () => void;
-  onScenarioChange?: (items: any[]) => void;
-  prefersReducedMotion?: boolean;
-  progressOverride?: MotionValue<number>;
+  heroItems?: HeroProductCardItem[]; onItemsPicked?: (items: HeroProductCardItem[]) => void;
+  onCtaClick?: () => void; eyebrow?: string; headline?: string; statLine?: string;
+  ctaText?: string; ctaHref?: string; currentAmount?: number; sequenceDone?: boolean;
+  onSequenceDone?: () => void; onScenarioChange?: (items: any[]) => void;
+  prefersReducedMotion?: boolean; progressOverride?: MotionValue<number>;
 }
 
 export function HeroScrollSequence({
@@ -92,15 +105,9 @@ export function HeroScrollSequence({
 
   const cardSlots = useMemo(() => getHeroCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]);
   const boardSlots = useMemo(() => getBoardCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]);
-
   const { data: slidesData } = trpc.public.heroSlides.useQuery();
-  const heroItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
-
-  const cards = useMemo(() => [
-    ...heroItems.slice(0, 4),
-    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/og-partners.png", isFallback: false },
-    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp", isFallback: false },
-  ], [heroItems]);
+  const rawItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
+  const cards = useMemo(() => buildHeroCards(rawItems), [rawItems]);
 
   useEffect(() => { if (onItemsPicked) onItemsPicked(cards); }, [cards, onItemsPicked]);
 
@@ -146,20 +153,14 @@ export function HeroScrollSequence({
           style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }}
           className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4"
         >
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">
-            {eyebrow}
-          </span>
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">{eyebrow}</span>
           <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.25] tracking-tight">
             {titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
           </h1>
           <p className="text-xs sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
-            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">
-              {ctaText}
-            </Link>
-            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">
-              이미 파트너인가요? 포털 →
-            </Link>
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
+            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">이미 파트너인가요? 포털 →</Link>
           </div>
         </motion.div>
 
