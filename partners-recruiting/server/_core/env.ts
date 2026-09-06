@@ -1,6 +1,5 @@
 export const ENV = {
   appId: process.env.VITE_APP_ID ?? "",
-  cookieSecret: process.env.JWT_SECRET ?? "",
   firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "",
   supabaseUrl: process.env.SUPABASE_URL ?? "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
@@ -23,7 +22,7 @@ export function validateCoreEnv() {
       throw new Error("[CONFIG] SUPABASE_SERVICE_ROLE_KEY is required in production.");
     }
     if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-      console.warn("[CONFIG WARN] UPSTASH_REDIS_REST_URL / TOKEN not set in production. In-memory rate limiting will be used (fail-open).");
+      throw new Error("[CONFIG] UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required in production.");
     }
   } else {
     if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON && !process.env.VITE_FIREBASE_PROJECT_ID && !process.env.FIREBASE_PROJECT_ID) {

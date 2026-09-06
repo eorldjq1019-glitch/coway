@@ -1,5 +1,7 @@
 # 코웨이 지점 통합 시스템 실운영 런북 (Operations Runbook)
 
+> 제품 운영 매뉴얼 → `customer-home/docs/product-operations-manual.md`
+
 본 문서는 코웨이 고객용 홈투어 쇼룸(`customer-home`) 및 파트너스 리크루팅(`partners-recruiting`) 시스템의 실운영 배포, 인덱스 동기화, 배치 크론, 환경 변수, 백업 및 복구 절차를 정의합니다.
 
 ---
@@ -53,8 +55,10 @@ Vercel Hobby 플랜 크론 제약을 우회하고 프로덕션 안정성을 확�
 - `OWNER_OPEN_ID`: 시스템 소유자 OpenID
 
 ### 3.2 Partners Recruiting 필수 환경 변수
-- `FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Admin SDK 키 (customer-home과 동일 Firestore 공유)
-- `SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY`: 파트너 DB 접근용
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Admin SDK 키 (customer-home과 동일 Firestore 공유, 누락 시 부팅 실패)
+- `SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY`: 파트너 DB 접근용 (누락 시 부팅 실패)
+- `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`: 분산 락 및 레이트 리밋용 (누락 시 부팅 실패 - Fail-Closed)
+- `JWT_SECRET`: 파트너스 불필요 (customer-home 전용 세션 서명 키)
 - `VITE_FIREBASE_*`: 프론트엔드 Firebase 초기화 키
 - 자세한 파트너스 배포 세부 규격은 [partners-recruiting/OPERATIONS.md](../partners-recruiting/OPERATIONS.md)를 참조하세요.
 

@@ -58,11 +58,12 @@
 - **Firestore 공유**: `customer-home`과 동일한 Firebase Firestore 인스턴스 사용 (`consultationRequests` 컬렉션 연동)
 - **Hobby 플랜 크론 금지**: Vercel Hobby 제약으로 인해 `vercel.json` 내 `crons` 설정 금지 (GitHub Actions 또는 고객 홈 크론에서 통합 관리)
 - **등록된 환경변수 (값 제외)**:
-  - `FIREBASE_SERVICE_ACCOUNT_JSON` (필수)
-  - `SUPABASE_URL` (필수)
-  - `SUPABASE_SERVICE_ROLE_KEY` (필수)
+  - `FIREBASE_SERVICE_ACCOUNT_JSON` (필수, 누락 시 기동 실패)
+  - `SUPABASE_URL` (필수, 누락 시 기동 실패)
+  - `SUPABASE_SERVICE_ROLE_KEY` (필수, 누락 시 기동 실패)
+  - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` (필수, 누락 시 부팅 실패 - 분산 락 및 레이트 리밋용 Fail-Closed)
   - `OWNER_OPEN_ID`
   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`
   - R2 관련 환경변수 5종
-  - *(참고: `JWT_SECRET` 및 `UPSTASH_*`는 미등록 상태이며, 서버에서 fail-open으로 정상 기동됨)*
+  - *(참고: `JWT_SECRET`은 파트너스에서 사용하지 않으므로 불필요)*
 
