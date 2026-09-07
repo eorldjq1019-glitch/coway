@@ -7,6 +7,8 @@ import {
   expandRect,
   getBoardCardSlots,
   getHeroSlotCardLayout,
+  boardBottomAt,
+  slotCardTopAt,
 } from "./heroLayout";
 
 describe("heroLayout unit tests", () => {
@@ -114,6 +116,50 @@ describe("heroLayout unit tests", () => {
       expect(layout.slotY).toBeGreaterThan(0);
       expect(layout.finalTop).toBeLessThan(layout.slotY);
     });
+  });
+
+  it("slotCardTopAt: 375/757/1280 세 뷰포트에서 연속성(1)·단조성(2)·경계조건(3) 만족", () => {
+    const viewports = [{ vw: 375, vh: 812 }, { vw: 757, vh: 1024 }, { vw: 1280, vh: 800 }];
+    for (const { vw, vh } of viewports) {
+      const layout = getHeroSlotCardLayout(vw, vh);
+      const attach045 = layout.boardBottom - 0.08 * layout.cardH;
+      const rawPDetach = 0.45 + (0.17 * (attach045 - (layout.finalTop - 0.5 * layout.cardH))) / (0.75 * vh);
+      const pDetach = Math.max(0.46, Math.min(0.60, rawPDetach));
+
+      // (1) 연속성: p in [0.40, 1.0] 0.01 간격으로 |top(p+0.01) - top(p)| <= 0.06 * vh
+      for (let p = 0.40; p < 0.995; p += 0.01) {
+        const diff = Math.abs(slotCardTopAt(p + 0.01, layout, vh) - slotCardTopAt(p, layout, vh));
+        expect(diff).toBeLessThanOrEqual(0.06 * vh);
+      }
+
+      // (2) 단조성: p <= pDetach 구간 단조 감소, pDetach <= p <= 0.78 단조 증가
+      let prev = slotCardTopAt(0.40, layout, vh);
+      for (let p = 0.41; p <= pDetach + 0.001; p += 0.01) {
+        const cur = slotCardTopAt(Math.min(p, pDetach), layout, vh);
+        expect(cur).toBeLessThanOrEqual(prev);
+        prev = cur;
+      }
+      prev = slotCardTopAt(pDetach, layout, vh);
+      for (let p = pDetach + 0.01; p <= 0.781; p += 0.01) {
+        const cur = slotCardTopAt(Math.min(p, 0.78), layout, vh);
+        expect(cur).toBeGreaterThanOrEqual(prev);
+        prev = cur;
+      }
+
+      // (3) 경계조건: top(0.40) = boardBottom - 0.08*cardH +- 1, top(0.78..1) = finalTop
+      expect(Math.abs(slotCardTopAt(0.40, layout, vh) - (layout.boardBottom - 0.08 * layout.cardH))).toBeLessThanOrEqual(1);
+      expect(slotCardTopAt(0.78, layout, vh)).toBe(layout.finalTop);
+      expect(slotCardTopAt(1.00, layout, vh)).toBe(layout.finalTop);
+    }
+  });
+
+  it("slotCardTopAt: 375×812 기준 고정 숫자 리터럴 회귀 방지 검증", () => {
+    const layout375 = getHeroSlotCardLayout(375, 812);
+    expect(slotCardTopAt(0.40, layout375, 812)).toBe(531);
+    expect(slotCardTopAt(0.46, layout375, 812)).toBe(495);
+    expect(slotCardTopAt(0.62, layout375, 812)).toBe(231);
+    expect(slotCardTopAt(0.78, layout375, 812)).toBe(278);
+    expect(slotCardTopAt(1.00, layout375, 812)).toBe(278);
   });
 });
 

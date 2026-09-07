@@ -166,3 +166,20 @@ export function getHeroSlotCardLayout(vw: number, vh: number): HeroSlotCardLayou
   };
 }
 
+export function boardBottomAt(p: number, layout: HeroSlotCardLayout, vh: number): number {
+  const c = Math.max(0, Math.min(1, (p - 0.45) / 0.17));
+  return layout.boardBottom - 0.75 * vh * c;
+}
+
+export function slotCardTopAt(p: number, layout: HeroSlotCardLayout, vh: number): number {
+  const attachTop = (prog: number) => boardBottomAt(prog, layout, vh) - 0.08 * layout.cardH;
+  const attach045 = attachTop(0.45);
+  const pDetach = Math.max(
+    0.46,
+    Math.min(0.60, 0.45 + (0.17 * (attach045 - (layout.finalTop - 0.5 * layout.cardH))) / (0.75 * vh))
+  );
+  if (p <= pDetach) return Math.round(attachTop(p));
+  if (p >= 0.78) return layout.finalTop;
+  const attachDetach = attachTop(pDetach);
+  return Math.round(attachDetach + ((p - pDetach) / (0.78 - pDetach)) * (layout.finalTop - attachDetach));
+}

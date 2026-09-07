@@ -6,7 +6,7 @@ import { RainbowWord } from "./RainbowWord";
 import { HeroCollage } from "./HeroCollage";
 import { WalletCard } from "./WalletCard";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
-import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout } from "./heroLayout";
+import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout, slotCardTopAt } from "./heroLayout";
 import {
   getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW,
   HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG,
@@ -59,28 +59,23 @@ function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, star
 
 export function useHeroSlotCardMotionValues(progress: MotionValue<number>, dims: { vw: number; vh: number }) {
   const layout = useMemo(() => getHeroSlotCardLayout(dims.vw, dims.vh), [dims.vw, dims.vh]);
-  const { cardW, cardH, boardBottom, finalTop } = layout;
   const cardOpacity = useTransform(progress, [0, 0.36, 0.40, 1], [0, 0, 1, 1]);
   const cardScale = useTransform(progress, [0.36, 0.40], [0.92, 1]);
-  const startTop = boardBottom - Math.round(0.08 * cardH), tStart = Math.max(30, Math.round(finalTop * 0.15));
-  const cardTop = useTransform(progress, (p) => {
-    if (p <= 0.46) return startTop;
-    if (p >= 0.78) return finalTop;
-    return Math.round(tStart + ((p - 0.46) / 0.32) * (finalTop - tStart));
-  });
+  const cardTop = useTransform(progress, (p) => slotCardTopAt(p, layout, dims.vh));
+  const cardZIndex = useTransform(progress, (p) => (p < 0.62 ? 18 : 32));
   const cardClip = useTransform(progress, (p) => {
     if (p < 0.68) return "inset(0 0 0 0)";
     if (p >= 0.78) return "inset(0 0 78% 0)";
     const pct = Math.round(((p - 0.68) / 0.10) * 78);
     return `inset(0 0 ${pct}% 0)`;
   });
-  return { layout, cardOpacity, cardScale, cardTop, cardClip, startTop, finalTop };
+  return { layout, cardOpacity, cardScale, cardTop, cardClip, cardZIndex, zIndex: cardZIndex, finalTop: layout.finalTop };
 }
 
 export function HeroSlotCard({ progress, dims }: { progress: MotionValue<number>; dims: { vw: number; vh: number } }) {
-  const { layout, cardOpacity, cardScale, cardTop, cardClip } = useHeroSlotCardMotionValues(progress, dims);
+  const { layout, cardOpacity, cardScale, cardTop, cardClip, cardZIndex } = useHeroSlotCardMotionValues(progress, dims);
   return (
-    <motion.div data-testid="hero-slot-card" style={{ position: "absolute", left: "50%", x: "-50%", top: cardTop, width: `${layout.cardW}px`, opacity: cardOpacity, scale: cardScale, clipPath: cardClip, zIndex: 32, pointerEvents: "none" }}>
+    <motion.div data-testid="hero-slot-card" style={{ position: "absolute", left: "50%", x: "-50%", top: cardTop, width: `${layout.cardW}px`, opacity: cardOpacity, scale: cardScale, clipPath: cardClip, zIndex: cardZIndex, pointerEvents: "none" }}>
       <img src="/brand/wallet-slot-card.webp" srcSet="/brand/wallet-slot-card-1x.webp 640w, /brand/wallet-slot-card.webp 1280w" sizes="(max-width: 640px) 60vw, 400px" alt="코웨이 멤버십 카드" className="w-full h-auto block select-none rounded-[6px] shadow-xs" />
     </motion.div>
   );

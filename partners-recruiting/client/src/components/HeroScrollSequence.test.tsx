@@ -109,52 +109,39 @@ describe("HeroScrollSequence (P2 Motion & Polish)", () => {
     expect(walletOpacity.get()).toBe(1);
   });
 
-  it("(c) HeroSlotCard progress 0.40/0.46/0.62/0.78/1.0 동작 및 DOM 렌더 단언", async () => {
+  it("(c) HeroSlotCard progress 0.40/0.46/0.50/0.62/0.70/0.78/1.0 동작 및 DOM 렌더 단언", async () => {
     const progress = framerMotion.motionValue(0.40);
     const dims = { vw: 375, vh: 812 };
     const { result } = renderHook(() => useHeroSlotCardMotionValues(progress, dims));
-    const { cardOpacity, cardTop, startTop, finalTop } = result.current;
-
+    const { cardOpacity, cardTop, cardZIndex, finalTop } = result.current;
     cardOpacity.on("change", () => {});
     cardTop.on("change", () => {});
+    cardZIndex.on("change", () => {});
 
-    await act(async () => {
-      progress.set(0.35);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.35); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardOpacity.get()).toBe(0);
 
-    await act(async () => {
-      progress.set(0.40);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.40); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardOpacity.get()).toBe(1);
-    expect(cardTop.get()).toBe(startTop);
+    expect(cardTop.get()).toBe(531);
 
-    await act(async () => {
-      progress.set(0.46);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.46); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardOpacity.get()).toBe(1);
-    expect(cardTop.get()).toBe(startTop);
+    expect(cardTop.get()).toBe(495);
 
-    await act(async () => {
-      progress.set(0.62);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    const top62 = Number(cardTop.get());
-    expect(top62).toBeGreaterThan(0);
+    await act(async () => { progress.set(0.50); await new Promise((r) => setTimeout(r, 20)); });
+    expect(cardZIndex.get()).toBe(18);
 
-    await act(async () => {
-      progress.set(0.78);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.62); await new Promise((r) => setTimeout(r, 20)); });
+    expect(cardTop.get()).toBe(231);
+
+    await act(async () => { progress.set(0.70); await new Promise((r) => setTimeout(r, 20)); });
+    expect(cardZIndex.get()).toBe(32);
+
+    await act(async () => { progress.set(0.78); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardTop.get()).toBe(finalTop);
 
-    await act(async () => {
-      progress.set(1.0);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(1.0); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardTop.get()).toBe(finalTop);
 
     const { container } = render(<HeroSlotCard progress={progress} dims={dims} />);
