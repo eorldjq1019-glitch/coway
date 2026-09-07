@@ -21,14 +21,72 @@
   z-index: 1;
   will-change: transform, opacity;
 }
-.mobile-scene-bg-img {
+.realscene-zoom-wrapper {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+.realscene-product-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(88vw, 720px);
+  max-height: min(60vh, 520px);
+}
+.realscene-product-img,
+.mobile-scene-bg-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(88vw, 720px);
+  max-height: min(60vh, 520px);
+  object-fit: contain;
   object-position: center;
   filter: none;
-  transform: scale(1);
   decoding: async;
+  user-select: none;
+  pointer-events: auto;
+}
+.realscene-product-img.is-wide,
+.mobile-scene-bg-img.is-wide {
+  width: min(88vw, 720px);
+  height: auto;
+}
+.realscene-product-img.is-tall,
+.mobile-scene-bg-img.is-tall {
+  height: min(60vh, 520px);
+  width: auto;
+}
+.realscene-zoom-reset-btn {
+  position: absolute;
+  top: calc(56px + 12px);
+  right: 16px;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  color: var(--primary-foreground);
+  border: 1.5px solid color-mix(in srgb, var(--brand-green-300) 40%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, black 35%, transparent);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.realscene-zoom-reset-btn.sr-only {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
 }
 .mobile-scene-light-gradient {
   position: absolute;

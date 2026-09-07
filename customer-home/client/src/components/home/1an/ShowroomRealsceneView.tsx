@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -7,9 +7,9 @@ import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { MobileProductModelSheet } from "./MobileProductModelSheet";
 import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage } from "./realsceneTypes";
-import { useGpuDetector } from "../../../hooks/useGpuDetector";
-import { SceneImage } from "./SceneImage";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
+import { getApplianceShape } from "@shared/applianceShape";
+import { useProductZoom } from "@/hooks/useProductZoom";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -44,12 +44,10 @@ export function ShowroomRealsceneView({
 }: ShowroomRealsceneViewProps) {
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const gpu = useGpuDetector();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [appliedToast, setAppliedToast] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [direction, setDirection] = useState<"next" | "prev" | "down">("next");
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const models = useApplianceModels(currentAppliance.id, products);
   const safeIdx = Math.max(0, Math.min(Math.max(0, models.length - 1), currentModelIndex));
@@ -63,13 +61,6 @@ export function ShowroomRealsceneView({
   const currentIndexInLineup = APPLIANCE_LINEUP.findIndex((a) => a.id === currentAppliance.id);
   const totalCount = APPLIANCE_LINEUP.length;
 
-  useEffect(() => {
-    const prev = APPLIANCE_LINEUP[(currentIndexInLineup - 1 + totalCount) % totalCount];
-    const next = APPLIANCE_LINEUP[(currentIndexInLineup + 1) % totalCount];
-    if (prev) new Image().src = resolveSceneImage(housingTypeId, prev.id);
-    if (next) new Image().src = resolveSceneImage(housingTypeId, next.id);
-  }, [currentIndexInLineup, housingTypeId, totalCount]);
-
   const triggerAppliedToast = (name: string) => {
     setAppliedToast(name);
     setTimeout(() => setAppliedToast(null), 2000);
@@ -81,43 +72,29 @@ export function ShowroomRealsceneView({
     if (item) { onSelectAppliance(item); onModelIndexChange(0); }
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStartRef.current) return;
-    const touch = e.changedTouches[0];
-    if (!touch) return;
-    const dx = touch.clientX - touchStartRef.current.x;
-    const dy = touch.clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-      handleNavScene(dx < 0 ? "next" : "prev");
-    } else if (Math.abs(dy) > 40) {
-      if (dy < 0) {
-        setIsSheetOpen(true);
-      } else if (models.length > 1) {
+  const applianceShape = getApplianceShape(currentAppliance.category || currentAppliance.id);
+  const { resetZoom, isZoomed, wrapperProps } = useProductZoom({
+    resetKey: `${currentAppliance.id}_${safeIdx}`,
+    onSwipeLeft: () => handleNavScene("next"),
+    onSwipeRight: () => handleNavScene("prev"),
+    onSwipeUp: () => setIsSheetOpen(true),
+    onSwipeDown: () => {
+      if (models.length > 1) {
         setDirection("down");
         const nextIdx = (safeIdx + 1) % models.length;
         onModelIndexChange(nextIdx);
         const nextM = models[nextIdx];
         if (nextM) triggerAppliedToast((nextM as any).nameKey ? t((nextM as any).nameKey) : (nextM.name || nextM.id));
       }
-    }
-  };
+    },
+  });
 
   const categoryProducts = products.filter((p) => p.category === currentAppliance.category || p.room === currentAppliance.room);
   const matchedProduct = categoryProducts[0] ?? null;
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
 
   return (
-    <div
-      className={`realscene-mobile-stage realscene ${gpu.isLowEndDevice ? "is-low-end" : ""}`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
+    <div className="realscene-mobile-stage realscene">
       <AnimatePresence mode="wait">
         <motion.div
           key={currentAppliance.id}
@@ -128,16 +105,34 @@ export function ShowroomRealsceneView({
           className="realscene-motion-wrapper w-full h-full"
         >
           <div className="mobile-scene-bg-wrap">
-            <SceneImage
-              src={activeSceneImg}
-              alt={activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : t(`showroom.realscene.${currentAppliance.id}.title`)}
-              isLowEnd={gpu.isLowEndDevice}
-              onError={handleImgError}
-            />
+            <div {...wrapperProps} className="realscene-zoom-wrapper">
+              <picture className="realscene-product-picture">
+                {activeSceneImg.endsWith(".jpg") && (
+                  <source type="image/webp" srcSet={activeSceneImg.replace(/\.jpg$/, ".webp")} />
+                )}
+                <img
+                  src={activeSceneImg}
+                  alt={activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : t(`showroom.realscene.${currentAppliance.id}.title`)}
+                  className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`}
+                  onError={handleImgError}
+                  draggable={false}
+                />
+              </picture>
+            </div>
             <div className="mobile-scene-light-gradient" />
           </div>
         </motion.div>
       </AnimatePresence>
+
+      <button
+        type="button"
+        className={`realscene-zoom-reset-btn ${isZoomed ? "is-visible" : "sr-only"}`}
+        onClick={resetZoom}
+        aria-label="1:1"
+        style={{ minWidth: 44, minHeight: 44 }}
+      >
+        1:1
+      </button>
 
       <div className={`mobile-swipe-hint-pill ${appliedToast ? "toast-applied" : ""}`}>
         <Sparkles size={11} />

@@ -117,8 +117,8 @@ export const SCENE_SLOTS: Record<string, SceneSlot[]> = {
   "84a": [
     {
       id: "slot_living_window",
-      xPct: 40,
-      yPct: 55,
+      xPct: 48,
+      yPct: 70,
       heightPct: 30,
       skewDeg: -6,
       zIndex: 12,
@@ -128,7 +128,7 @@ export const SCENE_SLOTS: Record<string, SceneSlot[]> = {
     {
       id: "slot_kitchen_counter",
       xPct: 65,
-      yPct: 40,
+      yPct: 34,
       heightPct: 22,
       skewDeg: -6,
       zIndex: 10,
@@ -137,8 +137,8 @@ export const SCENE_SLOTS: Record<string, SceneSlot[]> = {
     },
     {
       id: "slot_master_bed",
-      xPct: 20,
-      yPct: 35,
+      xPct: 25,
+      yPct: 38,
       heightPct: 24,
       skewDeg: 0,
       zIndex: 8,
@@ -147,8 +147,8 @@ export const SCENE_SLOTS: Record<string, SceneSlot[]> = {
     },
     {
       id: "slot_common_bath",
-      xPct: 75,
-      yPct: 65,
+      xPct: 77,
+      yPct: 63,
       heightPct: 20,
       skewDeg: -6,
       zIndex: 11,

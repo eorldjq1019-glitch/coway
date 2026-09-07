@@ -36,64 +36,58 @@ const mockProduct: ApplianceItem = {
   room: "kitchen",
 };
 
-describe("ScenePlacedProduct (M51)", () => {
-  it("1. 선택 색상/모델에 맞는 이미지를 렌더링하고, _bg 이미지는 회피한다", () => {
+describe("ScenePlacedProduct (HOTFIX20-B)", () => {
+  it("1. 누끼 img 및 바닥 그림자 없이 번호 배지만 렌더링한다", () => {
     const html = renderToString(
       React.createElement(ScenePlacedProduct, {
         slot: mockSlot,
         product: mockProduct,
-        selectedColor: "화이트",
-        selectedModel: "CHP-7211N",
+        index: 1,
       })
     );
-    expect(html).toContain("scene-placed-product-img");
-    expect(html).not.toContain("_bg");
-    expect(html).toContain("alt=\"아이콘 정수기2\"");
+    expect(html).toContain("scene-placed-product-badge");
+    expect(html).toContain(">1<");
+    expect(html).not.toContain("scene-placed-product-img");
+    expect(html).not.toContain("scene-product-shadow");
   });
 
-  it("2. reduced-motion 활성화 시 즉시 렌더링되며 skew 및 그림자 스타일이 적용된다", () => {
+  it("2. role=button, tabIndex=0, aria-label이 정상 설정된다", () => {
     const html = renderToString(
       React.createElement(ScenePlacedProduct, {
         slot: mockSlot,
         product: mockProduct,
+        index: 2,
       })
     );
-    expect(html).toContain("scene-product-shadow");
-    expect(html).toContain("--skew-deg:-6deg");
     expect(html).toContain("role=\"button\"");
-  });
-
-  it("3. 컴포넌트 prop 및 툴팁 텍스트 요소가 정의되어 있다", () => {
-    const html = renderToString(
-      React.createElement(ScenePlacedProduct, {
-        slot: mockSlot,
-        product: mockProduct,
-      })
-    );
+    expect(html).toContain("tabindex=\"0\"");
     expect(html).toContain("aria-label=\"아이콘 정수기2 누끼 제품\"");
   });
 
-  it("4. 연수기를 air 허용 슬롯에 놓아도 슬롯의 allow[0]가 아니라 제품 카테고리(연수기) 이미지를 사용한다", () => {
-    const airSlot: SceneSlot = {
-      ...mockSlot,
-      id: "slot_air_only",
-      allow: ["air"],
-    };
-    const softenerProduct: ApplianceItem = {
-      id: "softener",
-      name: "스킨플러스 연수기",
-      category: "연수기",
-      icon: "/products/coway_softener.png",
-      room: "bathroom",
-    };
+  it("3. 바운스 및 하이라이트 활성화 시 해당 클래스가 적용된다", () => {
     const html = renderToString(
       React.createElement(ScenePlacedProduct, {
-        slot: airSlot,
-        product: softenerProduct,
+        slot: mockSlot,
+        product: mockProduct,
+        index: 3,
+        isBouncing: true,
+        isHighlighted: true,
       })
     );
-    expect(html).toContain("alt=\"스킨플러스 연수기\"");
-    expect(html).not.toContain("coway_air.png");
-    expect(html).toContain("softener");
+    expect(html).toContain("is-highlighted");
+    expect(html).toContain("is-bouncing");
+  });
+
+  it("4. slot 좌표(xPct, yPct) 및 zIndex가 인라인 스타일에 반영된다", () => {
+    const html = renderToString(
+      React.createElement(ScenePlacedProduct, {
+        slot: { ...mockSlot, xPct: 65, yPct: 34, zIndex: 12 },
+        product: mockProduct,
+        index: 4,
+      })
+    );
+    expect(html).toContain("left:65%");
+    expect(html).toContain("top:34%");
+    expect(html).toContain("z-index:12");
   });
 });
