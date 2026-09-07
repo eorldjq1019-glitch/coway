@@ -7314,5 +7314,251 @@
         1
       ]
     ]
+  },
+  "C3": {
+    "files": [
+      "_prod_batches/C3/REPORT.md",
+      "_prod_batches/C3/check_sheets.py"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/MobileProductModelSheet.css",
+        "position: fixed"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileCartSheet.css",
+        "position: fixed"
+      ],
+      [
+        "partners-recruiting/server/_core/app.ts",
+        "csp-report"
+      ],
+      [
+        "firestore.indexes.json",
+        "^(?![^]*\"fields\": [s*{[^}]*marketingConsentAt[^}]*}s*])[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C3/shots",
+        4
+      ]
+    ]
+  },
+  "P2-IMG": {
+    "files": [
+      "_prod_batches/P2-IMG/REPORT.md",
+      "partners-recruiting/client/public/brand/wallet-front.webp",
+      "partners-recruiting/client/public/brand/wallet-slot-card.webp",
+      "partners-recruiting/client/public/brand/hero-card-photo-partner.webp",
+      "partners-recruiting/client/public/brand/hero-card-photo-benefit.webp"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "wallet-front"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "wallet-slot-card"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "^(?![^]*feTurbulence)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "hero-card-photo-partner"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*coway-merit-support)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.test.tsx",
+        "existsSync"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P2-IMG/shots",
+        4
+      ]
+    ]
+  },
+  "P2-IMG-FIX": {
+    "files": [
+      "_prod_batches/P2-IMG-FIX/REPORT.md",
+      "_prod_batches/P2-IMG-FIX/check_wallet.py"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "WALLET_CARD_VISIBLE_END"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "-45%"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "animate(|AnimatedNumber"
+      ],
+      [
+        "_prod_batches/P2-IMG-FIX/check_wallet.py",
+        "1920"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P2-IMG-FIX/shots",
+        12
+      ]
+    ]
+  },
+  "C4-A": {
+    "files": [
+      "_prod_batches/C4-A/REPORT.md",
+      "_prod_batches/C4-A/check_realscene_bg.py",
+      "customer-home/client/public/assets/rooms/rooms.manifest.json",
+      "customer-home/client/public/assets/rooms/apt84-purifier.webp"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "realscene-room-bg"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![^]*CUP-30KS)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/realsceneTypes.ts",
+        "resolveRoomBackground"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/realsceneTypes.ts",
+        "/assets/rooms/"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "^(?![^]*blur\\()[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "radial-gradient"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-A/shots",
+        12
+      ]
+    ]
+  },
+  "C4-B": {
+    "files": [
+      "_prod_batches/C4-B/REPORT.md",
+      "customer-home/server/db/catalogSeedFromManifest.ts",
+      "customer-home/scripts/seed-catalog-from-manifest.mjs",
+      "customer-home/client/src/components/admin/CatalogSeedButton.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/seed-catalog-from-manifest.mjs",
+        "--apply"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "_bg"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "manifestSha1"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "catalog.seed_manifest"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-B",
+        1
+      ]
+    ]
+  },
+  "P2-IMG-FIX2": {
+    "files": [
+      "_prod_batches/P2-IMG-FIX2/REPORT.md",
+      "_prod_batches/P2-IMG-FIX2/check_wallet_pixels.py"
+    ],
+    "grep": [
+      [
+        "_prod_batches/P2-IMG-FIX2/check_wallet_pixels.py",
+        "PIL|Image.open"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "zIndex: 20|z-[20]|zIndex:20"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P2-IMG-FIX2/shots",
+        24
+      ]
+    ]
+  },
+  "C4-A2": {
+    "files": [
+      "_prod_batches/C4-A2/REPORT.md",
+      "_prod_batches/C4-A2/check_realscene_layout.py"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "min-aspect-ratio"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "object-fit: contain"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/HybridShowroom1An.tsx",
+        "viewMode === \"floorplan\" && showHint|showHint && viewMode === \"floorplan\""
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "sessionStorage"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-A2/shots",
+        9
+      ]
+    ]
   }
 }
