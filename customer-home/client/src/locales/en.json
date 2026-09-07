@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "Family vote and opinion delivered!",
   "sharedPlan.voted": "Voted",
   "sharedPlan.votedDislike": "👎 Dislike",
-  "sharedPlan.votedLike": "👍 Like"
+  "sharedPlan.votedLike": "👍 Like",
+  "admin.catalog.seedButton": "Sync All R2",
+  "admin.catalog.seedTitle": "Sync All Products from R2 Manifest",
+  "admin.catalog.seedDesc": "Synchronizes 127 products and 391 images from R2 storage with the catalog DB. Existing products will keep names and pricing with only variants updated.",
+  "admin.catalog.reasonLabel": "Reason for Execution (Required for Audit Log)",
+  "admin.catalog.reasonPlaceholder": "Enter sync reason",
+  "admin.catalog.reasonRequired": "Please enter a reason for synchronization.",
+  "admin.catalog.seedSuccess": "R2 manifest sync complete (New: {{newCount}}, Updated: {{updatedCount}}, Skipped: {{skippedCount}})",
+  "admin.catalog.seedError": "Failed to synchronize with R2.",
+  "admin.catalog.cancel": "Cancel",
+  "admin.catalog.execute": "Execute Sync",
+  "showroom.modelSheet.searchPlaceholder": "Search product name or model"
 }

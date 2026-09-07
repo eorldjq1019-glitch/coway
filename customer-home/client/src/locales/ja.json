@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "家族の投票と意見が送信されました！",
   "sharedPlan.voted": "投票完了",
   "sharedPlan.votedDislike": "👎 いまいち",
-  "sharedPlan.votedLike": "👍 いいね"
+  "sharedPlan.votedLike": "👍 いいね",
+  "admin.catalog.seedButton": "R2全量同期",
+  "admin.catalog.seedTitle": "R2マニフェスト製品カタログ全量同期",
+  "admin.catalog.seedDesc": "R2ストレージの127製品と391画像をカタログDBと同期します。既存製品はバリアントのみ更新され、価格と製品名は保持されます。",
+  "admin.catalog.reasonLabel": "実行理由（監査ログ必須記録）",
+  "admin.catalog.reasonPlaceholder": "同期理由を入力してください",
+  "admin.catalog.reasonRequired": "同期理由を入力してください。",
+  "admin.catalog.seedSuccess": "R2マニフェスト同期完了（新規 {{newCount}}件、更新 {{updatedCount}}件、スキップ {{skippedCount}}件）",
+  "admin.catalog.seedError": "R2同期に失敗しました。",
+  "admin.catalog.cancel": "キャンセル",
+  "admin.catalog.execute": "同期を実行",
+  "showroom.modelSheet.searchPlaceholder": "製品名または型番を検索"
 }

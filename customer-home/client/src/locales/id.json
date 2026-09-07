@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "Hasil suara dan komentar keluarga berhasil dikirimkan!",
   "sharedPlan.voted": "Selesai Memilih",
   "sharedPlan.votedDislike": "👎 Kurang Suka",
-  "sharedPlan.votedLike": "👍 Suka"
+  "sharedPlan.votedLike": "👍 Suka",
+  "admin.catalog.seedButton": "Sinkronisasi Semua R2",
+  "admin.catalog.seedTitle": "Sinkronisasi Semua Produk dari Manifes R2",
+  "admin.catalog.seedDesc": "Menyinkronkan 127 produk dan 391 gambar dari penyimpanan R2 dengan DB katalog.",
+  "admin.catalog.reasonLabel": "Alasan Eksekusi (Wajib untuk Log Audit)",
+  "admin.catalog.reasonPlaceholder": "Masukkan alasan sinkronisasi",
+  "admin.catalog.reasonRequired": "Silakan masukkan alasan sinkronisasi.",
+  "admin.catalog.seedSuccess": "Sinkronisasi manifes R2 selesai (Baru: {{newCount}}, Diperbarui: {{updatedCount}}, Dilewati: {{skippedCount}})",
+  "admin.catalog.seedError": "Gagal menyinkronkan dengan R2.",
+  "admin.catalog.cancel": "Batal",
+  "admin.catalog.execute": "Jalankan Sinkronisasi",
+  "showroom.modelSheet.searchPlaceholder": "Cari nama produk atau model"
 }

@@ -67,4 +67,16 @@ describe("M27: useApplianceModels 단위 테스트 및 CATEGORY_MODELS 완전 �
     expect(filesWithCategoryModels).toEqual([]);
     expect(filesWithCategoryModels.length).toBe(0);
   });
+
+  it("5. 15개 카테고리 지원: CATEGORY_LABELS에 신규 카테고리가 매핑되어 있다", async () => {
+    const { CATEGORY_LABELS } = await import("./useApplianceModels");
+    const manifestPath = path.resolve(__dirname, "../../../shared/productImageManifest.json");
+    const manifestData = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    const categorySlugs = Object.keys(manifestData.categories || {});
+
+    expect(categorySlugs.length).toBe(15);
+    for (const slug of categorySlugs) {
+      expect(CATEGORY_LABELS[slug]).toBeDefined();
+    }
+  });
 });

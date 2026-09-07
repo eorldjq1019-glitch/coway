@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "家庭投票与意见已成功转达！",
   "sharedPlan.voted": "投票完成",
   "sharedPlan.votedDislike": "👎 不太满意",
-  "sharedPlan.votedLike": "👍 喜欢"
+  "sharedPlan.votedLike": "👍 喜欢",
+  "admin.catalog.seedButton": "全量同步R2",
+  "admin.catalog.seedTitle": "从R2清单全量同步产品目录",
+  "admin.catalog.seedDesc": "将R2存储中的127个产品和391张图片同步到目录数据库。现有产品仅更新变体，价格和名称予以保留。",
+  "admin.catalog.reasonLabel": "执行原因（审计日志必填）",
+  "admin.catalog.reasonPlaceholder": "请输入同步原因",
+  "admin.catalog.reasonRequired": "请输入同步原因。",
+  "admin.catalog.seedSuccess": "R2清单同步完成（新增 {{newCount}}项，更新 {{updatedCount}}项，跳过 {{skippedCount}}项）",
+  "admin.catalog.seedError": "同步R2失败。",
+  "admin.catalog.cancel": "取消",
+  "admin.catalog.execute": "执行同步",
+  "showroom.modelSheet.searchPlaceholder": "搜索产品名称或型号"
 }

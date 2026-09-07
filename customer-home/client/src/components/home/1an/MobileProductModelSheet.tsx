@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Check, Eye, Plus } from "lucide-react";
+import { X, Check, Eye, Plus, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { MobileProductModelSheetDetail } from "./MobileProductModelSheetDetail";
 import { EmptyCatalogNotice } from "./EmptyCatalogNotice";
 import { isApplianceMatch } from "@/lib/applianceCategoryMap";
+import { CATEGORY_LABELS } from "@shared/categoryLabels";
 import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
@@ -25,9 +26,19 @@ export function MobileProductModelSheet({
   onAddToCart, isAddedToCart = false, onOpenConsult,
 }: MobileProductModelSheetProps) {
   const { t } = useI18n();
-  const models = products.filter(
-    (p) => isApplianceMatch(categoryKey, p.category) || p.category === categoryName
+  const targetLabel = CATEGORY_LABELS[categoryKey] || categoryName;
+  const allModels = products.filter(
+    (p) => isApplianceMatch(categoryKey, p.category) || p.category === targetLabel || p.category === categoryName
   );
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const showSearch = allModels.length > 30;
+  const models = showSearch && searchQuery.trim()
+    ? allModels.filter((m) => {
+        const q = searchQuery.trim().toLowerCase();
+        return (m.name || "").toLowerCase().includes(q) || (m.model || "").toLowerCase().includes(q);
+      })
+    : allModels;
 
   const [activePreviewId, setActivePreviewId] = useState<string>(selectedModelId);
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
@@ -47,9 +58,7 @@ export function MobileProductModelSheet({
   }, [isOpen, selectedModelId, categoryKey, models.length]);
 
   const { getProductImageOnError } = useProductImageFallback();
-
   if (!isOpen) return null;
-
   const isUnavailable = models.length === 0 || status === "loading" || status === "error";
 
   const handleApply = () => {
@@ -72,36 +81,38 @@ export function MobileProductModelSheet({
             <DialogPrimitive.Close className="sheet-close-btn p-1"><X size={18} /></DialogPrimitive.Close>
           </header>
 
+          {showSearch && (
+            <div className="pt-2 px-1 relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t("showroom.modelSheet.searchPlaceholder")}
+                className="w-full text-xs p-2 pl-7 rounded-md border border-border bg-background focus:outline-none"
+              />
+              <Search size={13} className="absolute left-3 top-4 text-muted-foreground" />
+            </div>
+          )}
+
           {isUnavailable ? (
             <EmptyCatalogNotice
               status={status === "loading" ? "loading" : status === "error" ? "error" : "empty"}
-              categoryName={categoryName}
-              onRetry={onRetry}
-              onOpenConsult={onOpenConsult}
+              categoryName={categoryName} onRetry={onRetry} onOpenConsult={onOpenConsult}
             />
           ) : (
             <>
-              {/* 모델 목록 가로/카드 선택 */}
               <div className="flex gap-2 py-3 overflow-x-auto">
                 {models.map((m) => {
                   const isSelected = m.id === activePreviewId;
                   return (
                     <button
                       key={m.id}
-                      onClick={() => {
-                        setActivePreviewId(m.id);
-                        setSelectedVariantId(m.variants?.[0]?.id || "default");
-                      }}
+                      onClick={() => { setActivePreviewId(m.id); setSelectedVariantId(m.variants?.[0]?.id || "default"); }}
                       className={`flex-shrink-0 p-2 border rounded-lg text-left transition-all ${
                         isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border opacity-70"
                       }`}
                     >
-                      <img
-                        src={m.image}
-                        alt={m.name || m.id}
-                        className="w-14 h-14 object-contain mx-auto"
-                        onError={getProductImageOnError(m.category || m.id)}
-                      />
+                      <img src={m.image} alt={m.name || m.id} className="w-14 h-14 object-contain mx-auto" onError={getProductImageOnError(m.category || m.id)} />
                       <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
                       <div className="text-[11px] text-primary font-bold">{formatMonthlyOrInquiry(m.monthlyFee, t, { suffix: "~" })}</div>
                     </button>
@@ -109,17 +120,12 @@ export function MobileProductModelSheet({
                 })}
               </div>
 
-              {/* 선택 모델의 상세 폼 (색상 칩 + 약정 피커 + 실시간 견적) */}
               {activeProduct && (
                 <MobileProductModelSheetDetail
-                  product={activeProduct}
-                  selectedVariantId={selectedVariantId}
-                  selectedTerm={selectedTerm}
-                  selectedCareType={selectedCareType}
+                  product={activeProduct} selectedVariantId={selectedVariantId}
+                  selectedTerm={selectedTerm} selectedCareType={selectedCareType}
                   channel={specialInfo?.active ? "special" : "general"}
-                  onSelectVariant={setSelectedVariantId}
-                  onSelectTerm={setSelectedTerm}
-                  onSelectCareType={setSelectedCareType}
+                  onSelectVariant={setSelectedVariantId} onSelectTerm={setSelectedTerm} onSelectCareType={setSelectedCareType}
                 />
               )}
 
@@ -128,11 +134,7 @@ export function MobileProductModelSheet({
                   <Eye size={15} /> <span>{t("showroom.sheet.applyShowroom")}</span>
                 </button>
                 {onAddToCart && activeProduct && (
-                  <button
-                    type="button"
-                    className="py-2.5 px-4 bg-muted text-foreground text-xs font-bold rounded-lg flex items-center gap-1"
-                    onClick={() => onAddToCart({ ...activeProduct, selectedVariantId, selectedTerm, selectedCareType })}
-                  >
+                  <button type="button" className="py-2.5 px-4 bg-muted text-foreground text-xs font-bold rounded-lg flex items-center gap-1" onClick={() => onAddToCart({ ...activeProduct, selectedVariantId, selectedTerm, selectedCareType })}>
                     {isAddedToCart ? <><Check size={15} /> {t("showroom.sheet.added")}</> : <><Plus size={15} /> {t("showroom.sheet.add")}</>}
                   </button>
                 )}

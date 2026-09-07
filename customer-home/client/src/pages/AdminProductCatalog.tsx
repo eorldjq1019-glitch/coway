@@ -7,6 +7,7 @@ import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { AdminProductList } from "@/components/admin/AdminProductList";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
+import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
 import type { DbCatalogProduct } from "../../../server/db/catalogTypes";
 import "./AdminProductCatalog.css";
 
@@ -79,6 +80,7 @@ function CatalogContent() {
             </p>
           </div>
           <div className="admin-catalog-hero-actions">
+            <CatalogSeedButton onComplete={() => productsQuery.refetch()} />
             <Button
               variant="outline"
               size="sm"

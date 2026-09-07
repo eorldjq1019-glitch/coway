@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "Undian dan pendapat keluarga telah berjaya dihantar!",
   "sharedPlan.voted": "Selesai Mengundi",
   "sharedPlan.votedDislike": "👎 Kurang Minat",
-  "sharedPlan.votedLike": "👍 Suka"
+  "sharedPlan.votedLike": "👍 Suka",
+  "admin.catalog.seedButton": "Segerakkan Semua R2",
+  "admin.catalog.seedTitle": "Segerakkan Semua Produk dari Manifest R2",
+  "admin.catalog.seedDesc": "Menyelaraskan 127 produk dan 391 imej dari storan R2 dengan DB katalog.",
+  "admin.catalog.reasonLabel": "Sebab Pelaksanaan (Wajib untuk Log Audit)",
+  "admin.catalog.reasonPlaceholder": "Masukkan sebab penyegerakan",
+  "admin.catalog.reasonRequired": "Sila masukkan sebab penyegerakan.",
+  "admin.catalog.seedSuccess": "Penyegerakan manifest R2 selesai (Baharu: {{newCount}}, Dikemas kini: {{updatedCount}}, Dilangkau: {{skippedCount}})",
+  "admin.catalog.seedError": "Gagal menyegerakkan dengan R2.",
+  "admin.catalog.cancel": "Batal",
+  "admin.catalog.execute": "Laksana Penyelarasan",
+  "showroom.modelSheet.searchPlaceholder": "Cari nama produk atau model"
 }

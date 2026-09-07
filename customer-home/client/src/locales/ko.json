@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "가족 투표와 의견이 전달되었습니다!",
   "sharedPlan.voted": "투표 완료",
   "sharedPlan.votedDislike": "👎 별로예요",
-  "sharedPlan.votedLike": "👍 좋아요"
+  "sharedPlan.votedLike": "👍 좋아요",
+  "admin.catalog.seedButton": "R2 전량 동기화",
+  "admin.catalog.seedTitle": "R2 매니페스트 카탈로그 전량 동기화",
+  "admin.catalog.seedDesc": "R2 스토리지의 127개 제품 및 391개 이미지를 카탈로그 DB와 동기화합니다. 기존 제품은 variants만 보강되며 가격과 이름은 보존됩니다.",
+  "admin.catalog.reasonLabel": "실행 사유 (감사로그 필수 기록)",
+  "admin.catalog.reasonPlaceholder": "동기화 사유를 입력하세요",
+  "admin.catalog.reasonRequired": "동기화 사유를 입력해주세요.",
+  "admin.catalog.seedSuccess": "R2 매니페스트 동기화 완료 (신규 {{newCount}}건, 갱신 {{updatedCount}}건, 건너뜀 {{skippedCount}}건)",
+  "admin.catalog.seedError": "R2 동기화에 실패했습니다.",
+  "admin.catalog.cancel": "취소",
+  "admin.catalog.execute": "동기화 실행",
+  "showroom.modelSheet.searchPlaceholder": "제품명 또는 모델 검색"
 }

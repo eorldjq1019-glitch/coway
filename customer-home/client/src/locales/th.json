@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "ส่งผลโหวตและความเห็นของครอบครัวเรียบร้อยแล้ว!",
   "sharedPlan.voted": "โหวตแล้ว",
   "sharedPlan.votedDislike": "👎 ไม่ค่อยชอบ",
-  "sharedPlan.votedLike": "👍 ถูกใจ"
+  "sharedPlan.votedLike": "👍 ถูกใจ",
+  "admin.catalog.seedButton": "ซิงค์ R2 ทั้งหมด",
+  "admin.catalog.seedTitle": "ซิงค์แคตตาล็อกสินค้าทั้งหมดจาก R2 Manifest",
+  "admin.catalog.seedDesc": "ซิงค์สินค้า 127 รายการและรูปภาพ 391 รูปจากที่จัดเก็บ R2 ไปยังฐานข้อมูลแคตตาล็อก",
+  "admin.catalog.reasonLabel": "เหตุผลในการดำเนินการ (จำเป็นสำหรับบันทึกการตรวจสอบ)",
+  "admin.catalog.reasonPlaceholder": "กรุณาระบุเหตุผลในการซิงค์",
+  "admin.catalog.reasonRequired": "กรุณาระบุเหตุผลในการซิงโครไนซ์",
+  "admin.catalog.seedSuccess": "การซิงค์ R2 manifest เสร็จสมบูรณ์ (ใหม่: {{newCount}}, อัปเดต: {{updatedCount}}, ข้าม: {{skippedCount}})",
+  "admin.catalog.seedError": "การซิงโครไนซ์กับ R2 ล้มเหลว",
+  "admin.catalog.cancel": "ยกเลิก",
+  "admin.catalog.execute": "ดำเนินการซิงค์",
+  "showroom.modelSheet.searchPlaceholder": "ค้นหาชื่อสินค้าหรือรุ่น"
 }

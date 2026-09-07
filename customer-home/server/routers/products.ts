@@ -12,6 +12,7 @@ import {
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { autoMatchProductImages, invalidateCatalogCache } from "../db/catalogMutations.js";
+import { seedCatalogFromManifest } from "../db/catalogSeedFromManifest.js";
 import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
@@ -55,7 +56,19 @@ const productUpsertInput = z.object({
 export const productsRouter = router({
   published: publicProcedure.query(async () => {
     try {
-      return await getPublishedProducts();
+      const prods = await getPublishedProducts();
+      const CATS = ["정수기", "공기청정기", "비데", "매트리스", "인덕션", "연수기", "의류청정기", "안마의자"];
+      const sorted = [...prods].sort((a, b) => {
+        const ai = CATS.indexOf(a.category), bi = CATS.indexOf(b.category);
+        if (ai !== -1 && bi !== -1) return ai - bi || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+        return ai !== -1 ? -1 : bi !== -1 ? 1 : (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+      });
+      return sorted.map((p) => ({
+        ...p,
+        variants: (((p as any).variants || []) as any[]).map((v: any) => ({
+          id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "",
+        })),
+      }));
     } catch (err) {
       if (err instanceof CatalogUnavailableError) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
       throw err;
@@ -161,4 +174,23 @@ export const productsRouter = router({
   sceneOrders: publicProcedure
     .input(z.object({ sceneId: z.string().max(64).optional() }).optional())
     .query(({ input }) => getPublishedSceneProductOrders(input?.sceneId)),
+  seedManifest: presidentProcedure
+    .input(z.object({ reason: z.string().min(1).max(255), apply: z.boolean().default(false) }))
+    .mutation(async ({ input, ctx }) => {
+      const apply = Boolean(input.apply);
+      const res = await seedCatalogFromManifest({ dryRun: !apply });
+      const actorId = ctx.user?.openId ?? "firebase-president";
+      await createAuditLog({
+        actorId, actorEmail: ctx.user?.email ?? null,
+        action: "catalog.seed_manifest", entityType: "product", entityId: "manifest",
+        afterJson: { reason: input.reason, apply, newCount: res.newCount, updatedCount: res.updatedCount, skippedCount: res.skippedCount },
+      });
+      return res;
+    }),
+  variantDetail: firebaseAgentProcedure
+    .input(z.object({ productId: z.string().min(1) }))
+    .query(async ({ input }) => {
+      const doc = await firestore.collection("products").doc(input.productId).get();
+      return doc.exists ? (doc.data()?.variants || []) : [];
+    }),
 });

@@ -1440,5 +1440,16 @@
   "sharedPlan.voteSuccess": "Bình chọn và ý kiến của gia đình đã được gửi thành công!",
   "sharedPlan.voted": "Đã bình chọn",
   "sharedPlan.votedDislike": "👎 Không thích",
-  "sharedPlan.votedLike": "👍 Thích"
+  "sharedPlan.votedLike": "👍 Thích",
+  "admin.catalog.seedButton": "Đồng bộ tất cả R2",
+  "admin.catalog.seedTitle": "Đồng bộ toàn bộ danh mục sản phẩm từ R2 Manifest",
+  "admin.catalog.seedDesc": "Đồng bộ hóa 127 sản phẩm và 391 hình ảnh từ bộ lưu trữ R2 với DB danh mục.",
+  "admin.catalog.reasonLabel": "Lý do thực hiện (Bắt buộc cho nhật ký kiểm toán)",
+  "admin.catalog.reasonPlaceholder": "Nhập lý do đồng bộ",
+  "admin.catalog.reasonRequired": "Vui lòng nhập lý do đồng bộ hóa.",
+  "admin.catalog.seedSuccess": "Hoàn tất đồng bộ R2 manifest (Mới: {{newCount}}, Cập nhật: {{updatedCount}}, Bỏ qua: {{skippedCount}})",
+  "admin.catalog.seedError": "Đồng bộ với R2 thất bại.",
+  "admin.catalog.cancel": "Hủy",
+  "admin.catalog.execute": "Thực hiện đồng bộ",
+  "showroom.modelSheet.searchPlaceholder": "Tìm kiếm tên sản phẩm hoặc mẫu mã"
 }
