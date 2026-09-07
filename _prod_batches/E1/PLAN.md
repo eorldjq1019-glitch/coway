@@ -9,7 +9,7 @@ owns:
   - customer-home/.env.example
   - partners-recruiting/.env.example
   - _prod_batches/E1/**
-verify: cd customer-home && node --import=../_prod_batches/E1/patch-artifacts.mjs scripts/check-artifacts.mjs E1 && node scripts/check-env-doc.mjs && npx vitest run scripts/check-env-doc.test.mjs && npm run harness
+verify: cd customer-home && node scripts/check-artifacts.mjs E1 && node scripts/check-env-doc.mjs && npx vitest run scripts/check-env-doc.test.mjs && npm run harness
 attempt: 1
 prior_failure:
   - none

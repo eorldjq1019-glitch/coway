@@ -7978,18 +7978,19 @@
       [
         "docs/ENV_VARIABLES.md",
         "필수"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "^(?![^]*AIza)[^]*$"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "^(?![^]*BEGIN PRIVATE KEY)[^]*$"
       ]
     ],
     "wired": [],
     "absent": [
-      [
-        "docs/ENV_VARIABLES.md",
-        "AIza"
-      ],
-      [
-        "docs/ENV_VARIABLES.md",
-        "BEGIN PRIVATE KEY"
-      ]
+      "_prod_batches/E1/patch-artifacts.mjs"
     ],
     "maxLines": [],
     "minCount": []
