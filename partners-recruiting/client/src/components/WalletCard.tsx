@@ -82,7 +82,7 @@ export function WalletCard({
     return list;
   }, [commission.selfRentalAllowed]);
 
-  const activeScenario = scenarios[scenarioIdx] ?? scenarios[0]!;
+  const activeScenario = scenarios[scenarioIdx] ?? scenarios[0] ?? { label: "", items: [] };
   const calculatedPayout = useMemo(() => computePayout(activeScenario.items, commission), [activeScenario, commission]);
   const scenarioAmount = calculatedPayout?.net ?? 0;
   const targetValue = source === "simulator" && currentAmount != null ? currentAmount : scenarioAmount;
@@ -95,8 +95,7 @@ export function WalletCard({
   const fallbackProgress = useMemo(() => motionValue(isDone ? 1 : 0), [isDone]);
   const activeProgress = progress ?? fallbackProgress;
 
-  const peekHeight = WALLET_CARD_HEIGHT * 0.4;
-  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_SLOT_TOP - peekHeight, WALLET_SLOT_TOP]);
+  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_SLOT_TOP - WALLET_CARD_HEIGHT, WALLET_SLOT_TOP - 8]);
   const slotCardOpacity = useTransform(activeProgress, [0.68, 0.78], [0, 1]);
   const countUpAmount = useTransform(activeProgress, [0.72, 0.90], [0, targetValue]);
   const countUpText = useTransform(activeProgress, (v) => {
@@ -126,10 +125,10 @@ export function WalletCard({
   return (
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40" aria-label="예상 수입 지갑">
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">예시: 이렇게 추천하면</div>
-      <div className="w-full max-w-[420px] aspect-[640/420] relative select-none [will-change:transform]">
+      <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none [will-change:transform]">
         <WalletArt slotCardY={slotCardY} slotCardOpacity={slotCardOpacity} cardImageUrl={heroItems?.[0]?.imageUrl} prefersReducedMotion={shouldReduceMotion} />
-        <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5 pointer-events-none z-10">
-          <div className="flex items-center justify-between text-white/90 text-xs px-2 pt-1 pointer-events-auto" style={{ marginTop: "12px" }}>
+        <div className="absolute inset-0 pointer-events-none z-20">
+          <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-white/90 text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
             <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
             </button>
@@ -140,7 +139,7 @@ export function WalletCard({
               <ChevronRight size={20} />
             </button>
           </div>
-          <div className="flex flex-col items-center justify-center my-auto text-center px-4 relative z-20" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.25)" }}>
+          <div className="absolute top-[55%] -translate-y-1/2 inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-30" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
               <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
                 {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
@@ -155,7 +154,6 @@ export function WalletCard({
                 : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
             </span>
           </div>
-          <div className="h-4" />
         </div>
       </div>
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">

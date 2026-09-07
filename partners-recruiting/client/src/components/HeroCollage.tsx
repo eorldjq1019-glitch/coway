@@ -51,7 +51,7 @@ export function HeroCollage({
   const { titleMain, lastWord } = useMemo(() => {
     const words = rawHeadline.trim().split(" ");
     if (words.length <= 1) return { titleMain: rawHeadline, lastWord: "" };
-    const last = words[words.length - 1]!;
+    const last = words[words.length - 1] ?? "";
     const rest = words.slice(0, -1).join(" ");
     return { titleMain: rest, lastWord: last };
   }, [rawHeadline]);
@@ -97,6 +97,8 @@ export function HeroCollage({
                 <>
                   <img
                     src={item.imageUrl}
+                    srcSet={item.srcSet}
+                    sizes="(max-width: 640px) 120px, 180px"
                     alt={item.productName || item.categoryLabel}
                     className="absolute inset-0 w-full h-full object-cover rounded-[24px]"
                     loading="eager"

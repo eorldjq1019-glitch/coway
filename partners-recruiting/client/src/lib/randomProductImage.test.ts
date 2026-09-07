@@ -15,8 +15,8 @@ describe("randomProductImage (Hero Products Selection)", () => {
     expect(run1).toHaveLength(4);
     expect(run2).toHaveLength(4);
     for (let i = 0; i < 4; i++) {
-      expect(run1[i]!.category).toBe(run2[i]!.category);
-      expect(run1[i]!.imageUrl).toBe(run2[i]!.imageUrl);
+      expect(run1[i]?.category).toBe(run2[i]?.category);
+      expect(run1[i]?.imageUrl).toBe(run2[i]?.imageUrl);
     }
   });
 

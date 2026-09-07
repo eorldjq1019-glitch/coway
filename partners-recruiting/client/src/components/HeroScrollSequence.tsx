@@ -15,8 +15,8 @@ import {
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
   return [
     ...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
-    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/manus-storage/coway-merit-support_1adb263d.webp", isFallback: false, kind: "photo" },
-    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/manus-storage/coway-merit-income_db7096b6.webp", isFallback: false, kind: "photo" },
+    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/brand/hero-card-photo-partner.webp", srcSet: "/brand/hero-card-photo-partner-1x.webp 450w, /brand/hero-card-photo-partner.webp 900w", isFallback: false, kind: "photo" },
+    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" },
   ];
 }
 
@@ -53,7 +53,7 @@ function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, star
     >
       {isPhoto ? (
         <>
-          <img src={item.imageUrl} alt={item.productName || item.categoryLabel} className="absolute inset-0 w-full h-full object-cover" loading="eager" />
+          <img src={item.imageUrl} srcSet={item.srcSet} sizes="(max-width: 640px) 120px, 180px" alt={item.productName || item.categoryLabel} className="absolute inset-0 w-full h-full object-cover" loading="eager" />
           <div className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none" style={{ background: HERO_PHOTO_OVERLAY_GRADIENT }} />
           <div className="w-full flex-1" />
           <span style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }} className="relative z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight truncate max-w-full shadow-xs">
@@ -171,8 +171,8 @@ export function HeroScrollSequence({
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] shadow-[var(--shadow-subtle)]" />
           <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
             {cards.map((item, idx) => {
-              const slot = cardSlots[idx] ?? cardSlots[0]!;
-              const bSlot = boardSlots[idx] ?? boardSlots[0]!;
+              const slot = cardSlots[idx] ?? cardSlots[0] ?? { x: 0, y: 0, rot: 0, w: 100 };
+              const bSlot = boardSlots[idx] ?? boardSlots[0] ?? { x: 0, y: 0 };
               return (
                 <HeroMotionCard
                   key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity}

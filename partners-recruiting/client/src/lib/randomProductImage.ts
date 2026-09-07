@@ -8,6 +8,7 @@ export interface HeroProductCardItem {
   modelCode: string;
   colorName: string;
   imageUrl: string;
+  srcSet?: string;
   isFallback?: boolean;
   kind?: "product" | "photo";
 }
@@ -96,8 +97,8 @@ export function pickHeroProductImages(
     const shuffled = [...eligible];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      const temp = shuffled[i]!;
-      shuffled[i] = shuffled[j]!;
+      const temp = shuffled[i] ?? "";
+      shuffled[i] = shuffled[j] ?? "";
       shuffled[j] = temp;
     }
     const pickedCats = shuffled.slice(0, count);
@@ -134,7 +135,8 @@ export function pickHeroProductImages(
       }
 
       const pickedImgIdx = Math.floor(rand() * cleanImages.length);
-      const chosen = cleanImages[pickedImgIdx]!;
+      const chosen = cleanImages[pickedImgIdx];
+      if (!chosen) continue;
 
       result.push({
         category: cat,

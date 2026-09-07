@@ -30,10 +30,11 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     expect(payout).not.toBeNull();
-    const cardAmounts = calculateSequenceAmounts(payout!.net, 4);
+    const net = payout?.net ?? 0;
+    const cardAmounts = calculateSequenceAmounts(net, 4);
     expect(cardAmounts.length).toBe(4);
     const sum = cardAmounts.reduce((acc, val) => acc + val, 0);
-    expect(sum).toBe(payout!.net);
+    expect(sum).toBe(net);
   });
 
   it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시되고 화살표가 즉시 활성화된다", () => {
@@ -41,7 +42,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const { container } = render(<WalletCard prefersReducedMotion={true} />);
     const amountSpan = container.querySelector(".font-display");
     expect(amountSpan).not.toBeNull();
-    expect(amountSpan?.textContent).toContain(payout!.net.toLocaleString());
+    expect(amountSpan?.textContent).toContain((payout?.net ?? 0).toLocaleString());
 
     const nextBtn = screen.getByLabelText("다음 시나리오");
     expect(nextBtn.hasAttribute("disabled")).toBe(false);

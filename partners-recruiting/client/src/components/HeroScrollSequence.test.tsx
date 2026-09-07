@@ -148,7 +148,7 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
     expect(word?.tagName.toLowerCase()).toBe("span");
   });
 
-  it("(e) buildHeroCards는 6장의 카드를 생성하며 중복 없이 6개의 고유 imageUrl을 가지고 og-partners.png를 포함하지 않는다", () => {
+  it("(e) buildHeroCards는 6장의 카드를 생성하며 중복 없이 6개의 고유 imageUrl을 가지고 실사 사진 2종을 포함하며 구 자산(coway-merit-support/income, og-partners) 0건이다", () => {
     const heroItems = pickHeroProductImages(4, { seed: "build-hero-cards-test", skipSessionStorage: true });
     const cards = buildHeroCards(heroItems);
 
@@ -160,18 +160,22 @@ describe("HeroScrollSequence (HOTFIX16 Scroll Motion)", () => {
 
     for (const card of cards) {
       expect(card.imageUrl).not.toContain("og-partners.png");
+      expect(card.imageUrl).not.toContain("coway-merit-support");
+      expect(card.imageUrl).not.toContain("coway-merit-income");
     }
 
     // 5번째 카드: 파트너스 photo
     expect(cards[4]?.category).toBe("partners");
     expect(cards[4]?.categoryLabel).toBe("파트너스");
     expect(cards[4]?.kind).toBe("photo");
-    expect(cards[4]?.imageUrl).toContain("coway-merit-support");
+    expect(cards[4]?.imageUrl).toBe("/brand/hero-card-photo-partner.webp");
+    expect(cards[4]?.srcSet).toContain("hero-card-photo-partner-1x.webp");
 
     // 6번째 카드: 공식 혜택 photo
     expect(cards[5]?.category).toBe("merit");
     expect(cards[5]?.categoryLabel).toBe("공식 혜택");
     expect(cards[5]?.kind).toBe("photo");
-    expect(cards[5]?.imageUrl).toContain("coway-merit-income");
+    expect(cards[5]?.imageUrl).toBe("/brand/hero-card-photo-benefit.webp");
+    expect(cards[5]?.srcSet).toContain("hero-card-photo-benefit-1x.webp");
   });
 });
