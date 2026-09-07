@@ -82,49 +82,111 @@ export function resolveSceneImage(housingTypeId?: string, applianceId?: string, 
   return getFallbackScene(appliance);
 }
 
+export const CATEGORY_TO_ROOM_SLUG: Record<string, string> = {
+  purifier: "purifier", "정수기": "purifier",
+  air: "air", "공기청정기": "air",
+  bidet: "bidet", "비데": "bidet",
+  softener: "softener", "연수기": "softener",
+  mattress: "mattress", "매트리스": "mattress",
+  style: "style", "의류청정기": "style", "의류관리기": "style",
+  induction: "induction", "인덕션": "induction", "전기레인지": "induction",
+  massage: "massage", "안마의자": "massage",
+  dehumidifier: "dehumidifier", "제습기": "dehumidifier",
+  aircon: "aircon", "에어컨": "aircon",
+  "food-waste": "food-waste", "음식물처리기": "food-waste",
+  humidifier: "humidifier", "가습기": "humidifier",
+  "bed-frame": "bed-frame", "침대프레임": "bed-frame", "프레임": "bed-frame",
+  "massage-bed": "massage-bed", "안마베드": "massage-bed",
+  onebody: "onebody", "원바디": "onebody", "원바디 매트리스": "onebody",
+};
+
+export const VALID_ROOM_KEYS = new Set([
+  "studio-purifier", "studio-air", "studio-bidet", "studio-softener", "studio-mattress",
+  "studio-style", "studio-induction", "studio-massage", "studio-dehumidifier", "studio-aircon",
+  "studio-food-waste", "studio-humidifier", "studio-bed-frame", "studio-massage-bed", "studio-onebody",
+  "tworoom-purifier", "tworoom-purifier-stand", "tworoom-air", "tworoom-bidet", "tworoom-softener",
+  "tworoom-mattress", "tworoom-style", "tworoom-induction", "tworoom-massage", "tworoom-dehumidifier",
+  "tworoom-aircon", "tworoom-food-waste", "tworoom-humidifier", "tworoom-bed-frame", "tworoom-massage-bed",
+  "tworoom-onebody",
+  "apt84-purifier", "apt84-air", "apt84-bidet", "apt84-softener", "apt84-mattress",
+  "apt84-style", "apt84-induction", "apt84-massage", "apt84-dehumidifier", "apt84-aircon",
+  "apt84-food-waste", "apt84-humidifier", "apt84-bed-frame", "apt84-massage-bed", "apt84-onebody",
+]);
+
+export interface RoomBackground {
+  key: string;
+  src: string;
+  srcSet: string;
+}
+
+export function resolveRoomBackground(
+  housingTypeId?: string,
+  applianceId?: string,
+  modelId?: string,
+): RoomBackground {
+  const housing = housingTypeId === "studio" ? "studio" : housingTypeId === "tworoom" ? "tworoom" : "apt84";
+  let slug = CATEGORY_TO_ROOM_SLUG[applianceId ?? ""] || applianceId || "purifier";
+
+  if (housing === "tworoom" && (slug === "purifier" || slug === "purifier-stand")) {
+    if (slug === "purifier-stand" || modelId === "p3" || (modelId && /stand|스탠드/i.test(modelId))) {
+      slug = "purifier-stand";
+    }
+  }
+
+  let key = `${housing}-${slug}`;
+  if (!VALID_ROOM_KEYS.has(key)) {
+    key = `apt84-${slug}`;
+    if (!VALID_ROOM_KEYS.has(key)) {
+      key = "apt84-purifier";
+    }
+  }
+
+  return {
+    key,
+    src: `/assets/rooms/${key}.webp`,
+    srcSet: `/assets/rooms/${key}-1x.webp 1x, /assets/rooms/${key}.webp 2x`,
+  };
+}
+
+export const FLOOR_LINES: Record<string, number> = {
+  induction: 0.62,
+  bidet: 0.70,
+  softener: 0.66,
+  humidifier: 0.60,
+  "food-waste": 0.62,
+  aircon: 0.35,
+};
+
+export function getFloorLine(applianceId?: string): number {
+  if (!applianceId) return 0.78;
+  const slug = CATEGORY_TO_ROOM_SLUG[applianceId] || applianceId;
+  return FLOOR_LINES[slug] ?? 0.78;
+}
+
 export function resolveProductSceneImage(
   product?: any,
   variantId?: string | null,
   housing: string = "apt84",
-): string {
+): string | null {
   const targetHousing = (housing === "studio" || housing === "tworoom" || housing === "apt84") ? housing : "apt84";
   const sceneImages = product?.sceneImages;
+  if (!sceneImages || typeof sceneImages !== "object") return null;
+
   const variants = product?.variants ?? [];
   const defaultVariant = variants.find((v: any) => v.isDefault) ?? variants[0];
   const selectedVariant = variants.find((v: any) => v.id === variantId) ?? defaultVariant;
 
-  // 1단계: 선택 색상의 현재 주거 씬 이미지
-  if (selectedVariant && sceneImages?.[selectedVariant.id]?.[targetHousing]) {
+  if (selectedVariant && sceneImages[selectedVariant.id]?.[targetHousing]) {
     return sceneImages[selectedVariant.id][targetHousing];
   }
-  // 2단계: 선택 색상의 apt84 이미지
-  if (selectedVariant && sceneImages?.[selectedVariant.id]?.apt84) {
+  if (selectedVariant && sceneImages[selectedVariant.id]?.apt84) {
     return sceneImages[selectedVariant.id].apt84;
   }
-  // 3단계: 기본 색상의 현재 주거 씬 이미지
-  if (defaultVariant && sceneImages?.[defaultVariant.id]?.[targetHousing]) {
+  if (defaultVariant && sceneImages[defaultVariant.id]?.[targetHousing]) {
     return sceneImages[defaultVariant.id][targetHousing];
   }
-  // 4단계: 기본 색상의 apt84 이미지
-  if (defaultVariant && sceneImages?.[defaultVariant.id]?.apt84) {
+  if (defaultVariant && sceneImages[defaultVariant.id]?.apt84) {
     return sceneImages[defaultVariant.id].apt84;
   }
-
-  // 5단계: 모델별 전용 하드코딩 씬
-  if (product?.id && (MODEL_SPECIFIC_SCENES[product.id] || HOUSING_MODEL_SPECIFIC_SCENES[targetHousing]?.[product.id])) {
-    return resolveSceneImage(targetHousing, product?.category ?? "purifier", product?.id);
-  }
-
-  // 6단계: R2 매니페스트 매칭 (모델코드 매칭 우선, 없으면 카테고리 랜덤 full)
-  const candidate = pickProductImage(product?.category ?? "purifier", {
-    modelCode: selectedVariant?.modelCode || product?.modelCode,
-    preferColor: selectedVariant?.colorName,
-    size: "full",
-  });
-  if (candidate) {
-    return imageUrl(candidate.full);
-  }
-
-  // 7단계: 카테고리 기본 하드코딩 fallback
-  return resolveSceneImage(targetHousing, product?.category ?? "purifier", product?.id);
+  return null;
 }

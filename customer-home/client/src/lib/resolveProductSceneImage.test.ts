@@ -53,9 +53,9 @@ describe("resolveProductSceneImage 4단계 대체 체인 테스트", () => {
     expect(res).toBe("/img/white-apt84.webp");
   });
 
-  it("5단계 fallback: sceneImages가 전혀 없으면 카테고리 기본 하드코딩 표 반환", () => {
+  it("5단계: sceneImages가 전혀 없으면 완성 컷이 없으므로 null 반환(합성 모드 유도)", () => {
     const emptyProduct = { id: "p1", category: "purifier", variants: [] };
     const res = resolveProductSceneImage(emptyProduct, null, "apt84");
-    expect(res).toContain("/assets/scene_center_purifier.jpg");
+    expect(res).toBeNull();
   });
 });

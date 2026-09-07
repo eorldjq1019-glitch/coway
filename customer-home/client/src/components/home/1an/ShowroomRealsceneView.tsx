@@ -6,11 +6,16 @@ import { Product } from "../types";
 import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { MobileProductModelSheet } from "./MobileProductModelSheet";
 import { useApplianceModels } from "../../../hooks/useApplianceModels";
-import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage } from "./realsceneTypes";
+import {
+  ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene,
+  resolveSceneImage, resolveProductSceneImage, resolveRoomBackground, getFloorLine,
+} from "./realsceneTypes";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { getApplianceShape } from "@shared/applianceShape";
 import { useProductZoom } from "@/hooks/useProductZoom";
 import { filterAndSortInductionProducts } from "@/lib/applianceCategoryMap";
+import { pickProductImage } from "@/lib/randomProductImage";
+import { imageUrl } from "@/lib/productImageUrl";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -56,12 +61,22 @@ export function ShowroomRealsceneView({
   const activeModel = models[safeIdx] ?? models[0];
   const activeModelName = activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : "";
 
-  let primarySceneImg = resolveProductSceneImage(activeModel, (activeModel as any)?.selectedVariantId, housingTypeId);
-  if (currentAppliance.id === "induction" && (primarySceneImg.includes("CUP-30KS") || !primarySceneImg)) {
-    primarySceneImg = resolveSceneImage(housingTypeId, "induction", "i1");
-  }
-  const activeSceneImg = failedSrc === primarySceneImg ? getFallbackScene(currentAppliance.id) : primarySceneImg;
-  const handleImgError = () => setFailedSrc(primarySceneImg);
+  const completedSceneImg = resolveProductSceneImage(activeModel, (activeModel as any)?.selectedVariantId, housingTypeId);
+  const roomBg = resolveRoomBackground(housingTypeId, currentAppliance.id, activeModel?.id || (activeModel as any)?.model);
+  const floorLine = getFloorLine(currentAppliance.id);
+  const isAircon = currentAppliance.id === "aircon" || currentAppliance.category === "에어컨";
+
+  const selectedVariantId = (activeModel as any)?.selectedVariantId;
+  const variants = (activeModel as any)?.variants ?? [];
+  const selectedVariant = variants.find((v: any) => v.id === selectedVariantId) ?? variants[0];
+  const candidate = pickProductImage(activeModel?.category || currentAppliance.id, {
+    modelCode: selectedVariant?.modelCode || activeModel?.model || activeModel?.id,
+    preferColor: selectedVariant?.colorName,
+    size: "full",
+  });
+  const rawNukki = selectedVariant?.imageUrl || activeModel?.image || candidate?.full || "";
+  const nukkiSrc = failedSrc ? getFallbackScene(currentAppliance.id) : (imageUrl(rawNukki, "full") || getFallbackScene(currentAppliance.id));
+  const handleImgError = () => setFailedSrc(nukkiSrc);
 
   const currentIndexInLineup = APPLIANCE_LINEUP.findIndex((a) => a.id === currentAppliance.id);
   const totalCount = APPLIANCE_LINEUP.length;
@@ -106,39 +121,33 @@ export function ShowroomRealsceneView({
           initial={reducedMotion ? { opacity: 0 } : direction === "down" ? { y: 24, opacity: 0 } : { x: direction === "next" ? 60 : -60, opacity: 0 }}
           animate={{ x: 0, y: 0, opacity: 1 }}
           exit={reducedMotion ? { opacity: 0 } : direction === "down" ? { y: -24, opacity: 0 } : { x: direction === "next" ? -60 : 60, opacity: 0 }}
-          transition={{ duration: reducedMotion ? 0.12 : 0.22, ease: "easeOut" }}
+          transition={{ duration: reducedMotion ? 0 : 0.22, ease: "easeOut" }}
           className="realscene-motion-wrapper w-full h-full"
         >
           <div className="mobile-scene-bg-wrap">
-            <div {...wrapperProps} className="realscene-zoom-wrapper">
-              <picture className="realscene-product-picture">
-                {activeSceneImg.endsWith(".jpg") && (
-                  <source type="image/webp" srcSet={activeSceneImg.replace(/\.jpg$/, ".webp")} />
-                )}
-                <img
-                  src={activeSceneImg}
-                  alt={activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : t(`showroom.realscene.${currentAppliance.id}.title`)}
-                  className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`}
-                  onError={handleImgError}
-                  draggable={false}
-                />
-              </picture>
-            </div>
-            <div className="mobile-scene-light-gradient" />
+            {completedSceneImg ? (
+              <div {...wrapperProps} className="realscene-zoom-wrapper is-completed-scene">
+                <img src={completedSceneImg} alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className="realscene-completed-scene-img" draggable={false} />
+              </div>
+            ) : (
+              <>
+                <img className="realscene-room-bg" src={roomBg.src} srcSet={roomBg.srcSet} alt="" draggable={false} />
+                <div className="realscene-room-top-gradient" />
+                <div className="realscene-nukki-stage" style={{ height: `${floorLine * 100}%` }}>
+                  <div {...wrapperProps} className="realscene-zoom-wrapper">
+                    <picture className="realscene-product-picture">
+                      <img src={nukkiSrc} alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} onError={handleImgError} draggable={false} />
+                      {!isAircon && <div className="realscene-floor-shadow" />}
+                    </picture>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </motion.div>
       </AnimatePresence>
 
-      <button
-        type="button"
-        className={`realscene-zoom-reset-btn ${isZoomed ? "is-visible" : "sr-only"}`}
-        onClick={resetZoom}
-        aria-label="1:1"
-        style={{ minWidth: 44, minHeight: 44 }}
-      >
-        1:1
-      </button>
-
+      <button type="button" className={`realscene-zoom-reset-btn ${isZoomed ? "is-visible" : "sr-only"}`} onClick={resetZoom} aria-label="1:1" style={{ minWidth: 44, minHeight: 44 }}>1:1</button>
       <div className={`mobile-swipe-hint-pill ${appliedToast ? "toast-applied" : ""}`}>
         <Sparkles size={11} />
         <span>{appliedToast ? t("showroom.realscene.toastApplied", { model: appliedToast }) : t("showroom.realscene.swipeHint")}</span>
@@ -156,14 +165,7 @@ export function ShowroomRealsceneView({
                 <Layers size={13} />
                 <span>{t("showroom.realscene.lineupBtn")}</span>
               </button>
-              <button
-                type="button"
-                className={`capsule-cart-toggle-btn ${isSelected ? "is-active" : ""}`}
-                onClick={() => matchedProduct && onToggleProduct(matchedProduct)}
-                disabled={!matchedProduct}
-                title={!matchedProduct ? t("realscene.noProductForCategory") : undefined}
-                aria-label={t("a11y.realscene.addPlan")}
-              >
+              <button type="button" className={`capsule-cart-toggle-btn ${isSelected ? "is-active" : ""}`} onClick={() => matchedProduct && onToggleProduct(matchedProduct)} disabled={!matchedProduct} title={!matchedProduct ? t("realscene.noProductForCategory") : undefined} aria-label={t("a11y.realscene.addPlan")}>
                 {isSelected ? <><Check size={13} /> {t("showroom.cart.added")}</> : <><Plus size={13} /> {t("showroom.realscene.addBtn")}</>}
               </button>
             </div>
@@ -175,20 +177,14 @@ export function ShowroomRealsceneView({
       <button type="button" className="mobile-nav-arrow arrow-right" onClick={() => handleNavScene("next")} aria-label={t("a11y.realscene.nextAppliance")}><ChevronRight size={22} /></button>
 
       <MobileProductModelSheet
-        isOpen={isSheetOpen}
-        onClose={() => setIsSheetOpen(false)}
-        categoryKey={currentAppliance.id}
-        categoryName={t(`showroom.dock.${currentAppliance.id}`)}
-        selectedModelId={activeModel?.id ?? ""}
-        products={products}
+        isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)} categoryKey={currentAppliance.id}
+        categoryName={t(`showroom.dock.${currentAppliance.id}`)} selectedModelId={activeModel?.id ?? ""} products={products}
         onSelectModel={(m) => {
           const idx = models.findIndex((item) => item.id === m.id);
           if (idx !== -1) { onModelIndexChange(idx); triggerAppliedToast(m.name || t(`showroom.model.${m.id}.name`)); }
         }}
-        onAddToCart={() => matchedProduct && onToggleProduct(matchedProduct)}
-        isAddedToCart={isSelected}
+        onAddToCart={() => matchedProduct && onToggleProduct(matchedProduct)} isAddedToCart={isSelected}
       />
     </div>
   );
 }
-
