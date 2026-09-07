@@ -1,0 +1,8 @@
+I have started running `npx.cmd vitest run` in the background and will inspect the test results once complete.
+I am awaiting the vitest completion notification.
+Running `vitest` in `customer-home` to verify all test suites...
+Waiting for `vitest` in `customer-home` to complete execution.
+Running `npx vitest run server/` in `customer-home` to verify server test suites.
+Running full `vitest` suite in `customer-home` to verify all test files pass.
+I have launched `npx.cmd vitest run` in `customer-home` and am waiting for the full test suite to finish.
+I have launched `npm.cmd run build` in `customer-home` and am waiting for it to finish.

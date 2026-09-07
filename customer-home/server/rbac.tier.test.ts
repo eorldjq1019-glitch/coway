@@ -9,6 +9,7 @@ import * as catalogMediaDb from "./db/catalogMediaAndTags";
 import * as firebaseToken from "./firebaseToken";
 import * as sessionsDb from "./db/sessions";
 import * as partnerReferralsDb from "./db/partnerReferrals";
+import * as collections from "./db/collections";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -71,6 +72,10 @@ describe("RBAC Tier & Permission Security", () => {
     vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
     vi.spyOn(catalogMediaDb, "listCatalogTags").mockResolvedValue([]);
     vi.spyOn(adminDb, "getSystemConfig").mockResolvedValue(undefined);
+    vi.spyOn(collections, "consultationDoc").mockReturnValue({
+      set: vi.fn().mockResolvedValue(undefined),
+      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({}) }),
+    } as any);
   });
 
   describe("firebaseAdminProcedure tier gate", () => {
@@ -151,7 +156,7 @@ describe("RBAC Tier & Permission Security", () => {
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       await expect(callerAs(agentUser).partnerAdmin.approvePartner({ consultationId: "c-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
       const res = await callerAs(managerUser).partnerAdmin.approvePartner({ consultationId: "c-1" });
-      expect(res).toEqual({ code: "RC-TEST" });
+      expect(res).toMatchObject({ code: "RC-TEST" });
     });
   });
 

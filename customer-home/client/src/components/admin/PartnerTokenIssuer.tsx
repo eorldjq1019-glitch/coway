@@ -11,6 +11,8 @@ export interface PartnerTokenIssuerProps {
   code: string;
   partnerName?: string;
   consultationId?: string;
+  initialPortalToken?: string | null;
+  initialPortalUrl?: string | null;
   initialPortalLinkSentAt?: string | null;
   onSentChanged?: () => void;
 }
@@ -21,12 +23,14 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   code,
   partnerName,
   consultationId,
+  initialPortalToken = null,
+  initialPortalUrl = null,
   initialPortalLinkSentAt = null,
   onSentChanged,
 }) => {
   const { t } = useI18n();
   const effectivePartnerName = partnerName || t("partnerPortal.defaultPartnerName", { defaultValue: "파트너" });
-  const [issuedUrl, setIssuedUrl] = useState<string | null>(null);
+  const [issuedUrl, setIssuedUrl] = useState<string | null>(initialPortalUrl || (initialPortalToken ? `/partner/p/${initialPortalToken}` : null));
   const [copied, setCopied] = useState(false);
   const [smsCopied, setSmsCopied] = useState(false);
   const [portalLinkSentAt, setPortalLinkSentAt] = useState<string | null>(initialPortalLinkSentAt);

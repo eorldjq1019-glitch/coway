@@ -44,6 +44,10 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
     vi.restoreAllMocks();
     vi.spyOn(adminDb, "getUserByOpenId").mockResolvedValue(managerUser);
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+    vi.spyOn(collections, "consultationDoc").mockReturnValue({
+      set: vi.fn().mockResolvedValue(undefined),
+      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({}) }),
+    } as any);
   });
 
   it("approvePartner 호출 시 추천인 코드가 자동 생성되어 반환되어야 한다", async () => {

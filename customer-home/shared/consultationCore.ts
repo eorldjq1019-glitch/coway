@@ -1,0 +1,178 @@
+import { randomBytes } from "node:crypto";
+import { CONSULTATIONS, CONSULTATION_ACTIVITIES } from "./collections.js";
+
+export interface ContactPreference {
+  mode: "call" | "no-call";
+  channels: ("sms" | "kakao" | "email" | "portal" | "phone")[];
+  window?: { days?: string[]; from?: string; to?: string };
+  note?: string;
+}
+
+export interface CreateConsultationCoreInput {
+  idempotencyKey: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  preferredAt?: Date | string | null;
+  preferredTime?: string | null;
+  preferredTimeSlot?: string | null;
+  preferredContactMethod?: "전화" | "문자 메시지" | "카카오톡" | string;
+  preferredChannel?: "phone" | "sms" | "kakao" | "email";
+  preferredDays?: string | null;
+  contactPreference?: ContactPreference;
+  confirmationToken?: string;
+  source?: string | null;
+  sourceToken?: string | null;
+  referralCode?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  status?: string;
+  leadStage?: string;
+  partnerApprovalStatus?: "pending" | "approved" | "rejected";
+  priority?: "low" | "normal" | "high" | "urgent";
+  planJson?: any;
+  quoteSnapshot?: any;
+  specialCode?: string;
+  marketingConsent?: boolean;
+  nightConsent?: boolean;
+  website?: string | null;
+  agent?: any;
+  origin?: string;
+  assignedToUserId?: string | null;
+  timezone?: string;
+}
+
+export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
+  return `[코웨이 파트너스] ${partnerName || "파트너"}님, 파트너 등록이 승인되었습니다. 전용 파트너 포털에 접속하여 추천인 코드 및 실적을 확인하세요: ${portalUrl}`;
+}
+
+export interface CreateConsultationCoreOptions {
+  firestore?: any;
+  createConsultationRequest?: (input: any) => Promise<string>;
+  createConsultationActivity?: (input: any) => Promise<any>;
+}
+
+export async function createConsultationCore(
+  input: CreateConsultationCoreInput,
+  options?: CreateConsultationCoreOptions
+) {
+  if (input.website && input.website.trim().length > 0) {
+    return {
+      id: input.idempotencyKey || "consultation-ok", portalToken: "ok",
+      portalExpiresAt: new Date(Date.now() + 3600000), confirmationToken: "ok",
+      slaDueAt: new Date(Date.now() + 4 * 3600000),
+      contactPreference: { mode: "call", channels: ["phone"] } as ContactPreference,
+      assignedToUserId: null, createdAt: new Date(), isExisting: false,
+    };
+  }
+
+  const now = new Date();
+  const id = input.idempotencyKey || randomBytes(16).toString("hex");
+
+  const portalToken = randomBytes(24).toString("base64url");
+  const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const confirmationToken = input.confirmationToken || randomBytes(24).toString("base64url");
+  const completionToken = randomBytes(24).toString("base64url");
+  const customerToken = randomBytes(24).toString("base64url");
+  const slaDueAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  const preferredAt = input.preferredAt ? new Date(input.preferredAt) : new Date(now.getTime() + 24 * 3600000);
+
+  let finalChannel = input.preferredChannel || "phone";
+  if (input.preferredContactMethod === "카카오톡") finalChannel = "kakao";
+  else if (input.preferredContactMethod === "문자 메시지") finalChannel = "sms";
+
+  const contactPreference: ContactPreference = input.contactPreference || {
+    mode: input.preferredContactMethod === "전화" || finalChannel === "phone" ? "call" : "no-call",
+    channels: [finalChannel],
+  };
+
+  if (contactPreference.mode === "no-call") {
+    const nonPhone = contactPreference.channels?.find((c: any) => c !== "phone") || "sms";
+    finalChannel = nonPhone as any;
+  }
+
+  const initialStatus = input.status === "agent_pending_confirmation"
+    ? "agent_pending_confirmation" : input.status === "remote-request" ? "remote-request" : "new";
+  const leadStage = input.leadStage || initialStatus;
+
+  const docData: Record<string, any> = {
+    name: input.name, phone: input.phone, email: input.email ? input.email.trim().toLowerCase() : null,
+    preferredAt, preferredTime: input.preferredTime ?? null, preferredTimeSlot: input.preferredTimeSlot ?? null,
+    preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
+    preferredChannel: finalChannel, contactPreference, portalToken, portalExpiresAt,
+    confirmationToken, completionToken, customerToken, slaDueAt, status: initialStatus,
+    leadStage, priority: input.priority ?? "normal",
+    source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
+    partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
+    referralCode: input.referralCode ?? null, issuedReferralCode: null,
+    utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
+    assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null,
+    noResponseCount: 0, consentAgreedAt: now, consentAt: now,
+    marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null,
+    planJson: input.planJson || { productIds: [], monthlyTotal: 0 },
+    quoteSnapshot: input.quoteSnapshot, specialCode: input.specialCode,
+    sourceToken: input.sourceToken ?? null, agent: input.agent ?? null,
+    origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
+    contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
+    reapplyCount: 1, idempotencyKey: id, createdAt: now, updatedAt: now,
+  };
+
+  if (options?.createConsultationRequest) {
+    const resId = await options.createConsultationRequest(docData);
+    const effectiveId = resId || id;
+    if (options.createConsultationActivity) {
+      try {
+        await options.createConsultationActivity({
+          consultationId: effectiveId, type: "created", channel: "internal",
+          body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : input.source === "partner_application" ? "파트너스 지원 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.",
+          metadataJson: { preferredChannel: finalChannel, marketingConsent: Boolean(input.marketingConsent), source: input.source || "home_tour" },
+        });
+      } catch (e) {
+        console.warn("[consultationCore.activity error]", e);
+      }
+    }
+    return {
+      id: effectiveId, portalToken, portalExpiresAt, confirmationToken, completionToken,
+      customerToken, slaDueAt, contactPreference, assignedToUserId: input.assignedToUserId ?? null, createdAt: now,
+      isExisting: false,
+    };
+  }
+
+  let db = options?.firestore;
+  if (!db) {
+    const mod = await import("../server/_core/firestore.js");
+    db = mod.firestore;
+  }
+  const docRef = db.collection(CONSULTATIONS).doc(id);
+  const existingDoc = await docRef.get();
+  if (existingDoc.exists) {
+    const d = existingDoc.data() ?? {};
+    return {
+      id, portalToken: d.portalToken ?? "", portalExpiresAt: d.portalExpiresAt ?? null,
+      confirmationToken: d.confirmationToken ?? "", slaDueAt: d.slaDueAt ?? null,
+      contactPreference: d.contactPreference ?? null, completionToken: d.completionToken ?? null,
+      customerToken: d.customerToken ?? null, assignedToUserId: d.assignedToUserId ?? null,
+      createdAt: d.createdAt ?? now, isExisting: true,
+    };
+  }
+
+  await docRef.set(docData);
+
+  try {
+    await db.collection(CONSULTATION_ACTIVITIES).add({
+      consultationId: id, type: "created", channel: "internal",
+      body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : input.source === "partner_application" ? "파트너스 지원 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.",
+      metadataJson: { preferredChannel: finalChannel, marketingConsent: Boolean(input.marketingConsent), source: input.source || "home_tour" },
+      createdAt: now,
+    });
+  } catch (err) {
+    console.warn("[consultationCore.createActivity error]", err);
+  }
+
+  return {
+    id, portalToken, portalExpiresAt, confirmationToken, completionToken,
+    customerToken, slaDueAt, contactPreference, assignedToUserId: input.assignedToUserId ?? null, createdAt: now,
+    isExisting: false,
+  };
+}

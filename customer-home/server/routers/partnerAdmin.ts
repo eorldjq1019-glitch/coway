@@ -33,8 +33,18 @@ export const partnerAdminRouter = router({
   approvePartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const result = await approveConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
-    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: result.referralCode } });
-    return result;
+    const { generatePartnerPortalToken } = await import("../db/partnerPortal.js");
+    const portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: (result as any).branchId || "main", code: result.referralCode });
+    const portalUrl = `/partner/p/${portalToken}`;
+    const { preparePartnerPortalSms } = await import("../../shared/consultationCore.js");
+    const smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
+    const { consultationDoc } = await import("../db/collections.js");
+    await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
+    await createAuditLog({
+      actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId,
+      afterJson: { approved: true, referralCode: result.referralCode, portalToken, portalUrl, smsText },
+    });
+    return { ...result, portalToken, portalUrl, smsText };
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await rejectConsultationAsPartner(input.consultationId);
@@ -155,8 +165,15 @@ export const partnerAdminRouter = router({
   exportSettlementCsv: presidentProcedure
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
-      const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
-      return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
+      try {
+        const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
+        return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
+      } catch (err: any) {
+        if (err?.isCommissionUnset || err?.code === "COMMISSION_NOT_CONFIGURED" || err?.message?.includes("commission_tiers") || err?.message?.includes("수수료")) {
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.", cause: err });
+        }
+        throw err;
+      }
     }),
   revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
     const { revealPartnerBankAccount } = await import("../db/partnerBankAccounts.js");

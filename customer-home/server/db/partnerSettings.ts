@@ -2,6 +2,8 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import type { PartnerSiteSettingsInput } from "../partnerSchemas.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { toKstDateString } from "../../shared/kst.js";
+import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 
 export async function partnerGetSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection("siteSettings").doc(settingKey).get();
@@ -114,14 +116,49 @@ export const DEFAULT_COMMISSION_TIERS: CommissionTier[] = [
   { name: "Master", rate: 0.15, minLeads: 15 },
 ];
 
+export class CommissionNotConfiguredError extends Error {
+  isCommissionUnset = true;
+  code = "COMMISSION_NOT_CONFIGURED";
+  constructor(message = "파트너 수수료 정책(commission_tiers)이 CMS에 설정되지 않았습니다.") {
+    super(message);
+    this.name = "CommissionNotConfiguredError";
+  }
+}
+
+export async function notifyCommissionUnsetOncePerDay(targetDate?: string): Promise<boolean> {
+  const now = new Date();
+  const dateStr = targetDate ?? toKstDateString(now);
+  const docId = `commission_tiers_missing_${dateStr}`;
+  const docRef = firestore.collection(OPERATOR_NOTIFICATIONS).doc(docId);
+  const existing = await docRef.get();
+  if (existing.exists) return false;
+  await docRef.set({
+    type: "system",
+    title: "수수료 정책 미설정 경고",
+    message: "파트너스 수수료 기준(commission_tiers)이 CMS에 설정되지 않아 정산 기능이 일시 중단되었습니다. CMS에서 수수료 정책을 등록해 주세요.",
+    recipientId: null,
+    targetRoles: ["president", "super_admin"],
+    branchId: null,
+    readBy: [],
+    createdAt: Timestamp.fromDate(now),
+    updatedAt: Timestamp.fromDate(now),
+  });
+  return true;
+}
+
 export async function getCommissionTiers(): Promise<CommissionTier[]> {
   try {
     const raw = await partnerGetSetting("commission_tiers");
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
   } catch (e) {
+    if (e instanceof CommissionNotConfiguredError) throw e;
     captureServerError(e, { stage: "partnerSettings.getCommissionTiers" });
   }
-  return DEFAULT_COMMISSION_TIERS;
+  await notifyCommissionUnsetOncePerDay();
+  throw new CommissionNotConfiguredError();
 }
 
 export async function updateCommissionTiers(tiers: CommissionTier[]): Promise<void> {

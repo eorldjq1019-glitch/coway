@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { CONSULTATIONS } from "../shared/collections.js";
+import { CONSULTATIONS, OPERATOR_NOTIFICATIONS, CONSULTATION_ACTIVITIES } from "../shared/collections.js";
 
 const { store, mockFirestore } = vi.hoisted(() => {
   type MockDoc = { id: string; data: Record<string, any> };
@@ -100,7 +100,8 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     store["users"] = [
       { id: "agent-1", data: { id: "agent-1", name: "파트너매니저", role: "agent" } },
     ];
-    store["appNotifications"] = [];
+    store[OPERATOR_NOTIFICATIONS] = [];
+    store[CONSULTATION_ACTIVITIES] = [];
     store["trackingEvents"] = [];
     store["consultationEvents"] = [];
     store["messageTemplates"] = [];
@@ -130,6 +131,22 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     const rawDoc = store[CONSULTATIONS].find((d) => d.id === result.id);
     expect(rawDoc?.data?.marketingConsentAt).toBeDefined();
     expect(rawDoc?.data?.nightConsentAt).toBeDefined();
+    expect(typeof rawDoc?.data?.portalToken).toBe("string");
+    expect(rawDoc?.data?.portalToken.length).toBeGreaterThan(10);
+    expect(typeof rawDoc?.data?.confirmationToken).toBe("string");
+    expect(rawDoc?.data?.confirmationToken.length).toBeGreaterThan(10);
+    expect(rawDoc?.data?.slaDueAt).toBeDefined();
+    expect(rawDoc?.data?.contactPreference).toMatchObject({ mode: "call" });
+
+    expect(store[CONSULTATION_ACTIVITIES]?.length).toBeGreaterThanOrEqual(1);
+    expect(store[CONSULTATION_ACTIVITIES][0].data.consultationId).toBe(result.id);
+
+    expect(store[OPERATOR_NOTIFICATIONS]?.length).toBe(1);
+    expect(store[OPERATOR_NOTIFICATIONS][0].data).toMatchObject({
+      type: "lead_new",
+      title: "새 파트너스 상담 신청",
+      consultationId: result.id,
+    });
 
     const leads = await listPartnerLeads(10);
     expect(leads.length).toBe(1);
@@ -139,7 +156,7 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(lead.name).toBe("홍길동");
     expect(lead.phone).toBe("010-9876-5432");
     expect(lead.source).toBe("partner_application");
-    expect(lead.leadStage).toBe("접수");
+    expect(lead.leadStage).toBe("new");
     expect(lead.status).toBe("new");
     expect(lead.referralCode).toBe("CWREF01");
     expect(lead.utmSource).toBe("partner_campaign");

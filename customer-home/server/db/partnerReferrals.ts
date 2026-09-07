@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
+import { getCommissionTiers } from "./partnerSettings.js";
 
 export type { ReferralCode };
 
@@ -32,7 +33,7 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
   throw new Error("추천인 코드 생성에 실패했습니다. 다시 시도해 주세요.");
 }
 
-export async function approveConsultationAsPartner(consultationId: string): Promise<{ success: boolean; referralCode: string; code: string }> {
+export async function approveConsultationAsPartner(consultationId: string): Promise<{ success: boolean; referralCode: string; code: string; branchId?: string; partnerName?: string }> {
   const consultRef = consultationDoc(consultationId);
   const consultSnap = await consultRef.get();
   if (!consultSnap.exists) {
@@ -40,14 +41,23 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   }
   const consultData = consultSnap.data() ?? {};
 
+  const ownerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
   if (consultData.partnerApprovalStatus === "approved" && (consultData.referralCode || consultData.issuedReferralCode)) {
     const existingCode = String(consultData.referralCode || consultData.issuedReferralCode);
-    return { success: true, referralCode: existingCode, code: existingCode };
+    return { success: true, referralCode: existingCode, code: existingCode, branchId: (consultData.branchId as string) || "main", partnerName: ownerName || "파트너" };
+  }
+
+  let commissionRate: number | null = null;
+  try {
+    const tiers = await getCommissionTiers();
+    const defaultTier = tiers[tiers.length - 1] ?? tiers[0];
+    commissionRate = (defaultTier as any)?.perUnitKrw ?? (defaultTier as any)?.rate ?? null;
+  } catch {
+    commissionRate = null;
   }
 
   const code = await generateUniqueReferralCode(5);
   const now = new Date();
-  const ownerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
   const codeRef = firestore.collection("referralCodes").doc(code);
 
   await firestore.runTransaction(async (tx) => {
@@ -65,26 +75,24 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
 
     tx.set(codeRef, toFirestoreDoc({
       code, label: ownerName || "파트너스", ownerName: ownerName || null, partnerId: consultationId,
-      partnerName: ownerName || "파트너스", commissionRate: 50000, ownerConsultationId: consultationId,
+      partnerName: ownerName || "파트너스", commissionRate, ownerConsultationId: consultationId,
       enabled: true, createdAt: now,
     }));
 
     tx.update(consultRef, {
-      partnerApprovalStatus: "approved", status: "active", referralCode: code,
+      partnerApprovalStatus: "approved", referralCode: code,
       issuedReferralCode: code, updatedAt: Timestamp.fromDate(now),
     });
   });
 
   await firestore.collection("consultationEvents").add(
     toFirestoreDoc({
-      consultationId,
-      eventType: "partner_approved",
-      detail: `파트너스 승인 완료 (추천인 코드: ${code})`,
-      createdAt: now,
+      consultationId, eventType: "partner_approved",
+      detail: `파트너스 승인 완료 (추천인 코드: ${code})`, createdAt: now,
     })
   );
 
-  return { success: true, referralCode: code, code };
+  return { success: true, referralCode: code, code, branchId: (consultData.branchId as string) || "main", partnerName: ownerName || "파트너" };
 }
 
 export async function rejectConsultationAsPartner(consultationId: string): Promise<void> {

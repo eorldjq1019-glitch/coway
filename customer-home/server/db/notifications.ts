@@ -1,6 +1,7 @@
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { normalizeRole } from "../_core/roles.js";
+import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 
 export interface OperatorNotificationDoc {
   id: string;
@@ -25,7 +26,7 @@ export async function createNotification(input: {
   branchId?: string | null;
   consultationId?: string | null;
 }): Promise<string> {
-  const ref = firestore.collection("operatorNotifications").doc();
+  const ref = firestore.collection(OPERATOR_NOTIFICATIONS).doc();
   const now = new Date();
   await ref.set({
     type: input.type,
@@ -48,7 +49,7 @@ export async function listNotificationsForOperator(actor: {
   branchId?: string | null;
 }): Promise<OperatorNotificationDoc[]> {
   const snap = await firestore
-    .collection("operatorNotifications")
+    .collection(OPERATOR_NOTIFICATIONS)
     .orderBy("createdAt", "desc")
     .limit(100)
     .get();
@@ -86,7 +87,7 @@ export async function listNotificationsForOperator(actor: {
 }
 
 export async function markNotificationRead(id: string, operatorId: string): Promise<void> {
-  const ref = firestore.collection("operatorNotifications").doc(id);
+  const ref = firestore.collection(OPERATOR_NOTIFICATIONS).doc(id);
   await ref.update({
     readBy: FieldValue.arrayUnion(operatorId),
     updatedAt: Timestamp.fromDate(new Date()),
@@ -103,7 +104,7 @@ export async function markAllNotificationsRead(actor: {
   const batch = firestore.batch();
 
   for (const item of unread) {
-    const ref = firestore.collection("operatorNotifications").doc(item.id);
+    const ref = firestore.collection(OPERATOR_NOTIFICATIONS).doc(item.id);
     batch.update(ref, {
       readBy: FieldValue.arrayUnion(actor.openId),
       updatedAt: Timestamp.fromDate(new Date()),

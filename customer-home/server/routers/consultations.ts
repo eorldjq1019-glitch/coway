@@ -1,4 +1,3 @@
-import { randomBytes } from "crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc.js";
@@ -15,6 +14,7 @@ import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
 import { consultationPortalRouter } from "./consultationPortal.js";
 import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
+import { createConsultationCore as sharedCreateConsultationCore } from "../../shared/consultationCore.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -42,9 +42,6 @@ export async function createConsultationCore(input: any) {
     throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
   }
   const now = new Date();
-  const portalToken = randomBytes(24).toString("base64url");
-  const portalExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  const confirmationToken = input.confirmationToken || randomBytes(24).toString("base64url");
 
   let finalSnapshot = input.quoteSnapshot;
   let finalSpecialCode = input.specialCode;
@@ -74,27 +71,26 @@ export async function createConsultationCore(input: any) {
   }
 
   let id: string;
-  const initialStatus = input.status === "agent_pending_confirmation"
-    ? "agent_pending_confirmation"
-    : input.status === "remote-request" ? "remote-request" : "new";
-  let finalChannel = input.preferredChannel || "phone";
-  if (input.contactPreference?.mode === "no-call") {
-    const nonPhone = input.contactPreference.channels?.find((c: any) => c !== "phone") || "sms";
-    finalChannel = nonPhone as any;
-  }
+  let portalToken: string;
+  let portalExpiresAt: Date;
+  let confirmationToken: string;
+
   try {
-    id = await createConsultationRequest({
-      idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
-      email: input.email?.trim().toLowerCase() ?? null, preferredAt, timezone: input.timezone || "Asia/Seoul",
-      planJson: input.planJson || { productIds: [], monthlyTotal: 0 }, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode,
-      sourceToken: input.sourceToken ?? null, source: input.source ?? null,
-      portalToken, portalExpiresAt, confirmationToken, consentAt: now, status: initialStatus, leadStage: initialStatus,
-      reapplyCount: 1, priority: "normal", preferredChannel: finalChannel,
-      contactPreference: input.contactPreference,
-      marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null, origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
-      contractReadiness: "consultation", slaDueAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
-      agent: input.agent ?? null,
-    } as any);
+    const coreResult = await sharedCreateConsultationCore({
+      ...input,
+      preferredAt,
+      quoteSnapshot: finalSnapshot,
+      specialCode: finalSpecialCode,
+    }, { firestore, createConsultationRequest, createConsultationActivity });
+
+    id = coreResult.id;
+    portalToken = coreResult.portalToken;
+    portalExpiresAt = coreResult.portalExpiresAt;
+    confirmationToken = coreResult.confirmationToken;
+
+    if ((coreResult as any).isExisting) {
+      return { id, portalToken, portalExpiresAt, confirmationToken };
+    }
   } catch (err: any) {
     const isAlreadyExists =
       err?.code === 6 ||
@@ -108,7 +104,6 @@ export async function createConsultationCore(input: any) {
     throw err;
   }
 
-  try { await createConsultationActivity({ consultationId: id, type: "created", channel: "internal", body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: input.preferredChannel, marketingConsent: input.marketingConsent, source: input.source } }); } catch (e) { await handleFailure("activity", id, e); }
   try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
   try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
 

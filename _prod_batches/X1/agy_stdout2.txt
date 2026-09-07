@@ -1,0 +1,1 @@
+I have launched `npx.cmd vitest run` in `customer-home` to inspect test execution and will report back once the tests complete.

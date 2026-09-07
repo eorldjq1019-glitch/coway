@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { UserRole } from "../../shared/roles.js";
-import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTINGS } from "../../shared/collections.js";
+import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTINGS, OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
+import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
 export type { UserRole };
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
@@ -99,45 +100,43 @@ export async function createConsultation(input: {
   preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null;
   idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null;
 }) {
-  const docRef = firestore.collection(CONSULTATIONS).doc(input.idempotencyKey);
-  const existingDoc = await docRef.get();
-  if (existingDoc.exists) {
-    const existing = fromFirestoreDoc<Consultation>(existingDoc);
-    return {
-      id: existing.id,
-      createdAt: existing.createdAt,
-      completionToken: existing.completionToken ?? null,
-      customerToken: existing.customerToken ?? null,
-      assignedToUserId: existing.assignedToUserId ?? null,
-    };
-  }
-
-  const createdAt = new Date();
-  const completionToken = randomUUID();
-  const customerToken = randomUUID();
   const staffSnap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "president", "developer"]).get();
   const staffIds = staffSnap.docs.map((d) => d.id).sort();
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
-  await docRef.set(toFirestoreDoc({
-    name: input.name, phone: input.phone, preferredTime: input.preferredTime, preferredTimeSlot: input.preferredTimeSlot ?? null,
-    preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
-    referralCode: input.referralCode ?? null, utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
-    assignedToUserId: assignedToUserId ?? null, completionToken, customerToken, status: "new", priority: "normal",
-    source: "partner_application", leadStage: "접수", partnerApprovalStatus: "pending", issuedReferralCode: null,
-    resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0, consentAgreedAt: createdAt,
-    marketingConsentAt: input.marketingConsent ? createdAt : null,
-    nightConsentAt: input.nightConsent ? createdAt : null,
-    createdAt, idempotencyKey: input.idempotencyKey,
-  }));
-  const id = input.idempotencyKey;
+  const coreResult = await createConsultationCore({
+    ...input, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
+  }, { firestore });
 
-  await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({ consultationId: id, eventType: "submitted", detail: "상담 신청이 접수되었습니다.", createdAt }));
-  if (assignedToUserId) {
-    await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({ consultationId: id, actorUserId: assignedToUserId, eventType: "auto_assigned", detail: "활성 상담원·팀장 순환 배정", createdAt }));
+  const id = coreResult.id;
+  const createdAt = coreResult.createdAt ?? new Date();
+
+  if (!(coreResult as any).isExisting) {
+    await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({ consultationId: id, eventType: "submitted", detail: "상담 신청이 접수되었습니다.", createdAt }));
+    if (assignedToUserId) {
+      await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({ consultationId: id, actorUserId: assignedToUserId, eventType: "auto_assigned", detail: "활성 상담원·팀장 순환 배정", createdAt }));
+    }
   }
-  return { id, createdAt, completionToken, customerToken, assignedToUserId };
+
+  return {
+    ...coreResult, id, createdAt, completionToken: coreResult.completionToken,
+    customerToken: coreResult.customerToken, assignedToUserId: coreResult.assignedToUserId ?? assignedToUserId ?? null,
+  };
+}
+
+export async function createOperatorNotification(input: {
+  targetRoles?: string[]; targetRole?: string; type?: string; title: string;
+  message?: string; body?: string | null; actionUrl?: string | null; consultationId?: string | null;
+}): Promise<string> {
+  const targetRoles = input.targetRoles ?? (input.targetRole ? [input.targetRole] : ["agent", "manager", "president", "super_admin"]);
+  const now = new Date();
+  const docRef = await firestore.collection(OPERATOR_NOTIFICATIONS).add(toFirestoreDoc({
+    type: input.type ?? "lead_new", title: input.title, message: input.message ?? input.body ?? input.title,
+    recipientId: null, targetRoles, branchId: null, readBy: [], consultationId: input.consultationId ?? null,
+    actionUrl: input.actionUrl ?? null, createdAt: now, updatedAt: now,
+  }));
+  return docRef.id;
 }
 
 export async function getConsultationCompletion(completionToken: string) {

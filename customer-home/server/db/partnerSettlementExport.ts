@@ -39,6 +39,7 @@ export async function exportPartnerSettlementCsv(params: {
   unregisterCount: number;
   summary: string;
 }> {
+  const tiers = await getCommissionTiers();
   const codes = await listReferralCodes();
   const usages = await listReferralUsages();
   const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
@@ -52,7 +53,6 @@ export async function exportPartnerSettlementCsv(params: {
     }
   }
 
-  const tiers = await getCommissionTiers();
   const sorted = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
   const defaultTier = sorted[sorted.length - 1];
   const defaultCommissionPerUnit = (defaultTier as any)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;

@@ -66,8 +66,15 @@ vi.mock("./_core/firestore.js", () => {
           };
         }
         return {
-          doc: vi.fn(() => ({
-            get: vi.fn(async () => ({ exists: true, data: () => ({ settingValue: "" }) })),
+          doc: vi.fn((docId?: string) => ({
+            get: vi.fn(async () => ({
+              exists: true,
+              data: () => ({
+                settingValue: docId === "commission_tiers"
+                  ? JSON.stringify([{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }])
+                  : "",
+              }),
+            })),
             set: vi.fn(),
           })),
         };

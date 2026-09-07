@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  createAppNotification,
+  createOperatorNotification,
   createConsultation,
   getCampaign,
   getConsultationCompletion,
@@ -82,10 +82,14 @@ export const appRouter = router({
       const { consent: _consent, ...consultation } = input;
       const created = await createConsultation(consultation);
       await queueLeadAutomations(created.id);
-      await Promise.all([
-        createAppNotification({ targetRole: "manager", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: ADMIN_PARTNER_LEADS_PATH }),
-        createAppNotification({ targetRole: "admin", type: "new_lead", title: "새 상담 신청", body: `${input.name}님이 상담을 신청했습니다.`, actionUrl: ADMIN_PARTNER_LEADS_PATH }),
-      ]);
+      await createOperatorNotification({
+        targetRoles: ["manager", "admin", "agent"],
+        type: "lead_new",
+        title: "새 파트너스 상담 신청",
+        body: `${input.name}님이 상담을 신청했습니다.`,
+        actionUrl: ADMIN_PARTNER_LEADS_PATH,
+        consultationId: created.id,
+      });
       await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: input.referralCode, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
       return created;
     }),
