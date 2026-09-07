@@ -1,0 +1,370 @@
+{
+ "studio-purifier": {
+  "src": "원룸/01_정수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "c899ecf9e2a1"
+ },
+ "studio-air": {
+  "src": "원룸/02_공기청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "431ea78d2921"
+ },
+ "studio-bidet": {
+  "src": "원룸/03_비데/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "a179d062ddb9"
+ },
+ "studio-softener": {
+  "src": "원룸/04_연수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "9336e1ee90bd"
+ },
+ "studio-mattress": {
+  "src": "원룸/05_매트리스/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5b24a1a088b0"
+ },
+ "studio-style": {
+  "src": "원룸/06_의류청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "0c2ffb157de0"
+ },
+ "studio-induction": {
+  "src": "원룸/07_인덕션/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "e9e7bd152cb3"
+ },
+ "studio-massage": {
+  "src": "원룸/08_안마의자/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "b8da16d07ba2"
+ },
+ "studio-dehumidifier": {
+  "src": "원룸/09_제습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "c394e98dc749"
+ },
+ "studio-aircon": {
+  "src": "원룸/10_에어컨/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "537b68864219"
+ },
+ "studio-food-waste": {
+  "src": "원룸/11_음식물처리기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5b1a3750b5e4"
+ },
+ "studio-humidifier": {
+  "src": "원룸/12_가습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "431ea78d2921"
+ },
+ "studio-bed-frame": {
+  "src": "원룸/13_프레임/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5b24a1a088b0"
+ },
+ "studio-massage-bed": {
+  "src": "원룸/14_안마베드_의료기기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "b8da16d07ba2"
+ },
+ "studio-onebody": {
+  "src": "원룸/15_일체형_원바디/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5b24a1a088b0"
+ },
+ "tworoom-purifier": {
+  "src": "투룸/01_정수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "c724d289e8c1"
+ },
+ "tworoom-purifier-stand": {
+  "src": "투룸/01b_정수기스탠드/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "bc740e22441c"
+ },
+ "tworoom-air": {
+  "src": "투룸/02_공기청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5dc471be7568"
+ },
+ "tworoom-bidet": {
+  "src": "투룸/03_비데/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "e80dd4dc093c"
+ },
+ "tworoom-softener": {
+  "src": "투룸/04_연수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "90945a687def"
+ },
+ "tworoom-mattress": {
+  "src": "투룸/05_매트리스 O/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "152672e4d169"
+ },
+ "tworoom-style": {
+  "src": "투룸/06_의류청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "dece456e78b2"
+ },
+ "tworoom-induction": {
+  "src": "투룸/07_인덕션/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5af756880055"
+ },
+ "tworoom-massage": {
+  "src": "투룸/08_안마의자/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "374582ae7cf4"
+ },
+ "tworoom-dehumidifier": {
+  "src": "투룸/09_제습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "800e0b72703e"
+ },
+ "tworoom-aircon": {
+  "src": "투룸/10_에어컨/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "537b68864219"
+ },
+ "tworoom-food-waste": {
+  "src": "투룸/11_음식물처리기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5b1a3750b5e4"
+ },
+ "tworoom-humidifier": {
+  "src": "투룸/12_가습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "5dc471be7568"
+ },
+ "tworoom-bed-frame": {
+  "src": "투룸/13_프레임/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "152672e4d169"
+ },
+ "tworoom-massage-bed": {
+  "src": "투룸/14_안마베드_의료기기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "374582ae7cf4"
+ },
+ "tworoom-onebody": {
+  "src": "투룸/15_일체형_원바디/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "152672e4d169"
+ },
+ "apt84-purifier": {
+  "src": "다가구/01_정수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "12e3d96ba5d7"
+ },
+ "apt84-air": {
+  "src": "다가구/02_공기청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "7b2507f0513c"
+ },
+ "apt84-bidet": {
+  "src": "다가구/03_비데/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "fe11ed8468cf"
+ },
+ "apt84-softener": {
+  "src": "다가구/04_연수기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "011b8b64102c"
+ },
+ "apt84-mattress": {
+  "src": "다가구/05_매트리스/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "1fd75cc8b188"
+ },
+ "apt84-style": {
+  "src": "다가구/06_의류청정기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "4fefa5d0bd65"
+ },
+ "apt84-induction": {
+  "src": "다가구/07_인덕션/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "e70fca68e4a5"
+ },
+ "apt84-massage": {
+  "src": "다가구/08_안마의자/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "94f3d936e15b"
+ },
+ "apt84-dehumidifier": {
+  "src": "다가구/09_제습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "516a209aaad4"
+ },
+ "apt84-aircon": {
+  "src": "다가구/10_에어컨/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "537b68864219"
+ },
+ "apt84-food-waste": {
+  "src": "다가구/11_음식물처리기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "e70fca68e4a5"
+ },
+ "apt84-humidifier": {
+  "src": "다가구/12_가습기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "7b2507f0513c"
+ },
+ "apt84-bed-frame": {
+  "src": "다가구/13_프레임/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "1fd75cc8b188"
+ },
+ "apt84-massage-bed": {
+  "src": "다가구/14_안마베드_의료기기/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "94f3d936e15b"
+ },
+ "apt84-onebody": {
+  "src": "다가구/15_일체형_원바디/배경.jpg",
+  "size": [
+   768,
+   1376
+  ],
+  "sha256": "1fd75cc8b188"
+ }
+}
