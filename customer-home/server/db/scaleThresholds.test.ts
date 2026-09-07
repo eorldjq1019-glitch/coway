@@ -1,0 +1,193 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const mockNotifications: Array<{ recipientId: string; type: string; title: string; message: string }> = [];
+const mockAlertDocs = new Map<string, any>();
+let mockClientErrors: Array<{ id: string; count: number; lastSeenAt?: string; createdAt?: string }> = [];
+let mockDailyStats: Array<{ date: string; uniqueVisitors?: number }> = [];
+let mockConsultations: Array<{ id: string; createdAt?: string }> = [];
+
+vi.mock("../_core/monitoring.js", () => ({
+  captureServerError: vi.fn(),
+}));
+
+vi.mock("./admin.notifications.js", () => ({
+  createOperatorNotification: vi.fn(async (input: any) => {
+    mockNotifications.push(input);
+  }),
+}));
+
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((colName: string) => {
+      if (colName === "scaleAlerts") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({
+              exists: mockAlertDocs.has(docId),
+              data: () => mockAlertDocs.get(docId),
+            })),
+            set: vi.fn(async (data: any, options?: any) => {
+              const prev = mockAlertDocs.get(docId) || {};
+              mockAlertDocs.set(docId, options?.merge ? { ...prev, ...data } : data);
+            }),
+          })),
+        };
+      }
+      if (colName === "clientErrors") {
+        const q: any = {
+          get: vi.fn(async () => ({
+            docs: mockClientErrors.map((e) => ({
+              id: e.id,
+              data: () => ({
+                count: e.count,
+                lastSeenAt: e.lastSeenAt ? { toDate: () => new Date(e.lastSeenAt!) } : undefined,
+                createdAt: e.createdAt ? { toDate: () => new Date(e.createdAt!) } : undefined,
+              }),
+            })),
+          })),
+          limit: vi.fn(() => q),
+        };
+        return q;
+      }
+      if (colName === "dailyStats") {
+        const q: any = {
+          get: vi.fn(async () => ({
+            docs: mockDailyStats.map((d) => ({ data: () => d })),
+          })),
+          limit: vi.fn(() => q),
+        };
+        return q;
+      }
+      if (colName === "consultationRequests") {
+        const q: any = {
+          get: vi.fn(async () => ({
+            docs: mockConsultations.map((c) => ({
+              id: c.id,
+              data: () => ({
+                createdAt: c.createdAt ? { toDate: () => new Date(c.createdAt!) } : undefined,
+              }),
+            })),
+          })),
+          limit: vi.fn(() => q),
+        };
+        return q;
+      }
+      const defaultQ: any = {
+        get: vi.fn(async () => ({ docs: [] })),
+        limit: vi.fn(() => defaultQ),
+        doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
+      };
+      return defaultQ;
+    }),
+  },
+}));
+
+import {
+  runScaleThresholdChecks,
+  getScaleStatus,
+  SCALE_KEYS,
+  ERROR_GAUGE_LIMIT,
+  VISITOR_GAUGE_LIMIT,
+} from "./scaleThresholds.js";
+
+describe("Scale Thresholds Alert Engine", () => {
+  beforeEach(() => {
+    mockNotifications.length = 0;
+    mockAlertDocs.clear();
+    mockClientErrors = [];
+    mockDailyStats = [];
+    mockConsultations = [];
+    vi.clearAllMocks();
+  });
+
+  it("1. 임계 미만: 오류 2,999건 및 방문자 7,999명 시 알림 0건 발송", async () => {
+    mockClientErrors = [{ id: "err-1", count: 2999, lastSeenAt: "2026-09-05T12:00:00+09:00" }];
+    mockDailyStats = [{ date: "2026-09-05", uniqueVisitors: 7999 }];
+
+    const result = await runScaleThresholdChecks("2026-09");
+    expect(result.errors).toBe(2999);
+    expect(result.visitors).toBe(7999);
+    expect(result.alertsSent).toHaveLength(0);
+    expect(mockNotifications).toHaveLength(0);
+  });
+
+  it("2. 3,000 도달: scale.errors_warn 알림 1건 발송 (president 대상)", async () => {
+    mockClientErrors = [{ id: "err-1", count: 3000, lastSeenAt: "2026-09-06T12:00:00+09:00" }];
+
+    const result = await runScaleThresholdChecks("2026-09");
+    expect(result.alertsSent).toEqual([SCALE_KEYS.ERRORS_WARN]);
+    expect(mockNotifications).toHaveLength(1);
+    expect(mockNotifications[0].recipientId).toBe("president");
+    expect(mockNotifications[0].type).toBe("scale.errors_warn");
+    expect(mockNotifications[0].title).toContain("3,000");
+  });
+
+  it("3. 같은 달 재실행: 이미 발송된 키는 0건 발송 (월 1회 멱등성 보장)", async () => {
+    mockClientErrors = [{ id: "err-1", count: 3000, lastSeenAt: "2026-09-06T12:00:00+09:00" }];
+    await runScaleThresholdChecks("2026-09");
+    expect(mockNotifications).toHaveLength(1);
+
+    // 재실행 (오류 수치 증가 3,200건)
+    mockClientErrors = [{ id: "err-1", count: 3200, lastSeenAt: "2026-09-07T12:00:00+09:00" }];
+    const secondRun = await runScaleThresholdChecks("2026-09");
+    expect(secondRun.alertsSent).toHaveLength(0);
+    expect(mockNotifications).toHaveLength(1);
+  });
+
+  it("4. 다음 달 리셋: 새 달(2026-10)에는 임계 도달 시 다시 발송", async () => {
+    mockClientErrors = [{ id: "err-1", count: 3000, lastSeenAt: "2026-09-06T12:00:00+09:00" }];
+    await runScaleThresholdChecks("2026-09");
+    expect(mockNotifications).toHaveLength(1);
+
+    // 다음 달 2026-10 오류 데이터 설정
+    mockClientErrors = [{ id: "err-2", count: 3100, lastSeenAt: "2026-10-02T12:00:00+09:00" }];
+    const nextMonthRun = await runScaleThresholdChecks("2026-10");
+    expect(nextMonthRun.alertsSent).toEqual([SCALE_KEYS.ERRORS_WARN]);
+    expect(mockNotifications).toHaveLength(2);
+    expect(mockNotifications[1].title).toContain("3,100");
+  });
+
+  it("5. 4,500 도달 시 두 번째 키: scale.errors_sentry_review 발송 및 문구 검증", async () => {
+    mockClientErrors = [{ id: "err-1", count: 3000, lastSeenAt: "2026-09-06T12:00:00+09:00" }];
+    await runScaleThresholdChecks("2026-09");
+    expect(mockNotifications).toHaveLength(1);
+
+    // 4,500건 도달
+    mockClientErrors = [{ id: "err-1", count: 4500, lastSeenAt: "2026-09-10T12:00:00+09:00" }];
+    const sentryRun = await runScaleThresholdChecks("2026-09");
+    expect(sentryRun.alertsSent).toEqual([SCALE_KEYS.ERRORS_SENTRY_REVIEW]);
+    expect(mockNotifications).toHaveLength(2);
+    const sentryNotif = mockNotifications[1];
+    expect(sentryNotif.type).toBe("scale.errors_sentry_review");
+    expect(sentryNotif.title).toContain("4,500");
+    expect(sentryNotif.title).toContain("Sentry 전환 검토");
+  });
+
+  it("6. 방문자 8,000 도달 시 scale.visitors_warn 발송 및 consultationRequests 대체 검증", async () => {
+    // dailyStats에 uniqueVisitors가 없는 경우 consultationRequests 개수로 대체
+    mockDailyStats = [{ date: "2026-09-01" }]; // no uniqueVisitors
+    mockConsultations = Array.from({ length: 8000 }, (_, i) => ({
+      id: `c-${i}`,
+      createdAt: "2026-09-02T10:00:00+09:00",
+    }));
+
+    const result = await runScaleThresholdChecks("2026-09");
+    expect(result.visitors).toBe(8000);
+    expect(result.alertsSent).toContain(SCALE_KEYS.VISITORS_WARN);
+    expect(mockNotifications).toHaveLength(1);
+    expect(mockNotifications[0].title).toContain("8,000");
+  });
+
+  it("7. getScaleStatus: 게이지 상한(5,000 / 10,000) 및 현재 상태 정상 반환", async () => {
+    mockClientErrors = [{ id: "err-1", count: 120, lastSeenAt: "2026-09-01T00:00:00+09:00" }];
+    mockDailyStats = [{ date: "2026-09-01", uniqueVisitors: 550 }];
+
+    const status = await getScaleStatus("2026-09");
+    expect(status.errorLimit).toBe(ERROR_GAUGE_LIMIT);
+    expect(status.visitorLimit).toBe(VISITOR_GAUGE_LIMIT);
+    expect(status.errorLimit).toBe(5000);
+    expect(status.visitorLimit).toBe(10000);
+    expect(status.monthErrors).toBe(120);
+    expect(status.monthVisitors).toBe(550);
+  });
+});

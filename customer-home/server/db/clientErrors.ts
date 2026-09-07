@@ -127,6 +127,14 @@ export async function getClientErrorsSummary(): Promise<{
   totalCount24h: number;
   topErrors: Array<{ id: string; message: string; count: number; lastSeenAt: string; url: string; buildId: string; userAgent: string }>;
   deviceDistribution: { desktop: number; mobile: number; tablet: number };
+  scaleStatus?: {
+    monthKey: string;
+    monthErrors: number;
+    monthVisitors: number;
+    errorLimit: number;
+    visitorLimit: number;
+    lastNotifiedAt: string | null;
+  };
 }> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const snap = await firestore.collection("clientErrors").limit(100).get();
@@ -163,5 +171,14 @@ export async function getClientErrorsSummary(): Promise<{
   allRecords.sort((a, b) => b.count - a.count);
   const topErrors = allRecords.slice(0, 10).map(({ lastSeenTs: _ignored, ...r }) => r);
 
-  return { totalCount24h, topErrors, deviceDistribution: devices };
+  let scaleStatus: { monthKey: string; monthErrors: number; monthVisitors: number; errorLimit: number; visitorLimit: number; lastNotifiedAt: string | null } | undefined;
+  try {
+    const { getScaleStatus } = await import("./scaleThresholds.js");
+    scaleStatus = await getScaleStatus();
+  } catch (err) {
+    captureServerError(err, { stage: "clientErrors.getScaleStatus" });
+  }
+
+  return { totalCount24h, topErrors, deviceDistribution: devices, scaleStatus };
 }
+

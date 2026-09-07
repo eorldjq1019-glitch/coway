@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "記録されたクライアントエラーはありません。",
   "clientErrors.cases": "件",
   "clientErrors.refresh": "更新",
-  "clientErrors.accessDenied": "マネージャー以上の権限が必要です。"
+  "clientErrors.accessDenied": "マネージャー以上の権限が必要です。",
+  "clientErrors.monthErrors": "今月のエラー",
+  "clientErrors.monthVisitors": "今月の訪問者",
+  "clientErrors.lastAlertTime": "前回のアラート時刻",
+  "clientErrors.noAlertYet": "送信履歴なし"
 }

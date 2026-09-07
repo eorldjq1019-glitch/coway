@@ -13,14 +13,20 @@ interface ClientErrorItem {
   userAgent: string;
 }
 
+interface ScaleStatus {
+  monthKey: string;
+  monthErrors: number;
+  monthVisitors: number;
+  errorLimit: number;
+  visitorLimit: number;
+  lastNotifiedAt: string | null;
+}
+
 interface SummaryData {
   totalCount24h: number;
   topErrors: ClientErrorItem[];
-  deviceDistribution: {
-    desktop: number;
-    mobile: number;
-    tablet: number;
-  };
+  deviceDistribution: { desktop: number; mobile: number; tablet: number };
+  scaleStatus?: ScaleStatus;
 }
 
 export const ClientErrorsPanel: React.FC = () => {
@@ -39,33 +45,21 @@ export const ClientErrorsPanel: React.FC = () => {
         const { auth } = await getFirebase();
         const token = await auth?.currentUser?.getIdToken();
         if (token) authHeader = { Authorization: `Bearer ${token}` };
-      } catch {
-        // fallback to cookie session
-      }
+      } catch {}
 
-      const res = await fetch("/api/client-errors", {
-        credentials: "include",
-        headers: { ...authHeader },
-      });
-
+      const res = await fetch("/api/client-errors", { credentials: "include", headers: { ...authHeader } });
       if (!res.ok) {
         if (res.status === 403) setHasAccessError(true);
         return;
       }
       const json = await res.json();
-      if (json.ok && json.summary) {
-        setData(json.summary);
-      }
-    } catch {
-      // ignore
-    } finally {
+      if (json.ok && json.summary) setData(json.summary);
+    } catch {} finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    fetchSummary();
-  }, [fetchSummary]);
+  useEffect(() => { fetchSummary(); }, [fetchSummary]);
 
   if (hasAccessError) {
     return (
@@ -77,6 +71,9 @@ export const ClientErrorsPanel: React.FC = () => {
 
   const topList = data?.topErrors ?? [];
   const devices = data?.deviceDistribution ?? { desktop: 0, mobile: 0, tablet: 0 };
+  const monthErrors = data?.scaleStatus?.monthErrors ?? 0;
+  const monthVisitors = data?.scaleStatus?.monthVisitors ?? 0;
+  const lastAlert = data?.scaleStatus?.lastNotifiedAt;
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
@@ -88,16 +85,43 @@ export const ClientErrorsPanel: React.FC = () => {
             <p className="text-xs text-slate-400">{t("clientErrors.description")}</p>
           </div>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchSummary}
-          disabled={loading}
-          className="h-8 gap-1 text-xs"
-        >
+        <Button variant="outline" size="sm" onClick={fetchSummary} disabled={loading} className="h-8 gap-1 text-xs">
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           <span>{t("clientErrors.refresh")}</span>
         </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-300">{t("clientErrors.monthErrors")}</span>
+            <span className={`font-mono font-bold ${monthErrors >= 4500 ? "text-rose-400" : monthErrors >= 3000 ? "text-amber-400" : "text-slate-200"}`}>
+              {monthErrors.toLocaleString()} / 5,000
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className={`h-full transition-all duration-500 ${monthErrors >= 4500 ? "bg-rose-500" : monthErrors >= 3000 ? "bg-amber-500" : "bg-cyan-500"}`} style={{ width: `${Math.min(100, Math.round((monthErrors / 5000) * 100))}%` }} />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-300">{t("clientErrors.monthVisitors")}</span>
+            <span className={`font-mono font-bold ${monthVisitors >= 8000 ? "text-amber-400" : "text-slate-200"}`}>
+              {monthVisitors.toLocaleString()} / 10,000
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className={`h-full transition-all duration-500 ${monthVisitors >= 8000 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, Math.round((monthVisitors / 10000) * 100))}%` }} />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center text-xs">
+          <span className="text-slate-400">{t("clientErrors.lastAlertTime")}</span>
+          <span className="mt-1 font-mono font-medium text-slate-200">
+            {lastAlert ? new Date(lastAlert).toLocaleString() : t("clientErrors.noAlertYet")}
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -108,36 +132,21 @@ export const ClientErrorsPanel: React.FC = () => {
             <span className="ml-1 text-xs font-normal text-slate-500">{t("clientErrors.cases")}</span>
           </div>
         </div>
-
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
-            <Monitor className="h-3.5 w-3.5 text-cyan-400" /> {t("clientErrors.desktop")}
-          </span>
-          <div className="mt-2 text-xl font-bold text-slate-200">
-            {devices.desktop}
-            <span className="ml-1 text-xs font-normal text-slate-500">{t("clientErrors.cases")}</span>
+        {[
+          { label: t("clientErrors.desktop"), count: devices.desktop, icon: Monitor, color: "text-cyan-400" },
+          { label: t("clientErrors.mobile"), count: devices.mobile, icon: Smartphone, color: "text-emerald-400" },
+          { label: t("clientErrors.tablet"), count: devices.tablet, icon: Tablet, color: "text-purple-400" },
+        ].map(({ label, count, icon: Icon, color }) => (
+          <div key={label} className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
+            <span className="flex items-center gap-1 text-xs text-slate-400">
+              <Icon className={`h-3.5 w-3.5 ${color}`} /> {label}
+            </span>
+            <div className="mt-2 text-xl font-bold text-slate-200">
+              {count}
+              <span className="ml-1 text-xs font-normal text-slate-500">{t("clientErrors.cases")}</span>
+            </div>
           </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
-            <Smartphone className="h-3.5 w-3.5 text-emerald-400" /> {t("clientErrors.mobile")}
-          </span>
-          <div className="mt-2 text-xl font-bold text-slate-200">
-            {devices.mobile}
-            <span className="ml-1 text-xs font-normal text-slate-500">{t("clientErrors.cases")}</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
-            <Tablet className="h-3.5 w-3.5 text-purple-400" /> {t("clientErrors.tablet")}
-          </span>
-          <div className="mt-2 text-xl font-bold text-slate-200">
-            {devices.tablet}
-            <span className="ml-1 text-xs font-normal text-slate-500">{t("clientErrors.cases")}</span>
-          </div>
-        </div>
+        ))}
       </div>
 
       <div className="space-y-2">
@@ -161,9 +170,7 @@ export const ClientErrorsPanel: React.FC = () => {
               <tbody className="divide-y divide-slate-800/60 text-slate-300">
                 {topList.map((err) => (
                   <tr key={err.id} className="hover:bg-slate-900/40">
-                    <td className="max-w-xs truncate p-2.5 font-mono text-[11px] text-rose-300" title={err.message}>
-                      {err.message}
-                    </td>
+                    <td className="max-w-xs truncate p-2.5 font-mono text-[11px] text-rose-300" title={err.message}>{err.message}</td>
                     <td className="p-2.5 text-center font-bold text-slate-100">{err.count}</td>
                     <td className="p-2.5 font-mono text-[11px] text-slate-400">{err.url}</td>
                     <td className="p-2.5 font-mono text-[11px] text-slate-500">{err.buildId}</td>

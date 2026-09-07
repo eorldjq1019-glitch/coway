@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "수집된 클라이언트 오류가 없습니다.",
   "clientErrors.cases": "건",
   "clientErrors.refresh": "새로고침",
-  "clientErrors.accessDenied": "매니저 이상의 권한이 필요합니다."
+  "clientErrors.accessDenied": "매니저 이상의 권한이 필요합니다.",
+  "clientErrors.monthErrors": "이번 달 오류",
+  "clientErrors.monthVisitors": "이번 달 방문",
+  "clientErrors.lastAlertTime": "마지막 규모 알림",
+  "clientErrors.noAlertYet": "발송 이력 없음"
 }

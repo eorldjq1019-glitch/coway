@@ -1,0 +1,2 @@
+하네스(Harness) 전수 검증을 백그라운드에서 실행하고 있습니다. 완료 알림을 대기 중입니다.
+PLAN.md에 명시된 전체 검증 명령(`node scripts/check-artifacts.mjs C5-B && npx vitest run && npm run check && npm run build && npm run harness`)을 포그라운드 실행 중입니다. 완료 시 결과를 확인하겠습니다.

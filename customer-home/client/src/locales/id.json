@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "Tidak ada kesalahan klien yang tercatat.",
   "clientErrors.cases": "kasus",
   "clientErrors.refresh": "Segarkan",
-  "clientErrors.accessDenied": "Diperlukan hak akses manajer ke atas."
+  "clientErrors.accessDenied": "Diperlukan hak akses manajer ke atas.",
+  "clientErrors.monthErrors": "Kesalahan Bulan Ini",
+  "clientErrors.monthVisitors": "Pengunjung Bulan Ini",
+  "clientErrors.lastAlertTime": "Waktu Peringatan Terakhir",
+  "clientErrors.noAlertYet": "Belum ada peringatan"
 }

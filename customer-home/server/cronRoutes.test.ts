@@ -11,10 +11,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const mockRetentionPurge = vi.fn(), mockPurgeAuditLogs = vi.fn(), mockRunPublications = vi.fn();
 const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregation = vi.fn();
 const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn(), mockPurgeClientErrors = vi.fn();
-const mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
+const mockScaleThresholds = vi.fn(), mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("./db/retention.js", () => ({ runLeadRetentionPurge: () => mockRetentionPurge(), purgeAuditLogs: () => mockPurgeAuditLogs() }));
 vi.mock("./db/clientErrors.js", () => ({ purgeClientErrors: () => mockPurgeClientErrors() }));
+vi.mock("./db/scaleThresholds.js", () => ({ runScaleThresholdChecks: (m?: string) => mockScaleThresholds(m) }));
 vi.mock("./_core/scheduledTick.js", () => ({ runDuePublications: () => mockRunPublications() }));
 vi.mock("./db/sensitiveEnvelopes.js", () => ({ cleanupStaleSensitiveEnvelopes: () => mockCleanupEnvelopes() }));
 vi.mock("./db/syncFailures.js", () => ({ retrySyncFailures: (limit: number) => mockRetrySync(limit) }));
@@ -63,6 +64,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockPurgeClientErrors.mockResolvedValue(0);
     mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
     mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
+    mockScaleThresholds.mockResolvedValue({ alertsSent: [] });
     mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 });
     mockStorageDeleteStale.mockResolvedValue(2);
@@ -92,7 +94,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(res.status).toBe(401);
   });
 
-  it("3. nightly 9단계 순서 및 purge-client-errors, purge-hq-reports 포함 확인", async () => {
+  it("3. nightly 10단계 순서 및 scale-thresholds 포함 확인", async () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
       method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
@@ -100,10 +102,10 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.ok).toBe(true);
-    expect(body.steps).toHaveLength(9);
+    expect(body.steps).toHaveLength(10);
     expect(body.steps.map((s: any) => s.step)).toEqual([
       "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors",
-      "expire-agent-pending", "aggregate-daily", "run-publications", "retry-sync", "purge-hq-reports",
+      "expire-agent-pending", "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports",
     ]);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
   });
@@ -116,7 +118,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     });
     expect(res.status).toBe(500);
     const body = (await res.json()) as any;
-    expect(body.steps).toHaveLength(9);
+    expect(body.steps).toHaveLength(10);
     expect(body.steps.find((s: any) => s.step === "purge-envelopes")?.ok).toBe(false);
     expect(body.steps.find((s: any) => s.step === "purge-hq-reports")?.ok).toBe(true);
   });
@@ -145,29 +147,33 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
   });
 
-  it("8. /api/hq-report/:token 헤더 우회 차단(403), 인증 주입 및 감사로그, 1회용 토큰 소거", async () => {
+  it("8. /api/cron/scale-thresholds 개별 실행 성공", async () => {
+    const port = await getPort();
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/scale-thresholds`, {
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
+    });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).ok).toBe(true);
+  });
+
+  it("9. /api/hq-report/:token 헤더 우회 차단(403), 인증 주입 및 감사로그, 1회용 토큰 소거", async () => {
     const port = await getPort();
     const token = "test-token-single-use-12345";
     const buffer = Buffer.from("fake-excel-content");
     hqReportTokens.set(token, { key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer });
 
-    // 1) x-test-role: president만 보내고 인증 없음 -> 403
     mockResolveFirebaseUser.mockResolvedValueOnce(null);
     const bypassRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
       headers: { "x-test-role": "president" },
     });
     expect(bypassRes.status).toBe(403);
-    const bypassBody = await bypassRes.json();
-    console.log("[TEST LOG] 403 response without auth (x-test-role: president):", JSON.stringify(bypassBody));
 
-    // 2) 비대표 권한(manager) 주입 -> 403
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "mgr-1", openId: "mgr-1", role: "manager" });
     const forbiddenRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
       headers: { authorization: "Bearer fake-token" },
     });
     expect(forbiddenRes.status).toBe(403);
 
-    // 3) 대표 권한(president) 주입 -> 200 정상 다운로드 및 감사로그 검증
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test" });
     const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
       headers: { authorization: "Bearer pres-token" },
@@ -179,7 +185,6 @@ describe("cronRoutes and vercelConfig tests", () => {
       action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8),
     }));
 
-    // 4) 2회차 다운로드 404 (토큰 소거 및 1회용 보장)
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president" });
     const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
       headers: { authorization: "Bearer pres-token" },
@@ -187,6 +192,5 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(secondRes.status).toBe(404);
     const errBody = (await secondRes.json()) as any;
     expect(errBody.error).toBe("NOT_FOUND");
-    console.log("[TEST LOG] Second download 404 response:", JSON.stringify(errBody));
   });
 });

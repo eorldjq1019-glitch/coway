@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "Không có lỗi ứng dụng khách nào được ghi nhận.",
   "clientErrors.cases": "trường hợp",
   "clientErrors.refresh": "Làm mới",
-  "clientErrors.accessDenied": "Yêu cầu quyền quản lý trở lên."
+  "clientErrors.accessDenied": "Yêu cầu quyền quản lý trở lên.",
+  "clientErrors.monthErrors": "Lỗi trong tháng",
+  "clientErrors.monthVisitors": "Khách truy cập trong tháng",
+  "clientErrors.lastAlertTime": "Thời gian cảnh báo gần nhất",
+  "clientErrors.noAlertYet": "Chưa có cảnh báo"
 }

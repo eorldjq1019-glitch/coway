@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "Tiada ralat klien direkodkan.",
   "clientErrors.cases": "kes",
   "clientErrors.refresh": "Muat Semula",
-  "clientErrors.accessDenied": "Kebenaran pengurus atau lebih tinggi diperlukan."
+  "clientErrors.accessDenied": "Kebenaran pengurus atau lebih tinggi diperlukan.",
+  "clientErrors.monthErrors": "Ralat Bulan Ini",
+  "clientErrors.monthVisitors": "Pelawat Bulan Ini",
+  "clientErrors.lastAlertTime": "Masa Amaran Terakhir",
+  "clientErrors.noAlertYet": "Tiada amaran lagi"
 }

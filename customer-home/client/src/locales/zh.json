@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "未记录任何客户端错误。",
   "clientErrors.cases": "件",
   "clientErrors.refresh": "刷新",
-  "clientErrors.accessDenied": "需要经理及以上权限。"
+  "clientErrors.accessDenied": "需要经理及以上权限。",
+  "clientErrors.monthErrors": "本月错误",
+  "clientErrors.monthVisitors": "本月访客",
+  "clientErrors.lastAlertTime": "最近告警时间",
+  "clientErrors.noAlertYet": "尚无告警"
 }

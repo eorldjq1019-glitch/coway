@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "No client errors recorded.",
   "clientErrors.cases": "cases",
   "clientErrors.refresh": "Refresh",
-  "clientErrors.accessDenied": "Manager privileges required."
+  "clientErrors.accessDenied": "Manager privileges required.",
+  "clientErrors.monthErrors": "Monthly Errors",
+  "clientErrors.monthVisitors": "Monthly Visitors",
+  "clientErrors.lastAlertTime": "Last Scale Alert",
+  "clientErrors.noAlertYet": "No alerts yet"
 }

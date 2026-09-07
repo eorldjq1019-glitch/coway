@@ -1470,5 +1470,9 @@
   "clientErrors.noErrors": "ไม่มีข้อผิดพลาดของไคลเอนต์ที่บันทึกไว้",
   "clientErrors.cases": "รายการ",
   "clientErrors.refresh": "รีเฟรช",
-  "clientErrors.accessDenied": "ต้องมีสิทธิ์ระดับผู้จัดการขึ้นไป"
+  "clientErrors.accessDenied": "ต้องมีสิทธิ์ระดับผู้จัดการขึ้นไป",
+  "clientErrors.monthErrors": "ข้อผิดพลาดในเดือนนี้",
+  "clientErrors.monthVisitors": "ผู้เยี่ยมชมในเดือนนี้",
+  "clientErrors.lastAlertTime": "เวลาแจ้งเตือนล่าสุด",
+  "clientErrors.noAlertYet": "ยังไม่มีการแจ้งเตือน"
 }
