@@ -65,7 +65,7 @@ export async function upsertUser(user: InsertUser): Promise<User> {
     await firestore.collection(USERS).doc(existing.id).set(toFirestoreDoc({ name: user.name ?? existing.name, email: user.email ?? existing.email, role: user.role ?? existing.role, updatedAt: now, lastSignedIn: now }), { merge: true });
     return { ...existing, name: user.name ?? existing.name, email: user.email ?? existing.email, role: user.role ?? existing.role, updatedAt: now, lastSignedIn: now };
   }
-  const role: UserRole = user.role ?? (ENV.ownerOpenId && user.openId === ENV.ownerOpenId ? "admin" : "agent");
+  const role: UserRole = user.role ?? (ENV.ownerOpenId && user.openId === ENV.ownerOpenId ? "super_admin" : "agent");
   const docRef = await firestore.collection(USERS).add(toFirestoreDoc({ openId: user.openId, name: user.name ?? null, email: user.email ?? null, loginMethod: user.loginMethod ?? null, role, createdAt: now, updatedAt: now, lastSignedIn: now }));
   return { id: docRef.id, openId: user.openId, name: user.name ?? null, email: user.email ?? null, loginMethod: user.loginMethod ?? null, role, createdAt: now, updatedAt: now, lastSignedIn: now };
 }

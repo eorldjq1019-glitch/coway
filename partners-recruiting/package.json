@@ -13,7 +13,7 @@
     "check:fake-fallback": "node ../customer-home/scripts/check-fake-fallback.mjs",
     "check:i18n": "node ../customer-home/scripts/check-i18n.mjs",
     "format": "prettier --write .",
-    "test": "npm run check:fake-fallback && npm run check:i18n && npm run check:assets && node scripts/prebuild.test.mjs && npm run prebuild && vite build && node scripts/build-jsonld.mjs && vitest run"
+    "test": "npm run check && npm run check:fake-fallback && npm run check:i18n && npm run check:assets && node scripts/prebuild.test.mjs && npm run prebuild && vite build && node scripts/build-jsonld.mjs && vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",

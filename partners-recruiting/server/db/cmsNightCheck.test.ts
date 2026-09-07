@@ -40,18 +40,24 @@ let mockCommission: { perUnitKrw: number | null } | null = null;
 let mockBusinessInfo: Record<string, unknown> | null = null;
 let mockHeroTopEarning: string | null = null;
 
-vi.mock("./settings.js", () => ({
+vi.mock("./core.js", () => ({
   getSetting: async (key: string) => {
     if (key === "heroTopEarning") return mockHeroTopEarning;
-    return null;
+    return "";
   },
+}));
+
+vi.mock("./settingsConfig.js", () => ({
   getBusinessInfo: async () => mockBusinessInfo,
   getCommissionConfig: async () => mockCommission,
 }));
 
-vi.mock("./content.js", () => ({
+vi.mock("./frontendContent.js", () => ({
   listPublicHeroSlides: async () => mockSlides,
   listPublicCareerCards: async () => mockCards,
+}));
+
+vi.mock("./content.js", () => ({
   listContent: async () => mockFaqs,
 }));
 
