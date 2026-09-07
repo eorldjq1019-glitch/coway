@@ -7765,5 +7765,43 @@
         1
       ]
     ]
+  },
+  "C6": {
+    "files": [
+      "_prod_batches/C6/REPORT.md",
+      "_prod_batches/C6/check_anchors.py",
+      "customer-home/client/src/components/home/1an/roomAnchors.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "apt84-bidet"
+      ],
+      [
+        "customer-home/client/src/hooks/useProductZoom.ts",
+        "passive: false"
+      ],
+      [
+        "customer-home/client/src/hooks/useProductZoom.ts",
+        "^(?![^]*onWheel,)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "resolveAnchor"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "full.webp|imageUrl"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C6/shots",
+        13
+      ]
+    ]
   }
 }
