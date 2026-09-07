@@ -19,6 +19,20 @@ export function SiteHeader() {
   const isStrength = location === "/strength";
   const isHome = location === "/" || location === "/home";
 
+  const handleHomeClick = (e: React.MouseEvent) => {
+    if (location === "/") {
+      e.preventDefault();
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  };
+
   return (
     <header className="sticky top-3 z-40 px-2 sm:px-3 max-w-[1168px] mx-auto w-full">
       <nav
@@ -30,6 +44,7 @@ export function SiteHeader() {
         {/* Left: Brand block */}
         <Link
           href="/"
+          onClick={handleHomeClick}
           className="flex items-center gap-1.5 sm:gap-2 text-[#08304c] hover:opacity-85 no-underline flex-shrink-0 cursor-pointer"
           aria-label="코웨이 파트너스 홈으로 이동"
         >
@@ -67,6 +82,7 @@ export function SiteHeader() {
         >
           <Link
             href="/"
+            onClick={handleHomeClick}
             role="tab"
             aria-selected={isHome}
             aria-current={isHome ? "page" : undefined}

@@ -1,0 +1,1 @@
+Read c:/tmp/cw-wt-p1/_prod_batches/P3/PLAN.md in this directory and implement it completely. Follow every spec. Only owns. Run verification synchronously in the foreground. Real screenshots only. One commit with the exact title. Do not push. Write REPORT.md

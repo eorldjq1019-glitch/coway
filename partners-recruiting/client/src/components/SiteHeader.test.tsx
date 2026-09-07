@@ -82,4 +82,70 @@ describe("SiteHeader (Brand Redesign)", () => {
     expect(homeTab.getAttribute("aria-current")).toBe("page");
     expect(homeTab.getAttribute("aria-selected")).toBe("true");
   });
+
+  it("경로 '/'에서 브랜드 블록 클릭 시 window.scrollTo가 1회 호출되고 top이 0이다", () => {
+    mockLocation = "/";
+    const scrollToMock = vi.fn();
+    window.scrollTo = scrollToMock;
+
+    render(<SiteHeader />);
+    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    fireEvent.click(brandLink);
+
+    expect(scrollToMock).toHaveBeenCalledTimes(1);
+    expect(scrollToMock).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 0, behavior: "smooth" })
+    );
+  });
+
+  it("경로 '/strength'에서 브랜드 블록 클릭 시 scrollTo가 0회 호출된다", () => {
+    mockLocation = "/strength";
+    const scrollToMock = vi.fn();
+    window.scrollTo = scrollToMock;
+
+    render(<SiteHeader />);
+    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    fireEvent.click(brandLink);
+
+    expect(scrollToMock).toHaveBeenCalledTimes(0);
+  });
+
+  it("경로 '/'에서 파트너스란 탭 클릭 시 window.scrollTo가 1회 호출된다", () => {
+    mockLocation = "/";
+    const scrollToMock = vi.fn();
+    window.scrollTo = scrollToMock;
+
+    render(<SiteHeader />);
+    const homeTab = screen.getByRole("tab", { name: "파트너스란" });
+    fireEvent.click(homeTab);
+
+    expect(scrollToMock).toHaveBeenCalledTimes(1);
+    expect(scrollToMock).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 0, behavior: "smooth" })
+    );
+  });
+
+  it("prefers-reduced-motion: reduce 환경에서는 behavior: 'auto'로 scrollTo가 호출된다", () => {
+    mockLocation = "/";
+    const scrollToMock = vi.fn();
+    window.scrollTo = scrollToMock;
+
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    render(<SiteHeader />);
+    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    fireEvent.click(brandLink);
+
+    expect(scrollToMock).toHaveBeenCalledTimes(1);
+    expect(scrollToMock).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
+  });
 });
