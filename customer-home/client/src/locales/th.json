@@ -70,6 +70,7 @@
   "showroom.cart.exploreShowroomBtn": "สำรวจเครื่องใช้ไฟฟ้าในโชว์รูม",
   "showroom.cart.selectedListTitle": "รายการเครื่องใช้ไฟฟ้าที่เลือก",
   "showroom.cart.totalCount": "รวม {count} เครื่อง",
+  "showroom.cart.priceInquiryFootnote": "ไม่รวมสินค้าที่สอบถามราคา 1 รายการ",
   "showroom.dock.cart": "ตระกร้า",
   "showroom.floorplan.title": "แปลนพื้น 3D ทั้งหมด (มุมมองภาพรวม)",
   "showroom.floorplan.hint": "หมุดบนแปลนหรือแตะแท็บด้านล่างเพื่อเข้าสู่โหมดจำลองภาพจริง",

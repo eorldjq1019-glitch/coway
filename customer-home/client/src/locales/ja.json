@@ -70,6 +70,7 @@
   "showroom.cart.exploreShowroomBtn": "ショールームの家電を見る",
   "showroom.cart.selectedListTitle": "選択した家電リスト",
   "showroom.cart.totalCount": "合計 {count} 台",
+  "showroom.cart.priceInquiryFootnote": "価格要問い合わせ1品を除く",
   "showroom.dock.cart": "カート",
   "showroom.floorplan.title": "3D 全体間取り図 (全体展望)",
   "showroom.floorplan.hint": "間取り図上のピンまたは下部タブをタッチして実写シーンへ進入",

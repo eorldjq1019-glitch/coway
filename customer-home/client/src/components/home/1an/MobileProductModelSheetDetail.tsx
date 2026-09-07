@@ -13,6 +13,8 @@ import { CareTimeline } from "./CareTimeline";
 import { InstallCheck } from "./InstallCheck";
 import { isDimensionsValid } from "@/lib/roomPlacer";
 import { Button } from "@/components/ui/button";
+import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 interface Props {
   product: any;
@@ -43,6 +45,7 @@ export function MobileProductModelSheetDetail({
   selectedCardTier,
   onSelectCard,
 }: Props) {
+  const { t } = useI18n();
   const quote = computeRentalQuote({
     priceTable: product?.priceTable,
     term: selectedTerm,
@@ -55,8 +58,8 @@ export function MobileProductModelSheetDetail({
   const maxCardDiscount = pricingRules?.cards
     ? Math.max(...pricingRules.cards.flatMap((c) => c.tiers.map((t) => t.discount)), 15000)
     : 15000;
-  const fee = quote?.monthlyFee ?? (product?.monthlyFee ?? 0);
-  const afterCardMonthly = Math.max(0, fee - maxCardDiscount);
+  const fee = quote?.monthlyFee ?? (product?.monthlyFee ?? null);
+  const afterCardMonthly = fee ? Math.max(0, fee - maxCardDiscount) : 0;
 
   const [placerOpen, setPlacerOpen] = useState(false);
   const [showSizeCompare, setShowSizeCompare] = useState(false);
@@ -93,12 +96,20 @@ export function MobileProductModelSheetDetail({
       <div className="p-3 bg-muted/40 rounded-lg border text-xs space-y-1.5">
         <div className="flex justify-between items-baseline">
           <span className="text-muted-foreground">렌탈료 (약정 {selectedTerm}개월)</span>
-          <span className="text-base font-bold text-foreground font-mono">월 {fee.toLocaleString()}원</span>
+          <span className="text-base font-bold text-foreground font-mono">
+            {fee && fee > 0 ? `월 ${fee.toLocaleString()}원` : formatMonthlyOrInquiry(fee)}
+          </span>
         </div>
-        <div className="flex justify-between items-baseline text-[11px] text-primary">
-          <span>제휴카드 최대 청구할인 시</span>
-          <span className="font-bold font-mono">월 {afterCardMonthly.toLocaleString()}원~</span>
-        </div>
+        {fee && fee > 0 ? (
+          <div className="flex justify-between items-baseline text-[11px] text-primary">
+            <span>제휴카드 최대 청구할인 시</span>
+            <span className="font-bold font-mono">월 {afterCardMonthly.toLocaleString()}원~</span>
+          </div>
+        ) : (
+          <div className="text-[11px] text-muted-foreground">
+            {t("showroom.cart.priceInquiryFootnote")}
+          </div>
+        )}
       </div>
 
       <div className="space-y-2 pt-1">

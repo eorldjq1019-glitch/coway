@@ -70,6 +70,7 @@
   "showroom.cart.exploreShowroomBtn": "쇼룸 가전 둘러보기",
   "showroom.cart.selectedListTitle": "선택한 가전 목록",
   "showroom.cart.totalCount": "총 {count}대",
+  "showroom.cart.priceInquiryFootnote": "가격 미정 1종 제외",
   "showroom.dock.cart": "장바구니",
   "showroom.floorplan.title": "3D 전체 도면 (전체 조망)",
   "showroom.floorplan.hint": "도면 위 핀 또는 하단 탭 터치 시 실사 씬 진입",

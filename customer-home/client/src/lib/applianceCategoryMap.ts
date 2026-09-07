@@ -1,4 +1,5 @@
 import rawMap from "@shared/applianceCategoryMap.json";
+import { resolveCategoryAlias } from "@shared/categoryLabels";
 
 export interface ApplianceCategoryMapData {
   applianceToCategories: Record<string, string[]>;
@@ -11,7 +12,8 @@ export const CATEGORY_TO_APPLIANCE = applianceCategoryMap.categoryToAppliance;
 
 export function getApplianceForCategory(category?: string): string {
   if (!category) return "purifier";
-  return CATEGORY_TO_APPLIANCE[category] || category;
+  const resolved = resolveCategoryAlias(category);
+  return CATEGORY_TO_APPLIANCE[category] || CATEGORY_TO_APPLIANCE[resolved] || category;
 }
 
 export function getCategoriesForAppliance(applianceId: string): string[] {
@@ -20,9 +22,10 @@ export function getCategoriesForAppliance(applianceId: string): string[] {
 
 export function isApplianceMatch(applianceId: string, category?: string): boolean {
   if (!category) return false;
-  if (category === applianceId) return true;
+  const resolved = resolveCategoryAlias(category);
+  if (category === applianceId || resolved === applianceId) return true;
   const validCategories = getCategoriesForAppliance(applianceId);
-  return validCategories.includes(category);
+  return validCategories.includes(category) || validCategories.includes(resolved);
 }
 
 /**

@@ -70,6 +70,7 @@
   "showroom.cart.exploreShowroomBtn": "Explore Showroom Appliances",
   "showroom.cart.selectedListTitle": "Selected Appliances List",
   "showroom.cart.totalCount": "Total {count} units",
+  "showroom.cart.priceInquiryFootnote": "Excluding 1 item with price on inquiry",
   "showroom.dock.cart": "Cart",
   "showroom.floorplan.title": "3D Floor Plan (Overview)",
   "showroom.floorplan.hint": "Tap a pin on the plan or a bottom tab to enter realscene",

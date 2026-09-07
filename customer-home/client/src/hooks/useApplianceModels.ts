@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { isApplianceMatch } from "@/lib/applianceCategoryMap";
-import { CATEGORY_LABELS } from "@shared/categoryLabels";
-export { CATEGORY_LABELS };
+import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
+export { CATEGORY_LABELS, resolveCategoryAlias };
 import { Product } from "@/components/home/types";
 
 export function useApplianceModels(applianceId: string, products: Product[] = []): Product[] {
@@ -16,10 +16,11 @@ export function useApplianceModels(applianceId: string, products: Product[] = []
       if ((product as any).status === "discontinued") {
         return false;
       }
-      if (expectedCategory && product.category === expectedCategory) {
+      const normCat = resolveCategoryAlias(product.category);
+      if (expectedCategory && (product.category === expectedCategory || normCat === expectedCategory)) {
         return true;
       }
-      return isApplianceMatch(applianceId, product.category);
+      return isApplianceMatch(applianceId, product.category) || isApplianceMatch(applianceId, normCat);
     });
   }, [applianceId, products]);
 }

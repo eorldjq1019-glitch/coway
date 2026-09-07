@@ -1,13 +1,8 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
-  createAuditLog,
-  deleteProductCatalogItem,
-  getPublishedProducts,
-  listAllAdminProducts,
-  reorderProducts,
-  upsertProductCatalogItem,
-  CatalogUnavailableError,
+  createAuditLog, deleteProductCatalogItem, getPublishedProducts,
+  listAllAdminProducts, reorderProducts, upsertProductCatalogItem, CatalogUnavailableError,
 } from "../db.js";
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
@@ -16,6 +11,7 @@ import { seedCatalogFromManifest } from "../db/catalogSeedFromManifest.js";
 import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
+import { deduplicatePublishedProducts, resolveCategoryAlias } from "../../shared/categoryLabels.js";
 
 export function maskPartnerName(name: string): string {
   const t = name.trim();
@@ -57,14 +53,18 @@ export const productsRouter = router({
   published: publicProcedure.query(async () => {
     try {
       const prods = await getPublishedProducts();
+      const deduped = deduplicatePublishedProducts(prods);
       const CATS = ["정수기", "공기청정기", "비데", "매트리스", "인덕션", "연수기", "의류청정기", "안마의자"];
-      const sorted = [...prods].sort((a, b) => {
-        const ai = CATS.indexOf(a.category), bi = CATS.indexOf(b.category);
+      const sorted = [...deduped].sort((a, b) => {
+        const catA = resolveCategoryAlias(a.category), catB = resolveCategoryAlias(b.category);
+        const ai = CATS.indexOf(catA), bi = CATS.indexOf(catB);
         if (ai !== -1 && bi !== -1) return ai - bi || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
         return ai !== -1 ? -1 : bi !== -1 ? 1 : (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
       });
       return sorted.map((p) => ({
         ...p,
+        category: resolveCategoryAlias(p.category),
+        monthlyFee: (p as any).monthlyFee === null ? null : ((p as any).monthlyFee ?? null),
         variants: (((p as any).variants || []) as any[]).map((v: any) => ({
           id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "",
         })),

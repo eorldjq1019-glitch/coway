@@ -70,6 +70,7 @@
   "showroom.cart.exploreShowroomBtn": "浏览展厅家电",
   "showroom.cart.selectedListTitle": "已选家电清单",
   "showroom.cart.totalCount": "共 {count} 台",
+  "showroom.cart.priceInquiryFootnote": "不含1款待询价商品",
   "showroom.dock.cart": "购物车",
   "showroom.floorplan.title": "3D 全景平面图 (全局视角)",
   "showroom.floorplan.hint": "点击平面图上的大头针或底部标签进入实景图",

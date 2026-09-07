@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { MobileProductModelSheetDetail } from "./MobileProductModelSheetDetail";
 import { EmptyCatalogNotice } from "./EmptyCatalogNotice";
 import { isApplianceMatch } from "@/lib/applianceCategoryMap";
-import { CATEGORY_LABELS } from "@shared/categoryLabels";
+import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
 import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
@@ -28,9 +28,12 @@ export function MobileProductModelSheet({
 }: MobileProductModelSheetProps) {
   const { t } = useI18n();
   const targetLabel = CATEGORY_LABELS[categoryKey] || categoryName;
-  const allModels = products.filter(
-    (p) => isApplianceMatch(categoryKey, p.category) || p.category === targetLabel || p.category === categoryName
-  );
+  const resolvedTargetLabel = resolveCategoryAlias(targetLabel);
+  const allModels = products.filter((p) => {
+    const pCat = resolveCategoryAlias(p.category);
+    return isApplianceMatch(categoryKey, p.category) || isApplianceMatch(categoryKey, pCat) ||
+      p.category === targetLabel || pCat === resolvedTargetLabel || p.category === categoryName || pCat === categoryName;
+  });
 
   const [searchQuery, setSearchQuery] = useState("");
   const showSearch = allModels.length > 30;

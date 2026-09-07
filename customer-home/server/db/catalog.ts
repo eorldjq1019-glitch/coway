@@ -1,9 +1,16 @@
 import { FieldValue, QuerySnapshot, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import type { DbCatalogProduct, InsertProduct, CatalogProductWithVersion } from "./catalogTypes.js";
+import type { CatalogProductWithVersion, DbCatalogProduct, InsertProduct } from "./catalogTypes.js";
 import { CatalogUnavailableError } from "./catalogErrors.js";
+import { resolveCategoryAlias } from "../../shared/categoryLabels.js";
 
-export * from "./catalogTypes.js";
+export type {
+  MediaAssetType, InsertMediaAsset, MediaAsset, InsertMarkerClickEvent, MarkerClickEvent, SceneOrderStatus,
+  InsertSceneProductOrder, SceneProductOrder, InsertCatalogTag, CatalogTag, InsertProduct, Product,
+  InsertProductRentalPlan, ProductRentalPlan, ProductPricingMeta, ViewportBreakpoint, InsertProductPosition,
+  ProductPosition, ProductI18nMap, DbCatalogProduct, CatalogProductWithVersion,
+} from "./catalogTypes.js";
+
 export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
@@ -14,23 +21,16 @@ function buildCatalogMaps(planSnap: QuerySnapshot, posSnap: QuerySnapshot) {
   const plansByProduct = new Map<string, Record<string, number>>();
   planSnap.docs.forEach((doc) => {
     const row = doc.data();
-    if (!row.productId) return;
-    const existing = plansByProduct.get(row.productId) ?? {};
-    existing[row.term] = row.monthlyFee;
-    plansByProduct.set(row.productId, existing);
+    if (row.productId) plansByProduct.set(row.productId, { ...(plansByProduct.get(row.productId) ?? {}), [row.term]: row.monthlyFee });
   });
 
   const positionsByProduct = new Map<string, DbCatalogProduct["positions"]>();
   posSnap.docs.forEach((doc) => {
     const row = doc.data();
     if (!row.productId) return;
-    const existing = positionsByProduct.get(row.productId) ?? {
-      desktop: { left: 50, top: 50 }, tablet: { left: 50, top: 50 }, mobile: { left: 50, top: 50 },
-    };
+    const existing = positionsByProduct.get(row.productId) ?? { desktop: { left: 50, top: 50 }, tablet: { left: 50, top: 50 }, mobile: { left: 50, top: 50 } };
     const bp = row.breakpoint as "desktop" | "tablet" | "mobile";
-    if (bp === "desktop" || bp === "tablet" || bp === "mobile") {
-      existing[bp] = { left: parseFloat(row.leftPercent) || 50, top: parseFloat(row.topPercent) || 50 };
-    }
+    if (bp === "desktop" || bp === "tablet" || bp === "mobile") existing[bp] = { left: parseFloat(row.leftPercent) || 50, top: parseFloat(row.topPercent) || 50 };
     positionsByProduct.set(row.productId, existing);
   });
   return { plansByProduct, positionsByProduct };
@@ -41,8 +41,8 @@ function mapDocToCatalogProduct(
   plansByProduct: Map<string, Record<string, number>>,
   positionsByProduct: Map<string, DbCatalogProduct["positions"]>
 ): CatalogProductWithVersion {
-  const fee = p.monthlyFee ?? 0;
-  const plans = plansByProduct.get(id) ?? { "3년": fee, "5년": fee, "7년": fee, "9년": fee };
+  const fee = p.monthlyFee === null ? (null as unknown as number) : (p.monthlyFee !== undefined ? Number(p.monthlyFee) : 0);
+  const plans = plansByProduct.get(id) ?? (fee === null ? {} : { "3년": fee, "5년": fee, "7년": fee, "9년": fee });
   const positions = positionsByProduct.get(id) ?? {
     desktop: { left: 50, top: 50 }, tablet: { left: 50, top: 50 }, mobile: { left: 50, top: 50 },
   };
@@ -53,7 +53,7 @@ function mapDocToCatalogProduct(
   const tags = Array.isArray(rawTags) ? rawTags.map(String) : [];
 
   return {
-    id, sceneId: p.sceneId ?? "", name: p.name ?? "", category: p.category ?? "",
+    id, sceneId: p.sceneId ?? "", name: p.name ?? "", category: resolveCategoryAlias(p.category) || "",
     model: p.model ?? "", manufacturerModelNumber: p.manufacturerModelNumber ?? undefined,
     powerConsumption: p.powerConsumption ?? undefined, powerValue: p.powerValue ?? undefined,
     powerUnit: p.powerUnit ?? undefined, installationConditions: p.installationConditions ?? undefined,
@@ -61,7 +61,9 @@ function mapDocToCatalogProduct(
     monthlyFee: fee, rentalPlans: plans, placementLabel: p.placementLabel ?? undefined,
     size: p.size ?? "clamp(130px, 17vw, 260px)", tags, visible: p.visible === 1 || p.visible === true,
     sortOrder: p.sortOrder ?? 0, positions, version: (p.version as number) ?? 0,
-  };
+    variants: p.variants || [],
+    source: p.source,
+  } as CatalogProductWithVersion;
 }
 
 async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProductWithVersion[]> {
@@ -97,11 +99,7 @@ export async function reorderProducts(items: Array<{ id: string; sortOrder: numb
     const refs = items.map((it) => firestore.collection("products").doc(it.id));
     const snaps = await Promise.all(refs.map((r) => transaction.get(r)));
     const now = Timestamp.fromDate(new Date());
-    for (let i = 0; i < items.length; i++) {
-      if (snaps[i].exists) {
-        transaction.update(refs[i], { sortOrder: items[i].sortOrder, updatedAt: now });
-      }
-    }
+    items.forEach((it, i) => { if (snaps[i].exists) transaction.update(refs[i], { sortOrder: it.sortOrder, updatedAt: now }); });
   });
   await invalidateCatalogCache();
 }
