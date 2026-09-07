@@ -1,4 +1,5 @@
 import React from "react";
+import { formatWon } from "@/lib/formatMoney";
 import type { PriceTable, TermMonths, CareType } from "../../../../../shared/pricing";
 
 interface Props {
@@ -66,7 +67,7 @@ export function RentalTermPicker({
                 <div>{term / 12}년 ({term}개월)</div>
                 {fee !== null && (
                   <div className={`text-[11px] ${isSelected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
-                    월 {fee.toLocaleString()}원
+                    {formatWon(fee)}
                   </div>
                 )}
               </button>
@@ -106,7 +107,7 @@ export function RentalTermPicker({
                 </div>
                 {fee !== null && (
                   <div className="text-[11px] font-mono mt-1 text-muted-foreground">
-                    월 {fee.toLocaleString()}원
+                    {formatWon(fee)}
                   </div>
                 )}
               </button>

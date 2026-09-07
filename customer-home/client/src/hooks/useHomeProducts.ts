@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { getStoredCatalog } from "@/lib/adminCatalog";
+import { formatWon } from "@/lib/formatMoney";
 import { Product } from "@/components/home/types";
 
 export type CatalogStatus = "loading" | "ready" | "empty" | "error";
@@ -21,7 +22,7 @@ function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
     image: product.image,
     specs: product.specs,
     description: product.description,
-    price: `월 ${product.monthlyFee.toLocaleString("ko-KR")}원~`,
+    price: formatWon(product.monthlyFee, { suffix: "~" }),
     monthlyFee: product.monthlyFee,
     rentalPlans: product.rentalPlans,
     position: {

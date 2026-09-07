@@ -3,6 +3,7 @@ import { X, UserPlus, AlertTriangle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
+import { formatWon } from "@/lib/formatMoney";
 import { toast } from "sonner";
 import "./AdminManualLeadModal.css";
 
@@ -131,7 +132,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
                 <select className="admin-form-select" value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)}>
                   <option value="">관심 제품 선택 (선택 안 함)</option>
                   {products.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} ({p.monthlyFee.toLocaleString()}원/월)</option>
+                    <option key={p.id} value={p.id}>{p.name} ({formatWon(p.monthlyFee)})</option>
                   ))}
                 </select>
               </div>

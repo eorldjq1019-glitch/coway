@@ -6,6 +6,7 @@ import { renderQuoteToPng } from "@/lib/quoteImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatWon } from "@/lib/formatMoney";
 import { toast } from "sonner";
 import type { TermMonths, CareType } from "../../../../shared/pricing";
 
@@ -149,11 +150,11 @@ export function LeadQuoteSimulator({ lead }: Props) {
       <div className="p-3 bg-primary/10 rounded-md border border-primary/20 flex justify-between items-center">
         <div>
           <span className="text-muted-foreground block text-[11px]">재계산 월 렌탈료</span>
-          <span className="text-base font-bold font-mono text-foreground">월 {quote?.monthlyFee.toLocaleString()}원</span>
+          <span className="text-base font-bold font-mono text-foreground">{formatWon(quote?.monthlyFee)}</span>
         </div>
         <div className="text-right">
           <span className="text-muted-foreground block text-[11px]">제휴카드 할인 적용 후</span>
-          <span className="text-base font-bold font-mono text-primary">월 {quote?.monthlyAfterCard.toLocaleString()}원</span>
+          <span className="text-base font-bold font-mono text-primary">{formatWon(quote?.monthlyAfterCard)}</span>
         </div>
       </div>
     </div>

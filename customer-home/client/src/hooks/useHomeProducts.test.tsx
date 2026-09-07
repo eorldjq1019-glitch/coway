@@ -1,4 +1,4 @@
-﻿// @ts-ignore
+// @ts-ignore
 import { JSDOM } from "jsdom";
 const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "http://localhost" });
 (globalThis as any).window = dom.window;
@@ -88,4 +88,49 @@ describe("HOTFIX15-A: useHomeProducts real data verification", () => {
       .filter((price) => typeof price === "string" && price.length > 0);
     expect(priceStrings.length).toBe(0);
   });
+
+  it("3. monthlyFee가 null인 제품 수신 시 크래시 없이 status=ready 및 price='가격 문의' 반환", () => {
+    mockPublishedResult.isError = false;
+    mockPublishedResult.data = [
+      {
+        id: "prod-null-fee",
+        sceneId: "livingroom",
+        name: "노블 정수기 빌트인",
+        category: "정수기",
+        model: "CHP-7200N",
+        monthlyFee: null,
+        positions: { desktop: { left: 10, top: 20 }, mobile: { left: 10, top: 20 } },
+        variants: [],
+      },
+    ];
+
+    const { result } = renderHook(() => useHomeProducts(false));
+
+    expect(result.current.status).toBe("ready");
+    expect(result.current.products.length).toBe(1);
+    expect(result.current.products[0].price).toBe("가격 문의");
+  });
+
+  it("4. monthlyFee가 정상 숫자인 제품 수신 시 status=ready 및 price='월 N원~' 반환", () => {
+    mockPublishedResult.isError = false;
+    mockPublishedResult.data = [
+      {
+        id: "prod-valid-fee",
+        sceneId: "livingroom",
+        name: "노블 정수기 빌트인",
+        category: "정수기",
+        model: "CHP-7200N",
+        monthlyFee: 24900,
+        positions: { desktop: { left: 10, top: 20 }, mobile: { left: 10, top: 20 } },
+        variants: [],
+      },
+    ];
+
+    const { result } = renderHook(() => useHomeProducts(false));
+
+    expect(result.current.status).toBe("ready");
+    expect(result.current.products.length).toBe(1);
+    expect(result.current.products[0].price).toBe("월 24,900원~");
+  });
 });
+

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { X, Check, ShoppingCart, Trash2, Scale } from "lucide-react";
 import { getCompareProducts, removeCompareProduct, clearCompareProducts } from "@/lib/productCompare";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
+import { formatWon } from "@/lib/formatMoney";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import { Button } from "@/components/ui/button";
 import {
@@ -120,11 +121,11 @@ export function ProductCompareSheet({ open, onClose, onAddToCart }: Props) {
                       </div>
                       <div className="flex justify-between py-1 border-b border-muted">
                         <span className="text-muted-foreground">36개월 방문</span>
-                        <span className="font-bold font-mono text-foreground">{quote36 ? `월 ${quote36.monthlyFee.toLocaleString()}원` : "별도 문의"}</span>
+                        <span className="font-bold font-mono text-foreground">{formatWon(quote36?.monthlyFee, { inquiryLabel: "별도 문의" })}</span>
                       </div>
                       <div className="flex justify-between py-1 border-b border-muted">
                         <span className="text-muted-foreground">60개월 셀프</span>
-                        <span className="font-bold font-mono text-primary">{quote60 ? `월 ${quote60.monthlyFee.toLocaleString()}원` : "별도 문의"}</span>
+                        <span className="font-bold font-mono text-primary">{formatWon(quote60?.monthlyFee, { inquiryLabel: "별도 문의" })}</span>
                       </div>
                     </div>
 

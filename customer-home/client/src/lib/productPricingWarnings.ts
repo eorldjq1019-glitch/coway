@@ -5,6 +5,7 @@ import type {
   Promotion,
   AffiliateCardRule,
 } from "../../../shared/pricing";
+import { formatWon } from "./formatMoney";
 
 export interface PricingWarning {
   code:
@@ -78,7 +79,7 @@ export function productPricingWarnings(input: PricingWarningsInput): PricingWarn
       if (cell?.monthlyFee && cell.monthlyFee > 0 && cell.monthlyFee <= minCardDiscount) {
         warnings.push({
           code: "CARD_DISCOUNT_EXCEEDS_FEE",
-          message: `셀 [${key}]의 월 렌탈료(${cell.monthlyFee.toLocaleString()}원)가 카드 기본 할인(${minCardDiscount.toLocaleString()}원) 이하이므로 청구할인 적용 시 0원으로 표시됩니다.`,
+          message: `셀 [${key}]의 월 렌탈료(${formatWon(cell.monthlyFee)})가 카드 기본 할인(${minCardDiscount.toLocaleString()}원) 이하이므로 청구할인 적용 시 0원으로 표시됩니다.`,
           details: { key, monthlyFee: cell.monthlyFee },
         });
       }

@@ -12,6 +12,7 @@ import { checkUnboundedQueriesGate } from "./harness/check-unbounded-queries.mjs
 import { checkStaticShellGate } from "./check-static-shell.mjs";
 import { checkJsonImportsGate } from "./check-json-imports.mjs";
 import { checkFakeFallbackGate } from "./check-fake-fallback.mjs";
+import { checkNullMoneyGate } from "./check-null-money.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,7 +93,8 @@ async function main() {
   const staticShellGate = await checkStaticShellGate(baseDir);
   const jsonImportsGate = await checkJsonImportsGate(baseDir);
   const fakeFallbackGate = await checkFakeFallbackGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate);
+  const nullMoneyGate = await checkNullMoneyGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 
