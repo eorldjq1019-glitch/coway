@@ -8,6 +8,7 @@ import {
   APPLIANCE_LINEUP,
   getPinIndexMap,
 } from "@shared/floorplanPins";
+import { getUniformScale } from "@shared/productImageBBox";
 import "./ShowroomBottomApplianceBar.css";
 
 export { APPLIANCE_LINEUP };
@@ -84,6 +85,7 @@ export function ShowroomBottomApplianceBar({
           const randomImg = pickProductImage(item.id, { size: "thumb" });
           const thumbSrc = randomImg ? imageUrl(randomImg.thumb) : item.icon;
           const altText = randomImg ? `${randomImg.productName} ${randomImg.colorName}` : itemName;
+          const uniform = getUniformScale(randomImg?.thumb || thumbSrc, 32, item.id);
 
           return (
             <button
@@ -102,10 +104,8 @@ export function ShowroomBottomApplianceBar({
                 <img
                   src={thumbSrc}
                   alt={altText}
-                  width={22}
-                  height={22}
                   loading="lazy"
-                  style={{ aspectRatio: "1/1", objectFit: "contain" }}
+                  style={uniform.style}
                 />
               </div>
               <span className="dock-item-name">{itemName}</span>

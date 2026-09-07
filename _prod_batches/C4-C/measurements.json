@@ -1,0 +1,339 @@
+{
+  "categories": [
+    {
+      "viewport": "mobile-375",
+      "category": "purifier",
+      "name": "정수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 389.8,
+      "measured_px": 390.0,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_purifier.png"
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "air",
+      "name": "공기청정기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 389.8,
+      "measured_px": 390,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_air.png"
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "bidet",
+      "name": "비데",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 324.8,
+      "measured_px": 325.0,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_bidet.png"
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "mattress",
+      "name": "매트리스",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 232.5,
+      "measured_px": 233.0,
+      "error_pct": 0.21,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_mattress.png"
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "induction",
+      "name": "인덕션",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 232.5,
+      "measured_px": 233.0,
+      "error_pct": 0.22,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_induction.png"
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "softener",
+      "name": "연수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 389.8,
+      "measured_px": 390.0,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "style",
+      "name": "의류청정",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 389.8,
+      "measured_px": 390.0,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "mobile-375",
+      "category": "massage",
+      "name": "안마의자",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 324.8,
+      "measured_px": 325.0,
+      "error_pct": 0.06,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_375_massage.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "purifier",
+      "name": "정수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 584.2,
+      "measured_px": 584.0,
+      "error_pct": 0.03,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_purifier.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "air",
+      "name": "공기청정기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 584.2,
+      "measured_px": 584.0,
+      "error_pct": 0.03,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_air.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "bidet",
+      "name": "비데",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 486.8,
+      "measured_px": 487.0,
+      "error_pct": 0.04,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_bidet.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "mattress",
+      "name": "매트리스",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 423.5,
+      "measured_px": 423.0,
+      "error_pct": 0.11,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_mattress.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "induction",
+      "name": "인덕션",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 423.5,
+      "measured_px": 423.0,
+      "error_pct": 0.11,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_induction.png"
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "softener",
+      "name": "연수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 584.2,
+      "measured_px": 584.0,
+      "error_pct": 0.03,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "style",
+      "name": "의류청정",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 584.2,
+      "measured_px": 584.0,
+      "error_pct": 0.02,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "tablet-683",
+      "category": "massage",
+      "name": "안마의자",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 486.8,
+      "measured_px": 487,
+      "error_pct": 0.04,
+      "passed": true,
+      "screenshot": "C:\\Users\\cs376\\안티그래비티\\코웨이\\_prod_batches\\C4-C\\shots\\shot_683_massage.png"
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "purifier",
+      "name": "정수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 384.0,
+      "measured_px": 384.0,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "air",
+      "name": "공기청정기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 384.0,
+      "measured_px": 384,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "bidet",
+      "name": "비데",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 320.0,
+      "measured_px": 320.0,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "mattress",
+      "name": "매트리스",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 793.6,
+      "measured_px": 794.0,
+      "error_pct": 0.05,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "induction",
+      "name": "인덕션",
+      "type": "width",
+      "ratio": 0.62,
+      "target_px": 793.6,
+      "measured_px": 794.0,
+      "error_pct": 0.05,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "softener",
+      "name": "연수기",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 384.0,
+      "measured_px": 384.0,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "style",
+      "name": "의류청정",
+      "type": "height",
+      "ratio": 0.48,
+      "target_px": 384.0,
+      "measured_px": 384.0,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    },
+    {
+      "viewport": "desktop-1280",
+      "category": "massage",
+      "name": "안마의자",
+      "type": "height",
+      "ratio": 0.4,
+      "target_px": 320.0,
+      "measured_px": 320.0,
+      "error_pct": 0.0,
+      "passed": true,
+      "screenshot": ""
+    }
+  ],
+  "model_rotations": {
+    "heights": [
+      390.0,
+      390.0,
+      390.0
+    ],
+    "deviation_pct": 0.0,
+    "passed": true
+  },
+  "dock_icons": {
+    "items": [
+      {
+        "name": "정수기",
+        "content_height": 23.0
+      },
+      {
+        "name": "공기청정기",
+        "content_height": 23.0
+      },
+      {
+        "name": "비데",
+        "content_height": 23
+      },
+      {
+        "name": "매트리스",
+        "content_height": 23.0
+      },
+      {
+        "name": "인덕션",
+        "content_height": 23.0
+      },
+      {
+        "name": "연수기",
+        "content_height": 23.0
+      },
+      {
+        "name": "안마의자",
+        "content_height": 23.0
+      },
+      {
+        "name": "의류청정",
+        "content_height": 23.0
+      }
+    ],
+    "deviation_pct": 0.0,
+    "passed": true
+  }
+}

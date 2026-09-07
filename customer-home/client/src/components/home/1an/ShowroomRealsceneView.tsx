@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -16,6 +16,7 @@ import { useProductZoom } from "@/hooks/useProductZoom";
 import { filterAndSortInductionProducts } from "@/lib/applianceCategoryMap";
 import { pickProductImage } from "@/lib/randomProductImage";
 import { imageUrl } from "@/lib/productImageUrl";
+import { getUniformScale } from "@shared/productImageBBox";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -42,28 +43,31 @@ export function ShowroomRealsceneView({
   housingTypeId, currentAppliance, onSelectAppliance, products,
   currentModelIndex, onModelIndexChange, selectedIds, onToggleProduct,
 }: ShowroomRealsceneViewProps) {
-  const { t } = useI18n();
-  const reducedMotion = useReducedMotion();
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [appliedToast, setAppliedToast] = useState<string | null>(null);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [direction, setDirection] = useState<"next" | "prev" | "down">("next");
-  const [showSwipeHint, setShowSwipeHint] = useState(() => {
-    try { return typeof window !== "undefined" && !sessionStorage.getItem("coway_realscene_swipe_hint_seen"); } catch { return true; }
-  });
-  const [isLandscape, setIsLandscape] = useState(() => {
-    try { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(min-aspect-ratio: 1/1)").matches; } catch { return false; }
-  });
+  const { t } = useI18n(), reducedMotion = useReducedMotion(), stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageBox, setStageBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
+  const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null), [direction, setDirection] = useState<"next" | "prev" | "down">("next");
+  const [showSwipeHint, setShowSwipeHint] = useState(() => { try { return typeof window !== "undefined" && !sessionStorage.getItem("coway_realscene_swipe_hint_seen"); } catch { return true; } });
+  const [isLandscape, setIsLandscape] = useState(() => { try { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(min-aspect-ratio: 1/1)").matches; } catch { return false; } });
+
+  useEffect(() => {
+    const el = stageRef.current; if (!el) return;
+    const update = () => { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) setStageBox({ width: Math.round(r.width), height: Math.round(r.height) }); };
+    update();
+    const ro = new ResizeObserver(update); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!showSwipeHint) return;
     const timer = setTimeout(() => { setShowSwipeHint(false); try { sessionStorage.setItem("coway_realscene_swipe_hint_seen", "1"); } catch {} }, 3500);
     return () => clearTimeout(timer);
   }, [showSwipeHint]);
+
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mql = window.matchMedia("(min-aspect-ratio: 1/1)"), onChange = (e: MediaQueryListEvent) => setIsLandscape(e.matches);
-    setIsLandscape(mql.matches);
-    mql.addEventListener("change", onChange);
+    setIsLandscape(mql.matches); mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
   }, []);
 
@@ -100,19 +104,18 @@ export function ShowroomRealsceneView({
   };
 
   const applianceShape = getApplianceShape(currentAppliance.category || currentAppliance.id);
+  const uniform = getUniformScale(rawNukki || nukkiSrc, stageBox, currentAppliance.id);
+
   const { resetZoom, isZoomed, wrapperProps } = useProductZoom({
     resetKey: `${currentAppliance.id}_${safeIdx}`,
-    onSwipeLeft: () => handleNavScene("next"),
-    onSwipeRight: () => handleNavScene("prev"),
-    onSwipeUp: () => setIsSheetOpen(true),
+    onSwipeLeft: () => handleNavScene("next"), onSwipeRight: () => handleNavScene("prev"), onSwipeUp: () => setIsSheetOpen(true),
     onSwipeDown: () => {
-      if (models.length > 1) {
-        setDirection("down");
-        const nextIdx = (safeIdx + 1) % models.length;
-        onModelIndexChange(nextIdx);
-        const nextM = models[nextIdx];
-        if (nextM) triggerAppliedToast((nextM as any).nameKey ? t((nextM as any).nameKey) : (nextM.name || nextM.id));
-      }
+      if (models.length <= 1) return;
+      setDirection("down");
+      const nextIdx = (safeIdx + 1) % models.length;
+      onModelIndexChange(nextIdx);
+      const nextM = models[nextIdx];
+      if (nextM) triggerAppliedToast((nextM as any).nameKey ? t((nextM as any).nameKey) : (nextM.name || nextM.id));
     },
   });
 
@@ -121,7 +124,7 @@ export function ShowroomRealsceneView({
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
 
   return (
-    <div className="realscene-mobile-stage realscene">
+    <div ref={stageRef} className="realscene-mobile-stage realscene">
       <AnimatePresence mode="wait">
         <motion.div
           key={currentAppliance.id}
@@ -145,7 +148,7 @@ export function ShowroomRealsceneView({
                   <div className="realscene-nukki-stage" style={{ height: `${floorLine * 100}%` }}>
                     <div {...wrapperProps} className="realscene-zoom-wrapper">
                       <picture className="realscene-product-picture">
-                        <img src={nukkiSrc} alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} onError={handleImgError} draggable={false} />
+                        <img src={nukkiSrc} alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} style={uniform.style} onError={handleImgError} draggable={false} />
                         {!isAircon && <div className={`realscene-floor-shadow ${isSurface ? "is-surface" : ""}`} />}
                       </picture>
                     </div>
@@ -156,15 +159,12 @@ export function ShowroomRealsceneView({
           </div>
         </motion.div>
       </AnimatePresence>
-
       <button type="button" className={`realscene-zoom-reset-btn ${isZoomed ? "is-visible" : "sr-only"}`} onClick={resetZoom} aria-label="1:1" style={{ minWidth: 44, minHeight: 44 }}>1:1</button>
       {(showSwipeHint || appliedToast) && (
         <div className={`mobile-swipe-hint-pill ${appliedToast ? "toast-applied" : ""}`}>
-          <Sparkles size={11} />
-          <span>{appliedToast ? t("showroom.realscene.toastApplied", { model: appliedToast }) : t("showroom.realscene.swipeHint")}</span>
+          <Sparkles size={11} /><span>{appliedToast ? t("showroom.realscene.toastApplied", { model: appliedToast }) : t("showroom.realscene.swipeHint")}</span>
         </div>
       )}
-
       {!isSheetOpen && (
         <div className="mobile-slim-capsule-anchor">
           <div className="slim-floating-capsule-bar">
@@ -179,10 +179,8 @@ export function ShowroomRealsceneView({
           </div>
         </div>
       )}
-
       <button type="button" className="mobile-nav-arrow arrow-left" onClick={() => handleNavScene("prev")} aria-label={t("a11y.realscene.prevAppliance")}><ChevronLeft size={22} /></button>
       <button type="button" className="mobile-nav-arrow arrow-right" onClick={() => handleNavScene("next")} aria-label={t("a11y.realscene.nextAppliance")}><ChevronRight size={22} /></button>
-
       <MobileProductModelSheet
         isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)} categoryKey={currentAppliance.id}
         categoryName={t(`showroom.dock.${currentAppliance.id}`)} selectedModelId={activeModel?.id ?? ""} products={products}

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Check, Eye, Plus, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -10,6 +10,7 @@ import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
+import { getUniformScale } from "@shared/productImageBBox";
 import "./MobileProductModelSheet.css";
 
 interface MobileProductModelSheetProps {
@@ -104,6 +105,7 @@ export function MobileProductModelSheet({
               <div className="flex gap-2 py-3 overflow-x-auto">
                 {models.map((m) => {
                   const isSelected = m.id === activePreviewId;
+                  const uniform = getUniformScale(m.image || m.model || m.id, 96, m.category || categoryKey);
                   return (
                     <button
                       key={m.id}
@@ -112,7 +114,9 @@ export function MobileProductModelSheet({
                         isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border opacity-70"
                       }`}
                     >
-                      <img src={m.image} alt={m.name || m.id} className="w-14 h-14 object-contain mx-auto" onError={getProductImageOnError(m.category || m.id)} />
+                      <div className="w-14 h-14 mx-auto flex items-center justify-center overflow-hidden relative">
+                        <img src={m.image} alt={m.name || m.id} style={uniform.style} onError={getProductImageOnError(m.category || m.id)} />
+                      </div>
                       <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
                       <div className="text-[11px] text-primary font-bold">{formatMonthlyOrInquiry(m.monthlyFee, t, { suffix: "~" })}</div>
                     </button>

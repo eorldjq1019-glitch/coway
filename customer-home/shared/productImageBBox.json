@@ -1,0 +1,3130 @@
+{
+  "products/air/p-010e6a07/AP-2425H_gn.full.webp": {
+    "x": 0.2344,
+    "y": 0.1563,
+    "w": 0.5313,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-010e6a07/AP-2425H_gr.full.webp": {
+    "x": 0.2344,
+    "y": 0.1594,
+    "w": 0.5313,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-010e6a07/AP-2425H_wt.full.webp": {
+    "x": 0.2344,
+    "y": 0.1563,
+    "w": 0.5313,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-43a86014/APH-0525F_bu.full.webp": {
+    "x": 0.3688,
+    "y": 0.1031,
+    "w": 0.2625,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-43a86014/APH-0525F_gr.full.webp": {
+    "x": 0.3688,
+    "y": 0.1031,
+    "w": 0.2625,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-43a86014/APH-0525F_wt.full.webp": {
+    "x": 0.3688,
+    "y": 0.1031,
+    "w": 0.2625,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-4ff2fd3b/AP-4025D_br.full.webp": {
+    "x": 0.3469,
+    "y": 0.0656,
+    "w": 0.3063,
+    "h": 0.8688,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-4ff2fd3b/AP-4025D_ggr.full.webp": {
+    "x": 0.35,
+    "y": 0.0688,
+    "w": 0.3031,
+    "h": 0.8625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-4ff2fd3b/AP-4025D_gr.full.webp": {
+    "x": 0.3469,
+    "y": 0.0625,
+    "w": 0.3094,
+    "h": 0.875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-4ff2fd3b/AP-4025D_wt.full.webp": {
+    "x": 0.35,
+    "y": 0.05,
+    "w": 0.3031,
+    "h": 0.8844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-514a81ab/AP-3021D_gr.full.webp": {
+    "x": 0.3719,
+    "y": 0.1031,
+    "w": 0.2562,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-514a81ab/AP-3021D_wt.full.webp": {
+    "x": 0.3719,
+    "y": 0.1031,
+    "w": 0.2562,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-60864b63/AP-1225F_c-ff968a.full.webp": {
+    "x": 0.1437,
+    "y": 0.1781,
+    "w": 0.7125,
+    "h": 0.6438,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-6156d0a7/AP-1019D_gray.full.webp": {
+    "x": 0.175,
+    "y": 0.1594,
+    "w": 0.6531,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-6c3f17ca/AP-3018B_c-11e4ce.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4375,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-6e6e5830/AP-1526A_gn.full.webp": {
+    "x": 0.2781,
+    "y": 0.1719,
+    "w": 0.4344,
+    "h": 0.6594,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-6e6e5830/AP-1526A_gr.full.webp": {
+    "x": 0.2781,
+    "y": 0.175,
+    "w": 0.4344,
+    "h": 0.6563,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-6e6e5830/AP-1526A_wt.full.webp": {
+    "x": 0.2781,
+    "y": 0.1719,
+    "w": 0.4344,
+    "h": 0.6594,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7775166c/AP-2026B_gn.full.webp": {
+    "x": 0.2844,
+    "y": 0.1031,
+    "w": 0.4219,
+    "h": 0.7875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7775166c/AP-2026B_gr.full.webp": {
+    "x": 0.2875,
+    "y": 0.1031,
+    "w": 0.4188,
+    "h": 0.7844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7775166c/AP-2026B_wt.full.webp": {
+    "x": 0.2875,
+    "y": 0.1031,
+    "w": 0.4188,
+    "h": 0.7875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_G_AP-1019C_c-56bb81.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_P_AP-1019C_c-b57d53.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_c-598c5d.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_ms.full.webp": {
+    "x": 0.2719,
+    "y": 0.1563,
+    "w": 0.4562,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_nv.full.webp": {
+    "x": 0.275,
+    "y": 0.1594,
+    "w": 0.45,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-7ba3211d/AP-1019C_ol.full.webp": {
+    "x": 0.2719,
+    "y": 0.1563,
+    "w": 0.4562,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-81a84435/AP-1125G_gn.full.webp": {
+    "x": 0.2562,
+    "y": 0.1594,
+    "w": 0.4875,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-81a84435/AP-1125G_gr.full.webp": {
+    "x": 0.2594,
+    "y": 0.1594,
+    "w": 0.4844,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-81a84435/AP-1125G_wt.full.webp": {
+    "x": 0.2562,
+    "y": 0.1594,
+    "w": 0.4875,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-9dfdc436/AP-3525I_gr.full.webp": {
+    "x": 0.3156,
+    "y": 0.1719,
+    "w": 0.3688,
+    "h": 0.6563,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-9dfdc436/AP-3525I_wt.full.webp": {
+    "x": 0.3156,
+    "y": 0.1719,
+    "w": 0.3688,
+    "h": 0.6563,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-9f10ffcb/AP-1523D_c-11e4ce.full.webp": {
+    "x": 0.3063,
+    "y": 0.1594,
+    "w": 0.3875,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-a912abdb/AP-1924A_wt.full.webp": {
+    "x": 0.3281,
+    "y": 0.1594,
+    "w": 0.3438,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-ae834dc7/AP-3522F_b2c.full.webp": {
+    "x": 0.3063,
+    "y": 0.1625,
+    "w": 0.3875,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-b390ddcc/AP-1023F_c-11e4ce.full.webp": {
+    "x": 0.3156,
+    "y": 0.1594,
+    "w": 0.3688,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-b67b0203/AP-1821F_gn.full.webp": {
+    "x": 0.2562,
+    "y": 0.1625,
+    "w": 0.4531,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-b67b0203/AP-1821F_gr.full.webp": {
+    "x": 0.2531,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-b67b0203/AP-1821F_nv.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4531,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-b67b0203/AP-1821F_wt.full.webp": {
+    "x": 0.275,
+    "y": 0.1594,
+    "w": 0.4531,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-bbd8723d/AP-2524B_wt.full.webp": {
+    "x": 0.3281,
+    "y": 0.1062,
+    "w": 0.3438,
+    "h": 0.7875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-c5ec4785/AP-1623M_br.full.webp": {
+    "x": 0.3469,
+    "y": 0.1625,
+    "w": 0.3094,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-c5ec4785/AP-1623M_ggr.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-c5ec4785/AP-1623M_gr.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-c5ec4785/AP-1623M_wt.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-ca5837e3/AP-3519A_c-11e4ce.full.webp": {
+    "x": 0.1031,
+    "y": 0.2719,
+    "w": 0.7969,
+    "h": 0.4594,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-d2da38b9/AP-1522C_c-f0960a.full.webp": {
+    "x": 0.2,
+    "y": 0.1625,
+    "w": 0.575,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-e5ef47f5/AP-3024H_br.full.webp": {
+    "x": 0.3469,
+    "y": 0.1031,
+    "w": 0.3094,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-e5ef47f5/AP-3024H_ggr.full.webp": {
+    "x": 0.35,
+    "y": 0.1031,
+    "w": 0.3031,
+    "h": 0.7906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-e5ef47f5/AP-3024H_gr.full.webp": {
+    "x": 0.3469,
+    "y": 0.1031,
+    "w": 0.3094,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-e5ef47f5/AP-3024H_wt.full.webp": {
+    "x": 0.3469,
+    "y": 0.1031,
+    "w": 0.3063,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-fdb84e50/AP-2023K_br.full.webp": {
+    "x": 0.3469,
+    "y": 0.1625,
+    "w": 0.3094,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-fdb84e50/AP-2023K_ggr.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-fdb84e50/AP-2023K_gr.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/air/p-fdb84e50/AP-2023K_wt.full.webp": {
+    "x": 0.3438,
+    "y": 0.1594,
+    "w": 0.3125,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.full.webp": {
+    "x": 0.1062,
+    "y": 0.3438,
+    "w": 0.7875,
+    "h": 0.3156,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFK-TM14_gn.full.webp": {
+    "x": 0.1437,
+    "y": 0.2625,
+    "w": 0.75,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFK-TM14_iv.full.webp": {
+    "x": 0.1375,
+    "y": 0.2594,
+    "w": 0.75,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFK-TM14_pk.full.webp": {
+    "x": 0.1437,
+    "y": 0.2625,
+    "w": 0.75,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFLK-TM14_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.2562,
+    "w": 0.7875,
+    "h": 0.4562,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFQ-TM14_gn.full.webp": {
+    "x": 0.1531,
+    "y": 0.2625,
+    "w": 0.7031,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFQ-TM14_iv.full.webp": {
+    "x": 0.1469,
+    "y": 0.2625,
+    "w": 0.7031,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFQ-TM14_pk.full.webp": {
+    "x": 0.1531,
+    "y": 0.2625,
+    "w": 0.7031,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFSS-TM14_gn.full.webp": {
+    "x": 0.2062,
+    "y": 0.2719,
+    "w": 0.5969,
+    "h": 0.4344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFSS-TM14_iv.full.webp": {
+    "x": 0.1969,
+    "y": 0.2719,
+    "w": 0.6031,
+    "h": 0.4406,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-11bc6d9f/CFSS-TM14_pk.full.webp": {
+    "x": 0.2062,
+    "y": 0.2719,
+    "w": 0.5969,
+    "h": 0.4344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFK-CB04_BK_hb.full.webp": {
+    "x": 0.1031,
+    "y": 0.3281,
+    "w": 0.7969,
+    "h": 0.3906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFK-CB04_GR_gc.full.webp": {
+    "x": 0.1031,
+    "y": 0.325,
+    "w": 0.7969,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFK-CB04_GR_hb.full.webp": {
+    "x": 0.1,
+    "y": 0.325,
+    "w": 0.7969,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFLK-CB04_BK_hb.full.webp": {
+    "x": 0.0813,
+    "y": 0.3219,
+    "w": 0.8406,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFLK-CB04_GR_gc.full.webp": {
+    "x": 0.0813,
+    "y": 0.3187,
+    "w": 0.8406,
+    "h": 0.4,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFLK-CB04_GR_hb.full.webp": {
+    "x": 0.0781,
+    "y": 0.3219,
+    "w": 0.8406,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFQ-CB04_BK_hb.full.webp": {
+    "x": 0.1094,
+    "y": 0.3281,
+    "w": 0.7813,
+    "h": 0.3906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFQ-CB04_GR_gc.full.webp": {
+    "x": 0.1094,
+    "y": 0.3281,
+    "w": 0.7813,
+    "h": 0.3906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-1e5b003e/CFQ-CB04_GR_hb.full.webp": {
+    "x": 0.1094,
+    "y": 0.3281,
+    "w": 0.7813,
+    "h": 0.3906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-26ec9439/CFK-L01_K_c-436168.full.webp": {
+    "x": 0.1,
+    "y": 0.2969,
+    "w": 0.7969,
+    "h": 0.4063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-28d40c5d/CFK-HT01_br.full.webp": {
+    "x": 0.1219,
+    "y": 0.2813,
+    "w": 0.7531,
+    "h": 0.4375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-28d40c5d/CFLK-HT01_br.full.webp": {
+    "x": 0.1062,
+    "y": 0.2781,
+    "w": 0.7875,
+    "h": 0.4406,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-28d40c5d/CFQ-HT01_br.full.webp": {
+    "x": 0.1375,
+    "y": 0.2813,
+    "w": 0.725,
+    "h": 0.4375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-28d40c5d/CFSS-HT01_br.full.webp": {
+    "x": 0.1781,
+    "y": 0.2813,
+    "w": 0.6406,
+    "h": 0.4344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFK-TM11_nt.full.webp": {
+    "x": 0.1031,
+    "y": 0.2906,
+    "w": 0.7937,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFK-TM11_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.2906,
+    "w": 0.7969,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFQ-TM11_nt.full.webp": {
+    "x": 0.1031,
+    "y": 0.2906,
+    "w": 0.7937,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFQ-TM11_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.2906,
+    "w": 0.7969,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFSS-TM11_nt.full.webp": {
+    "x": 0.1625,
+    "y": 0.3,
+    "w": 0.6781,
+    "h": 0.4,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-2bdfaa15/CFSS-TM11_wt.full.webp": {
+    "x": 0.1625,
+    "y": 0.3,
+    "w": 0.6781,
+    "h": 0.4,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-3974c3d7/CFK-TM12_gr.full.webp": {
+    "x": 0.1156,
+    "y": 0.275,
+    "w": 0.7688,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-3974c3d7/CFLK-TM12_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-3974c3d7/CFQ-TM12_gr.full.webp": {
+    "x": 0.1313,
+    "y": 0.275,
+    "w": 0.7406,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-3974c3d7/CFSS-TM12_gr.full.webp": {
+    "x": 0.1812,
+    "y": 0.2781,
+    "w": 0.6375,
+    "h": 0.4437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFK-CB01_gr.full.webp": {
+    "x": 0.1062,
+    "y": 0.3281,
+    "w": 0.7875,
+    "h": 0.4063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFK-CB01_iv.full.webp": {
+    "x": 0.1062,
+    "y": 0.3281,
+    "w": 0.7875,
+    "h": 0.4063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFQ-CB01_gr.full.webp": {
+    "x": 0.1062,
+    "y": 0.3281,
+    "w": 0.7875,
+    "h": 0.4063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFQ-CB01_iv.full.webp": {
+    "x": 0.1062,
+    "y": 0.3281,
+    "w": 0.7875,
+    "h": 0.4063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFSS-CB01_gr.full.webp": {
+    "x": 0.1469,
+    "y": 0.3312,
+    "w": 0.7063,
+    "h": 0.4031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-43f38103/CFSS-CB01_iv.full.webp": {
+    "x": 0.1469,
+    "y": 0.3312,
+    "w": 0.7063,
+    "h": 0.4031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFK-F04_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.4063,
+    "w": 0.7937,
+    "h": 0.1906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFK-F04_iv.full.webp": {
+    "x": 0.1062,
+    "y": 0.4063,
+    "w": 0.7906,
+    "h": 0.1906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFLK-F04_gr.full.webp": {
+    "x": 0.1,
+    "y": 0.4063,
+    "w": 0.8,
+    "h": 0.1875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFLK-F04_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.4063,
+    "w": 0.7937,
+    "h": 0.1875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFQ-F04_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.4063,
+    "w": 0.7937,
+    "h": 0.1906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFQ-F04_iv.full.webp": {
+    "x": 0.1062,
+    "y": 0.4063,
+    "w": 0.7875,
+    "h": 0.1906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFSS-F04_gr.full.webp": {
+    "x": 0.175,
+    "y": 0.425,
+    "w": 0.675,
+    "h": 0.1688,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-52bf55df/CFSS-F04_iv.full.webp": {
+    "x": 0.175,
+    "y": 0.425,
+    "w": 0.6875,
+    "h": 0.1719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5c62923f/CFK-TM09N_c-63ee36.full.webp": {
+    "x": 0.1031,
+    "y": 0.2844,
+    "w": 0.7969,
+    "h": 0.4313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5c62923f/CFQ-TM09N_c-63ee36.full.webp": {
+    "x": 0.1031,
+    "y": 0.2844,
+    "w": 0.7969,
+    "h": 0.4313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5c62923f/CFSS-TM09N_c-63ee36.full.webp": {
+    "x": 0.1031,
+    "y": 0.2562,
+    "w": 0.7937,
+    "h": 0.4875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5c62923f/CFSS-TM09W_c-7f1d8c.full.webp": {
+    "x": 0.1062,
+    "y": 0.2594,
+    "w": 0.7906,
+    "h": 0.4844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFK-CB03_gr.full.webp": {
+    "x": 0.1156,
+    "y": 0.3031,
+    "w": 0.7688,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFK-CB03_iv.full.webp": {
+    "x": 0.1156,
+    "y": 0.3031,
+    "w": 0.7688,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFK-CB03_pk.full.webp": {
+    "x": 0.1156,
+    "y": 0.3031,
+    "w": 0.7688,
+    "h": 0.3906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFQ-CB03_gr.full.webp": {
+    "x": 0.1187,
+    "y": 0.2906,
+    "w": 0.7625,
+    "h": 0.4156,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFQ-CB03_iv.full.webp": {
+    "x": 0.1187,
+    "y": 0.2906,
+    "w": 0.7625,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFQ-CB03_pk.full.webp": {
+    "x": 0.1187,
+    "y": 0.2906,
+    "w": 0.7625,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFSS-CB03_gr.full.webp": {
+    "x": 0.1938,
+    "y": 0.3187,
+    "w": 0.625,
+    "h": 0.3656,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFSS-CB03_iv.full.webp": {
+    "x": 0.1812,
+    "y": 0.3156,
+    "w": 0.6375,
+    "h": 0.3688,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-5fe4900e/CFSS-CB03_pk.full.webp": {
+    "x": 0.1812,
+    "y": 0.3156,
+    "w": 0.6375,
+    "h": 0.3688,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFK-FP01_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFK-FP01_gn.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFK-FP01_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFK-FP01_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFQ-FP01_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFQ-FP02_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFQ-FP02_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFSS-FP01_br.full.webp": {
+    "x": 0.15,
+    "y": 0.2781,
+    "w": 0.7,
+    "h": 0.4437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFSS-FP01_gn.full.webp": {
+    "x": 0.15,
+    "y": 0.2781,
+    "w": 0.7,
+    "h": 0.4437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFSS-FP01_gr.full.webp": {
+    "x": 0.15,
+    "y": 0.2781,
+    "w": 0.7,
+    "h": 0.4437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-6d1cdfce/CFSS-FP01_iv.full.webp": {
+    "x": 0.15,
+    "y": 0.2781,
+    "w": 0.7,
+    "h": 0.4437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-73b6b319/CFK-F05_br.full.webp": {
+    "x": 0.1,
+    "y": 0.4,
+    "w": 0.8031,
+    "h": 0.2188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-73b6b319/CFLK-F05_br.full.webp": {
+    "x": 0.0813,
+    "y": 0.3937,
+    "w": 0.8406,
+    "h": 0.225,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-73b6b319/CFQ-F05_br.full.webp": {
+    "x": 0.1156,
+    "y": 0.4031,
+    "w": 0.7688,
+    "h": 0.2125,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-73b6b319/CFSS-F05_br.full.webp": {
+    "x": 0.1625,
+    "y": 0.4125,
+    "w": 0.675,
+    "h": 0.2031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFK-FP01S_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFK-FP01S_gn.full.webp": {
+    "x": 0.1031,
+    "y": 0.2781,
+    "w": 0.7937,
+    "h": 0.4469,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFK-FP01S_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.2781,
+    "w": 0.7937,
+    "h": 0.4469,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFK-FP01S_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFQ-FP01S_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFQ-FP01S_gr.full.webp": {
+    "x": 0.1031,
+    "y": 0.2781,
+    "w": 0.7937,
+    "h": 0.4469,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFQ-FP01S_iv.full.webp": {
+    "x": 0.1031,
+    "y": 0.275,
+    "w": 0.7937,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFSS-FP01S_br.full.webp": {
+    "x": 0.1406,
+    "y": 0.275,
+    "w": 0.7188,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFSS-FP01S_gn.full.webp": {
+    "x": 0.1406,
+    "y": 0.275,
+    "w": 0.7188,
+    "h": 0.4531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFSS-FP01S_gr.full.webp": {
+    "x": 0.1406,
+    "y": 0.2719,
+    "w": 0.7188,
+    "h": 0.4562,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-aba6e597/CFSS-FP02S_iv.full.webp": {
+    "x": 0.1406,
+    "y": 0.275,
+    "w": 0.7188,
+    "h": 0.45,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFK-TM13_gn.full.webp": {
+    "x": 0.1094,
+    "y": 0.2844,
+    "w": 0.7781,
+    "h": 0.425,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFK-TM13_gr.full.webp": {
+    "x": 0.1094,
+    "y": 0.2844,
+    "w": 0.7813,
+    "h": 0.425,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFK-TM13_iv.full.webp": {
+    "x": 0.1094,
+    "y": 0.2844,
+    "w": 0.7813,
+    "h": 0.425,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFLK-TM13_gr.full.webp": {
+    "x": 0.0906,
+    "y": 0.2844,
+    "w": 0.8187,
+    "h": 0.425,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFLK-TM13_iv.full.webp": {
+    "x": 0.0906,
+    "y": 0.2844,
+    "w": 0.8219,
+    "h": 0.425,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFQ-TM13_gn.full.webp": {
+    "x": 0.1313,
+    "y": 0.2875,
+    "w": 0.7375,
+    "h": 0.4281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFQ-TM13_gr.full.webp": {
+    "x": 0.1313,
+    "y": 0.2875,
+    "w": 0.7375,
+    "h": 0.4281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFQ-TM13_iv.full.webp": {
+    "x": 0.1313,
+    "y": 0.2844,
+    "w": 0.7406,
+    "h": 0.4313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFSS-TM13_gn.full.webp": {
+    "x": 0.1844,
+    "y": 0.2844,
+    "w": 0.6312,
+    "h": 0.4188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFSS-TM13_gr.full.webp": {
+    "x": 0.1844,
+    "y": 0.2875,
+    "w": 0.6312,
+    "h": 0.4156,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-cc53b807/CFSS-TM13_iv.full.webp": {
+    "x": 0.1844,
+    "y": 0.2875,
+    "w": 0.6312,
+    "h": 0.4156,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-d091d367/CFSS-SB01_bu.full.webp": {
+    "x": 0.1219,
+    "y": 0.2813,
+    "w": 0.7594,
+    "h": 0.4375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-d091d367/CFSS-SB01_pk.full.webp": {
+    "x": 0.1219,
+    "y": 0.2813,
+    "w": 0.7594,
+    "h": 0.4375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-d77dfa64/CFQ-LM01G_c-0a952e.full.webp": {
+    "x": 0.1031,
+    "y": 0.3094,
+    "w": 0.7937,
+    "h": 0.3812,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-d77dfa64/CFSS-LM01G_c-0a952e.full.webp": {
+    "x": 0.1031,
+    "y": 0.3125,
+    "w": 0.7969,
+    "h": 0.375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFGK-CB02_BG_hc.full.webp": {
+    "x": 0.1125,
+    "y": 0.3063,
+    "w": 0.7719,
+    "h": 0.3875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFGK-CB02_BU_hc.full.webp": {
+    "x": 0.1125,
+    "y": 0.3063,
+    "w": 0.775,
+    "h": 0.3875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFK-CB02_BG_hc.full.webp": {
+    "x": 0.1469,
+    "y": 0.3063,
+    "w": 0.7031,
+    "h": 0.3875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFK-CB02_BR_hb.full.webp": {
+    "x": 0.1469,
+    "y": 0.3094,
+    "w": 0.7031,
+    "h": 0.3844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFK-CB02_BU_hc.full.webp": {
+    "x": 0.1469,
+    "y": 0.3063,
+    "w": 0.7063,
+    "h": 0.3875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFLK-CB02_BG_hc.full.webp": {
+    "x": 0.1281,
+    "y": 0.3094,
+    "w": 0.7406,
+    "h": 0.3844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFLK-CB02_BU_hc.full.webp": {
+    "x": 0.1281,
+    "y": 0.3125,
+    "w": 0.7438,
+    "h": 0.3812,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFQ-CB02_BG_hc.full.webp": {
+    "x": 0.1594,
+    "y": 0.3094,
+    "w": 0.6781,
+    "h": 0.3844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFQ-CB02_BR_hb.full.webp": {
+    "x": 0.1594,
+    "y": 0.3125,
+    "w": 0.6781,
+    "h": 0.3812,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFQ-CB02_BU_hc.full.webp": {
+    "x": 0.1594,
+    "y": 0.3094,
+    "w": 0.6813,
+    "h": 0.3844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFSS-CB02_BG_hc.full.webp": {
+    "x": 0.1938,
+    "y": 0.3312,
+    "w": 0.6094,
+    "h": 0.3625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFSS-CB02_BR_hb.full.webp": {
+    "x": 0.1969,
+    "y": 0.3312,
+    "w": 0.6031,
+    "h": 0.3625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bed-frame/p-e6751be2/CFSS-CB02_BU_hc.full.webp": {
+    "x": 0.1938,
+    "y": 0.3312,
+    "w": 0.6094,
+    "h": 0.3625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-0dbd02b5/BAS38-C_c-11e4ce.full.webp": {
+    "x": 0.2656,
+    "y": 0.1969,
+    "w": 0.4719,
+    "h": 0.6031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-0e6600a1/BA36-B_c-11e4ce.full.webp": {
+    "x": 0.225,
+    "y": 0.2,
+    "w": 0.55,
+    "h": 0.6,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-131a2fad/BAS25-B_c-11e4ce.full.webp": {
+    "x": 0.2687,
+    "y": 0.2,
+    "w": 0.4625,
+    "h": 0.6,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-2ad9a62c/BAS37-C_c-11e4ce.full.webp": {
+    "x": 0.2656,
+    "y": 0.1969,
+    "w": 0.4719,
+    "h": 0.6031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-325e1e48/BAS51-A_sl.full.webp": {
+    "x": 0.2813,
+    "y": 0.1875,
+    "w": 0.4437,
+    "h": 0.6281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-325e1e48/BAS51-A_ssl.full.webp": {
+    "x": 0.2813,
+    "y": 0.1875,
+    "w": 0.4437,
+    "h": 0.6281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-325e1e48/BAS51-A_wt.full.webp": {
+    "x": 0.2813,
+    "y": 0.1875,
+    "w": 0.4437,
+    "h": 0.6281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-33ecd871/BAS47-AE_c-11e4ce.full.webp": {
+    "x": 0.2469,
+    "y": 0.1969,
+    "w": 0.4938,
+    "h": 0.6563,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-3f5d9303/BAS41-B_gn.full.webp": {
+    "x": 0.2188,
+    "y": 0.1969,
+    "w": 0.5625,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-3f5d9303/BAS41-B_gr.full.webp": {
+    "x": 0.2188,
+    "y": 0.1969,
+    "w": 0.5625,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-3f5d9303/BAS41-B_pk.full.webp": {
+    "x": 0.2188,
+    "y": 0.1969,
+    "w": 0.5625,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-57f4eb22/BAS40-B_c-11e4ce.full.webp": {
+    "x": 0.2219,
+    "y": 0.1938,
+    "w": 0.5625,
+    "h": 0.6094,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-5dacbaa8/BA20-D_c-11e4ce.full.webp": {
+    "x": 0.225,
+    "y": 0.2,
+    "w": 0.55,
+    "h": 0.6031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-7c855dda/BAS49-A_sl.full.webp": {
+    "x": 0.2656,
+    "y": 0.1906,
+    "w": 0.4688,
+    "h": 0.6188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-7c855dda/BAS49-A_ssl.full.webp": {
+    "x": 0.2656,
+    "y": 0.1906,
+    "w": 0.4688,
+    "h": 0.6188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-7c855dda/BAS49-A_wt.full.webp": {
+    "x": 0.2656,
+    "y": 0.1906,
+    "w": 0.4688,
+    "h": 0.6188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-895e9a2b/BAS39-A_c-11e4ce.full.webp": {
+    "x": 0.1781,
+    "y": 0.1938,
+    "w": 0.5813,
+    "h": 0.6094,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/bidet/p-af0174c2/BA52-A_c-11e4ce.full.webp": {
+    "x": 0.225,
+    "y": 0.2,
+    "w": 0.5531,
+    "h": 0.6031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-030175d9/AD-1221E_c-ee3a00.full.webp": {
+    "x": 0.3187,
+    "y": 0.1594,
+    "w": 0.3625,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-081d0c34/AD-2026C_wt.full.webp": {
+    "x": 0.2906,
+    "y": 0.15,
+    "w": 0.4219,
+    "h": 0.7281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-13b08d47/APD-1023A_c-11e4ce.full.webp": {
+    "x": 0.275,
+    "y": 0.1625,
+    "w": 0.45,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-57110594/APD-1025E_gr.full.webp": {
+    "x": 0.3375,
+    "y": 0.1375,
+    "w": 0.3281,
+    "h": 0.7531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-57110594/APD-1025E_wt.full.webp": {
+    "x": 0.3344,
+    "y": 0.1344,
+    "w": 0.3312,
+    "h": 0.7562,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-b31a6e59/AD-2325C_c-3d2273.full.webp": {
+    "x": 0.2906,
+    "y": 0.15,
+    "w": 0.4219,
+    "h": 0.7281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-b31a6e59/AD-2325C_wt.full.webp": {
+    "x": 0.2906,
+    "y": 0.15,
+    "w": 0.4219,
+    "h": 0.7281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/dehumidifier/p-e80303de/AD-2526N_wt.full.webp": {
+    "x": 0.2906,
+    "y": 0.15,
+    "w": 0.4219,
+    "h": 0.7281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-b2693d56/WMG-2005_gr.full.webp": {
+    "x": 0.3031,
+    "y": 0.1625,
+    "w": 0.3969,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-b2693d56/WMG-2005_pk.full.webp": {
+    "x": 0.3,
+    "y": 0.1625,
+    "w": 0.4,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-b2693d56/WMG-2005_wt.full.webp": {
+    "x": 0.3,
+    "y": 0.1625,
+    "w": 0.4,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-c3dcc4a7/WMG-3004_gr.full.webp": {
+    "x": 0.25,
+    "y": 0.1969,
+    "w": 0.5,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-c3dcc4a7/WMG-3004_pk.full.webp": {
+    "x": 0.25,
+    "y": 0.1969,
+    "w": 0.5031,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/food-waste/p-c3dcc4a7/WMG-3004_wt.full.webp": {
+    "x": 0.25,
+    "y": 0.1969,
+    "w": 0.5,
+    "h": 0.6062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/humidifier/p-08e370ff/APM-1226H_c-11e4ce.full.webp": {
+    "x": 0.3219,
+    "y": 0.1594,
+    "w": 0.3563,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/humidifier/p-42dac5ef/AM-1421G_bl.full.webp": {
+    "x": 0.3594,
+    "y": 0.1594,
+    "w": 0.2813,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/humidifier/p-42dac5ef/AM-1421G_wh.full.webp": {
+    "x": 0.3625,
+    "y": 0.1594,
+    "w": 0.2844,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/humidifier/p-c71f42d1/APMS-1020A_c-11e4ce.full.webp": {
+    "x": 0.3156,
+    "y": 0.1594,
+    "w": 0.3688,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-0eabd760/CIR-303_c-6f4029.full.webp": {
+    "x": 0.1,
+    "y": 0.1469,
+    "w": 0.7969,
+    "h": 0.7031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-5f740cd8/CIP-31WGS_c-436168.full.webp": {
+    "x": 0.1,
+    "y": 0.1563,
+    "w": 0.8031,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-5f740cd8/CIP-31WLS_c-f0dbfe.full.webp": {
+    "x": 0.1,
+    "y": 0.1563,
+    "w": 0.8031,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-5f740cd8/CIP-31WPS_c-671175.full.webp": {
+    "x": 0.1,
+    "y": 0.1563,
+    "w": 0.8031,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-5f740cd8/CIP-31WWS_c-11e4ce.full.webp": {
+    "x": 0.1,
+    "y": 0.1563,
+    "w": 0.8031,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-6af21452/CUP-30KS_c-6f4029.full.webp": {
+    "x": 0.1,
+    "y": 0.1563,
+    "w": 0.8,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-73611cd4/NIP-31KE_c-6f4029.full.webp": {
+    "x": 0.1,
+    "y": 0.15,
+    "w": 0.7969,
+    "h": 0.7031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-b3400d56/CIR-F41BS_c-390e30.full.webp": {
+    "x": 0.1281,
+    "y": 0.1688,
+    "w": 0.7406,
+    "h": 0.6625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-b3400d56/CIR-F41GS_c-02ff96.full.webp": {
+    "x": 0.1281,
+    "y": 0.1719,
+    "w": 0.7438,
+    "h": 0.6594,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-b3400d56/CIR-F41PS_c-6ecf7b.full.webp": {
+    "x": 0.1281,
+    "y": 0.1719,
+    "w": 0.7438,
+    "h": 0.6563,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-c36d97d4/CIR-F60GS_c-02ff96.full.webp": {
+    "x": 0.1281,
+    "y": 0.2938,
+    "w": 0.7438,
+    "h": 0.4156,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-c75abdc3/CER-04_c-6f4029.full.webp": {
+    "x": 0.1031,
+    "y": 0.15,
+    "w": 0.7937,
+    "h": 0.7031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/induction/p-d2533144/NHP-31KE_c-6f4029.full.webp": {
+    "x": 0.1031,
+    "y": 0.15,
+    "w": 0.7937,
+    "h": 0.6969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-4959fa31/MB-M03M_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-4959fa31/MB-M03M_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7969,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-4959fa31/MB-M03M_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7969,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8b96bcdb/MB-R05M_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8b96bcdb/MB-R05M_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8b96bcdb/MB-R05M_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.3,
+    "w": 0.7969,
+    "h": 0.4,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8c42c564/MB-M05M_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8c42c564/MB-M05M_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-8c42c564/MB-M05M_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7969,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-cfe5d4c3/MB-R03M_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7937,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-cfe5d4c3/MB-R03M_br.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7969,
+    "h": 0.3937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage-bed/p-cfe5d4c3/MB-R03M_wt.full.webp": {
+    "x": 0.1031,
+    "y": 0.3031,
+    "w": 0.7969,
+    "h": 0.3969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-0402d667/MC-B02_bk.full.webp": {
+    "x": 0.2031,
+    "y": 0.1563,
+    "w": 0.5938,
+    "h": 0.6937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-0402d667/MC-B02_br.full.webp": {
+    "x": 0.2,
+    "y": 0.1625,
+    "w": 0.6031,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-0402d667/MC-B02_gr.full.webp": {
+    "x": 0.2062,
+    "y": 0.1594,
+    "w": 0.5875,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-1120e198/MC-C02AT_WT_fb.full.webp": {
+    "x": 0.225,
+    "y": 0.1688,
+    "w": 0.55,
+    "h": 0.6687,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-1120e198/MC-C02AT_WT_vv.full.webp": {
+    "x": 0.225,
+    "y": 0.1688,
+    "w": 0.55,
+    "h": 0.6687,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-1120e198/MC-C02AT_bu.full.webp": {
+    "x": 0.2281,
+    "y": 0.1625,
+    "w": 0.5531,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-1120e198/MC-C02AT_pk.full.webp": {
+    "x": 0.225,
+    "y": 0.1656,
+    "w": 0.5531,
+    "h": 0.6719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-1120e198/MC-C02AT_yl.full.webp": {
+    "x": 0.2188,
+    "y": 0.1625,
+    "w": 0.5594,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-19c6f6a6/MC-C01_GR_MC-C01_c-b04917.full.webp": {
+    "x": 0.2031,
+    "y": 0.1625,
+    "w": 0.5969,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-19c6f6a6/MC-C01_bu.full.webp": {
+    "x": 0.2,
+    "y": 0.1594,
+    "w": 0.6031,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-19c6f6a6/MC-C01_pk.full.webp": {
+    "x": 0.2031,
+    "y": 0.1625,
+    "w": 0.5938,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-44fb82d0/MC-R01M_bk.full.webp": {
+    "x": 0.1875,
+    "y": 0.1344,
+    "w": 0.6281,
+    "h": 0.7375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-44fb82d0/MC-R01M_br.full.webp": {
+    "x": 0.1844,
+    "y": 0.1375,
+    "w": 0.6312,
+    "h": 0.7344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-44fb82d0/MC-R01M_or.full.webp": {
+    "x": 0.1875,
+    "y": 0.1375,
+    "w": 0.6281,
+    "h": 0.7344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-44fb82d0/MC-R01_bk.full.webp": {
+    "x": 0.1875,
+    "y": 0.1313,
+    "w": 0.625,
+    "h": 0.7344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-44fb82d0/MC-R01_rd.full.webp": {
+    "x": 0.1844,
+    "y": 0.1375,
+    "w": 0.6281,
+    "h": 0.7281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-9f36b797/MC-SC01_Beige_c-822fb4.full.webp": {
+    "x": 0.2062,
+    "y": 0.1563,
+    "w": 0.5875,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-9f36b797/MC-SC01_Black_c-18ceb9.full.webp": {
+    "x": 0.2094,
+    "y": 0.1594,
+    "w": 0.5813,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-9f36b797/MC-SC01_gray.full.webp": {
+    "x": 0.2094,
+    "y": 0.1625,
+    "w": 0.5844,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-a4ebf1f6/MC-B03_bk.full.webp": {
+    "x": 0.1844,
+    "y": 0.1594,
+    "w": 0.6312,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-a4ebf1f6/MC-B03_br.full.webp": {
+    "x": 0.1781,
+    "y": 0.1594,
+    "w": 0.6406,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/massage/p-a4ebf1f6/MC-B03_gr.full.webp": {
+    "x": 0.1781,
+    "y": 0.1594,
+    "w": 0.6438,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-03276bb0/CMGK-SP02S_c-7f1d8c.full.webp": {
+    "x": 0.025,
+    "y": 0.3688,
+    "w": 0.95,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-03276bb0/CMK-SP02S_c-7f1d8c.full.webp": {
+    "x": 0.0813,
+    "y": 0.3688,
+    "w": 0.8375,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-03276bb0/CMLK-SP02S_c-7f1d8c.full.webp": {
+    "x": 0.0531,
+    "y": 0.3688,
+    "w": 0.8938,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-03276bb0/CMQ-SP02S_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3688,
+    "w": 0.8031,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-03276bb0/CMSS-SP02S_c-7f1d8c.full.webp": {
+    "x": 0.1406,
+    "y": 0.3688,
+    "w": 0.7188,
+    "h": 0.2656,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-0697148c/CMK-SE02H_c-7f1d8c.full.webp": {
+    "x": 0.0688,
+    "y": 0.3875,
+    "w": 0.8625,
+    "h": 0.2281,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-0697148c/CMLK-SE02H_c-7f1d8c.full.webp": {
+    "x": 0.0469,
+    "y": 0.3812,
+    "w": 0.9094,
+    "h": 0.2375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-0697148c/CMQ-SE02H_c-7f1d8c.full.webp": {
+    "x": 0.1,
+    "y": 0.3875,
+    "w": 0.8187,
+    "h": 0.225,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-0697148c/CMSS-SE02H_c-7f1d8c.full.webp": {
+    "x": 0.1625,
+    "y": 0.3937,
+    "w": 0.6937,
+    "h": 0.2125,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-10b68fb3/CMQ-ST01EH_c-7f1d8c.full.webp": {
+    "x": 0.1,
+    "y": 0.3937,
+    "w": 0.8,
+    "h": 0.2094,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-10b68fb3/CMS-ST01EH_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3906,
+    "w": 0.7969,
+    "h": 0.2219,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-10b68fb3/CMSS-ST01EH_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3906,
+    "w": 0.7969,
+    "h": 0.2219,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-1a09f51b/CMK-SE03H_c-7f1d8c.full.webp": {
+    "x": 0.0688,
+    "y": 0.3781,
+    "w": 0.8656,
+    "h": 0.2375,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-1a09f51b/CMLK-SE03H_c-7f1d8c.full.webp": {
+    "x": 0.05,
+    "y": 0.375,
+    "w": 0.9063,
+    "h": 0.2406,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-1a09f51b/CMQ-SE03H_c-7f1d8c.full.webp": {
+    "x": 0.0969,
+    "y": 0.3812,
+    "w": 0.8187,
+    "h": 0.2344,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-1a09f51b/CMSS-SE03H_c-7f1d8c.full.webp": {
+    "x": 0.1563,
+    "y": 0.3937,
+    "w": 0.6937,
+    "h": 0.2219,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-3dfbe5df/CMK-AS05_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3844,
+    "w": 0.8,
+    "h": 0.2313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-3dfbe5df/CMLK-AS05_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3906,
+    "w": 0.8,
+    "h": 0.2188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-3dfbe5df/CMQ-AS05_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3844,
+    "w": 0.8,
+    "h": 0.2313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-3dfbe5df/CMSS-AS05_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3656,
+    "w": 0.8,
+    "h": 0.2687,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-47de4ae2/CMQ-S05_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3719,
+    "w": 0.7969,
+    "h": 0.2562,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-47de4ae2/CMSS-S05_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3625,
+    "w": 0.7937,
+    "h": 0.275,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-67d42477/CMGK-SP01S_c-7f1d8c.full.webp": {
+    "x": 0.0344,
+    "y": 0.3656,
+    "w": 0.9281,
+    "h": 0.2719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-67d42477/CMK-SP01S_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3688,
+    "w": 0.7937,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-67d42477/CMLK-SP01S_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3781,
+    "w": 0.7969,
+    "h": 0.2437,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-67d42477/CMQ-SP01S_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3688,
+    "w": 0.7937,
+    "h": 0.2625,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-67d42477/CMSS-SP01S_c-7f1d8c.full.webp": {
+    "x": 0.1469,
+    "y": 0.3625,
+    "w": 0.7063,
+    "h": 0.275,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-88b90f9c/CMK-AS04_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3906,
+    "w": 0.8,
+    "h": 0.2188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-88b90f9c/CMLK-AS04_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3969,
+    "w": 0.8,
+    "h": 0.2062,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-88b90f9c/CMQ-AS04_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.3906,
+    "w": 0.8,
+    "h": 0.2188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-88b90f9c/CMSS-AS04_nv.full.webp": {
+    "x": 0.1,
+    "y": 0.375,
+    "w": 0.8,
+    "h": 0.2531,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-e82d78c0/CMK-SE01_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3844,
+    "w": 0.7937,
+    "h": 0.2313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-e82d78c0/CMQ-SE01_c-7f1d8c.full.webp": {
+    "x": 0.1031,
+    "y": 0.3844,
+    "w": 0.7937,
+    "h": 0.2313,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/mattress/p-e82d78c0/CMSS-SE01_c-7f1d8c.full.webp": {
+    "x": 0.1531,
+    "y": 0.3906,
+    "w": 0.6937,
+    "h": 0.2188,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/onebody/p-560e7a21/CMQ-OB03_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3469,
+    "w": 0.7937,
+    "h": 0.3094,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/onebody/p-560e7a21/CMSS-OB03_bk.full.webp": {
+    "x": 0.1031,
+    "y": 0.3281,
+    "w": 0.7906,
+    "h": 0.3406,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/onebody/p-f79b71f9/CMQ-OB02_pk.full.webp": {
+    "x": 0.0719,
+    "y": 0.325,
+    "w": 0.8594,
+    "h": 0.35,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-09841fd4/CHPI-7521L_gr.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-09841fd4/CHPI-7521L_wt.full.webp": {
+    "x": 0.2719,
+    "y": 0.1594,
+    "w": 0.4562,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-2eccf0bb/CHP-8210N_c-ff968a.full.webp": {
+    "x": 0.225,
+    "y": 0.1625,
+    "w": 0.55,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-2eccf0bb/CHP-8210N_gr.full.webp": {
+    "x": 0.2281,
+    "y": 0.1656,
+    "w": 0.5469,
+    "h": 0.6687,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-2eccf0bb/CHP-8210N_sl.full.webp": {
+    "x": 0.225,
+    "y": 0.1594,
+    "w": 0.55,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CHPI-7400N_V2_bu.full.webp": {
+    "x": 0.2562,
+    "y": 0.1656,
+    "w": 0.4781,
+    "h": 0.6719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CHPI-7400N_V2_gr.full.webp": {
+    "x": 0.2562,
+    "y": 0.1656,
+    "w": 0.4781,
+    "h": 0.6719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CHPI-7400N_V2_pk.full.webp": {
+    "x": 0.2562,
+    "y": 0.1625,
+    "w": 0.4781,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CHPI-7400N_V2_wt.full.webp": {
+    "x": 0.2562,
+    "y": 0.1625,
+    "w": 0.4781,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CPI-7400N_V2_bu.full.webp": {
+    "x": 0.2562,
+    "y": 0.1656,
+    "w": 0.4781,
+    "h": 0.6719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CPI-7400N_V2_gr.full.webp": {
+    "x": 0.2562,
+    "y": 0.1656,
+    "w": 0.4781,
+    "h": 0.6719,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CPI-7400N_V2_pk.full.webp": {
+    "x": 0.2562,
+    "y": 0.1625,
+    "w": 0.4781,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-41012fdc/CPI-7400N_V2_wt.full.webp": {
+    "x": 0.2562,
+    "y": 0.1625,
+    "w": 0.4781,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-5a1f0e4b/CHPI-7430N_BG_v2.full.webp": {
+    "x": 0.3156,
+    "y": 0.175,
+    "w": 0.3937,
+    "h": 0.6937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-5a1f0e4b/CHPI-7430N_BU_v2.full.webp": {
+    "x": 0.3125,
+    "y": 0.1719,
+    "w": 0.4,
+    "h": 0.6969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-5a1f0e4b/CHPI-7430N_GR_v2.full.webp": {
+    "x": 0.3125,
+    "y": 0.1719,
+    "w": 0.3969,
+    "h": 0.6969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-5a1f0e4b/CHPI-7430N_PK_v2.full.webp": {
+    "x": 0.3156,
+    "y": 0.175,
+    "w": 0.3969,
+    "h": 0.6937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-5a1f0e4b/CHPI-7430N_WT_v2.full.webp": {
+    "x": 0.3125,
+    "y": 0.1719,
+    "w": 0.3969,
+    "h": 0.6969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-66c300be/CHPI-5830L_gr.full.webp": {
+    "x": 0.3469,
+    "y": 0.1,
+    "w": 0.3063,
+    "h": 0.8,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-66c300be/CHPI-5830L_wt.full.webp": {
+    "x": 0.3469,
+    "y": 0.1,
+    "w": 0.3063,
+    "h": 0.8,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-6e4f99c9/CHP-7212N_bk.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4406,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-6e4f99c9/CHP-7212N_bu.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4406,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-6e4f99c9/CHP-7212N_sl.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4406,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-6e4f99c9/CHP-7212N_wt.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4437,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-76b11c50/CHP-6340L_c-ff968a.full.webp": {
+    "x": 0.2625,
+    "y": 0.1594,
+    "w": 0.475,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-76b11c50/CP-6340L_c-ff968a.full.webp": {
+    "x": 0.2625,
+    "y": 0.1594,
+    "w": 0.475,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CHP-7220N_bu.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4437,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CHP-7220N_gr.full.webp": {
+    "x": 0.2844,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CHP-7220N_pk.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CHP-7220N_sl.full.webp": {
+    "x": 0.2781,
+    "y": 0.1563,
+    "w": 0.4437,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CHP-7220N_wt.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CP-7220N_bu.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4437,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CP-7220N_gr.full.webp": {
+    "x": 0.2844,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CP-7220N_pk.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CP-7220N_sl.full.webp": {
+    "x": 0.2781,
+    "y": 0.1563,
+    "w": 0.4437,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-854e669f/CP-7220N_wt.full.webp": {
+    "x": 0.2781,
+    "y": 0.1594,
+    "w": 0.4469,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-877dd482/CHP-8200N_gr.full.webp": {
+    "x": 0.2969,
+    "y": 0.1594,
+    "w": 0.4063,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-877dd482/CHP-8200N_sl.full.webp": {
+    "x": 0.2938,
+    "y": 0.1563,
+    "w": 0.4125,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-877dd482/CHP-8200N_wt.full.webp": {
+    "x": 0.3,
+    "y": 0.1625,
+    "w": 0.4031,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-877dd482/CP-8200N_gr.full.webp": {
+    "x": 0.2969,
+    "y": 0.1594,
+    "w": 0.4063,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-877dd482/CP-8200N_nv.full.webp": {
+    "x": 0.2969,
+    "y": 0.1594,
+    "w": 0.4094,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-87fb7259/CPSI-8510L_c-d90731.full.webp": {
+    "x": 0.1938,
+    "y": 0.1563,
+    "w": 0.6125,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-a22d1d3f/CHPI-7511L_c-d90731.full.webp": {
+    "x": 0.2375,
+    "y": 0.1594,
+    "w": 0.5156,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-a22d1d3f/CPI-7511L_c-d90731.full.webp": {
+    "x": 0.2375,
+    "y": 0.1594,
+    "w": 0.5156,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CHP-7211N_V2_bu.full.webp": {
+    "x": 0.2656,
+    "y": 0.1594,
+    "w": 0.4656,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CHP-7211N_V2_gr.full.webp": {
+    "x": 0.2719,
+    "y": 0.1625,
+    "w": 0.4562,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CHP-7211N_V2_pk.full.webp": {
+    "x": 0.2656,
+    "y": 0.1594,
+    "w": 0.4656,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CHP-7211N_V2_sl.full.webp": {
+    "x": 0.2687,
+    "y": 0.1594,
+    "w": 0.4625,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CHP-7211N_V2_wt.full.webp": {
+    "x": 0.2625,
+    "y": 0.1563,
+    "w": 0.475,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CP-7211N_V2_bu.full.webp": {
+    "x": 0.2656,
+    "y": 0.1594,
+    "w": 0.4656,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CP-7211N_V2_gr.full.webp": {
+    "x": 0.2719,
+    "y": 0.1625,
+    "w": 0.4562,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CP-7211N_V2_pk.full.webp": {
+    "x": 0.2656,
+    "y": 0.1594,
+    "w": 0.4656,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CP-7211N_V2_sl.full.webp": {
+    "x": 0.2687,
+    "y": 0.1594,
+    "w": 0.4625,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b1f7b702/CP-7211N_V2_wt.full.webp": {
+    "x": 0.2625,
+    "y": 0.1563,
+    "w": 0.475,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b392ca15/CHPCI-8400N_bk.full.webp": {
+    "x": 0.2844,
+    "y": 0.1625,
+    "w": 0.4344,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b392ca15/CHPCI-8400N_wt.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4344,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-b95956f5/CHPI-5810L_c-d90731.full.webp": {
+    "x": 0.3312,
+    "y": 0.0938,
+    "w": 0.3344,
+    "h": 0.8,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-c3d42e55/P-2200N_gr.full.webp": {
+    "x": 0.3031,
+    "y": 0.1688,
+    "w": 0.3906,
+    "h": 0.7031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-c3d42e55/P-2200N_sl.full.webp": {
+    "x": 0.3031,
+    "y": 0.1688,
+    "w": 0.3906,
+    "h": 0.7063,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-c3d42e55/P-2200N_wt.full.webp": {
+    "x": 0.3063,
+    "y": 0.1719,
+    "w": 0.3875,
+    "h": 0.7,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-c6c13fee/CHPI-620L_BLACKV2_c-6f4029.full.webp": {
+    "x": 0.3844,
+    "y": 0.1,
+    "w": 0.2313,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-c6c13fee/CHPI-620L_WHITEV2_c-11e4ce.full.webp": {
+    "x": 0.3875,
+    "y": 0.1031,
+    "w": 0.2313,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-cc8ab7e7/CHPI-5820L_gr.full.webp": {
+    "x": 0.3625,
+    "y": 0.0969,
+    "w": 0.275,
+    "h": 0.8031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-cc8ab7e7/CHPI-5820L_wt.full.webp": {
+    "x": 0.3625,
+    "y": 0.1,
+    "w": 0.275,
+    "h": 0.8031,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-cf6f2962/P-6320L_c-390e30.full.webp": {
+    "x": 0.2188,
+    "y": 0.1563,
+    "w": 0.5625,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-cff6d970/CHP-5700R_c-11e4ce.full.webp": {
+    "x": 0.3781,
+    "y": 0.1031,
+    "w": 0.2437,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CHPI-7410N_bu.full.webp": {
+    "x": 0.2813,
+    "y": 0.1719,
+    "w": 0.4375,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CHPI-7410N_gr.full.webp": {
+    "x": 0.2813,
+    "y": 0.1719,
+    "w": 0.4344,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CHPI-7410N_pk.full.webp": {
+    "x": 0.2844,
+    "y": 0.1719,
+    "w": 0.4313,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CHPI-7410N_wt.full.webp": {
+    "x": 0.2844,
+    "y": 0.175,
+    "w": 0.4281,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CPI-7410N_bu.full.webp": {
+    "x": 0.2813,
+    "y": 0.1719,
+    "w": 0.4375,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CPI-7410N_gr.full.webp": {
+    "x": 0.2813,
+    "y": 0.1719,
+    "w": 0.4344,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CPI-7410N_pk.full.webp": {
+    "x": 0.2844,
+    "y": 0.1719,
+    "w": 0.4313,
+    "h": 0.6906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-d718818f/CPI-7410N_wt.full.webp": {
+    "x": 0.2844,
+    "y": 0.175,
+    "w": 0.4281,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-e31a77a8/CHP-8310L_gr.full.webp": {
+    "x": 0.2375,
+    "y": 0.1594,
+    "w": 0.5156,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-e31a77a8/CHP-8310L_sl.full.webp": {
+    "x": 0.2375,
+    "y": 0.1563,
+    "w": 0.5156,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-e31a77a8/CHP-8310L_wt.full.webp": {
+    "x": 0.2375,
+    "y": 0.1563,
+    "w": 0.5156,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-e7e952ee/P-350N_BG_ON_P-350N_BG_ON__c-390e30.full.webp": {
+    "x": 0.2844,
+    "y": 0.1594,
+    "w": 0.4344,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-e7e952ee/P-350N_WT_ON_P-350N_WT_ON__c-598c5d.full.webp": {
+    "x": 0.2813,
+    "y": 0.1594,
+    "w": 0.4406,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f454589e/CHP-5730L_wt.full.webp": {
+    "x": 0.3531,
+    "y": 0.1094,
+    "w": 0.3,
+    "h": 0.8656,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f50d5f5c/CHP-264L_c-fdee65.full.webp": {
+    "x": 0.2531,
+    "y": 0.1563,
+    "w": 0.4969,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f5a50e58/CHP-3140N_gr.full.webp": {
+    "x": 0.4094,
+    "y": 0.1594,
+    "w": 0.1812,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f5a50e58/CHP-3140N_sl.full.webp": {
+    "x": 0.4094,
+    "y": 0.1594,
+    "w": 0.1812,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f5a50e58/CHP-3140N_wt.full.webp": {
+    "x": 0.4094,
+    "y": 0.1563,
+    "w": 0.1812,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f5dcc6e0/CHP-5720L_c-390e30.full.webp": {
+    "x": 0.3625,
+    "y": 0.1031,
+    "w": 0.275,
+    "h": 0.7906,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-f639d1c0/CHP-5711L_c-11e4ce.full.webp": {
+    "x": 0.35,
+    "y": 0.1031,
+    "w": 0.2813,
+    "h": 0.8094,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-fabb039e/CHPI-7420N_bu.full.webp": {
+    "x": 0.2656,
+    "y": 0.1812,
+    "w": 0.4688,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-fabb039e/CHPI-7420N_gr.full.webp": {
+    "x": 0.2656,
+    "y": 0.1812,
+    "w": 0.4688,
+    "h": 0.6844,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-fabb039e/CHPI-7420N_wt.full.webp": {
+    "x": 0.2656,
+    "y": 0.1812,
+    "w": 0.4688,
+    "h": 0.6875,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-ff9177f6/CHP-1111N_br.full.webp": {
+    "x": 0.3063,
+    "y": 0.1625,
+    "w": 0.3875,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-ff9177f6/CHP-1111N_bu.full.webp": {
+    "x": 0.3063,
+    "y": 0.1625,
+    "w": 0.3875,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-ff9177f6/CHP-1111N_gr.full.webp": {
+    "x": 0.3063,
+    "y": 0.1625,
+    "w": 0.3875,
+    "h": 0.675,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/purifier/p-ff9177f6/CHP-1111N_sl.full.webp": {
+    "x": 0.3094,
+    "y": 0.1594,
+    "w": 0.3844,
+    "h": 0.6781,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/softener/p-9d60fb76/BB16-A_gr.full.webp": {
+    "x": 0.3875,
+    "y": 0.1781,
+    "w": 0.2281,
+    "h": 0.6438,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/softener/p-9d60fb76/BB16-A_wt.full.webp": {
+    "x": 0.3844,
+    "y": 0.1781,
+    "w": 0.2313,
+    "h": 0.6438,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/softener/p-adf559cc/BB15-A_c-11e4ce.full.webp": {
+    "x": 0.3125,
+    "y": 0.1594,
+    "w": 0.3781,
+    "h": 0.6813,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/softener/p-d1693ca2/BB17-A_gr.full.webp": {
+    "x": 0.3906,
+    "y": 0.1031,
+    "w": 0.2219,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/softener/p-d1693ca2/BB17-A_wt.full.webp": {
+    "x": 0.3875,
+    "y": 0.1031,
+    "w": 0.225,
+    "h": 0.7937,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/style/p-aa67ebc1/FAD-02S_c-11e4ce.full.webp": {
+    "x": 0.3688,
+    "y": 0.1,
+    "w": 0.2625,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  },
+  "products/style/p-e2f10fa3/FAD-01S_c-e7b28b.full.webp": {
+    "x": 0.3688,
+    "y": 0.1,
+    "w": 0.2625,
+    "h": 0.7969,
+    "iw": 320,
+    "ih": 320
+  }
+}
