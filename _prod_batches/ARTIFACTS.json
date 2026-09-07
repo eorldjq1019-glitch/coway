@@ -7013,5 +7013,306 @@
         3
       ]
     ]
+  },
+  "HOTFIX20-A": {
+    "files": [
+      "_prod_batches/HOTFIX20-A/REPORT.md",
+      "_prod_batches/HOTFIX20-A/check_showroom.py"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/lib/snapResistance.ts",
+        "touchstart"
+      ],
+      [
+        "customer-home/client/src/lib/snapResistance.ts",
+        "touchend"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        "sort"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "AnimatePresence"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "safe-area-inset-bottom"
+      ],
+      [
+        "_prod_batches/HOTFIX20-A/check_showroom.py",
+        "channel=\"chrome\""
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX20-A/shots",
+        9
+      ]
+    ]
+  },
+  "HOTFIX20-B": {
+    "files": [
+      "_prod_batches/HOTFIX20-B/REPORT.md",
+      "customer-home/shared/applianceShape.ts",
+      "_prod_batches/HOTFIX20-B/check_pins.py",
+      "customer-home/client/src/hooks/useProductZoom.ts",
+      "customer-home/client/src/hooks/useProductZoom.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "^(?![^]*pickProductImage)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ScenePlacedProduct.tsx",
+        "^(?![^]*scene-placed-product-img)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "applianceShape"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.css",
+        "object-fit: contain"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "useProductZoom"
+      ],
+      [
+        "customer-home/client/src/hooks/useProductZoom.ts",
+        "touch-action|touchAction"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX20-B/shots",
+        6
+      ]
+    ]
+  },
+  "HOTFIX16-E": {
+    "files": [
+      "_prod_batches/HOTFIX16-E/REPORT.md",
+      "partners-recruiting/client/src/components/heroCardTheme.ts",
+      "partners-recruiting/client/src/components/heroCardTheme.test.ts",
+      "partners-recruiting/shared/categoryLabels.test.ts",
+      "_prod_batches/HOTFIX16-E/shots/m375-p0.35.png",
+      "_prod_batches/HOTFIX16-E/shots/m375-p0.95.png"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*og-partners.png)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "coway-merit-support"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*BG_CYCLE)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/heroCardTheme.ts",
+        "lavender"
+      ],
+      [
+        "partners-recruiting/shared/categoryLabels.ts",
+        "onebody: \"원바디 매트리스\""
+      ],
+      [
+        "partners-recruiting/client/src/lib/randomProductImage.ts",
+        "^(?![^]*og-partners.png)[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX16-E/shots",
+        3
+      ]
+    ]
+  },
+  "P1": {
+    "files": [
+      "_prod_batches/P1/REPORT.md",
+      "partners-recruiting/client/src/components/ConsentAccordion.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "indeterminate"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "ConsentAccordion"
+      ],
+      [
+        "partners-recruiting/server/partnersSchemas.ts",
+        "nightConsent"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "marketingConsentAt"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "website"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "^(?![^]*50000)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/IncomeSimulator.tsx",
+        "^(?![^]*asOf: \"2026-09\")[^]*$"
+      ],
+      [
+        "customer-home/scripts/check-fake-fallback.mjs",
+        "TARGET_DIRS"
+      ],
+      [
+        "partners-recruiting/package.json",
+        "check-i18n|check-fake-fallback"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P1",
+        3
+      ]
+    ]
+  },
+  "C1": {
+    "files": [
+      "_prod_batches/C1/REPORT.md",
+      "customer-home/server/routers/marketingConsents.ts",
+      "customer-home/client/src/pages/AdminMarketingConsents.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "marketingOptOutAt"
+      ],
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "presidentProcedure"
+      ],
+      [
+        "customer-home/server/routers/marketingConsents.ts",
+        "marketing.export"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "marketing-consents"
+      ],
+      [
+        "firestore.indexes.json",
+        "marketingConsentAt"
+      ],
+      [
+        "customer-home/client/public/robots.txt",
+        "Disallow: /my-consultation/"
+      ],
+      [
+        "partners-recruiting/client/public/robots.txt",
+        "Disallow"
+      ],
+      [
+        "customer-home/vercel.json",
+        "Strict-Transport-Security"
+      ],
+      [
+        "customer-home/server/firebaseToken.ts",
+        "^(?![^]*coway-8b64e)[^]*$"
+      ],
+      [
+        "customer-home/scripts/backupFirestore.mjs",
+        "^(?![^]*coway-8b64e)[^]*$"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "status\\(500\\)"
+      ],
+      [
+        "customer-home/client/src/main.tsx",
+        "@sentry/react|initMonitoring"
+      ],
+      [
+        "customer-home/client/src/components/admin/HqSettlementUpload.tsx",
+        "^(?![^]*/admin/partners\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/SharedPlanPage.tsx",
+        "useI18n|t\\("
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "customer-home/firestore.indexes.json",
+      "customer-home/firebase.json"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C1",
+        1
+      ]
+    ]
+  },
+  "X1": {
+    "files": [
+      "_prod_batches/X1/REPORT.md",
+      "customer-home/shared/consultationCore.ts"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/server/routers.ts",
+        "^(?![^]*appNotifications)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "^(?![^]*leadStage: \"접수\")[^]*$"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "generatePartnerPortalToken|portalToken"
+      ],
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        "throw"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "^(?![^]*50000)[^]*$"
+      ],
+      [
+        "partners-recruiting/server/leadFlow.parity.test.ts",
+        "portalToken"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/X1",
+        1
+      ]
+    ]
   }
 }
