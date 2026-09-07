@@ -16,20 +16,22 @@
   "sha256": "431ea78d2921"
  },
  "studio-bidet": {
-  "src": "원룸/03_비데/배경.jpg",
+  "src": "_마스터/원룸_욕실.jpg",
   "size": [
    768,
    1376
   ],
-  "sha256": "a179d062ddb9"
+  "sha256": "7cab848732fc",
+  "styleNote": "master-render"
  },
  "studio-softener": {
-  "src": "원룸/04_연수기/배경.jpg",
+  "src": "_마스터/원룸_욕실.jpg",
   "size": [
    768,
    1376
   ],
-  "sha256": "9336e1ee90bd"
+  "sha256": "7cab848732fc",
+  "styleNote": "master-render"
  },
  "studio-mattress": {
   "src": "원룸/05_매트리스/배경.jpg",
