@@ -8,24 +8,11 @@ import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import * as framerMotion from "framer-motion";
 
 vi.mock("@/lib/trpc", () => ({
-  trpc: {
-    public: {
-      config: {
-        useQuery: () => ({
-          data: {
-            commission: null,
-          },
-        }),
-      },
-    },
-  },
+  trpc: { public: { config: { useQuery: () => ({ data: { commission: null } }) } } },
 }));
 
 describe("WalletCard (Orange Leather Wallet Section)", () => {
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-  });
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
   it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
@@ -183,5 +170,28 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
+  });
+
+  it("(b) WalletCard isDone에서 시나리오 next 후 즉시 문자열이 최종값이 아니고 700ms 뒤 최종값(fake timers)", () => {
+    vi.useFakeTimers();
+    try {
+      const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+      const payout2 = computePayout([{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }], DEFAULT_COMMISSION);
+      const { container } = render(<WalletCard sequenceDone={true} />);
+      const displaySpan = container.querySelector(".font-display");
+      expect(displaySpan?.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
+
+      const nextBtn = screen.getByLabelText("다음 시나리오");
+      fireEvent.click(nextBtn);
+
+      // 즉시(0ms)에는 아직 payout2의 최종값이 아님 (이전 값에서 굴러가는 중)
+      expect(displaySpan?.textContent).not.toContain(`${payout2?.net.toLocaleString()}원`);
+
+      // 700ms 후 최종값 도달
+      act(() => { vi.advanceTimersByTime(700); });
+      expect(displaySpan?.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

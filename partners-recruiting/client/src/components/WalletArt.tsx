@@ -2,7 +2,12 @@ import React from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 
 export const WALLET_SLOT_TOP = 28;
-export const WALLET_CARD_HEIGHT = 24;
+export const WALLET_CARD_VISIBLE_START = 100;
+export const WALLET_CARD_VISIBLE_END = 22;
+
+export function calcCardTopPercent(visibleRatio: number): number {
+  return 100 - (48 * visibleRatio) / 73;
+}
 
 export interface WalletArtProps {
   slotCardY?: MotionValue<number> | number;
@@ -13,23 +18,23 @@ export interface WalletArtProps {
 }
 
 export function WalletArt({
-  slotCardY = WALLET_SLOT_TOP - 8,
+  slotCardY = WALLET_CARD_VISIBLE_END,
   slotCardOpacity = 1,
-  cardImageUrl,
+  cardImageUrl: _cardImageUrl,
   prefersReducedMotion = false,
   className = "",
 }: WalletArtProps) {
-  const finalCardY = prefersReducedMotion ? (WALLET_SLOT_TOP - 8) : slotCardY;
+  const finalCardY = prefersReducedMotion ? WALLET_CARD_VISIBLE_END : slotCardY;
   const finalCardOpacity = prefersReducedMotion ? 1 : slotCardOpacity;
 
   const cardTop =
     typeof finalCardY === "number"
-      ? `${(finalCardY / WALLET_SLOT_TOP) * 100}%`
-      : useTransform(finalCardY, (y) => `${(Number(y) / WALLET_SLOT_TOP) * 100}%`);
+      ? `${calcCardTopPercent(finalCardY)}%`
+      : useTransform(finalCardY, (y) => `${calcCardTopPercent(Number(y))}%`);
 
   return (
     <div
-      className={`relative w-full aspect-[1156/973] select-none ${className}`}
+      className={`relative w-full aspect-[1156/973] select-none overflow-visible ${className}`}
       aria-hidden="true"
     >
       {/* Wallet Front Image */}
@@ -41,15 +46,15 @@ export function WalletArt({
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
       />
 
-      {/* Card entering the slot (clipped below slot line y=28%) */}
+      {/* Card entering the slot (clipped between top -45% and slot line 28%) */}
       <div
         data-testid="wallet-slot-card"
         className="absolute overflow-hidden pointer-events-none"
         style={{
           left: "19%",
           width: "62%",
-          top: 0,
-          height: `${WALLET_SLOT_TOP}%`,
+          top: "-45%",
+          height: "73%",
           zIndex: 10,
         }}
       >
@@ -70,6 +75,17 @@ export function WalletArt({
             className="w-full h-auto block select-none rounded-[6px] shadow-xs"
           />
         </motion.div>
+
+        {/* Slot Shadow above slot line (height 6%) */}
+        <div
+          data-testid="wallet-slot-shadow"
+          className="absolute inset-x-0 bottom-0 pointer-events-none"
+          style={{
+            height: "6%",
+            background: "linear-gradient(transparent, rgba(0, 0, 0, 0.35))",
+            zIndex: 12,
+          }}
+        />
       </div>
 
       {/* Horizontal Slot Marker */}

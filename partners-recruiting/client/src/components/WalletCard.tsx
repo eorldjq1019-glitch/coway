@@ -1,10 +1,10 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { motion, useTransform, useReducedMotion, motionValue, type MotionValue } from "framer-motion";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { motion, useTransform, useReducedMotion, motionValue, animate, type MotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import { trpc } from "@/lib/trpc";
-import { WalletArt, WALLET_SLOT_TOP, WALLET_CARD_HEIGHT } from "./WalletArt";
+import { WalletArt, WALLET_SLOT_TOP, WALLET_CARD_VISIBLE_START, WALLET_CARD_VISIBLE_END } from "./WalletArt";
 
 export interface HeroCardItem {
   category: string;
@@ -95,12 +95,37 @@ export function WalletCard({
   const fallbackProgress = useMemo(() => motionValue(isDone ? 1 : 0), [isDone]);
   const activeProgress = progress ?? fallbackProgress;
 
-  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_SLOT_TOP - WALLET_CARD_HEIGHT, WALLET_SLOT_TOP - 8]);
-  const slotCardOpacity = useTransform(activeProgress, [0.68, 0.78], [0, 1]);
+  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_CARD_VISIBLE_START, WALLET_CARD_VISIBLE_END], { clamp: true });
+  const slotCardOpacity = useTransform(activeProgress, [0.62, 0.68], [0, 1], { clamp: true });
+
+  const [displayedAmount, setDisplayedAmount] = useState<number>(targetValue);
+  const rolledAmount = useMemo(() => motionValue(targetValue), []);
+  const prevTargetRef = useRef(targetValue);
+
+  useEffect(() => {
+    const from = prevTargetRef.current;
+    const to = targetValue;
+    prevTargetRef.current = targetValue;
+    if (from === to) return;
+    if (!isDone || shouldReduceMotion) {
+      rolledAmount.set(to);
+      setDisplayedAmount(to);
+      return;
+    }
+    const controls = animate(from, to, {
+      duration: 0.6,
+      ease: "easeOut",
+      onUpdate: (latest) => { rolledAmount.set(latest); setDisplayedAmount(Math.round(latest)); },
+    });
+    const timer = setTimeout(() => { rolledAmount.set(to); setDisplayedAmount(to); }, 600);
+    return () => { controls.stop(); clearTimeout(timer); };
+  }, [targetValue, isDone, shouldReduceMotion, rolledAmount]);
+
   const countUpAmount = useTransform(activeProgress, [0.72, 0.90], [0, targetValue]);
   const countUpText = useTransform(activeProgress, (v) => {
-    if (v < 0.72 && !isDone) return "";
-    if (v >= 0.90 || isDone) return `${targetValue.toLocaleString()}원`;
+    const p = Number(v);
+    if (p < 0.72 && !isDone) return "";
+    if (p >= 0.90 || isDone) return `${targetValue.toLocaleString()}원`;
     return `${Math.round(countUpAmount.get()).toLocaleString()}원`;
   });
 
@@ -142,7 +167,7 @@ export function WalletCard({
           <div className="absolute top-[55%] -translate-y-1/2 inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-30" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
               <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
-                {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
+                {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : isDone ? `${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
               </span>
               <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
             </div>
