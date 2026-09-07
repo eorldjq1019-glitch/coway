@@ -40,3 +40,11 @@ export function buildCspHeaderString(): string {
 }
 
 export const CSP_HEADER_VALUE = buildCspHeaderString();
+
+export function isCspEnforced(val = process.env.CSP_ENFORCE): boolean {
+  return val === "1" || val === "true";
+}
+
+export function getCspHeaderName(val = process.env.CSP_ENFORCE): string {
+  return isCspEnforced(val) ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
+}

@@ -16,6 +16,12 @@ async function main() {
 
   const siteUrl = resolveSiteUrl();
   if (!siteUrl) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "❌ [build-sitemap] SITE_URL / VERCEL_PROJECT_PRODUCTION_URL not set in production build!"
+      );
+      process.exit(1);
+    }
     console.warn(
       "⚠️  [build-sitemap] SITE_URL / VERCEL_PROJECT_PRODUCTION_URL not set. Skipping sitemap generation."
     );

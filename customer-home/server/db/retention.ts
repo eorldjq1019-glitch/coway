@@ -61,12 +61,13 @@ export function computeCutoffDate(retentionDays: number, now: Date = new Date())
 export async function runLeadRetentionPurge(
   triggeredBy = "system",
   customRetentionDays?: number
-): Promise<{ processedCount: number; cutoffDate: Date }> {
+): Promise<{ processedCount: number; cutoffDate: Date; hasMore: boolean }> {
   const retentionDays = customRetentionDays ?? (await getRetentionDays());
   const now = new Date();
   const cutoffDate = computeCutoffDate(retentionDays, now);
   let processedCount = 0;
   let lastDoc: any = null;
+  let hasMore = false;
 
   for (let round = 0; round < 20; round++) {
     let q: any = firestore
@@ -117,7 +118,24 @@ export async function runLeadRetentionPurge(
     }
 
     lastDoc = snap.docs[snap.docs.length - 1];
+    if (round === 19 && snap.docs.length === 100) {
+      hasMore = true;
+    }
     if (snap.docs.length < 100) break;
+  }
+
+  if (hasMore) {
+    try {
+      await firestore.collection("operatorNotifications").add({
+        targetRole: "manager",
+        title: "데이터 보존 처리 2,000건 상한 도달",
+        message: "보존 기간 만료 데이터가 1회 상한(2,000건)에 도달하여 추가 처리가 필요합니다.",
+        isRead: false,
+        createdAt: Timestamp.fromDate(now),
+      });
+    } catch {
+      // ignore notification error
+    }
   }
 
   try {
@@ -133,10 +151,11 @@ export async function runLeadRetentionPurge(
     retentionDays,
     cutoffDate: Timestamp.fromDate(cutoffDate),
     processedCount,
+    hasMore,
     triggeredBy,
   });
 
-  return { processedCount, cutoffDate };
+  return { processedCount, cutoffDate, hasMore };
 }
 
 export async function purgeAuditLogs(): Promise<number> {

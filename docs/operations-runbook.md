@@ -12,10 +12,9 @@
 
 ### 배포 명령어
 ```bash
-cd customer-home
 firebase deploy --only firestore:indexes
 ```
-- 인덱스 정의 파일: `customer-home/firestore.indexes.json`
+- 인덱스 정의 파일: `firestore.indexes.json` (루트 단일 원본)
 - 사전 검증: `npm run harness`의 `check-indexes` 게이트를 통해 쿼리와 인덱스 정의 파일의 100% 일치를 검증합니다.
 
 ---
@@ -80,6 +79,11 @@ gcloud firestore export gs://$FIRESTORE_BACKUP_BUCKET/backups/$(date +%Y%m%d_%H%
 ```bash
 gcloud firestore import gs://$FIRESTORE_BACKUP_BUCKET/backups/<TARGET_BACKUP_DIR>
 ```
+
+### 4.3 스테이징 복원 리허설 (Restore Rehearsal)
+- 워크플로: `.github/workflows/restore-rehearsal.yml` (`workflow_dispatch`)
+- 목적: 운영 데이터 파기/오염 위험 없이 스테이징 격리 프로젝트(`coway-staging`)에 백업 데이터를 실복원하여 복구 가능성을 정기 실증
+- 안전 장치: 프로덕션 프로젝트 ID로의 직접 복원 자동 차단 (Safety barrier) 및 `dry_run` 모드 지원
 
 ---
 

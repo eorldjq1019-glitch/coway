@@ -119,6 +119,11 @@ export function registerCronRoutes(app: Express): void {
       return await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
     });
 
+    const hasFailure = steps.some((s) => !s.ok);
+    if (hasFailure) {
+      res.status(500).json({ ok: false, error: "Step failure", steps });
+      return;
+    }
     res.json({ ok: true, steps });
   });
 

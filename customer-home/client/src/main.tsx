@@ -1,7 +1,7 @@
 import { z } from "zod";
 z.config({ jitless: true });
 
-import { initClientMonitoring } from "@/lib/monitoring";
+import { initClientMonitoring as initMonitoring } from "@/lib/monitoring";
 import { trpc } from "@/lib/trpc";
 import { COOKIE_NAME, UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ try {
   // Ignore
 }
 
-initClientMonitoring();
+initMonitoring();
 
 const queryClient = new QueryClient({
   defaultOptions: {

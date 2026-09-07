@@ -40,6 +40,7 @@ const AdminVisitorAnalytics = lazy(() => import("./pages/AdminVisitorAnalytics")
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminPricingRules = lazy(() => import("./pages/AdminPricingRules"));
+const AdminMarketingConsents = lazy(() => import("./pages/AdminMarketingConsents"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const ConfirmIntake = lazy(() => import("./pages/ConfirmIntake"));
 const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
@@ -82,6 +83,7 @@ function Router() {
         <Route path={"/admin/operations"} component={() => <AdminProtected minRole="manager"><AdminOperationsMonitor /></AdminProtected>} />
         <Route path={"/admin/inbox"} component={() => <AdminProtected minRole="agent"><AdminInbox /></AdminProtected>} />
         <Route path={"/admin/customers"} component={() => <AdminProtected minRole="agent"><AdminCustomers /></AdminProtected>} />
+        <Route path={"/admin/marketing-consents"} component={() => <AdminProtected minRole="manager"><AdminMarketingConsents /></AdminProtected>} />
         <Route path={"/admin/callcenter"} component={() => <AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected>} />
         <Route path={"/admin/mbo"} component={() => <AdminProtected minRole="agent"><AdminPlannerMbo /></AdminProtected>} />
         <Route path={"/admin/inventory"} component={() => <AdminProtected minRole="manager"><AdminInventoryScm /></AdminProtected>} />

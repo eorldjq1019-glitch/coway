@@ -1,6 +1,7 @@
 {
   "maxMissingI18nKeys": 0,
   "maxMissingCodeKeys": 0,
-  "maxCustomerTsxKoreanLiterals": 2551,
+  "maxCustomerTsxKoreanLiterals": 455,
+  "maxAdminTsxKoreanLiterals": 2045,
   "kstGuardClient": 14
 }

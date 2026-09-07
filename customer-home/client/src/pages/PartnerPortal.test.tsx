@@ -10,6 +10,7 @@ vi.mock("wouter", () => ({
     }
     return [false, null];
   },
+  useLocation: () => ["/partner/p/mock-test-token", vi.fn()],
 }));
 
 vi.mock("@/components/partner/PartnerBankAccountCard", () => ({

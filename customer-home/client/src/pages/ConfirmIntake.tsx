@@ -65,6 +65,7 @@ export function ConfirmIntake() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+      <meta name="robots" content="noindex" />
       <div className="max-w-md w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center justify-center w-12 h-12 rounded-full bg-cyan-500/10 text-cyan-400 mx-auto mb-4">
           <Shield className="w-6 h-6" />

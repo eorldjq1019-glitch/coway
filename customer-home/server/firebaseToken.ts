@@ -2,7 +2,10 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import { ENV } from "./_core/env.js";
 
 function getProjectId(): string {
-  return ENV.firebaseProjectId || "coway-8b64e";
+  if (!ENV.firebaseProjectId) {
+    throw new Error("FIREBASE_PROJECT_ID is not configured");
+  }
+  return ENV.firebaseProjectId;
 }
 
 const firebaseKeys = createRemoteJWKSet(

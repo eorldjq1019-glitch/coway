@@ -12,7 +12,7 @@ import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
 import { generateIcsFeed } from "../db/appointments.js";
-import { CSP_DIRECTIVES } from "../../shared/csp.js";
+import { CSP_DIRECTIVES, isCspEnforced } from "../../shared/csp.js";
 import { saveCspReport } from "../db/cspReports.js";
 import { assertRateLimit } from "../rateLimit.js";
 
@@ -62,7 +62,7 @@ export function createApp(opts?: {
   app.use(
     helmet({
       contentSecurityPolicy: {
-        reportOnly: true,
+        reportOnly: !isCspEnforced(env.CSP_ENFORCE),
         directives: {
           defaultSrc: [...CSP_DIRECTIVES.defaultSrc],
           scriptSrc: [...CSP_DIRECTIVES.scriptSrc],

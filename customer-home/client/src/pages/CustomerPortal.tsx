@@ -76,6 +76,7 @@ export default function CustomerPortal() {
 
   return (
     <main className="customer-portal">
+      <meta name="robots" content="noindex" />
       <header className="portal-header">
         <span>{t("portal.subHeader")}</span>
         <b>{t("portal.headerTitle")}</b>

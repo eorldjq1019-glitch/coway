@@ -118,7 +118,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
       method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(500);
     const body = (await res.json()) as any;
     expect(body.steps).toHaveLength(8);
     expect(body.steps.find((s: any) => s.step === "purge-envelopes")?.ok).toBe(false);

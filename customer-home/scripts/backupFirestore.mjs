@@ -34,7 +34,11 @@ async function runBackup() {
   const projectId =
     credentials?.project_id ||
     process.env.VITE_FIREBASE_PROJECT_ID ||
-    "coway-8b64e";
+    process.env.FIREBASE_PROJECT_ID;
+
+  if (!projectId) {
+    throw new Error("FIREBASE_PROJECT_ID is not configured");
+  }
 
   const clientOptions = {};
   if (credentials) {

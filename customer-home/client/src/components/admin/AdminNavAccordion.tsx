@@ -41,8 +41,11 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/inbox", label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
+      { href: "/admin/marketing-consents", label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
       { href: "/admin/reports", label: "견적·예약", icon: ClipboardList, minRole: "manager" },
-      { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" },
+      ...(import.meta.env.VITE_ENABLE_CALL_CENTER_DEMO === "true"
+        ? [{ href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" as const }]
+        : []),
       { href: "/admin/visitors", label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
       { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },

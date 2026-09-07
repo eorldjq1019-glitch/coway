@@ -60,29 +60,45 @@ export function buildHealthHandler(
       Boolean(configuredHealthToken) &&
       safeCompareTokens(reqHealthToken, configuredHealthToken);
 
+    const isR2Configured = Boolean(
+      env.R2_ACCOUNT_ID &&
+      env.R2_ACCESS_KEY_ID &&
+      env.R2_SECRET_ACCESS_KEY &&
+      env.R2_PUBLIC_URL
+    );
+
+    const isRedisConfigured = Boolean(
+      env.UPSTASH_REDIS_REST_URL &&
+      env.UPSTASH_REDIS_REST_TOKEN
+    );
+
+    const isEnvelopeConfigured = Boolean(env.SENSITIVE_ENVELOPE_KEY);
+    const isSentryConfigured = Boolean(env.SENTRY_DSN);
+
+    const warnings: string[] = [];
+    if (isProduction && !isSentryConfigured) {
+      warnings.push("SENTRY_DSN_MISSING");
+    }
+
     if (isAuthorizedVerbose || isLegacyFactoryTest) {
-      const isR2Configured = Boolean(
-        env.R2_ACCOUNT_ID &&
-        env.R2_ACCESS_KEY_ID &&
-        env.R2_SECRET_ACCESS_KEY &&
-        env.R2_PUBLIC_URL
-      );
-
-      const isRedisConfigured = Boolean(
-        env.UPSTASH_REDIS_REST_URL &&
-        env.UPSTASH_REDIS_REST_TOKEN
-      );
-
       res.status(statusCode).json({
         ok: isHealthy,
         service: "rental-home-experience",
         timestamp: new Date().toISOString(),
+        summary: {
+          r2: isR2Configured,
+          redis: isRedisConfigured,
+          envelope: isEnvelopeConfigured,
+          sentry: isSentryConfigured,
+        },
+        warnings,
         checks: {
           config: configStatus,
           firestore: firestoreStatus,
           supabase: isSupabaseConfigured() ? "ok" : "disabled",
           r2: isR2Configured ? "configured" : "missing",
           redis: isRedisConfigured ? "configured" : "missing",
+          sentry: isSentryConfigured ? "configured" : "missing",
           sensitiveEnvelope: env.SENSITIVE_ENVELOPE_KEY ? "configured" : "inactive_warning",
           csp: "report-only",
           rateLimitBackend: isRedisConfigured ? "redis" : "memory",
@@ -96,6 +112,13 @@ export function buildHealthHandler(
       ok: isHealthy,
       service: "rental-home-experience",
       timestamp: new Date().toISOString(),
+      summary: {
+        r2: isR2Configured,
+        redis: isRedisConfigured,
+        envelope: isEnvelopeConfigured,
+        sentry: isSentryConfigured,
+      },
+      warnings,
     });
   };
 }

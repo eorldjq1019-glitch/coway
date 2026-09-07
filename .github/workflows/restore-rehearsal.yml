@@ -1,0 +1,51 @@
+name: Firestore Backup Restore Rehearsal (Staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_uri:
+        description: "GCS Backup URI (e.g. gs://<bucket>/backups/... or leave blank for latest)"
+        required: false
+        default: ""
+      staging_project_id:
+        description: "Target Staging GCP Project ID (MUST NOT be production)"
+        required: true
+        default: "coway-staging"
+      dry_run:
+        description: "Dry-run only (simulate import without modifying staging database)"
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  rehearse-restore:
+    name: Staging Restore Rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: customer-home/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          cd partners-recruiting && npm ci
+          cd ../customer-home && npm ci
+
+      - name: Execute Backup Restore Rehearsal
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          STAGING_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIRESTORE_BACKUP_BUCKET: ${{ secrets.FIRESTORE_BACKUP_BUCKET }}
+          TARGET_STAGING_PROJECT_ID: ${{ github.event.inputs.staging_project_id }}
+          BACKUP_URI: ${{ github.event.inputs.backup_uri }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          node _prod_batches/C1/rehearse-restore.mjs

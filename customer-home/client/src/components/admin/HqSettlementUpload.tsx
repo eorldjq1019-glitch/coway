@@ -167,7 +167,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                           <div key={idx} className="flex justify-between items-center py-1 border-b border-gray-100 last:border-none text-red-600">
                             <span>{u.sellerCode} ({u.orderDate})</span>
                             <a
-                              href={`/admin/partners?registerCode=${encodeURIComponent(u.sellerCode)}`}
+                              href={`/admin/partner-hub?registerCode=${encodeURIComponent(u.sellerCode)}`}
                               className="text-xs text-blue-600 underline font-medium hover:text-blue-800"
                               target="_blank"
                               rel="noreferrer"

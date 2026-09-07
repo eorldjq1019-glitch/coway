@@ -1,0 +1,176 @@
+import { useState } from "react";
+import AdminShell from "./AdminShell";
+import { trpc } from "@/lib/trpc";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { toast } from "sonner";
+import { ShieldAlert, Download, UserX } from "lucide-react";
+import "./AdminMarketingConsents.css";
+
+export default function AdminMarketingConsents() {
+  const { t } = useI18n();
+  const [source, setSource] = useState<"all" | "customer" | "partner">("all");
+  const [nightOnly, setNightOnly] = useState(false);
+  const [renewalOnly, setRenewalOnly] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [optOutTarget, setOptOutTarget] = useState<{ id: string; name: string } | null>(null);
+  const [optOutReason, setOptOutReason] = useState("");
+  const [exportModal, setExportModal] = useState(false);
+  const [exportReason, setExportReason] = useState("");
+
+  const me = trpc.admin.me.useQuery();
+  const isPresident = ["president", "super_admin"].includes(me.data?.role ?? "");
+
+  const utils = trpc.useUtils();
+  const listQuery = trpc.marketingConsents.list.useQuery({
+    source,
+    night: nightOnly ? true : undefined,
+    needsRenewal: renewalOnly ? true : undefined,
+    limit: 100,
+  });
+
+  const exportMutation = trpc.marketingConsents.exportCsv.useMutation({
+    onSuccess: (res) => {
+      const blob = new Blob([res.csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = res.fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      setExportModal(false);
+      setExportReason("");
+      toast.success(t("admin.marketing.exportSuccess", { defaultValue: "CSV 내보내기가 완료되었습니다." }));
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const optOutMutation = trpc.marketingConsents.optOut.useMutation({
+    onSuccess: () => {
+      toast.success(t("admin.marketing.optOutSuccess", { defaultValue: "수신거부 처리가 완료되었습니다." }));
+      setOptOutTarget(null);
+      setOptOutReason("");
+      utils.marketingConsents.list.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const items = listQuery.data?.items ?? [];
+  const toggleSelectAll = () => {
+    setSelectedIds(selectedIds.length === items.length ? [] : items.map((i) => i.id));
+  };
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  return (
+    <AdminShell eyebrow="MARKETING CONSENTS" title="마케팅 수신 동의자 관리">
+      <div className="admin-marketing-consents">
+        <div className="amc-notice-box">
+          <ShieldAlert size={20} className="shrink-0 text-green-700" />
+          <span>
+            {t(
+              "admin.marketing.notice",
+              { defaultValue: "광고성 정보 전송 시 전송자 표기·수신거부 방법·야간 제한(21~08시)을 지켜야 합니다. 동의 후 2년마다 재확인이 필요합니다." }
+            )}
+          </span>
+        </div>
+
+        <div className="amc-filters">
+          <div className="amc-filter-group">
+            <button type="button" className={`amc-filter-chip ${source === "all" ? "active" : ""}`} onClick={() => setSource("all")}>전체 출처</button>
+            <button type="button" className={`amc-filter-chip ${source === "customer" ? "active" : ""}`} onClick={() => setSource("customer")}>고객 상담</button>
+            <button type="button" className={`amc-filter-chip ${source === "partner" ? "active" : ""}`} onClick={() => setSource("partner")}>파트너 지원</button>
+          </div>
+          <button type="button" className={`amc-filter-chip ${nightOnly ? "active" : ""}`} onClick={() => setNightOnly(!nightOnly)}>
+            🌙 야간 수신 가능
+          </button>
+          <button type="button" className={`amc-filter-chip ${renewalOnly ? "active" : ""}`} onClick={() => setRenewalOnly(!renewalOnly)}>
+            ⚠️ 재동의 필요(2년 경과)
+          </button>
+        </div>
+
+        <div className="amc-actions">
+          <span className="text-xs text-slate-500">{selectedIds.length}건 선택됨 (총 {items.length}명)</span>
+          {isPresident && (
+            <button
+              type="button"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded text-xs font-medium hover:bg-slate-700"
+              onClick={() => setExportModal(true)}
+            >
+              <Download size={13} /> 선택 CSV 내보내기
+            </button>
+          )}
+        </div>
+
+        <div className="amc-table-wrapper">
+          <table className="amc-table">
+            <thead>
+              <tr>
+                <th style={{ width: 40 }}><input type="checkbox" checked={items.length > 0 && selectedIds.length === items.length} onChange={toggleSelectAll} /></th>
+                <th>이름</th>
+                <th>연락처(마스킹)</th>
+                <th>출처</th>
+                <th>동의일시</th>
+                <th>야간 동의</th>
+                <th>상태</th>
+                <th>최근 연락</th>
+                <th style={{ width: 90 }}>작업</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.length === 0 ? (
+                <tr><td colSpan={9} className="text-center py-8 text-slate-400">마케팅 동의자가 없습니다.</td></tr>
+              ) : (
+                items.map((row) => (
+                  <tr key={row.id}>
+                    <td><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelect(row.id)} /></td>
+                    <td className="font-medium text-slate-800">{row.name}</td>
+                    <td className="font-mono text-slate-600">{row.phone}</td>
+                    <td><span className={`amc-badge ${row.source === "partner" ? "amc-badge-partner" : "amc-badge-customer"}`}>{row.source === "partner" ? "파트너" : "고객"}</span></td>
+                    <td className="text-slate-500">{row.marketingConsentAt}</td>
+                    <td>{row.nightConsent ? <span className="text-blue-600 font-semibold">O</span> : <span className="text-slate-400">X</span>}</td>
+                    <td>{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-green-600 text-xs">유효</span>}</td>
+                    <td className="text-slate-500">{row.lastContactedAt}</td>
+                    <td>
+                      <button type="button" className="text-xs text-red-600 hover:underline flex items-center gap-1" onClick={() => setOptOutTarget({ id: row.id, name: row.name })}>
+                        <UserX size={12} /> 철회
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {exportModal && (
+          <div className="amc-modal-overlay">
+            <div className="amc-modal">
+              <h3 className="text-base font-bold text-slate-800 mb-2">CSV 내보내기 사유 입력</h3>
+              <p className="text-xs text-slate-500 mb-4">개인정보보호법에 따라 사유를 감사 로그에 기록합니다.</p>
+              <input type="text" className="w-full border rounded p-2 text-sm mb-4" placeholder="내보내기 사유 (예: 9월 프로모션 문자 발송)" value={exportReason} onChange={(e) => setExportReason(e.target.value)} />
+              <div className="flex justify-end gap-2">
+                <button type="button" className="px-3 py-1.5 text-xs text-slate-600" onClick={() => setExportModal(false)}>취소</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, night: nightOnly ? true : undefined, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {optOutTarget && (
+          <div className="amc-modal-overlay">
+            <div className="amc-modal">
+              <h3 className="text-base font-bold text-slate-800 mb-2">마케팅 수신거부 처리</h3>
+              <p className="text-xs text-slate-500 mb-4">{optOutTarget.name}님의 동의를 철회 처리합니다.</p>
+              <input type="text" className="w-full border rounded p-2 text-sm mb-4" placeholder="철회 사유 (예: 유선 요청)" value={optOutReason} onChange={(e) => setOptOutReason(e.target.value)} />
+              <div className="flex justify-end gap-2">
+                <button type="button" className="px-3 py-1.5 text-xs text-slate-600" onClick={() => setOptOutTarget(null)}>취소</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-red-600 text-white rounded disabled:opacity-50" disabled={optOutReason.trim().length < 2 || optOutMutation.isPending} onClick={() => optOutMutation.mutate({ id: optOutTarget.id, reason: optOutReason.trim() })}>수신거부 확정</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminShell>
+  );
+}

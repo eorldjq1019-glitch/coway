@@ -39,8 +39,10 @@ import { securityMfaRouter } from "./routers/securityMfa.js";
 import { agentIntakeRouter } from "./routers/agentIntake.js";
 import { consultationsExportRouter } from "./routers/consultationsExport.js";
 import { hqReportExportRouter } from "./routers/hqReportExport.js";
+import { marketingConsentsRouter } from "./routers/marketingConsents.js";
 
 export const appRouter = router({
+  marketingConsents: marketingConsentsRouter,
   hqReportExport: hqReportExportRouter,
   consultationsExport: consultationsExportRouter,
   agentIntake: agentIntakeRouter,
