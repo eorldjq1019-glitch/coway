@@ -1,0 +1,3 @@
+I have launched `npm.cmd run harness` in `customer-home` to inspect current baseline gate results and will analyze the output once complete.
+Waiting for `npm.cmd run harness` background task to finish.
+Waiting for `npx.cmd vitest run` to finish.

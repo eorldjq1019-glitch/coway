@@ -1,6 +1,7 @@
 import { managerProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
+import { TRPCError } from "@trpc/server";
 
 export interface ScaleAlertHistoryItem {
   id: string;
@@ -11,7 +12,7 @@ export interface ScaleAlertHistoryItem {
 }
 
 export async function listRecentScaleAlerts(limitMonths: number = 6): Promise<ScaleAlertHistoryItem[]> {
-  const snap = await firestore.collection("scaleAlerts").limit(50).get().catch(() => null);
+  const snap = await firestore.collection("scaleAlerts").limit(50).get();
   if (!snap || snap.empty) return [];
 
   const now = new Date();
@@ -56,7 +57,16 @@ export async function listRecentScaleAlerts(limitMonths: number = 6): Promise<Sc
 export const operationsRouter = router({
   scaleAlerts: router({
     list: managerProcedure.query(async (): Promise<ScaleAlertHistoryItem[]> => {
-      return listRecentScaleAlerts(6);
+      try {
+        return await listRecentScaleAlerts(6);
+      } catch (err: any) {
+        if (err instanceof TRPCError) throw err;
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch scale alerts",
+          cause: err,
+        });
+      }
     }),
   }),
 });

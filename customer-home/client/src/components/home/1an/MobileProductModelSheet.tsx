@@ -8,7 +8,7 @@ import { isApplianceMatch } from "@/lib/applianceCategoryMap";
 import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
 import { getStoredSpecialChannel } from "@/lib/specialChannel";
 import type { TermMonths, CareType } from "../../../../../shared/pricing";
-import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
+import { MobileProductModelSheetPrice } from "./MobileProductModelSheetPrice";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
 import { getUniformScale } from "@shared/productImageBBox";
 import "./MobileProductModelSheet.css";
@@ -37,11 +37,9 @@ export function MobileProductModelSheet({
 
   const [searchQuery, setSearchQuery] = useState("");
   const showSearch = allModels.length > 30;
-  const models = showSearch && searchQuery.trim()
-    ? allModels.filter((m) => {
-        const q = searchQuery.trim().toLowerCase();
-        return (m.name || "").toLowerCase().includes(q) || (m.model || "").toLowerCase().includes(q);
-      })
+  const qTrim = searchQuery.trim().toLowerCase();
+  const models = showSearch && qTrim
+    ? allModels.filter((m) => (m.name || "").toLowerCase().includes(qTrim) || (m.model || "").toLowerCase().includes(qTrim))
     : allModels;
 
   const [activePreviewId, setActivePreviewId] = useState<string>(selectedModelId);
@@ -87,13 +85,7 @@ export function MobileProductModelSheet({
 
           {showSearch && (
             <div className="pt-2 px-1 relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("showroom.modelSheet.searchPlaceholder")}
-                className="w-full text-xs p-2 pl-7 rounded-md border border-border bg-background focus:outline-none"
-              />
+              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("showroom.modelSheet.searchPlaceholder")} className="w-full text-xs p-2 pl-7 rounded-md border border-border bg-background focus:outline-none" />
               <Search size={13} className="absolute left-3 top-4 text-muted-foreground" />
             </div>
           )}
@@ -121,7 +113,7 @@ export function MobileProductModelSheet({
                         <img src={m.image} alt={m.name || m.id} style={uniform.style} onError={getProductImageOnError(m.category || m.id)} />
                       </div>
                       <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
-                      <div className="text-[11px] text-primary font-bold">{formatMonthlyOrInquiry(m.monthlyFee, t, { suffix: "~" })}</div>
+                      <MobileProductModelSheetPrice fee={m.monthlyFee} />
                     </button>
                   );
                 })}

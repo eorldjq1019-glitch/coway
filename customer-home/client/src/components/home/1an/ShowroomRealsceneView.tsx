@@ -7,7 +7,7 @@ import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { MobileProductModelSheet } from "./MobileProductModelSheet";
 import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage, resolveRoomBackground } from "./realsceneTypes";
-import { resolveAnchor, getAnchoredUniformScale } from "./roomAnchors";
+import { resolveAnchor, getAnchoredUniformScale, isStandType } from "./roomAnchors";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { getApplianceShape } from "@shared/applianceShape";
 import { useProductZoom } from "@/hooks/useProductZoom";
@@ -84,11 +84,11 @@ export function ShowroomRealsceneView({
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId) ?? variants[0];
   const completedSceneImg = resolveProductSceneImage(activeModel, selectedVariant?.id, housingTypeId);
 
-  const isStandType = activeModel?.id === "p3" || /stand|스탠드/i.test(activeModel?.id || "") || /stand|스탠드/i.test((activeModel as any)?.model || "") || /stand|스탠드/i.test(activeModel?.name || "");
-  const roomBg = resolveRoomBackground(housingTypeId, currentAppliance.id, isStandType ? "purifier-stand" : (activeModel?.id || (activeModel as any)?.model));
-  const anchor = resolveAnchor(housingTypeId, currentAppliance.id, isStandType);
+  const stand = isStandType(activeModel);
+  const roomBg = resolveRoomBackground(housingTypeId, currentAppliance.id, stand ? "purifier-stand" : (activeModel?.id || (activeModel as any)?.model));
+  const anchor = resolveAnchor(housingTypeId, currentAppliance.id, stand);
   const isAircon = currentAppliance.id === "aircon" || currentAppliance.category === "에어컨";
-  const isSurface = ["induction", "bidet", "softener", "humidifier", "food-waste"].includes(currentAppliance.id) || (currentAppliance.id === "purifier" && !isStandType);
+  const isSurface = ["induction", "bidet", "softener", "humidifier", "food-waste"].includes(currentAppliance.id) || (currentAppliance.id === "purifier" && !stand);
 
   const candidate = pickProductImage(activeModel?.category || currentAppliance.id, { modelCode: selectedVariant?.modelCode || activeModel?.model || activeModel?.id, preferColor: selectedVariant?.colorName, size: "full" });
   const rawNukki = selectedVariant?.imageUrl || selectedVariant?.thumbUrl || candidate?.full || activeModel?.image || "";

@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { operationsRouter } from "./operations.js";
+import { TRPCError } from "@trpc/server";
 
 const mockScaleAlertDocs: any[] = [];
+let mockFirestoreError: Error | null = null;
 
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
@@ -9,13 +11,16 @@ vi.mock("../_core/firestore.js", () => ({
       if (colName === "scaleAlerts") {
         return {
           limit: vi.fn(() => ({
-            get: vi.fn(async () => ({
-              empty: mockScaleAlertDocs.length === 0,
-              docs: mockScaleAlertDocs.map((d) => ({
-                id: d.id || d.month,
-                data: () => d,
-              })),
-            })),
+            get: vi.fn(async () => {
+              if (mockFirestoreError) throw mockFirestoreError;
+              return {
+                empty: mockScaleAlertDocs.length === 0,
+                docs: mockScaleAlertDocs.map((d) => ({
+                  id: d.id || d.month,
+                  data: () => d,
+                })),
+              };
+            }),
           })),
         };
       }
@@ -29,6 +34,7 @@ vi.mock("../_core/firestore.js", () => ({
 describe("operationsRouter — Scale Alerts History", () => {
   beforeEach(() => {
     mockScaleAlertDocs.length = 0;
+    mockFirestoreError = null;
     vi.clearAllMocks();
   });
 
@@ -108,5 +114,15 @@ describe("operationsRouter — Scale Alerts History", () => {
     const visitorWarn = res.find((r) => r.month === month5 && r.key === "scale.visitors_warn");
     expect(visitorWarn).toBeDefined();
     expect(visitorWarn?.count).toBe(8500);
+  });
+
+  it("3. Firestore 조회 실패 시 TRPCError(INTERNAL_SERVER_ERROR)를 throw한다", async () => {
+    mockFirestoreError = new Error("Firestore connection timeout");
+    const caller = operationsRouter.createCaller(managerCtx);
+    await expect(caller.scaleAlerts.list()).rejects.toThrow(TRPCError);
+    await expect(caller.scaleAlerts.list()).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Failed to fetch scale alerts",
+    });
   });
 });

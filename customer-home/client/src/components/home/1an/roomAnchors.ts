@@ -15,22 +15,58 @@ export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; wi
   "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 },
   "apt84-induction": { bottomY: 61, centerX: 50, widthPct: 45 },
   "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 },
+  "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
   "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 },
-  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 },
   "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
+  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 },
+  "apt84-purifier-stand": { bottomY: 90, centerX: 30, widthPct: 22 },
   "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 },
   "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 },
   "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
 };
 
+export type StandModelInput =
+  | {
+      subtype?: string | null;
+      name?: string | null;
+      displayName?: string | null;
+      model?: string | null;
+      id?: string | null;
+    }
+  | string
+  | null
+  | undefined;
+
+export function isStandType(model?: StandModelInput): boolean {
+  if (!model) return false;
+  if (typeof model === "string") {
+    return /스탠드|stand/i.test(model);
+  }
+  if (model.subtype === "스탠드형" || (typeof model.subtype === "string" && /스탠드|stand/i.test(model.subtype))) {
+    return true;
+  }
+  const name = model.name || model.displayName || "";
+  if (/스탠드|stand/i.test(name)) {
+    return true;
+  }
+  if (model.model && /스탠드|stand/i.test(model.model)) {
+    return true;
+  }
+  if (model.id && (model.id === "p3" || /스탠드|stand/i.test(model.id))) {
+    return true;
+  }
+  return false;
+}
+
 export function resolveAnchor(
   housing?: string,
   slug?: string,
-  isStandType?: boolean,
+  isStand?: boolean | StandModelInput,
 ): RoomAnchor {
   const h = housing === "studio" ? "studio" : housing === "tworoom" ? "tworoom" : "apt84";
   let s = CATEGORY_TO_ROOM_SLUG[slug ?? ""] || slug || "purifier";
-  if (h === "tworoom" && (s === "purifier" || s === "purifier-stand") && isStandType) {
+  const stand = typeof isStand === "boolean" ? isStand : isStandType(isStand);
+  if ((s === "purifier" || s === "purifier-stand") && stand) {
     s = "purifier-stand";
   }
   const key = `${h}-${s}`;
