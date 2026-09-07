@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sliders, RefreshCw, Layers, Shield } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { SystemConfigForm } from "@/components/admin/SystemConfigForm";
+import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -123,6 +124,7 @@ export function AdminSystem() {
 
         <RetentionCard isPresident={isPresident} />
         <SalesCopyCard isPresident={isPresident} />
+        <ScaleThresholdsCard isPresident={isPresident} />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div>
