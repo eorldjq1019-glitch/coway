@@ -13,8 +13,6 @@
   font-family: var(--font-sans);
   color: var(--foreground);
   touch-action: pan-y;
-  content-visibility: auto;
-  contain-intrinsic-size: 100vw 100vh;
 }
 .mobile-scene-bg-wrap {
   position: absolute;
@@ -76,12 +74,14 @@
 }
 @keyframes hintFadeIn { from {  } to {  } }
 .mobile-slim-capsule-anchor {
-  position: relative;
-  z-index: 20;
+  position: fixed;
+  bottom: calc(74px + env(safe-area-inset-bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 61;
   width: 100%;
   max-width: 440px;
   padding: 0 12px;
-  margin-bottom: 74px;
   box-sizing: border-box;
 }
 .slim-floating-capsule-bar {

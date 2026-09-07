@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "Semua Pemasaran",
   "admin.drawer.consentMarketing": "Persetujuan Iklan",
   "admin.drawer.consentNight": "Waktu Malam",
-  "admin.drawer.reconsentNeeded": "Perlu Persetujuan Semula"
+  "admin.drawer.reconsentNeeded": "Perlu Persetujuan Semula",
+  "showroom.floorplan.summaryTitle": "Peralatan Diletakkan {count} · Anggaran Sewa Bulanan {total} KRW",
+  "showroom.floorplan.summaryFootnote": "* Berdasarkan model lalai barisan sebelum pemilihan (tertakluk kepada jenis kontrak dan penjagaan)",
+  "showroom.floorplan.pullUpNotice": "Tarik ke atas untuk maklumat perniagaan"
 }

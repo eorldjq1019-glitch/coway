@@ -56,9 +56,9 @@ describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
     expect(roleButtons.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("4. 슬롯 4개 배치 시 배지 텍스트 1..4 렌더", () => {
+  it("4. 슬롯 4개 배치 시 배지 텍스트 렌더 (84a 기준 1..4)", () => {
     const html = renderToString(
-      <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
+      <ShowroomFloorplanView housingTypeId="apt84" onEnterRealScene={vi.fn()} />
     );
     expect(html).toContain(">1</span>");
     expect(html).toContain(">2</span>");
@@ -66,16 +66,16 @@ describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
     expect(html).toContain(">4</span>");
   });
 
-  it("5. 범례 칩 4개 렌더 및 번호 원문 포함", () => {
+  it("5. 도면 뷰에서 기존 범례 바는 렌더되지 않고 핀 요약 카드가 렌더된다", () => {
     const html = renderToString(
       <ShowroomFloorplanView housingTypeId="studio" onEnterRealScene={vi.fn()} />
     );
-    const chipMatches = html.match(/class="[^"]*floorplan-legend-chip[^"]*"/g) || [];
-    expect(chipMatches.length).toBe(4);
-    expect(html).toContain("①");
-    expect(html).toContain("②");
-    expect(html).toContain("③");
-    expect(html).toContain("④");
+    const legendMatches = html.match(/class="[^"]*floorplan-legend-bar[^"]*"/g) || [];
+    expect(legendMatches.length).toBe(0);
+
+    const summaryChips = html.match(/class="[^"]*pin-summary-chip[^"]*"/g) || [];
+    expect(summaryChips.length).toBe(4);
+    expect(html).toContain("pin-summary-card");
   });
 
   it("6. 범례 칩 클릭 시 onEnterRealScene 해당 아이템으로 호출", () => {
@@ -120,5 +120,13 @@ describe("ShowroomFloorplanView (M51/HOTFIX8-B)", () => {
     );
     expect(html).toContain("floorplan-view-container");
     expect(html).toContain("is-top-aligned");
+  });
+
+  it("9. 84a에서 배치 배지 집합은 가전바 배지에 포함되며 범례 컴포넌트는 미렌더된다", () => {
+    const html = renderToString(
+      <ShowroomFloorplanView housingTypeId="84a" onEnterRealScene={vi.fn()} />
+    );
+    expect(html).not.toContain("floorplan-legend-bar");
+    expect(html).toContain("pin-summary-card");
   });
 });

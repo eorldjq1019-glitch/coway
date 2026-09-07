@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "マーケティング全体",
   "admin.drawer.consentMarketing": "広告受信同意",
   "admin.drawer.consentNight": "夜間",
-  "admin.drawer.reconsentNeeded": "再同意が必要"
+  "admin.drawer.reconsentNeeded": "再同意が必要",
+  "showroom.floorplan.summaryTitle": "配置家電 {count}種 · 推定月額レンタル料 {total}ウォン",
+  "showroom.floorplan.summaryFootnote": "* 選択前の基本モデル基準（契約年数・ケア方式により変動する場合があります）",
+  "showroom.floorplan.pullUpNotice": "上に引き上げて事業者情報を見る"
 }

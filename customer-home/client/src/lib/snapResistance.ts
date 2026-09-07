@@ -18,12 +18,16 @@ export interface OverscrollAccumulatorOptions {
 export function isFooterGestureZone(target: EventTarget | null): boolean {
   if (!target || typeof (target as any).closest !== "function") return false;
   const el = target as Element;
-  if (el.closest(".hybrid-1an-main-stage, .floorplan-svg-viewport, .realscene-canvas, canvas")) {
+  if (
+    el.closest(
+      ".floorplan-stage, .floorplan-img, .floorplan-picture, .scene-placed-product-wrapper, .floorplan-pin, .floorplan-svg-viewport, .realscene-canvas, canvas, .realscene-stage"
+    )
+  ) {
     return false;
   }
   if (
     el.closest(
-      ".showroom-footer-handle, .showroom-bottom-dock-nav, .site-footer, .showroom-snap-footer, .showroom-footer-section"
+      ".floorplan-view-container, .showroom-footer-handle, .showroom-bottom-dock-nav, .site-footer, .showroom-snap-footer, .showroom-footer-section"
     )
   ) {
     return true;
@@ -97,25 +101,30 @@ export function useShowroomSnapEffect(isSheetOpen: boolean) {
   const footerRef = React.useRef<HTMLElement>(null);
 
   const scrollToFooter = React.useCallback(() => {
-    footerRef.current?.scrollIntoView({ behavior: "smooth" });
+    const f = footerRef.current || document.querySelector<HTMLElement>(".showroom-snap-footer");
+    const c = snapContainerRef.current || document.querySelector<HTMLDivElement>(".showroom-snap-container");
+    if (f) {
+      f.scrollIntoView({ behavior: "smooth" });
+      if (c && f.offsetTop > 0) c.scrollTo({ top: f.offsetTop, behavior: "smooth" });
+    }
   }, []);
 
   React.useEffect(() => {
-    const el = snapContainerRef.current;
-    if (!el || isSheetOpen) return;
+    if (isSheetOpen) return;
+    const getEl = () => snapContainerRef.current || document.querySelector<HTMLDivElement>(".showroom-snap-container");
 
     const acc = createOverscrollAccumulator({
       isGestureZone: isFooterGestureZone,
       onTrigger: (dir) => {
-        if (dir === "down") {
-          footerRef.current?.scrollIntoView({ behavior: "smooth" });
-        } else {
-          el.scrollTo({ top: 0, behavior: "smooth" });
-        }
+        const el = getEl();
+        if (dir === "down") scrollToFooter();
+        else if (el) el.scrollTo({ top: 0, behavior: "smooth" });
       },
     });
 
     const handleWheel = (e: WheelEvent) => {
+      const el = getEl();
+      if (!el) return;
       if (el.scrollTop === 0 && e.deltaY > 0) {
         if (!isFooterGestureZone(e.target)) return;
         const res = acc.add(e.deltaY, Date.now(), e.target);
@@ -126,9 +135,44 @@ export function useShowroomSnapEffect(isSheetOpen: boolean) {
       }
     };
 
-    el.addEventListener("wheel", handleWheel, { passive: false });
-    return () => el.removeEventListener("wheel", handleWheel);
-  }, [isSheetOpen]);
+    let touchStartY = 0;
+    let isTouchActive = false;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || !isFooterGestureZone(e.target)) {
+        isTouchActive = false;
+        return;
+      }
+      touchStartY = e.touches[0].clientY;
+      isTouchActive = true;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!isTouchActive || e.touches.length !== 1) return;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (!isTouchActive) return;
+      isTouchActive = false;
+      const el = getEl();
+      if (!el || e.changedTouches.length !== 1) return;
+      const diffY = touchStartY - e.changedTouches[0].clientY;
+      if (diffY >= 80 && el.scrollTop === 0) scrollToFooter();
+      else if (diffY <= -80 && el.scrollTop > 0) el.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [isSheetOpen, scrollToFooter]);
 
   return { snapContainerRef, footerRef, scrollToFooter };
 }

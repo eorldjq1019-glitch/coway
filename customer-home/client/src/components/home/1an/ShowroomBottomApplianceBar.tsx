@@ -34,6 +34,16 @@ export function ShowroomBottomApplianceBar({
 }: ShowroomBottomApplianceBarProps) {
   const { t } = useI18n();
   const pinIndexMap = getPinIndexMap(housingTypeId);
+  const sortedLineup = React.useMemo(() => {
+    return [...APPLIANCE_LINEUP].sort((a, b) => {
+      const pinA = pinIndexMap.get(a.id);
+      const pinB = pinIndexMap.get(b.id);
+      if (pinA !== undefined && pinB !== undefined) return pinA - pinB;
+      if (pinA !== undefined) return -1;
+      if (pinB !== undefined) return 1;
+      return 0;
+    });
+  }, [pinIndexMap]);
 
   return (
     <div className="showroom-bottom-dock-wrapper">
@@ -66,7 +76,7 @@ export function ShowroomBottomApplianceBar({
 
       {/* 2. 8대 가전 가로 스크롤 아이템 바 */}
       <div className="dock-appliances-track">
-        {APPLIANCE_LINEUP.map((item: ApplianceItem) => {
+        {sortedLineup.map((item: ApplianceItem) => {
           const isActive = item.id === selectedApplianceId;
           const isLinked = item.id === linkedApplianceId;
           const pinNumber = pinIndexMap.get(item.id);

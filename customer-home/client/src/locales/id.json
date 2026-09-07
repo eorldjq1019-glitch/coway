@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "Semua Pemasaran",
   "admin.drawer.consentMarketing": "Persetujuan Iklan",
   "admin.drawer.consentNight": "Malam Hari",
-  "admin.drawer.reconsentNeeded": "Perlu Persetujuan Ulang"
+  "admin.drawer.reconsentNeeded": "Perlu Persetujuan Ulang",
+  "showroom.floorplan.summaryTitle": "Peralatan Terpasang {count} · Estimasi Sewa Bulanan {total} KRW",
+  "showroom.floorplan.summaryFootnote": "* Berdasarkan model default sebelum pemilihan (dapat berubah tergantung kontrak dan tipe perawatan)",
+  "showroom.floorplan.pullUpNotice": "Tarik ke atas untuk info bisnis"
 }

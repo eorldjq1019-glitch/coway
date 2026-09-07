@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "Tất cả tiếp thị",
   "admin.drawer.consentMarketing": "Đồng ý nhận quảng cáo",
   "admin.drawer.consentNight": "Ban đêm",
-  "admin.drawer.reconsentNeeded": "Cần đồng ý lại"
+  "admin.drawer.reconsentNeeded": "Cần đồng ý lại",
+  "showroom.floorplan.summaryTitle": "Thiết bị đã bố trí {count} · Giá thuê ước tính hàng tháng {total} KRW",
+  "showroom.floorplan.summaryFootnote": "* Dựa trên mẫu mặc định trước khi chọn (có thể thay đổi tùy hợp đồng và hình thức chăm sóc)",
+  "showroom.floorplan.pullUpNotice": "Kéo lên để xem thông tin doanh nghiệp"
 }

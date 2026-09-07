@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "全部营销",
   "admin.drawer.consentMarketing": "广告接收同意",
   "admin.drawer.consentNight": "夜间",
-  "admin.drawer.reconsentNeeded": "需要重新同意"
+  "admin.drawer.reconsentNeeded": "需要重新同意",
+  "showroom.floorplan.summaryTitle": "已摆放家电 {count}种 · 预计月租金 {total}韩元",
+  "showroom.floorplan.summaryFootnote": "* 基于选择前的默认型号（根据合同期和管理模式可能有所变动）",
+  "showroom.floorplan.pullUpNotice": "上拉查看企业信息"
 }

@@ -1,25 +1,21 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ChevronUp } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
-import { FLOORPLAN_PINS, APPLIANCE_LINEUP } from "@shared/floorplanPins";
+import { FLOORPLAN_PINS, APPLIANCE_LINEUP, getPinIndexMap } from "@shared/floorplanPins";
 import { getUnitPolygonClipPath } from "@shared/sceneCrops";
 import sceneAssets from "@shared/sceneAssets.generated.json";
+import { computeRentalQuote } from "@shared/rentalQuote";
+import { FloorplanLegendBar, FloorplanPinSummaryCard, FloorplanMoreSheet } from "./FloorplanLegendBar";
 import "./ShowroomFloorplanView.css";
 
-export { FLOORPLAN_PINS };
+export { FLOORPLAN_PINS, FloorplanLegendBar, FloorplanPinSummaryCard, FloorplanMoreSheet };
 export type { AppliancePinConfig, ApplianceItem };
 
 const BG_WEBP: Record<string, string> = { studio: "/assets/plan_studio_center.webp", tworoom: "/assets/plan_tworoom_center.webp", "84a": "/assets/plan_84a_center.webp", apt84: "/assets/plan_84a_center.webp" };
 const BG_JPG: Record<string, string> = { studio: "/assets/plan_studio_center.jpg", tworoom: "/assets/plan_tworoom_center.jpg", "84a": "/assets/plan_84a_center.jpg", apt84: "/assets/plan_84a_center.jpg" };
-
-const CATEGORY_KEY_MAP: Record<string, string> = {
-  purifier: "product.category.waterPurifier", air: "product.category.airPurifier", bidet: "product.category.bidet",
-  softener: "product.category.waterSoftener", mattress: "product.category.mattress", style: "product.category.styler",
-  induction: "product.category.induction", massage: "product.category.massageBed",
-};
 
 function getFloorplanSources(housingTypeId: string): { webp: string; jpg: string } {
   const keyBase = housingTypeId === "studio" ? "studio" : housingTypeId === "tworoom" ? "tworoom" : "84a";
@@ -33,37 +29,20 @@ function getFloorplanSources(housingTypeId: string): { webp: string; jpg: string
   };
 }
 
-export function FloorplanLegendBar({
-  items, activeId, onSelect, t,
-}: {
-  items: ApplianceItem[]; activeId?: string | null; onSelect: (item: ApplianceItem) => void; t: (key: string) => string;
-}) {
-  const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
-  return (
-    <div className="floorplan-legend-bar" role="region" aria-label={t("showroom.floorplan.legend")}>
-      {items.map((item, idx) => (
-        <button
-          key={item.id}
-          type="button"
-          className={`floorplan-legend-chip ${activeId === item.id ? "is-active" : ""}`}
-          onClick={() => onSelect(item)}
-        >
-          <span className="legend-chip-num">{CIRCLED[idx] || `(${idx + 1})`}</span>
-          <span className="legend-chip-label">{(CATEGORY_KEY_MAP[item.id] ? t(CATEGORY_KEY_MAP[item.id]) : null) || item.name}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 interface ShowroomFloorplanViewProps {
-  housingTypeId: string; onEnterRealScene: (appliance: ApplianceItem) => void;
-  lastVisitedAppliance?: ApplianceItem | null; onPinHighlight?: (pinId: string) => void;
+  housingTypeId: string;
+  onEnterRealScene: (appliance: ApplianceItem) => void;
+  lastVisitedAppliance?: ApplianceItem | null;
+  onPinHighlight?: (pinId: string) => void;
   bouncingPinId?: string | null;
+  products?: any[];
+  selectedProducts?: any[];
+  term?: any;
 }
 
 export function ShowroomFloorplanView({
   housingTypeId, onEnterRealScene, lastVisitedAppliance, onPinHighlight, bouncingPinId,
+  products, selectedProducts, term,
 }: ShowroomFloorplanViewProps) {
   const { t } = useI18n();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -84,6 +63,7 @@ export function ShowroomFloorplanView({
   const { webp: floorplanImgWebp, jpg: floorplanImgJpg } = useMemo(() => getFloorplanSources(housingTypeId), [housingTypeId]);
   const slots = useMemo(() => getSceneSlots(housingTypeId), [housingTypeId]);
   const rawPins: AppliancePinConfig[] = FLOORPLAN_PINS[housingTypeId] ?? FLOORPLAN_PINS.apt84 ?? [];
+  const pinIndexMap = useMemo(() => getPinIndexMap(housingTypeId), [housingTypeId]);
 
   const { assigned, unassigned } = useMemo(() => {
     const assignedList: Array<{ slot: SceneSlot; item: ApplianceItem }> = [];
@@ -102,14 +82,34 @@ export function ShowroomFloorplanView({
     return { assigned: assignedList, unassigned: unassignedList };
   }, [slots, rawPins]);
 
-  const activeBounceId = bouncingPinId || localBouncingId;
+  const totalMonthlyFee = useMemo(() => {
+    let sum = 0;
+    for (const { item } of assigned) {
+      const prod = selectedProducts?.find((p: any) => p.id === item.id || p.category === item.category) ||
+                   products?.find((p: any) => p.id === item.id || p.category === item.category);
+      if (prod) {
+        const q = computeRentalQuote({
+          priceTable: prod.priceTable,
+          term: [60, 36, 72, 84, 108].includes(Number(term)) ? (Number(term) as 60) : 60,
+          careType: "self",
+          promotions: prod.promotions,
+        });
+        sum += q?.monthlyFee ?? prod.monthlyFee ?? 0;
+      } else {
+        sum += 29900;
+      }
+    }
+    return sum;
+  }, [assigned, products, selectedProducts, term]);
 
-  const handleTriggerAppliance = (item: ApplianceItem) => {
-    setLocalBouncingId(item.id);
-    setTimeout(() => setLocalBouncingId(null), 1000);
-    onPinHighlight?.(item.id);
-    onEnterRealScene(item);
-  };
+  const sortedAssigned = useMemo(
+    () => [...assigned].sort((a, b) => (pinIndexMap.get(a.item.id) ?? 99) - (pinIndexMap.get(b.item.id) ?? 99)),
+    [assigned, pinIndexMap]
+  );
+  const activeBounceId = bouncingPinId || localBouncingId;
+  const bounce = (id: string) => { setLocalBouncingId(id); setTimeout(() => setLocalBouncingId(null), 1000); onPinHighlight?.(id); };
+  const handleTriggerAppliance = (item: ApplianceItem) => { bounce(item.id); onEnterRealScene(item); };
+  const handleChipBounce = (item: ApplianceItem) => { bounce(item.id); };
 
   return (
     <div className="floorplan-view-container is-top-aligned">
@@ -132,12 +132,12 @@ export function ShowroomFloorplanView({
           />
         </picture>
 
-        {assigned.map(({ slot, item }, idx) => (
+        {assigned.map(({ slot, item }) => (
           <ScenePlacedProduct
             key={slot.id}
             slot={slot}
             product={item}
-            index={idx + 1}
+            index={pinIndexMap.get(item.id)}
             stageHeight={stageSize.height || 714}
             isHighlighted={activeBounceId === item.id}
             isBouncing={activeBounceId === item.id}
@@ -158,40 +158,30 @@ export function ShowroomFloorplanView({
         )}
       </div>
 
-      <FloorplanLegendBar items={assigned.map((a) => a.item)} activeId={activeBounceId} onSelect={handleTriggerAppliance} t={t} />
+      <FloorplanPinSummaryCard
+        assignedCount={assigned.length}
+        totalMonthlyFee={totalMonthlyFee}
+        sortedAssigned={sortedAssigned}
+        pinIndexMap={pinIndexMap}
+        activeBounceId={activeBounceId}
+        onChipBounce={handleChipBounce}
+        t={t}
+      />
+
+      <div className="floorplan-scroll-hint" aria-hidden="true">
+        <ChevronUp size={16} className="scroll-hint-icon animate-bounce" />
+        <span className="scroll-hint-text">
+          {t("showroom.floorplan.pullUpNotice", { defaultValue: "위로 당겨 사업자 정보 보기" })}
+        </span>
+      </div>
 
       {showMoreSheet && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4" onClick={() => setShowMoreSheet(false)}>
-          <div className="bg-neutral-900 border border-emerald-500/20 rounded-2xl p-5 w-full max-w-sm shadow-2xl text-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
-              <h3 className="text-sm font-bold text-emerald-400">{`추가 가전 (${unassigned.length}종)`}</h3>
-              <button type="button" className="text-white/60 hover:text-white p-1 text-sm cursor-pointer" onClick={() => setShowMoreSheet(false)} aria-label="닫기">✕</button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pt-1">
-              {unassigned.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition-colors min-h-[44px] cursor-pointer"
-                  onClick={() => { setShowMoreSheet(false); handleTriggerAppliance(item); }}
-                >
-                  <img src={item.icon} alt={item.name} className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-semibold text-white/90">{item.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <FloorplanMoreSheet
+          items={unassigned}
+          onClose={() => setShowMoreSheet(false)}
+          onSelect={(item) => { setShowMoreSheet(false); handleTriggerAppliance(item); }}
+        />
       )}
-
-      <div className="floorplan-summary-card">
-        <div className="text-xs font-bold text-foreground">
-          {housingTypeId === "studio" ? "원룸 35m² 특화" : housingTypeId === "tworoom" ? "투룸 59m² 패키지" : "패밀리 84m² 종합 홈케어"}
-        </div>
-        <div className="text-[11px] text-muted-foreground mt-0.5">
-          {assigned.length}개 누끼 가전 배치 완료 · 제품을 터치하면 상세 실사 뷰로 이동합니다
-        </div>
-      </div>
     </div>
   );
 }

@@ -43,24 +43,26 @@ export function ShowroomHeader({
       <div className="header-right">
         <button
           type="button"
-          className="header-icon-btn view-toggle-btn"
+          className="header-icon-btn view-toggle-btn !w-auto min-w-[38px] h-[38px] px-2.5 whitespace-nowrap inline-flex flex-row items-center justify-center flex-nowrap shrink-0"
+          style={{ whiteSpace: "nowrap", minWidth: "auto", height: "38px" }}
           onClick={onToggleFloorplan}
           aria-label={isFloorplan ? t("showroom.view.realscene", { defaultValue: "실사 뷰" }) : t("showroom.view.floorplan", { defaultValue: "도면 뷰" })}
         >
-          {isFloorplan ? <ImageIcon size={19} /> : <Box size={19} />}
-          <span className="hidden sm:inline text-xs ml-1 font-medium">
+          {isFloorplan ? <ImageIcon size={18} className="shrink-0" /> : <Box size={18} className="shrink-0" />}
+          <span className="sr-only sm:not-sr-only sm:inline text-xs ml-1.5 font-medium whitespace-nowrap">
             {isFloorplan ? t("showroom.view.realscene", { defaultValue: "실사 뷰" }) : t("showroom.view.floorplan", { defaultValue: "도면 뷰" })}
           </span>
         </button>
 
         <button
           type="button"
-          className="header-icon-btn budget-btn"
+          className="header-icon-btn budget-btn !w-auto min-w-[38px] h-[38px] px-2.5 whitespace-nowrap inline-flex flex-row items-center justify-center flex-nowrap shrink-0"
+          style={{ whiteSpace: "nowrap", minWidth: "auto", height: "38px" }}
           onClick={onOpenBudget}
           aria-label={t("showroom.budget.title", { defaultValue: "예산 시뮬레이터" })}
         >
-          <Calculator size={19} />
-          <span className="hidden sm:inline text-xs ml-1 font-medium">
+          <Calculator size={18} className="shrink-0" />
+          <span className="sr-only sm:not-sr-only sm:inline text-xs ml-1.5 font-medium whitespace-nowrap">
             {t("showroom.budget.btn", { defaultValue: "예산" })}
           </span>
         </button>

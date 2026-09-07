@@ -102,4 +102,25 @@ describe("M39b: 쇼룸 푸터 스냅 저항 검증 (snapResistance.test.ts)", ()
     expect(isFooterGestureZone(handleEl)).toBe(true);
     expect(isFooterGestureZone(barEl)).toBe(true);
   });
+
+  it("도면 컨테이너의 빈 공간은 제스처 영역이고, 도면 무대/핀은 제외된다", () => {
+    const emptySpaceEl = {
+      closest: (selector: string) => {
+        if (selector.includes("floorplan-stage") || selector.includes("scene-placed-product-wrapper")) return null;
+        if (selector.includes("floorplan-view-container")) return {};
+        return null;
+      },
+    } as any;
+
+    const stageEl = {
+      closest: (selector: string) => {
+        if (selector.includes("floorplan-stage")) return {};
+        if (selector.includes("floorplan-view-container")) return {};
+        return null;
+      },
+    } as any;
+
+    expect(isFooterGestureZone(emptySpaceEl)).toBe(true);
+    expect(isFooterGestureZone(stageEl)).toBe(false);
+  });
 });

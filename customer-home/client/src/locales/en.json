@@ -1394,5 +1394,8 @@
   "admin.filter.marketingAll": "All Marketing",
   "admin.drawer.consentMarketing": "Marketing Consent",
   "admin.drawer.consentNight": "Nighttime",
-  "admin.drawer.reconsentNeeded": "Re-consent Required"
+  "admin.drawer.reconsentNeeded": "Re-consent Required",
+  "showroom.floorplan.summaryTitle": "Placed Appliances {count} · Est. Monthly Rental {total} KRW",
+  "showroom.floorplan.summaryFootnote": "* Based on default lineup models prior to selection (subject to contract and care type)",
+  "showroom.floorplan.pullUpNotice": "Pull up to view business info"
 }

@@ -128,6 +128,9 @@ export function HybridShowroom1An({
             lastVisitedAppliance={currentAppliance}
             onPinHighlight={handlePinHighlight}
             bouncingPinId={bouncingPinId}
+            products={products}
+            selectedProducts={selectedProducts}
+            term={term}
           />
         ) : (
           <ShowroomRealsceneView
@@ -152,9 +155,11 @@ export function HybridShowroom1An({
         onSelectAppliance={(item) => {
           if (viewMode === "floorplan") {
             setBouncingPinId(item.id);
-            setTimeout(() => setBouncingPinId(null), 400);
+            setTimeout(() => setBouncingPinId(null), 1000);
+            setCurrentAppliance(item);
+          } else {
+            handleSelectAppliance(item);
           }
-          handleSelectAppliance(item);
         }}
         selectedCount={selectedIds.length}
         onOpenCart={handleOpenCart}
