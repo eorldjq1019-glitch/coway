@@ -1,0 +1,1 @@
+Read c:/Users/cs376/안티그래비티/코웨이/_prod_batches/E1/PLAN.md in this directory and implement it completely. Follow every spec. Only owns. Run verification synchronously in the foreground. Real screenshots only. One commit with the exact title. Do not push. Write REPORT.md
