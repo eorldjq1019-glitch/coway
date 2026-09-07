@@ -149,8 +149,8 @@ export function resolveRoomBackground(
 }
 
 export const FLOOR_LINES: Record<string, number> = {
-  induction: 0.62,
-  bidet: 0.70,
+  induction: 0.66,
+  bidet: 0.72,
   softener: 0.66,
   humidifier: 0.60,
   "food-waste": 0.62,

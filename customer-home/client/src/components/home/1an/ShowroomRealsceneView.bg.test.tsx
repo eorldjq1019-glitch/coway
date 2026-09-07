@@ -143,8 +143,8 @@ describe("C4-A: ShowroomRealsceneView 실사 뷰 방 배경 합성 및 완성 �
   it("6. getFloorLine: 카테고리별 floorLine 정확성 검증", () => {
     expect(getFloorLine("purifier")).toBe(0.78);
     expect(getFloorLine("air")).toBe(0.78);
-    expect(getFloorLine("induction")).toBe(0.62);
-    expect(getFloorLine("bidet")).toBe(0.70);
+    expect(getFloorLine("induction")).toBe(0.66);
+    expect(getFloorLine("bidet")).toBe(0.72);
     expect(getFloorLine("softener")).toBe(0.66);
     expect(getFloorLine("humidifier")).toBe(0.60);
     expect(getFloorLine("food-waste")).toBe(0.62);

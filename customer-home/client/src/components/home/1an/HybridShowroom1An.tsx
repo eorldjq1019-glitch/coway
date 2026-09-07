@@ -102,9 +102,9 @@ export function HybridShowroom1An({
         onOpenBudget={() => setBudgetOpen(!budgetOpen)}
       />
 
-      {showHint && (
+      {viewMode === "floorplan" && showHint && (
         <div className="showroom-hint-banner fixed top-[56px] left-0 right-0 z-30 bg-primary/95 text-primary-foreground text-center py-1.5 px-4 text-xs font-semibold shadow-sm transition-opacity duration-500">
-          {viewMode === "floorplan" ? t("showroom.floorplan.hint", { defaultValue: "핀을 터치하여 3D 공간별 가전을 확인하세요" }) : t("showroom.realscene.swipeHint")}
+          {t("showroom.floorplan.hint", { defaultValue: "핀을 터치하여 3D 공간별 가전을 확인하세요" })}
         </div>
       )}
 
