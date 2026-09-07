@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import http from "http";
-import { createApp } from "./_core/app.js";
+import app from "../api/index.js";
 
 describe("C3: partners-recruiting CSP Report and Body Limit", () => {
-  const app = createApp();
 
   it("returns 204 for valid csp-report payload", async () => {
     const server = http.createServer(app);
@@ -45,7 +44,7 @@ describe("C3: partners-recruiting CSP Report and Body Limit", () => {
 
       const res = await fetch(`http://127.0.0.1:${port}/api/csp-report`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/csp-report" },
         body: JSON.stringify(largePayload),
       });
 

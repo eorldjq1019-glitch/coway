@@ -1,14 +1,12 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 
-export function createApp(): Express {
-  const app = express();
-
+export function registerCspReport(app: Express): void {
   // CSP Report Collector: 무인증 POST, 16kb 본문 한도
   app.post(
     "/api/csp-report",
     express.json({
       limit: "16kb",
-      type: ["application/json", "application/csp-report", "application/reports+json"],
+      type: ["application/csp-report", "application/reports+json"],
     }),
     (req: Request, res: Response) => {
       try {
@@ -27,6 +25,12 @@ export function createApp(): Express {
       }
     }
   );
+}
+
+export function createApp(): Express {
+  const app = express();
+
+  registerCspReport(app);
 
   // Configure general body parsers with strict 1mb limit
   app.use(express.json({ limit: "1mb" }));
