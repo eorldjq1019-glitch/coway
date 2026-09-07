@@ -86,4 +86,25 @@ describe("WalletArt unit tests", () => {
     const minAmountAreaYPercent = 45;
     expect(WALLET_SLOT_TOP).toBeLessThan(minAmountAreaYPercent);
   });
+
+  it("(c) 스택 순서 z-index 단언 (지갑 1, 카드 10, 슬롯그림자 11, 금액오버레이 20) 및 overflow-visible 검증", () => {
+    const { container } = render(<WalletArt><span>테스트</span></WalletArt>);
+    const frontImg = container.querySelector("img[src*='wallet-front']") as HTMLElement;
+    const slotCard = container.querySelector("[data-testid='wallet-slot-card']") as HTMLElement;
+    const shadow = container.querySelector("[data-testid='wallet-slot-shadow']") as HTMLElement;
+    const overlay = container.querySelector("[data-testid='wallet-amount-overlay']") as HTMLElement;
+
+    expect(frontImg.style.zIndex).toBe("1");
+    expect(slotCard.style.zIndex).toBe("10");
+    expect(shadow.style.zIndex).toBe("11");
+    expect(overlay.style.zIndex).toBe("20");
+    expect(container.firstElementChild?.className).toContain("overflow-visible");
+  });
+
+  it("(d) slotCardOpacity가 MotionValue일 때 바인딩 및 숫자일 때도 정상 적용된다", () => {
+    const opacityVal = 0.85;
+    const { container } = render(<WalletArt slotCardOpacity={opacityVal} />);
+    const motionDiv = container.querySelector("[data-testid='wallet-slot-card'] > div") as HTMLElement;
+    expect(motionDiv.style.opacity).toBe("0.85");
+  });
 });

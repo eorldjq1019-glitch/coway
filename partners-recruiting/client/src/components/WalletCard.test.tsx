@@ -149,14 +149,14 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 
-  it("progress 0.95·1.0에서 슬롯 카드는 금액 텍스트와 겹치지 않고 최종값이 슬롯 top 이상이다", async () => {
-    const progress = framerMotion.motionValue(0.95);
-    const { container, rerender } = render(<WalletCard progress={progress} sequenceDone={false} />);
-
+  it("progress 0.68/0.95/1.0에서 슬롯 카드는 opacity/top이 정상 바인딩되고 금액과 겹치지 않는다", async () => {
+    const progress = framerMotion.motionValue(0.68);
+    const { container } = render(<WalletCard progress={progress} sequenceDone={false} />);
     const slotCard = container.querySelector("[data-testid='wallet-slot-card']") as HTMLElement;
     expect(slotCard).not.toBeNull();
+    const motionDiv = slotCard.querySelector("div") as HTMLElement;
+    expect(motionDiv).not.toBeNull();
 
-    // progress 0.95
     await act(async () => {
       progress.set(0.95);
       await new Promise((r) => setTimeout(r, 20));
@@ -164,7 +164,6 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
     expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
 
-    // progress 1.0
     await act(async () => {
       progress.set(1.0);
       await new Promise((r) => setTimeout(r, 20));

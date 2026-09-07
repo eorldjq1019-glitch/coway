@@ -15,6 +15,7 @@ export interface WalletArtProps {
   cardImageUrl?: string;
   prefersReducedMotion?: boolean;
   className?: string;
+  children?: React.ReactNode;
 }
 
 export function WalletArt({
@@ -23,6 +24,7 @@ export function WalletArt({
   cardImageUrl: _cardImageUrl,
   prefersReducedMotion = false,
   className = "",
+  children,
 }: WalletArtProps) {
   const finalCardY = prefersReducedMotion ? WALLET_CARD_VISIBLE_END : slotCardY;
   const finalCardOpacity = prefersReducedMotion ? 1 : slotCardOpacity;
@@ -32,21 +34,27 @@ export function WalletArt({
       ? `${calcCardTopPercent(finalCardY)}%`
       : useTransform(finalCardY, (y) => `${calcCardTopPercent(Number(y))}%`);
 
+  const cardOpacity =
+    typeof finalCardOpacity === "number"
+      ? finalCardOpacity
+      : useTransform(finalCardOpacity, (v) => Number(v));
+
   return (
     <div
       className={`relative w-full aspect-[1156/973] select-none overflow-visible ${className}`}
       aria-hidden="true"
     >
-      {/* Wallet Front Image */}
+      {/* Wallet Front Image (zIndex: 1) */}
       <img
         src="/brand/wallet-front.webp"
         srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front.webp 1280w"
         sizes="(max-width: 640px) 92vw, 640px"
         alt="코웨이 파트너스 지갑"
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+        style={{ zIndex: 1 }}
       />
 
-      {/* Card entering the slot (clipped between top -45% and slot line 28%) */}
+      {/* Card entering the slot (clipped between top -45% and slot line 28%, zIndex: 10) */}
       <div
         data-testid="wallet-slot-card"
         className="absolute overflow-hidden pointer-events-none"
@@ -64,7 +72,7 @@ export function WalletArt({
             left: 0,
             width: "100%",
             top: cardTop,
-            opacity: finalCardOpacity,
+            opacity: cardOpacity,
           }}
         >
           <img
@@ -76,16 +84,25 @@ export function WalletArt({
           />
         </motion.div>
 
-        {/* Slot Shadow above slot line (height 6%) */}
+        {/* Slot Shadow above slot line (height 6%, zIndex: 11) */}
         <div
           data-testid="wallet-slot-shadow"
           className="absolute inset-x-0 bottom-0 pointer-events-none"
           style={{
             height: "6%",
             background: "linear-gradient(transparent, rgba(0, 0, 0, 0.35))",
-            zIndex: 12,
+            zIndex: 11,
           }}
         />
+      </div>
+
+      {/* Amount Overlay Container (zIndex: 20) */}
+      <div
+        data-testid="wallet-amount-overlay"
+        className="absolute inset-0 pointer-events-none"
+        style={{ zIndex: 20 }}
+      >
+        {children}
       </div>
 
       {/* Horizontal Slot Marker */}

@@ -15,13 +15,10 @@ export interface HeroCardItem {
 }
 
 export interface WalletCardProps {
-  heroItems?: HeroCardItem[];
-  currentAmount?: number;
-  sequenceDone?: boolean;
-  onSequenceDone?: () => void;
+  heroItems?: HeroCardItem[]; currentAmount?: number;
+  sequenceDone?: boolean; onSequenceDone?: () => void;
   onScenarioChange?: (items: PayoutItem[]) => void;
-  prefersReducedMotion?: boolean;
-  progress?: MotionValue<number>;
+  prefersReducedMotion?: boolean; progress?: MotionValue<number>;
 }
 
 export function calculateSequenceAmounts(firstScenarioNet: number, count: number = 4): number[] {
@@ -96,7 +93,7 @@ export function WalletCard({
   const activeProgress = progress ?? fallbackProgress;
 
   const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_CARD_VISIBLE_START, WALLET_CARD_VISIBLE_END], { clamp: true });
-  const slotCardOpacity = useTransform(activeProgress, [0.62, 0.68], [0, 1], { clamp: true });
+  const slotCardOpacity = useTransform(activeProgress, [0, 0.60, 0.68, 1], [0, 0, 1, 1], { clamp: true });
 
   const [displayedAmount, setDisplayedAmount] = useState<number>(targetValue);
   const rolledAmount = useMemo(() => motionValue(targetValue), []);
@@ -148,11 +145,15 @@ export function WalletCard({
   const caption = `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.${commission.isDefault ? " (기본 단가 건당 18만원 기준)" : ""}`;
 
   return (
-    <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40" aria-label="예상 수입 지갑">
+    <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">예시: 이렇게 추천하면</div>
-      <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none [will-change:transform]">
-        <WalletArt slotCardY={slotCardY} slotCardOpacity={slotCardOpacity} cardImageUrl={heroItems?.[0]?.imageUrl} prefersReducedMotion={shouldReduceMotion} />
-        <div className="absolute inset-0 pointer-events-none z-20">
+      <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none overflow-visible [will-change:transform]">
+        <WalletArt
+          slotCardY={slotCardY}
+          slotCardOpacity={slotCardOpacity}
+          cardImageUrl={heroItems?.[0]?.imageUrl}
+          prefersReducedMotion={shouldReduceMotion}
+        >
           <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-white/90 text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
             <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
@@ -179,7 +180,7 @@ export function WalletCard({
                 : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
             </span>
           </div>
-        </div>
+        </WalletArt>
       </div>
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">
         <p className="text-[11px] text-[#797979] leading-relaxed">{caption}</p>

@@ -1,0 +1,10 @@
+I will wait for the DOM inspection task to finish.
+I will wait for the opacity vs progress test to finish.
+I will wait for the track offsetTop check across viewports to complete.
+I will wait for the test suite to complete.
+I will wait for vitest to finish.
+I will wait for the pixel sampling test to finish.
+I will wait for the ratio test to finish.
+I will wait for the all-viewports pixel ratio test to complete.
+I will wait for the dilation test to finish.
+I will wait for `check_wallet_pixels.py` to complete.
