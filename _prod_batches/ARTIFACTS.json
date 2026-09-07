@@ -7560,5 +7560,210 @@
         9
       ]
     ]
+  },
+  "C4-B-FIX": {
+    "files": [
+      "_prod_batches/C4-B-FIX/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "^(?![^]*.catch(() => null))[^]*$"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "CATALOG_SEED_NO_CREDENTIALS"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "verifiedCount"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "existingSource"
+      ],
+      [
+        "customer-home/scripts/seed-catalog-from-manifest.mjs",
+        "verifiedCount|Firestore 확인"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-B-FIX",
+        1
+      ]
+    ]
+  },
+  "C4-C": {
+    "files": [
+      "_prod_batches/C4-C/REPORT.md",
+      "_prod_batches/C4-C/check_uniform.py",
+      "customer-home/shared/productImageBBox.json",
+      "customer-home/shared/productImageBBox.ts",
+      "customer-home/scripts/build-product-bbox.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/productImageBBox.ts",
+        "getUniformScale"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "getUniformScale"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomBottomApplianceBar.tsx",
+        "getUniformScale"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-C/shots",
+        9
+      ]
+    ]
+  },
+  "C4-D": {
+    "files": [
+      "_prod_batches/C4-D/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/products.ts",
+        "colorName"
+      ],
+      [
+        "customer-home/shared/categoryLabels.ts",
+        "CATEGORY_ALIASES|의류관리기"
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        "^(?![^]*monthlyFee: z.number().default(0))[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C4-D",
+        1
+      ]
+    ]
+  },
+  "C5": {
+    "files": [
+      "_prod_batches/C5/REPORT.md",
+      "customer-home/server/_core/clientErrorRoute.ts",
+      "customer-home/server/db/clientErrors.ts",
+      "customer-home/client/src/components/admin/ClientErrorsPanel.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/app.ts",
+        "registerClientErrorRoute"
+      ],
+      [
+        "customer-home/client/src/lib/monitoring.ts",
+        "sendBeacon"
+      ],
+      [
+        "customer-home/client/src/lib/monitoring.ts",
+        "^(?![^]*@sentry)[^]*$"
+      ],
+      [
+        "customer-home/package.json",
+        "^(?![^]*@sentry/react)[^]*$"
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        "^(?![^]*SENTRY_DSN_MISSING)[^]*$"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "purge-client-errors"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C5",
+        1
+      ]
+    ]
+  },
+  "C5-B": {
+    "files": [
+      "_prod_batches/C5-B/REPORT.md",
+      "customer-home/server/db/scaleThresholds.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "scale-thresholds"
+      ],
+      [
+        "customer-home/server/db/scaleThresholds.ts",
+        "4500|4_500"
+      ],
+      [
+        "customer-home/server/db/scaleThresholds.ts",
+        "8000|8_000"
+      ],
+      [
+        "customer-home/client/src/components/admin/ClientErrorsPanel.tsx",
+        "초기화|resetInfo|nextReset"
+      ],
+      [
+        "customer-home/server/db/scaleThresholds.ts",
+        "scaleThresholds"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C5-B",
+        1
+      ]
+    ]
+  },
+  "C5-C": {
+    "files": [
+      "_prod_batches/C5-C/REPORT.md",
+      "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/ClientErrorsPanel.tsx",
+        "초기화|nextReset"
+      ],
+      [
+        "customer-home/server/routers/systemConfig.ts",
+        "scale.thresholds_update"
+      ],
+      [
+        "customer-home/server/routers/operations.ts",
+        "scaleAlerts"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C5-C",
+        1
+      ]
+    ]
   }
 }
