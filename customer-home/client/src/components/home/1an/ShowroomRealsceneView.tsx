@@ -39,7 +39,7 @@ export function ShowroomRealsceneView({
   currentModelIndex, onModelIndexChange, selectedIds, onToggleProduct,
 }: ShowroomRealsceneViewProps) {
   const { t } = useI18n(), reducedMotion = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement | null>(null), foregroundRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null), foregroundRef = useRef<HTMLDivElement | null>(null), imgRef = useRef<HTMLImageElement | null>(null);
   const [stageBox, setStageBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
   const [containBox, setContainBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
   const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null);
@@ -94,7 +94,7 @@ export function ShowroomRealsceneView({
   const rawNukki = selectedVariant?.imageUrl || selectedVariant?.thumbUrl || candidate?.full || activeModel?.image || "";
   const fullSrc = failedSrc ? getFallbackScene(currentAppliance.id) : (imageUrl(rawNukki, "full") || getFallbackScene(currentAppliance.id));
   const thumbSrc = failedSrc ? getFallbackScene(currentAppliance.id) : (imageUrl(rawNukki, "thumb") || getFallbackScene(currentAppliance.id));
-  useEffect(() => { setFullLoaded(false); }, [fullSrc]);
+  useEffect(() => { if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) setFullLoaded(true); else setFullLoaded(false); }, [fullSrc]);
 
   const handleImgError = () => setFailedSrc(fullSrc);
   const currentIndexInLineup = APPLIANCE_LINEUP.findIndex((a) => a.id === currentAppliance.id), totalCount = APPLIANCE_LINEUP.length;
@@ -149,7 +149,7 @@ export function ShowroomRealsceneView({
                     <div {...wrapperProps} className="realscene-zoom-wrapper">
                       <picture className="realscene-product-picture">
                         {!fullLoaded && thumbSrc && <img src={thumbSrc} alt="" className={`realscene-product-img realscene-product-placeholder is-${applianceShape}`} style={{ ...uniform.style, filter: "blur(6px)", position: "absolute" }} aria-hidden="true" draggable={false} />}
-                        <img src={fullSrc} srcSet={`${thumbSrc} 400w, ${fullSrc} 1600w`} sizes="1600px" decoding="async" alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} style={uniform.style} onLoad={() => setFullLoaded(true)} onError={handleImgError} draggable={false} />
+                        <img ref={imgRef} src={fullSrc} decoding="async" alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} style={uniform.style} onLoad={() => setFullLoaded(true)} onError={handleImgError} draggable={false} />
                         {!isAircon && <div className={`realscene-floor-shadow ${isSurface ? "is-surface" : ""}`} />}
                       </picture>
                     </div>

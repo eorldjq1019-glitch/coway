@@ -18,20 +18,24 @@ export function normalizeImageKey(key: string): string {
 export function imageUrl(key: string, size?: ProductImageSize): string {
   if (!key) return "";
 
-  // 이미 프로토콜이 붙은 절대 URL인 경우 그대로 반환
-  if (key.startsWith("http://") || key.startsWith("https://") || key.startsWith("data:")) {
+  if (key.startsWith("data:")) {
     return key;
   }
 
-  let finalKey = key.replace(/^\/+/, "");
+  let finalKey = key;
 
-  if (size) {
-    if (finalKey.includes(".full.webp") && size === "thumb") {
-      finalKey = finalKey.replace(".full.webp", ".thumb.webp");
-    } else if (finalKey.includes(".thumb.webp") && size === "full") {
-      finalKey = finalKey.replace(".thumb.webp", ".full.webp");
-    }
+  if (size === "full" && finalKey.includes(".thumb.webp")) {
+    finalKey = finalKey.replace(".thumb.webp", ".full.webp");
+  } else if (size === "thumb" && finalKey.includes(".full.webp")) {
+    finalKey = finalKey.replace(".full.webp", ".thumb.webp");
   }
+
+  // 이미 프로토콜이 붙은 절대 URL인 경우 치환 결과 그대로 반환
+  if (finalKey.startsWith("http://") || finalKey.startsWith("https://")) {
+    return finalKey;
+  }
+
+  finalKey = finalKey.replace(/^\/+/, "");
 
   const publicUrl = (typeof import.meta !== "undefined" && import.meta.env?.VITE_R2_PUBLIC_URL) || "";
 

@@ -51,6 +51,7 @@ describe("products.published endpoint", () => {
           modelCode: "DF-60T",
           colorName: "화이트",
           thumbUrl: "https://r2.coway.test/df60-white.webp",
+          imageUrl: "https://r2.coway.test/df60-white.full.webp",
         },
       ],
     });
@@ -64,6 +65,7 @@ describe("products.published endpoint", () => {
     expect(target?.variants).toHaveLength(1);
     expect(target?.variants[0].colorName).toBe("화이트");
     expect(target?.variants[0].thumbUrl).toBe("https://r2.coway.test/df60-white.webp");
+    expect(target?.variants[0].imageUrl).toBe("https://r2.coway.test/df60-white.full.webp");
   });
 
   it("2. category alias resolves '의류관리기' to '의류청정기' (published count of 의류관리기 is 0)", async () => {
@@ -134,6 +136,7 @@ describe("products.published endpoint", () => {
             modelCode: "AP-2021A",
             colorName: "실버",
             thumbUrl: "https://r2.coway.test/ap-silver.webp",
+            imageUrl: "https://r2.coway.test/ap-silver.full.webp",
           },
         ],
       }
@@ -150,5 +153,6 @@ describe("products.published endpoint", () => {
     expect(surviving.monthlyFee).toBe(38900);
     expect(surviving.variants).toHaveLength(1);
     expect(surviving.variants[0].colorName).toBe("실버");
+    expect(surviving.variants[0].imageUrl).toBe("https://r2.coway.test/ap-silver.full.webp");
   });
 });

@@ -86,7 +86,7 @@ describe("C6: ShowroomRealsceneView 사진별 앵커 및 고화질 렌더링 검
     expect(html).toContain("is-surface");
   });
 
-  it("3. 고해상도 srcSet 및 async decoding 속성이 포함된다", () => {
+  it("3. 고해상도 원본 src(.full.webp) 및 async decoding 속성이 포함되고 srcSet은 배제된다", () => {
     const html = renderToString(
       React.createElement(ShowroomRealsceneView, {
         housingTypeId: "apt84",
@@ -100,9 +100,9 @@ describe("C6: ShowroomRealsceneView 사진별 앵커 및 고화질 렌더링 검
       })
     );
 
-    expect(html).toContain("srcSet=");
-    expect(html).toContain("400w");
-    expect(html).toContain("1600w");
+    expect(html).toContain("products/bidet_white.full.webp");
+    expect(html).not.toContain("400w");
+    expect(html).not.toContain("1600w");
     expect(html).toContain('decoding="async"');
   });
 });

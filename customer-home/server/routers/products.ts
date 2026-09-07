@@ -66,7 +66,7 @@ export const productsRouter = router({
         category: resolveCategoryAlias(p.category),
         monthlyFee: (p as any).monthlyFee === null ? null : ((p as any).monthlyFee ?? null),
         variants: (((p as any).variants || []) as any[]).map((v: any) => ({
-          id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "",
+          id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "", imageUrl: v.imageUrl || "",
         })),
       }));
     } catch (err) {
