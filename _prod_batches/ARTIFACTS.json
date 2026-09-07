@@ -7958,5 +7958,40 @@
         30
       ]
     ]
+  },
+  "E1": {
+    "files": [
+      "_prod_batches/E1/REPORT.md",
+      "docs/ENV_VARIABLES.md",
+      "customer-home/scripts/check-env-doc.mjs",
+      "customer-home/scripts/check-env-doc.test.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-env-doc"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "레거시"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "필수"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      [
+        "docs/ENV_VARIABLES.md",
+        "AIza"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "BEGIN PRIVATE KEY"
+      ]
+    ],
+    "maxLines": [],
+    "minCount": []
   }
 }
