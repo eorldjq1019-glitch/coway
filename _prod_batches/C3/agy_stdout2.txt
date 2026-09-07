@@ -1,0 +1,7 @@
+I will wait for the `check_sheets.py` task to complete and receive the execution result.
+I will wait for `npx vitest run` to finish.
+I will wait for the vitest execution to complete.
+I am waiting for vitest to finish.
+I will wait for vitest to finish.
+I will wait for the harness execution to complete.
+I will wait for the harness task to complete.

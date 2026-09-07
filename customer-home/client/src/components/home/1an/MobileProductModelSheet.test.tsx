@@ -92,4 +92,21 @@ describe("MobileProductModelSheet image fallback", () => {
     expect(img.src).toMatch(/^https:\/\/pub-[a-zA-Z0-9]+\.r2\.dev\/products\/air\//);
     expect(img.src).toMatch(/\.thumb\.webp$/);
   });
+
+  it("C3: MobileProductModelSheet.css 와 MobileCartSheet.css 에 position: fixed 규칙이 존재한다", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const modelCss = fs.readFileSync(path.resolve(__dirname, "MobileProductModelSheet.css"), "utf-8");
+    const cartCss = fs.readFileSync(path.resolve(__dirname, "MobileCartSheet.css"), "utf-8");
+
+    expect(modelCss).toContain(".mobile-model-sheet-container");
+    expect(modelCss).toContain("position: fixed");
+    expect(modelCss).toContain("bottom: 0");
+    expect(modelCss).toContain("translate(-50%, 100%)");
+
+    expect(cartCss).toContain(".mobile-cart-container");
+    expect(cartCss).toContain("position: fixed");
+    expect(cartCss).toContain("bottom: 0");
+    expect(cartCss).toContain("translate(-50%, 100%)");
+  });
 });

@@ -10,6 +10,7 @@ import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { getApplianceShape } from "@shared/applianceShape";
 import { useProductZoom } from "@/hooks/useProductZoom";
+import { filterAndSortInductionProducts } from "@/lib/applianceCategoryMap";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -49,12 +50,16 @@ export function ShowroomRealsceneView({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [direction, setDirection] = useState<"next" | "prev" | "down">("next");
 
-  const models = useApplianceModels(currentAppliance.id, products);
+  const rawModels = useApplianceModels(currentAppliance.id, products);
+  const models = currentAppliance.id === "induction" ? filterAndSortInductionProducts(rawModels) : rawModels;
   const safeIdx = Math.max(0, Math.min(Math.max(0, models.length - 1), currentModelIndex));
   const activeModel = models[safeIdx] ?? models[0];
   const activeModelName = activeModel ? ((activeModel as any).nameKey ? t((activeModel as any).nameKey) : activeModel.name) : "";
 
-  const primarySceneImg = resolveProductSceneImage(activeModel, (activeModel as any)?.selectedVariantId, housingTypeId);
+  let primarySceneImg = resolveProductSceneImage(activeModel, (activeModel as any)?.selectedVariantId, housingTypeId);
+  if (currentAppliance.id === "induction" && (primarySceneImg.includes("CUP-30KS") || !primarySceneImg)) {
+    primarySceneImg = resolveSceneImage(housingTypeId, "induction", "i1");
+  }
   const activeSceneImg = failedSrc === primarySceneImg ? getFallbackScene(currentAppliance.id) : primarySceneImg;
   const handleImgError = () => setFailedSrc(primarySceneImg);
 

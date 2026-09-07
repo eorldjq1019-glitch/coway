@@ -1,0 +1,1 @@
+Read _prod_batches/C3/PLAN.md in this directory and implement it completely (items 1-5). Follow every spec. Only files in owns. Real screenshots only (vite preview + Playwright chrome via check_sheets.py). One commit with the exact title. Do not push. No interactive commands. verify must exit 0. Write _prod_batches/C3/REPORT.md with raw output.

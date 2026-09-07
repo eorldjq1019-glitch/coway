@@ -1,18 +1,25 @@
 .mobile-model-sheet-backdrop {
   position: fixed; inset: 0; background: color-mix(in srgb, black 78%, transparent);
-  backdrop-filter: blur(8px); z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(8px); z-index: 100; display: block;
   animation: sheetBackdropFade 0.2s ease-out;
 }
 @keyframes sheetBackdropFade { from { opacity: 0; } to { opacity: 1; } }
 .mobile-model-sheet-container {
-  width: 100%; max-width: 480px; max-height: 85vh; background: var(--card);
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 480px; max-height: 85vh; z-index: 101; background: var(--card);
   border-top: 1px solid color-mix(in srgb, var(--brand-green-300) 35%, transparent);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 12px 16px 28px; box-sizing: border-box;
   display: flex; flex-direction: column; color: var(--foreground);
   box-shadow: 0 -12px 40px color-mix(in srgb, black 85%, transparent);
   animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); font-family: var(--font-sans);
 }
-@keyframes sheetSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheetSlideUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-model-sheet-backdrop,
+  .mobile-model-sheet-container {
+    animation: none !important;
+  }
+}
 .sheet-drag-handle { width: 38px; height: 4px; background: color-mix(in srgb, white 25%, transparent); border-radius: var(--radius-sm); margin: 0 auto 10px; }
 .sheet-header {
   display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;

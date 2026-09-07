@@ -1,18 +1,25 @@
 .mobile-cart-backdrop {
   position: fixed; inset: 0; background: color-mix(in srgb, black 82%, transparent);
-  backdrop-filter: blur(10px); z-index: 120; display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(10px); z-index: 120; display: block;
   animation: cartFadeIn 0.22s ease-out;
 }
 @keyframes cartFadeIn { from { opacity: 0; } to { opacity: 1; } }
 .mobile-cart-container {
-  width: 100%; max-width: 480px; max-height: 88vh; background: var(--card);
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 480px; max-height: 88vh; z-index: 121; background: var(--card);
   border-top: 1px solid color-mix(in srgb, var(--brand-green-300) 40%, transparent);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 12px 16px 24px; box-sizing: border-box;
   display: flex; flex-direction: column; color: var(--foreground);
   box-shadow: 0 -16px 48px color-mix(in srgb, black 90%, transparent);
   animation: cartSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); font-family: var(--font-sans);
 }
-@keyframes cartSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes cartSlideUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-cart-backdrop,
+  .mobile-cart-container {
+    animation: none !important;
+  }
+}
 .cart-drag-handle { width: 38px; height: 4px; background: color-mix(in srgb, white 25%, transparent); border-radius: var(--radius-sm); margin: 0 auto 10px; }
 .cart-sheet-header {
   display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px;
