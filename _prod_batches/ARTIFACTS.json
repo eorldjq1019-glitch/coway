@@ -7920,5 +7920,43 @@
         18
       ]
     ]
+  },
+  "P2-FIX": {
+    "files": [
+      "_prod_batches/P2-FIX/REPORT.md",
+      "_prod_batches/P2-FIX/check_card_path.py",
+      "partners-recruiting/client/src/components/heroLayout.test.ts"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/heroLayout.ts",
+        "export function slotCardTopAt"
+      ],
+      [
+        "partners-recruiting/client/src/components/heroLayout.ts",
+        "export function boardBottomAt"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "slotCardTopAt\\("
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*tStart)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/heroLayout.test.ts",
+        "slotCardTopAt"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P2-FIX/shots",
+        30
+      ]
+    ]
   }
 }
