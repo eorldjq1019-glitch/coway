@@ -8,6 +8,7 @@ import { createContext } from "./context.js";
 import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
+import { registerClientErrorRoute } from "./clientErrorRoute.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
@@ -104,6 +105,9 @@ export function createApp(opts?: {
     }
   );
 
+  // Client Error Collector (16kb limit, rate limited)
+  registerClientErrorRoute(app);
+
   // Configure body parser with strict 1mb limit
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
@@ -145,13 +149,9 @@ export function createApp(opts?: {
   app.get("/api/calendar.ics", async (req, res) => {
     const token = typeof req.query.token === "string" ? req.query.token : undefined;
     const secret = env.CALENDAR_FEED_SECRET || ENV.calendarFeedSecret;
-    if (!token || !secret) {
-      return res.status(401).send("Unauthorized: valid signed token required");
-    }
+    if (!token || !secret) return res.status(401).send("Unauthorized: valid signed token required");
     const parts = token.split(".");
-    if (parts.length !== 3) {
-      return res.status(401).send("Unauthorized: invalid token format");
-    }
+    if (parts.length !== 3) return res.status(401).send("Unauthorized: invalid token format");
     const [assigneeId, expiresAtStr, sig] = parts;
     const expiresAt = Number(expiresAtStr);
     if (!expiresAt || isNaN(expiresAt) || Date.now() > expiresAt) {

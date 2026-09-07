@@ -15,13 +15,8 @@ function verifyCronAuth(req: Request, res: Response): boolean {
     return false;
   }
   const authHeader = req.headers["authorization"] ?? "";
-  const token = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7).trim()
-    : "";
-  if (!token) {
-    res.status(401).json({ error: "UNAUTHORIZED", message: "Missing Bearer token" });
-    return false;
-  }
+  const token = typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) { res.status(401).json({ error: "UNAUTHORIZED", message: "Missing Bearer token" }); return false; }
   const a = Buffer.from(token);
   const b = Buffer.from(secret);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
@@ -35,8 +30,7 @@ export function registerCronRoutes(app: Express): void {
   app.all("/api/cron/retention-purge", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {
-      const result = await runLeadRetentionPurge();
-      res.json({ ok: true, result });
+      res.json({ ok: true, result: await runLeadRetentionPurge() });
     } catch (e) {
       captureServerError(e, { stage: "cron.retention-purge" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
@@ -46,8 +40,7 @@ export function registerCronRoutes(app: Express): void {
   app.all("/api/cron/run-publications", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {
-      const result = await runDuePublications();
-      res.json({ ok: true, result });
+      res.json({ ok: true, result: await runDuePublications() });
     } catch (e) {
       captureServerError(e, { stage: "cron.run-publications" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
@@ -57,8 +50,7 @@ export function registerCronRoutes(app: Express): void {
   app.all("/api/cron/purge-envelopes", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {
-      const purgedCount = await cleanupStaleSensitiveEnvelopes();
-      res.json({ ok: true, purgedCount });
+      res.json({ ok: true, purgedCount: await cleanupStaleSensitiveEnvelopes() });
     } catch (e) {
       captureServerError(e, { stage: "cron.purge-envelopes" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
@@ -68,8 +60,7 @@ export function registerCronRoutes(app: Express): void {
   app.all("/api/cron/retry-sync", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {
-      const result = await retrySyncFailures(50);
-      res.json({ ok: true, result });
+      res.json({ ok: true, result: await retrySyncFailures(50) });
     } catch (e) {
       captureServerError(e, { stage: "cron.retry-sync" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
@@ -103,21 +94,16 @@ export function registerCronRoutes(app: Express): void {
       }
     };
 
-    // 순서: retention-purge -> purge-envelopes -> purge-audit-logs -> expire-agent-pending -> aggregate-daily -> run-publications -> retry-sync
+    // 순서: retention-purge -> purge-envelopes -> purge-audit-logs -> purge-client-errors -> expire-agent-pending -> aggregate-daily -> run-publications -> retry-sync
     await runStep("retention-purge", () => runLeadRetentionPurge());
     await runStep("purge-envelopes", () => cleanupStaleSensitiveEnvelopes());
     await runStep("purge-audit-logs", () => purgeAuditLogs());
-    await runStep("expire-agent-pending", async () => {
-      const { expireUnconfirmedAgentIntakes } = await import("../db/agentIntake.js");
-      return await expireUnconfirmedAgentIntakes();
-    });
+    await runStep("purge-client-errors", async () => (await import("../db/clientErrors.js")).purgeClientErrors());
+    await runStep("expire-agent-pending", async () => (await import("../db/agentIntake.js")).expireUnconfirmedAgentIntakes());
     await runStep("aggregate-daily", () => runDailyAggregation());
     await runStep("run-publications", () => runDuePublications());
     await runStep("retry-sync", () => retrySyncFailures(50));
-    await runStep("purge-hq-reports", async () => {
-      const { storageDeleteStale } = await import("../storage.js");
-      return await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
-    });
+    await runStep("purge-hq-reports", async () => (await import("../storage.js")).storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000));
 
     const hasFailure = steps.some((s) => !s.ok);
     if (hasFailure) {
@@ -125,6 +111,18 @@ export function registerCronRoutes(app: Express): void {
       return;
     }
     res.json({ ok: true, steps });
+  });
+
+  app.all("/api/cron/purge-client-errors", async (req: Request, res: Response) => {
+    if (!verifyCronAuth(req, res)) return;
+    try {
+      const { purgeClientErrors } = await import("../db/clientErrors.js");
+      const count = await purgeClientErrors();
+      res.json({ ok: true, count });
+    } catch (e) {
+      captureServerError(e, { stage: "cron.purge-client-errors" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
   });
 
   app.all("/api/cron/purge-hq-reports", async (req: Request, res: Response) => {

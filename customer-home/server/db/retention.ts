@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
 import { captureServerError } from "../_core/monitoring.js";
+export { purgeClientErrors } from "./clientErrors.js";
 
 export interface RetentionRunRecord {
   id: string;
@@ -27,11 +28,8 @@ export const DEFAULT_GENERAL_RETENTION_DAYS = 365;
 
 export function isContractLead(doc: any): boolean {
   if (!doc) return false;
-  return Boolean(
-    doc.status === "installed" || doc.status === "completed" || doc.leadStage === "installed" ||
-    (typeof doc.contractNumber === "string" && doc.contractNumber.trim() !== "") ||
-    (typeof doc.contractNumber === "number" && !isNaN(doc.contractNumber))
-  );
+  return Boolean(doc.status === "installed" || doc.status === "completed" || doc.leadStage === "installed" ||
+    (typeof doc.contractNumber === "string" && doc.contractNumber.trim() !== "") || (typeof doc.contractNumber === "number" && !isNaN(doc.contractNumber)));
 }
 
 export function resolveRetentionDays(doc: any, defaultDays = DEFAULT_GENERAL_RETENTION_DAYS): number {

@@ -7,6 +7,7 @@ import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { AdminBulkTagManager } from "@/components/admin/AdminBulkTagManager";
 import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
 import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
+import { ClientErrorsPanel } from "@/components/admin/ClientErrorsPanel";
 import { trpc } from "@/lib/trpc";
 import "./AdminOperationsMonitor.css";
 
@@ -45,6 +46,9 @@ export default function AdminOperationsMonitor() {
 
         {/* 0. 시스템 백업 및 동기화 무결성 위젯 */}
         <SystemStatusWidget />
+
+        {/* 0.5. 자체 클라이언트 브라우저 오류 관제 */}
+        <ClientErrorsPanel />
 
         {/* 1. 지점 교대 인계 & 비상 공지 허브 */}
         <AdminHandoverNotes />

@@ -96,5 +96,7 @@ describe("M34c: Minimal Public /api/health and Authenticated Verbose Checks", ()
     expect(json.checks.r2).toBe("configured");
     expect(json.checks.redis).toBe("configured");
     expect(json.checks.rateLimitBackend).toBe("redis");
+    expect(json.summary?.clientErrors).toBe(true);
+    expect(json.warnings || []).not.toContain("SENTRY_DSN_MISSING");
   });
 });
