@@ -2,28 +2,28 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { ENV } from "../_core/env.js";
 import { getCategoryLabel } from "../../shared/categoryLabels.js";
 import { toColorSlug } from "../../shared/productImageSlug.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export interface SeedManifestOptions {
-  dryRun?: boolean;
-  project?: string;
-  existingProducts?: any[];
-  manifestPath?: string;
+  dryRun?: boolean; project?: string; existingProducts?: any[];
+  manifestPath?: string; firestore?: any; hasCredentials?: boolean;
+}
+
+interface ProductSummary {
+  id: string; name: string; category?: string; model?: string;
+  variants?: any[]; manifestSha1?: string;
 }
 
 export interface SeedManifestResult {
-  success: boolean;
-  dryRun: boolean;
-  newCount: number;
-  updatedCount: number;
-  skippedCount: number;
-  totalVariants: number;
+  success: boolean; dryRun: boolean; existingSource: "firestore" | "fallback";
+  newCount: number; updatedCount: number; skippedCount: number; totalVariants: number;
+  verifiedCount?: { total: number; manifest: number };
   details: {
-    newProducts: Array<{ id: string; name: string; category: string; model: string }>;
-    updatedProducts: Array<{ id: string; name: string; category: string; model: string }>;
+    newProducts: ProductSummary[]; updatedProducts: ProductSummary[];
     skippedProducts: Array<{ id: string; name: string }>;
   };
 }
@@ -41,84 +41,80 @@ export const DEFAULT_EXISTING_PRODUCTS = [
 ];
 
 function norm(s?: string | null): string {
-  return (s || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  return (s ?? "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
 }
 
 function isModelMatch(existing: any, modelCodes: string[]): boolean {
-  const existingCodes = [existing.model, existing.manufacturerModelNumber, ...(existing.modelCodes || [])]
-    .map(norm)
-    .filter(Boolean);
+  const existingCodes = [existing.model, existing.manufacturerModelNumber, ...(existing.modelCodes ?? [])].map(norm).filter(Boolean);
   const targetCodes = modelCodes.map(norm).filter(Boolean);
-  return existingCodes.some((ec) =>
-    targetCodes.some((tc) => ec === tc || ec.startsWith(tc) || tc.startsWith(ec))
-  );
+  return existingCodes.some((ec) => targetCodes.some((tc) => ec === tc || ec.startsWith(tc) || tc.startsWith(ec)));
 }
 
 function computeSha1(data: string): string {
   return crypto.createHash("sha1").update(data).digest("hex");
 }
 
-import { ENV } from "../_core/env.js";
-
-function hasWorkingCredentials(): boolean {
+export function hasWorkingCredentials(): boolean {
   try {
     const raw = ENV.firebaseServiceAccountJson || ENV.firebaseServiceAccountKey;
     if (!raw) return false;
-    const sa = JSON.parse(raw);
+    const sa = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!sa.private_key || !sa.client_email) return false;
     crypto.createPrivateKey(sa.private_key);
     return true;
-  } catch (err) {
-    return false;
-  }
+  } catch { return false; }
 }
 
 export async function seedCatalogFromManifest(options: SeedManifestOptions = {}): Promise<SeedManifestResult> {
   const dryRun = options.dryRun !== false;
+  const hasCreds = options.hasCredentials ?? hasWorkingCredentials();
+  if (!dryRun && !hasCreds) {
+    throw new Error("CATALOG_SEED_NO_CREDENTIALS: FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_SERVICE_ACCOUNT_KEY is required for --apply mode.");
+  }
+
+  let existing = options.existingProducts;
+  let existingSource: "firestore" | "fallback" = "fallback";
+
+  if (existing) {
+    existingSource = "firestore";
+  } else if (hasCreds) {
+    const fsClient = options.firestore ?? (await import("../_core/firestore.js")).firestore;
+    try {
+      const snap = await fsClient.collection("products").get();
+      existing = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
+      existingSource = "firestore";
+    } catch (err) {
+      if (!dryRun) throw new Error(`[catalogSeedFromManifest] Failed to read existing products: ${err instanceof Error ? err.message : String(err)}`);
+      console.warn("[catalogSeedFromManifest] Firestore read failed in dry-run, falling back to default:", err);
+      existing = [...DEFAULT_EXISTING_PRODUCTS];
+      existingSource = "fallback";
+    }
+  } else {
+    existing = [...DEFAULT_EXISTING_PRODUCTS];
+    existingSource = "fallback";
+  }
+  if (!existing || existing.length === 0) existing = [...DEFAULT_EXISTING_PRODUCTS];
+
   const manifestFile = options.manifestPath || path.resolve(__dirname, "../../shared/productImageManifest.json");
   const rawData = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
   const baseUrl = rawData.baseUrl || "https://pub-fa95750d40da48a88dbc112bd28afeed.r2.dev";
 
-  let existing = options.existingProducts;
-  if (!existing && hasWorkingCredentials()) {
-    try {
-      const { firestore } = await import("../_core/firestore.js");
-      const snap = await firestore.collection("products").get().catch(() => null);
-      if (snap && !snap.empty) {
-        existing = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
-      }
-    } catch (err) {
-      void err;
-    }
-  }
-  if (!existing || existing.length === 0) {
-    existing = [...DEFAULT_EXISTING_PRODUCTS];
-  }
-
-  const newProducts: any[] = [];
-  const updatedProducts: any[] = [];
-  const skippedProducts: any[] = [];
+  const newProducts: any[] = [], updatedProducts: any[] = [], skippedProducts: any[] = [];
   let totalVariants = 0;
 
   for (const [catSlug, cat] of Object.entries(rawData.categories || {}) as [string, any][]) {
     const categoryLabel = getCategoryLabel(catSlug);
-    const products = cat.products || [];
-
-    products.forEach((p: any, idx: number) => {
+    (cat.products || []).forEach((p: any, idx: number) => {
       const pDir = p.images?.[0]?.full?.split("/")[2] || "";
       const docId = `mf-${p.id || pDir}`;
       const modelCodes: string[] = p.modelCodes || [];
-      const nonBgImages = (p.images || []).filter(
-        (img: any) => !img.full?.includes("_bg") && !img.thumb?.includes("_bg")
-      );
+      const nonBgImages = (p.images || []).filter((img: any) => !img.full?.includes("_bg") && !img.thumb?.includes("_bg"));
       totalVariants += nonBgImages.length;
 
       const variants = nonBgImages.map((img: any) => ({
         id: `${img.modelCode}-${toColorSlug(img.colorName, img.colorCode)}`,
-        modelCode: img.modelCode,
-        colorName: img.colorName,
-        imageUrl: `${baseUrl}/${img.full}`,
-        thumbUrl: `${baseUrl}/${img.thumb}`,
+        modelCode: img.modelCode, colorName: img.colorName,
+        imageUrl: `${baseUrl}/${img.full}`, thumbUrl: `${baseUrl}/${img.thumb}`,
       }));
 
       const manifestSha1 = computeSha1(JSON.stringify({ id: docId, modelCodes, variants }));
@@ -129,14 +125,9 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
           skippedProducts.push({ id: matched.id, name: matched.name });
         } else {
           updatedProducts.push({
-            id: matched.id,
-            name: matched.name,
-            category: matched.category,
-            model: matched.model || modelCodes[0] || "",
+            id: matched.id, name: matched.name, category: matched.category, model: matched.model || modelCodes[0] || "",
             patch: {
-              variants,
-              manifestSha1,
-              source: "manifest",
+              variants, manifestSha1, source: "manifest",
               image: matched.image && !matched.image.includes("manus-storage") ? matched.image : `${baseUrl}/${nonBgImages[0]?.thumb || ""}`,
               updatedAt: new Date(),
             },
@@ -144,54 +135,60 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
         }
       } else {
         newProducts.push({
-          id: docId,
-          name: p.displayName || p.name,
-          category: categoryLabel,
-          model: modelCodes[0] || "",
-          image: `${baseUrl}/${nonBgImages[0]?.thumb || ""}`,
-          variants,
-          monthlyFee: null,
-          visible: true,
-          sortOrder: idx,
-          source: "manifest",
-          manifestSha1,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          id: docId, name: p.displayName || p.name, category: categoryLabel, model: modelCodes[0] || "",
+          image: `${baseUrl}/${nonBgImages[0]?.thumb || ""}`, variants,
+          monthlyFee: null, visible: true, sortOrder: idx, source: "manifest", manifestSha1,
+          createdAt: new Date(), updatedAt: new Date(),
         });
       }
     });
   }
 
-  if (!dryRun && hasWorkingCredentials()) {
-    const { firestore } = await import("../_core/firestore.js");
+  let verifiedCount: { total: number; manifest: number } | undefined;
+
+  if (!dryRun) {
+    const fsClient = options.firestore ?? (await import("../_core/firestore.js")).firestore;
     const { invalidateCatalogCache } = await import("./catalogCache.js");
-    const batch = firestore.batch();
-    for (const item of newProducts) {
-      batch.set(firestore.collection("products").doc(item.id), item);
+    const ops: Array<{ type: "set" | "update"; ref: any; data: any }> = [
+      ...newProducts.map((p) => ({ type: "set" as const, ref: fsClient.collection("products").doc(p.id), data: p })),
+      ...updatedProducts.map((p) => ({ type: "update" as const, ref: fsClient.collection("products").doc(p.id), data: p.patch })),
+    ];
+
+    const BATCH_SIZE = 300;
+    for (let i = 0; i < ops.length; i += BATCH_SIZE) {
+      const batch = fsClient.batch();
+      for (const op of ops.slice(i, i + BATCH_SIZE)) {
+        if (op.type === "set") batch.set(op.ref, op.data);
+        else batch.update(op.ref, op.data);
+      }
+      await batch.commit();
     }
-    for (const item of updatedProducts) {
-      batch.update(firestore.collection("products").doc(item.id), item.patch);
+
+    try { await invalidateCatalogCache(); }
+    catch (cErr) { console.warn("[catalogSeedFromManifest] Warning: cache invalidation failed:", cErr); }
+
+    const verifySnap = await fsClient.collection("products").get();
+    const manifestDocs = verifySnap.docs.filter((d: any) => d.data()?.source === "manifest");
+    const expectedManifestIds = new Set([
+      ...existing.filter((e: any) => e.source === "manifest").map((e: any) => e.id),
+      ...newProducts.map((p) => p.id),
+      ...updatedProducts.map((p) => p.id),
+    ]);
+    const expectedCount = expectedManifestIds.size;
+
+    if (manifestDocs.length !== expectedCount) {
+      throw new Error(`[catalogSeedFromManifest] Verification failed: expected ${expectedCount} manifest products, found ${manifestDocs.length}`);
     }
-    await batch.commit();
-    await invalidateCatalogCache();
+
+    verifiedCount = { total: verifySnap.size ?? verifySnap.docs.length, manifest: manifestDocs.length };
   }
 
   return {
-    success: true,
-    dryRun,
-    newCount: newProducts.length,
-    updatedCount: updatedProducts.length,
-    skippedCount: skippedProducts.length,
-    totalVariants,
+    success: true, dryRun, existingSource,
+    newCount: newProducts.length, updatedCount: updatedProducts.length, skippedCount: skippedProducts.length, totalVariants, verifiedCount,
     details: {
-      newProducts: newProducts.map((p) => ({
-        id: p.id, name: p.name, category: p.category, model: p.model,
-        variants: p.variants, manifestSha1: p.manifestSha1,
-      })),
-      updatedProducts: updatedProducts.map((p) => ({
-        id: p.id, name: p.name, category: p.category, model: p.model,
-        variants: p.patch.variants, manifestSha1: p.patch.manifestSha1,
-      })),
+      newProducts: newProducts.map((p) => ({ id: p.id, name: p.name, category: p.category, model: p.model, variants: p.variants, manifestSha1: p.manifestSha1 })),
+      updatedProducts: updatedProducts.map((p) => ({ id: p.id, name: p.name, category: p.category, model: p.model, variants: p.patch.variants, manifestSha1: p.patch.manifestSha1 })),
       skippedProducts,
     },
   };

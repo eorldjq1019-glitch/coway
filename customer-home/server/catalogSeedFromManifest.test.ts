@@ -2,20 +2,18 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  seedCatalogFromManifest,
-  DEFAULT_EXISTING_PRODUCTS,
-} from "./db/catalogSeedFromManifest.js";
+import { seedCatalogFromManifest } from "./db/catalogSeedFromManifest.js";
 import { CATEGORY_LABELS, getCategoryLabel } from "../shared/categoryLabels.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-describe("C4-B: catalogSeedFromManifest 테스트", () => {
-  it("1. dry-run 결과: 신규 118, 갱신 9, _bg 제외 391 variants 정확히 단언", async () => {
+describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
+  it("1. dry-run 결과: 신규 118, 갱신 9, _bg 제외 391 variants 및 fallback 소스 단언", async () => {
     const res = await seedCatalogFromManifest({ dryRun: true });
 
     expect(res.success).toBe(true);
     expect(res.dryRun).toBe(true);
+    expect(res.existingSource).toBe("fallback");
     expect(res.newCount).toBe(118);
     expect(res.updatedCount).toBe(9);
     expect(res.skippedCount).toBe(0);
@@ -61,5 +59,106 @@ describe("C4-B: catalogSeedFromManifest 테스트", () => {
 
     expect(unmapped).toEqual([]);
     expect(unmapped.length).toBe(0);
+  });
+
+  it("4. 자격증명 없음 + apply → CATALOG_SEED_NO_CREDENTIALS throw", async () => {
+    await expect(
+      seedCatalogFromManifest({ dryRun: false, hasCredentials: false })
+    ).rejects.toThrow(/CATALOG_SEED_NO_CREDENTIALS/);
+  });
+
+  it("5. 읽기 실패 + apply → throw (dry-run은 경고 후 fallback)", async () => {
+    const mockFsReadError = {
+      collection: () => ({
+        get: async () => { throw new Error("Firestore read timeout"); },
+      }),
+    };
+
+    const dryRes = await seedCatalogFromManifest({
+      dryRun: true,
+      hasCredentials: true,
+      firestore: mockFsReadError,
+    });
+    expect(dryRes.existingSource).toBe("fallback");
+    expect(dryRes.newCount).toBe(118);
+
+    await expect(
+      seedCatalogFromManifest({
+        dryRun: false,
+        hasCredentials: true,
+        firestore: mockFsReadError,
+      })
+    ).rejects.toThrow("Failed to read existing products: Firestore read timeout");
+  });
+
+  it("6. 재조회 불일치 + apply → throw", async () => {
+    let getCallCount = 0;
+    const mockFsMismatch = {
+      collection: (name: string) => ({
+        get: async () => {
+          getCallCount++;
+          if (getCallCount === 1) return { empty: true, size: 0, docs: [] };
+          return {
+            empty: false,
+            size: 50,
+            docs: Array.from({ length: 50 }, (_, i) => ({
+              id: `mf-mismatch-${i}`,
+              data: () => ({ source: "manifest" }),
+            })),
+          };
+        },
+        doc: (id: string) => ({ id, path: `${name}/${id}` }),
+      }),
+      batch: () => ({
+        set: () => {},
+        update: () => {},
+        commit: async () => {},
+      }),
+    };
+
+    await expect(
+      seedCatalogFromManifest({
+        dryRun: false,
+        hasCredentials: true,
+        firestore: mockFsMismatch,
+      })
+    ).rejects.toThrow("Verification failed: expected 127 manifest products, found 50");
+  });
+
+  it("7. apply 정상 쓰기 및 300건 분할 배치 + 재조회 검증 성공", async () => {
+    let getCallCount = 0;
+    let commitCount = 0;
+    const mockFsSuccess = {
+      collection: (name: string) => ({
+        get: async () => {
+          getCallCount++;
+          if (getCallCount === 1) return { empty: true, size: 0, docs: [] };
+          return {
+            empty: false,
+            size: 127,
+            docs: Array.from({ length: 127 }, (_, i) => ({
+              id: `mf-item-${i}`,
+              data: () => ({ source: "manifest" }),
+            })),
+          };
+        },
+        doc: (id: string) => ({ id, path: `${name}/${id}` }),
+      }),
+      batch: () => ({
+        set: () => {},
+        update: () => {},
+        commit: async () => { commitCount++; },
+      }),
+    };
+
+    const res = await seedCatalogFromManifest({
+      dryRun: false,
+      hasCredentials: true,
+      firestore: mockFsSuccess,
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.verifiedCount).toEqual({ total: 127, manifest: 127 });
+    expect(commitCount).toBeGreaterThanOrEqual(1);
   });
 });
