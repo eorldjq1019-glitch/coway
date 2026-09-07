@@ -7803,5 +7803,122 @@
         13
       ]
     ]
+  },
+  "C6-B": {
+    "files": [
+      "_prod_batches/C6-B/REPORT.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "isStandType"
+      ],
+      [
+        "customer-home/server/routers/operations.ts",
+        "^(?![^]*.catch(() => null))[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C6-B",
+        1
+      ]
+    ]
+  },
+  "HOTFIX21": {
+    "files": [
+      "_prod_batches/HOTFIX21/REPORT.md",
+      "_prod_batches/HOTFIX21/check_home_renders.py",
+      "customer-home/client/src/lib/formatMoney.ts",
+      "customer-home/scripts/check-null-money.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/hooks/useHomeProducts.ts",
+        "formatWon"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeProducts.ts",
+        "^(?![^]*monthlyFee.toLocaleString)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/ProductCompareSheet.tsx",
+        "^(?![^]*monthlyFee.toLocaleString)[^]*$"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-null-money"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/HOTFIX21/shots",
+        4
+      ]
+    ]
+  },
+  "C6-C": {
+    "files": [
+      "_prod_batches/C6-C/REPORT.md",
+      "_prod_batches/C6-C/check_full_image.py"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/products.ts",
+        "imageUrl"
+      ],
+      [
+        "customer-home/client/src/lib/productImageUrl.ts",
+        ".thumb.webp"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![^]*srcSet={`${thumbSrc})[^]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C6-C/shots",
+        2
+      ]
+    ]
+  },
+  "P2": {
+    "files": [
+      "_prod_batches/P2/REPORT.md",
+      "_prod_batches/P2/check_card_path.py"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "HeroSlotCard"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        "^(?![^]*wallet-slot-card)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "0.22, 0.32|\\[0, 0.22, 0.32"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P2/shots",
+        18
+      ]
+    ]
   }
 }

@@ -149,13 +149,13 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
 
-  it("progress 0.68/0.95/1.0에서 슬롯 카드는 opacity/top이 정상 바인딩되고 금액과 겹치지 않는다", async () => {
+  it("progress 0.68/0.95/1.0에서 WalletCard 내부에 slot-card 없고 금액 오버레이가 52% 영역에 위치한다", async () => {
     const progress = framerMotion.motionValue(0.68);
     const { container } = render(<WalletCard progress={progress} sequenceDone={false} />);
-    const slotCard = container.querySelector("[data-testid='wallet-slot-card']") as HTMLElement;
-    expect(slotCard).not.toBeNull();
-    const motionDiv = slotCard.querySelector("div") as HTMLElement;
-    expect(motionDiv).not.toBeNull();
+    const slotCard = container.querySelector("[data-testid='wallet-slot-card']");
+    expect(slotCard).toBeNull();
+    const overlay = container.querySelector(".top-\\[52\\%\\]");
+    expect(overlay).not.toBeNull();
 
     await act(async () => {
       progress.set(0.95);

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import { trpc } from "@/lib/trpc";
-import { WalletArt, WALLET_SLOT_TOP, WALLET_CARD_VISIBLE_START, WALLET_CARD_VISIBLE_END } from "./WalletArt";
+import { WalletArt } from "./WalletArt";
 
 export interface HeroCardItem {
   category: string;
@@ -92,9 +92,6 @@ export function WalletCard({
   const fallbackProgress = useMemo(() => motionValue(isDone ? 1 : 0), [isDone]);
   const activeProgress = progress ?? fallbackProgress;
 
-  const slotCardY = useTransform(activeProgress, [0.68, 0.78], [WALLET_CARD_VISIBLE_START, WALLET_CARD_VISIBLE_END], { clamp: true });
-  const slotCardOpacity = useTransform(activeProgress, [0, 0.60, 0.68, 1], [0, 0, 1, 1], { clamp: true });
-
   const [displayedAmount, setDisplayedAmount] = useState<number>(targetValue);
   const rolledAmount = useMemo(() => motionValue(targetValue), []);
   const prevTargetRef = useRef(targetValue);
@@ -148,12 +145,7 @@ export function WalletCard({
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
       <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">예시: 이렇게 추천하면</div>
       <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none overflow-visible [will-change:transform]">
-        <WalletArt
-          slotCardY={slotCardY}
-          slotCardOpacity={slotCardOpacity}
-          cardImageUrl={heroItems?.[0]?.imageUrl}
-          prefersReducedMotion={shouldReduceMotion}
-        >
+        <WalletArt prefersReducedMotion={shouldReduceMotion}>
           <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-white/90 text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
             <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
@@ -165,7 +157,7 @@ export function WalletCard({
               <ChevronRight size={20} />
             </button>
           </div>
-          <div className="absolute top-[55%] -translate-y-1/2 inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-30" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
+          <div data-testid="wallet-amount-text" className="absolute top-[52%] inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-40" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
               <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
                 {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : isDone ? `${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}

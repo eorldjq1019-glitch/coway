@@ -6,6 +6,7 @@ import {
   isIntersecting,
   expandRect,
   getBoardCardSlots,
+  getHeroSlotCardLayout,
 } from "./heroLayout";
 
 describe("heroLayout unit tests", () => {
@@ -102,4 +103,17 @@ describe("heroLayout unit tests", () => {
     expect(boardSlots[3]?.y).toBe(boardSlots[4]?.y);
     expect(boardSlots[4]?.y).toBe(boardSlots[5]?.y);
   });
+
+  it("getHeroSlotCardLayout: 375/757/1280 뷰포트에서 카드 폭/높이 및 슬롯 좌표 계산 정상", () => {
+    [{ vw: 375, vh: 812 }, { vw: 757, vh: 900 }, { vw: 1280, vh: 800 }].forEach(({ vw, vh }) => {
+      const layout = getHeroSlotCardLayout(vw, vh);
+      expect(layout.cardW).toBeGreaterThan(0);
+      expect(layout.cardH).toBeGreaterThan(0);
+      expect(layout.walletW).toBeGreaterThan(0);
+      expect(layout.walletH).toBeGreaterThan(0);
+      expect(layout.slotY).toBeGreaterThan(0);
+      expect(layout.finalTop).toBeLessThan(layout.slotY);
+    });
+  });
 });
+
