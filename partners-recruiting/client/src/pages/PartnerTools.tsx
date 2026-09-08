@@ -93,8 +93,10 @@ export default function PartnerTools() {
     <main className="tools-page bg-white text-[#08304c] pb-24">
       <a className="skip-link" href="#tools-main">{copy.skip}</a>
       <header className="tools-hero border-b border-[oklab(0_0_0/0.06)]">
-        <a href="/" className="tools-brand text-[#08304c]">coway <span>파트너스</span></a>
-        <button type="button" className="locale-toggle" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
+        <div className="flex items-center justify-between max-w-[900px] mx-auto mb-4">
+          <a href="/" className="tools-brand text-[#08304c]">coway <span>파트너스</span></a>
+          <button type="button" className="locale-toggle" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
+        </div>
         <p className="text-xs font-bold text-[#797979]">{copy.eyebrow}</p>
         <h1 className="text-2xl font-bold text-[#08304c]">{copy.title}</h1>
         <span className="text-[#797979]">{copy.description}</span>
@@ -117,7 +119,7 @@ export default function PartnerTools() {
               </li>
             ))}
           </ul>
-          <div className="assessment-result"><strong className="text-[#08304c]">{score}/4</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
+          <div className="assessment-result"><strong className="text-[#08304c]">{locale === "ko" ? `점수 ${score}/4` : `Score ${score}/4`}</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
         </section>
         <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
           <div className="tool-card-heading"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>

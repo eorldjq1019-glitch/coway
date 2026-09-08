@@ -39,10 +39,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("IncomeSimulator", () => {
-  it("renders null when perUnitKrw is null and byCategory is absent", () => {
+  it("renders empty state card when perUnitKrw is null and byCategory is absent", () => {
     mockConfigData = { commission: { perUnitKrw: null } };
     const { container } = render(<IncomeSimulator />);
-    expect(container.firstChild).toBeNull();
+    expect(container.textContent).toContain("예상 활동 수익 시뮬레이터");
+    expect(container.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
   });
 
   it("renders net payout value matching computePayout and contains disclaimer and 12-month projection", () => {

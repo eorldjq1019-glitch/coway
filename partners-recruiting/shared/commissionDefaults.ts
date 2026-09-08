@@ -1,5 +1,5 @@
 export interface CommissionDefaults {
-  perUnitKrw: number;
+  perUnitKrw: number | null;
   byCategory: Record<string, number>;
   withholdingRate: number;
   asOf: string;
@@ -8,7 +8,7 @@ export interface CommissionDefaults {
 }
 
 export const DEFAULT_COMMISSION: CommissionDefaults = {
-  perUnitKrw: 180000,
+  perUnitKrw: null,
   byCategory: {},
   withholdingRate: 0.033,
   asOf: "2026-09",

@@ -4,8 +4,28 @@ import { trpc } from "@/lib/trpc";
 export function TestimonialCards() {
   const { data: testimonials, isLoading } = trpc.public.content.useQuery({ type: "testimonial" });
 
-  if (isLoading || !testimonials || testimonials.length === 0) {
+  if (isLoading) {
     return null;
+  }
+
+  if (!testimonials || testimonials.length === 0) {
+    return (
+      <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="파트너스 생생 후기">
+        <div className="text-center mb-6">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+            REAL STORY
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+            함께 활동하는 파트너들의 생생한 후기
+          </h2>
+        </div>
+        <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 text-center shadow-[var(--shadow-subtle)]">
+          <p className="text-sm text-[#797979] m-0">
+            파트너스 활동 후기가 등록되면 이곳에서 생생한 이야기를 확인하실 수 있습니다.
+          </p>
+        </div>
+      </section>
+    );
   }
 
   return (

@@ -76,6 +76,7 @@ export default function Home() {
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
   const config = trpc.public.config.useQuery();
+  const customerSiteUrl = ((config.data as any)?.customerSiteUrl || import.meta.env.VITE_CUSTOMER_SITE_URL || "").replace(/\/$/, "");
   const careerCardsQuery = trpc.public.careerCards.useQuery();
   const faqsQuery = trpc.public.content.useQuery({ type: "faq" });
   const heroSlidesQuery = trpc.public.heroSlides.useQuery();
@@ -397,14 +398,16 @@ export default function Home() {
             <h2 className="text-xl sm:text-2xl font-bold text-[#08304c] mb-4 leading-snug">
               우리 집에 필요한 코웨이 제품을 더 알고 싶다면?
             </h2>
-            <a
-              href="https://eorldjq1019-glitch-coway-4dsk.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#08304c] text-[#08304c] font-bold text-xs sm:text-sm hover:opacity-80 transition-opacity"
-            >
-              홈페이지 방문하기 <ChevronRight size={14} />
-            </a>
+            {customerSiteUrl ? (
+              <a
+                href={customerSiteUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#08304c] text-[#08304c] font-bold text-xs sm:text-sm hover:opacity-80 transition-opacity"
+              >
+                홈페이지 방문하기 <ChevronRight size={14} />
+              </a>
+            ) : null}
           </div>
         </section>
       </main>

@@ -13,7 +13,39 @@ export default function CustomerPortal() {
   const portal = trpc.public.customerPortal.useQuery({ token }, { enabled: Boolean(token) });
   const utils = trpc.useUtils();
   const toggle = trpc.public.onboardingToggle.useMutation({ onSuccess: () => utils.public.customerPortal.invalidate({ token }) });
-  if (!token) return <main className="customer-page"><div className="customer-card customer-empty-card"><MessageCircle size={28} /><h1>확인 링크가 필요합니다.</h1><p>상담 신청 완료 후 받은 고객 확인 링크로 다시 접속해 주세요.</p><a href="/apply">상담 신청하기</a></div></main>;
+  if (!token) {
+    return (
+      <main className="customer-page">
+        <div className="customer-card customer-dashboard customer-info-card">
+          <header className="text-center mb-6">
+            <p className="text-xs font-bold text-[#797979] mb-1">COWAY PARTNERS</p>
+            <h1 className="text-2xl font-bold text-[#08304c] mb-2">파트너스 상담 포털 안내</h1>
+            <span className="text-xs sm:text-sm text-[#797979]">
+              상담 신청 현황과 맞춤 활동 가이드를 확인하실 수 있습니다.
+            </span>
+          </header>
+          <div className="customer-status flex items-center gap-3 p-4 rounded-[16px] bg-[#fafbfc] border border-[oklab(0_0_0/0.06)] mb-6">
+            <span className="w-10 h-10 rounded-[12px] bg-[#e8f1ff] text-[#08304c] flex items-center justify-center flex-shrink-0">
+              <MessageCircle size={20} />
+            </span>
+            <div>
+              <strong className="block text-sm font-bold text-[#08304c]">상담 전용 링크 안내</strong>
+              <p className="text-xs text-[#797979] m-0">상담 안내 문자에 담긴 링크로 접속해 주세요.</p>
+            </div>
+          </div>
+          <div className="customer-actions flex flex-col sm:flex-row gap-3">
+            <a href="/apply" className="rainbow-outline flex-1 py-3 px-4 rounded-full text-center text-sm font-bold text-[#08304c] no-underline">
+              상담 신청하기
+            </a>
+            <a href="/tools" className="flex-1 py-3 px-4 rounded-full text-center text-xs font-semibold text-[#08304c] border border-[#dedede] hover:bg-[#fafbfc] no-underline flex items-center justify-center gap-1">
+              활동 도구 둘러보기
+            </a>
+          </div>
+        </div>
+        <SiteFooter />
+      </main>
+    );
+  }
   if (portal.isLoading) return <main className="customer-page"><div className="customer-card customer-empty-card customer-skeleton"><LoadingSkeleton lines={5} /></div></main>;
   if (portal.isError) return <main className="customer-page"><div className="customer-card"><ExperienceState kind="error" title="신청 정보를 불러오지 못했어요." description="네트워크 상태를 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => portal.refetch()} /></div></main>;
   if (!portal.data) return <main className="customer-page"><div className="customer-card customer-empty-card" role="alert"><MessageCircle size={28} /><h1>유효하지 않은 확인 링크입니다.</h1><p>링크가 만료되었거나 신청 정보를 찾을 수 없습니다. 새 상담이 필요하면 아래에서 다시 신청해 주세요.</p><a href="/apply">새 상담 신청하기</a></div></main>;

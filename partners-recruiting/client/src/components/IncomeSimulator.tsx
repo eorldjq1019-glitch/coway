@@ -64,7 +64,14 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   }, [payout, onNetChange]);
 
   if (!rates || (rates.perUnitKrw == null && (!rates.byCategory || Object.keys(rates.byCategory).length === 0))) {
-    return null;
+    return (
+      <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
+        <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 text-center shadow-[var(--shadow-subtle)]">
+          <h2 className="text-xl font-bold text-[#08304c] mb-2">예상 활동 수익 시뮬레이터</h2>
+          <p className="text-sm text-[#797979] m-0">수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.</p>
+        </div>
+      </section>
+    );
   }
 
   const asOf = commission?.asOf;

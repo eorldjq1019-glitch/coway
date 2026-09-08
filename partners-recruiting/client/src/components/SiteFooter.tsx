@@ -20,16 +20,16 @@ export function SiteFooter({ className = "" }: SiteFooterProps) {
   ].filter(Boolean) as string[];
 
   return (
-    <footer className={`coway-footer site-footer ${className}`.trim()}>
+    <footer className={`coway-footer site-footer pb-24 sm:pb-28 ${className}`.trim()}>
       <div className="flex justify-center mb-4 sm:hidden">
         <TextSizeControl />
       </div>
-      <div className="footer-links">
-        <a href={`${customerSiteUrl}/privacy`} target="_blank" rel="noopener noreferrer">
+      <div className="footer-links flex items-center justify-center gap-2">
+        <a href="/privacy">
           개인정보처리방침
         </a>
         <span className="footer-divider">|</span>
-        <a href={`${customerSiteUrl}/terms`} target="_blank" rel="noopener noreferrer">
+        <a href="/terms">
           이용약관
         </a>
       </div>

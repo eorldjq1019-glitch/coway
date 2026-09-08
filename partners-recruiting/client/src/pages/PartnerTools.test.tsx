@@ -47,12 +47,12 @@ describe("PartnerTools", () => {
     const items = list?.querySelectorAll("li.assessment-item") ?? [];
     expect(items.length).toBe(4);
 
-    expect(screen.getByText("0/4")).toBeDefined();
+    expect(screen.getByText("점수 0/4")).toBeDefined();
     const firstCheckbox = items[0]?.querySelector("input[type='checkbox']") as HTMLInputElement;
     expect(firstCheckbox).toBeDefined();
 
     fireEvent.click(firstCheckbox);
-    expect(screen.getByText("1/4")).toBeDefined();
+    expect(screen.getByText("점수 1/4")).toBeDefined();
   });
 
   it("교육 콘텐츠에 숫자만 있는 더미 데이터(11)가 들어오면 빈 상태 문구로 대체된다", () => {

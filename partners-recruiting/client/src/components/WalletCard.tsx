@@ -139,7 +139,12 @@ export function WalletCard({
     onScenarioChange?.(scenarios[nextIdx]?.items ?? []);
   };
 
-  const caption = `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.${commission.isDefault ? " (기본 단가 건당 18만원 기준)" : ""}`;
+  const hasRate = Boolean(commission.perUnitKrw != null || (commission.byCategory && Object.keys(commission.byCategory).length > 0));
+  const isUnconfigured = !hasRate && (source !== "simulator" || currentAmount == null);
+
+  const caption = hasRate
+    ? `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.`
+    : "※ 관리자 수수료 단가 설정 후 시뮬레이션 예상액이 표시됩니다.";
 
   return (
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
@@ -150,7 +155,7 @@ export function WalletCard({
             <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
             </button>
-            <span className="font-semibold tracking-wide text-center truncate max-w-[240px] px-3 py-1 rounded-full bg-black/20 backdrop-blur-xs">
+            <span className="font-semibold tracking-wide text-center truncate max-w-[min(240px,calc(100vw-120px))] px-3 py-1 rounded-full bg-black/20 backdrop-blur-xs">
               {source === "simulator" ? "내 조건으로 계산한 예시" : activeScenario.label}
             </span>
             <button type="button" onClick={handleNext} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="다음 시나리오">
@@ -159,17 +164,13 @@ export function WalletCard({
           </div>
           <div data-testid="wallet-amount-text" className="absolute top-[52%] inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-40" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
-              <span className="text-white text-3xl sm:text-4xl font-extrabold tracking-tight font-display whitespace-nowrap">
-                {shouldReduceMotion ? `${targetValue.toLocaleString()}원` : isDone ? `${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
+              <span className={`text-white font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-base sm:text-xl" : "text-3xl sm:text-4xl"}`}>
+                {isUnconfigured ? "관리자 설정 후 표시됩니다" : shouldReduceMotion ? `${targetValue.toLocaleString()}원` : isDone ? `${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
               </span>
-              <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>
+              {!isUnconfigured && <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>}
             </div>
-            <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[340px]">
-              {source === "simulator"
-                ? `최대 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)`
-                : activeScenario.sublabel
-                ? `최대 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})`
-                : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
+            <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[min(340px,calc(100vw-48px))]">
+              {isUnconfigured ? "수수료 단가가 등록되면 예상 수익이 표시됩니다" : source === "simulator" ? `최대 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)` : activeScenario.sublabel ? `최대 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})` : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
             </span>
           </div>
         </WalletArt>

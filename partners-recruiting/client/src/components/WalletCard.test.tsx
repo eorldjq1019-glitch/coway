@@ -1,21 +1,32 @@
 import React from "react";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { WalletCard, calculateSequenceAmounts } from "./WalletCard";
 import { WALLET_SLOT_TOP } from "./WalletArt";
 import { computePayout } from "../../../shared/referralPayout";
-import { DEFAULT_COMMISSION } from "../../../shared/commissionDefaults";
 import * as framerMotion from "framer-motion";
 
+const TEST_COMMISSION = { perUnitKrw: 150000, byCategory: {}, withholdingRate: 0.033, asOf: "2026-09", selfRentalAllowed: true, isDefault: false };
+
+let mockCommissionData: any = TEST_COMMISSION;
+
 vi.mock("@/lib/trpc", () => ({
-  trpc: { public: { config: { useQuery: () => ({ data: { commission: null } }) } } },
+  trpc: { public: { config: { useQuery: () => ({ data: { commission: mockCommissionData } }) } } },
 }));
 
 describe("WalletCard (Orange Leather Wallet Section)", () => {
+  beforeEach(() => { mockCommissionData = TEST_COMMISSION; });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+  it("설정이 없는 경우 0원 대신 '관리자 설정 후 표시됩니다' 안내를 렌더한다", () => {
+    mockCommissionData = null;
+    const { container } = render(<WalletCard sequenceDone={true} />);
+    expect(container.textContent).toContain("관리자 설정 후 표시됩니다");
+    expect(container.textContent).not.toContain("0원");
+  });
+
   it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {
-    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     expect(payout).not.toBeNull();
     const net = payout?.net ?? 0;
     const cardAmounts = calculateSequenceAmounts(net, 4);
@@ -25,7 +36,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   });
 
   it("prefers-reduced-motion 환경에서는 날아가는 시퀀스 없이 즉시 최종 금액이 표시되고 화살표가 즉시 활성화된다", () => {
-    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     const { container } = render(<WalletCard prefersReducedMotion={true} />);
     const amountSpan = container.querySelector(".font-display");
     expect(amountSpan).not.toBeNull();
@@ -42,7 +53,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   });
 
   it("시뮬레이터 조작 후 금액이 반영되지만, 지갑 화살표 클릭 시 시나리오 금액이 다시 우선된다 (source 우선순위)", () => {
-    const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout1 = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     const { rerender, container } = render(<WalletCard sequenceDone={true} />);
     expect(container.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
 
@@ -54,11 +65,8 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     fireEvent.click(nextBtn);
 
     const payout2 = computePayout(
-      [
-        { category: "정수기", units: 3 },
-        { category: "공기청정기", units: 2 },
-      ],
-      DEFAULT_COMMISSION
+      [{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }],
+      TEST_COMMISSION
     );
     expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
     expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
@@ -81,11 +89,8 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     fireEvent.click(nextBtn);
 
     const payout2 = computePayout(
-      [
-        { category: "정수기", units: 3 },
-        { category: "공기청정기", units: 2 },
-      ],
-      DEFAULT_COMMISSION
+      [{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }],
+      TEST_COMMISSION
     );
     expect(container.textContent).toContain("정수기 3대 + 공기청정기 2대 추천 시");
     expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
@@ -95,7 +100,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const prevBtn = screen.getByLabelText("이전 시나리오");
     fireEvent.click(prevBtn);
 
-    const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout1 = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     expect(container.textContent).toContain("정수기 3대 추천 시");
     expect(container.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
     expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
@@ -122,10 +127,9 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const nextBtn = screen.getByLabelText("다음 시나리오");
     expect(nextBtn.hasAttribute("disabled")).toBe(true);
 
-    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     const targetNet = payout ? payout.net : 0;
 
-    // 0.72 미만: 빈 문자열 (0 표시 없음)
     await act(async () => {
       progress.set(0.5);
       await new Promise((r) => setTimeout(r, 20));
@@ -133,14 +137,12 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const displaySpan = container.querySelector(".font-display");
     expect(displaySpan?.textContent?.trim()).toBe("");
 
-    // 0.75: 카운트업 진행 중
     await act(async () => {
       progress.set(0.75);
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(displaySpan?.textContent).not.toBe("");
 
-    // 0.90: 완료, 목표 금액 표시 및 화살표 활성화
     await act(async () => {
       progress.set(0.9);
       await new Promise((r) => setTimeout(r, 20));
@@ -161,7 +163,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
       progress.set(0.95);
       await new Promise((r) => setTimeout(r, 20));
     });
-    const payout = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
+    const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
 
     await act(async () => {
@@ -174,8 +176,8 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   it("(b) WalletCard isDone에서 시나리오 next 후 즉시 문자열이 최종값이 아니고 700ms 뒤 최종값(fake timers)", () => {
     vi.useFakeTimers();
     try {
-      const payout1 = computePayout([{ category: "정수기", units: 3 }], DEFAULT_COMMISSION);
-      const payout2 = computePayout([{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }], DEFAULT_COMMISSION);
+      const payout1 = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
+      const payout2 = computePayout([{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }], TEST_COMMISSION);
       const { container } = render(<WalletCard sequenceDone={true} />);
       const displaySpan = container.querySelector(".font-display");
       expect(displaySpan?.textContent).toContain(`${payout1?.net.toLocaleString()}원`);
@@ -183,10 +185,8 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
       const nextBtn = screen.getByLabelText("다음 시나리오");
       fireEvent.click(nextBtn);
 
-      // 즉시(0ms)에는 아직 payout2의 최종값이 아님 (이전 값에서 굴러가는 중)
       expect(displaySpan?.textContent).not.toContain(`${payout2?.net.toLocaleString()}원`);
 
-      // 700ms 후 최종값 도달
       act(() => { vi.advanceTimersByTime(700); });
       expect(displaySpan?.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
     } finally {
