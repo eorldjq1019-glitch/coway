@@ -51,4 +51,5 @@ Antigravity는 상위 폴더 `.agents/rules/`를 트리거로 로드하고, Clau
 
 @.agents/rules/common-security.md
 @../.agents/rules/handoff.md
+@../.agents/rules/dispatch-discipline.md
 
