@@ -19,6 +19,17 @@ function makeContext(token: string): TrpcContext {
 }
 
 describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26)", () => {
+  const presidentUser: User = {
+    id: "user-pres",
+    openId: "open-pres",
+    email: "president@coway.test",
+    name: "대표",
+    role: "president",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    lastSignedIn: new Date(),
+  };
+
   const managerUser: User = {
     id: "user-mgr",
     openId: "open-mgr",
@@ -54,20 +65,32 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
 
     await expect(
       appRouter.createCaller(makeContext(agentUser.openId)).auditLogs.list({ limit: 50 })
-    ).rejects.toThrow("지점장/팀장 이상의 권한이 필요합니다.");
+    ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
   });
 
-  it("지점장(manager)은 감사로그를 정상 조회할 수 있어야 하며 필터가 전달되어야 한다", async () => {
+  it("지점장(manager)은 감사로그 조회가 차단되어야 한다 (A2: 대표 전용 승격)", async () => {
     vi.spyOn(adminDb, "getUserByOpenId").mockResolvedValue(managerUser);
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: managerUser.openId,
       email: managerUser.email ?? undefined,
     } as never);
 
+    await expect(
+      appRouter.createCaller(makeContext(managerUser.openId)).auditLogs.list({ limit: 50 })
+    ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+  });
+
+  it("대표(president)는 감사로그를 정상 조회할 수 있어야 하며 필터가 전달되어야 한다", async () => {
+    vi.spyOn(adminDb, "getUserByOpenId").mockResolvedValue(presidentUser);
+    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
+      user_id: presidentUser.openId,
+      email: presidentUser.email ?? undefined,
+    } as never);
+
     const mockLogs = [
       {
         id: "log-1",
-        actorId: "open-mgr",
+        actorId: "open-pres",
         action: "partner.approve",
         entityType: "consultation",
         entityId: "c-100",
@@ -77,8 +100,8 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
 
     const listSpy = vi.spyOn(adminDb, "listAuditLogs").mockResolvedValue(mockLogs as any);
 
-    const res = await appRouter.createCaller(makeContext(managerUser.openId)).auditLogs.list({
-      actorId: "open-mgr",
+    const res = await appRouter.createCaller(makeContext(presidentUser.openId)).auditLogs.list({
+      actorId: "open-pres",
       action: "partner.approve",
       entityType: "consultation",
       from: "2026-09-01T00:00:00.000Z",
@@ -89,7 +112,7 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
     expect(res).toHaveLength(1);
     expect(res[0].action).toBe("partner.approve");
     expect(listSpy).toHaveBeenCalledWith({
-      actorId: "open-mgr",
+      actorId: "open-pres",
       action: "partner.approve",
       entityType: "consultation",
       from: new Date("2026-09-01T00:00:00.000Z"),
