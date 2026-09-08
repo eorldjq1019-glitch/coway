@@ -1,0 +1,115 @@
+.partner-code-issuer {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.issuer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.issuer-header h2 {
+  font-size: var(--admin-fs-md);
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0;
+}
+
+.issuer-header span {
+  font-size: var(--admin-fs-xs);
+  color: var(--admin-text-muted);
+}
+
+.issuer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.issuer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .issuer-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.issuer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.issuer-field label {
+  font-size: var(--admin-fs-xs);
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+
+.issuer-field input {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm);
+  padding: 8px 10px;
+  font-size: var(--admin-fs-sm);
+  color: var(--admin-text-main);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.issuer-field input:focus {
+  border-color: var(--admin-accent);
+}
+
+.issuer-field input:disabled {
+  opacity: 0.6;
+}
+
+.issuer-error-banner {
+  background: var(--admin-danger-soft);
+  border: 1px solid var(--admin-danger-border);
+  color: var(--admin-danger-text);
+  padding: 8px 12px;
+  border-radius: var(--admin-radius-sm);
+  font-size: var(--admin-fs-xs);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.issuer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.issuer-submit-btn {
+  background: var(--admin-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--admin-radius-sm);
+  padding: 8px 16px;
+  font-size: var(--admin-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.15s;
+}
+
+.issuer-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -21,10 +21,11 @@ import {
   listPublicationVersions, listRecoveryDrills, listScheduledPublicationRuns, listScheduledPublications,
   updateCatalogTag, updateConsultationQuote, updateConsultationRequest, updateContractHandoff,
   updateConversionExperiment, updateCustomerNotificationJob, updateInstallationAssessment, updateIntegrationSyncJob,
-  updateOperationalIncident, updatePrivacyRequest, updateProductCompatibilityRule, updatePromotionRule,
+  updateOperationalIncident, updateOrganizationUnit, updatePrivacyRequest, updateProductCompatibilityRule, updatePromotionRule,
   updatePublicationVersionStatus, updateRecoveryDrill, updateScheduledPublicationStatus, upsertSceneProductOrders,
   createConversionExperiment, validateReferralCode
 } from "../db.js";
+import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
 
@@ -88,7 +89,22 @@ export const adminOpsRouter = router({
   qualityReviews: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1).optional() }).optional()).query(({ input }) => listConsultationQualityReviews(input?.consultationId)),
   createQualityReview: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), score: z.number().int().min(1).max(5), checklistJson: z.record(z.string(), z.unknown()), coachingNote: z.string().max(2000).optional() })).mutation(async ({ input, ctx }) => { const id = await createConsultationQualityReview({ ...input, reviewerId: ctx.user?.openId ?? "firebase-admin", coachingNote: input.coachingNote ?? null }); return { id }; }),
   organizationUnits: firebaseAdminProcedure.query(() => listOrganizationUnits()),
-  createOrganizationUnit: firebaseAdminProcedure.input(z.object({ name: z.string().min(1).max(160), unitType: z.enum(["headquarters", "branch", "partner", "dealer"]), code: z.string().min(2).max(48) })).mutation(async ({ input }) => ({ id: await createOrganizationUnit({ ...input, parentId: null, active: 1 }) })),
+  createOrganizationUnit: firebaseAdminProcedure.input(z.object({ name: z.string().min(1).max(160), unitType: z.enum(["headquarters", "branch", "partner", "dealer"]), code: z.string().min(2).max(48), parentId: z.string().nullable().optional() })).mutation(async ({ input }) => ({ id: await createOrganizationUnit({ ...input, parentId: input.parentId ?? null, active: 1 }) })),
+  updateOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(160).optional(), parentId: z.string().nullable().optional(), active: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional() })).mutation(async ({ input }) => {
+    if (input.parentId !== undefined && input.parentId !== null) {
+      const allUnits = await listOrganizationUnits();
+      const branches = allUnits.map((u) => toBranch(u));
+      if (!isValidParent(branches, input.id, input.parentId)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "상위 조직을 순환 참조할 수 없습니다." });
+      }
+    }
+    const patch: { name?: string; parentId?: string | null; active?: number } = {};
+    if (input.name !== undefined) patch.name = input.name;
+    if (input.parentId !== undefined) patch.parentId = input.parentId;
+    if (input.active !== undefined) patch.active = typeof input.active === "boolean" ? (input.active ? 1 : 0) : input.active;
+    await updateOrganizationUnit(input.id, patch);
+    return { success: true };
+  }),
   businessAccounts: firebaseAdminProcedure.query(() => listBusinessAccounts()),
   createBusinessAccount: firebaseAdminProcedure.input(z.object({ companyName: z.string().min(1).max(200), contactName: z.string().min(1).max(120), contactEmail: z.string().email().optional(), contactPhone: z.string().min(7).max(40).optional(), organizationUnitId: z.string().min(1).optional() })).mutation(async ({ input }) => ({ id: await createBusinessAccount({ ...input, businessNumber: null, organizationUnitId: input.organizationUnitId ?? null, contactEmail: input.contactEmail ?? null, contactPhone: input.contactPhone ?? null, status: "prospect" }) })),
   contractHandoffs: firebaseAdminProcedure.query(() => listContractHandoffs()),

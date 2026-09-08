@@ -7,6 +7,7 @@ import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
 import { SettlementBoard } from "@/components/admin/SettlementBoard";
 import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTableCard";
+import { AdminPartnerCodeIssuer } from "@/components/admin/AdminPartnerCodeIssuer";
 import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
 import { PerformanceRow, type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
 import "./AdminReferralPerformance.css";
@@ -58,6 +59,9 @@ function PerformanceContent() {
         </div>
         <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> 새로고침</button>
       </div>
+
+      {/* 0. 파트너스 코드 수동 발급 */}
+      <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
 
       {/* 0. 파트너스 건당 단가표 — 파트너 화면과 정산 금액을 함께 정한다 */}
       <AdminCommissionTableCard />

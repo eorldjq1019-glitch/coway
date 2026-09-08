@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Building2, MapPin } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { BRANCH_UI_LABELS } from "@shared/branchTypes";
 import "./AdminBranchSelector.css";
 
 export interface BranchOption {
@@ -17,6 +19,14 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
   const [selectedBranch, setSelectedBranch] = useState("all");
   const isMaster = userRole === "president" || userRole === "super_admin";
 
+  const unitsQuery = trpc.adminOps?.organizationUnits?.useQuery
+    ? trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isMaster })
+    : { data: [] };
+
+  const units = (unitsQuery as { data?: Array<{ id: string; name: string; active?: number | boolean }> }).data ?? [];
+
+  const branches = units.filter((u) => u.active === 1 || (u.active as unknown) === true);
+
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setSelectedBranch(val);
@@ -26,21 +36,28 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
   if (!isMaster) {
     return (
       <div className="admin-branch-badge" title="소속 지점">
-        <MapPin size={12} color="#a25530" />
-        <span>{userBranchName || "지점 데이터가 등록되지 않았습니다"}</span>
+        <MapPin size={12} color="var(--admin-accent-text)" />
+        <span>{userBranchName || BRANCH_UI_LABELS.unregistered}</span>
       </div>
     );
   }
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-      <Building2 size={13} color="#a25530" />
+      <Building2 size={13} color="var(--admin-accent-text)" />
       <select className="admin-branch-select" value={selectedBranch} onChange={handleChange} title="지점 선택">
-        <option value="all">전체 지점 통합</option>
+        <option value="all">{BRANCH_UI_LABELS.all}</option>
+        {branches.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
       </select>
-      <span className="admin-branch-empty-hint" style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)" }}>
-        (지점 데이터가 등록되지 않았습니다)
-      </span>
+      {branches.length === 0 && (
+        <span className="admin-branch-empty-hint" style={{ fontSize: "var(--admin-fs-xs, 11px)", color: "var(--admin-text-muted)" }}>
+          {BRANCH_UI_LABELS.emptyHint}
+        </span>
+      )}
     </div>
   );
 }

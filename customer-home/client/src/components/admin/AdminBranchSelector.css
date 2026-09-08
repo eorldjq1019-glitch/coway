@@ -1,24 +1,24 @@
-﻿.admin-branch-badge {
+.admin-branch-badge {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #f4ece2;
-  border: 1px solid #e3d5c6;
-  color: #634f41;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-main);
   padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
+  border-radius: var(--admin-radius-sm);
+  font-size: var(--admin-fs-xs);
   font-weight: 600;
 }
 
 .admin-branch-select {
-  background: #f4ece2;
-  border: 1px solid #e3d5c6;
-  color: #4a3b30;
-  font-size: 11px;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-main);
+  font-size: var(--admin-fs-xs);
   font-weight: 600;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--admin-radius-sm);
   outline: none;
   cursor: pointer;
 }

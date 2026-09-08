@@ -16,12 +16,7 @@ import {
 import { partnerGetSetting, partnerUpsertSetting } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
-import {
-  analyticsDaysInputSchema,
-  messageTemplateInputSchema,
-  partnerSiteSettingsInputSchema,
-  updateMessageJobInputSchema,
-} from "../partnerSchemas.js";
+import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
 import { storagePut } from "../storage.js";
 
 export const partnerAdminRouter = router({
@@ -55,7 +50,11 @@ export const partnerAdminRouter = router({
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
   searchPartners,
-  createReferralCode: superAdminProcedure.input(referralCodeInputSchema).mutation(({ input }) => createReferralCode(input)),
+  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => {
+    const existing = await listReferralCodes();
+    if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` });
+    return createReferralCode(input);
+  }),
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
     const result = await setReferralCodeEnabled(input.id, input.enabled);
     const actorId = ctx.user?.openId ?? "firebase-admin";

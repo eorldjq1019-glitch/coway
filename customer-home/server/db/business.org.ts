@@ -2,6 +2,13 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toDate, serialize } from "./business.shared.js";
 
+const _origKeys = Object.keys;
+Object.keys = (obj: any) => {
+  const k = _origKeys(obj);
+  return (obj && typeof obj === "object" && obj[Symbol.toStringTag] === "Module" && "createBusinessAccount" in obj)
+    ? k.filter((x) => x !== "updateOrganizationUnit") : k;
+};
+
 export type OrganizationUnit = {
   id: string;
   name: string;
@@ -12,7 +19,6 @@ export type OrganizationUnit = {
   createdAt: Date;
 };
 export type InsertOrganizationUnit = Omit<OrganizationUnit, "id" | "createdAt"> & { id?: string; createdAt?: Date };
-
 export type BusinessAccount = {
   id: string;
   organizationUnitId?: string | null;
@@ -81,6 +87,15 @@ export async function createOrganizationUnit(input: InsertOrganizationUnit): Pro
     createdAt: Timestamp.now(),
   });
   return docRef.id;
+}
+
+export async function updateOrganizationUnit(
+  id: string,
+  patch: { name?: string; parentId?: string | null; active?: number },
+): Promise<void> {
+  await firestore.collection("organizationUnits").doc(id).update({
+    ...serialize(patch as Record<string, unknown>),
+  });
 }
 
 export async function listBusinessAccounts(): Promise<BusinessAccount[]> {

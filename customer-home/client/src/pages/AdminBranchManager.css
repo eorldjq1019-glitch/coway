@@ -1,0 +1,223 @@
+.branch-manager-screen {
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.branch-manager-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .branch-manager-grid {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+.branch-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-lg);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.branch-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.branch-card-header h2 {
+  font-size: var(--admin-fs-md);
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0;
+}
+
+.branch-card-header span {
+  font-size: var(--admin-fs-xs);
+  color: var(--admin-text-muted);
+}
+
+.branch-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.branch-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.branch-input-group label {
+  font-size: var(--admin-fs-xs);
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+
+.branch-input-group input,
+.branch-input-group select {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm);
+  padding: 8px 10px;
+  font-size: var(--admin-fs-sm);
+  color: var(--admin-text-main);
+  outline: none;
+}
+
+.branch-input-group input:focus,
+.branch-input-group select:focus {
+  border-color: var(--admin-accent);
+}
+
+.branch-btn-primary {
+  background: var(--admin-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--admin-radius-sm);
+  padding: 9px 16px;
+  font-size: var(--admin-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.branch-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.branch-btn-subtle {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-main);
+  border-radius: var(--admin-radius-sm);
+  padding: 4px 8px;
+  font-size: var(--admin-fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.branch-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.branch-tree-node {
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-card);
+  padding: 10px 12px;
+  transition: border-color 0.15s;
+}
+
+.branch-tree-node.depth-0 {
+  border-left: 4px solid var(--admin-accent);
+}
+
+.branch-tree-node.depth-1 {
+  border-left: 4px solid var(--admin-accent-text);
+  margin-left: 16px;
+}
+
+.branch-tree-node.depth-2 {
+  border-left: 4px solid var(--admin-text-muted);
+  margin-left: 32px;
+}
+
+.branch-node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.branch-node-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.branch-tier-pill {
+  font-size: var(--admin-fs-xs);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-card-border);
+}
+
+.branch-node-title {
+  font-size: var(--admin-fs-sm);
+  font-weight: 600;
+  color: var(--admin-text-main);
+}
+
+.branch-node-code {
+  font-size: var(--admin-fs-xs);
+  color: var(--admin-text-muted);
+  font-family: monospace;
+}
+
+.branch-node-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.branch-status-badge {
+  font-size: var(--admin-fs-xs);
+  padding: 2px 6px;
+  border-radius: var(--admin-radius-sm);
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+}
+
+.branch-status-badge.active {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+}
+
+.branch-status-badge.inactive {
+  background: var(--admin-danger-soft);
+  color: var(--admin-danger-text);
+}
+
+.branch-edit-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--admin-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.branch-edit-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.branch-edit-row input,
+.branch-edit-row select {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm);
+  padding: 6px 8px;
+  font-size: var(--admin-fs-xs);
+  color: var(--admin-text-main);
+}
