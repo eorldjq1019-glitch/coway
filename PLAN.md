@@ -1,140 +1,140 @@
 ---
-intent: 거짓 성공을 반환하는 발주 API·가짜 전화번호 DB 저장·도달 불가 죽은 화면과 템플릿 잔재를 제거한다
+intent: 고객에게 보이는 하드코딩 금액을 CMS 값으로 바꾸고 중복 함수 4쌍을 단일 진실원으로 합친다
 risk: high
 owns:
-  - customer-home/server/routers.ts
-  - customer-home/server/routers/inventoryScmRouter.ts
-  - customer-home/server/routers/plannerMboRouter.ts
-  - customer-home/server/db/inventoryScm.ts
-  - customer-home/server/db/plannerMbo.ts
-  - customer-home/server/db/syncFailures.ts
-  - customer-home/server/_core/dataApi.ts
-  - customer-home/shared/syncPayload.ts
-  - customer-home/shared/syncPayload.test.ts
-  - customer-home/client/src/pages/AdminInventoryScm.tsx
-  - customer-home/client/src/pages/AdminInventoryScm.css
-  - customer-home/client/src/pages/AdminPlannerMbo.tsx
-  - customer-home/client/src/pages/AdminPlannerMbo.css
-  - customer-home/client/src/components/Map.tsx
-  - partners-recruiting/server/_core/llm.ts
-  - partners-recruiting/server/_core/map.ts
-  - partners-recruiting/server/_core/voiceTranscription.ts
-  - partners-recruiting/server/_core/heartbeat.ts
-  - partners-recruiting/server/_core/imageGeneration.ts
-  - partners-recruiting/server/_core/notification.ts
-  - partners-recruiting/server/_core/dataApi.ts
-  - partners-recruiting/shared/roles.ts
-  - partners-recruiting/server/db.ts
+  - customer-home/shared/cardDiscountSummary.ts
+  - customer-home/shared/cardDiscountSummary.test.ts
+  - customer-home/shared/pii.ts
+  - customer-home/shared/pii.test.ts
+  - customer-home/client/src/components/home/1an/BudgetSlider.tsx
+  - customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx
+  - customer-home/client/src/services/voiceAiEngine.ts
+  - customer-home/server/db/crmActivities.ts
+  - customer-home/server/routers/products.ts
+  - customer-home/client/src/components/admin/NewLeadToast.tsx
+  - customer-home/client/src/lib/formatMoney.ts
+  - customer-home/client/src/lib/formatMoney.test.ts
+  - customer-home/client/src/lib/priceLabel.ts
+  - customer-home/client/src/lib/phone.ts
+  - customer-home/client/src/lib/phone.test.ts
+  - customer-home/client/src/components/admin/AdminManualLeadModal.tsx
+  - customer-home/client/src/locales/ko.json
+  - customer-home/client/src/locales/en.json
+  - customer-home/client/src/locales/ja.json
+  - customer-home/client/src/locales/zh.json
+  - customer-home/client/src/locales/vi.json
+  - customer-home/client/src/locales/th.json
+  - customer-home/client/src/locales/id.json
+  - customer-home/client/src/locales/ms.json
 verify: cd customer-home && npm run check && npx vitest run && npm run harness && npm run build
 attempt: 1
+prior_failure:
+  - A1에서 owns에 파생 파일(db/core.ts)을 안 적어 owns 위반으로 잡혔다. 이번엔 마스킹·포맷 함수를 쓰는 호출부와 테스트 파일까지 owns에 미리 넣었다
 open:
   - none
 ---
 
-# A1 — 죽은 화면·템플릿 잔재 삭제 + 가짜 개인정보 저장 차단
+# A2 — 단일 진실원: 고객 금액 + 중복 함수 통합
 
 ## 공통 규칙
 
 - 계획을 **재해석하지 마라.** 애매하면 `open`으로 보고하고 그 부분만 멈춘다.
 - 미커밋 변경을 원복하지 마라. `owns` 밖 파일은 **읽어도 되지만 고치지 마라.**
+  고쳐야 할 것 같으면 고치지 말고 REPORT에 적어라.
 - **push 금지.** 커밋까지만. **세컨드브레인 접근 금지.**
-- REPORT에는 명령 **출력 원문**을 붙인다. "통과했습니다" 문장만 있으면 인정하지 않는다.
+- 문구를 바꾸면 **8개 로케일 전부** 실제 번역을 넣는다. 영어 복붙 금지.
+- REPORT에는 명령 **출력 원문**을 붙인다.
 
 ## 사실 (클로드가 코드로 확인한 것)
 
-1. `customer-home/server/routers/inventoryScmRouter.ts:21-26`
-   ```ts
-   .mutation(async ({ input }) => {
-     return { success: true, message: `${input.productId} 제품 ${input.quantity}대 본사 긴급 입고 요청이 완료되었습니다.` };
-   });
-   ```
-   **아무 부작용 없이 항상 성공을 반환한다.** 화면엔 완료 토스트가 뜨는데 실제 발주는 없다.
+### 고객에게 나가는 하드코딩 금액
+1. `customer-home/client/src/components/home/1an/BudgetSlider.tsx:111`
+   `제휴카드 결제 할인 적용 (-1.3만원/월)` — CMS가 아니라 코드에 박힌 금액.
+2. `customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx:145`
+   `tier: "전월 30만원 실적"` — 카드사별 실제 조건과 무관한 고정 문구.
+3. `customer-home/client/src/services/voiceAiEngine.ts:69`
+   AI가 고객에게 `"현재 제휴카드 결합 시 월 13,000원 추가 할인이 적용되어..."` 를 **발화**한다.
+4. `customer-home/client/src/services/voiceAiEngine.ts:66`
+   실제 조회 없이 `"필터 잔여 수명이 5% 미만으로 감지되었습니다."` 를 항상 같은 값으로 말한다.
 
-2. `customer-home/server/db/inventoryScm.ts:29` 와 `customer-home/server/db/plannerMbo.ts:42`
-   — 둘 다 `TRPCError` `not_implemented` 를 무조건 throw 한다.
-
-3. `customer-home/client/src/pages/AdminInventoryScm.tsx` 와 `AdminPlannerMbo.tsx`
-   — `App.tsx` 에 `<Route>` 없음, `AdminNavAccordion.tsx` 메뉴에도 없음(둘 다 grep 0건).
-   **화면으로는 도달할 수 없다.** 다만 `server/routers.ts:70-71` 에 tRPC 라우터는 마운트돼 있어
-   API로는 호출 가능하다.
-
-4. `customer-home/server/db/syncFailures.ts:88-89`
-   ```ts
-   name: consult.name || "***",
-   phone: consult.phone || "010-0000-0000",
-   ```
-   재시도 경로가 **가짜 번호를 Supabase `consultation_leads` 에 실제로 저장한다.**
-
-5. 템플릿 잔재(참조 0건, 파일명 grep 교차확인 완료):
-   `customer-home/server/_core/dataApi.ts`(64줄),
-   `customer-home/client/src/components/Map.tsx`(좌표가 뉴욕인 Google Maps 템플릿),
-   `partners-recruiting/server/_core/` 의 `llm.ts`(454) `map.ts`(319) `voiceTranscription.ts`(284)
-   `heartbeat.ts`(213) `imageGeneration.ts`(161) `notification.ts`(114) `dataApi.ts`(64),
-   `partners-recruiting/shared/roles.ts`(36줄 — 이 앱엔 인증이 없다).
+### 중복 함수
+5. `customer-home/shared/pii.ts:7` ↔ `customer-home/server/db/crmActivities.ts:27`
+   — `maskPhoneNumber` 2벌. **폴백이 다르다**(`"****"` vs **원본 반환**). 원본 반환은 마스킹 실패다.
+6. `customer-home/shared/pii.ts:32` / `server/routers/products.ts:17` /
+   `client/src/components/admin/NewLeadToast.tsx:12` — 이름 마스킹 3벌.
+   빈 입력 결과가 `""` / `"파트너"` / `"고객"` 로 제각각.
+7. `client/src/lib/formatMoney.ts:43` ↔ `client/src/lib/priceLabel.ts:7`
+   — `formatMonthlyOrInquiry` 2벌. formatMoney 쪽은 주석에 "duplicates forbidden"이라
+   써놓고 정작 참조 0건이다.
+8. `client/src/lib/phone.ts:3` ↔ `client/src/components/admin/AdminManualLeadModal.tsx:65`
+   — 전화 포맷 인라인 재구현. **02 지역번호 처리가 빠져 서울 유선번호가 깨진다.**
 
 ## 할 일
 
-### 1. SCM·MBO 제거
-- `customer-home/server/routers.ts` 에서 `plannerMbo` / `inventoryScm` **등록 줄과 import 줄을 지운다.**
-- 아래 8개 파일을 삭제한다:
-  `server/routers/inventoryScmRouter.ts` `server/routers/plannerMboRouter.ts`
-  `server/db/inventoryScm.ts` `server/db/plannerMbo.ts`
-  `client/src/pages/AdminInventoryScm.tsx` `client/src/pages/AdminInventoryScm.css`
-  `client/src/pages/AdminPlannerMbo.tsx` `client/src/pages/AdminPlannerMbo.css`
-- **삭제 전** 각 경로에 `git log --oneline -- <경로>` 를 돌려 이력이 남아 있는지 확인하고
-  그 출력을 REPORT에 붙여라. (파일이 작업 트리에 없다고 유실이 아니다.)
-
-### 2. 가짜 개인정보 저장 차단
-`customer-home/shared/syncPayload.ts` 를 새로 만든다:
+### 1. `customer-home/shared/cardDiscountSummary.ts` 신규 (순수 함수)
 
 ```ts
-export interface SyncPayloadOk { ok: true; payload: Record<string, unknown>; }
-export interface SyncPayloadFail { ok: false; reason: string; }
+import type { AffiliateCardRule } from "./pricing.js";
 
-export function buildConsultationSyncPayload(
-  consultationId: string,
-  consult: Record<string, any>,
-): SyncPayloadOk | SyncPayloadFail
+export interface CardDiscountPeak { discount: number; minSpend: number; }
+
+/** 모든 제휴카드 구간 중 할인액이 가장 큰 것. 값이 없으면 null. */
+export function maxCardDiscount(cards: AffiliateCardRule[] | undefined | null): CardDiscountPeak | null
 ```
 
 규칙:
-- `consult.name` 이 비었으면 `{ ok:false, reason:"missing_required_field" }`
-- `consult.phone` 이 비었으면 `{ ok:false, reason:"missing_required_field" }`
-- 통과하면 기존 `syncFailures.ts:86-100` 이 만들던 것과 **같은 필드 구성**의 payload를 돌려준다.
-  (`id, name, phone, email, preferred_at, monthly_total, term, product_count, channel` 등
-  현재 코드에 있는 필드를 그대로 옮겨라. 필드를 임의로 추가·삭제하지 마라.)
-- **`"***"` 이나 `"010-0000-0000"` 같은 대체값을 절대 쓰지 마라.**
+- 카드가 없거나 구간이 하나도 없으면 `null`.
+- 할인액이 같으면 **minSpend 가 낮은 쪽**을 고른다(고객에게 유리한 조건).
+- 할인액이 0인 구간은 후보에서 제외한다.
 
-`syncFailures.ts` 는 이 함수를 쓰도록 고친다:
-- `ok:false` 면 Supabase upsert를 **건너뛰고**, 해당 `sync_failures` 문서에
-  실패 사유 `"missing_required_field"` 를 기록한 뒤 다음 건으로 넘어간다.
-  (성공 카운트에 넣지 마라.)
+`cardDiscountSummary.test.ts` 에 최소 4개 `it(...)`:
+빈 배열 → null / 구간 없는 카드만 → null / 최댓값 선택 / 동점이면 minSpend 낮은 쪽.
 
-`customer-home/shared/syncPayload.test.ts` 에 최소 3개 `it(...)`:
-- 이름 없음 → `ok:false`
-- 번호 없음 → `ok:false`
-- 정상 입력 → `ok:true` 이고 `JSON.stringify(payload)` 에
-  `"010-0000-0000"` 과 `"***"` 이 **포함되지 않음**을 단언
+### 2. 하드코딩 금액 제거
 
-### 3. 템플릿 잔재 삭제
-위 사실 5번의 파일들을 삭제한다.
-삭제로 `partners-recruiting/server/db.ts` 의 `export *` 배럴이 깨지면 그 줄을 정리한다.
+- `BudgetSlider.tsx:111` 은 `trpc.pricingRules` 로 받은 `cards` 에 `maxCardDiscount` 를 적용해
+  실제 금액을 쓴다. **`null` 이면 그 문구 줄 자체를 렌더하지 마라.** "0원"이라고 쓰지 마라.
+- `CartBenefitCalculator.tsx:145` 의 `"전월 30만원 실적"` 도 같은 값의 `minSpend` 로 만든다.
+  `null` 이면 해당 항목을 감춘다.
+- `voiceAiEngine.ts` 는 **금액·수치를 말하지 않도록 문구만 바꾼다**:
+  - `:69` → `"제휴카드 결합 할인 조건을 확인해 안내드리겠습니다. 견적서를 문자로 보내드릴까요?"`
+  - `:66` → `"필터 상태를 조회해 드리겠습니다. 잠시만 기다려 주세요."`
+
+### 3. 마스킹 단일화
+`customer-home/shared/pii.ts` 를 **유일한 원본**으로 삼는다.
+- `crmActivities.ts:27` 의 `maskPhoneNumber` 를 지우고 `shared/pii.js` 에서 import.
+- `products.ts:17` 의 `maskPartnerName`, `NewLeadToast.tsx:12` 의 `maskCustomerName` 도
+  `shared/pii.ts` 의 이름 마스킹 함수를 쓰도록 바꾼다.
+- **마스킹에 실패하거나 값이 이상하면 원본을 반환하지 마라.** `"****"` 를 반환한다.
+- 빈 입력의 반환값을 하나로 정한다: **`"****"`**.
+  기존 호출부가 `"파트너"` / `"고객"` 을 기대하면, 그 **표시 문구는 호출부에서** 붙여라
+  (마스킹 함수가 도메인 단어를 알면 안 된다).
+- `pii.test.ts` 에 빈 입력·짧은 입력·정상 입력 단언을 넣어라.
+
+### 4. `formatMonthlyOrInquiry` 중복 제거
+`priceLabel.ts` 를 남기고 `formatMoney.ts` 의 중복 정의를 지운다(참조 0건인 쪽).
+`formatMoney.ts` 를 import 하던 곳이 있으면 `priceLabel.ts` 로 바꾼다.
+
+### 5. 전화 포맷 통일
+`AdminManualLeadModal.tsx:62-67` 의 인라인 `handlePhoneChange` 를 지우고
+`client/src/lib/phone.ts` 의 `formatPhoneInput` 을 쓴다.
+`phone.test.ts` 에 최소 3개 `it(...)`:
+- `"0212345678"` → `"02-1234-5678"` (**서울 유선번호**)
+- `"01012345678"` → `"010-1234-5678"`
+- `""` → `""`
+
+`formatPhoneInput` 이 02를 처리하지 못하면 **그 함수를 고쳐라**(owns 안이다).
 
 ## 하지 마라 / 단, 이건 해도 된다
 
-- **하지 마라**: SCM·MBO 기능을 새로 구현하는 것. 이번엔 삭제만 한다.
-- **하지 마라**: 아래는 **지우지 마라.** 기능 누락일 가능성이 있어 사장님 판단이 필요하다.
-  `EstimateReceiptWidget` `PenaltySimulationWidget` `DiscountBenefitBanner` `BundleUpsellChip`
-  `pricingSchedule.ts` `raiseSettlementDispute` `dispatchLeadPostCreation`
-  `createSlaAlertNotification` `isPortalTokenRevoked`
-  → **참조 0건 목록만 REPORT에 정리**하고 코드는 그대로 둔다.
-- **단, 해도 된다**: 삭제 때문에 깨지는 import·타입·배럴 export를 고치는 것.
-- **단, 해도 된다**: `syncFailures.ts` 안에서 payload를 만들던 인라인 코드를 지우는 것
-  (그게 이 작업의 목적이다).
+- **하지 마라**: `voiceAiEngine` 을 실제 데이터에 연동하는 것. 이번엔 **문구만** 고친다.
+- **하지 마라**: `shared/pricing.ts` 의 `DEFAULT_PRICING_RULES` 금액을 바꾸는 것.
+- **단, 해도 된다**: 문구 변경에 따라 8개 로케일에 키를 추가하는 것.
+- **단, 해도 된다**: 마스킹 통일 때문에 깨지는 기존 테스트의 기대값을 새 규칙에 맞게 고치는 것.
+  (단, 테스트를 삭제하거나 단언을 약화시키지 마라.)
 
 ## 완료 조건
 
-`cd customer-home && npm run check && npx vitest run && npm run harness && npm run build`
-가 **exit 0**. 그 출력을 REPORT에 그대로 붙여라.
-
-추가로 `node scripts/check-artifacts.mjs CL-A1` 이 exit 0 이어야 한다.
+`cd customer-home && npm run check && npx vitest run && npm run harness && npm run build` 가 **exit 0**.
+추가로 `node scripts/check-artifacts.mjs CL-A2` 가 exit 0.
+두 명령의 출력을 REPORT에 그대로 붙여라.
