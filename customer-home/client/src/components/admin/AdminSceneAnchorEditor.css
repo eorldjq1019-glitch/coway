@@ -1,3 +1,19 @@
+/* 실사 배치 모드의 독립 화면. 구형 편집기의 사이드바·제품 패널·게시 바를 쓰지 않는다. */
+.admin-anchor-shell {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.admin-anchor-shell .admin-editor-mode-tabs {
+  max-width: 320px;
+  margin: 0;
+}
+.admin-anchor-shell .anchor-editor {
+  padding: 0;
+}
+
 /* 실사 앵커 편집기 — 고객이 보는 배경 위에서 직접 끌어 배치한다. */
 .anchor-editor {
   display: grid;

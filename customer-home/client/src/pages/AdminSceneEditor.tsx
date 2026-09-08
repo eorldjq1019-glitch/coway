@@ -54,6 +54,26 @@ export default function AdminSceneEditor() {
   const { onError } = useProductImageFallback();
   const { isRunning: isRunningDue, runNow: runDueNow } = useRunDuePublications();
 
+  const modeTabs = (
+    <div className="admin-editor-mode-tabs">
+      <button type="button" className={cn(mode === "anchor" && "is-active")} onClick={() => setMode("anchor")}>실사 배치</button>
+      <button type="button" className={cn(mode === "marker" && "is-active")} onClick={() => setMode("marker")}>마커 배치(구)</button>
+    </div>
+  );
+
+  // 실사 배치는 주거형 × 카테고리로 움직인다. 장면 목록·장면별 제품 패널·게시 워크플로는
+  // 전부 구형 마커 편집기의 것이라 여기서는 띄우지 않는다.
+  if (mode === "anchor") {
+    return (
+      <AdminShell eyebrow="WORKSPACE" title="실사 배치 편집">
+        <div className="admin-anchor-shell">
+          {modeTabs}
+          <AdminSceneAnchorEditor />
+        </div>
+      </AdminShell>
+    );
+  }
+
   return (
     <AdminShell eyebrow="WORKSPACE" title="장면·제품 편집">
       <div className="admin-editor-shell">
@@ -89,15 +109,8 @@ export default function AdminSceneEditor() {
                 {t("admin.scene.runDue")}
               </Button>
             </div>
-            <div className="admin-editor-mode-tabs">
-              <button type="button" className={cn(mode === "anchor" && "is-active")} onClick={() => setMode("anchor")}>실사 배치</button>
-              <button type="button" className={cn(mode === "marker" && "is-active")} onClick={() => setMode("marker")}>마커 배치(구)</button>
-            </div>
-            <p className="admin-muted">
-              {mode === "anchor"
-                ? "고객이 실제로 보는 실사 화면에서 제품이 놓이는 자리와 크기를 조정합니다."
-                : "구형 마커 좌표입니다. 데스크톱 핫스팟 화면에만 쓰입니다."}
-            </p>
+            {modeTabs}
+            <p className="admin-muted">구형 마커 좌표입니다. 데스크톱 핫스팟 화면에만 쓰입니다.</p>
             <div className="admin-scene-list">
               {catalog.scenes.map((item) => (
                 <button key={item.id} className={cn("admin-scene-item", item.id === scene.id && "is-active")} onClick={() => { setSceneId(item.id); setSelectedId(null); }}>
@@ -109,7 +122,6 @@ export default function AdminSceneEditor() {
             <div className="admin-sidebar-note"><Check size={15} /><span>초안은 실제 사용자 화면에 자동 게시되지 않습니다.</span></div>
           </aside>
 
-          {mode === "anchor" ? <AdminSceneAnchorEditor /> : (
           <AdminSceneEditorCanvas
             scene={scene}
             breakpoint={breakpoint}
@@ -122,7 +134,6 @@ export default function AdminSceneEditor() {
             setSelectedId={setSelectedId}
             onPointerMove={updatePositionFromPointer}
           />
-          )}
 
           <aside className="admin-product-panel">
             <div className="admin-panel-heading">

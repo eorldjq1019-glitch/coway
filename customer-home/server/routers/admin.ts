@@ -98,7 +98,8 @@ export const adminRouter = router({
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
     const isMaster = role === "president" || role === "super_admin";
-    const all = await listUsers(role === "super_admin");
+    // 승인 센터는 방금 승인·거절한 결과가 즉시 보여야 한다. 캐시를 건너뛴다.
+    const all = await listUsers(role === "super_admin", true);
     const toPublicUser = (u: any): PublicUser => {
       if (typeof (listUsers as any).toPublicUser === "function") return (listUsers as any).toPublicUser(u);
       return {

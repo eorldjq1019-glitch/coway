@@ -1,7 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import type { Variant } from "../../../../../shared/pricing";
-import { variantDisplayLabel, variantGroupKind } from "@shared/variantLabel";
+import { variantDisplayLabel, variantGroupKind, VARIANT_KIND_LABELS } from "@shared/variantLabel";
 
 interface Props {
   variants: Variant[];
@@ -27,7 +27,7 @@ export function VariantColorChips({ variants, selectedVariantId, onSelectVariant
   return (
     <div className="space-y-2">
       <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-        <span>{kind === "size" ? "사이즈 선택" : "색상 선택"}</span>
+        <span>{VARIANT_KIND_LABELS[kind]} 선택</span>
         <span className="text-[11px] font-normal text-muted-foreground">
           {(() => {
             const picked = usableVariants.find((v) => v.id === selectedVariantId);

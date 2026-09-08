@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Plus, Trash2, CheckCircle, AlertCircle } from "lucide-react";
+import { Plus, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AdminProductImageUpload } from "./AdminProductImageUpload";
+import { VariantDetailEditor } from "./VariantDetailEditor";
 import type { Variant } from "../../../../shared/pricing";
+import { VARIANT_KIND_LABELS } from "@shared/variantLabel";
 
 interface Props {
   productId: string;
@@ -15,11 +14,16 @@ interface Props {
 export function AdminProductVariantsTab({ productId, variants, onChange }: Props) {
   const [activeIdx, setActiveIdx] = useState(0);
 
+  // 이미 있는 변형의 구분을 따라간다. 사이즈 라인업에 색상을 섞어 넣지 않도록.
+  const currentKind = (variants[0] as any)?.variantKind ?? "color";
+  const kindLabel = VARIANT_KIND_LABELS[currentKind as "color" | "size" | "capacity"] ?? "색상";
+
   const addVariant = () => {
     const id = `var_${Date.now()}`;
     const newVariant: Variant = {
       id,
-      colorName: `색상 ${variants.length + 1}`,
+      colorName: `${kindLabel} ${variants.length + 1}`,
+      variantKind: currentKind,
       aliases: [],
       productImage: "",
       isDefault: variants.length === 0,
@@ -59,13 +63,13 @@ export function AdminProductVariantsTab({ productId, variants, onChange }: Props
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-3">
         <div>
-          <h3 className="text-base font-semibold text-foreground">색상 라인업 및 단독 사진</h3>
+          <h3 className="text-base font-semibold text-foreground">{kindLabel} 라인업 및 단독 사진</h3>
           <p className="text-xs text-muted-foreground">
             고객이 쇼룸에서 선택할 색상과 단독 누끼 컷을 등록합니다. (단종: discontinued, 품절: soldout)
           </p>
         </div>
         <Button size="sm" onClick={addVariant} className="gap-1.5">
-          <Plus className="w-4 h-4" /> 색상 추가
+          <Plus className="w-4 h-4" /> {kindLabel} 추가
         </Button>
       </div>
 
@@ -117,76 +121,18 @@ export function AdminProductVariantsTab({ productId, variants, onChange }: Props
 
           {/* 우측 세부 편집 */}
           {cur && (
-            <div className="md:col-span-2 space-y-4 p-4 border rounded-lg bg-card">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">색상 편집</span>
-                  {cur.isDefault ? (
-                    <span className="text-xs text-emerald-600 flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" /> 대표(기본) 색상
-                    </span>
-                  ) : (
-                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setDefault(activeIdx)}>
-                      대표 색상으로 지정
-                    </Button>
-                  )}
-                </div>
-                {variants.length > 1 && (
-                  <Button size="sm" variant="ghost" className="text-destructive h-7 w-7 p-0" onClick={() => removeVariant(activeIdx)}>
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-xs">색상 이름 *</Label>
-                  <Input
-                    value={cur.colorName}
-                    onChange={(e) => updateVariant(activeIdx, { colorName: e.target.value })}
-                    placeholder="예: 스노우 화이트"
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs">상태</Label>
-                  <select
-                    value={cur.status || "active"}
-                    onChange={(e) => updateVariant(activeIdx, { status: e.target.value as any })}
-                    className="w-full h-9 mt-1 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                  >
-                    <option value="active">판매중 (active)</option>
-                    <option value="soldout">품절 (soldout)</option>
-                    <option value="discontinued">단종 (discontinued)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-xs">별칭 (쉼표 구분 - 파일명 자동 매칭용)</Label>
-                <Input
-                  value={(cur.aliases || []).join(", ")}
-                  onChange={(e) =>
-                    updateVariant(activeIdx, {
-                      aliases: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                    })
-                  }
-                  placeholder="예: white, 화이트, snow, 백색"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label className="text-xs">단독 누끼 제품 사진 (PNG 권장)</Label>
-                <div className="mt-1.5">
-                  <AdminProductImageUpload
-                    entityId={`${productId}-${cur.id}`}
-                    currentImage={cur.productImage || ""}
-                    onImageChange={(url) => updateVariant(activeIdx, { productImage: url })}
-                  />
-                </div>
-              </div>
-            </div>
+            <VariantDetailEditor
+              cur={cur}
+              variants={variants}
+              activeIdx={activeIdx}
+              productId={productId}
+              kindLabel={kindLabel}
+              currentKind={currentKind}
+              onChange={onChange}
+              updateVariant={updateVariant}
+              setDefault={setDefault}
+              removeVariant={removeVariant}
+            />
           )}
         </div>
       )}

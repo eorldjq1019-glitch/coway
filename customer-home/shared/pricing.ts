@@ -66,9 +66,18 @@ export type Promotion = z.infer<typeof PromotionSchema>;
 export const VariantStatusSchema = z.enum(["active", "soldout", "discontinued"]);
 export type VariantStatus = z.infer<typeof VariantStatusSchema>;
 
+/**
+ * 변형이 무엇으로 갈리는지. 색상뿐 아니라 사이즈·용량으로 갈리는 제품이 있다.
+ * 매트리스는 색상이 아니라 침대 사이즈로 갈리는데 구분이 없어 전부 "기본"으로 보였다.
+ */
+export const VariantKindSchema = z.enum(["color", "size", "capacity"]);
+export type VariantKind = z.infer<typeof VariantKindSchema>;
+
 export const VariantSchema = z.object({
   id: z.string(),
+  /** 구분에 따른 이름. 예전 데이터 호환을 위해 필드 이름은 colorName 그대로 둔다. */
   colorName: z.string(),
+  variantKind: VariantKindSchema.default("color"),
   aliases: z.array(z.string()).default([]),
   productImage: z.string(),
   status: VariantStatusSchema.default("active"),

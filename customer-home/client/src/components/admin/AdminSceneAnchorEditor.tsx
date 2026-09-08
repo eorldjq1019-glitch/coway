@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Save, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { HOUSING_IDS, pointerToAnchor, snapPercent, type SceneAnchor } from "@shared/sceneAnchorTypes";
 import { ROOM_ANCHORS } from "@/components/home/1an/roomAnchors";
 import { resolveRoomBackground } from "@/components/home/1an/realsceneTypes";
-import { pickProductImage } from "@/lib/randomProductImage";
+import { pickProductImage, loadCategoryManifest } from "@/lib/randomProductImage";
 import { useSceneAnchorSlugs, HOUSING_LABELS, SLUG_LABELS } from "./sceneAnchorEditorData";
 import "./AdminSceneAnchorEditor.css";
 
@@ -43,7 +43,21 @@ export function AdminSceneAnchorEditor() {
   const anchor: SceneAnchor = draft ?? storedAnchor ?? ROOM_ANCHORS[key] ?? { bottomY: 80, centerX: 50, widthPct: 28 };
 
   const background = resolveRoomBackground(housing, slug, slug);
-  const nukki = pickProductImage(slug, { size: "full" })?.full ?? "";
+
+  // 카테고리 매니페스트는 게을리 불러온다. 기다리지 않으면 첫 렌더에서 제품이 비어 보인다.
+  const [manifestTick, setManifestTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    // 스탠드 정수기 등 "-stand" 접미어는 매니페스트에 없다. 기본 카테고리로 되돌린다.
+    loadCategoryManifest(slug.replace(/-stand$/, "")).then(() => { if (alive) setManifestTick((n) => n + 1); });
+    return () => { alive = false; };
+  }, [slug]);
+
+  const nukki = useMemo(
+    () => pickProductImage(slug.replace(/-stand$/, ""), { size: "full" })?.full ?? "",
+    // manifestTick은 매니페스트가 도착했음을 알리는 신호다.
+    [slug, manifestTick],
+  );
 
   const moveTo = (clientX: number, clientY: number) => {
     const rect = stageRef.current?.getBoundingClientRect();

@@ -3,6 +3,10 @@ import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 
+// 감사로그는 auditLogs.ts로 옮겼다. 기존 import 경로를 깨지 않도록 그대로 다시 내보낸다.
+export { createAuditLog, listAuditLogs } from "./auditLogs.js";
+export type { AuditLog, InsertAuditLog } from "./auditLogs.js";
+
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "super_admin";
 
 export type User = {
@@ -18,14 +22,6 @@ export type InsertUser = {
   sessionVersion?: number; loginMethod?: string | null; role?: UserRole;
   createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date;
 };
-
-export type AuditLog = {
-  id: string; actorId: string; actorEmail?: string | null; action: string;
-  entityType: string; entityId?: string | null; beforeJson?: unknown | null;
-  afterJson?: unknown | null; createdAt: Date;
-};
-
-export type InsertAuditLog = Omit<AuditLog, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
 export type Assignee = { id: string; openId: string; name: string; role: UserRole; status: string };
 
@@ -82,8 +78,13 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
 
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (snapshot.empty) return undefined;
-  return fromFirestoreDoc<User>(snapshot.docs[0]);
+  if (!snapshot.empty) return fromFirestoreDoc<User>(snapshot.docs[0]);
+  // openId 필드가 없는 옛 문서가 있다. 화면(toPublicUser)은 그럴 때 문서 ID를
+  // openId 자리에 넣어 보내므로 여기서도 문서 ID로 한 번 더 찾는다.
+  // 이게 없어서 승인·거절이 "존재하지 않는 사용자"로 끝나고 대기자가 목록에 남았다.
+  const byDocId = await firestore.collection("users").doc(openId).get();
+  if (!byDocId.exists) return undefined;
+  return fromFirestoreDoc<User>(byDocId);
 }
 
 export type PublicUser = {
@@ -113,9 +114,15 @@ function toPublicUser(docOrUser: any): PublicUser {
 let userCache: { users: PublicUser[]; cachedAt: number } | null = null;
 function clearCache(): void { userCache = null; }
 
-export async function listUsers(includeHiddenDev = false): Promise<PublicUser[]> {
+/**
+ * @param skipCache 승인 센터처럼 방금 바꾼 결과를 바로 봐야 하는 화면에서 켠다.
+ *   캐시는 인스턴스마다 따로 있어서, 서버리스에서는 권한을 바꾼 인스턴스와
+ *   목록을 다시 읽는 인스턴스가 달라 최대 60초 동안 옛 목록이 보인다.
+ *   그동안 승인·거절한 사람이 대기자 목록에 그대로 남아 있는 것처럼 보인다.
+ */
+export async function listUsers(includeHiddenDev = false, skipCache = false): Promise<PublicUser[]> {
   const now = Date.now();
-  if (userCache && now - userCache.cachedAt < 60_000) {
+  if (!skipCache && userCache && now - userCache.cachedAt < 60_000) {
     const cached = userCache.users;
     return includeHiddenDev ? cached : cached.filter((u) => u.role !== "super_admin");
   }
@@ -160,38 +167,28 @@ export async function listAssignees(): Promise<Assignee[]> {
 
 export async function updateUserRole(openId: string, role: UserRole): Promise<void> {
   const usersRef = firestore.collection("users");
-  const snapshot = await usersRef.where("openId", "==", openId).limit(1).get();
-  if (!snapshot.empty) {
-    const existing = snapshot.docs[0].data() as { role?: UserRole };
-    if (existing.role === "super_admin") throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
-    if (role === "super_admin") throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
-    await snapshot.docs[0].ref.update({ role, updatedAt: Timestamp.fromDate(new Date()) });
-  } else {
+  if (role === "super_admin") throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
+
+  // 한 사람에게 문서가 둘 이상일 수 있다(고객앱·파트너스앱이 같은 users 컬렉션을 쓴다).
+  // limit(1)로 한 쪽만 바꾸면 나머지가 계속 pending으로 남아 승인 목록에 다시 나타난다.
+  const snapshot = await usersRef.where("openId", "==", openId).get();
+  const refs = snapshot.docs.map((d) => ({ ref: d.ref, data: d.data() as { role?: UserRole } }));
+
+  if (refs.length === 0) {
+    // openId 필드가 없는 옛 문서는 문서 ID로 찾는다.
     const docSnap = await usersRef.doc(openId).get();
     if (!docSnap.exists) throw new Error("User not found");
-    const existing = docSnap.data() as { role?: UserRole };
-    if (existing.role === "super_admin") throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
-    if (role === "super_admin") throw new Error("최고관리자 권한으로의 직접 승격은 허용되지 않습니다.");
-    await docSnap.ref.update({ role, updatedAt: Timestamp.fromDate(new Date()) });
+    refs.push({ ref: docSnap.ref, data: docSnap.data() as { role?: UserRole } });
+  }
+
+  // 한 문서라도 개발자 계정이면 아무것도 바꾸지 않는다(부분 적용 방지).
+  if (refs.some((r) => r.data?.role === "super_admin")) {
+    throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
+  }
+
+  const updatedAt = Timestamp.fromDate(new Date());
+  for (const r of refs) {
+    await r.ref.update({ role, updatedAt });
   }
   clearCache();
-}
-
-export async function createAuditLog(input: InsertAuditLog): Promise<void> {
-  await firestore.collection("auditLogs").add(toFirestoreDoc({
-    actorId: input.actorId, actorEmail: input.actorEmail ?? null, action: input.action,
-    entityType: input.entityType, entityId: input.entityId ?? null, beforeJson: input.beforeJson ?? null,
-    afterJson: input.afterJson ?? null, createdAt: input.createdAt ?? new Date(),
-  }));
-}
-
-export async function listAuditLogs(filters: { actorId?: string; action?: string; entityType?: string; from?: Date; to?: Date; limit?: number } = {}): Promise<AuditLog[]> {
-  let query: FirebaseFirestore.Query = firestore.collection("auditLogs");
-  if (filters.actorId) query = query.where("actorId", "==", filters.actorId);
-  if (filters.action) query = query.where("action", "==", filters.action);
-  if (filters.entityType) query = query.where("entityType", "==", filters.entityType);
-  if (filters.from) query = query.where("createdAt", ">=", Timestamp.fromDate(filters.from));
-  if (filters.to) query = query.where("createdAt", "<=", Timestamp.fromDate(filters.to));
-  const snapshot = await query.orderBy("createdAt", "desc").limit(filters.limit ?? 100).get();
-  return snapshot.docs.map((doc) => fromFirestoreDoc<AuditLog>(doc));
 }
