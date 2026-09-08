@@ -75,7 +75,7 @@ describe("Apply Page (HOTFIX19-B & 18-B-1)", () => {
     expect(submitBtn.disabled).toBe(false);
   });
 
-  it("필수 및 선택 동의 체크 후 폼 제출 시 marketingConsent, nightConsent, idempotencyKey가 전달된다", () => {
+  it("필수 및 선택 동의 체크 후 폼 제출 시 marketingConsent와 idempotencyKey가 전달되고 nightConsent는 없다", () => {
     render(<Apply />);
     const nameInput = screen.getByPlaceholderText("이름을 입력해 주세요");
     const phoneInput = screen.getByPlaceholderText("010-0000-0000");
@@ -103,7 +103,8 @@ describe("Apply Page (HOTFIX19-B & 18-B-1)", () => {
     expect(submittedPayload.phone).toBe("010-1234-5678");
     expect(submittedPayload.consent).toBe(true);
     expect(submittedPayload.marketingConsent).toBe(true);
-    expect(submittedPayload.nightConsent).toBe(true);
+    // 야간 수신 동의는 제거했다(사장님 결정 2026-09-08). 더 이상 전송하지 않는다.
+    expect(submittedPayload.nightConsent).toBeUndefined();
     expect(submittedPayload.idempotencyKey).toBeDefined();
   });
 });
