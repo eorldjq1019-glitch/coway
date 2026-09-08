@@ -27,11 +27,11 @@ export function MessageJobCard({
     <article className="message-job-card">
       <div>
         <span className={`message-badge ${job.status}`}>{job.status}</span>
-        <div style={{ fontWeight: 600, marginTop: "0.3rem" }}>
+        <div style={{ fontWeight: 600, marginTop: "0.3rem", color: "var(--admin-text-main)" }}>
           {job.leadName ?? "신청자"} · {job.templateKey}
         </div>
-        <p style={{ margin: "0.3rem 0", fontSize: "0.85rem", color: "#444" }}>{job.body}</p>
-        <small style={{ color: "#888" }}>
+        <p style={{ margin: "0.3rem 0", fontSize: "0.85rem", color: "var(--admin-text-main)" }}>{job.body}</p>
+        <small style={{ color: "var(--admin-text-muted, #888)" }}>
           {job.scheduledAt
             ? new Date(job.scheduledAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })
             : "예약 없음"}
@@ -63,8 +63,7 @@ export function MessageJobCard({
         {!["sent", "cancelled"].includes(job.status) ? (
           <button
             type="button"
-            className="partner-btn-outline"
-            style={{ color: "#991b1b" }}
+            className="partner-btn-outline partner-btn-danger"
             onClick={() =>
               onUpdateStatus({
                 id: job.id,

@@ -1,0 +1,28 @@
+# M8 배치 완료 보고서
+
+- **배치 ID**: M8
+- **배치 제목**: 고객 루프 (1차 E1 원안, R7, R17, R23, R30)
+- **커밋 해시**: `bc6620c`
+- **검증 명령**: `cd customer-home && npm test -- server/appointments.test.ts && node scripts/check-artifacts.mjs M8 && npm run harness`
+- **검증 결과**:
+  - `server/appointments.test.ts`: 4/4 PASS (일정 겹침 방지 차단 검증, 비중복 일정 저장 검증, 20h~48h 전날 알림 대상 판정, RFC 5545 iCal 피드 규격 생성)
+  - `check-artifacts M8`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/PIPA, 3계층 E2E 라이프사이클)
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/portalEvents.ts`: 포털/견적/일정 열람 이벤트 기록 및 조회 DB 모듈
+  - `customer-home/server/db/estimates.ts`: 맞춤 견적서 서브컬렉션 게시 및 최신본 조회 모듈
+  - `customer-home/server/db/appointments.ts`: 방문/설치 일정 관리, 중복 방지, 전날 알림 판정, iCal 피드 생성 모듈
+  - `customer-home/server/db/satisfaction.ts`: 고객 만족도 5점 별점 및 한 줄 피드백 설문 수집 모듈
+  - `customer-home/server/routers/consultationPortal.ts`: 포털 이벤트 자동 기록 및 mutation 프로시저 연동
+  - `customer-home/server/routers/appointments.ts`: 일정, 견적, 만족도 관련 tRPC 라우터
+  - `customer-home/server/routers.ts`: `appointmentsRouter` 마운트
+  - `customer-home/server/_core/app.ts`: `/api/calendar.ics?token=` iCal 피드 엔드포인트 연동
+  - `customer-home/server/appointments.test.ts`: 중복 차단, iCal 생성, 전날 알림 단위 테스트
+  - `customer-home/client/src/components/portal/SatisfactionCard.tsx`: 고객용 5점 별점 및 한 줄 피드백 컴포넌트
+  - `customer-home/client/src/components/admin/EstimateEditor.tsx`: 관리자 맞춤 견적서 조정 및 발행 컴포넌트
+  - `customer-home/client/src/components/admin/AppointmentCalendar.tsx`: 주간 방문/설치 일정 뷰 및 iCal 링크 복사 컴포넌트
+  - `customer-home/client/src/pages/CustomerPortal.tsx`: 모바일 고객 포털 내 `SatisfactionCard` 배선
+  - `customer-home/client/src/pages/AdminReports.tsx`: `AppointmentCalendar` 및 `EstimateEditor` 배선
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `estimate.*`, `appointment.*`, `satisfaction.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

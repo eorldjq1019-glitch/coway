@@ -1,0 +1,64 @@
+Checking existing tests status...
+Waiting for background test run to finish.
+Waiting for task-80 to finish.
+Waiting for vitest to complete.
+Waiting for vitest run to complete.
+Waiting for task-223 to finish.
+Waiting for all server tests to complete.
+Waiting for vitest to finish.
+Waiting for harness to finish.
+Waiting for harness task to complete.
+Running full verification sequence.
+Waiting for full verify sequence to complete.
+> [!WARNING]
+> **하네스 상태 알림**: 종합 **FAIL** (디스패치 원장 FAIL 80% / owns 위반 20 / 5분 초과 9 / 미확인 FAIL 1건 — `C:/Users/cs376/second-brain/_Scripts/harness/logs/LATEST.md`)
+
+---
+
+### HOTFIX13-D 이행 완료 보고
+
+`_prod_batches/HOTFIX13_RETENTION_POLICY_PLAN.md`의 **HOTFIX13-D** 전 항목 구현 및 검증을 완료하고 커밋했습니다. (원격 Push 미수행, 프로덕션 Firestore 직접 쓰기 없음)
+
+- **커밋 해시**: [`3769828`](file:///C:/Users/cs376/안티그래비티/코웨이)
+- **커밋 메시지**: `HOTFIX13-D: 60일 보존 무력화 정정 (14일 expiresAt 분리) + CSV 필터 쿼리화 + 테스트 복원`
+- **검증 보고서**: [_prod_batches/HOTFIX13-D/REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX13-D/REPORT.md)
+
+---
+
+#### 1. 수정한 파일 목록 (`owns` 대조 전수 일치)
+
+| 파일 경로 | 줄 수 | 변경 내용 |
+|---|---|---|
+| [sensitiveEnvelopes.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/sensitiveEnvelopes.ts) | 194줄 | `UNATTENDED_ENVELOPE_DAYS = 30`, `clearEnvelopeExpiresAt` export (`FieldValue.delete()`), 보존기간 조회 실패 시 skip 및 경고 로그, 인입 완료 건 필터 및 expiresAt 삭제 처리 |
+| [intakePackets.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/intakePackets.ts) | 192줄 | `submitIntakeToHq` 및 `confirmHqTransferred` 완료 시 `clearEnvelopeExpiresAt` 호출 |
+| [consultationsExport.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/consultationsExport.ts) | 142줄 | Firestore 쿼리 레벨 status/date 필터링 적용 (`q.where`), fail-open(`t === null \|\|`) 제거 |
+| [firestore.indexes.json](file:///C:/Users/cs376/안티그래비티/코웨이/firestore.indexes.json) | 68줄 | `consultationRequests` status ASC + createdAt DESC 복합 색인 추가 |
+| [customer-home/firestore.indexes.json](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/firestore.indexes.json) | 68줄 | 루트와 동일하게 복합 색인 추가 (`cmp` byte-identical 일치) |
+| [intakeRules.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/intakeRules.ts) | 171줄 | 미사용 `validateIntakeFieldType` 삭제 |
+| [intake.hqTransfer.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/intake.hqTransfer.test.ts) | 173줄 | Mock Firestore `FieldValue.delete()` 지원, 나이틀리 체인 (a)~(g) 케이스 구현 |
+| [consultationsExport.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/consultationsExport.test.ts) | 174줄 | mock where 지원, includeContact:false 복원, createdAt 누락 문서 제외 및 필터 테스트 |
+| [retention.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/retention.test.ts) | 191줄 | 마스킹/purgedReason 단언 복원, 364일 유지 vs 366일 파기 테스트 |
+| [ARTIFACTS.json](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json) | - | HOTFIX13-D 검증 정규식 특수문자 이스케이프 반영 |
+| [REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX13-D/REPORT.md) | 148줄 | 5개 검증 단계 전체 raw output 기록 |
+
+---
+
+#### 2. `verify` 명령 실행 결과 (모두 Exit 0)
+
+```bash
+cd customer-home && node scripts/check-artifacts.mjs HOTFIX13-D && npx vitest run server/ && npm run build && npm run harness && cd .. && cmp firestore.indexes.json customer-home/firestore.indexes.json
+```
+
+1. `check-artifacts.mjs HOTFIX13-D`: **PASS** (Exit 0)
+2. `vitest run server/`: **104 test files passed (104), 427 tests passed (427)** (Exit 0)
+3. `npm run build`: **Vite build complete in 6.86s, 0 errors** (Exit 0)
+4. `npm run harness`: **23/23 GATES ALL PASS (Exit 0)**
+5. `cmp firestore.indexes.json customer-home/firestore.indexes.json`: **EXACT MATCH (Exit 0)**
+
+---
+
+#### 3. 처리하지 못한 항목
+- **없음** (HOTFIX13-D 요구사항 100% 충족)
+
+#### 4. 범위 밖이라 수정하지 않은 발견 사항
+- 빌드 도중 자동 갱신된 `customer-home/shared/sceneAssets.generated.json`은 `owns` 범위 밖이므로 `git checkout`으로 원복하여 커밋에서 제외했습니다.

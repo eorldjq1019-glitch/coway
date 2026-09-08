@@ -26,7 +26,12 @@ export function scanKoreanLiterals(target) {
   let customerTotal = 0, adminTotal = 0;
   for (const file of files) {
     if (file.endsWith(".tsx")) {
-      const code = fs.readFileSync(file, "utf8");
+      // 주석은 사용자에게 보이지 않으므로 세지 않는다. 한글 주석을 달았다고
+      // 게이트가 실패하면 설명을 지우는 쪽으로 압력이 생긴다.
+      const code = fs
+        .readFileSync(file, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
       const matches = code.match(/["'`][^"'`]*[가-힣]+[^"'`]*["'`]|>[^<>{}]*[가-힣]+[^<>{}]*/g) || [];
       if (matches.length > 0) {
         violations.push({ file, count: matches.length, matches });

@@ -113,6 +113,7 @@ export const ScaleThresholdsCard: React.FC<ScaleThresholdsCardProps> = ({ isPres
               type="submit"
               disabled={saving}
               className="h-8 gap-1.5 bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white disabled:opacity-50"
+              style={{ backgroundColor: "#155e75", color: "#ffffff" }}
             >
               <Save className="h-3.5 w-3.5" />
               <span>{saving ? t("scaleThresholds.saving") : t("scaleThresholds.save")}</span>

@@ -24,7 +24,11 @@ function formatKstTime(d: Date): string {
   return `${year}-${month}-${day} ${hour}:${minute}`;
 }
 
-export function PiiWatermark() {
+export interface PiiWatermarkProps {
+  intensity?: "pii" | "ambient";
+}
+
+export function PiiWatermark({ intensity = "ambient" }: PiiWatermarkProps = {}) {
   const { t } = useI18n();
   const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
   const [timeStr, setTimeStr] = useState(() => formatKstTime(new Date()));
@@ -42,13 +46,15 @@ export function PiiWatermark() {
 
   const watermarkText = `${name} · ${shortId} · ${timeStr} · ${viewingLabel}`;
   const items = Array.from({ length: 48 }, (_, i) => i);
+  const opacityVal = intensity === "pii" ? 0.1 : 0.025;
 
   return (
     <aside
-      className="pii-watermark-overlay"
+      className={`pii-watermark-overlay intensity-${intensity}`}
       aria-hidden="true"
       data-testid="pii-watermark"
-      style={{ pointerEvents: "none" }}
+      // 농도는 오버레이 한 곳에서 정한다. 타일마다 주면 검사·조정이 흩어진다.
+      style={{ pointerEvents: "none", opacity: opacityVal }}
     >
       <div className="pii-watermark-grid">
         {items.map((i) => (

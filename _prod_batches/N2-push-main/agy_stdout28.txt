@@ -1,0 +1,78 @@
+> 하네스 점검 종합: FAIL — 규칙 린트 FAIL(검사 6. 복사본 동일성 2건), 미확인 FAIL 0건.
+
+---
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-07 10:46 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `ab069018f224c8976513026da8e442a5109fc0b5` (`ab06901`)
+- 직전 origin/main: `60ed78e6c72d7580ba37a617b375bccedfe913d7` (`60ed78e`)
+- 작업 후 origin/main: `ab069018f224c8976513026da8e442a5109fc0b5` (`ab06901`)
+- 선행 검증 상태: Claude review 사전 확인 완료 (HEAD ab06901 asset-only commit on top of verified 60ed78e)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 1건)
+
+```
+ab06901 HOTFIX16-D-ASSET: 파트너스 코웨이 CI 로고 webp 3종 커밋 누락 정정(프로덕션 404→SPA HTML 반환)
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   60ed78e..ab06901  main -> main
+```
+- Remote: `https://github.com/eorldjq1019-glitch/coway.git`
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin; git rev-parse origin/main; git rev-parse HEAD`
+```
+ab069018f224c8976513026da8e442a5109fc0b5
+ab069018f224c8976513026da8e442a5109fc0b5
+```
+
+### 커밋 해시 대조
+```
+origin/main: ab069018f224c8976513026da8e442a5109fc0b5
+HEAD:        ab069018f224c8976513026da8e442a5109fc0b5
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`ab06901`)와 완전히 일치하도록 push 완료되었습니다 (총 1건의 커밋 반영 완료: 누락 로고 webp 자산 반영).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.
+
+---
+
+## 5. 이관 계약 준수 및 검증 보고
+
+1. **수정한 파일 목록 (`owns` 대조)**:
+   - [PUSH_REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (`owns` 정의와 100% 일치)
+2. **`verify` 명령 실제 실행 결과**:
+   - 명령: `cd "C:/Users/cs376/안티그래비티/코웨이" && git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"`
+   - 출력: `origin/main == HEAD`
+   - Exit Code: `0`
+3. **처리하지 못한 항목**: 없음
+4. **범위 밖이라 안 고친 발견 사항**: 작업 디렉토리 내 미커밋 파일들(`_prod_batches/**`, `_scene_batches/**` 등 계획서에 명시된 배제 대상 자산/문서)은 계약대로 수정 또는 커밋하지 않고 보존함.

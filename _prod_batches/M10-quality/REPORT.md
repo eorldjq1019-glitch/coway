@@ -1,0 +1,24 @@
+# M10 배치 완료 보고서
+
+- **배치 ID**: M10
+- **배치 제목**: 품질 (1차 F 원안, R13, G8b)
+- **커밋 해시**: `d172b2e`
+- **검증 명령**: `cd customer-home && npm run build && node scripts/check-bundle-size.mjs && node scripts/check-public-artifacts.mjs && node scripts/check-artifacts.mjs M10 && npm run harness`
+- **검증 결과**:
+  - `npm run build`: 클라이언트 번들 및 서버 번들 100% 정상 빌드 완료
+  - `check-bundle-size.mjs`: 메인 번들 147 KB (상한: 260 KB) 통과, 7개 로케일 청크 분할 검증 완료
+  - `check-public-artifacts.mjs`: 금지 산출물 0건, 필수 산출물 전건 존재, WebP 에셋 누락 0건 통과
+  - `check-artifacts M10`: PASS (Pretendard-Regular.woff2, OFL.txt, convert-webp.mjs, admin-mobile.md, grep 패턴 preload, <picture, sharp 일치)
+  - `npm run harness`: 15/15 PASS
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/client/public/fonts/Pretendard-Regular.woff2`: Pretendard 자체 호스팅 WOFF2 폰트 에셋
+  - `customer-home/client/public/fonts/OFL.txt`: SIL Open Font License 1.1 라이선스 전문
+  - `customer-home/scripts/convert-webp.mjs`: `sharp` 기반 47개 씬 JPG 이미지의 WebP 자동 변환 빌드 스크립트
+  - `customer-home/client/public/assets/*.webp`: 47개 쇼룸 장면 WebP 에셋
+  - `customer-home/client/index.html`: 외부 CDN 링크 완전 제거 및 자체 호스팅 WOFF2 폰트 `<link rel="preload">` 최적화
+  - `customer-home/client/src/index.css`: `@font-face` Pretendard 등록 및 375px 모바일 뷰포트 터치 반응형 최적화
+  - `customer-home/scripts/check-public-artifacts.mjs`: WebP 에셋 존재 검증 로직 확장
+  - `customer-home/docs/qa/admin-mobile.md`: 375px 뷰포트 인박스/칸반/상세/알림 44px 터치 반응형 점검 체크리스트
+  - `customer-home/package.json` & `package-lock.json`: `sharp` devDependency 추가
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

@@ -1388,8 +1388,6 @@
   "legal.consent.all": "Agree to all terms (including optional)",
   "legal.consent.privacy.body": "1. Purpose: Consultation intake, identity verification, customized quotation, scheduling\n2. Collected items: Name, phone number, preferred time, interested products, consultation notes\n3. Retention period: 5 years upon contract signing (E-Commerce Act), 1 year if non-contracted, then permanently destroyed\n※ You may decline consent, but service request will be restricted without required consent.",
   "legal.consent.marketing.body": "1. Sender: Coway Official Partner Branch\n2. Channels: SMS/LMS, KakaoTalk, Phone call\n3. Content: Package discounts, monthly affiliate promotions, new product launches and events\n4. Retention: 2 years from consent withdrawal or last transaction (renewal notice after 2 years)\n5. Withdrawal: Reply 'UNSUBSCRIBE' or contact customer support\n※ This consent is optional. Declining does not affect your consultation request.",
-  "legal.consent.night": "[Optional] Consent to Receive Nighttime (21:00-08:00) Marketing Information",
-  "legal.consent.night.body": "Pursuant to Article 50 of the Network Act, you consent to receive marketing info via SMS, KakaoTalk, or phone during nighttime (21:00-08:00). If not consented, nighttime transmission is strictly prohibited and notices will only be sent during daytime (08:00-21:00). This consent is optional.",
   "legal.consent.requiredAlert": "This field is required",
   "admin.filter.marketing": "Marketing Consent",
   "admin.filter.marketingAll": "All Marketing",
@@ -1400,7 +1398,7 @@
   "showroom.floorplan.summaryFootnote": "* Based on default lineup models prior to selection (subject to contract and care type)",
   "showroom.floorplan.pullUpNotice": "Pull up to view business info",
   "admin.marketing.exportSuccess": "CSV export completed successfully.",
-  "admin.marketing.notice": "When sending promotional messages, sender identity, opt-out method, and nighttime restrictions (21:00-08:00) must be observed. Re-consent is required every 2 years.",
+  "admin.marketing.notice": "When sending promotional messages, sender identity and opt-out method must be observed. Re-consent is required every 2 years.",
   "admin.marketing.optOutSuccess": "Opt-out processed successfully.",
   "partnerPortal.commission": "Commission",
   "partnerPortal.contractsCount": "Completed Contracts",
@@ -1497,5 +1495,10 @@
   "scaleThresholds.orderError": "Error thresholds must be in ascending order: Warn < Sentry Review < Max.",
   "scaleThresholds.visitorOrderError": "Visitor thresholds must be in ascending order: Warn < Max.",
   "scaleThresholds.rangeError": "Values must be between 100 and 1,000,000.",
-  "scaleThresholds.presidentOnly": "※ Only president/super_admin can modify thresholds."
+  "scaleThresholds.presidentOnly": "※ Only president/super_admin can modify thresholds.",
+  "legal.consent.night": "[Optional] Consent to Receive Nighttime (21:00-08:00) Marketing Information",
+  "legal.consent.night.body": "Pursuant to Article 50 of the Network Act, you consent to receive marketing info via SMS, KakaoTalk, or phone during nighttime (21:00-08:00). If not consented, nighttime transmission is strictly prohibited and notices will only be sent during daytime (08:00-21:00). This consent is optional.",
+  "admin.nav.search.autofillNotice": "The auto-filled email is not used for search. Clear the box to see the full menu.",
+  "admin.nav.search.emptyNotice": "No results. Clear the search box to see the full menu.",
+  "admin.nav.search.clear": "Clear search"
 }

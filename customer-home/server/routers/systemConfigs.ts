@@ -130,7 +130,9 @@ export const systemConfigsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const role = ctx.user?.role;
-      const isPresidentOrAbove = role === "president" || role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+      // API 키·연동 비밀은 개발자 센터에서만 다룬다(사장님 결정 2026-09-08).
+      // 화면은 super_admin 전용인데 서버가 대표까지 통과시키면 API 직접 호출로 우회된다.
+      const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
       const isSecretConfig =
         input.isSecret === 1 ||
         input.key.includes("api") ||
@@ -138,10 +140,10 @@ export const systemConfigsRouter = router({
         input.key.includes("kakao") ||
         input.key.startsWith("llm.");
 
-      if (isSecretConfig && !isPresidentOrAbove) {
+      if (isSecretConfig && !isDeveloper) {
         throw new TRPCError({
           code: "FORBIDDEN",
-          message: "[보안 차단] API 키 및 비밀 설정은 사장님(대표) 이상만 수정할 수 있습니다.",
+          message: "[보안 차단] API 키 및 비밀 설정은 개발자 기능 제어 센터에서만 수정할 수 있습니다.",
         });
       }
 

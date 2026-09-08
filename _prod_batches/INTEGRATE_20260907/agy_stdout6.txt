@@ -1,0 +1,77 @@
+I have launched `npx.cmd vitest run` in `customer-home` and am waiting for test execution to complete.
+I have launched `npm.cmd run check` in `customer-home` and am waiting for type checking to complete.
+I have launched `npm.cmd run harness` in `customer-home` and am waiting for all harness gates to complete.
+I have launched `python _prod_batches/C4-C/check_uniform.py` to verify the C4-C uniform scale gate and am waiting for it to complete.
+[_prod_batches/INTEGRATE_20260907/PLAN6.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/PLAN6.md) 계획서에 명시된 워크트리 합격 커밋 3개 순차 cherry-pick 및 `ShowroomRealsceneView.tsx` 양측 로직 수동 병합, ARTIFACTS 동기화, 포그라운드 검증을 이행하였습니다.
+
+---
+
+### 1. 수정한 파일 목록 (`owns` 대조)
+
+| 파일 경로 | 작업 내용 | owns 계약 부합 여부 |
+|---|---|---|
+| [customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx) | C4-C(`getUniformScale` 균일 스케일 로직, `stageRef`, `stageBox`, `ResizeObserver`, 인라인 스타일)와 C4-D(`VariantColorChips`, variants 칩 바 UI, `selectedVariantId`, `thumbUrl` 누끼 전환)를 **양쪽 모두 100% 보존**하여 수동 병합 (199줄로 200줄 원칙 준수) | 일치 (`owns[0]`) |
+| [customer-home/client/src/locales/*.json](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ko.json) (8종) | C4-D, C5, C5-B cherry-pick 시 Git 3-way 자동 병합 (합집합) | 일치 (`owns[1]`) |
+| [_prod_batches/ARTIFACTS.json](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json) | stash pop 후 C4-D, C5, C5-B 아티팩트 정의 동기화 커밋 (`8ddaedd`) | 일치 (`owns[2]`) |
+| [_prod_batches/INTEGRATE_20260907/REPORT6.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/REPORT6.md) | 상세 실행 및 검증 원문 리포트 생성 | 일치 (`owns[3]`) |
+
+---
+
+### 2. Git Cherry-Pick 및 커밋 이력 (`git log -7 --oneline`)
+
+```text
+8ddaedd chore(integrate): ARTIFACTS 동기화(C4-D·C5·C5-B)
+786c695 C5-B: 규모 임계 알림(오류 3,000/4,500·방문 8,000, 월 1회)
+ba482d9 C5: 자체 클라이언트 오류 수집(/api/client-error·Firestore 집계·운영 모니터 탭) — Sentry 제거
+b6bf42f C4-D: published 가격 null·variants 포함, 카테고리 별칭 통일, 기본 제품 중복 숨김
+dd91147 C4-C: 누끼 알파 bbox 기반 균일 크기(실사 뷰·가전바·라인업)
+6629c5a C4-B-FIX: 카탈로그 시드 fail-closed(자격증명 없으면 실패, 오류 삼킴 제거, 커밋 후 재조회 검증, 300건 분할)
+ccd1c19 chore(integrate): ARTIFACTS 동기화(FIX·FIX2·C4-B)
+```
+
+---
+
+### 3. 포그라운드 `verify` 실행 결과
+
+#### 3.1 C4-C 누끼 균일 크기 검증 게이트 (`python ../_prod_batches/C4-C/check_uniform.py`)
+- **결과**: **`ALL PASS 🎉` (Exit Code 0)**
+- **세부 지표**:
+  - 3개 뷰포트(mobile-375, tablet-683, desktop-1280) x 8대 가전 크기 오차: **0.00% ~ 0.22%** (기준 6.0% 이하 통과)
+  - 정수기 3개 모델 회전 시 높이 편차: **0.00%** (기준 6.0% 이하 통과)
+  - 하단 독 8개 아이콘 높이 편차: **0.00%** (기준 15.0% 이하 통과)
+  - 저장된 스크린샷: 총 13장 (`_prod_batches/C4-C/shots/`, 최소 요구량 9장 충족)
+  - **판정**: `ShowroomRealsceneView.tsx` 수동 병합 후에도 C4-C의 bbox 유니폼 스케일링이 완벽히 유지됨을 확인.
+
+#### 3.2 Vitest 단위/통합 테스트 (`npx vitest run`)
+- **결과**: **`221 test files passed`, `940 tests passed` (100% PASS, Exit Code 0)**
+
+#### 3.3 TypeScript 컴파일 (`npm run check`)
+- **결과**: **`0 Errors` (Exit Code 0)**
+
+#### 3.4 Vite & esbuild 프로덕션 빌드 (`npm run build`)
+- **결과**: **클라이언트 및 서버 빌드 성공 (Exit Code 0)**
+
+#### 3.5 하네스 게이트 (`npm run harness`)
+- **결과**: **총 24개 게이트 중 23개 통과 / 1개 래칫 실패 (Exit Code 1)**
+- **실패 게이트**:
+  ```text
+  - [1계층: 정적 무결성 & 타입 & 테스트 가드] 200줄 단일 책임 원칙 준수(래칫): client/src/components/home/1an/MobileProductModelSheet.tsx: 기존 200줄 초과 파일 줄 수 증가 (153줄 -> 155줄)
+  ```
+
+---
+
+### 4. 처리하지 못한 항목
+- 없음 (PLAN6.md의 Step 0~5 전체 완료).
+
+---
+
+### 5. 작업 중 발견했으나 고치지 않은 것 (범위 밖이라 보존)
+
+- **[customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx)**:
+  - 현재 155줄로, 200줄 단일 책임 원칙 상한(200줄) 자체는 위반하지 않습니다.
+  - 그러나 [scripts/harness/line-limit-baseline.json](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/line-limit-baseline.json)에 과거 기준인 153줄로 래칫 등록되어 있습니다.
+  - C4-C(`dd91147`)에서 유니폼 스케일 관련 코드 추가(152줄) + C4-D(`5a45b11`)에서 카테고리 별칭 매핑(`resolveCategoryAlias`) 코드 추가(151줄)가 git cherry-pick 자동 병합 과정에서 결합되어 155줄이 되었습니다.
+  - PLAN6.md 계약의 `owns` 범위 밖이며, 규칙 *"코드 수정은 1번 파일 충돌 해결에 한함"* 및 handoff contract 제약에 따라 본 통합 작업에서는 임의 수정하지 않고 원형을 유지하여 보고합니다.
+
+---
+*지침에 따라 원격 저장소(`git push`) 푸시를 실행하지 않았으며, 세컨드브레인(`second-brain`) 폴더는 전혀 접근하거나 수정하지 않았습니다.*

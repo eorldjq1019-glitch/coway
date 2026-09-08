@@ -1,4 +1,4 @@
-﻿.admin-bulk-tag-card {
+.admin-bulk-tag-card {
   background: #fff;
   border: 1px solid #e7ded5;
   border-radius: 10px;
@@ -77,3 +77,11 @@
   border-radius: 4px;
   color: #634d3f;
 }
+
+.admin-bulk-tag-card { color: var(--admin-text-main); }
+.admin-shell-dark .admin-bulk-tag-card { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-bulk-toolbar { border-bottom-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-bulk-item { background: #061811; border-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-bulk-name { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-bulk-tag-pill { background: #143527; color: var(--admin-text-main, #f0fdf4); }
+

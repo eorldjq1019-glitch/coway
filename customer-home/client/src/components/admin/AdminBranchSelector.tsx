@@ -7,14 +7,6 @@ export interface BranchOption {
   name: string;
 }
 
-const DEFAULT_BRANCHES: BranchOption[] = [
-  { id: "all", name: "전체 지점 통합" },
-  { id: "gangnam", name: "강남 본점" },
-  { id: "bundang", name: "분당 지점" },
-  { id: "suwon", name: "수원 지점" },
-  { id: "busan", name: "부산 지점" },
-];
-
 interface AdminBranchSelectorProps {
   userRole: string;
   userBranchName?: string | null;
@@ -33,9 +25,9 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
 
   if (!isMaster) {
     return (
-      <div className="admin-branch-badge">
+      <div className="admin-branch-badge" title="소속 지점">
         <MapPin size={12} color="#a25530" />
-        <span>{userBranchName || "강남 본점"}</span>
+        <span>{userBranchName || "지점 데이터가 등록되지 않았습니다"}</span>
       </div>
     );
   }
@@ -43,13 +35,12 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
       <Building2 size={13} color="#a25530" />
-      <select className="admin-branch-select" value={selectedBranch} onChange={handleChange}>
-        {DEFAULT_BRANCHES.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
-        ))}
+      <select className="admin-branch-select" value={selectedBranch} onChange={handleChange} title="지점 선택">
+        <option value="all">전체 지점 통합</option>
       </select>
+      <span style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)" }}>
+        (지점 데이터가 등록되지 않았습니다)
+      </span>
     </div>
   );
 }

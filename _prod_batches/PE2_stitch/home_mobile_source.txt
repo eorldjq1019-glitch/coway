@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>코웨이 파트너스 모집</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#42474d",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f9f9f9",
+                        "outline": "#73777e",
+                        "surface-tint": "#416180",
+                        "tertiary": "#191919",
+                        "surface-container-high": "#e8e8e8",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "ash-divider": "#dedede",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#2f3131",
+                        "graphite-body": "#2c2c2c",
+                        "on-surface": "#1a1c1c",
+                        "background": "#f9f9f9",
+                        "primary-container": "#08304c",
+                        "on-tertiary-fixed-variant": "#474747",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#215d81",
+                        "secondary-fixed-dim": "#97ccf7",
+                        "slate-helper": "#797979",
+                        "on-primary-container": "#7898b9",
+                        "tertiary-container": "#2e2e2e",
+                        "inverse-on-surface": "#f0f1f1",
+                        "error": "#ba1a1a",
+                        "surface-container": "#eeeeee",
+                        "secondary-fixed": "#cae6ff",
+                        "primary": "#001b2f",
+                        "on-tertiary-fixed": "#1b1c1c",
+                        "mint-wash": "#d7ffe2",
+                        "on-error": "#ffffff",
+                        "nautical-teal": "#084e72",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-primary-fixed-variant": "#284967",
+                        "sky-wash": "#e8f1ff",
+                        "on-primary": "#ffffff",
+                        "rainbow-gradient": "linear-gradient(90deg, #26c0ff, #e600c2 20%, #ff494e 40%, #ffa13e 60%, #ffc837 80%, #00cc3d)",
+                        "on-secondary-fixed-variant": "#024b6f",
+                        "iron-quiet": "#585858",
+                        "inverse-primary": "#a9caed",
+                        "on-background": "#1a1c1c",
+                        "on-primary-fixed": "#001d33",
+                        "tertiary-fixed": "#e4e2e1",
+                        "on-tertiary-container": "#979595",
+                        "surface-container-low": "#f3f3f4",
+                        "peach-wash": "#ffebd6",
+                        "mist-hairline": "#eeeeee",
+                        "secondary": "#2a6388",
+                        "portrait-ink": "#08304c",
+                        "surface-bright": "#f9f9f9",
+                        "primary-fixed": "#cee5ff",
+                        "outline-variant": "#c2c7ce",
+                        "surface-dim": "#dadada",
+                        "charcoal-outline": "#353535",
+                        "on-secondary-fixed": "#001e2f",
+                        "secondary-container": "#a0d5ff",
+                        "surface-variant": "#e2e2e2",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#a9caed",
+                        "fog-edge": "#c7c7c7"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "24": "24px"
+                    },
+                    spacing: {
+                        "xs": "8px",
+                        "base": "4px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "sm": "12px",
+                        "max-width": "1200px",
+                        "xl": "32px",
+                        "section": "80px"
+                    },
+                    fontFamily: {
+                        "subheading": ["Manrope", "sans-serif"],
+                        "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+                        "body-lg": ["Manrope", "sans-serif"],
+                        "body": ["Manrope", "sans-serif"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+                        "caption": ["Manrope", "sans-serif"],
+                        "heading-sm": ["Plus Jakarta Sans", "sans-serif"],
+                        "display": ["Plus Jakarta Sans", "sans-serif"],
+                        "heading": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    fontSize: {
+                        "subheading": ["20px", { lineHeight: "1.43", letterSpacing: "-0.26px", fontWeight: "500" }],
+                        "headline-lg": ["49px", { lineHeight: "1.04", letterSpacing: "-1.96px", fontWeight: "600" }],
+                        "body-lg": ["18px", { lineHeight: "1.45", fontWeight: "400" }],
+                        "body": ["16px", { lineHeight: "1.5", fontWeight: "400" }],
+                        "headline-lg-mobile": ["36px", { lineHeight: "1.1", letterSpacing: "-1.2px", fontWeight: "600" }],
+                        "caption": ["10px", { lineHeight: "1.5", letterSpacing: "1.4px", fontWeight: "600" }],
+                        "heading-sm": ["31px", { lineHeight: "1.1", letterSpacing: "-0.4px", fontWeight: "600" }],
+                        "display": ["76px", { lineHeight: "1.0", letterSpacing: "-4.25px", fontWeight: "600" }],
+                        "heading": ["44px", { lineHeight: "1.08", letterSpacing: "-1.15px", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .gradient-text {
+            background: linear-gradient(90deg, #26c0ff, #e600c2 20%, #ff494e 40%, #ffa13e 60%, #ffc837 80%, #00cc3d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-border-button {
+            position: relative;
+            background: #ffffff;
+            background-clip: padding-box;
+            border: 1.5px solid transparent;
+            border-radius: 9999px;
+        }
+        .gradient-border-button::before {
+            content: '';
+            position: absolute;
+            top: -1.5px; bottom: -1.5px;
+            left: -1.5px; right: -1.5px;
+            background: linear-gradient(90deg, #26c0ff, #e600c2 20%, #ff494e 40%, #ffa13e 60%, #ffc837 80%, #00cc3d);
+            z-index: -1;
+            border-radius: 9999px;
+        }
+        .shadow-subtle-1 {
+            box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+        }
+    </style>
+</head>
+<body class="bg-surface-container-lowest text-portrait-ink font-body min-h-screen pb-32">
+<!-- Top Navigation (Web & Mobile Shell) -->
+<nav class="hidden md:flex fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[1200px] z-50 bg-surface/80 backdrop-blur-md rounded-full border border-charcoal-outline/8 shadow-[0_1px_16px_rgba(0,0,0,0.03)] flex justify-between items-center px-4 py-2">
+<div class="font-heading-sm text-heading-sm text-portrait-ink flex items-center gap-2">
+<span class="material-symbols-outlined" style="background: linear-gradient(90deg, #26c0ff, #e600c2 20%, #ff494e 40%, #ffa13e 60%, #ffc837 80%, #00cc3d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">square</span>
+<span>코웨이 파트너스</span>
+</div>
+<div class="flex gap-4 font-subheading text-subheading">
+<a class="bg-sky-wash text-portrait-ink rounded-full px-4 py-1 active:scale-95 transition-transform hover:opacity-80" href="#">파트너스란</a>
+<a class="text-portrait-ink/60 px-4 py-1 active:scale-95 transition-transform hover:opacity-80" href="#">특장점</a>
+</div>
+<div>
+<a class="text-portrait-ink px-4 py-1 hover:opacity-80 transition-opacity" href="#">신청하기</a>
+</div>
+</nav>
+<main class="max-w-[1200px] mx-auto px-4 md:px-6 pt-24 md:pt-32">
+<!-- Hero Section -->
+<section class="flex flex-col items-center text-center gap-6 mb-section">
+<span class="bg-mint-wash text-portrait-ink font-caption text-caption px-4 py-1.5 rounded-full uppercase tracking-widest border border-charcoal-outline/8">
+                2026 신규 파트너 모집
+            </span>
+<h1 class="font-heading text-heading text-portrait-ink md:font-display md:text-display max-w-3xl leading-tight">
+                내 시간에 맞춰 일하는 <em class="italic gradient-text">파트너</em>
+</h1>
+<p class="font-body-lg text-body-lg text-portrait-ink/80 max-w-2xl">
+                회사 통보 없이, 4대보험 영향 없이.<br class="md:hidden"/> 추천만 해도 수입이 쌓입니다.
+            </p>
+<div class="flex flex-col sm:flex-row gap-4 mt-4 items-center">
+<button class="gradient-border-button px-6 py-2 h-[44px] flex items-center justify-center text-portrait-ink font-subheading text-subheading hover:bg-sky-wash transition-colors">
+                    파트너스 신청하기
+                </button>
+<a class="text-portrait-ink font-subheading text-subheading flex items-center gap-1 hover:opacity-70 transition-opacity" href="#features">
+                    특장점 보기 <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Image Grid Section -->
+<section class="mb-section grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 relative z-10" id="features">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-4 shadow-subtle-1 flex flex-col gap-4 transform -rotate-2 hover:rotate-0 transition-transform duration-300">
+<img class="w-full h-64 object-cover rounded-xl" data-alt="A modern, high-quality photograph of a young woman smiling while using her smartphone in a bright, cozy cafe. The lighting is soft and natural, creating a warm, inviting atmosphere with a light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR02Sg4prMRnHCOpVqbtRoYxGNMEMlY6Is9Jfj0NkshticmcyoNFs6GWXx2xo7ECWLBmKBrIqd4DkgWMWiwIw1wAnMX2j0eWY5G0a8GPioz_fQnz_3-4bt_c6IdLorPmVyRcMomVIci_GA0gYTIAY08GbfOqMw1Hzx-bWkmnJPcFjvMqs2m1ZCpRjrpIdQa3uiandm0dKPNDcMjlw7zKoU7ggs4SFpZ_UwLn4t2OlfBzmqSsey4CTV8D7lk9U145qC_zGKCvXm-wE"/>
+<h3 class="font-subheading text-subheading text-portrait-ink text-center">자유로운 시간</h3>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-4 shadow-subtle-1 flex flex-col gap-4 transform rotate-3 hover:rotate-0 transition-transform duration-300 mt-4 md:mt-12">
+<img class="w-full h-64 object-cover rounded-xl" data-alt="A professional woman smiling while looking at a tablet showing a colorful financial growth chart. She is sitting in a well-lit, contemporary office space with warm wood tones and bright white lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR02Sg4prMRnHCOpVqbtRoYxGNMEMlY6Is9Jfj0NkshticmcyoNFs6GWXx2xo7ECWLBmKBrIqd4DkgWMWiwIw1wAnMX2j0eWY5G0a8GPioz_fQnz_3-4bt_c6IdLorPmVyRcMomVIci_GA0gYTIAY08GbfOqMw1Hzx-bWkmnJPcFjvMqs2m1ZCpRjrpIdQa3uiandm0dKPNDcMjlw7zKoU7ggs4SFpZ_UwLn4t2OlfBzmqSsey4CTV8D7lk9U145qC_zGKCvXm-wE"/>
+<h3 class="font-subheading text-subheading text-portrait-ink text-center">추가 수입</h3>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-4 shadow-subtle-1 flex flex-col gap-4 transform -rotate-1 hover:rotate-0 transition-transform duration-300 mt-4 md:mt-0">
+<img class="w-full h-64 object-cover rounded-xl" data-alt="A beautifully crafted golden trophy sitting on a modern wooden desk in a bright, sunlit office space. A laptop and notebook are subtly out of focus in the background, emphasizing success and achievement in a light-mode setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR02Sg4prMRnHCOpVqbtRoYxGNMEMlY6Is9Jfj0NkshticmcyoNFs6GWXx2xo7ECWLBmKBrIqd4DkgWMWiwIw1wAnMX2j0eWY5G0a8GPioz_fQnz_3-4bt_c6IdLorPmVyRcMomVIci_GA0gYTIAY08GbfOqMw1Hzx-bWkmnJPcFjvMqs2m1ZCpRjrpIdQa3uiandm0dKPNDcMjlw7zKoU7ggs4SFpZ_UwLn4t2OlfBzmqSsey4CTV8D7lk9U145qC_zGKCvXm-wE"/>
+<h3 class="font-subheading text-subheading text-portrait-ink text-center">실적 보너스</h3>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-4 shadow-subtle-1 flex flex-col gap-4 transform rotate-2 hover:rotate-0 transition-transform duration-300 mt-4 md:mt-12">
+<img class="w-full h-64 object-cover rounded-xl" data-alt="A bright, modern corporate headquarters office with people collaborating enthusiastically around a table. The environment is spacious, filled with natural light, plants, and features a clean, white-on-white architectural aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR02Sg4prMRnHCOpVqbtRoYxGNMEMlY6Is9Jfj0NkshticmcyoNFs6GWXx2xo7ECWLBmKBrIqd4DkgWMWiwIw1wAnMX2j0eWY5G0a8GPioz_fQnz_3-4bt_c6IdLorPmVyRcMomVIci_GA0gYTIAY08GbfOqMw1Hzx-bWkmnJPcFjvMqs2m1ZCpRjrpIdQa3uiandm0dKPNDcMjlw7zKoU7ggs4SFpZ_UwLn4t2OlfBzmqSsey4CTV8D7lk9U145qC_zGKCvXm-wE"/>
+<h3 class="font-subheading text-subheading text-portrait-ink text-center">본사 지원</h3>
+</div>
+</section>
+<!-- Income Simulator -->
+<section class="mb-section flex justify-center">
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-6 md:p-8 w-full max-w-2xl shadow-subtle-1">
+<div class="flex justify-between items-start mb-6">
+<div>
+<p class="font-body text-body text-portrait-ink/60 mb-1">이번 달 예상 수입</p>
+<p class="font-heading-sm text-heading-sm md:text-heading text-portrait-ink">1,247,000원</p>
+</div>
+<span class="bg-sky-wash text-portrait-ink font-caption text-caption px-3 py-1 rounded-full border border-charcoal-outline/8">
+                        +180,000원 이번 달
+                    </span>
+</div>
+<div class="space-y-3 mb-6">
+<div class="flex justify-between items-center py-2 border-b border-ash-divider">
+<span class="font-body text-body text-portrait-ink">정수기 3대</span>
+<span class="font-subheading text-subheading text-portrait-ink">540,000</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-ash-divider">
+<span class="font-body text-body text-portrait-ink">공기청정기 2대</span>
+<span class="font-subheading text-subheading text-portrait-ink">360,000</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="font-body text-body text-portrait-ink">비데 1대</span>
+<span class="font-subheading text-subheading text-portrait-ink">180,000</span>
+</div>
+</div>
+<p class="font-caption text-caption text-portrait-ink/50 leading-relaxed normal-case tracking-normal">
+                    ※ 기본 수수료 기준 예시, 실제 지급액은 원천징수(3.3%)에 따라 달라질 수 있습니다.
+                </p>
+</div>
+</section>
+<!-- Trust Badges -->
+<section class="mb-section flex flex-wrap justify-center gap-3">
+<span class="bg-mint-wash text-portrait-ink font-caption text-caption px-5 py-2 rounded-full border border-charcoal-outline/8 uppercase tracking-widest shadow-sm">회사 통보 없음</span>
+<span class="bg-sky-wash text-portrait-ink font-caption text-caption px-5 py-2 rounded-full border border-charcoal-outline/8 uppercase tracking-widest shadow-sm">4대보험 영향 없음</span>
+<span class="bg-peach-wash text-portrait-ink font-caption text-caption px-5 py-2 rounded-full border border-charcoal-outline/8 uppercase tracking-widest shadow-sm">자유 활동</span>
+</section>
+<!-- Process -->
+<section class="mb-section max-w-xl mx-auto space-y-4 relative">
+<div class="absolute left-6 top-8 bottom-8 w-px bg-ash-divider -z-10 hidden sm:block"></div>
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-6 flex items-center gap-6 shadow-sm">
+<div class="w-12 h-12 rounded-full bg-sky-wash flex items-center justify-center shrink-0 border border-charcoal-outline/8">
+<span class="material-symbols-outlined text-portrait-ink">edit_document</span>
+</div>
+<div>
+<h4 class="font-subheading text-subheading text-portrait-ink mb-1">신청</h4>
+<p class="font-body text-body text-portrait-ink/60">온라인으로 간편하게 3분 만에 신청하세요.</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-6 flex items-center gap-6 shadow-sm">
+<div class="w-12 h-12 rounded-full bg-sky-wash flex items-center justify-center shrink-0 border border-charcoal-outline/8">
+<span class="material-symbols-outlined text-portrait-ink">school</span>
+</div>
+<div>
+<h4 class="font-subheading text-subheading text-portrait-ink mb-1">심사·교육</h4>
+<p class="font-body text-body text-portrait-ink/60">간단한 심사 후 필수 온라인 교육을 수료합니다.</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 p-6 flex items-center gap-6 shadow-sm">
+<div class="w-12 h-12 rounded-full bg-sky-wash flex items-center justify-center shrink-0 border border-charcoal-outline/8">
+<span class="material-symbols-outlined text-portrait-ink">rocket_launch</span>
+</div>
+<div>
+<h4 class="font-subheading text-subheading text-portrait-ink mb-1">활동 시작</h4>
+<p class="font-body text-body text-portrait-ink/60">추천 코드를 발급받고 바로 활동을 시작하세요.</p>
+</div>
+</div>
+</section>
+<!-- FAQ -->
+<section class="mb-section max-w-3xl mx-auto">
+<h2 class="font-heading-sm text-heading-sm text-portrait-ink text-center mb-8">자주 묻는 질문</h2>
+<div class="space-y-2">
+<details class="group bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 cursor-pointer">
+<summary class="flex justify-between items-center p-6 font-subheading text-subheading text-portrait-ink list-none">
+                        본업이 있어도 활동할 수 있나요?
+                        <span class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 font-body text-body text-portrait-ink/70 border-t border-ash-divider pt-4">
+                        네, 가능합니다. 출퇴근 시간이나 주말 등 본인의 일정에 맞춰 자유롭게 활동하실 수 있습니다.
+                    </div>
+</details>
+<details class="group bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 cursor-pointer">
+<summary class="flex justify-between items-center p-6 font-subheading text-subheading text-portrait-ink list-none">
+                        수입은 어떻게 지급되나요?
+                        <span class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 font-body text-body text-portrait-ink/70 border-t border-ash-divider pt-4">
+                        매월 발생한 수수료는 익월 정해진 일자에 등록하신 계좌로 자동 입금됩니다.
+                    </div>
+</details>
+<details class="group bg-surface-container-lowest border border-charcoal-outline/8 rounded-24 cursor-pointer">
+<summary class="flex justify-between items-center p-6 font-subheading text-subheading text-portrait-ink list-none">
+                        영업 경험이 없어도 괜찮은가요?
+                        <span class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 font-body text-body text-portrait-ink/70 border-t border-ash-divider pt-4">
+                        물론입니다. 본사에서 제공하는 기본 교육과 다양한 자료를 통해 누구나 쉽게 시작할 수 있습니다.
+                    </div>
+</details>
+</div>
+</section>
+</main>
+<!-- Bottom Action Bar (Mobile Shell equivalent) -->
+<div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-50 bg-surface-container-lowest/95 backdrop-blur-lg rounded-full border border-charcoal-outline/8 shadow-[0_4px_24px_rgba(0,0,0,0.08)] px-2 py-2 flex justify-between items-center">
+<div class="px-4 font-caption text-caption text-portrait-ink/80 tracking-wide uppercase">
+            신청 3분, 심사 후 연락
+        </div>
+<button class="gradient-border-button px-6 py-2 h-[40px] flex items-center justify-center text-portrait-ink font-subheading text-sm font-medium hover:bg-sky-wash/50 transition-colors">
+            신청하기
+        </button>
+</div>
+</body></html>

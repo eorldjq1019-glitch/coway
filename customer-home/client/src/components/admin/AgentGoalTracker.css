@@ -1,4 +1,4 @@
-﻿.agent-goal-tracker {
+.agent-goal-tracker {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -36,3 +36,9 @@
 .agent-goal-bar-fill.success {
   background: #10b981;
 }
+
+.agent-goal-tracker { color: var(--admin-text-main); }
+.admin-shell-dark .agent-goal-tracker { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .agent-goal-label { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .agent-goal-bar-bg { background: #061811; }
+

@@ -24,7 +24,14 @@ export function AdminLlmUsagePanel() {
 
   const usageQuery = trpc.llmOps.getUsageSummary.useQuery(getDates());
 
-  const summary = usageQuery.data ?? { groups: [], totalCalls: 0, totalTokens: 0, totalCostUsd: 0 };
+  // 응답이 와도 일부 필드가 비면 화면 전체가 죽는다. 값 단위로 기본값을 채운다.
+  const raw = usageQuery.data;
+  const summary = {
+    groups: Array.isArray(raw?.groups) ? raw.groups : [],
+    totalCalls: typeof raw?.totalCalls === "number" ? raw.totalCalls : 0,
+    totalTokens: typeof raw?.totalTokens === "number" ? raw.totalTokens : 0,
+    totalCostUsd: typeof raw?.totalCostUsd === "number" ? raw.totalCostUsd : 0,
+  };
   const groups = summary.groups ?? [];
 
   return (
@@ -32,7 +39,7 @@ export function AdminLlmUsagePanel() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#1f2937", display: "flex", alignItems: "center", gap: "8px" }}>
-            <BarChart3 size={18} color="#0284c7" /> LLM API 실시간 사용량 &amp; 예상 비용 계기판
+            <BarChart3 size={18} color="#0369a1" /> LLM API 실시간 사용량 &amp; 예상 비용 계기판
           </h3>
           <p style={{ fontSize: "12px", color: "#6b7280", margin: "4px 0 0 0" }}>
             Provider 및 모델별 토큰 사용량과 예상 비용(USD)을 실시간으로 추적합니다.
@@ -78,7 +85,7 @@ export function AdminLlmUsagePanel() {
         <div style={{ padding: "32px", textAlign: "center", background: "#f9fafb", border: "1px dashed #d1d5db", borderRadius: "6px" }}>
           <AlertCircle size={24} color="#9ca3af" style={{ margin: "0 auto 8px auto" }} />
           <p style={{ margin: 0, fontSize: "13px", color: "#6b7280", fontWeight: 600 }}>아직 사용 기록이 없습니다</p>
-          <span style={{ fontSize: "11px", color: "#9ca3af" }}>LLM 기능 호출 시 집계 카운터가 자동으로 수집됩니다.</span>
+          <span style={{ fontSize: "11px", color: "#4b5563" }}>LLM 기능 호출 시 집계 카운터가 자동으로 수집됩니다.</span>
         </div>
       ) : (
         <div style={{ overflowX: "auto" }}>
@@ -102,9 +109,9 @@ export function AdminLlmUsagePanel() {
                   <td style={{ padding: "8px 12px", fontFamily: "monospace" }}>{g.model}</td>
                   <td style={{ padding: "8px 12px" }}>{g.callerType}</td>
                   <td style={{ padding: "8px 12px" }}>{g.count}회</td>
-                  <td style={{ padding: "8px 12px" }}>{g.totalInputTokens.toLocaleString()}</td>
-                  <td style={{ padding: "8px 12px" }}>{g.totalOutputTokens.toLocaleString()}</td>
-                  <td style={{ padding: "8px 12px", fontWeight: 600 }}>{g.totalTokens.toLocaleString()}</td>
+                  <td style={{ padding: "8px 12px" }}>{(g.totalInputTokens ?? 0).toLocaleString()}</td>
+                  <td style={{ padding: "8px 12px" }}>{(g.totalOutputTokens ?? 0).toLocaleString()}</td>
+                  <td style={{ padding: "8px 12px", fontWeight: 600 }}>{(g.totalTokens ?? 0).toLocaleString()}</td>
                   <td style={{ padding: "8px 12px", color: "#15803d", fontWeight: 600 }}>${g.totalCostUsd.toFixed(4)}</td>
                 </tr>
               ))}

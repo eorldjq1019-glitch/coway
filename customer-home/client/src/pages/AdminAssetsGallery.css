@@ -1,4 +1,4 @@
-﻿.admin-assets-page {
+.admin-assets-page {
   padding: 24px;
 }
 
@@ -71,3 +71,12 @@
   font-size: 11px;
   color: #8c796d;
 }
+
+.admin-assets-page { color: var(--admin-text-main); }
+.admin-assets-hero, .admin-asset-card { color: var(--admin-text-main); }
+.admin-shell-dark .admin-assets-hero,
+.admin-shell-dark .admin-asset-card { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-asset-img-box { background: #061811; }
+.admin-shell-dark .admin-asset-name { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-asset-sub { color: var(--admin-text-muted, #8ba396); }
+

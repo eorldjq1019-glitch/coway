@@ -22,7 +22,8 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
     { enabled: Boolean(branchId), retry: false, refetchInterval: 10000 }
   );
 
-  const agents = agentsQuery.data ?? [];
+  // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드가 죽지 않도록 방어한다.
+  const agents = Array.isArray(agentsQuery.data) ? agentsQuery.data : [];
   const onDutyCount = agents.filter((a) => a.workStatus === "on_duty").length;
   const totalCallsToday = agents.reduce((sum, a) => sum + (a.todayCallCount ?? 0), 0);
 
@@ -67,7 +68,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
                 <div className="admin-radar-progress-bar" style={{ width: `${targetPercent}%` }} />
               </div>
 
-              <div style={{ fontSize: "10px", color: "#9ca3af", display: "flex", justifyContent: "space-between" }}>
+              <div style={{ fontSize: "10px", color: "var(--admin-text-muted, #5b6b60)", display: "flex", justifyContent: "space-between" }}>
                 <span>월간: {(agent.monthlyRevenueWon ?? 0).toLocaleString()}원</span>
                 <span>{agent.lastCheckInTime ? `출근: ${agent.lastCheckInTime}` : "출근 기록 없음"}</span>
               </div>
@@ -76,7 +77,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
         })}
 
         {!agents.length && (
-          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
+          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "20px", color: "var(--admin-text-muted, #5b6b60)", fontSize: "12px" }}>
             해당 지점에 등록된 상담원 활동 기록이 없습니다.
           </div>
         )}

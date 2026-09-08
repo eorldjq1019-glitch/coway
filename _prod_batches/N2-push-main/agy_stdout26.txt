@@ -1,0 +1,81 @@
+> **[하네스 일일 점검 알림]** `LATEST.md` 종합 점검 상태가 **FAIL**입니다 (디스패치 원장 미확인 FAIL 1건, 최근 30건 FAIL 비율 80.0%).
+
+---
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-07 07:28 (KST)
+- 작업 브랜치: `main`
+- 작업 전/후 로컬 HEAD: `8b14d8ffed200397964acd75c4b7ab2fd0c9463d` (`8b14d8f`)
+- 직전 origin/main: `0668b533e4f0e63beac3c55b54ab26e367889317` (`0668b53`)
+- 선행 검증 상태: Claude review 사전 확인 완료 (HEAD 8b14d8f, clean worktree tsc 및 vite build 통과, harness 24/24 게이트 PASS)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 8건)
+
+```
+8b14d8f HOTFIX15-E: 본사 보고서 다운로드 헤더 우회 삭제, cmsStatus 오류 위장 제거
+d49266d HOTFIX16-B: 지갑 금액 시뮬레이터 덮어쓰기 정정(마운트 시 미전파 + 출처 라벨 분리)
+6cc4382 HOTFIX17-A: 중복 리드 포털 토큰 반환 차단, leadStage 보존, 예약일 KST 정정
+3e06d25 HOTFIX15-D: 보고서 파일 1회용·자동 삭제, 쿼리 필터·인덱스, 청크 재시도 가드, CTI 문안 CMS화
+16636ab HOTFIX16: 파트너스 히어로 스크롤 시퀀스(카드 모임→지갑 카운트업) + 레인보우 단어 잘림 정정
+ef27543 HOTFIX15-C: 사장 전용 본사 보고용 암호화 xlsx 내보내기
+f18bce5 HOTFIX15-B: 파트너스 오류 표면화·CMS 미입력 표시
+4732977 HOTFIX15-A: 가짜 데이터 제거 + check-fake-fallback 게이트 + 청크 자동 새로고침
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   0668b53..8b14d8f  main -> main
+```
+- Remote: `https://github.com/eorldjq1019-glitch/coway.git`
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 커밋 해시 대조
+```
+origin/main: 8b14d8ffed200397964acd75c4b7ab2fd0c9463d
+HEAD:        8b14d8ffed200397964acd75c4b7ab2fd0c9463d
+```
+
+### Verify 명령 실행 결과
+- 실행 명령: `cd "C:/Users/cs376/안티그래비티/코웨이" && git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"`
+- 검증 결과:
+```
+origin/main == HEAD
+```
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`8b14d8f`)와 완전히 일치하도록 push 완료되었습니다 (HOTFIX15-A~E, HOTFIX16, HOTFIX16-B, HOTFIX17-A 총 8건의 커밋 반영 완료).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.
+
+---
+
+### 이관 계약 검증 보고
+1. **수정 파일 목록 (`owns` 대조)**:
+   - [`_prod_batches/N2-push-main/PUSH_REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (1건 수정, `owns`와 100% 일치)
+2. **`verify` 실행 결과**:
+   - `origin/main == HEAD` (Exit Code `0`)
+3. **미처리 항목**: 없음
+4. **범위 밖 미수정 사항**: 없음

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
 import "./AdminNavAccordion.css";
 
 export { ROLE_RANK };
@@ -24,10 +25,7 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    id: "showroom",
-    title: "홈쇼룸 & 카탈로그",
-    icon: Boxes,
-    minRole: "agent",
+    id: "showroom", title: "홈쇼룸 & 카탈로그", icon: Boxes, minRole: "agent",
     items: [
       { href: "/admin", label: "운영 대시보드", icon: LayoutDashboard, minRole: "agent", live: true },
       { href: "/admin/products", label: "제품 관리", icon: Package, minRole: "manager" },
@@ -37,10 +35,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "crm",
-    title: "고객 상담 & 리드 CRM",
-    icon: UserRound,
-    minRole: "agent",
+    id: "crm", title: "고객 상담 & 리드 CRM", icon: UserRound, minRole: "agent",
     items: [
       { href: "/admin/inbox", label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
@@ -55,10 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "partners",
-    title: "파트너스 리크루팅",
-    icon: Megaphone,
-    minRole: "agent",
+    id: "partners", title: "파트너스 리크루팅", icon: Megaphone, minRole: "agent",
     items: [
       { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
@@ -71,10 +63,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "operations",
-    title: "운영 설정",
-    icon: Sliders,
-    minRole: "manager",
+    id: "operations", title: "운영 설정", icon: Sliders, minRole: "manager",
     items: [
       { href: "/admin/system", label: "시스템 설정", icon: Sliders, minRole: "manager", live: true },
       { href: "/admin/staff-approvals", label: "직원 권한·MFA", icon: ShieldCheck, minRole: "manager" },
@@ -86,10 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "super_admin",
-    title: "개발자",
-    icon: KeyRound,
-    minRole: "super_admin",
+    id: "super_admin", title: "개발자", icon: KeyRound, minRole: "super_admin",
     items: [
       { href: "/admin/developer-console", label: "개발자 기능 제어 센터", icon: Sliders, minRole: "super_admin", live: true },
     ],
@@ -118,15 +104,28 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const isSearching = search.trim().length > 0;
+  const hasEmail = search.includes("@");
+  const isSearching = !hasEmail && search.trim().length > 0;
   const lowerSearch = search.trim().toLowerCase();
+
+  const filteredGroups = NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
+    const visibleItems = group.items
+      .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
+      .filter((item) => !isSearching || item.label.toLowerCase().includes(lowerSearch));
+    return { ...group, visibleItems };
+  }).filter((g) => g.visibleItems.length > 0);
 
   return (
     <div>
       <div className="admin-nav-search">
         <Search size={14} className="admin-nav-search-icon" />
         <input
-          type="text"
+          type="search"
+          name="admin-menu-filter"
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          spellCheck={false}
           className="admin-nav-search-input"
           placeholder="메뉴 / 기능 검색..."
           value={search}
@@ -134,15 +133,19 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
         />
       </div>
 
+      {hasEmail && (
+        <div style={{ padding: "6px 8px", fontSize: "11px", color: "#f59e0b", background: "rgba(245, 158, 11, 0.1)", borderRadius: "4px", margin: "6px 0" }}>
+          이메일 형식 감지: 메뉴 필터가 비활성화되었습니다.
+        </div>
+      )}
+
+      {(hasEmail || (isSearching && filteredGroups.length === 0)) && (
+        <AdminNavSearchNotice hasEmail={hasEmail} onClear={() => setSearch("")} />
+      )}
+
       <nav className="admin-nav-accordion" aria-label="사이드바 메뉴">
-        {NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
-          const visibleItems = group.items
-            .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
-            .filter((item) => !isSearching || item.label.toLowerCase().includes(lowerSearch));
-
-          if (visibleItems.length === 0) return null;
-
-          const hasActive = visibleItems.some((i) => i.href === currentPath);
+        {filteredGroups.map((group) => {
+          const hasActive = group.visibleItems.some((i) => i.href === currentPath);
           const isOpen = isSearching ? true : Boolean(openGroups[group.id] || hasActive);
 
           return (
@@ -161,7 +164,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
 
               {isOpen && (
                 <div className="admin-nav-group-items">
-                  {visibleItems.map((item) => (
+                  {group.visibleItems.map((item) => (
                     <button
                       key={item.href}
                       type="button"

@@ -1,0 +1,94 @@
+I have launched `npx.cmd vitest run server/` in `customer-home` to run the entire backend test suite. Waiting for it to complete.
+I have launched the full `vitest run server/` test suite in the background. Waiting for it to complete.
+I have launched `npm.cmd run harness` to verify all 3 layers of verification gates. Waiting for completion.
+I have launched the full harness test (`npm.cmd run harness`) and am waiting for it to complete.
+I have launched `npm.cmd run harness` and am waiting for the verification gates to complete.
+I have launched `npx.cmd vitest run server/` and am waiting for the tests to finish.
+`HOTFIX13-C` 및 추가 항목(7~15번 결함 정정)을 동일 커밋으로 구현하고 전건 검증을 완료했습니다.
+
+---
+
+### 1. 수정 및 생성 파일 목록 (`owns` 대조)
+
+모든 파일은 **200줄 단일 책임 원칙(200-Line Rule)**을 충족합니다.
+
+| 파일 경로 | 라인 수 | 소유권(`owns`) | 설명 |
+|---|:---:|:---:|---|
+| [_prod_batches/ARTIFACTS.json](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json) | 6,342 | owns | 아티팩트 검증 정규식 수식 quantifiers 정정 |
+| [_prod_batches/HOTFIX13-C/REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX13-C/REPORT.md) | 168 | owns | 원문 명령어 출력 포함 완료 보고서 |
+| [customer-home/shared/intakeRules.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/intakeRules.ts) | 178 | owns | sensitive 필드 화이트리스트 엄격화 (`residentRegistrationNumber`, `foreignerRegistrationNumber`) |
+| [customer-home/shared/intakeRules.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/intakeRules.test.ts) | 129 | owns | 주민번호/외국인번호 외 일반 필드 분류 검증 단위 테스트 |
+| [customer-home/server/db/sensitiveEnvelopes.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/sensitiveEnvelopes.ts) | 194 | owns | 보관 기간 60일(30~90일) 연동, 커서 페이지네이션(`FieldPath.documentId()`) 및 배치 읽기 |
+| [customer-home/server/db/retention.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/retention.ts) | 180 | owns | 감사로그 365일 고정 파기(`purgeAuditLogs`), 만료 리드 커서 페이지네이션(`createdAt` asc) |
+| [customer-home/server/_core/cronRoutes.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/cronRoutes.ts) | 147 | owns | `/api/cron/purge-audit-logs` 및 `nightly` 7번째 단계 바인딩 |
+| [customer-home/server/routers/intake.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/intake.ts) | 179 | owns | `getSensitiveRetentionDays`, `updateSensitiveRetentionDays` (president 이상, WORM 감사) |
+| [customer-home/server/routers/consultationsExport.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/consultationsExport.ts) | 143 | owns | 수식 주입 방어(`'`), 상세주소 노출 차단(`region`만), 1000건 절단 플래그 및 필수 사유 검증 |
+| [customer-home/server/routers/auditLogsRouter.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/auditLogsRouter.ts) | 124 | owns | 개발자 전용 감사로그 CSV 내보내기 (`superAdminProcedure`, BOM, WORM 감사) |
+| [customer-home/client/src/pages/AdminSystem.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminSystem.tsx) | 156 | owns | 주민번호 보관 기간 설정 `RetentionCard` 컴포넌트 및 8로케일 다국어 연동 |
+| [customer-home/client/src/pages/AdminAuditLogs.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminAuditLogs.tsx) | 198 | owns | `super_admin` 대상 개발자 감사로그 CSV 다운로드 버튼 및 다국어 연동 |
+| [customer-home/client/src/components/admin/LeadIntakePanel.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/LeadIntakePanel.tsx) | 184 | owns | 보관 기간 동적 캡션 `{days}일 보관(월간 보고용)` 및 다이얼로그 8로케일 연동 |
+| [customer-home/client/src/components/admin/AdminInboxExportButton.tsx](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminInboxExportButton.tsx) | 190 | owns | 내보내기 사유 5자 필수 입력 모달, 1000건 초과 절단 경고 토스트 |
+| [customer-home/server/auditLogsExport.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/auditLogsExport.test.ts) | 133 | owns | 개발자 감사로그 CSV 권한(president 403, super_admin 200), BOM 및 열 검증 |
+| [customer-home/server/consultationsExport.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/consultationsExport.test.ts) | 144 | owns | CSV 수식 주입 방어, 상세주소 배제, 레이트리밋, 주민번호 미포함 검증 |
+| [customer-home/server/retention.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/retention.test.ts) | 148 | owns | 커서 순회 만료 리드 파기 및 365일 감사로그 파기 검증 |
+| [customer-home/server/intake.hqTransfer.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/intake.hqTransfer.test.ts) | 168 | owns | 본사 접수일 기준 60일(30~90일) 보관 기간 후 파기 및 커서 페이지네이션 검증 |
+| [customer-home/server/cronRoutes.test.ts](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/cronRoutes.test.ts) | 176 | owns | `/api/cron/purge-audit-logs` 엔드포인트 및 복원력 검증 |
+| [customer-home/client/src/locales/*.json](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ko.json) | - | owns | 8개 로케일(`ko`, `en`, `ja`, `zh`, `vi`, `id`, `ms`, `th`) 신규 키 실번역 |
+| [docs/operations-runbook.md](file:///C:/Users/cs376/안티그래비티/코웨이/docs/operations-runbook.md) | 185 | owns | 5.3절 주민번호 60일 및 감사로그 1년 파기 정책 명시 |
+
+---
+
+### 2. `verify` 실제 실행 결과
+
+검증 명령어:
+`cd customer-home && node scripts/check-artifacts.mjs HOTFIX13-C && npx vitest run server/ && npm run build && npm run harness`
+
+1. **`node scripts/check-artifacts.mjs HOTFIX13-C`**:
+   ```text
+   ✅ [check-artifacts] Batch HOTFIX13-C: PASS (files, grep, wired, absent, maxLines, minCount verified)
+   ```
+   **Exit Code: 0**
+
+2. **`npx vitest run server/`** (전체 104개 테스트 파일):
+   ```text
+   Test Files  104 passed | 3 skipped (107)
+   Tests       423 passed | 3 skipped (426)
+   Duration    21.72s
+   ```
+   **Exit Code: 0**
+
+3. **`npm run build`**:
+   ```text
+   vite v7.3.6 building client environment for production...
+   ✓ 2555 modules transformed.
+   ✓ built in 7.03s
+   dist\server\index.js  861.8kb
+   Done in 47ms
+   ```
+   **Exit Code: 0**
+
+4. **`npm run harness`** (전체 23개 게이트 전건 통과):
+   ```text
+   📊  검증 결과: 총 23개 게이트 중 23개 통과 / 0개 실패 (소요 시간: 46.51초)
+   🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+   ```
+   **Exit Code: 0**
+
+---
+
+### 3. Git 커밋 상태
+
+- **커밋 해시**: [`a57407f`](file:///C:/Users/cs376/안티그래비티/코웨이/)
+- **커밋 제목**:
+  `HOTFIX13-C: 주민번호 보관 60일 설정·감사로그 1년·개발자 감사로그 CSV + A/B 검수 정정 (커서 페이지네이션, CSV 주소·수식 방어)`
+- **규칙 준수**:
+  - `git push` 미실행 (규칙 준수)
+  - Firestore 운영 데이터 쓰기 없음 (규칙 준수)
+  - 대화형 명령 없음 (규칙 준수)
+
+---
+
+### 4. 미처리 항목 및 발견 사항
+
+- **미처리 항목**: 0건 (계획서 항목 1~15 전건 완료)
+- **범위 밖이라 안 고친 사항**: 없음

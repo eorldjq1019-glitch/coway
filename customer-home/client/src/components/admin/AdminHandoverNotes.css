@@ -1,4 +1,4 @@
-﻿.admin-handover-card {
+.admin-handover-card {
   background: #fff;
   border: 1px solid #ebdcd0;
   border-radius: 10px;
@@ -61,3 +61,10 @@
   padding: 2px 6px;
   border-radius: 4px;
 }
+
+.admin-handover-card { color: var(--admin-text-main); }
+.admin-shell-dark .admin-handover-card { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-handover-item { background: #061811; border-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-handover-body { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-handover-meta { color: var(--admin-text-muted, #8ba396); }
+

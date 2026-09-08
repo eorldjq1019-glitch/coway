@@ -1,0 +1,25 @@
+# M14 배치 완료 보고서
+
+- **배치 ID**: M14
+- **배치 제목**: 심사·규정 (1차 P-D 원안, P5, P12)
+- **커밋 해시**: `9f3b03d`
+- **검증 명령**: `cd customer-home && npm test -- server/partnerCompliance.test.ts && node scripts/check-artifacts.mjs M14 && npm run harness && cd ../partners-recruiting && npm run check`
+- **검증 결과**:
+  - `server/partnerCompliance.test.ts`: 4/4 PASS (IP 해싱 일관성 및 무결성, 개인정보 처리 서약 동의 버전 기록, 추천인 코드 남용 5회 미만 정상, 임계값 5회 이상 시 플래그 부여 및 지급 보류 검증)
+  - `check-artifacts M14`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `customer-home npm run harness`: 15/15 PASS (1계층 정적/타입/200줄/상담컬렉션리터럴금지, 2계층 보안/RBAC/PIPA, 3계층 E2E 라이프사이클)
+  - `partners-recruiting npm run check`: TypeScript 0 Errors (Exit Code 0) 통과
+  - `partners-recruiting npm run test & build`: 15/15 파일 통과 및 정상 프로덕션 번들링 완료
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/partnerOnboarding.ts`: 파트너 심사 체크리스트(신분증/계좌/교육) 검증 및 승인/거절 사유 필수 기록, 인박스 알림 발송 모듈
+  - `customer-home/server/db/partnerCompliance.ts`: 개인정보 처리 서약 동의(`recordPrivacyConsent`), 24시간 내 동일 IP 다중 인입 남용 감지(`checkReferralAbuse`, `ipHash`), 감사로그 WORM 기록 모듈
+  - `customer-home/server/routers/partnerReviewRouter.ts`: 심사 및 컴플라이언스 이상 징후 관제 tRPC 프로시저
+  - `customer-home/server/routers.ts`: `partnerReview` 라우터 마운트
+  - `customer-home/server/partnerCompliance.test.ts`: 컴플라이언스 및 어뷰징 감지 단위 테스트
+  - `customer-home/client/src/components/admin/PartnerReviewPanel.tsx`: 필수 심사 체크리스트 및 사유 입력, `PartnerOnboardingQuestWidget` 배선 심사 패널
+  - `customer-home/client/src/components/admin/ComplianceFlags.tsx`: 이상 징후 추천 코드 플래그 관제 위젯
+  - `customer-home/client/src/pages/AdminPartnerLeads.tsx`: `PartnerReviewPanel` 및 `ComplianceFlags` 배선
+  - `partners-recruiting/client/src/pages/Apply.tsx`: `privacyConsent` 개인정보 처리 서약 동의 상태 관리
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `partnerReview.*`, `compliance.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

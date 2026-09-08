@@ -1,0 +1,91 @@
+> [!NOTE]
+> **세션 시작 하네스 점검 알림 (`LATEST.md`)**: 하네스 점검 종합 **FAIL** (규칙 린트: 검사 6. 복사본 동일성 2건 FAIL, 미확인 FAIL 0건).
+
+---
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-07 10:37 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `60ed78e6c72d7580ba37a617b375bccedfe913d7` (`60ed78e`)
+- 직전 origin/main: `8b14d8ffed200397964acd75c4b7ab2fd0c9463d` (`8b14d8f`)
+- 작업 후 origin/main: `60ed78e6c72d7580ba37a617b375bccedfe913d7` (`60ed78e`)
+- 선행 검증 상태: Claude review 사전 확인 완료 (HEAD 60ed78e, clean worktree tsc 및 vite build 통과, harness 24/24 게이트 PASS, partners 175 tests 통과)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 10건)
+
+```
+60ed78e HOTFIX20-B: 도면 뷰 번호 핀 전용·실사 뷰 누끼 크기 규격·핀치 줌·84a 핀 좌표 정정
+589a129 P1-FIX: partners 타입 오류 4건 정정 + test에 tsc 포함
+82255cc chore(integrate): ARTIFACTS 동기화
+b815746 C1: 관리자 마케팅 수신 동의자 페이지, robots/noindex·HSTS·CSP·Sentry·크론 실패 500·프로젝트ID 폴백 제거·인덱스 사본 정리, 공유 플랜 i18n, 복원 리허설
+b1020d4 HOTFIX20-A: 쇼룸 핀 번호 단일화·빈 공간 제거·푸터 터치 당김·실사 전환 애니메이션·담기 카드 위치
+ae169c2 P1: 파트너스 동의 아코디언·마케팅/야간 동의, 허니팟·멱등, 가짜값 게이트 공용화, i18n 게이트, CMS 미입력 알림
+2210599 HOTFIX19-A: 동의 블록 전체동의+아코디언, 야간 수신 동의, 관리자 마케팅 동의 필터·CSV
+1038d8e HOTFIX16-E: 히어로 카드 이미지 중복 제거·6색 테마·사진 카드·원바디 라벨 정정
+b6c6d47 HOTFIX16-D: 파트너스 헤더 브랜드 리디자인(코웨이 CI 로고·글래스 컨테이너·탭·CTA pill·파비콘)
+78ee2b2 HOTFIX16-C: 히어로 카드 안전영역 배치·구간 재설계·SVG 지갑·skip-link
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   8b14d8f..60ed78e  main -> main
+```
+- Remote: `https://github.com/eorldjq1019-glitch/coway.git`
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin && git rev-parse origin/main HEAD`
+```
+60ed78e6c72d7580ba37a617b375bccedfe913d7
+60ed78e6c72d7580ba37a617b375bccedfe913d7
+```
+
+### 커밋 해시 대조
+```
+origin/main: 60ed78e6c72d7580ba37a617b375bccedfe913d7
+HEAD:        60ed78e6c72d7580ba37a617b375bccedfe913d7
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`60ed78e`)와 완전히 일치하도록 push 완료되었습니다 (총 10건의 커밋 반영 완료).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.
+
+---
+
+### 이관 계약 검증 보고
+
+1. **수정한 파일 목록 (`owns` 대조)**:
+   - [PUSH_REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (owns 허용 범위 내 유일 파일, 100% 준수)
+2. **`verify` 명령 실제 실행 결과**:
+   - 명령: `git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"`
+   - 출력:
+     ```
+     origin/main == HEAD
+     ```
+   - Exit Code: `0`
+3. **처리하지 못한 항목**: 없음 (계획된 모든 단계 완료)
+4. **범위 밖이라 안 고친 발견 사항**: 없음

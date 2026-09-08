@@ -1,0 +1,108 @@
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Waiting for background tasks to complete...
+
+Harness 검증을 실행 중입니다 (`npm.cmd run harness`). 완료 알림을 기다립니다.
+### M52: MFA QR 등록 + 분실 복구 UI 작업 완료 보고
+
+계획서([`_prod_batches/M52_MFA_QR_RECOVERY_PLAN.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/M52_MFA_QR_RECOVERY_PLAN.md)) 요구사항에 따라 MFA QR 코드 등록 및 분실 복구 UI 구현과 단위/통합 테스트를 완료하고, 단일 커밋(`M52: MFA QR 등록 + 분실 복구 UI`)을 생성했습니다. 원격 저장소(`git push`) 푸시는 진행하지 않았습니다.
+
+---
+
+### 1. 수정한 파일 목록 (`owns` 대조)
+
+| 파일 경로 | 작업 내용 | `owns` 포함 여부 |
+| :--- | :--- | :---: |
+| [`customer-home/package.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/package.json) | `qrcode` 및 `@types/qrcode` 의존성 추가 (서버 사이드 SVG 생성 전용) | ✅ 일치 |
+| [`customer-home/package-lock.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/package-lock.json) | 의존성 락 파일 갱신 | ✅ 일치 |
+| [`customer-home/server/routers/securityMfa.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/securityMfa.ts) | `enroll.start`에 `qrSvg` 추가, `regenerateBackupCodes` 프로시저 구현 (199줄) | ✅ 일치 |
+| [`customer-home/server/db/userMfa.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/userMfa.ts) | `replaceUserBackupCodes` 신설 및 헬퍼 추출을 통한 200줄 래칫 준수 (192줄) | ✅ 일치 |
+| [`customer-home/server/mfa.router.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/mfa.router.test.ts) | `qrSvg` 포맷/시크릿 미노출 및 `regenerateBackupCodes` 단위 테스트 10건 추가 | ✅ 일치 |
+| [`customer-home/client/src/components/admin/MfaSetup.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaSetup.tsx) | SVG data URL `<img>` (no `dangerouslySetInnerHTML`), 키 접이식 안내, 텍스트 다운로드, 저장 확인 체크박스 게이트 (166줄) | ✅ 일치 |
+| [`customer-home/client/src/components/admin/MfaChallenge.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaChallenge.tsx) | 백업코드 진입 토글 링크, 잔여 2개 이하 경고 배너 및 TOTP 기반 재발급 UI (178줄) | ✅ 일치 |
+| [`customer-home/client/src/components/admin/MfaRecoveryPanel.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaRecoveryPanel.tsx) | super_admin 1명 경고 배너, super_admin 전용 MFA 초기화 버튼 & 5자 사유 모달 컴포넌트 (151줄) | ✅ 일치 |
+| [`customer-home/client/src/components/admin/MfaSetup.test.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaSetup.test.tsx) | QR 이미지 렌더링 및 체크박스 게이트 단위 테스트 6건 | ✅ 일치 |
+| [`customer-home/client/src/components/admin/MfaRecoveryPanel.test.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaRecoveryPanel.test.tsx) | RBAC 권한(manager 숨김) 및 단일 super_admin 배너 테스트 4건 | ✅ 일치 |
+| [`customer-home/client/src/pages/AdminStaffApprovals.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminStaffApprovals.tsx) | 직급 승인 테이블 행에 `MfaRecoveryPanel` 연동 (90줄) | ✅ 일치 |
+| [`customer-home/client/src/locales/{ko,en,ja,zh,id,ms,th,vi}.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ko.json) | `mfa.qr*`, `mfa.recovery*` 8개 국어 실번역 적용 (각 20개 신규 키) | ✅ 일치 |
+| [`_prod_batches/M52/RECOVERY.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/M52/RECOVERY.md) | Firebase Console 기반 비상 MFA 리셋 절차 문서 (zero-secret) | ✅ 일치 |
+| [`_prod_batches/M52/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/M52/REPORT.md) | git stash 반전 시 실패 출력 전문 및 검증 보고서 | ✅ 일치 |
+
+---
+
+### 2. `verify` 명령 실행 결과 및 Exit Code
+
+#### (1) `cd customer-home && node scripts/check-artifacts.mjs M52`
+```text
+✅ [check-artifacts] Batch M52: PASS (files, grep, wired, absent, maxLines, minCount verified)
+```
+- **Exit Code**: `0`
+
+#### (2) `npm run harness` (customer-home)
+```text
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+
+📌 1계층: 정적 무결성 & 타입 & 테스트 가드
+  ✅ PASS : TypeScript 엄격 컴파일 (tsc --noEmit)
+  ✅ PASS : 단위 및 통합 테스트 전건 통과 (vitest run)
+  ✅ PASS : 200줄 단일 책임 원칙 준수(래칫)
+  ✅ PASS : esbuild 프로덕션 서버 번들링
+  ✅ PASS : tRPC 라우터 100% 바인딩
+  ✅ PASS : ESM 상대 경로 import .js 확장자 누락 검사
+  ✅ PASS : 다국어 사전 키 누락 래칫 검사 (check-i18n)
+  ✅ PASS : 상담 컬렉션 리터럴 금지
+  ✅ PASS : 공개 프로시저 허용목록
+  ✅ PASS : 시크릿 무결성 및 폴백 방지 검사
+  ✅ PASS : 의존성 보안 감사 (npm audit high 0건)
+  ✅ PASS : 복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)
+  ✅ PASS : 비용 가드: 비제한 쿼리 방지 (check-unbounded-queries)
+
+📌 2계층: 비즈니스 산식 & 보안 가드
+  ✅ PASS : 파트너스 3.3% 원천징수 정밀 산식 (computeReferralPayout)
+  ✅ PASS : 4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)
+  ✅ PASS : 무인증 요청 차단 (런타임 tRPC 호출)
+  ✅ PASS : PIPA 전화번호 마스킹 (maskPhoneNumber)
+  ✅ PASS : 렌탈 견적 산식 (computeRentalQuote)
+
+📌 3계층: 실무 라이프사이클 E2E 시뮬레이터
+  ✅ PASS : 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증
+  ✅ PASS : 시나리오 2: 30일 추천인 쿠키 귀속 및 커미션 실제 산식 연동
+  ✅ PASS : 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증
+
+------------------------------------------------------------
+📊  검증 결과: 총 21개 게이트 중 21개 통과 / 0개 실패 (소요 시간: 55.30초)
+------------------------------------------------------------
+
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+- **Exit Code**: `0`
+
+---
+
+### 3. Git 커밋 생성 내역
+
+- **커밋 해시**: `a9eb846`
+- **커밋 메시지**: `M52: MFA QR 등록 + 분실 복구 UI`
+- **반영 파일 수**: 21개 파일 변경 (+1270, -163)
+- **원격 전송**: `git push` 실행하지 않음 (지침 준수)
+
+---
+
+### 4. 처리하지 못한 항목 및 범위 밖 발견 사항
+
+- **처리하지 못한 항목**: 없음 (계획서 내 모든 요구사항 100% 완수).
+- **범위 밖이라 고치지 않은 항목**: 작업 디렉터리에 기 존재하는 타 배치 작업 파일 및 `_prod_batches/ARTIFACTS.json`의 후속 배치(FIX3-A, FIX3-B) 정의는 훼손하지 않고 그대로 보존했습니다.

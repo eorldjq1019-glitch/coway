@@ -19,13 +19,13 @@
   margin: 4px 0 6px;
   font-size: clamp(24px, 3vw, 34px);
   font-weight: 800;
-  color: #ffffff;
+  color: var(--admin-text-main, #1c2a22);
   letter-spacing: -0.03em;
 }
 
 .admin-dashboard-header p {
   margin: 0;
-  color: #a7f3d0;
+  color: var(--admin-text-muted, #5b6b60);
   font-size: 13px;
 }
 
@@ -69,7 +69,7 @@
 
 .admin-stat-card span,
 .admin-stat-card small {
-  color: #a7f3d0;
+  color: var(--admin-text-muted, #5b6b60);
   font-size: 11px;
 }
 
@@ -78,7 +78,7 @@
   margin-top: 8px;
   font-size: clamp(22px, 2.5vw, 30px);
   font-weight: 800;
-  color: #34d399;
+  color: var(--admin-accent-text, #047857);
 }
 
 .admin-stat-primary {
@@ -87,7 +87,7 @@
 }
 
 .admin-stat-primary strong {
-  color: #ffffff;
+  color: var(--admin-text-main, #1c2a22);
 }
 
 .admin-dashboard-columns {
@@ -123,7 +123,7 @@
 .admin-section-label {
   font-size: 10px;
   font-weight: 800;
-  color: #34d399;
+  color: var(--admin-accent-text, #047857);
   letter-spacing: 0.1em;
   margin-bottom: 2px;
 }

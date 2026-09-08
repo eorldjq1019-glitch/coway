@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { presidentProcedure, router } from "../_core/trpc.js";
+import { developerProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
@@ -33,7 +33,9 @@ export function classifyLlmError(status: number): { errorCategory: LlmErrorCateg
 }
 
 export const llmOpsRouter = router({
-  testConnection: presidentProcedure
+  // 개발자 센터 전용 기능이다. 화면은 super_admin만 열 수 있는데 서버가 대표까지 통과시키면
+  // API 직접 호출로 우회할 수 있어 등급을 맞춘다.
+  testConnection: developerProcedure
     .input(z.object({ provider: z.enum(["gemini", "openai", "anthropic"]) }))
     .mutation(async ({ input, ctx }) => {
       const { provider } = input;
@@ -139,7 +141,7 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
       }
     }),
 
-  getUsageSummary: presidentProcedure
+  getUsageSummary: developerProcedure
     .input(z.object({ from: z.string().optional(), to: z.string().optional() }).optional())
     .query(async ({ input }) => {
       const fromDate = input?.from ? new Date(input.from) : undefined;
@@ -147,7 +149,7 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
       return summarizeLlmUsage({ from: fromDate, to: toDate });
     }),
 
-  getApiKeysStatus: presidentProcedure.query(async () => {
+  getApiKeysStatus: developerProcedure.query(async () => {
     const providers = ["gemini", "openai", "anthropic"] as const;
     const statuses = await Promise.all(
       providers.map(async (provider) => {

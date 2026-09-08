@@ -101,3 +101,12 @@
   border-radius: 4px;
   transition: width 0.3s;
 }
+
+.admin-radar-container, .admin-radar-card { color: var(--admin-text-main); }
+.admin-shell-dark .admin-radar-container { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-radar-head { border-bottom-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-radar-title { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-radar-metrics { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .admin-radar-card { background: #061811; border-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-radar-agent-name { color: var(--admin-text-main, #f0fdf4); }
+

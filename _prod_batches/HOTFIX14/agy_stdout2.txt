@@ -1,0 +1,134 @@
+I have launched the test command and am waiting for it to complete.
+I have launched `npm.cmd run check` and am waiting for it to finish.
+I have started the build command and am waiting for it to complete.
+I have launched `npm.cmd run harness` and am waiting for it to finish.
+I have started the full verify command and am waiting for it to complete.
+> **[세션 시작 점검 알림]**
+> `C:/Users/cs376/second-brain/_Scripts/harness/logs/LATEST.md` 하네스 점검 결과 종합 **FAIL** (디스패치 원장: FAIL 80%, owns 위반 20건, 5분 초과 9건, 미확인 FAIL 1건).
+
+---
+
+# HOTFIX14-B: 검수 정정 완료 보고
+
+[_prod_batches/HOTFIX14_PII_SCREEN_GUARD_PLAN.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX14_PII_SCREEN_GUARD_PLAN.md)의 **HOTFIX14-B** 전 항목(1~6)을 지침에 따라 100% 완전하게 구현 및 정정하고, 검증 통과 후 지정된 커밋 제목으로 커밋을 완료했습니다. (원격 push 미실행)
+
+---
+
+### 1. 수정 파일 목록 (`owns` 대조)
+
+| 수정 파일 | 내용 요약 | `owns` 일치 | 라인 수 |
+|---|---|:---:|:---:|
+| [`AdminShell.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminShell.tsx) | 신설 데드코드 삭제 (`git rm`, import 0건) | 일치 | 삭제 |
+| [`pages/AdminShell.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminShell.tsx) | 실제 관리자 셸에 `<PiiWatermark />` 직접 탑재 | 일치 | 132줄 |
+| [`AdminShellIntegration.test.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminShellIntegration.test.tsx) | 관리자 페이지 워터마크 렌더 및 텍스트 단언 추가 | 일치 | 137줄 |
+| [`LeadIntakePanel.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/LeadIntakePanel.tsx) | `isHoldingRef` 도입 (손 뗀 후 원문 노출 방지), 10초 타이머 즉시 시작 | 일치 | 197줄 |
+| [`LeadIntakePanelHold.test.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/LeadIntakePanelHold.test.tsx) | 지연 mutation resolve 시 손 뗀 후 원문 미표시 단언 추가 | 일치 | 156줄 |
+| [`intake.hqTransfer.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/intake.hqTransfer.test.ts) | `else` 폴백 제거, `expect(nightlyLayer).toBeDefined()`, `totalPurged` 복원 | 일치 | 190줄 |
+| [`AdminCustomers.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminCustomers.tsx) | 고객 목록/테이블 컨테이너에 `data-pii="true"` 부여 | 일치 | 141줄 |
+| [`CustomerPortal.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/CustomerPortal.tsx) | 메인 포털 카드 컨테이너에 `data-pii="true"` 부여 | 일치 | 192줄 |
+| [`PiiWatermark.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PiiWatermark.tsx) | `Intl.DateTimeFormat` (`Asia/Seoul`) KST 시각 포맷 표준화 | 일치 | 65줄 |
+| [`PiiWatermark.test.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PiiWatermark.test.tsx) | 시각 포맷(`YYYY-MM-DD HH:mm`) 정규식 단언 추가 | 일치 | 62줄 |
+| [`ARTIFACTS.json`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json) | HOTFIX14 셸 경로 `pages/AdminShell.tsx` 정정 및 HOTFIX14-B 규격 동기화 | 일치 | - |
+| [`HOTFIX14-B/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX14-B/REPORT.md) | 원문 검증 출력 및 스크린샷 상태 기록 보고서 작성 | 일치 | - |
+
+*(모든 신규/수정 파일 200줄 단일 책임 원칙 100% 준수)*
+
+---
+
+### 2. `verify` 명령 실제 실행 결과 (Exit Code: 0)
+
+**실행 명령어:**
+```bash
+node scripts/check-artifacts.mjs HOTFIX14 && node scripts/check-artifacts.mjs HOTFIX14-B && npx.cmd vitest run client/src/components/admin/ server/intake.reveal.test.ts && npm.cmd run build && npm.cmd run harness
+```
+
+**실행 결과:**
+```text
+✅ [check-artifacts] Batch HOTFIX14: PASS (files, grep, wired, absent, maxLines, minCount verified)
+✅ [check-artifacts] Batch HOTFIX14-B: PASS (files, grep, wired, absent, maxLines, minCount verified)
+
+ RUN  v2.1.9 C:/Users/cs376/안티그래비티/코웨이/customer-home
+
+ ✓ client/src/components/admin/MfaSetup.test.tsx (7 tests) 26ms
+ ✓ client/src/components/admin/MfaChallenge.test.tsx (3 tests) 31ms
+ ✓ client/src/components/admin/AdminLeadDetailDrawer.tabs.test.tsx (2 tests) 146ms
+ ✓ client/src/components/admin/PiiWatermark.test.tsx (2 tests) 128ms
+ ✓ client/src/components/admin/usePiiVisibilityGuard.test.tsx (2 tests) 69ms
+ ✓ client/src/components/admin/PartnerTokenIssuer.test.tsx (2 tests) 151ms
+ ✓ client/src/components/admin/AdminInboxExportButton.test.tsx (5 tests) 114ms
+ ✓ client/src/components/admin/SettlementBoard.test.tsx (4 tests) 363ms
+ ✓ client/src/components/admin/LeadIntakePanelHold.test.tsx (5 tests) 279ms
+ ✓ client/src/components/admin/MfaRecoveryPanel.test.tsx (6 tests) 875ms
+ ✓ client/src/components/admin/LeadInboxPanel.test.tsx (5 tests) 114ms
+ ✓ server/intake.reveal.test.ts (2 tests) 5ms
+ ✓ client/src/components/admin/AdminLeadDetailDrawer.hotfix12.test.tsx (5 tests) 405ms
+
+ Test Files  13 passed (13)
+      Tests  50 passed (50)
+   Duration  4.82s
+
+✓ built in 6.66s
+  dist\server\index.js  864.7kb
+Done in 45ms
+[copy-dist] Mirrored local dist/public to local dist
+
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+
+📌 1계층: 정적 무결성 & 타입 & 테스트 가드
+  ✅ PASS : TypeScript 엄격 컴파일 (tsc --noEmit)
+  ✅ PASS : 단위 및 통합 테스트 전건 통과 (vitest run)
+  ✅ PASS : 200줄 단일 책임 원칙 준수(래칫)
+  ✅ PASS : esbuild 프로덕션 서버 번들링
+  ✅ PASS : tRPC 라우터 100% 바인딩
+  ✅ PASS : ESM 상대 경로 import .js 확장자 누락 검사
+  ✅ PASS : 다국어 사전 키 누락 래칫 검사 (check-i18n)
+  ✅ PASS : 상담 컬렉션 리터럴 금지
+  ✅ PASS : 공개 프로시저 허용목록
+  ✅ PASS : 시크릿 무결성 및 폴백 방지 검사
+  ✅ PASS : 의존성 보안 감사 (npm audit high 0건)
+  ✅ PASS : 복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)
+  ✅ PASS : 비용 가드: 비제한 쿼리 방지 (check-unbounded-queries)
+  ✅ PASS : 에이전트 친화 정적 셸 검사 (check-static-shell)
+  ✅ PASS : 서버/공유 ESM JSON import 속성 검사 (check-json-imports)
+
+📌 2계층: 비즈니스 산식 & 보안 가드
+  ✅ PASS : 파트너스 3.3% 원천징수 정밀 산식 (computeReferralPayout)
+  ✅ PASS : 4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)
+  ✅ PASS : 무인증 요청 차단 (런타임 tRPC 호출)
+  ✅ PASS : PIPA 전화번호 마스킹 (maskPhoneNumber)
+  ✅ PASS : 렌탈 견적 산식 (computeRentalQuote)
+
+📌 3계층: 실무 라이프사이클 E2E 시뮬레이터
+  ✅ PASS : 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증
+  ✅ PASS : 시나리오 2: 30일 추천인 쿠키 귀속 및 커미션 실제 산식 연동
+  ✅ PASS : 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증
+
+------------------------------------------------------------
+📊  검증 결과: 총 23개 게이트 중 23개 통과 / 0개 실패 (소요 시간: 51.43초)
+------------------------------------------------------------
+
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+**Exit Code:** `0`
+
+---
+
+### 3. 처리하지 못한 항목
+- 없음 (HOTFIX14-B 항목 1~6 전체 100% 완료).
+
+---
+
+### 4. 작업 중 발견했으나 고치지 않은 것 (범위 밖)
+- `customer-home/shared/sceneAssets.generated.json`: 빌드 과정에서 타임스탬프가 자동 갱신되었으나, `owns` 범위 밖이므로 `git checkout`으로 변경사항을 폐기하여 무결성을 유지했습니다.
+- 원격 저장소 `push`는 계약 지침에 따라 수행하지 않고 로컬 커밋 상태로 대기합니다.
+- 스크린샷: `testbed.html` 목업 촬영은 엄격히 금지("Mock screenshots are forbidden")되었고, 헤드리스 비대화형 환경에서 실제 로그인 세션 앱 촬영이 불가하여 지침에 따라 REPORT에 "미촬영"과 사유를 명시했습니다.
+
+---
+
+### 5. Git 커밋 내역
+
+- **커밋 해시**: `0668b53`
+- **커밋 제목**: `HOTFIX14-B: 워터마크 전면 적용·홀드 레이스 정정·테스트 복원`
+- **상태**: 원격 `git push` 준비 완료 (로컬 커밋 완료)

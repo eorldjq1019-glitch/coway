@@ -1,0 +1,44 @@
+{
+  "check_a_contrast": {
+    "pass": true,
+    "violations_count": 0,
+    "violations": []
+  },
+  "check_b_theme": {
+    "pass": true,
+    "light_luminance": 0.9270693112141407,
+    "dark_luminance": 0.005966323105431379
+  },
+  "check_c_watermark": {
+    "pass": true,
+    "admin_opacity": 0.025,
+    "consents_opacity": 0.1
+  },
+  "check_d_fake_branches": {
+    "pass": true,
+    "fake_found": []
+  },
+  "check_e_sidebar_search": {
+    "pass": true,
+    "autocomplete_off": true,
+    "notice_visible": true
+  },
+  "check_f_api_key_relocation": {
+    "pass": true,
+    "system_keys": 0,
+    "dev_keys": 5
+  },
+  "check_g_marketing_consents": {
+    "pass": true,
+    "night_count": 0,
+    "has_header": true
+  },
+  "check_h_unimplemented_routes": {
+    "pass": true,
+    "mbo_found": 0,
+    "inventory_found": 0
+  },
+  "console_errors": [],
+  "screenshots_count": 24,
+  "overall_pass": true
+}

@@ -1,0 +1,51 @@
+> ⚠️ **[하네스 점검 알림]** `second-brain` 하네스 점검 결과 종합: **FAIL** (규칙 린트 FAIL — 검사 6. 복사본 동일성 2건 위반 / 미확인 FAIL: 0건).
+
+---
+
+## INTEGRATE 4차 실행 보고 (`PLAN4.md` 지침에 따른 중단 및 보고)
+
+[_prod_batches/INTEGRATE_20260907/PLAN4.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/PLAN4.md)에 따라 첫 번째 체리픽(`5b5d54f`)을 수행하였으나, 계획서에 명시된 허용 충돌 범위를 벗어난 충돌이 발생하여 **계획서 명세("그 외 충돌은 abort·보고") 및 Handoff 계약에 따라 즉시 abort 후 보고**합니다.
+
+---
+
+### 1. 실행 및 중단 경과
+1. **사전 점검**:
+   - `main` 브랜치 HEAD: `25eefb7` 확인
+   - `_prod_batches/ARTIFACTS.json` 변경분 감지되어 임시 `git stash push -m artifacts4` 수행
+   - `customer-home/shared/sceneAssets.generated.json` 변경 없음 확인
+2. **`git cherry-pick 5b5d54f` (P2-IMG-FIX2) 실행 결과**:
+   ```text
+   Auto-merging partners-recruiting/client/src/components/WalletArt.test.tsx
+   Auto-merging partners-recruiting/client/src/components/WalletArt.tsx
+   CONFLICT (content): Merge conflict in partners-recruiting/client/src/components/WalletArt.tsx
+   Auto-merging partners-recruiting/client/src/components/WalletCard.test.tsx
+   Auto-merging partners-recruiting/client/src/components/WalletCard.tsx
+   CONFLICT (content): Merge conflict in partners-recruiting/client/src/components/WalletCard.tsx
+   error: could not apply 5b5d54f... P2-IMG-FIX2: 슬롯 카드 실제 가시성 정정(스택 순서·클리핑·불투명도) + 픽셀 게이트
+   ```
+3. **충돌 원인 분석 (Root Cause)**:
+   - `5b5d54f` (P2-IMG-FIX2)는 선행 커밋인 `75cd7a6` (P2-IMG-FIX)를 기반으로 작성되었습니다.
+   - 그러나 현재 `main` 브랜치에는 `75cd7a6`가 체리픽/머지되지 않은 상태(`17d8b7c` 직후 분기점 기준)입니다.
+   - 따라서 `75cd7a6`에서 도입된 함수 및 상수(`WALLET_CARD_VISIBLE_END`, `calcCardTopPercent`, `animate` 등)를 참조·수정하는 `5b5d54f`의 패치가 `main`의 기존 `WalletArt.tsx` / `WalletCard.tsx`와 내용 충돌을 일으켰습니다.
+4. **계약 규정에 따른 중단 조치**:
+   - `PLAN4.md` 17행:
+     > *"충돌이 `customer-home/client/src/locales/*.json`·`_prod_batches/ARTIFACTS.json`뿐이면 로케일 합집합·ARTIFACTS theirs, `git add`, `GIT_EDITOR=true git cherry-pick --continue`. **그 외 충돌은 abort·보고**."*
+   - 충돌 대상이 `locales/*.json` 및 `ARTIFACTS.json` 외의 파일이자 `owns` 경계 밖인 컴포넌트 파일이므로, 지침에 따라 임의 수정하지 않고 `git cherry-pick --abort`를 즉시 실행했습니다.
+   - 이후 `git stash pop`으로 `_prod_batches/ARTIFACTS.json` 작업 트리를 원복했습니다.
+
+---
+
+### 2. 수정한 파일 목록 (`owns` 대조)
+- [_prod_batches/INTEGRATE_20260907/REPORT4.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/REPORT4.md): 체리픽 실패 원인 및 충돌 상세를 기록한 보고서 작성 (`owns` 범위 내)
+
+---
+
+### 3. 미처리 항목
+- `5b5d54f` (P2-IMG-FIX2) 체리픽: `WalletArt.tsx` / `WalletCard.tsx` 충돌로 미반영 (abort)
+- `fa50c04` (C4-B) 체리픽: 선행 체리픽 중단에 따라 미착수
+- `verify` 명령: 체리픽 abort로 인해 미실행
+
+---
+
+### 4. 권장 후속 조치
+- `75cd7a6` (P2-IMG-FIX)를 `main`에 먼저 체리픽한 후 `5b5d54f` (P2-IMG-FIX2)를 체리픽하거나, 두 커밋을 연계 적용하도록 계획서(`PLAN.md`)를 보완해야 합니다.

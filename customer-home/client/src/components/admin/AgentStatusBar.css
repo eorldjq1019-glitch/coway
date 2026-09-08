@@ -1,4 +1,4 @@
-﻿.agent-status-bar {
+.agent-status-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -28,3 +28,8 @@
   outline: none;
   padding-right: 4px;
 }
+
+.agent-status-bar { color: var(--admin-text-main); }
+.admin-shell-dark .agent-status-bar { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .agent-status-select { color: var(--admin-text-main, #f0fdf4); }
+

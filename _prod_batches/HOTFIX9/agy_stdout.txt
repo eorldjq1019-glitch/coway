@@ -1,0 +1,92 @@
+I am waiting for `npm.cmd run harness` to complete in the background to verify the baseline harness execution.
+I am awaiting the completion of the baseline harness run.
+Waiting for harness run to finish.
+Waiting for harness task to complete.
+Waiting for task completion.
+Waiting for harness task to complete for HOTFIX9-0.
+Waiting for HOTFIX9-0 verify to finish.
+Waiting for `tsc --noEmit` to complete.
+Waiting for harness task to complete for HOTFIX9-A.
+I have launched the check for port 3000 and will wait for it to complete.
+I have launched the screenshot script and will wait for it to finish.
+I have started the harness execution and will wait for it to complete.
+I have started running vitest across the test suite and will wait for it to report which test failed.
+I have started running the harness and will wait for it to complete.
+I have launched the full verification suite for HOTFIX9-B and will wait for it to complete.
+I have started running the build and harness for HOTFIX9-C and will wait for it to complete.
+I have started vitest to check which test failed and will wait for it to complete.
+### 작업 진행 보고 및 `owns` 소유권 경계 확인 요청
+
+`_prod_batches/HOTFIX9_RELAND_PLAN.md`에 정의된 배치 순서에 따라 **HOTFIX9-0**, **HOTFIX9-A**, **HOTFIX9-B**를 완벽히 검증 및 독립 커밋 완료하였습니다.
+
+현재 **HOTFIX9-C** 작업 중 계획서의 `owns` 범위 밖 파일인 [`customer-home/shared/csp.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/csp.ts) 수정이 필수로 요구되는 상황을 확인하여, 핸드오프 헌법 계약(Rule 1: *"owns 밖 파일을 고쳐야 할 때 → 고치지 말고 보고한다"*)에 의거하여 임의 수정하지 않고 현 상태를 보존한 채 즉시 보고드립니다.
+
+---
+
+### 1. 완료된 배치 및 커밋 내역
+
+1. **`HOTFIX9-0: check-json-imports 게이트 (원인 게이트)`** (커밋: [`466bd3b`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-json-imports.mjs))
+   - `scripts/check-json-imports.mjs`: `server/**`, `shared/**`, `api/**` 내 `.ts` 파일의 JSON import 시 `with { type: "json" }` 속성 준수 검사기 구현.
+   - `scripts/harness.mjs`: 23번째 게이트로 등록 (23/23 통과).
+   - 임시 프로브 깨뜨림 확인 및 서버 진입 스모크 실패 출력 [`_prod_batches/HOTFIX9-0/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX9-0/REPORT.md) 첨부 완료.
+
+2. **`HOTFIX9-A: 상품 이미지 500 재착지`** (커밋: [`88eca60`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/productImageFallback.ts))
+   - `shared/productImageFallback.ts`: `with { type: "json" }` 속성 준수, `KNOWN_MANUS_STORAGE_FILES` 하드코딩 집합 삭제.
+   - `server/db/productImageFallback.server.ts`: 서버 전용 `fs.existsSync` 검사 모듈 분리.
+   - `MobileProductModelSheet.tsx`: `useProductImageFallback` 배선.
+   - 신규 테스트 `MobileProductModelSheet.test.tsx` 포함 vitest 3개 파일 전건 통과, `npm run build` 및 하네스 23/23 통과.
+   - [`_prod_batches/HOTFIX9-A/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX9-A/REPORT.md) 작성 완료.
+
+3. **`HOTFIX9-B: 쇼룸 마스크·배지 재착지`** (커밋: [`6f58bce`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/sceneCrops.ts))
+   - `shared/sceneCrops.ts`: 세대 외곽 6꼭짓점 다각형 `SCENE_UNIT_POLYGON` 실측치 정의 및 `isPointInPolygon` 구현.
+   - `ShowroomFloorplanView.tsx`: `<picture>` WebP/JPG 폴백 및 `clip-path` 다각형 마스크 적용 (이웃 세대 픽셀 완전 차단).
+   - `scripts/crop-scene-center.mjs`: 중복 상수 제거, `sceneCrops.ts` 단일 진실 공급원 import.
+   - `shared/sceneSlots.ts`: 슬롯 높이(`heightPct`) 1.35배 확대 적용.
+   - `ScenePlacedProduct.tsx`: 한글 리터럴 `aria-label` 제거 및 8개 언어(`ko`, `en`, `ja`, `zh`, `vi`, `th`, `ms`, `id`) 다국어 사전 키(`placedProductAria`, `placedBadgeAria`) 추가. (`배치 순서` 리터럴 0건 준수).
+   - Playwright 기반 375px 모바일 실측 스크린샷 3종 (`screenshot-studio-375px.png`, `screenshot-tworoom-375px.png`, `screenshot-84a-375px.png`) 및 다각형 오버레이 검증 이미지 3종 생성.
+   - `check-artifacts HOTFIX9-B` PASS, `vitest` 전건 통과, `npm run build` 및 하네스 23/23 통과.
+   - [`_prod_batches/HOTFIX9-B/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/HOTFIX9-B/REPORT.md) 작성 완료.
+
+---
+
+### 2. HOTFIX9-C 구현 현황 및 발생한 소유권 경계 이슈
+
+#### 현재까지 완료된 작업 (모두 `owns` 범위 내)
+- [`customer-home/client/src/main.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/main.tsx): 1~2행에 `import { z } from "zod"; z.config({ jitless: true });` 적용.
+- [`customer-home/server/_core/index.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/index.ts): 1~2행에 `import { z } from "zod"; z.config({ jitless: true });` 적용.
+- [`customer-home/client/src/index.css`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/index.css): 구글 폰트 외부 `@import` 제거.
+- [`customer-home/client/src/lib/cssClassGuard.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/cssClassGuard.test.ts): `fonts.googleapis.com` 0건 단언 유지.
+- [`customer-home/server/zodJitless.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/zodJitless.test.ts): 런타임 `z.config()` 실행 대신 `readFileSync` 기반 소스 검사로 전면 교체 (21줄, `z.config(` 호출 0건 준수).
+- [`customer-home/vercel.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/vercel.json): `Content-Security-Policy-Report-Only`의 `style-src`에 `https://fonts.googleapis.com`, `font-src`에 `https://fonts.gstatic.com` 추가.
+- [`customer-home/server/vercelConfig.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/vercelConfig.test.ts): CSP-RO 내 fonts 도메인 포함 단언 추가 (99줄).
+- `tsc --noEmit`, `npm run build`, `vitest run server/zodJitless.test.ts server/vercelConfig.test.ts` (9/9 tests): **100% PASS**.
+
+#### 문제점 (Root Cause & Conflict)
+`HOTFIX9_RELAND_PLAN.md`의 verify 명령에는 `npm run harness`가 포함되어 있으며, 하네스는 전체 단위 테스트(`vitest run`)를 실행합니다.
+이때 M34f에서 작성된 보안 테스트 [`customer-home/server/csp.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/server/csp.test.ts)가 실패합니다:
+
+```text
+FAIL server/csp.test.ts > M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts) > vercel.json 내 CSP 헤더 값이 shared/csp.ts 의 CSP_HEADER_VALUE 와 100% 일치해야 한다 (정책 드리프트 방지)
+AssertionError: expected vercel.json CSP header to match shared/csp.ts CSP_HEADER_VALUE
+  Expected: "... style-src 'self' 'unsafe-inline'; ... font-src 'self' data:; ..."
+  Received: "... style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; ... font-src 'self' data: https://fonts.gstatic.com; ..."
+```
+
+- **원인**: 시스템 표준 CSP는 [`customer-home/shared/csp.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/csp.ts)에서 단일 진실 공급원(SSOT)으로 관리되며, `vercel.json`과의 정책 불일치(Drift)를 막기 위해 `csp.test.ts`가 100% 문자열 일치를 강제하고 있습니다.
+- **`owns` 불일치**: `HOTFIX9_RELAND_PLAN.md`의 HOTFIX9-C `owns` 목록:
+  ```yaml
+  owns: customer-home/server/zodJitless.test.ts, customer-home/client/src/main.tsx, customer-home/server/_core/index.ts, customer-home/client/src/index.css, customer-home/client/src/lib/cssClassGuard.test.ts, customer-home/vercel.json, customer-home/server/vercelConfig.test.ts, _prod_batches/HOTFIX9-C/**
+  ```
+  계획서 작성 시 [`customer-home/shared/csp.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/shared/csp.ts)가 `owns` 목록에서 누락되었습니다.
+
+---
+
+### 3. 요청 사항
+
+핸드오프 계약 규칙에 따라 `owns` 밖의 파일을 임의로 고치지 않고 대기 중입니다.
+다음 조치에 대해 승인해 주시면 즉시 반영 후 HOTFIX9-C 커밋 및 HOTFIX9-D0 / HOTFIX9-D로 진행하겠습니다:
+
+1. **`customer-home/shared/csp.ts` 소유권 승인 및 동기화**:
+   - `shared/csp.ts`의 `CSP_DIRECTIVES.styleSrc` 및 `buildCspHeaderString()`에 `https://fonts.googleapis.com` 추가
+   - `shared/csp.ts`의 `CSP_DIRECTIVES.fontSrc` 및 `buildCspHeaderString()`에 `https://fonts.gstatic.com` 추가
+   - 반영 즉시 `server/csp.test.ts` 및 `harness.mjs` (23/23) 100% 통과 확인.

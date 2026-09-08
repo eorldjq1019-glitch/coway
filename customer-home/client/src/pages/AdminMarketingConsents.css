@@ -1,4 +1,4 @@
-﻿.admin-marketing-consents {
+.admin-marketing-consents {
   padding: 24px;
   max-width: 1280px;
   margin: 0 auto;
@@ -40,7 +40,8 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  /* #475569 on #f1f5f9 = 6.13:1 (WCAG AA ✓) */
+  color: #475569;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.15s;
@@ -95,7 +96,8 @@
 
 .amc-badge-renewal {
   background: #fef2f2;
-  color: #dc2626;
+  /* #b91c1c on #fef2f2 = 5.22:1 (WCAG AA ✓) */
+  color: #b91c1c;
   border: 1px solid #fecaca;
 }
 
@@ -126,4 +128,16 @@
   width: 100%;
   max-width: 440px;
   box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  color: var(--admin-text-main);
 }
+
+.admin-marketing-consents { color: var(--admin-text-main); }
+.amc-table-wrapper { color: var(--admin-text-main); }
+.admin-shell-dark .amc-table-wrapper,
+.admin-shell-dark .amc-modal { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .amc-table th { background: #061811; color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .amc-table td { border-bottom-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .amc-notice-box { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #86efac; }
+.admin-shell-dark .amc-filter-group { background: #061811; }
+.admin-shell-dark .amc-filter-chip { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .amc-filter-chip.active { background: var(--admin-card, #0a2218); color: var(--admin-text-main, #f0fdf4); }

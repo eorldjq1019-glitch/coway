@@ -1,0 +1,1 @@
+Read _prod_batches/HOTFIX13_RETENTION_POLICY_PLAN.md and implement ONLY section "HOTFIX13-D" completely. Follow every rule exactly. No reinterpretation. Commit title "HOTFIX13-D: 60일 보존 무력화 정정 (14일 expiresAt 분리) + CSV 필터 쿼리화 + 테스트 복원". Do not push. Do not write to Firestore. No interactive commands. verify must exit 0. Write _prod_batches/HOTFIX13-D/REPORT.md with raw output. /1

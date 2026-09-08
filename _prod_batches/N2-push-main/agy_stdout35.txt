@@ -1,0 +1,80 @@
+> [!WARNING]
+> **세션 시작 점검 알림**: 하네스 점검 종합 FAIL (규칙 린트: 검사 6 복사본 동일성 2건 FAIL, 미확인 FAIL 0건)
+
+---
+
+### [N2 실행 보고 — `PUSH_REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md)
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-08 04:23 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `599b1b09c24afe00287c5435c1b41137003afcbc` (`599b1b0`)
+- 직전 origin/main: `dd124bebfecc8a24e4523681c8968da53233eeb8` (`dd124be`)
+- 작업 후 origin/main: `599b1b09c24afe00287c5435c1b41137003afcbc` (`599b1b0`)
+- 선행 검증 상태: Claude 사전 검증 완료 (HEAD 599b1b0, clean worktree tsc 0 and build, harness 25/25)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 1건)
+
+```
+599b1b0 C6-C: published variants imageUrl 포함, thumb→full 치환, 실사 뷰 원본만 로드
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```text
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   dd124be..599b1b0  main -> main
+```
+- Remote: `https://***@github.com/eorldjq1019-glitch/coway.git` (토큰 자격증명 마스킹 적용)
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin && git rev-parse origin/main HEAD`
+```text
+599b1b09c24afe00287c5435c1b41137003afcbc
+599b1b09c24afe00287c5435c1b41137003afcbc
+```
+
+### 커밋 해시 대조
+```text
+origin/main: 599b1b09c24afe00287c5435c1b41137003afcbc
+HEAD:        599b1b09c24afe00287c5435c1b41137003afcbc
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`599b1b0`)와 완전히 일치하도록 push 완료되었습니다 (총 1건의 커밋 반영: `C6-C: published variants imageUrl 포함, thumb→full 치환, 실사 뷰 원본만 로드`).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.
+
+---
+
+### 계약 이행 대조
+
+1. **수정 파일 목록 (`owns` 대조)**:
+   - [`_prod_batches/N2-push-main/PUSH_REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (owns 정의와 100% 일치)
+2. **`verify` 실제 출력 및 Exit Code**:
+   - Exit Code: `0`
+   - 출력: `origin/main == HEAD`
+3. **못 한 항목**: 없음 (전건 완료)
+4. **범위 밖이라 안 고친 사항**: 없음

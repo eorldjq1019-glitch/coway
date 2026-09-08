@@ -1,0 +1,26 @@
+# M13 배치 완료 보고서
+
+- **배치 ID**: M13
+- **배치 제목**: 성과·모집 (1차 P-C 원안, P4, P8, P9, P10)
+- **커밋 해시**: `5542d04`
+- **검증 명령**: `cd customer-home && node scripts/check-artifacts.mjs M13 && npm run harness && cd ../partners-recruiting && npm run check`
+- **검증 결과**:
+  - `check-artifacts M13`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `customer-home npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/RBAC/PIPA, 3계층 E2E 라이프사이클)
+  - `partners-recruiting npm run check`: TypeScript 0 Errors (Exit Code 0) 통과
+  - `partners-recruiting npm run test & build`: 15/15 파일 통과 및 정상 프로덕션 번들링 완료
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/partnerCampaigns.ts`: 파트너스 채널/캠페인 목록, 전환율(M3 이벤트 기반 방문→시작→접수) 및 캠페인 생성 모듈
+  - `customer-home/server/db/partnerAnalytics.ts`: 30일 무활동 파트너 관제(`getInactivePartners`) 모듈
+  - `customer-home/server/routers/partnerCampaignRouter.ts`: 캠페인 목록, 전환 분석, 캠페인 등록, 리더보드/무활동 tRPC 프로시저
+  - `customer-home/server/routers.ts`: `partnerCampaign` 라우터 마운트
+  - `customer-home/client/src/components/admin/LinkQrGenerator.tsx`: 채널/캠페인별 UTM 자동 부여 및 전용 링크/간이 QR SVG 생성 컴포넌트
+  - `customer-home/client/src/components/admin/PartnerLeaderboard.tsx`: 우수 파트너 실적 랭킹 및 30일 무활동 파트너 관제/재활성 컴포넌트
+  - `customer-home/client/src/components/admin/ApplicantKanban.tsx`: 지원서 상태 파이프라인(접수→면접→계약) 3단 칸반 보드 컴포넌트
+  - `customer-home/client/src/pages/AdminPartnerCampaigns.tsx`: `LinkQrGenerator` 배선
+  - `customer-home/client/src/pages/AdminPartnerAnalytics.tsx`: `PartnerLeaderboard` 배선
+  - `customer-home/client/src/pages/AdminPartnerLeads.tsx`: `ApplicantKanban` 배선
+  - `partners-recruiting/client/src/pages/Apply.tsx`: `localStorage` 기반 지원서 미완성 이어하기(초안 저장/복원) 반영
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `partnerCampaign.*`, `leaderboard.*`, `applicant.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

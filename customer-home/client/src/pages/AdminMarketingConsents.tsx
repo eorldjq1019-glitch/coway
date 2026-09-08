@@ -9,7 +9,6 @@ import "./AdminMarketingConsents.css";
 export default function AdminMarketingConsents() {
   const { t } = useI18n();
   const [source, setSource] = useState<"all" | "customer" | "partner">("all");
-  const [nightOnly, setNightOnly] = useState(false);
   const [renewalOnly, setRenewalOnly] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [optOutTarget, setOptOutTarget] = useState<{ id: string; name: string } | null>(null);
@@ -19,11 +18,10 @@ export default function AdminMarketingConsents() {
 
   const me = trpc.admin.me.useQuery();
   const isPresident = ["president", "super_admin"].includes(me.data?.role ?? "");
-
   const utils = trpc.useUtils();
+
   const listQuery = trpc.marketingConsents.list.useQuery({
     source,
-    night: nightOnly ? true : undefined,
     needsRenewal: renewalOnly ? true : undefined,
     limit: 100,
   });
@@ -68,10 +66,9 @@ export default function AdminMarketingConsents() {
         <div className="amc-notice-box">
           <ShieldAlert size={20} className="shrink-0 text-green-700" />
           <span>
-            {t(
-              "admin.marketing.notice",
-              { defaultValue: "광고성 정보 전송 시 전송자 표기·수신거부 방법·야간 제한(21~08시)을 지켜야 합니다. 동의 후 2년마다 재확인이 필요합니다." }
-            )}
+            {t("admin.marketing.notice", {
+              defaultValue: "광고성 정보 전송 시 전송자 표기 및 수신거부 방법을 지켜야 합니다. 동의 후 2년마다 재확인이 필요합니다.",
+            })}
           </span>
         </div>
 
@@ -81,20 +78,23 @@ export default function AdminMarketingConsents() {
             <button type="button" className={`amc-filter-chip ${source === "customer" ? "active" : ""}`} onClick={() => setSource("customer")}>고객 상담</button>
             <button type="button" className={`amc-filter-chip ${source === "partner" ? "active" : ""}`} onClick={() => setSource("partner")}>파트너 지원</button>
           </div>
-          <button type="button" className={`amc-filter-chip ${nightOnly ? "active" : ""}`} onClick={() => setNightOnly(!nightOnly)}>
-            🌙 야간 수신 가능
-          </button>
           <button type="button" className={`amc-filter-chip ${renewalOnly ? "active" : ""}`} onClick={() => setRenewalOnly(!renewalOnly)}>
             ⚠️ 재동의 필요(2년 경과)
           </button>
         </div>
 
         <div className="amc-actions">
-          <span className="text-xs text-slate-500">{selectedIds.length}건 선택됨 (총 {items.length}명)</span>
+          <div>
+            <span className="text-xs text-slate-500">{selectedIds.length}건 선택됨 (총 {items.length}명)</span>
+            <div style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)", marginTop: "2px" }}>
+              이 목록은 마케팅 수신에 동의한 고객만 표시됩니다.
+            </div>
+          </div>
           {isPresident && (
             <button
               type="button"
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded text-xs font-medium hover:bg-slate-700"
+              style={{ backgroundColor: "#1e293b", color: "#ffffff" }}
               onClick={() => setExportModal(true)}
             >
               <Download size={13} /> 선택 CSV 내보내기
@@ -111,7 +111,7 @@ export default function AdminMarketingConsents() {
                 <th>연락처(마스킹)</th>
                 <th>출처</th>
                 <th>동의일시</th>
-                <th>야간 동의</th>
+                <th>마케팅 수신 동의</th>
                 <th>상태</th>
                 <th>최근 연락</th>
                 <th style={{ width: 90 }}>작업</th>
@@ -128,7 +128,7 @@ export default function AdminMarketingConsents() {
                     <td className="font-mono text-slate-600">{row.phone}</td>
                     <td><span className={`amc-badge ${row.source === "partner" ? "amc-badge-partner" : "amc-badge-customer"}`}>{row.source === "partner" ? "파트너" : "고객"}</span></td>
                     <td className="text-slate-500">{row.marketingConsentAt}</td>
-                    <td>{row.nightConsent ? <span className="text-blue-600 font-semibold">O</span> : <span className="text-slate-400">X</span>}</td>
+                    <td><span className="text-green-600 font-semibold">동의</span></td>
                     <td>{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-green-600 text-xs">유효</span>}</td>
                     <td className="text-slate-500">{row.lastContactedAt}</td>
                     <td>
@@ -151,7 +151,7 @@ export default function AdminMarketingConsents() {
               <input type="text" className="w-full border rounded p-2 text-sm mb-4" placeholder="내보내기 사유 (예: 9월 프로모션 문자 발송)" value={exportReason} onChange={(e) => setExportReason(e.target.value)} />
               <div className="flex justify-end gap-2">
                 <button type="button" className="px-3 py-1.5 text-xs text-slate-600" onClick={() => setExportModal(false)}>취소</button>
-                <button type="button" className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, night: nightOnly ? true : undefined, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
               </div>
             </div>
           </div>

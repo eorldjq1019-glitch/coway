@@ -1,0 +1,29 @@
+# M12 배치 완료 보고서
+
+- **배치 ID**: M12
+- **배치 제목**: 정산·규칙 (1차 P-B 원안, P2, P3, P7)
+- **커밋 해시**: `804aecf`
+- **검증 명령**: `cd customer-home && npm test -- server/partnerSettlement.workflow.test.ts && node scripts/check-artifacts.mjs M12 && npm run harness && cd ../partners-recruiting && npm run check`
+- **검증 결과**:
+  - `server/partnerSettlement.workflow.test.ts`: 4/4 PASS (상태 전이 순서 강제 closeMonth -> confirm -> markPaid, 미마감 확정 차단, 등급별 커미션 요율 tiers 기본값 검증, 분쟁 first vs last 우선권 규칙 검증)
+  - `check-artifacts M12`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `customer-home npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/RBAC/PIPA, 3계층 E2E 라이프사이클)
+  - `partners-recruiting npm run check`: TypeScript 0 Errors (Exit Code 0) 통과
+  - `partners-recruiting npm run test & build`: 15/15 파일 통과 및 정상 프로덕션 번들링 완료
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/partnerSettlements.ts`: 월별 정산 마감(`closeMonth`), 확정(`confirmSettlement`), 지급 완료(`markPaid`), 이의 제기 데이터베이스 모듈
+  - `customer-home/server/db/partnerSettings.ts`: 커미션 등급 요율(`tiers`) 및 기본값/갱신 모듈
+  - `customer-home/server/db/partnerReferrals.ts`: 동일 고객 30일 내 중복 추천인 기여 분쟁(`attributionDisputes`) 기록 및 팀장 판정 모듈
+  - `customer-home/server/routers/partnerSettlementRouter.ts`: 마감, 확정, 지급, 등급요율, 분쟁해결 tRPC 프로시저
+  - `customer-home/server/routers.ts`: `partnerSettlement` 라우터 마운트
+  - `customer-home/server/partnerSettlement.workflow.test.ts`: 정산 워크플로 및 분쟁 규칙 단위 테스트
+  - `customer-home/client/src/components/admin/SettlementBoard.tsx`: 관리자 월별 정산 마감 및 원천징수 3.3% 자동 산출 워크플로 보드 컴포넌트
+  - `customer-home/client/src/components/admin/AttributionDisputes.tsx`: 추천인 귀속 분쟁 판정(최초 vs 최종 추천인) 관리 위젯
+  - `customer-home/client/src/pages/AdminReferralPerformance.tsx`: `SettlementBoard` 및 `AttributionDisputes` 배선
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `settlement.*`, `dispute.*` 다국어 키 동기화
+  - `partners-recruiting/client/src/pages/partner/PartnerSettlement.tsx`: 파트너 전용 월별 수수료 정산서 및 이의 제기 접수 화면
+  - `partners-recruiting/client/src/pages/partner/PartnerHome.tsx`: 파트너 포털 첫 진입 시 표준 계약 규정 동의 모달(`PartnerContractModal`) 배선
+  - `partners-recruiting/client/src/pages/partner/PartnerLayout.tsx`: 수수료 정산 네비게이션 탭 추가
+  - `partners-recruiting/client/src/App.tsx`: `/partner/p/:token/settlement` 라우트 등록
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

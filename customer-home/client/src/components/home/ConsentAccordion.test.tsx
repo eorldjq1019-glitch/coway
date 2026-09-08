@@ -17,12 +17,6 @@ const mockItems: ConsentAccordionItem[] = [
     label: "[선택] 마케팅 정보 수신 동의",
     body: "마케팅 정보 수신 전문 내용입니다.",
   },
-  {
-    key: "night",
-    required: false,
-    label: "[선택] 야간 광고 수신 동의",
-    body: "야간 광고 수신 전문 내용입니다.",
-  },
 ];
 
 describe("ConsentAccordion Component (HOTFIX19-A)", () => {
@@ -35,7 +29,7 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
     render(
       <ConsentAccordion
         items={mockItems}
-        values={{ privacy: false, marketing: false, night: false }}
+        values={{ privacy: false, marketing: false }}
         onChange={onChange}
       />
     );
@@ -47,7 +41,6 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
 
     expect(onChange).toHaveBeenCalledWith("privacy", true);
     expect(onChange).toHaveBeenCalledWith("marketing", true);
-    expect(onChange).toHaveBeenCalledWith("night", true);
   });
 
   it("2. 일부만 체크 시 마스터 체크박스가 indeterminate 상태가 된다", () => {
@@ -55,7 +48,7 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
     const { container } = render(
       <ConsentAccordion
         items={mockItems}
-        values={{ privacy: true, marketing: false, night: false }}
+        values={{ privacy: true, marketing: false }}
         onChange={onChange}
       />
     );
@@ -70,7 +63,7 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
     const { container } = render(
       <ConsentAccordion
         items={mockItems}
-        values={{ privacy: true, marketing: true, night: true }}
+        values={{ privacy: true, marketing: true }}
         onChange={onChange}
       />
     );

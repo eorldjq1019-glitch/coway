@@ -1,4 +1,4 @@
-﻿.admin-manual-lead-overlay {
+.admin-manual-lead-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
@@ -67,3 +67,11 @@
   gap: 8px;
   background: #faf8f5;
 }
+
+.admin-manual-lead-modal { color: var(--admin-text-main); }
+.admin-shell-dark .admin-manual-lead-modal { background: var(--admin-card, #0a2218); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-manual-lead-header,
+.admin-shell-dark .admin-manual-lead-footer { background: #061811; border-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-form-group label { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .admin-form-select { background: #061811; border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+

@@ -35,3 +35,16 @@
   .performance-usage-item { flex-wrap: wrap; }
 }
 
+.performance-metric-card, .performance-row { color: var(--admin-text-main); }
+.admin-shell-dark .performance-metric-card { background: #061811; border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .performance-metric-card small { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .performance-metric-card strong { color: #38bdf8; }
+.admin-shell-dark .performance-row { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .performance-stat-item strong { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .performance-stat-item small { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .performance-usages-preview { border-top-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .performance-usages-preview p { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .performance-usage-item { background: #061811; }
+.admin-shell-dark .performance-usage-item span { color: var(--admin-text-main, #f0fdf4); }
+
+

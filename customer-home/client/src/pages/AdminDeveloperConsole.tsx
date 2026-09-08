@@ -1,11 +1,78 @@
-import { useState } from "react";
-import { ShieldCheck, ShieldAlert, Power, Sliders, AlertOctagon, CheckCircle2, Lock, Unlock, RefreshCw } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Power, AlertOctagon, Lock, Unlock, RefreshCw, Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import AdminShell from "./AdminShell";
 import { AdminApiKeyPanel } from "@/components/admin/AdminApiKeyPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import "./AdminDeveloperConsole.css";
+
+function AdminSmsIntegrationPanel() {
+  const configsQuery = trpc.systemConfigs.list.useQuery();
+  const saveMutation = trpc.systemConfigs.save.useMutation({
+    onSuccess: () => {
+      toast.success("외부 API 연동 키가 안전하게 저장되었습니다.");
+      setApiKey("");
+      setApiSecret("");
+      configsQuery.refetch();
+    },
+    onError: (err) => toast.error(err.message || "저장 실패"),
+  });
+
+  const [apiKey, setApiKey] = useState("");
+  const [apiSecret, setApiSecret] = useState("");
+  const [senderPhone, setSenderPhone] = useState("1588-5200");
+  const [kakaoPfId, setKakaoPfId] = useState("");
+  const [maskedApiKey, setMaskedApiKey] = useState<string | null>(null);
+  const [maskedApiSecret, setMaskedApiSecret] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!configsQuery.data) return;
+    const smsCfg = configsQuery.data.find((c) => c.key === "solapi_sms")?.valueJson as any;
+    if (smsCfg) {
+      if (smsCfg.apiKeyMasked) setMaskedApiKey(String(smsCfg.apiKeyMasked));
+      if (smsCfg.apiSecretMasked) setMaskedApiSecret(String(smsCfg.apiSecretMasked));
+      if (smsCfg.senderPhone) setSenderPhone(String(smsCfg.senderPhone));
+      if (smsCfg.kakaoPfId) setKakaoPfId(String(smsCfg.kakaoPfId));
+    }
+  }, [configsQuery.data]);
+
+  const handleSave = () => {
+    saveMutation.mutate({
+      key: "solapi_sms",
+      valueJson: { apiKey, apiSecret, senderPhone, kakaoPfId },
+      isSecret: 1,
+    });
+  };
+
+  return (
+    <div style={{ background: "var(--admin-card, #ffffff)", padding: "20px", borderRadius: "10px", border: "1px solid var(--admin-card-border, #e5e7eb)", marginBottom: "20px", color: "var(--admin-text-main, #1c2a22)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <h3 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main, #1c2a22)" }}>🔒 카카오 알림톡 &amp; SMS API 연동 관리</h3>
+          <span style={{ background: "#fef2f2", color: "#991b1b", padding: "2px 8px", borderRadius: "12px", fontSize: "10px", fontWeight: 700 }}>Write-Only</span>
+        </div>
+        <button onClick={handleSave} disabled={saveMutation.isPending} style={{ display: "flex", alignItems: "center", gap: "5px", background: "#1e293b", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+          <Save size={13} /> {saveMutation.isPending ? "저장 중..." : "API 키 저장"}
+        </button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+        <div>
+          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted, #6b7280)" }}>
+            Solapi / CoolSMS API Key {maskedApiKey && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "#f3f4f6", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiKey})</span>}
+          </label>
+          <input type="password" placeholder="변경 시에만 입력" value={apiKey} onChange={(e) => setApiKey(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card, #fff)", color: "var(--admin-text-main, #1c2a22)" }} />
+        </div>
+        <div>
+          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted, #6b7280)" }}>
+            API Secret Key {maskedApiSecret && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "#f3f4f6", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiSecret})</span>}
+          </label>
+          <input type="password" placeholder="변경 시에만 입력" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card, #fff)", color: "var(--admin-text-main, #1c2a22)" }} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDeveloperConsole() {
   const utils = trpc.useUtils();
@@ -15,9 +82,7 @@ export default function AdminDeveloperConsole() {
       utils.featureFlags.invalidate();
       toast.success(`[${data.flag.name}] 상태가 ${data.flag.isEnabled ? "활성화(ON)" : "잠금(OFF)"}되었습니다.`);
     },
-    onError: (err) => {
-      toast.error(err.message || "기능 상태 변경 실패");
-    },
+    onError: (err) => toast.error(err.message || "기능 상태 변경 실패"),
   });
 
   const flags = listQuery.data || [];
@@ -25,52 +90,31 @@ export default function AdminDeveloperConsole() {
   const isEmergencyActive = emergencyFlag?.isEnabled ?? false;
 
   const handleToggle = (key: string, currentVal: boolean) => {
-    toggleMutation.mutate({
-      key,
-      isEnabled: !currentVal,
-    });
+    toggleMutation.mutate({ key, isEnabled: !currentVal });
   };
 
   return (
-    <AdminShell
-      title="개발자 기능 제어 센터"
-      eyebrow="DEVELOPER KILL-SWITCH CONSOLE"
-    >
+    <AdminShell title="개발자 기능 제어 센터" eyebrow="DEVELOPER KILL-SWITCH CONSOLE">
       <div className="dev-console-shell">
-        {/* 상단: 비상 셧다운 긴급 제어 배너 */}
         <section className={`dev-emergency-banner ${isEmergencyActive ? "active" : ""}`}>
-          <div className="emergency-icon-wrap">
-            <AlertOctagon size={28} />
-          </div>
+          <div className="emergency-icon-wrap"><AlertOctagon size={28} /></div>
           <div className="emergency-info">
             <h3>🚨 전사 비상 셧다운 킬스위치 (Emergency Master Switch)</h3>
-            <p>
-              {isEmergencyActive
-                ? "현재 전사 비상 점검 모드가 발동 중입니다. 외부 고객 유입이 전면 차단되었습니다."
-                : "긴급 보안 위협이나 인프라 점검 시 전사 외부 서비스를 원클릭으로 일괄 차단합니다."}
-            </p>
+            <p>{isEmergencyActive ? "현재 전사 비상 점검 모드가 발동 중입니다." : "긴급 보안 위협 시 전사 외부 서비스를 일괄 차단합니다."}</p>
           </div>
-          <button
-            className={`emergency-toggle-btn ${isEmergencyActive ? "is-kill" : ""}`}
-            disabled={toggleMutation.isPending}
-            onClick={() => handleToggle("emergency_killswitch", isEmergencyActive)}
-          >
-            <Power size={16} />
-            {isEmergencyActive ? "비상 모드 해제 (원상 복구)" : "전사 긴급 셧다운 실행"}
+          <button className={`emergency-toggle-btn ${isEmergencyActive ? "is-kill" : ""}`} disabled={toggleMutation.isPending} onClick={() => handleToggle("emergency_killswitch", isEmergencyActive)}>
+            <Power size={16} /> {isEmergencyActive ? "비상 모드 해제" : "전사 긴급 셧다운"}
           </button>
         </section>
 
-        {/* API 키 관리 (Write-Only) 섹션 */}
         <AdminApiKeyPanel />
-
-        {/* LLM 사용량 계기판 섹션 */}
+        <AdminSmsIntegrationPanel />
         <AdminLlmUsagePanel />
 
-        {/* 메인: 8대 핵심 기능 모듈 제어 그리드 */}
         <div className="dev-grid-header">
           <div>
-            <h2>핵심 기능 모듈 잠금/활성화 상태 ({flags.length}개)</h2>
-            <p>스위치를 토글하면 즉시 전 시스템에 실시간 무중단(Zero-Downtime) 적용됩니다.</p>
+            <h2>핵심 기능 모듈 제어 ({flags.length}개)</h2>
+            <p>스위치를 토글하면 전 시스템에 실시간 적용됩니다.</p>
           </div>
           <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
             <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침
@@ -78,39 +122,28 @@ export default function AdminDeveloperConsole() {
         </div>
 
         <div className="dev-features-grid">
-          {flags
-            .filter((f) => f.key !== "emergency_killswitch")
-            .map((flag) => {
-              const isEffectiveOn = isEmergencyActive ? false : flag.isEnabled;
-              return (
-                <div key={flag.key} className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
-                  <div className="card-top-row">
-                    <span className="card-category-badge">{flag.category}</span>
-                    <span className={`card-status-badge ${isEffectiveOn ? "live" : "locked"}`}>
-                      {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />}
-                      {isEffectiveOn ? "LIVE (정상)" : "LOCKED (잠금)"}
-                    </span>
-                  </div>
-
-                  <div className="card-content">
-                    <h4>{flag.name}</h4>
-                    <p>{flag.description}</p>
-                  </div>
-
-                  <div className="card-bottom-row">
-                    <span className="scope-tag">{flag.targetScope}</span>
-                    <button
-                      className={`dev-switch-btn ${flag.isEnabled ? "on" : "off"}`}
-                      disabled={toggleMutation.isPending || isEmergencyActive}
-                      onClick={() => handleToggle(flag.key, flag.isEnabled)}
-                    >
-                      <span className="switch-knob" />
-                      <span className="switch-text">{flag.isEnabled ? "ON" : "OFF"}</span>
-                    </button>
-                  </div>
+          {flags.filter((f) => f.key !== "emergency_killswitch").map((flag) => {
+            const isEffectiveOn = isEmergencyActive ? false : flag.isEnabled;
+            return (
+              <div key={flag.key} className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
+                <div className="card-top-row">
+                  <span className="card-category-badge">{flag.category}</span>
+                  <span className={`card-status-badge ${isEffectiveOn ? "live" : "locked"}`}>
+                    {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />} {isEffectiveOn ? "LIVE" : "LOCKED"}
+                  </span>
                 </div>
-              );
-            })}
+                <div className="card-content">
+                  <h4>{flag.name}</h4><p>{flag.description}</p>
+                </div>
+                <div className="card-bottom-row">
+                  <span className="scope-tag">{flag.targetScope}</span>
+                  <button className={`dev-switch-btn ${flag.isEnabled ? "on" : "off"}`} disabled={toggleMutation.isPending || isEmergencyActive} onClick={() => handleToggle(flag.key, flag.isEnabled)}>
+                    <span className="switch-knob" /><span className="switch-text">{flag.isEnabled ? "ON" : "OFF"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </AdminShell>

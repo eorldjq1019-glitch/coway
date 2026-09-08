@@ -23,7 +23,7 @@ export function MessageTemplateCard({
   return (
     <article className="template-card">
       <div className="template-card-header">
-        <strong>{template.name}</strong>
+        <strong style={{ color: "var(--admin-text-main)" }}>{template.name}</strong>
         <small>
           {template.templateKey} · {template.channel === "sms" ? "문자" : "카카오"}
         </small>
@@ -42,7 +42,7 @@ export function MessageTemplateCard({
           }
         }}
       />
-      <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+      <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.4rem", color: "var(--admin-text-main)" }}>
         <input
           type="checkbox"
           checked={template.enabled}

@@ -31,8 +31,9 @@ function DashboardContent() {
   const meQuery = trpc.admin.me.useQuery();
 
   const metrics = metricsQuery.data;
-  const requests = requestsQuery.data ?? [];
-  const users = usersQuery.data ?? [];
+  // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드 전체가 죽지 않도록 방어한다.
+  const requests = Array.isArray(requestsQuery.data) ? requestsQuery.data : [];
+  const users = Array.isArray(usersQuery.data) ? usersQuery.data : [];
   const userRole = meQuery.data?.role ?? "agent";
 
   const { triggerAlert } = useNewLeadAlert();
@@ -86,7 +87,8 @@ function DashboardContent() {
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
-            <Button size="sm" style={{ background: "#0284c7", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
+            {/* #0284c7은 흰 글자 대비 4.1:1로 AA 미달이라 한 단계 어둡게 잡는다. */}
+            <Button size="sm" style={{ background: "#0369a1", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
               + 신규 고객 등록
             </Button>
             <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-300">

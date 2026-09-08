@@ -71,7 +71,7 @@ describe("HOTFIX19-A: 상담 접수 야간 동의 및 관리자 마케팅 동의
     ];
   });
 
-  it("1. consultations.create 호출 시 nightConsent=true이면 nightConsentAt에 날짜가 저장된다", async () => {
+  it("1. consultations.create 호출 시 marketingConsent=true이면 marketingConsentAt에 날짜가 저장되고 nightConsentAt은 null이다", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     await caller.create({
       idempotencyKey: "11111111-1111-4111-8111-111111111111",
@@ -80,17 +80,16 @@ describe("HOTFIX19-A: 상담 접수 야간 동의 및 관리자 마케팅 동의
       consent: true,
       planJson: { productIds: ["p1"], monthlyTotal: 29900 },
       marketingConsent: true,
-      nightConsent: true,
       preferredAt: new Date(Date.now() + 86400000).toISOString(),
     });
 
     expect(mockCreateRequest).toHaveBeenCalled();
     const passedArg = mockCreateRequest.mock.calls[0][0];
     expect(passedArg.marketingConsentAt).not.toBeNull();
-    expect(passedArg.nightConsentAt).not.toBeNull();
+    expect(passedArg.nightConsentAt).toBeNull();
   });
 
-  it("2. consultations.create 호출 시 nightConsent=false이면 nightConsentAt은 null이다", async () => {
+  it("2. consultations.create 호출 시 marketingConsent=false이면 marketingConsentAt과 nightConsentAt은 null이다", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     await caller.create({
       idempotencyKey: "22222222-2222-4222-8222-222222222222",
@@ -98,14 +97,13 @@ describe("HOTFIX19-A: 상담 접수 야간 동의 및 관리자 마케팅 동의
       phone: "010-7777-8888",
       consent: true,
       planJson: { productIds: ["p1"], monthlyTotal: 29900 },
-      marketingConsent: true,
-      nightConsent: false,
+      marketingConsent: false,
       preferredAt: new Date(Date.now() + 86400000).toISOString(),
     });
 
     expect(mockCreateRequest).toHaveBeenCalled();
     const passedArg = mockCreateRequest.mock.calls[0][0];
-    expect(passedArg.marketingConsentAt).not.toBeNull();
+    expect(passedArg.marketingConsentAt).toBeNull();
     expect(passedArg.nightConsentAt).toBeNull();
   });
 

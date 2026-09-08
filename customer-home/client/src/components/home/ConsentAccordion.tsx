@@ -18,11 +18,12 @@ export interface ConsentAccordionProps {
 
 export function ConsentAccordion({ items, values, onChange, className = "" }: ConsentAccordionProps) {
   const { t } = useI18n();
+  const effectiveItems = items.filter((i) => i.key !== "night");
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const masterRef = useRef<HTMLInputElement | null>(null);
 
-  const allChecked = items.length > 0 && items.every((i) => Boolean(values[i.key]));
-  const someChecked = items.some((i) => Boolean(values[i.key]));
+  const allChecked = effectiveItems.length > 0 && effectiveItems.every((i) => Boolean(values[i.key]));
+  const someChecked = effectiveItems.some((i) => Boolean(values[i.key]));
   const isIndeterminate = someChecked && !allChecked;
 
   useEffect(() => {
@@ -33,14 +34,14 @@ export function ConsentAccordion({ items, values, onChange, className = "" }: Co
 
   const handleMasterToggle = () => {
     const next = !allChecked;
-    items.forEach((item) => onChange(item.key, next));
+    effectiveItems.forEach((item) => onChange(item.key, next));
   };
 
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const firstUncheckedRequired = items.find((i) => i.required && !values[i.key]);
+  const firstUncheckedRequired = effectiveItems.find((i) => i.required && !values[i.key]);
   const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
     : false;
@@ -67,7 +68,7 @@ export function ConsentAccordion({ items, values, onChange, className = "" }: Co
 
       {/* 개별 항목 목록 */}
       <div className="space-y-1.5 rounded-lg border border-slate-800/80 bg-slate-950/40 p-2">
-        {items.map((item) => {
+        {effectiveItems.map((item) => {
           const isChecked = Boolean(values[item.key]);
           const isExpanded = Boolean(expandedKeys[item.key]);
           const isAlert = firstUncheckedRequired?.key === item.key;

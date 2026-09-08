@@ -36,7 +36,6 @@ export interface CreateConsultationCoreInput {
   quoteSnapshot?: any;
   specialCode?: string;
   marketingConsent?: boolean;
-  nightConsent?: boolean;
   website?: string | null;
   agent?: any;
   origin?: string;
@@ -110,7 +109,7 @@ export async function createConsultationCore(
     utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
     assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null,
     noResponseCount: 0, consentAgreedAt: now, consentAt: now,
-    marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null,
+    marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: null,
     planJson: input.planJson || { productIds: [], monthlyTotal: 0 },
     quoteSnapshot: input.quoteSnapshot, specialCode: input.specialCode,
     sourceToken: input.sourceToken ?? null, agent: input.agent ?? null,

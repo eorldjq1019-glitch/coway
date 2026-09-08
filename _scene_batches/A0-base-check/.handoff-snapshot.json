@@ -1,0 +1,20 @@
+{
+  "head": "96a7c7e98669acaa85334816175fb09b67c08eca",
+  "roots": [
+    "c:/Users/cs376/안티그래비티/코웨이/scripts"
+  ],
+  "files": {
+    "c:/Users/cs376/안티그래비티/코웨이/scripts/mirror-root-dist.cjs": {
+      "mtimeMs": 1787649344124.2683,
+      "size": 1176
+    }
+  },
+  "snapshotAt": "2026-09-02T17:27:21.215Z",
+  "cwd": "c:/Users/cs376/안티그래비티/코웨이/_scene_batches/A0-base-check",
+  "forced": false,
+  "plan": {
+    "intent": "쇼룸 이미지 자동 1차 게이트 — 결과물의 배경이 해당 주거타입 마스터에서 왔는지(다가구 견본 복제 아닌지)와 규격(768×1376)을 기계로 판정하는 스크립트. 이미지 생성 전에 먼저 만든다",
+    "risk": "low",
+    "ownsCount": 1
+  }
+}

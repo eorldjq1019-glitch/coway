@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
@@ -42,7 +42,6 @@ export const marketingConsentsRouter = router({
     .input(
       z.object({
         source: z.enum(["all", "customer", "partner"]).optional().default("all"),
-        night: z.boolean().optional(),
         needsRenewal: z.boolean().optional(),
         limit: z.number().min(1).max(200).default(50),
       })
@@ -64,10 +63,6 @@ export const marketingConsentsRouter = router({
         items = items.filter((d) => d.source === "partner");
       }
 
-      if (input.night === true) {
-        items = items.filter((d) => Boolean(d.nightConsent || d.nightConsentAt));
-      }
-
       if (input.needsRenewal === true) {
         items = items.filter((d) => isOlderThanTwoYears(d.marketingConsentAt));
       }
@@ -85,7 +80,7 @@ export const marketingConsentsRouter = router({
         source: doc.source === "partner" ? "partner" : "customer",
         marketingConsentAt: kstDateTime(doc.marketingConsentAt),
         rawMarketingConsentAt: String(doc.marketingConsentAt),
-        nightConsent: Boolean(doc.nightConsent || doc.nightConsentAt),
+        marketingConsent: Boolean(doc.marketingConsentAt),
         needsRenewal: isOlderThanTwoYears(doc.marketingConsentAt),
         lastContactedAt: doc.lastContactedAt ? kstDateTime(doc.lastContactedAt) : "-",
       }));
@@ -98,7 +93,6 @@ export const marketingConsentsRouter = router({
       z.object({
         ids: z.array(z.string()).optional(),
         source: z.enum(["all", "customer", "partner"]).optional().default("all"),
-        night: z.boolean().optional(),
         needsRenewal: z.boolean().optional(),
         reason: z.string().min(2, "사유를 2자 이상 입력해주세요"),
       })
@@ -124,21 +118,18 @@ export const marketingConsentsRouter = router({
         } else if (input.source === "partner") {
           items = items.filter((d) => d.source === "partner");
         }
-        if (input.night === true) {
-          items = items.filter((d) => Boolean(d.nightConsent || d.nightConsentAt));
-        }
         if (input.needsRenewal === true) {
           items = items.filter((d) => isOlderThanTwoYears(d.marketingConsentAt));
         }
       }
 
-      const header = "\uFEFF이름,전화번호,출처,마케팅동의일,야간동의여부,재동의필요";
+      const header = "\uFEFF이름,전화번호,출처,마케팅동의일,마케팅동의여부,재동의필요";
       const rows = items.map((doc) => [
         escapeCsv(doc.name || doc.customerName || "고객"),
         escapeCsv(doc.phone || ""),
         escapeCsv(doc.source === "partner" ? "파트너" : "고객"),
         escapeCsv(kstDateTime(doc.marketingConsentAt)),
-        escapeCsv((doc.nightConsent || doc.nightConsentAt) ? "Y" : "N"),
+        escapeCsv(doc.marketingConsentAt ? "동의" : "미동의"),
         escapeCsv(isOlderThanTwoYears(doc.marketingConsentAt) ? "Y" : "N"),
       ].join(","));
 

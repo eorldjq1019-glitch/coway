@@ -29,13 +29,21 @@
 .pii-watermark-item {
   font-size: 13px;
   line-height: 1.3;
-  color: currentColor;
-  opacity: 0.1;
+  color: var(--admin-text-main, #1c2a22);
+  opacity: 0.025;
   white-space: nowrap;
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   font-weight: 500;
   pointer-events: none;
   letter-spacing: 0.02em;
+}
+
+.pii-watermark-overlay.intensity-pii .pii-watermark-item {
+  opacity: 0.1;
+}
+
+.pii-watermark-overlay.intensity-ambient .pii-watermark-item {
+  opacity: 0.025;
 }
 
 /* Screen blur guard on visibility departure */

@@ -1,0 +1,30 @@
+# M9 배치 완료 보고서
+
+- **배치 ID**: M9
+- **배치 제목**: 보안·규정 (1차 E2 원안, R27, R25, R26, R9)
+- **커밋 해시**: `05cc8ce`
+- **검증 명령**: `cd customer-home && npm test -- server/mfa.test.ts server/retention.test.ts && node scripts/check-artifacts.mjs M9 && npm run harness`
+- **검증 결과**:
+  - `server/mfa.test.ts`: 5/5 PASS (TOTP 시크릿 및 URI 생성, TOTP 코드 검증, 백업 코드 8개 생성, 백업 코드 1회성 소비 및 재사용 차단, MFA_ENFORCE 플래그 제어)
+  - `server/retention.test.ts`: 3/3 PASS (retentionDays 기준일 계산, 보유기간 초과 리드 파기 및 비식별화, 기 파기 건 중복 처리 방지)
+  - `check-artifacts M9`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/PIPA, 3계층 E2E 라이프사이클)
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/_core/mfa.ts`: otplib 기반 TOTP 시크릿 생성, 검증, 8개 비상 복구 백업 코드 단방향 해시 발급 모듈
+  - `customer-home/server/_core/trpc.ts`: `managerProcedure`에 MFA 검증 미들웨어 연동 (developer/super_admin 안전장치)
+  - `customer-home/server/_core/sdk.ts`: `SessionPayload`에 `mfa` 플래그 타입 지원
+  - `customer-home/server/db/securityAlerts.ts`: 심야 시간대(22~06시) 접근, 10분 내 마스킹 해제 10건 이상 급증 감지 및 이상 징후 WORM 기록 모듈
+  - `customer-home/server/db/retention.ts`: `systemConfigs.retentionDays` 기준 초과 데이터 비식별화(`***`) 파기 및 `retention_runs` 이력 관리 모듈
+  - `customer-home/server/mfa.test.ts`: MFA 및 백업 코드 일회성 소비 단위 테스트
+  - `customer-home/server/retention.test.ts`: 보존 기한 기준일 경계 및 자동 파기 단위 테스트
+  - `customer-home/client/src/components/admin/MfaSetup.tsx`: 관리자 2단계 인증 시크릿 키 및 8개 백업 코드 설정 컴포넌트
+  - `customer-home/client/src/components/admin/SecurityAlerts.tsx`: 보안 위협 및 이상 징후 실시간 모니터링 컴포넌트
+  - `customer-home/client/src/pages/AdminAuth.tsx`: manager 이상 첫 진입 시 `MfaSetup` 설정 강제 게이트 배선
+  - `customer-home/client/src/pages/AdminOperationsMonitor.tsx`: `SecurityAlerts` 배선
+  - `customer-home/client/src/pages/AdminAuditLogs.tsx`: 번호 해제·역할 변경·삭제 액션 옵션 및 작업자(actor) 검색 필터 보강
+  - `customer-home/client/src/pages/AdminAuditLog.tsx`: 구버전 단수형 화면 파일 안전 삭제
+  - `customer-home/client/src/App.tsx`: `/admin/audit` 및 `/admin/audit-logs` 라우트를 `AdminAuditLogs`로 통합 정비
+  - `customer-home/package.json` & `package-lock.json`: `otplib` 의존성 추가
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `mfa.*`, `security.*`, `retention.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

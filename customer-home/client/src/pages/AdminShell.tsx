@@ -33,13 +33,22 @@ export default function AdminShell({
     userRole === "president" ? "사장님" : userRole === "super_admin" ? "개발자" : userRole === "manager" ? "지점장" : "상담원";
 
   useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
     document.documentElement.classList.toggle("admin-dark", darkMode);
     window.localStorage.setItem("admin-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
+  const isPiiRoute =
+    location === "/admin/marketing-consents" ||
+    location.startsWith("/admin/marketing-consents") ||
+    location.startsWith("/admin/customers") ||
+    location.startsWith("/admin/inbox") ||
+    location.startsWith("/admin/leads") ||
+    location.startsWith("/admin/partner-leads");
+
   return (
     <div className={cn("admin-shell", darkMode && "admin-shell-dark")}>
-      <PiiWatermark />
+      <PiiWatermark intensity={isPiiRoute ? "pii" : "ambient"} />
       <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />
       <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>
         <div className="admin-shell-logo">
@@ -96,7 +105,7 @@ export default function AdminShell({
               <span /> PRODUCTION
             </span>
             {userRole === "super_admin" && (
-              <span style={{ fontSize: "10px", background: "#3b82f6", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
+              <span style={{ fontSize: "10px", background: "#1d4ed8", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
                 DEMO
               </span>
             )}

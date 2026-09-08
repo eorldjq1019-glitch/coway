@@ -1388,8 +1388,6 @@
   "legal.consent.all": "Đồng ý tất cả (bao gồm các mục tùy chọn)",
   "legal.consent.privacy.body": "1. Mục đích: Tiếp nhận tư vấn thuê, xác minh danh tính, báo giá phù hợp và sắp xếp lịch hẹn\n2. Thông tin thu thập: Họ tên, số điện thoại, thời gian hẹn, sản phẩm quan tâm và nội dung tư vấn\n3. Thời hạn lưu trữ: 5 năm khi ký hợp đồng (Luật Thương mại Điện tử), 1 năm nếu không ký hợp đồng rồi hủy vĩnh viễn\n※ Quý khách có quyền từ chối, nhưng không thể sử dụng dịch vụ tư vấn nếu từ chối mục bắt buộc.",
   "legal.consent.marketing.body": "1. Bên gửi: Chi nhánh Đối tác Chính thức của Coway\n2. Kênh nhận: Tin nhắn SMS/LMS, KakaoTalk, Điện thoại\n3. Nội dung: Giảm giá combo, ưu đãi thẻ liên kết hằng tháng, sản phẩm mới và sự kiện\n4. Thời hạn lưu trữ: 2 năm từ khi hủy hoặc giao dịch cuối (thông báo gia hạn sau 2 năm)\n5. Cách hủy: Trả lời 'TU CHOI' qua tin nhắn hoặc liên hệ trung tâm hỗ trợ\n※ Đây là sự đồng ý tùy chọn, từ chối không ảnh hưởng đến việc tiếp nhận tư vấn.",
-  "legal.consent.night": "[Tùy chọn] Đồng ý nhận thông tin quảng cáo vào ban đêm (21:00~08:00)",
-  "legal.consent.night.body": "Theo Điều 50 Luật Mạng Thông tin, quý khách đồng ý nhận thông tin quảng cáo qua SMS, KakaoTalk hoặc điện thoại vào ban đêm (21:00~08:00). Nếu không đồng ý, việc gửi ban đêm bị nghiêm cấm và chỉ gửi vào ban ngày (08:00~21:00). Đây là mục tùy chọn.",
   "legal.consent.requiredAlert": "Mục này là bắt buộc",
   "admin.filter.marketing": "Đồng ý tiếp thị",
   "admin.filter.marketingAll": "Tất cả tiếp thị",
@@ -1400,7 +1398,7 @@
   "showroom.floorplan.summaryFootnote": "* Dựa trên mẫu mặc định trước khi chọn (có thể thay đổi tùy hợp đồng và hình thức chăm sóc)",
   "showroom.floorplan.pullUpNotice": "Kéo lên để xem thông tin doanh nghiệp",
   "admin.marketing.exportSuccess": "Xuất CSV đã hoàn tất thành công.",
-  "admin.marketing.notice": "Khi gửi thông tin quảng cáo, phải tuân thủ ghi rõ người gửi, phương thức từ chối nhận tin và giới hạn ban đêm (21:00-08:00). Cần xác nhận lại sau mỗi 2 năm kể từ ngày đồng ý.",
+  "admin.marketing.notice": "Khi gửi thông tin quảng cáo, phải tuân thủ ghi rõ người gửi và phương thức từ chối nhận tin. Cần xác nhận lại sau mỗi 2 năm kể từ ngày đồng ý.",
   "admin.marketing.optOutSuccess": "Đã xử lý từ chối nhận tin thành công.",
   "partnerPortal.commission": "Hoa hồng",
   "partnerPortal.contractsCount": "Số hợp đồng hoàn tất",
@@ -1497,5 +1495,10 @@
   "scaleThresholds.orderError": "Ngưỡng lỗi phải theo thứ tự tăng dần: Cảnh báo < Đánh giá Sentry < Tối đa.",
   "scaleThresholds.visitorOrderError": "Ngưỡng khách truy cập phải theo thứ tự tăng dần: Cảnh báo < Tối đa.",
   "scaleThresholds.rangeError": "Giá trị phải từ 100 đến 1.000.000.",
-  "scaleThresholds.presidentOnly": "※ Chỉ cấp Giám đốc (President) trở lên mới có thể sửa đổi ngưỡng."
+  "scaleThresholds.presidentOnly": "※ Chỉ cấp Giám đốc (President) trở lên mới có thể sửa đổi ngưỡng.",
+  "legal.consent.night": "[Tùy chọn] Đồng ý nhận thông tin quảng cáo vào ban đêm (21:00~08:00)",
+  "legal.consent.night.body": "Theo Điều 50 Luật Mạng Thông tin, quý khách đồng ý nhận thông tin quảng cáo qua SMS, KakaoTalk hoặc điện thoại vào ban đêm (21:00~08:00). Nếu không đồng ý, việc gửi ban đêm bị nghiêm cấm và chỉ gửi vào ban ngày (08:00~21:00). Đây là mục tùy chọn.",
+  "admin.nav.search.autofillNotice": "Email tự động điền không dùng để tìm kiếm. Xóa ô tìm kiếm để xem toàn bộ menu.",
+  "admin.nav.search.emptyNotice": "Không có kết quả. Xóa ô tìm kiếm để xem toàn bộ menu.",
+  "admin.nav.search.clear": "Xóa tìm kiếm"
 }

@@ -137,7 +137,7 @@ export function AdminApiKeyPanel() {
                 <button
                   onClick={() => handleTestConnection(p.id)}
                   disabled={testState?.isPending}
-                  style={{ background: "#0284c7", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                  style={{ background: "#0369a1", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
                 >
                   <Activity size={13} /> {testState?.isPending ? "테스트 중..." : "연결 테스트"}
                 </button>

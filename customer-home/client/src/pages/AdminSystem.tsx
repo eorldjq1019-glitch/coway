@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Sliders, RefreshCw, Layers, Shield } from "lucide-react";
+import { Sliders, RefreshCw, Layers, Shield, Lock, Check, Loader2 } from "lucide-react";
 import AdminShell from "./AdminShell";
-import { SystemConfigForm } from "@/components/admin/SystemConfigForm";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -24,16 +23,13 @@ function RetentionCard({ isPresident }: { isPresident: boolean }) {
       await updateMut.mutateAsync({ days });
       toast.success(t("systemConfig.retentionSaved"));
       query.refetch();
-    } catch (err: any) {
-      toast.error(err?.message || t("systemConfig.retentionSaveFailed"));
-    } finally { setSaving(false); }
+    } catch (err: any) { toast.error(err?.message || t("systemConfig.retentionSaveFailed")); } finally { setSaving(false); }
   };
 
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-3">
       <div className="flex items-center gap-2">
-        <Shield className="h-5 w-5 text-amber-400" />
-        <h3 className="text-sm font-bold text-slate-200">{t("systemConfig.sensitiveRetentionTitle")}</h3>
+        <Shield className="h-5 w-5 text-amber-400" /><h3 className="text-sm font-bold text-slate-200">{t("systemConfig.sensitiveRetentionTitle")}</h3>
       </div>
       <p className="text-xs text-slate-400">{t("systemConfig.sensitiveRetentionDesc")}</p>
       <div className="flex flex-wrap items-center gap-3">
@@ -42,7 +38,7 @@ function RetentionCard({ isPresident }: { isPresident: boolean }) {
           <span className="text-xs text-slate-300">{t("systemConfig.retentionDaysUnit")}</span>
         </div>
         {isPresident && (
-          <button type="button" onClick={handleSave} disabled={saving || days < 30 || days > 90} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors">
+          <button type="button" onClick={handleSave} disabled={saving || days < 30 || days > 90} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "#92400e", color: "#ffffff" }}>
             {saving ? t("systemConfig.retentionSaving") : t("systemConfig.retentionSave")}
           </button>
         )}
@@ -52,43 +48,82 @@ function RetentionCard({ isPresident }: { isPresident: boolean }) {
   );
 }
 
-function SalesCopyCard({ isPresident }: { isPresident: boolean }) {
+function SystemOperationsForm() {
   const { t } = useI18n();
-  const configsTrpc = (trpc as any).systemConfigs;
-  const listQuery = configsTrpc?.list?.useQuery ? configsTrpc.list.useQuery() : { data: [], refetch: () => {} };
-  const saveMut = configsTrpc?.save?.useMutation ? configsTrpc.save.useMutation() : { mutateAsync: async () => {} };
-  const [corePitch, setCorePitch] = useState("");
-  const [saving, setSaving] = useState(false);
+  const utils = trpc.useUtils();
+  const configsQuery = trpc.systemConfigs.list.useQuery();
+  const saveMut = trpc.systemConfigs.save.useMutation();
+  const [emergencySla, setEmergencySla] = useState(30);
+  const [normalSla, setNormalSla] = useState(240);
+  const [autoAssignEnabled, setAutoAssignEnabled] = useState(true);
+  const [onlyOnDuty, setOnlyOnDuty] = useState(true);
+  const [workStart, setWorkStart] = useState("09:00");
+  const [workEnd, setWorkEnd] = useState("18:00");
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
-    const found = listQuery.data?.find((c: any) => c.key === "salesCopy")?.valueJson as Record<string, any> | undefined;
-    if (found?.corePitch) setCorePitch(found.corePitch);
-  }, [listQuery.data]);
+    if (!configsQuery.data) return;
+    for (const cfg of configsQuery.data) {
+      const v: any = cfg.valueJson || {};
+      if (cfg.key === "sla") {
+        if (v.emergencySla) setEmergencySla(v.emergencySla);
+        if (v.normalSla) setNormalSla(v.normalSla);
+      } else if (cfg.key === "autoAssign") {
+        if (v.enabled !== undefined) setAutoAssignEnabled(v.enabled);
+        if (v.onlyOnDuty !== undefined) setOnlyOnDuty(v.onlyOnDuty);
+        if (v.workStart) setWorkStart(v.workStart);
+        if (v.workEnd) setWorkEnd(v.workEnd);
+      }
+    }
+  }, [configsQuery.data]);
 
-  const handleSave = async () => {
-    setSaving(true);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
     try {
-      const existing = listQuery.data?.find((c: any) => c.key === "salesCopy")?.valueJson || {};
-      await saveMut.mutateAsync({ key: "salesCopy", valueJson: { ...existing, corePitch } });
-      toast.success(t("systemConfig.salesCopySaved", { defaultValue: "세일즈 문안이 저장되었습니다." }));
-      listQuery.refetch();
-    } catch (err: any) {
-      toast.error(err?.message || "문안 저장 실패");
-    } finally { setSaving(false); }
+      await saveMut.mutateAsync({ key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 });
+      await saveMut.mutateAsync({ key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 });
+      utils.systemConfigs.invalidate();
+      setSavedSuccess(true);
+      toast.success("시스템 설정이 저장되었습니다.");
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err: any) { toast.error(err?.message || "저장 실패"); }
   };
 
-  if (!isPresident) return null;
-
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-3">
-      <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-        <span>📢 {t("systemConfig.salesCopyTitle", { defaultValue: "세일즈 문안 관리" })}</span>
-      </h3>
-      <textarea value={corePitch} onChange={(e) => setCorePitch(e.target.value)} placeholder="고객 반론 대응 핵심 멘트 ({monthlyFee}, {dailyFee} 지원)" rows={2} className="w-full rounded-lg border border-slate-700 bg-slate-800 p-2 text-xs text-slate-100" />
-      <button type="button" onClick={handleSave} disabled={saving} className="rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
-        {saving ? "저장 중..." : "세일즈 문안 저장"}
-      </button>
-    </div>
+    <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-100">
+            <Sliders className="h-4 w-4 text-cyan-400" /><span>{t("systemConfig.title")}</span>
+          </h3>
+          <p className="text-xs text-slate-400">{t("systemConfig.subtitle")}</p>
+        </div>
+        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "#155e75", color: "#ffffff" }}>
+          {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : null}
+          <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
+        </button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.emergencySlaLabel")}</label>
+          <input type="number" value={emergencySla} onChange={(e) => setEmergencySla(Number(e.target.value))} min={5} max={120} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.normalSlaLabel")}</label>
+          <input type="number" value={normalSla} onChange={(e) => setNormalSla(Number(e.target.value))} min={30} max={1440} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-4 border-t border-slate-800/80 pt-3">
+        <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+          <input type="checkbox" checked={autoAssignEnabled} onChange={(e) => setAutoAssignEnabled(e.target.checked)} className="rounded border-slate-700 bg-slate-900 text-cyan-500" />
+          <span>{t("systemConfig.autoAssignToggle")}</span>
+        </label>
+        <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+          <input type="checkbox" checked={onlyOnDuty} onChange={(e) => setOnlyOnDuty(e.target.checked)} className="rounded border-slate-700 bg-slate-900 text-cyan-500" />
+          <span>{t("systemConfig.onlyOnDutyToggle")}</span>
+        </label>
+      </div>
+    </form>
   );
 }
 
@@ -122,25 +157,38 @@ export function AdminSystem() {
           </div>
         </header>
 
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-cyan-400" />
+            <h3 className="text-sm font-bold text-slate-200">외부 API · 연동 키 관리 안내</h3>
+          </div>
+          <p className="text-xs text-slate-400">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
+          {isPresident ? (
+            <a href="/admin/developer-console" className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline pt-1">
+              개발자 기능 제어 센터 바로가기 &rarr;
+            </a>
+          ) : (
+            <p className="text-[11px] text-slate-500">(접근 권한이 있는 관리자만 설정할 수 있습니다)</p>
+          )}
+        </div>
+
         <RetentionCard isPresident={isPresident} />
-        <SalesCopyCard isPresident={isPresident} />
         <ScaleThresholdsCard isPresident={isPresident} />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div>
             <h3 className="text-sm font-bold text-slate-200 flex items-center gap-1.5">
-              <Layers className="h-4 w-4 text-cyan-400" />
-              <span>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</span>
+              <Layers className="h-4 w-4 text-cyan-400" /><span>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</span>
             </h3>
             <p className="text-xs text-slate-400 mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
           </div>
-          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors">
+          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "#155e75", color: "#ffffff" }}>
             <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
             <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
           </button>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6"><SystemConfigForm /></div>
+        <SystemOperationsForm />
       </div>
     </AdminShell>
   );

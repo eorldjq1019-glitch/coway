@@ -1,4 +1,4 @@
-﻿.admin-live-grid-2 {
+.admin-live-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
@@ -54,7 +54,7 @@
 
 .admin-feed-left span {
   font-size: 11px;
-  color: #8c796d;
+  color: var(--admin-text-muted, #5b6b60);
 }
 
 .admin-stage-pill {
@@ -69,3 +69,12 @@
 .stage-review { background: #e0e7ff; color: #4338ca; }
 .stage-won { background: #d1fae5; color: #065f46; }
 .stage-lost { background: #f3f4f6; color: #4b5563; }
+
+.admin-live-card { color: var(--admin-text-main); }
+.admin-shell-dark .admin-live-card { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-live-head { border-bottom-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-live-head h3 { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-feed-item { border-bottom-color: var(--admin-card-border, #143527); }
+.admin-shell-dark .admin-feed-left strong { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-feed-left span { color: var(--admin-text-muted, #8ba396); }
+

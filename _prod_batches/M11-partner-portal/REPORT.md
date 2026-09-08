@@ -1,0 +1,29 @@
+# M11 배치 완료 보고서
+
+- **배치 ID**: M11
+- **배치 제목**: 파트너 포털 (1차 P-A 원안, R19, R20, R21)
+- **커밋 해시**: `cd68179`
+- **검증 명령**: `cd customer-home && npm test -- server/partnerPortal.test.ts && node scripts/check-artifacts.mjs M11 && npm run harness && cd ../partners-recruiting && npm run check && npm run test && npm run build`
+- **검증 결과**:
+  - `server/partnerPortal.test.ts`: 4/4 PASS (30일 서명 토큰 발급 및 검증, 페이로드/서명 변조 방지 검증, 만료 토큰 거부, 정산 서류 5년 보관 만료일자 산출)
+  - `check-artifacts M11`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `customer-home npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/RBAC/PIPA, 3계층 E2E 라이프사이클)
+  - `partners-recruiting npm run check`: TypeScript 0 Errors (Exit Code 0) 통과
+  - `partners-recruiting npm run test`: 15/15 파일 통과 (55/55 테스트 PASS)
+  - `partners-recruiting npm run build`: Vite 클라이언트 번들 및 Node 서버 번들 정상 빌드 완료
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/partnerPortal.ts`: HMAC-SHA256 기반 30일 유효 서명 토큰 발급/검증 모듈, 파트너 요약 통계 및 유입 고객 인박스 쿼리
+  - `customer-home/server/db/partnerDocs.ts`: 정산용 신분증/통장 사본 등록, 5년 법정 보관 만료일자 계산 및 서류 상태 관리 모듈
+  - `customer-home/server/routers/partnerPortal.ts`: 파트너 포털 전용 tRPC 라우터 (`issueToken`, `summary`, `inbox`, `uploadDoc`, `docs`, `myProfile`, `myReferralCode`)
+  - `customer-home/server/partnerPortal.test.ts`: 파트너 포털 보안 및 서명 토큰 단위 테스트
+  - `customer-home/client/src/components/admin/PartnerTokenIssuer.tsx`: 지점 관리자용 파트너 30일 전용 링크 발급 및 원클릭 복사 컴포넌트
+  - `customer-home/client/src/pages/AdminPartnerLeads.tsx`: 지원자 상세 패널 내 `PartnerTokenIssuer` 배선
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `partnerPortal.*` 다국어 키 동기화
+  - `partners-recruiting/client/src/pages/partner/PartnerLayout.tsx`: 파트너 포털 상단 헤더 및 3단 네비게이션 탭 레이아웃
+  - `partners-recruiting/client/src/pages/partner/PartnerHome.tsx`: 파트너 전용 실적 요약 대시보드 및 원천징수 3.3% 정산 명세 카드
+  - `partners-recruiting/client/src/pages/partner/PartnerInbox.tsx`: 추천 고객 유입 목록 (이름/연락처 마스킹 및 상담 메모 비공개 적용)
+  - `partners-recruiting/client/src/pages/partner/PartnerDocs.tsx`: 정산 서류 제출 UI 및 5년 법정 보관 안내 배너
+  - `partners-recruiting/client/src/App.tsx`: `/partner/p/:token` 하위 라우트 3종 등록
+  - `partners-recruiting/server/index.ts`: `/api/partner-portal/:token` 엔드포인트 연동
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

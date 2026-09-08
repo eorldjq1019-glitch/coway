@@ -1,0 +1,85 @@
+> **세션 시작 하네스 점검 알림**: 종합 FAIL (규칙 린트: 검사 6. 복사본 동일성 위반 2건, 미확인 FAIL 0건 / 2026-09-07 08:30 기준)
+
+---
+
+### 수정한 파일 목록 (`owns` 대조)
+- [_prod_batches/N2-push-main/PUSH_REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (`owns` 일치)
+
+### `verify` 명령 실행 결과
+```bash
+$ cd "C:/Users/cs376/안티그래비티/코웨이" && git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"
+origin/main == HEAD
+```
+- Exit Code: `0`
+
+### 처리하지 못한 항목
+- 없음
+
+### 작업 중 발견했으나 고치지 않은 것 (범위 밖)
+- 없음
+
+---
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-07 21:20 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `17d8b7c87b25feda8d2b85659e3a758d4300c779` (`17d8b7c`)
+- 직전 origin/main: `4ccbb7a3105ea703f5770d85f55be50dea048d8e` (`4ccbb7a`)
+- 작업 후 origin/main: `17d8b7c87b25feda8d2b85659e3a758d4300c779` (`17d8b7c`)
+- 선행 검증 상태: Claude 사전 검증 완료 (HEAD 17d8b7c, partners-only: assets + wiring; tsc 0, 178 tests, build, check_layout PASS)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 3건)
+
+```
+17d8b7c P2-IMG: 히어로 지갑·슬롯 카드·사진 카드 실사 자산 연결
+b12f311 P2-IMG-ASSET2: 지갑·카드 알파 1px 침식(초록 테두리 제거)
+c87889a P2-IMG-ASSET: 파트너스 히어로 실사 자산 8종(지갑·슬롯 카드·사진 2종, 1x/2x webp) — 사장님 생성, 워터마크 제거·그린 키잉 처리
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   4ccbb7a..17d8b7c  main -> main
+```
+- Remote: `https://github.com/eorldjq1019-glitch/coway.git`
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin; git rev-parse origin/main; git rev-parse HEAD`
+```
+17d8b7c87b25feda8d2b85659e3a758d4300c779
+17d8b7c87b25feda8d2b85659e3a758d4300c779
+```
+
+### 커밋 해시 대조
+```
+origin/main: 17d8b7c87b25feda8d2b85659e3a758d4300c779
+HEAD:        17d8b7c87b25feda8d2b85659e3a758d4300c779
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`17d8b7c`)와 완전히 일치하도록 push 완료되었습니다 (총 3건의 커밋 반영: P2-IMG 히어로 실사 자산 8종 + 알파 1px 침식 + 연결 코드).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.

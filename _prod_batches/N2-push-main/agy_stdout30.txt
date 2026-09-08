@@ -1,0 +1,82 @@
+> **하네스 점검 알림**: 종합 **FAIL** (규칙 린트: 검사 6. 복사본 동일성 2건 실패), 미확인 FAIL **0건** (2026-09-07 KST 08:30 기준).
+
+---
+
+[_prod_batches/N2-push-main/PLAN.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PLAN.md) 이관 계약에 따라 `git push origin main` 및 원격 동기화 검증을 완료하였습니다.
+
+### [PUSH_REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) 전문
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-07 19:35 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `4ccbb7a3105ea703f5770d85f55be50dea048d8e` (`4ccbb7a`)
+- 직전 origin/main: `1be0f7ffd406df8281041653682c1dfcf0e13830` (`1be0f7f`)
+- 작업 후 origin/main: `4ccbb7a3105ea703f5770d85f55be50dea048d8e` (`4ccbb7a`)
+- 선행 검증 상태: Claude 사전 검증 완료 (HEAD 4ccbb7a, partners-only wiring commit on verified 1be0f7f; partners tsc 0, 177 tests, build)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 1건)
+
+```
+4ccbb7a C3-FIX: csp-report 라우트를 Vercel 진입점(api/index.ts)에 연결
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   1be0f7f..4ccbb7a  main -> main
+```
+- Remote: `https://github.com/eorldjq1019-glitch/coway.git`
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin; git rev-parse origin/main; git rev-parse HEAD`
+```
+4ccbb7a3105ea703f5770d85f55be50dea048d8e
+4ccbb7a3105ea703f5770d85f55be50dea048d8e
+```
+
+### 커밋 해시 대조
+```
+origin/main: 4ccbb7a3105ea703f5770d85f55be50dea048d8e
+HEAD:        4ccbb7a3105ea703f5770d85f55be50dea048d8e
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`4ccbb7a`)와 완전히 일치하도록 push 완료되었습니다 (총 1건의 커밋 반영 완료: C3-FIX csp-report 라우트를 Vercel 진입점(api/index.ts)에 연결).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.
+
+---
+
+### 이관 계약 검증 보고
+
+1. **수정 파일 목록 (`owns` 대조)**
+   - [`_prod_batches/N2-push-main/PUSH_REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (owns 허용 범위 100% 일치)
+2. **`verify` 실행 결과 및 Exit Code**
+   - 명령: `cd "C:/Users/cs376/안티그래비티/코웨이" && git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"`
+   - 출력: `origin/main == HEAD`
+   - Exit Code: `0`
+3. **처리하지 못한 항목**: 없음 (전부 완료)
+4. **범위 밖이라 안 고친 발견 사항**: 기존 작업 디렉토리에 존재하는 커밋되지 않은 배치 문서 및 임시 파일들은 계획서 지침에 따라 그대로 유지했습니다.

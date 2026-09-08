@@ -1,0 +1,46 @@
+I have launched the full verification command (`npm run check && npm test && npm run build`) in `partners-recruiting` and will wait for it to complete.
+I have started the final verification command (`npm run check && npm test && npm run build`) to confirm everything is passing.
+> **세션 시작 하네스 점검 알림**: `C:/Users/cs376/second-brain/_Scripts/harness/logs/LATEST.md` 종합 상태가 **FAIL**입니다 (실패 항목: `검사 6. 복사본 동일성`, 미확인 FAIL: 0건).
+
+---
+
+`_prod_batches/P1-FIX/PLAN.md`에 정의된 요구사항을 정확히 구현하고 검증을 마쳤습니다.
+
+### 1. 수정 파일 목록 (`owns` 대조)
+- [`partners-recruiting/server/db/core.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/partners-recruiting/server/db/core.ts) (185줄)
+- [`partners-recruiting/server/db/cmsNightCheck.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/partners-recruiting/server/db/cmsNightCheck.ts) (107줄)
+- [`partners-recruiting/server/db/cmsNightCheck.test.ts`](file:///C:/Users/cs376/안티그래비티/코웨이/partners-recruiting/server/db/cmsNightCheck.test.ts) (137줄)
+- [`partners-recruiting/package.json`](file:///C:/Users/cs376/안티그래비티/코웨이/partners-recruiting/package.json) (122줄)
+- [`_prod_batches/P1-FIX/PLAN.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/P1-FIX/PLAN.md)
+- [`_prod_batches/P1-FIX/REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/P1-FIX/REPORT.md)
+
+*모든 파일은 200줄 이하를 준수하며 `owns` 외 파일은 전혀 수정되지 않았습니다.*
+
+### 2. 세부 구현 사항
+1. **`core.ts:68`**: `UserRole` 유니온에 존재하지 않는 `"admin"` 리터럴을 실제 최고 권한인 `"super_admin"`으로 변경 (단언자 `as`, `!`, `any` 미사용).
+2. **`cmsNightCheck.ts`**: 존재하지 않는 `./settings.js` 대신 실제 존재하는 모듈들(`core.js`, `settingsConfig.js`, `frontendContent.js`, `content.js`)의 기존 export 함수들을 100% 재사용하여 타입 오류 3건 해결.
+3. **`cmsNightCheck.test.ts`**: 실제 import 경로에 맞추어 mock 모듈 경로 갱신 (4개 단위 테스트 100% 통과 유지).
+4. **`package.json`**: `test` 스크립트 선두에 `npm run check &&`를 추가하여 향후 테스트 실행 시 `tsc --noEmit` 검사가 강제되도록 반영.
+
+### 3. 검증 결과 (`verify: exit 0`)
+- **실행 명령**: `cd partners-recruiting && npm run check && npm test && npm run build`
+- **종료 코드**: `0`
+
+#### `npm run check` 출력 원문
+```text
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> partner-growth-studio@1.0.0 check
+> tsc --noEmit
+```
+
+#### `npm test` 결과
+- 44개 테스트 파일 175개 테스트 전체 통과 (100% Pass)
+
+#### `npm run build` 결과
+- 클라이언트 및 서버 esbuild 번들링 정상 완료 (`dist/index.js 41.4kb`)
+
+### 4. Git 커밋 (push 미수행)
+- **커밋 해시**: `589a129`
+- **커밋 메시지**: `P1-FIX: partners 타입 오류 4건 정정 + test에 tsc 포함`
+- 원격 저장소로의 `git push`는 수행하지 않았습니다.

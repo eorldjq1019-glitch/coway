@@ -1,0 +1,25 @@
+# M6 배치 완료 보고서
+
+- **배치 ID**: M6
+- **배치 제목**: 팀장·운영 (1차 D1 원안, R19, R20, R21, R12)
+- **커밋 해시**: `187733d`
+- **검증 명령**: `cd customer-home && npm test -- server/leadSearch.test.ts && node scripts/check-artifacts.mjs M6 && npm run harness`
+- **검증 결과**:
+  - `server/leadSearch.test.ts`: 3/3 PASS (전화 정규화 검색, 지점 스코프 격리, bulkUpdate 감사로그 전건 발행)
+  - `check-artifacts M6`: PASS (100% 필수 파일, grep 패턴, wired 컴포넌트 검증)
+  - `npm run harness`: 15/15 PASS (1계층 정적 무결성, 2계층 비즈니스 보안, 3계층 E2E 라이프사이클)
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/routers/leadSearch.ts`: 검색, 다중 상태 필터, 정규화 전화번호, 일괄 갱신 WORM 감사로그, 저장 필터 CRUD, 시스템 상태 프로시저
+  - `customer-home/server/routers.ts`: `leadSearchRouter` 등록
+  - `customer-home/server/db/savedFilters.ts`: 사용자별 검색 필터 저장/조회/삭제
+  - `customer-home/server/leadSearch.test.ts`: 단위/보안 테스트 3종
+  - `customer-home/scripts/backupFirestore.mjs`: 백업 완료 시 `system_meta/backups` 메타데이터 WORM 갱신 연동
+  - `customer-home/client/src/components/admin/LeadSearchBar.tsx`: 검색바, 상태 필터 칩, 저장 필터 선택 및 저장 모달
+  - `customer-home/client/src/components/admin/BulkActionBar.tsx`: 선택 리드 일괄 배정, 상태 변경, 태그 부여
+  - `customer-home/client/src/components/admin/SystemConfigForm.tsx`: SLA 30분/240분, 실시간 자동 배정, 근무시간, 대표 전용 시크릿 설정
+  - `customer-home/client/src/components/admin/SystemStatusWidget.tsx`: 백업 시각, sync_failures 건수/목록, 클라우드 인프라 상태 관제
+  - `customer-home/client/src/pages/AdminCustomers.tsx`: 테이블 탭에 검색바/일괄작업바 배선, 설정 탭에 시스템설정폼 배선
+  - `customer-home/client/src/pages/AdminOperationsMonitor.tsx`: 시스템 상태 관제 위젯 배선
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `leadSearch.*`, `bulk.*`, `systemConfig.*`, `systemStatus.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

@@ -1388,8 +1388,6 @@
   "legal.consent.all": "Setujui semua ketentuan (termasuk opsional)",
   "legal.consent.privacy.body": "1. Tujuan: Penerimaan konsultasi sewa, verifikasi identitas, penawaran harga, dan penjadwalan kunjungan\n2. Data yang dikumpulkan: Nama, nomor telepon, waktu preferensi, produk yang diminati, dan catatan konsultasi\n3. Masa penyimpanan: 5 tahun jika terjadi kontrak (UU Perdagangan Elektronik), 1 tahun jika tidak ada kontrak lalu dimusnahkan permanen\n※ Anda berhak menolak, namun penerimaan konsultasi tidak dapat diproses tanpa persetujuan wajib.",
   "legal.consent.marketing.body": "1. Pengirim: Cabang Mitra Resmi Coway\n2. Saluran: SMS/LMS, KakaoTalk, Panggilan telepon\n3. Konten: Diskon paket, promosi kartu bulanan, peluncuran produk baru dan acara\n4. Masa retensi: 2 tahun sejak penarikan persetujuan atau transaksi terakhir (pemberitahuan pembaruan setelah 2 tahun)\n5. Cara membatalkan: Balas SMS 'BERHENTI' atau hubungi pusat layanan pelanggan cabang\n※ Persetujuan ini bersifat opsional. Menolak tidak mempengaruhi proses pendaftaran konsultasi Anda.",
-  "legal.consent.night": "[Opsional] Persetujuan Menerima Informasi Pemasaran Malam Hari (21:00-08:00)",
-  "legal.consent.night.body": "Sesuai Pasal 50 Undang-Undang Jaringan Informasi, Anda menyetujui pengiriman informasi pemasaran melalui SMS, KakaoTalk, atau telepon pada malam hari (21:00-08:00). Jika tidak disetujui, pengiriman malam hari dilarang keras dan hanya dikirim pada siang hari (08:00-21:00). Persetujuan ini bersifat opsional.",
   "legal.consent.requiredAlert": "Bagian ini wajib diisi",
   "admin.filter.marketing": "Persetujuan Pemasaran",
   "admin.filter.marketingAll": "Semua Pemasaran",
@@ -1400,7 +1398,7 @@
   "showroom.floorplan.summaryFootnote": "* Berdasarkan model default sebelum pemilihan (dapat berubah tergantung kontrak dan tipe perawatan)",
   "showroom.floorplan.pullUpNotice": "Tarik ke atas untuk info bisnis",
   "admin.marketing.exportSuccess": "Ekspor CSV telah berhasil diselesaikan.",
-  "admin.marketing.notice": "Saat mengirim informasi promosi, identitas pengirim, cara berhenti berlangganan, dan batasan waktu malam (21:00-08:00) harus dipatuhi. Konfirmasi persetujuan ulang diperlukan setiap 2 tahun.",
+  "admin.marketing.notice": "Saat mengirim informasi promosi, identitas pengirim dan cara berhenti berlangganan harus dipatuhi. Konfirmasi persetujuan ulang diperlukan setiap 2 tahun.",
   "admin.marketing.optOutSuccess": "Pemrosesan penolakan langganan telah berhasil.",
   "partnerPortal.commission": "Komisi",
   "partnerPortal.contractsCount": "Jumlah Kontrak Selesai",
@@ -1497,5 +1495,10 @@
   "scaleThresholds.orderError": "Urutan batas kesalahan harus: Peringatan < Tinjauan Sentry < Maks.",
   "scaleThresholds.visitorOrderError": "Urutan batas pengunjung harus: Peringatan < Maks.",
   "scaleThresholds.rangeError": "Nilai harus antara 100 dan 1.000.000.",
-  "scaleThresholds.presidentOnly": "※ Hanya wewenang Presiden (Direktur) ke atas yang dapat mengubah batas."
+  "scaleThresholds.presidentOnly": "※ Hanya wewenang Presiden (Direktur) ke atas yang dapat mengubah batas.",
+  "legal.consent.night": "[Opsional] Persetujuan Menerima Informasi Pemasaran Malam Hari (21:00-08:00)",
+  "legal.consent.night.body": "Sesuai Pasal 50 Undang-Undang Jaringan Informasi, Anda menyetujui pengiriman informasi pemasaran melalui SMS, KakaoTalk, atau telepon pada malam hari (21:00-08:00). Jika tidak disetujui, pengiriman malam hari dilarang keras dan hanya dikirim pada siang hari (08:00-21:00). Persetujuan ini bersifat opsional.",
+  "admin.nav.search.autofillNotice": "Email isian otomatis tidak dipakai untuk pencarian. Kosongkan kolom untuk melihat seluruh menu.",
+  "admin.nav.search.emptyNotice": "Tidak ada hasil. Kosongkan kolom pencarian untuk melihat seluruh menu.",
+  "admin.nav.search.clear": "Hapus pencarian"
 }

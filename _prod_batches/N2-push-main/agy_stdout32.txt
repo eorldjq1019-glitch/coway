@@ -1,0 +1,92 @@
+I have launched `git push origin main` and am waiting for it to complete.
+> **세션 시작 하네스 점검 알림**: 종합 FAIL (규칙 린트: 검사 6. 복사본 동일성 위반 2건, 미확인 FAIL 0건 / 2026-09-07 08:30 기준)
+
+---
+
+### 수정한 파일 목록 (`owns` 대조)
+- [_prod_batches/N2-push-main/PUSH_REPORT.md](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/N2-push-main/PUSH_REPORT.md) (`owns` 일치)
+
+### `verify` 명령 실행 결과
+```bash
+$ cd "C:/Users/cs376/안티그래비티/코웨이" && git fetch -q origin && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" && echo "origin/main == HEAD"
+origin/main == HEAD
+```
+- Exit Code: `0`
+
+### 처리하지 못한 항목
+- 없음
+
+### 작업 중 발견했으나 고치지 않은 것 (범위 밖)
+- 없음
+
+---
+
+# N2 — origin/main push (배포 트리거) 실행 보고서
+
+- 실행 일시: 2026-09-08 00:15 (KST)
+- 작업 브랜치: `main`
+- 작업 전 로컬 HEAD: `ccd1c19ffe9abfb21719386e8e6710944e644a9d` (`ccd1c19`)
+- 직전 origin/main: `17d8b7c87b25feda8d2b85659e3a758d4300c779` (`17d8b7c`)
+- 작업 후 origin/main: `ccd1c19ffe9abfb21719386e8e6710944e644a9d` (`ccd1c19`)
+- 선행 검증 상태: Claude 사전 검증 완료 (HEAD ccd1c19, clean worktree tsc 0, build for both apps, harness 24/24, partners 183 tests)
+
+---
+
+## 1. Push 대상 커밋 목록 (`origin/main..main` - 총 9건)
+
+```
+ccd1c19 chore(integrate): ARTIFACTS 동기화(FIX·FIX2·C4-B)
+7512f02 C4-B: R2 매니페스트 전량 카탈로그 시드(dry-run/apply)·관리자 동기화 버튼·published 카테고리 정렬
+f055b68 P2-IMG-FIX2: 슬롯 카드 실제 가시성 정정(스택 순서·클리핑·불투명도) + 픽셀 게이트
+e1f537d P2-IMG-FIX: 슬롯 카드 가시 범위(지갑 위 45%~슬롯) 재정의, 시나리오 전환 금액 굴림 복원
+25eefb7 C4-A2: 실사 뷰 가로 화면 배경 2겹(블러 채움+contain), 힌트 중복 제거, 접지 그림자 강화
+14bba37 C4-A: 실사 뷰 방 배경 합성(블러 배경+누끼+바닥 그림자), 완성 컷 모드 분리
+ec91e7c X1: 파트너스 알림 컬렉션 통일·승인 시 포털 토큰 발행·리드 상태 표준·수수료 미설정 차단·상담 생성 코어 공유
+8d0fa08 C4-ASSET: 빈 방 배경 46종(사장님 제작 원본 → webp 1x/2x + rooms.manifest.json)
+78e9a32 chore(rules): common-security 사본을 코빌원 원본과 동기화(check-rules --sync)
+```
+
+---
+
+## 2. Push 실행 결과
+
+### 실행 명령
+```bash
+git push origin main
+```
+
+### 실행 출력 전문
+```
+remote: 
+remote: GitHub found 16 vulnerabilities on eorldjq1019-glitch/coway's default branch (2 critical, 2 high, 12 moderate). To find out more, visit:        
+remote:      https://github.com/eorldjq1019-glitch/coway/security/dependabot        
+remote: 
+To https://github.com/eorldjq1019-glitch/coway.git
+   17d8b7c..ccd1c19  main -> main
+```
+- Remote: `https://***@github.com/eorldjq1019-glitch/coway.git` (토큰 자격증명 마스킹 적용)
+- Exit Code: `0`
+
+---
+
+## 3. 원격 동기화 검증 (`origin/main == HEAD`)
+
+### 명령 실행: `git fetch origin; git rev-parse origin/main; git rev-parse HEAD`
+```
+ccd1c19ffe9abfb21719386e8e6710944e644a9d
+ccd1c19ffe9abfb21719386e8e6710944e644a9d
+```
+
+### 커밋 해시 대조
+```
+origin/main: ccd1c19ffe9abfb21719386e8e6710944e644a9d
+HEAD:        ccd1c19ffe9abfb21719386e8e6710944e644a9d
+```
+- 두 값이 정확히 일치함 (`origin/main == HEAD`).
+- Exit Code: `0`
+
+---
+
+## 4. 최종 상태 요약
+- 원격 저장소 `origin/main`이 로컬 `HEAD` (`ccd1c19`)와 완전히 일치하도록 push 완료되었습니다 (총 9건의 커밋 반영: `chore(rules)` common-security 동기화, `C4-ASSET` 빈 방 배경 46종, `X1` 파트너스 알림/포털 토큰/리드 상태/수수료 차단/상담 코어, `C4-A` 실사 뷰 방 배경 합성, `C4-A2` 가로 배경 2겹/접지 그림자, `P2-IMG-FIX` 슬롯 카드 가시 범위/금액 굴림, `P2-IMG-FIX2` 슬롯 카드 가시성 정정/픽셀 게이트, `C4-B` R2 카탈로그 시드/동기화 버튼/카테고리 정렬, `chore(integrate)` ARTIFACTS 동기화).
+- GitHub push를 통해 Vercel 프로덕션 배포가 정상 트리거되었습니다.

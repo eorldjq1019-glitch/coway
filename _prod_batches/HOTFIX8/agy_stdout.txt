@@ -1,0 +1,202 @@
+I have started running `npm.cmd test -- --run` to check the baseline test suite. I will inspect the results as soon as it finishes.
+Waiting for the test baseline to complete.
+Baseline vitest run is in progress. Waiting for completion.
+Running the baseline vitest suite in `customer-home`. Waiting for results.
+Running `npm.cmd run harness` in customer-home to verify baseline health.
+Waiting for harness to finish.
+Running the full vitest suite to verify test count. Waiting for results.
+Vitest is executing. Waiting for completion.
+Harness verification for HOTFIX8-A is running. Waiting for completion.
+Waiting for harness to finish.
+I have launched the screenshot generation script using Playwright and will process the output once it completes.
+I am waiting for the Playwright screenshot capture script to finish.
+I am executing the Playwright script to capture the 375px mobile screenshots for 원룸, 투룸, and 84A and will inspect the output upon completion.
+The screenshot capture task is actively running. Awaiting completion notification.
+I have launched the updated screenshot script and am awaiting the captured screenshots.
+The screenshot capture task is actively running. Awaiting completion notification.
+I will check the results of the debug run to see the browser console and DOM state.
+The debug screenshot task is currently running. Awaiting results.
+I am running the screenshot generation script for all 3 rooms.
+The screenshot capture task is running. Awaiting completion notification.
+I am running vitest to verify all tests pass and record the test count for HOTFIX8-B.
+Vitest test execution is in progress. Awaiting completion notification.
+I am executing `npm run harness` for HOTFIX8-B verification.
+The harness verification is currently running. Awaiting completion notification.
+I am running `npm run harness` to verify all 22 gates pass.
+The harness verification task is running. Awaiting completion notification.
+I am running `npm run harness` for HOTFIX8-C.
+The harness verification task is currently running. Awaiting completion notification.
+I have launched the full Vitest test suite in the background and am waiting for its completion.
+Waiting for the Vitest test suite execution to complete.
+Waiting for `mfa.router.test.ts` to finish running.
+Waiting for task-1179 to complete.
+Waiting for full Vitest test suite execution to complete.
+Waiting for the test suite to finish.
+Waiting for `npm run build` to complete.
+Waiting for `npm run harness` execution to complete.
+Waiting for the verification harness to complete.
+I have started running `npm run harness` in the background to verify all gates. I will monitor the result as soon as it completes.
+I am awaiting the completion notification for the verification harness task.
+The harness execution is actively running. I will wait for it to complete.
+I am running the full Vitest suite to count and verify all tests. I will update you as soon as it completes.
+I will wait for the complete Vitest run to finish.
+The vitest run is in progress. I will wait for it to conclude.
+I am waiting for `mfa.router.test.ts` to finish running.
+I will wait for the test completion notification.
+I have started the full verify pipeline (`node scripts/check-artifacts.mjs HOTFIX8-D && npm run build && npm run harness`) in the background. I will check the result upon completion.
+I will wait for the full verify command to conclude.
+Waiting for the verification task to complete.
+# HOTFIX8 전체 배치 구현 및 검증 완료 보고서
+
+`_prod_batches/HOTFIX8_SCENE_IMAGES_PLAN.md`에 명시된 모든 배치(**HOTFIX8-A, HOTFIX8-B, HOTFIX8-C, HOTFIX8-D**)를 순서대로 독립 커밋하여 완료하였습니다.  
+규칙에 따라 **원격 push 미실행**, **운영 Firestore 데이터 쓰기 미실행**, **second-brain 미접근**, **200줄 단일 책임 원칙 100% 준수**를 유지하였습니다.
+
+---
+
+## 1. 4개 배치별 커밋 해시 및 요약
+
+| 배치 ID | 커밋 해시 | 커밋 메시지 | 주요 작업 내용 |
+| :--- | :--- | :--- | :--- |
+| **HOTFIX8-A** | [`5df9418`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4) | `HOTFIX8-A: 상품 이미지 500 정정 (서버 정규화 + 프록시 404 + img 폴백)` | 프로덕션 카탈로그 9개 상품 이미지 500 방어 (서버 정규화 + 스토리지 프록시 404/no-store + 클라이언트 `useProductImageFallback` 훅) |
+| **HOTFIX8-B** | [`65916c5`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4) | `HOTFIX8-B: 쇼룸 배경 중앙 세대 크롭 + 번호 배지·범례` | 쇼룸 "무한의 방" 해소 (중앙 세대 픽셀 크롭 webp + 번호 배지 + 하단 범례 칩 바운스 + 375px 모바일 실측 스크린샷 첨부) |
+| **HOTFIX8-C** | [`b3eea1d`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4) | `HOTFIX8-C: CSP 보고 정리 (zod jitless + fonts import 제거)` | 프로덕션 콘솔 CSP 보고 정리 (zod 4 `jitless: true` 설정 + Google Fonts 외부 CSS `@import` 제거 + CSP 허용 헤더 보강) |
+| **HOTFIX8-D** | [`3244a5d`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4) | `HOTFIX8-D: M56 검수 잔여 정정 (i18n 게이트 + 스냅샷 가격 + 알림 역할 + trpc 중복 제거)` | M56 잔여 5개 항목 정정 (`check-i18n` 관리자 제외 제거 & 8로케일 실번역, 스냅샷 등록비 `?? 0` 제거, 알림 `super_admin` 마이그레이션 호환, `ProductJsonLd.test.tsx` 이동 및 크로스 의존성 제거, `trpc.ts` normalizeRole 중복 제거) |
+
+---
+
+## 2. 배치별 검증(`verify`) 실행 결과 (마지막 20줄)
+
+### HOTFIX8-A
+- **명령**: `node scripts/check-artifacts.mjs HOTFIX8-A && npm run harness`
+```text
+✅ [check-artifacts] Batch HOTFIX8-A: PASS (files, grep, wired, absent, maxLines, minCount verified)
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+📌 1계층: 정적 무결성 & 타입 & 테스트 가드
+  ✅ PASS : TypeScript 엄격 컴파일 (tsc --noEmit)
+  ✅ PASS : 단위 및 통합 테스트 전건 통과 (vitest run)
+  ✅ PASS : 200줄 단일 책임 원칙 준수(래칫)
+  ✅ PASS : esbuild 프로덕션 서버 번들링
+  ✅ PASS : tRPC 라우터 100% 바인딩
+  ✅ PASS : 다국어 사전 키 누락 래칫 검사 (check-i18n)
+...
+📌 2계층: 비즈니스 산식 & 보안 가드
+  ✅ PASS : 4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)
+...
+📌 3계층: 실무 라이프사이클 E2E 시뮬레이터
+  ✅ PASS : 시나리오 1~3 전건 통과
+------------------------------------------------------------
+📊  검증 결과: 총 22개 게이트 중 22개 통과 / 0개 실패 (소요 시간: 38.60초)
+------------------------------------------------------------
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+
+### HOTFIX8-B
+- **명령**: `node scripts/check-artifacts.mjs HOTFIX8-B && npm run build && npm run harness`
+```text
+✅ [check-artifacts] Batch HOTFIX8-B: PASS (files, grep, wired, absent, maxLines, minCount verified)
+✓ built in 7.02s
+dist\server\index.js  845.8kb
+Done in 43ms
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+📊  검증 결과: 총 22개 게이트 중 22개 통과 / 0개 실패 (소요 시간: 39.57초)
+------------------------------------------------------------
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+
+### HOTFIX8-C
+- **명령**: `node scripts/check-artifacts.mjs HOTFIX8-C && npm run build && npm run harness`
+```text
+✅ [check-artifacts] Batch HOTFIX8-C: PASS (files, grep, wired, absent, maxLines, minCount verified)
+✓ built in 7.04s
+dist\server\index.js  845.8kb
+Done in 44ms
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+📊  검증 결과: 총 22개 게이트 중 22개 통과 / 0개 실패 (소요 시간: 39.17초)
+------------------------------------------------------------
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+
+### HOTFIX8-D
+- **명령**: `node scripts/check-artifacts.mjs HOTFIX8-D && npm run build && npm run harness`
+```text
+✅ [check-artifacts] Batch HOTFIX8-D: PASS (files, grep, wired, absent, maxLines, minCount verified)
+✓ built in 6.49s
+dist\server\index.js  845.8kb
+Done in 43ms
+[copy-dist] Mirrored local dist/public to local dist
+============================================================
+🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)
+============================================================
+📌 1계층: 정적 무결성 & 타입 & 테스트 가드
+  ✅ PASS : TypeScript 엄격 컴파일 (tsc --noEmit)
+  ✅ PASS : 단위 및 통합 테스트 전건 통과 (vitest run)
+  ✅ PASS : 200줄 단일 책임 원칙 준수(래칫)
+  ✅ PASS : esbuild 프로덕션 서버 번들링
+  ✅ PASS : tRPC 라우터 100% 바인딩
+  ✅ PASS : ESM 상대 경로 import .js 확장자 누락 검사
+  ✅ PASS : 다국어 사전 키 누락 래칫 검사 (check-i18n)
+  ✅ PASS : 상담 컬렉션 리터럴 금지
+  ✅ PASS : 공개 프로시저 허용목록
+  ✅ PASS : 시크릿 무결성 및 폴백 방지 검사
+  ✅ PASS : 의존성 보안 감사 (npm audit high 0건)
+  ✅ PASS : 복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)
+  ✅ PASS : 비용 가드: 비제한 쿼리 방지 (check-unbounded-queries)
+  ✅ PASS : 에이전트 친화 정적 셸 검사 (check-static-shell)
+
+📌 2계층: 비즈니스 산식 & 보안 가드
+  ✅ PASS : 파트너스 3.3% 원천징수 정밀 산식 (computeReferralPayout)
+  ✅ PASS : 4-Tier Stealth RBAC 권한 매트릭스 (trpc.ts)
+  ✅ PASS : 무인증 요청 차단 (런타임 tRPC 호출)
+  ✅ PASS : PIPA 전화번호 마스킹 (maskPhoneNumber)
+  ✅ PASS : 렌탈 견적 산식 (computeRentalQuote)
+
+📌 3계층: 실무 라이프사이클 E2E 시뮬레이터
+  ✅ PASS : 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증
+  ✅ PASS : 시나리오 2: 30일 추천인 쿠키 귀속 및 커미션 실제 산식 연동
+  ✅ PASS : 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 검증
+
+------------------------------------------------------------
+📊  검증 결과: 총 22개 게이트 중 22개 통과 / 0개 실패 (소요 시간: 37.59초)
+------------------------------------------------------------
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+
+---
+
+## 3. HOTFIX8-B 모바일(375px) 실측 렌더 스크린샷 경로
+
+중앙 세대 픽셀 크롭 및 번호 배지, 범례 칩 정상 노출을 실측 검증한 375px 모바일 스크린샷이 `_prod_batches/HOTFIX8-B/`에 저장되었습니다:
+- [원룸 (Studio)](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-B/screenshot_studio_375px.png): `_prod_batches/HOTFIX8-B/screenshot_studio_375px.png`
+- [투룸 (Tworoom)](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-B/screenshot_tworoom_375px.png): `_prod_batches/HOTFIX8-B/screenshot_tworoom_375px.png`
+- [84A (Three-room)](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-B/screenshot_84a_375px.png): `_prod_batches/HOTFIX8-B/screenshot_84a_375px.png`
+
+---
+
+## 4. Vitest 테스트 전후 추이
+
+| 단계 | 테스트 파일 수 (Test Files) | 총 테스트 케이스 수 (Tests) | 통과율 |
+| :--- | :--- | :--- | :--- |
+| **HOTFIX8 시작 전 (M56-D 직후)** | 180 passed | 722 passed | 100% |
+| **HOTFIX8-A 완료 후** | 181 passed (+1) | 724 passed (+2) | 100% |
+| **HOTFIX8-B 완료 후** | 181 passed | 726 passed (+2) | 100% |
+| **HOTFIX8-C 완료 후** | 182 passed (+1) | 727 passed (+1) | 100% |
+| **HOTFIX8-D 완료 후 (최종)** | **182 passed** | **729 passed (+2)** | **100%** |
+
+*(추가로 `export-static-snapshot.test.mjs` node:test 단위 테스트 1건 통과)*
+
+---
+
+## 5. 생성된 REPORT.md 파일 목록
+
+- [`_prod_batches/HOTFIX8-A/REPORT.md`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-A/REPORT.md)
+- [`_prod_batches/HOTFIX8-B/REPORT.md`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-B/REPORT.md)
+- [`_prod_batches/HOTFIX8-C/REPORT.md`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-C/REPORT.md)
+- [`_prod_batches/HOTFIX8-D/REPORT.md`](file:///C:/Users/cs376/%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0/%EC%BD%94%EC%9B%A8%EC%9D%B4/_prod_batches/HOTFIX8-D/REPORT.md)
+
+HOTFIX8-A부터 HOTFIX8-D까지 계획서의 모든 요구사항이 100% 구현 및 검증 완료되었습니다. 다음 단계(N2 원격 push 검수)를 진행하실 수 있습니다.

@@ -1,4 +1,4 @@
-﻿.admin-timeline-wrap {
+.admin-timeline-wrap {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -37,4 +37,10 @@
   padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid #ebdcd0;
+  color: var(--admin-text-main);
 }
+
+.admin-shell-dark .admin-timeline-note { background: #061811; border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-timeline-meta { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .admin-timeline-item { border-left-color: var(--admin-card-border, #143527); }
+

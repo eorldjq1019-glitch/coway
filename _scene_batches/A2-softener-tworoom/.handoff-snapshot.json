@@ -1,0 +1,16 @@
+{
+  "head": null,
+  "roots": [
+    "c:/Users/cs376/OneDrive/바탕 화면/01_코빌_사업관리/사업/코빌 사업자/코딩 웹앱/코웨이 특판앱/제품/투룸/04_연수기"
+  ],
+  "files": {},
+  "snapshotAt": "2026-09-02T17:59:17.528Z",
+  "cwd": "c:/Users/cs376/안티그래비티/코웨이/_scene_batches/A2-softener-tworoom",
+  "forced": false,
+  "gitStatusAtSnapshot": null,
+  "plan": {
+    "intent": "투룸 연수기 후보1 — 원룸 통과작(후보3)과 같은 프롬프트 골격, 배경 문장만 투룸 욕실 마스터(유리 파티션 샤워, 라이트 그레이지 타일)로 치환. 한 장",
+    "risk": "medium",
+    "ownsCount": 2
+  }
+}

@@ -165,16 +165,20 @@ describe("RBAC Tier & Permission Security", () => {
       await expect(callerAs(agentUser).systemConfigs.save({ key: "theme", valueJson: "dark" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
     });
 
-    it("allows manager for normal configs, but blocks manager for secret configs", async () => {
+    it("일반 설정은 매니저도 되지만, 비밀 설정은 개발자만 저장할 수 있다", async () => {
       vi.spyOn(adminDb, "setSystemConfig").mockResolvedValue();
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       const res = await callerAs(managerUser).systemConfigs.save({ key: "theme", valueJson: "dark", isSecret: 0 });
       expect(res).toEqual({ success: true });
       await expect(
         callerAs(managerUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 })
-      ).rejects.toThrow("사장님(대표) 이상만 수정할 수 있습니다.");
-      const presRes = await callerAs(presidentUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 });
-      expect(presRes).toEqual({ success: true });
+      ).rejects.toThrow("개발자 기능 제어 센터에서만 수정할 수 있습니다.");
+      // 대표도 API 키는 저장할 수 없다(사장님 결정 2026-09-08: 개발자 센터 전용).
+      await expect(
+        callerAs(presidentUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 })
+      ).rejects.toThrow("개발자 기능 제어 센터에서만 수정할 수 있습니다.");
+      const devRes = await callerAs(superAdminUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 });
+      expect(devRes).toEqual({ success: true });
     });
   });
 

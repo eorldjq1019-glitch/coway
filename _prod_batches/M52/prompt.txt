@@ -1,0 +1,1 @@
+Read _prod_batches/M52_MFA_QR_RECOVERY_PLAN.md in this directory and implement it exactly. Make a single commit whose title starts with M52: (the exact title is given in the plan). For every new test include in REPORT the failing output when the fix is temporarily reverted via git stash, then restore. No interactive commands. Do not revert uncommitted files. Do NOT push.

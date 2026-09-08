@@ -1,0 +1,16 @@
+{
+  "head": null,
+  "roots": [
+    "c:/Users/cs376/OneDrive/바탕 화면/01_코빌_사업관리/사업/코빌 사업자/코딩 웹앱/코웨이 특판앱/제품/원룸/01_정수기"
+  ],
+  "files": {},
+  "snapshotAt": "2026-09-02T18:05:15.510Z",
+  "cwd": "c:/Users/cs376/안티그래비티/코웨이/_scene_batches/C1-purifier-studio",
+  "forced": false,
+  "gitStatusAtSnapshot": null,
+  "plan": {
+    "intent": "원룸 탁상형 정수기 후보1 — 새 누끼(탁상형 정수기.png)로 원룸 주방 상판 위 제품 컷 한 장. 마스터의 기존 정수기가 있으면 교체(2개 금지)",
+    "risk": "medium",
+    "ownsCount": 2
+  }
+}

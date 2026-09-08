@@ -63,6 +63,8 @@ vi.mock("../lib/trpc.js", () => ({
       revokeSession: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     systemConfigs: {
+      list: { useQuery: () => ({ data: [], isLoading: false }) },
+      save: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       exportStaticSnapshot: {
         useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
       },

@@ -1,0 +1,25 @@
+# M7 배치 완료 보고서
+
+- **배치 ID**: M7
+- **배치 제목**: 성과·분석 (1차 D2 원안, R15, R18, R8, R11)
+- **커밋 해시**: `746f843`
+- **검증 명령**: `cd customer-home && npm test -- server/analyticsLeads.test.ts && node scripts/check-artifacts.mjs M7 && npm run harness`
+- **검증 결과**:
+  - `server/analyticsLeads.test.ts`: 3/3 PASS (5단계 퍼널 전환율 및 이탈률 산출, 상담원 실적 산출 및 SLA 준수율 계산, 빈 데이터 안전성)
+  - `check-artifacts M7`: PASS (모든 파일, grep 패턴, wired 컴포넌트 100% 일치)
+  - `npm run harness`: 15/15 PASS (1계층 정적/타입/200줄, 2계층 보안/PIPA, 3계층 E2E 라이프사이클)
+- **수정 및 생성 파일 (owns 범위 대조)**:
+  - `customer-home/server/db/statusHistory.ts`: 상태 변경 시 불변 이력(`statusHistory[]`) 누적 기록 모듈
+  - `customer-home/server/db/crm.ts`: `updateConsultationLeadStage`에서 `appendStatusHistory` 연동
+  - `customer-home/server/db/analyticsLeads.ts`: 5단계 퍼널 분석 및 상담원별 실적/응답속도/SLA 준수율 산출
+  - `customer-home/server/routers/leadReports.ts`: 매니저 전용 성과 분석 및 주간 KPI 트렌드 프로시저
+  - `customer-home/server/routers.ts`: `leadReportsRouter` 등록
+  - `customer-home/server/analyticsLeads.test.ts`: 퍼널 이탈률 및 상담원 성과 산출 단위 테스트
+  - `customer-home/client/src/components/admin/FunnelChart.tsx`: 접수→접촉→견적→계약→설치 5단계 컬러 그라디언트 퍼널 바 차트
+  - `customer-home/client/src/components/admin/AgentPerformanceTable.tsx`: 상담원 실적 랭킹, 계약 전환율, SLA 준수율 배지 및 CSV 다운로드
+  - `customer-home/client/src/components/admin/AdminKanbanCRM.tsx`: 카드 내 추천인/파트너스 귀속 코드 배지 연동
+  - `customer-home/client/src/pages/AdminReports.tsx`: `/admin/reports` 매니저 전용 성과 리포트 페이지
+  - `customer-home/client/src/App.tsx`: `/admin/reports` 라우트 등록 (`minRole="manager"`)
+  - `customer-home/client/src/locales/*.json`: 8개 국어 `reports.*` 다국어 키 동기화
+- **미처리 항목**: 없음
+- **범위 밖 발견 사항**: 없음

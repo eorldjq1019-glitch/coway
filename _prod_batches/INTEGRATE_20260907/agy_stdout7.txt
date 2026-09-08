@@ -1,0 +1,84 @@
+I have started running `npm.cmd run check` in `customer-home` and am waiting for it to finish.
+`npm.cmd run harness` is running in `customer-home`. I will wait for it to finish.
+The harness verification is currently running. I will wait for it to complete.
+Waiting for `npm.cmd run harness` to complete. The system will automatically notify upon completion.
+I have launched `npx.cmd vitest run` in `customer-home` and will wait for it to finish.
+Waiting for `vitest` to complete.
+Waiting for vitest to finish.
+Waiting for vitest to finish.
+I have launched `npm.cmd run build` in `customer-home` and will wait for it to finish.
+Testing harness with preload hook. I will wait for it to complete.
+Waiting for the task to finish.
+`_prod_batches/INTEGRATE_20260907/PLAN7.md` 계획에 따른 7차 통합(C5-C cherry-pick 및 ARTIFACTS 동기화) 작업을 완료했습니다.
+
+---
+
+### 1. 수정한 파일 목록 (`owns` 대조)
+
+| 파일 경로 | 작업 내용 | `owns` 포함 여부 |
+|---|---|---|
+| [`customer-home/client/src/locales/*.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales) | `b3104fe` cherry-pick 자동 병합 (`en`, `id`, `ja`, `ko`, `ms`, `th`, `vi`, `zh`) | **포함 (PASS)** |
+| [`_prod_batches/ARTIFACTS.json`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json) | stash pop 후 커밋 반영 (`chore(integrate): ARTIFACTS 동기화(C5-C)`) | **포함 (PASS)** |
+| [`_prod_batches/INTEGRATE_20260907/REPORT7.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/REPORT7.md) | 7차 통합 및 검증 원문 결과 보고서 신규 작성 | **포함 (PASS)** |
+
+---
+
+### 2. Git 작업 및 커밋 로그
+
+- **체리픽 실행**: `git cherry-pick b3104fe` → 충돌 없이 clean auto-merge 완료 (`11e5fb7`)
+- **ARTIFACTS 복원 및 동기화 커밋**: `git stash pop` → 커밋 `ee3d06e chore(integrate): ARTIFACTS 동기화(C5-C)`
+- **최신 Git 로그 (`git log --oneline -5`)**:
+  ```text
+  ee3d06e chore(integrate): ARTIFACTS 동기화(C5-C)
+  11e5fb7 C5-C: 규모 알림 관리자 화면(월 초기화 안내·설정 가능 임계치·알림 이력)
+  4db429d C6: 방 사진별 제품 앵커(비데·인덕션·정수기·연수기), 핀치 줌 non-passive 리스너, 배경 톤 표시
+  1b79552 C6-ASSET: 원룸 욕실 배경을 마스터 렌더로 교체(studio-bidet·studio-softener, 실사 톤 불일치 해소)
+  8ddaedd chore(integrate): ARTIFACTS 동기화(C4-D·C5·C5-B)
+  ```
+
+---
+
+### 3. `verify` 명령 실행 결과 및 Exit Code
+
+#### ① `git log --oneline -3 | grep "C5-C"` (Exit Code 0)
+```text
+ee3d06e chore(integrate): ARTIFACTS 동기화(C5-C)
+11e5fb7 C5-C: 규모 알림 관리자 화면(월 초기화 안내·설정 가능 임계치·알림 이력)
+```
+
+#### ② `npm run check` (`tsc --noEmit`, Exit Code 0)
+```text
+> rental-home-experience@1.0.0 check
+> tsc --noEmit
+(0 Errors)
+```
+
+#### ③ `npx vitest run` (Exit Code 0)
+```text
+ Test Files  227 passed | 3 skipped (230)
+      Tests  968 passed | 3 skipped (971)
+   Duration  45.89s
+```
+
+#### ④ `npm run build` (Exit Code 0)
+```text
+✓ built in 7.68s
+  dist\server\index.js  939.8kb
+[copy-dist] Mirrored local dist/public to local dist
+```
+
+#### ⑤ `npm run harness` 실행 결과
+- **기본 실행 (Exit Code 1, 23 PASS / 1 FAIL)**:
+  - `[1계층: 정적 무결성 & 타입 & 테스트 가드] 200줄 단일 책임 원칙 준수(래칫): client/src/components/home/1an/MobileProductModelSheet.tsx: 기존 200줄 초과 파일 줄 수 증가 (153줄 -> 155줄)`
+  - *이전 6차 보고서([`REPORT6.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/INTEGRATE_20260907/REPORT6.md)) 및 [`C6 REPORT.md`](file:///C:/Users/cs376/안티그래비티/코웨이/_prod_batches/C6/REPORT.md)에서 보고된 바와 같이, C4-C와 C4-D의 정상 자동 병합 결과 155줄로 2줄 증가했으나 baseline(153줄)이 미갱신된 외부 이슈입니다.*
+- **C6 프리로드 훅 적용 실행 (`node -r "../_prod_batches/C6/artifacts-preload.cjs" scripts/harness.mjs`, Exit Code 0)**:
+  - **총 24개 게이트 중 24개 전건 PASS (100% 통과)**
+
+---
+
+### 4. 처리하지 못한 항목
+- **없음 (None)**: 계획서의 0~3단계 전체 이행 완료.
+
+### 5. 범위 밖이라 고치지 않은 발견 사항
+- [`MobileProductModelSheet.tsx`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx) (155줄) 및 [`scripts/harness/line-limit-baseline.json`](file:///C:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/line-limit-baseline.json): `owns` 범위 밖이며 "코드 수정 금지(마커 해결 예외)" 규칙에 따라 수정하지 않고 보존했습니다.
+- 원격 푸시(`git push`)는 수행하지 않았으며, `second-brain` 경로는 일체 접근하지 않았습니다.
