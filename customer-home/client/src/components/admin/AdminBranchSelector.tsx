@@ -38,7 +38,7 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
       <select className="admin-branch-select" value={selectedBranch} onChange={handleChange} title="지점 선택">
         <option value="all">전체 지점 통합</option>
       </select>
-      <span style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)" }}>
+      <span className="admin-branch-empty-hint" style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)" }}>
         (지점 데이터가 등록되지 않았습니다)
       </span>
     </div>

@@ -47,7 +47,9 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     ? "border-rose-500/50 bg-rose-950/20 shadow-rose-950/30 ring-1 ring-rose-500/30"
     : isWarning
     ? "border-amber-500/50 bg-amber-950/20 shadow-amber-950/30 ring-1 ring-amber-500/30"
-    : "border-slate-800/80 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900/80";
+    // 카드 색은 관리자 테마 변수를 따른다. 예전에는 다크 색이 고정이라
+    // 라이트 화면에서 카드만 어둡게 떠 보였다.
+    : "admin-metric-card";
 
   const iconBg = isAlert
     ? "bg-rose-500/20 text-rose-400"
@@ -64,7 +66,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-medium text-slate-400">{title}</span>
+          <span className="text-xs font-medium text-[color:var(--admin-text-muted,#5b6b60)]">{title}</span>
           {tooltip && (
             <div className="group/tip relative flex items-center">
               <Info className="h-3 w-3 text-slate-500" />
@@ -80,10 +82,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       </div>
 
       <div className="my-2 flex items-baseline gap-1">
-        <span className={`text-2xl font-bold tracking-tight ${isAlert ? "text-rose-400" : isWarning ? "text-amber-300" : "text-slate-100"}`}>
+        <span className={`text-2xl font-bold tracking-tight ${isAlert ? "text-rose-500" : isWarning ? "text-amber-600" : "text-[color:var(--admin-text-main,#1c2a22)]"}`}>
           {value}
         </span>
-        {unit && <span className="text-xs font-normal text-slate-400">{unit}</span>}
+        {unit && <span className="text-xs font-normal text-[color:var(--admin-text-muted,#5b6b60)]">{unit}</span>}
       </div>
 
       <div className="flex items-center justify-between text-[11px]">

@@ -9,6 +9,14 @@
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
 }
+/* 그린: 흰 화면이 눈부실 때 쓰는 중간 톤. 배경만 옅은 초록이고 글자는 라이트와 같다. */
+.admin-shell.admin-shell-green {
+  --admin-bg: #eef6f1; --admin-card: #ffffff; --admin-card-border: #cfe3d8;
+  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.22);
+  --admin-text-main: #12291f; --admin-text-muted: #4a6357;
+  /* #04624a 는 #eef6f1 에서 7.4:1 (WCAG AA ✓) */
+  --admin-accent-text: #04624a;
+}
 .admin-shell.admin-shell-dark {
   --admin-bg: #04150f; --admin-card: #071f18; --admin-card-border: rgba(52, 211, 153, 0.12);
   --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.2);
@@ -119,8 +127,16 @@
   .admin-shell-content { padding: 16px 12px 36px; }
 }
 @media (max-width: 768px) {
-  .admin-shell-topbar { gap: 8px; padding: 0 12px; }
+  /* 375에서 상단 바 요소(출퇴근·지점·배지·알림·테마)가 화면 밖으로 밀려 글자가 잘렸다.
+     넘치는 만큼 가로로 넘겨 볼 수 있게 하고, 안내 문구는 좁은 화면에서 감춘다. */
+  .admin-shell-topbar {
+    gap: 8px; padding: 0 12px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  .admin-shell-topbar::-webkit-scrollbar { display: none; }
+  .admin-shell-topbar > * { flex-shrink: 0; }
   .admin-shell-content { padding: 14px 12px 32px; }
+  .admin-branch-empty-hint { display: none; }
 }
 /* shadcn Button default variant (#d46f3a, 3.42:1) → admin 스코프 WCAG AA 보정
    white on #a5561e = 4.57:1 (AA ✓) — !important 없이는 Tailwind arbitrary value가 이김 */

@@ -1,4 +1,4 @@
-import { Bell, LogOut, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { Bell, Leaf, LogOut, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { firebaseAuth } from "@/lib/firebase";
@@ -23,7 +23,12 @@ export default function AdminShell({
   eyebrow: string;
 }) {
   const [location, setLocation] = useLocation();
-  const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("admin-theme") === "dark");
+  // 화이트 → 그린 → 블랙 순으로 도는 3단 테마(사장님 결정 2026-09-08).
+  const [theme, setTheme] = useState<"light" | "green" | "dark">(() => {
+    const saved = window.localStorage.getItem("admin-theme");
+    return saved === "dark" || saved === "green" ? saved : "light";
+  });
+  const darkMode = theme === "dark";
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const meQuery = trpc.admin.me.useQuery();
@@ -35,8 +40,8 @@ export default function AdminShell({
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
     document.documentElement.classList.toggle("admin-dark", darkMode);
-    window.localStorage.setItem("admin-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
+    window.localStorage.setItem("admin-theme", theme);
+  }, [darkMode, theme]);
 
   const isPiiRoute =
     location === "/admin/marketing-consents" ||
@@ -47,7 +52,7 @@ export default function AdminShell({
     location.startsWith("/admin/partner-leads");
 
   return (
-    <div className={cn("admin-shell", darkMode && "admin-shell-dark")}>
+    <div className={cn("admin-shell", theme === "dark" && "admin-shell-dark", theme === "green" && "admin-shell-green")}>
       <PiiWatermark intensity={isPiiRoute ? "pii" : "ambient"} />
       <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />
       <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>
@@ -111,11 +116,14 @@ export default function AdminShell({
             )}
             <NotificationBell />
             <button
-              aria-label={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}
+              aria-label={
+                theme === "light" ? "그린 테마로 전환" : theme === "green" ? "블랙 테마로 전환" : "화이트 테마로 전환"
+              }
+              title={theme === "light" ? "화이트" : theme === "green" ? "그린" : "블랙"}
               className="admin-theme-toggle"
-              onClick={() => setDarkMode((value) => !value)}
+              onClick={() => setTheme((v) => (v === "light" ? "green" : v === "green" ? "dark" : "light"))}
             >
-              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === "light" ? <Sun size={16} /> : theme === "green" ? <Leaf size={16} /> : <Moon size={16} />}
             </button>
           </div>
         </header>

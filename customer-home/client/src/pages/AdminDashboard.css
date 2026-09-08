@@ -54,11 +54,12 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 20px;
-  background: rgba(7, 31, 24, 0.75);
-  border: 1px solid rgba(52, 211, 153, 0.15);
+  /* 라이트 테마에서 카드만 어두우면 화면이 따로 논다. 카드도 테마를 따른다. */
+  background: var(--admin-card, #ffffff);
+  border: 1px solid var(--admin-card-border, #e3e6e2);
   border-radius: 14px;
   backdrop-filter: blur(12px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
   transition: all 0.2s ease;
 }
 
@@ -82,6 +83,27 @@
 }
 
 .admin-stat-primary {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.10) 0%, var(--admin-card, #ffffff) 100%);
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+/* MetricCard 컨테이너: 테마 변수를 따르되 다크에서는 기존 톤을 유지한다. */
+.admin-metric-card {
+  background: var(--admin-card, #ffffff);
+  border-color: var(--admin-card-border, #e3e6e2);
+}
+.admin-metric-card:hover { border-color: rgba(5, 150, 105, 0.45); }
+.admin-shell-dark .admin-metric-card {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(30, 41, 59, 0.8);
+}
+
+.admin-shell-dark .admin-stat-card {
+  background: rgba(7, 31, 24, 0.75);
+  border-color: rgba(52, 211, 153, 0.15);
+}
+
+.admin-shell-dark .admin-stat-primary {
   background: linear-gradient(135deg, rgba(5, 150, 105, 0.3) 0%, rgba(7, 31, 24, 0.9) 100%);
   border-color: rgba(52, 211, 153, 0.4);
 }
@@ -97,13 +119,14 @@
 }
 
 .admin-dashboard-panel {
-  background: rgba(7, 31, 24, 0.75);
-  border: 1px solid rgba(52, 211, 153, 0.15);
+  /* 라이트 테마에서 카드만 어두우면 화면이 따로 논다. 카드도 테마를 따른다. */
+  background: var(--admin-card, #ffffff);
+  border: 1px solid var(--admin-card-border, #e3e6e2);
   border-radius: 14px;
   backdrop-filter: blur(12px);
   padding: 22px;
   min-width: 0;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 .admin-panel-title {
