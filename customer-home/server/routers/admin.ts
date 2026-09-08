@@ -1,16 +1,15 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { firebaseAgentProcedure, firebaseAuthedProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { firebaseAgentProcedure, firebaseAuthedProcedure, managerProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { ROLE_RANK, normalizeRole, type UserRole } from "../_core/roles.js";
 import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, listUsers, updateUserRole, upsertUser, type PublicUser } from "../db.js";
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
   const callerRole = normalizeRole(ctx.user?.role);
-  if (callerRole !== "manager" && callerRole !== "president" && callerRole !== "super_admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "지점장/팀장 이상의 권한이 필요합니다." });
+  if (callerRole !== "president" && callerRole !== "super_admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
   }
-
   const existing = await getUserByOpenId(input.openId);
   if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
   if (normalizeRole(existing.role) === "super_admin") {
@@ -19,41 +18,36 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
   if (ctx.user?.openId === input.openId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "자기 자신의 권한은 변경할 수 없습니다." });
   }
-
+  const callerRank = ROLE_RANK[callerRole] ?? 0;
   const targetCurrentRole = normalizeRole(existing.role);
-  if ((ROLE_RANK[targetCurrentRole] ?? 0) > (ROLE_RANK[callerRole] ?? 0)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자의 권한은 변경할 수 없습니다." });
+  const targetCurrentRank = ROLE_RANK[targetCurrentRole] ?? 0;
+  if (targetCurrentRank >= callerRank) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 권한은 변경할 수 없습니다." });
   }
-
-  if (callerRole === "manager") {
-    const callerBranch = ctx.user?.branchId ?? "gangnam";
-    if (existing.branchId && existing.branchId !== callerBranch) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 권한은 변경할 수 없습니다." });
-    }
-    if (input.role !== "agent" && input.role !== "manager" && input.role !== "rejected") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "지점장은 상담원/팀장 권한만 부여할 수 있습니다." });
-    }
-  }
-
   if (callerRole === "president") {
     if (input.role !== "agent" && input.role !== "manager" && input.role !== "rejected") {
       throw new TRPCError({ code: "FORBIDDEN", message: "대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다." });
     }
   }
-
-  if ((input.role === "president" || input.role === "super_admin") && callerRole !== "super_admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "사장/최고관리자 권한 지정은 최고관리자만 가능합니다." });
+  const targetNewRole = normalizeRole(input.role);
+  const targetNewRank = ROLE_RANK[targetNewRole] ?? 0;
+  if (targetNewRank >= callerRank) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급 이상의 권한은 부여할 수 없습니다." });
   }
-
+  const callerBranch = ctx.user?.branchId;
+  if (callerRole !== "super_admin" && callerBranch) {
+    if (existing.branchId && existing.branchId !== callerBranch) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 권한은 변경할 수 없습니다." });
+    }
+  }
   await updateUserRole(input.openId, input.role as any);
+  if (!existing.branchId && callerBranch) {
+    await upsertUser({ openId: input.openId, branchId: callerBranch });
+  }
   await createAuditLog({
-    actorId: ctx.user?.openId ?? "admin-system",
-    actorEmail: ctx.user?.email ?? null,
-    action: "user.role_change",
-    entityType: "user",
-    entityId: input.openId,
-    beforeJson: { role: existing.role },
-    afterJson: { role: input.role },
+    actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
+    action: "user.role_change", entityType: "user", entityId: input.openId,
+    beforeJson: { role: existing.role }, afterJson: { role: input.role },
   });
   return { success: true };
 }
@@ -116,12 +110,13 @@ export const adminRouter = router({
         mfaEnabled: Boolean(u?.mfaEnabled ?? u?.mfa?.enabled ?? (u?.mfa?.secretEnc != null)),
         workStatus: u?.workStatus ?? null, requestedRole: u?.requestedRole ?? null,
         lastSignedIn: u?.lastSignedIn ? new Date(u.lastSignedIn) : null,
+        duplicateEmail: Boolean(u?.duplicateEmail),
       };
     };
     const sanitized: PublicUser[] = all.map(toPublicUser);
     if (isMaster) return sanitized;
     const callerBranch = ctx.user?.branchId;
-    return sanitized.filter((u: PublicUser) => (!u.branchId || u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));
+    return sanitized.filter((u: PublicUser) => (u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));
   }),
   updateUserName: firebaseAuthedProcedure
     .input(z.object({ openId: z.string().min(1), name: z.string().min(1).max(50) }))
@@ -140,13 +135,13 @@ export const adminRouter = router({
       });
       return { success: true, name: input.name.trim() };
     }),
-  setUserRole: firebaseAuthedProcedure
+  setUserRole: presidentProcedure
     .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
-  updateUserRole: firebaseAuthedProcedure
+  updateUserRole: presidentProcedure
     .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
-  approveUser: firebaseAuthedProcedure
+  approveUser: presidentProcedure
     .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") }))
     .mutation(async ({ input, ctx }) => handleSetUserRole({ openId: input.openId, role: input.role }, ctx)),
   forceLogout: presidentProcedure

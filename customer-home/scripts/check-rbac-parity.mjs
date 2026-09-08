@@ -1,0 +1,183 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const defaultBaseDir = path.resolve(__dirname, "..");
+
+export const ROLE_RANK = {
+  super_admin: 5,
+  president: 3,
+  manager: 2,
+  agent: 1,
+  pending: 0,
+  rejected: 0,
+};
+
+// Route -> Primary tRPC procedures defining access control
+export const ROUTE_PROCEDURE_MAP = {
+  "/admin": ["admin.me"],
+  "/admin/products": ["products.adminList"],
+  "/admin/scenes": ["showroomScenes.list"],
+  "/admin/assets": ["assets.list"],
+  "/admin/audit": ["auditLogs.list"],
+  "/admin/audit-logs": ["auditLogs.list"],
+  "/admin/developer-console": ["developer.getSettings"],
+  "/admin/tags": ["adminOps.tags"],
+  "/admin/approvals": ["admin.setUserRole", "admin.updateUserRole", "admin.approveUser"],
+  "/admin/staff-approvals": ["admin.listUsers"],
+  "/admin/operations": ["adminOps.list"],
+  "/admin/inbox": ["leadInbox.consultationRequestsSince"],
+  "/admin/customers": ["crm.listConsultations"],
+  "/admin/marketing-consents": ["marketingConsents.list"],
+  "/admin/callcenter": ["callcenter.list"],
+  "/admin/mbo": ["plannerMbo.myMbo"],
+  "/admin/inventory": ["inventoryScm.listInventories", "inventoryScm.listDispatches"],
+  "/admin/growth": ["growth.list"],
+  "/admin/partner-leads": ["partnerAdmin.leads"],
+  "/admin/partner-referrals": ["partnerAdmin.referrals"],
+  "/admin/partner-hub": ["partnerAdmin.analytics"],
+  "/admin/partner-content": ["partnerAdmin.templates"],
+  "/admin/partner-frontend": ["partnerAdmin.settings"],
+  "/admin/partner-campaigns": ["partnerCampaign.list", "partnerCampaign.conversions", "partnerCampaign.leaderboard"],
+  "/admin/partner-messages": ["partnerAdmin.templates", "partnerAdmin.messageQueue"],
+  "/admin/partner-analytics": ["partnerAdmin.analytics"],
+  "/admin/partner-settings": ["partnerAdmin.settings", "partnerAdmin.updateSettings"],
+  "/admin/visitors": ["visitors.list"],
+  "/admin/reports": ["reports.list"],
+  "/admin/pricing-rules": ["pricingRules.list"],
+  "/admin/legal": ["legal.list"],
+  "/admin/system": ["systemConfigs.list"],
+};
+
+export const PROCEDURE_ROLES = {
+  "admin.me": "agent",
+  "admin.listUsers": "manager",
+  "admin.setUserRole": "president",
+  "admin.updateUserRole": "president",
+  "admin.approveUser": "president",
+  "auditLogs.list": "president",
+  "developer.getSettings": "super_admin",
+  "callcenter.list": "super_admin",
+  "partnerAdmin.settings": "president",
+  "partnerAdmin.updateSettings": "president",
+  "partnerAdmin.templates": "manager",
+  "partnerAdmin.messageQueue": "manager",
+  "partnerAdmin.analytics": "manager",
+  "partnerAdmin.leads": "agent",
+  "partnerAdmin.referrals": "agent",
+  "partnerCampaign.list": "manager",
+  "partnerCampaign.conversions": "manager",
+  "partnerCampaign.leaderboard": "manager",
+  "inventoryScm.listInventories": "manager",
+  "inventoryScm.listDispatches": "manager",
+  "products.adminList": "manager",
+  "showroomScenes.list": "manager",
+  "assets.list": "manager",
+  "adminOps.tags": "manager",
+  "adminOps.list": "manager",
+  "marketingConsents.list": "manager",
+  "visitors.list": "manager",
+  "reports.list": "manager",
+  "pricingRules.list": "president",
+  "legal.list": "president",
+  "systemConfigs.list": "manager",
+  "growth.list": "manager",
+  "leadInbox.consultationRequestsSince": "agent",
+  "crm.listConsultations": "agent",
+  "plannerMbo.myMbo": "agent",
+};
+
+export function extractAppRoutes(appTsxContent) {
+  const routes = [];
+  for (const line of appTsxContent.split("\n")) {
+    const routeMatch = line.match(/<Route\s+path=\{?"(\/admin[^"'}]+)"\}?/);
+    if (!routeMatch) continue;
+    const roleMatch = line.match(/minRole="([^"]+)"/);
+    if (roleMatch) {
+      routes.push({ path: routeMatch[1], minRole: roleMatch[1] });
+    }
+  }
+  return routes;
+}
+
+export function extractNavRoutes(navAccordionContent) {
+  const routes = [];
+  for (const line of navAccordionContent.split("\n")) {
+    const hrefMatch = line.match(/href:\s*"(\/admin[^"]+)"/);
+    const roleMatch = line.match(/minRole:\s*"([^"]+)"/);
+    if (hrefMatch && roleMatch) {
+      routes.push({ href: hrefMatch[1], minRole: roleMatch[1] });
+    }
+  }
+  return routes;
+}
+
+export function checkRbacParity(baseDir = defaultBaseDir) {
+  const appFile = path.join(baseDir, "client/src/App.tsx");
+  const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+  const violations = [];
+
+  if (!fs.existsSync(appFile) || !fs.existsSync(navFile)) {
+    return [{ rule: "FILES_EXIST", error: "Required source files for RBAC check not found" }];
+  }
+
+  const appRoutes = extractAppRoutes(fs.readFileSync(appFile, "utf-8"));
+  const navRoutes = extractNavRoutes(fs.readFileSync(navFile, "utf-8"));
+  const navMap = new Map(navRoutes.map((n) => [n.href, n.minRole]));
+
+  for (const r of appRoutes) {
+    const navRole = navMap.get(r.path);
+    if (navRole && navRole !== r.minRole) {
+      violations.push(`[MISMATCH] ${r.path}: App.tsx minRole (${r.minRole}) != AdminNavAccordion minRole (${navRole})`);
+    }
+
+    const procs = ROUTE_PROCEDURE_MAP[r.path];
+    if (!procs) {
+      violations.push(`[UNMAPPED_ROUTE] ${r.path} is defined in App.tsx but missing in ROUTE_PROCEDURE_MAP`);
+      continue;
+    }
+
+    const screenRank = ROLE_RANK[r.minRole] ?? 0;
+    for (const proc of procs) {
+      const procRole = PROCEDURE_ROLES[proc];
+      if (!procRole) {
+        violations.push(`[UNMAPPED_PROCEDURE] ${proc} called by ${r.path} is missing in PROCEDURE_ROLES`);
+        continue;
+      }
+      const procRank = ROLE_RANK[procRole] ?? 0;
+      if (screenRank > procRank) {
+        violations.push(
+          `[PRIVILEGE_PARITY_FAIL] ${r.path} 화면 등급 (${r.minRole}: ${screenRank}) > ${proc} API 등급 (${procRole}: ${procRank})`
+        );
+      }
+    }
+  }
+
+  return violations;
+}
+
+export async function checkRbacParityGate(baseDir = defaultBaseDir) {
+  const violations = checkRbacParity(baseDir);
+  if (violations.length === 0) {
+    return { name: "화면-API 등급 정합성 검사 (check-rbac-parity)", pass: true };
+  }
+  return {
+    name: "화면-API 등급 정합성 검사 (check-rbac-parity)",
+    pass: false,
+    error: violations.join("\n"),
+  };
+}
+
+if (process.argv[1] && process.argv[1].endsWith("check-rbac-parity.mjs")) {
+  const violations = checkRbacParity();
+  if (violations.length === 0) {
+    console.log("✅ [check-rbac-parity] PASS: 모든 라우트 화면-API 등급 정합 (화면 등급 <= API 등급 100%)");
+    process.exit(0);
+  } else {
+    console.error(`❌ [check-rbac-parity] FAIL: ${violations.length}건의 등급 불일치 발견:`);
+    for (const v of violations) console.error(`  - ${v}`);
+    process.exit(1);
+  }
+}

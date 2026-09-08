@@ -10,6 +10,7 @@ import { AdminSignUpForm } from "./AdminSignUpForm";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
+import { ROLE_RANK, type UserRole } from "@shared/roles";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {
@@ -58,8 +59,6 @@ export function AdminLoginPage() {
     </main>
   );
 }
-
-const ROLE_RANK: Record<string, number> = { super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0, rejected: 0 };
 
 function RoleGate({
   user,
@@ -114,8 +113,8 @@ function RoleGate({
     );
   }
 
-  const userRank = ROLE_RANK[role] ?? 0;
-  const requiredRank = ROLE_RANK[minRole] ?? 1;
+  const userRank = ROLE_RANK[role as UserRole] ?? 0;
+  const requiredRank = ROLE_RANK[minRole as UserRole] ?? 0;
 
   const mfaSetupRequired = Boolean((meQuery.data as any)?.mfaSetupRequired);
   const mfaEnabled = Boolean((meQuery.data as any)?.mfaEnabled);

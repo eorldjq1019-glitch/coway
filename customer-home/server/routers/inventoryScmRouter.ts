@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { router, firebaseAgentProcedure, managerProcedure } from "../_core/trpc.js";
+import { router, managerProcedure } from "../_core/trpc.js";
 import { listProductInventories, listDispatchSchedules } from "../db/inventoryScm.js";
 
 export const inventoryScmRouter = router({
-  listInventories: firebaseAgentProcedure.query(async () => {
+  listInventories: managerProcedure.query(async () => {
     return listProductInventories();
   }),
 
-  listDispatches: firebaseAgentProcedure.query(async () => {
+  listDispatches: managerProcedure.query(async () => {
     return listDispatchSchedules();
   }),
 

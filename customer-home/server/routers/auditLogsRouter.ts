@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { firebaseAdminProcedure, superAdminProcedure, router } from "../_core/trpc.js";
+import { presidentProcedure, superAdminProcedure, router } from "../_core/trpc.js";
 import { listAuditLogs } from "../db/admin.js";
 import { createAuditLog } from "../db.js";
 import { ymdKst } from "../../shared/kst.js";
@@ -15,7 +15,7 @@ function escapeCsv(val: any): string {
 }
 
 export const auditLogsRouter = router({
-  list: firebaseAdminProcedure
+  list: presidentProcedure
     .input(
       z.object({
         actorId: z.string().optional(),

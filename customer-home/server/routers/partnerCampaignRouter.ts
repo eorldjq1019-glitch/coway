@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, agentProcedure, managerProcedure } from "../_core/trpc.js";
+import { router, managerProcedure } from "../_core/trpc.js";
 import {
   listPartnerCampaigns,
   getCampaignConversions,
@@ -9,11 +9,11 @@ import { getInactivePartners } from "../db/partnerAnalytics.js";
 import { listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
 
 export const partnerCampaignRouter = router({
-  list: agentProcedure.query(async () => {
+  list: managerProcedure.query(async () => {
     return listPartnerCampaigns();
   }),
 
-  conversions: agentProcedure
+  conversions: managerProcedure
     .input(z.object({ slug: z.string() }))
     .query(async ({ input }) => {
       return getCampaignConversions(input.slug);
@@ -37,7 +37,7 @@ export const partnerCampaignRouter = router({
       return { id };
     }),
 
-  leaderboard: agentProcedure.query(async () => {
+  leaderboard: managerProcedure.query(async () => {
     const now = new Date();
     const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth);

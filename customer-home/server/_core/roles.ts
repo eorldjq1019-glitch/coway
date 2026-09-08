@@ -1,20 +1,20 @@
-export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "super_admin";
+import {
+  type UserRole,
+  USER_ROLES,
+  ROLE_RANK,
+  CONSULTATION_ROLES,
+  normalizeRole,
+} from "../../shared/roles.js";
 
-export const ROLE_RANK: Record<UserRole, number> = {
-  pending: 0,
-  rejected: 0,
-  agent: 1,
-  manager: 2,
-  president: 3,
-  super_admin: 5,
+export {
+  type UserRole,
+  USER_ROLES,
+  ROLE_RANK,
+  CONSULTATION_ROLES,
+  normalizeRole,
 };
 
 export const MFA_RESET_ROLES: readonly UserRole[] = ["super_admin", "president"] as const;
-
-export function normalizeRole(role?: string | null): UserRole {
-  if (role === "developer") return "super_admin"; // normalizeRole alias
-  return (role as UserRole) || "pending";
-}
 
 export function canResetMfa(
   actor: UserRole | { id?: string; openId?: string; role: UserRole | string },

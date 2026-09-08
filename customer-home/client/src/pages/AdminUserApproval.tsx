@@ -24,7 +24,7 @@ export default function AdminUserApproval() {
 
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { enabled: isAuthorized });
   const setUserRole = trpc.admin.setUserRole.useMutation({
-    onSuccess: () => { utils.admin.listUsers.invalidate(); toast.success("사용자 권한이 변경되었습니다."); },
+    onSuccess: () => { utils.admin.listUsers.invalidate(); utils.admin.me.invalidate(); toast.success("사용자 권한이 변경되었습니다."); },
     onError: (err) => toast.error(err.message || "권한 변경 실패."),
   });
 
@@ -96,7 +96,7 @@ export default function AdminUserApproval() {
                   <div className="admin-user-card" key={uid}>
                     <div className="admin-user-info">
                       <div className="admin-user-main">{renderNameEditor(user)}<span className="admin-role-badge role-pending">승인 대기</span>{user.requestedRole && <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>}</div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
+                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "#ef4444", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
                     </div>
                     <div className="admin-user-actions">
                       <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
@@ -130,7 +130,7 @@ export default function AdminUserApproval() {
                   <div className="admin-user-card" key={uid}>
                     <div className="admin-user-info">
                       <div className="admin-user-main">{renderNameEditor(user)}<span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
+                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "#ef4444", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
                     </div>
                     <div className="admin-user-actions">
                       {isDev && (

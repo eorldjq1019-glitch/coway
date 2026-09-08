@@ -15,7 +15,7 @@ export const USER_ROLES: UserRole[] = [
   "super_admin",
 ];
 
-export const ROLE_RANK: Record<UserRole, number> = {
+export const ROLE_RANK: Record<UserRole, number> & Record<string, number | undefined> = {
   pending: 0,
   rejected: 0,
   agent: 1,

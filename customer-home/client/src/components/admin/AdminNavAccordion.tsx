@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ROLE_RANK, type UserRole } from "@shared/roles";
 import "./AdminNavAccordion.css";
+
+export { ROLE_RANK };
 
 export interface NavItem {
   href: string;
@@ -93,10 +96,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export const ROLE_RANK: Record<string, number> = {
-  super_admin: 4, president: 3, manager: 2, agent: 1, pending: 0,
-};
-
 interface AdminNavAccordionProps {
   currentPath: string;
   userRole: string;
@@ -105,7 +104,7 @@ interface AdminNavAccordionProps {
 
 export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
-  const userRank = ROLE_RANK[userRole] ?? 1;
+  const userRank = ROLE_RANK[userRole as UserRole] ?? 0;
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
@@ -136,9 +135,9 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
       </div>
 
       <nav className="admin-nav-accordion" aria-label="사이드바 메뉴">
-        {NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 1)).map((group) => {
+        {NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
           const visibleItems = group.items
-            .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 1))
+            .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
             .filter((item) => !isSearching || item.label.toLowerCase().includes(lowerSearch));
 
           if (visibleItems.length === 0) return null;

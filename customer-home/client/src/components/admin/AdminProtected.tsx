@@ -4,7 +4,7 @@ import { LockKeyhole, ArrowLeft } from "lucide-react";
 import { firebaseAuth } from "@/lib/firebase";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { trpc } from "@/lib/trpc";
-import { ROLE_RANK } from "@/components/admin/AdminNavAccordion";
+import { ROLE_RANK, type UserRole } from "@shared/roles";
 
 export interface AdminProtectedProps {
   minRole?: "agent" | "manager" | "president" | "super_admin";
@@ -74,9 +74,9 @@ export function AdminProtected({ minRole = "agent", children }: AdminProtectedPr
     return <AdminForbiddenNotice minRole={minRole} />;
   }
 
-  const role = meQuery.data?.role ?? "agent";
-  const userRank = ROLE_RANK[role] ?? 0;
-  const requiredRank = ROLE_RANK[minRole] ?? 1;
+  const role = meQuery.data?.role ?? "pending";
+  const userRank = ROLE_RANK[role as UserRole] ?? 0;
+  const requiredRank = ROLE_RANK[minRole as UserRole] ?? 0;
 
   if (userRank < requiredRank) {
     return <AdminForbiddenNotice minRole={minRole} />;

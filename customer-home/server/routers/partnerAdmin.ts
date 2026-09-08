@@ -89,7 +89,7 @@ export const partnerAdminRouter = router({
     return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
   }),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
-  settings: managerProcedure.query(async () => {
+  settings: presidentProcedure.query(async () => {
     const base = await getPartnerSiteSettings();
     const rawQuest = await partnerGetSetting("questRewards");
     let questRewards = { q1Reward: "스타벅스 커피 쿠폰", q2Reward: "활동지원금 5만원", q3Reward: "첫 계약 축하금 10만원" };
