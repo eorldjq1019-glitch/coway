@@ -8065,5 +8065,66 @@
     "absent": [],
     "maxLines": [],
     "minCount": []
+  },
+  "P4": {
+    "files": [
+      "_prod_batches/P4/REPORT.md",
+      "_prod_batches/P4/check_hero_fallback.py",
+      "partners-recruiting/client/src/components/HeroDiagOverlay.tsx",
+      "partners-recruiting/client/src/components/HeroDiagOverlay.test.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/heroLayout.ts",
+        "export function computeScrollProgress"
+      ],
+      [
+        "partners-recruiting/client/src/components/heroLayout.test.ts",
+        "computeScrollProgress"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "computeScrollProgress"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "visualViewport"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "CSS.supports"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "h-\\[100vh\\]"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "data-force-fallback"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroDiagOverlay.tsx",
+        "diag"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "^(?![^]*KakaoTalk|navigator\\.userAgent)[^]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "0.22, 0.32"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "_prod_batches/P4/patch-artifacts.mjs"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/P4/shots",
+        12
+      ]
+    ]
   }
 }
