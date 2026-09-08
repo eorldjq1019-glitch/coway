@@ -120,7 +120,7 @@ export function NotificationBell() {
                     gap: "4px",
                     background: "none",
                     border: "none",
-                    color: "#6ee7b7",
+                    color: "var(--admin-success)",
                     fontSize: "11px",
                     cursor: "pointer",
                   }}

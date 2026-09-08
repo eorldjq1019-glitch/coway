@@ -13,11 +13,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #d8e6eb;
+  border: 1px solid var(--admin-card-border, #d8e6eb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--admin-card, #fff);
   padding: 8px 14px;
-  color: #435e69;
+  color: var(--admin-text-main, #435e69);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -44,20 +44,20 @@
 
 .metric-strip article {
   border-radius: 10px;
-  background: linear-gradient(140deg, #f3fbfe, #e4f7fd);
-  border: 1px solid #d4ebf5;
+  background: var(--admin-card, #f3fbfe);
+  border: 1px solid var(--admin-card-border, #d4ebf5);
   padding: 14px 16px;
 }
 
 .metric-strip small {
-  color: #60818d;
+  color: var(--admin-text-muted, #60818d);
   font-size: 11px;
 }
 
 .metric-strip strong {
   display: block;
   margin-top: 6px;
-  color: #168fc3;
+  color: var(--admin-accent-text, #168fc3);
   font-size: 22px;
   letter-spacing: -0.5px;
 }
@@ -72,20 +72,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #ecf2f4;
+  border-bottom: 1px solid var(--admin-card-border, #ecf2f4);
   padding: 11px 0;
 }
 
 .campaign-list strong {
   display: block;
-  color: #355360;
+  color: var(--admin-text-main, #355360);
   font-size: 13px;
 }
 
 .campaign-list span {
   display: block;
   margin-top: 4px;
-  color: #7e9299;
+  color: var(--admin-text-muted, #7e9299);
   font-size: 11px;
 }
 
@@ -93,11 +93,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid #c0e4f2;
+  border: 1px solid var(--admin-card-border, #c0e4f2);
   border-radius: 7px;
-  background: #f0fbff;
+  background: var(--admin-bg, #f0fbff);
   padding: 7px 10px;
-  color: #1493c5;
+  color: var(--admin-accent-text, #1493c5);
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -117,15 +117,15 @@
 
 .funnel-grid article {
   padding: 12px;
-  border: 1px solid #e2d5c8;
+  border: 1px solid var(--admin-card-border, #e2d5c8);
   border-radius: 8px;
-  background: #fff;
+  background: var(--admin-card, #fff);
 }
 
 .funnel-grid strong {
   display: block;
   font-size: 12px;
-  color: #355360;
+  color: var(--admin-text-main, #355360);
   margin-bottom: 8px;
 }
 
@@ -136,47 +136,12 @@
 }
 
 .funnel-grid span {
-  font-size: 10px;
-  color: #7e9299;
+  font-size: 11px;
+  color: var(--admin-text-muted, #7e9299);
 }
 
 .funnel-grid b {
-  color: #168fc3;
-}
-
-.admin-shell-dark .metric-strip article {
-  background: linear-gradient(140deg, #1c2630, #172a38);
-  border-color: #2c4456;
-}
-
-.admin-shell-dark .metric-strip small {
-  color: #8da4b0;
-}
-
-.admin-shell-dark .metric-strip strong {
-  color: #38bdf8;
-}
-
-.admin-shell-dark .admin-outline {
-  background: #272c33;
-  border-color: #4b535d;
-  color: #eef0f2;
-}
-
-.admin-shell-dark .campaign-list strong,
-.admin-shell-dark .funnel-grid strong {
-  color: #eef0f2;
-}
-
-.admin-shell-dark .campaign-list button {
-  background: #183344;
-  border-color: #20a6de;
-  color: #38bdf8;
-}
-
-.admin-shell-dark .funnel-grid article {
-  background: #272c33;
-  border-color: #4b535d;
+  color: var(--admin-accent-text, #168fc3);
 }
 
 @media (max-width: 768px) {

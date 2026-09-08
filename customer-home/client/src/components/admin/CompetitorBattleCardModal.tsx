@@ -36,7 +36,7 @@ export function CompetitorBattleCardModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="consult-dialog" style={{ maxWidth: "600px", maxHeight: "85vh", overflowY: "auto" }}>
         <DialogHeader>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text)" }}>
             <Zap size={18} />
             <span style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px" }}>FACT BATTLE CARD</span>
           </div>
@@ -58,22 +58,22 @@ export function CompetitorBattleCardModal({
               <div
                 key={idx}
                 style={{
-                  background: "#f8fafc",
+                  background: "var(--admin-bg)",
                   border: "1px solid #e2e8f0",
                   borderRadius: "10px",
                   padding: "10px 12px",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                  <strong style={{ fontSize: "12px", color: "#334155" }}>{item.spec}</strong>
-                  <span style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700 }}>{item.impact}</span>
+                  <strong style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>{item.spec}</strong>
+                  <span style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>{item.impact}</span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "11px" }}>
                   <div style={{ background: "var(--admin-bg)", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: "6px" }}>
-                    <div style={{ color: "#15803d", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div style={{ color: "var(--admin-success-text)", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
                       <CheckCircle2 size={12} /> 코웨이 제품
                     </div>
-                    <div style={{ color: "#166534", marginTop: "2px", fontWeight: 600 }}>{item.coway}</div>
+                    <div style={{ color: "var(--admin-success-text)", marginTop: "2px", fontWeight: 600 }}>{item.coway}</div>
                   </div>
                   <div style={{ background: "var(--admin-danger-soft)", border: "1px solid #fecaca", padding: "6px 8px", borderRadius: "6px" }}>
                     <div style={{ color: "var(--admin-danger-text)", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
@@ -89,13 +89,13 @@ export function CompetitorBattleCardModal({
 
         <div
           style={{
-            background: "#eff6ff",
+            background: "var(--admin-bg)",
             border: "1px solid #bfdbfe",
             borderRadius: "8px",
             padding: "10px 12px",
             marginTop: "12px",
             fontSize: "11px",
-            color: "#1e40af",
+            color: "var(--admin-accent-text)",
           }}
         >
           <strong>💡 고객 반론 대응 핵심 멘트:</strong>
@@ -120,7 +120,7 @@ export function CompetitorBattleCardModal({
               toast.success("고객 문자 전송 큐에 등록되었습니다.");
               onOpenChange(false);
             }}
-            style={{ background: "#0284c7", color: "#ffffff", fontWeight: 700 }}
+            style={{ background: "var(--admin-accent-text)", color: "#ffffff", fontWeight: 700 }}
           >
             <Send size={13} className="mr-1" /> 1-Click 문자로 발송
           </Button>

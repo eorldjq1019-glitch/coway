@@ -89,7 +89,7 @@ export function AdminApiKeyPanel() {
             <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
               🔑 AI / LLM 서비스 API 키 Write-Only 관리
             </h3>
-            <span style={{ background: "#eff6ff", color: "#1e40af", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
+            <span style={{ background: "var(--admin-bg)", color: "var(--admin-accent-text)", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
               <Shield size={12} /> 개발자 전용
             </span>
           </div>
@@ -108,7 +108,7 @@ export function AdminApiKeyPanel() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
                 <div>
                   <b style={{ fontSize: "14px", color: "var(--admin-text-main)" }}>{p.name}</b>
-                  <span style={{ marginLeft: "8px", fontSize: "11px", fontFamily: "monospace", color: "var(--admin-text-main)", background: "#e5e7eb", padding: "2px 6px", borderRadius: "4px" }}>
+                  <span style={{ marginLeft: "8px", fontSize: "11px", fontFamily: "monospace", color: "var(--admin-text-main)", background: "var(--admin-card-border)", padding: "2px 6px", borderRadius: "4px" }}>
                     {statusInfo?.maskedPreview ?? "미설정"}
                   </span>
                 </div>
@@ -130,7 +130,7 @@ export function AdminApiKeyPanel() {
                 <button
                   onClick={() => handleSave(p.id, p.configKey)}
                   disabled={saveMutation.isPending}
-                  style={{ background: "#1e293b", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                  style={{ background: "var(--admin-text-main)", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
                 >
                   <Save size={13} /> 저장
                 </button>

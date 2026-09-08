@@ -73,7 +73,7 @@ export function AdminIntakeSchemaEditor() {
     <div style={{ padding: "20px", backgroundColor: "var(--admin-card)", borderRadius: "14px", border: "1px solid #e2e8f0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
-          <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#0f172a" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
             본사 접수 스키마 동적 편집기 (v{schema.version})
           </h3>
           <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0 0" }}>
@@ -84,7 +84,7 @@ export function AdminIntakeSchemaEditor() {
           <Button size="sm" variant="outline" onClick={handleAddField} style={{ fontSize: "12px" }}>
             <Plus size={14} style={{ marginRight: "4px" }} /> 항목 추가
           </Button>
-          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending} style={{ backgroundColor: "#0284c7", color: "#fff", fontWeight: 700, fontSize: "12px" }}>
+          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff", fontWeight: 700, fontSize: "12px" }}>
             <Save size={14} style={{ marginRight: "4px" }} /> 저장 (v{schema.version + 1})
           </Button>
         </div>
@@ -92,8 +92,8 @@ export function AdminIntakeSchemaEditor() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "460px", overflowY: "auto" }}>
         {schema.fields.map((field, idx) => (
-          <div key={field.key} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px", borderRadius: "8px", backgroundColor: "#f8fafc", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#0284c7", width: "24px" }}>#{field.hqOrder}</span>
+          <div key={field.key} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px", borderRadius: "8px", backgroundColor: "var(--admin-bg)", border: "1px solid #e2e8f0" }}>
+            <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-accent-text)", width: "24px" }}>#{field.hqOrder}</span>
             <input
               type="text"
               value={field.label}
@@ -120,7 +120,7 @@ export function AdminIntakeSchemaEditor() {
               <option value="file">파일</option>
               <option value="sensitive">민감계좌(봉투)</option>
             </select>
-            <div style={{ display: "flex", gap: "6px", fontSize: "11px", color: "#475569" }}>
+            <div style={{ display: "flex", gap: "6px", fontSize: "11px", color: "var(--admin-text-muted)" }}>
               {(["individual", "corporate"] as const).map((t) => (
                 <label key={t} style={{ display: "flex", alignItems: "center", gap: "2px", cursor: "pointer" }}>
                   <input

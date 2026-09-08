@@ -11,7 +11,7 @@ import { ClaimLeadButton } from "./ClaimLeadButton";
 import { ExperienceState } from "@/components/ExperienceState";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
+  { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
 ] as const;
 
 export function AdminKanbanCRM() {
@@ -153,7 +153,7 @@ export function AdminKanbanCRM() {
                           </div>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
+                          <span style={{ fontSize: "10px", color: "var(--admin-success)" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <ClaimLeadButton consultationId={item.id} assigneeId={item.assigneeId} currentUserId={meQuery.data?.openId} />
                             <Eye size={12} color="var(--admin-success)" />

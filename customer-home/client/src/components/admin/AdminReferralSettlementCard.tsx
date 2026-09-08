@@ -78,20 +78,20 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
 
       {/* Summary KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
-        <div style={{ background: "#fdf8f5", border: "1px solid #f2e1d7", borderRadius: "8px", padding: "12px 16px" }}>
+        <div style={{ background: "var(--admin-bg)", border: "1px solid #f2e1d7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>총 실적 건수</span>
           <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{data?.totalDeals ?? 0}건</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 지급액 (세전)</span>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#374151", marginTop: "2px" }}>{(data?.totalGrossAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(data?.totalGrossAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-danger-soft)", border: "1px solid var(--admin-danger-soft)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-danger)", fontWeight: 600 }}>원천징수세액 (3.3%)</span>
           <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(data?.totalTaxAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>
-          <span style={{ fontSize: "11px", color: "#15803d", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
+          <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
           <div style={{ fontSize: "20px", fontWeight: 800, color: "#16a34a", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
         </div>
       </div>
@@ -126,7 +126,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
                 return (
                   <tr key={r.code} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{r.code}</td>
-                    <td style={{ padding: "10px 14px", color: "#374151" }}>{r.partnerName}</td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{r.partnerName}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                         <input

@@ -67,17 +67,17 @@ export function AdminLlmUsagePanel() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "16px" }}>
-        <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "12px 16px", borderRadius: "6px" }}>
+        <div style={{ background: "var(--admin-bg)", border: "1px solid #e2e8f0", padding: "12px 16px", borderRadius: "6px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 API 호출 수</span>
-          <div style={{ fontSize: "20px", fontWeight: 700, color: "#0f172a" }}>{summary.totalCalls.toLocaleString()}건</div>
+          <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--admin-text-main)" }}>{summary.totalCalls.toLocaleString()}건</div>
         </div>
-        <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "12px 16px", borderRadius: "6px" }}>
+        <div style={{ background: "var(--admin-bg)", border: "1px solid #e2e8f0", padding: "12px 16px", borderRadius: "6px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 누적 토큰</span>
-          <div style={{ fontSize: "20px", fontWeight: 700, color: "#0f172a" }}>{summary.totalTokens.toLocaleString()} tokens</div>
+          <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--admin-text-main)" }}>{summary.totalTokens.toLocaleString()} tokens</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #bbf7d0", padding: "12px 16px", borderRadius: "6px" }}>
-          <span style={{ fontSize: "11px", color: "#166534", fontWeight: 600 }}>총 예상 비용 (USD)</span>
-          <div style={{ fontSize: "20px", fontWeight: 700, color: "#15803d" }}>${summary.totalCostUsd.toFixed(4)}</div>
+          <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>총 예상 비용 (USD)</span>
+          <div style={{ fontSize: "20px", fontWeight: 700, color: "var(--admin-success-text)" }}>${summary.totalCostUsd.toFixed(4)}</div>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export function AdminLlmUsagePanel() {
                   <td style={{ padding: "8px 12px" }}>{(g.totalInputTokens ?? 0).toLocaleString()}</td>
                   <td style={{ padding: "8px 12px" }}>{(g.totalOutputTokens ?? 0).toLocaleString()}</td>
                   <td style={{ padding: "8px 12px", fontWeight: 600 }}>{(g.totalTokens ?? 0).toLocaleString()}</td>
-                  <td style={{ padding: "8px 12px", color: "#15803d", fontWeight: 600 }}>${g.totalCostUsd.toFixed(4)}</td>
+                  <td style={{ padding: "8px 12px", color: "var(--admin-success-text)", fontWeight: 600 }}>${g.totalCostUsd.toFixed(4)}</td>
                 </tr>
               ))}
             </tbody>

@@ -98,7 +98,7 @@ function SystemOperationsForm() {
           </h3>
           <p className="text-xs text-slate-400">{t("systemConfig.subtitle")}</p>
         </div>
-        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "#155e75", color: "#ffffff" }}>
+        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "var(--admin-accent-text)", color: "#ffffff" }}>
           {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : null}
           <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
         </button>
@@ -182,7 +182,7 @@ export function AdminSystem() {
             </h3>
             <p className="text-xs text-slate-400 mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
           </div>
-          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "#155e75", color: "#ffffff" }}>
+          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-accent-text)", color: "#ffffff" }}>
             <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
             <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
           </button>

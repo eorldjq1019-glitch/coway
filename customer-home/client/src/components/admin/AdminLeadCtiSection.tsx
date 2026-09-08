@@ -47,7 +47,7 @@ export function AdminLeadCtiSection({
   return (
     <section className="admin-drawer-section">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#5c4738" }}>CTI 통화 & 세일즈 코파일럿</h4>
+        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)" }}>CTI 통화 & 세일즈 코파일럿</h4>
         {!isCalling ? (
           <Button
             size="sm"
@@ -78,7 +78,7 @@ export function AdminLeadCtiSection({
       </div>
 
       <div style={{ display: "flex", gap: "5px", marginBottom: "8px", flexWrap: "wrap", alignItems: "center" }}>
-        <span style={{ fontSize: "11px", fontWeight: 700, color: "#5c4738" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-main)" }}>
           💬 {t("commTemplates.sms")}:
         </span>
         <Button
@@ -86,7 +86,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("quote_schedule")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "#1d4ed8", background: "#eff6ff", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "var(--admin-accent-text)", background: "var(--admin-bg)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📅 {t("commTemplates.quote", { defaultValue: "견적안내" })}
@@ -96,7 +96,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("missed_call")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "var(--admin-warning-soft)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📞 {t("commTemplates.missed", { defaultValue: "부재중" })}
@@ -106,7 +106,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("showroom_link")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "var(--admin-warning-text)", background: "#fff7ed", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📱 3D쇼룸
@@ -115,7 +115,7 @@ export function AdminLeadCtiSection({
           size="sm"
           variant="outline"
           onClick={() => setIsBattleCardOpen(true)}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "#15803d", background: "var(--admin-bg)", fontWeight: 800 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "var(--admin-success-text)", background: "var(--admin-bg)", fontWeight: 800 }}
         >
           <Zap size={11} className="mr-1" /> 팩트 배틀카드
         </Button>

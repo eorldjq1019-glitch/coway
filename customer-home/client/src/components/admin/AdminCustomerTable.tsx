@@ -6,12 +6,12 @@ import { Input } from "@/components/ui/input";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
-  new: { label: "신규 접수", color: "#3b82f6" },
+  new: { label: "신규 접수", color: "var(--admin-accent-text)" },
   qualified: { label: "적격 확인", color: "#6366f1" },
   consulting: { label: "상담 진행", color: "var(--admin-warning)" },
-  quote_sent: { label: "견적 발송", color: "#8b5cf6" },
+  quote_sent: { label: "견적 발송", color: "var(--admin-accent-text)" },
   installation_review: { label: "설치 사전진단", color: "#ec4899" },
-  won: { label: "계약 완료", color: "#10b981" },
+  won: { label: "계약 완료", color: "var(--admin-success)" },
   lost: { label: "상담 종결", color: "var(--admin-text-muted)" },
   on_hold: { label: "보류/재연락", color: "#f97316" },
 };
