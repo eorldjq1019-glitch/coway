@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AdminSceneEditorProductForm } from "@/components/admin/AdminSceneEditorProductForm";
 import { AdminSceneEditorHeader } from "@/components/admin/AdminSceneEditorHeader";
 import { AdminSceneEditorCanvas } from "@/components/admin/AdminSceneEditorCanvas";
+import { AdminSceneAnchorEditor } from "@/components/admin/AdminSceneAnchorEditor";
 import { useAdminSceneEditorState } from "@/components/admin/useAdminSceneEditorState";
 import { useRunDuePublications } from "@/hooks/useRunDuePublications";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -47,6 +49,8 @@ export default function AdminSceneEditor() {
     updatePositionFromPointer,
   } = useAdminSceneEditorState();
   const { t } = useI18n();
+  // 고객 화면이 실제로 쓰는 것은 실사 앵커다. 구형 마커 편집은 뒤로 물린다.
+  const [mode, setMode] = useState<"anchor" | "marker">("anchor");
   const { onError } = useProductImageFallback();
   const { isRunning: isRunningDue, runNow: runDueNow } = useRunDuePublications();
 
@@ -85,7 +89,15 @@ export default function AdminSceneEditor() {
                 {t("admin.scene.runDue")}
               </Button>
             </div>
-            <p className="admin-muted">각 공간에 여러 제품을 연결하고 배경 위 설치 위치를 조정합니다.</p>
+            <div className="admin-editor-mode-tabs">
+              <button type="button" className={cn(mode === "anchor" && "is-active")} onClick={() => setMode("anchor")}>실사 배치</button>
+              <button type="button" className={cn(mode === "marker" && "is-active")} onClick={() => setMode("marker")}>마커 배치(구)</button>
+            </div>
+            <p className="admin-muted">
+              {mode === "anchor"
+                ? "고객이 실제로 보는 실사 화면에서 제품이 놓이는 자리와 크기를 조정합니다."
+                : "구형 마커 좌표입니다. 데스크톱 핫스팟 화면에만 쓰입니다."}
+            </p>
             <div className="admin-scene-list">
               {catalog.scenes.map((item) => (
                 <button key={item.id} className={cn("admin-scene-item", item.id === scene.id && "is-active")} onClick={() => { setSceneId(item.id); setSelectedId(null); }}>
@@ -97,6 +109,7 @@ export default function AdminSceneEditor() {
             <div className="admin-sidebar-note"><Check size={15} /><span>초안은 실제 사용자 화면에 자동 게시되지 않습니다.</span></div>
           </aside>
 
+          {mode === "anchor" ? <AdminSceneAnchorEditor /> : (
           <AdminSceneEditorCanvas
             scene={scene}
             breakpoint={breakpoint}
@@ -109,6 +122,7 @@ export default function AdminSceneEditor() {
             setSelectedId={setSelectedId}
             onPointerMove={updatePositionFromPointer}
           />
+          )}
 
           <aside className="admin-product-panel">
             <div className="admin-panel-heading">

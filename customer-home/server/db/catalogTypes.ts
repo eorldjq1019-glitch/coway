@@ -41,6 +41,7 @@ export type InsertProduct = {
   monthlyFee: number;
   placementLabel?: string | null;
   size?: string;
+  sizeScale?: number | null;
   tagsJson?: string[] | null;
   visible?: number | boolean;
   sortOrder?: number;
@@ -71,6 +72,7 @@ export type Product = {
   monthlyFee: number;
   placementLabel?: string;
   size: string;
+  sizeScale?: number;
   tagsJson?: string[];
   visible: number;
   sortOrder: number;
@@ -130,6 +132,7 @@ export type DbCatalogProduct = {
   rentalPlans: Record<string, number>;
   placementLabel?: string;
   size: string;
+  sizeScale?: number;
   tags?: string[];
   visible: boolean;
   sortOrder: number;

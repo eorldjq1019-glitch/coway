@@ -437,6 +437,25 @@
   background: #27221f;
 }
 
+/* 실사 뷰 크기 미세조정 슬라이더 — 쓰기 힘들던 숫자 좌표 입력을 대체한다. */
+.size-scale-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--admin-accent-text, #16a34a);
+  min-height: 32px;
+}
+.size-scale-field small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--admin-text-muted, #64748b);
+}
+.positions-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+}
+
 @media (max-width: 700px) {
   .admin-catalog-hero { flex-direction: column; align-items: stretch; }
   .admin-catalog-hero-actions { flex-wrap: wrap; }

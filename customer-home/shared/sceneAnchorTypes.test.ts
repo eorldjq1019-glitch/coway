@@ -4,6 +4,7 @@ import {
   sceneAnchorKeySchema,
   clampSizeScale,
   snapPercent,
+  pointerToAnchor,
   SIZE_SCALE_DEFAULT,
 } from "./sceneAnchorTypes";
 
@@ -51,5 +52,20 @@ describe("S1: 실사 뷰 앵커 스키마", () => {
     expect(snapPercent(40.26)).toBe(40.5);
     expect(snapPercent(40.74)).toBe(40.5);
     expect(snapPercent(40.76)).toBe(41);
+  });
+
+  it("8. 끌어 놓은 지점은 스키마가 받는 범위 안으로 좁혀진다", () => {
+    const rect = { left: 100, top: 50, width: 400, height: 800 };
+    expect(pointerToAnchor(300, 690, rect)).toEqual({ centerX: 50, bottomY: 80 });
+    // 스테이지 밖으로 끌어도 저장 가능한 값만 나온다.
+    expect(pointerToAnchor(0, 0, rect)).toEqual({ centerX: 2, bottomY: 20 });
+    expect(pointerToAnchor(9999, 9999, rect)).toEqual({ centerX: 98, bottomY: 98 });
+    // 스키마가 실제로 받아들이는지도 같이 확인한다.
+    const moved = pointerToAnchor(0, 0, rect);
+    expect(sceneAnchorSchema.safeParse({ ...moved, widthPct: 28 }).success).toBe(true);
+  });
+
+  it("9. 크기가 0인 화면에서는 기본 위치를 돌려준다", () => {
+    expect(pointerToAnchor(10, 10, { left: 0, top: 0, width: 0, height: 0 })).toEqual({ centerX: 50, bottomY: 80 });
   });
 });

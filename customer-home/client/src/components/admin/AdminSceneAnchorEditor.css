@@ -1,0 +1,171 @@
+/* 실사 앵커 편집기 — 고객이 보는 배경 위에서 직접 끌어 배치한다. */
+.anchor-editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.anchor-editor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.anchor-housing-tabs {
+  display: flex;
+  gap: 4px;
+}
+.anchor-housing-tabs button {
+  padding: 7px 14px;
+  border: 1px solid var(--admin-card-border, #dfd0c4);
+  background: var(--admin-card, #fffaf4);
+  color: var(--admin-text-muted, #8d796b);
+  font-size: 12px;
+  cursor: pointer;
+}
+.anchor-housing-tabs button.is-active {
+  background: var(--admin-accent-text, #c36b3c);
+  border-color: var(--admin-accent-text, #c36b3c);
+  color: #fff;
+  font-weight: 700;
+}
+
+.anchor-slug-select {
+  display: grid;
+  gap: 4px;
+}
+.anchor-slug-select span {
+  font-size: 11px;
+  color: var(--admin-text-muted, #8d796b);
+}
+.anchor-slug-select select {
+  height: 34px;
+  min-width: 160px;
+  padding: 0 8px;
+  border: 1px solid var(--admin-card-border, #dfd0c4);
+  background: var(--admin-card, #fffaf4);
+  color: var(--admin-text-main, #392d26);
+}
+
+.anchor-editor-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.anchor-stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 400px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--admin-card-border, #dfd0c4);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+.anchor-product {
+  position: absolute;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.anchor-product img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+}
+.anchor-product-blank {
+  width: 100%;
+  padding-top: 140%;
+  background: rgba(195, 107, 60, 0.35);
+  border: 2px dashed #c36b3c;
+}
+
+.anchor-floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(195, 107, 60, 0.9);
+  pointer-events: none;
+}
+
+.anchor-editor-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--admin-card-border, #dfd0c4);
+  background: var(--admin-card, #fffaf4);
+}
+.anchor-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--admin-text-muted, #8d796b);
+}
+.anchor-editor-panel label {
+  display: grid;
+  gap: 4px;
+}
+.anchor-editor-panel label span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-text-main, #392d26);
+}
+.anchor-editor-panel input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--admin-accent-text, #c36b3c);
+}
+.anchor-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+.anchor-editor-actions button {
+  flex: 1;
+  gap: 5px;
+}
+.anchor-key-readout {
+  font: 600 11px ui-monospace, monospace;
+  color: var(--admin-text-muted, #9b897b);
+}
+
+.admin-editor-mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+}
+.admin-editor-mode-tabs button {
+  flex: 1;
+  padding: 7px 6px;
+  border: 1px solid var(--admin-card-border, #dfd0c4);
+  background: transparent;
+  color: var(--admin-text-muted, #8d796b);
+  font-size: 11px;
+  cursor: pointer;
+}
+.admin-editor-mode-tabs button.is-active {
+  background: var(--admin-accent-text, #c36b3c);
+  border-color: var(--admin-accent-text, #c36b3c);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .anchor-editor-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .anchor-stage {
+    max-height: 56vh;
+  }
+}

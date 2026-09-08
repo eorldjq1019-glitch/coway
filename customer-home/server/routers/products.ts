@@ -12,6 +12,7 @@ import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { deduplicatePublishedProducts, resolveCategoryAlias } from "../../shared/categoryLabels.js";
+import { SIZE_SCALE_MIN, SIZE_SCALE_MAX } from "../../shared/sceneAnchorTypes.js";
 
 export function maskPartnerName(name: string): string {
   const t = name.trim();
@@ -40,6 +41,8 @@ const productUpsertInput = z.object({
   rentalPlans: z.record(z.string(), z.number().int().nonnegative()).optional(),
   placementLabel: z.string().max(160).optional(),
   size: z.string().max(128).default("clamp(130px, 17vw, 260px)"),
+  // 누끼 여백 편차 보정용 제품별 배율. 위치는 장면 앵커가 담당한다.
+  sizeScale: z.number().min(SIZE_SCALE_MIN).max(SIZE_SCALE_MAX).optional(),
   tags: z.array(z.string().max(96)).optional(),
   visible: z.boolean().default(true),
   sortOrder: z.number().int().default(0),

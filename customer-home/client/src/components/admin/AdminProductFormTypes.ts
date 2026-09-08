@@ -55,6 +55,7 @@ export interface ProductFormData {
   plan9: number | "";
   placementLabel: string;
   size: string;
+  sizeScale: number;
   tags: string;
   visible: boolean;
   sortOrder: number;
@@ -95,6 +96,7 @@ export const DEFAULT_FORM: ProductFormData = {
   plan9: "",
   placementLabel: "",
   size: "clamp(130px, 17vw, 260px)",
+  sizeScale: 1,
   tags: "",
   visible: true,
   sortOrder: 0,

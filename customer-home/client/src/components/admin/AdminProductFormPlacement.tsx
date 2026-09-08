@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import type { ProductFormData } from "./AdminProductFormTypes";
+import { SIZE_SCALE_MIN, SIZE_SCALE_MAX, clampSizeScale } from "@shared/sceneAnchorTypes";
 
 interface Props {
   formData: ProductFormData;
@@ -15,9 +16,18 @@ export function AdminProductFormPlacement({ formData, update }: Props) {
           <span>배치 설명 라벨</span>
           <Input value={formData.placementLabel} onChange={(e) => update("placementLabel", e.target.value)} placeholder="예: 싱크대 상판 위" />
         </label>
-        <label>
-          <span>크기 CSS</span>
-          <Input value={formData.size} onChange={(e) => update("size", e.target.value)} placeholder="clamp(130px, 17vw, 260px)" />
+        <label className="size-scale-field">
+          <span>실사 뷰 크기 미세조정 ({formData.sizeScale.toFixed(2)}배)</span>
+          <input
+            type="range"
+            min={SIZE_SCALE_MIN}
+            max={SIZE_SCALE_MAX}
+            step={0.05}
+            value={formData.sizeScale}
+            onChange={(e) => update("sizeScale", clampSizeScale(Number(e.target.value)))}
+            aria-label="실사 뷰 크기 배율"
+          />
+          <small>누끼 사진마다 여백이 달라 같은 규칙에서도 커 보이거나 작아 보입니다. 이 배율로 그 편차만 보정하세요. 놓이는 위치는 장면 편집기의 앵커가 정합니다.</small>
         </label>
       </div>
       <div className="form-row-3">
@@ -43,32 +53,9 @@ export function AdminProductFormPlacement({ formData, update }: Props) {
         <span>설치 조건</span>
         <Input value={formData.installationConditions} onChange={(e) => update("installationConditions", e.target.value)} placeholder="예: 원수 밸브 5m 이내, 타공 8mm" />
       </label>
-      <div className="positions-grid">
-        <span className="positions-title">마커 좌표 (Left % / Top %)</span>
-        <div className="form-row-3">
-          <label>
-            <span>데스크톱 (L/T %)</span>
-            <div className="pos-pair">
-              <Input type="number" value={formData.desktopLeft} onChange={(e) => update("desktopLeft", Number(e.target.value))} placeholder="L" />
-              <Input type="number" value={formData.desktopTop} onChange={(e) => update("desktopTop", Number(e.target.value))} placeholder="T" />
-            </div>
-          </label>
-          <label>
-            <span>태블릿 (L/T %)</span>
-            <div className="pos-pair">
-              <Input type="number" value={formData.tabletLeft} onChange={(e) => update("tabletLeft", Number(e.target.value))} placeholder="L" />
-              <Input type="number" value={formData.tabletTop} onChange={(e) => update("tabletTop", Number(e.target.value))} placeholder="T" />
-            </div>
-          </label>
-          <label>
-            <span>모바일 (L/T %)</span>
-            <div className="pos-pair">
-              <Input type="number" value={formData.mobileLeft} onChange={(e) => update("mobileLeft", Number(e.target.value))} placeholder="L" />
-              <Input type="number" value={formData.mobileTop} onChange={(e) => update("mobileTop", Number(e.target.value))} placeholder="T" />
-            </div>
-          </label>
-        </div>
-      </div>
+      <p className="positions-hint">
+        제품이 놓이는 자리는 <strong>장면 편집기</strong>에서 끌어서 정합니다. 여기서 좌표를 숫자로 입력하지 않습니다.
+      </p>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { DEFAULT_FORM, type ProductFormData } from "./AdminProductFormTypes";
+import { clampSizeScale } from "@shared/sceneAnchorTypes";
 import { AdminProductFormBasic } from "./AdminProductFormBasic";
 import { AdminProductFormPricingAndSpecs } from "./AdminProductFormPricingAndSpecs";
 import { AdminProductFormPlacement } from "./AdminProductFormPlacement";
@@ -45,6 +46,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         plan3: initialProduct.rentalPlans?.["3년"] ?? "", plan5: initialProduct.rentalPlans?.["5년"] ?? "",
         plan7: initialProduct.rentalPlans?.["7년"] ?? "", plan9: initialProduct.rentalPlans?.["9년"] ?? "",
         placementLabel: initialProduct.placementLabel ?? "", size: initialProduct.size || "clamp(130px, 17vw, 260px)",
+        sizeScale: clampSizeScale((initialProduct as any).sizeScale),
         tags: Array.isArray(initialProduct.tags) ? initialProduct.tags.join(", ") : "",
         visible: Boolean(initialProduct.visible), sortOrder: initialProduct.sortOrder ?? 0,
         desktopLeft: initialProduct.positions?.desktop?.left ?? 50, desktopTop: initialProduct.positions?.desktop?.top ?? 50,
@@ -106,7 +108,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       powerUnit: formData.powerUnit === "" ? undefined : formData.powerUnit, installationConditions: formData.installationConditions.trim() || undefined,
       badge: formData.badge === "" ? undefined : formData.badge, image: formData.image.trim(), specs: [formData.spec1.trim(), formData.spec2.trim()],
       description: formData.description.trim() || undefined, monthlyFee: calcFee, placementLabel: formData.placementLabel.trim() || undefined,
-      size: formData.size.trim() || "clamp(130px, 17vw, 260px)", tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      size: formData.size.trim() || "clamp(130px, 17vw, 260px)", sizeScale: formData.sizeScale, tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
       visible: formData.visible, sortOrder: Number(formData.sortOrder) || 0,
       rentalPlans: { ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}), ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}), ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}), ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}) },
       positions: { desktop: { left: formData.desktopLeft, top: formData.desktopTop }, tablet: { left: formData.tabletLeft, top: formData.tabletTop }, mobile: { left: formData.mobileLeft, top: formData.mobileTop } },

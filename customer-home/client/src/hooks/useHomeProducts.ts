@@ -40,6 +40,7 @@ function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
     },
     placementLabel: product.placementLabel,
     size: product.size,
+    sizeScale: (product as any).sizeScale,
     variants: (product.variants || []).filter((v: any) => isAdminPreview || v.status !== "discontinued"),
     sceneImages: product.sceneImages,
     priceTable: product.priceTable,

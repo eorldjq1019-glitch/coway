@@ -47,3 +47,21 @@ export function clampSizeScale(value: unknown): number {
 export function snapPercent(value: number): number {
   return Math.round(value * 2) / 2;
 }
+
+/**
+ * 관리자 화면에서 끌어 놓은 지점을 앵커 값으로 바꾼다.
+ * 스키마 범위를 넘는 위치로는 저장할 수 없으므로 여기서 미리 좁힌다.
+ */
+export function pointerToAnchor(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+): { centerX: number; bottomY: number } {
+  if (rect.width <= 0 || rect.height <= 0) return { centerX: 50, bottomY: 80 };
+  const rawX = ((clientX - rect.left) / rect.width) * 100;
+  const rawY = ((clientY - rect.top) / rect.height) * 100;
+  return {
+    centerX: snapPercent(Math.min(98, Math.max(2, rawX))),
+    bottomY: snapPercent(Math.min(98, Math.max(20, rawY))),
+  };
+}
