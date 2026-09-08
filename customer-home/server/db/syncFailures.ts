@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { isSupabaseConfigured, getSupabaseClient } from "../_core/supabase.js";
+import { buildConsultationSyncPayload } from "../../shared/syncPayload.js";
 
 export interface SyncFailureDoc {
   stage: string;
@@ -82,19 +83,18 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
         }
 
         const consult = consultDoc.data() || {};
+        const syncResult = buildConsultationSyncPayload(data.consultationId, consult);
+
+        if (!syncResult.ok) {
+          await doc.ref.update({
+            lastError: syncResult.reason,
+            lastAttemptAt: Timestamp.fromDate(now),
+          });
+          continue;
+        }
+
         const sb = getSupabaseClient();
-        await sb.from("consultation_leads").upsert({
-          id: String(data.consultationId),
-          name: consult.name || "***",
-          phone: consult.phone || "010-0000-0000",
-          email: consult.email ?? null,
-          preferred_at: consult.preferredAt?.toDate ? consult.preferredAt.toDate().toISOString() : new Date().toISOString(),
-          monthly_total: consult.planJson?.monthlyTotal || 0,
-          term: consult.planJson?.term ?? "5년",
-          product_count: consult.planJson?.productIds?.length || 0,
-          channel: consult.preferredChannel || "phone",
-          created_at: consult.createdAt?.toDate ? consult.createdAt.toDate().toISOString() : new Date().toISOString(),
-        });
+        await sb.from("consultation_leads").upsert(syncResult.payload);
 
         await doc.ref.delete();
         succeeded++;
