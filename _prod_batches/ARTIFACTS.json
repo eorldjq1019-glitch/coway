@@ -7994,5 +7994,76 @@
     ],
     "maxLines": [],
     "minCount": []
+  },
+  "C7": {
+    "files": [
+      "_prod_batches/C7/REPORT.md",
+      "_prod_batches/C7/check_realscene_all.py",
+      "_prod_batches/C7/contact_375.png"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "\"apt84-air\""
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "\"studio-style\""
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "\"apt84-purifier-stand\": \\{ bottomY: 82, centerX: 28, widthPct: 20 \\}"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "\"apt84-induction\": \\{ bottomY: 65, centerX: 50, widthPct: 42 \\}"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileProductModelSheet.tsx",
+        "shrink-0 gap-2 py-3 overflow-x-auto"
+      ],
+      [
+        "customer-home/client/src/hooks/useProductZoom.ts",
+        "pointerType"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "getUniformScale"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "widthPct: null"
+      ]
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C7/shots",
+        48
+      ]
+    ]
+  },
+  "P3": {
+    "files": [
+      "_prod_batches/P3/REPORT.md",
+      "partners-recruiting/client/src/components/SiteHeader.test.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "scrollTo"
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "useLocation"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": []
   }
 }
