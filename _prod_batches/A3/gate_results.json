@@ -7,7 +7,7 @@
   "check_b_theme": {
     "pass": true,
     "light_luminance": 0.9270693112141407,
-    "dark_luminance": 0.005966323105431379
+    "dark_luminance": 0.0038553949438297447
   },
   "check_c_watermark": {
     "pass": true,

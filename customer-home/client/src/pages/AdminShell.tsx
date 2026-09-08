@@ -52,7 +52,14 @@ export default function AdminShell({
     location.startsWith("/admin/partner-leads");
 
   return (
-    <div className={cn("admin-shell", theme === "dark" && "admin-shell-dark", theme === "green" && "admin-shell-green")}>
+    <div
+      className={cn(
+        "admin-shell",
+        // 그린도 어두운 화면이라 다크 대응 규칙을 함께 쓴다. 색 변수만 그린이 덮어쓴다.
+        (theme === "dark" || theme === "green") && "admin-shell-dark",
+        theme === "green" && "admin-shell-green",
+      )}
+    >
       <PiiWatermark intensity={isPiiRoute ? "pii" : "ambient"} />
       <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />
       <aside className={cn("admin-shell-sidebar", mobileNavOpen && "is-open")}>

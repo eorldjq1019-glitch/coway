@@ -9,25 +9,31 @@
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
 }
-/* 그린: 흰 화면이 눈부실 때 쓰는 중간 톤. 배경만 옅은 초록이고 글자는 라이트와 같다. */
-.admin-shell.admin-shell-green {
-  --admin-bg: #eef6f1; --admin-card: #ffffff; --admin-card-border: #cfe3d8;
-  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.22);
-  --admin-text-main: #12291f; --admin-text-muted: #4a6357;
-  /* #04624a 는 #eef6f1 에서 7.4:1 (WCAG AA ✓) */
-  --admin-accent-text: #04624a;
-}
+/* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다.
+   그린 테마도 이 클래스를 함께 달아 기존 다크 대응 규칙 184개를 그대로 쓰고,
+   색 변수만 아래에서 덮어쓴다. */
 .admin-shell.admin-shell-dark {
+  --admin-bg: #0b0d0c; --admin-card: #171a19; --admin-card-border: rgba(255, 255, 255, 0.12);
+  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.18);
+  --admin-text-main: #eceeed; --admin-text-muted: #a6adaa;
+  /* #6ee7b7 는 #0b0d0c에서 10.6:1 (WCAG AA ✓) */
+  --admin-accent-text: #6ee7b7;
+}
+/* 그린: 짙은 초록 톤(예전 "다크"가 사실 이 색이었다). 브랜드 색을 살린 어두운 화면. */
+.admin-shell.admin-shell-green {
   --admin-bg: #04150f; --admin-card: #071f18; --admin-card-border: rgba(52, 211, 153, 0.12);
   --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.2);
   --admin-text-main: #f0fdf4; --admin-text-muted: #94a3b8;
-  /* 다크 테마: 텍스트용 accent — #6ee7b7 는 #04150f에서 9.5:1 (WCAG AA ✓) */
+  /* #6ee7b7 는 #04150f에서 9.5:1 (WCAG AA ✓) */
   --admin-accent-text: #6ee7b7;
 }
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
   background: #071f18; border-right: 1px solid rgba(52, 211, 153, 0.12);
   color: #d1fae5; padding: 20px 14px; box-sizing: border-box;
+  /* 본문을 내려도 메뉴가 따라오도록 화면에 고정하고, 메뉴가 길면 사이드바 안에서만 스크롤한다. */
+  position: sticky; top: 0; align-self: flex-start;
+  height: 100vh; max-height: 100vh; overflow-y: auto; overscroll-behavior: contain;
 }
 .admin-shell-logo {
   display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px;

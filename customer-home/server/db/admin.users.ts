@@ -123,7 +123,9 @@ export async function listUsers(includeHiddenDev = false): Promise<PublicUser[]>
   let users: PublicUser[] = [];
   try {
     const snapshot = await firestore.collection("users")
-      .where("role", "in", ["agent", "manager", "president", "super_admin", "pending"]).limit(200).get();
+      // rejected 를 빼면 승인 화면의 "거절 / 퇴사자 목록"이 항상 비고,
+      // 거절한 계정을 되돌릴 방법이 없어진다.
+      .where("role", "in", ["agent", "manager", "president", "super_admin", "pending", "rejected"]).limit(200).get();
     users = snapshot.docs.map((doc) => toPublicUser(doc));
   } catch {
     const snapshot = await firestore.collection("users").limit(200).get();
