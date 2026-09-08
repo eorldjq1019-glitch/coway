@@ -15,7 +15,7 @@ open:
 
 - **승인 시각**: 2026-09-09, 사장님 지시("다끝나면 안티시켜서 푸시해")
 - **범위**: 코웨이 정리 배치 11건(CL-A1 ~ CL-D2) + 게이트·플랜 문서
-- **푸시 대상 HEAD**: `ce95b98ac2b04f07ea44191cdb5553313e233364`
+- **푸시 대상 HEAD**: `bd3520ee9ecca1be86d505b64c17641f49dbc074`
 - **origin/main 대비**: 25 커밋 앞섬
 
 ## 클로드가 이미 확인한 선행 조건 (재확인 불필요)
@@ -35,7 +35,7 @@ open:
 ## 할 일 — 이것만 한다
 
 1. `cd C:/Users/cs376/안티그래비티/코웨이`
-2. **HEAD가 `ce95b98ac2b04f07ea44191cdb5553313e233364` 인지 먼저 확인한다.**
+2. **HEAD가 `bd3520ee9ecca1be86d505b64c17641f49dbc074` 인지 먼저 확인한다.**
    ```
    git rev-parse HEAD
    ```
@@ -51,7 +51,7 @@ open:
    git fetch origin main
    git rev-parse origin/main
    ```
-   `origin/main` 이 `ce95b98ac2b04f07ea44191cdb5553313e233364` 과 **같아야** 한다.
+   `origin/main` 이 `bd3520ee9ecca1be86d505b64c17641f49dbc074` 과 **같아야** 한다.
    다르면 실패로 보고하라.
 
 ## 하지 마라 / 단, 이건 해도 된다
