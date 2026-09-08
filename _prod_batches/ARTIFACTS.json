@@ -7999,7 +7999,8 @@
     "files": [
       "_prod_batches/C7/REPORT.md",
       "_prod_batches/C7/check_realscene_all.py",
-      "_prod_batches/C7/contact_375.png"
+      "_prod_batches/C7/contact_375.png",
+      "_prod_batches/C7/gate_results.json"
     ],
     "grep": [
       [
@@ -8025,24 +8026,153 @@
       [
         "customer-home/client/src/hooks/useProductZoom.ts",
         "pointerType"
+      ],
+      [
+        "customer-home/client/src/hooks/useProductZoom.ts",
+        "committedScale"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "committedScale"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![^]*getUniformScale)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![^]*__setAppliance)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![^]*100dvh - 56px)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "^(?![^]*widthPct: null)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "^(?![^]*transform = `scale)[^]*$"
       ]
     ],
     "wired": [],
     "absent": [
-      [
-        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
-        "getUniformScale"
-      ],
-      [
-        "customer-home/client/src/components/home/1an/roomAnchors.ts",
-        "widthPct: null"
-      ]
+      "_prod_batches/C7/patch-artifacts.mjs"
     ],
     "maxLines": [],
     "minCount": [
       [
         "_prod_batches/C7/shots",
-        48
+        23
+      ]
+    ]
+  },
+  "C8": {
+    "files": [
+      "_prod_batches/C8/REPORT.md",
+      "_prod_batches/C8/check_uniform_size.py",
+      "_prod_batches/C8/contact_uniform.png",
+      "_prod_batches/C8/gate_results.json"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "export const UNIFORM_HEIGHT_PCT = 34"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "export const LYING_CATEGORY_WIDTH_PCT = 58"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "export function resolveUniformTarget"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "resolveUniformTarget"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.test.ts",
+        "resolveUniformTarget"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "\"apt84-air\""
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "_prod_batches/C8/patch-artifacts.mjs"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C8/shots",
+        23
+      ]
+    ]
+  },
+  "C9": {
+    "files": [
+      "_prod_batches/C9/REPORT.md",
+      "_prod_batches/C9/check_customer_fixes.py",
+      "_prod_batches/C9/contact_c9.png",
+      "_prod_batches/C9/gate_results.json",
+      "customer-home/client/src/lib/cardDiscount.ts",
+      "customer-home/scripts/check-hardcoded-money.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/roomAnchors.ts",
+        "export const MAX_CONTENT_WIDTH_PCT = 50"
+      ],
+      [
+        "customer-home/client/src/lib/cardDiscount.ts",
+        "export function getCardDiscount"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-hardcoded-money"
+      ],
+      [
+        "customer-home/client/src/lib/pdfEstimateUtils.ts",
+        "^(?![^]*15000)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
+        "^(?![^]*13000)[^]*$"
+      ],
+      [
+        "customer-home/client/src/lib/pdfEstimateUtils.ts",
+        "^(?![^]*직영점)[^]*$"
+      ],
+      [
+        "customer-home/client/src/lib/quoteImage.ts",
+        "^(?![^]*사업단)[^]*$"
+      ],
+      [
+        "customer-home/server/db/crmDispatcher.ts",
+        "^(?![^]*coway\\.shop)[^]*$"
+      ],
+      [
+        "customer-home/server/routers/partnerPortal.ts",
+        "^(?![^]*coway\\.live)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/PartnerPortal.tsx",
+        "isLoading"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "_prod_batches/C9/patch-artifacts.mjs"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/C9/shots",
+        23
       ]
     ]
   },
