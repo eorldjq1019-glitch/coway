@@ -38,7 +38,7 @@ function RetentionCard({ isPresident }: { isPresident: boolean }) {
           <span className="text-xs text-slate-300">{t("systemConfig.retentionDaysUnit")}</span>
         </div>
         {isPresident && (
-          <button type="button" onClick={handleSave} disabled={saving || days < 30 || days > 90} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "#92400e", color: "#ffffff" }}>
+          <button type="button" onClick={handleSave} disabled={saving || days < 30 || days > 90} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-warning-text)", color: "#ffffff" }}>
             {saving ? t("systemConfig.retentionSaving") : t("systemConfig.retentionSave")}
           </button>
         )}

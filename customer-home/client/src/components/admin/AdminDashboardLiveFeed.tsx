@@ -1,4 +1,4 @@
-﻿import { ArrowRight, Clock, UserCheck, ShieldAlert, Activity, Users } from "lucide-react";
+import { ArrowRight, Clock, UserCheck, ShieldAlert, Activity, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./AdminDashboardLiveFeed.css";
 
@@ -90,7 +90,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                   <span className={`admin-stage-pill ${stage.cls}`}>{stage.label}</span>
                   {!req.assigneeId && (
-                    <Button size="sm" variant="outline" style={{ height: "26px", fontSize: "11px", borderColor: "#a25530", color: "#a25530" }} onClick={onNavigateCustomers}>
+                    <Button size="sm" variant="outline" style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)" }} onClick={onNavigateCustomers}>
                       배정
                     </Button>
                   )}
@@ -121,14 +121,14 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
             <div className="admin-feed-item" key={agent.id}>
               <div className="admin-feed-left">
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: agent.workStatus === "on_duty" ? "#10b981" : agent.workStatus === "break" ? "#f59e0b" : "#9ca3af" }} />
-                  <strong>{agent.name} <span style={{ fontSize: "11px", fontWeight: 500, color: "#6b7280" }}>({agent.role})</span></strong>
+                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: agent.workStatus === "on_duty" ? "#10b981" : agent.workStatus === "break" ? "var(--admin-warning)" : "var(--admin-text-muted)" }} />
+                  <strong>{agent.name} <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--admin-text-muted)" }}>({agent.role})</span></strong>
                   <span style={{ fontSize: "10px", color: "var(--admin-text-muted, #5b6b60)" }}>{agent.statusInfo.label}</span>
                 </div>
                 <span>누적 완료: <b style={{ color: "var(--admin-accent-text, #047857)" }}>{agent.completed}건</b></span>
               </div>
               <div>
-                <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "#dc2626" : "#2563eb", background: "#f3f4f6", padding: "4px 10px", borderRadius: "12px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "var(--admin-danger)" : "#2563eb", background: "var(--admin-bg)", padding: "4px 10px", borderRadius: "12px" }}>
                   진행 중 {agent.inProgress}건
                 </span>
               </div>

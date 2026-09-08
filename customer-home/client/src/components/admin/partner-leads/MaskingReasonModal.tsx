@@ -35,14 +35,14 @@ export function MaskingReasonModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="consult-dialog" style={{ maxWidth: "420px" }}>
         <DialogHeader>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#a25530" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text)" }}>
             <ShieldCheck size={18} />
             <span style={{ fontSize: "11px", fontWeight: 800 }}>PIPA COMPLIANCE GUARD</span>
           </div>
-          <DialogTitle style={{ fontSize: "15px", fontWeight: 800, color: "#1f2937" }}>
+          <DialogTitle style={{ fontSize: "15px", fontWeight: 800, color: "var(--admin-text-main)" }}>
             {customerName}님 개인정보(연락처) 조회 사유 선택
           </DialogTitle>
-          <DialogDescription style={{ fontSize: "11px", color: "#6b7280" }}>
+          <DialogDescription style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>
             개인정보보호법 및 공정위 지침에 따라 1회용 조회 사유가 WORM 감사 로그에 영구 기록됩니다.
           </DialogDescription>
         </DialogHeader>
@@ -68,7 +68,7 @@ export function MaskingReasonModal({
             );
           })}
         </div>
-        <small style={{ fontSize: "10px", color: "#9ca3af", textAlign: "center", display: "block", marginTop: "6px" }}>
+        <small style={{ fontSize: "10px", color: "var(--admin-text-muted)", textAlign: "center", display: "block", marginTop: "6px" }}>
           ※ 허위 사유 입력 시 관련 법령에 의해 처벌받을 수 있습니다.
         </small>
       </DialogContent>

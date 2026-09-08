@@ -48,26 +48,26 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
     <section className="admin-handover-card">
       <div className="admin-handover-head">
         <div>
-          <strong style={{ fontSize: "14px", color: "#1f2937", display: "flex", alignItems: "center", gap: "6px" }}>
+          <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
             <MessageSquare size={16} color="#a25530" /> 지점 교대 인계 & 비상 공지 허브
           </strong>
-          <small style={{ color: "#6b7280" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
+          <small style={{ color: "var(--admin-text-muted)" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", color: "#a25530", fontWeight: 600, cursor: "pointer" }}>
+          <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-accent-text)", fontWeight: 600, cursor: "pointer" }}>
             <input type="checkbox" checked={onlyUnacked} onChange={(e) => setOnlyUnacked(e.target.checked)} />
             확인 대기 건만 보기
           </label>
           <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "urgent" ? "#dc2626" : "#6b7280", fontWeight: priority === "urgent" ? 700 : 500 }}>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "urgent" ? "var(--admin-danger)" : "var(--admin-text-muted)", fontWeight: priority === "urgent" ? 700 : 500 }}>
               <input type="radio" name="priority" checked={priority === "urgent"} onChange={() => setPriority("urgent")} />
               긴급 공지
             </label>
-            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "important" ? "#d97706" : "#6b7280", fontWeight: priority === "important" ? 700 : 500 }}>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "important" ? "var(--admin-warning)" : "var(--admin-text-muted)", fontWeight: priority === "important" ? 700 : 500 }}>
               <input type="radio" name="priority" checked={priority === "important"} onChange={() => setPriority("important")} />
               중요
             </label>
-            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "#6b7280", fontWeight: priority === "normal" ? 700 : 500 }}>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "var(--admin-text-muted)", fontWeight: priority === "normal" ? 700 : 500 }}>
               <input type="radio" name="priority" checked={priority === "normal"} onChange={() => setPriority("normal")} />
               일반
             </label>
@@ -118,7 +118,7 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
               </div>
 
               {!item.acknowledgedBy && (
-                <Button size="sm" variant="outline" onClick={() => ackNote.mutate({ noteId: item.id })} disabled={ackNote.isPending} style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669" }}>
+                <Button size="sm" variant="outline" onClick={() => ackNote.mutate({ noteId: item.id })} disabled={ackNote.isPending} style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success)" }}>
                   <CheckCircle size={12} className="mr-1" /> 확인
                 </Button>
               )}
@@ -126,7 +126,7 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
           );
         })}
         {!filteredNotes.length && (
-          <div style={{ textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
+          <div style={{ textAlign: "center", padding: "20px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
             {onlyUnacked ? "확인 대기 중인 인계 사항이 없습니다." : "등록된 인계 사항이 없습니다."}
           </div>
         )}

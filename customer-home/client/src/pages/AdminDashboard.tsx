@@ -104,7 +104,7 @@ function DashboardContent() {
               <PhoneCall size={14} className="mr-1" /> 상담원 인박스
             </Button>
             {userRole === "president" && (
-              <Button size="sm" style={{ background: "#a25530", color: "#fff" }} onClick={() => (window.location.href = "/admin/approvals")}>
+              <Button size="sm" style={{ background: "var(--admin-accent-text)", color: "#fff" }} onClick={() => (window.location.href = "/admin/approvals")}>
                 <ShieldCheck size={14} className="mr-1" /> 승인 센터
               </Button>
             )}

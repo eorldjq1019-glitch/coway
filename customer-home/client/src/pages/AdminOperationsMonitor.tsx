@@ -60,12 +60,12 @@ export default function AdminOperationsMonitor() {
         <section className="admin-operations-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
             <div>
-              <strong style={{ fontSize: "14px", color: "#1f2937", display: "flex", alignItems: "center", gap: "6px" }}>
+              <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
                 <Calendar size={16} color="#a25530" /> 자동화 예약 게시 스케줄러
               </strong>
-              <small style={{ color: "#6b7280" }}>지정된 시간에 맞춰 쇼룸 장면 및 제품 카탈로그가 자동 게시됩니다.</small>
+              <small style={{ color: "var(--admin-text-muted)" }}>지정된 시간에 맞춰 쇼룸 장면 및 제품 카탈로그가 자동 게시됩니다.</small>
             </div>
-            <span style={{ fontSize: "12px", color: "#8c796d" }}>총 {scheduled.length}건 예약됨</span>
+            <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {scheduled.length}건 예약됨</span>
           </div>
 
           <div className="admin-scheduled-list">
@@ -85,14 +85,14 @@ export default function AdminOperationsMonitor() {
                         {job.status === "completed" ? "게시 완료" : isPast ? "실행 대기 중" : `${diffHours}시간 ${diffMins}분 후 실행`}
                       </span>
                     </div>
-                    <span style={{ fontSize: "12px", color: "#6b7280" }}>
+                    <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
                       예약 일시: {new Date(job.publishAt).toLocaleString("ko-KR")} · 대상 제품 {job.productIds.length}개
                     </span>
                   </div>
 
                   <div style={{ display: "flex", gap: "6px" }}>
                     {job.status === "scheduled" && (
-                      <Button size="sm" variant="ghost" onClick={() => cancelScheduled.mutate({ taskUid: job.taskUid })} disabled={cancelScheduled.isPending} style={{ color: "#dc2626" }}>
+                      <Button size="sm" variant="ghost" onClick={() => cancelScheduled.mutate({ taskUid: job.taskUid })} disabled={cancelScheduled.isPending} style={{ color: "var(--admin-danger)" }}>
                         <XCircle size={13} className="mr-1" /> 예약 취소
                       </Button>
                     )}
@@ -101,7 +101,7 @@ export default function AdminOperationsMonitor() {
               );
             })}
             {!scheduled.length && (
-              <div style={{ textAlign: "center", padding: "30px", color: "#9ca3af", fontSize: "12px" }}>
+              <div style={{ textAlign: "center", padding: "30px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                 현재 예약된 자동 배포 작업이 없습니다.
               </div>
             )}

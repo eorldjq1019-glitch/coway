@@ -131,11 +131,11 @@ function PartnerLeadsContent() {
               {lead.partnerApprovalStatus === "approved" && (
                 <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "11px" }}>
                   {(lead as any).portalLinkSentAt ? (
-                    <span style={{ background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                    <span style={{ background: "var(--admin-success-soft)", color: "var(--admin-success-text)", border: "1px solid var(--admin-success-soft)", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
                       포털 링크 발송 완료
                     </span>
                   ) : (
-                    <span style={{ background: "#fef3c7", color: "#b45309", border: "1px solid #fde68a", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                    <span style={{ background: "var(--admin-warning-soft)", color: "#b45309", border: "1px solid #fde68a", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
                       ⚠️ 포털 링크 미발송 (안내 문자 필요)
                     </span>
                   )}

@@ -40,7 +40,7 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
         <h1 style={{ fontSize: "20px", fontWeight: 800, margin: "10px 0 6px" }}>
           {role === "rejected" ? "가입 승인이 거절되었습니다" : "가입 승인 대기 중입니다"}
         </h1>
-        <p style={{ fontSize: "13px", color: "#64748b", lineHeight: 1.5, margin: 0 }}>
+        <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", lineHeight: 1.5, margin: 0 }}>
           {role === "rejected"
             ? "지점 운영 방침 또는 정보 불일치로 승인이 반려되었습니다. 본사 또는 지점 관리자에게 문의해 주세요."
             : "새로운 운영자 계정은 지점장 또는 사장님의 승인이 필요합니다. 승인이 완료되면 모든 운영 권한이 활성화됩니다."}
@@ -82,7 +82,7 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
               type="button"
               disabled={resendMutation.isPending || isCooldown}
               onClick={() => resendMutation.mutate()}
-              style={{ background: "#059669", color: "#fff", fontWeight: 700 }}
+              style={{ background: "var(--admin-success)", color: "#fff", fontWeight: 700 }}
             >
               <Send size={14} className="mr-1" />
               {isCooldown ? "승인 요청 전송됨 (10분 쿨다운)" : resendMutation.isPending ? "전송 중..." : "승인 요청 다시 보내기"}

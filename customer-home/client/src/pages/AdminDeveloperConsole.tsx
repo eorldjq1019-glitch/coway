@@ -50,7 +50,7 @@ function AdminSmsIntegrationPanel() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <h3 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main, #1c2a22)" }}>🔒 카카오 알림톡 &amp; SMS API 연동 관리</h3>
-          <span style={{ background: "#fef2f2", color: "#991b1b", padding: "2px 8px", borderRadius: "12px", fontSize: "10px", fontWeight: 700 }}>Write-Only</span>
+          <span style={{ background: "var(--admin-danger-soft)", color: "var(--admin-danger-text)", padding: "2px 8px", borderRadius: "12px", fontSize: "10px", fontWeight: 700 }}>Write-Only</span>
         </div>
         <button onClick={handleSave} disabled={saveMutation.isPending} style={{ display: "flex", alignItems: "center", gap: "5px", background: "#1e293b", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
           <Save size={13} /> {saveMutation.isPending ? "저장 중..." : "API 키 저장"}
@@ -58,16 +58,16 @@ function AdminSmsIntegrationPanel() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
         <div>
-          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted, #6b7280)" }}>
-            Solapi / CoolSMS API Key {maskedApiKey && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "#f3f4f6", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiKey})</span>}
+          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted)" }}>
+            Solapi / CoolSMS API Key {maskedApiKey && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "var(--admin-bg)", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiKey})</span>}
           </label>
-          <input type="password" placeholder="변경 시에만 입력" value={apiKey} onChange={(e) => setApiKey(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card, #fff)", color: "var(--admin-text-main, #1c2a22)" }} />
+          <input type="password" placeholder="변경 시에만 입력" value={apiKey} onChange={(e) => setApiKey(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card)", color: "var(--admin-text-main, #1c2a22)" }} />
         </div>
         <div>
-          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted, #6b7280)" }}>
-            API Secret Key {maskedApiSecret && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "#f3f4f6", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiSecret})</span>}
+          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted)" }}>
+            API Secret Key {maskedApiSecret && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "var(--admin-bg)", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiSecret})</span>}
           </label>
-          <input type="password" placeholder="변경 시에만 입력" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card, #fff)", color: "var(--admin-text-main, #1c2a22)" }} />
+          <input type="password" placeholder="변경 시에만 입력" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card)", color: "var(--admin-text-main, #1c2a22)" }} />
         </div>
       </div>
     </div>

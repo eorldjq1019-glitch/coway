@@ -1,4 +1,4 @@
-﻿import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag } from "lucide-react";
+import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import "./AdminLeadTimeline.css";
 
@@ -34,7 +34,7 @@ export function AdminLeadTimeline({ consultationId }: Props) {
         );
       })}
       {!activities.length && (
-        <div style={{ textAlign: "center", padding: "20px", color: "#9ca3af", fontSize: "12px" }}>
+        <div style={{ textAlign: "center", padding: "20px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
           기록된 활동 내역이 없습니다.
         </div>
       )}

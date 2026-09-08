@@ -15,7 +15,7 @@ export interface BarChartProps {
 export function BarChart({ data, height = 180, barColor = "#0284c7" }: BarChartProps) {
   if (!data || data.length === 0) {
     return (
-      <div style={{ height, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: "12px" }}>
+      <div style={{ height, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--admin-text-muted)", fontSize: "12px" }}>
         데이터가 없습니다.
       </div>
     );
@@ -49,7 +49,7 @@ export function BarChart({ data, height = 180, barColor = "#0284c7" }: BarChartP
                 x={x + barWidth / 2}
                 y={height - 6}
                 fontSize={3}
-                fill="#94a3b8"
+                fill="var(--admin-text-muted)"
                 textAnchor="middle"
               >
                 {item.label.slice(5)}

@@ -58,7 +58,7 @@ export default function AdminUserApproval() {
     if (editingUserId === uid) {
       return (
         <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-          <Input size={1} value={editingName} onChange={(e) => setEditingName(e.target.value)} style={{ height: "26px", fontSize: "12px", width: "120px", background: "#fff" }} />
+          <Input size={1} value={editingName} onChange={(e) => setEditingName(e.target.value)} style={{ height: "26px", fontSize: "12px", width: "120px", background: "var(--admin-card)" }} />
           <Button size="sm" onClick={() => updateUserName.mutate({ openId: user.openId, name: editingName })} disabled={updateUserName.isPending || !editingName.trim()} className="btn-approve-primary" style={{ height: "26px", padding: "0 6px" }}><Check size={12} /></Button>
           <Button size="sm" variant="ghost" onClick={() => setEditingUserId(null)} style={{ height: "26px", padding: "0 6px" }}><X size={12} /></Button>
         </div>
@@ -67,7 +67,7 @@ export default function AdminUserApproval() {
     return (
       <div className="admin-user-name">
         <span>{user.name || user.email || "미입력"}</span>
-        <button type="button" onClick={() => { setEditingUserId(uid); setEditingName(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "#a25530", padding: "2px" }} title="이름 수정"><Edit2 size={13} /></button>
+        <button type="button" onClick={() => { setEditingUserId(uid); setEditingName(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)", padding: "2px" }} title="이름 수정"><Edit2 size={13} /></button>
       </div>
     );
   };
@@ -96,7 +96,7 @@ export default function AdminUserApproval() {
                   <div className="admin-user-card" key={uid}>
                     <div className="admin-user-info">
                       <div className="admin-user-main">{renderNameEditor(user)}<span className="admin-role-badge role-pending">승인 대기</span>{user.requestedRole && <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>}</div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "#ef4444", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
+                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
                     </div>
                     <div className="admin-user-actions">
                       <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
@@ -130,7 +130,7 @@ export default function AdminUserApproval() {
                   <div className="admin-user-card" key={uid}>
                     <div className="admin-user-info">
                       <div className="admin-user-main">{renderNameEditor(user)}<span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "#ef4444", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
+                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
                     </div>
                     <div className="admin-user-actions">
                       {isDev && (

@@ -60,7 +60,7 @@ export function AdminBulkTagManager({ tags }: Props) {
           <strong style={{ fontSize: "14px", color: "#374151", display: "flex", alignItems: "center", gap: "6px" }}>
             <Layers size={16} color="#a25530" /> 제품 태그 일괄 배치 관리자
           </strong>
-          <small style={{ color: "#6b7280" }}>제품을 다중 선택하여 태그를 서버 DB에 원자적으로 일괄 부여/제거합니다.</small>
+          <small style={{ color: "var(--admin-text-muted)" }}>제품을 다중 선택하여 태그를 서버 DB에 원자적으로 일괄 부여/제거합니다.</small>
         </div>
 
         <div className="admin-bulk-actions">
@@ -121,7 +121,7 @@ export function AdminBulkTagManager({ tags }: Props) {
                   {(p.tags ?? []).map((t) => (
                     <span key={t} className="admin-bulk-tag-pill">{t}</span>
                   ))}
-                  {!(p.tags?.length) && <span style={{ fontSize: "10px", color: "#9ca3af" }}>태그 없음</span>}
+                  {!(p.tags?.length) && <span style={{ fontSize: "10px", color: "var(--admin-text-muted)" }}>태그 없음</span>}
                 </div>
               </div>
             </div>

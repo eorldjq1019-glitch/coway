@@ -26,7 +26,7 @@ const STAGE_LABELS: Record<string, string> = {
 export function FunnelBars({ data }: FunnelBarsProps) {
   if (!data || data.length === 0) {
     return (
-      <div style={{ padding: "20px", textAlign: "center", color: "#94a3b8", fontSize: "12px" }}>
+      <div style={{ padding: "20px", textAlign: "center", color: "var(--admin-text-muted)", fontSize: "12px" }}>
         퍼널 데이터가 없습니다.
       </div>
     );
@@ -52,7 +52,7 @@ export function FunnelBars({ data }: FunnelBarsProps) {
               <span style={{ color: "#e2e8f0", fontWeight: 600 }}>
                 {idx + 1}. {label}
               </span>
-              <span style={{ color: "#94a3b8" }}>
+              <span style={{ color: "var(--admin-text-muted)" }}>
                 <strong style={{ color: "#fff" }}>{item.count.toLocaleString()}명</strong> ({item.conversionRate}%)
               </span>
             </div>
