@@ -183,3 +183,14 @@ export function slotCardTopAt(p: number, layout: HeroSlotCardLayout, vh: number)
   const attachDetach = attachTop(pDetach);
   return Math.round(attachDetach + ((p - pDetach) / (0.78 - pDetach)) * (layout.finalTop - attachDetach));
 }
+
+export function computeScrollProgress(
+  scrollY: number,
+  trackTop: number,
+  trackHeight: number,
+  viewportH: number
+): number {
+  const maxScroll = trackHeight - viewportH;
+  if (maxScroll <= 0) return 0;
+  return Math.max(0, Math.min(1, (scrollY - trackTop) / maxScroll));
+}

@@ -9,6 +9,7 @@ import {
   getHeroSlotCardLayout,
   boardBottomAt,
   slotCardTopAt,
+  computeScrollProgress,
 } from "./heroLayout";
 
 describe("heroLayout unit tests", () => {
@@ -160,6 +161,17 @@ describe("heroLayout unit tests", () => {
     expect(slotCardTopAt(0.62, layout375, 812)).toBe(231);
     expect(slotCardTopAt(0.78, layout375, 812)).toBe(278);
     expect(slotCardTopAt(1.00, layout375, 812)).toBe(278);
+  });
+
+  it("computeScrollProgress 6케이스(위/시작/중간/끝/아래/퇴화) 정상 계산", () => {
+    const trackTop = 100, trackHeight = 1000, vh = 500;
+    expect(computeScrollProgress(50, trackTop, trackHeight, vh)).toBe(0);
+    expect(computeScrollProgress(100, trackTop, trackHeight, vh)).toBe(0);
+    expect(computeScrollProgress(350, trackTop, trackHeight, vh)).toBe(0.5);
+    expect(computeScrollProgress(600, trackTop, trackHeight, vh)).toBe(1.0);
+    expect(computeScrollProgress(750, trackTop, trackHeight, vh)).toBe(1.0);
+    expect(computeScrollProgress(300, trackTop, 500, 500)).toBe(0);
+    expect(computeScrollProgress(300, trackTop, 400, 500)).toBe(0);
   });
 });
 

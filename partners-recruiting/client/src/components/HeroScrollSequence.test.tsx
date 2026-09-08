@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, act, renderHook } from "@testing-library/react";
 import * as framerMotion from "framer-motion";
 import {
@@ -51,8 +51,16 @@ vi.mock("@/lib/trpc", () => ({
   },
 }));
 
-describe("HeroScrollSequence (P2 Motion & Polish)", () => {
-  afterEach(() => cleanup());
+describe("HeroScrollSequence (P2 Motion & Polish + P4 Fallback)", () => {
+  const origLocation = window.location;
+  beforeEach(() => {
+    delete (window as any).location;
+    window.location = { ...origLocation, search: "" } as any;
+  });
+  afterEach(() => {
+    cleanup();
+    (window as any).location = origLocation;
+  });
 
   it("(a) reduced-motion 시 sticky 트랙 미렌더·정적 2상태(헤드라인+카드 → 지갑) 순차 렌더", () => {
     const { container } = render(<HeroScrollSequence prefersReducedMotion={true} />);
@@ -66,81 +74,44 @@ describe("HeroScrollSequence (P2 Motion & Polish)", () => {
     const progress = framerMotion.motionValue(0);
     const { result } = renderHook(() => useHeroMotionValues(progress));
     const { headlineOpacity, cardOpacity, boardOpacity, walletOpacity } = result.current;
+    headlineOpacity.on("change", () => {}); cardOpacity.on("change", () => {}); boardOpacity.on("change", () => {}); walletOpacity.on("change", () => {});
 
-    headlineOpacity.on("change", () => {});
-    cardOpacity.on("change", () => {});
-    boardOpacity.on("change", () => {});
-    walletOpacity.on("change", () => {});
+    await act(async () => { progress.set(0); await new Promise((r) => setTimeout(r, 20)); });
+    expect(headlineOpacity.get()).toBe(1); expect(cardOpacity.get()).toBe(1); expect(boardOpacity.get()).toBe(0);
 
-    await act(async () => {
-      progress.set(0);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(headlineOpacity.get()).toBe(1);
-    expect(cardOpacity.get()).toBe(1);
-    expect(boardOpacity.get()).toBe(0);
-
-    await act(async () => {
-      progress.set(0.22);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.22); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(1);
 
-    // 0.32에서 제목 페이드 완전 소멸 (0)
-    await act(async () => {
-      progress.set(0.32);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.32); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(0);
 
-    await act(async () => {
-      progress.set(0.62);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(cardOpacity.get()).toBe(0);
-    expect(boardOpacity.get()).toBe(0);
-    expect(walletOpacity.get()).toBe(1);
+    await act(async () => { progress.set(0.62); await new Promise((r) => setTimeout(r, 20)); });
+    expect(cardOpacity.get()).toBe(0); expect(boardOpacity.get()).toBe(0); expect(walletOpacity.get()).toBe(1);
 
-    await act(async () => {
-      progress.set(1.0);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(headlineOpacity.get()).toBe(0);
-    expect(walletOpacity.get()).toBe(1);
+    await act(async () => { progress.set(1.0); await new Promise((r) => setTimeout(r, 20)); });
+    expect(headlineOpacity.get()).toBe(0); expect(walletOpacity.get()).toBe(1);
   });
 
   it("(c) HeroSlotCard progress 0.40/0.46/0.50/0.62/0.70/0.78/1.0 동작 및 DOM 렌더 단언", async () => {
-    const progress = framerMotion.motionValue(0.40);
-    const dims = { vw: 375, vh: 812 };
+    const progress = framerMotion.motionValue(0.40), dims = { vw: 375, vh: 812 };
     const { result } = renderHook(() => useHeroSlotCardMotionValues(progress, dims));
     const { cardOpacity, cardTop, cardZIndex, finalTop } = result.current;
-    cardOpacity.on("change", () => {});
-    cardTop.on("change", () => {});
-    cardZIndex.on("change", () => {});
+    cardOpacity.on("change", () => {}); cardTop.on("change", () => {}); cardZIndex.on("change", () => {});
 
     await act(async () => { progress.set(0.35); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardOpacity.get()).toBe(0);
-
     await act(async () => { progress.set(0.40); await new Promise((r) => setTimeout(r, 20)); });
-    expect(cardOpacity.get()).toBe(1);
-    expect(cardTop.get()).toBe(531);
-
+    expect(cardOpacity.get()).toBe(1); expect(cardTop.get()).toBe(531);
     await act(async () => { progress.set(0.46); await new Promise((r) => setTimeout(r, 20)); });
-    expect(cardOpacity.get()).toBe(1);
-    expect(cardTop.get()).toBe(495);
-
+    expect(cardOpacity.get()).toBe(1); expect(cardTop.get()).toBe(495);
     await act(async () => { progress.set(0.50); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardZIndex.get()).toBe(18);
-
     await act(async () => { progress.set(0.62); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardTop.get()).toBe(231);
-
     await act(async () => { progress.set(0.70); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardZIndex.get()).toBe(32);
-
     await act(async () => { progress.set(0.78); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardTop.get()).toBe(finalTop);
-
     await act(async () => { progress.set(1.0); await new Promise((r) => setTimeout(r, 20)); });
     expect(cardTop.get()).toBe(finalTop);
 
@@ -171,5 +142,54 @@ describe("HeroScrollSequence (P2 Motion & Polish)", () => {
     expect(cards).toHaveLength(6);
     expect(cards[4]?.imageUrl).toBe("/brand/hero-card-photo-partner.webp");
     expect(cards[5]?.imageUrl).toBe("/brand/hero-card-photo-benefit.webp");
+  });
+
+  it("(g) scrollYProgress가 0 고정인 목 상황에서 스크롤 200px 발생 → 진행률이 0보다 커진다(폴백 작동)", async () => {
+    window.location.search = "?diag=1";
+    mockScrollYProgress.set(0);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    const { container } = render(<HeroScrollSequence />);
+    const track = container.querySelector("[data-testid='hero-scroll-track']");
+    if (track) {
+      Object.defineProperty(track, "offsetHeight", { configurable: true, value: 1600 });
+      track.getBoundingClientRect = () => ({ top: 0, bottom: 1600, height: 1600, left: 0, right: 375, width: 375, x: 0, y: 0, toJSON: () => {} });
+    }
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 200 });
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const overlay = await screen.findByTestId("hero-diag-overlay");
+    expect(overlay.textContent).toContain("fallback");
+    expect(overlay.textContent).toContain("0.250");
+  });
+
+  it("(h) 정상 상황에서는 폴백으로 전환되지 않는다", async () => {
+    window.location.search = "?diag=1";
+    mockScrollYProgress.set(0.25);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 200 });
+    render(<HeroScrollSequence />);
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const overlay = await screen.findByTestId("hero-diag-overlay");
+    expect(overlay.textContent).toContain("useScroll");
+  });
+
+  it("(i) dvh 미지원 목에서 sticky 인라인 height가 붙지 않는다", () => {
+    const origSupports = (CSS as any).supports;
+    (CSS as any).supports = vi.fn().mockReturnValue(false);
+    const { container } = render(<HeroScrollSequence />);
+    const sticky = container.querySelector(".sticky");
+    expect(sticky).not.toBeNull();
+    expect((sticky as HTMLElement).style.height).toBe("");
+    expect(sticky?.className).toContain("h-[100vh]");
+    (CSS as any).supports = origSupports;
   });
 });
