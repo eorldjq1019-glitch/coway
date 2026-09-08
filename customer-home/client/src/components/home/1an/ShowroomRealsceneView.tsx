@@ -7,7 +7,7 @@ import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { MobileProductModelSheet } from "./MobileProductModelSheet";
 import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage, resolveRoomBackground } from "./realsceneTypes";
-import { resolveAnchor, getAnchoredUniformScale, isStandType } from "./roomAnchors";
+import { resolveAnchor, getAnchoredUniformScale, isStandType, resolveUniformTarget } from "./roomAnchors";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { getApplianceShape } from "@shared/applianceShape";
 import { useProductZoom } from "@/hooks/useProductZoom";
@@ -39,14 +39,14 @@ export function ShowroomRealsceneView({
   const stageRef = useRef<HTMLDivElement | null>(null), foregroundRef = useRef<HTMLDivElement | null>(null), imgRef = useRef<HTMLImageElement | null>(null);
   const [stageBox, setStageBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
   const [containBox, setContainBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
-  const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null), [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null), [failedSrc, setFailedSrc] = useState<string | null>(null), [measured, setMeasured] = useState(false);
   const [direction, setDirection] = useState<"next" | "prev" | "down">("next"), [fullLoaded, setFullLoaded] = useState(false);
   const [showSwipeHint, setShowSwipeHint] = useState(() => { try { return typeof window !== "undefined" && !sessionStorage.getItem("coway_realscene_swipe_hint_seen"); } catch { return true; } });
   const [isLandscape, setIsLandscape] = useState(() => { try { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(min-aspect-ratio: 1/1)").matches; } catch { return false; } });
 
   useEffect(() => {
     const update = () => {
-      if (stageRef.current) { const r = stageRef.current.getBoundingClientRect(); if (r.width > 0 && r.height > 0) setStageBox({ width: Math.round(r.width), height: Math.round(r.height) }); }
+      if (stageRef.current) { const r = stageRef.current.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { setStageBox({ width: Math.round(r.width), height: Math.round(r.height) }); setMeasured(true); } }
       if (foregroundRef.current) { const r = foregroundRef.current.getBoundingClientRect(); if (r.width > 0 && r.height > 0) setContainBox({ width: Math.round(r.width), height: Math.round(r.height) }); }
     };
     update();
@@ -101,8 +101,10 @@ export function ShowroomRealsceneView({
     if (item) { onSelectAppliance(item); onModelIndexChange(0); }
   };
   const applianceShape = getApplianceShape(currentAppliance.category || currentAppliance.id);
-  const targetW = isLandscape ? containBox.width : stageBox.width;
-  const uniform = getAnchoredUniformScale(rawNukki || fullSrc, targetW, anchor.widthPct);
+  const targetW = isLandscape ? containBox.width : stageBox.width, targetH = isLandscape ? containBox.height : stageBox.height;
+  const uniform = getAnchoredUniformScale(rawNukki || fullSrc, targetW, resolveUniformTarget(currentAppliance.id), targetH);
+  const halfW = (uniform.contentWidth || uniform.width) / 2;
+  const renderCenterX = measured && targetW > 0 ? (Math.max(halfW, Math.min(targetW - halfW, (anchor.centerX / 100) * targetW)) / targetW) * 100 : anchor.centerX;
 
   const { resetZoom, isZoomed, committedScale, wrapperProps } = useProductZoom({
     resetKey: `${currentAppliance.id}_${safeIdx}`,
@@ -114,14 +116,9 @@ export function ShowroomRealsceneView({
     },
   });
 
-  const displayStyle = {
-    ...uniform.style,
-    width: `${Math.round(uniform.width * committedScale)}px`,
-    height: `${Math.round(uniform.height * committedScale)}px`,
-  };
+  const displayStyle = { ...uniform.style, width: `${Math.round(uniform.width * committedScale)}px`, height: `${Math.round(uniform.height * committedScale)}px` };
 
-  const categoryProducts = products.filter((p) => p.category === currentAppliance.category || p.room === currentAppliance.room);
-  const matchedProduct = categoryProducts[0] ?? null;
+  const matchedProduct = products.find((p) => p.category === currentAppliance.category || p.room === currentAppliance.room) ?? null;
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
 
   return (
@@ -144,7 +141,7 @@ export function ShowroomRealsceneView({
                 <div ref={foregroundRef} className="realscene-foreground-stage">
                   <img className="realscene-room-bg" src={roomBg.src} srcSet={roomBg.srcSet} alt="" draggable={false} />
                   <div className="realscene-room-top-gradient" />
-                  <div className="realscene-nukki-stage" style={{ left: `${anchor.centerX}%`, bottom: `${100 - anchor.bottomY}%`, transform: "translateX(-50%)" }}>
+                  <div className="realscene-nukki-stage" style={{ left: `${renderCenterX}%`, bottom: `${100 - anchor.bottomY}%`, transform: "translateX(-50%)" }}>
                     <div {...wrapperProps} className="realscene-zoom-wrapper">
                       <picture className="realscene-product-picture">
                         {!fullLoaded && thumbSrc && <img src={thumbSrc} alt="" className={`realscene-product-img realscene-product-placeholder is-${applianceShape}`} style={{ ...displayStyle, filter: "blur(6px)", position: "absolute" }} aria-hidden="true" draggable={false} />}

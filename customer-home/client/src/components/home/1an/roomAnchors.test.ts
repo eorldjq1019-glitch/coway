@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ROOM_ANCHORS, resolveAnchor, getAnchoredUniformScale, isStandType } from "./roomAnchors";
+import { ROOM_ANCHORS, resolveAnchor, getAnchoredUniformScale, isStandType, resolveUniformTarget } from "./roomAnchors";
 
 const EXPECTED_48: Record<string, { bottomY: number; centerX: number; widthPct: number }> = {
   "studio-bidet": { bottomY: 72, centerX: 77, widthPct: 22 },
@@ -116,5 +116,52 @@ describe("C7: roomAnchors 48-key resolution and anchored scale", () => {
     expect(c3.style.transform).not.toContain("scale(");
     expect(c3.style.width).toBe(`${c3.width}px`);
     expect(c3.width).toBe(Math.round(90 * c3.scale));
+  });
+
+  it("6. resolveUniformTarget: 눕는 4종(폭 58%) 및 일반(높이 34%) 5케이스 리터럴 검증", () => {
+    expect(resolveUniformTarget("mattress")).toEqual({ mode: "width", pct: 58 });
+    expect(resolveUniformTarget("bed-frame")).toEqual({ mode: "width", pct: 58 });
+    expect(resolveUniformTarget("massage-bed")).toEqual({ mode: "width", pct: 58 });
+    expect(resolveUniformTarget("onebody")).toEqual({ mode: "width", pct: 58 });
+    expect(resolveUniformTarget("purifier")).toEqual({ mode: "height", pct: 34 });
+    expect(resolveUniformTarget("air")).toEqual({ mode: "height", pct: 34 });
+  });
+
+  it("7. getAnchoredUniformScale: 375x812 스테이지 높이 기준 3케이스 (세로/정사각/납작 결과 높이 목표 276 ± 2px)", () => {
+    const target = { mode: "height" as const, pct: 34 };
+    // Case 1: 세로로 긴 bbox (h=0.8, w=0.3) -> target 276, 결과 276
+    const tall = getAnchoredUniformScale({ w: 0.3, h: 0.8, iw: 320, ih: 320, x: 0.35, y: 0.1 }, 375, target, 812);
+    expect(tall.targetDimension).toBe(276);
+    expect(tall.contentHeight).toBe(276);
+    expect(tall.width).toBe(345);
+    expect(tall.height).toBe(345);
+    expect(Math.abs(tall.contentHeight - 276)).toBeLessThanOrEqual(2);
+
+    // Case 2: 정사각 bbox (h=0.6, w=0.6) -> target 276, 결과 276
+    const square = getAnchoredUniformScale({ w: 0.6, h: 0.6, iw: 320, ih: 320, x: 0.2, y: 0.2 }, 375, target, 812);
+    expect(square.targetDimension).toBe(276);
+    expect(square.contentHeight).toBe(276);
+    expect(square.width).toBe(460);
+    expect(square.height).toBe(460);
+    expect(Math.abs(square.contentHeight - 276)).toBeLessThanOrEqual(2);
+
+    // Case 3: 납작한 bbox (w=0.52 > h=0.50) -> target 276, 결과 276
+    const flat = getAnchoredUniformScale({ w: 0.52, h: 0.50, iw: 320, ih: 320, x: 0.24, y: 0.25 }, 375, target, 812);
+    expect(flat.targetDimension).toBe(276);
+    expect(flat.contentHeight).toBe(276);
+    expect(flat.contentWidth).toBe(287);
+    expect(flat.width).toBe(552);
+    expect(flat.height).toBe(552);
+    expect(Math.abs(flat.contentHeight - 276)).toBeLessThanOrEqual(2);
+  });
+
+  it("8. getAnchoredUniformScale: 폭 78% 상한 1케이스 (와이드 제품 375px의 78% 이하 축소)", () => {
+    // 와이드 bbox (w=0.8, h=0.4) -> 폭 78% 상한(292.5px) 초과 시 축소
+    const wide = getAnchoredUniformScale({ w: 0.8, h: 0.4, iw: 320, ih: 320, x: 0.1, y: 0.3 }, 375, { mode: "height", pct: 34 }, 812);
+    expect(wide.contentWidth).toBe(292);
+    expect(wide.contentWidth).toBeLessThanOrEqual(Math.floor(375 * 0.78));
+    expect(wide.contentHeight).toBe(146);
+    expect(wide.width).toBe(365);
+    expect(wide.height).toBe(366);
   });
 });

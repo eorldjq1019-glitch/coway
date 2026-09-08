@@ -59,37 +59,19 @@ export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; wi
 };
 
 export type StandModelInput =
-  | {
-      subtype?: string | null;
-      name?: string | null;
-      displayName?: string | null;
-      model?: string | null;
-      id?: string | null;
-    }
-  | string
-  | null
-  | undefined;
+  | { subtype?: string | null; name?: string | null; displayName?: string | null; model?: string | null; id?: string | null }
+  | string | null | undefined;
 
 export function isStandType(model?: StandModelInput): boolean {
   if (!model) return false;
-  if (typeof model === "string") {
-    return /스탠드|stand/i.test(model);
-  }
-  if (model.subtype === "스탠드형" || (typeof model.subtype === "string" && /스탠드|stand/i.test(model.subtype))) {
-    return true;
-  }
+  if (typeof model === "string") return /스탠드|stand/i.test(model);
+  if (model.subtype === "스탠드형" || (typeof model.subtype === "string" && /스탠드|stand/i.test(model.subtype))) return true;
   const name = model.name || model.displayName || "";
-  if (/스탠드|stand/i.test(name)) {
-    return true;
-  }
-  if (model.model && /스탠드|stand/i.test(model.model)) {
-    return true;
-  }
-  if (model.id && (model.id === "p3" || /스탠드|stand/i.test(model.id))) {
-    return true;
-  }
+  if (/스탠드|stand/i.test(name) || (model.model && /스탠드|stand/i.test(model.model))) return true;
+  if (model.id && (model.id === "p3" || /스탠드|stand/i.test(model.id))) return true;
   return false;
 }
+
 
 export function resolveAnchor(
   housing?: string,
@@ -110,29 +92,79 @@ export function resolveAnchor(
   return { bottomY: 84, centerX: 50, widthPct: 24 };
 }
 
+export const UNIFORM_HEIGHT_PCT = 34;
+export const LYING_CATEGORY_WIDTH_PCT = 58;
+
+const LYING_CATEGORY_SLUGS = new Set(["mattress", "bed-frame", "massage-bed", "onebody"]);
+
+export function resolveUniformTarget(slug: string): { mode: "height" | "width"; pct: number } {
+  const s = CATEGORY_TO_ROOM_SLUG[slug] || slug;
+  if (LYING_CATEGORY_SLUGS.has(slug) || LYING_CATEGORY_SLUGS.has(s)) {
+    return { mode: "width", pct: LYING_CATEGORY_WIDTH_PCT };
+  }
+  return { mode: "height", pct: UNIFORM_HEIGHT_PCT };
+}
+
+export interface UniformTarget {
+  mode: "height" | "width";
+  pct: number;
+}
+
 export function getAnchoredUniformScale(
-  imageKey: string,
+  imageKeyOrBBox: string | Partial<import("@shared/productImageBBox").ProductImageBBox>,
   containWidth: number,
-  widthPct: number,
+  targetOrWidthPct: number | UniformTarget = { mode: "height", pct: UNIFORM_HEIGHT_PCT },
+  stageHeight: number = 812,
+  bboxOverride?: Partial<import("@shared/productImageBBox").ProductImageBBox>,
 ): UniformScaleResult {
-  const bbox = findProductBBox(imageKey);
+  const bbox = (typeof imageKeyOrBBox === "object" && imageKeyOrBBox !== null)
+    ? { ...findProductBBox(""), ...imageKeyOrBBox }
+    : (bboxOverride ? { ...findProductBBox(imageKeyOrBBox), ...bboxOverride } : findProductBBox(imageKeyOrBBox));
+
   const safeW = bbox.w > 0 ? bbox.w : 1;
   const safeH = bbox.h > 0 ? bbox.h : 1;
   const iw = bbox.iw > 0 ? bbox.iw : 320;
   const ih = bbox.ih > 0 ? bbox.ih : 320;
   const aspect = iw / ih;
 
-  const targetDimension = Math.round(containWidth * (widthPct / 100));
-  const baseW = targetDimension;
-  const scale = Number((1 / safeW).toFixed(4));
-  const baseH = Math.round(baseW / aspect);
+  const target: UniformTarget = typeof targetOrWidthPct === "number"
+    ? { mode: "width", pct: targetOrWidthPct }
+    : targetOrWidthPct;
+
+  let baseW: number;
+  let baseH: number;
+  let scale: number;
+  let targetDimension: number;
+
+  if (target.mode === "height") {
+    targetDimension = Math.round(stageHeight * (target.pct / 100));
+    baseH = targetDimension;
+    scale = Number((1 / safeH).toFixed(4));
+    baseW = Math.round(baseH * aspect);
+  } else {
+    targetDimension = Math.round(containWidth * (target.pct / 100));
+    baseW = targetDimension;
+    scale = Number((1 / safeW).toFixed(4));
+    baseH = Math.round(baseW * aspect);
+  }
+
+  let W1 = Math.round(baseW * scale);
+  let H1 = Math.round(baseH * scale);
+
+  const maxContentW = containWidth * 0.78;
+  const currentContentW = W1 * safeW;
+  if (currentContentW > maxContentW) {
+    const capRatio = maxContentW / currentContentW;
+    W1 = Math.floor(W1 * capRatio);
+    H1 = Math.round(H1 * capRatio);
+    baseW = Math.round(W1 / scale);
+    baseH = Math.round(H1 / scale);
+  }
 
   const cx = bbox.x + safeW / 2;
   const bottom = bbox.y + safeH;
   const tx = -(cx - 0.5) * baseW;
   const ty = (1 - bottom) * baseH;
-  const W1 = Math.round(baseW * scale);
-  const H1 = Math.round(baseH * scale);
   const transform = `translate(${Math.round(tx * scale)}px, ${Math.round(ty * scale)}px)`;
 
   return {
@@ -142,8 +174,8 @@ export function getAnchoredUniformScale(
     transform,
     bbox,
     targetDimension,
-    targetType: "width",
-    contentWidth: targetDimension,
+    targetType: target.mode,
+    contentWidth: Math.round(W1 * safeW),
     contentHeight: Math.round(H1 * safeH),
     style: {
       width: `${W1}px`,
@@ -155,3 +187,4 @@ export function getAnchoredUniformScale(
     },
   };
 }
+
