@@ -107,7 +107,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         )}
       </section>
 
-      {/* 담당자 및 우선순위 드롭다운 */}
+      {/* 상담원 및 우선순위 드롭다운 */}
       <div className="detail-form-grid">
         <label>담당 상담원
           <select value={lead.assignedToUserId || ""} onChange={(e) => onUpdateLead({ id: selectedId, assignedToUserId: e.target.value || null })}>

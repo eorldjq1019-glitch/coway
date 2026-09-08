@@ -25,7 +25,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   const utils = trpc.useUtils();
   const startMutation = trpc.securityMfa.enroll.start.useMutation({
     onSuccess: (data) => { setSecretData(data); setStep("setup"); },
-    onError: (err) => toast.error(err.message || "MFA 설정을 시작할 수 없습니다."),
+    onError: (err) => toast.error(err.message || "OTP 설정을 시작할 수 없습니다."),
   });
 
   const confirmMutation = trpc.securityMfa.enroll.confirm.useMutation({
@@ -92,7 +92,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
               <div className="font-semibold text-slate-200">{t("mfa.qrTitle")}</div>
               <p className="text-[11px] text-slate-400">{t("mfa.qrDesc")}</p>
               <div className="flex justify-center p-2">
-                <img src={`data:image/svg+xml;utf8,${encodeURIComponent(secretData.qrSvg)}`} alt={t("mfa.qrAlt") || "MFA QR Code"} className="w-40 h-40 rounded-xl bg-white p-2 shadow-md" />
+                <img src={`data:image/svg+xml;utf8,${encodeURIComponent(secretData.qrSvg)}`} alt={t("mfa.qrAlt") || "OTP QR Code"} className="w-40 h-40 rounded-xl bg-white p-2 shadow-md" />
               </div>
             </div>
           )}

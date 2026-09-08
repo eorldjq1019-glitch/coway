@@ -66,7 +66,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
         </span>
       </div>
 
-      {/* 담당자 일괄 배정 */}
+      {/* 상담원 일괄 배정 */}
       <div className="flex items-center gap-1.5">
         <UserPlus className="h-3.5 w-3.5 text-slate-400" />
         <select

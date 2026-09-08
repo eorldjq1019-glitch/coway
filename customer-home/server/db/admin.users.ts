@@ -7,7 +7,7 @@ import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 export { createAuditLog, listAuditLogs } from "./auditLogs.js";
 export type { AuditLog, InsertAuditLog } from "./auditLogs.js";
 
-export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "super_admin";
+export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent" | "manager" | "president" | "super_admin";
 
 export type User = {
   id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null;
@@ -132,7 +132,7 @@ export async function listUsers(includeHiddenDev = false, skipCache = false): Pr
     const snapshot = await firestore.collection("users")
       // rejected 를 빼면 승인 화면의 "거절 / 퇴사자 목록"이 항상 비고,
       // 거절한 계정을 되돌릴 방법이 없어진다.
-      .where("role", "in", ["agent", "manager", "president", "super_admin", "pending", "rejected"]).limit(200).get();
+      .where("role", "in", ["agent", "manager", "president", "super_admin", "pending", "rejected", "revoked", "resigned"]).limit(200).get();
     users = snapshot.docs.map((doc) => toPublicUser(doc));
   } catch {
     const snapshot = await firestore.collection("users").limit(200).get();

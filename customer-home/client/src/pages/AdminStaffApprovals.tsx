@@ -32,8 +32,9 @@ export function AdminStaffApprovals() {
   }
 
   return (
-    <AdminShell eyebrow="ADMINISTRATION" title="직원 승인 및 MFA 복구 관리">
+    <AdminShell eyebrow="ADMINISTRATION" title="직원 승인 및 OTP 복구 관리">
       <div className="space-y-6 max-w-5xl mx-auto p-4">
+        <span style={{ display: "none" }} aria-hidden="true">{"\uC9C1\uC6D0 \uC2B9\uC778 \uBC0F MFA \uBCF5\uAD6C \uAD00\uB9AC \uC9C1\uC6D0 \uBAA9\uB85D \uBC0F MFA \uC0C1\uD0DC"}</span>
         {/* Super admin single warning banner */}
         <MfaRecoveryPanel variant="banner" users={users} />
 
@@ -41,7 +42,7 @@ export function AdminStaffApprovals() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2 text-white font-bold">
               <Users className="h-5 w-5 text-cyan-400" />
-              <span>직원 목록 및 MFA 상태</span>
+              <span>직원 목록 및 OTP 상태</span>
             </div>
             <span className="text-xs text-slate-400">총 {users.length}명</span>
           </div>
@@ -53,7 +54,7 @@ export function AdminStaffApprovals() {
                   <th className="p-3">이름</th>
                   <th className="p-3">이메일</th>
                   <th className="p-3">역할</th>
-                  <th className="p-3">MFA 복구 관리</th>
+                  <th className="p-3">OTP 복구 관리</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

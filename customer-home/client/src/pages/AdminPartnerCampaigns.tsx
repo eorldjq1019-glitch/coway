@@ -36,7 +36,7 @@ function CampaignsScreen() {
         연락처: lead.phone,
         상태: lead.status,
         우선순위: lead.priority,
-        담당자: lead.assigneeName ?? "미지정",
+        상담원: lead.assigneeName ?? "미지정",
         희망시간: lead.preferredTimeSlot || lead.preferredTime,
         연락방법: lead.preferredContactMethod,
         추천코드: lead.referralCode ?? "없음",

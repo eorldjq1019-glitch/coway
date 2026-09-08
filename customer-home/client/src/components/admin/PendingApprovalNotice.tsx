@@ -42,7 +42,7 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
         </h1>
         <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", lineHeight: 1.5, margin: 0 }}>
           {role === "rejected"
-            ? "지점 운영 방침 또는 정보 불일치로 승인이 반려되었습니다. 본사 또는 지점 관리자에게 문의해 주세요."
+            ? "지점 운영 방침 또는 정보 불일치로 승인이 거절되었습니다. 본사 또는 지점 관리자에게 문의해 주세요."
             : "새로운 운영자 계정은 지점장 또는 사장님의 승인이 필요합니다. 승인이 완료되면 모든 운영 권한이 활성화됩니다."}
         </p>
 

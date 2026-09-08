@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { UserPlus, Shield, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,7 @@ export function AdminSignUpForm() {
     const cleanPhone = phone.trim();
 
     if (trimmedName.length < 2) {
-      setError("담당자 성함을 2자 이상 입력해 주세요.");
+      setError("상담원 성함을 2자 이상 입력해 주세요.");
       return;
     }
     if (cleanPhone.replace(/[^0-9]/g, "").length < 10) {
@@ -90,7 +90,7 @@ export function AdminSignUpForm() {
   return (
     <form onSubmit={submit}>
       <label>
-        담당자 이름
+        상담원 이름
         <Input
           type="text"
           placeholder="홍길동"

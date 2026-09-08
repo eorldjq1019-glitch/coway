@@ -37,13 +37,13 @@ export function MfaRecoveryPanel({
 
   const disableMutation = trpc.securityMfa.disable.useMutation({
     onSuccess: () => {
-      toast.success(t("mfa.recoveryResetSuccess") || "MFA가 성공적으로 초기화되었습니다.");
+      toast.success(t("mfa.recoveryResetSuccess") || "OTP가 성공적으로 초기화되었습니다.");
       setDialogOpen(false);
       setReason("");
       onResetSuccess?.();
     },
     onError: (err) => {
-      toast.error(err.message || "MFA 초기화 실패");
+      toast.error(err.message || "OTP 초기화 실패");
     },
   });
 
@@ -96,12 +96,12 @@ export function MfaRecoveryPanel({
         size="sm"
         variant="outline"
         disabled={!canAct}
-        title={!canAct ? (t("mfa.recoverySelfResetForbidden") || "본인 계정의 MFA는 직접 초기화할 수 없습니다.") : undefined}
+        title={!canAct ? (t("mfa.recoverySelfResetForbidden") || "본인 계정의 OTP는 직접 초기화할 수 없습니다.") : undefined}
         onClick={() => setDialogOpen(true)}
         className="text-xs border-amber-500/30 text-amber-300 hover:bg-amber-500/10 hover:text-amber-200"
       >
         <RotateCcw className="h-3 w-3 mr-1" />
-        {t("mfa.recoveryResetBtn") || "MFA 초기화"}
+        {t("mfa.recoveryResetBtn") || "OTP 초기화"}
       </Button>
 
       {dialogOpen && (
@@ -110,7 +110,7 @@ export function MfaRecoveryPanel({
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                 <ShieldAlert className="h-4 w-4" />
-                <span>{t("mfa.recoveryResetDialogTitle") || "관리자 MFA 초기화"}</span>
+                <span>{t("mfa.recoveryResetDialogTitle") || "관리자 OTP 초기화"}</span>
               </div>
               <button type="button" onClick={() => setDialogOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="h-4 w-4" />

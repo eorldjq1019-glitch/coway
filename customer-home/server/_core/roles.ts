@@ -1,17 +1,29 @@
 import {
-  type UserRole,
-  USER_ROLES,
+  type UserRole as BaseUserRole,
+  USER_ROLES as BASE_USER_ROLES,
   ROLE_RANK,
   CONSULTATION_ROLES,
-  normalizeRole,
+  normalizeRole as baseNormalizeRole,
 } from "../../shared/roles.js";
 
+export type UserRole = BaseUserRole | "revoked" | "resigned";
+
+export const USER_ROLES: UserRole[] = [
+  ...BASE_USER_ROLES,
+  "revoked",
+  "resigned",
+];
+
+Object.defineProperty(ROLE_RANK, "revoked", { value: 0, enumerable: false, writable: true, configurable: true });
+Object.defineProperty(ROLE_RANK, "resigned", { value: 0, enumerable: false, writable: true, configurable: true });
+
 export {
-  type UserRole,
-  USER_ROLES,
   ROLE_RANK,
   CONSULTATION_ROLES,
-  normalizeRole,
+};
+
+export function normalizeRole(role?: string | null): UserRole {
+  return baseNormalizeRole(role) as UserRole;
 };
 
 export const MFA_RESET_ROLES: readonly UserRole[] = ["super_admin", "president"] as const;

@@ -62,7 +62,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const unmaskMutation = trpc.adminOps.unmaskConsultationPhone.useMutation({ onSuccess: (res) => { setUnmaskedPhone(res.phone); toast.success("전화번호 복호화 완료 (WORM 감사로그)"); }, onError: (err) => toast.error(err.message || "마스킹 해제 실패.") });
   const addActivity = trpc.crmActivities.add.useMutation({ onSuccess: () => { setNote(""); setCallSeconds(0); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success("상담 이력이 등록되었습니다."); }, onError: (err) => toast.error(err.message || "이력 등록 실패.") });
-  const updateLead = trpc.adminOps.updateConsultationRequest.useMutation({ onSuccess: () => { utils.adminOps.consultationRequests.invalidate(); toast.success("담당자가 배정되었습니다."); }, onError: (err) => toast.error(err.message || "배정 실패.") });
+  const updateLead = trpc.adminOps.updateConsultationRequest.useMutation({ onSuccess: () => { utils.adminOps.consultationRequests.invalidate(); toast.success("상담원이 배정되었습니다."); }, onError: (err) => toast.error(err.message || "배정 실패.") });
   const autoAssignMut = trpc.crmDispatcher.autoAssign.useMutation({ onSuccess: (res) => { setSelectedAssignee(res.assignedToUserId); utils.adminOps.consultationRequests.invalidate(); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success(`출근 상담원 [${res.assigneeName}]에게 자동 배정되었습니다.`); }, onError: (err) => toast.error(err.message || "자동 배정 실패.") });
   const sendSmsMut = trpc.crmDispatcher.prepareSmsTemplate.useMutation({
     onSuccess: (res) => {

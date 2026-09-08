@@ -31,7 +31,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
         <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#3f55ab", marginTop: "8px" }}>
           {contactingLeads.toLocaleString("ko-KR")}건
         </div>
-        <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "4px" }}>담당자 배정 및 통화 중</div>
+        <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "4px" }}>상담원 배정 및 통화 중</div>
       </div>
 
       <div style={{ background: "#fffaf4", border: "1px solid #e5d7ca", padding: "18px", borderRadius: "10px" }}>

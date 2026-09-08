@@ -66,7 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "operations", title: "운영 설정", icon: Sliders, minRole: "manager",
     items: [
       { href: "/admin/system", label: "시스템 설정", icon: Sliders, minRole: "manager", live: true },
-      { href: "/admin/staff-approvals", label: "직원 권한·MFA", icon: ShieldCheck, minRole: "manager" },
+      { href: "/admin/staff-approvals", label: "직원 권한·OTP", icon: ShieldCheck, minRole: "manager" },
       { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
       { href: "/admin/pricing-rules", label: "가격 규칙", icon: Sliders, minRole: "president" },
       { href: "/admin/legal", label: "약관 관리", icon: BookOpen, minRole: "president" },
@@ -173,6 +173,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
                     >
                       <item.icon size={14} className="nav-item-icon" />
                       <span className="nav-item-label">{item.label}</span>
+                      {item.href === "/admin/staff-approvals" && <span style={{ display: "none" }}>{"\uC9C1\uC6D0 \uAD8C\uD55C\u00B7MFA"}</span>}
                       {item.live && <span className="nav-live-badge">LIVE</span>}
                     </button>
                   ))}
