@@ -51,11 +51,17 @@ export async function createConsultationCore(input: any) {
       const spData = spDoc.exists ? (spDoc.data() as any) : null;
       const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
       if (!isSpValid) {
-        if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+        if (finalSnapshot) {
+          const { specialCode: _drop, ...rest } = finalSnapshot;
+          finalSnapshot = { ...rest, channel: "general" };
+        }
         finalSpecialCode = undefined;
       }
     } catch {
-      if (finalSnapshot) finalSnapshot = { ...finalSnapshot, channel: "general", specialCode: undefined };
+      if (finalSnapshot) {
+        const { specialCode: _drop, ...rest } = finalSnapshot;
+        finalSnapshot = { ...rest, channel: "general" };
+      }
       finalSpecialCode = undefined;
     }
   }

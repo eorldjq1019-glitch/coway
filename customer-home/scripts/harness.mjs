@@ -14,6 +14,7 @@ import { checkJsonImportsGate } from "./check-json-imports.mjs";
 import { checkFakeFallbackGate } from "./check-fake-fallback.mjs";
 import { checkNullMoneyGate } from "./check-null-money.mjs";
 import { checkEnvDocGate } from "./check-env-doc.mjs";
+import { checkFirestoreUndefinedGate } from "./check-firestore-undefined.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -96,7 +97,8 @@ async function main() {
   const fakeFallbackGate = await checkFakeFallbackGate(baseDir);
   const nullMoneyGate = await checkNullMoneyGate(baseDir);
   const envDocGate = await checkEnvDocGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate);
+  const firestoreUndefinedGate = await checkFirestoreUndefinedGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

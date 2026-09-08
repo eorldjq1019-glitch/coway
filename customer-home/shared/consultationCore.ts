@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { CONSULTATIONS, CONSULTATION_ACTIVITIES } from "./collections.js";
+import { stripUndefined } from "./stripUndefined.js";
 
 export interface ContactPreference {
   mode: "call" | "no-call";
@@ -119,7 +120,7 @@ export async function createConsultationCore(
   };
 
   if (options?.createConsultationRequest) {
-    const resId = await options.createConsultationRequest(docData);
+    const resId = await options.createConsultationRequest(stripUndefined(docData));
     const effectiveId = resId || id;
     if (options.createConsultationActivity) {
       try {
@@ -157,7 +158,7 @@ export async function createConsultationCore(
     };
   }
 
-  await docRef.set(docData);
+  await docRef.set(stripUndefined(docData));
 
   try {
     await db.collection(CONSULTATION_ACTIVITIES).add({
