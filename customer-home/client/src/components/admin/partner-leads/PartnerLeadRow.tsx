@@ -77,7 +77,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         <span
           style={{
             fontSize: "9px",
-            color: "#c2410c",
+            color: "var(--admin-warning-text)",
             background: "#fff7ed",
             padding: "1px 4px",
             borderRadius: "4px",

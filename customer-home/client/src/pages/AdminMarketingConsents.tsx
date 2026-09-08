@@ -86,7 +86,7 @@ export default function AdminMarketingConsents() {
         <div className="amc-actions">
           <div>
             <span className="text-xs text-slate-500">{selectedIds.length}건 선택됨 (총 {items.length}명)</span>
-            <div style={{ fontSize: "11px", color: "var(--admin-text-muted, #5b6b60)", marginTop: "2px" }}>
+            <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "2px" }}>
               이 목록은 마케팅 수신에 동의한 고객만 표시됩니다.
             </div>
           </div>

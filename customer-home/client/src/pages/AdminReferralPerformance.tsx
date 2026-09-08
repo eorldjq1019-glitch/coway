@@ -113,7 +113,7 @@ function PerformanceContent() {
               ))}
               {!filteredItems.length && (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: "center", padding: "30px", color: "#8c796d" }}>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "30px", color: "var(--admin-text-muted)" }}>
                     등록된 파트너스 추천인 코드가 없습니다.
                   </td>
                 </tr>

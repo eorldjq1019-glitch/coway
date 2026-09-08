@@ -40,7 +40,7 @@ export default function AdminCustomers() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span className="admin-section-label">LEAD PIPELINE · SYSTEM CONFIG</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "#fdf8f5", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "#8a644c" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "#fdf8f5", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>
                 🏛️ {me.data?.branchName || "코웨이 Live Showroom"} (단일 지점)
               </span>
             </div>
@@ -56,7 +56,7 @@ export default function AdminCustomers() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 14px",
-                background: "#a25530",
+                background: "var(--admin-accent-text)",
                 color: "#fff",
                 border: "none",
                 borderRadius: "8px",
@@ -83,10 +83,10 @@ export default function AdminCustomers() {
               gap: "6px",
               padding: "10px 16px",
               border: "none",
-              borderBottom: activeTab === "kanban" ? "2px solid #8a644c" : "2px solid transparent",
+              borderBottom: activeTab === "kanban" ? "2px solid var(--admin-accent-text)" : "2px solid transparent",
               background: "transparent",
               fontWeight: activeTab === "kanban" ? 700 : 500,
-              color: activeTab === "kanban" ? "#8a644c" : "#6b7280",
+              color: activeTab === "kanban" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
               fontSize: "14px",
             }}
@@ -101,10 +101,10 @@ export default function AdminCustomers() {
               gap: "6px",
               padding: "10px 16px",
               border: "none",
-              borderBottom: activeTab === "table" ? "2px solid #8a644c" : "2px solid transparent",
+              borderBottom: activeTab === "table" ? "2px solid var(--admin-accent-text)" : "2px solid transparent",
               background: "transparent",
               fontWeight: activeTab === "table" ? 700 : 500,
-              color: activeTab === "table" ? "#8a644c" : "#6b7280",
+              color: activeTab === "table" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
               fontSize: "14px",
             }}

@@ -31,13 +31,13 @@ export function MessageJobCard({
           {job.leadName ?? "신청자"} · {job.templateKey}
         </div>
         <p style={{ margin: "0.3rem 0", fontSize: "0.85rem", color: "var(--admin-text-main)" }}>{job.body}</p>
-        <small style={{ color: "var(--admin-text-muted, #888)" }}>
+        <small style={{ color: "var(--admin-text-muted)" }}>
           {job.scheduledAt
             ? new Date(job.scheduledAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })
             : "예약 없음"}
         </small>
         {job.lastError ? (
-          <small style={{ display: "block", color: "#dc2626" }}>최근 오류: {job.lastError}</small>
+          <small style={{ display: "block", color: "var(--admin-danger)" }}>최근 오류: {job.lastError}</small>
         ) : null}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>

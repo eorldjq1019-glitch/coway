@@ -91,7 +91,7 @@ function ContentScreen() {
               <label>후기 본문<textarea value={form.quote} onChange={(e) => update("quote", e.target.value)} placeholder="활동 경험 후기" /></label>
               <label>기준월<input value={form.asOf} onChange={(e) => update("asOf", e.target.value)} placeholder="예: 2026-09" /></label>
               <label>
-                후기 게재 동의 확인일 <span style={{ fontSize: "11px", color: "#9ca3af" }}>(미입력 시 저장은 되나 공개 API 제외)</span>
+                후기 게재 동의 확인일 <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>(미입력 시 저장은 되나 공개 API 제외)</span>
                 <input type="date" value={form.consentDate} onChange={(e) => update("consentDate", e.target.value)} />
               </label>
             </>
@@ -108,7 +108,7 @@ function ContentScreen() {
               <Save size={15} /> {save.isPending ? "저장 중" : selectedId ? "수정 완료" : "공개 등록"}
             </button>
             {selectedId && (
-              <button type="button" disabled={save.isPending} onClick={() => save.mutate({ id: selectedId, contentType: type, title: form.title || "삭제", published: false })} style={{ background: "#ef4444", color: "#fff" }}>
+              <button type="button" disabled={save.isPending} onClick={() => save.mutate({ id: selectedId, contentType: type, title: form.title || "삭제", published: false })} style={{ background: "var(--admin-danger)", color: "#fff" }}>
                 <Trash2 size={15} /> 비공개
               </button>
             )}

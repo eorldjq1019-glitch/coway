@@ -63,7 +63,7 @@ export function AdminProductList({
   return (
     <section className="admin-product-list-card">
       {brokenImageIds.size > 0 && (
-        <div style={{ padding: "6px 12px", background: "rgba(239,68,68,0.15)", color: "#ef4444", borderRadius: "6px", fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
+        <div style={{ padding: "6px 12px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger)", borderRadius: "6px", fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
           ⚠️ 이미지 깨짐 {brokenImageIds.size}건 발견: 제품 수정에서 유효한 이미지 URL로 교체해주세요.
         </div>
       )}
@@ -148,7 +148,7 @@ export function AdminProductList({
                       <strong className="product-name">{product.name}</strong>
                       <span className="product-id-tag">{product.id}</span>
                       {isBroken && (
-                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "#ef4444", fontWeight: 700 }}>
+                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger)", fontWeight: 700 }}>
                           imageBroken (이미지 깨짐)
                         </span>
                       )}
@@ -166,7 +166,7 @@ export function AdminProductList({
                     <div className="price-tag">
                       <span className="price-num">{basePrice ? basePrice.toLocaleString() + "원" : "-"}</span>
                       {basePrice > 0 && (
-                        <div style={{ fontSize: "11px", color: "#059669", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--admin-success)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px", marginTop: "2px" }}>
                           <CreditCard size={11} /> 제휴카드 시 {cardPrice.toLocaleString()}원
                         </div>
                       )}

@@ -115,12 +115,12 @@ export function AdminPartnerCareerSection() {
         {(cards.data ?? []).map((card) => (
           <div key={card.id} className="partner-preview-item" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid #e5e7eb", borderRadius: "8px", marginBottom: "8px" }}>
             <div>
-              <strong>{card.title}</strong> <small style={{ color: "#6b7280" }}>({card.tag})</small>
-              <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#4b5563" }}>{card.pretext}</p>
+              <strong>{card.title}</strong> <small style={{ color: "var(--admin-text-muted)" }}>({card.tag})</small>
+              <p style={{ margin: "2px 0 0", fontSize: "11px", color: "var(--admin-text-main)" }}>{card.pretext}</p>
             </div>
             <div style={{ display: "flex", gap: "6px" }}>
               <button type="button" className="admin-outline" onClick={() => handleEdit(card)}><Edit3 size={13} /></button>
-              <button type="button" className="admin-outline" onClick={() => remove.mutate({ id: card.id })}><Trash2 size={13} color="#dc2626" /></button>
+              <button type="button" className="admin-outline" onClick={() => remove.mutate({ id: card.id })}><Trash2 size={13} color="var(--admin-danger)" /></button>
             </div>
           </div>
         ))}

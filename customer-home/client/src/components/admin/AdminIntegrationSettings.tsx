@@ -8,12 +8,12 @@ export function AdminIntegrationSettings() {
   const canAccessDev = ["super_admin", "president"].includes(role);
 
   return (
-    <div style={{ background: "var(--admin-card, #fff)", padding: "24px", borderRadius: "8px", border: "1px solid var(--admin-card-border, #e5e7eb)", color: "var(--admin-text-main, #1c2a22)", marginBottom: "24px" }}>
+    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid var(--admin-card-border, #e5e7eb)", color: "var(--admin-text-main)", marginBottom: "24px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
         <Lock size={16} color="#10b981" />
         <h3 style={{ fontSize: "15px", fontWeight: 700, margin: 0 }}>외부 API · 연동 키 관리 안내</h3>
       </div>
-      <p style={{ fontSize: "13px", color: "var(--admin-text-muted, #6b7280)", margin: "0 0 14px 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "0 0 14px 0", lineHeight: 1.5 }}>
         외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.
       </p>
       {canAccessDev ? (
@@ -24,7 +24,7 @@ export function AdminIntegrationSettings() {
           개발자 기능 제어 센터 바로가기 <ArrowRight size={13} />
         </a>
       ) : (
-        <span style={{ fontSize: "11px", color: "var(--admin-text-muted, #94a3b8)" }}>
+        <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>
           (접근 권한이 있는 관리자만 설정할 수 있습니다)
         </span>
       )}

@@ -31,7 +31,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
     <section className="admin-radar-container">
       <div className="admin-radar-head">
         <div className="admin-radar-title">
-          <Users size={16} color="#a25530" />
+          <Users size={16} color="var(--admin-accent-text)" />
           <span>지점 상담원 실시간 관제 레이더</span>
         </div>
         <div className="admin-radar-metrics">
@@ -53,12 +53,12 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
                 <span className={`admin-radar-status-badge ${st.class}`}>{st.label}</span>
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "#4b5563" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "var(--admin-text-main)" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <PhoneCall size={11} color="#a25530" /> 당일 콜: <strong>{callCount} / 10</strong>
+                  <PhoneCall size={11} color="var(--admin-accent-text)" /> 당일 콜: <strong>{callCount} / 10</strong>
                 </span>
                 {callCount >= 10 && (
-                  <span style={{ color: "#d97706", fontWeight: 700, display: "flex", alignItems: "center", gap: "2px" }}>
+                  <span style={{ color: "var(--admin-warning)", fontWeight: 700, display: "flex", alignItems: "center", gap: "2px" }}>
                     <Award size={12} /> 달성
                   </span>
                 )}
@@ -68,7 +68,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
                 <div className="admin-radar-progress-bar" style={{ width: `${targetPercent}%` }} />
               </div>
 
-              <div style={{ fontSize: "10px", color: "var(--admin-text-muted, #5b6b60)", display: "flex", justifyContent: "space-between" }}>
+              <div style={{ fontSize: "10px", color: "var(--admin-text-muted)", display: "flex", justifyContent: "space-between" }}>
                 <span>월간: {(agent.monthlyRevenueWon ?? 0).toLocaleString()}원</span>
                 <span>{agent.lastCheckInTime ? `출근: ${agent.lastCheckInTime}` : "출근 기록 없음"}</span>
               </div>
@@ -77,7 +77,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
         })}
 
         {!agents.length && (
-          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "20px", color: "var(--admin-text-muted, #5b6b60)", fontSize: "12px" }}>
+          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "20px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
             해당 지점에 등록된 상담원 활동 기록이 없습니다.
           </div>
         )}

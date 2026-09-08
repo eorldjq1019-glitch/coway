@@ -91,9 +91,9 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       <div className="admin-manual-lead-modal" onClick={(e) => e.stopPropagation()}>
         <div className="admin-manual-lead-header">
           <div>
-            <span style={{ fontSize: "10px", color: "#a25530", fontWeight: 700 }}>DIRECT INBOUND ENTRY</span>
-            <h3 style={{ fontSize: "15px", fontWeight: 800, color: "#1f2937", display: "flex", alignItems: "center", gap: "6px" }}>
-              <UserPlus size={16} color="#a25530" /> 신규 고객 등록
+            <span style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>DIRECT INBOUND ENTRY</span>
+            <h3 style={{ fontSize: "15px", fontWeight: 800, color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
+              <UserPlus size={16} color="var(--admin-accent-text)" /> 신규 고객 등록
             </h3>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기"><X size={16} /></Button>
@@ -113,8 +113,8 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
             </div>
 
             {duplicateLead && (
-              <div style={{ background: "#fffbeb", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#92400e" }}>
-                <AlertTriangle size={15} color="#d97706" />
+              <div style={{ background: "var(--admin-warning-soft)", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--admin-warning-text)" }}>
+                <AlertTriangle size={15} color="var(--admin-warning)" />
                 <span><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
               </div>
             )}
@@ -157,7 +157,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="통화 내용, 설치 희망 장소 및 고객 요청사항..." />
             </div>
 
-            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#4b5563", cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "var(--admin-text-main)", cursor: "pointer" }}>
               <input type="checkbox" checked={openDrawerAfter} onChange={(e) => setOpenDrawerAfter(e.target.checked)} />
               등록 완료 후 바로 상세 관리 드로어 열기
             </label>

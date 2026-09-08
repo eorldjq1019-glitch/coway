@@ -60,6 +60,7 @@ export default function AdminShell({
         (theme === "dark" || theme === "green") && "admin-shell-dark",
         theme === "green" && "admin-shell-green",
       )}
+      style={{ color: "var(--admin-text-main)" }}
     >
       <PiiWatermark intensity={isPiiRoute ? "pii" : "ambient"} />
       <MySessionsPanel open={sessionsOpen} onClose={() => setSessionsOpen(false)} />

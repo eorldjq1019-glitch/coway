@@ -67,7 +67,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
                 padding: "2px 6px",
                 borderRadius: "4px",
                 border: "1px solid #d1d5db",
-                background: "#f9fafb",
+                background: "var(--admin-bg)",
                 cursor: "pointer",
               }}
             >
@@ -96,9 +96,9 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
       <section className="partner-approval-box">
         <h3><UserRoundCheck size={16} /> 파트너스 활동 승인</h3>
         {lead.partnerApprovalStatus === "approved" ? (
-          <div className="approval-status approved"><CheckCircle2 size={16} color="#059669" /><span>승인 완료 (추천인 코드: <strong>{lead.issuedReferralCode || "발급됨"}</strong>)</span></div>
+          <div className="approval-status approved"><CheckCircle2 size={16} color="var(--admin-success)" /><span>승인 완료 (추천인 코드: <strong>{lead.issuedReferralCode || "발급됨"}</strong>)</span></div>
         ) : lead.partnerApprovalStatus === "rejected" ? (
-          <div className="approval-status rejected"><XCircle size={16} color="#dc2626" /><span>가입 거절됨</span></div>
+          <div className="approval-status rejected"><XCircle size={16} color="var(--admin-danger)" /><span>가입 거절됨</span></div>
         ) : (
           <div className="approval-actions">
             <button type="button" className="btn-approve" onClick={() => onApprovePartner(selectedId)} disabled={isApproving}><Check size={14} /> 정식 파트너 승인</button>

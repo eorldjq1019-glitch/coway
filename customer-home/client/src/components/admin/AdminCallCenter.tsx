@@ -1,4 +1,4 @@
-﻿import { AdminAiCallCenterBoard } from "@/demo/callcenter/AdminAiCallCenterBoard";
+import { AdminAiCallCenterBoard } from "@/demo/callcenter/AdminAiCallCenterBoard";
 
 export function AdminCallCenter() {
   const isDemoEnabled = import.meta.env.VITE_ENABLE_CALL_CENTER_DEMO === "true";
@@ -13,7 +13,7 @@ export function AdminCallCenter() {
   }
 
   return (
-    <div>
+    <div style={{ color: "var(--admin-text-main)" }}>
       <div style={{ marginBottom: "12px", background: "rgba(59, 130, 246, 0.15)", border: "1px solid #3b82f6", borderRadius: "8px", padding: "8px 14px", color: "#93c5fd", fontSize: "12px", fontWeight: 700 }}>
         [데모 연구 환경] 개발자 및 시스템 총괄 전용 화면입니다. 실제 운영 전화망 연동 전 시뮬레이션 환경입니다.
       </div>

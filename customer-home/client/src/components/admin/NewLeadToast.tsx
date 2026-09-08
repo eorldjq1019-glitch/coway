@@ -39,12 +39,12 @@ export function NewLeadToast({
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        <PhoneCall size={16} color="#34d399" />
+        <PhoneCall size={16} color="var(--admin-success)" />
         <div>
           <strong style={{ fontSize: "13px", display: "block" }}>
             {maskedName} 고객님 신규 접수
           </strong>
-          <small style={{ fontSize: "11px", color: "#a7f3d0" }}>
+          <small style={{ fontSize: "11px", color: "var(--admin-success-soft)" }}>
             유입 채널: {channel}
           </small>
         </div>
@@ -53,7 +53,7 @@ export function NewLeadToast({
         size="sm"
         variant="outline"
         onClick={() => onOpen?.(consultationId)}
-        style={{ fontSize: "12px", height: "28px", borderColor: "#34d399", color: "#34d399" }}
+        style={{ fontSize: "12px", height: "28px", borderColor: "var(--admin-success)", color: "var(--admin-success)" }}
       >
         열기 <ExternalLink size={12} style={{ marginLeft: "4px" }} />
       </Button>

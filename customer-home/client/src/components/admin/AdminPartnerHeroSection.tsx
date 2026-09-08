@@ -184,7 +184,7 @@ export function AdminPartnerHeroSection() {
                 <button type="button" onClick={() => handleEdit(item)} style={{ padding: "4px 8px" }}>
                   <Edit3 size={14} />
                 </button>
-                <button type="button" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending} style={{ padding: "4px 8px", color: "#dc2626" }}>
+                <button type="button" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending} style={{ padding: "4px 8px", color: "var(--admin-danger)" }}>
                   <Trash2 size={14} />
                 </button>
               </article>

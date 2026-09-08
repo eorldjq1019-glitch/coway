@@ -23,7 +23,7 @@ export default function AdminGrowthStudio() {
             <h1>패키지 프로모션 & 결합 혜택 운영</h1>
             <p>정수기·공기청정기 동시 렌탈 묶음 혜택과 결합 추천 룰을 설정합니다.</p>
           </div>
-          <Sparkles size={28} color="#a25530" />
+          <Sparkles size={28} color="var(--admin-accent-text)" />
         </header>
 
         <section className="growth-funnel">
@@ -98,12 +98,12 @@ function CompatibilityPanel({ data, onRefetch }: { data: any[]; onRefetch: () =>
         <div><strong>새 결합 추천 룰 (마우스로 제품 선택)</strong><small>함께 추천할 제품을 클릭하여 선택하세요.</small></div>
         <label>규칙명<Input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 주방 & 거실 풀케어 패키지" /></label>
         <div style={{ margin: "8px 0" }}>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#6b7280" }}>결합 대상 제품 선택 ({selectedProductIds.length}개 선택됨)</span>
+          <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-muted)" }}>결합 대상 제품 선택 ({selectedProductIds.length}개 선택됨)</span>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" }}>
             {allProducts.map((p) => {
               const isSelected = selectedProductIds.includes(p.id);
               return (
-                <button type="button" key={p.id} onClick={() => toggleProduct(p.id)} style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, border: isSelected ? "1px solid #a25530" : "1px solid #e5e7eb", background: isSelected ? "#a25530" : "#fff", color: isSelected ? "#fff" : "#374151", cursor: "pointer" }}>
+                <button type="button" key={p.id} onClick={() => toggleProduct(p.id)} style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, border: isSelected ? "1px solid var(--admin-accent-text)" : "1px solid #e5e7eb", background: isSelected ? "var(--admin-accent-text)" : "var(--admin-card)", color: isSelected ? "#fff" : "#374151", cursor: "pointer" }}>
                   {p.name}
                 </button>
               );

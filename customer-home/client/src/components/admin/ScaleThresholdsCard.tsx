@@ -74,7 +74,7 @@ export const ScaleThresholdsCard: React.FC<ScaleThresholdsCardProps> = ({ isPres
   ];
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-4">
+    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-4" style={{ color: "var(--admin-text-main)" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Gauge className="h-5 w-5 text-cyan-400" />
