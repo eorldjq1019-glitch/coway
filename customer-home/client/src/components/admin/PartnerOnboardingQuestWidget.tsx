@@ -39,7 +39,7 @@ export function PartnerOnboardingQuestWidget() {
   return (
     <div
       style={{
-        background: "#ffffff",
+        background: "var(--admin-card)",
         border: "1.5px solid #fed7aa",
         borderRadius: "12px",
         padding: "14px 16px",
@@ -49,11 +49,11 @@ export function PartnerOnboardingQuestWidget() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <Trophy size={16} color="#ea580c" />
-          <strong style={{ fontSize: "13px", color: "#1f2937" }}>
+          <strong style={{ fontSize: "13px", color: "var(--admin-text-main)" }}>
             신규 파트너 첫 14일 Quick-Win 3단계 도전 퀘스트
           </strong>
         </div>
-        <Button size="sm" variant="ghost" onClick={() => setIsConfigOpen(true)} style={{ height: "24px", fontSize: "10px", color: "#6b7280" }}>
+        <Button size="sm" variant="ghost" onClick={() => setIsConfigOpen(true)} style={{ height: "24px", fontSize: "10px", color: "var(--admin-text-muted)" }}>
           <Settings2 size={12} className="mr-1" /> 퀘스트 보상 설정
         </Button>
       </div>
@@ -61,33 +61,33 @@ export function PartnerOnboardingQuestWidget() {
       {/* 3단계 게이미피케이션 프로그레스 */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", fontSize: "11px" }}>
         {/* 1단계 */}
-        <div style={{ background: currentStep >= 1 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 1 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+        <div style={{ background: currentStep >= 1 ? "#fff7ed" : "var(--admin-bg)", border: `1px solid ${currentStep >= 1 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-warning-text)", fontWeight: 800 }}>
             <Share2 size={12} /> 1단계: 카톡 3회 공유
           </div>
-          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q1Reward}</div>
+          <div style={{ color: "var(--admin-warning-text)", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q1Reward}</div>
           <Button size="sm" onClick={() => handleClaim(1)} disabled={currentStep > 1} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 1 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
             {currentStep > 1 ? "✓ 달성 완료" : "보상 받기"}
           </Button>
         </div>
 
         {/* 2단계 */}
-        <div style={{ background: currentStep >= 2 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 2 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+        <div style={{ background: currentStep >= 2 ? "#fff7ed" : "var(--admin-bg)", border: `1px solid ${currentStep >= 2 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-warning-text)", fontWeight: 800 }}>
             <Gift size={12} /> 2단계: 첫 상담 유입
           </div>
-          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q2Reward}</div>
+          <div style={{ color: "var(--admin-warning-text)", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q2Reward}</div>
           <Button size="sm" onClick={() => handleClaim(2)} disabled={currentStep !== 2} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 2 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
             {currentStep > 2 ? "✓ 달성 완료" : currentStep === 2 ? "보상 받기" : "미달성"}
           </Button>
         </div>
 
         {/* 3단계 */}
-        <div style={{ background: currentStep >= 3 ? "#fff7ed" : "#f9fafb", border: `1px solid ${currentStep >= 3 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#c2410c", fontWeight: 800 }}>
+        <div style={{ background: currentStep >= 3 ? "#fff7ed" : "var(--admin-bg)", border: `1px solid ${currentStep >= 3 ? "#fdba74" : "#e5e7eb"}`, borderRadius: "8px", padding: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-warning-text)", fontWeight: 800 }}>
             <Sparkles size={12} /> 3단계: 첫 계약 완료
           </div>
-          <div style={{ color: "#9a3412", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q3Reward}</div>
+          <div style={{ color: "var(--admin-warning-text)", fontSize: "10px", marginTop: "2px", fontWeight: 600 }}>{questConfig.q3Reward}</div>
           <Button size="sm" onClick={() => handleClaim(3)} disabled={currentStep !== 3} style={{ marginTop: "6px", height: "24px", fontSize: "10px", width: "100%", background: currentStep === 3 ? "#ea580c" : "#9ca3af", color: "#fff" }}>
             {currentStep === 3 ? "보상 받기" : "미달성"}
           </Button>

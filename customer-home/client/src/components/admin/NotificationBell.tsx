@@ -61,7 +61,7 @@ export function NotificationBell() {
               position: "absolute",
               top: "-4px",
               right: "-4px",
-              background: "#ef4444",
+              background: "var(--admin-danger)",
               color: "#fff",
               fontSize: "10px",
               fontWeight: 800,
@@ -106,9 +106,9 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => setSoundEnabled(!soundEnabled)}
                 title={soundEnabled ? "알림음 끄기" : "알림음 켜기"}
-                style={{ background: "none", border: "none", color: "#34d399", cursor: "pointer", padding: 0 }}
+                style={{ background: "none", border: "none", color: "var(--admin-success)", cursor: "pointer", padding: 0 }}
               >
-                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} color="#9ca3af" />}
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} color="var(--admin-text-muted)" />}
               </button>
               {unreadCount > 0 && (
                 <button
@@ -133,7 +133,7 @@ export function NotificationBell() {
 
           <div style={{ maxHeight: "320px", overflowY: "auto" }}>
             {notifications.length === 0 ? (
-              <div style={{ padding: "20px", textAlign: "center", color: "#9ca3af", fontSize: "12px" }}>
+              <div style={{ padding: "20px", textAlign: "center", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                 새로운 운영 알림이 없습니다.
               </div>
             ) : (
@@ -163,11 +163,11 @@ export function NotificationBell() {
                         <span style={{ fontSize: "12px", fontWeight: item.isRead ? 500 : 700, color: "#fff" }}>
                           {item.title}
                         </span>
-                        <small style={{ fontSize: "10px", color: "#9ca3af" }}>
+                        <small style={{ fontSize: "10px", color: "var(--admin-text-muted)" }}>
                           {new Date(item.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
                         </small>
                       </div>
-                      <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#a7f3d0", lineHeight: 1.4 }}>
+                      <p style={{ margin: "3px 0 0", fontSize: "11px", color: "var(--admin-success-soft)", lineHeight: 1.4 }}>
                         {item.message}
                       </p>
                     </div>

@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { FileImage, UploadCloud, Search, Trash2, Sparkles, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,12 +82,12 @@ function AssetsGalleryContent() {
             <h1>이미지 자산 보관함</h1>
             <p>제품 투명 PNG 및 3D 장면 배경 이미지를 한곳에서 관리합니다.</p>
           </div>
-          <FileImage size={28} color="#a25530" />
+          <FileImage size={28} color="var(--admin-accent-text)" />
         </header>
 
-        <section style={{ background: "#fff", padding: "16px 20px", borderRadius: "8px", border: "1px solid #e7ded5", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+        <section style={{ background: "var(--admin-card)", padding: "16px 20px", borderRadius: "8px", border: "1px solid #e7ded5", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: "220px", display: "flex", alignItems: "center", gap: "8px" }}>
-            <Search size={15} color="#8c796d" />
+            <Search size={15} color="var(--admin-text-muted)" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="파일명 또는 제품/장면 ID 검색..." />
           </div>
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d4c5b6", background: "#fcf9f5", fontSize: "12px" }}>
@@ -95,7 +95,7 @@ function AssetsGalleryContent() {
             <option value="product">제품 투명 이미지</option>
             <option value="scene">장면 배경 이미지</option>
           </select>
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", background: "#a25530", color: "#fff", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", background: "var(--admin-accent-text)", color: "#fff", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
             <UploadCloud size={14} /> {uploadMutation.isPending ? "업로드 중..." : "새 이미지 추가"}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadFile} disabled={uploadMutation.isPending} style={{ display: "none" }} />
           </label>
@@ -110,12 +110,12 @@ function AssetsGalleryContent() {
               <div className="admin-asset-meta">
                 <strong className="admin-asset-name" title={asset.fileName}>{asset.fileName}</strong>
                 <span className="admin-asset-sub">{asset.assetType === "product" ? "제품 이미지" : "장면 배경"} · {formatBytes(asset.byteSize)}</span>
-                <span style={{ fontSize: "10px", color: "#a25530", fontWeight: 600 }}>ID: {asset.entityId}</span>
+                <span style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 600 }}>ID: {asset.entityId}</span>
               </div>
             </div>
           ))}
           {!filtered.length && (
-            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "#8c796d", background: "#fff", borderRadius: "8px", border: "1px dashed #dcd1c5" }}>
+            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--admin-text-muted)", background: "var(--admin-card)", borderRadius: "8px", border: "1px dashed #dcd1c5" }}>
               등록된 이미지 자산이 없습니다.
             </div>
           )}

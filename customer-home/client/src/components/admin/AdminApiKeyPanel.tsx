@@ -82,18 +82,18 @@ export function AdminApiKeyPanel() {
   const statusList = keysStatusQuery.data ?? [];
 
   return (
-    <div style={{ background: "#fff", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
+    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#1f2937" }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
               🔑 AI / LLM 서비스 API 키 Write-Only 관리
             </h3>
             <span style={{ background: "#eff6ff", color: "#1e40af", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
               <Shield size={12} /> 개발자 전용
             </span>
           </div>
-          <p style={{ fontSize: "12px", color: "#6b7280", margin: "4px 0 0 0" }}>
+          <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0 0" }}>
             Gemini, OpenAI, Anthropic 키는 저장 후 브라우저에 마스킹 상태로만 표시됩니다.
           </p>
         </div>
@@ -104,16 +104,16 @@ export function AdminApiKeyPanel() {
           const statusInfo = statusList.find((s) => s.provider === p.id);
           const testState = testResults[p.id];
           return (
-            <div key={p.id} style={{ border: "1px solid #f3f4f6", borderRadius: "6px", padding: "16px", background: "#f9fafb" }}>
+            <div key={p.id} style={{ border: "1px solid #f3f4f6", borderRadius: "6px", padding: "16px", background: "var(--admin-bg)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
                 <div>
-                  <b style={{ fontSize: "14px", color: "#111827" }}>{p.name}</b>
-                  <span style={{ marginLeft: "8px", fontSize: "11px", fontFamily: "monospace", color: "#4b5563", background: "#e5e7eb", padding: "2px 6px", borderRadius: "4px" }}>
+                  <b style={{ fontSize: "14px", color: "var(--admin-text-main)" }}>{p.name}</b>
+                  <span style={{ marginLeft: "8px", fontSize: "11px", fontFamily: "monospace", color: "var(--admin-text-main)", background: "#e5e7eb", padding: "2px 6px", borderRadius: "4px" }}>
                     {statusInfo?.maskedPreview ?? "미설정"}
                   </span>
                 </div>
                 {statusInfo?.updatedAt && (
-                  <span style={{ fontSize: "11px", color: "#6b7280", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", display: "flex", alignItems: "center", gap: "4px" }}>
                     <Clock size={11} /> {new Date(statusInfo.updatedAt).toLocaleDateString()} 수정됨
                   </span>
                 )}
@@ -144,7 +144,7 @@ export function AdminApiKeyPanel() {
               </div>
 
               {testState?.result && (
-                <div style={{ marginTop: "10px", padding: "8px 12px", borderRadius: "4px", fontSize: "12px", display: "flex", alignItems: "center", gap: "8px", background: testState.result.ok ? "#f0fdf4" : "#fef2f2", border: `1px solid ${testState.result.ok ? "#bbf7d0" : "#fecaca"}`, color: testState.result.ok ? "#166534" : "#991b1b" }}>
+                <div style={{ marginTop: "10px", padding: "8px 12px", borderRadius: "4px", fontSize: "12px", display: "flex", alignItems: "center", gap: "8px", background: testState.result.ok ? "var(--admin-bg)" : "var(--admin-danger-soft)", border: `1px solid ${testState.result.ok ? "#bbf7d0" : "#fecaca"}`, color: testState.result.ok ? "#166534" : "var(--admin-danger-text)" }}>
                   {testState.result.ok ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
                   <span>
                     <b>{testState.result.message}</b>

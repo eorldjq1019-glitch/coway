@@ -52,26 +52,26 @@ export function ProductReorderModal({ open, onClose, products: initialProducts }
 
   return (
     <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }} onClick={onClose}>
-      <div style={{ backgroundColor: "#fff", borderRadius: "12px", maxWidth: "480px", width: "100%", maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ backgroundColor: "var(--admin-card)", borderRadius: "12px", maxWidth: "480px", width: "100%", maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
         <header style={{ padding: "14px 18px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <ArrowUpDown size={18} style={{ color: "#a25530" }} />
-            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "#111827" }}>카탈로그 제품 순서 변경</h2>
+            <ArrowUpDown size={18} style={{ color: "var(--admin-accent-text)" }} />
+            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>카탈로그 제품 순서 변경</h2>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}><X size={16} /></Button>
         </header>
         <div style={{ padding: "14px 18px", overflowY: "auto", flex: 1 }}>
-          <p style={{ fontSize: "12px", color: "#6b7280", margin: "0 0 12px 0" }}>드래그하거나 화살표를 눌러 표시 순서를 조정하세요.</p>
+          <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "0 0 12px 0" }}>드래그하거나 화살표를 눌러 표시 순서를 조정하세요.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             {items.map((item, idx) => (
               <div key={item.id} draggable onDragStart={() => setDraggedIdx(idx)} onDragOver={(e) => handleDragOver(e, idx)}
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid #e5e7eb", backgroundColor: draggedIdx === idx ? "#fef3c7" : "#f9fafb", cursor: "grab" }}>
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid #e5e7eb", backgroundColor: draggedIdx === idx ? "var(--admin-warning-soft)" : "var(--admin-bg)", cursor: "grab" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <GripVertical size={16} style={{ color: "#9ca3af" }} />
-                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#a25530", width: "22px" }}>#{idx + 1}</span>
+                  <GripVertical size={16} style={{ color: "var(--admin-text-muted)" }} />
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-accent-text)", width: "22px" }}>#{idx + 1}</span>
                   <div>
-                    <div style={{ fontSize: "13px", fontWeight: 600, color: "#1f2937" }}>{item.name}</div>
-                    <div style={{ fontSize: "11px", color: "#6b7280" }}>{item.category}</div>
+                    <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--admin-text-main)" }}>{item.name}</div>
+                    <div style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{item.category}</div>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: "4px" }}>
@@ -82,9 +82,9 @@ export function ProductReorderModal({ open, onClose, products: initialProducts }
             ))}
           </div>
         </div>
-        <footer style={{ padding: "12px 18px", borderTop: "1px solid #e5e7eb", backgroundColor: "#f9fafb", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+        <footer style={{ padding: "12px 18px", borderTop: "1px solid #e5e7eb", backgroundColor: "var(--admin-bg)", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
           <Button variant="outline" size="sm" onClick={onClose} disabled={reorderMutation.isPending}>취소</Button>
-          <Button size="sm" style={{ backgroundColor: "#a25530", color: "#fff" }} onClick={handleSave} disabled={reorderMutation.isPending}>
+          <Button size="sm" style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }} onClick={handleSave} disabled={reorderMutation.isPending}>
             {reorderMutation.isPending ? <Loader2 size={14} className="animate-spin mr-1" /> : <Check size={14} className="mr-1" />} 순서 저장
           </Button>
         </footer>

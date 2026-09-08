@@ -59,14 +59,14 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
           <Sparkles size={18} color="#34d399" />
           <strong style={{ fontSize: "14px" }}>신규 운영자 온보딩 체크리스트 ({completedCount}/4)</strong>
         </div>
-        <span style={{ fontSize: "12px", color: "#a7f3d0" }}>
+        <span style={{ fontSize: "12px", color: "var(--admin-success-soft)" }}>
           설정을 완료해야 정상 운영 업무를 시작할 수 있습니다.
         </span>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", marginBottom: "14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
-          {step1 ? <CheckCircle2 size={16} color="#34d399" /> : <Circle size={16} color="#9ca3af" />}
+          {step1 ? <CheckCircle2 size={16} color="#34d399" /> : <Circle size={16} color="var(--admin-text-muted)" />}
           <span style={{ fontSize: "12px" }}>프로필 등록 ({meQuery.data?.name || "미등록"})</span>
         </div>
 
@@ -76,7 +76,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
             <span style={{ fontSize: "12px" }}>브라우저 알림</span>
           </div>
           {!step2 && (
-            <button type="button" onClick={handleRequestNotif} style={{ background: "#059669", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={handleRequestNotif} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               허용
             </button>
           )}
@@ -88,7 +88,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
             <span style={{ fontSize: "12px" }}>신규 리드 알림음</span>
           </div>
           {!step3 && (
-            <button type="button" onClick={() => setSoundEnabled(true)} style={{ background: "#059669", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setSoundEnabled(true)} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               활성
             </button>
           )}
@@ -100,7 +100,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
             <span style={{ fontSize: "12px" }}>출근 상태 등록</span>
           </div>
           {!step4 && (
-            <button type="button" onClick={() => setDutySet(true)} style={{ background: "#059669", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setDutySet(true)} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               출근확인
             </button>
           )}

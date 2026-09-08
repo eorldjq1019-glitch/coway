@@ -27,7 +27,7 @@ export function AdminIntakeSchemaEditor() {
     },
   });
 
-  if (isLoading || !schema) return <div style={{ padding: "20px", color: "#64748b" }}>스키마 불러오는 중...</div>;
+  if (isLoading || !schema) return <div style={{ padding: "20px", color: "var(--admin-text-muted)" }}>스키마 불러오는 중...</div>;
 
   const handleAddField = () => {
     const nextOrder = schema.fields.length > 0 ? Math.max(...schema.fields.map((f) => f.hqOrder)) + 1 : 1;
@@ -70,13 +70,13 @@ export function AdminIntakeSchemaEditor() {
   };
 
   return (
-    <div style={{ padding: "20px", backgroundColor: "#fff", borderRadius: "14px", border: "1px solid #e2e8f0" }}>
+    <div style={{ padding: "20px", backgroundColor: "var(--admin-card)", borderRadius: "14px", border: "1px solid #e2e8f0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#0f172a" }}>
             본사 접수 스키마 동적 편집기 (v{schema.version})
           </h3>
-          <p style={{ fontSize: "12px", color: "#64748b", margin: "4px 0 0 0" }}>
+          <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0 0" }}>
             내일 전달받는 본사 전산 목록에 맞춰 코드 수정 없이 항목/순서/필수 여부를 즉시 편집합니다.
           </p>
         </div>
@@ -139,7 +139,7 @@ export function AdminIntakeSchemaEditor() {
             <div style={{ display: "flex", gap: "2px" }}>
               <Button size="sm" variant="ghost" onClick={() => handleMove(idx, -1)} disabled={idx === 0} style={{ padding: "4px" }}><ArrowUp size={13} /></Button>
               <Button size="sm" variant="ghost" onClick={() => handleMove(idx, 1)} disabled={idx === schema.fields.length - 1} style={{ padding: "4px" }}><ArrowDown size={13} /></Button>
-              <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "#ef4444" }}><Trash2 size={13} /></Button>
+              <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "var(--admin-danger)" }}><Trash2 size={13} /></Button>
             </div>
           </div>
         ))}

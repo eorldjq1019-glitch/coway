@@ -43,7 +43,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
   return (
     <div
       style={{
-        background: "#ffffff",
+        background: "var(--admin-card)",
         border: "1.5px solid #fed7aa",
         borderRadius: "10px",
         padding: "10px 12px",
@@ -52,10 +52,10 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-        <span style={{ fontSize: "11px", fontWeight: 800, color: "#c2410c", display: "flex", alignItems: "center", gap: "4px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-warning-text)", display: "flex", alignItems: "center", gap: "4px" }}>
           <Sparkles size={13} color="#ea580c" /> AI 실시간 반론 극복 코파일럿
         </span>
-        <span style={{ fontSize: "9px", color: "#9a3412", background: "#ffedd5", padding: "1px 6px", borderRadius: "10px", fontWeight: 700 }}>
+        <span style={{ fontSize: "9px", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", padding: "1px 6px", borderRadius: "10px", fontWeight: 700 }}>
           0.3초 치트시트
         </span>
       </div>
@@ -73,8 +73,8 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
               fontWeight: activeTab === tab ? 800 : 500,
               borderRadius: "6px",
               border: activeTab === tab ? "1px solid #ea580c" : "1px solid #e5e7eb",
-              background: activeTab === tab ? "#fff7ed" : "#f9fafb",
-              color: activeTab === tab ? "#c2410c" : "#6b7280",
+              background: activeTab === tab ? "#fff7ed" : "var(--admin-bg)",
+              color: activeTab === tab ? "var(--admin-warning-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
             }}
           >
@@ -86,14 +86,14 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
       <div style={{ background: "#fffaf5", border: "1px solid #ffedd5", borderRadius: "6px", padding: "8px 10px", fontSize: "11px" }}>
         {current ? (
           <>
-            <div style={{ color: "#9a3412", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
+            <div style={{ color: "var(--admin-warning-text)", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
               <MessageSquare size={11} /> 킬러 스크립트:
             </div>
-            <p style={{ color: "#1f2937", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
+            <p style={{ color: "var(--admin-text-main)", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
               "{current.script}"
             </p>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed #fed7aa", paddingTop: "5px" }}>
-              <span style={{ fontSize: "9px", color: "#059669", fontWeight: 700 }}>🎯 {current.point}</span>
+              <span style={{ fontSize: "9px", color: "var(--admin-success)", fontWeight: 700 }}>🎯 {current.point}</span>
               <button
                 type="button"
                 onClick={handleCopyScript}
@@ -114,7 +114,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
             </div>
           </>
         ) : (
-          <div style={{ color: "#9ca3af", textAlign: "center", padding: "6px 0", fontSize: "10px" }}>
+          <div style={{ color: "var(--admin-text-muted)", textAlign: "center", padding: "6px 0", fontSize: "10px" }}>
             설정된 세일즈 화법 문안이 없습니다. (시스템 설정에서 등록)
           </div>
         )}

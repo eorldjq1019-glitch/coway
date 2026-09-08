@@ -29,11 +29,11 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
 
   return (
     <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }} onClick={onClose}>
-      <div style={{ backgroundColor: "#fff", borderRadius: "12px", maxWidth: "500px", width: "100%", maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ backgroundColor: "var(--admin-card)", borderRadius: "12px", maxWidth: "500px", width: "100%", maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
         <header style={{ padding: "14px 18px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Shield size={18} style={{ color: "#a25530" }} />
-            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "#111827" }}>내 세션 및 기기 관리</h2>
+            <Shield size={18} style={{ color: "var(--admin-accent-text)" }} />
+            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>내 세션 및 기기 관리</h2>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
             <Button variant="ghost" size="sm" onClick={() => sessionsQuery.refetch()} disabled={sessionsQuery.isFetching}>
@@ -44,31 +44,31 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
         </header>
 
         <div style={{ padding: "14px 18px", overflowY: "auto", flex: 1 }}>
-          <p style={{ fontSize: "12px", color: "#6b7280", margin: "0 0 14px 0" }}>
+          <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "0 0 14px 0" }}>
             로그인된 기기 세션 목록입니다. 분실했거나 의심스러운 세션은 즉시 종료하세요.
           </p>
           {sessionsQuery.isLoading ? (
-            <div style={{ textAlign: "center", padding: "24px 0", color: "#9ca3af", fontSize: "13px" }}>세션 정보 조회 중...</div>
+            <div style={{ textAlign: "center", padding: "24px 0", color: "var(--admin-text-muted)", fontSize: "13px" }}>세션 정보 조회 중...</div>
           ) : sessions.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "24px 0", color: "#9ca3af", fontSize: "13px" }}>활성화된 세션이 없습니다.</div>
+            <div style={{ textAlign: "center", padding: "24px 0", color: "var(--admin-text-muted)", fontSize: "13px" }}>활성화된 세션이 없습니다.</div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {sessions.map((s) => (
-                <div key={s.id} style={{ border: "1px solid #e5e7eb", borderRadius: "8px", padding: "10px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: s.revoked ? "#f9fafb" : "#fff", opacity: s.revoked ? 0.6 : 1 }}>
+                <div key={s.id} style={{ border: "1px solid #e5e7eb", borderRadius: "8px", padding: "10px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: s.revoked ? "var(--admin-bg)" : "var(--admin-card)", opacity: s.revoked ? 0.6 : 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <div style={{ padding: "6px", backgroundColor: "#f3f4f6", borderRadius: "6px" }}>{getDeviceIcon(s.ua)}</div>
+                    <div style={{ padding: "6px", backgroundColor: "var(--admin-bg)", borderRadius: "6px" }}>{getDeviceIcon(s.ua)}</div>
                     <div>
-                      <div style={{ fontSize: "13px", fontWeight: 600, color: "#1f2937" }}>{s.ua}</div>
-                      <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "2px" }}>
+                      <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--admin-text-main)" }}>{s.ua}</div>
+                      <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "2px" }}>
                         최근 활동: {formatDate(s.lastActiveAt)} · 생성: {formatDate(s.createdAt)}{s.ip ? ` · IP: ${s.ip}` : ""}
                       </div>
                     </div>
                   </div>
                   <div>
                     {s.revoked ? (
-                      <span style={{ fontSize: "11px", color: "#9ca3af", padding: "3px 6px", backgroundColor: "#f3f4f6", borderRadius: "4px" }}>종료됨</span>
+                      <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", padding: "3px 6px", backgroundColor: "var(--admin-bg)", borderRadius: "4px" }}>종료됨</span>
                     ) : (
-                      <Button variant="outline" size="sm" style={{ color: "#dc2626", borderColor: "#fca5a5", height: "28px", fontSize: "12px" }} disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate({ sid: s.id })}>
+                      <Button variant="outline" size="sm" style={{ color: "var(--admin-danger)", borderColor: "#fca5a5", height: "28px", fontSize: "12px" }} disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate({ sid: s.id })}>
                         <LogOut size={12} className="mr-1" /> 종료
                       </Button>
                     )}
@@ -78,7 +78,7 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
             </div>
           )}
         </div>
-        <footer style={{ padding: "10px 18px", borderTop: "1px solid #e5e7eb", backgroundColor: "#f9fafb", display: "flex", justifyContent: "flex-end" }}>
+        <footer style={{ padding: "10px 18px", borderTop: "1px solid #e5e7eb", backgroundColor: "var(--admin-bg)", display: "flex", justifyContent: "flex-end" }}>
           <Button variant="outline" size="sm" onClick={onClose}>닫기</Button>
         </footer>
       </div>

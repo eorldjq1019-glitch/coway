@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Check, Percent, CreditCard, Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -56,20 +56,20 @@ export function AdminDiscountSettings() {
   };
 
   return (
-    <div style={{ background: "#fff", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
+    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
         <div>
-          <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#1f2937" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
             🎁 결합할인 & 제휴카드 혜택 관리 (CMS)
           </h3>
-          <p style={{ fontSize: "12px", color: "#6b7280", margin: "4px 0 0 0" }}>
+          <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0 0" }}>
             고객 화면에 노출할 결합할인 및 제휴카드 시뮬레이터 활성화 여부와 요율을 설정합니다. (비활성화 시 고객 화면에 노출되지 않음)
           </p>
         </div>
         <button
           onClick={handleSave}
           disabled={saveMutation.isPending}
-          style={{ display: "flex", alignItems: "center", gap: "6px", background: "#8a644c", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+          style={{ display: "flex", alignItems: "center", gap: "6px", background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
         >
           <Save size={15} /> {saveMutation.isPending ? "저장 중..." : "설정 저장"}
         </button>
@@ -77,10 +77,10 @@ export function AdminDiscountSettings() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
         {/* 1. Bundle Discount */}
-        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: bundleEnabled ? "#faf5f0" : "#f9fafb" }}>
+        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: bundleEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "#374151" }}>
-              <Percent size={16} color="#8a644c" /> 패키지 결합할인
+              <Percent size={16} color="var(--admin-accent-text)" /> 패키지 결합할인
             </span>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}>
               <input
@@ -93,7 +93,7 @@ export function AdminDiscountSettings() {
           </div>
           <div style={{ opacity: bundleEnabled ? 1 : 0.5, pointerEvents: bundleEnabled ? "auto" : "none" }}>
             <div style={{ marginBottom: "8px" }}>
-              <label style={{ fontSize: "12px", color: "#4b5563", display: "block" }}>최소 결합 제품 수</label>
+              <label style={{ fontSize: "12px", color: "var(--admin-text-main)", display: "block" }}>최소 결합 제품 수</label>
               <input
                 type="number"
                 min="2"
@@ -104,7 +104,7 @@ export function AdminDiscountSettings() {
               />
             </div>
             <div>
-              <label style={{ fontSize: "12px", color: "#4b5563", display: "block" }}>할인율 (%)</label>
+              <label style={{ fontSize: "12px", color: "var(--admin-text-main)", display: "block" }}>할인율 (%)</label>
               <input
                 type="number"
                 min="1"
@@ -118,10 +118,10 @@ export function AdminDiscountSettings() {
         </div>
 
         {/* 2. Affiliate Card */}
-        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: affiliateCardEnabled ? "#faf5f0" : "#f9fafb" }}>
+        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: affiliateCardEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "#374151" }}>
-              <CreditCard size={16} color="#8a644c" /> 제휴카드 할인 시뮬레이터
+              <CreditCard size={16} color="var(--admin-accent-text)" /> 제휴카드 할인 시뮬레이터
             </span>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}>
               <input
@@ -134,7 +134,7 @@ export function AdminDiscountSettings() {
           </div>
           <div style={{ opacity: affiliateCardEnabled ? 1 : 0.5, pointerEvents: affiliateCardEnabled ? "auto" : "none" }}>
             <div style={{ marginBottom: "8px" }}>
-              <label style={{ fontSize: "12px", color: "#4b5563", display: "block" }}>대표 제휴카드명</label>
+              <label style={{ fontSize: "12px", color: "var(--admin-text-main)", display: "block" }}>대표 제휴카드명</label>
               <input
                 type="text"
                 value={affiliateCardName}
@@ -143,7 +143,7 @@ export function AdminDiscountSettings() {
               />
             </div>
             <div>
-              <label style={{ fontSize: "12px", color: "#4b5563", display: "block" }}>월 최대 할인액 (원)</label>
+              <label style={{ fontSize: "12px", color: "var(--admin-text-main)", display: "block" }}>월 최대 할인액 (원)</label>
               <input
                 type="number"
                 step="1000"

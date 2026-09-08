@@ -99,7 +99,7 @@ function AnalyticsContent() {
                     }}
                   >
                     <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>{row.code || "직접 유입"}</span>
-                    <strong style={{ color: "#8a644c" }}>{row.count}건</strong>
+                    <strong style={{ color: "var(--admin-accent-text)" }}>{row.count}건</strong>
                   </div>
                 ))}
               </div>
@@ -132,7 +132,7 @@ function AnalyticsContent() {
                       padding: "0.75rem 1rem",
                       border: "1px solid #e8e2da",
                       borderRadius: "6px",
-                      background: "#fff",
+                      background: "var(--admin-card)",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
