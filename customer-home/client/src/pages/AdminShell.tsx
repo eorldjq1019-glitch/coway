@@ -36,7 +36,7 @@ export default function AdminShell({
 
   const userRole = meQuery.data?.role ?? "agent";
   const roleLabel =
-    userRole === "president" ? "사장님" : userRole === "super_admin" ? "개발자" : userRole === "manager" ? "지점장" : "상담원";
+    userRole === "president" ? "사장님" : userRole === "super_admin" ? "개발자" : userRole === "branch_manager" ? "지점장" : userRole === "manager" ? "팀장" : "상담원";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);

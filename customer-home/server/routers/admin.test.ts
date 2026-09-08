@@ -74,7 +74,7 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
   it("동급 승격 방어: president가 대상에게 president 권한을 부여하려 하면 거절", async () => {
     const caller = callerAs(presidentUser);
     await expect(caller.admin.setUserRole({ openId: "open-pending", role: "president" })).rejects.toThrow(
-      "대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다."
+      "대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다."
     );
   });
 });

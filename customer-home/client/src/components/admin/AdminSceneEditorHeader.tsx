@@ -40,7 +40,7 @@ export function AdminSceneEditorHeader({
 }: Props) {
   const meQuery = trpc.admin.me.useQuery();
   const userRole = meQuery.data?.role ?? "agent";
-  const canPublish = userRole === "president" || userRole === "manager" || userRole === "super_admin";
+  const canPublish = userRole === "president" || userRole === "branch_manager" || userRole === "manager" || userRole === "super_admin";
 
   return (
     <>

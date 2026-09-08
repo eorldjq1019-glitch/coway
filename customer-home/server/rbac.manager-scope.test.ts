@@ -153,6 +153,6 @@ describe("마스터 화면 지점장/사장님 권한 스코프 및 재정렬 �
         openId: gangnamPending.openId,
         role: "president",
       })
-    ).rejects.toThrow("대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다.");
+    ).rejects.toThrow("대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다.");
   });
 });

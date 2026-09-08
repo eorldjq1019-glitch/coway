@@ -7,14 +7,15 @@ import { trpc } from "@/lib/trpc";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
 
 export interface AdminProtectedProps {
-  minRole?: "agent" | "manager" | "president" | "super_admin";
+  minRole?: "agent" | "manager" | "branch_manager" | "president" | "super_admin";
   children: React.ReactNode;
 }
 
 export function AdminForbiddenNotice({ minRole = "manager" }: { minRole?: string }) {
   const roleLabels: Record<string, string> = {
     agent: "상담원(agent)",
-    manager: "지점장/팀장(manager)",
+    manager: "팀장(manager)",
+    branch_manager: "지점장(branch_manager)",
     president: "사장님/대표(president)",
     super_admin: "개발자(super_admin)",
   };

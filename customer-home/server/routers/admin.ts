@@ -25,8 +25,8 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
     throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 권한은 변경할 수 없습니다." });
   }
   if (callerRole === "president") {
-    if (input.role !== "agent" && input.role !== "manager" && input.role !== "rejected") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다." });
+    if (input.role !== "agent" && input.role !== "manager" && input.role !== "branch_manager" && input.role !== "rejected") {
+      throw new TRPCError({ code: "FORBIDDEN", message: "대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다." });
     }
   }
   const targetNewRole = normalizeRole(input.role);
@@ -137,10 +137,10 @@ export const adminRouter = router({
       return { success: true, name: input.name.trim() };
     }),
   setUserRole: presidentProcedure
-    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
+    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   updateUserRole: presidentProcedure
-    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "president", "rejected", "pending"]) }))
+    .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) }))
     .mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   approveUser: presidentProcedure
     .input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") }))

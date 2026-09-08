@@ -54,10 +54,15 @@ export function canResetMfa(
   }
 
   if (actorRole === "president") {
-    return targetRole === "agent" || targetRole === "manager" || targetRole === "president";
+    return targetRole === "agent" || targetRole === "manager" || targetRole === "branch_manager" || targetRole === "president";
   }
 
   return false;
+}
+
+/** branch_manager 등급 여부를 확인한다 (지점장 전용 로직에서 사용). */
+export function isBranchManager(role?: string | null): boolean {
+  return normalizeRole(role) === "branch_manager";
 }
 
 export function isOwnerClaims(

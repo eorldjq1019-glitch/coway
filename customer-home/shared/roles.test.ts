@@ -3,12 +3,13 @@ import { ROLE_RANK, normalizeRole, USER_ROLES } from "./roles.js";
 import { ROLE_RANK as SERVER_ROLE_RANK } from "../server/_core/roles.js";
 
 describe("A2: 역할 서열 및 단일 정본 검증 (roles.test.ts)", () => {
-  it("서열 상수 정본 일치: pending 0, rejected 0, agent 1, manager 2, president 3, super_admin 5", () => {
+  it("서열 상수 정본 일치: pending 0, rejected 0, agent 1, manager 2, branch_manager 3, president 4, super_admin 5", () => {
     expect(ROLE_RANK.pending).toBe(0);
     expect(ROLE_RANK.rejected).toBe(0);
     expect(ROLE_RANK.agent).toBe(1);
     expect(ROLE_RANK.manager).toBe(2);
-    expect(ROLE_RANK.president).toBe(3);
+    expect(ROLE_RANK.branch_manager).toBe(3);
+    expect(ROLE_RANK.president).toBe(4);
     expect(ROLE_RANK.super_admin).toBe(5);
   });
 
@@ -30,7 +31,7 @@ describe("A2: 역할 서열 및 단일 정본 검증 (roles.test.ts)", () => {
     expect(normalizeRole("agent")).toBe("agent");
   });
 
-  it("USER_ROLES 배열에 6개 역할 포함", () => {
-    expect(USER_ROLES).toEqual(["pending", "rejected", "agent", "manager", "president", "super_admin"]);
+  it("USER_ROLES 배열에 7개 역할 포함", () => {
+    expect(USER_ROLES).toEqual(["pending", "rejected", "agent", "manager", "branch_manager", "president", "super_admin"]);
   });
 });

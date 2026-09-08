@@ -3,6 +3,7 @@ export type UserRole =
   | "rejected"
   | "agent"
   | "manager"
+  | "branch_manager"
   | "president"
   | "super_admin";
 
@@ -11,6 +12,7 @@ export const USER_ROLES: UserRole[] = [
   "rejected",
   "agent",
   "manager",
+  "branch_manager",
   "president",
   "super_admin",
 ];
@@ -20,7 +22,8 @@ export const ROLE_RANK: Record<UserRole, number> & Record<string, number | undef
   rejected: 0,
   agent: 1,
   manager: 2,
-  president: 3,
+  branch_manager: 3,
+  president: 4,
   super_admin: 5,
 };
 

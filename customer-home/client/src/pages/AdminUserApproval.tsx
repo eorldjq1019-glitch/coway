@@ -9,7 +9,7 @@ import "./AdminUserApproval.css";
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "개발자", president: "대표(사장님)",
-  manager: "지점장/팀장", agent: "상담원", pending: "승인 대기",
+  branch_manager: "지점장", manager: "팀장", agent: "상담원", pending: "승인 대기",
   rejected: "가입 거절", revoked: "권한 회수", resigned: "퇴사",
 };
 
@@ -21,7 +21,7 @@ export default function AdminUserApproval() {
 
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
-  const [selectedRoles, setSelectedRoles] = useState<Record<string, "agent" | "manager" | "president">>({});
+  const [selectedRoles, setSelectedRoles] = useState<Record<string, "agent" | "manager" | "branch_manager" | "president">>({});
 
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { enabled: isAuthorized });
   const setUserRole = trpc.admin.setUserRole.useMutation({
@@ -36,7 +36,7 @@ export default function AdminUserApproval() {
 
   const users = usersQuery.data ?? [];
   const pendingUsers = users.filter((u) => u.role === "pending");
-  const activeAdmins = users.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "president");
+  const activeAdmins = users.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "branch_manager" || u.role === "president");
   const rejectedUsers = users.filter((u) => u.role === "rejected" || u.role === "revoked" || u.role === "resigned");
 
   const [openPending, setOpenPending] = useState(true);
@@ -101,7 +101,7 @@ export default function AdminUserApproval() {
                     </div>
                     <div className="admin-user-actions">
                       <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
-                        <option value="agent">상담원</option><option value="manager">지점장/팀장</option>{isDev && <option value="president">대표(사장님)</option>}
+                        <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option>{isDev && <option value="president">대표(사장님)</option>}
                       </select>
                       <Button size="sm" className="btn-approve-primary" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: targetRole })}><UserCheck size={13} className="mr-1" /> 승인</Button>
                       <Button size="sm" className="btn-action-danger" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}><UserX size={13} className="mr-1" /> 가입 거절</Button>
@@ -134,7 +134,7 @@ export default function AdminUserApproval() {
                     <div className="admin-user-actions">
                       {isDev && (
                         <select className="admin-role-select" value={user.role} onChange={(e) => setUserRole.mutate({ openId: user.openId, role: e.target.value as any })}>
-                          <option value="agent">상담원</option><option value="manager">팀장</option><option value="president">대표(사장님)</option>
+                          <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option><option value="president">대표(사장님)</option>
                         </select>
                       )}
                       {!isDev && user.role === "agent" && (
@@ -179,7 +179,7 @@ export default function AdminUserApproval() {
                       </div>
                       <div className="admin-user-actions">
                         <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
-                          <option value="agent">상담원으로</option><option value="manager">팀장으로</option>{isDev && <option value="president">대표(사장님)으로</option>}
+                          <option value="agent">상담원으로</option><option value="manager">팀장으로</option><option value="branch_manager">지점장으로</option>{isDev && <option value="president">대표(사장님)으로</option>}
                         </select>
                         <Button size="sm" className="btn-action-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: targetRole })}><RotateCcw size={13} className="mr-1" /> 복구 승인</Button>
                       </div>

@@ -96,6 +96,6 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
       appRouter.createCaller(makeContext(agentUser.openId)).partnerAdmin.approvePartner({
         consultationId: "partner-lead-1",
       })
-    ).rejects.toThrow("지점장/팀장 이상의 권한이 필요합니다.");
+    ).rejects.toThrow("팀장 이상의 권한이 필요합니다.");
   });
 });

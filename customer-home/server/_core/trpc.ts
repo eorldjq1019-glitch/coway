@@ -40,7 +40,7 @@ const requireFirebaseUser = t.middleware(async opts => {
   let mfaSetupRequired = false;
   const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
   if (mfaEnforced) {
-    const isManagerPlus = ["manager", "president", "super_admin"].includes(user.role);
+    const isManagerPlus = ["manager", "branch_manager", "president", "super_admin"].includes(user.role);
     const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
 
     let mfaVerified = false;
@@ -86,7 +86,7 @@ export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
 
 export const agentProcedure = firebaseAuthedProcedure.use(
   t.middleware(async ({ ctx, next }) => {
-    if (!["agent", "manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
+    if (!["agent", "manager", "branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
       throw new TRPCError({ code: "FORBIDDEN", message: "승인 대기 중입니다." });
     }
     return next();
@@ -95,8 +95,17 @@ export const agentProcedure = firebaseAuthedProcedure.use(
 
 export const managerProcedure = firebaseAuthedProcedure.use(
   t.middleware(async ({ ctx, next }) => {
-    if (!["manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: `지점장/팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
+    if (!["manager", "branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
+      throw new TRPCError({ code: "FORBIDDEN", message: `팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
+    }
+    return next();
+  }),
+);
+
+export const branchManagerProcedure = firebaseAuthedProcedure.use(
+  t.middleware(async ({ ctx, next }) => {
+    if (!["branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "지점장 이상의 권한이 필요합니다." });
     }
     return next();
   }),

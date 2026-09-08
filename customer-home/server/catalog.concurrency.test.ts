@@ -115,7 +115,7 @@ describe("카탈로그 동시성 및 낙관적 락 무결성 테스트 (A3)", ()
         appRouter.createCaller(makeContext(agentUser.openId)).products.reorder({
           items: [{ id: "p-1", sortOrder: 1 }],
         })
-      ).rejects.toThrow("지점장/팀장 이상의 권한이 필요합니다.");
+      ).rejects.toThrow("팀장 이상의 권한이 필요합니다.");
     });
   });
 });

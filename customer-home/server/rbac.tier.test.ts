@@ -93,7 +93,7 @@ describe("RBAC Tier & Permission Security", () => {
 
       await expect(
         callerAs(presidentUser).admin.setUserRole({ openId: "open-target", role: "president" })
-      ).rejects.toThrow("대표(사장)는 상담원, 팀장, 거절 권한만 지정할 수 있습니다.");
+      ).rejects.toThrow("대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다.");
 
       const result = await callerAs(superAdminUser).admin.setUserRole({ openId: "open-target", role: "president" });
       expect(result).toEqual({ success: true });

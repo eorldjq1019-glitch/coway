@@ -37,7 +37,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
   // 서버 응답이 배열이 아닐 때(빈 응답·에러 페이로드) 대시보드 전체가 죽지 않도록 방어한다.
   const userList = Array.isArray(users) ? users : [];
   const requestList = Array.isArray(requests) ? requests : [];
-  const agents = userList.filter((u) => u.role === "agent" || u.role === "manager");
+  const agents = userList.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "branch_manager");
   // 실제 출근 중인 상담원만 집계
   const onDutyCount = agents.filter((u) => (u.workStatus || "off_duty") === "on_duty").length;
 
@@ -50,7 +50,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
     return {
       id: agent.openId || agent.id,
       name: agent.name || agent.email?.split("@")[0] || "상담원",
-      role: agent.role === "manager" ? "지점장/팀장" : "상담원",
+      role: agent.role === "branch_manager" ? "지점장" : agent.role === "manager" ? "팀장" : "상담원",
       workStatus: agent.workStatus || "off_duty",
       statusInfo,
       inProgress,
