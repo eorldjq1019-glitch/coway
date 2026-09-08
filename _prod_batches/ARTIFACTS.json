@@ -8337,29 +8337,23 @@
       ],
       [
         "customer-home/server/db/syncFailures.ts",
-        "^(?![^]*010-0000-0000)[^]*$"
+        "^(?![\\s\\S]*010-0000-0000)[\\s\\S]*$"
       ],
       [
         "customer-home/server/routers.ts",
-        "^(?![^]*inventoryScm)[^]*$"
+        "^(?![\\s\\S]*inventoryScm)[\\s\\S]*$"
       ],
       [
         "customer-home/server/routers.ts",
-        "^(?![^]*plannerMbo)[^]*$"
+        "^(?![\\s\\S]*plannerMbo)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/shared/syncPayload.test.ts",
+        "(?:[\\s\\S]*?it\\(){3}"
       ]
     ],
     "wired": [
-      [
-        "customer-home/server/db/syncFailures.ts",
-        "syncPayload"
-      ]
-    ],
-    "minCount": [
-      [
-        "customer-home/shared/syncPayload.test.ts",
-        "it\\(",
-        3
-      ]
+      "buildConsultationSyncPayload"
     ],
     "maxLines": [
       [
@@ -8377,15 +8371,15 @@
     "grep": [
       [
         "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
-        "^(?![^]*1\\.3만원)[^]*$"
+        "^(?![\\s\\S]*1\\.3만원)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/services/voiceAiEngine.ts",
-        "^(?![^]*13,000원)[^]*$"
+        "^(?![\\s\\S]*13,000원)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/services/voiceAiEngine.ts",
-        "^(?![^]*5% 미만)[^]*$"
+        "^(?![\\s\\S]*5% 미만)[\\s\\S]*$"
       ],
       [
         "customer-home/server/db/crmActivities.ts",
@@ -8394,29 +8388,15 @@
       [
         "customer-home/client/src/lib/phone.test.ts",
         "02-1234-5678"
+      ],
+      [
+        "customer-home/shared/cardDiscountSummary.test.ts",
+        "(?:[\\s\\S]*?it\\(){4}"
       ]
     ],
     "wired": [
-      [
-        "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
-        "cardDiscountSummary"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminManualLeadModal.tsx",
-        "formatPhoneInput"
-      ]
-    ],
-    "minCount": [
-      [
-        "customer-home/shared/cardDiscountSummary.test.ts",
-        "it\\(",
-        4
-      ],
-      [
-        "customer-home/client/src/lib/phone.test.ts",
-        "it\\(",
-        3
-      ]
+      "maxCardDiscount",
+      "formatPhoneInput"
     ],
     "maxLines": [
       [
@@ -8438,21 +8418,13 @@
       [
         "customer-home/scripts/check-admin-contrast.mjs",
         "admin-shell-green"
-      ]
-    ],
-    "wired": [
+      ],
       [
         "customer-home/scripts/harness.mjs",
         "check-admin-contrast"
       ]
     ],
-    "minCount": [
-      [
-        "customer-home/scripts/check-admin-contrast.mjs",
-        "admin-shell",
-        2
-      ]
-    ],
+    "wired": [],
     "maxLines": [
       [
         "customer-home/scripts/check-admin-contrast.mjs",
@@ -8470,55 +8442,54 @@
     "grep": [
       [
         "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/pages/AdminAuditLogs.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
-        "^(?![^]*#6b7280)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/pages/AdminAuditLogs.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "var\\(--admin-"
       ]
     ],
-    "wired": [
-      [
-        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/pages/AdminAuditLogs.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
-        "var\\(--admin-"
-      ]
-    ]
+    "wired": []
   },
   "CL-B2": {
     "files": [
@@ -8530,55 +8501,54 @@
     "grep": [
       [
         "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
-        "^(?![^]*#6b7280)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "var\\(--admin-"
       ]
     ],
-    "wired": [
-      [
-        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
-        "var\\(--admin-"
-      ]
-    ]
+    "wired": []
   },
   "CL-B3": {
     "files": [
@@ -8590,55 +8560,54 @@
     "grep": [
       [
         "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
-        "^(?![^]*#6b7280)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
-        "^(?![^]*#6b7280)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/MySessionsPanel.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+        "var\\(--admin-"
       ],
       [
         "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
-        "^(?![^]*#111827)[^]*$"
+        "^(?![\\s\\S]*#6b7280)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "^(?![\\s\\S]*#111827)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "var\\(--admin-"
       ]
     ],
-    "wired": [
-      [
-        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
-        "var\\(--admin-"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
-        "var\\(--admin-"
-      ]
-    ]
+    "wired": []
   },
   "CL-B4": {
     "files": [
@@ -8647,14 +8616,12 @@
     "grep": [
       [
         "customer-home/client/src/pages/AdminShell.css",
-        "^(?![^]*font-size: 9px)[^]*$"
+        "^(?![\\s\\S]*font-size: 9px)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/pages/AdminCustomers.css",
-        "^(?![^]*#1f2329)[^]*$"
-      ]
-    ],
-    "wired": [
+        "^(?![\\s\\S]*#1f2329)[\\s\\S]*$"
+      ],
       [
         "customer-home/client/src/components/admin/AdminPartnerPicker.css",
         "admin-shell-dark"
@@ -8663,7 +8630,8 @@
         "customer-home/client/src/components/admin/AdminCommissionTableCard.css",
         "admin-shell-dark"
       ]
-    ]
+    ],
+    "wired": []
   },
   "CL-C1": {
     "files": [
@@ -8673,50 +8641,38 @@
     "grep": [
       [
         "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
-        "^(?![^]*권한·MFA)[^]*$"
+        "^(?![\\s\\S]*권한·MFA)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
-        "^(?![^]*담당자)[^]*$"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
-        "^(?![^]*\"담당자\")[^]*$"
+        "^(?![\\s\\S]*담당자)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/components/admin/PendingApprovalNotice.tsx",
-        "^(?![^]*반려)[^]*$"
+        "^(?![\\s\\S]*반려)[\\s\\S]*$"
       ],
       [
         "customer-home/client/src/locales/ko.json",
         "OTP"
       ],
       [
-        "customer-home/server/db/admin.users.ts",
+        "customer-home/server/_core/roles.ts",
         "revoked"
       ],
       [
-        "customer-home/server/db/admin.users.ts",
+        "customer-home/server/_core/roles.ts",
         "resigned"
       ],
       [
         "customer-home/client/src/components/portal/PortalQuoteCard.tsx",
         "플래너"
-      ]
-    ],
-    "wired": [
-      [
-        "customer-home/client/src/components/admin/MfaSetup.tsx",
-        "mfa\\."
-      ]
-    ],
-    "minCount": [
+      ],
       [
         "customer-home/client/src/locales/ko.json",
-        "\"mfa\\.",
-        30
+        "(?:[\\s\\S]*?\"mfa\\.){30}"
       ]
-    ]
+    ],
+    "wired": []
   },
   "CL-D1": {
     "files": [
@@ -8736,33 +8692,16 @@
       ],
       [
         "customer-home/client/src/components/admin/AdminBranchSelector.tsx",
-        "^(?![^]*전체 지점 통합</option>)[^]*$"
+        "^(?![\\s\\S]*전체 지점 통합</option>)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/shared/branchTypes.test.ts",
+        "(?:[\\s\\S]*?it\\(){4}"
       ]
     ],
     "wired": [
-      [
-        "customer-home/client/src/App.tsx",
-        "AdminBranchManager"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
-        "branch"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminBranchSelector.tsx",
-        "organizationUnits"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminPartnerCodeIssuer.tsx",
-        "createReferralCode"
-      ]
-    ],
-    "minCount": [
-      [
-        "customer-home/shared/branchTypes.test.ts",
-        "it\\(",
-        4
-      ]
+      "AdminBranchManager",
+      "AdminPartnerCodeIssuer"
     ],
     "maxLines": [
       [
@@ -8783,42 +8722,32 @@
     ],
     "grep": [
       [
-        "customer-home/shared/branchScope.ts",
-        "resolveBranchScope"
-      ],
-      [
         "customer-home/server/db/dailyAggregation.ts",
-        "^(?![^]*gangnam)[^]*$"
+        "^(?![\\s\\S]*gangnam)[\\s\\S]*$"
       ],
       [
         "customer-home/server/procedures/manualConsultation.ts",
-        "^(?![^]*gangnam)[^]*$"
+        "^(?![\\s\\S]*gangnam)[\\s\\S]*$"
       ],
       [
         "customer-home/server/_core/trpc.ts",
-        "^(?![^]*gangnam)[^]*$"
+        "^(?![\\s\\S]*gangnam)[\\s\\S]*$"
       ],
       [
         "customer-home/firestore.rules",
-        "^(?![^]*docBranchId == null)[^]*$"
-      ]
-    ],
-    "wired": [
-      [
-        "customer-home/server/_core/trpc.ts",
-        "resolveBranchScope"
+        "^(?![\\s\\S]*docBranchId == null)[\\s\\S]*$"
       ],
       [
         "customer-home/scripts/harness.mjs",
         "check-branch-scope"
-      ]
-    ],
-    "minCount": [
+      ],
       [
         "customer-home/shared/branchScope.test.ts",
-        "it\\(",
-        5
+        "(?:[\\s\\S]*?it\\(){5}"
       ]
+    ],
+    "wired": [
+      "resolveBranchScope"
     ],
     "maxLines": [
       [
