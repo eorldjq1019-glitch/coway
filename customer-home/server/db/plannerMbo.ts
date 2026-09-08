@@ -2,6 +2,9 @@
  * [COWAY PLANNER MBO] 지점 플래너/상담사 MBO 목표 및 실적 계산 매니저
  */
 
+import { computeWithholding } from "../../shared/withholding.js";
+
+
 export interface PlannerMboRecord {
   plannerId: string;
   plannerName: string;
@@ -30,7 +33,7 @@ export function computeMboEstimatedPayout(revenue: number, bonusRate: number): n
   const baseCommission = Math.floor(revenue * 0.08); // 기본 수수료 8%
   const bonusAmount = Math.floor(revenue * bonusRate);
   const totalGross = baseCommission + bonusAmount;
-  const withholdingTax = Math.floor(totalGross * 0.033); // 3.3% 원천징수
+  const withholdingTax = computeWithholding(totalGross).total; // 3.3% 원천징수
   return totalGross - withholdingTax;
 }
 

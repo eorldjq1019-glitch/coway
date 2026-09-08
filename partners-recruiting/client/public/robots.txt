@@ -1,4 +1,6 @@
-﻿User-agent: *
+User-agent: *
 Disallow: /customer
 Disallow: /survey
 Disallow: /api
+
+Sitemap: /sitemap.xml

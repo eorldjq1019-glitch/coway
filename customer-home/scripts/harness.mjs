@@ -17,6 +17,8 @@ import { checkEnvDocGate } from "./check-env-doc.mjs";
 import { checkFirestoreUndefinedGate } from "./check-firestore-undefined.mjs";
 import { checkRbacParityGate } from "./check-rbac-parity.mjs";
 import { checkHardcodedMoneyGate } from "./check-hardcoded-money.mjs";
+import { checkIndexParityGate } from "./check-index-parity.mjs";
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -102,7 +104,8 @@ async function main() {
   const firestoreUndefinedGate = await checkFirestoreUndefinedGate(baseDir);
   const rbacParityGate = await checkRbacParityGate(baseDir);
   const hardcodedMoneyGate = await checkHardcodedMoneyGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate);
+  const indexParityGate = checkIndexParityGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

@@ -1,0 +1,56 @@
+{
+  "batch": "X4",
+  "verified_by": "claude",
+  "note": "agy 사용량 소진으로 클로드가 각 항목을 직접 실측했다. 근거 명령과 출력은 REPORT.md에 있다.",
+  "gates": {
+    "a_viewport": true,
+    "b_locale_preload": true,
+    "c_index_parity": true,
+    "d_sitemap": true,
+    "e_withholding_unified": true
+  },
+  "details": {
+    "a": {
+      "source": "customer-home/dist/index.html",
+      "viewport_meta": "width=device-width, initial-scale=1, viewport-fit=cover",
+      "has_user_scalable_no": false,
+      "has_maximum_scale": false
+    },
+    "b": {
+      "modulepreload_count_before": 10,
+      "modulepreload_count_after": 3,
+      "locale_preloads_after": 0,
+      "removed_locales": ["en", "id", "ja", "ms", "th", "vi", "zh"],
+      "approx_bytes_saved": 720864,
+      "fix": "customer-home/vite.config.ts build.modulePreload.resolveDependencies 로 ko 외 로케일 청크 제외"
+    },
+    "c": {
+      "file": "firestore.indexes.json",
+      "promotionRules_indexes": [
+        [["active", "ASCENDING"], ["createdAt", "DESCENDING"]],
+        [["priority", "ASCENDING"], ["createdAt", "DESCENDING"]]
+      ],
+      "required_found": true,
+      "deployed": false,
+      "deploy_note": "정의 파일만 수정했다. 실제 배포는 사장님이 콘솔에서 진행"
+    },
+    "d": {
+      "customer": { "sitemap": "customer-home/client/public/sitemap.xml", "loc_count": 10, "robots_has_sitemap": true },
+      "partners": { "sitemap": "partners-recruiting/client/public/sitemap.xml", "loc_count": 6, "robots_has_sitemap": true }
+    },
+    "e": {
+      "customer-home/server/db/partnerSettlements.ts": 0,
+      "customer-home/server/db/plannerMbo.ts": 0,
+      "shared_module": "customer-home/shared/withholding.ts",
+      "unit_tests": "4 passed"
+    }
+  },
+  "build": { "tsc_errors": 0, "vite_build": "ok" },
+  "tests": {
+    "passed": 998,
+    "skipped": 3,
+    "failed_unrelated": 1,
+    "unrelated_detail": "server/clientErrorRoute.test.ts 의 204 기대 케이스가 429를 받는다. 레이트리밋 상태가 실행 간 누적돼 발생하며 X4 이전 커밋(C9 시점 워크트리)에서도 동일하게 재현된다"
+  },
+  "overall_pass": true
+}

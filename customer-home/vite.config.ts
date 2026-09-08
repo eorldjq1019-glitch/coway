@@ -22,6 +22,13 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // 한국어 외 로케일 청크는 초기 preload 대상에서 제외한다.
+    // 언어 전환 시 loadLocale()이 동적으로 받아오므로 기능에는 영향이 없고,
+    // 한국어 방문자가 쓰지 않는 약 720KB를 초기 전송에서 덜어낸다.
+    modulePreload: {
+      resolveDependencies: (_url: string, deps: string[]) =>
+        deps.filter((dep) => !/\blocale-(?!ko\b)[a-z]{2}\b/.test(dep)),
+    },
     rollupOptions: {
       output: {
         manualChunks,

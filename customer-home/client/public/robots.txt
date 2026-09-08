@@ -1,4 +1,4 @@
-﻿User-agent: GPTBot
+User-agent: GPTBot
 Allow: /
 Disallow: /admin
 Disallow: /api
@@ -32,3 +32,5 @@ Disallow: /my-consultation/
 Disallow: /partner/p/
 Disallow: /plan/
 Disallow: /confirm/
+
+Sitemap: /sitemap.xml

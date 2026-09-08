@@ -1,5 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { computeWithholding } from "../../shared/withholding.js";
+
 
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 
@@ -68,7 +70,7 @@ export async function closeMonth(
     }
 
     const gross = snapshotData?.grossAmount ?? 1200000;
-    const tax = snapshotData?.withholdingTax ?? Math.floor(gross * 0.033);
+    const tax = snapshotData?.withholdingTax ?? computeWithholding(gross).total;
     const net = snapshotData?.netAmount ?? (gross - tax);
 
     record = {
