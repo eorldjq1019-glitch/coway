@@ -7,6 +7,22 @@ import {
   type BusinessInfo,
   type CommissionConfig,
 } from "../partnersSchemas.js";
+import { parseCommissionTable, type CommissionTierRow } from "../../shared/commissionTable.js";
+
+/**
+ * 관리자(customer-home)가 저장한 커미션 단가표를 읽는다.
+ * 같은 Firestore의 `siteSettings/commission_tiers` 한 곳이 유일한 출처다.
+ * 못 읽으면 null을 주고 화면은 표를 감춘다. 기본 금액으로 대신 채우지 않는다.
+ */
+export async function getCommissionTable(): Promise<CommissionTierRow[] | null> {
+  const raw = await getSetting("commission_tiers");
+  if (!raw) return null;
+  try {
+    return parseCommissionTable(typeof raw === "string" ? JSON.parse(raw) : raw);
+  } catch {
+    return null;
+  }
+}
 
 export async function getRecruitingClaims(): Promise<RecruitingClaims | null> {
   const raw = await getSetting("recruitingClaims");

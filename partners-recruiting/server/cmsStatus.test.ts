@@ -29,6 +29,7 @@ vi.mock("./db/settingsConfig.js", () => ({
   getRecruitingClaims: vi.fn().mockResolvedValue(null),
   getBusinessInfo: vi.fn().mockResolvedValue({ companyName: "Coway" }),
   getCommissionConfig: vi.fn().mockResolvedValue({ perUnitKrw: 50000 }),
+  getCommissionTable: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock("./_core/monitoring.js", () => ({
@@ -54,6 +55,7 @@ describe("HOTFIX15-E: public.config cmsStatus test", () => {
       hasCards: true,
       hasFaq: true,
       hasCommission: true,
+      hasCommissionTable: false,
       hasBusinessInfo: true,
       error: false,
     });
@@ -70,6 +72,7 @@ describe("HOTFIX15-E: public.config cmsStatus test", () => {
       hasCards: false,
       hasFaq: false,
       hasCommission: true,
+      hasCommissionTable: false,
       hasBusinessInfo: true,
       error: false,
     });

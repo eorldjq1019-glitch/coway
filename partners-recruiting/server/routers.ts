@@ -23,7 +23,7 @@ import {
 } from "./partnersSchemas.js";
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 import { assertRateLimit } from "./rateLimit.js";
-import { getRecruitingClaims, getBusinessInfo, getCommissionConfig } from "./db/settingsConfig.js";
+import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissionTable } from "./db/settingsConfig.js";
 import { ADMIN_PARTNER_LEADS_PATH } from "../shared/collections.js";
 import { captureServerError } from "./_core/monitoring.js";
 
@@ -42,7 +42,7 @@ export const appRouter = router({
         }
       };
 
-      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission, slides, cards, faqList] = await Promise.all([
+      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission, commissionTable, slides, cards, faqList] = await Promise.all([
         getSetting("kakaoChannelUrl"),
         getSetting("heroTopEarning"),
         getSetting("heroAvgEarning"),
@@ -50,6 +50,7 @@ export const appRouter = router({
         getRecruitingClaims(),
         getBusinessInfo(),
         getCommissionConfig(),
+        getCommissionTable(),
         readCmsOrNull(() => listPublicHeroSlides(), "cmsStatus.slides"),
         readCmsOrNull(() => listPublicCareerCards(), "cmsStatus.cards"),
         readCmsOrNull(() => listContent("faq", "ko"), "cmsStatus.faq"),
@@ -59,6 +60,7 @@ export const appRouter = router({
         hasCards: cards !== null ? cards.length > 0 : null,
         hasFaq: faqList !== null ? faqList.length > 0 : null,
         hasCommission: Boolean(commission && commission.perUnitKrw != null),
+        hasCommissionTable: Boolean(commissionTable && commissionTable.length > 0),
         hasBusinessInfo: Boolean(businessInfo && Object.keys(businessInfo).length > 0),
         error: cmsError,
       };
@@ -70,6 +72,7 @@ export const appRouter = router({
         recruitingClaims,
         businessInfo,
         commission,
+        commissionTable,
         cmsStatus,
       };
     }),

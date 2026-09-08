@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { formatWon } from "@/lib/formatMoney";
 import { toast } from "sonner";
+import { AdminPartnerPicker, type PickedPartner } from "./AdminPartnerPicker";
 import "./AdminManualLeadModal.css";
 
 interface Props {
@@ -21,6 +22,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const [selectedAssignee, setSelectedAssignee] = useState("");
   const [note, setNote] = useState("");
   const [openDrawerAfter, setOpenDrawerAfter] = useState(true);
+  const [partner, setPartner] = useState<PickedPartner | null>(null);
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
@@ -40,6 +42,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       setName("");
       setPhone("");
       setNote("");
+      setPartner(null);
     },
     onError: (err) => toast.error(err.message || "고객 등록에 실패했습니다."),
   });
@@ -81,6 +84,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       initialNote: note.trim(),
       assigneeId: targetAgent ? (targetAgent.openId || targetAgent.id) : undefined,
       assigneeName: targetAgent?.name || undefined,
+      referralCode: partner?.code,
     });
   };
 
@@ -147,6 +151,8 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
                 ))}
               </select>
             </div>
+
+            <AdminPartnerPicker value={partner} onChange={setPartner} />
 
             <div className="admin-form-group">
               <label>초기 통화 상담 메모</label>

@@ -4,6 +4,7 @@ import type { PartnerSiteSettingsInput } from "../partnerSchemas.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { toKstDateString } from "../../shared/kst.js";
 import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
+import { normalizeCommissionTable, type CommissionTierRow } from "../../shared/commissionTiers.js";
 
 export async function partnerGetSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection("siteSettings").doc(settingKey).get();
@@ -161,6 +162,20 @@ export async function getCommissionTiers(): Promise<CommissionTier[]> {
   throw new CommissionNotConfiguredError();
 }
 
-export async function updateCommissionTiers(tiers: CommissionTier[]): Promise<void> {
+export async function updateCommissionTiers(tiers: unknown): Promise<void> {
   await partnerUpsertSetting("commission_tiers", JSON.stringify(tiers));
+}
+
+/**
+ * 갈래(계약·소개)별 단가표를 읽는다.
+ *
+ * 저장된 값이 예전 형식이면 계약 갈래로 옮기고 소개 구간을 채워 준다.
+ * 아무것도 저장돼 있지 않으면 `getCommissionTiers`가 던지므로,
+ * 여기서 조용히 기본 표로 넘어가 미설정을 감추는 일은 없다.
+ */
+export async function getCommissionTable(): Promise<CommissionTierRow[]> {
+  const raw = await getCommissionTiers();
+  const table = normalizeCommissionTable(raw);
+  if (!table) throw new CommissionNotConfiguredError("저장된 커미션 단가표에서 건당 지급액을 읽을 수 없습니다.");
+  return table;
 }

@@ -1,5 +1,6 @@
 import { parse as parseCookie } from "cookie";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { runDuePublications } from "../_core/scheduledTick.js";
 import { developerProcedure, firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
@@ -22,83 +23,13 @@ import {
   updateConversionExperiment, updateCustomerNotificationJob, updateInstallationAssessment, updateIntegrationSyncJob,
   updateOperationalIncident, updatePrivacyRequest, updateProductCompatibilityRule, updatePromotionRule,
   updatePublicationVersionStatus, updateRecoveryDrill, updateScheduledPublicationStatus, upsertSceneProductOrders,
-  createConversionExperiment
+  createConversionExperiment, validateReferralCode
 } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { createManualConsultation } from "../procedures/manualConsultation.js";
 
 export const adminOpsRouter = router({
-  createManualConsultation: firebaseAgentProcedure
-    .input(
-      z.object({
-        name: z.string().min(1).max(80),
-        phone: z.string().min(8).max(32),
-        inboundChannel: z.enum(["phone_inbound", "referral_personal", "ad_inquiry", "other"]).default("phone_inbound"),
-        productId: z.string().optional(),
-        productName: z.string().optional(),
-        monthlyFee: z.number().int().nonnegative().optional(),
-        preferredAt: z.string().datetime().optional(),
-        initialNote: z.string().max(2000).optional(),
-        assigneeId: z.string().optional(),
-        assigneeName: z.string().optional(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      const { Timestamp } = await import("firebase-admin/firestore");
-      const now = new Date();
-      const slaDueAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
-      const docId = `manual-${crypto.randomUUID()}`;
-
-      const actorId = ctx.user?.openId ?? "agent";
-      const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
-      const branchId = ctx.user?.branchId ?? "gangnam";
-
-      const consultationData = {
-        name: input.name.trim(),
-        customerName: input.name.trim(),
-        phone: input.phone.trim(),
-        status: "new",
-        leadStage: "new",
-        priority: "normal",
-        idempotencyKey: docId,
-        slaDueAt: Timestamp.fromDate(slaDueAt),
-        inboundChannel: input.inboundChannel,
-        branchId,
-        assigneeId: input.assigneeId || actorId,
-        assigneeName: input.assigneeName || actorName,
-        preferredAt: input.preferredAt ? new Date(input.preferredAt) : now,
-        planJson: {
-          productId: input.productId || null,
-          productName: input.productName || "전화 상담 접수",
-          monthlyTotal: input.monthlyFee || 0,
-        },
-        createdAt: Timestamp.fromDate(now),
-        updatedAt: Timestamp.fromDate(now),
-      };
-
-      await consultationDoc(docId).set(consultationData);
-
-      // 첫 번째 CTI 통화 이력 자동 적재
-      const initialMemo = input.initialNote?.trim() || "전화 인입 신규 고객 등록 완료";
-      await activitiesOf(docId).add({
-        consultationId: docId,
-        type: "call",
-        actorId,
-        actorName,
-        note: `[전화 상담 인입] ${initialMemo}`,
-        createdAt: Timestamp.fromDate(now),
-      });
-
-      await createAuditLog({
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        action: "consultation.manual_create",
-        entityType: "consultation",
-        entityId: docId,
-        afterJson: { name: input.name, phone: input.phone, channel: input.inboundChannel },
-      });
-
-      return { success: true, id: docId };
-    }),
+  createManualConsultation,
   consultationRequests: firebaseAgentProcedure
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())
     .query(async ({ input, ctx }) => {

@@ -1,0 +1,108 @@
+/* 파트너스 건당 단가표 편집 카드 */
+.commission-card {
+  border: 1px solid var(--admin-card-border, #e5e7eb);
+  border-radius: 10px;
+  background: var(--admin-card, #fff);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.commission-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.commission-card-eyebrow {
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  color: var(--admin-accent-text, #a25530);
+}
+.commission-card h3 {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--admin-text-main, #1f2937);
+}
+.commission-card-actions {
+  display: flex;
+  gap: 6px;
+}
+.commission-card-actions button {
+  gap: 5px;
+}
+
+.commission-card-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--admin-text-muted, #6b7280);
+}
+
+.commission-card-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.commission-card-track {
+  border: 1px solid var(--admin-card-border, #eef0f2);
+  border-radius: 8px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.commission-card-track h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--admin-text-main, #1f2937);
+}
+.commission-card-track label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 8px;
+}
+.commission-card-track label > span {
+  font-size: 12px;
+  color: var(--admin-text-muted, #4b5563);
+}
+.commission-card-input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.commission-card-input input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.commission-card-input em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--admin-text-muted, #6b7280);
+}
+
+.commission-card-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+}
+
+@media (min-width: 780px) {
+  .commission-card-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .commission-card-track label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

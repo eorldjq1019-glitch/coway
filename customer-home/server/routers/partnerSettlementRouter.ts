@@ -15,7 +15,8 @@ import {
   listReferralCodes,
   updatePartnerCowaySellerCode,
 } from "../db/partnerReferrals.js";
-import { getCommissionTiers, updateCommissionTiers } from "../db/partnerSettings.js";
+import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
+import { commissionTableSchema } from "../../shared/commissionTiers.js";
 import {
   matchHqSettlement,
   saveHqSettlementRows,
@@ -82,8 +83,27 @@ export const partnerSettlementRouter = router({
 
   tiers: managerProcedure.query(async () => getCommissionTiers()),
 
+  /** 화면 표에 그대로 쓰는 단가표. 갈래별 구간을 낮은 건수부터 준다. */
+  commissionTable: managerProcedure.query(async () => getCommissionTable()),
+
+  /**
+   * 단가표 저장.
+   * 예전 입력 스키마는 perUnitKrw를 걸러내서, 정작 지급에 쓰이는 금액을
+   * 관리자 API로는 저장할 수 없었다(2026-09-08 수정).
+   */
+  updateCommissionTable: presidentProcedure
+    .input(commissionTableSchema)
+    .mutation(async ({ ctx, input }) => {
+      await updateCommissionTiers(input);
+      await createAuditLog({
+        action: "settlement.update_commission_table", actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null,
+        entityType: "commission_tiers", entityId: "tiers", afterJson: { table: input },
+      });
+      return { success: true };
+    }),
+
   updateTiers: presidentProcedure
-    .input(z.array(z.object({ name: z.string(), rate: z.number(), minLeads: z.number() })))
+    .input(z.array(z.object({ name: z.string(), rate: z.number(), minLeads: z.number(), perUnitKrw: z.number().int().min(0) })))
     .mutation(async ({ ctx, input }) => {
       await updateCommissionTiers(input);
       await createAuditLog({

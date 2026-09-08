@@ -1,0 +1,94 @@
+/* 파트너 건당 단가표 — 모바일이 주력이라 세로 스택이 기본이다. */
+.commission-table-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.commission-table-section h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.commission-table-lead {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.commission-table-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.commission-track {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+.commission-track h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.commission-track-contract h3 {
+  color: #047857;
+}
+.commission-track-referral h3 {
+  color: #b45309;
+}
+
+.commission-track table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.commission-track thead th {
+  padding: 6px 4px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-align: left;
+}
+.commission-track thead th:last-child,
+.commission-track tbody td {
+  text-align: right;
+}
+.commission-track tbody th {
+  padding: 11px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  text-align: left;
+}
+.commission-track tbody td {
+  padding: 11px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+.commission-track tbody tr + tr th,
+.commission-track tbody tr + tr td {
+  border-top: 1px solid #f3f4f6;
+}
+
+.commission-table-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #9ca3af;
+}
+
+@media (min-width: 720px) {
+  .commission-table-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .commission-table-section h2 {
+    font-size: 24px;
+  }
+}

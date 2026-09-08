@@ -4,6 +4,7 @@ import { usePageEntrance, useTabPageTransition } from "@/components/PageTransiti
 import { HeroScrollSequence } from "@/components/HeroScrollSequence";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
+import { CommissionTable } from "@/components/CommissionTable";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
 import { TestimonialCards } from "@/components/TestimonialCards";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -228,6 +229,9 @@ export default function Home() {
 
         <ErrorBoundary>
           <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <CommissionTable />
         </ErrorBoundary>
         <ErrorBoundary>
           <AssuranceBadges />

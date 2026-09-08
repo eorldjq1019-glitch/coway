@@ -6,6 +6,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
 import { SettlementBoard } from "@/components/admin/SettlementBoard";
+import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTableCard";
 import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
 import { PerformanceRow, type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
 import "./AdminReferralPerformance.css";
@@ -57,6 +58,9 @@ function PerformanceContent() {
         </div>
         <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> 새로고침</button>
       </div>
+
+      {/* 0. 파트너스 건당 단가표 — 파트너 화면과 정산 금액을 함께 정한다 */}
+      <AdminCommissionTableCard />
 
       {/* 1. 세무 표준 3.3% 정산 명세서 카드 */}
       <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />

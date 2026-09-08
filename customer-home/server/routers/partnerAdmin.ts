@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { monthKeyKst } from "../../shared/kst.js";
+import { searchPartners } from "../procedures/partnerLookup.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode,
@@ -53,6 +54,7 @@ export const partnerAdminRouter = router({
     return { success: true };
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
+  searchPartners,
   createReferralCode: superAdminProcedure.input(referralCodeInputSchema).mutation(({ input }) => createReferralCode(input)),
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
     const result = await setReferralCodeEnabled(input.id, input.enabled);
