@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BookOpen, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, Coins, MapPin, PackageSearch, Sparkles } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -29,6 +29,14 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
   const content = trpc.public.content.useQuery({ type, locale });
   const errorTitle = locale === "ko" ? "콘텐츠를 불러오지 못했어요." : "We could not load this content.";
   const errorDescription = locale === "ko" ? "네트워크 상태를 확인한 뒤 다시 시도해 주세요." : "Check your connection and try again.";
+
+  const validItems = useMemo(() => {
+    return (content.data || []).filter((item) => {
+      const t = item.title?.trim();
+      return Boolean(t && !/^\d+$/.test(t));
+    });
+  }, [content.data]);
+
   return (
     <section className="tool-content-card rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white text-[#08304c] p-6 shadow-[var(--shadow-subtle)]">
       <div className="tool-card-heading">
@@ -42,18 +50,21 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
         <div className="tool-content-skeleton"><LoadingSkeleton lines={3} /><span className="sr-only">{loading}</span></div>
       ) : content.isError ? (
         <ExperienceState kind="error" title={errorTitle} description={errorDescription} actionLabel={locale === "ko" ? "다시 시도" : "Try again"} onAction={() => content.refetch()} className="tool-state-card" />
-      ) : content.data?.length ? (
+      ) : validItems.length > 0 ? (
         <div className="tool-content-list">
-          {content.data.map((item) => (
-            <article key={item.id} className="border-b border-[oklab(0_0_0/0.06)] last:border-b-0 py-3">
-              <div>
-                <strong className="text-[#08304c]">{item.title}</strong>
-                <p>{item.summary || item.body || empty}</p>
-                {item.region && <small><MapPin size={12} /> {item.region}</small>}
-              </div>
-              {item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer" className="text-[#08304c]">{open} <ChevronRight size={14} /></a> : null}
-            </article>
-          ))}
+          {validItems.map((item) => {
+            const summary = item.summary && !/^\d+$/.test(item.summary.trim()) ? item.summary : item.body && !/^\d+$/.test(item.body.trim()) ? item.body : "";
+            return (
+              <article key={item.id} className="border-b border-[oklab(0_0_0/0.06)] last:border-b-0 py-3">
+                <div>
+                  <strong className="text-[#08304c]">{item.title}</strong>
+                  {summary ? <p>{summary}</p> : null}
+                  {item.region && <small><MapPin size={12} /> {item.region}</small>}
+                </div>
+                {item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer" className="text-[#08304c]">{open} <ChevronRight size={14} /></a> : null}
+              </article>
+            );
+          })}
         </div>
       ) : (
         <p className="tool-empty">{empty}</p>
@@ -79,7 +90,7 @@ export default function PartnerTools() {
 
   const assessmentMessage = score === 4 ? copy.assessmentMessages[2] : score >= 2 ? copy.assessmentMessages[1] : copy.assessmentMessages[0];
   return (
-    <main className="tools-page bg-white text-[#08304c]">
+    <main className="tools-page bg-white text-[#08304c] pb-24">
       <a className="skip-link" href="#tools-main">{copy.skip}</a>
       <header className="tools-hero border-b border-[oklab(0_0_0/0.06)]">
         <a href="/" className="tools-brand text-[#08304c]">coway <span>파트너스</span></a>
@@ -91,7 +102,21 @@ export default function PartnerTools() {
       <div id="tools-main" className="tools-container">
         <section className="tool-grid tool-assessment rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
           <div className="tool-card-heading"><span className="text-[#08304c]"><ClipboardCheck size={20} /></span><div><h2 className="text-[#08304c]">{copy.assessmentTitle}</h2><p>{copy.assessmentDescription}</p></div></div>
-          <div className="assessment-list">{copy.questions.map((question, index) => <label key={question}><input type="checkbox" checked={Boolean(answers[index])} onChange={(event) => setAnswers((current) => ({ ...current, [index]: event.target.checked }))} /><span>{question}</span></label>)}</div>
+          <ul className="assessment-list flex flex-col gap-2" role="list">
+            {copy.questions.map((question, index) => (
+              <li key={question} className="assessment-item">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-[#08304c] font-medium leading-snug">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(answers[index])}
+                    onChange={(event) => setAnswers((current) => ({ ...current, [index]: event.target.checked }))}
+                    className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] shrink-0 mt-0.5"
+                  />
+                  <span>{question}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
           <div className="assessment-result"><strong className="text-[#08304c]">{score}/4</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
         </section>
         <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">

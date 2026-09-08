@@ -34,7 +34,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-3 z-40 px-2 sm:px-3 max-w-[1168px] mx-auto w-full">
+    <header className="sticky top-3 z-40 px-2 sm:px-3 max-w-[1168px] mx-auto w-full mb-4 sm:mb-5">
       <nav
         className={`site-header-nav w-full flex items-center justify-between px-2.5 sm:px-5 ${
           scrolled ? "scrolled" : ""

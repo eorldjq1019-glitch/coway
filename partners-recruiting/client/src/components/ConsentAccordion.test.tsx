@@ -108,4 +108,27 @@ describe("ConsentAccordion", () => {
     expect(alert).toBeDefined();
     expect(alert.textContent).toContain("필수 동의 항목입니다.");
   });
+
+  it("모바일 375 레이아웃 클래스(break-keep, shrink-0, truncate 배제)가 적용되어 있다", () => {
+    render(
+      <ConsentAccordion
+        items={mockItems}
+        values={{ privacy: false, marketing: false, night: false }}
+        onChange={vi.fn()}
+      />
+    );
+
+    const span = document.getElementById("consent-item-privacy");
+    expect(span?.className).toContain("whitespace-normal");
+    expect(span?.className).toContain("break-keep");
+    expect(span?.className).toContain("leading-snug");
+    expect(span?.className).not.toContain("truncate");
+
+    const badge = span?.querySelector("span");
+    expect(badge?.className).toContain("shrink-0");
+
+    const masterStrong = screen.getByText("약관 전체 동의");
+    expect(masterStrong.className).toContain("break-keep");
+    expect(masterStrong.className).not.toContain("whitespace-nowrap");
+  });
 });

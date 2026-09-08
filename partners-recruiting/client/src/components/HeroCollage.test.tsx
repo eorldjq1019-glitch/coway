@@ -31,7 +31,7 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     const { container } = render(<HeroCollage />);
     const rainbowWords = container.querySelectorAll(".rainbow-word");
     expect(rainbowWords.length).toBe(1);
-    expect(rainbowWords[0]!.textContent).toBe("수수료");
+    expect(rainbowWords[0]?.textContent).toBe("수수료");
   });
 
   it("히어로 CTA 링크가 /apply이고 rainbow-outline 스타일을 갖는다", () => {
@@ -64,17 +64,27 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     const { container } = render(<HeroCollage />);
     const cardContainer = container.querySelector(".select-none");
     expect(cardContainer).not.toBeNull();
-    expect(cardContainer!.className).toContain("z-0");
-    expect(cardContainer!.className).not.toContain("-z-10");
+    expect(cardContainer?.className).toContain("z-0");
+    expect(cardContainer?.className).not.toContain("-z-10");
 
-    const cards = cardContainer!.querySelectorAll("div[class*='rounded-[24px]']");
+    const cards = cardContainer?.querySelectorAll("div[class*='rounded-[24px]']") ?? [];
     expect(cards.length).toBeGreaterThanOrEqual(4);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < Math.min(4, cards.length); i++) {
       const card = cards[i] as HTMLElement;
       expect(card.className).not.toContain("hidden");
       expect(card.className).not.toContain("opacity-0");
       expect(card.className).not.toContain("invisible");
       expect(card.className).not.toMatch(/-z-/);
     }
+  });
+
+  it("prefersReducedMotion일 때 헤드라인 아래 3x2 그리드로 6장 카드가 배치된다", () => {
+    const { container } = render(<HeroCollage prefersReducedMotion={true} />);
+    const grid = container.querySelector("[data-testid='hero-static-cards-grid']");
+    expect(grid).not.toBeNull();
+    expect(grid?.className).toContain("grid-cols-3");
+
+    const staticCards = grid?.querySelectorAll(".hero-static-card");
+    expect(staticCards?.length).toBe(6);
   });
 });

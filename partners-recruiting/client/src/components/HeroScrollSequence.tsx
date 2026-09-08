@@ -153,7 +153,7 @@ export function HeroScrollSequence({
 
   if (shouldReduceMotion) return (
     <div className="hero-scroll-static flex flex-col" data-testid="hero-scroll-static">
-      <HeroCollage eyebrow={eyebrow} headline={rawHeadline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} />
+      <HeroCollage eyebrow={eyebrow} headline={rawHeadline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} prefersReducedMotion={true} />
       <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={true} onScenarioChange={onScenarioChange} prefersReducedMotion={true} />
     </div>
   );

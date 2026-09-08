@@ -50,7 +50,7 @@ export function ConsentAccordion({
   return (
     <div className={`consent-accordion rounded-[20px] border border-[oklab(0_0_0/0.08)] bg-white p-4 ${className}`}>
       <div className="flex items-center justify-between pb-3 border-b border-[oklab(0_0_0/0.06)]">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
+        <label className="flex items-center gap-2 cursor-pointer select-none min-w-0 flex-1">
           <input
             ref={masterRef}
             type="checkbox"
@@ -59,9 +59,9 @@ export function ConsentAccordion({
             className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c]"
             aria-label="약관 전체 동의"
           />
-          <strong className="text-sm font-bold text-[#08304c]">약관 전체 동의</strong>
+          <strong className="text-sm font-bold text-[#08304c] break-keep">약관 전체 동의</strong>
         </label>
-        <span className="text-[11px] text-[#08304c]/70 font-medium">선택 동의 포함</span>
+        <span className="text-[11px] text-[#08304c]/70 font-medium shrink-0 whitespace-nowrap">선택 동의 포함</span>
       </div>
 
       <ul className="space-y-2.5 pt-3" role="list">
@@ -84,8 +84,8 @@ export function ConsentAccordion({
                     className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] shrink-0"
                     aria-describedby={isUncheckedRequired ? `alert-${item.key}` : undefined}
                   />
-                  <span id={labelId} className="text-xs text-[#08304c] font-semibold truncate sm:whitespace-normal">
-                    <span className={item.required ? "text-[#08304c] font-bold mr-1" : "text-[#08304c]/70 mr-1"}>
+                  <span id={labelId} className="text-xs text-[#08304c] font-semibold whitespace-normal break-keep leading-snug">
+                    <span className={`shrink-0 mr-1 ${item.required ? "text-[#08304c] font-bold" : "text-[#08304c]/70"}`}>
                       [{item.required ? "필수" : "선택"}]
                     </span>
                     {item.label}
