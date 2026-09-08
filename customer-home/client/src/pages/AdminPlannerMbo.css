@@ -2,7 +2,7 @@
   max-width: 1320px;
   margin: 0 auto;
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
-  color: #f0fdf4;
+  color: var(--admin-text-main, #f0fdf4);
 }
 
 .mbo-summary-row {

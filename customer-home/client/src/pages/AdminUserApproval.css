@@ -1,3 +1,4 @@
+/* 승인·거절·취소 버튼 스타일은 AdminButtons.css 한 곳으로 옮겼다(화면마다 색이 달랐다). */
 .admin-approval-page { display: grid; gap: 20px; padding-bottom: 40px; color: var(--admin-text-main, #1c2a22); }
 .admin-approval-hero {
   display: flex; align-items: flex-start; justify-content: space-between; padding: 24px;
@@ -35,12 +36,6 @@
 .role-pending { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 .role-rejected { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .admin-requested-role-badge { display: inline-block; background: #f3f4f6; color: #4b5563; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; border: 1px solid #e5e7eb; }
-.btn-approve-primary { background: #d46f3a !important; color: #ffffff !important; border: 1px solid #b85c2b !important; font-weight: 600 !important; height: 32px !important; padding: 0 12px !important; }
-.btn-approve-primary:hover { background: #b85c2b !important; }
-.btn-action-outline { background: var(--admin-card, #ffffff) !important; color: var(--admin-text-main, #4a3b32) !important; border: 1px solid var(--admin-card-border, #d4c5b9) !important; font-weight: 600 !important; height: 32px !important; padding: 0 12px !important; }
-.btn-action-outline:hover { background: #f7efe7 !important; border-color: #bead9f !important; }
-.btn-action-danger { background: var(--admin-card, #ffffff) !important; border: 1px solid #fecaca !important; color: #dc2626 !important; font-weight: 600 !important; height: 32px !important; padding: 0 12px !important; }
-.btn-action-danger:hover { background: #fef2f2 !important; border-color: #fca5a5 !important; }
 .admin-role-select { height: 32px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--admin-card-border, #d4c5b9); background: var(--admin-card, #ffffff); color: var(--admin-text-main, #3b2c21); font-size: 12px; font-weight: 600; outline: none; }
 .admin-role-select:focus { border-color: #d46f3a; }
 .admin-pulse-badge { background: #d46f3a; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
@@ -74,12 +69,7 @@
   color: var(--admin-text-main, #f0fdf4);
 }
 .admin-shell.admin-shell-dark .btn-action-outline,
-.admin-shell-dark .btn-action-outline {
-  background: var(--admin-card, #071f18) !important;
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.3)) !important;
-  color: var(--admin-text-main, #f0fdf4) !important;
-}
-.admin-shell.admin-shell-dark .admin-empty-state,
+.admin-shell-dark .admin-shell.admin-shell-dark .admin-empty-state,
 .admin-shell-dark .admin-empty-state {
   background: var(--admin-card, #071f18);
   border-color: var(--admin-card-border, rgba(52, 211, 153, 0.2));

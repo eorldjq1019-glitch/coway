@@ -1,0 +1,101 @@
+/*
+ * 관리자 버튼 어휘 한 벌.
+ *
+ * 조사 결과 승인 버튼이 주황(btn-approve-primary)·파랑(btn-partner-approve)·
+ * 무스타일(btn-approve, 정의 자체가 없었다) 3종으로 갈려 있었고,
+ * 위험색은 #dc2626 / #c4433b / #991b1b 3종이었다.
+ * 승인·거절은 되돌리기 어려운 동작이라 화면마다 다르게 보이면 안 된다.
+ *
+ * 색은 전부 AdminShell.css의 테마 토큰을 쓴다. 리터럴 hex를 여기 새로 넣지 마라.
+ */
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--admin-radius, 8px);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--admin-fs-sm, 12px);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.admin-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 승인·저장처럼 앞으로 나아가는 동작 */
+.admin-btn-approve,
+.btn-approve,
+.btn-approve-primary,
+.btn-partner-approve {
+  background: var(--admin-success, #059669);
+  border-color: var(--admin-success, #059669);
+  color: #ffffff;
+}
+.admin-btn-approve:hover:not(:disabled),
+.btn-approve:hover:not(:disabled),
+.btn-approve-primary:hover:not(:disabled),
+.btn-partner-approve:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
+/* 거절·삭제·권한 회수처럼 되돌리기 어려운 동작 */
+.admin-btn-danger,
+.btn-reject,
+.btn-action-danger,
+.btn-partner-reject {
+  background: var(--admin-danger-soft, #fef2f2);
+  border-color: var(--admin-danger-border, #fecaca);
+  color: var(--admin-danger-text, #b91c1c);
+}
+.admin-btn-danger:hover:not(:disabled),
+.btn-reject:hover:not(:disabled),
+.btn-action-danger:hover:not(:disabled),
+.btn-partner-reject:hover:not(:disabled) {
+  border-color: var(--admin-danger, #dc2626);
+  color: var(--admin-danger, #dc2626);
+}
+
+/* 취소·보조 동작 */
+.admin-btn-outline,
+.btn-action-outline {
+  background: var(--admin-card, #ffffff);
+  border-color: var(--admin-card-border, #e3e6e2);
+  color: var(--admin-text-main, #1c2a22);
+}
+.admin-btn-outline:hover:not(:disabled),
+.btn-action-outline:hover:not(:disabled) {
+  border-color: var(--admin-accent, #10b981);
+  color: var(--admin-accent-text, #047857);
+}
+
+/* 정의가 없어 브라우저 기본 버튼으로 렌더되던 것들의 최소 형태 보정 */
+.btn-approve,
+.btn-reject,
+.btn-partner-approve,
+.btn-partner-reject {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 14px;
+  border-radius: var(--admin-radius, 8px);
+  border-width: 1px;
+  border-style: solid;
+  font: inherit;
+  font-size: var(--admin-fs-xs, 11px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-partner-approve {
+  flex: 1;
+}

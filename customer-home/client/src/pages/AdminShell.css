@@ -5,6 +5,14 @@
   --admin-text-main: #1c2a22; --admin-text-muted: #5b6b60;
   /* 라이트 테마: 텍스트용 accent — #047857 는 white bg에서 7.0:1, #f6f7f5에서 6.6:1 (WCAG AA ✓) */
   --admin-accent-text: #047857;
+  /* 상태색. 이 토큰이 없어서 화면마다 인라인 hex를 박았고 위험색이 3종으로 갈렸다.
+     danger/warning/success 는 "칠하는 색"과 "글씨색"을 나눠 둔다(어두운 테마에서 뒤집어야 하므로). */
+  --admin-danger: #dc2626; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fecaca;
+  --admin-warning: #d97706; --admin-warning-text: #92400e; --admin-warning-soft: #fffbeb; --admin-warning-border: #fde68a;
+  --admin-success: #059669; --admin-success-text: #047857; --admin-success-soft: #ecfdf5; --admin-success-border: #a7f3d0;
+  /* 크기 스케일. 최소 폰트는 11px(minFontGuard 게이트 기준). */
+  --admin-fs-xs: 11px; --admin-fs-sm: 12px; --admin-fs-md: 13px; --admin-fs-lg: 15px; --admin-fs-xl: 20px;
+  --admin-radius-sm: 4px; --admin-radius: 8px; --admin-radius-lg: 12px; --admin-radius-pill: 999px;
   min-height: 100vh; display: flex; background: var(--admin-bg, #f6f7f5);
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
@@ -18,6 +26,10 @@
   --admin-text-main: #eceeed; --admin-text-muted: #a6adaa;
   /* #6ee7b7 는 #0b0d0c에서 10.6:1 (WCAG AA ✓) */
   --admin-accent-text: #6ee7b7;
+  /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
+  --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
+  --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
+  --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
 }
 /* 그린: 짙은 초록 톤(예전 "다크"가 사실 이 색이었다). 브랜드 색을 살린 어두운 화면. */
 .admin-shell.admin-shell-green {
@@ -26,6 +38,10 @@
   --admin-text-main: #f0fdf4; --admin-text-muted: #94a3b8;
   /* #6ee7b7 는 #04150f에서 9.5:1 (WCAG AA ✓) */
   --admin-accent-text: #6ee7b7;
+  /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
+  --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
+  --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
+  --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
 }
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;

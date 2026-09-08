@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import "./AdminShell.css";
+import "./AdminButtons.css";
 
 export default function AdminShell({
   children,
