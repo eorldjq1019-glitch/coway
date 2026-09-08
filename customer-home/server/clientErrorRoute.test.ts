@@ -70,6 +70,10 @@ describe("Client Error Route & Storage (/api/client-error)", () => {
 
   beforeEach(() => {
     mockDocs.clear();
+    // 레이트리밋이 실제 Upstash Redis를 쓰면 카운터가 실행 간 누적돼
+    // 하루 한도를 넘긴 날에는 이 테스트가 429로 실패한다. 테스트는 자기 상태로만 돌아야 한다.
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
     resetRateLimitForTests();
   });
 
