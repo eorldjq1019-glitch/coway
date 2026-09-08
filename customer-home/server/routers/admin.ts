@@ -73,7 +73,8 @@ export const adminRouter = router({
     const list = await listAssignees();
     const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
     if (isMaster) return list;
-    const branch = ctx.user?.branchId ?? "gangnam";
+    const branch = ctx.user?.branchId;
+    if (!branch) return list.filter((a: any) => !a.branchId);
     return list.filter((a: any) => !a.branchId || a.branchId === branch);
   }),
   mySessions: firebaseAgentProcedure.query(async ({ ctx }) => {

@@ -8,13 +8,14 @@ export const attendanceRouter = router({
     .input(
       z.object({
         workStatus: z.enum(["on_duty", "break", "meeting", "off_duty"]),
-        branchId: z.string().default("gangnam"),
+        branchId: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const openId = ctx.user?.openId;
       if (!openId) throw new Error("인증된 상담원 정보가 없습니다.");
-      const branchId = ctx.user?.branchId || input.branchId || "gangnam";
+      const branchId = ctx.user?.branchId || input.branchId;
+      if (!branchId) throw new Error("소속 지점이 지정되지 않은 계정입니다.");
       const record = await setAgentWorkStatus(openId, branchId, input.workStatus);
       return { success: true, record };
     }),

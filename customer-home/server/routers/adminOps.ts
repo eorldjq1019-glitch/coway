@@ -38,7 +38,8 @@ export const adminOpsRouter = router({
       const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
       if (isMaster && input?.branchId) return list.filter((r: any) => r.branchId === input.branchId);
       if (!isMaster) {
-        const callerBranch = ctx.user?.branchId ?? "gangnam";
+        const callerBranch = ctx.user?.branchId;
+        if (!callerBranch) return list.filter((r: any) => !r.branchId);
         return list.filter((r: any) => !r.branchId || r.branchId === callerBranch);
       }
       return list;

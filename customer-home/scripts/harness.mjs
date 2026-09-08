@@ -19,6 +19,7 @@ import { checkRbacParityGate } from "./check-rbac-parity.mjs";
 import { checkHardcodedMoneyGate } from "./check-hardcoded-money.mjs";
 import { checkIndexParityGate } from "./check-index-parity.mjs";
 import { checkAdminContrastGate } from "./check-admin-contrast.mjs";
+import { checkBranchScopeGate } from "./check-branch-scope.mjs";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -107,7 +108,8 @@ async function main() {
   const hardcodedMoneyGate = await checkHardcodedMoneyGate(baseDir);
   const indexParityGate = checkIndexParityGate(baseDir);
   const adminContrastGate = checkAdminContrastGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate);
+  const branchScopeGate = await checkBranchScopeGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

@@ -52,9 +52,11 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
   for (const doc of leadsSnap.docs) {
     const data = doc.data();
     const stage = String(data.leadStage || "new");
-    const branch = String(data.branchId || "gangnam");
+    if (data.branchId) {
+      const branch = String(data.branchId);
+      leadsByBranch[branch] = (leadsByBranch[branch] || 0) + 1;
+    }
     leadsByStage[stage] = (leadsByStage[stage] || 0) + 1;
-    leadsByBranch[branch] = (leadsByBranch[branch] || 0) + 1;
     if (stage === "new") newLeads++;
     if (stage === "won" || stage === "completed") wonLeads++;
     if (data.source === "partner" || data.referralCode) partnerReferrals++;

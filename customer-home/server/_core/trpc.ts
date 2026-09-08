@@ -9,6 +9,8 @@ import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "./sdk.js";
 import { resolveFirebaseUser } from "./firebaseAuth.js";
 import { normalizeRole as sanitizeRole } from "./roles.js";
+import { resolveBranchScope } from "../../shared/branchScope.js";
+import { listOrganizationUnits } from "../db/business.org.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -143,7 +145,18 @@ export const branchScopedProcedure = firebaseAuthedProcedure.use(
   t.middleware(async ({ ctx, next }) => {
     const role = ctx.user?.role;
     const isGlobalAdmin = role === "president" || role === "super_admin";
-    return next({ ctx: { ...ctx, user: ctx.user, isGlobalAdmin, enforcedBranchId: isGlobalAdmin ? null : (ctx.user?.branchId || "gangnam") } });
+    const branches = role === "branch_manager" ? await listOrganizationUnits() : [];
+    const branchScope = resolveBranchScope(ctx.user, branches);
+    const enforcedBranchId = isGlobalAdmin ? null : (ctx.user?.branchId ?? null);
+    return next({
+      ctx: {
+        ...ctx,
+        user: ctx.user,
+        isGlobalAdmin,
+        branchScope,
+        enforcedBranchId,
+      },
+    });
   }),
 );
 

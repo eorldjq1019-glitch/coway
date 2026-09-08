@@ -38,7 +38,10 @@ export const createManualConsultation = firebaseAgentProcedure
 
     const actorId = ctx.user?.openId ?? "agent";
     const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
-    const branchId = ctx.user?.branchId ?? "gangnam";
+    const branchId = ctx.user?.branchId;
+    if (!branchId) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 지정되지 않은 계정입니다." });
+    }
 
     // 없는 코드로 등록하면 정산 때 주인 없는 커미션이 생긴다. 먼저 막는다.
     const referralCode = input.referralCode?.trim() || null;

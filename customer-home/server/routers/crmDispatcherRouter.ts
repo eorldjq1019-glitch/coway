@@ -29,11 +29,12 @@ export const crmDispatcherRouter = router({
     .input(
       z.object({
         consultationId: z.string().min(1),
-        branchId: z.string().default("gangnam"),
+        branchId: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const branchId = ctx.user?.branchId || input.branchId || "gangnam";
+      const branchId = ctx.user?.branchId || input.branchId;
+      if (!branchId) throw new Error("지점 정보가 없습니다.");
       const result = await dispatchNextAvailableAgent(branchId, input.consultationId);
       return { success: true, ...result };
     }),

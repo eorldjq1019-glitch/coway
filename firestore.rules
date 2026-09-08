@@ -1,6 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return request.auth.token.role;
+    }
+
+    function userBranchId() {
+      return request.auth.token.branchId;
+    }
+
+    function isGlobalAdmin() {
+      return isSignedIn() && (userRole() == 'president' || userRole() == 'super_admin');
+    }
+
+    // docBranchId가 null이면 접근 거부. 본사/사장/개발자는 전체 허용, 그 외는 본인 소속 지점만 허용
+    function hasBranchAccess(docBranchId) {
+      return isSignedIn() && docBranchId != null && (
+        isGlobalAdmin() ||
+        userBranchId() == docBranchId
+      );
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

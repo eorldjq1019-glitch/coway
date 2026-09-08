@@ -10,15 +10,15 @@ interface Props {
   branchId?: string;
 }
 
-export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
+export function AdminHandoverNotes({ branchId }: Props) {
   const [noteText, setNoteText] = useState("");
   const [priority, setPriority] = useState<"urgent" | "important" | "normal">("normal");
   const [onlyUnacked, setOnlyUnacked] = useState(false);
 
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
-    { entityType: "branch", entityId: branchId || "gangnam" },
-    { retry: false, refetchInterval: 15000 }
+    { entityType: "branch", entityId: branchId ?? "" },
+    { retry: false, refetchInterval: 15000, enabled: Boolean(branchId) }
   );
 
   const addNote = trpc.adminOps.addOperationNote.useMutation({
@@ -78,10 +78,10 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (noteText.trim()) {
+          if (noteText.trim() && branchId) {
             addNote.mutate({
               entityType: "branch",
-              entityId: branchId || "gangnam",
+              entityId: branchId,
               body: `[${priority.toUpperCase()}] ${noteText.trim()}`,
             });
           }
@@ -92,9 +92,9 @@ export function AdminHandoverNotes({ branchId = "gangnam" }: Props) {
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}
           placeholder="다음 교대자에게 전달할 고객 특이사항 또는 지점 공지사항을 입력하세요..."
-          disabled={addNote.isPending}
+          disabled={!branchId || addNote.isPending}
         />
-        <Button type="submit" size="sm" disabled={!noteText.trim() || addNote.isPending}>
+        <Button type="submit" size="sm" disabled={!noteText.trim() || !branchId || addNote.isPending}>
           <Send size={13} className="mr-1" /> 메모 등록
         </Button>
       </form>
