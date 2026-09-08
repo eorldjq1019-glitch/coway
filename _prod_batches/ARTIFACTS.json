@@ -8258,16 +8258,464 @@
     ]
   },
   "A3": {
-    "files": ["_prod_batches/A3/REPORT.md", "_prod_batches/A3/check_admin_ui.py", "_prod_batches/A3/gate_results.json", "_prod_batches/A3/contact_admin.png"],
-    "grep": [["customer-home/client/src/pages/AdminShell.css", "admin-shell-dark"],
-             ["customer-home/client/src/pages/AdminShell.tsx", "\"dark\""],
-             ["customer-home/client/src/components/admin/PiiWatermark.tsx", "intensity"],
-             ["customer-home/client/src/components/admin/PiiWatermark.css", "^(?![^]*color: currentColor)[^]*$"],
-             ["customer-home/client/src/components/admin/AdminBranchSelector.tsx", "^(?![^]*강남 본점)[^]*$"],
-             ["customer-home/client/src/components/admin/AdminNavAccordion.tsx", "autoComplete=\"off\""],
-             ["customer-home/client/src/pages/AdminMarketingConsents.tsx", "^(?![^]*야간)[^]*$"],
-             ["customer-home/client/src/pages/AdminPartnerStyles.css", "--admin-text-main"]],
-    "wired": [], "absent": ["_prod_batches/A3/patch-artifacts.mjs"], "maxLines": [],
-    "minCount": [["_prod_batches/A3/shots", 24]]
+    "files": [
+      "_prod_batches/A3/REPORT.md",
+      "_prod_batches/A3/check_admin_ui.py",
+      "_prod_batches/A3/gate_results.json",
+      "_prod_batches/A3/contact_admin.png"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminShell.css",
+        "admin-shell-dark"
+      ],
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "\"dark\""
+      ],
+      [
+        "customer-home/client/src/components/admin/PiiWatermark.tsx",
+        "intensity"
+      ],
+      [
+        "customer-home/client/src/components/admin/PiiWatermark.css",
+        "^(?![^]*color: currentColor)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBranchSelector.tsx",
+        "^(?![^]*강남 본점)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "autoComplete=\"off\""
+      ],
+      [
+        "customer-home/client/src/pages/AdminMarketingConsents.tsx",
+        "^(?![^]*야간)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerStyles.css",
+        "--admin-text-main"
+      ]
+    ],
+    "wired": [],
+    "absent": [
+      "_prod_batches/A3/patch-artifacts.mjs"
+    ],
+    "maxLines": [],
+    "minCount": [
+      [
+        "_prod_batches/A3/shots",
+        24
+      ]
+    ]
+  },
+  "CL-A1": {
+    "files": [
+      "customer-home/shared/syncPayload.ts",
+      "customer-home/shared/syncPayload.test.ts"
+    ],
+    "absent": [
+      "customer-home/server/routers/inventoryScmRouter.ts",
+      "customer-home/server/routers/plannerMboRouter.ts",
+      "customer-home/server/db/inventoryScm.ts",
+      "customer-home/server/db/plannerMbo.ts",
+      "customer-home/client/src/pages/AdminInventoryScm.tsx",
+      "customer-home/client/src/pages/AdminPlannerMbo.tsx",
+      "customer-home/client/src/components/Map.tsx",
+      "customer-home/server/_core/dataApi.ts",
+      "partners-recruiting/server/_core/llm.ts",
+      "partners-recruiting/server/_core/map.ts",
+      "partners-recruiting/server/_core/voiceTranscription.ts",
+      "partners-recruiting/server/_core/heartbeat.ts",
+      "partners-recruiting/shared/roles.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/syncPayload.ts",
+        "missing_required_field"
+      ],
+      [
+        "customer-home/server/db/syncFailures.ts",
+        "^(?![^]*010-0000-0000)[^]*$"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "^(?![^]*inventoryScm)[^]*$"
+      ],
+      [
+        "customer-home/server/routers.ts",
+        "^(?![^]*plannerMbo)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/server/db/syncFailures.ts",
+        "syncPayload"
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/shared/syncPayload.test.ts",
+        "it\\(",
+        3
+      ]
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/syncPayload.ts",
+        200
+      ]
+    ]
+  },
+  "CL-A2": {
+    "files": [
+      "customer-home/shared/cardDiscountSummary.ts",
+      "customer-home/shared/cardDiscountSummary.test.ts",
+      "customer-home/client/src/lib/phone.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
+        "^(?![^]*1\\.3만원)[^]*$"
+      ],
+      [
+        "customer-home/client/src/services/voiceAiEngine.ts",
+        "^(?![^]*13,000원)[^]*$"
+      ],
+      [
+        "customer-home/client/src/services/voiceAiEngine.ts",
+        "^(?![^]*5% 미만)[^]*$"
+      ],
+      [
+        "customer-home/server/db/crmActivities.ts",
+        "shared/pii"
+      ],
+      [
+        "customer-home/client/src/lib/phone.test.ts",
+        "02-1234-5678"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/home/1an/BudgetSlider.tsx",
+        "cardDiscountSummary"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminManualLeadModal.tsx",
+        "formatPhoneInput"
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/shared/cardDiscountSummary.test.ts",
+        "it\\(",
+        4
+      ],
+      [
+        "customer-home/client/src/lib/phone.test.ts",
+        "it\\(",
+        3
+      ]
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/cardDiscountSummary.ts",
+        120
+      ]
+    ]
+  },
+  "CL-B0": {
+    "files": [
+      "customer-home/scripts/check-admin-contrast.mjs",
+      "customer-home/scripts/harness/contrast-baseline.json"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/check-admin-contrast.mjs",
+        "4\\.5"
+      ],
+      [
+        "customer-home/scripts/check-admin-contrast.mjs",
+        "admin-shell-green"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-admin-contrast"
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/scripts/check-admin-contrast.mjs",
+        "admin-shell",
+        2
+      ]
+    ],
+    "maxLines": [
+      [
+        "customer-home/scripts/check-admin-contrast.mjs",
+        200
+      ]
+    ]
+  },
+  "CL-B1": {
+    "files": [
+      "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+      "customer-home/client/src/pages/AdminAuditLogs.tsx",
+      "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+      "customer-home/client/src/components/admin/AdminCustomerTable.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/pages/AdminAuditLogs.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "var\\(--admin-"
+      ]
+    ]
+  },
+  "CL-B2": {
+    "files": [
+      "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+      "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+      "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+      "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "var\\(--admin-"
+      ]
+    ]
+  },
+  "CL-B3": {
+    "files": [
+      "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+      "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+      "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+      "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "^(?![^]*#6b7280)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "^(?![^]*#111827)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/MySessionsPanel.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "var\\(--admin-"
+      ]
+    ]
+  },
+  "CL-B4": {
+    "files": [
+      "customer-home/client/src/pages/AdminShell.css"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/pages/AdminShell.css",
+        "^(?![^]*font-size: 9px)[^]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminCustomers.css",
+        "^(?![^]*#1f2329)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/admin/AdminPartnerPicker.css",
+        "admin-shell-dark"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCommissionTableCard.css",
+        "admin-shell-dark"
+      ]
+    ]
+  },
+  "CL-C1": {
+    "files": [
+      "customer-home/client/src/locales/ko.json",
+      "customer-home/client/src/locales/en.json"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "^(?![^]*권한·MFA)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "^(?![^]*담당자)[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "^(?![^]*\"담당자\")[^]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/PendingApprovalNotice.tsx",
+        "^(?![^]*반려)[^]*$"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "OTP"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "revoked"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "resigned"
+      ],
+      [
+        "customer-home/client/src/components/portal/PortalQuoteCard.tsx",
+        "플래너"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/components/admin/MfaSetup.tsx",
+        "mfa\\."
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/client/src/locales/ko.json",
+        "\"mfa\\.",
+        30
+      ]
+    ]
   }
 }
