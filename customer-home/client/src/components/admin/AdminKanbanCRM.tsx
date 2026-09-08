@@ -11,7 +11,7 @@ import { ClaimLeadButton } from "./ClaimLeadButton";
 import { ExperienceState } from "@/components/ExperienceState";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "#f59e0b" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "#6b7280" },
+  { id: "new", label: "신규 접수", color: "#3b82f6" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "#8b5cf6" }, { id: "won", label: "계약 체결", color: "#10b981" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
 ] as const;
 
 export function AdminKanbanCRM() {
@@ -79,7 +79,7 @@ export function AdminKanbanCRM() {
               <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "#fff" }}>
                 📋 {selectedYear}년 {selectedMonth === "ALL" ? "전체" : `${selectedMonth}월`} 상담 파이프라인 ({totalLeads}건)
               </h3>
-              <p style={{ fontSize: "12px", color: "#a7f3d0", margin: "4px 0 0" }}>
+              <p style={{ fontSize: "12px", color: "var(--admin-success-soft)", margin: "4px 0 0" }}>
                 카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
               </p>
             </div>
@@ -89,7 +89,7 @@ export function AdminKanbanCRM() {
                 type="button"
                 onClick={handleExportCsv}
                 style={{
-                  display: "flex", alignItems: "center", gap: "6px", background: isExcelExportEnabled ? "#059669" : "#4b5563",
+                  display: "flex", alignItems: "center", gap: "6px", background: isExcelExportEnabled ? "var(--admin-success)" : "var(--admin-text-main)",
                   color: "#fff", border: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700,
                   cursor: isExcelExportEnabled ? "pointer" : "not-allowed", boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
                 }}
@@ -109,7 +109,7 @@ export function AdminKanbanCRM() {
                   <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
                       <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
-                      <span style={{ fontSize: "11px", fontWeight: 800, color: "#a7f3d0" }}>{stageItems.length}</span>
+                      <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-soft)" }}>{stageItems.length}</span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
                       {stageItems.map((item) => {
@@ -119,26 +119,26 @@ export function AdminKanbanCRM() {
                         key={item.id}
                         onClick={() => setSelectedLead(item)}
                         title={isDelayed ? "골든타임(30분) 초과 미응대 상담" : undefined}
-                        style={{ background: "rgba(7, 31, 24, 0.9)", border: isDelayed ? "1px solid #ef4444" : "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
+                        style={{ background: "rgba(7, 31, 24, 0.9)", border: isDelayed ? "1px solid var(--admin-danger)" : "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
                             {Boolean((item as any).quoteOutdated) && (
-                              <span style={{ fontSize: "9px", background: "#ef4444", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                              <span style={{ fontSize: "9px", background: "var(--admin-danger)", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
                                 견적가 변경됨
                               </span>
                             )}
                             {Number((item as any).reapplyCount || 0) > 1 && (
-                              <span style={{ fontSize: "9px", background: "#f59e0b", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                              <span style={{ fontSize: "9px", background: "var(--admin-warning)", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
                                 재신청 {(item as any).reapplyCount}회
                               </span>
                             )}
                           </div>
-                          <small style={{ fontSize: "10px", color: "#34d399" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
+                          <small style={{ fontSize: "10px", color: "var(--admin-success)" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
-                          <p style={{ margin: 0, fontSize: "11px", color: "#a7f3d0" }}>{item.phone}</p>
+                          <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-success-soft)" }}>{item.phone}</p>
                           <div style={{ display: "flex", gap: "4px" }}>
                             {((item as any).referralCode || (item as any).source?.rc) && (
                               <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "#60a5fa", padding: "1px 4px", borderRadius: "3px" }}>
@@ -146,7 +146,7 @@ export function AdminKanbanCRM() {
                               </span>
                             )}
                             {(item as any).source && (
-                              <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "#34d399", padding: "1px 4px", borderRadius: "3px" }}>
+                              <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "var(--admin-success)", padding: "1px 4px", borderRadius: "3px" }}>
                                 {(item as any).source.utm_source || (item as any).source.cta || "web"}
                               </span>
                             )}
@@ -156,7 +156,7 @@ export function AdminKanbanCRM() {
                           <span style={{ fontSize: "10px", color: "#6ee7b7" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <ClaimLeadButton consultationId={item.id} assigneeId={item.assigneeId} currentUserId={meQuery.data?.openId} />
-                            <Eye size={12} color="#34d399" />
+                            <Eye size={12} color="var(--admin-success)" />
                           </div>
                         </div>
                       </div>

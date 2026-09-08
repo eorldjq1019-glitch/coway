@@ -58,7 +58,7 @@ export function AdminLeadCtiSection({
               toast.info("CTI 통화 시작");
             }}
             disabled={isLockedByOther}
-            style={{ height: "26px", fontSize: "11px", borderColor: "#059669", color: "#059669", background: "#ffffff", fontWeight: 700 }}
+            style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success)", background: "var(--admin-card)", fontWeight: 700 }}
           >
             <Play size={11} className="mr-1" /> 통화 시작
           </Button>
@@ -70,7 +70,7 @@ export function AdminLeadCtiSection({
               setIsCalling(false);
               setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`);
             }}
-            style={{ height: "26px", fontSize: "11px", background: "#dc2626", color: "#ffffff", fontWeight: 700 }}
+            style={{ height: "26px", fontSize: "11px", background: "var(--admin-danger)", color: "#ffffff", fontWeight: 700 }}
           >
             <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
           </Button>
@@ -96,7 +96,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("missed_call")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "#fffbeb", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "#b45309", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📞 {t("commTemplates.missed", { defaultValue: "부재중" })}
@@ -106,7 +106,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("showroom_link")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "#c2410c", background: "#fff7ed", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "var(--admin-warning-text)", background: "#fff7ed", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📱 3D쇼룸
@@ -115,7 +115,7 @@ export function AdminLeadCtiSection({
           size="sm"
           variant="outline"
           onClick={() => setIsBattleCardOpen(true)}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "#15803d", background: "#f0fdf4", fontWeight: 800 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "#15803d", background: "var(--admin-bg)", fontWeight: 800 }}
         >
           <Zap size={11} className="mr-1" /> 팩트 배틀카드
         </Button>

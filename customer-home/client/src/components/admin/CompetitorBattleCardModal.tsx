@@ -40,16 +40,16 @@ export function CompetitorBattleCardModal({
             <Zap size={18} />
             <span style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px" }}>FACT BATTLE CARD</span>
           </div>
-          <DialogTitle style={{ fontSize: "17px", fontWeight: 800, color: "#1f2937" }}>
+          <DialogTitle style={{ fontSize: "17px", fontWeight: 800, color: "var(--admin-text-main)" }}>
             코웨이 vs 시중 일반 가전 3대 팩트 비교표
           </DialogTitle>
-          <DialogDescription style={{ fontSize: "12px", color: "#6b7280" }}>
+          <DialogDescription style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
             공인 시험 성적서 기반 객관적 스펙 비교로 고객의 고민을 해소합니다. (공정위 기준 준수)
           </DialogDescription>
         </DialogHeader>
 
         {comparisonData.length === 0 ? (
-          <div style={{ textAlign: "center", color: "#64748b", padding: "2.5rem 0", fontSize: "12px" }}>
+          <div style={{ textAlign: "center", color: "var(--admin-text-muted)", padding: "2.5rem 0", fontSize: "12px" }}>
             등록된 비교 데이터가 없습니다. (시스템 설정 &gt; 영업 문안에서 등록해 주세요)
           </div>
         ) : (
@@ -69,14 +69,14 @@ export function CompetitorBattleCardModal({
                   <span style={{ fontSize: "10px", color: "#0284c7", fontWeight: 700 }}>{item.impact}</span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "11px" }}>
-                  <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: "6px" }}>
+                  <div style={{ background: "var(--admin-bg)", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: "6px" }}>
                     <div style={{ color: "#15803d", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
                       <CheckCircle2 size={12} /> 코웨이 제품
                     </div>
                     <div style={{ color: "#166534", marginTop: "2px", fontWeight: 600 }}>{item.coway}</div>
                   </div>
-                  <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "6px 8px", borderRadius: "6px" }}>
-                    <div style={{ color: "#b91c1c", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
+                  <div style={{ background: "var(--admin-danger-soft)", border: "1px solid #fecaca", padding: "6px 8px", borderRadius: "6px" }}>
+                    <div style={{ color: "var(--admin-danger-text)", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
                       <XCircle size={12} /> 시중 타사 일반형
                     </div>
                     <div style={{ color: "#7f1d1d", marginTop: "2px" }}>{item.competitor}</div>

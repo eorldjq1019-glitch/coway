@@ -86,13 +86,13 @@ function AuditViewer() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span style={{ fontSize: "11px", fontWeight: 700, color: "#8a644c" }}>WORM IMMUTABLE AUDIT TRAIL</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "#166534" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>WORM IMMUTABLE AUDIT TRAIL</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "#166534" }}>
                 <Lock size={11} /> 수정·삭제 불가 (불변 로그)
               </span>
             </div>
-            <h1 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "#111827" }}>시스템 보안 감사 로그</h1>
-            <p style={{ fontSize: "13px", color: "#6b7280", margin: "2px 0 0" }}>권한 변경, 강제 락 해제, 파트너스 승인 등 전사 관리자 이력을 WORM 규격으로 추적합니다.</p>
+            <h1 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "var(--admin-text-main)" }}>시스템 보안 감사 로그</h1>
+            <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>권한 변경, 강제 락 해제, 파트너스 승인 등 전사 관리자 이력을 WORM 규격으로 추적합니다.</p>
           </div>
 
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -104,22 +104,22 @@ function AuditViewer() {
                 <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
               </Button>
             )}
-            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} style={{ backgroundColor: "#a25530", color: "#fff" }}>
+            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
               <Download size={13} className="mr-1" /> 법적 소명용 CSV 다운로드
             </Button>
           </div>
         </div>
 
         {/* Filters */}
-        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "12px 16px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ background: "var(--admin-card)", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "12px 16px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
-          <span style={{ color: "#9ca3af" }}>~</span>
+          <span style={{ color: "var(--admin-text-muted)" }}>~</span>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
           <div style={{ position: "relative", flex: 1, minWidth: "200px" }}>
-            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }} />
+            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
             <Input value={actorId} onChange={(e) => setActorId(e.target.value)} placeholder="작업자 ID(actor) / 이메일 검색..." style={{ paddingLeft: "30px", height: "34px", fontSize: "13px" }} />
           </div>
-          <select value={action} onChange={(e) => setAction(e.target.value)} style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "#fff" }}>
+          <select value={action} onChange={(e) => setAction(e.target.value)} style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "var(--admin-card)" }}>
             {ACTION_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
@@ -127,10 +127,10 @@ function AuditViewer() {
         </div>
 
         {/* Logs Table */}
-        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden" }}>
+        <div style={{ background: "var(--admin-card)", border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
             <thead>
-              <tr style={{ backgroundColor: "#f9fafb", borderBottom: "1px solid #e5e7eb", color: "#6b7280", fontSize: "12px" }}>
+              <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid #e5e7eb", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                 <th style={{ padding: "10px 14px" }}>일시</th>
                 <th style={{ padding: "10px 14px" }}>작업자</th>
                 <th style={{ padding: "10px 14px" }}>액션</th>
@@ -141,37 +141,37 @@ function AuditViewer() {
             <tbody>
               {logs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "#9ca3af" }}>
+                  <td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
                     기록된 감사 로그가 없습니다.
                   </td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                    <td style={{ padding: "10px 14px", color: "#6b7280", whiteSpace: "nowrap" }}>
+                  <tr key={log.id} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>
                       {new Date(log.createdAt).toLocaleString("ko-KR")}
                     </td>
-                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "#111827" }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>
                       {log.actorEmail || log.actorId}
                     </td>
                     <td style={{ padding: "10px 14px" }}>
-                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#fdf8f5", color: "#8a644c", border: "1px solid #f2e1d7" }}>
+                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#fdf8f5", color: "var(--admin-accent-text)", border: "1px solid #f2e1d7" }}>
                         {log.action}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "#4b5563" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>
                       {log.entityType}{log.entityId ? ` · ${log.entityId}` : ""}
                     </td>
                     <td style={{ padding: "10px 14px" }}>
                       <button
                         type="button"
                         onClick={() => setExpandedRow(expandedRow === log.id ? null : log.id)}
-                        style={{ border: "none", background: "transparent", color: "#a25530", fontSize: "12px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "2px", fontWeight: 600 }}
+                        style={{ border: "none", background: "transparent", color: "var(--admin-accent-text)", fontSize: "12px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "2px", fontWeight: 600 }}
                       >
                         {expandedRow === log.id ? <ChevronUp size={14} /> : <ChevronDown size={14} />} 상세 데이터
                       </button>
                       {expandedRow === log.id && (
-                        <div style={{ marginTop: "6px", background: "#f9fafb", padding: "8px", borderRadius: "6px", fontSize: "11px", fontFamily: "monospace", overflowX: "auto" }}>
+                        <div style={{ marginTop: "6px", background: "var(--admin-bg)", padding: "8px", borderRadius: "6px", fontSize: "11px", fontFamily: "monospace", overflowX: "auto" }}>
                           {Boolean(log.beforeJson) && <div><strong>[Before]</strong> {JSON.stringify(log.beforeJson)}</div>}
                           <div><strong>[After]</strong> {JSON.stringify(log.afterJson ?? {})}</div>
                         </div>

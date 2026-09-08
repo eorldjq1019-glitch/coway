@@ -8,11 +8,11 @@ import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
   new: { label: "신규 접수", color: "#3b82f6" },
   qualified: { label: "적격 확인", color: "#6366f1" },
-  consulting: { label: "상담 진행", color: "#f59e0b" },
+  consulting: { label: "상담 진행", color: "var(--admin-warning)" },
   quote_sent: { label: "견적 발송", color: "#8b5cf6" },
   installation_review: { label: "설치 사전진단", color: "#ec4899" },
   won: { label: "계약 완료", color: "#10b981" },
-  lost: { label: "상담 종결", color: "#6b7280" },
+  lost: { label: "상담 종결", color: "var(--admin-text-muted)" },
   on_hold: { label: "보류/재연락", color: "#f97316" },
 };
 
@@ -57,7 +57,7 @@ export function AdminCustomerTable() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1, minWidth: "260px" }}>
           <div style={{ position: "relative", flex: 1, maxWidth: "320px" }}>
-            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }} />
+            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
             <Input
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -68,7 +68,7 @@ export function AdminCustomerTable() {
           <select
             value={selectedStage}
             onChange={(e) => { setSelectedStage(e.target.value); setPage(1); }}
-            style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "#fff" }}
+            style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "var(--admin-card)" }}
           >
             <option value="all">전체 상태 ({leads.length})</option>
             {Object.entries(STAGE_LABELS).map(([k, v]) => (
@@ -81,14 +81,14 @@ export function AdminCustomerTable() {
           <Button variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
             <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
           </Button>
-          <span style={{ fontSize: "12px", color: "#6b7280" }}>총 {filtered.length}건</span>
+          <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {filtered.length}건</span>
         </div>
       </div>
 
-      <div style={{ border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden", backgroundColor: "#fff" }}>
+      <div style={{ border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden", backgroundColor: "var(--admin-card)" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
-            <tr style={{ backgroundColor: "#f9fafb", borderBottom: "1px solid #e5e7eb", color: "#6b7280", fontSize: "12px" }}>
+            <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid #e5e7eb", color: "var(--admin-text-muted)", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>고객명</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>연락처 (PIPA)</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>진행 단계</th>
@@ -100,38 +100,38 @@ export function AdminCustomerTable() {
           <tbody>
             {paginated.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: "center", padding: "32px 0", color: "#9ca3af" }}>
+                <td colSpan={6} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
                   검색 조건과 일치하는 상담 리드가 없습니다.
                 </td>
               </tr>
             ) : (
               paginated.map((lead: any) => {
-                const stage = STAGE_LABELS[lead.leadStage || lead.status] || { label: lead.status || "접수", color: "#6b7280" };
+                const stage = STAGE_LABELS[lead.leadStage || lead.status] || { label: lead.status || "접수", color: "var(--admin-text-muted)" };
                 return (
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLead(lead)}
-                    style={{ borderBottom: "1px solid #f3f4f6", cursor: "pointer", transition: "background-color 0.15s" }}
+                    style={{ borderBottom: "1px solid var(--admin-bg)", cursor: "pointer", transition: "background-color 0.15s" }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#fdf8f5")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                   >
-                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "#111827" }}>{lead.customerName}</td>
-                    <td style={{ padding: "10px 14px", color: "#4b5563" }}>{maskPhone(lead.phone)}</td>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{lead.customerName}</td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(lead.phone)}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "#fff", backgroundColor: stage.color }}>
                         {stage.label}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "#4b5563" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                        <UserCheck size={12} style={{ color: lead.assigneeName ? "#a25530" : "#9ca3af" }} />
+                        <UserCheck size={12} style={{ color: lead.assigneeName ? "var(--admin-accent-text)" : "var(--admin-text-muted)" }} />
                         {lead.assigneeName || "미배정"}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "#6b7280", fontSize: "12px" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                       {lead.region || "전국"} · {lead.preferredTime || "상시"}
                     </td>
-                    <td style={{ padding: "10px 14px", color: "#9ca3af", fontSize: "12px" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                         <Calendar size={12} /> {formatDate(lead.createdAt)}
                       </span>
@@ -145,7 +145,7 @@ export function AdminCustomerTable() {
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "12px", color: "#6b7280" }}>{currentPage} / {totalPages} 페이지</span>
+        <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>{currentPage} / {totalPages} 페이지</span>
         <div style={{ display: "flex", gap: "6px" }}>
           <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
             <ChevronLeft size={14} /> 이전

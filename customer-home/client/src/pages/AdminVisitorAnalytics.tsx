@@ -63,26 +63,26 @@ export function AdminVisitorAnalytics() {
         {/* 핵심 KPI 4종 카드 */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <span style={{ fontSize: "11px", color: "#94a3b8" }}>총 이벤트 건수</span>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>총 이벤트 건수</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "#fff", margin: "6px 0 0" }}>
               {(data?.totalEvents || 0).toLocaleString()}건
             </p>
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <span style={{ fontSize: "11px", color: "#94a3b8" }}>순 방문자 수 (Unique SID)</span>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>순 방문자 수 (Unique SID)</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "#38bdf8", margin: "6px 0 0" }}>
               {(data?.uniqueVisitors || 0).toLocaleString()}명
             </p>
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <span style={{ fontSize: "11px", color: "#94a3b8" }}>재방문율 (Revisit)</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "#34d399", margin: "6px 0 0" }}>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>재방문율 (Revisit)</span>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-success)", margin: "6px 0 0" }}>
               {data?.revisitRate || 0}%
             </p>
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <span style={{ fontSize: "11px", color: "#94a3b8" }}>최종 전환율</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "#f59e0b", margin: "6px 0 0" }}>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>최종 전환율</span>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-warning)", margin: "6px 0 0" }}>
               {data?.funnel?.[data.funnel.length - 1]?.conversionRate || 0}%
             </p>
           </div>
@@ -99,7 +99,7 @@ export function AdminVisitorAnalytics() {
 
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
-              <Filter size={16} color="#34d399" /> 고객 여정 전환 퍼널
+              <Filter size={16} color="var(--admin-success)" /> 고객 여정 전환 퍼널
             </h3>
             <FunnelBars data={data?.funnel || []} />
           </div>
@@ -113,12 +113,12 @@ export function AdminVisitorAnalytics() {
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {(data?.topScenes || []).length === 0 ? (
-                <span style={{ fontSize: "12px", color: "#94a3b8" }}>체류 기록이 없습니다.</span>
+                <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>체류 기록이 없습니다.</span>
               ) : (
                 data?.topScenes.map((s: any, i: number) => (
                   <div key={s.name} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                     <span style={{ color: "#e2e8f0" }}>{i + 1}. {s.name}</span>
-                    <span style={{ color: "#94a3b8" }}>{s.views}회 (평균 {s.avgDwellSec}초)</span>
+                    <span style={{ color: "var(--admin-text-muted)" }}>{s.views}회 (평균 {s.avgDwellSec}초)</span>
                   </div>
                 ))
               )}
@@ -131,21 +131,21 @@ export function AdminVisitorAnalytics() {
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "#94a3b8" }}>모바일 / 데스크톱</span>
+                <span style={{ color: "var(--admin-text-muted)" }}>모바일 / 데스크톱</span>
                 <span style={{ color: "#fff" }}>
                   모바일 {data?.devices?.mobile || 0} / PC {data?.devices?.desktop || 0}
                 </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "#94a3b8" }}>직접 유입</span>
+                <span style={{ color: "var(--admin-text-muted)" }}>직접 유입</span>
                 <span style={{ color: "#fff" }}>{data?.sources?.direct || 0}건</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "#94a3b8" }}>UTM 마케팅 캠페인</span>
+                <span style={{ color: "var(--admin-text-muted)" }}>UTM 마케팅 캠페인</span>
                 <span style={{ color: "#fff" }}>{data?.sources?.utm || 0}건</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "#94a3b8" }}>파트너스 / 견적 공유</span>
+                <span style={{ color: "var(--admin-text-muted)" }}>파트너스 / 견적 공유</span>
                 <span style={{ color: "#fff" }}>
                   파트너 {(data?.sources?.referral || 0)} / 공유 {(data?.sources?.share || 0)}
                 </span>
