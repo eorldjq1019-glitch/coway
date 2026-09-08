@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Save, Plus, Trash2, CreditCard, Tag, ShieldCheck } from "lucide-react";
+import { Save, Plus, Trash2, Tag, ShieldCheck } from "lucide-react";
 import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
 
 import AdminShell from "./AdminShell";
+import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEditor";
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
@@ -135,25 +136,11 @@ export function AdminPricingRules() {
               </div>
             </div>
 
-            <div className="p-5 border rounded-lg bg-card md:col-span-2 space-y-3">
-              <h2 className="text-sm font-semibold flex items-center gap-2"><CreditCard className="w-4 h-4 text-primary" /> 제휴카드 청구할인 테이블 (9개 카드사)</h2>
-              <div className="overflow-x-auto border rounded-md">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-muted/40 text-muted-foreground uppercase">
-                    <tr><th className="p-2.5">카드사</th><th className="p-2.5 text-right">30만원 실적</th><th className="p-2.5 text-right">70만원 실적</th><th className="p-2.5 text-right">150만원 실적</th></tr>
-                  </thead>
-                  <tbody className="divide-y font-mono">
-                    {rules.cards.map((c) => (
-                      <tr key={c.issuer}>
-                        <td className="p-2 font-sans font-medium">{c.issuer}카드</td>
-                        <td className="p-2 text-right">{(c.tiers.find((t) => t.minSpend === 300000)?.discount || 0).toLocaleString()}원</td>
-                        <td className="p-2 text-right">{(c.tiers.find((t) => t.minSpend === 700000)?.discount || 0).toLocaleString()}원</td>
-                        <td className="p-2 text-right">{(c.tiers.find((t) => t.minSpend === 1500000)?.discount || 0).toLocaleString()}원</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="md:col-span-2">
+              <AdminCardDiscountEditor
+                cards={rules.cards}
+                onChange={(cards) => setRules({ ...rules, cards })}
+              />
             </div>
           </div>
         )}

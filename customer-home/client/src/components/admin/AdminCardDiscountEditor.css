@@ -1,0 +1,112 @@
+/* 제휴카드 청구할인 편집 — 값이 흐릿해 안 보이던 표를 입력 칸으로 바꿨다. */
+.card-discount-editor {
+  border: 1px solid var(--admin-card-border, #e3e6e2);
+  border-radius: var(--admin-radius, 8px);
+  background: var(--admin-card, #fff);
+  padding: 16px;
+  color: var(--admin-text-main, #1c2a22);
+}
+
+.card-discount-editor header h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--admin-fs-lg, 15px);
+  font-weight: 800;
+  color: var(--admin-text-main, #1c2a22);
+}
+.card-discount-editor header p {
+  margin: 4px 0 14px;
+  font-size: var(--admin-fs-sm, 12px);
+  line-height: 1.6;
+  color: var(--admin-text-muted, #5b6b60);
+}
+
+.card-discount-list {
+  display: grid;
+  gap: 10px;
+}
+
+.card-discount-item {
+  border: 1px solid var(--admin-card-border, #e3e6e2);
+  border-radius: var(--admin-radius, 8px);
+  padding: 12px;
+}
+
+.card-discount-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.card-discount-head strong {
+  font-size: var(--admin-fs-md, 13px);
+  font-weight: 800;
+  color: var(--admin-text-main, #1c2a22);
+  min-width: 84px;
+}
+
+.card-discount-editor label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-discount-editor label > span {
+  font-size: var(--admin-fs-sm, 12px);
+  color: var(--admin-text-muted, #5b6b60);
+  white-space: nowrap;
+}
+.card-discount-editor label > em {
+  font-style: normal;
+  font-size: var(--admin-fs-sm, 12px);
+  color: var(--admin-text-muted, #5b6b60);
+  white-space: nowrap;
+}
+.card-discount-editor input {
+  width: 110px;
+  height: 32px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-main, #1c2a22);
+  background: var(--admin-bg, #fff);
+  border: 1px solid var(--admin-card-border, #e3e6e2);
+}
+
+.card-discount-tiers {
+  display: grid;
+  gap: 6px;
+}
+.card-discount-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--admin-radius-sm, 4px);
+  background: var(--admin-bg, #f6f7f5);
+}
+.card-discount-remove {
+  margin-left: auto;
+  color: var(--admin-danger-text, #b91c1c);
+}
+.card-discount-empty {
+  margin: 0;
+  padding: 8px;
+  font-size: var(--admin-fs-sm, 12px);
+  color: var(--admin-text-muted, #5b6b60);
+}
+
+@media (max-width: 640px) {
+  .card-discount-editor input {
+    width: 100%;
+    min-width: 90px;
+  }
+  .card-discount-tier {
+    gap: 8px;
+  }
+  .card-discount-tier label {
+    flex: 1 1 100%;
+  }
+}
