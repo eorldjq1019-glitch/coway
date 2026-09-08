@@ -9360,5 +9360,42 @@
       ]
     ],
     "wired": []
+  },
+  "CL-C2": {
+    "files": [
+      "customer-home/server/_core/roles.ts",
+      "customer-home/server/_core/roles.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/_core/roles.ts",
+        "branch_manager"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "branchManagerProcedure"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProtected.tsx",
+        "지점장"
+      ],
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "^(?![\\s\\S]*\\\"manager\\\" \\? \\\"지점장\\\")[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/_core/roles.test.ts",
+        "(?:[\\s\\S]*?it\\(){5}"
+      ]
+    ],
+    "wired": [
+      "branchManagerProcedure"
+    ],
+    "maxLines": [
+      [
+        "customer-home/server/_core/roles.ts",
+        120
+      ]
+    ]
   }
 }
