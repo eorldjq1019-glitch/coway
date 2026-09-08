@@ -9046,7 +9046,7 @@
         "^(?![\\s\\S]*gangnam)[\\s\\S]*$"
       ],
       [
-        "customer-home/firestore.rules",
+        "firestore.rules",
         "^(?![\\s\\S]*docBranchId == null)[\\s\\S]*$"
       ],
       [
@@ -9403,5 +9403,116 @@
         120
       ]
     ]
+  },
+  "CL-B6": {
+    "files": [
+      "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+      "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+      "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+      "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+      "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+      "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+      "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+      "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+      "customer-home/client/src/components/admin/NotificationBell.tsx",
+      "customer-home/client/src/components/admin/AdminIntakeSchemaEditor.tsx",
+      "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+      "customer-home/client/src/pages/AdminSystem.tsx",
+      "customer-home/client/src/pages/AdminDashboard.css",
+      "customer-home/client/src/pages/AdminPartnerCampaigns.css",
+      "customer-home/client/src/pages/AdminReferralPerformance.css",
+      "customer-home/client/src/pages/AdminTagManager.css",
+      "customer-home/client/src/pages/AdminUserApproval.css",
+      "customer-home/client/src/components/admin/AdminAgentRadarBoard.css",
+      "customer-home/client/src/components/admin/AdminBulkTagManager.css",
+      "customer-home/client/src/components/admin/AdminHandoverNotes.css"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadCtiSection.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/pages/AdminVisitorAnalytics.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminKanbanCRM.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminCustomerTable.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminApiKeyPanel.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/NotificationBell.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminIntakeSchemaEditor.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/pages/AdminSystem.tsx",
+        "var\\(--admin-"
+      ],
+      [
+        "customer-home/client/src/pages/AdminDashboard.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerCampaigns.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminReferralPerformance.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminTagManager.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminUserApproval.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminAgentRadarBoard.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBulkTagManager.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminHandoverNotes.css",
+        "^(?![\\s\\S]*font-size:\\s*(?:8|9|10)px)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerCampaigns.css",
+        "^(?![\\s\\S]*#1f2329)[\\s\\S]*$"
+      ]
+    ],
+    "wired": []
   }
 }
