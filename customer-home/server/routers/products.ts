@@ -13,12 +13,11 @@ import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, pub
 import { firestore } from "../_core/firestore.js";
 import { deduplicatePublishedProducts, resolveCategoryAlias } from "../../shared/categoryLabels.js";
 import { SIZE_SCALE_MIN, SIZE_SCALE_MAX } from "../../shared/sceneAnchorTypes.js";
+import { maskName } from "../../shared/pii.js";
 
 export function maskPartnerName(name: string): string {
-  const t = name.trim();
-  if (!t) return "파트너";
-  if (t.length <= 2) return `${t[0]}*`;
-  return `${t[0]}${"*".repeat(t.length - 2)}${t[t.length - 1]}`;
+  const t = name?.trim();
+  return t ? maskName(t) : "파트너";
 }
 
 const productUpsertInput = z.object({

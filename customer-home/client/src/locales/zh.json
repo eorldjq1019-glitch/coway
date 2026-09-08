@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Coway 合作信用卡账单折扣",
   "showroom.cart.cardDiscountDesc": "联名卡账单优惠视发卡行及上月消费而定",
   "showroom.cart.cardApplied": "已应用 {issuer} {tier} (-{amount} 韩元)",
+  "showroom.cart.tierSpend": "上月消费满{spend}",
   "showroom.cart.cardNotApplied": "未应用",
   "showroom.cart.rawTotalMonthly": "基础标准月租金",
   "showroom.cart.monthlyPrice": "月 {price} KRW",

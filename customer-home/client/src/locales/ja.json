@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Coway 提携カード請求割引",
   "showroom.cart.cardDiscountDesc": "提携カード請求割引はカード会社・前月実績により異なります",
   "showroom.cart.cardApplied": "{issuer} {tier}適用 (-{amount} KRW)",
+  "showroom.cart.tierSpend": "前月{spend}実績",
   "showroom.cart.cardNotApplied": "未適用",
   "showroom.cart.rawTotalMonthly": "基本通常レンタル料",
   "showroom.cart.monthlyPrice": "月額 {price} KRW",

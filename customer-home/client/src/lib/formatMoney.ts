@@ -36,17 +36,3 @@ export function formatWon(
   const base = `월 ${formatted}원`;
   return opts?.suffix ? `${base}${opts.suffix}` : base;
 }
-
-/**
- * Delegation function for formatMonthlyOrInquiry (duplicates forbidden)
- */
-export function formatMonthlyOrInquiry(
-  amount: number | null | undefined,
-  t?: (key: string) => string,
-  options?: { suffix?: string }
-): string {
-  return formatWon(amount, {
-    suffix: options?.suffix,
-    t,
-  });
-}

@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { RENTAL_TERMS, RentalTerm, parseLegacyTerm } from "@/lib/rentalTerm";
 import { computeRentalQuote } from "../../../../../shared/rentalQuote";
 import { DEFAULT_PRICING_RULES } from "../../../../../shared/pricing";
+import { maxCardDiscount } from "@shared/cardDiscountSummary";
 import { copyGuard } from "@/lib/copyGuard";
 import { trpc } from "@/lib/trpc";
 
@@ -25,8 +26,8 @@ export function CartBenefitCalculator({
   const [selectedCardIssuer, setSelectedCardIssuer] = useState<string>("");
 
   const selectedCard = pricingRules.cards.find((c) => c.issuer === selectedCardIssuer);
-  const cardTier = selectedCard?.tiers[0];
-  const cardDiscountAmount = selectedCard && cardTier ? cardTier.discount : 0;
+  const cardPeak = maxCardDiscount(selectedCard ? [selectedCard] : null);
+  const cardDiscountAmount = cardPeak ? cardPeak.discount : 0;
 
   const quoteResult = computeRentalQuote({
     term: typeof term === "number" ? (term as any) : 60,
@@ -34,7 +35,7 @@ export function CartBenefitCalculator({
     bundleCount: selectedCount,
     simultaneous: selectedCount >= 2,
     cardIssuer: selectedCardIssuer || undefined,
-    cardTier: cardTier?.minSpend,
+    cardTier: cardPeak?.minSpend,
     rules: pricingRules,
   });
 
@@ -137,12 +138,15 @@ export function CartBenefitCalculator({
             <span className="accent-red">{t("showroom.cart.minusPrice", { price: bundleDiscountAmount.toLocaleString() })}</span>
           </div>
         )}
-        {cardDiscountAmount > 0 && selectedCard && (
+        {cardDiscountAmount > 0 && selectedCard && cardPeak && (
           <div className="final-row discount-row">
             <span>
               {t("showroom.cart.cardApplied", {
                 issuer: selectedCard.issuer,
-                tier: "전월 30만원 실적",
+                tier: t("showroom.cart.tierSpend", {
+                  spend: cardPeak.minSpend >= 10000 && cardPeak.minSpend % 10000 === 0 ? `${cardPeak.minSpend / 10000}만원` : `${cardPeak.minSpend.toLocaleString()}원`,
+                  defaultValue: `전월 ${cardPeak.minSpend >= 10000 && cardPeak.minSpend % 10000 === 0 ? `${cardPeak.minSpend / 10000}만원` : `${cardPeak.minSpend.toLocaleString()}원`} 실적`,
+                }),
                 amount: cardDiscountAmount.toLocaleString(),
               })}
             </span>

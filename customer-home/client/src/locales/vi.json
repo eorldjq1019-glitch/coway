@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Giảm giá hóa đơn thẻ liên kết Coway",
   "showroom.cart.cardDiscountDesc": "Mức giảm thanh toán thẻ liên kết phụ thuộc ngân hàng và chi tiêu tháng trước",
   "showroom.cart.cardApplied": "Đã áp dụng {issuer} {tier} (-{amount} KRW)",
+  "showroom.cart.tierSpend": "Chi tiêu tháng trước {spend}",
   "showroom.cart.cardNotApplied": "Chưa áp dụng",
   "showroom.cart.rawTotalMonthly": "Phí thuê niêm yết cơ bản",
   "showroom.cart.monthlyPrice": "{price} KRW/tháng",

@@ -63,10 +63,10 @@ export class CowayVoiceAiEngine {
       aiReply = "냉수가 나오지 않아 불편하셨겠습니다. 후면 통풍구 이물질 확인 또는 직수관 자동 살균 리셋을 진행해 드립니다. 전문 엔지니어 출장 방문을 접수해 드릴까요?";
       sentiment = "CONCERNED";
     } else if (text.includes("필터") || text.includes("교체")) {
-      aiReply = "필터 잔여 수명이 5% 미만으로 감지되었습니다. 나노트랩 정품 필터를 오늘 즉시 무료 자동 배송해 드립니다.";
+      aiReply = "필터 상태를 조회해 드리겠습니다. 잠시만 기다려 주세요.";
       sentiment = "SATISFIED";
     } else if (text.includes("렌탈") || text.includes("요금") || text.includes("할인")) {
-      aiReply = "현재 제휴카드 결합 시 월 13,000원 추가 할인이 적용되어 1일 약 990원 생수 1병 값으로 이용 가능합니다. 견적서를 문자로 전송해 드릴까요?";
+      aiReply = "제휴카드 결합 할인 조건을 확인해 안내드리겠습니다. 견적서를 문자로 보내드릴까요?";
       sentiment = "SATISFIED";
     } else if (text.includes("해지") || text.includes("위약금")) {
       aiReply = "약정 기간 및 잔여 면제 혜택을 정밀 조회 중입니다. 지점 전담 매니저의 1:1 맞춤 케어 혜택을 안내받으실 수 있도록 연결해 드리겠습니다.";

@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Diskaun bil kad rakan niaga Coway",
   "showroom.cart.cardDiscountDesc": "Diskaun bil kad gabungan berbeza mengikut pengeluar dan perbelanjaan bulan lepas",
   "showroom.cart.cardApplied": "{issuer} {tier} digunakan (-{amount} KRW)",
+  "showroom.cart.tierSpend": "Perbelanjaan bulan sebelumnya {spend}",
   "showroom.cart.cardNotApplied": "Tidak digunakan",
   "showroom.cart.rawTotalMonthly": "Kadar sewa asal biasa",
   "showroom.cart.monthlyPrice": "Bulanan KRW {price}",

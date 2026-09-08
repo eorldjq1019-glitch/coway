@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { formatWon } from "@/lib/formatMoney";
+import { formatPhoneInput } from "@/lib/phone";
 import { toast } from "sonner";
 import { AdminPartnerPicker, type PickedPartner } from "./AdminPartnerPicker";
 import "./AdminManualLeadModal.css";
@@ -63,10 +64,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const targetAgent = activeAgents.find((a) => (a.openId || a.id) === selectedAssignee);
 
   const handlePhoneChange = (val: string) => {
-    const raw = val.replace(/[^0-9]/g, "");
-    if (raw.length <= 3) setPhone(raw);
-    else if (raw.length <= 7) setPhone(`${raw.slice(0, 3)}-${raw.slice(3)}`);
-    else setPhone(`${raw.slice(0, 3)}-${raw.slice(3, 7)}-${raw.slice(7, 11)}`);
+    setPhone(formatPhoneInput(val));
   };
 
   const handleSubmit = (e: React.FormEvent) => {

@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Diskon tagihan kartu mitra Coway",
   "showroom.cart.cardDiscountDesc": "Diskon tagihan kartu afiliasi bervariasi menurut penerbit dan belanja bulan sebelumnya",
   "showroom.cart.cardApplied": "{issuer} {tier} diterapkan (-{amount} KRW)",
+  "showroom.cart.tierSpend": "Pengeluaran bulan sebelumnya {spend}",
   "showroom.cart.cardNotApplied": "Tidak diterapkan",
   "showroom.cart.rawTotalMonthly": "Biaya sewa normal dasar",
   "showroom.cart.monthlyPrice": "Bulanan KRW {price}",

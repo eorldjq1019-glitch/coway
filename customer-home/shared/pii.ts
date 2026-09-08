@@ -4,24 +4,32 @@
  * - Used in logs, Sentry monitoring, and public responses.
  */
 
-export function maskPhoneNumber(phone: string): string {
-  if (!phone) return "";
-  const cleaned = phone.replace(/[^0-9]/g, "");
+export function maskPhoneNumber(phone?: string | null): string {
+  if (!phone || typeof phone !== "string") return "****";
+  const trimmed = phone.trim();
+  if (!trimmed) return "****";
+
+  const cleaned = trimmed.replace(/[^0-9]/g, "");
+  if (cleaned.startsWith("02") && cleaned.length === 10) {
+    return `${cleaned.slice(0, 2)}-****-${cleaned.slice(6)}`;
+  }
   if (cleaned.length === 11) {
     return `${cleaned.slice(0, 3)}-****-${cleaned.slice(7)}`;
   }
   if (cleaned.length === 10) {
     return `${cleaned.slice(0, 3)}-***-${cleaned.slice(6)}`;
   }
-  if (cleaned.length > 7) {
+  if (cleaned.length >= 8 && cleaned.length <= 12) {
     return `${cleaned.slice(0, 3)}****${cleaned.slice(-4)}`;
   }
   return "****";
 }
 
-export function maskEmail(email: string): string {
-  if (!email || !email.includes("@")) return "*****";
-  const [local, domain] = email.split("@");
+export function maskEmail(email?: string | null): string {
+  if (!email || typeof email !== "string" || !email.includes("@")) return "*****";
+  const trimmed = email.trim();
+  const [local, domain] = trimmed.split("@");
+  if (!local || !domain) return "*****";
   if (local.length <= 2) {
     return `${local[0]}*@${domain}`;
   }
@@ -29,17 +37,20 @@ export function maskEmail(email: string): string {
   return `${visible}${"*".repeat(local.length - 2)}@${domain}`;
 }
 
-export function maskName(name: string): string {
-  if (!name) return "";
+export function maskName(name?: string | null): string {
+  if (!name || typeof name !== "string") return "****";
   const trimmed = name.trim();
+  if (!trimmed) return "****";
   if (trimmed.length <= 1) return "*";
   if (trimmed.length === 2) return `${trimmed[0]}*`;
   return `${trimmed[0]}${"*".repeat(trimmed.length - 2)}${trimmed.slice(-1)}`;
 }
 
-export function maskAddress(address: string): string {
-  if (!address) return "";
-  const parts = address.trim().split(" ");
+export function maskAddress(address?: string | null): string {
+  if (!address || typeof address !== "string") return "";
+  const trimmed = address.trim();
+  if (!trimmed) return "";
+  const parts = trimmed.split(" ");
   if (parts.length <= 2) return `${parts[0]} ***`;
   return `${parts.slice(0, 2).join(" ")} *****`;
 }

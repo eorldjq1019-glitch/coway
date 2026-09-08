@@ -8,7 +8,7 @@ import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { track } from "@/lib/track";
 import { toast } from "sonner";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
-import { getCardDiscount } from "@/lib/cardDiscount";
+import { maxCardDiscount } from "@shared/cardDiscountSummary";
 import { trpc } from "@/lib/trpc";
 
 interface Props {
@@ -30,22 +30,13 @@ export function BudgetSlider({
   const { onError } = useProductImageFallback();
   const [applyCardDiscount, setApplyCardDiscount] = useState<boolean>(false);
 
-  const pricingQuery = trpc.pricingRules.get.useQuery(undefined, {
-    staleTime: 300_000,
-    enabled: !propPricingRules,
-  });
+  const pricingQuery = trpc.pricingRules.get.useQuery(undefined, { staleTime: 300_000, enabled: !propPricingRules });
   const rules = propPricingRules || pricingQuery.data;
-  const cardDiscountAmount = getCardDiscount(rules, { minSpend: 300000 });
+  const peakCard = maxCardDiscount(rules?.cards);
+  const cardDiscountAmount = peakCard ? peakCard.discount : 0;
 
   const result = useMemo(() => {
-    return fillProductsByBudget({
-      budget,
-      applyCardDiscount,
-      cardDiscountAmount,
-      channel,
-      recommendedProductIds,
-      candidateProducts,
-    });
+    return fillProductsByBudget({ budget, applyCardDiscount, cardDiscountAmount, channel, recommendedProductIds, candidateProducts });
   }, [budget, applyCardDiscount, cardDiscountAmount, channel, recommendedProductIds, candidateProducts]);
 
   const handleBudgetChange = (val: number[]) => {
@@ -60,11 +51,13 @@ export function BudgetSlider({
       return;
     }
     track("step", "budget_add_cart", { count: result.selectedProducts.length });
-    if (onSelectCombination) {
-      onSelectCombination(result.selectedProducts);
-    }
+    if (onSelectCombination) onSelectCombination(result.selectedProducts);
     toast.success(`예산 맞춤 제품 ${result.selectedProducts.length}개가 담겼습니다!`);
   };
+
+  const discountFormatted = peakCard
+    ? (peakCard.discount % 10000 === 0 ? `${peakCard.discount / 10000}만원` : peakCard.discount >= 10000 ? `${(peakCard.discount / 10000).toFixed(1).replace(/\.0$/, "")}만원` : `${peakCard.discount.toLocaleString()}원`)
+    : "";
 
   return (
     <div className="bg-card border rounded-2xl p-4 shadow-sm space-y-4 text-xs">
@@ -80,22 +73,12 @@ export function BudgetSlider({
         </div>
         <div className="text-right">
           <span className="text-[11px] text-muted-foreground block">설정 예산</span>
-          <strong className="text-sm font-bold text-primary font-mono">
-            월 {budget.toLocaleString()}원
-          </strong>
+          <strong className="text-sm font-bold text-primary font-mono">월 {budget.toLocaleString()}원</strong>
         </div>
       </div>
 
-      {/* 슬라이더 컨트롤 */}
       <div className="space-y-2 pt-1">
-        <Slider
-          value={[budget]}
-          min={10000}
-          max={300000}
-          step={5000}
-          onValueChange={handleBudgetChange}
-          className="cursor-pointer"
-        />
+        <Slider value={[budget]} min={10000} max={300000} step={5000} onValueChange={handleBudgetChange} className="cursor-pointer" />
         <div className="flex justify-between text-[11px] text-muted-foreground font-mono">
           <span>1만</span>
           <span>10만</span>
@@ -104,21 +87,23 @@ export function BudgetSlider({
         </div>
       </div>
 
-      {/* 제휴카드 할인 토글 */}
-      <label className="flex items-center justify-between p-2 rounded-lg bg-muted/40 border cursor-pointer hover:bg-muted/60 transition">
-        <div className="flex items-center gap-2">
-          <CreditCard size={14} className="text-primary" />
-          <span className="font-medium text-[11px] text-foreground">제휴카드 결제 할인 적용 (-1.3만원/월)</span>
-        </div>
-        <input
-          type="checkbox"
-          checked={applyCardDiscount}
-          onChange={(e) => setApplyCardDiscount(e.target.checked)}
-          className="rounded text-primary focus:ring-primary h-4 w-4"
-        />
-      </label>
+      {peakCard && (
+        <label className="flex items-center justify-between p-2 rounded-lg bg-muted/40 border cursor-pointer hover:bg-muted/60 transition">
+          <div className="flex items-center gap-2">
+            <CreditCard size={14} className="text-primary" />
+            <span className="font-medium text-[11px] text-foreground">
+              제휴카드 결제 할인 적용 (-{discountFormatted}/월)
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            checked={applyCardDiscount}
+            onChange={(e) => setApplyCardDiscount(e.target.checked)}
+            className="rounded text-primary focus:ring-primary h-4 w-4"
+          />
+        </label>
+      )}
 
-      {/* 채워진 제품 조합 결과 카드 */}
       <div className="bg-background rounded-xl p-3 border space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 font-bold text-foreground">
@@ -132,26 +117,18 @@ export function BudgetSlider({
           )}
         </div>
 
-        {/* 제품 썸네일 리스트 */}
         {result.selectedProducts.length > 0 ? (
           <div className="grid grid-cols-3 gap-2 pt-1">
             {result.selectedProducts.map((prod) => (
-              <div
-                key={prod.id}
-                className="flex flex-col items-center p-2 rounded-lg bg-muted/30 border text-center transition-all duration-300"
-              >
+              <div key={prod.id} className="flex flex-col items-center p-2 rounded-lg bg-muted/30 border text-center transition-all duration-300">
                 <img
                   src={prod.image || "/products/coway_purifier.png"}
                   alt={prod.name}
                   className="w-10 h-10 object-contain mb-1"
                   onError={onError(prod.category || prod.id)}
                 />
-                <span className="font-bold text-[11px] text-foreground truncate w-full">
-                  {prod.name}
-                </span>
-                <span className="text-[11px] text-muted-foreground font-mono">
-                  {formatMonthlyOrInquiry(prod.monthlyFee)}
-                </span>
+                <span className="font-bold text-[11px] text-foreground truncate w-full">{prod.name}</span>
+                <span className="text-[11px] text-muted-foreground font-mono">{formatMonthlyOrInquiry(prod.monthlyFee)}</span>
               </div>
             ))}
           </div>
@@ -161,18 +138,13 @@ export function BudgetSlider({
           </p>
         )}
 
-        {/* 최종 합계 & 장바구니 담기 버튼 */}
         <div className="pt-2 border-t flex items-center justify-between">
           <div>
             <span className="text-[11px] text-muted-foreground block">예상 월 렌탈료</span>
             <div className="flex items-baseline gap-1">
-              <strong className="text-sm font-bold text-foreground font-mono">
-                월 {result.effectiveMonthly.toLocaleString()}원
-              </strong>
+              <strong className="text-sm font-bold text-foreground font-mono">월 {result.effectiveMonthly.toLocaleString()}원</strong>
               {result.discountRate > 0 && (
-                <span className="text-[11px] text-muted-foreground line-through font-mono">
-                  {result.baseTotal.toLocaleString()}원
-                </span>
+                <span className="text-[11px] text-muted-foreground line-through font-mono">{result.baseTotal.toLocaleString()}원</span>
               )}
             </div>
           </div>

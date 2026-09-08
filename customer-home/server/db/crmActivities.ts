@@ -24,17 +24,7 @@ export type InsertCrmActivity = {
   createdAt?: Date;
 };
 
-export function maskPhoneNumber(phone?: string | null): string {
-  if (!phone) return "";
-  const cleaned = phone.replace(/[^0-9]/g, "");
-  if (cleaned.length === 11) {
-    return `${cleaned.slice(0, 3)}-****-${cleaned.slice(7)}`;
-  }
-  if (cleaned.length === 10) {
-    return `${cleaned.slice(0, 3)}-***-${cleaned.slice(6)}`;
-  }
-  return phone;
-}
+export { maskPhoneNumber } from "../../shared/pii.js";
 
 export async function addCrmActivity(input: InsertCrmActivity): Promise<string> {
   const now = input.createdAt ?? new Date();

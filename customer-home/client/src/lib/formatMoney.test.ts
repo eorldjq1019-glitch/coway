@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { formatMonthlyOrInquiry, formatWon } from "./formatMoney";
+import { formatWon } from "./formatMoney";
 
 describe("formatMoney - formatWon", () => {
   it("formats positive amounts with Korean won currency", () => {
@@ -40,10 +40,5 @@ describe("formatMoney - formatWon", () => {
     expect(t).toHaveBeenCalledWith("price.inquiry");
   });
 
-  it("delegates formatMonthlyOrInquiry correctly", () => {
-    expect(formatMonthlyOrInquiry(35000)).toBe("월 35,000원");
-    expect(formatMonthlyOrInquiry(35000, undefined, { suffix: "~" })).toBe("월 35,000원~");
-    expect(formatMonthlyOrInquiry(null)).toBe("가격 문의");
-    expect(formatMonthlyOrInquiry(0)).toBe("가격 문의");
-  });
+
 });

@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "Coway Partner Card Billing Discount",
   "showroom.cart.cardDiscountDesc": "Affiliate card billing discounts vary by issuer and previous month spend",
   "showroom.cart.cardApplied": "{issuer} {tier} applied (-{amount} KRW)",
+  "showroom.cart.tierSpend": "Previous month {spend} spend",
   "showroom.cart.cardNotApplied": "Not Applied",
   "showroom.cart.rawTotalMonthly": "Base Regular Monthly Rental Fee",
   "showroom.cart.monthlyPrice": "{price} KRW/mo",

@@ -39,13 +39,18 @@ describe("phone normalization & formatting", () => {
   });
 
   describe("formatPhoneInput", () => {
-    it("formats 010 mobile correctly while typing", () => {
+    it("formats 02 landline correctly (0212345678 -> 02-1234-5678)", () => {
+      expect(formatPhoneInput("0212345678")).toBe("02-1234-5678");
+      expect(formatPhoneInput("021234567")).toBe("02-123-4567");
+    });
+
+    it("formats 010 mobile correctly (01012345678 -> 010-1234-5678)", () => {
       expect(formatPhoneInput("01012345678")).toBe("010-1234-5678");
       expect(formatPhoneInput("010123")).toBe("010-123");
     });
 
-    it("formats 02 landline correctly while typing", () => {
-      expect(formatPhoneInput("021234567")).toBe("02-123-4567");
+    it("returns empty string for empty input", () => {
+      expect(formatPhoneInput("")).toBe("");
     });
   });
 });

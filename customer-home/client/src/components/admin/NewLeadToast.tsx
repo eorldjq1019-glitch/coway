@@ -8,13 +8,11 @@ export interface NewLeadToastProps {
   consultationId: string;
   onOpen?: (id: string) => void;
 }
+import { maskName } from "@shared/pii";
 
 export function maskCustomerName(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "고객";
-  if (trimmed.length === 1) return trimmed;
-  if (trimmed.length === 2) return `${trimmed[0]}*`;
-  return `${trimmed[0]}${"*".repeat(trimmed.length - 2)}${trimmed[trimmed.length - 1]}`;
+  const trimmed = name?.trim();
+  return trimmed ? maskName(trimmed) : "고객";
 }
 
 export function NewLeadToast({

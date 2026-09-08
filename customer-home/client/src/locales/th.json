@@ -48,6 +48,7 @@
   "showroom.cart.cardDiscountTitle": "ส่วนลดใบแจ้งหนี้บัตรเครดิตร่วม Coway",
   "showroom.cart.cardDiscountDesc": "ส่วนลดบัตรเครดิตพาร์ทเนอร์ขึ้นอยู่กับผู้ออกบัตรและยอดใช้จ่ายเดือนก่อนหน้า",
   "showroom.cart.cardApplied": "ใช้ {issuer} {tier} (-{amount} KRW)",
+  "showroom.cart.tierSpend": "ยอดใช้จ่ายเดือนก่อน {spend}",
   "showroom.cart.cardNotApplied": "ไม่ปรับใช้",
   "showroom.cart.rawTotalMonthly": "ค่าเช่าปกติพื้นฐาน",
   "showroom.cart.monthlyPrice": "{price} KRW/เดือน",
