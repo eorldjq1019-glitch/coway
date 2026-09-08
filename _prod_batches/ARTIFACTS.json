@@ -8717,5 +8717,114 @@
         30
       ]
     ]
+  },
+  "CL-D1": {
+    "files": [
+      "customer-home/shared/branchTypes.ts",
+      "customer-home/shared/branchTypes.test.ts",
+      "customer-home/client/src/pages/AdminBranchManager.tsx",
+      "customer-home/client/src/components/admin/AdminPartnerCodeIssuer.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/branchTypes.ts",
+        "agency"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "createReferralCode: presidentProcedure"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBranchSelector.tsx",
+        "^(?![^]*전체 지점 통합</option>)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/client/src/App.tsx",
+        "AdminBranchManager"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "branch"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminBranchSelector.tsx",
+        "organizationUnits"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminPartnerCodeIssuer.tsx",
+        "createReferralCode"
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/shared/branchTypes.test.ts",
+        "it\\(",
+        4
+      ]
+    ],
+    "maxLines": [
+      [
+        "customer-home/client/src/pages/AdminBranchManager.tsx",
+        200
+      ],
+      [
+        "customer-home/shared/branchTypes.ts",
+        120
+      ]
+    ]
+  },
+  "CL-D2": {
+    "files": [
+      "customer-home/shared/branchScope.ts",
+      "customer-home/shared/branchScope.test.ts",
+      "customer-home/scripts/check-branch-scope.mjs"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/branchScope.ts",
+        "resolveBranchScope"
+      ],
+      [
+        "customer-home/server/db/dailyAggregation.ts",
+        "^(?![^]*gangnam)[^]*$"
+      ],
+      [
+        "customer-home/server/procedures/manualConsultation.ts",
+        "^(?![^]*gangnam)[^]*$"
+      ],
+      [
+        "customer-home/server/_core/trpc.ts",
+        "^(?![^]*gangnam)[^]*$"
+      ],
+      [
+        "customer-home/firestore.rules",
+        "^(?![^]*docBranchId == null)[^]*$"
+      ]
+    ],
+    "wired": [
+      [
+        "customer-home/server/_core/trpc.ts",
+        "resolveBranchScope"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-branch-scope"
+      ]
+    ],
+    "minCount": [
+      [
+        "customer-home/shared/branchScope.test.ts",
+        "it\\(",
+        5
+      ]
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/branchScope.ts",
+        150
+      ]
+    ]
   }
 }
