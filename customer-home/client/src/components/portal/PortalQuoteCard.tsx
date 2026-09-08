@@ -86,19 +86,23 @@ export function PortalQuoteCard({ consultationId, portalToken, quote, onQuoteAcc
           <span className="text-muted-foreground">선택 상품</span>
           <span className="font-semibold text-foreground">{quote.productName || "렌탈 제품"}</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">약정 조건</span>
-          <span className="font-medium text-foreground">
-            {quote.term}개월 / {quote.careType === "visit" ? "방문관리" : "셀프관리"}
-          </span>
-        </div>
+        {quote.term ? (
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">약정 조건</span>
+            <span className="font-medium text-foreground">
+              {quote.term}개월 / {quote.careType === "visit" ? "방문관리" : "셀프관리"}
+            </span>
+          </div>
+        ) : null}
         <div className="flex justify-between items-baseline pt-2 border-t font-bold">
           <span className="text-foreground">정규 월 렌탈료</span>
           <span className="text-foreground font-mono text-sm">{formatMonthlyOrInquiry(monthlyFee)}</span>
         </div>
         <div className="flex justify-between items-baseline text-primary font-bold">
           <span>제휴카드 최대 청구할인 시</span>
-          <span className="font-mono text-base">월 {afterCard.toLocaleString()}원~</span>
+          <span className="font-mono text-base">
+            {afterCard > 0 ? `월 ${afterCard.toLocaleString()}원~` : "상담 시 안내"}
+          </span>
         </div>
       </div>
 

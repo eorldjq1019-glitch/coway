@@ -13,7 +13,7 @@ import {
   getPartnerBankAccountMasked,
   SUPPORTED_BANKS,
 } from "../db/partnerBankAccounts.js";
-import { createAuditLog } from "../db.js";
+import { createAuditLog, getSystemConfig } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { storagePut } from "../storage.js";
 import { validateUploadFile } from "../../shared/fileSignature.js";
@@ -28,10 +28,16 @@ export const partnerPortalRouter = router({
     branchId: ctx.user.branchId || "main",
   })),
 
-  myReferralCode: firebaseAuthedProcedure.query(async ({ ctx }) => ({
-    code: (ctx.user as any).referralCode || ctx.user.openId,
-    shareUrl: `https://coway.live/?rc=${encodeURIComponent((ctx.user as any).referralCode || ctx.user.openId)}`,
-  })),
+  myReferralCode: firebaseAuthedProcedure.query(async ({ ctx }) => {
+    const code = (ctx.user as any).referralCode || ctx.user.openId;
+    const cfg = await getSystemConfig("site_url").catch(() => null);
+    const base = (typeof cfg?.valueJson === "string" ? cfg.valueJson : (cfg?.valueJson as any)?.url) || ctx.req?.get?.("origin") || ctx.req?.headers?.origin || "";
+    const cleanBase = typeof base === "string" ? base.trim().replace(/\/$/, "") : "";
+    return {
+      code,
+      shareUrl: cleanBase ? `${cleanBase}/?rc=${encodeURIComponent(code)}` : "",
+    };
+  }),
 
   issueToken: managerProcedure
     .input(z.object({ partnerId: z.string(), branchId: z.string().default("main"), code: z.string() }))

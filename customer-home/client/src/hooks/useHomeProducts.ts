@@ -7,6 +7,13 @@ import { Product } from "@/components/home/types";
 export type CatalogStatus = "loading" | "ready" | "empty" | "error";
 
 function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
+  const dPos = product?.positions?.desktop || { left: 50, top: 50 };
+  const mPos = product?.positions?.mobile || { left: 50, top: 50 };
+  const dLeft = typeof dPos.left === "number" ? dPos.left : 50;
+  const dTop = typeof dPos.top === "number" ? dPos.top : 50;
+  const mLeft = typeof mPos.left === "number" ? mPos.left : 50;
+  const mTop = typeof mPos.top === "number" ? mPos.top : 50;
+
   return {
     id: product.id,
     room: product.sceneId as Product["room"],
@@ -26,10 +33,10 @@ function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
     monthlyFee: product.monthlyFee,
     rentalPlans: product.rentalPlans,
     position: {
-      left: `${product.positions.desktop.left}%`,
-      top: `${product.positions.desktop.top}%`,
-      mobileLeft: `${product.positions.mobile.left}%`,
-      mobileTop: `${product.positions.mobile.top}%`,
+      left: `${dLeft}%`,
+      top: `${dTop}%`,
+      mobileLeft: `${mLeft}%`,
+      mobileTop: `${mTop}%`,
     },
     placementLabel: product.placementLabel,
     size: product.size,

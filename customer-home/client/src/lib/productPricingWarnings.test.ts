@@ -34,7 +34,7 @@ describe("client/src/lib/productPricingWarnings 단위 테스트", () => {
     expect(warnings.some((w) => w.code === "EMPTY_CELL")).toBe(true);
   });
 
-  it("4. CARD_DISCOUNT_EXCEEDS_FEE: 월 렌탈료가 13,000원 이하면 0원 표시 경고", () => {
+  it("4. CARD_DISCOUNT_EXCEEDS_FEE: 월 렌탈료가 카드 할인액 이하면 0원 표시 경고", () => {
     const priceTable: PriceTable = {
       terms: [84],
       careTypes: [{ type: "self", cycleMonths: 6, label: "셀프" }],
@@ -44,7 +44,10 @@ describe("client/src/lib/productPricingWarnings 단위 테스트", () => {
       autoDebitIncluded: true,
       version: 1,
     };
-    const warnings = productPricingWarnings({ priceTable });
+    const pricingRules: any = {
+      cards: [{ id: "c1", name: "카드", tiers: [{ spendMin: 300000, discount: 14000 }] }],
+    };
+    const warnings = productPricingWarnings({ priceTable, pricingRules });
     expect(warnings.some((w) => w.code === "CARD_DISCOUNT_EXCEEDS_FEE")).toBe(true);
   });
 

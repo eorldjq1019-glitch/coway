@@ -1,4 +1,5 @@
 import { Product } from "@/components/home/types";
+import { getCardDiscount } from "./cardDiscount";
 
 export interface EstimateOptions {
   selectedProducts: Product[];
@@ -9,6 +10,8 @@ export interface EstimateOptions {
   customerPhone?: string;
   consultationDate?: string;
   branchName?: string;
+  pricingRules?: any;
+  cardDiscount?: number;
 }
 
 export function generateEstimateHtml(options: EstimateOptions): string {
@@ -19,11 +22,14 @@ export function generateEstimateHtml(options: EstimateOptions): string {
     formattedTotalMonthlyFee,
     customerName = "고객",
     consultationDate = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" }),
-    branchName = "코웨이 지점 공식 직영점",
+    branchName,
+    pricingRules,
+    cardDiscount: propDiscount,
   } = options;
 
-  const CARD_DISCOUNT = 15000;
-  const netMonthly = Math.max(0, totalMonthlyFee - CARD_DISCOUNT);
+  const cardDiscount = propDiscount ?? getCardDiscount(pricingRules);
+  const hasCardDiscount = cardDiscount > 0;
+  const netMonthly = hasCardDiscount ? Math.max(0, totalMonthlyFee - cardDiscount) : totalMonthlyFee;
   const dailyCost = Math.floor(netMonthly / 30);
 
   const productRows = selectedProducts
@@ -70,13 +76,13 @@ export function generateEstimateHtml(options: EstimateOptions): string {
         <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0;">우리집 3D 스마트 홈케어 4단 투명 렌탈 플랜</p>
       </div>
       <div style="text-align: right; font-size: 11px; color: #6b7280;">
-        <p style="margin: 0; font-weight: 700; color: #1f2937;">${branchName}</p>
+        ${branchName ? `<p style="margin: 0; font-weight: 700; color: #1f2937;">${branchName}</p>` : ""}
         <p style="margin: 2px 0 0;">발행일자: ${consultationDate}</p>
       </div>
     </div>
     <table class="meta-table">
       <tr><td class="meta-label">고객명</td><td>${customerName} 님</td><td class="meta-label">선택 약정</td><td>${term}년 의무 약정</td></tr>
-      <tr><td class="meta-label">선택 제품</td><td>총 ${selectedProducts.length}개 품목</td><td class="meta-label">제휴 혜택</td><td>제휴카드 전월 30만 시 -15,000원/월 할인</td></tr>
+      <tr><td class="meta-label">선택 제품</td><td>총 ${selectedProducts.length}개 품목</td><td class="meta-label">제휴 혜택</td><td>${hasCardDiscount ? `제휴카드 전월 실적 시 -${cardDiscount.toLocaleString()}원/월 할인` : "제휴카드 할인은 상담 시 안내"}</td></tr>
     </table>
     <table class="product-table">
       <thead><tr><th style="width:40px;">순번</th><th>제품명 및 카테고리</th><th style="width:100px;">약정</th><th style="width:120px; text-align:right;">월 렌탈료</th></tr></thead>
@@ -88,13 +94,13 @@ export function generateEstimateHtml(options: EstimateOptions): string {
         <span>1. 정규 월 렌탈료 합계</span><span style="text-decoration:line-through;">월 ${formattedTotalMonthlyFee}원</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#059669; font-weight:600;">
-        <span>2. 제휴카드 전월 실적 청구할인</span><span>-${CARD_DISCOUNT.toLocaleString()}원/월</span>
+        <span>2. 제휴카드 전월 실적 청구할인</span><span>${hasCardDiscount ? `-${cardDiscount.toLocaleString()}원/월` : "상담 시 안내"}</span>
       </div>
       <div style="display:flex; justify-content:space-between; padding-top:6px; border-top:1px solid #e7dfd5; font-size:14px; font-weight:800; color:#1f2937;">
-        <span>3. 최종 예상 실납부액</span><span style="color:#a25530; font-size:16px;">월 ${netMonthly.toLocaleString()}원</span>
+        <span>3. 최종 예상 실납부액</span><span style="color:#a25530; font-size:16px;">${hasCardDiscount ? `월 ${netMonthly.toLocaleString()}원` : `월 ${totalMonthlyFee.toLocaleString()}원 (제휴카드 할인은 상담 시 안내)`}</span>
       </div>
       <div style="margin-top:8px; background:#fff; border:1px solid #fed7aa; padding:6px 10px; border-radius:6px; display:flex; justify-content:space-between; font-weight:700; color:#ea580c;">
-        <span>4. 하루 체감 환산가</span><span>생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원 (500ml 생수보다 저렴!)</span>
+        <span>4. 하루 체감 환산가</span><span>생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원</span>
       </div>
     </div>
 
@@ -121,6 +127,11 @@ export function openEstimatePdfWindow(options: EstimateOptions): void {
 
 export function downloadEstimateImage(options: EstimateOptions): void {
   const { selectedProducts, term, formattedTotalMonthlyFee, customerName = "고객" } = options;
+  const cardDiscount = options.cardDiscount ?? getCardDiscount(options.pricingRules);
+  const hasCardDiscount = cardDiscount > 0;
+  const netMonthly = hasCardDiscount ? Math.max(0, options.totalMonthlyFee - cardDiscount) : options.totalMonthlyFee;
+  const dailyCost = Math.floor(netMonthly / 30);
+
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -137,7 +148,7 @@ export function downloadEstimateImage(options: EstimateOptions): void {
   ctx.fillText("COWAY 렌탈 공식 견적 카드", 30, 45);
   ctx.fillStyle = "#e0f2fe";
   ctx.font = "13px sans-serif";
-  ctx.fillText(`${customerName}님 맞춤 플랜 · ${term}년 약정 · 생수 1병 값: 하루 약 ${Math.floor(Math.max(0, options.totalMonthlyFee - 15000) / 30).toLocaleString()}원`, 30, 72);
+  ctx.fillText(`${customerName}님 맞춤 플랜 · ${term}년 약정 · 생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원`, 30, 72);
 
   let startY = 120;
   selectedProducts.forEach((p, idx) => {
@@ -156,7 +167,10 @@ export function downloadEstimateImage(options: EstimateOptions): void {
   ctx.fillRect(30, startY + 10, w - 60, 70);
   ctx.fillStyle = "#38bdf8";
   ctx.font = "bold 20px sans-serif";
-  ctx.fillText(`실납부 월 ${(Math.max(0, options.totalMonthlyFee - 15000)).toLocaleString()}원~ (정가: ${formattedTotalMonthlyFee})`, 50, startY + 52);
+  const finalSummaryText = hasCardDiscount
+    ? `실납부 월 ${netMonthly.toLocaleString()}원~ (정가: ${formattedTotalMonthlyFee})`
+    : `월 ${options.totalMonthlyFee.toLocaleString()}원 (제휴카드 할인은 상담 시 안내)`;
+  ctx.fillText(finalSummaryText, 50, startY + 52);
 
   canvas.toBlob((blob) => {
     if (!blob) return;

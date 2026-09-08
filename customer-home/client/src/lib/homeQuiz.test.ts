@@ -48,6 +48,6 @@ describe("M21: 30초 우리 집 진단 로직 검증 (homeQuiz.test.ts)", () => 
 
     expect(result.housingId).toBe("studio");
     expect(result.recommendedProductIds).toEqual(["p-icon"]);
-    expect(result.reasons[0]).toContain("베스트셀러");
+    expect(result.reasons[0]).toContain("기본 추천 정수기");
   });
 });

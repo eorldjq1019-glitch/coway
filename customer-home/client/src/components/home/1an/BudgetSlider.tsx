@@ -8,12 +8,15 @@ import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { track } from "@/lib/track";
 import { toast } from "sonner";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
+import { getCardDiscount } from "@/lib/cardDiscount";
+import { trpc } from "@/lib/trpc";
 
 interface Props {
   candidateProducts: BudgetProductCandidate[];
   onSelectCombination?: (products: BudgetProductCandidate[]) => void;
   channel?: "general" | "special";
   recommendedProductIds?: string[];
+  pricingRules?: any;
 }
 
 export function BudgetSlider({
@@ -21,21 +24,29 @@ export function BudgetSlider({
   onSelectCombination,
   channel = "general",
   recommendedProductIds = [],
+  pricingRules: propPricingRules,
 }: Props) {
   const [budget, setBudget] = useState<number>(50000);
   const { onError } = useProductImageFallback();
   const [applyCardDiscount, setApplyCardDiscount] = useState<boolean>(false);
 
+  const pricingQuery = trpc.pricingRules.get.useQuery(undefined, {
+    staleTime: 300_000,
+    enabled: !propPricingRules,
+  });
+  const rules = propPricingRules || pricingQuery.data;
+  const cardDiscountAmount = getCardDiscount(rules, { minSpend: 300000 });
+
   const result = useMemo(() => {
     return fillProductsByBudget({
       budget,
       applyCardDiscount,
-      cardDiscountAmount: 13000,
+      cardDiscountAmount,
       channel,
       recommendedProductIds,
       candidateProducts,
     });
-  }, [budget, applyCardDiscount, channel, recommendedProductIds, candidateProducts]);
+  }, [budget, applyCardDiscount, cardDiscountAmount, channel, recommendedProductIds, candidateProducts]);
 
   const handleBudgetChange = (val: number[]) => {
     const nextBudget = val[0] || 50000;

@@ -3,6 +3,8 @@ import { CreditCard, Sparkles, ReceiptText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { computeEstimateReceipt } from "@/lib/estimateReceiptCalc";
 import { computeRentalQuote } from "../../../../shared/rentalQuote";
+import { getCardDiscount } from "@/lib/cardDiscount";
+import { trpc } from "@/lib/trpc";
 
 import { renderQuoteToPng } from "@/lib/quoteImage";
 import { Download } from "lucide-react";
@@ -11,22 +13,30 @@ interface EstimateReceiptWidgetProps {
   totalMonthlyFee: number;
   selectedCount: number;
   term?: string;
+  pricingRules?: any;
 }
 
 export function EstimateReceiptWidget({
   totalMonthlyFee,
   selectedCount,
   term = "3년 약정",
+  pricingRules: propPricingRules,
 }: EstimateReceiptWidgetProps) {
   const { t } = useI18n();
-  const CARD_DISCOUNT = 15000;
+  const pricingQuery = trpc.pricingRules.get.useQuery(undefined, {
+    staleTime: 300_000,
+    enabled: !propPricingRules,
+  });
+  const rules = propPricingRules || pricingQuery.data;
+  const cardDiscount = getCardDiscount(rules);
+  const hasCardDiscount = cardDiscount > 0;
   const quote = computeRentalQuote({
     term: 60,
     careType: "self",
     bundleCount: selectedCount,
     simultaneous: selectedCount >= 2,
   });
-  const { netMonthly, dailyCost } = computeEstimateReceipt(totalMonthlyFee, CARD_DISCOUNT);
+  const { netMonthly, dailyCost } = computeEstimateReceipt(totalMonthlyFee, cardDiscount);
 
   const handleDownloadQuote = async () => {
     try {
@@ -93,7 +103,7 @@ export function EstimateReceiptWidget({
           <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
             <CreditCard size={12} /> {t("receipt.step2Label")}
           </span>
-          <span>{t("receipt.step2Val", { discount: CARD_DISCOUNT.toLocaleString() })}</span>
+          <span>{hasCardDiscount ? t("receipt.step2Val", { discount: cardDiscount.toLocaleString() }) : "상담 시 안내"}</span>
         </div>
 
         <div
@@ -109,7 +119,7 @@ export function EstimateReceiptWidget({
             {t("receipt.step3Label")}
           </span>
           <span style={{ fontSize: "18px", fontWeight: 900, color: "var(--primary)" }}>
-            {t("receipt.step3Val", { net: netMonthly.toLocaleString() })}
+            {hasCardDiscount ? t("receipt.step3Val", { net: netMonthly.toLocaleString() }) : `월 ${totalMonthlyFee.toLocaleString()}원`}
           </span>
         </div>
       </div>

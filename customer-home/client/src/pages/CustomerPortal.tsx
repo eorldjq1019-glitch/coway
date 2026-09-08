@@ -17,6 +17,7 @@ import { PortalReissueLinkSection } from "@/components/portal/PortalReissueLinkS
 import { PortalCustomerActions } from "@/components/portal/PortalCustomerActions";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { useProductImageFallback } from "@/hooks/useProductImageFallback";
+import { formatWon } from "@/lib/formatMoney";
 import "./CustomerPortal.css";
 
 const INTL_LOCALE_MAP: Record<string, string> = { ko: "ko-KR", en: "en-US", ms: "ms-MY", th: "th-TH", id: "id-ID", vi: "vi-VN", zh: "zh-CN", ja: "ja-JP" };
@@ -72,7 +73,12 @@ export default function CustomerPortal() {
   }
 
   const item = request.data;
-  const selectedProducts = (productsQuery.data ?? []).filter((product) => item.planJson.productIds.includes(product.id));
+  const productIds = item?.planJson?.productIds || [];
+  const selectedProducts = (productsQuery.data ?? []).filter((product) => productIds.includes(product.id));
+  const preferredDate = item?.preferredAt ? new Date(item.preferredAt) : null;
+  const preferredDateStr = preferredDate && !isNaN(preferredDate.getTime()) ? preferredDate.toLocaleString(intlLocale) : "-";
+  const monthlyTotal = item?.planJson?.monthlyTotal;
+  const monthlyTotalStr = typeof monthlyTotal === "number" ? formatWon(monthlyTotal) : "-";
 
   return (
     <main className="customer-portal">
@@ -84,13 +90,13 @@ export default function CustomerPortal() {
       <section className="portal-card" data-pii="true">
         <div className="portal-welcome">
           <div>
-            <span>{t("portal.welcomeName", { name: item.name })}</span>
+            <span>{t("portal.welcomeName", { name: item?.name || "고객" })}</span>
             <h1>{t("portal.welcomeTitleLine1")}<br />{t("portal.welcomeTitleLine2")}</h1>
           </div>
           <PackageCheck size={30} />
         </div>
         <div className="portal-stage">
-          <span>{getStageLabel(item.leadStage, t)}</span>
+          <span>{getStageLabel(item?.leadStage || "new", t)}</span>
           <b>{t("portal.stageTitle")}</b>
           <i />
         </div>
@@ -98,17 +104,17 @@ export default function CustomerPortal() {
           <article>
             <CalendarClock size={17} />
             <span>{t("portal.preferredTimeLabel")}</span>
-            <b>{new Date(item.preferredAt).toLocaleString(intlLocale)}</b>
+            <b>{preferredDateStr}</b>
           </article>
           <article>
             <ClipboardList size={17} />
             <span>{t("portal.selectedPlanLabel")}</span>
-            <b>{t("portal.selectedPlanVal", { count: item.planJson.productIds.length, total: item.planJson.monthlyTotal.toLocaleString(intlLocale) })}</b>
+            <b>{t("portal.selectedPlanVal", { count: productIds.length, total: monthlyTotalStr })}</b>
           </article>
           <article>
             <MessageCircle size={17} />
             <span>{t("portal.preferredChannelLabel")}</span>
-            <b>{getChannelLabel(item.preferredChannel, t)}</b>
+            <b>{getChannelLabel(item?.preferredChannel || "kakao", t)}</b>
           </article>
         </div>
         {selectedProducts.length > 0 && (

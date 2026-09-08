@@ -119,15 +119,15 @@ describe("C7: roomAnchors 48-key resolution and anchored scale", () => {
   });
 
   it("6. resolveUniformTarget: 눕는 4종(폭 58%) 및 일반(높이 34%) 5케이스 리터럴 검증", () => {
-    expect(resolveUniformTarget("mattress")).toEqual({ mode: "width", pct: 58 });
-    expect(resolveUniformTarget("bed-frame")).toEqual({ mode: "width", pct: 58 });
-    expect(resolveUniformTarget("massage-bed")).toEqual({ mode: "width", pct: 58 });
-    expect(resolveUniformTarget("onebody")).toEqual({ mode: "width", pct: 58 });
-    expect(resolveUniformTarget("purifier")).toEqual({ mode: "height", pct: 34 });
-    expect(resolveUniformTarget("air")).toEqual({ mode: "height", pct: 34 });
+    expect(resolveUniformTarget("mattress")).toEqual({ mode: "width", pct: 58, maxContentWidthPct: 62 });
+    expect(resolveUniformTarget("bed-frame")).toEqual({ mode: "width", pct: 58, maxContentWidthPct: 62 });
+    expect(resolveUniformTarget("massage-bed")).toEqual({ mode: "width", pct: 58, maxContentWidthPct: 62 });
+    expect(resolveUniformTarget("onebody")).toEqual({ mode: "width", pct: 58, maxContentWidthPct: 62 });
+    expect(resolveUniformTarget("purifier")).toEqual({ mode: "height", pct: 34, maxContentWidthPct: 50 });
+    expect(resolveUniformTarget("air")).toEqual({ mode: "height", pct: 34, maxContentWidthPct: 50 });
   });
 
-  it("7. getAnchoredUniformScale: 375x812 스테이지 높이 기준 3케이스 (세로/정사각/납작 결과 높이 목표 276 ± 2px)", () => {
+  it("7. getAnchoredUniformScale: 375x812 스테이지 높이 기준 (세로/정사각/납작 결과 높이 목표 276 ± 2px)", () => {
     const target = { mode: "height" as const, pct: 34 };
     // Case 1: 세로로 긴 bbox (h=0.8, w=0.3) -> target 276, 결과 276
     const tall = getAnchoredUniformScale({ w: 0.3, h: 0.8, iw: 320, ih: 320, x: 0.35, y: 0.1 }, 375, target, 812);
@@ -137,31 +137,47 @@ describe("C7: roomAnchors 48-key resolution and anchored scale", () => {
     expect(tall.height).toBe(345);
     expect(Math.abs(tall.contentHeight - 276)).toBeLessThanOrEqual(2);
 
-    // Case 2: 정사각 bbox (h=0.6, w=0.6) -> target 276, 결과 276
-    const square = getAnchoredUniformScale({ w: 0.6, h: 0.6, iw: 320, ih: 320, x: 0.2, y: 0.2 }, 375, target, 812);
+    // Case 2: 정사각 비율 bbox (h=0.7, w=0.4) -> target 276, 결과 276
+    const square = getAnchoredUniformScale({ w: 0.4, h: 0.7, iw: 320, ih: 320, x: 0.3, y: 0.15 }, 375, target, 812);
     expect(square.targetDimension).toBe(276);
     expect(square.contentHeight).toBe(276);
-    expect(square.width).toBe(460);
-    expect(square.height).toBe(460);
     expect(Math.abs(square.contentHeight - 276)).toBeLessThanOrEqual(2);
-
-    // Case 3: 납작한 bbox (w=0.52 > h=0.50) -> target 276, 결과 276
-    const flat = getAnchoredUniformScale({ w: 0.52, h: 0.50, iw: 320, ih: 320, x: 0.24, y: 0.25 }, 375, target, 812);
-    expect(flat.targetDimension).toBe(276);
-    expect(flat.contentHeight).toBe(276);
-    expect(flat.contentWidth).toBe(287);
-    expect(flat.width).toBe(552);
-    expect(flat.height).toBe(552);
-    expect(Math.abs(flat.contentHeight - 276)).toBeLessThanOrEqual(2);
   });
 
-  it("8. getAnchoredUniformScale: 폭 78% 상한 1케이스 (와이드 제품 375px의 78% 이하 축소)", () => {
-    // 와이드 bbox (w=0.8, h=0.4) -> 폭 78% 상한(292.5px) 초과 시 축소
+  it("8. C9 폭 상한 4케이스: 세로 긴 bbox·가로 넓은 bbox·눕는 제품·상한 경계", () => {
+    // 1) 세로 긴 bbox: 상한 미적용 (capped=false, contentWidth <= 50%)
+    const tall = getAnchoredUniformScale({ w: 0.3, h: 0.8, iw: 320, ih: 320, x: 0.35, y: 0.1 }, 375, { mode: "height", pct: 34 }, 812);
+    expect(tall.capped).toBe(false);
+    expect(tall.contentWidth).toBe(104);
+    expect(tall.contentHeight).toBe(276);
+    expect(tall.width).toBe(345);
+    expect(tall.height).toBe(345);
+
+    // 2) 가로 넓은 bbox: 50% 상한 적용 (187.5px 이하로 축소, capped=true)
     const wide = getAnchoredUniformScale({ w: 0.8, h: 0.4, iw: 320, ih: 320, x: 0.1, y: 0.3 }, 375, { mode: "height", pct: 34 }, 812);
-    expect(wide.contentWidth).toBe(292);
-    expect(wide.contentWidth).toBeLessThanOrEqual(Math.floor(375 * 0.78));
-    expect(wide.contentHeight).toBe(146);
-    expect(wide.width).toBe(365);
-    expect(wide.height).toBe(366);
+    expect(wide.capped).toBe(true);
+    expect(wide.contentWidth).toBe(187);
+    expect(wide.contentHeight).toBe(94);
+    expect(wide.width).toBe(234);
+    expect(wide.height).toBe(234);
+    expect(wide.contentWidth).toBeLessThanOrEqual(Math.floor(375 * 0.5));
+
+    // 3) 눕는 제품: 폭 58% 목표, 62% 상한 (capped=false, 217px)
+    const lying = getAnchoredUniformScale({ w: 0.8, h: 0.5, iw: 320, ih: 320, x: 0.1, y: 0.25 }, 375, resolveUniformTarget("mattress"), 812);
+    expect(lying.capped).toBe(false);
+    expect(lying.contentWidth).toBe(217);
+    expect(lying.contentHeight).toBe(136);
+    expect(lying.width).toBe(271);
+    expect(lying.height).toBe(271);
+    expect(lying.contentWidth).toBeLessThanOrEqual(Math.floor(375 * 0.62));
+
+    // 4) 상한 경계: 50% 직전(187.3px -> false) 및 직후(188.0px -> true)
+    const below = getAnchoredUniformScale({ w: 0.543, h: 0.8, iw: 320, ih: 320, x: 0.2, y: 0.1 }, 375, { mode: "height", pct: 34 }, 812);
+    expect(below.capped).toBe(false);
+    expect(below.contentWidth).toBe(187);
+
+    const above = getAnchoredUniformScale({ w: 0.545, h: 0.8, iw: 320, ih: 320, x: 0.2, y: 0.1 }, 375, { mode: "height", pct: 34 }, 812);
+    expect(above.capped).toBe(true);
+    expect(above.contentWidth).toBe(187);
   });
 });

@@ -8,54 +8,23 @@ export interface RoomAnchor {
 }
 
 export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; widthPct: number }> = {
-  "studio-bidet": { bottomY: 72, centerX: 77, widthPct: 22 },
-  "tworoom-bidet": { bottomY: 62, centerX: 52, widthPct: 36 },
-  "apt84-bidet": { bottomY: 67, centerX: 53, widthPct: 22 },
-  "studio-induction": { bottomY: 79, centerX: 45, widthPct: 55 },
-  "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 },
-  "apt84-induction": { bottomY: 65, centerX: 50, widthPct: 42 },
-  "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 },
-  "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
-  "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 },
-  "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
-  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 },
-  "apt84-purifier-stand": { bottomY: 82, centerX: 28, widthPct: 20 },
-  "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 },
-  "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 },
-  "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
-  "studio-air": { bottomY: 84, centerX: 30, widthPct: 24 },
-  "tworoom-air": { bottomY: 84, centerX: 32, widthPct: 22 },
-  "apt84-air": { bottomY: 83, centerX: 28, widthPct: 20 },
-  "studio-aircon": { bottomY: 40, centerX: 50, widthPct: 40 },
-  "tworoom-aircon": { bottomY: 38, centerX: 50, widthPct: 38 },
-  "apt84-aircon": { bottomY: 36, centerX: 50, widthPct: 36 },
-  "studio-bed-frame": { bottomY: 80, centerX: 50, widthPct: 62 },
-  "tworoom-bed-frame": { bottomY: 78, centerX: 50, widthPct: 60 },
-  "apt84-bed-frame": { bottomY: 78, centerX: 50, widthPct: 58 },
-  "studio-dehumidifier": { bottomY: 84, centerX: 32, widthPct: 18 },
-  "tworoom-dehumidifier": { bottomY: 84, centerX: 30, widthPct: 18 },
-  "apt84-dehumidifier": { bottomY: 83, centerX: 28, widthPct: 16 },
-  "studio-food-waste": { bottomY: 74, centerX: 50, widthPct: 16 },
-  "tworoom-food-waste": { bottomY: 72, centerX: 50, widthPct: 15 },
-  "apt84-food-waste": { bottomY: 70, centerX: 50, widthPct: 14 },
-  "studio-humidifier": { bottomY: 76, centerX: 45, widthPct: 14 },
-  "tworoom-humidifier": { bottomY: 74, centerX: 45, widthPct: 14 },
-  "apt84-humidifier": { bottomY: 72, centerX: 45, widthPct: 13 },
-  "studio-massage": { bottomY: 86, centerX: 45, widthPct: 40 },
-  "tworoom-massage": { bottomY: 86, centerX: 48, widthPct: 38 },
-  "apt84-massage": { bottomY: 85, centerX: 50, widthPct: 36 },
-  "studio-massage-bed": { bottomY: 82, centerX: 50, widthPct: 58 },
-  "tworoom-massage-bed": { bottomY: 80, centerX: 50, widthPct: 56 },
-  "apt84-massage-bed": { bottomY: 80, centerX: 50, widthPct: 54 },
-  "studio-mattress": { bottomY: 80, centerX: 50, widthPct: 60 },
-  "tworoom-mattress": { bottomY: 78, centerX: 50, widthPct: 58 },
-  "apt84-mattress": { bottomY: 78, centerX: 50, widthPct: 56 },
-  "studio-onebody": { bottomY: 80, centerX: 50, widthPct: 60 },
-  "tworoom-onebody": { bottomY: 78, centerX: 50, widthPct: 58 },
-  "apt84-onebody": { bottomY: 78, centerX: 50, widthPct: 56 },
-  "studio-style": { bottomY: 86, centerX: 70, widthPct: 22 },
-  "tworoom-style": { bottomY: 86, centerX: 72, widthPct: 20 },
-  "apt84-style": { bottomY: 85, centerX: 74, widthPct: 18 },
+  "studio-bidet": { bottomY: 72, centerX: 77, widthPct: 22 }, "tworoom-bidet": { bottomY: 62, centerX: 52, widthPct: 36 }, "apt84-bidet": { bottomY: 67, centerX: 53, widthPct: 22 },
+  "studio-induction": { bottomY: 79, centerX: 45, widthPct: 55 }, "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 }, "apt84-induction": { bottomY: 65, centerX: 50, widthPct: 42 },
+  "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 }, "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
+  "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 }, "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
+  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 }, "apt84-purifier-stand": { bottomY: 82, centerX: 28, widthPct: 20 },
+  "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 }, "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 }, "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
+  "studio-air": { bottomY: 84, centerX: 30, widthPct: 24 }, "tworoom-air": { bottomY: 84, centerX: 32, widthPct: 22 }, "apt84-air": { bottomY: 83, centerX: 28, widthPct: 20 },
+  "studio-aircon": { bottomY: 40, centerX: 50, widthPct: 40 }, "tworoom-aircon": { bottomY: 38, centerX: 50, widthPct: 38 }, "apt84-aircon": { bottomY: 36, centerX: 50, widthPct: 36 },
+  "studio-bed-frame": { bottomY: 80, centerX: 50, widthPct: 62 }, "tworoom-bed-frame": { bottomY: 78, centerX: 50, widthPct: 60 }, "apt84-bed-frame": { bottomY: 78, centerX: 50, widthPct: 58 },
+  "studio-dehumidifier": { bottomY: 84, centerX: 32, widthPct: 18 }, "tworoom-dehumidifier": { bottomY: 84, centerX: 30, widthPct: 18 }, "apt84-dehumidifier": { bottomY: 83, centerX: 28, widthPct: 16 },
+  "studio-food-waste": { bottomY: 74, centerX: 50, widthPct: 16 }, "tworoom-food-waste": { bottomY: 72, centerX: 50, widthPct: 15 }, "apt84-food-waste": { bottomY: 70, centerX: 50, widthPct: 14 },
+  "studio-humidifier": { bottomY: 76, centerX: 45, widthPct: 14 }, "tworoom-humidifier": { bottomY: 74, centerX: 45, widthPct: 14 }, "apt84-humidifier": { bottomY: 72, centerX: 45, widthPct: 13 },
+  "studio-massage": { bottomY: 86, centerX: 45, widthPct: 40 }, "tworoom-massage": { bottomY: 86, centerX: 48, widthPct: 38 }, "apt84-massage": { bottomY: 85, centerX: 50, widthPct: 36 },
+  "studio-massage-bed": { bottomY: 82, centerX: 50, widthPct: 58 }, "tworoom-massage-bed": { bottomY: 80, centerX: 50, widthPct: 56 }, "apt84-massage-bed": { bottomY: 80, centerX: 50, widthPct: 54 },
+  "studio-mattress": { bottomY: 80, centerX: 50, widthPct: 60 }, "tworoom-mattress": { bottomY: 78, centerX: 50, widthPct: 58 }, "apt84-mattress": { bottomY: 78, centerX: 50, widthPct: 56 },
+  "studio-onebody": { bottomY: 80, centerX: 50, widthPct: 60 }, "tworoom-onebody": { bottomY: 78, centerX: 50, widthPct: 58 }, "apt84-onebody": { bottomY: 78, centerX: 50, widthPct: 56 },
+  "studio-style": { bottomY: 86, centerX: 70, widthPct: 22 }, "tworoom-style": { bottomY: 86, centerX: 72, widthPct: 20 }, "apt84-style": { bottomY: 85, centerX: 74, widthPct: 18 },
 };
 
 export type StandModelInput =
@@ -94,29 +63,32 @@ export function resolveAnchor(
 
 export const UNIFORM_HEIGHT_PCT = 34;
 export const LYING_CATEGORY_WIDTH_PCT = 58;
+export const MAX_CONTENT_WIDTH_PCT = 50;
+export const MAX_LYING_CONTENT_WIDTH_PCT = 62;
 
-const LYING_CATEGORY_SLUGS = new Set(["mattress", "bed-frame", "massage-bed", "onebody"]);
-
-export function resolveUniformTarget(slug: string): { mode: "height" | "width"; pct: number } {
-  const s = CATEGORY_TO_ROOM_SLUG[slug] || slug;
-  if (LYING_CATEGORY_SLUGS.has(slug) || LYING_CATEGORY_SLUGS.has(s)) {
-    return { mode: "width", pct: LYING_CATEGORY_WIDTH_PCT };
-  }
-  return { mode: "height", pct: UNIFORM_HEIGHT_PCT };
-}
+export const LYING_CATEGORY_SLUGS = new Set(["mattress", "bed-frame", "massage-bed", "onebody"]);
 
 export interface UniformTarget {
   mode: "height" | "width";
   pct: number;
+  maxContentWidthPct?: number;
+}
+
+export function resolveUniformTarget(slug: string): UniformTarget {
+  const s = CATEGORY_TO_ROOM_SLUG[slug] || slug;
+  if (LYING_CATEGORY_SLUGS.has(slug) || LYING_CATEGORY_SLUGS.has(s)) {
+    return { mode: "width", pct: LYING_CATEGORY_WIDTH_PCT, maxContentWidthPct: MAX_LYING_CONTENT_WIDTH_PCT };
+  }
+  return { mode: "height", pct: UNIFORM_HEIGHT_PCT, maxContentWidthPct: MAX_CONTENT_WIDTH_PCT };
 }
 
 export function getAnchoredUniformScale(
   imageKeyOrBBox: string | Partial<import("@shared/productImageBBox").ProductImageBBox>,
   containWidth: number,
-  targetOrWidthPct: number | UniformTarget = { mode: "height", pct: UNIFORM_HEIGHT_PCT },
+  targetOrWidthPct: number | UniformTarget = { mode: "height", pct: UNIFORM_HEIGHT_PCT, maxContentWidthPct: MAX_CONTENT_WIDTH_PCT },
   stageHeight: number = 812,
   bboxOverride?: Partial<import("@shared/productImageBBox").ProductImageBBox>,
-): UniformScaleResult {
+): UniformScaleResult & { capped: boolean } {
   const bbox = (typeof imageKeyOrBBox === "object" && imageKeyOrBBox !== null)
     ? { ...findProductBBox(""), ...imageKeyOrBBox }
     : (bboxOverride ? { ...findProductBBox(imageKeyOrBBox), ...bboxOverride } : findProductBBox(imageKeyOrBBox));
@@ -128,8 +100,15 @@ export function getAnchoredUniformScale(
   const aspect = iw / ih;
 
   const target: UniformTarget = typeof targetOrWidthPct === "number"
-    ? { mode: "width", pct: targetOrWidthPct }
-    : targetOrWidthPct;
+    ? { mode: "width", pct: targetOrWidthPct, maxContentWidthPct: MAX_CONTENT_WIDTH_PCT }
+    : {
+        ...targetOrWidthPct,
+        maxContentWidthPct: targetOrWidthPct.maxContentWidthPct ?? (
+          (targetOrWidthPct.mode === "width" && targetOrWidthPct.pct === LYING_CATEGORY_WIDTH_PCT)
+            ? MAX_LYING_CONTENT_WIDTH_PCT
+            : MAX_CONTENT_WIDTH_PCT
+        )
+      };
 
   let baseW: number;
   let baseH: number;
@@ -151,9 +130,12 @@ export function getAnchoredUniformScale(
   let W1 = Math.round(baseW * scale);
   let H1 = Math.round(baseH * scale);
 
-  const maxContentW = containWidth * 0.78;
+  const maxPct = target.maxContentWidthPct ?? MAX_CONTENT_WIDTH_PCT;
+  const maxContentW = containWidth * (maxPct / 100);
   const currentContentW = W1 * safeW;
+  let capped = false;
   if (currentContentW > maxContentW) {
+    capped = true;
     const capRatio = maxContentW / currentContentW;
     W1 = Math.floor(W1 * capRatio);
     H1 = Math.round(H1 * capRatio);
@@ -177,6 +159,7 @@ export function getAnchoredUniformScale(
     targetType: target.mode,
     contentWidth: Math.round(W1 * safeW),
     contentHeight: Math.round(H1 * safeH),
+    capped,
     style: {
       width: `${W1}px`,
       height: `${H1}px`,

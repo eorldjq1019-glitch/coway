@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { track } from "@/lib/track";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { nanoid } from "nanoid";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { formatWon } from "@/lib/formatMoney";
 
 export function SharedPlanPage() {
   const { t } = useI18n();
@@ -67,7 +68,8 @@ export function SharedPlanPage() {
     );
   }
 
-  const items = plan.items || plan.productIds.map((id) => ({ productId: id }));
+  const items = plan?.items || (plan?.productIds ? plan.productIds.map((id: string) => ({ productId: id })) : []);
+  const monthlyTotalStr = typeof plan?.monthlyTotal === "number" ? formatWon(plan.monthlyTotal) : "-";
 
   const handleVote = async (productId: string, type: "like" | "dislike") => {
     if (!token) return;
@@ -93,11 +95,11 @@ export function SharedPlanPage() {
             <Share2 size={10} className="mr-1" /> {t("sharedPlan.familyPlanBadge")}
           </Badge>
           <h1 className="text-xl font-bold text-foreground">{t("sharedPlan.customTitle")}</h1>
-          <p className="text-xs text-muted-foreground">{plan.brandMessage}</p>
+          <p className="text-xs text-muted-foreground">{plan?.brandMessage}</p>
           <div className="pt-3 border-t mt-3 flex items-center justify-center gap-6 text-xs">
             <div>
               <span className="text-[11px] text-muted-foreground block">{t("sharedPlan.totalMonthlyFee")}</span>
-              <strong className="text-base font-bold text-primary font-mono">{t("sharedPlan.monthlyWon", { amount: plan.monthlyTotal.toLocaleString() })}</strong>
+              <strong className="text-base font-bold text-primary font-mono">{t("sharedPlan.monthlyWon", { amount: monthlyTotalStr })}</strong>
             </div>
             <div className="border-l pl-6">
               <span className="text-[11px] text-muted-foreground block">{t("sharedPlan.includedProducts")}</span>

@@ -1,0 +1,26 @@
+import asyncio, os, subprocess, sys, time, re
+from playwright.async_api import async_playwright
+ROOT = r"C:/tmp/cw-wt17a/customer-home"; OUT = os.path.dirname(os.path.abspath(__file__))
+srv = subprocess.Popen(["npx.cmd", "vite", "preview", "--port", "4183", "--strictPort"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(4)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(channel="chrome")
+        ctx = await b.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
+        pg = await ctx.new_page()
+        await pg.goto("http://localhost:4183/", wait_until="networkidle"); await pg.wait_for_timeout(1200)
+        btn = pg.locator("button, a").filter(has_text=re.compile("렌탈 상담 신청하기|간편 상담 예약|상담 신청"))
+        print("cta:", await btn.count())
+        if await btn.count(): await btn.first.click(); await pg.wait_for_timeout(1200)
+        acc = pg.get_by_text("전체 동의")
+        print("accordion:", await acc.count())
+        if await acc.count(): await acc.first.scroll_into_view_if_needed()
+        await pg.screenshot(path=f"{OUT}/real-collapsed.png")
+        chev = pg.locator("button[aria-expanded]")
+        print("chevrons:", await chev.count())
+        if await chev.count(): await chev.first.click(); await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f"{OUT}/real-expanded.png")
+        info = await pg.evaluate("""() => { const m=document.querySelector('input[type=checkbox]'); const rows=[...document.querySelectorAll('button[aria-expanded]')].map(b=>({exp:b.getAttribute('aria-expanded'), h:Math.round(b.getBoundingClientRect().height)})); const ov=[...document.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+2 && getComputedStyle(e).overflowX!=='hidden' && e.getBoundingClientRect().width>300).length; return {masterIndeterminate: m? m.indeterminate:null, rows, overflowEls: ov, submitDisabled: !!document.querySelector('button[type=submit]:disabled')} }""")
+        print(info)
+        await b.close()
+asyncio.run(main()); srv.terminate()

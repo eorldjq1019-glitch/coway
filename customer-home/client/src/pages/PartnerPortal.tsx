@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { PartnerBankAccountCard } from "@/components/partner/PartnerBankAccountCard";
@@ -32,6 +32,17 @@ export default function PartnerPortal() {
         <div className="bg-white p-6 rounded-xl border border-slate-200 text-center max-w-md">
           <h2 className="text-lg font-bold text-slate-800">{t("partnerPortal.invalidAccess")}</h2>
           <p className="text-sm text-slate-500 mt-2">{t("partnerPortal.invalidAccessDesc")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (summaryQuery.isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+        <meta name="robots" content="noindex" />
+        <div className="bg-white p-6 rounded-xl border border-slate-200 text-center max-w-md">
+          <p className="text-sm text-slate-500 font-medium">파트너 정보를 불러오는 중입니다...</p>
         </div>
       </div>
     );

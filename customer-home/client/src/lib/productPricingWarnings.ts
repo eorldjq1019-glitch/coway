@@ -6,6 +6,7 @@ import type {
   AffiliateCardRule,
 } from "../../../shared/pricing";
 import { formatWon } from "./formatMoney";
+import { getCardDiscount } from "./cardDiscount";
 
 export interface PricingWarning {
   code:
@@ -24,6 +25,7 @@ export interface PricingWarningsInput {
   sceneImages?: SceneImages;
   promotions?: Promotion[];
   cards?: AffiliateCardRule[];
+  pricingRules?: any;
 }
 
 export function productPricingWarnings(input: PricingWarningsInput): PricingWarning[] {
@@ -73,15 +75,18 @@ export function productPricingWarnings(input: PricingWarningsInput): PricingWarn
 
   // 4. 카드 최저 구간 할인이 월액 이상인 셀 (0원 표시 안내)
   if (input.priceTable) {
-    const minCardDiscount = 13000; // 제휴카드 30만원 기본 할인 기준
-    const { cells = {} } = input.priceTable;
-    for (const [key, cell] of Object.entries(cells)) {
-      if (cell?.monthlyFee && cell.monthlyFee > 0 && cell.monthlyFee <= minCardDiscount) {
-        warnings.push({
-          code: "CARD_DISCOUNT_EXCEEDS_FEE",
-          message: `셀 [${key}]의 월 렌탈료(${formatWon(cell.monthlyFee)})가 카드 기본 할인(${minCardDiscount.toLocaleString()}원) 이하이므로 청구할인 적용 시 0원으로 표시됩니다.`,
-          details: { key, monthlyFee: cell.monthlyFee },
-        });
+    const rules = input.cards ? { cards: input.cards } : input.pricingRules;
+    const minCardDiscount = getCardDiscount(rules);
+    if (minCardDiscount > 0) {
+      const { cells = {} } = input.priceTable;
+      for (const [key, cell] of Object.entries(cells)) {
+        if (cell?.monthlyFee && cell.monthlyFee > 0 && cell.monthlyFee <= minCardDiscount) {
+          warnings.push({
+            code: "CARD_DISCOUNT_EXCEEDS_FEE",
+            message: `셀 [${key}]의 월 렌탈료(${formatWon(cell.monthlyFee)})가 카드 기본 할인(${minCardDiscount.toLocaleString()}원) 이하이므로 청구할인 적용 시 0원으로 표시됩니다.`,
+            details: { key, monthlyFee: cell.monthlyFee },
+          });
+        }
       }
     }
   }

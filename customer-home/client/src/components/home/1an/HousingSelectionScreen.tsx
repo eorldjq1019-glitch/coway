@@ -123,7 +123,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
                     {t(`showroom.housing.${item.id}.badge`)}
                   </span>
                   {repImg && (
-                    <span className="truncate max-w-[130px] text-[11px] text-muted-foreground">
+                    <span className="line-clamp-2 max-w-[180px] break-keep text-[11px] text-muted-foreground text-right">
                       {displayName}
                     </span>
                   )}

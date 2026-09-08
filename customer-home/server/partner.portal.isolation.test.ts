@@ -52,10 +52,19 @@ vi.mock("./firebaseToken", async (importOriginal) => {
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
 
-function makeContext(token: string): TrpcContext {
+function makeContext(token: string, origin?: string): TrpcContext {
+  const reqHeaders: Record<string, string> = { authorization: `Bearer ${token}` };
+  if (origin !== undefined) {
+    reqHeaders.origin = origin;
+  } else {
+    reqHeaders.origin = "https://coway.example.com";
+  }
   return {
     user: null,
-    req: { headers: { authorization: `Bearer ${token}` } } as unknown as TrpcContext["req"],
+    req: {
+      headers: reqHeaders,
+      get: (h: string) => (h === "origin" ? reqHeaders.origin : undefined),
+    } as unknown as TrpcContext["req"],
     res: {} as TrpcContext["res"],
   };
 }
@@ -73,12 +82,12 @@ describe("파트너스 포털 API 격리 및 RBAC 차단 검증 (P-A/P1)", () =>
     lastSignedIn: new Date(),
   };
 
-  function callerFor(user: User) {
+  function callerFor(user: User, origin?: string) {
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: user.openId,
       email: user.email ?? undefined,
     } as never);
-    return appRouter.createCaller(makeContext(user.openId));
+    return appRouter.createCaller(makeContext(user.openId, origin));
   }
 
   beforeEach(() => {
@@ -97,6 +106,11 @@ describe("파트너스 포털 API 격리 및 RBAC 차단 검증 (P-A/P1)", () =>
     const codeInfo = await caller.partnerPortal.myReferralCode();
     expect(codeInfo.code).toBe("CW_PARTNER_01");
     expect(codeInfo.shareUrl).toContain("rc=CW_PARTNER_01");
+
+    // origin과 site_url이 모두 없을 때는 shareUrl이 빈 문자열이다
+    const emptyCaller = callerFor(partnerUser, "");
+    const emptyInfo = await emptyCaller.partnerPortal.myReferralCode();
+    expect(emptyInfo.shareUrl).toBe("");
   });
 
   it("파트너 사용자는 타 관리자 영역(adminOps) 접근이 엄격히 차단된다 (FORBIDDEN)", async () => {

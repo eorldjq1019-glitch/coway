@@ -109,8 +109,12 @@ export async function renderQuoteToPng(data: QuoteImageData): Promise<string | n
   ctx.fillText("담당 지점 및 상담 매니저", 50, 430);
   ctx.font = "13px sans-serif";
   ctx.fillStyle = "#334155";
-  ctx.fillText(`소속 지점: ${data.branchName || "코웨이 본사 직영 사업단"}`, 50, 460);
-  ctx.fillText(`담당 매니저: ${data.agentName || "전문 상담 매니저"} (${data.agentPhone || "상담 채널 안내"})`, 50, 485);
+  let managerY = 460;
+  if (data.branchName) {
+    ctx.fillText(`소속 지점: ${data.branchName}`, 50, 460);
+    managerY = 485;
+  }
+  ctx.fillText(`담당 매니저: ${data.agentName || "전문 상담 매니저"} (${data.agentPhone || "상담 채널 안내"})`, 50, managerY);
 
   // 5. 유효기간 및 안내
   ctx.fillStyle = "#94a3b8";

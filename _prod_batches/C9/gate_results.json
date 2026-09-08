@@ -1,0 +1,547 @@
+{
+  "batch": "C9",
+  "timestamp": "2026-09-08T04:12:31Z",
+  "overall_pass": true,
+  "gates": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true,
+    "e": true
+  },
+  "details": {
+    "a": {
+      "passed": true,
+      "combinations_checked": 46
+    },
+    "b": {
+      "passed": true,
+      "has_15k": false,
+      "has_13k": false,
+      "has_inquiry_notice": true,
+      "has_14k_with_rules": false
+    },
+    "c": {
+      "passed": true
+    },
+    "d": {
+      "passed": true,
+      "pdf_has_direct": false,
+      "quote_has_dept": false,
+      "crm_has_shop": false,
+      "partner_has_live": false
+    },
+    "e": {
+      "passed": true
+    }
+  },
+  "shots_count": 34,
+  "table_rows": [
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "purifier",
+      "content_w": 79.0,
+      "content_h": 257.2,
+      "width_ratio": 0.211,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "air",
+      "content_w": 187.4,
+      "content_h": 221.1,
+      "width_ratio": 0.5,
+      "height_ratio": 0.292,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "bidet",
+      "content_w": 181.5,
+      "content_h": 256.9,
+      "width_ratio": 0.484,
+      "height_ratio": 0.34,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "mattress",
+      "content_w": 216.7,
+      "content_h": 63.1,
+      "width_ratio": 0.578,
+      "height_ratio": 0.084,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "induction",
+      "content_w": 187.2,
+      "content_h": 160.9,
+      "width_ratio": 0.499,
+      "height_ratio": 0.213,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "softener",
+      "content_w": 71.7,
+      "content_h": 257.4,
+      "width_ratio": 0.191,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "style",
+      "content_w": 84.8,
+      "content_h": 257.4,
+      "width_ratio": 0.226,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "studio",
+      "slug": "massage",
+      "content_w": 187.1,
+      "content_h": 199.6,
+      "width_ratio": 0.499,
+      "height_ratio": 0.264,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "purifier",
+      "content_w": 79.0,
+      "content_h": 257.2,
+      "width_ratio": 0.211,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "air",
+      "content_w": 187.4,
+      "content_h": 221.1,
+      "width_ratio": 0.5,
+      "height_ratio": 0.292,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "bidet",
+      "content_w": 181.5,
+      "content_h": 256.9,
+      "width_ratio": 0.484,
+      "height_ratio": 0.34,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "mattress",
+      "content_w": 216.7,
+      "content_h": 63.1,
+      "width_ratio": 0.578,
+      "height_ratio": 0.084,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "induction",
+      "content_w": 187.2,
+      "content_h": 160.9,
+      "width_ratio": 0.499,
+      "height_ratio": 0.213,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "softener",
+      "content_w": 71.7,
+      "content_h": 257.4,
+      "width_ratio": 0.191,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "tworoom",
+      "slug": "massage",
+      "content_w": 187.1,
+      "content_h": 199.6,
+      "width_ratio": 0.499,
+      "height_ratio": 0.264,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "purifier",
+      "content_w": 79.0,
+      "content_h": 257.2,
+      "width_ratio": 0.211,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "air",
+      "content_w": 187.4,
+      "content_h": 221.1,
+      "width_ratio": 0.5,
+      "height_ratio": 0.292,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "bidet",
+      "content_w": 181.5,
+      "content_h": 256.9,
+      "width_ratio": 0.484,
+      "height_ratio": 0.34,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "mattress",
+      "content_w": 216.7,
+      "content_h": 63.1,
+      "width_ratio": 0.578,
+      "height_ratio": 0.084,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "induction",
+      "content_w": 187.2,
+      "content_h": 160.9,
+      "width_ratio": 0.499,
+      "height_ratio": 0.213,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "softener",
+      "content_w": 71.7,
+      "content_h": 257.4,
+      "width_ratio": 0.191,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "style",
+      "content_w": 84.8,
+      "content_h": 257.4,
+      "width_ratio": 0.226,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "375x812",
+      "housing": "apt84",
+      "slug": "massage",
+      "content_w": 187.1,
+      "content_h": 199.6,
+      "width_ratio": 0.499,
+      "height_ratio": 0.264,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "purifier",
+      "content_w": 77.7,
+      "content_h": 253.2,
+      "width_ratio": 0.15,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "air",
+      "content_w": 214.5,
+      "content_h": 252.9,
+      "width_ratio": 0.414,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "bidet",
+      "content_w": 178.8,
+      "content_h": 253.1,
+      "width_ratio": 0.346,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "mattress",
+      "content_w": 300.0,
+      "content_h": 87.4,
+      "width_ratio": 0.58,
+      "height_ratio": 0.118,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "induction",
+      "content_w": 258.4,
+      "content_h": 222.8,
+      "width_ratio": 0.499,
+      "height_ratio": 0.299,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "softener",
+      "content_w": 70.3,
+      "content_h": 252.6,
+      "width_ratio": 0.136,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "style",
+      "content_w": 83.2,
+      "content_h": 252.6,
+      "width_ratio": 0.161,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "studio",
+      "slug": "massage",
+      "content_w": 237.7,
+      "content_h": 252.8,
+      "width_ratio": 0.459,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "purifier",
+      "content_w": 77.7,
+      "content_h": 253.2,
+      "width_ratio": 0.15,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "air",
+      "content_w": 214.5,
+      "content_h": 252.9,
+      "width_ratio": 0.414,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "bidet",
+      "content_w": 178.8,
+      "content_h": 253.1,
+      "width_ratio": 0.346,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "mattress",
+      "content_w": 300.0,
+      "content_h": 87.4,
+      "width_ratio": 0.58,
+      "height_ratio": 0.118,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "induction",
+      "content_w": 258.4,
+      "content_h": 222.8,
+      "width_ratio": 0.499,
+      "height_ratio": 0.299,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "softener",
+      "content_w": 70.3,
+      "content_h": 252.6,
+      "width_ratio": 0.136,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "tworoom",
+      "slug": "massage",
+      "content_w": 237.7,
+      "content_h": 252.8,
+      "width_ratio": 0.459,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "purifier",
+      "content_w": 77.7,
+      "content_h": 253.2,
+      "width_ratio": 0.15,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "air",
+      "content_w": 214.5,
+      "content_h": 252.9,
+      "width_ratio": 0.414,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "bidet",
+      "content_w": 178.8,
+      "content_h": 253.1,
+      "width_ratio": 0.346,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "mattress",
+      "content_w": 300.0,
+      "content_h": 87.4,
+      "width_ratio": 0.58,
+      "height_ratio": 0.118,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "induction",
+      "content_w": 258.4,
+      "content_h": 222.8,
+      "width_ratio": 0.499,
+      "height_ratio": 0.299,
+      "capped": true,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "softener",
+      "content_w": 70.3,
+      "content_h": 252.6,
+      "width_ratio": 0.136,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "style",
+      "content_w": 83.2,
+      "content_h": 252.6,
+      "width_ratio": 0.161,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    },
+    {
+      "vp": "1280x800",
+      "housing": "apt84",
+      "slug": "massage",
+      "content_w": 237.7,
+      "content_h": 252.8,
+      "width_ratio": 0.459,
+      "height_ratio": 0.34,
+      "capped": false,
+      "pass": true
+    }
+  ]
+}

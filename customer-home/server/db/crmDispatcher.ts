@@ -1,13 +1,13 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { consultationDoc } from "./collections.js";
 import { addCrmActivity } from "./crmActivities.js";
-import { createAuditLog } from "./admin.js";
+import { createAuditLog, getSystemConfig } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
 import { captureServerError } from "../_core/monitoring.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
 
-export const SMS_TEMPLATES: Record<SmsTemplateType, { title: string; body: (name: string) => string }> = {
+export const SMS_TEMPLATES: Record<SmsTemplateType, { title: string; body: (name: string, url?: string) => string }> = {
   quote_schedule: {
     title: "방문 견적 일정 확정",
     body: (name) => `[코웨이] ${name} 고객님, 요청하신 방문 맞춤 견적 일정이 확정되었습니다. 전문 홈닥터가 방문 전 연락드리겠습니다.`,
@@ -18,7 +18,9 @@ export const SMS_TEMPLATES: Record<SmsTemplateType, { title: string; body: (name
   },
   showroom_link: {
     title: "3D 인터랙티브 쇼룸 링크",
-    body: (name) => `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요: https://coway.shop/?ref=consult`,
+    body: (name, url) => url
+      ? `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요: ${url}`
+      : `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요.`,
   },
 };
 
@@ -72,7 +74,17 @@ export async function prepareSmsTemplate(params: {
   const template = SMS_TEMPLATES[params.templateType];
   if (!template) throw new Error("지원하지 않는 SMS 템플릿입니다.");
 
-  const body = template.body(params.customerName || "고객");
+  let linkUrl: string | undefined;
+  if (params.templateType === "showroom_link") {
+    try {
+      const cfg = await getSystemConfig("site_url");
+      const base = (typeof cfg?.valueJson === "string" ? cfg.valueJson : (cfg?.valueJson as any)?.url)?.trim().replace(/\/$/, "");
+      if (base) linkUrl = `${base}/?ref=consult`;
+    } catch (err) {
+      captureServerError(err);
+    }
+  }
+  const body = template.body(params.customerName || "고객", linkUrl);
   const phoneMasked = params.customerPhone ? params.customerPhone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const now = new Date();
 

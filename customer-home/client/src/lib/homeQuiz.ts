@@ -74,7 +74,7 @@ export function evaluateHomeQuiz(
   // 매칭되는 규칙이 전혀 없을 때의 기본 추천
   if (productSet.size === 0) {
     productSet.add("p-icon");
-    reasons.push("코웨이 1위 베스트셀러 기본 추천 정수기");
+    reasons.push("기본 추천 정수기");
   }
 
   return {

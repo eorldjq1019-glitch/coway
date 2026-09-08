@@ -12,6 +12,7 @@ import { SizeCompareOverlay } from "./SizeCompareOverlay";
 import { CareTimeline } from "./CareTimeline";
 import { InstallCheck } from "./InstallCheck";
 import { isDimensionsValid } from "@/lib/roomPlacer";
+import { getCardDiscount } from "@/lib/cardDiscount";
 import { Button } from "@/components/ui/button";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -55,11 +56,9 @@ export function MobileProductModelSheetDetail({
     promotions: product?.promotions,
   });
 
-  const maxCardDiscount = pricingRules?.cards
-    ? Math.max(...pricingRules.cards.flatMap((c) => c.tiers.map((t) => t.discount)), 15000)
-    : 15000;
+  const maxCardDiscount = getCardDiscount(pricingRules, { preferMax: true });
   const fee = quote?.monthlyFee ?? (product?.monthlyFee ?? null);
-  const afterCardMonthly = fee ? Math.max(0, fee - maxCardDiscount) : 0;
+  const afterCardMonthly = (fee && maxCardDiscount > 0) ? Math.max(0, fee - maxCardDiscount) : null;
 
   const [placerOpen, setPlacerOpen] = useState(false);
   const [showSizeCompare, setShowSizeCompare] = useState(false);
@@ -102,8 +101,10 @@ export function MobileProductModelSheetDetail({
         </div>
         {fee && fee > 0 ? (
           <div className="flex justify-between items-baseline text-[11px] text-primary">
-            <span>제휴카드 최대 청구할인 시</span>
-            <span className="font-bold font-mono">월 {afterCardMonthly.toLocaleString()}원~</span>
+            <span>{maxCardDiscount > 0 ? "제휴카드 최대 청구할인 시" : "제휴카드 혜택"}</span>
+            <span className="font-bold font-mono">
+              {afterCardMonthly !== null ? `월 ${afterCardMonthly.toLocaleString()}원~` : "제휴카드 할인은 상담 시 안내"}
+            </span>
           </div>
         ) : (
           <div className="text-[11px] text-muted-foreground">

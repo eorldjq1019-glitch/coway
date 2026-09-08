@@ -17,7 +17,7 @@ export function CatalogUnavailable({ onRetry, className = "" }: CatalogUnavailab
     >
       <div className="flex items-center gap-2 min-w-0">
         <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-        <span className="truncate">
+        <span className="break-keep leading-tight">
           {t("home.catalogUnavailable.message", {
             defaultValue: "상품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요",
           })}

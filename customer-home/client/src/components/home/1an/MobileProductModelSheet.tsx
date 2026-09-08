@@ -105,14 +105,14 @@ export function MobileProductModelSheet({
                     <button
                       key={m.id}
                       onClick={() => { setActivePreviewId(m.id); setSelectedVariantId(m.variants?.[0]?.id || "default"); }}
-                      className={`flex-shrink-0 p-2 border rounded-lg text-left transition-all ${
+                      className={`flex-shrink-0 w-24 p-2 border rounded-lg text-left transition-all ${
                         isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border opacity-70"
                       }`}
                     >
                       <div className="w-14 h-14 mx-auto flex items-center justify-center overflow-hidden relative">
                         <img src={m.image} alt={m.name || m.id} style={uniform.style} onError={getProductImageOnError(m.category || m.id)} />
                       </div>
-                      <div className="text-xs font-semibold mt-1 truncate w-20">{m.name || m.id}</div>
+                      <div className="text-xs font-semibold mt-1 line-clamp-2 w-full break-keep">{m.name || m.id}</div>
                       <MobileProductModelSheetPrice fee={m.monthlyFee} />
                     </button>
                   );

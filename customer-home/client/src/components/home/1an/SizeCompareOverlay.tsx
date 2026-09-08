@@ -73,7 +73,7 @@ export function SizeCompareOverlay({ product, selectedVariant, onClose }: Props)
           >
             <img src={imgUrl} alt={product.name} className="h-full object-contain" />
           </div>
-          <span className="text-[11px] font-bold text-foreground truncate max-w-[100px]">
+          <span className="text-[11px] font-bold text-foreground text-center line-clamp-2 max-w-[160px] break-keep">
             {product.name} ({(dims.heightMm / 10).toFixed(0)}cm)
           </span>
         </div>
