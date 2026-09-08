@@ -9386,11 +9386,17 @@
       [
         "customer-home/server/_core/roles.test.ts",
         "(?:[\\s\\S]*?it\\(){5}"
+      ],
+      [
+        "customer-home/shared/roles.ts",
+        "branch_manager: 3"
+      ],
+      [
+        "customer-home/shared/roles.ts",
+        "president: 4"
       ]
     ],
-    "wired": [
-      "branchManagerProcedure"
-    ],
+    "wired": [],
     "maxLines": [
       [
         "customer-home/server/_core/roles.ts",
