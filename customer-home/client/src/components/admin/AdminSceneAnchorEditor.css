@@ -36,15 +36,15 @@
 }
 .anchor-housing-tabs button {
   padding: 7px 14px;
-  border: 1px solid var(--admin-card-border, #dfd0c4);
-  background: var(--admin-card, #fffaf4);
-  color: var(--admin-text-muted, #8d796b);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-muted);
   font-size: 12px;
   cursor: pointer;
 }
 .anchor-housing-tabs button.is-active {
-  background: var(--admin-accent-text, #c36b3c);
-  border-color: var(--admin-accent-text, #c36b3c);
+  background: var(--admin-accent-text);
+  border-color: var(--admin-accent-text);
   color: #fff;
   font-weight: 700;
 }
@@ -55,15 +55,15 @@
 }
 .anchor-slug-select span {
   font-size: 11px;
-  color: var(--admin-text-muted, #8d796b);
+  color: var(--admin-text-muted);
 }
 .anchor-slug-select select {
   height: 34px;
   min-width: 160px;
   padding: 0 8px;
-  border: 1px solid var(--admin-card-border, #dfd0c4);
-  background: var(--admin-card, #fffaf4);
-  color: var(--admin-text-main, #392d26);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
 }
 
 .anchor-editor-body {
@@ -82,7 +82,7 @@
   max-width: 400px;
   background-size: cover;
   background-position: center;
-  border: 1px solid var(--admin-card-border, #dfd0c4);
+  border: 1px solid var(--admin-card-border);
   touch-action: none;
   user-select: none;
   cursor: crosshair;
@@ -103,8 +103,8 @@
 .anchor-product-blank {
   width: 100%;
   padding-top: 140%;
-  background: rgba(195, 107, 60, 0.35);
-  border: 2px dashed #c36b3c;
+  background: var(--admin-accent-glow, rgba(16, 185, 129, 0.2));
+  border: 2px dashed var(--admin-accent-text);
 }
 
 .anchor-floor-line {
@@ -112,7 +112,7 @@
   left: 0;
   right: 0;
   height: 0;
-  border-top: 1px dashed rgba(195, 107, 60, 0.9);
+  border-top: 1px dashed var(--admin-accent-text);
   pointer-events: none;
 }
 
@@ -120,14 +120,14 @@
   display: grid;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--admin-card-border, #dfd0c4);
-  background: var(--admin-card, #fffaf4);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
 }
 .anchor-hint {
   margin: 0;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--admin-text-muted, #8d796b);
+  color: var(--admin-text-muted);
 }
 .anchor-editor-panel label {
   display: grid;
@@ -136,12 +136,12 @@
 .anchor-editor-panel label span {
   font-size: 12px;
   font-weight: 600;
-  color: var(--admin-text-main, #392d26);
+  color: var(--admin-text-main);
 }
 .anchor-editor-panel input[type="range"] {
   width: 100%;
   min-height: 32px;
-  accent-color: var(--admin-accent-text, #c36b3c);
+  accent-color: var(--admin-accent-text);
 }
 .anchor-editor-actions {
   display: flex;
@@ -153,7 +153,7 @@
 }
 .anchor-key-readout {
   font: 600 11px ui-monospace, monospace;
-  color: var(--admin-text-muted, #9b897b);
+  color: var(--admin-text-muted);
 }
 
 .admin-editor-mode-tabs {
@@ -164,15 +164,15 @@
 .admin-editor-mode-tabs button {
   flex: 1;
   padding: 7px 6px;
-  border: 1px solid var(--admin-card-border, #dfd0c4);
+  border: 1px solid var(--admin-card-border);
   background: transparent;
-  color: var(--admin-text-muted, #8d796b);
+  color: var(--admin-text-muted);
   font-size: 11px;
   cursor: pointer;
 }
 .admin-editor-mode-tabs button.is-active {
-  background: var(--admin-accent-text, #c36b3c);
-  border-color: var(--admin-accent-text, #c36b3c);
+  background: var(--admin-accent-text);
+  border-color: var(--admin-accent-text);
   color: #fff;
   font-weight: 700;
 }

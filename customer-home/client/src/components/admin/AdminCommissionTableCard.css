@@ -1,8 +1,8 @@
 /* 파트너스 건당 단가표 편집 카드 */
 .commission-card {
-  border: 1px solid var(--admin-card-border, #e5e7eb);
+  border: 1px solid var(--admin-card-border);
   border-radius: 10px;
-  background: var(--admin-card, #fff);
+  background: var(--admin-card);
   padding: 16px;
   display: grid;
   gap: 12px;
@@ -18,7 +18,7 @@
 .commission-card-eyebrow {
   font: 700 11px ui-monospace, monospace;
   letter-spacing: 0.12em;
-  color: var(--admin-accent-text, #a25530);
+  color: var(--admin-accent-text);
 }
 .commission-card h3 {
   margin: 2px 0 0;
@@ -27,7 +27,7 @@
   gap: 6px;
   font-size: 15px;
   font-weight: 800;
-  color: var(--admin-text-main, #1f2937);
+  color: var(--admin-text-main);
 }
 .commission-card-actions {
   display: flex;
@@ -41,7 +41,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.7;
-  color: var(--admin-text-muted, #6b7280);
+  color: var(--admin-text-muted);
 }
 
 .commission-card-grid {
@@ -50,7 +50,7 @@
 }
 
 .commission-card-track {
-  border: 1px solid var(--admin-card-border, #eef0f2);
+  border: 1px solid var(--admin-card-border);
   border-radius: 8px;
   padding: 12px;
   display: grid;
@@ -60,7 +60,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 800;
-  color: var(--admin-text-main, #1f2937);
+  color: var(--admin-text-main);
 }
 .commission-card-track label {
   display: grid;
@@ -70,7 +70,7 @@
 }
 .commission-card-track label > span {
   font-size: 12px;
-  color: var(--admin-text-muted, #4b5563);
+  color: var(--admin-text-muted);
 }
 .commission-card-input {
   display: flex;
@@ -84,16 +84,27 @@
 .commission-card-input em {
   font-style: normal;
   font-size: 12px;
-  color: var(--admin-text-muted, #6b7280);
+  color: var(--admin-text-muted);
 }
 
 .commission-card-warn {
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning-text);
   font-size: 12px;
+}
+
+.admin-shell.admin-shell-dark .commission-card,
+.admin-shell-dark .commission-card {
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+}
+.admin-shell.admin-shell-dark .commission-card-track,
+.admin-shell-dark .commission-card-track {
+  background: var(--admin-bg);
+  border-color: var(--admin-card-border);
 }
 
 @media (min-width: 780px) {

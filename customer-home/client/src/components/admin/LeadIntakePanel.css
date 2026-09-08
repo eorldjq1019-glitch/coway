@@ -10,19 +10,19 @@
   align-items: center;
   padding: 12px;
   border-radius: 10px;
-  background-color: color-mix(in srgb, var(--card, #071f18) 90%, var(--primary, #10b981));
-  border: 1px solid var(--border, rgba(52, 211, 153, 0.2));
+  background-color: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
 }
 
 .lead-intake-status-header.is-pending {
-  background-color: color-mix(in srgb, var(--card, #071f18) 90%, #f59e0b);
-  border-color: rgba(245, 158, 11, 0.3);
+  background-color: var(--admin-warning-soft);
+  border-color: var(--admin-warning);
 }
 
 .lead-intake-status-title {
   font-weight: 700;
   font-size: 13px;
-  color: var(--foreground, #f0fdf4);
+  color: var(--admin-text-main);
 }
 
 .lead-intake-field-list {
@@ -40,24 +40,24 @@
   justify-content: space-between;
   padding: 8px 12px;
   border-radius: 8px;
-  background-color: color-mix(in srgb, var(--card, #071f18) 95%, var(--background, #04150f));
-  border: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  background-color: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
   font-size: 12px;
 }
 
 .lead-intake-field-order {
   font-weight: 700;
-  color: var(--primary, #10b981);
+  color: var(--admin-accent-text);
 }
 
 .lead-intake-field-label {
-  color: var(--foreground, #f0fdf4);
+  color: var(--admin-text-main);
   font-weight: 600;
 }
 
 .lead-intake-field-val {
   flex: 1;
-  color: var(--foreground, #f0fdf4);
+  color: var(--admin-text-main);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -65,20 +65,20 @@
 }
 
 .lead-intake-field-val.is-empty {
-  color: var(--muted-foreground, #94a3b8);
+  color: var(--admin-text-muted);
 }
 
 .lead-intake-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-top: 1px solid var(--border, rgba(52, 211, 153, 0.12));
+  border-top: 1px solid var(--admin-card-border);
   padding-top: 12px;
 }
 
 .lead-intake-caption {
   font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
+  color: var(--admin-text-muted);
   line-height: 1.4;
   margin-top: 2px;
   padding: 0 4px;

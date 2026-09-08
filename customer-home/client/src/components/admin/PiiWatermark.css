@@ -71,14 +71,14 @@
 }
 
 .pii-guard-overlay-badge {
-  background: var(--card, #071f18);
-  color: var(--foreground, #f0fdf4);
-  border: 1px solid var(--border, rgba(52, 211, 153, 0.3));
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-card-border);
   padding: 6px 14px;
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 6px;

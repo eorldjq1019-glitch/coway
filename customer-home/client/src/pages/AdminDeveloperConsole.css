@@ -33,21 +33,21 @@
 .dev-feature-card:hover { border-color: #10b981; transform: translateY(-2px); }
 .dev-feature-card.is-off { background: #f9fafb; border-color: #e5e7eb; opacity: 0.75; }
 .card-top-row { display: flex; justify-content: space-between; align-items: center; }
-.card-category-badge { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 6px; border-radius: 4px; }
-.card-status-badge { font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.card-category-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 6px; border-radius: 4px; }
+.card-status-badge { font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
 .card-status-badge.live { color: #059669; }
 .card-status-badge.locked { color: #dc2626; }
 .card-content h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--admin-text-main, #1c2a22); }
 .card-content p { margin: 0; font-size: 11px; color: var(--admin-text-muted, #5b6b60); line-height: 1.45; min-height: 32px; }
 .card-bottom-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--admin-card-border, #f3ece6); padding-top: 12px; }
-.scope-tag { font-size: 9px; font-weight: 700; color: var(--admin-text-muted, #5b6b60); }
+.scope-tag { font-size: 11px; font-weight: 700; color: var(--admin-text-muted, #5b6b60); }
 .dev-switch-btn { position: relative; width: 64px; height: 30px; border-radius: 15px; border: none; cursor: pointer; display: flex; align-items: center; padding: 3px; box-sizing: border-box; transition: all 0.2s ease; }
 .dev-switch-btn.on { background: #059669; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3); }
 .dev-switch-btn.off { background: #94a3b8; }
 .switch-knob { width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
 .dev-switch-btn.on .switch-knob { transform: translateX(34px); }
 .dev-switch-btn.off .switch-knob { transform: translateX(0); }
-.switch-text { position: absolute; font-size: 9px; font-weight: 800; color: #fff; }
+.switch-text { position: absolute; font-size: 11px; font-weight: 800; color: #fff; }
 .dev-switch-btn.on .switch-text { left: 10px; }
 .dev-switch-btn.off .switch-text { right: 10px; }
 

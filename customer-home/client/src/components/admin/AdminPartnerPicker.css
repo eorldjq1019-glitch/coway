@@ -1,8 +1,8 @@
 /* 수기등록 추천인 파트너 선택 — 소개 건이 아닐 때는 접혀 있다. */
 .partner-picker {
-  border: 1px solid var(--admin-card-border, #e5e7eb);
+  border: 1px solid var(--admin-card-border);
   border-radius: 6px;
-  background: var(--admin-card, #fff);
+  background: var(--admin-card);
   overflow: hidden;
 }
 
@@ -16,7 +16,7 @@
   border: 0;
   cursor: pointer;
   text-align: left;
-  color: var(--admin-text-main, #1f2937);
+  color: var(--admin-text-main);
   min-height: 44px;
 }
 .partner-picker-title {
@@ -34,35 +34,35 @@
 }
 .partner-picker-muted {
   font-size: 12px;
-  color: var(--admin-text-muted, #9ca3af);
+  color: var(--admin-text-muted);
 }
 .partner-picker-chip {
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
 }
 
 .partner-picker-panel {
   display: grid;
   gap: 8px;
   padding: 0 12px 12px;
-  border-top: 1px solid var(--admin-card-border, #f1f1f1);
+  border-top: 1px solid var(--admin-card-border);
 }
 .partner-picker-hint {
   margin: 8px 0 0;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--admin-text-muted, #6b7280);
+  color: var(--admin-text-muted);
 }
 .partner-picker-warn {
   margin: 0;
   padding: 6px 8px;
   border-radius: 4px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning-text);
   font-size: 11px;
 }
 
@@ -73,8 +73,8 @@
   gap: 8px;
   padding: 7px 10px;
   border-radius: 5px;
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
   font-size: 12px;
   font-weight: 700;
 }
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--admin-text-muted, #9ca3af);
+  color: var(--admin-text-muted);
 }
 .partner-picker-search input {
   flex: 1;
@@ -114,25 +114,36 @@
   min-height: 40px;
   border: 1px solid transparent;
   border-radius: 5px;
-  background: var(--admin-bg, #f9fafb);
+  background: var(--admin-bg);
   cursor: pointer;
   text-align: left;
-  color: var(--admin-text-main, #1f2937);
+  color: var(--admin-text-main);
 }
 .partner-picker-row:hover,
 .partner-picker-row.is-active {
-  border-color: #34d399;
-  background: #ecfdf5;
+  border-color: var(--admin-success);
+  background: var(--admin-success-soft);
 }
 .partner-picker-row strong {
   font-size: 12px;
 }
 .partner-picker-row code {
   font: 700 11px ui-monospace, monospace;
-  color: var(--admin-text-muted, #6b7280);
+  color: var(--admin-text-muted);
 }
 .partner-picker-row small {
   margin-left: auto;
   font-size: 11px;
-  color: var(--admin-text-muted, #9ca3af);
+  color: var(--admin-text-muted);
+}
+
+.admin-shell.admin-shell-dark .partner-picker,
+.admin-shell-dark .partner-picker {
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+}
+.admin-shell.admin-shell-dark .partner-picker-row,
+.admin-shell-dark .partner-picker-row {
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
 }

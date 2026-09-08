@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #34d399;
+  color: var(--admin-accent-text, #34d399);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -39,7 +39,7 @@
 
 .admin-auth-card p {
   margin: 0 0 20px;
-  color: #a7f3d0;
+  color: var(--admin-text-muted, #a7f3d0);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -61,14 +61,14 @@
   padding: 9px 12px;
   font-size: 12px;
   font-weight: 700;
-  color: #a7f3d0;
+  color: var(--admin-text-muted, #a7f3d0);
   border-radius: 7px;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .admin-auth-tab.active {
-  background: #059669;
+  background: var(--admin-success, #059669);
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(5, 150, 105, 0.5);
 }
@@ -81,7 +81,7 @@
 .admin-auth-card label {
   display: grid;
   gap: 6px;
-  color: #d1fae5;
+  color: var(--admin-text-main, #d1fae5);
   font-size: 12px;
   font-weight: 600;
 }
@@ -98,7 +98,7 @@
 }
 
 .admin-auth-card input:focus {
-  border-color: #34d399;
+  border-color: var(--admin-accent-text, #34d399);
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
 }
 
@@ -108,7 +108,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #059669;
+  background: var(--admin-success, #059669);
   color: #fff;
   font-weight: 800;
   font-size: 14px;
@@ -120,23 +120,23 @@
 }
 
 .admin-auth-submit:hover {
-  background: #047857;
+  background: var(--admin-accent-text, #047857);
 }
 
 .admin-auth-error {
-  border-left: 3px solid #ef4444;
+  border-left: 3px solid var(--admin-danger, #ef4444);
   padding: 10px 12px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
+  background: var(--admin-danger-soft, rgba(239, 68, 68, 0.15));
+  color: var(--admin-danger-text, #fca5a5);
   font-size: 12px;
   border-radius: 6px;
 }
 
 .admin-auth-status {
-  border-left: 3px solid #10b981;
+  border-left: 3px solid var(--admin-success, #10b981);
   padding: 10px 12px;
-  background: rgba(16, 185, 129, 0.15);
-  color: #6ee7b7;
+  background: var(--admin-success-soft, rgba(16, 185, 129, 0.15));
+  color: var(--admin-success-text, #6ee7b7);
   font-size: 12px;
   border-radius: 6px;
   line-height: 1.5;
@@ -148,14 +148,14 @@
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid rgba(52, 211, 153, 0.12);
-  color: #6ee7b7;
+  color: var(--admin-accent-text, #6ee7b7);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .admin-auth-loading {
   padding: 24px;
-  color: #a7f3d0;
+  color: var(--admin-text-muted, #a7f3d0);
   font-size: 13px;
 }
 
