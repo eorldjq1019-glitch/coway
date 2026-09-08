@@ -10,9 +10,11 @@ export interface RoomAnchor {
 export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; widthPct: number }> = {
   "studio-bidet": { bottomY: 72, centerX: 77, widthPct: 22 }, "tworoom-bidet": { bottomY: 62, centerX: 52, widthPct: 36 }, "apt84-bidet": { bottomY: 67, centerX: 53, widthPct: 22 },
   "studio-induction": { bottomY: 79, centerX: 45, widthPct: 55 }, "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 }, "apt84-induction": { bottomY: 65, centerX: 50, widthPct: 42 },
-  "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 }, "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
+  // 스탠드 전용 배경(2026-09-08 교체): 바닥이 화면 아래 35%까지 보인다.
+  // 벽 앞 빈 바닥 중앙에 세우도록 아래·오른쪽으로 옮겼다.
+  "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 }, "studio-purifier-stand": { bottomY: 90, centerX: 58, widthPct: 26 },
   "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 }, "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
-  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 }, "apt84-purifier-stand": { bottomY: 82, centerX: 28, widthPct: 20 },
+  "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 }, "apt84-purifier-stand": { bottomY: 88, centerX: 62, widthPct: 24 },
   "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 }, "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 }, "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
   "studio-air": { bottomY: 84, centerX: 30, widthPct: 24 }, "tworoom-air": { bottomY: 84, centerX: 32, widthPct: 22 }, "apt84-air": { bottomY: 83, centerX: 28, widthPct: 20 },
   "studio-aircon": { bottomY: 40, centerX: 50, widthPct: 40 }, "tworoom-aircon": { bottomY: 38, centerX: 50, widthPct: 38 }, "apt84-aircon": { bottomY: 36, centerX: 50, widthPct: 36 },
@@ -42,18 +44,39 @@ export function isStandType(model?: StandModelInput): boolean {
 }
 
 
-export function resolveAnchor(
-  housing?: string,
-  slug?: string,
-  isStand?: boolean | StandModelInput,
-): RoomAnchor {
+/** 주거형·카테고리로 앵커 키를 만든다. 관리자 편집기와 고객 화면이 같은 규칙을 써야 한다. */
+export function buildAnchorKey(housing?: string, slug?: string, isStand?: boolean | StandModelInput): string {
   const h = housing === "studio" ? "studio" : housing === "tworoom" ? "tworoom" : "apt84";
   let s = CATEGORY_TO_ROOM_SLUG[slug ?? ""] || slug || "purifier";
   const stand = typeof isStand === "boolean" ? isStand : isStandType(isStand);
   if ((s === "purifier" || s === "purifier-stand") && stand) {
     s = "purifier-stand";
   }
-  const key = `${h}-${s}`;
+  return `${h}-${s}`;
+}
+
+/**
+ * 관리자에서 저장한 앵커가 있으면 그것을, 없으면 코드 상수를 쓴다.
+ * 상수는 초기값이자 안전망이므로 지우지 않는다.
+ */
+export function resolveAnchorWithOverrides(
+  overrides: Record<string, RoomAnchor> | undefined,
+  housing?: string,
+  slug?: string,
+  isStand?: boolean | StandModelInput,
+): RoomAnchor {
+  const key = buildAnchorKey(housing, slug, isStand);
+  const saved = overrides?.[key];
+  if (saved) return { bottomY: saved.bottomY, centerX: saved.centerX, widthPct: saved.widthPct };
+  return resolveAnchor(housing, slug, isStand);
+}
+
+export function resolveAnchor(
+  housing?: string,
+  slug?: string,
+  isStand?: boolean | StandModelInput,
+): RoomAnchor {
+  const key = buildAnchorKey(housing, slug, isStand);
   const found = ROOM_ANCHORS[key];
   if (found) {
     return { bottomY: found.bottomY, centerX: found.centerX, widthPct: found.widthPct };

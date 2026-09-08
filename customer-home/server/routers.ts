@@ -35,6 +35,7 @@ import { adminQuotesRouter } from "./routers/adminQuotes.js";
 import { portalMessagesRouter } from "./routers/portalMessages.js";
 import { intakeRouter } from "./routers/intake.js";
 import { legalRouter } from "./routers/legal.js";
+import { sceneAnchorsRouter } from "./routers/sceneAnchors.js";
 import { securityMfaRouter } from "./routers/securityMfa.js";
 import { agentIntakeRouter } from "./routers/agentIntake.js";
 import { consultationsExportRouter } from "./routers/consultationsExport.js";
@@ -85,6 +86,7 @@ export const appRouter = router({
   portalMessages: portalMessagesRouter,
   intake: intakeRouter,
   legal: legalRouter,
+  sceneAnchors: sceneAnchorsRouter,
   operations: operationsRouter,
   systemConfig: systemConfigRouter,
 });

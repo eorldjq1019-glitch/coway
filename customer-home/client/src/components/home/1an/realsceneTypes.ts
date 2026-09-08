@@ -101,6 +101,8 @@ export const CATEGORY_TO_ROOM_SLUG: Record<string, string> = {
 };
 
 export const VALID_ROOM_KEYS = new Set([
+  // 스탠드 정수기 전용 배경(바닥이 보이는 구도) — 2026-09-08 사장님 제공분 추가
+  "studio-purifier-stand", "apt84-purifier-stand",
   "studio-purifier", "studio-air", "studio-bidet", "studio-softener", "studio-mattress",
   "studio-style", "studio-induction", "studio-massage", "studio-dehumidifier", "studio-aircon",
   "studio-food-waste", "studio-humidifier", "studio-bed-frame", "studio-massage-bed", "studio-onebody",
@@ -127,7 +129,9 @@ export function resolveRoomBackground(
   const housing = housingTypeId === "studio" ? "studio" : housingTypeId === "tworoom" ? "tworoom" : "apt84";
   let slug = CATEGORY_TO_ROOM_SLUG[applianceId ?? ""] || applianceId || "purifier";
 
-  if (housing === "tworoom" && (slug === "purifier" || slug === "purifier-stand")) {
+  // 스탠드형 정수기는 바닥에 서는 제품이라 싱크대 상판 배경을 쓰면 떠 보인다.
+  // 주거형 3종 모두 전용 배경(바닥이 보이는 구도)이 있으므로 전부 여기로 보낸다.
+  if (slug === "purifier" || slug === "purifier-stand") {
     if (slug === "purifier-stand" || modelId === "p3" || (modelId && /stand|스탠드/i.test(modelId))) {
       slug = "purifier-stand";
     }

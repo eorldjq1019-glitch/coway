@@ -9,11 +9,12 @@ const EXPECTED_48: Record<string, { bottomY: number; centerX: number; widthPct: 
   "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 },
   "apt84-induction": { bottomY: 65, centerX: 50, widthPct: 42 },
   "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 },
-  "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
+  // 2026-09-08 스탠드 전용 배경 교체에 맞춰 조정
+  "studio-purifier-stand": { bottomY: 90, centerX: 58, widthPct: 26 },
   "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 },
   "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
   "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 },
-  "apt84-purifier-stand": { bottomY: 82, centerX: 28, widthPct: 20 },
+  "apt84-purifier-stand": { bottomY: 88, centerX: 62, widthPct: 24 },
   "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 },
   "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 },
   "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
@@ -77,11 +78,11 @@ describe("C7: roomAnchors 48-key resolution and anchored scale", () => {
     expect(isStandType(undefined)).toBe(false);
   });
 
-  it("3. resolveAnchor: 84a 폴리시 (스탠드 82/28/20, 인덕션 65/50/42) 및 전 주거형 스탠드 앵커", () => {
+  it("3. resolveAnchor: 84a 폴리시 (스탠드 88/62/24, 인덕션 65/50/42) 및 전 주거형 스탠드 앵커", () => {
     expect(resolveAnchor("apt84", "induction")).toEqual({ bottomY: 65, centerX: 50, widthPct: 42 });
-    expect(resolveAnchor("apt84", "purifier", true)).toEqual({ bottomY: 82, centerX: 28, widthPct: 20 });
+    expect(resolveAnchor("apt84", "purifier", true)).toEqual({ bottomY: 88, centerX: 62, widthPct: 24 });
     expect(resolveAnchor("apt84", "purifier", false)).toEqual({ bottomY: 64, centerX: 55, widthPct: 18 });
-    expect(resolveAnchor("studio", "purifier", true)).toEqual({ bottomY: 86, centerX: 35, widthPct: 24 });
+    expect(resolveAnchor("studio", "purifier", true)).toEqual({ bottomY: 90, centerX: 58, widthPct: 26 });
     expect(resolveAnchor("tworoom", "purifier", true)).toEqual({ bottomY: 88, centerX: 35, widthPct: 24 });
     expect(resolveAnchor("studio", "air")).toEqual({ bottomY: 84, centerX: 30, widthPct: 24 });
     expect(resolveAnchor("tworoom", "air")).toEqual({ bottomY: 84, centerX: 32, widthPct: 22 });

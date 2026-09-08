@@ -8,18 +8,9 @@ export interface UseProductZoomOptions {
   onSwipeDown?: () => void;
 }
 
-export function clampScale(scale: number): number {
-  return Math.min(3, Math.max(1, Math.round(scale * 100) / 100));
-}
-export function computePinchScale(initialScale: number, initialDist: number, currentDist: number): number {
-  return initialDist <= 0 ? initialScale : clampScale(initialScale * (currentDist / initialDist));
-}
-export function clampPan(pan: { x: number; y: number }, scale: number, bounds: { width: number; height: number }): { x: number; y: number } {
-  if (scale <= 1) return { x: 0, y: 0 };
-  const maxX = Math.max(0, (bounds.width * (scale - 1)) / 2), maxY = Math.max(0, (bounds.height * (scale - 1)) / 2);
-  return { x: Math.max(-maxX, Math.min(maxX, pan.x)), y: Math.max(-maxY, Math.min(maxY, pan.y)) };
-}
-export function isSwipeAllowed(scale: number): boolean { return scale <= 1; }
+// 순수 계산은 productZoomMath로 옮겼다. 기존 호출부 호환을 위해 그대로 다시 내보낸다.
+export { MAX_ZOOM_SCALE, clampScale, computePinchScale, clampPan, isSwipeAllowed } from "./productZoomMath";
+import { clampScale, computePinchScale, clampPan, isSwipeAllowed } from "./productZoomMath";
 
 export function useProductZoom(options: UseProductZoomOptions = {}) {
   const { resetKey, onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown } = options;

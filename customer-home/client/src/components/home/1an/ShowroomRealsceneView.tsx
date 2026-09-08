@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Plus, Check, Layers, Sparkles } from "lucide-react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { trpc } from "@/lib/trpc";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Product } from "../types";
@@ -7,14 +8,18 @@ import { APPLIANCE_LINEUP, ApplianceItem } from "./ShowroomBottomApplianceBar";
 import { MobileProductModelSheet } from "./MobileProductModelSheet";
 import { useApplianceModels } from "../../../hooks/useApplianceModels";
 import { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage, resolveProductSceneImage, resolveRoomBackground } from "./realsceneTypes";
-import { resolveAnchor, getAnchoredUniformScale, isStandType, resolveUniformTarget } from "./roomAnchors";
-import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
+import { resolveAnchor, resolveAnchorWithOverrides, getAnchoredUniformScale, isStandType, resolveUniformTarget } from "./roomAnchors";
+import { clampSizeScale } from "@shared/sceneAnchorTypes";
+import { useProductNudge } from "./useProductNudge";
+import { useSceneAnchorOverrides } from "./useSceneAnchorOverrides";
+import { useRealsceneStage } from "./useRealsceneStage";
+import { RealsceneCapsuleBar } from "./RealsceneCapsuleBar";
+import { RealsceneProductLayer } from "./RealsceneProductLayer";
 import { getApplianceShape } from "@shared/applianceShape";
 import { useProductZoom } from "@/hooks/useProductZoom";
 import { filterAndSortInductionProducts } from "@/lib/applianceCategoryMap";
 import { pickProductImage } from "@/lib/randomProductImage";
 import { imageUrl } from "@/lib/productImageUrl";
-import { VariantColorChips } from "./VariantColorChips";
 import "./ShowroomRealsceneView.css";
 
 export { ROOM_REAL_SCENES, MODEL_SPECIFIC_SCENES, getRealScene, getFallbackScene, resolveSceneImage };
@@ -36,38 +41,10 @@ export function ShowroomRealsceneView({
   currentModelIndex, onModelIndexChange, selectedIds, onToggleProduct,
 }: ShowroomRealsceneViewProps) {
   const { t } = useI18n(), reducedMotion = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement | null>(null), foregroundRef = useRef<HTMLDivElement | null>(null), imgRef = useRef<HTMLImageElement | null>(null);
-  const [stageBox, setStageBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
-  const [containBox, setContainBox] = useState(() => ({ width: typeof window !== "undefined" ? window.innerWidth : 375, height: typeof window !== "undefined" ? window.innerHeight : 812 }));
-  const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null), [failedSrc, setFailedSrc] = useState<string | null>(null), [measured, setMeasured] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const { stageRef, foregroundRef, stageBox, containBox, measured, showSwipeHint, isLandscape } = useRealsceneStage();
+  const [isSheetOpen, setIsSheetOpen] = useState(false), [appliedToast, setAppliedToast] = useState<string | null>(null), [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [direction, setDirection] = useState<"next" | "prev" | "down">("next"), [fullLoaded, setFullLoaded] = useState(false);
-  const [showSwipeHint, setShowSwipeHint] = useState(() => { try { return typeof window !== "undefined" && !sessionStorage.getItem("coway_realscene_swipe_hint_seen"); } catch { return true; } });
-  const [isLandscape, setIsLandscape] = useState(() => { try { return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(min-aspect-ratio: 1/1)").matches; } catch { return false; } });
-
-  useEffect(() => {
-    const update = () => {
-      if (stageRef.current) { const r = stageRef.current.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { setStageBox({ width: Math.round(r.width), height: Math.round(r.height) }); setMeasured(true); } }
-      if (foregroundRef.current) { const r = foregroundRef.current.getBoundingClientRect(); if (r.width > 0 && r.height > 0) setContainBox({ width: Math.round(r.width), height: Math.round(r.height) }); }
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    if (stageRef.current) ro.observe(stageRef.current);
-    if (foregroundRef.current) ro.observe(foregroundRef.current);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!showSwipeHint) return;
-    const timer = setTimeout(() => { setShowSwipeHint(false); try { sessionStorage.setItem("coway_realscene_swipe_hint_seen", "1"); } catch {} }, 3500);
-    return () => clearTimeout(timer);
-  }, [showSwipeHint]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mql = window.matchMedia("(min-aspect-ratio: 1/1)"), onChange = (e: MediaQueryListEvent) => setIsLandscape(e.matches);
-    setIsLandscape(mql.matches); mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
 
   const rawModels = useApplianceModels(currentAppliance.id, products);
   const models = currentAppliance.id === "induction" ? filterAndSortInductionProducts(rawModels) : rawModels;
@@ -82,7 +59,9 @@ export function ShowroomRealsceneView({
 
   const stand = currentAppliance.id === "purifier-stand" || isStandType(activeModel);
   const roomBg = resolveRoomBackground(housingTypeId, currentAppliance.id, stand ? "purifier-stand" : (activeModel?.id || (activeModel as any)?.model));
-  const anchor = resolveAnchor(housingTypeId, currentAppliance.id, stand);
+  // 관리자에서 저장한 앵커가 있으면 그것을 쓰고, 없으면 코드 상수를 쓴다.
+  const anchorOverrides = useSceneAnchorOverrides();
+  const anchor = resolveAnchorWithOverrides(anchorOverrides, housingTypeId, currentAppliance.id, stand);
   const isAircon = currentAppliance.id === "aircon" || currentAppliance.category === "에어컨";
   const isSurface = ["induction", "bidet", "softener", "humidifier", "food-waste"].includes(currentAppliance.id) || (currentAppliance.id === "purifier" && !stand);
 
@@ -102,9 +81,21 @@ export function ShowroomRealsceneView({
   };
   const applianceShape = getApplianceShape(currentAppliance.category || currentAppliance.id);
   const targetW = isLandscape ? containBox.width : stageBox.width, targetH = isLandscape ? containBox.height : stageBox.height;
-  const uniform = getAnchoredUniformScale(rawNukki || fullSrc, targetW, resolveUniformTarget(currentAppliance.id), targetH);
+  // 누끼마다 여백이 달라 같은 규칙에서도 커 보이거나 작아 보인다.
+  // 제품별 배율(sizeScale)로 그 편차만 보정한다. 위치는 앵커가 정한다.
+  const productSizeScale = clampSizeScale((selectedVariant as any)?.sizeScale ?? (activeModel as any)?.sizeScale ?? (currentAppliance as any)?.sizeScale);
+  const baseTarget = resolveUniformTarget(currentAppliance.id);
+  const scaledTarget = { ...baseTarget, pct: baseTarget.pct * productSizeScale };
+  const uniform = getAnchoredUniformScale(rawNukki || fullSrc, targetW, scaledTarget, targetH);
   const halfW = (uniform.contentWidth || uniform.width) / 2;
-  const renderCenterX = measured && targetW > 0 ? (Math.max(halfW, Math.min(targetW - halfW, (anchor.centerX / 100) * targetW)) / targetW) * 100 : anchor.centerX;
+  // 확대 중에는 끌기가 화면 이동과 겹치므로 제품 이동을 막는다.
+  const [zoomActive, setZoomActive] = useState(false);
+  // 고객이 조금씩 옮길 수 있게 하되, 배경(주거형·카테고리)이 바뀌면 제자리로 돌아온다.
+  const nudgeResetKey = `${housingTypeId}_${currentAppliance.id}_${stand ? "stand" : "base"}`;
+  const nudger = useProductNudge({ resetKey: nudgeResetKey, stageWidth: targetW, stageHeight: targetH, enabled: !zoomActive });
+  const anchorCenterX = anchor.centerX + nudger.nudge.dx;
+  const anchorBottomY = anchor.bottomY - nudger.nudge.dy;
+  const renderCenterX = measured && targetW > 0 ? (Math.max(halfW, Math.min(targetW - halfW, (anchorCenterX / 100) * targetW)) / targetW) * 100 : anchorCenterX;
 
   const { resetZoom, isZoomed, committedScale, wrapperProps } = useProductZoom({
     resetKey: `${currentAppliance.id}_${safeIdx}`,
@@ -115,6 +106,9 @@ export function ShowroomRealsceneView({
       const nextM = models[nextIdx]; if (nextM) triggerAppliedToast((nextM as any).nameKey ? t((nextM as any).nameKey) : (nextM.name || nextM.id));
     },
   });
+
+  // 확대 상태를 위쪽 이동 훅에 알린다(훅 선언 순서 때문에 상태를 거쳐 전달한다).
+  useEffect(() => { setZoomActive(isZoomed); }, [isZoomed]);
 
   const displayStyle = { ...uniform.style, width: `${Math.round(uniform.width * committedScale)}px`, height: `${Math.round(uniform.height * committedScale)}px` };
 
@@ -141,15 +135,27 @@ export function ShowroomRealsceneView({
                 <div ref={foregroundRef} className="realscene-foreground-stage">
                   <img className="realscene-room-bg" src={roomBg.src} srcSet={roomBg.srcSet} alt="" draggable={false} />
                   <div className="realscene-room-top-gradient" />
-                  <div className="realscene-nukki-stage" style={{ left: `${renderCenterX}%`, bottom: `${100 - anchor.bottomY}%`, transform: "translateX(-50%)" }}>
-                    <div {...wrapperProps} className="realscene-zoom-wrapper">
-                      <picture className="realscene-product-picture">
-                        {!fullLoaded && thumbSrc && <img src={thumbSrc} alt="" className={`realscene-product-img realscene-product-placeholder is-${applianceShape}`} style={{ ...displayStyle, filter: "blur(6px)", position: "absolute" }} aria-hidden="true" draggable={false} />}
-                        <img ref={imgRef} src={fullSrc} decoding="async" alt={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)} className={`realscene-product-img mobile-scene-bg-img is-${applianceShape}`} style={displayStyle} onLoad={() => setFullLoaded(true)} onError={handleImgError} draggable={false} />
-                        {!isAircon && <div className={`realscene-floor-shadow ${isSurface ? "is-surface" : ""}`} />}
-                      </picture>
-                    </div>
-                  </div>
+                  <RealsceneProductLayer
+                    centerX={renderCenterX}
+                    bottomY={anchorBottomY}
+                    dragging={nudger.dragging}
+                    draggable={!isZoomed}
+                    onPointerDown={nudger.onPointerDown}
+                    onPointerMove={nudger.onPointerMove}
+                    onPointerEnd={nudger.endDrag}
+                    wrapperProps={wrapperProps as any}
+                    displayStyle={displayStyle as any}
+                    fullSrc={fullSrc}
+                    thumbSrc={thumbSrc}
+                    fullLoaded={fullLoaded}
+                    onFullLoad={() => setFullLoaded(true)}
+                    onImgError={handleImgError}
+                    imgRef={imgRef}
+                    altText={activeModelName || t(`showroom.realscene.${currentAppliance.id}.title`)}
+                    applianceShape={applianceShape}
+                    showFloorShadow={!isAircon}
+                    surfaceShadow={isSurface}
+                  />
                 </div>
               </>
             )}
@@ -161,23 +167,18 @@ export function ShowroomRealsceneView({
         <div className={`mobile-swipe-hint-pill ${appliedToast ? "toast-applied" : ""}`}><Sparkles size={11} /><span>{appliedToast ? t("showroom.realscene.toastApplied", { model: appliedToast }) : t("showroom.realscene.swipeHint")}</span></div>
       )}
       {!isSheetOpen && (
-        <div className="mobile-slim-capsule-anchor">
-          {variants.length > 0 && (
-            <div className="realscene-variants-bar mb-2 flex justify-center pointer-events-auto">
-              <VariantColorChips variants={variants} selectedVariantId={selectedVariant?.id} onSelectVariant={(vid) => setSelectedVariantId(vid)} />
-            </div>
-          )}
-          <div className="slim-floating-capsule-bar">
-            <button type="button" className="capsule-info-toggle-btn" onClick={() => setIsSheetOpen(true)}>
-              <span className="capsule-name">{activeModelName}</span>
-              <span className="capsule-price">{formatMonthlyOrInquiry(activeModel?.monthlyFee, t)}</span>
-            </button>
-            <div className="capsule-actions-row">
-              <button type="button" className="capsule-models-btn" onClick={() => setIsSheetOpen(true)} aria-label={t("a11y.realscene.lineup")}><Layers size={13} /><span>{t("showroom.realscene.lineupBtn")}</span></button>
-              <button type="button" className={`capsule-cart-toggle-btn ${isSelected ? "is-active" : ""}`} onClick={() => matchedProduct && onToggleProduct(matchedProduct)} disabled={!matchedProduct} title={!matchedProduct ? t("realscene.noProductForCategory") : undefined} aria-label={t("a11y.realscene.addPlan")}>{isSelected ? <><Check size={13} /> {t("showroom.cart.added")}</> : <><Plus size={13} /> {t("showroom.realscene.addBtn")}</>}</button>
-            </div>
-          </div>
-        </div>
+        <RealsceneCapsuleBar
+          variants={variants}
+          selectedVariantId={selectedVariant?.id}
+          onSelectVariant={(vid) => setSelectedVariantId(vid)}
+          activeModelName={activeModelName}
+          monthlyFee={activeModel?.monthlyFee}
+          isSelected={isSelected}
+          canAdd={Boolean(matchedProduct)}
+          onOpenSheet={() => setIsSheetOpen(true)}
+          onToggleCart={() => matchedProduct && onToggleProduct(matchedProduct)}
+          t={t as any}
+        />
       )}
       <button type="button" className="mobile-nav-arrow arrow-left" onClick={() => handleNavScene("prev")} aria-label={t("a11y.realscene.prevAppliance")}><ChevronLeft size={22} /></button>
       <button type="button" className="mobile-nav-arrow arrow-right" onClick={() => handleNavScene("next")} aria-label={t("a11y.realscene.nextAppliance")}><ChevronRight size={22} /></button>

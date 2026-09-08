@@ -15,10 +15,11 @@ describe('useProductZoom pure logic & hook', () => {
     expect(scale).toBe(1.5);
   });
 
-  it('2. 배율은 최대 3배로 클램프된다', () => {
+  it('2. 배율은 최대 2.2배로 클램프된다(원본 700px 한계에 맞춘 상한)', () => {
     const scale = computePinchScale(2.0, 100, 250);
-    expect(scale).toBe(3);
-    expect(clampScale(4.5)).toBe(3);
+    expect(scale).toBe(2.2);
+    expect(clampScale(4.5)).toBe(2.2);
+    expect(clampScale(2.0)).toBe(2.0);
   });
 
   it('3. 배율은 최소 1배로 클램프된다', () => {
