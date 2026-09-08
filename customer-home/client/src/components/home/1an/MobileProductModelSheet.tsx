@@ -97,7 +97,7 @@ export function MobileProductModelSheet({
             />
           ) : (
             <>
-              <div className="flex gap-2 py-3 overflow-x-auto">
+              <div className="flex shrink-0 gap-2 py-3 overflow-x-auto">
                 {models.map((m) => {
                   const isSelected = m.id === activePreviewId;
                   const uniform = getUniformScale(m.image || m.model || m.id, 96, m.category || categoryKey);

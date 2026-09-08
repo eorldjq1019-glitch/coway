@@ -4,7 +4,7 @@ import { findProductBBox, UniformScaleResult } from "@shared/productImageBBox";
 export interface RoomAnchor {
   bottomY: number;
   centerX: number;
-  widthPct: number | null;
+  widthPct: number;
 }
 
 export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; widthPct: number }> = {
@@ -13,16 +13,49 @@ export const ROOM_ANCHORS: Record<string, { bottomY: number; centerX: number; wi
   "apt84-bidet": { bottomY: 67, centerX: 53, widthPct: 22 },
   "studio-induction": { bottomY: 79, centerX: 45, widthPct: 55 },
   "tworoom-induction": { bottomY: 71, centerX: 60, widthPct: 45 },
-  "apt84-induction": { bottomY: 61, centerX: 50, widthPct: 45 },
+  "apt84-induction": { bottomY: 65, centerX: 50, widthPct: 42 },
   "studio-purifier": { bottomY: 82, centerX: 40, widthPct: 28 },
   "studio-purifier-stand": { bottomY: 86, centerX: 35, widthPct: 24 },
   "tworoom-purifier": { bottomY: 80, centerX: 40, widthPct: 28 },
   "tworoom-purifier-stand": { bottomY: 88, centerX: 35, widthPct: 24 },
   "apt84-purifier": { bottomY: 64, centerX: 55, widthPct: 18 },
-  "apt84-purifier-stand": { bottomY: 90, centerX: 30, widthPct: 22 },
+  "apt84-purifier-stand": { bottomY: 82, centerX: 28, widthPct: 20 },
   "studio-softener": { bottomY: 60, centerX: 45, widthPct: 10 },
   "tworoom-softener": { bottomY: 69, centerX: 25, widthPct: 12 },
   "apt84-softener": { bottomY: 73, centerX: 40, widthPct: 12 },
+  "studio-air": { bottomY: 84, centerX: 30, widthPct: 24 },
+  "tworoom-air": { bottomY: 84, centerX: 32, widthPct: 22 },
+  "apt84-air": { bottomY: 83, centerX: 28, widthPct: 20 },
+  "studio-aircon": { bottomY: 40, centerX: 50, widthPct: 40 },
+  "tworoom-aircon": { bottomY: 38, centerX: 50, widthPct: 38 },
+  "apt84-aircon": { bottomY: 36, centerX: 50, widthPct: 36 },
+  "studio-bed-frame": { bottomY: 80, centerX: 50, widthPct: 62 },
+  "tworoom-bed-frame": { bottomY: 78, centerX: 50, widthPct: 60 },
+  "apt84-bed-frame": { bottomY: 78, centerX: 50, widthPct: 58 },
+  "studio-dehumidifier": { bottomY: 84, centerX: 32, widthPct: 18 },
+  "tworoom-dehumidifier": { bottomY: 84, centerX: 30, widthPct: 18 },
+  "apt84-dehumidifier": { bottomY: 83, centerX: 28, widthPct: 16 },
+  "studio-food-waste": { bottomY: 74, centerX: 50, widthPct: 16 },
+  "tworoom-food-waste": { bottomY: 72, centerX: 50, widthPct: 15 },
+  "apt84-food-waste": { bottomY: 70, centerX: 50, widthPct: 14 },
+  "studio-humidifier": { bottomY: 76, centerX: 45, widthPct: 14 },
+  "tworoom-humidifier": { bottomY: 74, centerX: 45, widthPct: 14 },
+  "apt84-humidifier": { bottomY: 72, centerX: 45, widthPct: 13 },
+  "studio-massage": { bottomY: 86, centerX: 45, widthPct: 40 },
+  "tworoom-massage": { bottomY: 86, centerX: 48, widthPct: 38 },
+  "apt84-massage": { bottomY: 85, centerX: 50, widthPct: 36 },
+  "studio-massage-bed": { bottomY: 82, centerX: 50, widthPct: 58 },
+  "tworoom-massage-bed": { bottomY: 80, centerX: 50, widthPct: 56 },
+  "apt84-massage-bed": { bottomY: 80, centerX: 50, widthPct: 54 },
+  "studio-mattress": { bottomY: 80, centerX: 50, widthPct: 60 },
+  "tworoom-mattress": { bottomY: 78, centerX: 50, widthPct: 58 },
+  "apt84-mattress": { bottomY: 78, centerX: 50, widthPct: 56 },
+  "studio-onebody": { bottomY: 80, centerX: 50, widthPct: 60 },
+  "tworoom-onebody": { bottomY: 78, centerX: 50, widthPct: 58 },
+  "apt84-onebody": { bottomY: 78, centerX: 50, widthPct: 56 },
+  "studio-style": { bottomY: 86, centerX: 70, widthPct: 22 },
+  "tworoom-style": { bottomY: 86, centerX: 72, widthPct: 20 },
+  "apt84-style": { bottomY: 85, centerX: 74, widthPct: 18 },
 };
 
 export type StandModelInput =
@@ -74,7 +107,7 @@ export function resolveAnchor(
   if (found) {
     return { bottomY: found.bottomY, centerX: found.centerX, widthPct: found.widthPct };
   }
-  return { bottomY: 78, centerX: 50, widthPct: null };
+  return { bottomY: 84, centerX: 50, widthPct: 24 };
 }
 
 export function getAnchoredUniformScale(
@@ -96,23 +129,25 @@ export function getAnchoredUniformScale(
 
   const cx = bbox.x + safeW / 2;
   const bottom = bbox.y + safeH;
-  const tx = Math.round(-(cx - 0.5) * baseW);
-  const ty = Math.round((1 - bottom) * baseH);
-  const transform = `scale(${scale}) translate(${tx}px, ${ty}px)`;
+  const tx = -(cx - 0.5) * baseW;
+  const ty = (1 - bottom) * baseH;
+  const W1 = Math.round(baseW * scale);
+  const H1 = Math.round(baseH * scale);
+  const transform = `translate(${Math.round(tx * scale)}px, ${Math.round(ty * scale)}px)`;
 
   return {
     scale,
-    width: Math.round(baseW * scale),
-    height: Math.round(baseH * scale),
+    width: W1,
+    height: H1,
     transform,
     bbox,
     targetDimension,
     targetType: "width",
     contentWidth: targetDimension,
-    contentHeight: Math.round(baseH * scale * safeH),
+    contentHeight: Math.round(H1 * safeH),
     style: {
-      width: `${baseW}px`,
-      height: `${baseH}px`,
+      width: `${W1}px`,
+      height: `${H1}px`,
       maxWidth: "none",
       maxHeight: "none",
       transform,
