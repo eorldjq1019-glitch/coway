@@ -13,6 +13,7 @@ export interface ConsentAccordionProps {
   values: Record<string, boolean>;
   onChange: (key: string, value: boolean) => void;
   className?: string;
+  hasError?: boolean;
 }
 
 export function ConsentAccordion({
@@ -20,19 +21,39 @@ export function ConsentAccordion({
   values,
   onChange,
   className = "",
+  hasError,
 }: ConsentAccordionProps) {
   const masterRef = useRef<HTMLInputElement>(null);
+  const prevValuesRef = useRef(values);
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+  const [listOpen, setListOpen] = useState(false);
 
   const allChecked = items.length > 0 && items.every((i) => Boolean(values[i.key]));
   const someChecked = items.some((i) => Boolean(values[i.key]));
   const isIndeterminate = someChecked && !allChecked;
+
+  const requiredCount = items.filter((i) => i.required).length;
+  const optionalCount = items.filter((i) => !i.required).length;
 
   useEffect(() => {
     if (masterRef.current) {
       masterRef.current.indeterminate = isIndeterminate;
     }
   }, [isIndeterminate]);
+
+  useEffect(() => {
+    if (hasError) {
+      setListOpen(true);
+      return;
+    }
+    if (prevValuesRef.current !== values) {
+      prevValuesRef.current = values;
+      const hasUncheckedRequired = items.some((i) => i.required && !values[i.key]);
+      if (hasUncheckedRequired) {
+        setListOpen(true);
+      }
+    }
+  }, [hasError, values, items]);
 
   const handleMasterToggle = () => {
     const nextState = !allChecked;
@@ -49,22 +70,51 @@ export function ConsentAccordion({
 
   return (
     <div className={`consent-accordion rounded-[20px] border border-[oklab(0_0_0/0.08)] bg-white p-4 ${className}`}>
-      <div className="flex items-center justify-between pb-3 border-b border-[oklab(0_0_0/0.06)]">
-        <label className="flex items-center gap-2 cursor-pointer select-none min-w-0 flex-1">
+      <div
+        className="flex items-center justify-between pb-3 border-b border-[oklab(0_0_0/0.06)] cursor-pointer select-none"
+        onClick={() => setListOpen((prev) => !prev)}
+        aria-expanded={listOpen}
+        aria-controls="consent-items-list"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setListOpen((prev) => !prev);
+          }
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <input
             ref={masterRef}
             type="checkbox"
             checked={allChecked}
             onChange={handleMasterToggle}
-            className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c]"
+            onClick={(e) => e.stopPropagation()}
+            className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] cursor-pointer"
             aria-label="약관 전체 동의"
           />
           <strong className="text-sm font-bold text-[#08304c] break-keep">약관 전체 동의</strong>
-        </label>
-        <span className="text-[11px] text-[#08304c]/70 font-medium shrink-0 whitespace-nowrap">선택 동의 포함</span>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="text-[11px] text-[#08304c]/70 font-medium whitespace-nowrap">
+            필수 {requiredCount} · 선택 {optionalCount}
+          </span>
+          <ChevronDown
+            size={16}
+            className={`text-[#08304c]/70 transition-transform duration-200 motion-reduce:duration-0 ${
+              listOpen ? "rotate-180" : ""
+            }`}
+          />
+        </div>
       </div>
 
-      <ul className="space-y-2.5 pt-3" role="list">
+      <ul
+        id="consent-items-list"
+        className={`space-y-2.5 overflow-hidden transition-[max-height,opacity] duration-200 motion-reduce:duration-0 ${
+          listOpen ? "max-h-[1200px] pt-3 opacity-100" : "max-h-0 pt-0 opacity-0 pointer-events-none"
+        }`}
+        role="list"
+      >
         {items.map((item) => {
           const isChecked = Boolean(values[item.key]);
           const isExpanded = Boolean(expandedKeys[item.key]);

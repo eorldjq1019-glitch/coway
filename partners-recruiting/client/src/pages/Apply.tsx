@@ -158,10 +158,10 @@ export default function Apply() {
                   setErrors((current) => ({ ...current, consent: undefined }));
                 }
               }}
+              hasError={Boolean(errors.consent)}
             />
             {fieldError("consent")}
           </div>
-          <p className="apply-draft-note mt-4 text-[11px] text-[#08304c]/70">이름·연락처는 저장하지 않으며, 상담 선호 정보만 이 브라우저 탭에 잠시 보관됩니다.</p>
           <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending || !consentValues.privacy}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
         </form>
         <button type="button" className="apply-back" onClick={() => setLocation("/")}>소개 페이지로 돌아가기</button>

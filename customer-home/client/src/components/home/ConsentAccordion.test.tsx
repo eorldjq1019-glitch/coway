@@ -139,4 +139,38 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
 
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  it("7. 헤더 클릭 시 목록이 펼쳐지고(listOpen) aria-expanded가 토글된다", () => {
+    const { container } = render(
+      <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} />
+    );
+    const header = container.querySelector('[aria-controls="consent-items-list"]');
+    const list = container.querySelector("#consent-items-list");
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+    expect(list?.getAttribute("style")).toContain("max-height: 0px");
+
+    if (header) fireEvent.click(header);
+    expect(header?.getAttribute("aria-expanded")).toBe("true");
+    expect(list?.getAttribute("style")).toContain("max-height: 1200px");
+
+    if (header) fireEvent.click(header);
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("8. 마스터 체크박스 클릭 시 목록 펼침은 토글되지 않는다 (stopPropagation)", () => {
+    const { container } = render(
+      <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} />
+    );
+    const header = container.querySelector('[aria-controls="consent-items-list"]');
+    const masterCheckbox = container.querySelector("#consent-master-all") as HTMLInputElement;
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(masterCheckbox);
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("9. 헤더에 필수/선택 개수 요약이 표시된다", () => {
+    render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} />);
+    expect(screen.getByText("필수 1 · 선택 1")).toBeDefined();
+  });
 });

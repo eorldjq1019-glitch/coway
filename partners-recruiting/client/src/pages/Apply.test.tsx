@@ -107,4 +107,10 @@ describe("Apply Page (HOTFIX19-B & 18-B-1)", () => {
     expect(submittedPayload.nightConsent).toBeUndefined();
     expect(submittedPayload.idempotencyKey).toBeDefined();
   });
+
+  it("오해를 부르는 임시저장 안내 문구(apply-draft-note)가 렌더링되지 않는다", () => {
+    const { container } = render(<Apply />);
+    expect(container.querySelector(".apply-draft-note")).toBeNull();
+    expect(screen.queryByText(/저장하지 않으며/)).toBeNull();
+  });
 });
