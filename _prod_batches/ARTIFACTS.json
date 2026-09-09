@@ -9981,5 +9981,47 @@
         200
       ]
     ]
+  },
+  "CL-S2": {
+    "files": [
+      "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx"
+    ],
+    "absent": [
+      "customer-home/client/src/components/admin/AdminSceneEditorCanvas.tsx",
+      "customer-home/client/src/components/admin/AdminSceneEditorHeader.tsx",
+      "customer-home/client/src/components/admin/AdminSceneEditorProductForm.tsx",
+      "customer-home/client/src/components/admin/useAdminSceneEditorState.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
+        "imageUrl"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
+        "sizeScale"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
+        "adminList"
+      ],
+      [
+        "customer-home/client/src/pages/AdminSceneEditor.tsx",
+        "^(?![\\s\\S]*마커 배치)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "^(?![\\s\\S]*이미지 자산)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "^(?![\\s\\S]*태그 사전)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminProductCatalog.tsx",
+        "태그 사전"
+      ]
+    ],
+    "wired": []
   }
 }
