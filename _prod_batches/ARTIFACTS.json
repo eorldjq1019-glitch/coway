@@ -9945,5 +9945,41 @@
       ]
     ],
     "wired": []
+  },
+  "CL-T1": {
+    "files": [
+      "customer-home/scripts/check-test-isolation.mjs",
+      "customer-home/scripts/check-test-isolation.test.mjs",
+      "customer-home/scripts/harness/test-isolation-baseline.json"
+    ],
+    "grep": [
+      [
+        "customer-home/server/catalogSeedFromManifest.test.ts",
+        "hasCredentials: false"
+      ],
+      [
+        "customer-home/vitest.setup.ts",
+        "FIREBASE_SERVICE_ACCOUNT_JSON"
+      ],
+      [
+        "customer-home/vitest.setup.ts",
+        "FIRESTORE_EMULATOR_HOST"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "check-test-isolation"
+      ],
+      [
+        "customer-home/scripts/check-test-isolation.test.mjs",
+        "(?:[\\s\\S]*?it\\(){3}"
+      ]
+    ],
+    "wired": [],
+    "maxLines": [
+      [
+        "customer-home/scripts/check-test-isolation.mjs",
+        200
+      ]
+    ]
   }
 }
