@@ -21,13 +21,15 @@ function makeContext(token: string): TrpcContext {
 }
 
 describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (B1)", () => {
-  const agent1: User = {
+  const agent1: User & { branchId?: string } = {
     id: "user-1", openId: "open-agent-1", email: "agent1@coway.test",
     name: "상담원1", role: "agent", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+    branchId: "branch-a",
   };
-  const agent2: User = {
+  const agent2: User & { branchId?: string } = {
     id: "user-2", openId: "open-agent-2", email: "agent2@coway.test",
     name: "상담원2", role: "agent", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+    branchId: "branch-a",
   };
 
   function callerFor(user: User) {
@@ -46,6 +48,8 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
       id: "c-100",
       customerName: "홍길동",
       phone: "01012345678",
+      branchId: "branch-a",
+      assigneeId: "open-agent-2",
       lockedBy: {
         openId: "open-agent-1",
         name: "상담원1",

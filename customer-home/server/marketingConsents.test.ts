@@ -1,4 +1,4 @@
-﻿import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { marketingConsentsRouter } from "./routers/marketingConsents.js";
 
 const mockAuditLogs: any[] = [];
@@ -58,6 +58,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
         marketingConsentAt: "2026-09-01T10:00:00Z",
         source: "customer",
         nightConsent: true,
+        branchId: "branch-a",
       },
       {
         id: "lead-2",
@@ -66,6 +67,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
         marketingConsentAt: "2023-01-01T10:00:00Z",
         source: "partner",
         nightConsent: false,
+        branchId: "branch-a",
       },
       {
         id: "lead-3",
@@ -74,19 +76,21 @@ describe("HOTFIX19-C: marketingConsents router", () => {
         marketingConsentAt: "2026-08-01T10:00:00Z",
         marketingOptOutAt: "2026-08-02T10:00:00Z",
         source: "customer",
+        branchId: "branch-a",
       },
       {
         id: "lead-4",
         name: "미동의자",
         phone: "010-3333-4444",
         source: "customer",
+        branchId: "branch-a",
       },
     ];
   });
 
   it("list는 옵트아웃 및 미동의자를 제외하고 마스킹된 목록을 반환한다", async () => {
     const caller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager" },
+      user: { openId: "m1", role: "manager", branchId: "branch-a" },
     } as any);
 
     const res = await caller.list({});
@@ -99,7 +103,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
 
   it("매니저가 exportCsv 호출 시 403 FORBIDDEN 에러가 발생한다", async () => {
     const mgrCaller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager" },
+      user: { openId: "m1", role: "manager", branchId: "branch-a" },
     } as any);
 
     await expect(
@@ -114,6 +118,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
       phone: "010-5555-6666",
       marketingConsentAt: "2026-09-02T10:00:00Z",
       source: "customer",
+      branchId: "branch-a",
     });
 
     const presCaller = marketingConsentsRouter.createCaller({
@@ -129,7 +134,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
 
   it("매니저가 optOut 호출 시 marketingOptOutAt이 기록되고 다음 list에서 제외된다", async () => {
     const caller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager" },
+      user: { openId: "m1", role: "manager", branchId: "branch-a" },
     } as any);
 
     const optRes = await caller.optOut({

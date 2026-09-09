@@ -12,6 +12,7 @@ export type ConsultationRequest = {
   lastContactedAt?: Date | null; preferredChannel: PreferredChannel; marketingConsentAt?: Date | null;
   origin: string; contractReadiness: "not_ready" | "consultation" | "quote_ready" | "future_contract";
   operatorNote?: string | null; idempotencyKey?: string | null; createdAt: Date; updatedAt: Date;
+  branchId?: string | null;
 };
 export type InsertConsultationRequest = Partial<Omit<ConsultationRequest, "id">> & {
   name: string; phone: string; preferredAt: Date; planJson: ConsultationRequest["planJson"]; consentAt: Date;

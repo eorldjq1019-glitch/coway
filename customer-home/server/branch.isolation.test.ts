@@ -98,13 +98,17 @@ describe("단일 브랜치 격리 및 다중 지점 누설 차단 테스트 (C1/
   });
 
   it("지점 관리자/상담원은 본인 소속 지점의 리드만 조회되고 타 지점 리드는 필터링되어야 한다", async () => {
-    const mockConsultations = [
-      { id: "lead-1", customerName: "강남고객1", branchId: "gangnam" },
-      { id: "lead-2", customerName: "분당고객1", branchId: "bundang" },
-      { id: "lead-3", customerName: "지점미지정", branchId: undefined },
-    ];
-
-    vi.spyOn(db, "listConsultationRequests").mockResolvedValue(mockConsultations as any);
+    vi.spyOn(db, "listConsultationRequests")
+      .mockResolvedValueOnce([
+        { id: "lead-1", customerName: "강남고객1", branchId: "gangnam" },
+        { id: "lead-2", customerName: "분당고객1", branchId: "bundang" },
+        { id: "lead-3", customerName: "강남고객2", branchId: "gangnam" },
+      ] as any)
+      .mockResolvedValueOnce([
+        { id: "lead-1", customerName: "강남고객1", branchId: "gangnam" },
+        { id: "lead-2", customerName: "분당고객1", branchId: "bundang", assigneeId: "open-agent-bundang" },
+        { id: "lead-3", customerName: "분당고객2", branchId: "bundang", assigneeId: "open-agent-bundang" },
+      ] as any);
 
     // 강남 지점장 조회 -> 강남 리드 + 미지정 리드만 반환 (분당 제외)
     const gangnamLeads = await callerFor(gangnamManager as User).adminOps.consultationRequests();

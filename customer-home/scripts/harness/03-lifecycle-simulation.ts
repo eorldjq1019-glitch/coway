@@ -13,7 +13,7 @@ export async function runLifecycleSimulation(baseDir: string) {
     if (collName === CONSULTATIONS) {
       return {
         doc: (id: string) => ({
-          get: async () => ({ exists: true, data: () => docStore.get(id) || {} }),
+          get: async () => ({ exists: true, data: () => ({ branchId: "branch-a", ...docStore.get(id) }) }),
           update: async (patch: any) => {
             const cur = docStore.get(id) || {};
             for (const [k, v] of Object.entries(patch)) {
@@ -49,12 +49,12 @@ export async function runLifecycleSimulation(baseDir: string) {
   // 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증 (실제 프로시저 호출)
   try {
     const caller1 = consultationLocksRouter.createCaller({
-      user: { openId: "agent-1", role: "agent", name: "상담원1" },
+      user: { openId: "agent-1", role: "agent", name: "상담원1", branchId: "branch-a" },
       req: { headers: {} },
       res: {},
     } as any);
     const caller2 = consultationLocksRouter.createCaller({
-      user: { openId: "agent-2", role: "agent", name: "상담원2" },
+      user: { openId: "agent-2", role: "agent", name: "상담원2", branchId: "branch-a" },
       req: { headers: {} },
       res: {},
     } as any);
@@ -130,7 +130,7 @@ export async function runLifecycleSimulation(baseDir: string) {
   // 시나리오 3: 팀장 강제 잠금 해제 및 WORM 감사로그 생성 (실제 프로시저 호출)
   try {
     const mgrCaller = consultationLocksRouter.createCaller({
-      user: { openId: "mgr-01", role: "manager", email: "mgr@coway.test" },
+      user: { openId: "mgr-01", role: "manager", email: "mgr@coway.test", branchId: "branch-a" },
       req: { headers: {} },
       res: {},
     } as any);

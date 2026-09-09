@@ -5,6 +5,7 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
+import { checkLeadAccess } from "../leadAccessHelpers.js";
 
 const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
@@ -46,7 +47,7 @@ export const marketingConsentsRouter = router({
         limit: z.number().min(1).max(200).default(50),
       })
     )
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       const snap = await firestore
         .collection(CONSULTATIONS)
         .where("marketingConsentAt", "!=", null)
@@ -56,6 +57,12 @@ export const marketingConsentsRouter = router({
       let items = snap.docs
         .map((d) => ({ id: d.id, ...d.data() } as any))
         .filter((d) => !d.marketingOptOutAt);
+
+      // 지점 격리: 지점 관리자는 본인 지점만 조회
+      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
+      if (!isMaster) {
+        items = items.filter((doc) => checkLeadAccess(ctx.user, doc));
+      }
 
       if (input.source === "customer") {
         items = items.filter((d) => d.source !== "partner");

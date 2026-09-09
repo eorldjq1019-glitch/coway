@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "../../shared/const.js";
 import { runDuePublications } from "../_core/scheduledTick.js";
 import { developerProcedure, firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { consultationDoc, activitiesOf } from "../db/collections.js";
+import { canAccessLead } from "../../shared/leadAccess.js";
 import {
   addScheduledPublicationRun, createAuditLog, createBusinessAccount, createCatalogTag, createConsultationActivity,
   createConsultationQualityReview, createConsultationQuote, createContractHandoff, createCustomerNotificationJob,
@@ -35,14 +36,23 @@ export const adminOpsRouter = router({
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())
     .query(async ({ input, ctx }) => {
       const list = await listConsultationRequests(input);
-      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
+      const actor = ctx.user;
+      const actorRole = actor?.role ?? "";
+      const actorOpenId = actor?.openId ?? "";
+      const actorBranchId = actor?.branchId ?? null;
+      const isMaster = actorRole === "president" || actorRole === "super_admin";
       if (isMaster && input?.branchId) return list.filter((r: any) => r.branchId === input.branchId);
-      if (!isMaster) {
-        const callerBranch = ctx.user?.branchId;
-        if (!callerBranch) return list.filter((r: any) => !r.branchId);
-        return list.filter((r: any) => !r.branchId || r.branchId === callerBranch);
-      }
-      return list;
+      if (isMaster) return list;
+      // fail-closed: canAccessLead로 전건 필터링
+      return list.filter((r: any) =>
+        canAccessLead({
+          actorRole,
+          actorOpenId,
+          actorBranchId,
+          leadBranchId: r.branchId ?? null,
+          leadAssigneeId: r.assigneeId ?? null,
+        }).allowed
+      );
     }),
   consultationActivities: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).query(({ input }) => listConsultationActivities(input.consultationId)),
   customerNotificationJobs: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1).optional() }).optional()).query(({ input }) => listCustomerNotificationJobs(input?.consultationId)),

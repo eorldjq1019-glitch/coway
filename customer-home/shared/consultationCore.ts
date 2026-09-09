@@ -41,6 +41,7 @@ export interface CreateConsultationCoreInput {
   origin?: string;
   assignedToUserId?: string | null;
   timezone?: string;
+  branchId?: string | null;
 }
 
 export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
@@ -116,6 +117,7 @@ export async function createConsultationCore(
     origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
     contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
     reapplyCount: 1, idempotencyKey: id, createdAt: now, updatedAt: now,
+    branchId: input.branchId ?? null,
   };
 
   if (options?.createConsultationRequest) {

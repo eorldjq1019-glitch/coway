@@ -11,9 +11,9 @@ const mockGetDoc = vi.fn();
 const mockActivitiesGet = vi.fn();
 
 const { usersMap } = vi.hoisted(() => {
-  const u1: any = { id: "user-1", openId: "agent-1", email: "agent1@coway.test", role: "agent", name: "김상담" };
-  const u2: any = { id: "user-2", openId: "agent-2", email: "agent2@coway.test", role: "agent", name: "박상담" };
-  const u3: any = { id: "user-3", openId: "mgr-99", email: "mgr@coway.test", role: "manager", name: "이지점장" };
+  const u1: any = { id: "user-1", openId: "agent-1", email: "agent1@coway.test", role: "agent", name: "김상담", branchId: "branch-a" };
+  const u2: any = { id: "user-2", openId: "agent-2", email: "agent2@coway.test", role: "agent", name: "박상담", branchId: "branch-a" };
+  const u3: any = { id: "user-3", openId: "mgr-99", email: "mgr@coway.test", role: "manager", name: "이지점장", branchId: "branch-a" };
   return {
     usersMap: {
       "agent-1": u1,
@@ -87,6 +87,7 @@ describe("M5: Lead Timeline & Callback Scheduling Security Tests", () => {
       exists: true,
       id: "consult-100",
       data: () => ({
+        branchId: "branch-a",
         assigneeId: "agent-1",
         leadStage: "consulting",
       }),
@@ -115,6 +116,7 @@ describe("M5: Lead Timeline & Callback Scheduling Security Tests", () => {
       exists: true,
       id: "consult-100",
       data: () => ({
+        branchId: "branch-a",
         assigneeId: "agent-1",
         leadStage: "consulting",
       }),
@@ -127,7 +129,7 @@ describe("M5: Lead Timeline & Callback Scheduling Security Tests", () => {
         type: "note",
         note: "타 상담원이 임의 메모 시도",
       })
-    ).rejects.toThrow("본인에게 배정된 상담만 열람 및 수정할 수 있습니다.");
+    ).rejects.toThrow("다른 상담원에게 배정된 상담입니다.");
   });
 
   it("3. 팀장(manager)은 타인에게 배정된 리드라도 활동 추가 및 열람이 허용된다", async () => {
@@ -135,6 +137,7 @@ describe("M5: Lead Timeline & Callback Scheduling Security Tests", () => {
       exists: true,
       id: "consult-100",
       data: () => ({
+        branchId: "branch-a",
         assigneeId: "agent-1",
         leadStage: "consulting",
       }),
@@ -156,6 +159,7 @@ describe("M5: Lead Timeline & Callback Scheduling Security Tests", () => {
       exists: true,
       id: "consult-100",
       data: () => ({
+        branchId: "branch-a",
         assigneeId: "agent-1",
         leadStage: "consulting",
       }),

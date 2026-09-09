@@ -3,6 +3,8 @@ import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firebaseAdminProcedure, firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
+import { getConsultationRequestById } from "../db/crm.js";
+import { canAccessLead } from "../../shared/leadAccess.js";
 
 export const consultationLocksRouter = router({
   lockConsultation: firebaseAgentProcedure
@@ -16,6 +18,19 @@ export const consultationLocksRouter = router({
       const now = Date.now();
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
+
+      // 지점 격리 검사
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (lead) {
+        const check = canAccessLead({
+          actorRole: ctx.user?.role ?? "",
+          actorOpenId: actorId,
+          actorBranchId: ctx.user?.branchId ?? null,
+          leadBranchId: (lead as any).branchId ?? null,
+          leadAssigneeId: lead.assigneeId ?? null,
+        });
+        if (!check.allowed) throw new Error(check.reason);
+      }
 
       const existingLock = data?.lockedBy;
       if (existingLock && existingLock.openId !== actorId) {

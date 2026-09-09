@@ -60,11 +60,23 @@ vi.mock("./_core/supabase", () => ({
   isSupabaseConfigured: vi.fn(() => true),
 }));
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        get: vi.fn().mockResolvedValue({ exists: false, data: () => ({}) }),
+        set: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockResolvedValue(undefined),
+      })),
+    })),
+  },
+}));
+
 import { appRouter } from "./routers";
 
 function createContext() {
   return {
-    user: null,
+    user: { openId: "agent-1", role: "agent", branchId: "branch-a" },
     req: { ip: "127.0.0.1", protocol: "https", headers: {} },
     res: { clearCookie: vi.fn() },
   } as any;
@@ -78,8 +90,8 @@ describe("consultations.create idempotency test", () => {
   it("creates new consultation request when key does not conflict", async () => {
     createConsultationRequest.mockResolvedValue("req-id-123");
     listUsers.mockResolvedValue([
-      { openId: "user-1", role: "agent" },
-      { openId: "user-2", role: "pending" },
+      { openId: "user-1", role: "agent", branchId: "branch-a" },
+      { openId: "user-2", role: "pending", branchId: "branch-a" },
     ]);
 
     const caller = appRouter.createCaller(createContext());
@@ -136,6 +148,7 @@ describe("consultations.create idempotency test", () => {
       preferredChannel: "phone",
       origin: "home_tour",
       contractReadiness: "consultation",
+      branchId: "branch-a",
       idempotencyKey,
       createdAt: existingDate,
       updatedAt: existingDate,

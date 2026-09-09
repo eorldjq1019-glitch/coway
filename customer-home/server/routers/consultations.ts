@@ -51,17 +51,11 @@ export async function createConsultationCore(input: any) {
       const spData = spDoc.exists ? (spDoc.data() as any) : null;
       const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
       if (!isSpValid) {
-        if (finalSnapshot) {
-          const { specialCode: _drop, ...rest } = finalSnapshot;
-          finalSnapshot = { ...rest, channel: "general" };
-        }
+        if (finalSnapshot) { const { specialCode: _drop, ...rest } = finalSnapshot; finalSnapshot = { ...rest, channel: "general" }; }
         finalSpecialCode = undefined;
       }
     } catch {
-      if (finalSnapshot) {
-        const { specialCode: _drop, ...rest } = finalSnapshot;
-        finalSnapshot = { ...rest, channel: "general" };
-      }
+      if (finalSnapshot) { const { specialCode: _drop, ...rest } = finalSnapshot; finalSnapshot = { ...rest, channel: "general" }; }
       finalSpecialCode = undefined;
     }
   }
@@ -98,9 +92,7 @@ export async function createConsultationCore(input: any) {
       return { id, portalToken, portalExpiresAt, confirmationToken };
     }
   } catch (err: any) {
-    const isAlreadyExists =
-      err?.code === 6 ||
-      (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
+    const isAlreadyExists = err?.code === 6 || (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
     if (isAlreadyExists) {
       const existing = await getConsultationRequestById(input.idempotencyKey);
       if (existing) {
@@ -110,7 +102,16 @@ export async function createConsultationCore(input: any) {
     throw err;
   }
 
-  try { await autoAssignLead({ consultationId: id, customerName: input.name }); } catch (e) { await handleFailure("autoAssign", id, e); }
+  try {
+    const assignResult = await autoAssignLead({ consultationId: id, customerName: input.name });
+    let resolvedBranchId = "unassigned";
+    if (assignResult.assigned && assignResult.assigneeId) {
+      const allUsers = await listUsers();
+      const assignedAgent = (Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId);
+      resolvedBranchId = (assignedAgent as any)?.branchId || "unassigned";
+    }
+    await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId });
+  } catch (e) { await handleFailure("autoAssign", id, e); }
   try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
 
   try {

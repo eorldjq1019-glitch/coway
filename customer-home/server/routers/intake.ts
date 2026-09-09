@@ -6,6 +6,7 @@ import { storeSensitiveEnvelope, revealSensitiveEnvelope, getSensitiveRetentionD
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
 import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
 
 const contractorTypeSchema = z.enum(["individual", "soleProprietor", "corporate", "nonProfit"]);
 const hqStageSchema = z.enum(["submitted-to-hq", "hq-review", "contract-sent", "install-scheduled", "installed"]);
@@ -21,58 +22,32 @@ export const intakeRouter = router({
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
     .query(async ({ input }) => {
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
-      if (!consultation) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
-      }
+      if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       const packet = await getIntakePacket(String(consultation.id));
-      if (!packet) {
-        return buildOrUpdateIntakePacket(String(consultation.id), {}, "individual");
-      }
-      return packet;
+      return packet ?? buildOrUpdateIntakePacket(String(consultation.id), {}, "individual");
     }),
 
   getPacketByConsultationId: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
       const packet = await getIntakePacket(input.consultationId);
-      if (!packet) {
-        return buildOrUpdateIntakePacket(input.consultationId, {}, "individual");
-      }
-      return packet;
+      return packet ?? buildOrUpdateIntakePacket(input.consultationId, {}, "individual");
     }),
 
   updatePacket: publicProcedure
-    .input(
-      z.object({
-        portalToken: z.string().min(24).max(48),
-        values: z.record(z.enum(INTAKE_FIELDS), z.string().max(200)),
-        contractorType: contractorTypeSchema.optional(),
-      })
-    )
+    .input(z.object({ portalToken: z.string().min(24).max(48), values: z.record(z.enum(INTAKE_FIELDS), z.string().max(200)), contractorType: contractorTypeSchema.optional() }))
     .mutation(async ({ input }) => {
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
-      if (!consultation) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
-      }
-      return buildOrUpdateIntakePacket(
-        String(consultation.id),
-        input.values,
-        input.contractorType || "individual"
-      );
+      if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
+      return buildOrUpdateIntakePacket(String(consultation.id), input.values, input.contractorType || "individual");
     }),
 
   storeSensitive: publicProcedure
-    .input(
-      z.object({
-        portalToken: z.string().min(24).max(48),
-        plainText: z.string().min(1).max(100),
-      })
-    )
+    .input(z.object({ portalToken: z.string().min(24).max(48), plainText: z.string().min(1).max(100) }))
     .mutation(async ({ input }) => {
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
-      if (!consultation) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
-      }
+      if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       return storeSensitiveEnvelope(String(consultation.id), input.plainText);
     }),
 
@@ -82,6 +57,12 @@ export const intakeRouter = router({
       const actorId = ctx.user?.openId ?? "agent";
       const actorRole = ctx.user?.role ?? "agent";
       const actorName = ctx.user?.name ?? "상담원";
+      // 지점 격리 검사 — consultationId만 알면 복호화되던 구멍 폐쇄
+      await assertLeadAccessById(input.consultationId, {
+        actorRole,
+        actorOpenId: actorId,
+        actorBranchId: ctx.user?.branchId ?? null,
+      });
       return revealSensitiveEnvelope(input.consultationId, {
         id: actorId,
         role: actorRole,
@@ -93,6 +74,11 @@ export const intakeRouter = router({
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent";
+      await assertLeadAccessById(input.consultationId, {
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: actorId,
+        actorBranchId: ctx.user?.branchId ?? null,
+      });
       await createAuditLog({
         action: "intake.copy_sensitive",
         actorId,
@@ -110,6 +96,11 @@ export const intakeRouter = router({
       const actorId = ctx.user?.openId ?? "agent";
       const actorRole = ctx.user?.role ?? "agent";
       const actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, {
+        actorRole,
+        actorOpenId: actorId,
+        actorBranchId: ctx.user?.branchId ?? null,
+      });
       const res = await submitIntakeToHq(input.consultationId, {
         id: actorId, role: actorRole, name: actorName,
       });
@@ -130,6 +121,11 @@ export const intakeRouter = router({
       const actorId = ctx.user?.openId ?? "agent";
       const actorRole = ctx.user?.role ?? "agent";
       const actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, {
+        actorRole,
+        actorOpenId: actorId,
+        actorBranchId: ctx.user?.branchId ?? null,
+      });
       const res = await confirmHqTransferred(input.consultationId, {
         id: actorId, role: actorRole, name: actorName,
       });
@@ -154,6 +150,11 @@ export const intakeRouter = router({
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, {
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: actorId,
+        actorBranchId: ctx.user?.branchId ?? null,
+      });
       await updateLeadHqStage(input.consultationId, input.stage, {
         id: actorId,
         name: actorName,

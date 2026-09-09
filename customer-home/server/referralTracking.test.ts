@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  createConsultationRequest,
-  createConsultationActivity,
-  validateReferralCode,
-  recordReferralUsage,
-} = vi.hoisted(() => ({
+const { createConsultationRequest, createConsultationActivity, validateReferralCode, recordReferralUsage } = vi.hoisted(() => ({
   createConsultationRequest: vi.fn(),
   createConsultationActivity: vi.fn(),
   validateReferralCode: vi.fn(),
@@ -17,35 +12,28 @@ vi.mock("./db", () => ({
   createConsultationActivity,
   validateReferralCode,
   recordReferralUsage,
-  queueLeadAutomations: vi.fn(), createOperatorNotification: vi.fn(),
-  getPublishedProducts: vi.fn(), listAllAdminProducts: vi.fn(), upsertProductCatalogItem: vi.fn(),
-  deleteProductCatalogItem: vi.fn(), createAuditLog: vi.fn(), createMarkerClick: vi.fn(),
-  getMarkerClickStats: vi.fn(), getConsultationRequestByPortalToken: vi.fn(), touchConsultationPortal: vi.fn(),
-  updateConsultationRequest: vi.fn(), listConsultationRequests: vi.fn(), listConsultationActivities: vi.fn(),
-  createCustomerNotificationJob: vi.fn(), listCustomerNotificationJobs: vi.fn(), updateCustomerNotificationJob: vi.fn(),
-  createInstallationAssessment: vi.fn(), listInstallationAssessments: vi.fn(), updateInstallationAssessment: vi.fn(),
-  createConsultationQuote: vi.fn(), listConsultationQuotes: vi.fn(), updateConsultationQuote: vi.fn(),
-  createPrivacyRequest: vi.fn(), listPrivacyRequests: vi.fn(), updatePrivacyRequest: vi.fn(),
-  createPromotionRule: vi.fn(), listPromotionRules: vi.fn(), updatePromotionRule: vi.fn(),
-  createProductCompatibilityRule: vi.fn(), listProductCompatibilityRules: vi.fn(), updateProductCompatibilityRule: vi.fn(),
-  createConversionExperiment: vi.fn(), listConversionExperiments: vi.fn(), updateConversionExperiment: vi.fn(),
-  createConsultationQualityReview: vi.fn(), listConsultationQualityReviews: vi.fn(), createOrganizationUnit: vi.fn(),
-  listOrganizationUnits: vi.fn(), createBusinessAccount: vi.fn(), listBusinessAccounts: vi.fn(),
-  createContractHandoff: vi.fn(), listContractHandoffs: vi.fn(), updateContractHandoff: vi.fn(),
-  createIntegrationSyncJob: vi.fn(), listIntegrationSyncJobs: vi.fn(), updateIntegrationSyncJob: vi.fn(),
-  createOperationalIncident: vi.fn(), listOperationalIncidents: vi.fn(), updateOperationalIncident: vi.fn(),
-  createRecoveryDrill: vi.fn(), listRecoveryDrills: vi.fn(), updateRecoveryDrill: vi.fn(),
-  addScheduledPublicationRun: vi.fn(), getScheduledPublicationByTaskUid: vi.fn(), updateScheduledPublicationRun: vi.fn(),
-  updateScheduledPublicationStatus: vi.fn(), createSharedRentalPlan: vi.fn(), getActiveSharedRentalPlan: vi.fn(),
-  upsertSceneProductOrders: vi.fn(), getPublishedSceneProductOrders: vi.fn(), createCatalogTag: vi.fn(),
-  updateCatalogTag: vi.fn(), listCatalogTags: vi.fn(), getCatalogTagUsage: vi.fn(),
-  createMediaAsset: vi.fn(), listMediaAssets: vi.fn(), createPublicationVersion: vi.fn(),
-  listPublicationVersions: vi.fn(), updatePublicationVersionStatus: vi.fn(), listOperatorNotifications: vi.fn(),
-  listOperationNotes: vi.fn(), createOperationNote: vi.fn(), createScheduledPublication: vi.fn(),
-  listScheduledPublications: vi.fn(), listScheduledPublicationRuns: vi.fn(), getConversionFunnelStats: vi.fn(),
-  listAuditLogs: vi.fn(), getSystemConfig: vi.fn(), setSystemConfig: vi.fn(),
+  queueLeadAutomations: vi.fn(), createOperatorNotification: vi.fn(), getPublishedProducts: vi.fn(), listAllAdminProducts: vi.fn(),
+  upsertProductCatalogItem: vi.fn(), deleteProductCatalogItem: vi.fn(), createAuditLog: vi.fn(), createMarkerClick: vi.fn(),
+  getMarkerClickStats: vi.fn(), getConsultationRequestByPortalToken: vi.fn(), touchConsultationPortal: vi.fn(), updateConsultationRequest: vi.fn(),
+  listConsultationRequests: vi.fn(), listConsultationActivities: vi.fn(), createCustomerNotificationJob: vi.fn(), listCustomerNotificationJobs: vi.fn(),
+  updateCustomerNotificationJob: vi.fn(), createInstallationAssessment: vi.fn(), listInstallationAssessments: vi.fn(), updateInstallationAssessment: vi.fn(),
+  createConsultationQuote: vi.fn(), listConsultationQuotes: vi.fn(), updateConsultationQuote: vi.fn(), createPrivacyRequest: vi.fn(),
+  listPrivacyRequests: vi.fn(), updatePrivacyRequest: vi.fn(), createPromotionRule: vi.fn(), listPromotionRules: vi.fn(),
+  updatePromotionRule: vi.fn(), createProductCompatibilityRule: vi.fn(), listProductCompatibilityRules: vi.fn(), updateProductCompatibilityRule: vi.fn(),
+  createConversionExperiment: vi.fn(), listConversionExperiments: vi.fn(), updateConversionExperiment: vi.fn(), createConsultationQualityReview: vi.fn(),
+  listConsultationQualityReviews: vi.fn(), createOrganizationUnit: vi.fn(), listOrganizationUnits: vi.fn(), createBusinessAccount: vi.fn(),
+  listBusinessAccounts: vi.fn(), createContractHandoff: vi.fn(), listContractHandoffs: vi.fn(), updateContractHandoff: vi.fn(),
+  createIntegrationSyncJob: vi.fn(), listIntegrationSyncJobs: vi.fn(), updateIntegrationSyncJob: vi.fn(), createOperationalIncident: vi.fn(),
+  listOperationalIncidents: vi.fn(), updateOperationalIncident: vi.fn(), createRecoveryDrill: vi.fn(), listRecoveryDrills: vi.fn(),
+  updateRecoveryDrill: vi.fn(), addScheduledPublicationRun: vi.fn(), getScheduledPublicationByTaskUid: vi.fn(), updateScheduledPublicationRun: vi.fn(),
+  updateScheduledPublicationStatus: vi.fn(), createSharedRentalPlan: vi.fn(), getActiveSharedRentalPlan: vi.fn(), upsertSceneProductOrders: vi.fn(),
+  getPublishedSceneProductOrders: vi.fn(), createCatalogTag: vi.fn(), updateCatalogTag: vi.fn(), listCatalogTags: vi.fn(),
+  getCatalogTagUsage: vi.fn(), createMediaAsset: vi.fn(), listMediaAssets: vi.fn(), createPublicationVersion: vi.fn(),
+  listPublicationVersions: vi.fn(), updatePublicationVersionStatus: vi.fn(), listOperatorNotifications: vi.fn(), listOperationNotes: vi.fn(),
+  createOperationNote: vi.fn(), createScheduledPublication: vi.fn(), listScheduledPublications: vi.fn(), listScheduledPublicationRuns: vi.fn(),
+  getConversionFunnelStats: vi.fn(), listAuditLogs: vi.fn(), getSystemConfig: vi.fn(), setSystemConfig: vi.fn(),
   listPublicSystemConfigs: vi.fn(), listAllSystemConfigs: vi.fn(), updateConsultationLeadStage: vi.fn(),
-  listUsers: vi.fn().mockResolvedValue([]), updateUserRole: vi.fn(), getUserByOpenId: vi.fn(),
+  listUsers: vi.fn().mockResolvedValue([{ openId: "agent-1", role: "agent", branchId: "branch-a" }]), updateUserRole: vi.fn(), getUserByOpenId: vi.fn(),
 }));
 
 vi.mock("./db/syncFailures", () => ({
@@ -80,11 +68,23 @@ vi.mock("./_core/supabase", () => ({
   isSupabaseConfigured: vi.fn(() => true),
 }));
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        get: vi.fn().mockResolvedValue({ exists: false, data: () => ({}) }),
+        set: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockResolvedValue(undefined),
+      })),
+    })),
+  },
+}));
+
 import { appRouter } from "./routers";
 
 function createContext() {
   return {
-    user: null,
+    user: { openId: "agent-1", role: "agent", branchId: "branch-a" },
     req: { ip: "127.0.0.1", protocol: "https", headers: {} },
     res: { clearCookie: vi.fn() },
   } as any;

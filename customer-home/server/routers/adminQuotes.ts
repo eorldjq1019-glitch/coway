@@ -4,7 +4,8 @@ import { router, agentProcedure, publicProcedure } from "../_core/trpc.js";
 import { saveAdminQuote, listAdminQuotes } from "../db/adminQuotes.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
-import { getConsultationRequestByPortalToken } from "../db/crm.js";
+import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
+import { canAccessLead } from "../../shared/leadAccess.js";
 
 const ManualDiscountSchema = z.object({
   kind: z.enum(["tradeIn", "rerent"]),
@@ -32,12 +33,32 @@ export const adminQuotesRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user.role,
+        actorOpenId: ctx.user.openId,
+        actorBranchId: ctx.user.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return saveAdminQuote(input as any, ctx.user.openId);
     }),
 
   list: agentProcedure
     .input(z.object({ consultationId: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user.role,
+        actorOpenId: ctx.user.openId,
+        actorBranchId: ctx.user.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return listAdminQuotes(input.consultationId);
     }),
 
@@ -74,7 +95,17 @@ export const adminQuotesRouter = router({
 
   getLatestByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user.role,
+        actorOpenId: ctx.user.openId,
+        actorBranchId: ctx.user.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       const doc = await firestore
         .collection(CONSULTATIONS)
         .doc(input.consultationId)

@@ -10,7 +10,8 @@ import {
 } from "../db/appointments.js";
 import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfaction.js";
 import { saveEstimate, getLatestEstimate } from "../db/estimates.js";
-import { getConsultationRequestByPortalToken } from "../db/crm.js";
+import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
+import { canAccessLead } from "../../shared/leadAccess.js";
 
 export const appointmentsRouter = router({
   create: agentProcedure
@@ -29,6 +30,16 @@ export const appointmentsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: ctx.user?.openId ?? "",
+        actorBranchId: ctx.user?.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       const id = await createAppointment({
         consultationId: input.consultationId,
         customerName: input.customerName,
@@ -90,6 +101,16 @@ export const appointmentsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: ctx.user?.openId ?? "",
+        actorBranchId: ctx.user?.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       const id = await saveEstimate({
         consultationId: input.consultationId,
         planJson: input.planJson,
@@ -113,7 +134,17 @@ export const appointmentsRouter = router({
 
   getLatestEstimateByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: ctx.user?.openId ?? "",
+        actorBranchId: ctx.user?.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return getLatestEstimate(input.consultationId);
     }),
 
@@ -153,7 +184,17 @@ export const appointmentsRouter = router({
 
   getSatisfactionByConsultationId: agentProcedure
     .input(z.object({ consultationId: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const lead = await getConsultationRequestById(input.consultationId);
+      if (!lead) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+      const check = canAccessLead({
+        actorRole: ctx.user?.role ?? "",
+        actorOpenId: ctx.user?.openId ?? "",
+        actorBranchId: ctx.user?.branchId ?? null,
+        leadBranchId: (lead as any).branchId ?? null,
+        leadAssigneeId: lead.assigneeId ?? null,
+      });
+      if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return getSatisfactionByConsultation(input.consultationId);
     }),
 });

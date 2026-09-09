@@ -53,8 +53,16 @@ describe("HOTFIX14: intake.reveal and intake.copy_sensitive audit log tests", ()
   });
 
   it("(d-1) intake.logSensitiveCopy 호출 시 action='intake.copy_sensitive' 감사로그를 남긴다", async () => {
+    mockStore["consultationRequests"] = {
+      "cons-copy-test": {
+        id: "cons-copy-test",
+        branchId: "branch-a",
+        assigneeId: "agent-01",
+      },
+    };
+
     const caller = intakeRouter.createCaller({
-      user: { openId: "agent-01", name: "김상담", role: "agent", email: "agent@coway.test" },
+      user: { openId: "agent-01", name: "김상담", role: "agent", email: "agent@coway.test", branchId: "branch-a" },
     } as any);
 
     const res = await caller.logSensitiveCopy({ consultationId: "cons-copy-test" });
@@ -68,8 +76,16 @@ describe("HOTFIX14: intake.reveal and intake.copy_sensitive audit log tests", ()
   });
 
   it("(d-2) intake.revealSensitive 호출 시 감사로그가 정상 기록된다", async () => {
+    mockStore["consultationRequests"] = {
+      "cons-reveal-test": {
+        id: "cons-reveal-test",
+        branchId: "branch-a",
+        assigneeId: "agent-02",
+      },
+    };
+
     const caller = intakeRouter.createCaller({
-      user: { openId: "agent-02", name: "이상담", role: "agent" },
+      user: { openId: "agent-02", name: "이상담", role: "agent", branchId: "branch-a" },
     } as any);
 
     const res = await caller.revealSensitive({ consultationId: "cons-reveal-test" });

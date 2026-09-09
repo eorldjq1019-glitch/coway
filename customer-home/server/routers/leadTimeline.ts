@@ -3,16 +3,23 @@ import { TRPCError } from "@trpc/server";
 import { agentProcedure, router } from "../_core/trpc.js";
 import { addTimelineActivity, getTimelineActivities, scheduleLeadCallback } from "../db/timeline.js";
 import { firestore } from "../_core/firestore.js";
+import { canAccessLead } from "../../shared/leadAccess.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
-  const isManager = user.role === "manager" || user.role === "president" || user.role === "super_admin";
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
   if (!doc.exists) {
     throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
   }
   const lead = doc.data();
-  if (!isManager && lead?.assigneeId !== user.openId) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "본인에게 배정된 상담만 열람 및 수정할 수 있습니다." });
+  const result = canAccessLead({
+    actorRole: user.role,
+    actorOpenId: user.openId,
+    actorBranchId: user.branchId ?? null,
+    leadBranchId: lead?.branchId ?? null,
+    leadAssigneeId: lead?.assigneeId ?? null,
+  });
+  if (!result.allowed) {
+    throw new TRPCError({ code: "FORBIDDEN", message: result.reason });
   }
   return { id: doc.id, ...lead };
 }
