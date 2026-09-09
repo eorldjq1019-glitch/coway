@@ -4,7 +4,6 @@ import { usePageEntrance, useTabPageTransition } from "@/components/PageTransiti
 import { HeroScrollSequence } from "@/components/HeroScrollSequence";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
-import { CommissionTable } from "@/components/CommissionTable";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
 import { TestimonialCards } from "@/components/TestimonialCards";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -205,9 +204,6 @@ export default function Home() {
                   <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
                     휴대폰으로 20분만 수강하면 즉시 활동 가능해요.
                   </p>
-                  <span className="text-[11px] text-[#797979] mt-2 block leading-snug">
-                    ※ 이수 후 산업안전교육(120분), 정보보안교육(12분) 추가수강(법정필수교육)
-                  </span>
                 </div>
               </div>
 
@@ -229,9 +225,6 @@ export default function Home() {
 
         <ErrorBoundary>
           <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <CommissionTable />
         </ErrorBoundary>
         <ErrorBoundary>
           <AssuranceBadges onBadgeClick={(targetFaqId) => { setFaqCategory("전체"); setOpenFaq(targetFaqId); setTimeout(() => { document.getElementById(targetFaqId)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }} />
