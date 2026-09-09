@@ -81,7 +81,8 @@ describe("SettlementBoard Component - Partner-Level Confirmation", () => {
     ];
     mockIsLoading = false;
 
-    render(<SettlementBoard />);
+    // 고정 월은 prop 으로 주입한다 (프로덕션 코드에 테스트용 분기를 두지 않는다)
+    render(<SettlementBoard initialYearMonth="2026-08" />);
 
     expect(screen.getByText("파트너1")).toBeDefined();
     expect(screen.getByText("파트너2")).toBeDefined();

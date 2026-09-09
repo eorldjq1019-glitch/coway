@@ -3,7 +3,7 @@ import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { searchPartners } from "../procedures/partnerLookup.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
   addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode,
   deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead,
@@ -20,9 +20,20 @@ import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettin
 import { storagePut } from "../storage.js";
 
 export const partnerAdminRouter = router({
-  leads: firebaseAgentProcedure.query(() => listOperationsLeads()),
+  leads: branchScopedProcedure.query(async ({ ctx }) => {
+    const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
+    return listOperationsLeads(250, branchIds);
+  }),
   staffUsers: firebaseAgentProcedure.query(() => listStaffUsers()),
-  leadDetail: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).query(({ input }) => getOperationsLead(input.id)),
+  leadDetail: branchScopedProcedure.input(z.object({ id: z.string().min(1) })).query(async ({ input, ctx }) => {
+    const detail = await getOperationsLead(input.id);
+    if (!detail) return null;
+    if (ctx.branchScope.kind === "only") {
+      const bId = (detail.lead as any)?.branchId;
+      if (!bId || !ctx.branchScope.ids.includes(bId)) return null;
+    }
+    return detail;
+  }),
   updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
   addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
   createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
@@ -61,8 +72,9 @@ export const partnerAdminRouter = router({
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } });
     return result;
   }),
-  referralPerformance: firebaseAgentProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input }) => {
-    const [codes, usages] = await Promise.all([listReferralCodes(), listReferralUsages(input.code)]);
+  referralPerformance: branchScopedProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input, ctx }) => {
+    const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
+    const [codes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);
     const usagesByCode = new Map<string, typeof usages>();
     for (const u of usages) {
       const list = usagesByCode.get(u.referralCode) ?? [];
@@ -71,7 +83,9 @@ export const partnerAdminRouter = router({
     }
     const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;
     const codeLookup = new Map(codes.map((c) => [c.code, c]));
-    const allKeys = Array.from(new Set([...targetCodes.map((c) => c.code), ...(input.code ? [input.code] : Array.from(usagesByCode.keys()))]));
+    const allKeys = ctx.branchScope.kind === "all"
+      ? Array.from(new Set([...targetCodes.map((c) => c.code), ...(input.code ? [input.code] : Array.from(usagesByCode.keys()))]))
+      : targetCodes.map((c) => c.code);
     return allKeys.map((codeKey) => {
       const meta = codeLookup.get(codeKey);
       const itemUsages = usagesByCode.get(codeKey) ?? [];
@@ -126,42 +140,19 @@ export const partnerAdminRouter = router({
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
   uploadImage: presidentProcedure
-    .input(
-      z.object({
-        folder: z.enum(["hero-slides", "career-cards"]),
-        fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
-        mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"),
-        base64: z.string().min(1),
-      })
-    )
+    .input(z.object({
+      folder: z.enum(["hero-slides", "career-cards"]),
+      fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"),
+      base64: z.string().min(1),
+    }))
     .mutation(async ({ input }) => {
       let validated;
       try {
-        validated = validateUploadFile({
-          base64: input.base64,
-          declaredMime: input.mimeType,
-          fileName: input.fileName,
-          allowedMimes: ["image/jpeg", "image/png", "image/webp"],
-        });
-      } catch (err: any) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: err?.message || "이미지 유효성 검증에 실패했습니다.",
-        });
-      }
-      const data = validated.buffer;
-      if (data.length > 5 * 1024 * 1024) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "이미지 크기는 5MB를 초과할 수 없습니다.",
-        });
-      }
-      const upload = await storagePut(
-        `partners-assets/${input.folder}/${validated.safeFileName}`,
-        data,
-        validated.detectedMime
-      );
-      return upload;
+        validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] });
+      } catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
+      if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
+      return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
     }),
   exportSettlementCsv: presidentProcedure
     .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))

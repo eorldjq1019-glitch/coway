@@ -1,34 +1,28 @@
 import { z } from "zod";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
-import {
-  closeMonth,
-  confirmSettlement,
-  markPaid,
-  getMonthlySettlement,
-  listPartnerSettlementsForMonth,
-} from "../db/partnerSettlements.js";
-import {
-  listAttributionDisputes,
-  resolveAttributionDispute,
-  listReferralUsages,
-  listReferralCodes,
-  updatePartnerCowaySellerCode,
-} from "../db/partnerReferrals.js";
+import { closeMonth, confirmSettlement, markPaid, getMonthlySettlement, listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
+import { listAttributionDisputes, resolveAttributionDispute, listReferralUsages, listReferralCodes, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
 import { commissionTableSchema } from "../../shared/commissionTiers.js";
-import {
-  matchHqSettlement,
-  saveHqSettlementRows,
-  listHqSettlementRows,
-  type OurReferralRecord,
-} from "../db/hqSettlement.js";
+import { matchHqSettlement, saveHqSettlementRows, listHqSettlementRows, type OurReferralRecord } from "../db/hqSettlement.js";
+import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { ymdKst } from "../../shared/kst.js";
 
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => listPartnerSettlementsForMonth(input.yearMonth)),
+    .query(async ({ input }) => {
+      const [items, monthly] = await Promise.all([
+        listPartnerSettlementsForMonth(input.yearMonth),
+        getMonthlySettlement(input.yearMonth),
+      ]);
+      return {
+        items,
+        status: (monthly?.status || "open") as SettlementStatus,
+        monthly,
+      };
+    }),
 
   getMonthly: managerProcedure
     .input(z.object({ yearMonth: z.string() }))

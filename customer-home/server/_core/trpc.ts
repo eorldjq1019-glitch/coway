@@ -141,7 +141,7 @@ export const superAdminProcedure = firebaseAuthedProcedure.use(
   }),
 );
 
-export const branchScopedProcedure = firebaseAuthedProcedure.use(
+export const branchScopedProcedure = agentProcedure.use(
   t.middleware(async ({ ctx, next }) => {
     const role = ctx.user?.role;
     const isGlobalAdmin = role === "president" || role === "super_admin";

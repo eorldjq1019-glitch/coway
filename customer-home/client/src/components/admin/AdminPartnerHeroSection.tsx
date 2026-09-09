@@ -37,23 +37,12 @@ export function AdminPartnerHeroSection() {
   });
 
   const resetForm = () => {
-    setEditingId(null);
-    setImageUrl("");
-    setAlt("");
-    setEyebrow("");
-    setHeadline("");
-    setOrder(0);
-    setEnabled(true);
+    setEditingId(null); setImageUrl(""); setAlt(""); setEyebrow(""); setHeadline(""); setOrder(0); setEnabled(true);
   };
 
   const handleEdit = (item: PartnerHeroSlide) => {
-    setEditingId(item.id);
-    setImageUrl(item.imageUrl);
-    setAlt(item.alt ?? "");
-    setEyebrow(item.eyebrow ?? "");
-    setHeadline(item.headline ?? "");
-    setOrder(item.order);
-    setEnabled(item.enabled);
+    setEditingId(item.id); setImageUrl(item.imageUrl); setAlt(item.alt ?? "");
+    setEyebrow(item.eyebrow ?? ""); setHeadline(item.headline ?? ""); setOrder(item.order); setEnabled(item.enabled);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,20 +55,12 @@ export function AdminPartnerHeroSection() {
       try {
         const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
         type AllowedMimeType = typeof allowedMimeTypes[number];
-        const mimeType: AllowedMimeType = allowedMimeTypes.includes(file.type as AllowedMimeType)
-          ? (file.type as AllowedMimeType)
-          : "image/jpeg";
-        const res = await upload.mutateAsync({
-          folder: "hero-slides",
-          fileName: file.name,
-          mimeType,
-          base64,
-        });
+        const mimeType = (allowedMimeTypes.includes(file.type as any) ? file.type : "image/jpeg") as AllowedMimeType;
+        const res = await upload.mutateAsync({ folder: "hero-slides", fileName: file.name, mimeType, base64 });
         setImageUrl(res.url);
         toast.success("이미지가 업로드되었습니다.");
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "업로드 실패";
-        toast.error(msg);
+        toast.error(err instanceof Error ? err.message : "업로드 실패");
       }
     };
     reader.readAsDataURL(file);
@@ -87,15 +68,7 @@ export function AdminPartnerHeroSection() {
 
   const handleSave = () => {
     if (!imageUrl.trim() || !headline.trim()) return;
-    save.mutate({
-      id: editingId ?? undefined,
-      imageUrl: imageUrl.trim(),
-      alt: alt.trim(),
-      eyebrow: eyebrow.trim(),
-      headline: headline.trim(),
-      order,
-      enabled,
-    });
+    save.mutate({ id: editingId ?? undefined, imageUrl: imageUrl.trim(), alt: alt.trim(), eyebrow: eyebrow.trim(), headline: headline.trim(), order, enabled });
   };
 
   return (
@@ -131,18 +104,9 @@ export function AdminPartnerHeroSection() {
           </div>
         ) : null}
 
-        <label>
-          대체 텍스트 (Alt)
-          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
-        </label>
-        <label>
-          상단 소제목 (Eyebrow)
-          <input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
-        </label>
-        <label>
-          헤드라인 (Headline)
-          <input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
-        </label>
+        <label>대체 텍스트 (Alt)<input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" /></label>
+        <label>상단 소제목 (Eyebrow)<input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" /></label>
+        <label>헤드라인 (Headline)<input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" /></label>
 
         <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
           <label style={{ flex: 1 }}>
@@ -184,7 +148,17 @@ export function AdminPartnerHeroSection() {
                 <button type="button" onClick={() => handleEdit(item)} style={{ padding: "4px 8px" }}>
                   <Edit3 size={14} />
                 </button>
-                <button type="button" onClick={() => remove.mutate({ id: item.id })} disabled={remove.isPending} style={{ padding: "4px 8px", color: "var(--admin-danger)" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (remove.isPending) return;
+                    if (window.confirm(`히어로 슬라이드 "${item.headline}" 항목을 정말 삭제하시겠습니까?\n삭제 즉시 공개 페이지에 반영됩니다.`)) {
+                      remove.mutate({ id: item.id });
+                    }
+                  }}
+                  disabled={remove.isPending}
+                  style={{ padding: "4px 8px", color: "var(--admin-danger)" }}
+                >
                   <Trash2 size={14} />
                 </button>
               </article>

@@ -38,10 +38,7 @@ function PartnerLeadsContent() {
   });
 
   const approvePartner = trpc.partnerAdmin.approvePartner.useMutation({
-    onSuccess: (data) => {
-      refresh();
-      toast.success(`추천인 코드 [${data.referralCode || data.code}] 발급 완료`);
-    },
+    onSuccess: (data) => { refresh(); toast.success(`추천인 코드 [${data.referralCode || data.code}] 발급 완료`); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -74,7 +71,6 @@ function PartnerLeadsContent() {
 
   return (
     <div className="partner-screen">
-      {!isManagerOrAbove && <style>{`.partner-approval-box .approval-actions { display: none !important; }`}</style>}
       <div className="partner-heading">
         <div>
           <p>PARTNER RECRUITING</p>
@@ -84,15 +80,8 @@ function PartnerLeadsContent() {
         <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
       </div>
 
-      {/* 이상 징후 및 컴플라이언스 플래그 관제 */}
-      <div style={{ marginBottom: "16px" }}>
-        <ComplianceFlags />
-      </div>
-
-      {/* 지원 상태 파이프라인 칸반 */}
-      <div style={{ marginBottom: "16px" }}>
-        <ApplicantKanban applicants={kanbanApplicants} />
-      </div>
+      <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>
+      <div style={{ marginBottom: "16px" }}><ApplicantKanban applicants={kanbanApplicants} /></div>
 
       {/* 상태별 원클릭 탭 바 */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto" }}>
@@ -158,14 +147,24 @@ function PartnerLeadsContent() {
           onAddNote={() => selectedId && addNote.mutate({ consultationId: selectedId, body: note })}
           isAddingNote={addNote.isPending}
           onUpdateLead={(params) => update.mutate(params)}
-          onApprovePartner={(id) => approvePartner.mutate({ consultationId: id })}
+          onApprovePartner={(id) => {
+            if (approvePartner.isPending || !isManagerOrAbove) return;
+            if (window.confirm("파트너스 신청을 승인하고 추천인 코드를 발급하시겠습니까?")) {
+              approvePartner.mutate({ consultationId: id });
+            }
+          }}
           isApproving={approvePartner.isPending}
-          onRejectPartner={(id) => rejectPartner.mutate({ consultationId: id })}
+          onRejectPartner={(id) => {
+            if (rejectPartner.isPending || !isManagerOrAbove) return;
+            if (window.confirm("파트너스 신청을 정말 거절하시겠습니까?")) {
+              rejectPartner.mutate({ consultationId: id });
+            }
+          }}
           isRejecting={rejectPartner.isPending}
           onCreateSurvey={() => {}}
           isCreatingSurvey={false}
         />
-        {selectedId && (
+        {selectedId && isManagerOrAbove && (
           <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
             <PartnerReviewPanel
               partnerId={selectedId}

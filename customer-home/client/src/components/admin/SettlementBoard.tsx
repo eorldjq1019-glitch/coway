@@ -3,6 +3,7 @@ import { DollarSign, CheckCircle2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { currentYearMonthKst, settlementStatusLabel, canConfirmAll, canMarkPaid, type SettlementStatus } from "../../../../shared/settlementStatus";
 
 export interface PartnerSettlementRow {
   partnerId: string; name: string; code: string; contracts: number;
@@ -12,65 +13,61 @@ export interface PartnerSettlementRow {
 
 export interface SettlementBoardProps {
   className?: string;
+  initialYearMonth?: string;
 }
 
-export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "" }) => {
+export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = "", initialYearMonth }) => {
   const { t } = useI18n();
-  const [yearMonth, setYearMonth] = useState("2026-08");
-  const [status, setStatus] = useState<"open" | "closed" | "confirmed" | "paid">("closed");
+  const [yearMonth, setYearMonth] = useState(initialYearMonth ?? currentYearMonthKst());
+  const [confirmProgress, setConfirmProgress] = useState<{ done: number; total: number } | null>(null);
 
   const query = trpc.partnerSettlement.listForMonth.useQuery({ yearMonth });
-  const rawData = query.data ?? [];
-  const partners: PartnerSettlementRow[] = rawData.map((p) => {
-    const item = p as Partial<PartnerSettlementRow> & {
-      cowaySellerCode?: string;
-      estimated?: number;
-      hqAmount?: number;
-      id?: string;
-      grossAmount?: number;
-      netAmount?: number;
-    };
-    return {
-      partnerId: item.partnerId || item.id || "",
-      name: item.name || "파트너",
-      code: item.cowaySellerCode || item.code || "CW0000",
-      contracts: item.contracts ?? 0,
-      gross: item.gross ?? item.grossAmount ?? item.estimated ?? 0,
-      net: item.net ?? item.netAmount ?? item.hqAmount ?? 0,
-      unmapped: item.unmapped ?? false,
-      confirmedAt: item.confirmedAt ?? null,
-    };
-  });
+  const rawData = Array.isArray(query.data) ? query.data : (query.data?.items ?? []);
+  const status: SettlementStatus = (!Array.isArray(query.data) && query.data?.status) ? query.data.status : "closed";
+
+  const partners: PartnerSettlementRow[] = rawData.map((p: any) => ({
+    partnerId: p.partnerId || p.id || "", name: p.name || "파트너", code: p.cowaySellerCode || p.code || "CW0000",
+    contracts: p.contracts ?? 0, gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0, net: p.net ?? p.netAmount ?? p.hqAmount ?? 0,
+    unmapped: p.unmapped ?? false, confirmedAt: p.confirmedAt ?? null,
+  }));
 
   const closeMutation = trpc.partnerSettlement.close.useMutation({
-    onSuccess: () => {
-      setStatus("closed");
-      toast.success(`${yearMonth} 정산이 마감(집계)되었습니다.`);
-    },
+    onSuccess: () => { query.refetch?.(); toast.success(`${yearMonth} 정산이 마감(집계)되었습니다.`); },
     onError: (err) => toast.error(err.message || "마감 실패"),
   });
-
   const confirmMutation = trpc.partnerSettlement.confirm.useMutation({
-    onSuccess: () => {
-      query.refetch?.();
-      setStatus("confirmed");
-      toast.success(`${yearMonth} 정산이 확정되었습니다.`);
-    },
+    onSuccess: () => { query.refetch?.(); toast.success(`${yearMonth} 정산이 확정되었습니다.`); },
     onError: (err) => toast.error(err.message || "확정 실패"),
   });
-
   const markPaidMutation = trpc.partnerSettlement.markPaid.useMutation({
-    onSuccess: () => {
-      setStatus("paid");
-      toast.success(`${yearMonth} 정산금 지급 완료 처리되었습니다.`);
-    },
+    onSuccess: () => { query.refetch?.(); toast.success(`${yearMonth} 정산금 지급 완료 처리되었습니다.`); },
     onError: (err) => toast.error(err.message || "지급 처리 실패"),
   });
 
   const handleConfirmAll = async () => {
-    const valid = partners.filter((p) => !p.unmapped);
-    for (const p of valid) {
-      await confirmMutation.mutateAsync({ yearMonth, partnerId: p.partnerId });
+    const valid = partners.filter((p) => !p.unmapped && !p.confirmedAt);
+    if (valid.length === 0) {
+      toast.info("확정할 대상 파트너가 없습니다.");
+      return;
+    }
+    const confirmFn = typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm.bind(window) : () => true;
+    if (!confirmFn(`${yearMonth} 월 미확정 파트너 ${valid.length}명의 정산을 전체 확정하시겠습니까?`)) {
+      return;
+    }
+    setConfirmProgress({ done: 0, total: valid.length });
+    try {
+      let done = 0;
+      for (const p of valid) {
+        await confirmMutation.mutateAsync({ yearMonth, partnerId: p.partnerId });
+        done++;
+        setConfirmProgress({ done, total: valid.length });
+      }
+      toast.success(`${valid.length}명의 파트너 정산이 확정되었습니다.`);
+      await query.refetch?.();
+    } catch (err: any) {
+      toast.error(err?.message || "일부 파트너 확정 중 오류가 발생했습니다.");
+    } finally {
+      setConfirmProgress(null);
     }
   };
 
@@ -112,7 +109,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
             status === "confirmed" ? "bg-cyan-500/20 text-cyan-300" :
             status === "closed" ? "bg-amber-500/20 text-amber-300" : "bg-slate-700/60 text-slate-300"
           }`}>
-            {status.toUpperCase()}
+            {settlementStatusLabel(status)}
           </span>
         </div>
       </div>
@@ -152,7 +149,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
                   <button
                     type="button"
                     onClick={() => confirmMutation.mutate({ yearMonth, partnerId: p.partnerId })}
-                    disabled={p.unmapped || isConfirmed || confirmMutation.isPending}
+                    disabled={p.unmapped || isConfirmed || confirmMutation.isPending || confirmProgress !== null}
                     className="rounded-lg bg-cyan-600/80 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-500 disabled:opacity-40"
                   >
                     {isConfirmed ? "확정됨" : "확정"}
@@ -174,10 +171,12 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
           {status === "open" && (
             <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-500">{t("settlement.closeMonthBtn")}</button>
           )}
-          {status === "closed" && (
-            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending} className="rounded-xl bg-cyan-600 px-3 py-1.5 font-bold text-white hover:bg-cyan-500">전체 확정</button>
+          {canConfirmAll(status) && (
+            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending || confirmProgress !== null} className="rounded-xl bg-cyan-600 px-3 py-1.5 font-bold text-white hover:bg-cyan-500 disabled:opacity-40">
+              {confirmProgress ? `확정 중 (${confirmProgress.done}/${confirmProgress.total})` : "전체 확정"}
+            </button>
           )}
-          {status === "confirmed" && (
+          {canMarkPaid(status) && (
             <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500">{t("settlement.markPaidBtn")}</button>
           )}
           {status === "paid" && (
@@ -189,3 +188,4 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   );
 };
 export default SettlementBoard;
+

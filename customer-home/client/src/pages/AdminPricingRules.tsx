@@ -14,10 +14,6 @@ import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableB
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
 
-function RoleGate({ minRole, children }: { minRole: string; children: React.ReactNode }) {
-  return <div data-min-role={minRole}>{children}</div>;
-}
-
 export function AdminPricingRules() {
   const utils = trpc.useUtils();
   const { data: serverRules, isLoading, refetch } = trpc.pricingRules.get.useQuery();
@@ -35,7 +31,7 @@ export function AdminPricingRules() {
   }, [serverRules]);
 
   const handleSaveRules = () => {
-    if (!rules) return;
+    if (!rules || saveMutation.isPending) return;
     saveMutation.mutate(
       { rules },
       withFeedback(utils, {
@@ -46,8 +42,8 @@ export function AdminPricingRules() {
   };
 
   const handleAddCode = () => {
-    if (!newCode.code || !newCode.label) {
-      toast.error("코드와 라벨을 입력해주세요.");
+    if (!newCode.code || !newCode.label || createCodeMutation.isPending) {
+      if (!newCode.code || !newCode.label) toast.error("코드와 라벨을 입력해주세요.");
       return;
     }
     createCodeMutation.mutate(
@@ -68,6 +64,8 @@ export function AdminPricingRules() {
   };
 
   const handleDeleteCode = (code: string) => {
+    if (deleteCodeMutation.isPending) return;
+    if (!window.confirm(`특판 코드 "${code}"를 정말 삭제하시겠습니까?`)) return;
     deleteCodeMutation.mutate(
       { code },
       withFeedback(utils, {
@@ -79,8 +77,7 @@ export function AdminPricingRules() {
 
   return (
     <AdminShell eyebrow="PRICING RULES" title="가격 규칙">
-      <RoleGate minRole="president">
-        <div className="p-6 max-w-6xl mx-auto space-y-6">
+      <div className="p-6 max-w-6xl mx-auto space-y-6">
         <div className="flex items-center justify-between border-b pb-4">
           <div>
             <h1 className="text-xl font-bold text-foreground">전역 가격 규칙 및 특판 코드 관리</h1>
@@ -89,8 +86,8 @@ export function AdminPricingRules() {
             </p>
           </div>
           {activeTab === "rules" && (
-            <Button onClick={handleSaveRules} className="gap-1.5" disabled={!rules}>
-              <Save className="w-4 h-4" /> 규칙 저장
+            <Button onClick={handleSaveRules} className="gap-1.5" disabled={!rules || saveMutation.isPending}>
+              <Save className="w-4 h-4" /> {saveMutation.isPending ? "저장 중..." : "규칙 저장"}
             </Button>
           )}
         </div>
@@ -124,13 +121,17 @@ export function AdminPricingRules() {
               <div className="flex gap-2">
                 <Input placeholder="코드 (예: VIP2026)" value={newCode.code} onChange={(e) => setNewCode({ ...newCode, code: e.target.value })} className="h-8 text-xs font-mono" />
                 <Input placeholder="라벨 (예: 임직원 특판)" value={newCode.label} onChange={(e) => setNewCode({ ...newCode, label: e.target.value })} className="h-8 text-xs" />
-                <Button size="sm" onClick={handleAddCode} className="h-8 text-xs shrink-0">추가</Button>
+                <Button size="sm" onClick={handleAddCode} className="h-8 text-xs shrink-0" disabled={createCodeMutation.isPending}>
+                  {createCodeMutation.isPending ? "추가 중..." : "추가"}
+                </Button>
               </div>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {(specialCodesData || []).map((sc: SpecialCode) => (
                   <div key={sc.code} className="flex items-center justify-between p-2 border rounded text-xs">
                     <div><span className="font-mono font-bold text-primary mr-2">{sc.code}</span><span>{sc.label}</span></div>
-                    <Button size="sm" variant="ghost" className="text-destructive h-6 w-6 p-0" onClick={() => handleDeleteCode(sc.code)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                    <Button size="sm" variant="ghost" className="text-destructive h-6 w-6 p-0" onClick={() => handleDeleteCode(sc.code)} disabled={deleteCodeMutation.isPending}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -144,8 +145,7 @@ export function AdminPricingRules() {
             </div>
           </div>
         )}
-        </div>
-      </RoleGate>
+      </div>
     </AdminShell>
   );
 }

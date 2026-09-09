@@ -21,18 +21,9 @@ export async function listStaffUsers() {
   return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 }
 
-export async function listOperationsLeads(limit = 250) {
-  const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
-  const leads = snap.docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));
-
-  const userIds = Array.from(
-    new Set(
-      leads
-        .map((l) => l.assignedToUserId)
-        .filter((v): v is string | number => v !== null && v !== undefined && v !== "")
-    )
-  ).map(String);
-
+async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
+  const leads = docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));
+  const userIds = Array.from(new Set(leads.map((l) => l.assignedToUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))).map(String);
   const userNameMap = new Map<string, string>();
   if (userIds.length > 0) {
     const refs = userIds.map((uid) => firestore.collection("users").doc(uid));
@@ -46,44 +37,54 @@ export async function listOperationsLeads(limit = 250) {
       }
     }
   }
-
   const phoneCounts = new Map<string, number>();
   for (const lead of leads) {
     const phone = typeof lead.phone === "string" ? lead.phone : "";
     if (phone) phoneCounts.set(phone, (phoneCounts.get(phone) ?? 0) + 1);
   }
-
   return leads.map((lead) => {
     const phone = typeof lead.phone === "string" ? lead.phone : "";
     const assignedId = lead.assignedToUserId ? String(lead.assignedToUserId) : null;
     return {
-      id: String(lead.id ?? ""),
-      name: (lead.name as string) ?? "",
-      phone,
-      status: (lead.status as LeadStatus) ?? "new",
-      priority: (lead.priority as LeadPriority) ?? "normal",
-      resultType: (lead.resultType as string | null) ?? null,
-      preferredTime: (lead.preferredTime as string) ?? "",
-      preferredTimeSlot: (lead.preferredTimeSlot as string | null) ?? null,
-      preferredContactMethod: (lead.preferredContactMethod as string) ?? "전화",
-      preferredDays: (lead.preferredDays as string | null) ?? null,
-      assignedToUserId: assignedId,
-      assigneeName: assignedId ? (userNameMap.get(assignedId) ?? null) : null,
+      id: String(lead.id ?? ""), name: (lead.name as string) ?? "", phone, status: (lead.status as LeadStatus) ?? "new",
+      priority: (lead.priority as LeadPriority) ?? "normal", resultType: (lead.resultType as string | null) ?? null,
+      preferredTime: (lead.preferredTime as string) ?? "", preferredTimeSlot: (lead.preferredTimeSlot as string | null) ?? null,
+      preferredContactMethod: (lead.preferredContactMethod as string) ?? "전화", preferredDays: (lead.preferredDays as string | null) ?? null,
+      assignedToUserId: assignedId, assigneeName: assignedId ? (userNameMap.get(assignedId) ?? null) : null,
       partnerApprovalStatus: (lead.partnerApprovalStatus as "pending" | "approved" | "rejected") ?? "pending",
-      issuedReferralCode: (lead.issuedReferralCode as string | null) ?? null,
-      referralCode: (lead.referralCode as string | null) ?? null,
-      source: (lead.source as string | null) ?? null,
-      leadStage: (lead.leadStage as string | null) ?? null,
-      utmSource: (lead.utmSource as string | null) ?? null,
-      utmMedium: (lead.utmMedium as string | null) ?? null,
-      utmCampaign: (lead.utmCampaign as string | null) ?? null,
-      nextFollowUpAt: (lead.nextFollowUpAt as Date | null) ?? null,
-      noResponseCount: typeof lead.noResponseCount === "number" ? lead.noResponseCount : 0,
-      createdAt: (lead.createdAt as Date) ?? new Date(),
+      issuedReferralCode: (lead.issuedReferralCode as string | null) ?? null, referralCode: (lead.referralCode as string | null) ?? null,
+      source: (lead.source as string | null) ?? null, leadStage: (lead.leadStage as string | null) ?? null,
+      utmSource: (lead.utmSource as string | null) ?? null, utmMedium: (lead.utmMedium as string | null) ?? null,
+      utmCampaign: (lead.utmCampaign as string | null) ?? null, nextFollowUpAt: (lead.nextFollowUpAt as Date | null) ?? null,
+      noResponseCount: typeof lead.noResponseCount === "number" ? lead.noResponseCount : 0, createdAt: (lead.createdAt as Date) ?? new Date(),
       duplicateCount: phone ? (phoneCounts.get(phone) ?? 1) : 1,
       portalLinkSentAt: lead.portalLinkSentAt ? (lead.portalLinkSentAt instanceof Date ? lead.portalLinkSentAt.toISOString() : String(lead.portalLinkSentAt)) : null,
     };
   });
+}
+
+export async function listOperationsLeads(limit = 250, branchIds?: string[]) {
+  if (branchIds !== undefined) {
+    if (branchIds.length === 0) return [];
+    const chunks: string[][] = [];
+    for (let i = 0; i < branchIds.length; i += 10) chunks.push(branchIds.slice(i, i + 10));
+    const snaps = await Promise.all(
+      chunks.map((chunk) => firestore.collection(CONSULTATIONS).where("branchId", "in", chunk).orderBy("createdAt", "desc").limit(limit).get())
+    );
+    const docMap = new Map<string, FirebaseFirestore.DocumentSnapshot>();
+    for (const s of snaps) {
+      for (const d of s.docs) docMap.set(d.id, d);
+    }
+    const allDocs = Array.from(docMap.values());
+    allDocs.sort((a, b) => {
+      const aT = (a.data() as any)?.createdAt?.toMillis?.() ?? (a.data() as any)?.createdAt?.getTime?.() ?? 0;
+      const bT = (b.data() as any)?.createdAt?.toMillis?.() ?? (b.data() as any)?.createdAt?.getTime?.() ?? 0;
+      return bT - aT;
+    });
+    return processLeadDocs(allDocs.slice(0, limit));
+  }
+  const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
+  return processLeadDocs(snap.docs);
 }
 
 export const listPartnerLeads = listOperationsLeads;

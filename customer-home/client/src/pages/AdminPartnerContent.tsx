@@ -108,8 +108,18 @@ function ContentScreen() {
               <Save size={15} /> {save.isPending ? "저장 중" : selectedId ? "수정 완료" : "공개 등록"}
             </button>
             {selectedId && (
-              <button type="button" disabled={save.isPending} onClick={() => save.mutate({ id: selectedId, contentType: type, title: form.title || "삭제", published: false })} style={{ background: "var(--admin-danger)", color: "#fff" }}>
-                <Trash2 size={15} /> 비공개
+              <button
+                type="button"
+                disabled={save.isPending}
+                onClick={() => {
+                  if (save.isPending) return;
+                  if (!window.confirm("공개 상태를 비공개로 전환하시겠습니까?")) return;
+                  const currentTitle = form.title.trim() || (type === "faq" ? form.question.trim() : `${form.name.trim()} 후기`) || "콘텐츠";
+                  save.mutate({ id: selectedId, contentType: type, title: currentTitle, published: false });
+                }}
+                style={{ background: "var(--admin-danger)", color: "#fff" }}
+              >
+                <Trash2 size={15} /> 비공개 처리
               </button>
             )}
           </div>

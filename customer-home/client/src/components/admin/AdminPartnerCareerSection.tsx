@@ -120,7 +120,19 @@ export function AdminPartnerCareerSection() {
             </div>
             <div style={{ display: "flex", gap: "6px" }}>
               <button type="button" className="admin-outline" onClick={() => handleEdit(card)}><Edit3 size={13} /></button>
-              <button type="button" className="admin-outline" onClick={() => remove.mutate({ id: card.id })}><Trash2 size={13} color="var(--admin-danger)" /></button>
+              <button
+                type="button"
+                className="admin-outline"
+                disabled={remove.isPending}
+                onClick={() => {
+                  if (remove.isPending) return;
+                  if (window.confirm(`커리어 카드 "${card.title}" 항목을 정말 삭제하시겠습니까?`)) {
+                    remove.mutate({ id: card.id });
+                  }
+                }}
+              >
+                <Trash2 size={13} color="var(--admin-danger)" />
+              </button>
             </div>
           </div>
         ))}
