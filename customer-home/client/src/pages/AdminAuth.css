@@ -68,8 +68,8 @@
 }
 
 .admin-auth-tab.active {
-  background: var(--admin-success, #059669);
-  color: #ffffff;
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
   box-shadow: 0 2px 8px rgba(5, 150, 105, 0.5);
 }
 
@@ -108,8 +108,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--admin-success, #059669);
-  color: #fff;
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
   font-weight: 800;
   font-size: 14px;
   border-radius: 10px;
@@ -120,7 +120,7 @@
 }
 
 .admin-auth-submit:hover {
-  background: var(--admin-accent-text, #047857);
+  filter: brightness(0.92);
 }
 
 .admin-auth-error {

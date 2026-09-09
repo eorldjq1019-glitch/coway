@@ -24,8 +24,8 @@
 }
 .month-tab:hover { background: var(--admin-bg); color: var(--admin-text-main); }
 .month-tab.active {
-  background: var(--admin-accent-text); border-color: var(--admin-accent-text);
-  color: #fff; font-weight: 800;
+  background: var(--admin-accent); border-color: var(--admin-accent);
+  color: var(--admin-on-accent); font-weight: 800;
 }
 .month-tab.is-current { border-color: var(--admin-accent-text); }
 .current-badge {

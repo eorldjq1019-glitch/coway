@@ -46,7 +46,7 @@
 .control-group { display: flex; flex-direction: column; gap: 8px; }
 .group-label { font-size: 11px; font-weight: 800; color: var(--admin-accent-text); text-transform: uppercase; }
 .ai-magic-btn {
-  background: var(--admin-accent-text); color: #fff; border: 1px solid var(--admin-card-border);
+  background: var(--admin-accent); color: var(--admin-on-accent); border: 1px solid var(--admin-card-border);
   border-radius: 8px; padding: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
@@ -58,7 +58,7 @@
   text-align: left; cursor: pointer; transition: all 0.15s ease;
 }
 .preset-btn:hover { background: var(--admin-card); color: var(--admin-text-main); }
-.preset-btn.active { background: var(--admin-accent-text); color: #fff; border-color: var(--admin-accent-text); }
+.preset-btn.active { background: var(--admin-accent); color: var(--admin-on-accent); border-color: var(--admin-accent); }
 .slider-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .slider-row span { font-size: 11px; color: var(--admin-text-muted); flex-shrink: 0; width: 100px; }
 .slider-row input[type="range"] { flex: 1; accent-color: var(--admin-accent-text); }
@@ -71,7 +71,7 @@
   color: var(--admin-text-muted); padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .btn-save-compose {
-  flex: 2; background: var(--admin-accent-text); border: 1px solid var(--admin-card-border);
-  color: #fff; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+  flex: 2; background: var(--admin-accent); border: 1px solid var(--admin-card-border);
+  color: var(--admin-on-accent); padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }

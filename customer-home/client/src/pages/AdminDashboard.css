@@ -2,7 +2,7 @@
 .admin-dashboard-shell {
   min-height: 100vh;
   background: transparent;
-  color: #f0fdf4;
+  color: var(--admin-text-main);
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
 }
 
@@ -140,7 +140,7 @@
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #f0fdf4;
+  color: var(--admin-text-main);
 }
 
 .admin-section-label {

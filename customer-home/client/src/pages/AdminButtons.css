@@ -41,6 +41,13 @@
   border-color: var(--admin-success, #059669);
   color: #ffffff;
 }
+.admin-shell-dark .admin-btn-approve,
+.admin-shell-dark .btn-approve,
+.admin-shell-dark .btn-approve-primary,
+.admin-shell-dark .btn-partner-approve {
+  background: var(--admin-success);
+  color: var(--admin-on-accent, #0b0d0c);
+}
 .admin-btn-approve:hover:not(:disabled),
 .btn-approve:hover:not(:disabled),
 .btn-approve-primary:hover:not(:disabled),

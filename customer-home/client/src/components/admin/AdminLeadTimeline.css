@@ -32,11 +32,10 @@
 }
 .admin-timeline-note {
   font-size: 12px;
-  color: #374151;
-  background: #faf8f5;
+  background: var(--admin-card);
   padding: 6px 10px;
   border-radius: 6px;
-  border: 1px solid #ebdcd0;
+  border: 1px solid var(--admin-card-border);
   color: var(--admin-text-main);
 }
 

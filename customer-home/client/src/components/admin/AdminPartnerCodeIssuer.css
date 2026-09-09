@@ -96,7 +96,7 @@
 
 .issuer-submit-btn {
   background: var(--admin-accent);
-  color: #ffffff;
+  color: var(--admin-on-accent);
   border: none;
   border-radius: var(--admin-radius-sm);
   padding: 8px 16px;

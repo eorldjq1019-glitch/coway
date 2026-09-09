@@ -21,7 +21,7 @@
 .admin-shell .dev-console-shell select,
 .admin-shell .dev-console-shell textarea,
 .admin-shell .dev-console-shell span,
-.admin-shell .dev-console-shell div { color: #1c2a22; }
+.admin-shell .dev-console-shell div { color: var(--admin-text-main); }
 /* 두 버튼은 배경이 옅어 라이트에서는 글자를 어둡게, 다크에서는 밝게 잡아야 4.5:1을 넘는다. */
 .admin-shell .dev-console-shell .dev-refresh-btn { color: #065f46; background: rgba(5, 150, 105, 0.08); }
 .admin-shell .dev-console-shell .emergency-toggle-btn { color: #991b1b; background: rgba(239, 68, 68, 0.08); }
@@ -41,15 +41,15 @@
 .card-content p { margin: 0; font-size: 11px; color: var(--admin-text-muted, #5b6b60); line-height: 1.45; min-height: 32px; }
 .card-bottom-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--admin-card-border, #f3ece6); padding-top: 12px; }
 .scope-tag { font-size: 11px; font-weight: 700; color: var(--admin-text-muted, #5b6b60); }
-.dev-switch-btn { position: relative; width: 64px; height: 30px; border-radius: 15px; border: none; cursor: pointer; display: flex; align-items: center; padding: 3px; box-sizing: border-box; transition: all 0.2s ease; }
+.dev-switch-btn { position: relative; width: 64px; height: 30px; border-radius: 15px; border: none; cursor: pointer; display: flex; align-items: center; padding: 3px; box-sizing: border-box; transition: all 0.2s ease; color: #ffffff; }
 .dev-switch-btn.on { background: #059669; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3); }
-.dev-switch-btn.off { background: #94a3b8; }
+.dev-switch-btn.off { background: #475569; }
 .switch-knob { width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
 .dev-switch-btn.on .switch-knob { transform: translateX(34px); }
 .dev-switch-btn.off .switch-knob { transform: translateX(0); }
-.switch-text { position: absolute; font-size: 11px; font-weight: 800; color: #fff; }
-.dev-switch-btn.on .switch-text { left: 10px; }
-.dev-switch-btn.off .switch-text { right: 10px; }
+.switch-text { position: absolute; font-size: 11px; font-weight: 800; }
+.dev-switch-btn.on .switch-text { left: 10px; color: #ffffff; background: #059669; }
+.dev-switch-btn.off .switch-text { right: 10px; color: #ffffff; background: #475569; }
 
 /* Dark mode overrides */
 .admin-shell-dark .dev-emergency-banner { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); }

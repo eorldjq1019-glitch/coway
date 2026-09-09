@@ -5,6 +5,8 @@
   --admin-text-main: #1c2a22; --admin-text-muted: #5b6b60;
   /* 라이트 테마: 텍스트용 accent — #047857 는 white bg에서 7.0:1, #f6f7f5에서 6.6:1 (WCAG AA ✓) */
   --admin-accent-text: #047857;
+  /* accent 배경 위 고대비 텍스트 (6.80:1 on #10b981) */
+  --admin-on-accent: #071f18;
   /* 상태색. 이 토큰이 없어서 화면마다 인라인 hex를 박았고 위험색이 3종으로 갈렸다.
      danger/warning/success 는 "칠하는 색"과 "글씨색"을 나눠 둔다(어두운 테마에서 뒤집어야 하므로). */
   --admin-danger: #dc2626; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fecaca;
@@ -26,6 +28,8 @@
   --admin-text-main: #eceeed; --admin-text-muted: #a6adaa;
   /* #6ee7b7 는 #0b0d0c에서 10.6:1 (WCAG AA ✓) */
   --admin-accent-text: #6ee7b7;
+  /* accent 배경 위 고대비 텍스트 (7.69:1 on #10b981) */
+  --admin-on-accent: #0b0d0c;
   /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
   --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
@@ -38,6 +42,8 @@
   --admin-text-main: #f0fdf4; --admin-text-muted: #94a3b8;
   /* #6ee7b7 는 #04150f에서 9.5:1 (WCAG AA ✓) */
   --admin-accent-text: #6ee7b7;
+  /* accent 배경 위 고대비 텍스트 (7.40:1 on #10b981) */
+  --admin-on-accent: #04150f;
   /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
   --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
@@ -157,5 +163,11 @@
 .admin-shell [data-slot="button"].bg-\[\#d46f3a\]:hover {
   background-color: #7e4017 !important;
   color: #ffffff !important;
+}
+
+/* 공용 accent 버튼/배지 클래스 (다음 배치에서 TSX 인라인 17곳 치환용) */
+.admin-chip-accent {
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
 }
 

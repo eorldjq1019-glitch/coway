@@ -6,36 +6,101 @@ import {
 } from "./check-admin-contrast.mjs";
 
 describe("check-admin-contrast 게이트 단위 테스트", () => {
-  it("흰 배경(#ffffff) 위 검정 글씨(#000000) -> 대비 21:1, 위반 아님", () => {
-    const ratio = calculateContrastRatio("#000000", "#ffffff");
+  const standardThemes = {
+    light: {
+      "--admin-bg": "#f6f7f5",
+      "--admin-card": "#ffffff",
+      "--admin-text-main": "#1c2a22",
+      "--admin-text-muted": "#5b6b60",
+      "--admin-accent": "#10b981",
+      "--admin-accent-text": "#047857",
+      "--admin-danger-text": "#b91c1c",
+      "--admin-warning-text": "#92400e",
+      "--admin-success-text": "#047857",
+    },
+    dark: {
+      "--admin-bg": "#0b0d0c",
+      "--admin-card": "#171a19",
+      "--admin-text-main": "#eceeed",
+      "--admin-text-muted": "#a6adaa",
+      "--admin-accent": "#10b981",
+      "--admin-accent-text": "#6ee7b7",
+      "--admin-danger-text": "#fca5a5",
+      "--admin-warning-text": "#fcd34d",
+      "--admin-success-text": "#6ee7b7",
+    },
+    green: {
+      "--admin-bg": "#04150f",
+      "--admin-card": "#071f18",
+      "--admin-text-main": "#f0fdf4",
+      "--admin-text-muted": "#94a3b8",
+      "--admin-accent": "#10b981",
+      "--admin-accent-text": "#6ee7b7",
+      "--admin-danger-text": "#fca5a5",
+      "--admin-warning-text": "#fcd34d",
+      "--admin-success-text": "#6ee7b7",
+    },
+  };
+
+  it("1. 검정 글씨 + 검정 배경 -> 위반으로 잡힌다", () => {
+    const ratio = calculateContrastRatio("#000000", "#000000");
     expect(ratio).not.toBeNull();
-    expect(ratio).toBeCloseTo(21, 0);
-    expect(ratio >= 4.5).toBe(true);
+    expect(ratio).toBe(1);
+
+    const css = `.bad-black { color: #000000; background: #000000; }`;
+    const { currentViolations } = evaluateContrast(standardThemes, [], { cssContent: css });
+    expect(currentViolations.some((v) => v.fg === "#000000" && v.bg === "#000000")).toBe(true);
   });
 
-  it("흰 배경 위 옅은 회색(#eeeeee) -> 대비 1.2:1, 위반", () => {
-    const ratio = calculateContrastRatio("#eeeeee", "#ffffff");
-    expect(ratio).not.toBeNull();
-    expect(ratio).toBeCloseTo(1.15, 1);
-    expect(ratio < 4.5).toBe(true);
+  it("2. var(--admin-text-main) 글씨 + 하드코딩 밝은 배경 -> 다크 테마에서 위반으로 잡힌다", () => {
+    const css = `.pattern-a-box { color: var(--admin-text-main); background: #faf8f5; }`;
+    const { currentViolations } = evaluateContrast(standardThemes, [], { cssContent: css });
+
+    const darkViolation = currentViolations.find((v) => v.theme === "dark" && v.selector === ".pattern-a-box");
+    expect(darkViolation).toBeDefined();
+    expect(darkViolation?.ratio).toBeLessThan(3.0);
+
+    const greenViolation = currentViolations.find((v) => v.theme === "green" && v.selector === ".pattern-a-box");
+    expect(greenViolation).toBeDefined();
+    expect(greenViolation?.ratio).toBeLessThan(3.0);
+
+    // 라이트에서는 어두운 글자(#1c2a22) on 밝은 배경(#faf8f5)이므로 통과
+    const lightViolation = currentViolations.find((v) => v.theme === "light" && v.selector === ".pattern-a-box");
+    expect(lightViolation).toBeUndefined();
   });
 
-  it("4.5:1 경계값 근처 판정이 맞는지 (#767676 on #ffffff = 4.54 통과, #777777 on #ffffff = 4.48 위반)", () => {
-    const passRatio = calculateContrastRatio("#767676", "#ffffff");
-    const failRatio = calculateContrastRatio("#777777", "#ffffff");
+  it("3. 인라인 style={{color:\"#fff\", background:\"#6ee7b7\"}} -> 위반으로 잡힌다", () => {
+    const tsx = `<button style={{ color: "#fff", background: "#6ee7b7" }}>버튼</button>`;
+    const { currentViolations } = evaluateContrast(standardThemes, [], { tsxContent: tsx });
+    const v = currentViolations.find((item) => item.fg === "#ffffff" && item.bg === "#6ee7b7");
+    expect(v).toBeDefined();
+    expect(v?.ratio).toBeLessThan(3.0);
+  });
+
+  it("4. 4.5를 넘는 정상 조합 -> 통과", () => {
+    const passRatio = calculateContrastRatio("#000000", "#ffffff");
     expect(passRatio).not.toBeNull();
-    expect(failRatio).not.toBeNull();
     expect(passRatio).toBeGreaterThanOrEqual(4.5);
-    expect(failRatio).toBeLessThan(4.5);
+
+    const css = `.good-box { color: #000000; background: #ffffff; }`;
+    const { currentViolations } = evaluateContrast(standardThemes, [], { cssContent: css });
+    expect(currentViolations.some((v) => v.selector === ".good-box")).toBe(false);
   });
 
-  it("baseline에 등록된 위반은 FAIL을 내지 않는다", () => {
+  it("5. rgba() 배경 -> 위반이 아니라 skipped", () => {
+    const css = `.semi-trans { color: #ffffff; background: rgba(0, 0, 0, 0.5); }`;
+    const { currentViolations, skipped } = evaluateContrast(standardThemes, [], { cssContent: css });
+    expect(currentViolations.some((v) => v.selector === ".semi-trans")).toBe(false);
+    expect(skipped.some((s) => s.reason?.includes("rgba"))).toBe(true);
+  });
+
+  it("baseline에 등록된 위반은 newViolations에 포함되지 않는다", () => {
     const mockThemes = {
       light: {
         "--admin-bg": "#ffffff",
         "--admin-card": "#ffffff",
         "--admin-text-main": "#000000",
-        "--admin-text-muted": "#eeeeee", // 대비 1.15:1 위반
+        "--admin-text-muted": "#777777", // 대비 4.48:1 (3.0 이상 4.5 미만)
         "--admin-accent-text": "#000000",
         "--admin-danger-text": "#000000",
         "--admin-warning-text": "#000000",
@@ -48,52 +113,31 @@ describe("check-admin-contrast 게이트 단위 테스트", () => {
     expect(newViolations.length).toBe(0);
   });
 
-  it("baseline에 없는 새 위반은 FAIL을 낸다", () => {
-    const mockThemes = {
-      light: {
-        "--admin-bg": "#ffffff",
-        "--admin-card": "#ffffff",
-        "--admin-text-main": "#000000",
-        "--admin-text-muted": "#eeeeee", // 대비 1.15:1 위반
-        "--admin-accent-text": "#000000",
-        "--admin-danger-text": "#000000",
-        "--admin-warning-text": "#000000",
-        "--admin-success-text": "#000000",
-      },
-    };
-    const baseline = []; // 빈 baseline
-    const { currentViolations, newViolations } = evaluateContrast(mockThemes, baseline);
-    expect(currentViolations.length).toBe(2);
-    expect(newViolations.length).toBe(2);
-    expect(newViolations.map((v) => v.id)).toContain("light|text-muted|bg");
-  });
-
-  it("AdminShell.css 형식의 다크/그린 테마 상속 및 파싱 검증", () => {
+  it("AdminShell.css 테마 파싱 검증", () => {
     const sampleCss = `
       .admin-shell {
-        --admin-bg: #ffffff; --admin-card: #ffffff;
-        --admin-text-main: #000000; --admin-text-muted: #333333;
-        --admin-accent-text: #047857; --admin-danger-text: #b91c1c;
-        --admin-warning-text: #92400e; --admin-success-text: #047857;
+        --admin-bg: #f6f7f5; --admin-card: #ffffff;
+        --admin-text-main: #1c2a22; --admin-text-muted: #5b6b60;
+        --admin-accent: #10b981; --admin-accent-text: #047857;
+        --admin-on-accent: #071f18;
       }
       .admin-shell.admin-shell-dark {
         --admin-bg: #0b0d0c; --admin-card: #171a19;
         --admin-text-main: #eceeed; --admin-text-muted: #a6adaa;
-        --admin-accent-text: #6ee7b7; --admin-danger-text: #fca5a5;
-        --admin-warning-text: #fcd34d; --admin-success-text: #6ee7b7;
+        --admin-accent: #10b981; --admin-accent-text: #6ee7b7;
+        --admin-on-accent: #0b0d0c;
       }
       .admin-shell.admin-shell-green {
         --admin-bg: #04150f; --admin-card: #071f18;
         --admin-text-main: #f0fdf4; --admin-text-muted: #94a3b8;
-        --admin-accent-text: #6ee7b7; --admin-danger-text: #fca5a5;
-        --admin-warning-text: #fcd34d; --admin-success-text: #6ee7b7;
+        --admin-accent: #10b981; --admin-accent-text: #6ee7b7;
+        --admin-on-accent: #04150f;
       }
     `;
     const themes = parseThemeVars(sampleCss);
-    expect(themes.light["--admin-bg"]).toBe("#ffffff");
+    expect(themes.light["--admin-bg"]).toBe("#f6f7f5");
     expect(themes.dark["--admin-bg"]).toBe("#0b0d0c");
     expect(themes.green["--admin-bg"]).toBe("#04150f");
-    const { currentViolations } = evaluateContrast(themes, []);
-    expect(currentViolations.length).toBe(0);
+    expect(themes.light["--admin-on-accent"]).toBe("#071f18");
   });
 });

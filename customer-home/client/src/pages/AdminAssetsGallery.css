@@ -7,10 +7,11 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-  background: #fff;
+  background: var(--admin-card);
   padding: 20px 24px;
   border-radius: 10px;
-  border: 1px solid #e7ded5;
+  border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 
 .admin-assets-grid {
@@ -21,13 +22,14 @@
 }
 
 .admin-asset-card {
-  background: #fff;
-  border: 1px solid #e6ded5;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
   border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: transform 0.15s, box-shadow 0.15s;
+  color: var(--admin-text-main);
 }
 
 .admin-asset-card:hover {
@@ -38,7 +40,7 @@
 .admin-asset-img-box {
   width: 100%;
   height: 160px;
-  background: #f8f4ee;
+  background: var(--admin-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,7 +63,7 @@
 .admin-asset-name {
   font-size: 13px;
   font-weight: 700;
-  color: #3b2c21;
+  color: var(--admin-text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -69,7 +71,7 @@
 
 .admin-asset-sub {
   font-size: 11px;
-  color: #8c796d;
+  color: var(--admin-text-muted);
 }
 
 .admin-assets-page { color: var(--admin-text-main); }

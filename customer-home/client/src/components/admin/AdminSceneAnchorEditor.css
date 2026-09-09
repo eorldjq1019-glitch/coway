@@ -49,9 +49,9 @@
 }
 
 .housing-tab-btn.is-active {
-  background: var(--admin-accent-text);
-  border-color: var(--admin-accent-text);
-  color: #fff;
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-on-accent);
   font-weight: 700;
 }
 
@@ -327,7 +327,7 @@
   gap: 5px;
   margin: 0;
   font-size: 11px;
-  color: var(--admin-warning, #d97706);
+  color: var(--admin-warning-text, #b45309);
 }
 
 .panel-slider-row {

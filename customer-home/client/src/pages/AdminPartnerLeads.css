@@ -82,7 +82,7 @@
 .lead-note-box h3, .lead-timeline h3 { display: flex; align-items: center; gap: 5px; margin: 0 0 9px; color: var(--admin-text-main); font-size: 14px; }
 .lead-note-box h3 svg { color: var(--admin-accent-text); }
 .lead-note-box textarea { box-sizing: border-box; width: 100%; min-height: 76px; border: 1px solid var(--admin-card-border); border-radius: 8px; padding: 9px; font: inherit; font-size: 12px; resize: vertical; background: var(--admin-card); color: var(--admin-text-main); }
-.lead-note-box button { width: 100%; margin-top: 6px; background: var(--admin-accent-text); color: #fff; }
+.lead-note-box button { width: 100%; margin-top: 6px; background: var(--admin-accent); color: var(--admin-on-accent); }
 .lead-note-box button:disabled { opacity: .55; cursor: not-allowed; }
 
 .lead-timeline { margin-top: 20px; border-top: 1px solid var(--admin-card-border); padding-top: 17px; }

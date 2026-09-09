@@ -32,8 +32,8 @@
 .content-create textarea { min-height: 90px; resize: vertical; }
 .content-create > button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  border: 0; border-radius: 8px; background: var(--admin-accent-text);
-  padding: 10px; color: #fff; font: inherit; font-size: 12px; font-weight: 800;
+  border: 0; border-radius: 8px; background: var(--admin-accent);
+  padding: 10px; color: var(--admin-on-accent); font: inherit; font-size: 12px; font-weight: 800;
   cursor: pointer; transition: opacity 0.15s ease;
 }
 .content-create > button:disabled { opacity: 0.55; cursor: not-allowed; }

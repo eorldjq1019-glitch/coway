@@ -67,4 +67,6 @@
 .admin-shell-dark .admin-handover-item { background: #061811; border-color: var(--admin-card-border, #143527); }
 .admin-shell-dark .admin-handover-body { color: var(--admin-text-main, #f0fdf4); }
 .admin-shell-dark .admin-handover-meta { color: var(--admin-text-muted, #8ba396); }
+.admin-shell-dark .admin-handover-item.priority-urgent { background: rgba(220, 38, 38, 0.15); }
+.admin-shell-dark .admin-handover-item.priority-important { background: rgba(217, 119, 6, 0.15); }
 
