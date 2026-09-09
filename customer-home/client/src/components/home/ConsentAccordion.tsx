@@ -23,7 +23,6 @@ export function ConsentAccordion({ items, values, onChange, className = "", hasE
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const [listOpen, setListOpen] = useState(false);
   const masterRef = useRef<HTMLInputElement | null>(null);
-  const prevValuesRef = useRef(values);
 
   const allChecked = effectiveItems.length > 0 && effectiveItems.every((i) => Boolean(values[i.key]));
   const someChecked = effectiveItems.some((i) => Boolean(values[i.key]));
@@ -36,15 +35,6 @@ export function ConsentAccordion({ items, values, onChange, className = "", hasE
     if (masterRef.current) masterRef.current.indeterminate = isIndeterminate;
   }, [isIndeterminate]);
 
-  useEffect(() => {
-    if (hasError) { setListOpen(true); return; }
-    if (prevValuesRef.current !== values) {
-      prevValuesRef.current = values;
-      const hasUncheckedRequired = effectiveItems.some((i) => i.required && !values[i.key]);
-      if (hasUncheckedRequired) setListOpen(true);
-    }
-  }, [hasError, values, effectiveItems]);
-
   const handleMasterToggle = () => {
     const next = !allChecked;
     effectiveItems.forEach((item) => onChange(item.key, next));
@@ -55,6 +45,7 @@ export function ConsentAccordion({ items, values, onChange, className = "", hasE
   };
 
   const firstUncheckedRequired = effectiveItems.find((i) => i.required && !values[i.key]);
+  const hasUncheckedRequired = Boolean(firstUncheckedRequired);
   const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
     : false;
@@ -100,6 +91,12 @@ export function ConsentAccordion({ items, values, onChange, className = "", hasE
           />
         </div>
       </div>
+
+      {hasUncheckedRequired && (
+        <p role="status" className="text-[11px] font-medium text-rose-400 px-1">
+          필수 약관에 동의해야 신청할 수 있어요. 눌러서 확인해 주세요.
+        </p>
+      )}
 
       {/* 개별 항목 목록 */}
       <div

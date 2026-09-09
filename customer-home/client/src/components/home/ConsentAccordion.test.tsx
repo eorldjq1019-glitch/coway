@@ -173,4 +173,25 @@ describe("ConsentAccordion Component (HOTFIX19-A)", () => {
     render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} />);
     expect(screen.getByText("필수 1 · 선택 1")).toBeDefined();
   });
+
+  it("10. 필수 미동의 시 접힌 채로 안내 문구가 보이고 동의 시 사라진다", () => {
+    const { container, rerender } = render(
+      <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} />
+    );
+    const header = container.querySelector('[aria-controls="consent-items-list"]');
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain("필수 약관에 동의해야 신청할 수 있어요. 눌러서 확인해 주세요.");
+
+    rerender(<ConsentAccordion items={mockItems} values={{ privacy: true, marketing: false }} onChange={vi.fn()} />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("11. hasError 전달 시에도 목록이 자동으로 펼쳐지지 않는다", () => {
+    const { container, rerender } = render(
+      <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} hasError={false} />
+    );
+    rerender(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false }} onChange={vi.fn()} hasError={true} />);
+    expect(container.querySelector('[aria-controls="consent-items-list"]')?.getAttribute("aria-expanded")).toBe("false");
+  });
 });

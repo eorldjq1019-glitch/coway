@@ -24,7 +24,6 @@ export function ConsentAccordion({
   hasError,
 }: ConsentAccordionProps) {
   const masterRef = useRef<HTMLInputElement>(null);
-  const prevValuesRef = useRef(values);
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const [listOpen, setListOpen] = useState(false);
 
@@ -41,20 +40,6 @@ export function ConsentAccordion({
     }
   }, [isIndeterminate]);
 
-  useEffect(() => {
-    if (hasError) {
-      setListOpen(true);
-      return;
-    }
-    if (prevValuesRef.current !== values) {
-      prevValuesRef.current = values;
-      const hasUncheckedRequired = items.some((i) => i.required && !values[i.key]);
-      if (hasUncheckedRequired) {
-        setListOpen(true);
-      }
-    }
-  }, [hasError, values, items]);
-
   const handleMasterToggle = () => {
     const nextState = !allChecked;
     items.forEach((item) => {
@@ -67,6 +52,7 @@ export function ConsentAccordion({
   };
 
   const firstUncheckedRequiredKey = items.find((i) => i.required && !values[i.key])?.key;
+  const hasUncheckedRequired = Boolean(firstUncheckedRequiredKey);
 
   return (
     <div className={`consent-accordion rounded-[20px] border border-[oklab(0_0_0/0.08)] bg-white p-4 ${className}`}>
@@ -107,6 +93,12 @@ export function ConsentAccordion({
           />
         </div>
       </div>
+
+      {hasUncheckedRequired && (
+        <p role="status" className="mt-2 text-[11px] font-medium text-[#c4433b]">
+          필수 약관에 동의해야 신청할 수 있어요. 눌러서 확인해 주세요.
+        </p>
+      )}
 
       <ul
         id="consent-items-list"

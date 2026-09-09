@@ -108,7 +108,7 @@ describe("ConsentAccordion", () => {
     expect(screen.getByText("필수 1 · 선택 2")).toBeDefined();
   });
 
-  it("hasError 전달 시 목록이 자동으로 펼쳐진다", () => {
+  it("hasError 전달 시에도 목록이 자동으로 펼쳐지지 않고 접힌 채로 남는다", () => {
     const { container, rerender } = render(
       <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} hasError={false} />
     );
@@ -118,6 +118,25 @@ describe("ConsentAccordion", () => {
     rerender(
       <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} hasError={true} />
     );
-    expect(header?.getAttribute("aria-expanded")).toBe("true");
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("필수 미동의 상태에서 블록이 접힌 채로 남고 안내 문구가 보인다", () => {
+    const { container, rerender } = render(
+      <ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} />
+    );
+    const header = container.querySelector('[aria-controls="consent-items-list"]');
+    const list = container.querySelector("#consent-items-list");
+    expect(header?.getAttribute("aria-expanded")).toBe("false");
+    expect(list?.className).toContain("max-h-0");
+
+    const statusNotice = screen.getByRole("status");
+    expect(statusNotice).toBeDefined();
+    expect(statusNotice.textContent).toContain("필수 약관에 동의해야 신청할 수 있어요. 눌러서 확인해 주세요.");
+
+    rerender(
+      <ConsentAccordion items={mockItems} values={{ privacy: true, marketing: false, night: false }} onChange={vi.fn()} />
+    );
+    expect(screen.queryByRole("status")).toBeNull();
   });
 });
