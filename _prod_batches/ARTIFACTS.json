@@ -9543,5 +9543,25 @@
       ]
     ],
     "wired": []
+  },
+  "CL-P2": {
+    "files": [
+      "partners-recruiting/client/src/components/ConsentAccordion.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "^(?![\\s\\S]*hasUncheckedRequired[\\s\\S]*setListOpen\\(true\\))[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "필수 약관에 동의해야"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "useState\\(false\\)"
+      ]
+    ],
+    "wired": []
   }
 }
