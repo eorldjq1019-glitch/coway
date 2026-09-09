@@ -9982,9 +9982,13 @@
       ]
     ]
   },
-  "CL-S2": {
+  "CL-S3": {
     "files": [
-      "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx"
+      "customer-home/shared/sceneCategoryTypes.ts",
+      "customer-home/shared/sceneCategoryTypes.test.ts",
+      "customer-home/server/db/sceneCategories.ts",
+      "customer-home/client/src/components/admin/AdminSceneCategoryList.tsx",
+      "customer-home/client/src/components/admin/AdminScenePlacementPanel.tsx"
     ],
     "absent": [
       "customer-home/client/src/components/admin/AdminSceneEditorCanvas.tsx",
@@ -9998,12 +10002,8 @@
         "imageUrl"
       ],
       [
-        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
-        "sizeScale"
-      ],
-      [
-        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
-        "adminList"
+        "customer-home/client/src/components/admin/sceneAnchorEditorData.ts",
+        "다가구"
       ],
       [
         "customer-home/client/src/pages/AdminSceneEditor.tsx",
@@ -10020,8 +10020,51 @@
       [
         "customer-home/client/src/pages/AdminProductCatalog.tsx",
         "태그 사전"
+      ],
+      [
+        "customer-home/server/routers/sceneAnchors.ts",
+        "saveCategory"
+      ],
+      [
+        "customer-home/server/routers/sceneAnchors.ts",
+        "deleteCategory"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminScenePlacementPanel.tsx",
+        "sizeScale"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminScenePlacementPanel.tsx",
+        "adminList"
+      ],
+      [
+        "customer-home/shared/sceneCategoryTypes.test.ts",
+        "(?:[\\s\\S]*?it\\(){5}"
       ]
     ],
-    "wired": []
+    "wired": [
+      "AdminSceneCategoryList",
+      "AdminScenePlacementPanel",
+      "mergeCategories",
+      "hasBackground"
+    ],
+    "maxLines": [
+      [
+        "customer-home/shared/sceneCategoryTypes.ts",
+        120
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminSceneCategoryList.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminScenePlacementPanel.tsx",
+        200
+      ]
+    ]
   }
 }
