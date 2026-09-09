@@ -4,6 +4,9 @@ import { appRouter } from "../server/routers.js";
 import { createContext } from "../server/_core/context.js";
 import { captureServerError } from "../server/_core/monitoring.js";
 import { registerCspReport } from "../server/_core/app.js";
+import { validateCoreEnv } from "../server/_core/env.js";
+
+validateCoreEnv();
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));

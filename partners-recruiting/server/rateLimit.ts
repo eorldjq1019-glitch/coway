@@ -4,8 +4,26 @@ import { Ratelimit } from "@upstash/ratelimit";
 /**
  * Token bucket rate limiter with Upstash Redis support and automatic in-memory fallback.
  * If UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, shared Redis rate limiting is used.
- * Otherwise, falls back to the in-memory Map implementation.
+ * In production without Redis, startup throws (fail-closed).
+ * In development without Redis, falls back to in-memory Map with a console warning.
  */
+
+function isProd(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+if (isProd() && (!redisUrl || !redisToken)) {
+  throw new Error(
+    "[rateLimit] Production startup failed: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required. In-memory rate limiting is forbidden in production."
+  );
+}
+
+if (!isProd() && (!redisUrl || !redisToken)) {
+  console.warn("[rateLimit] Redis 미설정: 인메모리 레이트리밋을 사용합니다.");
+}
 
 type Bucket = { count: number; resetAt: number };
 
@@ -34,26 +52,30 @@ export type RateLimitOptions = {
   now?: number;
 };
 
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-const isRedisConfigured = Boolean(redisUrl && redisToken);
+let cachedRedisClient: Redis | null = null;
 
-let redisClient: Redis | null = null;
-if (isRedisConfigured) {
-  redisClient = new Redis({
-    url: redisUrl,
-    token: redisToken,
-  });
+function getRedisClient(): Redis | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    cachedRedisClient = null;
+    return null;
+  }
+  if (cachedRedisClient) {
+    return cachedRedisClient;
+  }
+  cachedRedisClient = new Redis({ url, token });
+  return cachedRedisClient;
 }
 
 const redisLimiters = new Map<string, Ratelimit>();
 
-function getRedisLimiter(maxRequests: number, windowMs: number): Ratelimit {
+function getRedisLimiter(redis: Redis, maxRequests: number, windowMs: number): Ratelimit {
   const cacheKey = `${maxRequests}:${windowMs}`;
   let limiter = redisLimiters.get(cacheKey);
   if (!limiter) {
     limiter = new Ratelimit({
-      redis: redisClient!,
+      redis,
       limiter: Ratelimit.slidingWindow(maxRequests, `${windowMs} ms` as `${number} ms`),
       prefix: "partners-recruiting:ratelimit",
     });
@@ -83,13 +105,25 @@ export async function assertRateLimit(
     now = legacyNow;
   }
 
-  if (isRedisConfigured && redisClient) {
-    const limiter = getRedisLimiter(maxRequests, windowMs);
+  const hasCustomNow =
+    typeof optionsOrNow === "number" ||
+    legacyNow !== undefined ||
+    (typeof optionsOrNow === "object" && optionsOrNow?.now !== undefined);
+  const redis = hasCustomNow ? null : getRedisClient();
+
+  if (redis) {
+    const limiter = getRedisLimiter(redis, maxRequests, windowMs);
     const { success } = await limiter.limit(key);
     if (!success) {
       throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
     }
     return;
+  }
+
+  if (isProd()) {
+    throw new Error(
+      "[rateLimit] In-memory rate limiting is strictly forbidden in production. Upstash Redis must be configured."
+    );
   }
 
   sweepExpiredEntries(now);
@@ -108,4 +142,5 @@ export async function assertRateLimit(
 export function resetRateLimitForTests() {
   buckets.clear();
   redisLimiters.clear();
+  cachedRedisClient = null;
 }

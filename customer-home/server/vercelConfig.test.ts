@@ -93,7 +93,11 @@ describe("vercel.json configuration integrity guard", () => {
   it("CSP-RO 헤더에 fonts.googleapis.com 및 fonts.gstatic.com이 포함되어야 한다", () => {
     const config = readVercelConfig();
     const allHeaders = config.headers?.[0]?.headers || [];
-    const cspHeader = allHeaders.find((h: any) => h.key === "Content-Security-Policy-Report-Only");
+    const cspHeader = allHeaders.find(
+      (h: any) =>
+        h.key === "Content-Security-Policy-Report-Only" ||
+        h.key === "Content-Security-Policy"
+    );
     expect(cspHeader).toBeDefined();
     expect(cspHeader.value).toContain("https://fonts.googleapis.com");
     expect(cspHeader.value).toContain("https://fonts.gstatic.com");

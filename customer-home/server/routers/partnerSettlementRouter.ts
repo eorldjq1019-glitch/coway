@@ -28,7 +28,7 @@ export const partnerSettlementRouter = router({
     .input(z.object({ yearMonth: z.string() }))
     .query(async ({ input }) => getMonthlySettlement(input.yearMonth)),
 
-  close: managerProcedure
+  close: presidentProcedure
     .input(z.object({ yearMonth: z.string(), grossAmount: z.number().optional(), totalContracts: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonth(input.yearMonth, ctx.user.openId, { grossAmount: input.grossAmount, totalContracts: input.totalContracts });
@@ -40,7 +40,7 @@ export const partnerSettlementRouter = router({
       return res;
     }),
 
-  confirm: managerProcedure
+  confirm: presidentProcedure
     .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional(), partnerId: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated, partnerId: input.partnerId });
@@ -153,7 +153,7 @@ export const partnerSettlementRouter = router({
       return result;
     }),
 
-  confirmHq: managerProcedure
+  confirmHq: presidentProcedure
     .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional() }))
     .mutation(async ({ ctx, input }) => {
       await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated });
@@ -164,7 +164,7 @@ export const partnerSettlementRouter = router({
       return { success: true };
     }),
 
-  updatePartnerCowaySellerCode: managerProcedure
+  updatePartnerCowaySellerCode: presidentProcedure
     .input(z.object({ code: z.string(), cowaySellerCode: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await updatePartnerCowaySellerCode(input.code, input.cowaySellerCode);
