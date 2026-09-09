@@ -37,6 +37,14 @@ vi.mock("@/lib/trpc", () => ({
         }),
       },
     },
+    featureFlags: {
+      publicFlags: {
+        useQuery: () => ({
+          data: { isEmergency: false, flags: [] },
+          isLoading: false,
+        }),
+      },
+    },
   },
 }));
 

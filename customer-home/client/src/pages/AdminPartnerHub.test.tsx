@@ -53,6 +53,14 @@ vi.mock("@/lib/trpc", () => ({
         settings: { invalidate: vi.fn() },
       },
     }),
+    featureFlags: {
+      publicFlags: {
+        useQuery: () => ({
+          data: { isEmergency: false, flags: [] },
+          isLoading: false,
+        }),
+      },
+    },
     partnerAdmin: {
       analytics: { useQuery: () => ({ data: { visits: 100, submitted: 10, referralLeads: [] }, isLoading: false, isError: false, refetch: vi.fn() }) },
       notifications: { useQuery: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }) },

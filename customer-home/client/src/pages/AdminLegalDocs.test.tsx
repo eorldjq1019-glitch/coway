@@ -57,6 +57,14 @@ vi.mock("../lib/trpc.js", () => ({
     useUtils: () => ({
       admin: { mySessions: { invalidate: vi.fn() } },
     }),
+    featureFlags: {
+      publicFlags: {
+        useQuery: () => ({
+          data: { isEmergency: false, flags: [] },
+          isLoading: false,
+        }),
+      },
+    },
     admin: {
       me: {
         useQuery: () => ({

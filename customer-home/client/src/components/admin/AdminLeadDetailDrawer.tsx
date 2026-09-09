@@ -50,12 +50,13 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
     onSuccess: () => { toast.success("팀장 전결로 상담 잠금을 해제했습니다."); setLockInfo({ isLocked: false }); }, onError: (err) => toast.error(err.message || "해제 실패."),
   });
 
-  const purgeLeadPii = (trpc.admin as any)?.purgeLeadPii?.useMutation
-    ? trpc.admin.purgeLeadPii.useMutation({
-        onSuccess: () => { toast.success("고객 개인정보가 즉시 파기되었습니다."); setShowPurgeModal(false); (utils as any).adminOps?.consultationRequests?.invalidate?.(); (utils as any).crmActivities?.list?.invalidate?.({ consultationId: consultation.id }); onClose(); },
-        onError: (err: any) => toast.error(err.message || "개인정보 파기 실패."),
-      })
-    : ({ mutate: () => {}, isPending: false } as any);
+  const purgeLeadPii = trpc.admin.purgeLeadPii.useMutation({
+    onSuccess: () => {
+      toast.success("고객 개인정보가 즉시 파기되었습니다."); setShowPurgeModal(false);
+      utils.adminOps.consultationRequests.invalidate(); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); onClose();
+    },
+    onError: (err: any) => toast.error(err.message || "개인정보 파기 실패."),
+  });
 
   useEffect(() => {
     lockMut.mutate({ consultationId: consultation.id });

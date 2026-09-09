@@ -24,6 +24,10 @@ vi.mock("@/lib/trpc", () => ({
     admin: {
       me: { useQuery: () => ({ data: { role: "president", openId: "admin-1" } }) },
       listAssignees: { useQuery: () => ({ data: [{ openId: "agent-1", name: "홍길동", role: "agent", status: "on_duty" }] }) },
+      purgeLeadPii: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+    consultationPortal: {
+      getReissueStatus: { useQuery: () => ({ data: null }) },
     },
     consultationLocks: {
       lockConsultation: { useMutation: () => ({ mutate: vi.fn() }) },

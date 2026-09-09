@@ -8,16 +8,14 @@ interface FlagItem {
 }
 
 export function useFeatureFlags() {
-  const query = (trpc as any)?.featureFlags?.publicFlags?.useQuery
-    ? (trpc as any).featureFlags.publicFlags.useQuery(undefined, {
-        refetchInterval: 300000,
-        refetchIntervalInBackground: false,
-        staleTime: 60000,
-      })
-    : undefined;
+  const query = trpc.featureFlags.publicFlags.useQuery(undefined, {
+    refetchInterval: 300000,
+    refetchIntervalInBackground: false,
+    staleTime: 60000,
+  });
 
-  const isEmergency = Boolean(query?.data?.isEmergency);
-  const flags: FlagItem[] = query?.data?.flags ?? [];
+  const isEmergency = Boolean(query.data?.isEmergency);
+  const flags: FlagItem[] = query.data?.flags ?? [];
 
   const isEnabled = (key: string): boolean => {
     if (isEmergency && key !== "emergency_killswitch") return false;
@@ -44,7 +42,7 @@ export function useFeatureFlags() {
     flagRecord,
     isEnabled,
     getMessage,
-    isLoading: query?.isLoading ?? false,
+    isLoading: query.isLoading,
   };
 }
 

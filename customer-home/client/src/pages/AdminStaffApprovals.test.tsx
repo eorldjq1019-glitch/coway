@@ -9,6 +9,32 @@ vi.mock("wouter", () => ({
   Redirect: ({ to }: { to: string }) => <div data-redirect={to}>Redirecting to {to}...</div>,
 }));
 
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    useUtils: () => ({
+      admin: { listUsers: { invalidate: vi.fn() } },
+    }),
+    admin: {
+      me: {
+        useQuery: () => ({ data: { role: "president", email: "admin@coway.test" }, isLoading: false }),
+      },
+      listUsers: {
+        useQuery: () => ({ data: [], isLoading: false }),
+      },
+    },
+    securityMfa: {
+      disable: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
+    featureFlags: {
+      publicFlags: {
+        useQuery: () => ({ data: { isEmergency: false, flags: [] }, isLoading: false }),
+      },
+    },
+  },
+}));
+
 describe("AdminStaffApprovals & AdminNavAccordion Routing (CL-N2)", () => {
   it("AdminStaffApprovals 렌더 시 /admin/approvals 로의 리다이렉트가 렌더링된다", () => {
     const html = renderToString(<AdminStaffApprovals />);

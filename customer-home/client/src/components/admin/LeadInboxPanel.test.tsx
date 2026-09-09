@@ -35,6 +35,19 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     useUtils: () => ({ leadInbox: { list: { invalidate: vi.fn() } } }),
+    admin: {
+      purgeLeadPii: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
+    featureFlags: {
+      publicFlags: {
+        useQuery: () => ({
+          data: { isEmergency: false, flags: [] },
+          isLoading: false,
+        }),
+      },
+    },
     leadInbox: {
       list: { useQuery: () => ({ data: { items: mockLeads, agentPendingCount: 0 }, isLoading: false, refetch: vi.fn() }) },
       processCancel: { useMutation: (opts?: any) => ({ mutate: () => opts?.onSuccess?.({ success: true }), isPending: false }) },
