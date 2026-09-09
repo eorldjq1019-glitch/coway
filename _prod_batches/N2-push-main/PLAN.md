@@ -4,7 +4,7 @@ risk: high
 owns:
   - (없음 — 코드 수정 금지. git push 만 실행한다)
 verify: git fetch origin main && git rev-parse origin/main
-attempt: 1
+attempt: 2
 open:
   - none
 ---
@@ -13,10 +13,10 @@ open:
 
 ## 승인 정보
 
-- **승인 시각**: 2026-09-09, 사장님 지시("다끝나면 안티시켜서 푸시해")
+- **승인 시각**: 2026-09-09 2차, 사장님 지시("안티시켜서 푸시해")
 - **범위**: 코웨이 정리 배치 11건(CL-A1 ~ CL-D2) + 게이트·플랜 문서
-- **푸시 대상 HEAD**: `bd3520ee9ecca1be86d505b64c17641f49dbc074`
-- **origin/main 대비**: 25 커밋 앞섬
+- **푸시 대상 HEAD**: `4db4162ff55dbc364432ad4d36d72bd608c7f00a`
+- **origin/main 대비**: 8 커밋 앞섬
 
 ## 클로드가 이미 확인한 선행 조건 (재확인 불필요)
 
@@ -26,7 +26,7 @@ open:
 |---|---|
 | customer-home `tsc --noEmit` | 0 errors |
 | customer-home `npm run build` | exit 0 |
-| customer-home `npm run harness` | **32/32 PASS** |
+| customer-home `npm run harness` | **33/33 PASS** |
 | partners `tsc --noEmit` | 0 errors |
 | partners `npm run build` | exit 0 |
 | partners `vitest` | 47 파일 통과 |
@@ -35,7 +35,7 @@ open:
 ## 할 일 — 이것만 한다
 
 1. `cd C:/Users/cs376/안티그래비티/코웨이`
-2. **HEAD가 `bd3520ee9ecca1be86d505b64c17641f49dbc074` 인지 먼저 확인한다.**
+2. **HEAD가 `4db4162ff55dbc364432ad4d36d72bd608c7f00a` 인지 먼저 확인한다.**
    ```
    git rev-parse HEAD
    ```
@@ -51,7 +51,7 @@ open:
    git fetch origin main
    git rev-parse origin/main
    ```
-   `origin/main` 이 `bd3520ee9ecca1be86d505b64c17641f49dbc074` 과 **같아야** 한다.
+   `origin/main` 이 `4db4162ff55dbc364432ad4d36d72bd608c7f00a` 과 **같아야** 한다.
    다르면 실패로 보고하라.
 
 ## 하지 마라 / 단, 이건 해도 된다
