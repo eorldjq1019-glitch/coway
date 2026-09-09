@@ -41,6 +41,8 @@ interface ConsultDialogProps {
   fieldErrors?: ConsultFieldErrors;
   onOpenBookingManage: () => void;
   onGoBack?: () => void;
+  isDuplicate?: boolean;
+  consultationId?: string;
 }
 
 export function ConsultDialog({
@@ -51,6 +53,7 @@ export function ConsultDialog({
   portalToken, copiedPortalLink, onCopyPortalLink, selectedProducts, term,
   formattedTotalMonthlyFee, bookingDateLabel, bookingTime, onSubmitConsultation,
   isSubmitting, fieldErrors, onOpenBookingManage, onGoBack,
+  isDuplicate, consultationId,
 }: ConsultDialogProps) {
   const { t } = useI18n();
   const [selfQuoteOpen, setSelfQuoteOpen] = React.useState(false);
@@ -79,6 +82,9 @@ export function ConsultDialog({
             copiedPortalLink={copiedPortalLink}
             onCopyPortalLink={onCopyPortalLink}
             onOpenBookingManage={onOpenBookingManage}
+            isDuplicate={isDuplicate}
+            consultationId={consultationId}
+            phone={customerPhone}
           />
         ) : (
           <>

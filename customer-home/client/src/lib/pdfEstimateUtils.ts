@@ -1,6 +1,13 @@
 import { Product } from "@/components/home/types";
 import { getCardDiscount } from "./cardDiscount";
 
+// 호출부가 "5년" 또는 "5" 로 제각각 넘긴다. 숫자만 뽑아 "5년" 한 가지 표기로 통일한다.
+// (rentalPlans 의 키도 "3년"/"5년"/"7년"/"9년" 형태라 조회 키로 같이 쓴다.)
+function formatTermLabel(term: string): string {
+  const years = String(term).replace(/\D/g, "");
+  return years ? `${years}년` : String(term);
+}
+
 export interface EstimateOptions {
   selectedProducts: Product[];
   term: string;
@@ -31,6 +38,7 @@ export function generateEstimateHtml(options: EstimateOptions): string {
   const hasCardDiscount = cardDiscount > 0;
   const netMonthly = hasCardDiscount ? Math.max(0, totalMonthlyFee - cardDiscount) : totalMonthlyFee;
   const dailyCost = Math.floor(netMonthly / 30);
+  const termLabel = formatTermLabel(term);
 
   const productRows = selectedProducts
     .map(
@@ -38,8 +46,8 @@ export function generateEstimateHtml(options: EstimateOptions): string {
       <tr>
         <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center;">${i + 1}</td>
         <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: 600;">${p.name} <small style="color: #6b7280;">(${p.category})</small></td>
-        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center;">${p.rentalPlans?.[term] ? `${term}년 약정` : "기본 약정"}</td>
-        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 700; color: #0284c7;">${p.rentalPlans?.[term] ? `${p.rentalPlans[term].toLocaleString()}원/월` : p.price}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center;">${p.rentalPlans?.[termLabel] ? `${termLabel} 약정` : "기본 약정"}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 700; color: #0284c7;">${p.rentalPlans?.[termLabel] ? `${p.rentalPlans[termLabel].toLocaleString()}원/월` : p.price}</td>
       </tr>`
     )
     .join("");
@@ -81,7 +89,7 @@ export function generateEstimateHtml(options: EstimateOptions): string {
       </div>
     </div>
     <table class="meta-table">
-      <tr><td class="meta-label">고객명</td><td>${customerName} 님</td><td class="meta-label">선택 약정</td><td>${term}년 의무 약정</td></tr>
+      <tr><td class="meta-label">고객명</td><td>${customerName} 님</td><td class="meta-label">선택 약정</td><td>${termLabel} 의무 약정</td></tr>
       <tr><td class="meta-label">선택 제품</td><td>총 ${selectedProducts.length}개 품목</td><td class="meta-label">제휴 혜택</td><td>${hasCardDiscount ? `제휴카드 전월 실적 시 -${cardDiscount.toLocaleString()}원/월 할인` : "제휴카드 할인은 상담 시 안내"}</td></tr>
     </table>
     <table class="product-table">
@@ -131,6 +139,7 @@ export function downloadEstimateImage(options: EstimateOptions): void {
   const hasCardDiscount = cardDiscount > 0;
   const netMonthly = hasCardDiscount ? Math.max(0, options.totalMonthlyFee - cardDiscount) : options.totalMonthlyFee;
   const dailyCost = Math.floor(netMonthly / 30);
+  const termLabel = formatTermLabel(term);
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -148,7 +157,7 @@ export function downloadEstimateImage(options: EstimateOptions): void {
   ctx.fillText("COWAY 렌탈 공식 견적 카드", 30, 45);
   ctx.fillStyle = "#e0f2fe";
   ctx.font = "13px sans-serif";
-  ctx.fillText(`${customerName}님 맞춤 플랜 · ${term}년 약정 · 생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원`, 30, 72);
+  ctx.fillText(`${customerName}님 맞춤 플랜 · ${termLabel} 약정 · 생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원`, 30, 72);
 
   let startY = 120;
   selectedProducts.forEach((p, idx) => {
@@ -176,7 +185,7 @@ export function downloadEstimateImage(options: EstimateOptions): void {
     if (!blob) return;
     const blobUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.download = `코웨이_견적_${customerName}_${term}년.png`;
+    link.download = `코웨이_견적_${customerName}_${termLabel}.png`;
     link.href = blobUrl;
     link.click();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);

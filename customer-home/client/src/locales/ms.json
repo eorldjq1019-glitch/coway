@@ -1396,6 +1396,8 @@
   "admin.drawer.consentNight": "Waktu Malam",
   "admin.drawer.reconsentNeeded": "Perlu Persetujuan Semula",
   "showroom.floorplan.summaryTitle": "Peralatan Diletakkan {count} · Anggaran Sewa Bulanan {total} KRW",
+  "showroom.floorplan.summaryTitleNoPrice": "Placed Appliances {count} · Monthly rental provided during consultation",
+  "showroom.floorplan.summaryExcludedUnknown": "{count} item(s) with unconfirmed price excluded",
   "showroom.floorplan.summaryFootnote": "* Berdasarkan model lalai barisan sebelum pemilihan (tertakluk kepada jenis kontrak dan penjagaan)",
   "showroom.floorplan.pullUpNotice": "Tarik ke atas untuk maklumat perniagaan",
   "admin.marketing.exportSuccess": "Eksport CSV telah berjaya diselesaikan.",

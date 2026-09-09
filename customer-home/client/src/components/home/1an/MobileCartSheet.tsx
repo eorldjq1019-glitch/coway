@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { Product } from "../types";
 import { CartProductList } from "./CartProductList";
 import { CartBenefitCalculator } from "./CartBenefitCalculator";
+import { parseLegacyTerm } from "@/lib/rentalTerm";
+import { computeCartTotals } from "@/lib/cartQuote";
 import { openEstimatePdfWindow, downloadEstimateImage } from "@/lib/pdfEstimateUtils";
 import "./MobileCartSheet.css";
 
@@ -35,16 +37,14 @@ export function MobileCartSheet({
   const { t } = useI18n();
   if (!isOpen) return null;
 
-  const rawTotalMonthly = selectedProducts.reduce((sum, p) => {
-    const fee = parseInt(p.price.replace(/[^0-9]/g, ""), 10) || 0;
-    return sum + fee;
-  }, 0);
+  // 화면 표시와 견적서가 같은 계산을 쓴다. p.price 문자열 파싱은 약정이 반영되지 않아 제거했다.
+  const totals = computeCartTotals(selectedProducts, parseLegacyTerm(term));
 
   const estimateOptions = {
     selectedProducts,
     term,
-    totalMonthlyFee: rawTotalMonthly,
-    formattedTotalMonthlyFee: rawTotalMonthly.toLocaleString(),
+    totalMonthlyFee: totals.rawMonthly,
+    formattedTotalMonthlyFee: totals.rawMonthly.toLocaleString(),
   };
 
   const handlePrintPdf = () => openEstimatePdfWindow(estimateOptions);
@@ -90,8 +90,7 @@ export function MobileCartSheet({
 
             {selectedProducts.length > 0 && (
               <CartBenefitCalculator
-                selectedCount={selectedProducts.length}
-                rawTotalMonthly={rawTotalMonthly}
+                selectedProducts={selectedProducts}
                 term={term}
                 onSelectTerm={onSelectTerm}
               />

@@ -2,22 +2,20 @@ import React, { useState } from "react";
 import { Sparkles, CreditCard } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { RENTAL_TERMS, RentalTerm, parseLegacyTerm } from "@/lib/rentalTerm";
-import { computeRentalQuote } from "../../../../../shared/rentalQuote";
+import { computeCartTotals, type CartQuoteProduct } from "@/lib/cartQuote";
 import { DEFAULT_PRICING_RULES } from "../../../../../shared/pricing";
 import { maxCardDiscount } from "@shared/cardDiscountSummary";
 import { copyGuard } from "@/lib/copyGuard";
 import { trpc } from "@/lib/trpc";
 
 interface CartBenefitCalculatorProps {
-  selectedCount: number;
-  rawTotalMonthly: number;
+  selectedProducts: CartQuoteProduct[];
   term: RentalTerm | string;
   onSelectTerm: (term: any) => void;
 }
 
 export function CartBenefitCalculator({
-  selectedCount,
-  rawTotalMonthly,
+  selectedProducts,
   term,
   onSelectTerm,
 }: CartBenefitCalculatorProps) {
@@ -29,32 +27,18 @@ export function CartBenefitCalculator({
   const cardPeak = maxCardDiscount(selectedCard ? [selectedCard] : null);
   const cardDiscountAmount = cardPeak ? cardPeak.discount : 0;
 
-  const quoteResult = computeRentalQuote({
-    term: typeof term === "number" ? (term as any) : 60,
-    careType: "self",
-    bundleCount: selectedCount,
-    simultaneous: selectedCount >= 2,
-    cardIssuer: selectedCardIssuer || undefined,
-    cardTier: cardPeak?.minSpend,
-    rules: pricingRules,
-  });
+  // 상품별 가격표를 약정 기간으로 다시 조회하므로 3년/5년/6년 탭이 실제 금액에 반영된다.
+  const currentTermNum = parseLegacyTerm(term);
+  const selectedCount = selectedProducts.length;
+  const totals = computeCartTotals(selectedProducts, currentTermNum, pricingRules);
+  const rawTotalMonthly = totals.rawMonthly;
+  const bundleDiscountAmount = totals.bundleDiscount;
+  const finalEffectiveMonthly = Math.max(0, totals.monthly - cardDiscountAmount);
 
-  let bundleDiscountRate = 0;
   let bundleDiscountLabel = t("showroom.cart.singleRental");
-  if (selectedCount >= 4) {
-    bundleDiscountRate = 0.15;
-    bundleDiscountLabel = t("showroom.cart.bundle4Plus");
-  } else if (selectedCount === 3) {
-    bundleDiscountRate = 0.10;
-    bundleDiscountLabel = t("showroom.cart.bundle3");
-  } else if (selectedCount === 2) {
-    bundleDiscountRate = quoteResult?.bundleRule === "simultaneous" ? 0.10 : 0.05;
-    bundleDiscountLabel = t("showroom.cart.bundle2");
-  }
-
-  const bundleDiscountAmount = Math.floor(rawTotalMonthly * bundleDiscountRate);
-  const afterBundleTotal = Math.max(0, rawTotalMonthly - bundleDiscountAmount);
-  const finalEffectiveMonthly = Math.max(0, afterBundleTotal - cardDiscountAmount);
+  if (selectedCount >= 4) bundleDiscountLabel = t("showroom.cart.bundle4Plus");
+  else if (selectedCount === 3) bundleDiscountLabel = t("showroom.cart.bundle3");
+  else if (selectedCount === 2) bundleDiscountLabel = t("showroom.cart.bundle2");
 
   const hasRegWaived = pricingRules.bundle?.simultaneousWaivesRegistration && selectedCount >= 2;
   const feeExemptSub = hasRegWaived
@@ -86,7 +70,6 @@ export function CartBenefitCalculator({
         <span className="benefit-section-label">{t("showroom.cart.mandatoryTerm")}</span>
         <div className="term-btn-group">
           {RENTAL_TERMS.map((tMonths) => {
-            const currentTermNum = typeof term === "number" ? term : parseLegacyTerm(term);
             const termKey = tMonths === 36 ? "showroom.cart.term3Years" : tMonths === 60 ? "showroom.cart.term5Years" : "showroom.cart.term6Years";
             return (
               <button
@@ -156,7 +139,9 @@ export function CartBenefitCalculator({
         <div className="final-divider" />
         <div className="final-row total-highlight-row">
           <div>
-            <span className="total-title">{t("showroom.cart.finalMonthlyTitle")}</span>
+            <span className="total-title">
+              {totals.exact ? t("showroom.cart.finalMonthlyTitle") : t("productDetail.estMonthlyFee")}
+            </span>
             <small className="total-sub">{feeExemptSub}</small>
           </div>
           <div className="total-price-wrap">

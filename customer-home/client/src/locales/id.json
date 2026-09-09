@@ -1396,6 +1396,8 @@
   "admin.drawer.consentNight": "Malam Hari",
   "admin.drawer.reconsentNeeded": "Perlu Persetujuan Ulang",
   "showroom.floorplan.summaryTitle": "Peralatan Terpasang {count} · Estimasi Sewa Bulanan {total} KRW",
+  "showroom.floorplan.summaryTitleNoPrice": "Placed Appliances {count} · Monthly rental provided during consultation",
+  "showroom.floorplan.summaryExcludedUnknown": "{count} item(s) with unconfirmed price excluded",
   "showroom.floorplan.summaryFootnote": "* Berdasarkan model default sebelum pemilihan (dapat berubah tergantung kontrak dan tipe perawatan)",
   "showroom.floorplan.pullUpNotice": "Tarik ke atas untuk info bisnis",
   "admin.marketing.exportSuccess": "Ekspor CSV telah berhasil diselesaikan.",

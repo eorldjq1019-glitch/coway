@@ -1396,6 +1396,8 @@
   "admin.drawer.consentNight": "กลางคืน",
   "admin.drawer.reconsentNeeded": "จำเป็นต้องยินยอมซ้ำ",
   "showroom.floorplan.summaryTitle": "เครื่องใช้ไฟฟ้าที่จัดวาง {count} รายการ · ค่าเช่ารายเดือนโดยประมาณ {total} วอน",
+  "showroom.floorplan.summaryTitleNoPrice": "Placed Appliances {count} · Monthly rental provided during consultation",
+  "showroom.floorplan.summaryExcludedUnknown": "{count} item(s) with unconfirmed price excluded",
   "showroom.floorplan.summaryFootnote": "* อ้างอิงจากรุ่นมาตรฐานก่อนการเลือก (อาจเปลี่ยนแปลงตามระยะสัญญาและประเภทการดูแล)",
   "showroom.floorplan.pullUpNotice": "ดึงขึ้นเพื่อดูข้อมูลผู้ประกอบการ",
   "admin.marketing.exportSuccess": "ส่งออกไฟล์ CSV เรียบร้อยแล้ว",

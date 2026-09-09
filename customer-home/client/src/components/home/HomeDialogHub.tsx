@@ -110,6 +110,8 @@ export function HomeDialogHub({
         portalToken={dlg.portalToken}
         copiedPortalLink={dlg.copiedPortalLink}
         onCopyPortalLink={dlg.copyPortalLink}
+        isDuplicate={dlg.isDuplicate}
+        consultationId={dlg.consultationId}
         selectedProducts={plan.selectedProducts}
         term={plan.term}
         formattedTotalMonthlyFee={plan.formattedTotalMonthlyFee}

@@ -1396,6 +1396,8 @@
   "admin.drawer.consentNight": "Ban đêm",
   "admin.drawer.reconsentNeeded": "Cần đồng ý lại",
   "showroom.floorplan.summaryTitle": "Thiết bị đã bố trí {count} · Giá thuê ước tính hàng tháng {total} KRW",
+  "showroom.floorplan.summaryTitleNoPrice": "Placed Appliances {count} · Monthly rental provided during consultation",
+  "showroom.floorplan.summaryExcludedUnknown": "{count} item(s) with unconfirmed price excluded",
   "showroom.floorplan.summaryFootnote": "* Dựa trên mẫu mặc định trước khi chọn (có thể thay đổi tùy hợp đồng và hình thức chăm sóc)",
   "showroom.floorplan.pullUpNotice": "Kéo lên để xem thông tin doanh nghiệp",
   "admin.marketing.exportSuccess": "Xuất CSV đã hoàn tất thành công.",

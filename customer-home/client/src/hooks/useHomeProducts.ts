@@ -67,7 +67,7 @@ export function useHomeProducts(isAdminPreview: boolean = false) {
     }
 
     if (dbProductsQuery.isLoading) return "loading";
-    if (dbProductsQuery.isError || (dbProductsQuery.data && dbProductsQuery.data.length === 0)) return "error";
+    if (dbProductsQuery.isError) return "error";
     if (dbProductsQuery.data) {
       return dbProductsQuery.data.length > 0 ? "ready" : "empty";
     }

@@ -8947,44 +8947,93 @@
   },
   "CL-C1": {
     "files": [
-      "customer-home/client/src/locales/ko.json",
-      "customer-home/client/src/locales/en.json"
+      "customer-home/_prod_batches/REPORT_CL-C1.md",
+      "customer-home/client/src/lib/cartQuote.ts",
+      "customer-home/client/src/lib/cartQuote.test.ts",
+      "customer-home/client/src/components/home/1an/ShowroomRealsceneView.cart.test.tsx"
     ],
     "grep": [
       [
-        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
-        "^(?![\\s\\S]*권한·MFA)[\\s\\S]*$"
+        "customer-home/client/src/components/home/1an/ShowroomFloorplanView.tsx",
+        "^(?![\\s\\S]*29900)[\\s\\S]*$"
       ],
       [
-        "customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx",
-        "^(?![\\s\\S]*담당자)[\\s\\S]*$"
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "^(?![\\s\\S]*p\\.category === currentAppliance\\.category)[\\s\\S]*$"
       ],
       [
-        "customer-home/client/src/components/admin/PendingApprovalNotice.tsx",
-        "^(?![\\s\\S]*반려)[\\s\\S]*$"
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        "activeModel"
       ],
       [
-        "customer-home/client/src/locales/ko.json",
-        "OTP"
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "computeCartTotals\\(selectedProducts, currentTermNum, pricingRules\\)"
       ],
       [
-        "customer-home/server/_core/roles.ts",
-        "revoked"
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        "^(?![\\s\\S]*0\\.15)[\\s\\S]*$"
       ],
       [
-        "customer-home/server/_core/roles.ts",
-        "resigned"
+        "customer-home/client/src/lib/cartQuote.ts",
+        "priceTable: p\\.priceTable"
       ],
       [
-        "customer-home/client/src/components/portal/PortalQuoteCard.tsx",
-        "플래너"
+        "customer-home/client/src/lib/cartQuote.ts",
+        "computeRentalQuote"
       ],
       [
-        "customer-home/client/src/locales/ko.json",
-        "(?:[\\s\\S]*?\"mfa\\.){30}"
+        "customer-home/client/src/lib/cartQuote.test.ts",
+        "term36[\\s\\S]*term60"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/MobileCartSheet.tsx",
+        "^(?![\\s\\S]*p\\.price\\.replace)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.cart.test.tsx",
+        "purifier-2"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeDialogs.ts",
+        "isDuplicate"
+      ],
+      [
+        "customer-home/client/src/components/home/HomeDialogHub.tsx",
+        "isDuplicate"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultDialog.tsx",
+        "isDuplicate"
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultSentView.tsx",
+        "isDuplicate"
+      ],
+      [
+        "customer-home/client/src/hooks/useHomeProducts.ts",
+        "^(?![\\s\\S]*isError \\|\\| \\(dbProductsQuery\\.data)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/lib/pdfEstimateUtils.ts",
+        "^(?![\\s\\S]*\\$\\{term\\}년 약정)[\\s\\S]*$"
       ]
     ],
-    "wired": []
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/home/1an/ShowroomRealsceneView.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/home/ConsultSentView.tsx",
+        200
+      ]
+    ]
   },
   "CL-D1": {
     "files": [
@@ -9517,32 +9566,62 @@
   },
   "CL-P1": {
     "files": [
-      "partners-recruiting/client/src/components/ConsentAccordion.tsx",
-      "partners-recruiting/client/src/pages/Apply.tsx"
+      "_prod_batches/REPORT_CL-P1.md"
     ],
     "grep": [
       [
+        "partners-recruiting/client/src/index.css",
+        "^(?![\\s\\S]*\\.weekday-field input \\{ display: none)(?![\\s\\S]*\\.contact-method-option input \\{ display: none)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "focus-visible"
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        "^(?![\\s\\S]*\\|\\| \"2026-09\")[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/PartnerTools.tsx",
+        "^(?![\\s\\S]*useState\\(30000\\))[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/PartnerTools.tsx",
+        "perUnitKrw"
+      ],
+      [
+        "partners-recruiting/client/src/components/AssuranceBadges.tsx",
+        "^(?![\\s\\S]*통보 없음)(?![\\s\\S]*영향 없음)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Strength.tsx",
+        "/apply"
+      ],
+      [
+        "partners-recruiting/client/src/lib/attribution.ts",
+        "rc"
+      ],
+      [
         "partners-recruiting/client/src/pages/Apply.tsx",
-        "^(?![\\s\\S]*저장하지 않으며)[\\s\\S]*$"
-      ],
-      [
-        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
-        "listOpen"
-      ],
-      [
-        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
-        "aria-expanded"
+        "focus"
       ],
       [
         "partners-recruiting/client/src/pages/Apply.tsx",
-        "name: name\\.trim\\(\\)"
-      ],
-      [
-        "partners-recruiting/client/src/pages/Apply.tsx",
-        "phone"
+        "autoComplete=\"name\""
       ]
     ],
-    "wired": []
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletCard.tsx",
+        200
+      ]
+    ]
   },
   "CL-P2": {
     "files": [
@@ -10063,6 +10142,197 @@
       ],
       [
         "customer-home/client/src/components/admin/AdminScenePlacementPanel.tsx",
+        200
+      ]
+    ]
+  },
+  "CL-N1": {
+    "files": [
+      "customer-home/shared/adminNavFlags.ts",
+      "customer-home/shared/adminNavFlags.test.ts",
+      "customer-home/_prod_batches/REPORT_CL-N1.md"
+    ],
+    "grep": [
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "/admin/branches"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        "isNavVisible"
+      ],
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        "^(?![\\s\\S]*PRODUCTION)(?![\\s\\S]*RENTAL OPS)(?![\\s\\S]*\\bDEMO\\b)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/routers/adminOps.ts",
+        "deleteOrganizationUnit"
+      ],
+      [
+        "customer-home/server/db/business.org.ts",
+        "deleteOrganizationUnit"
+      ],
+      [
+        "customer-home/client/src/pages/AdminBranchManager.tsx",
+        "confirm"
+      ],
+      [
+        "customer-home/client/src/pages/AdminBranchManager.tsx",
+        "isPending"
+      ],
+      [
+        "customer-home/shared/adminNavFlags.ts",
+        "NAV_FLAG_MAP"
+      ],
+      [
+        "customer-home/shared/adminNavFlags.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){4}"
+      ],
+      [
+        "customer-home/client/src/lib/adminNav.test.ts",
+        "NAV_GROUPS"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/admin/AdminNavAccordion.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/pages/AdminBranchManager.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/pages/AdminShell.tsx",
+        200
+      ],
+      [
+        "customer-home/shared/adminNavFlags.ts",
+        200
+      ]
+    ]
+  },
+  "CL-N2": {
+    "files": [
+      "customer-home/shared/userPurge.ts",
+      "customer-home/shared/userPurge.test.ts",
+      "customer-home/_prod_batches/REPORT_CL-N2.md"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/userPurge.ts",
+        "decidePurgeMode"
+      ],
+      [
+        "customer-home/shared/userPurge.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){5}"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "purgeUser"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "mergeDuplicateUsers"
+      ],
+      [
+        "customer-home/server/db/admin.users.ts",
+        "countUserActivity"
+      ],
+      [
+        "customer-home/server/routers/admin.ts",
+        "previewPurgeUser"
+      ],
+      [
+        "customer-home/server/routers/admin.ts",
+        "purgeLeadImmediately"
+      ],
+      [
+        "customer-home/client/src/pages/AdminUserApproval.tsx",
+        "previewPurgeUser"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx",
+        "purgeLeadPii"
+      ],
+      [
+        "customer-home/server/db/admin.users.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){3}"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/pages/AdminUserApproval.tsx",
+        200
+      ],
+      [
+        "customer-home/shared/userPurge.ts",
+        200
+      ]
+    ]
+  },
+  "CL-N3": {
+    "files": [
+      "customer-home/shared/settlementStatus.ts",
+      "customer-home/shared/settlementStatus.test.ts",
+      "customer-home/_prod_batches/REPORT_CL-N3.md"
+    ],
+    "grep": [
+      [
+        "customer-home/shared/settlementStatus.ts",
+        "currentYearMonthKst"
+      ],
+      [
+        "customer-home/shared/settlementStatus.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){4}"
+      ],
+      [
+        "customer-home/server/db/partnerLeads.ts",
+        "branchIds"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "branchIds"
+      ],
+      [
+        "customer-home/server/routers/partnerAdmin.ts",
+        "branchIds"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "^(?![\\s\\S]*2026-08)(?![\\s\\S]*status\\.toUpperCase)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        "currentYearMonthKst"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPricingRules.tsx",
+        "^(?![\\s\\S]*RoleGate)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerLeads.tsx",
+        "^(?![\\s\\S]*display: none !important)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerContent.tsx",
+        "^(?![\\s\\S]*title: \"삭제\")[\\s\\S]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/client/src/components/admin/SettlementBoard.tsx",
+        200
+      ],
+      [
+        "customer-home/shared/settlementStatus.ts",
         200
       ]
     ]

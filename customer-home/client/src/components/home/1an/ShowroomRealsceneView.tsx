@@ -112,8 +112,10 @@ export function ShowroomRealsceneView({
 
   const displayStyle = { ...uniform.style, width: `${Math.round(uniform.width * committedScale)}px`, height: `${Math.round(uniform.height * committedScale)}px` };
 
-  const matchedProduct = products.find((p) => p.category === currentAppliance.category || p.room === currentAppliance.room) ?? null;
+  // 담기는 상품 = 화면에 보이는 모델(activeModel). 예전엔 카테고리/방이 먼저 맞는 다른 모델이 담겼고, 모델시트가 넘긴 인자도 무시했다.
+  const matchedProduct = activeModel ? (products.find((p) => p.id === activeModel.id) ?? null) : null;
   const isSelected = matchedProduct ? selectedIds.includes(matchedProduct.id) : false;
+  const addToCart = (item?: { id?: string }) => { const target = (item?.id ? products.find((p) => p.id === item.id) : null) ?? matchedProduct; if (target) onToggleProduct(target); };
 
   return (
     <div ref={stageRef} data-testid="realscene-stage" className="realscene-mobile-stage realscene">
@@ -176,7 +178,7 @@ export function ShowroomRealsceneView({
           isSelected={isSelected}
           canAdd={Boolean(matchedProduct)}
           onOpenSheet={() => setIsSheetOpen(true)}
-          onToggleCart={() => matchedProduct && onToggleProduct(matchedProduct)}
+          onToggleCart={() => addToCart()}
           t={t as any}
         />
       )}
@@ -189,7 +191,7 @@ export function ShowroomRealsceneView({
           const idx = models.findIndex((item) => item.id === m.id);
           if (idx !== -1) { onModelIndexChange(idx); if (m.selectedVariantId) setSelectedVariantId(m.selectedVariantId); triggerAppliedToast(m.name || t(`showroom.model.${m.id}.name`)); }
         }}
-        onAddToCart={() => matchedProduct && onToggleProduct(matchedProduct)} isAddedToCart={isSelected}
+        onAddToCart={(item) => addToCart(item)} isAddedToCart={isSelected}
       />
     </div>
   );

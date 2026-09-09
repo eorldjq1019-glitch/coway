@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Sparkles, ChevronUp } from "lucide-react";
-import { useI18n } from "@/lib/i18n/useI18n";
+import { useI18n, type TranslateFn } from "@/lib/i18n/useI18n";
 import { ScenePlacedProduct } from "./ScenePlacedProduct";
 import { getSceneSlots, type SceneSlot } from "@shared/sceneSlots";
 import type { ApplianceItem, AppliancePinConfig } from "@shared/floorplanPins";
@@ -82,25 +82,36 @@ export function ShowroomFloorplanView({
     return { assigned: assignedList, unassigned: unassignedList };
   }, [slots, rawPins]);
 
-  const totalMonthlyFee = useMemo(() => {
-    let sum = 0;
+  // 가격을 확인하지 못한 핀은 합계에 넣지 않고 개수만 센다.
+  // (예전엔 매칭 실패한 핀마다 고정 금액을 더해, 존재하지 않는 금액을 고객 첫 화면에 보여줬다.)
+  const { totalMonthlyFee, unknownCount } = useMemo(() => {
+    let sum = 0, unknown = 0;
     for (const { item } of assigned) {
       const prod = selectedProducts?.find((p: any) => p.id === item.id || p.category === item.category) ||
                    products?.find((p: any) => p.id === item.id || p.category === item.category);
-      if (prod) {
-        const q = computeRentalQuote({
-          priceTable: prod.priceTable,
-          term: [60, 36, 72, 84, 108].includes(Number(term)) ? (Number(term) as 60) : 60,
-          careType: "self",
-          promotions: prod.promotions,
-        });
-        sum += q?.monthlyFee ?? prod.monthlyFee ?? 0;
-      } else {
-        sum += 29900;
-      }
+      const q = prod
+        ? computeRentalQuote({
+            priceTable: prod.priceTable,
+            term: [60, 36, 72, 84, 108].includes(Number(term)) ? (Number(term) as 60) : 60,
+            careType: "self",
+            promotions: prod.promotions,
+          })
+        : null;
+      const fee = Number(q?.monthlyFee ?? prod?.monthlyFee ?? 0);
+      if (Number.isFinite(fee) && fee > 0) sum += fee;
+      else unknown += 1;
     }
-    return sum;
+    return { totalMonthlyFee: sum, unknownCount: unknown };
   }, [assigned, products, selectedProducts, term]);
+
+  // ponytail: 요약 문구는 FloorplanPinSummaryCard 안에서 조립되는데 그 파일(FloorplanLegendBar.tsx)은
+  //           이 배치의 owns 밖이다. 정공법은 unknownCount 를 prop 으로 받는 것 → owns 가 열리면 prop 으로 바꿔라.
+  const summaryT: TranslateFn = (key, vars) => {
+    if (key !== "showroom.floorplan.summaryTitle") return t(key, vars);
+    if (totalMonthlyFee <= 0) return t("showroom.floorplan.summaryTitleNoPrice", { count: Number(vars?.count ?? 0) });
+    if (unknownCount <= 0) return t(key, vars);
+    return `${t(key, vars)} · ${t("showroom.floorplan.summaryExcludedUnknown", { count: unknownCount })}`;
+  };
 
   const sortedAssigned = useMemo(
     () => [...assigned].sort((a, b) => (pinIndexMap.get(a.item.id) ?? 99) - (pinIndexMap.get(b.item.id) ?? 99)),
@@ -165,7 +176,7 @@ export function ShowroomFloorplanView({
         pinIndexMap={pinIndexMap}
         activeBounceId={activeBounceId}
         onChipBounce={handleChipBounce}
-        t={t}
+        t={summaryT}
       />
 
       <div className="floorplan-scroll-hint" aria-hidden="true">

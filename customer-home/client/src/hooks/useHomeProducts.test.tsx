@@ -80,7 +80,8 @@ describe("HOTFIX15-A: useHomeProducts real data verification", () => {
 
     const { result } = renderHook(() => useHomeProducts(false));
 
-    expect(result.current.status).toBe("error");
+    // 상품이 0개인 것은 오류가 아니다 — 고객에게 빨간 오류 배너 대신 빈 상태를 보여준다(CL-C1 항목 5).
+    expect(result.current.status).toBe("empty");
     expect(result.current.products.length).toBe(0);
 
     const priceStrings = result.current.products

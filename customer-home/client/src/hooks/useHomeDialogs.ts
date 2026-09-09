@@ -79,10 +79,14 @@ export function useHomeDialogs({
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [portalToken, setPortalToken] = useState<string | null>(null);
   const [copiedPortalLink, setCopiedPortalLink] = useState(false);
+  const [isDuplicate, setIsDuplicate] = useState(false);
+  const [consultationId, setConsultationId] = useState<string | undefined>(undefined);
 
   const createConsultation = trpc.consultations.create.useMutation({
     onSuccess: (data) => {
-      setPortalToken(data.portalToken);
+      setPortalToken(data.portalToken ?? null);
+      setIsDuplicate(data.isDuplicate === true);
+      setConsultationId(data.id);
       setConsultSent(true);
       setIdempotencyKey(crypto.randomUUID());
     },
@@ -189,7 +193,7 @@ export function useHomeDialogs({
     roomSheetOpen, setRoomSheetOpen, consultOpen, setConsultOpen,
     consultSent, setConsultSent, customerName, setCustomerName, customerPhone, setCustomerPhone,
     referralCode, setReferralCode, consentAgreed, setConsentAgreed, marketingConsent, setMarketingConsent,
-    portalToken, copiedPortalLink, shareText, planShareUrl,
+    portalToken, copiedPortalLink, isDuplicate, consultationId, shareText, planShareUrl,
     createShortLink, createConsultation, copyShareLink, copyPortalLink, shareToKakao,
     submitConsultation, fieldErrors, setFieldErrors,
   };

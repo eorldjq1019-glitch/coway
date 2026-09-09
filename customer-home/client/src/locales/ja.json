@@ -1396,6 +1396,8 @@
   "admin.drawer.consentNight": "夜間",
   "admin.drawer.reconsentNeeded": "再同意が必要",
   "showroom.floorplan.summaryTitle": "配置家電 {count}種 · 推定月額レンタル料 {total}ウォン",
+  "showroom.floorplan.summaryTitleNoPrice": "Placed Appliances {count} · Monthly rental provided during consultation",
+  "showroom.floorplan.summaryExcludedUnknown": "{count} item(s) with unconfirmed price excluded",
   "showroom.floorplan.summaryFootnote": "* 選択前の基本モデル基準（契約年数・ケア方式により変動する場合があります）",
   "showroom.floorplan.pullUpNotice": "上に引き上げて事業者情報を見る",
   "admin.marketing.exportSuccess": "CSVエクスポートが完了しました。",
