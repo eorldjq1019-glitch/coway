@@ -119,7 +119,7 @@ export default function AdminShell({
               <span /> PRODUCTION
             </span>
             {userRole === "super_admin" && (
-              <span style={{ fontSize: "10px", background: "#1d4ed8", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
+              <span style={{ fontSize: "10px", background: "var(--admin-accent-text)", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
                 DEMO
               </span>
             )}

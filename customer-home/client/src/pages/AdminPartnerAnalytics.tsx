@@ -92,7 +92,7 @@ function AnalyticsContent() {
                       padding: "0.75rem 1rem",
                       border: "1px solid #e8e2da",
                       borderRadius: "6px",
-                      background: "#faf8f5",
+                      background: "var(--admin-bg)",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -104,7 +104,7 @@ function AnalyticsContent() {
                 ))}
               </div>
             ) : (
-              <div style={{ textAlign: "center", color: "#888", padding: "1.5rem 0" }}>
+              <div style={{ textAlign: "center", color: "var(--admin-text-muted)", padding: "1.5rem 0" }}>
                 최근 30일 동안 연결된 추천 코드 신청 데이터가 없습니다.
               </div>
             )}
@@ -140,8 +140,8 @@ function AnalyticsContent() {
                   >
                     <div>
                       <strong style={{ display: "block", fontSize: "0.9rem" }}>{item.title}</strong>
-                      <p style={{ margin: "0.2rem 0", fontSize: "0.85rem", color: "#555" }}>{item.body}</p>
-                      <small style={{ color: "#999" }}>
+                      <p style={{ margin: "0.2rem 0", fontSize: "0.85rem", color: "var(--admin-text-muted)" }}>{item.body}</p>
+                      <small style={{ color: "var(--admin-text-muted)" }}>
                         {new Date(item.createdAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}
                       </small>
                     </div>
@@ -157,7 +157,7 @@ function AnalyticsContent() {
                 ))}
               </div>
             ) : (
-              <div style={{ textAlign: "center", color: "#888", padding: "1.5rem 0" }}>
+              <div style={{ textAlign: "center", color: "var(--admin-text-muted)", padding: "1.5rem 0" }}>
                 확인할 새 운영 알림이 없습니다.
               </div>
             )}

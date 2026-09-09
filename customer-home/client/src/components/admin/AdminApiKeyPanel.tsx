@@ -82,7 +82,7 @@ export function AdminApiKeyPanel() {
   const statusList = keysStatusQuery.data ?? [];
 
   return (
-    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
+    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid var(--admin-card-border)", marginBottom: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -137,14 +137,14 @@ export function AdminApiKeyPanel() {
                 <button
                   onClick={() => handleTestConnection(p.id)}
                   disabled={testState?.isPending}
-                  style={{ background: "#0369a1", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                  style={{ background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
                 >
                   <Activity size={13} /> {testState?.isPending ? "테스트 중..." : "연결 테스트"}
                 </button>
               </div>
 
               {testState?.result && (
-                <div style={{ marginTop: "10px", padding: "8px 12px", borderRadius: "4px", fontSize: "12px", display: "flex", alignItems: "center", gap: "8px", background: testState.result.ok ? "var(--admin-bg)" : "var(--admin-danger-soft)", border: `1px solid ${testState.result.ok ? "#bbf7d0" : "#fecaca"}`, color: testState.result.ok ? "#166534" : "var(--admin-danger-text)" }}>
+                <div style={{ marginTop: "10px", padding: "8px 12px", borderRadius: "4px", fontSize: "12px", display: "flex", alignItems: "center", gap: "8px", background: testState.result.ok ? "var(--admin-bg)" : "var(--admin-danger-soft)", border: `1px solid ${testState.result.ok ? "#bbf7d0" : "#fecaca"}`, color: testState.result.ok ? "var(--admin-success-text)" : "var(--admin-danger-text)" }}>
                   {testState.result.ok ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
                   <span>
                     <b>{testState.result.message}</b>

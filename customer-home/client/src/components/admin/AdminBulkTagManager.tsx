@@ -57,7 +57,7 @@ export function AdminBulkTagManager({ tags }: Props) {
     <section className="admin-bulk-tag-card">
       <div className="admin-bulk-toolbar">
         <div>
-          <strong style={{ fontSize: "14px", color: "#374151", display: "flex", alignItems: "center", gap: "6px" }}>
+          <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
             <Layers size={16} color="#a25530" /> 제품 태그 일괄 배치 관리자
           </strong>
           <small style={{ color: "var(--admin-text-muted)" }}>제품을 다중 선택하여 태그를 서버 DB에 원자적으로 일괄 부여/제거합니다.</small>
@@ -67,7 +67,7 @@ export function AdminBulkTagManager({ tags }: Props) {
           <select
             value={selectedTag}
             onChange={(e) => setSelectedTag(e.target.value)}
-            style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #d4c5b6", fontSize: "12px", fontWeight: 600 }}
+            style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600 }}
           >
             <option value="">적용할 태그 선택</option>
             {activeTags.map((t) => (
@@ -90,13 +90,13 @@ export function AdminBulkTagManager({ tags }: Props) {
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
           <Button size="sm" variant="ghost" onClick={() => setSelectedIds(filteredProducts.map((p) => p.id))} style={{ fontSize: "11px", height: "26px" }}>전체 선택</Button>
           <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])} style={{ fontSize: "11px", height: "26px" }}>선택 해제</Button>
-          <span style={{ fontSize: "11px", color: "#d4c5b6" }}>|</span>
+          <span style={{ fontSize: "11px", color: "var(--admin-card-border)" }}>|</span>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => selectByCategory(cat)}
-              style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "12px", border: "1px solid #ebdcd0", background: "#faf8f5", cursor: "pointer", color: "#634d3f", fontWeight: 600 }}
+              style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "12px", border: "1px solid #ebdcd0", background: "var(--admin-bg)", cursor: "pointer", color: "var(--admin-text-main)", fontWeight: 600 }}
             >
               {cat}만 선택
             </button>

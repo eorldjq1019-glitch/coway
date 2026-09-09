@@ -56,7 +56,7 @@ export function AdminDiscountSettings() {
   };
 
   return (
-    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb", marginBottom: "24px" }}>
+    <div style={{ background: "var(--admin-card)", padding: "24px", borderRadius: "8px", border: "1px solid var(--admin-card-border)", marginBottom: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
         <div>
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
@@ -77,9 +77,9 @@ export function AdminDiscountSettings() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
         {/* 1. Bundle Discount */}
-        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: bundleEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
+        <div style={{ padding: "16px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: bundleEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "#374151" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "var(--admin-text-main)" }}>
               <Percent size={16} color="var(--admin-accent-text)" /> 패키지 결합할인
             </span>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}>
@@ -118,9 +118,9 @@ export function AdminDiscountSettings() {
         </div>
 
         {/* 2. Affiliate Card */}
-        <div style={{ padding: "16px", border: "1px solid #e5e7eb", borderRadius: "6px", background: affiliateCardEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
+        <div style={{ padding: "16px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: affiliateCardEnabled ? "#faf5f0" : "var(--admin-bg)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "#374151" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "14px", color: "var(--admin-text-main)" }}>
               <CreditCard size={16} color="var(--admin-accent-text)" /> 제휴카드 할인 시뮬레이터
             </span>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}>

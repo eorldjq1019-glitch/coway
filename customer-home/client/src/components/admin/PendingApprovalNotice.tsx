@@ -50,8 +50,8 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
           <div
             style={{
               fontSize: "12px",
-              color: "#334155",
-              background: "#f1f5f9",
+              color: "var(--admin-text-main)",
+              background: "var(--admin-bg)",
               padding: "8px 12px",
               borderRadius: "6px",
               margin: "14px 0",
@@ -68,11 +68,11 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
             alignItems: "center",
             gap: "8px",
             fontSize: "12px",
-            color: "#475569",
+            color: "var(--admin-text-muted)",
             margin: "8px 0 16px",
           }}
         >
-          <Phone size={14} color="#0284c7" />
+          <Phone size={14} color="var(--admin-accent-text)" />
           <span>관리자 문의 직통: <strong>{contactPhone}</strong></span>
         </div>
 

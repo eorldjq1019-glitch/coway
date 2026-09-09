@@ -86,7 +86,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("quote_schedule")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#bfdbfe", color: "var(--admin-accent-text)", background: "var(--admin-bg)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-bg)", color: "var(--admin-accent-text)", background: "var(--admin-bg)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📅 {t("commTemplates.quote", { defaultValue: "견적안내" })}
@@ -96,7 +96,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("missed_call")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fde68a", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📞 {t("commTemplates.missed", { defaultValue: "부재중" })}
@@ -106,7 +106,7 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("showroom_link")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#fed7aa", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
           📱 3D쇼룸
@@ -115,7 +115,7 @@ export function AdminLeadCtiSection({
           size="sm"
           variant="outline"
           onClick={() => setIsBattleCardOpen(true)}
-          style={{ height: "24px", fontSize: "10px", borderColor: "#86efac", color: "var(--admin-success-text)", background: "var(--admin-bg)", fontWeight: 800 }}
+          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-success-soft)", color: "var(--admin-success-text)", background: "var(--admin-bg)", fontWeight: 800 }}
         >
           <Zap size={11} className="mr-1" /> 팩트 배틀카드
         </Button>

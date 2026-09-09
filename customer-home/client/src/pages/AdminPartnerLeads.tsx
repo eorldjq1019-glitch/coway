@@ -135,7 +135,7 @@ function PartnerLeadsContent() {
                       포털 링크 발송 완료
                     </span>
                   ) : (
-                    <span style={{ background: "var(--admin-warning-soft)", color: "#b45309", border: "1px solid #fde68a", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                    <span style={{ background: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", border: "1px solid var(--admin-warning-soft)", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
                       ⚠️ 포털 링크 미발송 (안내 문자 필요)
                     </span>
                   )}

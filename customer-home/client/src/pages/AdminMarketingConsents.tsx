@@ -94,7 +94,7 @@ export default function AdminMarketingConsents() {
             <button
               type="button"
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded text-xs font-medium hover:bg-slate-700"
-              style={{ backgroundColor: "#1e293b", color: "#ffffff" }}
+              style={{ backgroundColor: "var(--admin-text-main)", color: "#ffffff" }}
               onClick={() => setExportModal(true)}
             >
               <Download size={13} /> 선택 CSV 내보내기

@@ -11,7 +11,7 @@ import { ClaimLeadButton } from "./ClaimLeadButton";
 import { ExperienceState } from "@/components/ExperienceState";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "#0d9488" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
+  { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "var(--admin-success)" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
 ] as const;
 
 export function AdminKanbanCRM() {
@@ -141,7 +141,7 @@ export function AdminKanbanCRM() {
                           <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-success-soft)" }}>{item.phone}</p>
                           <div style={{ display: "flex", gap: "4px" }}>
                             {((item as any).referralCode || (item as any).source?.rc) && (
-                              <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "#60a5fa", padding: "1px 4px", borderRadius: "3px" }}>
+                              <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "var(--admin-accent-text)", padding: "1px 4px", borderRadius: "3px" }}>
                                 🤝 {String((item as any).referralCode || (item as any).source?.rc)}
                               </span>
                             )}

@@ -59,7 +59,7 @@ export function CompetitorBattleCardModal({
                 key={idx}
                 style={{
                   background: "var(--admin-bg)",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--admin-card-border)",
                   borderRadius: "10px",
                   padding: "10px 12px",
                 }}
@@ -79,7 +79,7 @@ export function CompetitorBattleCardModal({
                     <div style={{ color: "var(--admin-danger-text)", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
                       <XCircle size={12} /> 시중 타사 일반형
                     </div>
-                    <div style={{ color: "#7f1d1d", marginTop: "2px" }}>{item.competitor}</div>
+                    <div style={{ color: "var(--admin-danger-text)", marginTop: "2px" }}>{item.competitor}</div>
                   </div>
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function CompetitorBattleCardModal({
         <div
           style={{
             background: "var(--admin-bg)",
-            border: "1px solid #bfdbfe",
+            border: "1px solid var(--admin-bg)",
             borderRadius: "8px",
             padding: "10px 12px",
             marginTop: "12px",
@@ -99,7 +99,7 @@ export function CompetitorBattleCardModal({
           }}
         >
           <strong>💡 고객 반론 대응 핵심 멘트:</strong>
-          <p style={{ margin: "4px 0 0", color: "#1e3a8a", lineHeight: 1.4 }}>
+          <p style={{ margin: "4px 0 0", color: "var(--admin-accent-text)", lineHeight: 1.4 }}>
             {salesCopy?.corePitch || ""}
           </p>
         </div>
@@ -109,7 +109,7 @@ export function CompetitorBattleCardModal({
             size="sm"
             variant="outline"
             onClick={handleCopy}
-            style={{ fontWeight: 700, borderColor: "#cbd5e1" }}
+            style={{ fontWeight: 700, borderColor: "var(--admin-card-border)" }}
           >
             <Copy size={13} className="mr-1" /> 요약 문구 복사
           </Button>

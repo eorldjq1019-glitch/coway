@@ -87,8 +87,7 @@ function DashboardContent() {
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
-            {/* #0284c7은 흰 글자 대비 4.1:1로 AA 미달이라 한 단계 어둡게 잡는다. */}
-            <Button size="sm" style={{ background: "#0369a1", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
+            <Button size="sm" style={{ background: "var(--admin-accent-text)", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
               + 신규 고객 등록
             </Button>
             <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-300">

@@ -17,7 +17,7 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
           <span>전체 상담 접수</span>
           <Users size={16} color="#d46f3a" />
         </div>
-        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#3a2c22", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "var(--admin-text-main)", marginTop: "8px" }}>
           {totalLeads.toLocaleString("ko-KR")}건
         </div>
         <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "4px" }}>신규 유입 리드 포함</div>
@@ -37,9 +37,9 @@ export function AdminBentoKpiGrid({ totalLeads, contactingLeads, closedLeads, co
       <div style={{ background: "var(--admin-bg)", border: "1px solid #e5d7ca", padding: "18px", borderRadius: "10px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", color: "var(--admin-text-muted)", fontSize: "11px", fontWeight: 700 }}>
           <span>계약 체결 완료</span>
-          <CheckCircle2 size={16} color="#2b7346" />
+          <CheckCircle2 size={16} color="var(--admin-success)" />
         </div>
-        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "#2b7346", marginTop: "8px" }}>
+        <div style={{ font: "600 28px var(--font-sans, sans-serif)", color: "var(--admin-success)", marginTop: "8px" }}>
           {closedLeads.toLocaleString("ko-KR")}건
         </div>
         <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "4px" }}>최종 렌탈 계약 성사</div>

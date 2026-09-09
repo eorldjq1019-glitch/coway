@@ -78,7 +78,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
           style={{
             fontSize: "9px",
             color: "var(--admin-warning-text)",
-            background: "#fff7ed",
+            background: "var(--admin-warning-soft)",
             padding: "1px 4px",
             borderRadius: "4px",
             fontWeight: 700,
@@ -88,7 +88,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
             marginTop: "2px",
           }}
         >
-          <Zap size={9} color="#ea580c" /> {goldenTimeBadge}
+          <Zap size={9} color="var(--admin-warning-text)" /> {goldenTimeBadge}
         </span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>

@@ -45,7 +45,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
   };
 
   return (
-    <div style={{ background: "var(--admin-card)", border: "1px solid #e5e7eb", borderRadius: "10px", padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
+    <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "10px", padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
           <h2 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
@@ -82,7 +82,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>총 실적 건수</span>
           <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{data?.totalDeals ?? 0}건</div>
         </div>
-        <div style={{ background: "var(--admin-bg)", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "12px 16px" }}>
+        <div style={{ background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 지급액 (세전)</span>
           <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(data?.totalGrossAmount ?? 0).toLocaleString()}원</div>
         </div>
@@ -92,15 +92,15 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "#16a34a", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success)", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
         </div>
       </div>
 
       {/* Detail Table */}
-      <div style={{ border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden" }}>
+      <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
-            <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid #e5e7eb", color: "var(--admin-text-muted)", fontSize: "12px" }}>
+            <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>추천인 코드</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>파트너스명</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>본사 판매인코드 (전산등록)</th>
@@ -153,7 +153,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
                     <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: "var(--admin-accent-text)" }}>{r.usageCount}건</td>
                     <td style={{ padding: "10px 14px", textAlign: "right", color: "var(--admin-text-main)" }}>{r.grossAmount.toLocaleString()}원</td>
                     <td style={{ padding: "10px 14px", textAlign: "right", color: "var(--admin-danger)" }}>{(r.incomeTax + r.localIncomeTax).toLocaleString()}원</td>
-                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "#16a34a" }}>{r.netPayout.toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "var(--admin-success)" }}>{r.netPayout.toLocaleString()}원</td>
                     <td style={{ padding: "10px 14px", textAlign: "center" }}>
                       <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 600, background: "var(--admin-warning-soft)", color: "var(--admin-warning-text)" }}>
                         지급예정

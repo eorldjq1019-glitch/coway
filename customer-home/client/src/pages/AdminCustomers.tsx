@@ -40,7 +40,7 @@ export default function AdminCustomers() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span className="admin-section-label">LEAD PIPELINE · SYSTEM CONFIG</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "#fdf8f5", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>
                 🏛️ {me.data?.branchName || "코웨이 Live Showroom"} (단일 지점)
               </span>
             </div>
@@ -74,7 +74,7 @@ export default function AdminCustomers() {
         <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
 
         {/* 3분할 탭 네비게이션: 칸반 / 고객 목록 / 운영 설정 */}
-        <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e5e7eb", marginBottom: "20px" }}>
+        <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid var(--admin-card-border)", marginBottom: "20px" }}>
           <button
             onClick={() => setActiveTab("kanban")}
             style={{

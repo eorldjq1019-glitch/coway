@@ -60,7 +60,7 @@ export function MaskingReasonModal({
                   height: "36px",
                   fontSize: "12px",
                   fontWeight: 600,
-                  borderColor: "#e5e7eb",
+                  borderColor: "var(--admin-card-border)",
                 }}
               >
                 <Icon size={14} className="mr-2" color="#a25530" /> {item.label}

@@ -44,7 +44,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
     <div
       style={{
         background: "var(--admin-card)",
-        border: "1.5px solid #fed7aa",
+        border: "1.5px solid var(--admin-warning-soft)",
         borderRadius: "10px",
         padding: "10px 12px",
         marginTop: "10px",
@@ -53,7 +53,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
         <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-warning-text)", display: "flex", alignItems: "center", gap: "4px" }}>
-          <Sparkles size={13} color="#ea580c" /> AI 실시간 반론 극복 코파일럿
+          <Sparkles size={13} color="var(--admin-warning-text)" /> AI 실시간 반론 극복 코파일럿
         </span>
         <span style={{ fontSize: "9px", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", padding: "1px 6px", borderRadius: "10px", fontWeight: 700 }}>
           0.3초 치트시트
@@ -72,8 +72,8 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
               fontSize: "10px",
               fontWeight: activeTab === tab ? 800 : 500,
               borderRadius: "6px",
-              border: activeTab === tab ? "1px solid #ea580c" : "1px solid #e5e7eb",
-              background: activeTab === tab ? "#fff7ed" : "var(--admin-bg)",
+              border: activeTab === tab ? "1px solid var(--admin-warning-text)" : "1px solid var(--admin-card-border)",
+              background: activeTab === tab ? "var(--admin-warning-soft)" : "var(--admin-bg)",
               color: activeTab === tab ? "var(--admin-warning-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
             }}
@@ -83,7 +83,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
         ))}
       </div>
 
-      <div style={{ background: "#fffaf5", border: "1px solid #ffedd5", borderRadius: "6px", padding: "8px 10px", fontSize: "11px" }}>
+      <div style={{ background: "var(--admin-bg)", border: "1px solid #ffedd5", borderRadius: "6px", padding: "8px 10px", fontSize: "11px" }}>
         {current ? (
           <>
             <div style={{ color: "var(--admin-warning-text)", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
@@ -92,7 +92,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
             <p style={{ color: "var(--admin-text-main)", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
               "{current.script}"
             </p>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed #fed7aa", paddingTop: "5px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed var(--admin-warning-soft)", paddingTop: "5px" }}>
               <span style={{ fontSize: "9px", color: "var(--admin-success)", fontWeight: 700 }}>🎯 {current.point}</span>
               <button
                 type="button"
@@ -100,7 +100,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
                 style={{
                   border: "none",
                   background: "transparent",
-                  color: "#ea580c",
+                  color: "var(--admin-warning-text)",
                   fontSize: "10px",
                   fontWeight: 700,
                   cursor: "pointer",

@@ -124,16 +124,16 @@ export function AdminProductFormI18n({ formData, update }: Props) {
       {isOpen && (
         <div style={{ marginTop: "12px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginBottom: "12px" }}>
-            <p style={{ fontSize: "12px", color: "#a1a1aa", margin: 0 }}>
+            <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: 0 }}>
               * 특정 언어의 이름/사양을 입력하지 않으면 고객 화면에 한국어 원본이 자동으로 표시됩니다.
             </p>
-            <p style={{ fontSize: "11px", color: "#71717a", margin: 0 }}>
+            <p style={{ fontSize: "11px", color: "var(--admin-text-muted)", margin: 0 }}>
               * 기존에 입력된 항목은 덮어쓰지 않습니다. 다시 번역하려면 해당 칸을 비운 후 실행하세요.
             </p>
           </div>
 
           {statusMsg && (
-            <div style={{ padding: "8px 12px", borderRadius: "4px", background: "rgba(59, 130, 246, 0.15)", border: "1px solid rgba(59, 130, 246, 0.3)", color: "#93c5fd", fontSize: "12px", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ padding: "8px 12px", borderRadius: "4px", background: "rgba(59, 130, 246, 0.15)", border: "1px solid rgba(59, 130, 246, 0.3)", color: "var(--admin-bg)", fontSize: "12px", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
               <Sparkles size={14} /> {statusMsg}
             </div>
           )}
@@ -143,7 +143,7 @@ export function AdminProductFormI18n({ formData, update }: Props) {
               const langI18n = formData.i18n?.[lang.code as keyof typeof formData.i18n] ?? {};
               return (
                 <div key={lang.code} style={{ padding: "10px 12px", borderRadius: "6px", border: "1px solid rgba(255, 255, 255, 0.1)", background: "rgba(0, 0, 0, 0.2)" }}>
-                  <strong style={{ fontSize: "13px", display: "block", marginBottom: "8px", color: "#e4e4e7" }}>
+                  <strong style={{ fontSize: "13px", display: "block", marginBottom: "8px", color: "var(--admin-card-border)" }}>
                     {lang.label} ({lang.code})
                   </strong>
                   <div className="form-row-3">

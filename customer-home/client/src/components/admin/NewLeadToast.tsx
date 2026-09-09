@@ -33,7 +33,7 @@ export function NewLeadToast({
         gap: "12px",
         padding: "10px 14px",
         background: "#04150f",
-        border: "1px solid #10b981",
+        border: "1px solid var(--admin-success)",
         borderRadius: "8px",
         color: "#fff",
       }}

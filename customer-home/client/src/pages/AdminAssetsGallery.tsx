@@ -90,7 +90,7 @@ function AssetsGalleryContent() {
             <Search size={15} color="var(--admin-text-muted)" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="파일명 또는 제품/장면 ID 검색..." />
           </div>
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d4c5b6", background: "#fcf9f5", fontSize: "12px" }}>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", fontSize: "12px" }}>
             <option value="all">전체 유형 ({assets.length})</option>
             <option value="product">제품 투명 이미지</option>
             <option value="scene">장면 배경 이미지</option>

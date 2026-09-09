@@ -156,7 +156,7 @@ export function NotificationBell() {
                     ) : item.type === "lead_new" ? (
                       <PhoneCall size={15} color="#34d399" style={{ marginTop: "2px", flexShrink: 0 }} />
                     ) : (
-                      <Info size={15} color="#60a5fa" style={{ marginTop: "2px", flexShrink: 0 }} />
+                      <Info size={15} color="var(--admin-accent-text)" style={{ marginTop: "2px", flexShrink: 0 }} />
                     )}
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

@@ -13,7 +13,7 @@ const STAGE_LABELS: Record<string, { label: string; color: string }> = {
   installation_review: { label: "설치 사전진단", color: "#ec4899" },
   won: { label: "계약 완료", color: "var(--admin-success)" },
   lost: { label: "상담 종결", color: "var(--admin-text-muted)" },
-  on_hold: { label: "보류/재연락", color: "#f97316" },
+  on_hold: { label: "보류/재연락", color: "var(--admin-warning-text)" },
 };
 
 export function AdminCustomerTable() {
@@ -85,10 +85,10 @@ export function AdminCustomerTable() {
         </div>
       </div>
 
-      <div style={{ border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden", backgroundColor: "var(--admin-card)" }}>
+      <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden", backgroundColor: "var(--admin-card)" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
-            <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid #e5e7eb", color: "var(--admin-text-muted)", fontSize: "12px" }}>
+            <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>고객명</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>연락처 (PIPA)</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>진행 단계</th>
@@ -112,7 +112,7 @@ export function AdminCustomerTable() {
                     key={lead.id}
                     onClick={() => setSelectedLead(lead)}
                     style={{ borderBottom: "1px solid var(--admin-bg)", cursor: "pointer", transition: "background-color 0.15s" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#fdf8f5")}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--admin-bg)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                   >
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{lead.customerName}</td>

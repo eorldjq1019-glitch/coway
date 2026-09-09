@@ -46,13 +46,13 @@ function AdminSmsIntegrationPanel() {
   };
 
   return (
-    <div style={{ background: "var(--admin-card, #ffffff)", padding: "20px", borderRadius: "10px", border: "1px solid var(--admin-card-border, #e5e7eb)", marginBottom: "20px", color: "var(--admin-text-main, #1c2a22)" }}>
+    <div style={{ background: "var(--admin-card, #ffffff)", padding: "20px", borderRadius: "10px", border: "1px solid var(--admin-card-border)", marginBottom: "20px", color: "var(--admin-text-main, #1c2a22)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <h3 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main, #1c2a22)" }}>🔒 카카오 알림톡 &amp; SMS API 연동 관리</h3>
           <span style={{ background: "var(--admin-danger-soft)", color: "var(--admin-danger-text)", padding: "2px 8px", borderRadius: "12px", fontSize: "10px", fontWeight: 700 }}>Write-Only</span>
         </div>
-        <button onClick={handleSave} disabled={saveMutation.isPending} style={{ display: "flex", alignItems: "center", gap: "5px", background: "#1e293b", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+        <button onClick={handleSave} disabled={saveMutation.isPending} style={{ display: "flex", alignItems: "center", gap: "5px", background: "var(--admin-text-main)", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
           <Save size={13} /> {saveMutation.isPending ? "저장 중..." : "API 키 저장"}
         </button>
       </div>

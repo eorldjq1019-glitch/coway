@@ -43,13 +43,13 @@ export function FunnelBars({ data }: FunnelBarsProps) {
           idx === 0
             ? "#3b82f6"
             : idx === data.length - 1
-            ? "#10b981"
+            ? "var(--admin-success)"
             : "#06b6d4";
 
         return (
           <div key={item.stage} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-              <span style={{ color: "#e2e8f0", fontWeight: 600 }}>
+              <span style={{ color: "var(--admin-card-border)", fontWeight: 600 }}>
                 {idx + 1}. {label}
               </span>
               <span style={{ color: "var(--admin-text-muted)" }}>

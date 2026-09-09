@@ -87,7 +87,7 @@ function AuditViewer() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>WORM IMMUTABLE AUDIT TRAIL</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "#166534" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-success-text)" }}>
                 <Lock size={11} /> 수정·삭제 불가 (불변 로그)
               </span>
             </div>
@@ -100,7 +100,7 @@ function AuditViewer() {
               <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
             </Button>
             {isSuperAdmin && (
-              <Button size="sm" onClick={handleServerExportCsv} disabled={exportCsvMutation.isPending} style={{ backgroundColor: "#0284c7", color: "#fff" }}>
+              <Button size="sm" onClick={handleServerExportCsv} disabled={exportCsvMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
                 <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
               </Button>
             )}
@@ -111,7 +111,7 @@ function AuditViewer() {
         </div>
 
         {/* Filters */}
-        <div style={{ background: "var(--admin-card)", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "12px 16px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "12px 16px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
           <span style={{ color: "var(--admin-text-muted)" }}>~</span>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
@@ -127,10 +127,10 @@ function AuditViewer() {
         </div>
 
         {/* Logs Table */}
-        <div style={{ background: "var(--admin-card)", border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden" }}>
+        <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
             <thead>
-              <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid #e5e7eb", color: "var(--admin-text-muted)", fontSize: "12px" }}>
+              <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
                 <th style={{ padding: "10px 14px" }}>일시</th>
                 <th style={{ padding: "10px 14px" }}>작업자</th>
                 <th style={{ padding: "10px 14px" }}>액션</th>
@@ -155,7 +155,7 @@ function AuditViewer() {
                       {log.actorEmail || log.actorId}
                     </td>
                     <td style={{ padding: "10px 14px" }}>
-                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#fdf8f5", color: "var(--admin-accent-text)", border: "1px solid #f2e1d7" }}>
+                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid #f2e1d7" }}>
                         {log.action}
                       </span>
                     </td>

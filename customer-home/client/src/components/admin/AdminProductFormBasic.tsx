@@ -110,7 +110,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         {/* 제품 치수 입력 3칸 */}
         <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", background: "rgba(0,0,0,0.2)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "#93c5fd" }}>제품 크기 (mm)</span>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-bg)" }}>제품 크기 (mm)</span>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>치수를 넣으면 고객이 실제 크기로 볼 수 있습니다</span>
           </div>
           <div className="form-row-3">
@@ -164,7 +164,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
               display: "flex",
               alignItems: "center",
               gap: "6px",
-              background: "linear-gradient(135deg, #059669 0%, #10b981 100%)",
+              background: "linear-gradient(135deg, #059669 0%, var(--admin-success) 100%)",
               color: "#fff",
               border: "none",
               padding: "6px 12px",

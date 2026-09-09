@@ -31,7 +31,7 @@ export function AdminVisitorAnalytics() {
               size="sm"
               variant={app === "customer" ? "default" : "outline"}
               onClick={() => setApp("customer")}
-              style={{ background: app === "customer" ? "#0284c7" : undefined }}
+              style={{ background: app === "customer" ? "var(--admin-accent-text)" : undefined }}
             >
               고객용 쇼룸 (Customer)
             </Button>
@@ -39,7 +39,7 @@ export function AdminVisitorAnalytics() {
               size="sm"
               variant={app === "partners" ? "default" : "outline"}
               onClick={() => setApp("partners")}
-              style={{ background: app === "partners" ? "#0284c7" : undefined }}
+              style={{ background: app === "partners" ? "var(--admin-accent-text)" : undefined }}
             >
               파트너스 모집 (Partners)
             </Button>
@@ -70,7 +70,7 @@ export function AdminVisitorAnalytics() {
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>순 방문자 수 (Unique SID)</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "#38bdf8", margin: "6px 0 0" }}>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-accent-text)", margin: "6px 0 0" }}>
               {(data?.uniqueVisitors || 0).toLocaleString()}명
             </p>
           </div>
@@ -92,9 +92,9 @@ export function AdminVisitorAnalytics() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
-              <BarChart3 size={16} color="#38bdf8" /> 일별 순 방문자 트렌드
+              <BarChart3 size={16} color="var(--admin-accent-text)" /> 일별 순 방문자 트렌드
             </h3>
-            <BarChart data={dailyBarData} height={200} barColor="#38bdf8" />
+            <BarChart data={dailyBarData} height={200} barColor="var(--admin-accent-text)" />
           </div>
 
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
@@ -117,7 +117,7 @@ export function AdminVisitorAnalytics() {
               ) : (
                 data?.topScenes.map((s: any, i: number) => (
                   <div key={s.name} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                    <span style={{ color: "#e2e8f0" }}>{i + 1}. {s.name}</span>
+                    <span style={{ color: "var(--admin-card-border)" }}>{i + 1}. {s.name}</span>
                     <span style={{ color: "var(--admin-text-muted)" }}>{s.views}회 (평균 {s.avgDwellSec}초)</span>
                   </div>
                 ))
