@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, FileImage, Tags, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
 import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
@@ -30,8 +30,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin", label: "운영 대시보드", icon: LayoutDashboard, minRole: "agent", live: true },
       { href: "/admin/products", label: "제품 관리", icon: Package, minRole: "manager" },
       { href: "/admin/scenes", label: "장면·제품 편집", icon: Boxes, minRole: "manager" },
-      { href: "/admin/assets", label: "이미지 자산", icon: FileImage, minRole: "manager" },
-      { href: "/admin/tags", label: "태그 사전", icon: Tags, minRole: "manager" },
     ],
   },
   {

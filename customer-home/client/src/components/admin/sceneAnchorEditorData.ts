@@ -5,7 +5,7 @@ import { ROOM_ANCHORS } from "@/components/home/1an/roomAnchors";
 export const HOUSING_LABELS: Record<string, string> = {
   studio: "원룸",
   tworoom: "투룸",
-  apt84: "84㎡ 아파트",
+  apt84: "다가구 (84m²)",
 };
 
 export const SLUG_LABELS: Record<string, string> = {

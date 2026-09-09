@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Package, Plus, Sparkles, RefreshCw } from "lucide-react";
+import { Package, Plus, RefreshCw, FileImage, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -8,10 +8,13 @@ import { AdminProtected } from "./AdminAuth";
 import { AdminProductList } from "@/components/admin/AdminProductList";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
 import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
+import { AssetsGalleryContent } from "./AdminAssetsGallery";
+import { TagManagerContent } from "./AdminTagManager";
 import type { DbCatalogProduct } from "../../../server/db/catalogTypes";
 import "./AdminProductCatalog.css";
 
 function CatalogContent() {
+  const [activeTab, setActiveTab] = useState<"products" | "assets" | "tags">("products");
   const [selectedProduct, setSelectedProduct] = useState<DbCatalogProduct | null>(null);
   const [showForm, setShowForm] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
@@ -70,49 +73,82 @@ function CatalogContent() {
   return (
     <AdminShell eyebrow="CATALOG" title="제품 마스터 관리">
       <div className="admin-catalog-page">
-        <header className="admin-catalog-hero">
-          <div>
-            <span className="admin-section-label">CATALOG & PRICING MASTER</span>
-            <h1>제품 마스터 관리</h1>
-            <p>
-              고객 홈투어 쇼룸에 노출되는 전체 제품 카탈로그, 렌탈 요금제, 마커 좌표 및 스펙 데이터를
-              중앙에서 등록하고 수정합니다.
-            </p>
-          </div>
-          <div className="admin-catalog-hero-actions">
-            <CatalogSeedButton onComplete={() => productsQuery.refetch()} />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => productsQuery.refetch()}
-              disabled={productsQuery.isFetching}
-            >
-              <RefreshCw size={14} className={productsQuery.isFetching ? "animate-spin" : ""} /> 새로고침
-            </Button>
-            <Button size="sm" onClick={handleAddNew}>
-              <Plus size={15} /> 새 제품 등록
-            </Button>
-          </div>
-        </header>
+        <div className="admin-catalog-tabs">
+          <button
+            type="button"
+            className={`admin-catalog-tab-btn ${activeTab === "products" ? "is-active" : ""}`}
+            onClick={() => setActiveTab("products")}
+          >
+            <Package size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
+            제품 목록
+          </button>
+          <button
+            type="button"
+            className={`admin-catalog-tab-btn ${activeTab === "assets" ? "is-active" : ""}`}
+            onClick={() => setActiveTab("assets")}
+          >
+            <FileImage size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
+            이미지 자산
+          </button>
+          <button
+            type="button"
+            className={`admin-catalog-tab-btn ${activeTab === "tags" ? "is-active" : ""}`}
+            onClick={() => setActiveTab("tags")}
+          >
+            <Tags size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
+            태그 사전
+          </button>
+        </div>
 
-        {showForm && (
-          <div ref={formRef} className="admin-catalog-form-container">
-            <AdminProductForm
-              initialProduct={selectedProduct}
-              onSuccess={handleFormSuccess}
-              onCancel={handleFormCancel}
+        {activeTab === "assets" && <AssetsGalleryContent withoutShell />}
+        {activeTab === "tags" && <TagManagerContent withoutShell />}
+        {activeTab === "products" && (
+          <>
+            <header className="admin-catalog-hero">
+              <div>
+                <span className="admin-section-label">CATALOG & PRICING MASTER</span>
+                <h1>제품 마스터 관리</h1>
+                <p>
+                  고객 홈투어 쇼룸에 노출되는 전체 제품 카탈로그, 렌탈 요금제, 마커 좌표 및 스펙 데이터를
+                  중앙에서 등록하고 수정합니다.
+                </p>
+              </div>
+              <div className="admin-catalog-hero-actions">
+                <CatalogSeedButton onComplete={() => productsQuery.refetch()} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => productsQuery.refetch()}
+                  disabled={productsQuery.isFetching}
+                >
+                  <RefreshCw size={14} className={productsQuery.isFetching ? "animate-spin" : ""} /> 새로고침
+                </Button>
+                <Button size="sm" onClick={handleAddNew}>
+                  <Plus size={15} /> 새 제품 등록
+                </Button>
+              </div>
+            </header>
+
+            {showForm && (
+              <div ref={formRef} className="admin-catalog-form-container">
+                <AdminProductForm
+                  initialProduct={selectedProduct}
+                  onSuccess={handleFormSuccess}
+                  onCancel={handleFormCancel}
+                />
+              </div>
+            )}
+
+            <AdminProductList
+              products={products}
+              selectedProductId={selectedProduct?.id ?? null}
+              onSelectProduct={handleSelectProduct}
+              onAddNew={handleAddNew}
+              onDeleteProduct={handleDeleteProduct}
+              isDeleting={deleteMutation.isPending}
             />
-          </div>
+          </>
         )}
-
-        <AdminProductList
-          products={products}
-          selectedProductId={selectedProduct?.id ?? null}
-          onSelectProduct={handleSelectProduct}
-          onAddNew={handleAddNew}
-          onDeleteProduct={handleDeleteProduct}
-          isDeleting={deleteMutation.isPending}
-        />
       </div>
     </AdminShell>
   );

@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { Plus, Tags, Hash } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { AdminProtected } from "./AdminAuth";
 import { initialCatalog, getStoredCatalog } from "@/lib/adminCatalog";
 import "./AdminTagManager.css";
 
-function TagsContent() {
+export function TagManagerContent({ withoutShell = false }: { withoutShell?: boolean } = {}) {
   const [label, setLabel] = useState("");
   const [slug, setSlug] = useState("");
   const utils = trpc.useUtils();
@@ -52,55 +52,60 @@ function TagsContent() {
     return counts;
   }, [allProducts]);
 
+  const body = (
+    <section className="admin-tags-page">
+      <header className="admin-tags-header">
+        <div>
+          <span className="admin-section-label">CONTROLLED VOCABULARY</span>
+          <h1>제품 운영 태그 사전</h1>
+          <p>제품 카탈로그 분류 및 홈투어 마커 필터링에 사용할 태그를 관리합니다.</p>
+        </div>
+        <Tags size={28} />
+      </header>
+
+      <section className="admin-tags-create">
+        <div>
+          <strong>새 운영 태그 등록</strong>
+          <small>제품 등록 폼에서 선택할 수 있는 표준 태그 키를 정의합니다.</small>
+        </div>
+        <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="표시 이름 (예: 반려동물 케어)" />
+        <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="고유 키 (예: pet-care)" />
+        <Button onClick={() => create.mutate({ label, slug })} disabled={!label.trim() || !slug.trim() || create.isPending}>
+          <Plus size={15} className="mr-1" /> 태그 등록
+        </Button>
+      </section>
+
+      <section className="admin-tags-list">
+        {tags.data?.length ? (
+          tags.data.map((tag) => {
+            const count = tagCounts[tag.slug] || tagCounts[tag.label] || 0;
+            return (
+              <div className="admin-tag-row" key={tag.id}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span className="admin-tag-chip">{tag.label}</span>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: count > 0 ? "var(--admin-accent-text)" : "var(--admin-text-muted)", background: "var(--admin-card)", padding: "2px 8px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
+                    적용 제품 {count}개
+                  </span>
+                </div>
+                <code>{tag.slug}</code>
+                <span className="admin-tag-state">{tag.active ? "활성" : "비활성"}</span>
+                <Button variant="outline" size="sm" onClick={() => update.mutate({ id: tag.id, active: tag.active ? 0 : 1 })}>
+                  {tag.active ? "비활성화" : "활성화"}
+                </Button>
+              </div>
+            );
+          })
+        ) : (
+          <div className="admin-tags-empty">등록된 태그가 없습니다. 새 운영 태그를 등록해 보세요.</div>
+        )}
+      </section>
+    </section>
+  );
+
+  if (withoutShell) return body;
   return (
     <AdminShell eyebrow="GOVERNANCE" title="태그 사전">
-      <section className="admin-tags-page">
-        <header className="admin-tags-header">
-          <div>
-            <span className="admin-section-label">CONTROLLED VOCABULARY</span>
-            <h1>제품 운영 태그 사전</h1>
-            <p>제품 카탈로그 분류 및 홈투어 마커 필터링에 사용할 태그를 관리합니다.</p>
-          </div>
-          <Tags size={28} />
-        </header>
-
-        <section className="admin-tags-create">
-          <div>
-            <strong>새 운영 태그 등록</strong>
-            <small>제품 등록 폼에서 선택할 수 있는 표준 태그 키를 정의합니다.</small>
-          </div>
-          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="표시 이름 (예: 반려동물 케어)" />
-          <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="고유 키 (예: pet-care)" />
-          <Button onClick={() => create.mutate({ label, slug })} disabled={!label.trim() || !slug.trim() || create.isPending}>
-            <Plus size={15} className="mr-1" /> 태그 등록
-          </Button>
-        </section>
-
-        <section className="admin-tags-list">
-          {tags.data?.length ? (
-            tags.data.map((tag) => {
-              const count = tagCounts[tag.slug] || tagCounts[tag.label] || 0;
-              return (
-                <div className="admin-tag-row" key={tag.id}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span className="admin-tag-chip">{tag.label}</span>
-                    <span style={{ fontSize: "11px", fontWeight: 700, color: count > 0 ? "#059669" : "#8c796d", background: count > 0 ? "#ecfdf5" : "#f3f4f6", padding: "2px 8px", borderRadius: "10px" }}>
-                      적용 제품 {count}개
-                    </span>
-                  </div>
-                  <code>{tag.slug}</code>
-                  <span className="admin-tag-state">{tag.active ? "활성" : "비활성"}</span>
-                  <Button variant="outline" size="sm" onClick={() => update.mutate({ id: tag.id, active: tag.active ? 0 : 1 })}>
-                    {tag.active ? "비활성화" : "활성화"}
-                  </Button>
-                </div>
-              );
-            })
-          ) : (
-            <div className="admin-tags-empty">등록된 태그가 없습니다. 새 운영 태그를 등록해 보세요.</div>
-          )}
-        </section>
-      </section>
+      {body}
     </AdminShell>
   );
 }
@@ -108,7 +113,7 @@ function TagsContent() {
 export default function AdminTagManager() {
   return (
     <AdminProtected minRole="manager">
-      <TagsContent />
+      <TagManagerContent />
     </AdminProtected>
   );
 }
