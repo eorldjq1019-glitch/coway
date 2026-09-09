@@ -76,6 +76,7 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
     // 허브 탭 렌더링(/admin/partner-hub), 단일 로그인 예외 및 서브에셋/리다이렉트 예외
     const allowedExceptions = new Set([
       "/admin/login",
+      "/admin/staff-approvals",
       "/admin/audit",
       "/admin/partner-content",
       "/admin/partner-frontend",

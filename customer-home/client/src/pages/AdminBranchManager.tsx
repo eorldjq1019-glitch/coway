@@ -22,6 +22,7 @@ export function AdminBranchManager() {
   const [parentId, setParentId] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const [editCode, setEditCode] = useState("");
   const [editParentId, setEditParentId] = useState("");
 
   const unitsQuery = trpc.adminOps.organizationUnits.useQuery();
@@ -34,9 +35,7 @@ export function AdminBranchManager() {
   const createMutation = trpc.adminOps.createOrganizationUnit.useMutation({
     onSuccess: () => {
       toast.success("조직이 등록되었습니다.");
-      setName("");
-      setCode("");
-      setParentId("");
+      setName(""); setCode(""); setParentId("");
       utils.adminOps.organizationUnits.invalidate();
     },
     onError: (err) => toast.error(err.message),
@@ -78,6 +77,7 @@ export function AdminBranchManager() {
   const startEdit = (b: Branch) => {
     setEditingId(b.id);
     setEditName(b.name);
+    setEditCode(b.code || "");
     setEditParentId(b.parentId ?? "");
   };
 
@@ -86,7 +86,11 @@ export function AdminBranchManager() {
     if (!isValidParent(branches, b.id, nextParent)) {
       return toast.error("상위 조직을 순환 참조할 수 없습니다.");
     }
-    updateMutation.mutate({ id: b.id, name: editName.trim(), parentId: nextParent });
+    const trimmedCode = editCode.trim().toUpperCase();
+    if (trimmedCode.length < 2 || trimmedCode.length > 24) {
+      return toast.error("고유 코드는 2~24자여야 합니다.");
+    }
+    updateMutation.mutate({ id: b.id, name: editName.trim(), code: trimmedCode, parentId: nextParent });
   };
 
   return (
@@ -159,14 +163,15 @@ export function AdminBranchManager() {
                     <div className="branch-edit-box">
                       <div className="branch-edit-row">
                         <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="조직명" />
+                        <input value={editCode} onChange={(e) => setEditCode(e.target.value.toUpperCase())} placeholder="CODE" maxLength={24} style={{ width: "95px" }} />
                         <select value={editParentId} onChange={(e) => setEditParentId(e.target.value)}>
                           <option value="">(최상위 / 없음)</option>
                           {branches.filter((p) => isValidParent(branches, b.id, p.id)).map((p) => (
                             <option key={p.id} value={p.id}>[{TIER_LABELS[p.tier]}] {p.name}</option>
                           ))}
                         </select>
-                        <button className="branch-btn-primary" onClick={() => saveEdit(b)}><Check size={12} /></button>
-                        <button className="branch-btn-subtle" onClick={() => setEditingId(null)}><X size={12} /></button>
+                        <button className="branch-btn-primary" onClick={() => saveEdit(b)} disabled={updateMutation.isPending}><Check size={12} /></button>
+                        <button className="branch-btn-subtle" onClick={() => setEditingId(null)} disabled={updateMutation.isPending}><X size={12} /></button>
                       </div>
                     </div>
                   )}

@@ -66,6 +66,27 @@ export const partnerAdminRouter = router({
     if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` });
     return createReferralCode(input);
   }),
+  changeReferralCode: presidentProcedure
+    .input(z.object({
+      oldCode: z.string().min(1),
+      newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다."),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const { changeReferralCode } = await import("../db/partnerReferrals.js");
+      let result;
+      try {
+        result = await changeReferralCode(input.oldCode, input.newCode);
+      } catch (err: any) {
+        if (err?.message === "이미 사용 중인 추천인 코드입니다.") throw new TRPCError({ code: "CONFLICT", message: err.message });
+        throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "추천인 코드 변경 실패" });
+      }
+      const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+      await createAuditLog({
+        actorId, actorEmail: ctx.user?.email ?? null, action: "referral.change_code", entityType: "referral_code", entityId: input.newCode,
+        afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount },
+      });
+      return result;
+    }),
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
     const result = await setReferralCodeEnabled(input.id, input.enabled);
     const actorId = ctx.user?.openId ?? "firebase-admin";
@@ -114,18 +135,9 @@ export const partnerAdminRouter = router({
     return { ...base, questRewards };
   }),
   updateSettings: presidentProcedure.input(z.record(z.string(), z.any())).mutation(async ({ input, ctx }) => {
-    if (input.questRewards) {
-      await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
-    }
+    if (input.questRewards) await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
     await updatePartnerSiteSettings(input as any).catch((err) => { console.warn("[updatePartnerSiteSettings error]", err); });
-    await createAuditLog({
-      action: "partner_settings_updated",
-      actorId: ctx.user?.openId ?? ctx.user?.id ?? "president",
-      actorEmail: ctx.user?.email ?? null,
-      entityType: "site_settings",
-      entityId: "partnerSiteSettings",
-      afterJson: input,
-    });
+    await createAuditLog({ action: "partner_settings_updated", actorId: ctx.user?.openId ?? ctx.user?.id ?? "president", actorEmail: ctx.user?.email ?? null, entityType: "site_settings", entityId: "partnerSiteSettings", afterJson: input });
     return { success: true };
   }),
   content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
@@ -141,10 +153,8 @@ export const partnerAdminRouter = router({
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
   uploadImage: presidentProcedure
     .input(z.object({
-      folder: z.enum(["hero-slides", "career-cards"]),
-      fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
-      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"),
-      base64: z.string().min(1),
+      folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1),
     }))
     .mutation(async ({ input }) => {
       let validated;
@@ -168,12 +178,10 @@ export const partnerAdminRouter = router({
       }
     }),
   revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
-    const { revealPartnerBankAccount } = await import("../db/partnerBankAccounts.js");
-    return await revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
+    return (await import("../db/partnerBankAccounts.js")).revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
   }),
   settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => {
-    const { getMonthlySettlementSummary } = await import("../db/partnerSettlementExport.js");
-    return await getMonthlySettlementSummary(input.yearMonth);
+    return (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth);
   }),
   revokePortalToken: firebaseAdminProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
     const { revokePortalToken } = await import("../db/partnerPortal.js");

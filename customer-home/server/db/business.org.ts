@@ -41,8 +41,14 @@ export async function createOrganizationUnit(input: InsertOrganizationUnit): Pro
 
 export async function updateOrganizationUnit(
   id: string,
-  patch: { name?: string; parentId?: string | null; active?: number },
+  patch: { name?: string; parentId?: string | null; active?: number; code?: string },
 ): Promise<void> {
+  if (patch.code) {
+    const existing = await firestore.collection("organizationUnits").where("code", "==", patch.code).limit(1).get();
+    if (!existing.empty && existing.docs[0].id !== id) {
+      throw new Error("이미 사용 중인 고유 코드입니다.");
+    }
+  }
   await firestore.collection("organizationUnits").doc(id).update({
     ...serialize(patch as Record<string, unknown>),
   });

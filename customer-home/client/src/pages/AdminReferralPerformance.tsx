@@ -17,14 +17,11 @@ function PerformanceContent() {
   const [expandedCodes, setExpandedCodes] = useState<Set<string>>(new Set());
   const performance = trpc.partnerAdmin.referralPerformance.useQuery({});
 
-  const toggleExpand = (code: string) => {
-    setExpandedCodes((prev) => {
-      const next = new Set(prev);
-      if (next.has(code)) next.delete(code);
-      else next.add(code);
-      return next;
-    });
-  };
+  const toggleExpand = (code: string) => setExpandedCodes((prev) => {
+    const next = new Set(prev);
+    next.has(code) ? next.delete(code) : next.add(code);
+    return next;
+  });
 
   const copyCode = async (code: string) => {
     await navigator.clipboard.writeText(code);
@@ -39,14 +36,27 @@ function PerformanceContent() {
   const items = (performance.data ?? []) as PerformanceItem[];
   const totalUsages = useMemo(() => items.reduce((sum, i) => sum + i.usageCount, 0), [items]);
 
+  const [targetItem, setTargetItem] = useState<PerformanceItem | null>(null);
+  const [newCode, setNewCode] = useState("");
+  const [confirmStep, setConfirmStep] = useState(false);
+
+  const changeMutation = trpc.partnerAdmin.changeReferralCode.useMutation({
+    onSuccess: (res) => {
+      toast.success(`Code changed to [${res.newCode}] (${res.migratedUsagesCount} migrated)`);
+      setTargetItem(null);
+      setNewCode("");
+      setConfirmStep(false);
+      performance.refetch();
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to change code");
+    },
+  });
+
   const filteredItems = useMemo(() => {
     if (!query.trim()) return items;
     const q = query.trim().toLowerCase();
-    return items.filter((item) =>
-      item.code.toLowerCase().includes(q) ||
-      (item.label && item.label.toLowerCase().includes(q)) ||
-      (item.ownerName && item.ownerName.toLowerCase().includes(q))
-    );
+    return items.filter((i) => i.code.toLowerCase().includes(q) || i.label?.toLowerCase().includes(q) || i.ownerName?.toLowerCase().includes(q));
   }, [items, query]);
 
   return (
@@ -55,35 +65,21 @@ function PerformanceContent() {
         <div>
           <p>REFERRAL SETTLEMENT & TAX</p>
           <h1>추천인 실적 & 3.3% 세무 정산</h1>
-          <span>파트너스별 추천인 코드 유입 실적과 원천징수 세액, 실수령 정산금을 실시간으로 관제합니다.</span>
+          <span>Real-time monitoring of referral codes, performance and tax settlements.</span>
         </div>
-        <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> 새로고침</button>
+        <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> Refresh</button>
       </div>
 
-      {/* 0. 파트너스 코드 수동 발급 */}
       <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
-
-      {/* 0. 파트너스 건당 단가표 — 파트너 화면과 정산 금액을 함께 정한다 */}
       <AdminCommissionTableCard />
-
-      {/* 1. 세무 표준 3.3% 정산 명세서 카드 */}
       <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
-
-      {/* 2. 월별 정산 워크플로 마감 보드 */}
       <SettlementBoard />
-
-      {/* 3. 추천인 기여 분쟁 관리 위젯 */}
       <AttributionDisputes />
 
-      {/* 4. 검색 및 코드 목록 테이블 */}
       <div className="partner-panel">
         <div className="partner-search-bar" style={{ padding: "12px 16px" }}>
           <Search size={16} />
-          <input
-            placeholder="추천인 코드, 파트너스명 검색..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <input placeholder="Search referral codes, partners..." value={query} onChange={(e) => setQuery(e.target.value)} />
           {query && <button onClick={() => setQuery("")}><X size={14} /></button>}
         </div>
 
@@ -91,30 +87,40 @@ function PerformanceContent() {
           <table className="partner-table">
             <thead>
               <tr>
-                <th>추천인 코드</th>
-                <th>파트너스명 / 소속</th>
-                <th>유치 건수</th>
-                <th>월 렌탈 매출</th>
-                <th>상태</th>
-                <th>발급일자</th>
-                <th>공유 도구</th>
+                <th>Code</th>
+                <th>Partner / Branch</th>
+                <th>Count</th>
+                <th>Monthly Sales</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Tools</th>
               </tr>
             </thead>
             <tbody>
               {filteredItems.map((item) => (
-                <PerformanceRow
-                  key={item.code}
-                  item={item}
-                  isExpanded={expandedCodes.has(item.code)}
-                  onToggleExpand={() => toggleExpand(item.code)}
-                  onCopyCode={copyCode}
-                  onCopyLink={copyLink}
-                />
+                <tr key={item.code}>
+                  <td colSpan={7} style={{ padding: 0, border: "none" }}>
+                    <PerformanceRow
+                      item={item}
+                      isExpanded={expandedCodes.has(item.code)}
+                      onToggleExpand={() => toggleExpand(item.code)}
+                      onCopyCode={copyCode}
+                      onCopyLink={copyLink}
+                    />
+                    <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "#f8fafc" }}>
+                      <button
+                        type="button"
+                        style={{ fontSize: "12px", color: "#4f46e5", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
+                        onClick={() => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
+                      >코드 변경</button>
+                    </div>
+                  </td>
+                </tr>
               ))}
               {!filteredItems.length && (
                 <tr>
                   <td colSpan={7} style={{ textAlign: "center", padding: "30px", color: "var(--admin-text-muted)" }}>
-                    등록된 파트너스 추천인 코드가 없습니다.
+                    No referral codes registered.
                   </td>
                 </tr>
               )}
@@ -122,6 +128,50 @@ function PerformanceContent() {
           </table>
         </div>
       </div>
+
+      {targetItem && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", maxWidth: "440px", width: "90%" }}>
+            <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>추천인 코드 변경</h3>
+            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "#64748b" }}>Code: <strong>{targetItem.code}</strong> (Usages: {targetItem.usageCount})</p>
+            {!confirmStep ? (
+              <>
+                <input
+                  type="text" placeholder="NEW CODE (4~32, A-Z, 0-9, -)" value={newCode}
+                  onChange={(e) => setNewCode(e.target.value.toUpperCase())} maxLength={32}
+                  style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", marginBottom: "16px", boxSizing: "border-box" }}
+                  disabled={changeMutation.isPending}
+                />
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+                  <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", background: "#fff" }}>Cancel</button>
+                  <button
+                    type="button" disabled={!newCode.trim() || newCode.trim() === targetItem.code || changeMutation.isPending}
+                    onClick={() => {
+                      if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("Code format: 4~32 alphanumeric / hyphen");
+                      setConfirmStep(true);
+                    }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#2563eb", color: "#fff" }}
+                  >Next</button>
+                </div>
+              </>
+            ) : (
+              <div>
+                <p style={{ margin: "0 0 20px", fontSize: "14px", color: "#dc2626", fontWeight: 600, lineHeight: 1.5 }}>
+                  {`추천인 코드를 변경하면 과거 실적 ${targetItem.usageCount}건이 새 코드로 이전됩니다. 계속하시겠습니까?`}
+                </p>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+                  <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", background: "#fff" }}>Back</button>
+                  <button
+                    type="button" disabled={changeMutation.isPending}
+                    onClick={() => changeMutation.mutate({ oldCode: targetItem.code, newCode: newCode.trim() })}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#dc2626", color: "#fff" }}
+                  >{changeMutation.isPending ? "Updating..." : "확인 및 변경"}</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

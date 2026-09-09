@@ -101,7 +101,7 @@ export const adminOpsRouter = router({
   createQualityReview: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), score: z.number().int().min(1).max(5), checklistJson: z.record(z.string(), z.unknown()), coachingNote: z.string().max(2000).optional() })).mutation(async ({ input, ctx }) => { const id = await createConsultationQualityReview({ ...input, reviewerId: ctx.user?.openId ?? "firebase-admin", coachingNote: input.coachingNote ?? null }); return { id }; }),
   organizationUnits: firebaseAdminProcedure.query(() => listOrganizationUnits()),
   createOrganizationUnit: firebaseAdminProcedure.input(z.object({ name: z.string().min(1).max(160), unitType: z.enum(["headquarters", "branch", "partner", "dealer"]), code: z.string().min(2).max(48), parentId: z.string().nullable().optional() })).mutation(async ({ input }) => ({ id: await createOrganizationUnit({ ...input, parentId: input.parentId ?? null, active: 1 }) })),
-  updateOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(160).optional(), parentId: z.string().nullable().optional(), active: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional() })).mutation(async ({ input }) => {
+  updateOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(160).optional(), code: z.string().trim().min(2).max(24).optional(), parentId: z.string().nullable().optional(), active: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional() })).mutation(async ({ input, ctx }) => {
     if (input.parentId !== undefined && input.parentId !== null) {
       const allUnits = await listOrganizationUnits();
       const branches = allUnits.map((u) => toBranch(u));
@@ -109,11 +109,35 @@ export const adminOpsRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "상위 조직을 순환 참조할 수 없습니다." });
       }
     }
-    const patch: { name?: string; parentId?: string | null; active?: number } = {};
+    const { firestore } = await import("../_core/firestore.js");
+    const existingSnap = await firestore.collection("organizationUnits").doc(input.id).get();
+    const prevCode = existingSnap.exists ? (existingSnap.data()?.code as string | undefined) : undefined;
+    const patch: { name?: string; parentId?: string | null; active?: number; code?: string } = {};
     if (input.name !== undefined) patch.name = input.name;
     if (input.parentId !== undefined) patch.parentId = input.parentId;
+    if (input.code !== undefined) patch.code = input.code;
     if (input.active !== undefined) patch.active = typeof input.active === "boolean" ? (input.active ? 1 : 0) : input.active;
-    await updateOrganizationUnit(input.id, patch);
+    try {
+      await updateOrganizationUnit(input.id, patch);
+    } catch (err: any) {
+      if (err?.message === "이미 사용 중인 고유 코드입니다.") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: err.message });
+      }
+      throw err;
+    }
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    await createAuditLog({
+      actorId,
+      actorEmail: ctx.user?.email ?? null,
+      action: "organization.update",
+      entityType: "organization_unit",
+      entityId: input.id,
+      afterJson: {
+        ...patch,
+        beforeCode: prevCode ?? null,
+        afterCode: patch.code ?? prevCode ?? null,
+      },
+    });
     return { success: true };
   }),
   deleteOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
