@@ -50,13 +50,15 @@ describe("WalletArt unit tests", () => {
     expect(shadow.style.background).toContain("linear-gradient");
   });
 
-  it("(b) 4종 필수 브랜드 이미지 자산이 파일시스템에 실제로 존재한다", () => {
+  it("(b) 6종 필수 브랜드 이미지 자산이 파일시스템에 실제로 존재한다", () => {
     const brandDir = path.join(process.cwd(), "client/public/brand");
     const assets = [
       "wallet-front.webp",
       "wallet-slot-card.webp",
       "hero-card-photo-partner.webp",
       "hero-card-photo-benefit.webp",
+      "wallet-front-720.webp",
+      "wallet-front-960.webp",
     ];
     for (const file of assets) {
       expect(fs.existsSync(path.join(brandDir, file))).toBe(true);
@@ -83,5 +85,22 @@ describe("WalletArt unit tests", () => {
     expect(shadow.style.zIndex).toBe("31");
     expect(overlay.style.zIndex).toBe("40");
     expect(container.firstElementChild?.className).toContain("overflow-visible");
+  });
+
+  it("(d) 지갑 이미지 2개 모두 720w/960w 포함 4개 후보 srcSet 및 sizes 속성을 가진다", () => {
+    const { container } = render(<WalletArt />);
+    const images = Array.from(container.querySelectorAll("img[src*='wallet-front']")) as HTMLImageElement[];
+    expect(images.length).toBe(2);
+
+    for (const img of images) {
+      const srcSet = img.getAttribute("srcset") || img.getAttribute("srcSet") || "";
+      expect(srcSet).toContain("/brand/wallet-front-720.webp 720w");
+      expect(srcSet).toContain("/brand/wallet-front-960.webp 960w");
+      expect(srcSet).toContain("/brand/wallet-front-1x.webp 640w");
+      expect(srcSet).toContain("/brand/wallet-front.webp 1280w");
+
+      const sizes = img.getAttribute("sizes") || "";
+      expect(sizes).toBe("(max-width: 640px) 92vw, 640px");
+    }
   });
 });

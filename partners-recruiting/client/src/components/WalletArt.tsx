@@ -30,7 +30,7 @@ export function WalletArt({
       {/* Wallet Base Image (zIndex: 1) */}
       <img
         src="/brand/wallet-front.webp"
-        srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front.webp 1280w"
+        srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front-720.webp 720w, /brand/wallet-front-960.webp 960w, /brand/wallet-front.webp 1280w"
         sizes="(max-width: 640px) 92vw, 640px"
         alt="코웨이 파트너스 지갑"
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
@@ -40,7 +40,7 @@ export function WalletArt({
       {/* Wallet Front Flap below slot line (zIndex: 30) */}
       <img
         src="/brand/wallet-front.webp"
-        srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front.webp 1280w"
+        srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front-720.webp 720w, /brand/wallet-front-960.webp 960w, /brand/wallet-front.webp 1280w"
         sizes="(max-width: 640px) 92vw, 640px"
         alt=""
         aria-hidden="true"
