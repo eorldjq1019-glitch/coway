@@ -67,23 +67,22 @@ export const partnerAdminRouter = router({
     return createReferralCode(input);
   }),
   changeReferralCode: presidentProcedure
-    .input(z.object({
-      oldCode: z.string().min(1),
-      newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다."),
-    }))
+    .input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") }))
     .mutation(async ({ input, ctx }) => {
       const { changeReferralCode } = await import("../db/partnerReferrals.js");
       let result;
       try {
         result = await changeReferralCode(input.oldCode, input.newCode);
       } catch (err: any) {
+        if (err instanceof TRPCError) throw err;
+        if (err?.code === "PRECONDITION_FAILED" || err?.message?.includes("한 번에 옮길 수 없습니다")) throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
         if (err?.message === "이미 사용 중인 추천인 코드입니다.") throw new TRPCError({ code: "CONFLICT", message: err.message });
         throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "추천인 코드 변경 실패" });
       }
       const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
       await createAuditLog({
         actorId, actorEmail: ctx.user?.email ?? null, action: "referral.change_code", entityType: "referral_code", entityId: input.newCode,
-        afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount },
+        afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount, migratedConsultationCount: result.migratedConsultationCount },
       });
       return result;
     }),

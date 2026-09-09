@@ -41,24 +41,24 @@ describe("AdminStaffApprovals & AdminNavAccordion Routing (CL-N2)", () => {
     expect(html).toContain("data-redirect=\"/admin/approvals\"");
   });
 
-  it("AdminNavAccordion에서 manager 이상 역할에게 '직원 권한·MFA' 항목이 표시된다", () => {
+  it("AdminNavAccordion에서 president 역할에게 '직원 권한·OTP 관리' 항목이 표시된다", () => {
     const onNavigate = vi.fn();
-    const htmlManager = renderToString(
-      <AdminNavAccordion currentPath="/admin/staff-approvals" userRole="manager" onNavigate={onNavigate} />
-    );
-    expect(htmlManager).toContain("직원 권한·MFA");
-
     const htmlPresident = renderToString(
-      <AdminNavAccordion currentPath="/admin/staff-approvals" userRole="president" onNavigate={onNavigate} />
+      <AdminNavAccordion currentPath="/admin/approvals" userRole="president" onNavigate={onNavigate} />
     );
-    expect(htmlPresident).toContain("직원 권한·MFA");
+    expect(htmlPresident).toContain("직원 권한·OTP 관리");
   });
 
-  it("AdminNavAccordion에서 agent 역할에게는 '직원 권한·MFA' 항목이 숨겨진다", () => {
+  it("AdminNavAccordion에서 manager 및 agent 역할에게는 '직원 권한·OTP 관리' 항목이 숨겨진다", () => {
     const onNavigate = vi.fn();
+    const htmlManager = renderToString(
+      <AdminNavAccordion currentPath="/admin/approvals" userRole="manager" onNavigate={onNavigate} />
+    );
+    expect(htmlManager).not.toContain("직원 권한·OTP 관리");
+
     const htmlAgent = renderToString(
       <AdminNavAccordion currentPath="/admin/inbox" userRole="agent" onNavigate={onNavigate} />
     );
-    expect(htmlAgent).not.toContain("직원 권한·MFA");
+    expect(htmlAgent).not.toContain("직원 권한·OTP 관리");
   });
 });

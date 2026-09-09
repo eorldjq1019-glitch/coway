@@ -42,7 +42,8 @@ function PerformanceContent() {
 
   const changeMutation = trpc.partnerAdmin.changeReferralCode.useMutation({
     onSuccess: (res) => {
-      toast.success(`Code changed to [${res.newCode}] (${res.migratedUsagesCount} migrated)`);
+      const totalMigrated = (res.migratedUsagesCount ?? 0) + (res.migratedConsultationCount ?? 0);
+      toast.success(`Code changed to [${res.newCode}] (${totalMigrated} migrated)`);
       setTargetItem(null);
       setNewCode("");
       setConfirmStep(false);
