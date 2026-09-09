@@ -67,6 +67,7 @@ export function hasWorkingCredentials(): boolean {
 
 export async function seedCatalogFromManifest(options: SeedManifestOptions = {}): Promise<SeedManifestResult> {
   const dryRun = options.dryRun !== false;
+  // 주의: options.hasCredentials를 지정하지 않으면 실제 DB를 조회하므로, 테스트에서는 hasCredentials: false 또는 firestore 목 주입 필수
   const hasCreds = options.hasCredentials ?? hasWorkingCredentials();
   if (!dryRun && !hasCreds) {
     throw new Error("CATALOG_SEED_NO_CREDENTIALS: FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_SERVICE_ACCOUNT_KEY is required for --apply mode.");

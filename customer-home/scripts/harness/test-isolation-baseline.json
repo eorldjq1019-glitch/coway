@@ -1,0 +1,10 @@
+{
+  "_comment": "테스트 격리 위반 baseline 래칫 (새 위반 추가 방지)",
+  "violations": [
+    "server/intakePackets.test.ts",
+    "server/partner.analytics.test.ts",
+    "server/portalMessages.test.ts",
+    "server/sensitiveEnvelope.test.ts",
+    "server/sharePlan.vote.test.ts"
+  ]
+}

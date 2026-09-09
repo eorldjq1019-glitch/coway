@@ -22,6 +22,12 @@ if (isTest) {
     }
   }
 
+  // 테스트 환경에서 실제 Firebase 자격증명이 쓰이지 않도록 환경변수 제거
+  delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  delete process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  delete process.env.FIREBASE_PRIVATE_KEY;
+  delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
   // 자격증명이 없는 환경(클린 체크아웃·CI)에서 목이 걸리지 않은 Firestore 호출이
   // 처리되지 않은 거부로 남아, 테스트가 전부 통과해도 프로세스가 실패로 끝났다.
   // 테스트는 외부 서비스에 접속하지 않아야 하므로 에뮬레이터 주소로 고정한다.

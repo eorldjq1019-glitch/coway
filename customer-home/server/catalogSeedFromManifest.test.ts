@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
   it("1. dry-run 결과: 신규 118, 갱신 9, _bg 제외 391 variants 및 fallback 소스 단언", async () => {
-    const res = await seedCatalogFromManifest({ dryRun: true });
+    const res = await seedCatalogFromManifest({ dryRun: true, hasCredentials: false });
 
     expect(res.success).toBe(true);
     expect(res.dryRun).toBe(true);
@@ -22,7 +22,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
   });
 
   it("2. 멱등성 검증: 2회 연속 실행 시 변경 0 (신규 0, 갱신 0, 건너뜀 127)", async () => {
-    const firstRun = await seedCatalogFromManifest({ dryRun: true });
+    const firstRun = await seedCatalogFromManifest({ dryRun: true, hasCredentials: false });
     expect(firstRun.newCount).toBe(118);
     expect(firstRun.updatedCount).toBe(9);
 
@@ -33,6 +33,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
 
     const secondRun = await seedCatalogFromManifest({
       dryRun: true,
+      hasCredentials: false,
       existingProducts: simulatedDbProducts,
     });
 
