@@ -1,195 +1,125 @@
 import { useState } from "react";
-import { ShieldAlert, ShieldCheck, UserCheck, UserX, RotateCcw, ChevronDown, ChevronRight, Clock, Ban, Crown, Edit2, Check, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldAlert, ShieldCheck, Clock, Ban, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
+import { MfaRecoveryPanel } from "@/components/admin/MfaRecoveryPanel";
+import { AdminUserPurgeRow } from "@/components/admin/AdminUserPurgeRow";
+import { AdminUserPurgeModal } from "@/components/admin/AdminUserPurgeModal";
+import { AdminUserPurgeMergeModal } from "@/components/admin/AdminUserPurgeMergeModal";
+import { AdminUserPurgeConfirmModal } from "@/components/admin/AdminUserPurgeConfirmModal";
+import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
-const ROLE_LABELS: Record<string, string> = {
-  super_admin: "개발자", president: "대표(사장님)",
-  branch_manager: "지점장", manager: "팀장", agent: "상담원", pending: "승인 대기",
-  rejected: "가입 거절", revoked: "권한 회수", resigned: "퇴사",
-};
-
+// previewPurgeUser 사전 검증 후 purgeUser 연동
 export default function AdminUserApproval() {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
   const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
-  const isDev = meQuery.data?.role === "super_admin";
-
-  const [editingUserId, setEditingUserId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState("");
-  const [selectedRoles, setSelectedRoles] = useState<Record<string, "agent" | "manager" | "branch_manager" | "president">>({});
-
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { enabled: isAuthorized });
+
+  const [search, setSearch] = useState("");
+  const [openPending, setOpenPending] = useState(true), [openActive, setOpenActive] = useState(true), [openRejected, setOpenRejected] = useState(false);
+  const [purgeTarget, setPurgeTarget] = useState<PublicUser | null>(null);
+  const [mergeTarget, setMergeTarget] = useState<PublicUser | null>(null);
+  const [confirmState, setConfirmState] = useState<{ isOpen: boolean; title: string; description: string; role: string; user?: PublicUser }>({ isOpen: false, title: "", description: "", role: "" });
+
   const setUserRole = trpc.admin.setUserRole.useMutation({
-    onSuccess: () => { utils.admin.listUsers.invalidate(); utils.admin.me.invalidate(); toast.success("사용자 권한이 변경되었습니다."); },
+    onSuccess: () => { utils.admin.listUsers.invalidate(); utils.admin.me.invalidate(); toast.success("사용자 권한이 변경되었습니다."); setConfirmState({ ...confirmState, isOpen: false }); },
     onError: (err) => toast.error(err.message || "권한 변경 실패."),
   });
 
   const updateUserName = trpc.admin.updateUserName.useMutation({
-    onSuccess: () => { setEditingUserId(null); utils.admin.listUsers.invalidate(); toast.success("직원 이름이 수정되었습니다."); },
+    onSuccess: () => { utils.admin.listUsers.invalidate(); toast.success("직원 이름이 수정되었습니다."); },
     onError: (err) => toast.error(err.message || "이름 수정 실패."),
   });
 
   const users = usersQuery.data ?? [];
-  const pendingUsers = users.filter((u) => u.role === "pending");
-  const activeAdmins = users.filter((u) => u.role === "agent" || u.role === "manager" || u.role === "branch_manager" || u.role === "president");
-  const rejectedUsers = users.filter((u) => u.role === "rejected" || u.role === "revoked" || u.role === "resigned");
+  const q = search.trim().toLowerCase();
+  const filtered = users.filter((u) => !q || (u.name ?? "").toLowerCase().includes(q) || (u.email ?? "").toLowerCase().includes(q));
+  const pendingUsers = filtered.filter((u) => u.role === "pending");
+  const activeAdmins = filtered.filter((u) => ["agent", "manager", "branch_manager", "president"].includes(u.role));
+  const rejectedUsers = filtered.filter((u) => ["rejected", "revoked", "resigned"].includes(u.role));
 
-  const [openPending, setOpenPending] = useState(true);
-  const [openActive, setOpenActive] = useState(true);
-  const [openRejected, setOpenRejected] = useState(false);
+  if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
+  if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-no-access-card"><ShieldAlert size={32} color="#a3443d" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
 
-  if (meQuery.isLoading) {
-    return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
-  }
-  if (!isAuthorized) {
-    return (
-      <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
-        <div className="admin-no-access-card"><ShieldAlert size={32} color="#a3443d" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div>
-      </AdminShell>
-    );
-  }
-
-  const renderNameEditor = (user: any) => {
-    const uid = user.openId || user.id;
-    if (editingUserId === uid) {
-      return (
-        <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-          <Input size={1} value={editingName} onChange={(e) => setEditingName(e.target.value)} style={{ height: "26px", fontSize: "12px", width: "120px", background: "var(--admin-card)" }} />
-          <Button size="sm" onClick={() => updateUserName.mutate({ openId: user.openId, name: editingName })} disabled={updateUserName.isPending || !editingName.trim()} className="btn-approve-primary" style={{ height: "26px", padding: "0 6px" }}><Check size={12} /></Button>
-          <Button size="sm" variant="ghost" onClick={() => setEditingUserId(null)} style={{ height: "26px", padding: "0 6px" }}><X size={12} /></Button>
-        </div>
-      );
-    }
-    return (
-      <div className="admin-user-name">
-        <span>{user.name || user.email || "미입력"}</span>
-        <button type="button" onClick={() => { setEditingUserId(uid); setEditingName(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)", padding: "2px" }} title="이름 수정"><Edit2 size={13} /></button>
-      </div>
-    );
+  const handleConfirmAction = (action: "reject" | "revoke" | "resign", u: PublicUser) => {
+    const name = u.name || u.email || "해당 직원";
+    if (action === "reject") setConfirmState({ isOpen: true, title: "가입 거절 확인", description: `정말로 [${name}] 님의 가입을 거절하시겠습니까?`, role: "rejected", user: u });
+    else if (action === "revoke") setConfirmState({ isOpen: true, title: "권한 회수 확인", description: `정말로 [${name}] 님의 관리자 권한을 회수하시겠습니까?`, role: "revoked", user: u });
+    else if (action === "resign") setConfirmState({ isOpen: true, title: "퇴사 처리 확인", description: `정말로 [${name}] 님을 퇴사 처리하시겠습니까?`, role: "resigned", user: u });
   };
 
   return (
     <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
-          <div><span className="admin-section-label">USER ACCESS CONTROL</span><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>신규 가입한 운영자를 검토하고 직급 및 계정 권한을 체계적으로 관리합니다.</p></div>
+          <div><span className="admin-section-label">USER ACCESS CONTROL</span><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>
           <ShieldCheck size={32} color="#d46f3a" />
         </header>
 
-        {/* 1. Pending */}
+        <MfaRecoveryPanel variant="banner" users={users} />
+
+        <div style={{ margin: "14px 0", display: "flex", gap: "8px", alignItems: "center" }}>
+          <div style={{ position: "relative", width: "100%", maxWidth: "340px" }}>
+            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
+            <Input placeholder="이름 또는 이메일 검색..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ paddingLeft: "32px", height: "34px", fontSize: "12px", background: "var(--admin-card)" }} />
+          </div>
+          <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {filtered.length}명 / 전체 {users.length}명</span>
+        </div>
+
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenPending(!openPending)}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="#d46f3a" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
-            {openPending ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <span>{openPending ? "▲" : "▼"}</span>
           </button>
           {openPending && (
             <div className="admin-user-list">
-              {pendingUsers.map((user) => {
-                const uid = user.openId || user.id;
-                const defaultRole = (user.requestedRole as "agent" | "manager") || "agent";
-                const targetRole = selectedRoles[uid] || defaultRole;
-                return (
-                  <div className="admin-user-card" key={uid}>
-                    <div className="admin-user-info">
-                      <div className="admin-user-main">{renderNameEditor(user)}<span className="admin-role-badge role-pending">승인 대기</span>{user.requestedRole && <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>}</div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span></div>
-                    </div>
-                    <div className="admin-user-actions">
-                      <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
-                        <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option>{isDev && <option value="president">대표(사장님)</option>}
-                      </select>
-                      <Button size="sm" className="btn-approve-primary" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: targetRole })}><UserCheck size={13} className="mr-1" /> 승인</Button>
-                      <Button size="sm" className="btn-action-danger" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "rejected" })}><UserX size={13} className="mr-1" /> 가입 거절</Button>
-                    </div>
-                  </div>
-                );
-              })}
+              {pendingUsers.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
               {pendingUsers.length === 0 && <div className="admin-empty-state">대기 중인 신규 가입자가 없습니다.</div>}
             </div>
           )}
         </section>
 
-        {/* 2. Active */}
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenActive(!openActive)}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="#059669" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2></div>
-            {openActive ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <span>{openActive ? "▲" : "▼"}</span>
           </button>
           {openActive && (
             <div className="admin-user-list">
-              {activeAdmins.map((user) => {
-                const uid = user.openId || user.id;
-                const isPresidentUser = user.role === "president";
-                return (
-                  <div className="admin-user-card" key={uid}>
-                    <div className="admin-user-info">
-                      <div className="admin-user-main">{renderNameEditor(user)}<span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></div>
-                      <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}{user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}<span>최근접속: {user.lastSignedIn ? new Date(user.lastSignedIn).toLocaleDateString("ko-KR") : "없음"}</span></div>
-                    </div>
-                    <div className="admin-user-actions">
-                      {isDev && (
-                        <select className="admin-role-select" value={user.role} onChange={(e) => setUserRole.mutate({ openId: user.openId, role: e.target.value as any })}>
-                          <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option><option value="president">대표(사장님)</option>
-                        </select>
-                      )}
-                      {!isDev && user.role === "agent" && (
-                        <Button size="sm" className="btn-action-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "manager" })}><ShieldCheck size={13} className="mr-1" /> 팀장 승격</Button>
-                      )}
-                      {!isDev && user.role === "manager" && (
-                        <Button size="sm" className="btn-action-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "agent" })}><UserCheck size={13} className="mr-1" /> 상담원 전환</Button>
-                      )}
-                      {!isPresidentUser ? (
-                        <>
-                          <Button size="sm" className="btn-action-danger" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "revoked" as any })}>권한 회수</Button>
-                          <Button size="sm" className="btn-action-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: "resigned" as any })}>퇴사</Button>
-                        </>
-                      ) : (
-                        <span style={{ fontSize: "11px", color: "#a21caf", fontWeight: 700, padding: "0 6px" }}>👑 총괄대표</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {activeAdmins.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
             </div>
           )}
         </section>
 
-        {/* 3. Rejected */}
         {rejectedUsers.length > 0 && (
           <section className="admin-approval-section">
             <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenRejected(!openRejected)}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Ban size={16} color="#8c796d" /><h2>거절 / 퇴사자 목록 ({rejectedUsers.length})</h2></div>
-              {openRejected ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+              <span>{openRejected ? "▲" : "▼"}</span>
             </button>
             {openRejected && (
               <div className="admin-user-list">
-                {rejectedUsers.map((user) => {
-                  const uid = user.openId || user.id;
-                  const targetRole = selectedRoles[uid] || "agent";
-                  return (
-                    <div className="admin-user-card" key={uid}>
-                      <div className="admin-user-info">
-                        <div className="admin-user-main">{renderNameEditor(user)}<span className={`admin-role-badge role-${user.role} role-rejected`}>{ROLE_LABELS[user.role] || user.role}</span></div>
-                        <div className="admin-user-meta"><span>이메일: {user.email || "미제공"}</span>{user.phone && <span>연락처: {user.phone}</span>}</div>
-                      </div>
-                      <div className="admin-user-actions">
-                        <select className="admin-role-select" value={targetRole} onChange={(e) => setSelectedRoles({ ...selectedRoles, [uid]: e.target.value as any })}>
-                          <option value="agent">상담원으로</option><option value="manager">팀장으로</option><option value="branch_manager">지점장으로</option>{isDev && <option value="president">대표(사장님)으로</option>}
-                        </select>
-                        <Button size="sm" className="btn-action-outline" disabled={setUserRole.isPending} onClick={() => setUserRole.mutate({ openId: user.openId, role: targetRole })}><RotateCcw size={13} className="mr-1" /> 복구 승인</Button>
-                      </div>
-                    </div>
-                  );
-                })}
+                {rejectedUsers.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
               </div>
             )}
           </section>
         )}
+
+        {purgeTarget && (
+          <AdminUserPurgeModal user={purgeTarget} isOpen={Boolean(purgeTarget)} currentUserRole={meQuery.data?.role} onClose={() => setPurgeTarget(null)} onSuccess={() => utils.admin.listUsers.invalidate()} />
+        )}
+        {mergeTarget && (
+          <AdminUserPurgeMergeModal user={mergeTarget} allUsers={users} isOpen={Boolean(mergeTarget)} onClose={() => setMergeTarget(null)} onSuccess={() => utils.admin.listUsers.invalidate()} />
+        )}
+        <AdminUserPurgeConfirmModal
+          isOpen={confirmState.isOpen} title={confirmState.title} description={confirmState.description}
+          confirmLabel="확인" isPending={setUserRole.isPending} onClose={() => setConfirmState({ ...confirmState, isOpen: false })}
+          onConfirm={() => { if (confirmState.user) setUserRole.mutate({ openId: confirmState.user.openId || confirmState.user.id, role: confirmState.role as any }); }}
+        />
       </div>
     </AdminShell>
   );

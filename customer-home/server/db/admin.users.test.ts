@@ -1,77 +1,102 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mockUsersStore = new Map<string, any>();
+const mockConsultationsStore = new Map<string, any>();
+const mockAuditLogsStore = new Map<string, any>();
 
 vi.mock("../_core/firestore.js", () => {
   return {
     firestore: {
+      batch: vi.fn(() => ({
+        update: vi.fn((ref: any, data: any) => {
+          if (ref?.update) ref.update(data);
+        }),
+        commit: vi.fn(async () => {}),
+      })),
       collection: vi.fn((colName: string) => {
-        if (colName === "users") {
-          const createQuery = (filters: Array<{ field: string; op: string; val: any }> = []) => ({
-            where: vi.fn((field: string, op: string, val: any) => {
-              return createQuery([...filters, { field, op, val }]);
-            }),
-            limit: vi.fn(() => createQuery(filters)),
-            orderBy: vi.fn(() => createQuery(filters)),
-            get: vi.fn(async () => {
-              let entries = Array.from(mockUsersStore.entries());
-              for (const f of filters) {
-                if (f.op === "==") {
-                  entries = entries.filter(([_, d]) => d[f.field] === f.val);
-                } else if (f.op === "in" && Array.isArray(f.val)) {
-                  entries = entries.filter(([_, d]) => f.val.includes(d[f.field]));
-                }
-              }
-              const docs = entries.map(([id, data]) => ({
-                id,
-                data: () => data,
-                ref: {
-                  update: vi.fn(async (updateData: any) => {
-                    const current = mockUsersStore.get(id) || {};
-                    mockUsersStore.set(id, { ...current, ...updateData });
-                  }),
-                },
-              }));
-              return { empty: docs.length === 0, docs, size: docs.length };
-            }),
-          });
+        const getStore = () => {
+          if (colName === "users") return mockUsersStore;
+          if (colName === "consultationRequests") return mockConsultationsStore;
+          if (colName === "auditLogs") return mockAuditLogsStore;
+          return new Map<string, any>();
+        };
 
-          return {
-            ...createQuery(),
-            doc: vi.fn((docId: string) => ({
+        const createQuery = (filters: Array<{ field: string; op: string; val: any }> = []) => ({
+          where: vi.fn((field: string, op: string, val: any) => {
+            return createQuery([...filters, { field, op, val }]);
+          }),
+          limit: vi.fn(() => createQuery(filters)),
+          orderBy: vi.fn(() => createQuery(filters)),
+          get: vi.fn(async () => {
+            const store = getStore();
+            let entries = Array.from(store.entries());
+            for (const f of filters) {
+              if (f.op === "==") {
+                entries = entries.filter(([_, d]) => d[f.field] === f.val);
+              } else if (f.op === "in" && Array.isArray(f.val)) {
+                entries = entries.filter(([_, d]) => f.val.includes(d[f.field]));
+              }
+            }
+            const docs = entries.map(([id, data]) => ({
+              id,
+              data: () => data,
+              ref: {
+                id,
+                update: vi.fn(async (updateData: any) => {
+                  const current = store.get(id) || {};
+                  store.set(id, { ...current, ...updateData });
+                }),
+                delete: vi.fn(async () => {
+                  store.delete(id);
+                }),
+              },
+            }));
+            return { empty: docs.length === 0, docs, size: docs.length };
+          }),
+        });
+
+        return {
+          ...createQuery(),
+          doc: vi.fn((docId: string) => {
+            const store = getStore();
+            const docRef = {
+              id: docId,
               get: vi.fn(async () => ({
-                exists: mockUsersStore.has(docId),
+                exists: store.has(docId),
                 id: docId,
-                data: () => mockUsersStore.get(docId),
+                ref: docRef,
+                data: () => store.get(docId),
               })),
               set: vi.fn(async (data: any, options?: { merge?: boolean }) => {
-                if (options?.merge && mockUsersStore.has(docId)) {
-                  mockUsersStore.set(docId, { ...mockUsersStore.get(docId), ...data });
+                if (options?.merge && store.has(docId)) {
+                  store.set(docId, { ...store.get(docId), ...data });
                 } else {
-                  mockUsersStore.set(docId, { ...data });
+                  store.set(docId, { ...data });
                 }
               }),
               update: vi.fn(async (data: any) => {
-                const current = mockUsersStore.get(docId) || {};
-                mockUsersStore.set(docId, { ...current, ...data });
+                const current = store.get(docId) || {};
+                store.set(docId, { ...current, ...data });
               }),
-            })),
-          };
-        }
-        return {
-          where: vi.fn(() => ({ get: vi.fn(async () => ({ empty: true, docs: [] })) })),
-          doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })) })),
+              delete: vi.fn(async () => {
+                store.delete(docId);
+              }),
+            };
+            return docRef;
+          }),
         };
       }),
     },
   };
 });
 
-import { upsertUser, listUsers } from "./admin.users.js";
+import { upsertUser, listUsers, purgeUser, mergeDuplicateUsers } from "./admin.users.js";
 
 describe("admin.users upsert and duplicate detection", () => {
   beforeEach(() => {
     mockUsersStore.clear();
+    mockConsultationsStore.clear();
+    mockAuditLogsStore.clear();
     listUsers.clearCache();
   });
 
@@ -143,5 +168,81 @@ describe("admin.users upsert and duplicate detection", () => {
     expect(dup1?.duplicateEmail).toBe(true);
     expect(dup2?.duplicateEmail).toBe(true);
     expect(uniq?.duplicateEmail).toBe(false);
+  });
+
+  it("hard_delete가 openId 필드 없는 옛 문서(문서 ID로만 존재)도 지운다", async () => {
+    mockUsersStore.set("legacy_doc_user", {
+      name: "옛날직원",
+      email: "legacy@example.com",
+      role: "agent",
+      createdAt: { toDate: () => new Date() },
+      updatedAt: { toDate: () => new Date() },
+      lastSignedIn: { toDate: () => new Date() },
+    });
+
+    expect(mockUsersStore.has("legacy_doc_user")).toBe(true);
+    await purgeUser("legacy_doc_user", "hard_delete");
+    expect(mockUsersStore.has("legacy_doc_user")).toBe(false);
+  });
+
+  it("anonymize 후 listUsers에 이름·이메일이 남지 않는다", async () => {
+    mockUsersStore.set("active_staff", {
+      openId: "active_staff",
+      name: "김민수",
+      email: "minsu@coway.test",
+      phone: "010-1234-5678",
+      role: "agent",
+      createdAt: { toDate: () => new Date() },
+      updatedAt: { toDate: () => new Date() },
+      lastSignedIn: { toDate: () => new Date() },
+    });
+
+    await purgeUser("active_staff", "anonymize");
+    const users = await listUsers(true, true);
+    const target = users.find((u) => u.openId === "active_staff");
+    expect(target).toBeDefined();
+    expect(target?.name).toBe("***");
+    expect(target?.email).toBeNull();
+    expect(target?.phone).toBeNull();
+    expect(target?.role).toBe("resigned");
+  });
+
+  it("mergeDuplicateUsers가 assigneeId를 옮긴다", async () => {
+    mockUsersStore.set("keep_open_id", {
+      openId: "keep_open_id",
+      email: "dup@coway.test",
+      name: null,
+      phone: null,
+      role: "agent",
+      createdAt: { toDate: () => new Date() },
+      updatedAt: { toDate: () => new Date() },
+      lastSignedIn: { toDate: () => new Date() },
+    });
+    mockUsersStore.set("drop_open_id", {
+      openId: "drop_open_id",
+      email: "dup@coway.test",
+      name: "이이름",
+      phone: "010-8888-9999",
+      branchId: "branch_gangnam",
+      role: "agent",
+      createdAt: { toDate: () => new Date() },
+      updatedAt: { toDate: () => new Date() },
+      lastSignedIn: { toDate: () => new Date() },
+    });
+
+    mockConsultationsStore.set("req_101", {
+      id: "req_101",
+      assigneeId: "drop_open_id",
+      customerName: "박고객",
+    });
+
+    await mergeDuplicateUsers("keep_open_id", "drop_open_id");
+
+    expect(mockConsultationsStore.get("req_101")?.assigneeId).toBe("keep_open_id");
+    expect(mockUsersStore.has("drop_open_id")).toBe(false);
+    const keepDoc = mockUsersStore.get("keep_open_id");
+    expect(keepDoc?.name).toBe("이이름");
+    expect(keepDoc?.phone).toBe("010-8888-9999");
+    expect(keepDoc?.branchId).toBe("branch_gangnam");
   });
 });

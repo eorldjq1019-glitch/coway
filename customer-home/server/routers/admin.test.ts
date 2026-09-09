@@ -3,6 +3,7 @@ import { appRouter } from "../routers.js";
 import type { TrpcContext } from "../_core/context.js";
 import type { User } from "../db.js";
 import * as adminDb from "../db/admin.js";
+import * as retentionDb from "../db/retention.js";
 import * as firebaseToken from "../firebaseToken.js";
 
 vi.mock("../firebaseToken.js", async (importOriginal) => {
@@ -76,5 +77,48 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
     await expect(caller.admin.setUserRole({ openId: "open-pending", role: "president" })).rejects.toThrow(
       "대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다."
     );
+  });
+
+  it("CL-N2: previewPurgeUser 및 purgeUser RBAC 및 실행 검증", async () => {
+    vi.spyOn(adminDb, "countUserActivity").mockResolvedValue(0);
+    vi.spyOn(adminDb, "purgeUser").mockResolvedValue();
+    vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+    const managerCaller = callerAs(managerUser);
+    await expect(managerCaller.admin.previewPurgeUser({ openId: "open-pending" })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+
+    const presCaller = callerAs(presidentUser);
+    const preview = await presCaller.admin.previewPurgeUser({ openId: "open-pending" });
+    expect(preview.mode).toBe("hard_delete");
+    expect(preview.activityCount).toBe(0);
+
+    const purged = await presCaller.admin.purgeUser({ openId: "open-pending" });
+    expect(purged.success).toBe(true);
+    expect(purged.mode).toBe("hard_delete");
+  });
+
+  it("CL-N2: mergeDuplicateUsers RBAC 및 실행 검증", async () => {
+    vi.spyOn(adminDb, "mergeDuplicateUsers").mockResolvedValue();
+    vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+    const managerCaller = callerAs(managerUser);
+    await expect(managerCaller.admin.mergeDuplicateUsers({ keepOpenId: "open-pres", dropOpenId: "open-pending" })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+
+    const presCaller = callerAs(presidentUser);
+    const res = await presCaller.admin.mergeDuplicateUsers({ keepOpenId: "open-pres", dropOpenId: "open-pending" });
+    expect(res.success).toBe(true);
+  });
+
+  it("CL-N2: purgeLeadPii RBAC 및 실행 검증", async () => {
+    vi.spyOn(retentionDb, "purgeLeadImmediately").mockResolvedValue();
+    vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+    const managerCaller = callerAs(managerUser);
+    await expect(managerCaller.admin.purgeLeadPii({ consultationId: "lead-123", reason: "고객 탈퇴 요청" })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+
+    const presCaller = callerAs(presidentUser);
+    const res = await presCaller.admin.purgeLeadPii({ consultationId: "lead-123", reason: "고객 탈퇴 요청" });
+    expect(res.success).toBe(true);
+    expect(retentionDb.purgeLeadImmediately).toHaveBeenCalledWith("lead-123", { reason: "고객 탈퇴 요청", actorId: "open-pres" });
   });
 });
