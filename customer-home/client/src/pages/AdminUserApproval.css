@@ -42,6 +42,25 @@
 .admin-empty-state { padding: 32px 16px; border: 1px dashed var(--admin-card-border, #ded0c3); background: var(--admin-card, #fdfbf7); color: var(--admin-text-muted, #8c7a6e); font-size: 13px; text-align: center; border-radius: 6px; }
 .admin-no-access-card { padding: 40px; background: var(--admin-card, #fffaf4); border: 1px solid var(--admin-card-border, #e4d7ca); border-radius: 8px; text-align: center; display: grid; gap: 12px; place-items: center; color: var(--admin-text-main, #1c2a22); }
 
+.admin-user-card-wrapper { display: grid; gap: 0; }
+.admin-user-card-wrapper .admin-user-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; }
+.admin-user-branch-picker {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px;
+  background: var(--admin-card-subtle, #fdf8f3); border: 1px solid var(--admin-card-border, #e8ded4);
+  border-radius: 0 0 6px 6px; font-size: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+.admin-user-branch-info { display: flex; align-items: center; gap: 6px; color: var(--admin-text-main, #3b2c21); }
+.admin-user-branch-icon { color: var(--admin-accent-text, #d46f3a); flex-shrink: 0; }
+.admin-user-branch-label { font-weight: 600; color: var(--admin-text-muted, #7c6d62); }
+.admin-user-branch-name { font-weight: 700; color: var(--admin-text-main, #1c2a22); }
+.admin-user-branch-unassigned {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px;
+  border-radius: 4px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+  font-weight: 700; font-size: 11px;
+}
+.admin-user-branch-controls { display: flex; align-items: center; gap: 6px; }
+.admin-branch-select-input { height: 28px; font-size: 11px; padding: 0 6px; max-width: 180px; }
+
 .admin-shell.admin-shell-dark .admin-approval-hero,
 .admin-shell-dark .admin-approval-hero,
 .admin-shell.admin-shell-dark .admin-approval-section,
@@ -74,4 +93,18 @@
   background: var(--admin-card, #071f18);
   border-color: var(--admin-card-border, rgba(52, 211, 153, 0.2));
   color: var(--admin-text-muted, #94a3b8);
+}
+.admin-shell.admin-shell-dark .admin-user-branch-picker,
+.admin-shell-dark .admin-user-branch-picker {
+  background: var(--admin-card-subtle, #0a2920);
+  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.12));
+  color: var(--admin-text-main, #f0fdf4);
+}
+.admin-shell.admin-shell-dark .admin-user-branch-name,
+.admin-shell-dark .admin-user-branch-name,
+.admin-shell.admin-shell-dark .admin-user-branch-info,
+.admin-shell-dark .admin-user-branch-info { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell.admin-shell-dark .admin-user-branch-unassigned,
+.admin-shell-dark .admin-user-branch-unassigned {
+  background: rgba(185, 28, 28, 0.25); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);
 }

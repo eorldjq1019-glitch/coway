@@ -4,6 +4,7 @@ import type { TrpcContext } from "../_core/context.js";
 import type { User } from "../db.js";
 import * as adminDb from "../db/admin.js";
 import * as retentionDb from "../db/retention.js";
+import * as orgDb from "../db/business.org.js";
 import * as firebaseToken from "../firebaseToken.js";
 
 vi.mock("../firebaseToken.js", async (importOriginal) => {
@@ -118,7 +119,54 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
 
     const presCaller = callerAs(presidentUser);
     const res = await presCaller.admin.purgeLeadPii({ consultationId: "lead-123", reason: "고객 탈퇴 요청" });
-    expect(res.success).toBe(true);
+    expect(res).toEqual({ success: true });
     expect(retentionDb.purgeLeadImmediately).toHaveBeenCalledWith("lead-123", { reason: "고객 탈퇴 요청", actorId: "open-pres" });
+  });
+
+  it("CL-BR: manager 토큰으로 setUserBranch 호출 시 FORBIDDEN 거절", async () => {
+    const caller = callerAs(managerUser);
+    await expect(caller.admin.setUserBranch({ openId: "open-pending", branchId: "gangnam" })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+  });
+
+  it("CL-BR: 존재하지 않는 branchId로 setUserBranch 호출 시 BAD_REQUEST 거절", async () => {
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([
+      { id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() },
+    ]);
+    const caller = callerAs(presidentUser);
+    await expect(caller.admin.setUserBranch({ openId: "open-pending", branchId: "non-existent" })).rejects.toThrow("존재하지 않는 지점입니다.");
+  });
+
+  it("CL-BR: president 토큰으로 유효한 branchId로 setUserBranch 호출 시 성공", async () => {
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([
+      { id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() },
+    ]);
+    const upsertSpy = vi.spyOn(adminDb, "upsertUser").mockResolvedValue();
+    const auditSpy = vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+    const caller = callerAs(presidentUser);
+    const res = await caller.admin.setUserBranch({ openId: "open-pending", branchId: "gangnam" });
+    expect(res).toEqual({ success: true });
+    expect(upsertSpy).toHaveBeenCalledWith({ openId: "open-pending", branchId: "gangnam" });
+    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({
+      action: "user.set_branch",
+      entityId: "open-pending",
+      afterJson: { branchId: "gangnam" },
+    }));
+  });
+
+  it("CL-BR: president 토큰으로 branchId null로 setUserBranch 호출 시 지점 해제 성공", async () => {
+    const upsertSpy = vi.spyOn(adminDb, "upsertUser").mockResolvedValue();
+    const auditSpy = vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+    const caller = callerAs(presidentUser);
+    const res = await caller.admin.setUserBranch({ openId: "open-mgr", branchId: null });
+    expect(res).toEqual({ success: true });
+    expect(upsertSpy).toHaveBeenCalledWith({ openId: "open-mgr", branchId: null });
+    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({
+      action: "user.set_branch",
+      entityId: "open-mgr",
+      beforeJson: { branchId: "gangnam" },
+      afterJson: { branchId: null },
+    }));
   });
 });

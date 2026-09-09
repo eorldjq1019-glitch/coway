@@ -6,6 +6,7 @@ import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, lis
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 import { purgeLeadImmediately } from "../db/retention.js";
 import { decidePurgeMode } from "../../shared/userPurge.js";
+import { listOrganizationUnits } from "../db/business.org.js";
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
   const callerRole = normalizeRole(ctx.user?.role);
@@ -90,6 +91,25 @@ export const adminRouter = router({
   setUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   updateUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   approveUser: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") })).mutation(async ({ input, ctx }) => handleSetUserRole({ openId: input.openId, role: input.role }, ctx)),
+  setUserBranch: presidentProcedure
+    .input(z.object({ openId: z.string().min(1), branchId: z.string().min(1).nullable() }))
+    .mutation(async ({ input, ctx }) => {
+      const target = await getUserByOpenId(input.openId);
+      if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+      if (input.branchId !== null) {
+        const orgs = await listOrganizationUnits();
+        if (!orgs.some((o) => o.id === input.branchId)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+        }
+      }
+      await upsertUser({ openId: input.openId, branchId: input.branchId });
+      await createAuditLog({
+        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
+        action: "user.set_branch", entityType: "user", entityId: input.openId,
+        beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId },
+      });
+      return { success: true };
+    }),
   forceLogout: presidentProcedure.input(z.object({ userId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const existing = await getUserByOpenId(input.userId);
     if ((ROLE_RANK[normalizeRole(existing?.role)] ?? 0) > (ROLE_RANK[normalizeRole(ctx.user?.role)] ?? 0)) throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다." });

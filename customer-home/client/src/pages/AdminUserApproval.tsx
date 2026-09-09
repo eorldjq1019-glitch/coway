@@ -9,6 +9,7 @@ import { AdminUserPurgeRow } from "@/components/admin/AdminUserPurgeRow";
 import { AdminUserPurgeModal } from "@/components/admin/AdminUserPurgeModal";
 import { AdminUserPurgeMergeModal } from "@/components/admin/AdminUserPurgeMergeModal";
 import { AdminUserPurgeConfirmModal } from "@/components/admin/AdminUserPurgeConfirmModal";
+import { AdminUserBranchPicker } from "@/components/admin/AdminUserBranchPicker";
 import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
@@ -18,6 +19,8 @@ export default function AdminUserApproval() {
   const meQuery = trpc.admin.me.useQuery();
   const isAuthorized = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const usersQuery = trpc.admin.listUsers.useQuery(undefined, { enabled: isAuthorized });
+  const unitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isAuthorized });
+  const orgUnits = unitsQuery.data ?? [];
 
   const [search, setSearch] = useState("");
   const [openPending, setOpenPending] = useState(true), [openActive, setOpenActive] = useState(true), [openRejected, setOpenRejected] = useState(false);
@@ -52,6 +55,31 @@ export default function AdminUserApproval() {
     else if (action === "resign") setConfirmState({ isOpen: true, title: "퇴사 처리 확인", description: `정말로 [${name}] 님을 퇴사 처리하시겠습니까?`, role: "resigned", user: u });
   };
 
+  const renderUserCard = (u: PublicUser) => (
+    <div key={u.openId || u.id} className="admin-user-card-wrapper">
+      <AdminUserPurgeRow
+        user={u}
+        currentUserRole={meQuery.data?.role}
+        currentUserId={meQuery.data?.openId}
+        isPending={setUserRole.isPending}
+        onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })}
+        onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })}
+        onRequestConfirm={handleConfirmAction}
+        onOpenPurge={setPurgeTarget}
+        onOpenMerge={setMergeTarget}
+        onRefresh={() => utils.admin.listUsers.invalidate()}
+      />
+      {isAuthorized && (
+        <AdminUserBranchPicker
+          user={u}
+          currentUserRole={meQuery.data?.role}
+          orgUnits={orgUnits}
+          onSuccess={() => utils.admin.listUsers.invalidate()}
+        />
+      )}
+    </div>
+  );
+
   return (
     <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
       <div className="admin-approval-page">
@@ -77,7 +105,7 @@ export default function AdminUserApproval() {
           </button>
           {openPending && (
             <div className="admin-user-list">
-              {pendingUsers.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
+              {pendingUsers.map(renderUserCard)}
               {pendingUsers.length === 0 && <div className="admin-empty-state">대기 중인 신규 가입자가 없습니다.</div>}
             </div>
           )}
@@ -90,7 +118,7 @@ export default function AdminUserApproval() {
           </button>
           {openActive && (
             <div className="admin-user-list">
-              {activeAdmins.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
+              {activeAdmins.map(renderUserCard)}
             </div>
           )}
         </section>
@@ -103,7 +131,7 @@ export default function AdminUserApproval() {
             </button>
             {openRejected && (
               <div className="admin-user-list">
-                {rejectedUsers.map((u) => <AdminUserPurgeRow key={u.openId || u.id} user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })} onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction} onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()} />)}
+                {rejectedUsers.map(renderUserCard)}
               </div>
             )}
           </section>
