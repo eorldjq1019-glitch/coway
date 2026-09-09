@@ -9514,5 +9514,34 @@
       ]
     ],
     "wired": []
+  },
+  "CL-P1": {
+    "files": [
+      "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+      "partners-recruiting/client/src/pages/Apply.tsx"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "^(?![\\s\\S]*저장하지 않으며)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "listOpen"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsentAccordion.tsx",
+        "aria-expanded"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "name: name\\.trim\\(\\)"
+      ],
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        "phone"
+      ]
+    ],
+    "wired": []
   }
 }

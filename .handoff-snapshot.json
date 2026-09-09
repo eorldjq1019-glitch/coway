@@ -1,9 +1,13 @@
 {
-  "head": "92c91ffc52943d1ca0f279a893f648b43c030d72",
+  "head": "3c2c404dd58432e4c41b0e50953d67fefd9cd4cb",
   "roots": [
     "c:/Users/cs376/안티그래비티/코웨이"
   ],
   "files": {
+    "c:/Users/cs376/안티그래비티/코웨이/.agents/rules/dispatch-discipline.md": {
+      "mtimeMs": 1788908868188.0332,
+      "size": 5476
+    },
     "c:/Users/cs376/안티그래비티/코웨이/.agents/rules/handoff.md": {
       "mtimeMs": 1788350145013.2715,
       "size": 4538
@@ -1793,8 +1797,8 @@
       "size": 325
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/AGENTS.md": {
-      "mtimeMs": 1788479017867.1284,
-      "size": 1303
+      "mtimeMs": 1788908545835.708,
+      "size": 1345
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/api/index.ts": {
       "mtimeMs": 1788393563439.613,
@@ -2845,44 +2849,44 @@
       "size": 80
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/App.tsx": {
-      "mtimeMs": 1788864188226.7285,
-      "size": 9838
+      "mtimeMs": 1788890782485.4746,
+      "size": 10085
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminAgentRadarBoard.css": {
-      "mtimeMs": 1788864188228.73,
+      "mtimeMs": 1788909192750.115,
       "size": 2877
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminAgentRadarBoard.tsx": {
-      "mtimeMs": 1788866188544.287,
-      "size": 3972
+      "mtimeMs": 1788892835875.4136,
+      "size": 4103
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminApiKeyPanel.tsx": {
-      "mtimeMs": 1788866682068.2827,
-      "size": 7377
+      "mtimeMs": 1788909192754.1152,
+      "size": 7736
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminBentoKpiGrid.tsx": {
-      "mtimeMs": 1788568689153.1665,
-      "size": 3262
+      "mtimeMs": 1788909192757.116,
+      "size": 3432
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminBranchSelector.css": {
-      "mtimeMs": 1787644629972.7566,
-      "size": 468
+      "mtimeMs": 1788890782490.7036,
+      "size": 615
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminBranchSelector.tsx": {
-      "mtimeMs": 1788868933145.8628,
-      "size": 1575
+      "mtimeMs": 1788890782495.0276,
+      "size": 2239
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminBulkTagManager.css": {
-      "mtimeMs": 1788864188231.2375,
+      "mtimeMs": 1788909192760.116,
       "size": 2196
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminBulkTagManager.tsx": {
-      "mtimeMs": 1787646035384.395,
-      "size": 6355
+      "mtimeMs": 1788891522713.4585,
+      "size": 6387
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminCallCenter.tsx": {
-      "mtimeMs": 1788742377587.2505,
-      "size": 1091
+      "mtimeMs": 1788892835876.9182,
+      "size": 1132
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminCardDiscountEditor.css": {
       "mtimeMs": 1788885237618.214,
@@ -2893,8 +2897,8 @@
       "size": 4835
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminCommissionTableCard.css": {
-      "mtimeMs": 1788880009527.123,
-      "size": 2114
+      "mtimeMs": 1788892826039.997,
+      "size": 2526
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminCommissionTableCard.tsx": {
       "mtimeMs": 1788879997482.8667,
@@ -2905,28 +2909,28 @@
       "size": 5947
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminCustomerTable.tsx": {
-      "mtimeMs": 1788405698251.6755,
-      "size": 8556
+      "mtimeMs": 1788909192764.123,
+      "size": 9047
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminDashboardLiveFeed.css": {
       "mtimeMs": 1788866195660.8955,
       "size": 2093
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminDashboardLiveFeed.tsx": {
-      "mtimeMs": 1788866304207.534,
-      "size": 7208
+      "mtimeMs": 1788894504789.5454,
+      "size": 7373
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminDiscountSettings.tsx": {
-      "mtimeMs": 1787318874287.2969,
-      "size": 8194
+      "mtimeMs": 1788891650809.934,
+      "size": 8362
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminHandoverNotes.css": {
-      "mtimeMs": 1788864188233.8364,
+      "mtimeMs": 1788909192768.1218,
       "size": 1790
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminHandoverNotes.tsx": {
-      "mtimeMs": 1787644629999.2705,
-      "size": 6531
+      "mtimeMs": 1788909401349.171,
+      "size": 6728
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminInboxExportButton.test.tsx": {
       "mtimeMs": 1788718155552.213,
@@ -2945,24 +2949,24 @@
       "size": 1926
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminIntakeSchemaEditor.tsx": {
-      "mtimeMs": 1788440586941.667,
-      "size": 7053
+      "mtimeMs": 1788909192772.1233,
+      "size": 7332
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminIntegrationSettings.tsx": {
-      "mtimeMs": 1788864188234.8362,
-      "size": 1648
+      "mtimeMs": 1788892835878.9243,
+      "size": 1615
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminKanbanCRM.tsx": {
-      "mtimeMs": 1788695250826.1724,
-      "size": 12410
+      "mtimeMs": 1788909192783.637,
+      "size": 12849
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadCtiSection.tsx": {
-      "mtimeMs": 1788494616122.0632,
-      "size": 5955
+      "mtimeMs": 1788909192788.638,
+      "size": 6316
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadDetailDrawer.css": {
-      "mtimeMs": 1788715949143.5325,
-      "size": 4437
+      "mtimeMs": 1788892826041.0037,
+      "size": 3856
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadDetailDrawer.hotfix12.test.tsx": {
       "mtimeMs": 1788717101230.3184,
@@ -2973,7 +2977,7 @@
       "size": 5002
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadDetailDrawer.tsx": {
-      "mtimeMs": 1788741880185.9536,
+      "mtimeMs": 1788893263026.3928,
       "size": 18049
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadTimeline.css": {
@@ -2981,44 +2985,52 @@
       "size": 1134
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLeadTimeline.tsx": {
-      "mtimeMs": 1787644630016.4456,
-      "size": 1471
+      "mtimeMs": 1788891522729.5857,
+      "size": 1484
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminLlmUsagePanel.tsx": {
-      "mtimeMs": 1788866861397.216,
-      "size": 6797
+      "mtimeMs": 1788909192793.3113,
+      "size": 7184
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminManualLeadModal.css": {
       "mtimeMs": 1788864188237.8362,
       "size": 2014
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminManualLeadModal.tsx": {
-      "mtimeMs": 1788879691617.6636,
-      "size": 8440
+      "mtimeMs": 1788892835879.9226,
+      "size": 8572
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminNavAccordion.css": {
-      "mtimeMs": 1788864188238.8357,
-      "size": 3955
+      "mtimeMs": 1788892826043.0017,
+      "size": 3956
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminNavAccordion.tsx": {
-      "mtimeMs": 1788867256479.788,
-      "size": 8696
+      "mtimeMs": 1788893263028.3933,
+      "size": 8856
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminNavSearchNotice.tsx": {
       "mtimeMs": 1788867469942.4482,
       "size": 1413
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerCareerSection.tsx": {
-      "mtimeMs": 1787930645068.3088,
-      "size": 6849
+      "mtimeMs": 1788892835882.9243,
+      "size": 7022
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerCodeIssuer.css": {
+      "mtimeMs": 1788890782499.027,
+      "size": 2273
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerCodeIssuer.tsx": {
+      "mtimeMs": 1788890782502.0264,
+      "size": 4387
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerHeroSection.tsx": {
-      "mtimeMs": 1787401008379.0408,
-      "size": 8500
+      "mtimeMs": 1788892835884.9236,
+      "size": 8711
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerPicker.css": {
-      "mtimeMs": 1788879679212.3164,
-      "size": 2794
+      "mtimeMs": 1788892826044.0017,
+      "size": 3304
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminPartnerPicker.tsx": {
       "mtimeMs": 1788879663583.4014,
@@ -3033,12 +3045,12 @@
       "size": 11695
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProductFormBasic.tsx": {
-      "mtimeMs": 1788437621156.153,
-      "size": 9203
+      "mtimeMs": 1788891522733.5852,
+      "size": 9440
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProductFormI18n.tsx": {
-      "mtimeMs": 1788232553365.6306,
-      "size": 7674
+      "mtimeMs": 1788891522737.5835,
+      "size": 7858
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProductFormPlacement.tsx": {
       "mtimeMs": 1788878350529.202,
@@ -3061,8 +3073,8 @@
       "size": 4110
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProductList.tsx": {
-      "mtimeMs": 1788448610479.947,
-      "size": 9603
+      "mtimeMs": 1788892835885.922,
+      "size": 9640
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProductPriceTableTab.tsx": {
       "mtimeMs": 1788436124675.1567,
@@ -3081,16 +3093,16 @@
       "size": 5245
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminProtected.tsx": {
-      "mtimeMs": 1788836730693.3623,
-      "size": 3225
+      "mtimeMs": 1788894504790.5444,
+      "size": 3372
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminReferralSettlementCard.tsx": {
-      "mtimeMs": 1788606589789.6184,
-      "size": 10239
+      "mtimeMs": 1788909192798.3125,
+      "size": 10832
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminSceneAnchorEditor.css": {
-      "mtimeMs": 1788882369752.432,
-      "size": 3942
+      "mtimeMs": 1788892826046.0032,
+      "size": 3992
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminSceneAnchorEditor.tsx": {
       "mtimeMs": 1788882352435.6946,
@@ -3101,8 +3113,8 @@
       "size": 4325
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminSceneEditorHeader.tsx": {
-      "mtimeMs": 1788695272293.2607,
-      "size": 4192
+      "mtimeMs": 1788894504792.545,
+      "size": 4225
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminSceneEditorProductForm.tsx": {
       "mtimeMs": 1787422602855.1255,
@@ -3113,8 +3125,8 @@
       "size": 138
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminYearMonthArchiveBar.css": {
-      "mtimeMs": 1788164152920.245,
-      "size": 1967
+      "mtimeMs": 1788892826048.002,
+      "size": 1977
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/AdminYearMonthArchiveBar.tsx": {
       "mtimeMs": 1788164146941.9106,
@@ -3149,8 +3161,8 @@
       "size": 4963
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/BulkActionBar.tsx": {
-      "mtimeMs": 1788510360878.7456,
-      "size": 5018
+      "mtimeMs": 1788893263029.3938,
+      "size": 5149
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/CallbackScheduler.tsx": {
       "mtimeMs": 1788510348617.2715,
@@ -3161,16 +3173,16 @@
       "size": 3646
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/charts/BarChart.tsx": {
-      "mtimeMs": 1788423817642.129,
-      "size": 2148
+      "mtimeMs": 1788891522747.565,
+      "size": 2255
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/charts/FunnelBars.tsx": {
-      "mtimeMs": 1788423824978.1902,
-      "size": 2564
+      "mtimeMs": 1788891522753.5664,
+      "size": 2680
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ClaimLeadButton.tsx": {
-      "mtimeMs": 1788422831943.3955,
-      "size": 2212
+      "mtimeMs": 1788892835887.9226,
+      "size": 2322
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ClientErrorsPanel.test.tsx": {
       "mtimeMs": 1788803520383.3445,
@@ -3181,8 +3193,8 @@
       "size": 10802
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/CompetitorBattleCardModal.tsx": {
-      "mtimeMs": 1788730825340.4077,
-      "size": 5905
+      "mtimeMs": 1788909192802.3113,
+      "size": 6260
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ComplianceFlags.tsx": {
       "mtimeMs": 1788725550690.066,
@@ -3193,8 +3205,8 @@
       "size": 5577
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/CtiSalesCopilotWidget.tsx": {
-      "mtimeMs": 1788730855144.4407,
-      "size": 5101
+      "mtimeMs": 1788891650812.938,
+      "size": 5393
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/EstimateEditor.tsx": {
       "mtimeMs": 1788510260986.8005,
@@ -3225,8 +3237,8 @@
       "size": 7729
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/LeadIntakePanel.css": {
-      "mtimeMs": 1788715518000.6316,
-      "size": 1946
+      "mtimeMs": 1788892826050.003,
+      "size": 1825
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/LeadIntakePanel.tsx": {
       "mtimeMs": 1788724170336.1301,
@@ -3269,48 +3281,48 @@
       "size": 6278
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaRecoveryPanel.tsx": {
-      "mtimeMs": 1788695278421.4688,
-      "size": 6080
+      "mtimeMs": 1788893263030.3938,
+      "size": 6243
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaSetup.test.tsx": {
       "mtimeMs": 1788620811277.455,
       "size": 8450
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MfaSetup.tsx": {
-      "mtimeMs": 1788621218910.3223,
+      "mtimeMs": 1788893263032.393,
       "size": 8998
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/MySessionsPanel.tsx": {
-      "mtimeMs": 1788404951023.598,
-      "size": 5522
+      "mtimeMs": 1788891650814.934,
+      "size": 5806
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/NewLeadToast.tsx": {
-      "mtimeMs": 1788422821350.1318,
-      "size": 1851
+      "mtimeMs": 1788892835888.9229,
+      "size": 1841
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/NotificationBell.tsx": {
-      "mtimeMs": 1788422843913.1436,
-      "size": 6899
+      "mtimeMs": 1788909192807.317,
+      "size": 7186
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/OnboardingChecklist.tsx": {
-      "mtimeMs": 1788423175303.8086,
-      "size": 5729
+      "mtimeMs": 1788891650817.934,
+      "size": 5924
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/partner-leads/leadFilterUtils.ts": {
       "mtimeMs": 1787397687501.321,
       "size": 1049
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/partner-leads/MaskingReasonModal.tsx": {
-      "mtimeMs": 1787932699503.3296,
-      "size": 3108
+      "mtimeMs": 1788891522758.5881,
+      "size": 3249
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/partner-leads/PartnerLeadDetailPanel.tsx": {
-      "mtimeMs": 1787930670683.5774,
-      "size": 8125
+      "mtimeMs": 1788893263035.3936,
+      "size": 8311
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/partner-leads/PartnerLeadRow.tsx": {
-      "mtimeMs": 1787930309206.3916,
-      "size": 4114
+      "mtimeMs": 1788892835893.4363,
+      "size": 4252
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/partner-referrals/PerformanceMetricGrid.tsx": {
       "mtimeMs": 1787397720650.0686,
@@ -3325,8 +3337,8 @@
       "size": 5645
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PartnerOnboardingQuestWidget.tsx": {
-      "mtimeMs": 1788730946704.457,
-      "size": 7589
+      "mtimeMs": 1788891650818.9348,
+      "size": 7906
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PartnerReviewPanel.tsx": {
       "mtimeMs": 1788429736935.9998,
@@ -3341,12 +3353,12 @@
       "size": 6894
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PendingApprovalNotice.tsx": {
-      "mtimeMs": 1788423427377.1106,
-      "size": 3784
+      "mtimeMs": 1788893263033.3943,
+      "size": 3912
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PiiWatermark.css": {
-      "mtimeMs": 1788864188243.836,
-      "size": 1891
+      "mtimeMs": 1788892826051.0017,
+      "size": 1869
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/PiiWatermark.test.tsx": {
       "mtimeMs": 1788724129552.8518,
@@ -3369,16 +3381,16 @@
       "size": 5154
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ProductReorderModal.tsx": {
-      "mtimeMs": 1788405234294.9983,
-      "size": 5533
+      "mtimeMs": 1788891650819.9348,
+      "size": 5803
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ScaleThresholdsCard.test.tsx": {
       "mtimeMs": 1788803520385.856,
       "size": 1941
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/ScaleThresholdsCard.tsx": {
-      "mtimeMs": 1788865257334.6445,
-      "size": 5649
+      "mtimeMs": 1788892835889.9229,
+      "size": 5693
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/sceneAnchorEditorData.ts": {
       "mtimeMs": 1788878514889.5159,
@@ -3397,8 +3409,8 @@
       "size": 8927
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/studio/AdminImageStudioModal.css": {
-      "mtimeMs": 1788164598124.6133,
-      "size": 4399
+      "mtimeMs": 1788892826053.0027,
+      "size": 4356
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/admin/studio/AdminImageStudioModal.tsx": {
       "mtimeMs": 1788164588864.0747,
@@ -3441,8 +3453,8 @@
       "size": 1249
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/BudgetSlider.tsx": {
-      "mtimeMs": 1788868099596.2664,
-      "size": 7888
+      "mtimeMs": 1788889518712.5498,
+      "size": 7529
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/BundleUpsellChip.tsx": {
       "mtimeMs": 1788495571763.3208,
@@ -3457,8 +3469,8 @@
       "size": 3779
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/CartBenefitCalculator.tsx": {
-      "mtimeMs": 1788448562957.327,
-      "size": 7235
+      "mtimeMs": 1788889550372.2917,
+      "size": 7720
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/components/home/1an/CartProductList.tsx": {
       "mtimeMs": 1788703316493.0103,
@@ -4305,12 +4317,12 @@
       "size": 2359
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/formatMoney.test.ts": {
-      "mtimeMs": 1788806080189.2864,
-      "size": 2298
+      "mtimeMs": 1788889414163.7542,
+      "size": 1926
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/formatMoney.ts": {
-      "mtimeMs": 1788806076374.5173,
-      "size": 1375
+      "mtimeMs": 1788889406212.9922,
+      "size": 1068
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/homeQuiz.test.ts": {
       "mtimeMs": 1788868099618.24,
@@ -4437,8 +4449,8 @@
       "size": 521
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/phone.test.ts": {
-      "mtimeMs": 1788397843444.9312,
-      "size": 1641
+      "mtimeMs": 1788889422319.7305,
+      "size": 1851
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/lib/phone.ts": {
       "mtimeMs": 1788397835676.094,
@@ -4597,36 +4609,36 @@
       "size": 175
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/en.json": {
-      "mtimeMs": 1788867389726.4487,
-      "size": 95100
+      "mtimeMs": 1788893263037.3933,
+      "size": 95183
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/id.json": {
-      "mtimeMs": 1788867389740.958,
-      "size": 98270
+      "mtimeMs": 1788893263039.3928,
+      "size": 98366
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ja.json": {
-      "mtimeMs": 1788867389728.9534,
-      "size": 107524
+      "mtimeMs": 1788893263041.3933,
+      "size": 107587
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ko.json": {
-      "mtimeMs": 1788867389723.4495,
-      "size": 100747
+      "mtimeMs": 1788893263043.3926,
+      "size": 100810
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/ms.json": {
-      "mtimeMs": 1788867389743.9592,
-      "size": 98368
+      "mtimeMs": 1788893263045.3936,
+      "size": 98462
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/th.json": {
-      "mtimeMs": 1788867389737.9592,
-      "size": 171503
+      "mtimeMs": 1788893263047.3936,
+      "size": 171664
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/vi.json": {
-      "mtimeMs": 1788867389734.9592,
-      "size": 112297
+      "mtimeMs": 1788893263048.3933,
+      "size": 112384
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/locales/zh.json": {
-      "mtimeMs": 1788867389731.9592,
-      "size": 91372
+      "mtimeMs": 1788893263050.3938,
+      "size": 91431
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/main.tsx": {
       "mtimeMs": 1788742377604.5847,
@@ -4637,16 +4649,16 @@
       "size": 1908
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminAssetsGallery.tsx": {
-      "mtimeMs": 1787644630075.1855,
-      "size": 6297
+      "mtimeMs": 1788891650821.9348,
+      "size": 6403
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminAuditLogs.tsx": {
-      "mtimeMs": 1788720149636.9478,
-      "size": 10772
+      "mtimeMs": 1788891558430.225,
+      "size": 11249
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminAuth.css": {
-      "mtimeMs": 1788162197946.5132,
-      "size": 3263
+      "mtimeMs": 1788892826055.0027,
+      "size": 3828
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminAuth.test.tsx": {
       "mtimeMs": 1788612666693.0815,
@@ -4660,45 +4672,53 @@
       "mtimeMs": 1787644630135.9302,
       "size": 1462
     },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminBranchManager.css": {
+      "mtimeMs": 1788890782506.0264,
+      "size": 4530
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminBranchManager.tsx": {
+      "mtimeMs": 1788890782508.542,
+      "size": 8183
+    },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminButtons.css": {
       "mtimeMs": 1788884161214.9324,
       "size": 2837
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminCallCenter.tsx": {
-      "mtimeMs": 1788423313231.1785,
-      "size": 719
+      "mtimeMs": 1788892835895.44,
+      "size": 814
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminCustomers.css": {
-      "mtimeMs": 1788568655548.67,
-      "size": 5747
+      "mtimeMs": 1788892826057.0063,
+      "size": 6826
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminCustomers.tsx": {
-      "mtimeMs": 1788724206590.5151,
-      "size": 5916
+      "mtimeMs": 1788892835896.4402,
+      "size": 6050
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminDashboard.css": {
-      "mtimeMs": 1788869145040.1008,
-      "size": 3920
+      "mtimeMs": 1788909192812.319,
+      "size": 4088
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminDashboard.tsx": {
-      "mtimeMs": 1788866204241.3362,
-      "size": 8298
+      "mtimeMs": 1788891522764.5947,
+      "size": 8468
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminDeveloperConsole.css": {
-      "mtimeMs": 1788866960465.8694,
-      "size": 7103
+      "mtimeMs": 1788892826059.0022,
+      "size": 7106
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminDeveloperConsole.tsx": {
-      "mtimeMs": 1788864188266.8367,
-      "size": 8624
+      "mtimeMs": 1788891522768.5952,
+      "size": 8644
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminGrowthStudio.css": {
-      "mtimeMs": 1788568647279.208,
-      "size": 4509
+      "mtimeMs": 1788892826060.0022,
+      "size": 5650
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminGrowthStudio.tsx": {
-      "mtimeMs": 1787644630096.5405,
-      "size": 7437
+      "mtimeMs": 1788892835897.4404,
+      "size": 7517
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminInbox.tsx": {
       "mtimeMs": 1788727396182.3567,
@@ -4721,16 +4741,16 @@
       "size": 3296
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminMarketingConsents.tsx": {
-      "mtimeMs": 1788864416346.6836,
-      "size": 9495
+      "mtimeMs": 1788892835899.44,
+      "size": 9486
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminOperationsMonitor.css": {
-      "mtimeMs": 1788884109880.7876,
-      "size": 5736
+      "mtimeMs": 1788892826062.0017,
+      "size": 6962
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminOperationsMonitor.tsx": {
-      "mtimeMs": 1788800168461.0767,
-      "size": 5725
+      "mtimeMs": 1788891522772.1084,
+      "size": 5816
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/adminPartner/CampaignCreateSection.tsx": {
       "mtimeMs": 1787397760435.6052,
@@ -4745,32 +4765,32 @@
       "size": 861
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/adminPartner/MessageJobCard.tsx": {
-      "mtimeMs": 1788864188282.8406,
-      "size": 2822
+      "mtimeMs": 1788892835906.4402,
+      "size": 2828
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/adminPartner/MessageTemplateCard.tsx": {
       "mtimeMs": 1788864188284.8394,
       "size": 1773
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerAnalytics.tsx": {
-      "mtimeMs": 1788725984295.0457,
-      "size": 7746
+      "mtimeMs": 1788891650822.9346,
+      "size": 7961
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerCampaigns.css": {
-      "mtimeMs": 1787462017101.6975,
-      "size": 3300
+      "mtimeMs": 1788909192815.3198,
+      "size": 3194
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerCampaigns.tsx": {
-      "mtimeMs": 1788511367864.103,
+      "mtimeMs": 1788893263052.3948,
       "size": 7054
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerContent.css": {
-      "mtimeMs": 1787462021261.7698,
-      "size": 4323
+      "mtimeMs": 1788892826063.0017,
+      "size": 3848
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerContent.tsx": {
-      "mtimeMs": 1788511349834.2327,
-      "size": 9774
+      "mtimeMs": 1788892835900.4412,
+      "size": 9966
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerFrontend.tsx": {
       "mtimeMs": 1788511360622.878,
@@ -4785,20 +4805,20 @@
       "size": 3430
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerLeads.css": {
-      "mtimeMs": 1788884209221.5298,
-      "size": 12550
+      "mtimeMs": 1788892826065.0017,
+      "size": 14071
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerLeads.tsx": {
-      "mtimeMs": 1788725900059.081,
-      "size": 9751
+      "mtimeMs": 1788891522777.0957,
+      "size": 9823
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerMessages.tsx": {
       "mtimeMs": 1788511377446.2434,
       "size": 5201
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerSiteSettings.tsx": {
-      "mtimeMs": 1788864589894.4055,
-      "size": 13428
+      "mtimeMs": 1788892835902.4407,
+      "size": 13366
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminPartnerStyles.css": {
       "mtimeMs": 1788864188273.8403,
@@ -4809,63 +4829,63 @@
       "size": 8216
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminProductCatalog.css": {
-      "mtimeMs": 1788878405290.1091,
-      "size": 7828
+      "mtimeMs": 1788892826066.0034,
+      "size": 8294
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminProductCatalog.tsx": {
       "mtimeMs": 1788793551367.2222,
       "size": 4385
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminReferralPerformance.css": {
-      "mtimeMs": 1788864188274.8416,
+      "mtimeMs": 1788909192819.893,
       "size": 3691
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminReferralPerformance.tsx": {
-      "mtimeMs": 1788880030333.5305,
-      "size": 5009
+      "mtimeMs": 1788892835903.4402,
+      "size": 5369
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminReports.tsx": {
       "mtimeMs": 1788725786360.1526,
       "size": 8785
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminSceneEditor.css": {
-      "mtimeMs": 1788884109881.7856,
-      "size": 13368
+      "mtimeMs": 1788892826068.0107,
+      "size": 13396
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminSceneEditor.tsx": {
       "mtimeMs": 1788882306239.11,
       "size": 6949
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminShell.css": {
-      "mtimeMs": 1788884134210.2458,
-      "size": 10182
+      "mtimeMs": 1788892826070.007,
+      "size": 10356
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminShell.tsx": {
-      "mtimeMs": 1788884218140.7688,
-      "size": 6306
+      "mtimeMs": 1788894504793.5437,
+      "size": 6556
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminShellIntegration.test.tsx": {
       "mtimeMs": 1788864188278.8398,
       "size": 5763
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminSignUpForm.tsx": {
-      "mtimeMs": 1787644630122.486,
-      "size": 6253
+      "mtimeMs": 1788893263054.3928,
+      "size": 6250
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminStaffApprovals.test.tsx": {
       "mtimeMs": 1788620909773.4316,
       "size": 3455
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminStaffApprovals.tsx": {
-      "mtimeMs": 1788695338767.7866,
-      "size": 4161
+      "mtimeMs": 1788893263055.3938,
+      "size": 4444
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminSystem.tsx": {
-      "mtimeMs": 1788865249726.6897,
-      "size": 11659
+      "mtimeMs": 1788909192823.5037,
+      "size": 11711
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminTagManager.css": {
-      "mtimeMs": 1788568615800.891,
+      "mtimeMs": 1788909192828.3625,
       "size": 1745
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminTagManager.tsx": {
@@ -4873,16 +4893,16 @@
       "size": 4709
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminUserApproval.css": {
-      "mtimeMs": 1788884178081.2334,
-      "size": 5752
+      "mtimeMs": 1788909192832.8115,
+      "size": 5829
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminUserApproval.tsx": {
-      "mtimeMs": 1788836953172.0503,
-      "size": 13050
+      "mtimeMs": 1788894504795.5452,
+      "size": 13782
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/AdminVisitorAnalytics.tsx": {
-      "mtimeMs": 1788423837215.037,
-      "size": 8524
+      "mtimeMs": 1788891558431.2273,
+      "size": 8883
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/pages/ConfirmIntake.tsx": {
       "mtimeMs": 1788742377607.585,
@@ -4933,8 +4953,8 @@
       "size": 8139
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/client/src/services/voiceAiEngine.ts": {
-      "mtimeMs": 1788162548923.3982,
-      "size": 5362
+      "mtimeMs": 1788889439154.7566,
+      "size": 5227
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/components.json": {
       "mtimeMs": 1787318870397.7334,
@@ -5648,6 +5668,14 @@
       "mtimeMs": 1788229409597.358,
       "size": 88553
     },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-admin-contrast.mjs": {
+      "mtimeMs": 1788890591221.6357,
+      "size": 6338
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-admin-contrast.test.mjs": {
+      "mtimeMs": 1788890591223.6372,
+      "size": 4126
+    },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-artifacts.mjs": {
       "mtimeMs": 1788477188268.027,
       "size": 6055
@@ -5655,6 +5683,14 @@
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-artifacts.test.mjs": {
       "mtimeMs": 1788708466015.263,
       "size": 8922
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-branch-scope.mjs": {
+      "mtimeMs": 1788909401351.1758,
+      "size": 9601
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-branch-scope.test.mjs": {
+      "mtimeMs": 1788909401352.177,
+      "size": 2873
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/check-bundle-size.mjs": {
       "mtimeMs": 1788399015679.7493,
@@ -5769,7 +5805,7 @@
       "size": 912
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/baseline.json": {
-      "mtimeMs": 1788742377617.1628,
+      "mtimeMs": 1788894504796.5437,
       "size": 162
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/check-baseline.mjs": {
@@ -5787,6 +5823,10 @@
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/check-unbounded-queries.mjs": {
       "mtimeMs": 1788570365595.6973,
       "size": 3881
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/contrast-baseline.json": {
+      "mtimeMs": 1788890591229.7156,
+      "size": 26
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness/line-limit-baseline.json": {
       "mtimeMs": 1788478151870.634,
@@ -5809,8 +5849,8 @@
       "size": 3415
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/harness.mjs": {
-      "mtimeMs": 1788868195514.6526,
-      "size": 6811
+      "mtimeMs": 1788909401353.1758,
+      "size": 7109
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/scripts/measure-floorplan-offset.mjs": {
       "mtimeMs": 1788561597574.1267,
@@ -5941,8 +5981,8 @@
       "size": 4342
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/catalog.concurrency.test.ts": {
-      "mtimeMs": 1788405181293.7756,
-      "size": 4180
+      "mtimeMs": 1788894504801.544,
+      "size": 4291
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/catalogCache.test.ts": {
       "mtimeMs": 1788570143260.9236,
@@ -6049,8 +6089,8 @@
       "size": 5208
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/admin.users.ts": {
-      "mtimeMs": 1788882809254.5176,
-      "size": 9975
+      "mtimeMs": 1788894504803.546,
+      "size": 10254
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/adminQuotes.ts": {
       "mtimeMs": 1788563751484.3762,
@@ -6089,8 +6129,8 @@
       "size": 3333
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/business.org.ts": {
-      "mtimeMs": 1788478056943.7566,
-      "size": 6467
+      "mtimeMs": 1788890782518.5405,
+      "size": 7210
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/business.rules.ts": {
       "mtimeMs": 1788478046971.4094,
@@ -6169,8 +6209,8 @@
       "size": 11609
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/crmActivities.ts": {
-      "mtimeMs": 1788404089610.131,
-      "size": 2225
+      "mtimeMs": 1788889380598.5332,
+      "size": 1921
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/crmDispatcher.ts": {
       "mtimeMs": 1788868099634.3418,
@@ -6185,8 +6225,8 @@
       "size": 1923
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/dailyAggregation.ts": {
-      "mtimeMs": 1788570353051.9023,
-      "size": 3033
+      "mtimeMs": 1788909401356.1758,
+      "size": 3152
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/db/estimates.ts": {
       "mtimeMs": 1788426902598.5852,
@@ -6529,8 +6569,8 @@
       "size": 3577
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/partner.auto-code.test.ts": {
-      "mtimeMs": 1788787447728.179,
-      "size": 3461
+      "mtimeMs": 1788894504804.5437,
+      "size": 3552
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/partner.portal.isolation.test.ts": {
       "mtimeMs": 1788868099636.3408,
@@ -6597,8 +6637,8 @@
       "size": 6922
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/procedures/manualConsultation.ts": {
-      "mtimeMs": 1788880592095.1682,
-      "size": 4058
+      "mtimeMs": 1788909401357.176,
+      "size": 4292
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/procedures/partnerLookup.ts": {
       "mtimeMs": 1788880560872.298,
@@ -6629,12 +6669,12 @@
       "size": 5607
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/rbac.manager-scope.test.ts": {
-      "mtimeMs": 1788839371892.4348,
-      "size": 5491
+      "mtimeMs": 1788894504806.5444,
+      "size": 5660
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/rbac.tier.test.ts": {
-      "mtimeMs": 1788867816340.9578,
-      "size": 9370
+      "mtimeMs": 1788894504807.544,
+      "size": 9578
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/referral.validate.test.ts": {
       "mtimeMs": 1788407191461.0166,
@@ -6657,20 +6697,20 @@
       "size": 4082
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/admin.test.ts": {
-      "mtimeMs": 1788837997504.1223,
-      "size": 3521
+      "mtimeMs": 1788894504808.5454,
+      "size": 3612
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/admin.ts": {
-      "mtimeMs": 1788881921535.337,
-      "size": 10711
+      "mtimeMs": 1788909401359.175,
+      "size": 11081
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/adminAssets.ts": {
       "mtimeMs": 1788481215831.4417,
       "size": 4837
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/adminOps.ts": {
-      "mtimeMs": 1788880608994.9934,
-      "size": 32184
+      "mtimeMs": 1788909401360.1758,
+      "size": 33641
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/adminOpsMetrics.ts": {
       "mtimeMs": 1788425854722.2925,
@@ -6693,8 +6733,8 @@
       "size": 5870
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/attendance.ts": {
-      "mtimeMs": 1787649998474.2207,
-      "size": 1458
+      "mtimeMs": 1788909401362.175,
+      "size": 1533
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/auditLogsRouter.test.ts": {
       "mtimeMs": 1788837239472.5532,
@@ -6729,8 +6769,8 @@
       "size": 3085
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/crmDispatcherRouter.ts": {
-      "mtimeMs": 1788494583410.3442,
-      "size": 1452
+      "mtimeMs": 1788909401363.1753,
+      "size": 1546
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/featureFlagsRouter.ts": {
       "mtimeMs": 1788162936838.2617,
@@ -6785,8 +6825,8 @@
       "size": 2453
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/partnerAdmin.ts": {
-      "mtimeMs": 1788880608995.995,
-      "size": 14537
+      "mtimeMs": 1788890782534.0261,
+      "size": 14995
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/partnerCampaignRouter.ts": {
       "mtimeMs": 1788836871602.378,
@@ -6813,8 +6853,8 @@
       "size": 8190
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/products.ts": {
-      "mtimeMs": 1788878280094.5312,
-      "size": 11214
+      "mtimeMs": 1788889386165.8594,
+      "size": 11167
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/routers/sceneAnchors.ts": {
       "mtimeMs": 1788873961215.4326,
@@ -6996,9 +7036,13 @@
       "mtimeMs": 1788395881792.791,
       "size": 2520
     },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/roles.test.ts": {
+      "mtimeMs": 1788894504797.5437,
+      "size": 1238
+    },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/roles.ts": {
-      "mtimeMs": 1788837402574.0415,
-      "size": 2055
+      "mtimeMs": 1788894504799.5437,
+      "size": 2903
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/scheduledTick.ts": {
       "mtimeMs": 1788565360397.0056,
@@ -7029,8 +7073,8 @@
       "size": 2458
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/trpc.ts": {
-      "mtimeMs": 1788707224357.0017,
-      "size": 6262
+      "mtimeMs": 1788909401354.1758,
+      "size": 7044
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/server/_core/types/cookie.d.ts": {
       "mtimeMs": 1787318870826.4187,
@@ -7060,6 +7104,22 @@
       "mtimeMs": 1788744640596.0847,
       "size": 571
     },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/branchScope.test.ts": {
+      "mtimeMs": 1788909401364.1755,
+      "size": 3609
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/branchScope.ts": {
+      "mtimeMs": 1788909401365.1753,
+      "size": 2200
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/branchTypes.test.ts": {
+      "mtimeMs": 1788890782541.2434,
+      "size": 3371
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/branchTypes.ts": {
+      "mtimeMs": 1788890782543.2434,
+      "size": 3213
+    },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/brandAssets.json": {
       "mtimeMs": 1788600250392.2378,
       "size": 328
@@ -7067,6 +7127,14 @@
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/cancelReasons.ts": {
       "mtimeMs": 1788644751197.718,
       "size": 186
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/cardDiscountSummary.test.ts": {
+      "mtimeMs": 1788889365974.0474,
+      "size": 2211
+    },
+    "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/cardDiscountSummary.ts": {
+      "mtimeMs": 1788889361728.7776,
+      "size": 1291
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/categoryLabels.test.ts": {
       "mtimeMs": 1788800033798.122,
@@ -7173,12 +7241,12 @@
       "size": 1552
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/pii.test.ts": {
-      "mtimeMs": 1788491493248.188,
-      "size": 2704
+      "mtimeMs": 1788889376443.3809,
+      "size": 3796
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/pii.ts": {
-      "mtimeMs": 1788491485278.6233,
-      "size": 2784
+      "mtimeMs": 1788889699799.8364,
+      "size": 3317
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/pricing.ts": {
       "mtimeMs": 1788882052315.8127,
@@ -7289,12 +7357,12 @@
       "size": 6513
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/roles.test.ts": {
-      "mtimeMs": 1788836798335.6023,
-      "size": 1613
+      "mtimeMs": 1788894504811.544,
+      "size": 1731
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/roles.ts": {
-      "mtimeMs": 1788836672510.563,
-      "size": 713
+      "mtimeMs": 1788894504813.545,
+      "size": 815
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/sceneAnchorTypes.test.ts": {
       "mtimeMs": 1788878477554.8013,
@@ -7305,8 +7373,8 @@
       "size": 2744
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/sceneAssets.generated.json": {
-      "mtimeMs": 1788888424831.0972,
-      "size": 85
+      "mtimeMs": 1788894504814.5435,
+      "size": 90
     },
     "c:/Users/cs376/안티그래비티/코웨이/customer-home/shared/sceneCrops.ts": {
       "mtimeMs": 1788704218483.6958,
@@ -7453,8 +7521,8 @@
       "size": 15166
     },
     "c:/Users/cs376/안티그래비티/코웨이/firestore.rules": {
-      "mtimeMs": 1787400930439.446,
-      "size": 164
+      "mtimeMs": 1788909401367.1758,
+      "size": 855
     },
     "c:/Users/cs376/안티그래비티/코웨이/index.html": {
       "mtimeMs": 1787846187384.2065,
@@ -7665,8 +7733,8 @@
       "size": 325
     },
     "c:/Users/cs376/안티그래비티/코웨이/partners-recruiting/AGENTS.md": {
-      "mtimeMs": 1788479020424.9907,
-      "size": 3037
+      "mtimeMs": 1788908550750.824,
+      "size": 3079
     },
     "c:/Users/cs376/안티그래비티/코웨이/partners-recruiting/api/index.ts": {
       "mtimeMs": 1788776896764.987,
@@ -9053,8 +9121,8 @@
       "size": 20263
     },
     "c:/Users/cs376/안티그래비티/코웨이/_prod_batches/ARTIFACTS.json": {
-      "mtimeMs": 1788888551978.826,
-      "size": 219375
+      "mtimeMs": 1788908388592.8633,
+      "size": 245425
     },
     "c:/Users/cs376/안티그래비티/코웨이/_prod_batches/B1-lead-lock-chubby/REPORT.md": {
       "mtimeMs": 1788405439547.049,
@@ -14053,7 +14121,7 @@
       "size": 103117
     }
   },
-  "snapshotAt": "2026-09-08T17:39:59.494Z",
+  "snapshotAt": "2026-09-09T00:00:02.793Z",
   "cwd": "c:/Users/cs376/안티그래비티/코웨이",
   "forced": false,
   "gitStatusAtSnapshot": [],
