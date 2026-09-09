@@ -62,7 +62,7 @@
 }
 
 .text-size-control { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px; border: 1px solid #dedede; border-radius: 13px; background: #fff; color: #08304c; }
-.text-size-control span { font-size: 9px; font-weight: 700; opacity: .7; }
+.text-size-control span { font-size: 11px; font-weight: 700; opacity: .7; }
 .text-size-control button { display: grid; place-items: center; width: 16px; height: 16px; border: 0; background: transparent; color: #08304c; }
 .text-size-control button:disabled { opacity: .3; cursor: default; }
 .text-size-control button:not(:disabled):hover { opacity: .8; }
@@ -80,7 +80,7 @@
 .apply-header button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #08304c; box-shadow: var(--shadow-subtle); }
 .apply-main { width: min(100%, 560px); margin: 0 auto; padding: 61px 25px 72px; }
 @media (max-width: 360px) { .apply-main { padding-left: 14px; padding-right: 14px; } }
-.apply-eyebrow { margin: 0; color: #08304c; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
+.apply-eyebrow { margin: 0; color: #08304c; font-size: 11px; font-weight: 800; letter-spacing: 1.3px; }
 .apply-main h1, .complete-main h1 { margin: 14px 0 0; color: #08304c; font-size: clamp(33px, 8vw, 47px); font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; }
 .apply-main h1 strong, .complete-main h1 strong { color: #08304c; }
 .apply-lead { margin: 21px 0 0; color: #797979; font-size: 14px; font-weight: 500; line-height: 1.8; }
@@ -106,10 +106,22 @@
 .weekday-field { margin-top: 20px; border: 0; padding: 0; }
 .weekday-field legend { color: #08304c; font-size: 13px; font-weight: 800; }
 .weekday-field p { margin: 4px 0 10px; color: #797979; font-size: 11px; }
-.weekday-field div { display: flex; gap: 6px; }
-.weekday-field label { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #dedede; border-radius: 10px; color: #08304c; font-size: 13px; font-weight: 600; cursor: pointer; }
+.weekday-field div { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekday-field label { display: grid; min-width: 44px; min-height: 44px; place-items: center; border: 1px solid #dedede; border-radius: 10px; color: #08304c; font-size: 13px; font-weight: 600; cursor: pointer; }
 .weekday-field label.selected { border-color: #08304c; background: #e8f1ff; font-weight: 800; }
-.weekday-field input { display: none; }
+.weekday-field input, .contact-method-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.weekday-field label:has(input:focus-visible),
+.contact-method-option:has(input:focus-visible) {
+  outline: 2px solid #08304c;
+  outline-offset: 2px;
+}
 .contact-method-field { margin-top: 20px; border: 0; padding: 0; }
 .contact-method-field legend { color: #08304c; font-size: 13px; font-weight: 800; }
 .contact-method-field p { margin: 4px 0 10px; color: #797979; font-size: 11px; }
@@ -117,8 +129,7 @@
 .contact-method-option { position: relative; display: flex; min-height: 75px; flex-direction: column; justify-content: center; border: 1px solid #dedede; border-radius: 16px; background: #ffffff; padding: 10px; color: #08304c; cursor: pointer; }
 .contact-method-option.selected { border-color: #08304c; background: #e8f1ff; }
 .contact-method-option strong { color: #08304c; font-size: 12px; font-weight: 800; }
-.contact-method-option small { margin-top: 4px; color: #797979; font-size: 10px; }
-.contact-method-option input { display: none; }
+.contact-method-option small { margin-top: 4px; color: #797979; font-size: 11px; }
 
 /* Completion */
 .completion-guide { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; border-radius: 24px; background: #e8f1ff; padding: 16px; text-align: left; }

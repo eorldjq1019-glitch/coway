@@ -79,11 +79,25 @@ export default function PartnerTools() {
   const [locale, setLocale] = useState<Locale>(() => new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "ko");
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const [monthlyShares, setMonthlyShares] = useState(2);
-  const [referenceReward, setReferenceReward] = useState(30000);
+  const configQuery = trpc.public.config.useQuery();
+  const commission = configQuery.data?.commission;
+  const rates = useMemo(() => (commission ? {
+    perUnitKrw: commission.perUnitKrw,
+    byCategory: commission.byCategory,
+    withholdingRate: commission.withholdingRate ?? 0.033,
+    asOf: commission.asOf,
+  } : null), [commission]);
+  const defaultReward = rates?.perUnitKrw ?? null;
+  const asOf = rates?.asOf;
+  const hasRate = Boolean(defaultReward != null && defaultReward > 0 && asOf);
+  const [referenceReward, setReferenceReward] = useState<number | null>(null);
+  const currentReward = referenceReward ?? defaultReward ?? 0;
+  const minReward = defaultReward ? Math.max(5000, Math.round((defaultReward * 0.3) / 5000) * 5000) : 10000;
+  const maxReward = defaultReward ? Math.round((defaultReward * 3) / 5000) * 5000 : 100000;
   const copy = toolCopy[locale];
   const [steps, setSteps] = useState<boolean[]>(copy.steps.map(() => false));
   const score = useMemo(() => Object.values(answers).filter(Boolean).length, [answers]);
-  const estimate = monthlyShares * referenceReward;
+  const estimate = monthlyShares * currentReward;
 
   useEffect(() => { document.documentElement.lang = locale; return () => { document.documentElement.lang = "ko"; }; }, [locale]);
   useEffect(() => { setSteps(toolCopy[locale].steps.map(() => false)); setAnswers({}); }, [locale]);
@@ -121,13 +135,20 @@ export default function PartnerTools() {
           </ul>
           <div className="assessment-result"><strong className="text-[#08304c]">{locale === "ko" ? `점수 ${score}/4` : `Score ${score}/4`}</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
         </section>
-        <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
-          <div className="tool-card-heading"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>
-          <label className="tool-range text-[#08304c]">{copy.shareGoal} <strong className="text-[#08304c]">{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label>
-          <label className="tool-range text-[#08304c]">{copy.referenceReward} <strong className="text-[#08304c]">{referenceReward.toLocaleString()}{copy.won}</strong><input type="range" min="10000" max="100000" step="5000" value={referenceReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label>
-          <div className="calculator-total text-[#08304c]"><span>{copy.monthlyEstimate}</span><strong className="text-[#08304c]">{estimate.toLocaleString()}{copy.won}</strong></div>
-          <small className="text-[#797979]">{copy.disclaimer}</small>
-        </section>
+        {!hasRate ? (
+          <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c] text-center">
+            <div className="tool-card-heading justify-center"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2></div></div>
+            <p className="text-sm text-[#797979] m-0">{locale === "ko" ? "수수료 단가 설정 후 상세 수익 계산기를 이용하실 수 있습니다." : "The income estimator will be available once reference rates are configured."}</p>
+          </section>
+        ) : (
+          <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
+            <div className="tool-card-heading"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>
+            <label className="tool-range text-[#08304c]">{copy.shareGoal} <strong className="text-[#08304c]">{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label>
+            <label className="tool-range text-[#08304c]">{copy.referenceReward} <strong className="text-[#08304c]">{currentReward.toLocaleString()}{copy.won}</strong><input type="range" min={minReward} max={maxReward} step={5000} value={currentReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label>
+            <div className="calculator-total text-[#08304c]"><span>{copy.monthlyEstimate}</span><div className="flex flex-col items-end"><strong className="text-[#08304c]">{estimate.toLocaleString()}{copy.won}</strong>{asOf && <span className="text-[11px] text-[#797979]">기준: {asOf}</span>}</div></div>
+            <small className="text-[#797979]">{copy.disclaimer}{asOf ? ` (기준: ${asOf})` : ""}</small>
+          </section>
+        )}
         <section className="tool-grid tool-onboarding rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
           <div className="tool-card-heading"><span className="text-[#08304c]"><CheckCircle2 size={20} /></span><div><h2 className="text-[#08304c]">{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div>
           <ol>{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))}>{steps[index] ? <CheckCircle2 size={19} /> : <span>{index + 1}</span>} {step}</button></li>)}</ol>

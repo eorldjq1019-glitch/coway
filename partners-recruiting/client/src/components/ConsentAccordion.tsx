@@ -14,6 +14,7 @@ export interface ConsentAccordionProps {
   onChange: (key: string, value: boolean) => void;
   className?: string;
   hasError?: boolean;
+  defaultOpen?: boolean;
 }
 
 export function ConsentAccordion({
@@ -22,10 +23,11 @@ export function ConsentAccordion({
   onChange,
   className = "",
   hasError,
+  defaultOpen = false,
 }: ConsentAccordionProps) {
   const masterRef = useRef<HTMLInputElement>(null);
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
-  const [listOpen, setListOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(defaultOpen);
 
   const allChecked = items.length > 0 && items.every((i) => Boolean(values[i.key]));
   const someChecked = items.some((i) => Boolean(values[i.key]));
@@ -57,7 +59,7 @@ export function ConsentAccordion({
   return (
     <div className={`consent-accordion rounded-[20px] border border-[oklab(0_0_0/0.08)] bg-white p-4 ${className}`}>
       <div
-        className="flex items-center justify-between pb-3 border-b border-[oklab(0_0_0/0.06)] cursor-pointer select-none"
+        className="flex items-center justify-between min-h-[44px] pb-3 border-b border-[oklab(0_0_0/0.06)] cursor-pointer select-none"
         onClick={() => setListOpen((prev) => !prev)}
         aria-expanded={listOpen}
         aria-controls="consent-items-list"
@@ -69,14 +71,14 @@ export function ConsentAccordion({
           }
         }}
       >
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="flex items-center gap-2 min-w-0 flex-1 min-h-[44px]">
           <input
             ref={masterRef}
             type="checkbox"
             checked={allChecked}
             onChange={handleMasterToggle}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] cursor-pointer shrink-0"
             aria-label="약관 전체 동의"
           />
           <strong className="text-sm font-bold text-[#08304c] break-keep">약관 전체 동의</strong>
@@ -117,7 +119,7 @@ export function ConsentAccordion({
           return (
             <li key={item.key} className="rounded-[12px] bg-[#f8fafc] p-2.5 transition-colors">
               <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer select-none">
+                <label className="flex items-center gap-2 flex-1 min-w-0 min-h-[44px] py-1 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     id={`consent-checkbox-${item.key}`}
@@ -140,7 +142,7 @@ export function ConsentAccordion({
                   aria-expanded={isExpanded}
                   aria-controls={bodyId}
                   aria-label={`${item.label} 전문 ${isExpanded ? "접기" : "펼치기"}`}
-                  className="p-1 rounded text-[#08304c]/70 hover:text-[#08304c] hover:bg-black/5 transition-colors shrink-0 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-[#08304c]/70 hover:text-[#08304c] hover:bg-black/5 transition-colors shrink-0 cursor-pointer"
                 >
                   <ChevronDown
                     size={16}

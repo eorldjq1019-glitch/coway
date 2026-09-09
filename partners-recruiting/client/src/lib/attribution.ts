@@ -18,8 +18,9 @@ export function getVisitorId() {
 
 export function getAttribution(): Attribution {
   const params = new URLSearchParams(window.location.search);
+  const refParam = (params.get("ref")?.trim() || params.get("rc")?.trim()) || undefined;
   const incoming: Attribution = {
-    referralCode: params.get("ref")?.trim().toUpperCase() || undefined,
+    referralCode: refParam ? refParam.toUpperCase() : undefined,
     utmSource: params.get("utm_source")?.trim() || undefined,
     utmMedium: params.get("utm_medium")?.trim() || undefined,
     utmCampaign: params.get("utm_campaign")?.trim() || undefined,

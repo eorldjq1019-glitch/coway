@@ -14,16 +14,16 @@ interface BadgeItem {
 const BADGES: BadgeItem[] = [
   {
     id: "notice",
-    label: "회사 통보 없음 (3.3% 사업소득)",
-    description: "회사나 타 기관에 별도 통보되지 않는 개인 사업소득입니다.",
+    label: "소득은 3.3% 사업소득으로 처리됩니다",
+    description: "원천징수(3.3%) 대상 사업소득으로 처리되며 세무 처리 기준을 안내해 드립니다.",
     icon: ShieldCheck,
     targetFaqId: "faq-work-notice",
     chipBg: "#d7ffe2", // Mint
   },
   {
     id: "insurance",
-    label: "4대보험 영향 없음",
-    description: "직장 가입자의 4대보험 자격이나 보험료에 영향을 주지 않아요.",
+    label: "고용보험·산재보험 가입 여부는 상담 시 안내드립니다",
+    description: "특수형태근로종사자 관련 법령 및 운영 기준에 따른 가입 여부를 상담 시 상세히 안내드립니다.",
     icon: UserCheck,
     targetFaqId: "faq-work-insurance",
     chipBg: "#e8f1ff", // Sky
@@ -38,7 +38,11 @@ const BADGES: BadgeItem[] = [
   },
 ];
 
-export function AssuranceBadges() {
+export interface AssuranceBadgesProps {
+  onBadgeClick?: (targetFaqId: string) => void;
+}
+
+export function AssuranceBadges({ onBadgeClick }: AssuranceBadgesProps = {}) {
   const contentQuery = (trpc.public.content as any).useQuery({ locale: "ko" });
   const rawContent = contentQuery?.data;
   let customSubtitle: string | undefined;
@@ -52,9 +56,17 @@ export function AssuranceBadges() {
   }
 
   const handleClick = (targetFaqId: string) => {
+    if (onBadgeClick) {
+      onBadgeClick(targetFaqId);
+      return;
+    }
     const el = document.getElementById(targetFaqId) || document.querySelector(".faq-section");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      const btn = el.querySelector("button");
+      if (btn && btn.getAttribute("aria-expanded") !== "true") {
+        btn.click();
+      }
     }
   };
 

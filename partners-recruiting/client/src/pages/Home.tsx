@@ -154,7 +154,7 @@ export default function Home() {
               track({ eventType: "share_click", path: "/", visitorId, ...attribution });
               await share();
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[oklab(0_0_0/0.1)] bg-white text-xs font-semibold text-[#08304c] hover:bg-black/5 transition-colors cursor-pointer shadow-[var(--shadow-subtle)]"
+            className="share-button inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[oklab(0_0_0/0.1)] bg-white text-xs font-semibold text-[#08304c] hover:bg-black/5 transition-colors cursor-pointer shadow-[var(--shadow-subtle)]"
             aria-label="공유하기"
           >
             <Share2 size={13} />
@@ -167,7 +167,7 @@ export default function Home() {
             {config.data?.heroTopEarning && <span className="mr-3">최고 {config.data.heroTopEarning}원</span>}
             {config.data?.heroAvgEarning && <span className="mr-3">월 평균 {config.data.heroAvgEarning}원</span>}
             {config.data?.heroOfficeWorkerAvg && <span>직장인 평균 {config.data.heroOfficeWorkerAvg}</span>}
-            <span className="block text-[10px] text-gray-500 mt-0.5">※ {evidenceNote}</span>
+            <span className="block text-xs text-[#08304c]/80 mt-1 font-medium">※ {evidenceNote}</span>
           </div>
         )}
 
@@ -234,7 +234,7 @@ export default function Home() {
           <CommissionTable />
         </ErrorBoundary>
         <ErrorBoundary>
-          <AssuranceBadges />
+          <AssuranceBadges onBadgeClick={(targetFaqId) => { setFaqCategory("전체"); setOpenFaq(targetFaqId); setTimeout(() => { document.getElementById(targetFaqId)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }} />
         </ErrorBoundary>
 
         <ErrorBoundary>
@@ -289,7 +289,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2 justify-center mb-4" role="tablist" aria-label="FAQ 카테고리">
+          <div className="faq-categories flex flex-wrap gap-2 justify-center mb-4" role="tablist" aria-label="FAQ 카테고리">
             {faqCategories.map((category) => (
               <button
                 key={category}
@@ -306,7 +306,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2 justify-center mb-6" aria-label="추천 검색어">
+          <div className="faq-keywords flex flex-wrap gap-2 justify-center mb-6" aria-label="추천 검색어">
             {defaultFaqKeywords.map((keyword) => (
               <button
                 type="button"
@@ -344,7 +344,7 @@ export default function Home() {
             {filteredFaqs.map(({ id, question, answer }) => {
               const isOpen = openFaq === id;
               return (
-                <div key={id} className="rounded-[20px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)]">
+                <div key={id} id={id} className="rounded-[20px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)]">
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : id)}

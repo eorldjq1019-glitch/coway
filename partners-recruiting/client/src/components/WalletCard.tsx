@@ -55,12 +55,12 @@ export function WalletCard({
         perUnitKrw: rawCommission.perUnitKrw,
         byCategory: rawCommission.byCategory || {},
         withholdingRate: rawCommission.withholdingRate ?? 0.033,
-        asOf: rawCommission.asOf || "2026-09",
+        asOf: rawCommission.asOf || undefined,
         selfRentalAllowed: (rawCommission as any).selfRentalAllowed ?? true,
         isDefault: false,
       };
     }
-    return DEFAULT_COMMISSION;
+    return { ...DEFAULT_COMMISSION, asOf: undefined };
   }, [rawCommission]);
 
   const scenarios = useMemo(() => {
@@ -139,12 +139,13 @@ export function WalletCard({
     onScenarioChange?.(scenarios[nextIdx]?.items ?? []);
   };
 
-  const hasRate = Boolean(commission.perUnitKrw != null || (commission.byCategory && Object.keys(commission.byCategory).length > 0));
-  const isUnconfigured = !hasRate && (source !== "simulator" || currentAmount == null);
+  const hasEvidence = Boolean(commission.asOf && commission.asOf.trim());
+  const hasRate = Boolean(hasEvidence && (commission.perUnitKrw != null || (commission.byCategory && Object.keys(commission.byCategory).length > 0)));
+  const isUnconfigured = !hasEvidence || (!hasRate && (source !== "simulator" || currentAmount == null));
 
-  const caption = hasRate
+  const caption = hasRate && hasEvidence
     ? `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.`
-    : "※ 관리자 수수료 단가 설정 후 시뮬레이션 예상액이 표시됩니다.";
+    : "※ 관리자 수수료 단가 및 기준 시점 설정 후 시뮬레이션 예상액이 표시됩니다.";
 
   return (
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
@@ -167,7 +168,7 @@ export function WalletCard({
               <span className={`text-white font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-base sm:text-xl" : "text-3xl sm:text-4xl"}`}>
                 {isUnconfigured ? "관리자 설정 후 표시됩니다" : shouldReduceMotion ? `${targetValue.toLocaleString()}원` : isDone ? `${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
               </span>
-              {!isUnconfigured && <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>}
+              {!isUnconfigured && hasEvidence && <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>}
             </div>
             <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[min(340px,calc(100vw-48px))]">
               {isUnconfigured ? "수수료 단가가 등록되면 예상 수익이 표시됩니다" : source === "simulator" ? `최대 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)` : activeScenario.sublabel ? `최대 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})` : `최대 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}

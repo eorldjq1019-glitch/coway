@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
-import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePhone, type ConsultationFormErrors } from "@/lib/consultationForm";
+import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePhone, type ConsultationFormErrors, type ConsultationFormValues } from "@/lib/consultationForm";
 import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordion";
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -95,11 +95,24 @@ export default function Apply() {
     setErrors((current) => ({ ...current, [field]: nextErrors[field] }));
   };
 
+  const focusFirstError = (validationErrors: ConsultationFormErrors) => {
+    const order: Array<keyof ConsultationFormValues> = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
+    const firstField = order.find((f) => Boolean(validationErrors[f]));
+    if (!firstField) return;
+    const targetMap: Record<string, string> = { name: "apply-name-input", phone: "apply-phone-input", preferredTime: "apply-time-select", preferredTimeSlot: "apply-timeslot-select" };
+    const el = targetMap[firstField] ? document.getElementById(targetMap[firstField]) : firstField === "preferredContactMethod" ? document.querySelector<HTMLElement>(".contact-method-options input") : document.querySelector<HTMLElement>(".consent-accordion input");
+    if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
+  };
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const nextErrors = validateConsultationForm(values);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) { toast.error("필수 입력 항목을 다시 확인해 주세요."); return; }
+    if (Object.keys(nextErrors).length) {
+      focusFirstError(nextErrors);
+      toast.error("필수 입력 항목을 다시 확인해 주세요.");
+      return;
+    }
     submit.mutate({
       name: name.trim(),
       phone,
@@ -109,8 +122,8 @@ export default function Apply() {
       preferredDays: preferredDays.join(", ") || undefined,
       consent: true,
       marketingConsent: Boolean(consentValues.marketing),
-      idempotencyKey,
       website: website || undefined,
+      idempotencyKey,
       ...attribution,
     });
   };
@@ -141,10 +154,10 @@ export default function Apply() {
         </div>
         <form onSubmit={onSubmit} onFocusCapture={trackFormStart} className="consult-form" noValidate aria-busy={submit.isPending}>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
-          <label><span>이름</span><input value={name} onChange={(event) => setName(event.target.value)} onBlur={() => validateField("name")} placeholder="이름을 입력해 주세요" minLength={2} maxLength={40} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} required />{fieldError("name")}</label>
-          <label><span>연락처</span><input value={phone} onChange={(event) => setPhone(formatKoreanMobilePhone(event.target.value))} onBlur={() => validateField("phone")} placeholder="010-0000-0000" inputMode="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} required />{fieldError("phone")}</label>
-          <label><span>상담 희망 시간</span><select value={preferredTime} onChange={(event) => { setPreferredTime(event.target.value); setPreferredTimeSlot(""); setErrors((current) => ({ ...current, preferredTime: undefined, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} aria-describedby={errors.preferredTime ? "preferredTime-error" : undefined} required><option value="" disabled>상담 가능 시간을 선택해 주세요</option>{timeOptions.map((time) => <option key={time.label} value={time.label}>{time.label}</option>)}</select>{fieldError("preferredTime")}</label>
-          <label><span>세부 상담 시간대</span><select value={preferredTimeSlot} onChange={(event) => { setPreferredTimeSlot(event.target.value); setErrors((current) => ({ ...current, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTimeSlot")} disabled={!preferredTime} aria-invalid={Boolean(errors.preferredTimeSlot)} aria-describedby={errors.preferredTimeSlot ? "preferredTimeSlot-error" : undefined} required><option value="" disabled>{preferredTime ? "희망 시간대를 선택해 주세요" : "상담 희망 시간을 먼저 선택해 주세요"}</option>{timeOptions.find((time) => time.label === preferredTime)?.slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{fieldError("preferredTimeSlot")}</label>
+          <label><span>이름</span><input id="apply-name-input" value={name} onChange={(event) => setName(event.target.value)} onBlur={() => validateField("name")} placeholder="이름을 입력해 주세요" minLength={2} maxLength={40} autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} required />{fieldError("name")}</label>
+          <label><span>연락처</span><input id="apply-phone-input" value={phone} onChange={(event) => setPhone(formatKoreanMobilePhone(event.target.value))} onBlur={() => validateField("phone")} placeholder="010-0000-0000" inputMode="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} required />{fieldError("phone")}</label>
+          <label><span>상담 희망 시간</span><select id="apply-time-select" value={preferredTime} onChange={(event) => { setPreferredTime(event.target.value); setPreferredTimeSlot(""); setErrors((current) => ({ ...current, preferredTime: undefined, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} aria-describedby={errors.preferredTime ? "preferredTime-error" : undefined} required><option value="" disabled>상담 가능 시간을 선택해 주세요</option>{timeOptions.map((time) => <option key={time.label} value={time.label}>{time.label}</option>)}</select>{fieldError("preferredTime")}</label>
+          <label><span>세부 상담 시간대</span><select id="apply-timeslot-select" value={preferredTimeSlot} onChange={(event) => { setPreferredTimeSlot(event.target.value); setErrors((current) => ({ ...current, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTimeSlot")} disabled={!preferredTime} aria-invalid={Boolean(errors.preferredTimeSlot)} aria-describedby={errors.preferredTimeSlot ? "preferredTimeSlot-error" : undefined} required><option value="" disabled>{preferredTime ? "희망 시간대를 선택해 주세요" : "상담 희망 시간을 먼저 선택해 주세요"}</option>{timeOptions.find((time) => time.label === preferredTime)?.slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{fieldError("preferredTimeSlot")}</label>
           <fieldset className="weekday-field"><legend>상담 가능 요일 <small>(선택)</small></legend><p>가능한 요일을 선택하면 상담 일정 조율에 참고합니다.</p><div>{weekdayOptions.map((day) => <label key={day} className={preferredDays.includes(day) ? "selected" : ""}><input type="checkbox" checked={preferredDays.includes(day)} onChange={() => setPreferredDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day])} />{day}</label>)}</div></fieldset>
           <fieldset className="contact-method-field" aria-describedby={errors.preferredContactMethod ? "preferredContactMethod-error" : undefined}><legend>선호 연락 방법</legend><p>상담 전담자가 안내를 드릴 방법을 선택해 주세요.</p><div className="contact-method-options">{contactMethodOptions.map((method) => <label key={method.value} className={`contact-method-option ${preferredContactMethod === method.value ? "selected" : ""}`}><input type="radio" name="preferredContactMethod" value={method.value} checked={preferredContactMethod === method.value} onChange={() => { setPreferredContactMethod(method.value); setErrors((current) => ({ ...current, preferredContactMethod: undefined })); }} required /><strong>{method.value}</strong><small>{method.caption}</small></label>)}</div>{fieldError("preferredContactMethod")}</fieldset>
           {attribution.referralCode && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
@@ -152,6 +165,7 @@ export default function Apply() {
             <ConsentAccordion
               items={consentItems}
               values={consentValues}
+              defaultOpen={true}
               onChange={(key, val) => {
                 setConsentValues((prev) => ({ ...prev, [key]: val }));
                 if (key === "privacy" && val) {

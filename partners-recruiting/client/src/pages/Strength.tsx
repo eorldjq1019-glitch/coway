@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
@@ -138,7 +138,7 @@ export default function Strength() {
                     decoding="async"
                     className="w-full aspect-[4/3] object-cover rounded-[16px]"
                   />
-                  <figcaption className="text-[10px] text-[#797979] text-center pt-2 font-mono">
+                  <figcaption className="text-[11px] text-[#797979] text-center pt-2 font-mono">
                     COWAY PARTNERS / {feature.number}
                   </figcaption>
                 </figure>
@@ -152,6 +152,11 @@ export default function Strength() {
           <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-6">
             지금 내게 맞는<br />활동 방식을 알아보세요.
           </h2>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+            <a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-5 py-2.5 text-sm font-bold text-[#08304c]">
+              상담 신청하기 <ChevronRight size={15} />
+            </a>
+          </div>
           <a
             href="/"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity"
