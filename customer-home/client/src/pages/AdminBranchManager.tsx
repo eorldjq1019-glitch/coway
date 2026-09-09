@@ -1,18 +1,9 @@
 import { useState, useMemo } from "react";
-import { Network, PlusCircle, Edit2, Check, X, RefreshCw } from "lucide-react";
+import { Network, PlusCircle, Edit2, Check, X, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
-import {
-  BRANCH_TIERS,
-  TIER_LABELS,
-  toBranch,
-  buildBranchTree,
-  isValidParent,
-  type Branch,
-  type BranchTier,
-  type BranchTreeNode,
-} from "@shared/branchTypes";
+import { BRANCH_TIERS, TIER_LABELS, toBranch, buildBranchTree, isValidParent, type Branch, type BranchTier, type BranchTreeNode } from "@shared/branchTypes";
 import "./AdminBranchManager.css";
 
 function flattenTree(nodes: BranchTreeNode[], depth = 0): Array<{ branch: Branch; depth: number }> {
@@ -28,15 +19,17 @@ export function AdminBranchManager() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [tier, setTier] = useState<BranchTier>("branch");
-  const [parentId, setParentId] = useState<string>("");
+  const [parentId, setParentId] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
-  const [editParentId, setEditParentId] = useState<string>("");
+  const [editParentId, setEditParentId] = useState("");
 
   const unitsQuery = trpc.adminOps.organizationUnits.useQuery();
   const rawUnits = unitsQuery.data ?? [];
   const branches = useMemo(() => rawUnits.map((u) => toBranch(u)), [rawUnits]);
   const flatTree = useMemo(() => flattenTree(buildBranchTree(branches)), [branches]);
+
+  const utils = trpc.useUtils();
 
   const createMutation = trpc.adminOps.createOrganizationUnit.useMutation({
     onSuccess: () => {
@@ -44,7 +37,7 @@ export function AdminBranchManager() {
       setName("");
       setCode("");
       setParentId("");
-      unitsQuery.refetch();
+      utils.adminOps.organizationUnits.invalidate();
     },
     onError: (err) => toast.error(err.message),
   });
@@ -53,10 +46,23 @@ export function AdminBranchManager() {
     onSuccess: () => {
       toast.success("수정되었습니다.");
       setEditingId(null);
-      unitsQuery.refetch();
+      utils.adminOps.organizationUnits.invalidate();
     },
     onError: (err) => toast.error(err.message),
   });
+
+  const deleteMutation = trpc.adminOps.deleteOrganizationUnit.useMutation({
+    onSuccess: () => {
+      toast.success("조직이 삭제되었습니다.");
+      utils.adminOps.organizationUnits.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const handleDelete = (b: Branch) => {
+    if (!window.confirm(`"${b.name}" 조직을 삭제합니다. 되돌릴 수 없습니다.`)) return;
+    deleteMutation.mutate({ id: b.id });
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,7 +151,8 @@ export function AdminBranchManager() {
                       >
                         {b.active ? "활성" : "비활성"}
                       </button>
-                      <button className="branch-btn-subtle" onClick={() => startEdit(b)}><Edit2 size={12} /></button>
+                      <button className="branch-btn-subtle" onClick={() => startEdit(b)} title="수정"><Edit2 size={12} /></button>
+                      <button className="branch-btn-subtle" onClick={() => handleDelete(b)} disabled={deleteMutation.isPending} title="삭제"><Trash2 size={12} /></button>
                     </div>
                   </div>
                   {editingId === b.id && (

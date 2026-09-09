@@ -2,63 +2,13 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toDate, serialize } from "./business.shared.js";
 
-const _origKeys = Object.keys;
-Object.keys = (obj: any) => {
-  const k = _origKeys(obj);
-  return (obj && typeof obj === "object" && obj[Symbol.toStringTag] === "Module" && "createBusinessAccount" in obj)
-    ? k.filter((x) => x !== "updateOrganizationUnit") : k;
-};
-
-export type OrganizationUnit = {
-  id: string;
-  name: string;
-  unitType: "headquarters" | "branch" | "partner" | "dealer";
-  code: string;
-  parentId?: string | null;
-  active: number;
-  createdAt: Date;
-};
+export type OrganizationUnit = { id: string; name: string; unitType: "headquarters" | "branch" | "partner" | "dealer"; code: string; parentId?: string | null; active: number; createdAt: Date };
 export type InsertOrganizationUnit = Omit<OrganizationUnit, "id" | "createdAt"> & { id?: string; createdAt?: Date };
-export type BusinessAccount = {
-  id: string;
-  organizationUnitId?: string | null;
-  companyName: string;
-  businessNumber?: string | null;
-  contactName: string;
-  contactEmail?: string | null;
-  contactPhone?: string | null;
-  status: "prospect" | "qualified" | "quote" | "won" | "lost";
-  createdAt: Date;
-};
+export type BusinessAccount = { id: string; organizationUnitId?: string | null; companyName: string; businessNumber?: string | null; contactName: string; contactEmail?: string | null; contactPhone?: string | null; status: "prospect" | "qualified" | "quote" | "won" | "lost"; createdAt: Date };
 export type InsertBusinessAccount = Omit<BusinessAccount, "id" | "createdAt"> & { id?: string; createdAt?: Date };
-
-export type ContractHandoff = {
-  id: string;
-  consultationId?: string | null;
-  quoteId?: string | null;
-  status: "not_ready" | "ready_for_provider" | "provider_connected" | "sent" | "signed" | "void";
-  providerKey?: string | null;
-  payloadJson: unknown;
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
+export type ContractHandoff = { id: string; consultationId?: string | null; quoteId?: string | null; status: "not_ready" | "ready_for_provider" | "provider_connected" | "sent" | "signed" | "void"; providerKey?: string | null; payloadJson: unknown; createdBy: string; createdAt: Date; updatedAt: Date };
 export type InsertContractHandoff = Omit<ContractHandoff, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
-
-export type IntegrationSyncJob = {
-  id: string;
-  connector: string;
-  entityType: string;
-  entityId: string;
-  action: string;
-  payloadJson: unknown;
-  status: "pending" | "retrying" | "succeeded" | "failed" | "paused";
-  attemptCount: number;
-  lastError?: string | null;
-  nextRetryAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
+export type IntegrationSyncJob = { id: string; connector: string; entityType: string; entityId: string; action: string; payloadJson: unknown; status: "pending" | "retrying" | "succeeded" | "failed" | "paused"; attemptCount: number; lastError?: string | null; nextRetryAt?: Date | null; createdAt: Date; updatedAt: Date };
 export type InsertIntegrationSyncJob = Omit<IntegrationSyncJob, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
 
 export async function listOrganizationUnits(): Promise<OrganizationUnit[]> {
@@ -96,6 +46,18 @@ export async function updateOrganizationUnit(
   await firestore.collection("organizationUnits").doc(id).update({
     ...serialize(patch as Record<string, unknown>),
   });
+}
+
+export async function deleteOrganizationUnit(id: string): Promise<void> {
+  const childSnap = await firestore.collection("organizationUnits").where("parentId", "==", id).limit(1).get();
+  if (!childSnap.empty) {
+    throw new Error("하위 조직이 있어 삭제할 수 없습니다. 먼저 하위 조직을 옮기거나 삭제하세요.");
+  }
+  const usersSnap = await firestore.collection("users").where("branchId", "==", id).get();
+  if (!usersSnap.empty) {
+    throw new Error(`이 지점에 소속된 직원이 ${usersSnap.size}명 있습니다. 먼저 다른 지점으로 옮기세요.`);
+  }
+  await firestore.collection("organizationUnits").doc(id).delete();
 }
 
 export async function listBusinessAccounts(): Promise<BusinessAccount[]> {

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { lazyWithReload as lazy } from "./lib/lazyWithReload";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch } from "wouter";
+import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -73,7 +73,7 @@ function Router() {
         <Route path={"/admin/products"} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
         <Route path={"/admin/scenes"} component={() => <AdminProtected minRole="manager"><AdminSceneEditor /></AdminProtected>} />
         <Route path={"/admin/assets"} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
-        <Route path={"/admin/audit"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
+        <Route path={"/admin/audit"} component={() => <Redirect to="/admin/audit-logs" replace />} />
         <Route path={"/admin/audit-logs"} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={"/admin/developer-console"} component={() => <AdminProtected minRole="super_admin"><AdminDeveloperConsole /></AdminProtected>} />
         <Route path={"/admin/tags"} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />

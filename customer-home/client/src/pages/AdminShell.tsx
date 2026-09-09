@@ -68,7 +68,7 @@ export default function AdminShell({
         <div className="admin-shell-logo">
           <span>01</span>
           <div>
-            <strong>RENTAL OPS</strong>
+            <strong>코웨이</strong>
             <small>우리집 운영센터 ({roleLabel})</small>
           </div>
         </div>
@@ -109,20 +109,12 @@ export default function AdminShell({
             {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
           <div className="admin-shell-mobile-brand">
-            <ShieldCheck size={16} /> RENTAL OPS
+            <ShieldCheck size={16} /> 코웨이
           </div>
 
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px" }}>
             <AgentStatusBar />
             <AdminBranchSelector userRole={userRole} />
-            <span className="admin-environment">
-              <span /> PRODUCTION
-            </span>
-            {userRole === "super_admin" && (
-              <span style={{ fontSize: "10px", background: "var(--admin-accent-text)", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontWeight: 800 }} data-role='minRole="super_admin"'>
-                DEMO
-              </span>
-            )}
             <NotificationBell />
             <button
               aria-label={

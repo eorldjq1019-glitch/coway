@@ -21,7 +21,7 @@ import {
   listPublicationVersions, listRecoveryDrills, listScheduledPublicationRuns, listScheduledPublications,
   updateCatalogTag, updateConsultationQuote, updateConsultationRequest, updateContractHandoff,
   updateConversionExperiment, updateCustomerNotificationJob, updateInstallationAssessment, updateIntegrationSyncJob,
-  updateOperationalIncident, updateOrganizationUnit, updatePrivacyRequest, updateProductCompatibilityRule, updatePromotionRule,
+  updateOperationalIncident, updateOrganizationUnit, deleteOrganizationUnit, updatePrivacyRequest, updateProductCompatibilityRule, updatePromotionRule,
   updatePublicationVersionStatus, updateRecoveryDrill, updateScheduledPublicationStatus, upsertSceneProductOrders,
   createConversionExperiment, validateReferralCode
 } from "../db.js";
@@ -104,6 +104,17 @@ export const adminOpsRouter = router({
     if (input.parentId !== undefined) patch.parentId = input.parentId;
     if (input.active !== undefined) patch.active = typeof input.active === "boolean" ? (input.active ? 1 : 0) : input.active;
     await updateOrganizationUnit(input.id, patch);
+    return { success: true };
+  }),
+  deleteOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await deleteOrganizationUnit(input.id);
+    await createAuditLog({
+      actorId: ctx.user?.openId ?? "firebase-admin",
+      actorEmail: ctx.user?.email ?? null,
+      action: "organization.delete",
+      entityType: "organization_unit",
+      entityId: input.id,
+    });
     return { success: true };
   }),
   businessAccounts: firebaseAdminProcedure.query(() => listBusinessAccounts()),

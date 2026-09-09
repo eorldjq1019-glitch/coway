@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, UserRound, Timer, Sparkles, UserCheck, Award, BookOpen, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck, ClipboardList, KeyRound, ShieldAlert, Inbox, Network } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import { isNavVisible } from "@shared/adminNavFlags";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
 import "./AdminNavAccordion.css";
 
@@ -39,9 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/customers", label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
       { href: "/admin/marketing-consents", label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
       { href: "/admin/reports", label: "견적·예약", icon: ClipboardList, minRole: "manager" },
-      ...(import.meta.env.VITE_ENABLE_CALL_CENTER_DEMO === "true"
-        ? [{ href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" as const }]
-        : []),
+      { href: "/admin/callcenter", label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" },
       { href: "/admin/visitors", label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
       { href: "/admin/operations", label: "예약·태그 운영", icon: Timer, minRole: "manager" },
       { href: "/admin/growth", label: "성장 운영", icon: Sparkles, minRole: "manager" },
@@ -53,22 +53,17 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/partner-leads", label: "파트너스 리드", icon: UserCheck, minRole: "agent" },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: "/admin/partner-hub", label: "파트너스 운영 허브", icon: Sliders, minRole: "manager" },
-      { href: "/admin/partner-content", label: "파트너 콘텐츠", icon: BookOpen, minRole: "manager" },
-      { href: "/admin/partner-frontend", label: "파트너 프론트엔드", icon: LayoutTemplate, minRole: "president" },
-      { href: "/admin/partner-campaigns", label: "파트너 캠페인", icon: Megaphone, minRole: "manager" },
-      { href: "/admin/partner-messages", label: "파트너 메시지", icon: MessageSquare, minRole: "manager" },
-      { href: "/admin/partner-analytics", label: "파트너 성과분석", icon: BarChart3, minRole: "manager" },
     ],
   },
   {
     id: "operations", title: "운영 설정", icon: Sliders, minRole: "manager",
     items: [
       { href: "/admin/system", label: "시스템 설정", icon: Sliders, minRole: "manager", live: true },
+      { href: "/admin/branches", label: "지점·조직 관리", icon: Network, minRole: "president" },
       { href: "/admin/staff-approvals", label: "직원 권한·OTP", icon: ShieldCheck, minRole: "manager" },
       { href: "/admin/approvals", label: "직원 권한 승인", icon: ShieldCheck, minRole: "president" },
       { href: "/admin/pricing-rules", label: "가격 규칙", icon: Sliders, minRole: "president" },
       { href: "/admin/legal", label: "약관 관리", icon: BookOpen, minRole: "president" },
-      { href: "/admin/partner-settings", label: "파트너 사이트 설정", icon: Sliders, minRole: "president" },
       { href: "/admin/audit-logs", label: "감사 로그", icon: ShieldAlert, minRole: "president" },
     ],
   },
@@ -88,6 +83,7 @@ interface AdminNavAccordionProps {
 
 export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
+  const { flagRecord } = useFeatureFlags();
   const userRank = ROLE_RANK[userRole as UserRole] ?? 0;
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -109,6 +105,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
   const filteredGroups = NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
     const visibleItems = group.items
       .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
+      .filter((item) => isNavVisible(item.href, flagRecord ?? {}))
       .filter((item) => !isSearching || item.label.toLowerCase().includes(lowerSearch));
     return { ...group, visibleItems };
   }).filter((g) => g.visibleItems.length > 0);

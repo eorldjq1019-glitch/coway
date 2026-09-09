@@ -58,4 +58,42 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
     expect(opsGroup, "operations group must be visible to president").toBeDefined();
     expect(opsGroup?.items.some((i) => i.href === "/admin/approvals")).toBe(true);
   });
+
+  it("지점 관리(/admin/branches)를 포함한 관리자 라우트가 NAV_GROUPS에 등록되어 있어야 한다 (CL-N1)", () => {
+    const allHrefs = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href)));
+    expect(allHrefs.has("/admin/branches"), "NAV_GROUPS must include /admin/branches").toBe(true);
+
+    const appTsxPath = path.resolve(__dirname, "../App.tsx");
+    const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
+
+    const routeRegex = /path=\{?["'](\/admin[^"']*)["']\}?/g;
+    const adminRoutes = new Set<string>();
+    let match: RegExpExecArray | null;
+    while ((match = routeRegex.exec(appTsxContent)) !== null) {
+      adminRoutes.add(match[1]);
+    }
+
+    // 허브 탭 렌더링(/admin/partner-hub), 단일 로그인 예외 및 서브에셋/리다이렉트 예외
+    const allowedExceptions = new Set([
+      "/admin/login",
+      "/admin/audit",
+      "/admin/partner-content",
+      "/admin/partner-frontend",
+      "/admin/partner-campaigns",
+      "/admin/partner-messages",
+      "/admin/partner-analytics",
+      "/admin/partner-settings",
+      "/admin/assets",
+      "/admin/tags",
+    ]);
+
+    for (const route of adminRoutes) {
+      if (allowedExceptions.has(route)) continue;
+      expect(
+        allHrefs.has(route),
+        `Route ${route} in App.tsx must exist in NAV_GROUPS`
+      ).toBe(true);
+    }
+  });
 });
+
