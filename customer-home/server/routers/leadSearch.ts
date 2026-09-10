@@ -176,7 +176,6 @@ export const leadSearchRouter = router({
     } catch (e) {
       captureServerError(e, { stage: "leadSearch.systemStatus" });
     }
-
     const hasR2 = !!(ENV.r2AccountId && ENV.r2BucketName);
     const hasRedis = !!(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken);
 
@@ -184,7 +183,7 @@ export const leadSearchRouter = router({
       lastBackupAt: backupData?.lastBackupAt
         ? (backupData.lastBackupAt.toDate?.() || new Date(backupData.lastBackupAt)).toISOString()
         : null,
-      backupStatus: backupData?.status || "healthy",
+      backupStatus: backupData?.status || null,
       syncFailuresCount: syncFailures.length,
       recentSyncFailures: syncFailures,
       health: {

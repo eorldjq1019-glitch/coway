@@ -780,6 +780,7 @@
   "systemStatus.refresh": "Làm mới",
   "systemStatus.backupTitle": "Sao lưu bất biến Firestore",
   "systemStatus.noBackupRecord": "Chưa có bản ghi sao lưu",
+  "systemStatus.noRecord": "Không có bản ghi",
   "systemStatus.syncFailuresTitle": "Lỗi đồng bộ (sync_failures)",
   "systemStatus.cases": "trường hợp",
   "systemStatus.allSynced": "Tất cả sự kiện đồng bộ hoàn hảo",

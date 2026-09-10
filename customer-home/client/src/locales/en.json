@@ -780,6 +780,7 @@
   "systemStatus.refresh": "Refresh",
   "systemStatus.backupTitle": "Firestore Immutable Backup",
   "systemStatus.noBackupRecord": "No backup record found",
+  "systemStatus.noRecord": "No Record",
   "systemStatus.syncFailuresTitle": "Sync Failures",
   "systemStatus.cases": "cases",
   "systemStatus.allSynced": "All events synced cleanly",

@@ -780,6 +780,7 @@
   "systemStatus.refresh": "更新",
   "systemStatus.backupTitle": "Firestore 不変バックアップ",
   "systemStatus.noBackupRecord": "バックアップ履歴待機中",
+  "systemStatus.noRecord": "記録なし",
   "systemStatus.syncFailuresTitle": "同期失敗 (sync_failures)",
   "systemStatus.cases": "件",
   "systemStatus.allSynced": "すべてのイベントが正常に同期中",

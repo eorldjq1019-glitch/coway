@@ -780,6 +780,7 @@
   "systemStatus.refresh": "刷新状态",
   "systemStatus.backupTitle": "Firestore 不可变备份",
   "systemStatus.noBackupRecord": "暂无备份记录",
+  "systemStatus.noRecord": "无记录",
   "systemStatus.syncFailuresTitle": "同步失败 (sync_failures)",
   "systemStatus.cases": "件",
   "systemStatus.allSynced": "所有业务事件均正常同步",

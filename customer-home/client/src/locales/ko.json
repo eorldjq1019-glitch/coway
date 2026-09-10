@@ -780,6 +780,7 @@
   "systemStatus.refresh": "상태 갱신",
   "systemStatus.backupTitle": "Firestore 불변 백업",
   "systemStatus.noBackupRecord": "백업 기록 대기 중",
+  "systemStatus.noRecord": "기록 없음",
   "systemStatus.syncFailuresTitle": "동기화 실패(sync_failures)",
   "systemStatus.cases": "건",
   "systemStatus.allSynced": "모든 비즈니스 이벤트 정상 동기화 중",

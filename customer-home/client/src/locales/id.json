@@ -780,6 +780,7 @@
   "systemStatus.refresh": "Segarkan",
   "systemStatus.backupTitle": "Cadangan Permanen Firestore",
   "systemStatus.noBackupRecord": "Belum ada riwayat cadangan",
+  "systemStatus.noRecord": "Tidak ada catatan",
   "systemStatus.syncFailuresTitle": "Kegagalan Sinkronisasi",
   "systemStatus.cases": "kasus",
   "systemStatus.allSynced": "Semua data tersinkronisasi dengan baik",

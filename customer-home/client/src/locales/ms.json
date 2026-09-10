@@ -780,6 +780,7 @@
   "systemStatus.refresh": "Muat Semula",
   "systemStatus.backupTitle": "Sandaran Kekal Firestore",
   "systemStatus.noBackupRecord": "Tiada rekod sandaran",
+  "systemStatus.noRecord": "Tiada rekod",
   "systemStatus.syncFailuresTitle": "Kegagalan Segerak",
   "systemStatus.cases": "kes",
   "systemStatus.allSynced": "Semua acara disegerakkan dengan lancar",

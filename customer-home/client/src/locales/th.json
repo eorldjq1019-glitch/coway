@@ -780,6 +780,7 @@
   "systemStatus.refresh": "รีเฟรช",
   "systemStatus.backupTitle": "การสำรองข้อมูล Firestore",
   "systemStatus.noBackupRecord": "ไม่พบประวัติการสำรองข้อมูล",
+  "systemStatus.noRecord": "ไม่มีบันทึก",
   "systemStatus.syncFailuresTitle": "การซิงค์ล้มเหลว",
   "systemStatus.cases": "รายการ",
   "systemStatus.allSynced": "ข้อมูลซิงค์สมบูรณ์ดี",

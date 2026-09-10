@@ -49,8 +49,16 @@ export const SystemStatusWidget: React.FC = () => {
             <div className="text-sm font-semibold text-slate-200">
               {data?.lastBackupAt ? new Date(data.lastBackupAt).toLocaleString() : t("systemStatus.noBackupRecord")}
             </div>
-            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
-              {data?.backupStatus || "HEALTHY"}
+            <span
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
+                !data?.backupStatus
+                  ? "bg-slate-800/60 text-slate-400"
+                  : data.backupStatus === "success" || data.backupStatus === "healthy"
+                    ? "bg-emerald-500/10 text-emerald-400"
+                    : "bg-amber-500/10 text-amber-400"
+              }`}
+            >
+              {data?.backupStatus ? data.backupStatus.toUpperCase() : t("systemStatus.noRecord")}
             </span>
           </div>
         </div>
