@@ -588,7 +588,7 @@
   "error.boundary.retry": "Coba Lagi",
   "error.boundary.home": "Ke Beranda",
   "notFound.title": "Halaman Tidak Ditemukan",
-  "notFound.desc": "Halaman yang Anda minta tidak ada atau mungkin telah dipindahkan 또는 dihapus.",
+  "notFound.desc": "Halaman yang Anda minta tidak ada atau mungkin telah dipindahkan atau dihapus.",
   "notFound.home": "Ke Beranda",
   "rental.term.months": "{years} Tahun ({months} Bulan)",
   "household.single": "Rumah Tangga Tunggal",

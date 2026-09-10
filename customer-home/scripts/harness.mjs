@@ -21,6 +21,7 @@ import { checkIndexParityGate } from "./check-index-parity.mjs";
 import { checkAdminContrastGate } from "./check-admin-contrast.mjs";
 import { checkBranchScopeGate } from "./check-branch-scope.mjs";
 import { checkTestIsolationGate } from "./check-test-isolation.mjs";
+import { checkLocaleScriptGate } from "./check-locale-script.mjs";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -111,7 +112,8 @@ async function main() {
   const adminContrastGate = checkAdminContrastGate(baseDir);
   const branchScopeGate = await checkBranchScopeGate(baseDir);
   const testIsolationGate = await checkTestIsolationGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate);
+  const localeScriptGate = checkLocaleScriptGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

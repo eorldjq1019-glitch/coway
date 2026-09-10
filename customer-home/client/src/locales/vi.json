@@ -588,7 +588,7 @@
   "error.boundary.retry": "Thử lại",
   "error.boundary.home": "Về trang chủ",
   "notFound.title": "Không tìm thấy trang",
-  "notFound.desc": "Trang bạn yêu cầu không tồn tại 또는 có thể đã bị di chuyển 또는 bị xóa.",
+  "notFound.desc": "Trang bạn yêu cầu không tồn tại hoặc có thể đã bị di chuyển hoặc bị xóa.",
   "notFound.home": "Về trang chủ",
   "rental.term.months": "{years} năm ({months} tháng)",
   "household.single": "Hộ gia đình 1 người",
