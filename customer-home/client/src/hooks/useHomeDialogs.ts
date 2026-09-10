@@ -9,33 +9,17 @@ import { RentalTerm, formatTerm } from "@/lib/rentalTerm";
 import { extractLeadSource } from "@/lib/leadSource";
 
 interface UseHomeDialogsProps {
-  products: Product[];
-  selectedProducts: Product[];
-  selectedIds: string[];
-  totalMonthlyFee: number;
-  formattedTotalMonthlyFee: string;
-  term: RentalTerm | string;
-  budget: string;
-  sharedToken?: string;
-  onSetSelectedIds: (ids: string[]) => void;
-  onSetTerm: (term: any) => void;
-  onSetBudget: (budget: string) => void;
-  analyticsSessionId: string;
+  products: Product[]; selectedProducts: Product[]; selectedIds: string[];
+  totalMonthlyFee: number; formattedTotalMonthlyFee: string;
+  term: RentalTerm | string; budget: string; sharedToken?: string;
+  onSetSelectedIds: (ids: string[]) => void; onSetTerm: (term: any) => void;
+  onSetBudget: (budget: string) => void; analyticsSessionId: string;
 }
 
 export function useHomeDialogs({
-  products,
-  selectedProducts,
-  selectedIds,
-  totalMonthlyFee,
-  formattedTotalMonthlyFee,
-  term,
-  budget,
-  sharedToken,
-  onSetSelectedIds,
-  onSetTerm,
-  onSetBudget,
-  analyticsSessionId,
+  products, selectedProducts, selectedIds, totalMonthlyFee,
+  formattedTotalMonthlyFee, term, budget, sharedToken,
+  onSetSelectedIds, onSetTerm, onSetBudget, analyticsSessionId,
 }: UseHomeDialogsProps) {
   const { t, lang } = useI18n();
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -66,6 +50,10 @@ export function useHomeDialogs({
       const next = typeof open === "function" ? open(prev) : open;
       if (next && !prev) {
         setIdempotencyKey(crypto.randomUUID());
+        setWebsite("");
+      }
+      if (!next && prev) {
+        setWebsite("");
       }
       return next;
     });
@@ -81,6 +69,7 @@ export function useHomeDialogs({
   const [copiedPortalLink, setCopiedPortalLink] = useState(false);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [consultationId, setConsultationId] = useState<string | undefined>(undefined);
+  const [website, setWebsite] = useState("");
 
   const createConsultation = trpc.consultations.create.useMutation({
     onSuccess: (data) => {
@@ -89,6 +78,7 @@ export function useHomeDialogs({
       setConsultationId(data.id);
       setConsultSent(true);
       setIdempotencyKey(crypto.randomUUID());
+      setWebsite("");
     },
     onError: (error) => {
       toast.error(error.message || t("home.toast.consultFailed"));
@@ -179,6 +169,7 @@ export function useHomeDialogs({
       referralCode: referralCode.trim() || undefined,
       marketingConsent,
       consent: true,
+      website: website || undefined,
     });
   };
 
@@ -196,5 +187,6 @@ export function useHomeDialogs({
     portalToken, copiedPortalLink, isDuplicate, consultationId, shareText, planShareUrl,
     createShortLink, createConsultation, copyShareLink, copyPortalLink, shareToKakao,
     submitConsultation, fieldErrors, setFieldErrors,
+    website, setWebsite,
   };
 }

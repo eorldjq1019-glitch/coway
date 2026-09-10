@@ -43,6 +43,8 @@ interface ConsultDialogProps {
   onGoBack?: () => void;
   isDuplicate?: boolean;
   consultationId?: string;
+  website: string;
+  setWebsite: (website: string) => void;
 }
 
 export function ConsultDialog({
@@ -54,6 +56,7 @@ export function ConsultDialog({
   formattedTotalMonthlyFee, bookingDateLabel, bookingTime, onSubmitConsultation,
   isSubmitting, fieldErrors, onOpenBookingManage, onGoBack,
   isDuplicate, consultationId,
+  website, setWebsite,
 }: ConsultDialogProps) {
   const { t } = useI18n();
   const [selfQuoteOpen, setSelfQuoteOpen] = React.useState(false);
@@ -132,7 +135,7 @@ export function ConsultDialog({
                 onSelectSelfQuote={() => setSelfQuoteOpen(true)}
               />
             </div>
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
 
             <ConsultDialogFields
               customerName={customerName} onCustomerNameChange={onCustomerNameChange}

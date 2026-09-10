@@ -121,6 +121,8 @@ export function HomeDialogHub({
         isSubmitting={dlg.createConsultation.isPending}
         onOpenBookingManage={() => { dlg.setConsultOpen(false); dlg.setBookingManageOpen(true); }}
         onGoBack={() => { dlg.setConsultOpen(false); dlg.setBookingPurpose("initial"); dlg.setBookingOpen(true); }}
+        website={dlg.website}
+        setWebsite={dlg.setWebsite}
       />
 
       <OtherHomeModals
