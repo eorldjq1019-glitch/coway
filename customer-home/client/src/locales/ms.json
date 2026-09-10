@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "Menurut Seksyen 50 Akta Rangkaian Maklumat, anda bersetuju menerima maklumat promosi melalui SMS, KakaoTalk atau panggilan pada waktu malam (21:00-08:00). Sekiranya tidak dipersetujui, penghantaran waktu malam dilarang sama sekali dan hanya dihantar pada waktu siang (08:00-21:00). Persetujuan ini adalah pilihan.",
   "admin.nav.search.autofillNotice": "E-mel isian automatik tidak digunakan untuk carian. Kosongkan ruang carian untuk melihat semua menu.",
   "admin.nav.search.emptyNotice": "Tiada hasil. Kosongkan ruang carian untuk melihat semua menu.",
-  "admin.nav.search.clear": "Kosongkan carian"
+  "admin.nav.search.clear": "Kosongkan carian",
+  "admin.sms.title": "🔒 Pengurusan Integrasi API Kakao Alimtalk & SMS",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "Penghantaran Belum Dipautkan",
+  "admin.sms.noticeNotLinked": "Tetapan disimpan, tetapi modul penghantaran belum disambungkan maka mesej sebenar tidak akan dihantar.",
+  "admin.sms.saveBtn": "Simpan Kunci API",
+  "admin.sms.savingBtn": "Menyimpan...",
+  "admin.sms.apiKeyLabel": "Kunci API Solapi / CoolSMS",
+  "admin.sms.apiSecretLabel": "Kunci Rahsia API",
+  "admin.sms.secretPlaceholder": "Masukkan hanya semasa menukar",
+  "admin.sms.senderPhoneLabel": "Nombor Telefon Penghantar",
+  "admin.sms.senderPhonePlaceholder": "Masukkan nombor penghantar (cth: 02-1234-5678)",
+  "admin.sms.senderPhoneHelp": "Nombor telefon penghantar memerlukan pendaftaran terlebih dahulu",
+  "admin.sms.kakaoPfIdLabel": "ID Saluran Kakao",
+  "admin.sms.kakaoPfIdPlaceholder": "ID Carian Saluran Kakao (cth: @coway)",
+  "admin.sms.senderPhoneRequired": "Sila masukkan nombor telefon penghantar.",
+  "admin.sms.saveFailed": "Gagal menyimpan",
+  "admin.sms.saveSuccess": "Disimpan. Modul penghantaran belum disambungkan, jadi mesej sebenar tidak akan dihantar."
 }

@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "根据信息通信网法第50条，同意在夜间（21:00~08:00）通过短信、KakaoTalk、电话等渠道接收商业信息。未同意时严格禁止夜间发送，仅在日间（08:00~21:00）发送。本同意为自选项目。",
   "admin.nav.search.autofillNotice": "自动填充的邮箱不会用于搜索。清空输入框即可显示全部菜单。",
   "admin.nav.search.emptyNotice": "没有搜索结果。清空输入框即可显示全部菜单。",
-  "admin.nav.search.clear": "清除搜索"
+  "admin.nav.search.clear": "清除搜索",
+  "admin.sms.title": "🔒 Kakao通知Talk与SMS API对接管理",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "发送未对接",
+  "admin.sms.noticeNotLinked": "设置已保存，但由于发送器尚未对接，不会进行实际发送。",
+  "admin.sms.saveBtn": "保存API密钥",
+  "admin.sms.savingBtn": "保存中...",
+  "admin.sms.apiKeyLabel": "Solapi / CoolSMS API密钥",
+  "admin.sms.apiSecretLabel": "API Secret密钥",
+  "admin.sms.secretPlaceholder": "仅在更改时输入",
+  "admin.sms.senderPhoneLabel": "发送方电话号码",
+  "admin.sms.senderPhonePlaceholder": "输入发送方电话（例如：02-1234-5678）",
+  "admin.sms.senderPhoneHelp": "发送方号码需要提前注册",
+  "admin.sms.kakaoPfIdLabel": "Kakao频道ID",
+  "admin.sms.kakaoPfIdPlaceholder": "Kakao频道搜索ID（例如：@coway）",
+  "admin.sms.senderPhoneRequired": "请输入发送方电话号码。",
+  "admin.sms.saveFailed": "保存失败",
+  "admin.sms.saveSuccess": "已保存。发送模块尚未连接，因此实际消息不会被发送。"
 }

@@ -161,7 +161,7 @@ export const systemConfigsRouter = router({
             const inputObj = { ...(input.valueJson as Record<string, unknown>) };
             const existingObj = existingVal && typeof existingVal === "object" ? (existingVal as Record<string, unknown>) : {};
             for (const [k, v] of Object.entries(inputObj)) {
-              if (typeof v === "string" && v.trim() === "" && typeof existingObj[k] === "string" && (existingObj[k] as string).trim() !== "") {
+              if (typeof v === "string" && v.trim() === "" && typeof existingObj[k] === "string" && (existingObj[k] as string).trim() !== "" && !NON_SECRET_FIELDS.has(k)) {
                 inputObj[k] = existingObj[k];
               }
             }

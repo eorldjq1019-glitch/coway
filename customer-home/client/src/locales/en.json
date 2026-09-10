@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "Pursuant to Article 50 of the Network Act, you consent to receive marketing info via SMS, KakaoTalk, or phone during nighttime (21:00-08:00). If not consented, nighttime transmission is strictly prohibited and notices will only be sent during daytime (08:00-21:00). This consent is optional.",
   "admin.nav.search.autofillNotice": "The auto-filled email is not used for search. Clear the box to see the full menu.",
   "admin.nav.search.emptyNotice": "No results. Clear the search box to see the full menu.",
-  "admin.nav.search.clear": "Clear search"
+  "admin.nav.search.clear": "Clear search",
+  "admin.sms.title": "🔒 Kakao Alimtalk & SMS API Integration",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "Sending Not Linked",
+  "admin.sms.noticeNotLinked": "Settings are saved, but the dispatch module is not yet connected, so actual messages will not be sent.",
+  "admin.sms.saveBtn": "Save API Keys",
+  "admin.sms.savingBtn": "Saving...",
+  "admin.sms.apiKeyLabel": "Solapi / CoolSMS API Key",
+  "admin.sms.apiSecretLabel": "API Secret Key",
+  "admin.sms.secretPlaceholder": "Enter only when changing",
+  "admin.sms.senderPhoneLabel": "Sender Phone Number",
+  "admin.sms.senderPhonePlaceholder": "Enter sender phone (e.g. 02-1234-5678)",
+  "admin.sms.senderPhoneHelp": "Sender phone number requires prior registration",
+  "admin.sms.kakaoPfIdLabel": "Kakao Channel ID",
+  "admin.sms.kakaoPfIdPlaceholder": "Kakao Channel Search ID (e.g. @coway)",
+  "admin.sms.senderPhoneRequired": "Please enter the sender phone number.",
+  "admin.sms.saveFailed": "Save failed",
+  "admin.sms.saveSuccess": "Saved. The dispatch module is not yet connected, so actual messages will not be sent."
 }

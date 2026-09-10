@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "情報通信網法第50条に基づき、夜間（21:00〜08:00）のSMS、メッセージ、電話による広告情報の送信に同意します。未同意の場合は夜間送信が厳格に禁止され、昼間（08:00〜21:00）のみ配信されます。本同意は任意です。",
   "admin.nav.search.autofillNotice": "自動入力されたメールアドレスは検索に使いません。入力を消すと全メニューが表示されます。",
   "admin.nav.search.emptyNotice": "検索結果がありません。入力を消すと全メニューが表示されます。",
-  "admin.nav.search.clear": "検索をクリア"
+  "admin.nav.search.clear": "検索をクリア",
+  "admin.sms.title": "🔒 カカオ通知トーク＆SMS API連携管理",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "送信未連携",
+  "admin.sms.noticeNotLinked": "保存はされますが送信機能がまだ接続されていないため、実際の送信は行われません。",
+  "admin.sms.saveBtn": "APIキーを保存",
+  "admin.sms.savingBtn": "保存中...",
+  "admin.sms.apiKeyLabel": "Solapi / CoolSMS APIキー",
+  "admin.sms.apiSecretLabel": "APIシークレットキー",
+  "admin.sms.secretPlaceholder": "変更時のみ入力",
+  "admin.sms.senderPhoneLabel": "発信元番号",
+  "admin.sms.senderPhonePlaceholder": "発信元番号を入力（例: 02-1234-5678）",
+  "admin.sms.senderPhoneHelp": "発信元番号は事前登録が必要です",
+  "admin.sms.kakaoPfIdLabel": "カ카오チャンネルID",
+  "admin.sms.kakaoPfIdPlaceholder": "カ카오チャンネル検索用ID（例: @coway）",
+  "admin.sms.senderPhoneRequired": "発信元番号を入力してください。",
+  "admin.sms.saveFailed": "保存失敗",
+  "admin.sms.saveSuccess": "保存しました。送信モジュールがまだ接続されていないため、実際のメッセージは送信されません。"
 }

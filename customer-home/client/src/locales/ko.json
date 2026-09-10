@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "정보통신망법 제50조에 따라 야간 시간대(21:00~08:00)에 문자, 알림톡, 전화 등을 통한 광고성 정보 전송에 동의합니다. 미동의 시 야간 발송이 엄격히 금지되며 주간(08:00~21:00)에만 안내가 발송됩니다. 본 동의는 선택 사항입니다.",
   "admin.nav.search.autofillNotice": "자동 입력된 이메일은 검색에 쓰지 않습니다. 검색어를 지우면 전체 메뉴가 보입니다.",
   "admin.nav.search.emptyNotice": "검색 결과가 없습니다. 검색어를 지우면 전체 메뉴가 보입니다.",
-  "admin.nav.search.clear": "검색 지우기"
+  "admin.nav.search.clear": "검색 지우기",
+  "admin.sms.title": "🔒 카카오 알림톡 & SMS API 연동 관리",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "발송 미연동",
+  "admin.sms.noticeNotLinked": "저장은 되지만 발송기가 아직 연결되지 않아 실제 전송은 되지 않습니다.",
+  "admin.sms.saveBtn": "API 키 저장",
+  "admin.sms.savingBtn": "저장 중...",
+  "admin.sms.apiKeyLabel": "Solapi / CoolSMS API Key",
+  "admin.sms.apiSecretLabel": "API Secret Key",
+  "admin.sms.secretPlaceholder": "변경 시에만 입력",
+  "admin.sms.senderPhoneLabel": "발신번호",
+  "admin.sms.senderPhonePlaceholder": "발신번호 입력 (예: 02-1234-5678)",
+  "admin.sms.senderPhoneHelp": "발신번호는 사전 등록이 필요합니다",
+  "admin.sms.kakaoPfIdLabel": "카카오 채널ID",
+  "admin.sms.kakaoPfIdPlaceholder": "카카오 채널 검색용 ID (예: @coway)",
+  "admin.sms.senderPhoneRequired": "발신번호를 입력해주세요.",
+  "admin.sms.saveFailed": "저장 실패",
+  "admin.sms.saveSuccess": "저장했습니다. 발송기가 아직 연결되지 않아 실제 전송은 되지 않습니다."
 }

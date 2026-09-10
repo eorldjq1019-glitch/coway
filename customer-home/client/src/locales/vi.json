@@ -1504,5 +1504,22 @@
   "legal.consent.night.body": "Theo Điều 50 Luật Mạng Thông tin, quý khách đồng ý nhận thông tin quảng cáo qua SMS, KakaoTalk hoặc điện thoại vào ban đêm (21:00~08:00). Nếu không đồng ý, việc gửi ban đêm bị nghiêm cấm và chỉ gửi vào ban ngày (08:00~21:00). Đây là mục tùy chọn.",
   "admin.nav.search.autofillNotice": "Email tự động điền không dùng để tìm kiếm. Xóa ô tìm kiếm để xem toàn bộ menu.",
   "admin.nav.search.emptyNotice": "Không có kết quả. Xóa ô tìm kiếm để xem toàn bộ menu.",
-  "admin.nav.search.clear": "Xóa tìm kiếm"
+  "admin.nav.search.clear": "Xóa tìm kiếm",
+  "admin.sms.title": "🔒 Quản lý tích hợp API Kakao Alimtalk & SMS",
+  "admin.sms.writeOnlyBadge": "Write-Only",
+  "admin.sms.notLinkedBadge": "Chưa liên kết gửi",
+  "admin.sms.noticeNotLinked": "Đã lưu cài đặt nhưng bộ phát chưa được kết nối nên tin nhắn thực tế sẽ không được gửi.",
+  "admin.sms.saveBtn": "Lưu khóa API",
+  "admin.sms.savingBtn": "Đang lưu...",
+  "admin.sms.apiKeyLabel": "Khóa API Solapi / CoolSMS",
+  "admin.sms.apiSecretLabel": "Khóa bí mật API",
+  "admin.sms.secretPlaceholder": "Chỉ nhập khi thay đổi",
+  "admin.sms.senderPhoneLabel": "Số điện thoại người gửi",
+  "admin.sms.senderPhonePlaceholder": "Nhập số người gửi (ví dụ: 02-1234-5678)",
+  "admin.sms.senderPhoneHelp": "Số điện thoại người gửi cần được đăng ký trước",
+  "admin.sms.kakaoPfIdLabel": "ID kênh Kakao",
+  "admin.sms.kakaoPfIdPlaceholder": "ID tìm kiếm kênh Kakao (ví dụ: @coway)",
+  "admin.sms.senderPhoneRequired": "Vui lòng nhập số điện thoại người gửi.",
+  "admin.sms.saveFailed": "Lưu thất bại",
+  "admin.sms.saveSuccess": "Đã lưu. Mô-đun gửi chưa được kết nối, vì vậy tin nhắn thực tế sẽ không được gửi."
 }

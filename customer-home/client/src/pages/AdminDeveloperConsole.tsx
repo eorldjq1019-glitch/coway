@@ -1,78 +1,12 @@
-import { useState, useEffect } from "react";
-import { Power, AlertOctagon, Lock, Unlock, RefreshCw, Save } from "lucide-react";
+import { Power, AlertOctagon, Lock, Unlock, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import AdminShell from "./AdminShell";
 import { AdminApiKeyPanel } from "@/components/admin/AdminApiKeyPanel";
+import { AdminSmsIntegrationPanel } from "@/components/admin/AdminSmsIntegrationPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import "./AdminDeveloperConsole.css";
 
-function AdminSmsIntegrationPanel() {
-  const configsQuery = trpc.systemConfigs.list.useQuery();
-  const saveMutation = trpc.systemConfigs.save.useMutation({
-    onSuccess: () => {
-      toast.success("외부 API 연동 키가 안전하게 저장되었습니다.");
-      setApiKey("");
-      setApiSecret("");
-      configsQuery.refetch();
-    },
-    onError: (err) => toast.error(err.message || "저장 실패"),
-  });
-
-  const [apiKey, setApiKey] = useState("");
-  const [apiSecret, setApiSecret] = useState("");
-  const [senderPhone, setSenderPhone] = useState("1588-5200");
-  const [kakaoPfId, setKakaoPfId] = useState("");
-  const [maskedApiKey, setMaskedApiKey] = useState<string | null>(null);
-  const [maskedApiSecret, setMaskedApiSecret] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!configsQuery.data) return;
-    const smsCfg = configsQuery.data.find((c) => c.key === "solapi_sms")?.valueJson as any;
-    if (smsCfg) {
-      if (smsCfg.apiKeyMasked) setMaskedApiKey(String(smsCfg.apiKeyMasked));
-      if (smsCfg.apiSecretMasked) setMaskedApiSecret(String(smsCfg.apiSecretMasked));
-      if (smsCfg.senderPhone) setSenderPhone(String(smsCfg.senderPhone));
-      if (smsCfg.kakaoPfId) setKakaoPfId(String(smsCfg.kakaoPfId));
-    }
-  }, [configsQuery.data]);
-
-  const handleSave = () => {
-    saveMutation.mutate({
-      key: "solapi_sms",
-      valueJson: { apiKey, apiSecret, senderPhone, kakaoPfId },
-      isSecret: 1,
-    });
-  };
-
-  return (
-    <div style={{ background: "var(--admin-card, #ffffff)", padding: "20px", borderRadius: "10px", border: "1px solid var(--admin-card-border)", marginBottom: "20px", color: "var(--admin-text-main, #1c2a22)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <h3 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--admin-text-main, #1c2a22)" }}>🔒 카카오 알림톡 &amp; SMS API 연동 관리</h3>
-          <span style={{ background: "var(--admin-danger-soft)", color: "var(--admin-danger-text)", padding: "2px 8px", borderRadius: "12px", fontSize: "10px", fontWeight: 700 }}>Write-Only</span>
-        </div>
-        <button onClick={handleSave} disabled={saveMutation.isPending} style={{ display: "flex", alignItems: "center", gap: "5px", background: "var(--admin-text-main)", color: "#fff", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-          <Save size={13} /> {saveMutation.isPending ? "저장 중..." : "API 키 저장"}
-        </button>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div>
-          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted)" }}>
-            Solapi / CoolSMS API Key {maskedApiKey && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "var(--admin-bg)", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiKey})</span>}
-          </label>
-          <input type="password" placeholder="변경 시에만 입력" value={apiKey} onChange={(e) => setApiKey(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card)", color: "var(--admin-text-main, #1c2a22)" }} />
-        </div>
-        <div>
-          <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted)" }}>
-            API Secret Key {maskedApiSecret && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "var(--admin-bg)", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiSecret})</span>}
-          </label>
-          <input type="password" placeholder="변경 시에만 입력" value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card)", color: "var(--admin-text-main, #1c2a22)" }} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function AdminDeveloperConsole() {
   const utils = trpc.useUtils();
