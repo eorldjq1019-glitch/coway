@@ -33,6 +33,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 .bg-layer { width: 100%; height: 100%; object-fit: cover; }
+.studio-live-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 .product-layer { position: absolute; pointer-events: none; transition: filter 0.2s ease; }
 .product-layer img { max-width: 220px; max-height: 220px; object-fit: contain; }
 .canvas-tip {

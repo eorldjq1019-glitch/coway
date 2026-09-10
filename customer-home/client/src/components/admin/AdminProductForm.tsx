@@ -29,6 +29,7 @@ type FormTab = "basic" | "variants" | "sceneImages" | "priceTable" | "promotions
 export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props) {
   const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
+  const [isUploading, setIsUploading] = useState(false);
   const isEditing = Boolean(initialProduct);
   const utils = trpc.useUtils();
 
@@ -140,8 +141,8 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           </Button>
           <AdminProductImagePicker category={formData.category} onSelect={(key) => update("image", key)} />
           <Button type="button" variant="outline" size="sm" onClick={onCancel}><RotateCcw size={14} /> 취소</Button>
-          <Button type="submit" size="sm" disabled={upsertMutation.isPending}>
-            <Save size={14} /> {upsertMutation.isPending ? "저장 중..." : "저장"}
+          <Button type="submit" size="sm" disabled={upsertMutation.isPending || isUploading}>
+            <Save size={14} /> {(upsertMutation.isPending || isUploading) ? "저장 중..." : "저장"}
           </Button>
         </div>
       </div>
@@ -159,12 +160,8 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           { id: "sceneImages", label: "쇼룸 씬 이미지" }, { id: "priceTable", label: "가격표" },
           { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` },
         ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id as FormTab)}
-            className={`pb-2 font-medium border-b-2 transition-colors ${activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
+          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as FormTab)}
+            className={`pb-2 font-medium border-b-2 transition-colors ${activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {tab.label}
           </button>
         ))}
@@ -178,12 +175,15 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           <AdminProductFormI18n formData={formData} update={update} />
         </div>
       )}
-
       {activeTab === "variants" && (
         <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />
       )}
       {activeTab === "sceneImages" && (
-        <AdminProductSceneImagesTab variants={formData.variants || []} sceneImages={formData.sceneImages || {}} category={formData.category} onChange={(s) => update("sceneImages", s)} />
+        <AdminProductSceneImagesTab
+          productId={isEditing ? formData.id : ""} isEditing={isEditing}
+          variants={formData.variants || []} sceneImages={formData.sceneImages || {}}
+          category={formData.category} onChange={(s) => update("sceneImages", s)} onUploadingChange={setIsUploading}
+        />
       )}
       {activeTab === "priceTable" && (
         <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />

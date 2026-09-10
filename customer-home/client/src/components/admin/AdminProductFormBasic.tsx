@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { Wand2, Sparkles, Home } from "lucide-react";
+import { Wand2, Home } from "lucide-react";
 import { AdminProductImageUpload } from "./AdminProductImageUpload";
 import { AdminImageStudioModal } from "./studio/AdminImageStudioModal";
 import { SCENE_OPTIONS, type ProductFormData } from "./AdminProductFormTypes";
@@ -13,20 +13,26 @@ interface Props {
 
 export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
   const [studioOpen, setStudioOpen] = useState(false);
+  // 원본 제품 이미지 URL 보존: 합성 결과가 formData.image를 덮어써도 모달이 쓰는 원본은 최초값 유지
+  const [baseProductImage, setBaseProductImage] = useState(formData.image);
 
-  // 태그 문자열에서 주거 형태 체크 여부 판별
-  const currentTags = formData.tags ? formData.tags.split(",").map(t => t.trim()) : [];
+  useEffect(() => {
+    setBaseProductImage(formData.image);
+  }, [formData.id]);
+
+  const handleManualImageChange = (url: string) => {
+    setBaseProductImage(url);
+    update("image", url);
+  };
+
+  const currentTags = formData.tags ? formData.tags.split(",").map((t) => t.trim()) : [];
   const hasStudio = currentTags.includes("원룸") || !formData.tags;
   const hasTwoRoom = currentTags.includes("투룸") || !formData.tags;
   const hasApt84 = currentTags.includes("다가구") || !formData.tags;
 
   const toggleHousingTag = (tag: string, currentChecked: boolean) => {
-    let tags = formData.tags ? formData.tags.split(",").map(t => t.trim()).filter(Boolean) : ["원룸", "투룸", "다가구"];
-    if (currentChecked) {
-      tags = tags.filter(t => t !== tag);
-    } else {
-      if (!tags.includes(tag)) tags.push(tag);
-    }
+    let tags = formData.tags ? formData.tags.split(",").map((t) => t.trim()).filter(Boolean) : ["원룸", "투룸", "다가구"];
+    tags = currentChecked ? tags.filter((t) => t !== tag) : tags.includes(tag) ? tags : [...tags, tag];
     update("tags", tags.join(", "));
   };
 
@@ -116,39 +122,21 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           <div className="form-row-3">
             <label>
               <span>가로 (widthMm)</span>
-              <Input
-                type="number"
-                value={(formData as any).dimensions?.widthMm ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
-                  update("dimensions" as any, { ...(formData as any).dimensions, widthMm: val });
-                }}
-                placeholder="예: 180"
-              />
+              <Input type="number" value={(formData as any).dimensions?.widthMm ?? ""}
+                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, widthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                placeholder="예: 180" />
             </label>
             <label>
               <span>깊이 (depthMm)</span>
-              <Input
-                type="number"
-                value={(formData as any).dimensions?.depthMm ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
-                  update("dimensions" as any, { ...(formData as any).dimensions, depthMm: val });
-                }}
-                placeholder="예: 340"
-              />
+              <Input type="number" value={(formData as any).dimensions?.depthMm ?? ""}
+                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, depthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                placeholder="예: 340" />
             </label>
             <label>
               <span>높이 (heightMm)</span>
-              <Input
-                type="number"
-                value={(formData as any).dimensions?.heightMm ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value === "" ? undefined : Math.max(0, Number(e.target.value));
-                  update("dimensions" as any, { ...(formData as any).dimensions, heightMm: val });
-                }}
-                placeholder="예: 385"
-              />
+              <Input type="number" value={(formData as any).dimensions?.heightMm ?? ""}
+                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, heightMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                placeholder="예: 385" />
             </label>
           </div>
         </div>
@@ -161,17 +149,10 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
             type="button"
             onClick={() => setStudioOpen(true)}
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
+              display: "flex", alignItems: "center", gap: "6px",
               background: "linear-gradient(135deg, #059669 0%, var(--admin-success) 100%)",
-              color: "#fff",
-              border: "none",
-              padding: "6px 12px",
-              borderRadius: "6px",
-              fontSize: "11px",
-              fontWeight: 800,
-              cursor: "pointer",
+              color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px",
+              fontSize: "11px", fontWeight: 800, cursor: "pointer",
             }}
           >
             <Wand2 size={13} /> AI 공간 합성 스튜디오 열기
@@ -181,18 +162,19 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         <AdminProductImageUpload
           entityId={formData.id}
           currentImage={formData.image}
-          onImageChange={(url) => update("image", url)}
+          onImageChange={handleManualImageChange}
         />
         <label className="url-manual-input">
           <span>이미지 경로 / URL 직접 입력</span>
-          <Input value={formData.image} onChange={(e) => update("image", e.target.value)} placeholder="/assets/... 또는 https://..." required />
+          <Input value={formData.image} onChange={(e) => handleManualImageChange(e.target.value)} placeholder="/assets/... 또는 https://..." required />
         </label>
       </section>
 
       <AdminImageStudioModal
         isOpen={studioOpen}
         onClose={() => setStudioOpen(false)}
-        productImage={formData.image}
+        productId={isEditing ? formData.id.trim() : ""}
+        productImage={baseProductImage || formData.image}
         onSaveComposedImage={(url) => update("image", url)}
       />
     </>
