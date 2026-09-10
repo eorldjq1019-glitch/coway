@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { router, presidentProcedure } from "../_core/trpc.js";
+import { flagGuard } from "../_core/flagGuard.js";
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "../db/collections.js";
@@ -61,6 +62,7 @@ async function fetchConsultations(
 
 export const consultationsExportRouter = router({
   exportCsv: presidentProcedure
+    .use(flagGuard("excel_data_export"))
     .input(
       z.object({
         from: z.string().optional(),

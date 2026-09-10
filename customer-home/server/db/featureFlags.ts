@@ -140,8 +140,8 @@ export async function listFeatureFlags(): Promise<FeatureFlag[]> {
 
     snap.docs.forEach(doc => {
       const data = doc.data() as any;
-      if (flagsMap.has(doc.id)) {
-        const existing = flagsMap.get(doc.id)!;
+      const existing = flagsMap.get(doc.id);
+      if (existing) {
         flagsMap.set(doc.id, {
           ...existing,
           isEnabled: data.isEnabled ?? existing.isEnabled,
@@ -179,16 +179,13 @@ export async function setFeatureFlag(
     updatedAt: new Date(),
   };
 
-  try {
-    await firestore.collection("system_feature_flags").doc(key).set({
-      isEnabled: updated.isEnabled,
-      disabledMessage: updated.disabledMessage,
-      updatedBy: updated.updatedBy,
-      updatedAt: updated.updatedAt,
-    }, { merge: true });
-  } catch (err) {
-    // Firestore 오류 시 메모리 캐시만 우선 갱신
-  }
+  // Firestore 영구 반영 (실패 시 무음 삼킴 없이 예외를 던져 캐시 오염 및 거짓 성공 방지)
+  await firestore.collection("system_feature_flags").doc(key).set({
+    isEnabled: updated.isEnabled,
+    disabledMessage: updated.disabledMessage,
+    updatedBy: updated.updatedBy,
+    updatedAt: updated.updatedAt,
+  }, { merge: true });
 
   cachedFlags = cachedFlags.map(f => (f.key === key ? updated : f));
   lastFetchedAt = Date.now();

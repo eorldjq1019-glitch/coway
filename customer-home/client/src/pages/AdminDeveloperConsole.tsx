@@ -100,7 +100,7 @@ export default function AdminDeveloperConsole() {
           <div className="emergency-icon-wrap"><AlertOctagon size={28} /></div>
           <div className="emergency-info">
             <h3>🚨 전사 비상 셧다운 킬스위치 (Emergency Master Switch)</h3>
-            <p>{isEmergencyActive ? "현재 전사 비상 점검 모드가 발동 중입니다." : "긴급 보안 위협 시 전사 외부 서비스를 일괄 차단합니다."}</p>
+            <p>{isEmergencyActive ? "현재 전사 비상 점검 모드가 발동 중입니다." : "긴급 보안 위협 시 관리자 메뉴 노출 및 데이터 내보내기를 일괄 차단합니다. (고객 인입은 미차단)"}</p>
           </div>
           <button className={`emergency-toggle-btn ${isEmergencyActive ? "is-kill" : ""}`} disabled={toggleMutation.isPending} onClick={() => handleToggle("emergency_killswitch", isEmergencyActive)}>
             <Power size={16} /> {isEmergencyActive ? "비상 모드 해제" : "전사 긴급 셧다운"}
@@ -114,7 +114,7 @@ export default function AdminDeveloperConsole() {
         <div className="dev-grid-header">
           <div>
             <h2>핵심 기능 모듈 제어 ({flags.length}개)</h2>
-            <p>스위치를 토글하면 전 시스템에 실시간 적용됩니다.</p>
+            <p>스위치를 토글하면 최대 5분 내 반영됩니다. (서버 캐시 30초, 화면 폴링 5분)</p>
           </div>
           <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
             <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침
@@ -127,7 +127,25 @@ export default function AdminDeveloperConsole() {
             return (
               <div key={flag.key} className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
                 <div className="card-top-row">
-                  <span className="card-category-badge">{flag.category}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span className="card-category-badge">{flag.category}</span>
+                    {flag.key === "filter_autodelivery" && (
+                      <span
+                        className="card-status-badge unimplemented"
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          color: "#d97706",
+                          background: "rgba(217, 119, 6, 0.12)",
+                          border: "1px solid rgba(217, 119, 6, 0.35)",
+                          padding: "2px 6px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        미구현
+                      </span>
+                    )}
+                  </div>
                   <span className={`card-status-badge ${isEffectiveOn ? "live" : "locked"}`}>
                     {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />} {isEffectiveOn ? "LIVE" : "LOCKED"}
                   </span>
