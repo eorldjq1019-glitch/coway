@@ -27,10 +27,11 @@ type PartnerLeadDetailPanelProps = {
   onApprovePartner: (id: string) => void; isApproving: boolean;
   onRejectPartner: (id: string) => void; isRejecting: boolean;
   onCreateSurvey: (id: string) => void; isCreatingSurvey: boolean;
+  isManagerOrAbove?: boolean;
 };
 
 export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (props) => {
-  const { selectedId, detailData, isLoading, isError, onRefetch, staffList = [], note, setNote, onAddNote, isAddingNote, onUpdateLead, onApprovePartner, isApproving, onRejectPartner, isRejecting, onCreateSurvey, isCreatingSurvey } = props;
+  const { selectedId, detailData, isLoading, isError, onRefetch, staffList = [], note, setNote, onAddNote, isAddingNote, onUpdateLead, onApprovePartner, isApproving, onRejectPartner, isRejecting, onCreateSurvey, isCreatingSurvey, isManagerOrAbove = false } = props;
 
   const [isUnmasked, setIsUnmasked] = useState(false);
   const [isMaskingModalOpen, setIsMaskingModalOpen] = useState(false);
@@ -99,12 +100,12 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
           <div className="approval-status approved"><CheckCircle2 size={16} color="var(--admin-success)" /><span>승인 완료 (추천인 코드: <strong>{lead.issuedReferralCode || "발급됨"}</strong>)</span></div>
         ) : lead.partnerApprovalStatus === "rejected" ? (
           <div className="approval-status rejected"><XCircle size={16} color="var(--admin-danger)" /><span>가입 거절됨</span></div>
-        ) : (
+        ) : isManagerOrAbove ? (
           <div className="approval-actions">
             <button type="button" className="btn-approve" onClick={() => onApprovePartner(selectedId)} disabled={isApproving}><Check size={14} /> 정식 파트너 승인</button>
             <button type="button" className="btn-reject" onClick={() => onRejectPartner(selectedId)} disabled={isRejecting}><X size={14} /> 거절</button>
           </div>
-        )}
+        ) : null}
       </section>
 
       {/* 상담원 및 우선순위 드롭다운 */}

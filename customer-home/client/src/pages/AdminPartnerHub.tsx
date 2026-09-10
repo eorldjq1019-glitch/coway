@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, Settings2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { ROLE_RANK } from "@shared/roles";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { AdminPartnerContentContent } from "./AdminPartnerContent";
@@ -11,18 +13,29 @@ import { AdminPartnerSiteSettingsContent } from "./AdminPartnerSiteSettings";
 import "./AdminPartnerStyles.css";
 
 const TABS = [
-  { id: "analytics", label: "유입 분석", icon: BarChart3 },
-  { id: "content", label: "콘텐츠 관리", icon: BookOpen },
-  { id: "frontend", label: "프론트 편집", icon: LayoutTemplate },
-  { id: "campaigns", label: "캠페인", icon: Megaphone },
-  { id: "messages", label: "자동 발송", icon: MessageSquare },
-  { id: "settings", label: "채널 설정", icon: Sliders },
+  { id: "analytics", label: "유입 분석", icon: BarChart3, minRole: "manager" },
+  { id: "content", label: "콘텐츠 관리", icon: BookOpen, minRole: "manager" },
+  { id: "frontend", label: "프론트 편집", icon: LayoutTemplate, minRole: "president" },
+  { id: "campaigns", label: "캠페인", icon: Megaphone, minRole: "manager" },
+  { id: "messages", label: "자동 발송", icon: MessageSquare, minRole: "manager" },
+  { id: "settings", label: "채널 설정", icon: Sliders, minRole: "president" },
 ] as const;
 
 type TabId = typeof TABS[number]["id"];
 
 function PartnerHubContent() {
-  const [activeTab, setActiveTab] = useState<TabId>("analytics");
+  const me = trpc.admin.me.useQuery();
+  const userRole = me.data?.role ?? "agent";
+  const userRank = ROLE_RANK[userRole] ?? 0;
+
+  const visibleTabs = useMemo(() => {
+    return TABS.filter((tab) => userRank >= (ROLE_RANK[tab.minRole] ?? 0));
+  }, [userRank]);
+
+  const [selectedTab, setSelectedTab] = useState<TabId | null>(null);
+  const activeTab = (selectedTab && visibleTabs.some((t) => t.id === selectedTab))
+    ? selectedTab
+    : visibleTabs[0]?.id;
 
   return (
     <AdminShell eyebrow="PARTNERS" title="파트너스 운영 허브">
@@ -38,7 +51,7 @@ function PartnerHubContent() {
 
         {/* 6대 파트너스 설정 탭 바 */}
         <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "12px", marginBottom: "16px", borderBottom: "1px solid #e7ded5" }}>
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
@@ -46,7 +59,7 @@ function PartnerHubContent() {
                 key={tab.id}
                 type="button"
                 className={`product-category-tab ${isActive ? "is-active" : ""}`}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => setSelectedTab(tab.id)}
                 style={{ padding: "8px 14px", fontSize: "12px" }}
               >
                 <Icon size={14} />
@@ -64,6 +77,9 @@ function PartnerHubContent() {
           {activeTab === "campaigns" && <AdminPartnerCampaignsContent />}
           {activeTab === "messages" && <AdminPartnerMessagesContent />}
           {activeTab === "settings" && <AdminPartnerSiteSettingsContent />}
+          {!activeTab && (
+            <div className="partner-empty-state"><p>접근 가능한 메뉴가 없습니다.</p></div>
+          )}
         </div>
       </div>
     </AdminShell>

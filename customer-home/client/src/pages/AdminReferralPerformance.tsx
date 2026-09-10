@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw, Search, X, Users, Link2, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { ROLE_RANK } from "@shared/roles";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
@@ -16,6 +17,9 @@ function PerformanceContent() {
   const [query, setQuery] = useState("");
   const [expandedCodes, setExpandedCodes] = useState<Set<string>>(new Set());
   const performance = trpc.partnerAdmin.referralPerformance.useQuery({});
+  const me = trpc.admin.me.useQuery();
+  const userRole = me.data?.role ?? "agent";
+  const isPresidentOrAbove = (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.president ?? 4);
 
   const toggleExpand = (code: string) => setExpandedCodes((prev) => {
     const next = new Set(prev);
@@ -108,13 +112,15 @@ function PerformanceContent() {
                       onCopyCode={copyCode}
                       onCopyLink={copyLink}
                     />
-                    <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "#f8fafc" }}>
-                      <button
-                        type="button"
-                        style={{ fontSize: "12px", color: "#4f46e5", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
-                        onClick={() => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
-                      >코드 변경</button>
-                    </div>
+                    {isPresidentOrAbove && (
+                      <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "#f8fafc" }}>
+                        <button
+                          type="button"
+                          style={{ fontSize: "12px", color: "#4f46e5", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
+                          onClick={() => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
+                        >코드 변경</button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

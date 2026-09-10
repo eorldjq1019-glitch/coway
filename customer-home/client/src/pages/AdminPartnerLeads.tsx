@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { ROLE_RANK } from "@shared/roles";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
@@ -67,7 +68,7 @@ function PartnerLeadsContent() {
 
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
-  const isManagerOrAbove = userRole === "manager" || userRole === "president" || userRole === "super_admin";
+  const isManagerOrAbove = (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.manager ?? 2);
 
   return (
     <div className="partner-screen">
@@ -163,6 +164,7 @@ function PartnerLeadsContent() {
           isRejecting={rejectPartner.isPending}
           onCreateSurvey={() => {}}
           isCreatingSurvey={false}
+          isManagerOrAbove={isManagerOrAbove}
         />
         {selectedId && isManagerOrAbove && (
           <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
