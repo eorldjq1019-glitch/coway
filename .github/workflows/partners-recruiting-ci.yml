@@ -19,33 +19,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
-          cache-dependency-path: partners-recruiting/pnpm-lock.yaml
+          cache: npm
+          cache-dependency-path: partners-recruiting/package-lock.json
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: Audit dependencies
-        run: pnpm audit --audit-level=high
+        run: npm audit --audit-level=high
         continue-on-error: true
 
       - name: Check TypeScript types
-        run: pnpm run check
+        run: npm run check
 
       - name: Run tests
-        run: pnpm run test
+        run: npm run test
 
       - name: Build project
-        run: pnpm run build
+        run: npm run build
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2

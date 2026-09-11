@@ -79,7 +79,7 @@ export function PartnerContractModal({
         <div className="my-4 max-h-60 overflow-y-auto space-y-3 bg-slate-950/80 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 leading-relaxed">
           <div className="border-b border-slate-800 pb-2">
             <h4 className="font-bold text-slate-200 mb-1">제1조 (수수료 및 정산 기준)</h4>
-            <p>1. 추천 고객의 렌탈 체결 건당 기본 수수료는 <b>{contract.commissionRate.toLocaleString()}원</b>으로 산정됩니다.</p>
+            <p>1. 추천 고객의 렌탈 체결 건당 수수료는 운영 기준에 따른 <b>평균</b> 금액이며, 약정 기간과 방문관리·셀프관리 여부에 따라 달라집니다.</p>
             <p>2. 정산 지급일은 <b>{contract.paymentDay}</b>입니다.</p>
             <p>3. 사업소득세 원천징수 세율은 <b>{contract.taxRate}</b>을 적용합니다.</p>
           </div>

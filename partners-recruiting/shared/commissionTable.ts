@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * 파트너스에 보여 주는 커미션 단가표.
+ * 공식대리점에 보여 주는 커미션 단가표.
  *
  * **금액을 여기 적지 않는다.** 단가는 관리자(customer-home)가 저장한
  * Firestore `siteSettings/commission_tiers` 한 곳에만 있다.

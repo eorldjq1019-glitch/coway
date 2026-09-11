@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- 파트너스 리크루팅 공개 라우트 — 도메인은 VITE_SITE_URL 빌드 시 치환 (없으면 상대 경로) -->
+  <!-- 공식대리점 리크루팅 공개 라우트 — 도메인은 VITE_SITE_URL 빌드 시 치환 (없으면 상대 경로) -->
   <url>
     <loc>/</loc>
     <changefreq>weekly</changefreq>
