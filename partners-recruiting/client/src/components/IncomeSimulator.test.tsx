@@ -72,7 +72,7 @@ describe("IncomeSimulator", () => {
     expect(container.textContent).toContain("이번 달 예상 수입");
     expect(container.textContent).toContain("12개월 누적");
     expect(container.textContent).toContain(
-      "※ 관리자가 등록한 기본 수수료 단가(기준 2026-09)로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다."
+      "※ 관리자가 등록한 기본 수수료 단가(기준 2026-09)로 계산한 평균 예시입니다. 수수료는 약정기간이 길수록, 방문관리(코디)를 선택할수록 높아집니다. 실제 지급액은 제품·약정·관리방식·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다."
     );
     expect(container.textContent).not.toContain("벌기");
     expect(container.textContent).toContain("이 예상 수입으로 파트너스 시작하기");
@@ -113,7 +113,7 @@ describe("IncomeSimulator", () => {
       },
     };
     const { container } = render(<IncomeSimulator />);
-    expect(container.textContent).toContain("※ 관리자가 등록한 기본 수수료 단가로 계산한 예시입니다.");
+    expect(container.textContent).toContain("※ 관리자가 등록한 기본 수수료 단가로 계산한 평균 예시입니다.");
     expect(container.textContent).not.toContain("(기준");
   });
 
@@ -129,5 +129,22 @@ describe("IncomeSimulator", () => {
     expect(screen.getAllByText("단가 미설정").length).toBe(4);
     const airPurifierPlus = screen.getByLabelText("공기청정기 대수 증가") as HTMLButtonElement;
     expect(airPurifierPlus.disabled).toBe(true);
+  });
+
+  it("(회귀 핀 1·2·4) 제품 줄 단가, 12개월 누적, 하단 주석에 '평균', '약정기간', '방문관리'가 포함된다", () => {
+    mockConfigData = { commission: { perUnitKrw: 50000, withholdingRate: 0.033, asOf: "2026-09" } };
+    const { container } = render(<IncomeSimulator />);
+    expect(container.textContent).toContain("1대 × 평균 50,000원 = 50,000원");
+    expect(container.textContent).toContain("12개월 누적 예상 수입 (평균 기준)");
+    expect(container.textContent).toContain("12개월 누적 평균");
+    expect(container.textContent).toContain("약정기간");
+    expect(container.textContent).toContain("방문관리");
+  });
+
+  it("(회귀 핀 5) 미설정 상태에서 안내 문구에 '평균'이 붙지 않는다", () => {
+    mockConfigData = { commission: { perUnitKrw: null } };
+    const { container } = render(<IncomeSimulator />);
+    expect(container.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
+    expect(container.textContent).not.toContain("평균");
   });
 });

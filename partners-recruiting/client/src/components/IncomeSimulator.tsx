@@ -102,7 +102,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
       <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 sm:p-8 shadow-[var(--shadow-subtle)]">
         <div className="mb-6 p-4 rounded-[16px] bg-[#e8f1ff] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <span className="text-xs font-bold text-[#08304c] block">이번 달 예상 수입 (상세 계산기)</span>
+            <span className="text-xs font-bold text-[#08304c] block">이번 달 예상 수입 (평균 기준 · 상세 계산기)</span>
             <span className="text-xs text-[#08304c]/70">실수령액 기준 (3.3% 사업소득세 반영)</span>
           </div>
           <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
                   <strong className="text-sm font-semibold text-[#08304c]">{cat}</strong>
                   <small className="text-xs text-[#08304c]/70 block">
                     {isConfigured
-                      ? `${count}대 × ${catRate.toLocaleString()}원 = ${lineAmount.toLocaleString()}원`
+                      ? `${count}대 × 평균 ${catRate.toLocaleString()}원 = ${lineAmount.toLocaleString()}원`
                       : "단가 미설정"}
                   </small>
                 </div>
@@ -161,15 +161,15 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
 
         <div className="mt-8 pt-6 border-t border-[oklab(0_0_0/0.06)]">
           <div className="flex justify-between items-center">
-            <span className="text-xs text-[#08304c]/70">12개월 누적 예상 수입</span>
+            <span className="text-xs text-[#08304c]/70">12개월 누적 예상 수입 (평균 기준)</span>
             <strong className="text-sm font-bold text-[#08304c]">
-              12개월 누적 {twelveMonthsTotal.toLocaleString()}원
+              12개월 누적 평균 {twelveMonthsTotal.toLocaleString()}원
             </strong>
           </div>
         </div>
 
         <p className="text-[11px] text-[#08304c]/80 mt-6 mb-2 leading-relaxed">
-          ※ 관리자가 등록한 기본 수수료 단가{asOf ? `(기준 ${asOf})` : ""}로 계산한 예시입니다. 실제 지급액은 제품·약정·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.
+          ※ 관리자가 등록한 기본 수수료 단가{asOf ? `(기준 ${asOf})` : ""}로 계산한 평균 예시입니다. 수수료는 약정기간이 길수록, 방문관리(코디)를 선택할수록 높아집니다. 실제 지급액은 제품·약정·관리방식·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.
         </p>
 
         <div className="text-center mt-4">

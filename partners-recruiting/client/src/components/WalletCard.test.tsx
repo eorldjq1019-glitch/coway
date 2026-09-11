@@ -18,11 +18,12 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   beforeEach(() => { mockCommissionData = TEST_COMMISSION; });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-  it("설정이 없는 경우 0원 대신 '관리자 설정 후 표시됩니다' 안내를 렌더한다", () => {
+  it("설정이 없는 경우 0원 대신 '관리자 설정 후 표시됩니다' 안내를 렌더한다 (회귀 핀 5)", () => {
     mockCommissionData = null;
     const { container } = render(<WalletCard sequenceDone={true} />);
     expect(container.textContent).toContain("관리자 설정 후 표시됩니다");
     expect(container.textContent).not.toContain("0원");
+    expect(container.textContent).not.toContain("평균");
   });
 
   it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {
@@ -64,10 +65,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const nextBtn = screen.getByLabelText("다음 시나리오");
     fireEvent.click(nextBtn);
 
-    const payout2 = computePayout(
-      [{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }],
-      TEST_COMMISSION
-    );
+    const payout2 = computePayout([{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }], TEST_COMMISSION);
     expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
     expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
   });
@@ -88,10 +86,7 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const nextBtn = screen.getByLabelText("다음 시나리오");
     fireEvent.click(nextBtn);
 
-    const payout2 = computePayout(
-      [{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }],
-      TEST_COMMISSION
-    );
+    const payout2 = computePayout([{ category: "정수기", units: 3 }, { category: "공기청정기", units: 2 }], TEST_COMMISSION);
     expect(container.textContent).toContain("정수기 3대 + 공기청정기 2대 추천 시");
     expect(container.textContent).toContain(`${payout2?.net.toLocaleString()}원`);
     expect(container.textContent).not.toContain("시뮬레이터 입력 기준");
@@ -113,12 +108,20 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     expect(amountSpan).not.toBeNull();
   });
 
-  it("라벨, 법적 고지 캡션, asOf가 렌더링되고 '벌기' 단어가 일체 포함되지 않는다", () => {
+  it("라벨, 법적 고지 캡션, asOf가 렌더링되고 '벌기' 단어가 없으며 약정기간·방문관리를 포함한다 (회귀 핀 4)", () => {
     const { container } = render(<WalletCard sequenceDone={true} />);
     expect(screen.getByText("예시: 이렇게 추천하면")).toBeDefined();
     expect(container.textContent).toContain("관리자가 등록한 기본 수수료 단가");
     expect(container.textContent).toContain("기준: 2026-09");
     expect(container.textContent).not.toContain("벌기");
+    expect(container.textContent).toContain("약정기간");
+    expect(container.textContent).toContain("방문관리");
+  });
+
+  it("금액 문구에 '최대'가 없고 '평균'이 표시된다 (회귀 핀 3)", () => {
+    const { container } = render(<WalletCard sequenceDone={true} />);
+    expect(container.textContent).not.toContain("최대");
+    expect(container.textContent).toContain("평균");
   });
 
   it("progress 진행도에 따라 카운트업이 제어되며(0.72 미만 빈 문자열, 0.72~0.90 카운트업) 완료 시 화살표가 활성화된다", async () => {
