@@ -32,7 +32,7 @@ const features = [
   },
   {
     number: "04",
-    title: <>처음 시작하는 파트너스를 위한<br />활동지원금 운영</>,
+    title: <>처음 시작하는 공식대리점을 위한<br />활동지원금 운영</>,
     body: null,
     note: null,
     image: "/manus-storage/coway-merit-support_1adb263d.jpg",
@@ -161,7 +161,7 @@ export default function Strength() {
             href="/"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity"
           >
-            <ArrowLeft size={16} /> 파트너스 소개로 돌아가기
+            <ArrowLeft size={16} /> 공식대리점 소개로 돌아가기
           </a>
         </section>
       </main>

@@ -1,4 +1,4 @@
-﻿import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Loader2, Send } from "lucide-react";
@@ -25,7 +25,7 @@ export function AIChatBox({
   placeholder = "메시지를 입력하세요...",
   className,
   height = "600px",
-  emptyStateMessage = "코웨이 파트너스 AI에게 궁금한 점을 물어보세요",
+  emptyStateMessage = "코웨이 더좋은 공식대리점 AI에게 궁금한 점을 물어보세요",
   suggestedPrompts,
 }: AIChatBoxProps) {
   const [input, setInput] = useState("");

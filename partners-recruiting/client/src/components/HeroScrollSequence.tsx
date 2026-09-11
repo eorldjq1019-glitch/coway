@@ -12,7 +12,7 @@ import { getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW, HERO_PRODUCT_IMA
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
   return [
     ...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
-    { category: "partners", categoryLabel: "파트너스", productName: "코웨이 파트너스", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/brand/hero-card-photo-partner.webp", srcSet: "/brand/hero-card-photo-partner-1x.webp 450w, /brand/hero-card-photo-partner.webp 900w", isFallback: false, kind: "photo" },
+    { category: "partners", categoryLabel: "공식대리점", productName: "코웨이 더좋은 공식대리점", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/brand/hero-card-photo-partner.webp", srcSet: "/brand/hero-card-photo-partner-1x.webp 450w, /brand/hero-card-photo-partner.webp 900w", isFallback: false, kind: "photo" },
     { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" },
   ];
 }
@@ -75,7 +75,7 @@ export interface HeroScrollSequenceProps {
 
 export function HeroScrollSequence({
   heroItems: propHeroItems, onItemsPicked, onCtaClick, eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine,
-  ctaText = "파트너스 신청하기", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
+  ctaText = "신청하기", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
 }: HeroScrollSequenceProps) {
   const trackRef = useRef<HTMLDivElement>(null), hookReducedMotion = useReducedMotion(), shouldReduceMotion = propReducedMotion ?? hookReducedMotion;
   const [headlineActive, setHeadlineActive] = useState(true), [walletActive, setWalletActive] = useState(false);

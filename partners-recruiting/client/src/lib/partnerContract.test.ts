@@ -7,7 +7,7 @@ import {
   CONTRACT_VERSION,
 } from "./partnerContract";
 
-describe("파트너스 계약 체결 및 수수료 구조 합의 워크플로우 테스트 (P-B/P4)", () => {
+describe("공식대리점 계약 체결 및 수수료 구조 합의 워크플로우 테스트 (P-B/P4)", () => {
   const localMap = new Map<string, string>();
 
   beforeEach(() => {

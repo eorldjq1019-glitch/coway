@@ -32,7 +32,7 @@ export function WalletArt({
         src="/brand/wallet-front.webp"
         srcSet="/brand/wallet-front-1x.webp 640w, /brand/wallet-front-720.webp 720w, /brand/wallet-front-960.webp 960w, /brand/wallet-front.webp 1280w"
         sizes="(max-width: 640px) 92vw, 640px"
-        alt="코웨이 파트너스 지갑"
+        alt="코웨이 더좋은 공식대리점 지갑"
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
         style={{ zIndex: 1 }}
       />

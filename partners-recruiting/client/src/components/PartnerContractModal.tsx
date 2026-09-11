@@ -65,13 +65,13 @@ export function PartnerContractModal({
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-2 text-cyan-400 font-semibold text-sm">
             <FileText className="w-4 h-4" />
-            <span>파트너스 공식 규정 준수</span>
+            <span>공식대리점 공식 규정 준수</span>
           </div>
           <DialogTitle className="text-xl font-bold text-slate-100 flex items-center gap-2">
             {contract.title}
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-400">
-            파트너스 활동 및 투명한 정산 관리를 위해 아래 계약 규정을 확인 후 서명해 주세요.
+            공식대리점 활동 및 투명한 정산 관리를 위해 아래 계약 규정을 확인 후 서명해 주세요.
           </DialogDescription>
         </DialogHeader>
 
@@ -85,7 +85,7 @@ export function PartnerContractModal({
           </div>
 
           <div className="border-b border-slate-800 pb-2">
-            <h4 className="font-bold text-slate-200 mb-1">제2조 (파트너스 준수 사항)</h4>
+            <h4 className="font-bold text-slate-200 mb-1">제2조 (공식대리점 준수 사항)</h4>
             <ul className="list-disc pl-4 space-y-1">
               {contract.prohibitions.map((rule, idx) => (
                 <li key={idx}>{rule}</li>

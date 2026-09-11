@@ -178,7 +178,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
             onClick={handleCta}
             className="text-xs sm:text-sm font-bold text-[#08304c] hover:opacity-75 transition-opacity inline-flex items-center gap-1.5 no-underline"
           >
-            이 예상 수입으로 파트너스 시작하기 →
+            이 예상 수입으로 공식대리점 시작하기 →
           </a>
         </div>
       </div>

@@ -10,7 +10,7 @@ export function TestimonialCards() {
 
   if (!testimonials || testimonials.length === 0) {
     return (
-      <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="파트너스 생생 후기">
+      <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="공식대리점 생생 후기">
         <div className="text-center mb-6">
           <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
             REAL STORY
@@ -21,7 +21,7 @@ export function TestimonialCards() {
         </div>
         <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 text-center shadow-[var(--shadow-subtle)]">
           <p className="text-sm text-[#797979] m-0">
-            파트너스 활동 후기가 등록되면 이곳에서 생생한 이야기를 확인하실 수 있습니다.
+            공식대리점 활동 후기가 등록되면 이곳에서 생생한 이야기를 확인하실 수 있습니다.
           </p>
         </div>
       </section>
@@ -29,7 +29,7 @@ export function TestimonialCards() {
   }
 
   return (
-    <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="파트너스 생생 후기">
+    <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="공식대리점 생생 후기">
       <div className="text-center mb-8">
         <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
           REAL STORY

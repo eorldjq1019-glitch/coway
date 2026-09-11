@@ -28,7 +28,7 @@ export default function CampaignLanding() {
   if (!campaign.data) {
     return (
       <main className="campaign-page py-16 px-4">
-        <ExperienceState kind="empty" title="캠페인을 찾을 수 없습니다." description="링크를 다시 확인하거나 파트너스 소개 페이지에서 상담을 신청해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} />
+        <ExperienceState kind="empty" title="캠페인을 찾을 수 없습니다." description="링크를 다시 확인하거나 공식대리점 소개 페이지에서 상담을 신청해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} />
       </main>
     );
   }

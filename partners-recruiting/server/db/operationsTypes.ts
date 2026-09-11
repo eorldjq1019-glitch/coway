@@ -8,9 +8,9 @@ export type LeadStatus = (typeof leadStatuses)[number];
 export type LeadPriority = (typeof leadPriorities)[number];
 
 export const onboardingTasks = [
-  { key: "profile", title: "파트너스 활동 기본 정보 확인" },
+  { key: "profile", title: "공식대리점 활동 기본 정보 확인" },
   { key: "education", title: "필수 온라인 교육 수강" },
-  { key: "app", title: "파트너스 전용 앱 설치" },
+  { key: "app", title: "공식대리점 전용 앱 설치" },
   { key: "first-share", title: "첫 추천 링크 공유" },
 ];
 

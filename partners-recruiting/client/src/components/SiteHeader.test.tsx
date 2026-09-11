@@ -78,7 +78,7 @@ describe("SiteHeader (Brand Redesign)", () => {
 
   it("현재 라우트 탭에 aria-current='page'가 설정된다", () => {
     render(<SiteHeader />);
-    const homeTab = screen.getByText("파트너스란");
+    const homeTab = screen.getByText("공식대리점이란");
     expect(homeTab.getAttribute("aria-current")).toBe("page");
     expect(homeTab.getAttribute("aria-selected")).toBe("true");
   });
@@ -89,7 +89,7 @@ describe("SiteHeader (Brand Redesign)", () => {
     window.scrollTo = scrollToMock;
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(1);
@@ -104,19 +104,19 @@ describe("SiteHeader (Brand Redesign)", () => {
     window.scrollTo = scrollToMock;
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(0);
   });
 
-  it("경로 '/'에서 파트너스란 탭 클릭 시 window.scrollTo가 1회 호출된다", () => {
+  it("경로 '/'에서 공식대리점이란 탭 클릭 시 window.scrollTo가 1회 호출된다", () => {
     mockLocation = "/";
     const scrollToMock = vi.fn();
     window.scrollTo = scrollToMock;
 
     render(<SiteHeader />);
-    const homeTab = screen.getByRole("tab", { name: "파트너스란" });
+    const homeTab = screen.getByRole("tab", { name: "공식대리점이란" });
     fireEvent.click(homeTab);
 
     expect(scrollToMock).toHaveBeenCalledTimes(1);
@@ -142,7 +142,7 @@ describe("SiteHeader (Brand Redesign)", () => {
     }));
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 파트너스 홈으로 이동");
+    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(1);

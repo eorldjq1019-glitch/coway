@@ -1,6 +1,6 @@
 import { getAttribution } from "./attribution";
 
-export const SHARE_DISCLAIMER = "※ 본 링크를 통한 파트너스 가입 시 추천인에게 수수료가 발생할 수 있습니다.";
+export const SHARE_DISCLAIMER = "※ 본 링크를 통한 공식대리점 가입 시 추천인에게 수수료가 발생할 수 있습니다.";
 
 export interface ShareOptions {
   title?: string;
@@ -22,8 +22,8 @@ export function buildSharePayload(options?: ShareOptions) {
     targetUrl = parsed.toString();
   } catch {}
 
-  const baseTitle = options?.title || "코웨이 파트너스";
-  const rawText = options?.text || "코웨이 파트너스와 함께 나만의 시간으로 부수입을 만들어보세요.";
+  const baseTitle = options?.title || "코웨이 더좋은 공식대리점";
+  const rawText = options?.text || "코웨이 더좋은 공식대리점과 함께 나만의 시간으로 부수입을 만들어보세요.";
   const fullText = `${rawText}\n${SHARE_DISCLAIMER}`;
 
   return {

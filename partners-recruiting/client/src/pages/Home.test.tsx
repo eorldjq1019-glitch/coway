@@ -87,7 +87,7 @@ describe("Home Page (Portrait Reskin)", () => {
     const { container } = render(<Home />);
     const rainbowOutlines = container.querySelectorAll(".rainbow-outline");
     expect(rainbowOutlines.length).toBe(1);
-    expect(rainbowOutlines[0]?.textContent).toContain("파트너스 신청하기");
+    expect(rainbowOutlines[0]?.textContent).toContain("신청하기");
   });
 
   it("HeroCollage와 WalletCard가 홈에 렌더링된다", () => {
@@ -140,7 +140,7 @@ describe("Home Page (Portrait Reskin)", () => {
 
     const rainbowOutlines = container.querySelectorAll(".rainbow-outline");
     expect(rainbowOutlines.length).toBe(1);
-    expect(rainbowOutlines[0]?.textContent).toContain("파트너스 신청하기");
+    expect(rainbowOutlines[0]?.textContent).toContain("신청하기");
 
     expect(container.querySelector("[aria-label='예상 수입 지갑']")).not.toBeNull();
     expect(container.textContent).toMatch(/[\d,]+원/);

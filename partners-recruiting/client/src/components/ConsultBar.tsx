@@ -44,7 +44,7 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
           href="/apply"
           className="rainbow-outline px-4 py-2 text-xs font-bold text-[#08304c] no-underline hover:opacity-90 flex-shrink-0"
         >
-          파트너스 신청하기
+          신청하기
         </Link>
       </div>
     </div>

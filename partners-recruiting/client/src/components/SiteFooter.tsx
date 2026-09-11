@@ -41,7 +41,7 @@ export function SiteFooter({ className = "" }: SiteFooterProps) {
       )}
 
       <p className="footer-copyright">
-        © {companyName || "코웨이 파트너스 지점 운영"}
+        © {companyName || "코웨이 더좋은 공식대리점 지점 운영"}
       </p>
     </footer>
   );

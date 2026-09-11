@@ -58,7 +58,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   await firestore.collection(REFERRAL_CODES).add(
     toFirestoreDoc({
       code,
-      label: ownerName || "파트너스",
+      label: ownerName || "공식대리점",
       ownerName: ownerName || null,
       ownerConsultationId: consultationId,
       enabled: true,
@@ -76,7 +76,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
     toFirestoreDoc({
       consultationId,
       eventType: "partner_approved",
-      detail: `파트너스 승인 완료 (추천인 코드: ${code})`,
+      detail: `공식대리점 승인 완료 (추천인 코드: ${code})`,
       createdAt: now,
     })
   );
@@ -99,7 +99,7 @@ export async function rejectConsultationAsPartner(consultationId: string): Promi
     toFirestoreDoc({
       consultationId,
       eventType: "partner_rejected",
-      detail: "파트너스 승인이 거절되었습니다.",
+      detail: "공식대리점 승인이 거절되었습니다.",
       createdAt: now,
     })
   );

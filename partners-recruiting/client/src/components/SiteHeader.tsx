@@ -46,7 +46,7 @@ export function SiteHeader() {
           href="/"
           onClick={handleHomeClick}
           className="flex items-center gap-1.5 sm:gap-2 text-[#08304c] hover:opacity-85 no-underline flex-shrink-0 cursor-pointer"
-          aria-label="코웨이 파트너스 홈으로 이동"
+          aria-label="코웨이 더좋은 공식대리점 홈으로 이동"
         >
           <img
             src="/brand/coway-logo-circle-64.webp"
@@ -64,13 +64,13 @@ export function SiteHeader() {
           />
           <div className="flex flex-col justify-center">
             <div className="inline-flex items-center gap-1 leading-tight">
-              <span className="text-[14px] sm:text-[15px] font-bold text-[#08304c] tracking-tight whitespace-nowrap">
-                코웨이 파트너스
+              <span className="text-[12px] sm:text-[15px] font-bold text-[#08304c] tracking-tight whitespace-nowrap">
+                코웨이 더좋은 공식대리점
               </span>
               <span className="rainbow-mark accent-dot" aria-hidden="true" />
             </div>
             <span className="text-[10.5px] font-medium text-[#5b7083] leading-none hidden sm:block whitespace-nowrap mt-0.5">
-              공식 대리점 세일즈 파트너
+              공식대리점 세일즈 파트너
             </span>
           </div>
         </Link>
@@ -92,7 +92,7 @@ export function SiteHeader() {
                 : "text-[#5b7083] hover:text-[#08304c]"
             }`}
           >
-            파트너스란
+            공식대리점이란
           </Link>
           <Link
             href="/strength"

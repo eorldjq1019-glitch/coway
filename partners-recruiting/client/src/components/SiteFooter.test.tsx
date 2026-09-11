@@ -38,7 +38,7 @@ describe("SiteFooter", () => {
     // Coway Co.Ltd string must be completely absent
     expect(container.textContent).not.toContain("Coway Co");
     expect(container.textContent).not.toContain("Coway Co.Ltd");
-    expect(screen.getByText(/© 코웨이 파트너스 지점 운영/)).toBeTruthy();
+    expect(screen.getByText(/© 코웨이 더좋은 공식대리점 지점 운영/)).toBeTruthy();
   });
 
   it("renders business info line when businessInfo has values", () => {

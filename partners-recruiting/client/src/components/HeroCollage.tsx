@@ -101,7 +101,7 @@ export function HeroCollage({
   eyebrow: propEyebrow,
   headline: propHeadline,
   statLine: propStatLine,
-  ctaText = "파트너스 신청하기",
+  ctaText = "신청하기",
   ctaHref = "/apply",
   prefersReducedMotion,
 }: HeroCollageProps) {

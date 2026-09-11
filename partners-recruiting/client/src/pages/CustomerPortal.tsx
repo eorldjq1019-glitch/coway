@@ -6,7 +6,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { SiteFooter } from "@/components/SiteFooter";
 
-const checklistSteps = [{ key: "profile", title: "파트너스 활동 기본 정보 확인" }, { key: "education", title: "필수 온라인 교육 수강" }, { key: "app", title: "파트너스 전용 앱 설치" }, { key: "first-share", title: "첫 추천 링크 공유" }];
+const checklistSteps = [{ key: "profile", title: "공식대리점 활동 기본 정보 확인" }, { key: "education", title: "필수 온라인 교육 수강" }, { key: "app", title: "공식대리점 전용 앱 설치" }, { key: "first-share", title: "첫 추천 링크 공유" }];
 
 export default function CustomerPortal() {
   const token = useMemo(() => new URLSearchParams(window.location.search).get("token") ?? "", []);
@@ -19,7 +19,7 @@ export default function CustomerPortal() {
         <div className="customer-card customer-dashboard customer-info-card">
           <header className="text-center mb-6">
             <p className="text-xs font-bold text-[#797979] mb-1">COWAY PARTNERS</p>
-            <h1 className="text-2xl font-bold text-[#08304c] mb-2">파트너스 상담 포털 안내</h1>
+            <h1 className="text-2xl font-bold text-[#08304c] mb-2">공식대리점 상담 포털 안내</h1>
             <span className="text-xs sm:text-sm text-[#797979]">
               상담 신청 현황과 맞춤 활동 가이드를 확인하실 수 있습니다.
             </span>

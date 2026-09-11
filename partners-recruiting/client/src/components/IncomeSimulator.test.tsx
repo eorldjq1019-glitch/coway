@@ -75,7 +75,7 @@ describe("IncomeSimulator", () => {
       "※ 관리자가 등록한 기본 수수료 단가(기준 2026-09)로 계산한 평균 예시입니다. 수수료는 약정기간이 길수록, 방문관리(코디)를 선택할수록 높아집니다. 실제 지급액은 제품·약정·관리방식·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다."
     );
     expect(container.textContent).not.toContain("벌기");
-    expect(container.textContent).toContain("이 예상 수입으로 파트너스 시작하기");
+    expect(container.textContent).toContain("이 예상 수입으로 공식대리점 시작하기");
   });
 
   it("(a) 마운트 시점에는 onNetChange를 호출하지 않고, + 버튼 클릭 시 1회 호출된다", () => {

@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, ExternalLink, FileText, ShieldCheck } from "lucide-react";
 import { trpc } from "@/lib/trpc";
@@ -21,7 +21,7 @@ export default function LegalPage() {
       <div className="max-w-[680px] mx-auto">
         <div className="mb-6">
           <a href="/" className="apply-home inline-flex items-center gap-1.5 text-xs font-semibold text-[#08304c] hover:opacity-75 transition-opacity no-underline">
-            <ArrowLeft size={15} /> 파트너스 홈으로 돌아가기
+            <ArrowLeft size={15} /> 공식대리점 홈으로 돌아가기
           </a>
         </div>
 
@@ -37,13 +37,13 @@ export default function LegalPage() {
 
           <p className="text-xs sm:text-sm text-[#797979] leading-relaxed mb-6">
             {isTerms
-              ? "코웨이 파트너스 및 고객 서비스 이용약관 전문은 코웨이 본사 공식 시스템을 통해 투명하게 공개 및 관리됩니다."
-              : "코웨이 파트너스는 개인정보보호법 및 관계 법령을 준수하며, 상담 및 활동 접수 시 수집된 정보는 안전하게 보관·관리됩니다."}
+              ? "코웨이 더좋은 공식대리점 및 고객 서비스 이용약관 전문은 코웨이 본사 공식 시스템을 통해 투명하게 공개 및 관리됩니다."
+              : "코웨이 더좋은 공식대리점은 개인정보보호법 및 관계 법령을 준수하며, 상담 및 활동 접수 시 수집된 정보는 안전하게 보관·관리됩니다."}
           </p>
 
           {!isTerms && (
             <div className="flex flex-col gap-4 border-t border-[oklab(0_0_0/0.06)] pt-6 mb-6 text-left">
-              <h2 className="text-sm font-bold text-[#08304c] mb-1">파트너스 상담 신청 개인정보 처리 기준</h2>
+              <h2 className="text-sm font-bold text-[#08304c] mb-1">공식대리점 상담 신청 개인정보 처리 기준</h2>
               {privacyConsentSections.map((sec) => (
                 <div key={sec.title} className="p-3.5 rounded-[16px] bg-[#fafbfc] border border-[oklab(0_0_0/0.06)]">
                   <strong className="block text-xs font-bold text-[#08304c] mb-1">{sec.title}</strong>

@@ -213,9 +213,9 @@ export default function Home() {
                 </div>
                 <div>
                   <span className="text-xs font-bold text-[#797979] block mb-1">03 수익창출</span>
-                  <strong className="text-base font-bold text-[#08304c] block mb-2">파트너스 앱 주문</strong>
+                  <strong className="text-base font-bold text-[#08304c] block mb-2">공식대리점 앱 주문</strong>
                   <p className="text-xs sm:text-sm text-[#797979] leading-relaxed m-0">
-                    파트너스 전용 앱으로 상담부터 주문입력까지 한번에 OK!
+                    공식대리점 전용 앱으로 상담부터 주문입력까지 한번에 OK!
                   </p>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export default function Home() {
                 내게 맞는 활동 시작 방식
               </h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 파트너스 활동 시나리오">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="코웨이 더좋은 공식대리점 활동 시나리오">
               {scenarios.map((scenario, index) => (
                 <article key={`${scenario.tag}-${index}`} className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] overflow-hidden shadow-[var(--shadow-subtle)] flex flex-col">
                   <div className="w-full aspect-[4/3] overflow-hidden bg-[#e8f1ff]">

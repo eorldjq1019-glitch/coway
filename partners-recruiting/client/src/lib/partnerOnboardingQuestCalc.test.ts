@@ -5,7 +5,7 @@ import {
   calculateNextStep,
 } from "./partnerOnboardingQuestCalc";
 
-describe("파트너스 온보딩 퀘스트 실데이터 바인딩 및 진행률 테스트 (P-D/P9)", () => {
+describe("공식대리점 온보딩 퀘스트 실데이터 바인딩 및 진행률 테스트 (P-D/P9)", () => {
   it("빈 데이터 또는 null 입력 시 0% 진행률과 첫 프로필 완성을 추천해야 한다", () => {
     const res = calculateOnboardingQuests(null);
     expect(res.progressPercent).toBe(0);

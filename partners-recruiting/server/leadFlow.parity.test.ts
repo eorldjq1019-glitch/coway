@@ -144,7 +144,7 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(store[OPERATOR_NOTIFICATIONS]?.length).toBe(1);
     expect(store[OPERATOR_NOTIFICATIONS][0].data).toMatchObject({
       type: "lead_new",
-      title: "새 파트너스 상담 신청",
+      title: "새 공식대리점 상담 신청",
       consultationId: result.id,
     });
 

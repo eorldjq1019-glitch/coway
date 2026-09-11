@@ -11,7 +11,7 @@ export const STORAGE_PREFIX = "coway_partner_contract_";
 export function getContractDetails() {
   return {
     version: CONTRACT_VERSION,
-    title: "코웨이 파트너스 표준 업무 위탁 계약서",
+    title: "코웨이 더좋은 공식대리점 표준 업무 위탁 계약서",
     commissionRate: 50000,
     paymentDay: "매월 10일 (공휴일인 경우 익영업일)",
     taxRate: "3.3% (소득세 3% + 지방소득세 0.3%)",

@@ -88,7 +88,7 @@ export const appRouter = router({
       await createOperatorNotification({
         targetRoles: ["manager", "admin", "agent"],
         type: "lead_new",
-        title: "새 파트너스 상담 신청",
+        title: "새 공식대리점 상담 신청",
         body: `${input.name}님이 상담을 신청했습니다.`,
         actionUrl: ADMIN_PARTNER_LEADS_PATH,
         consultationId: created.id,
