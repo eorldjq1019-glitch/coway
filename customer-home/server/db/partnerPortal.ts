@@ -38,8 +38,15 @@ export function generatePartnerPortalToken(
   return `${encodedData}.${signature}`;
 }
 
-export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId: string; code: string; exp: number }) {
-  await firestore.collection("partnerPortalTokens").doc(jti).set({ ...meta, createdAt: Timestamp.now(), revokedAt: null });
+export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
+  await firestore.collection("partnerPortalTokens").doc(jti).set({
+    partnerId: meta.partnerId,
+    branchId: meta.branchId || "main",
+    code: meta.code || "",
+    exp: meta.exp,
+    createdAt: Timestamp.now(),
+    revokedAt: null,
+  });
 }
 
 export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
@@ -48,10 +55,15 @@ export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
 }
 
 export async function revokePortalToken(jti: string, reason?: string) {
-  await firestore.collection("partnerPortalTokens").doc(jti).set({ revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" }, { merge: true });
+  await firestore.collection("partnerPortalTokens").doc(jti).set(
+    { revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" },
+    { merge: true }
+  );
 }
 
-export function verifyPartnerPortalToken(token: string): PartnerPortalTokenPayload | null {
+export async function verifyPartnerPortalToken(
+  token: string
+): Promise<PartnerPortalTokenPayload | null> {
   try {
     const [encodedData, signature] = token.split(".");
     if (!encodedData || !signature) return null;
@@ -59,11 +71,13 @@ export function verifyPartnerPortalToken(token: string): PartnerPortalTokenPaylo
     if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) return null;
     const payload: PartnerPortalTokenPayload = JSON.parse(Buffer.from(encodedData, "base64url").toString("utf8"));
     if (Date.now() / 1000 > payload.exp) return null;
+    if (payload.jti && (await isPortalTokenRevoked(payload.jti))) return null;
     return payload;
   } catch {
     return null;
   }
 }
+
 
 export interface PartnerPortalSummary {
   partnerId: string;
@@ -116,29 +130,21 @@ export async function getPartnerPortalSummary(
     const psSnap = await query.get();
 
     monthlySettlements = (psSnap.docs || []).map((doc: any) => {
-      const d = doc.data();
-      const ym = d.yearMonth || doc.id.split("_")[0];
-      const ca = d.confirmedAt;
-      const pa = d.paidAt;
+      const d = doc.data(), ym = d.yearMonth || doc.id.split("_")[0], ca = d.confirmedAt, pa = d.paidAt;
       const st = (d.status === "paid" ? "paid" : d.status === "confirmed" ? "scheduled" : "review") as "paid" | "scheduled" | "review";
       return {
-        month: ym,
-        contracts: d.contractsCount || 0,
-        grossAmount: d.estimated || d.grossAmount || 0,
-        withholdingTax: d.withholdingTax || 0,
-        netAmount: d.hqAmount || d.netAmount || 0,
-        status: st,
-        estimated: d.estimated,
-        hqAmount: d.hqAmount,
+        month: ym, contracts: d.contractsCount || 0, grossAmount: d.estimated || d.grossAmount || 0,
+        withholdingTax: d.withholdingTax || 0, netAmount: d.hqAmount || d.netAmount || 0, status: st,
+        estimated: d.estimated, hqAmount: d.hqAmount,
         confirmedAt: ca?.toDate ? ca.toDate().toISOString() : ca ? String(ca) : null,
         paidAt: pa?.toDate ? pa.toDate().toISOString() : pa ? String(pa) : null,
       };
     });
 
     const firstDoc = psSnap.docs[0];
-    if (firstDoc) {
-      const c = firstDoc.data()?.confirmedAt;
-      if (c) confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
+    if (firstDoc?.data()?.confirmedAt) {
+      const c = firstDoc.data().confirmedAt;
+      confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
     }
   } catch (err) {
     captureServerError(err);
@@ -152,15 +158,10 @@ export async function getPartnerPortalSummary(
 
   const payout = computeReferralPayout(contractsCount, commissionPerUnit);
   const commissionTotal = payout.grossAmount;
-  const advanceRate = DEFAULT_COMMISSION.pendingAdvanceRate;
-  const pendingCommission = Math.round(commissionTotal * advanceRate);
+  const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
 
   return {
-    partnerId, code, branchId,
-    stats: {
-      visitors: leadsCount, leads: leadsCount, contracts: contractsCount,
-      commissionTotal, pendingCommission, confirmedAt,
-    },
+    partnerId, code, branchId, stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, commissionTotal, pendingCommission, confirmedAt },
     monthlySettlements,
   };
 }

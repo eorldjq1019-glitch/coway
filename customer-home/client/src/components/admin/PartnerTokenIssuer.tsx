@@ -42,12 +42,34 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       navigator.clipboard.writeText(portalUrl);
       setCopied(true);
       toast.success(t("partnerPortal.linkCopied", { defaultValue: "포털 접속 링크가 복사되었습니다." }));
+      tokensQuery?.refetch?.();
       setTimeout(() => setCopied(false), 2500);
     },
     onError: (err) => {
       toast.error(err.message || t("partnerPortal.issueError", { defaultValue: "토큰 발급 실패" }));
     },
   });
+
+  const tokensQuery = (trpc.partnerAdmin as any)?.activePortalTokens?.useQuery?.(
+    { partnerId: consultationId || partnerId },
+    { enabled: Boolean(consultationId || partnerId) }
+  );
+
+  const revokeMutation = (trpc.partnerAdmin as any)?.revokePortalToken?.useMutation?.({
+    onSuccess: () => {
+      toast.success(t("partnerPortal.tokenRevoked", { defaultValue: "포털 토큰이 폐기되었습니다." }));
+      tokensQuery?.refetch?.();
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || t("partnerPortal.revokeFailed", { defaultValue: "토큰 폐기 실패" }));
+    },
+  });
+
+  const handleRevoke = (jti: string) => {
+    const ok = window.confirm(t("partnerPortal.revokeConfirm", { defaultValue: "이 포털 토큰을 폐기하시겠습니까? 해당 링크는 즉시 무효화됩니다." }));
+    if (!ok) return;
+    revokeMutation?.mutate?.({ jti, reason: "admin_manual_revoke" });
+  };
 
   const markSentMutation = trpc.partnerAdmin.markPortalLinkSent.useMutation({
     onSuccess: (data) => {
@@ -138,6 +160,35 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
           </span>
         )}
       </div>
+
+      {tokensQuery?.data && tokensQuery.data.length > 0 && (
+        <div className="flex flex-col gap-1.5 border-t border-slate-800/80 pt-2 text-[11px]">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="font-medium text-slate-300">{t("partnerPortal.activeTokens", { defaultValue: "활성 포털 토큰" })}</span>
+            <span>{tokensQuery.data.length}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            {tokensQuery.data.map((tok: any) => (
+              <div key={tok.jti} className="flex items-center justify-between rounded bg-slate-900 px-2 py-1">
+                <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                  <span className="text-cyan-400">{tok.jti.slice(0, 8)}...</span>
+                  <span className="text-slate-500">
+                    {tok.exp ? new Date(tok.exp * 1000).toLocaleDateString() : ""}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRevoke(tok.jti)}
+                  disabled={Boolean(revokeMutation?.isPending)}
+                  className="rounded border border-rose-800/50 bg-rose-950/40 px-1.5 py-0.5 text-[11px] font-medium text-rose-400 hover:bg-rose-900/60 disabled:opacity-50"
+                >
+                  {t("partnerPortal.revokeBtn", { defaultValue: "폐기" })}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,17 +1,16 @@
+import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { searchPartners } from "../procedures/partnerLookup.js";
-import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
+import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
-  addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode,
-  deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead,
-  getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards,
-  listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications,
-  listReferralCodes, listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner,
-  setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign,
-  upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
+  addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide,
+  ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns,
+  listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes,
+  listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setReferralCodeEnabled, updateMessageJobStatus,
+  updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
 } from "../db.js";
 import { partnerGetSetting, partnerUpsertSetting } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
@@ -20,18 +19,13 @@ import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettin
 import { storagePut } from "../storage.js";
 
 export const partnerAdminRouter = router({
-  leads: branchScopedProcedure.query(async ({ ctx }) => {
-    const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
-    return listOperationsLeads(250, branchIds);
-  }),
+  leads: branchScopedProcedure.query(async ({ ctx }) => listOperationsLeads(250, ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
   staffUsers: firebaseAgentProcedure.query(() => listStaffUsers()),
   leadDetail: branchScopedProcedure.input(z.object({ id: z.string().min(1) })).query(async ({ input, ctx }) => {
     const detail = await getOperationsLead(input.id);
     if (!detail) return null;
-    if (ctx.branchScope.kind === "only") {
-      const bId = (detail.lead as any)?.branchId;
-      if (!bId || !ctx.branchScope.ids.includes(bId)) return null;
-    }
+    const bId = (detail.lead as any)?.branchId;
+    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) return null;
     return detail;
   }),
   updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
@@ -40,8 +34,13 @@ export const partnerAdminRouter = router({
   approvePartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const result = await approveConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
-    const { generatePartnerPortalToken } = await import("../db/partnerPortal.js");
-    const portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: (result as any).branchId || "main", code: result.referralCode });
+    const { generatePartnerPortalToken, recordPortalToken } = await import("../db/partnerPortal.js");
+    const jti = crypto.randomUUID();
+    const exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+    const partnerCode = result.referralCode || (result as any).code || "";
+    const bId = (result as any).branchId || "main";
+    const portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: bId, code: partnerCode, jti });
+    await recordPortalToken(jti, { partnerId: input.consultationId, branchId: bId, code: partnerCode, exp });
     const portalUrl = `/partner/p/${portalToken}`;
     const { preparePartnerPortalSms } = await import("../../shared/consultationCore.js");
     const smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
@@ -49,9 +48,9 @@ export const partnerAdminRouter = router({
     await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
     await createAuditLog({
       actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId,
-      afterJson: { approved: true, referralCode: result.referralCode, portalToken, portalUrl, smsText },
+      afterJson: { approved: true, referralCode: partnerCode, portalToken, portalUrl, smsText, jti },
     });
-    return { ...result, portalToken, portalUrl, smsText };
+    return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await rejectConsultationAsPartner(input.consultationId);
@@ -66,9 +65,7 @@ export const partnerAdminRouter = router({
     if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` });
     return createReferralCode(input);
   }),
-  changeReferralCode: presidentProcedure
-    .input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") }))
-    .mutation(async ({ input, ctx }) => {
+  changeReferralCode: presidentProcedure.input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") })).mutation(async ({ input, ctx }) => {
       const { changeReferralCode } = await import("../db/partnerReferrals.js");
       let result;
       try {
@@ -128,9 +125,7 @@ export const partnerAdminRouter = router({
     const base = await getPartnerSiteSettings();
     const rawQuest = await partnerGetSetting("questRewards");
     let questRewards = { q1Reward: "스타벅스 커피 쿠폰", q2Reward: "활동지원금 5만원", q3Reward: "첫 계약 축하금 10만원" };
-    if (rawQuest) {
-      try { questRewards = JSON.parse(rawQuest); } catch (err) { console.warn("[questRewards parse error]", err); }
-    }
+    if (rawQuest) { try { questRewards = JSON.parse(rawQuest); } catch (err) { console.warn("[questRewards parse error]", err); } }
     return { ...base, questRewards };
   }),
   updateSettings: presidentProcedure.input(z.record(z.string(), z.any())).mutation(async ({ input, ctx }) => {
@@ -151,15 +146,11 @@ export const partnerAdminRouter = router({
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
   uploadImage: presidentProcedure
-    .input(z.object({
-      folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
-      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1),
-    }))
+    .input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) }))
     .mutation(async ({ input }) => {
       let validated;
-      try {
-        validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] });
-      } catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
+      try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
+      catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
       if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
       return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
     }),
@@ -181,6 +172,17 @@ export const partnerAdminRouter = router({
   }),
   settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => {
     return (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth);
+  }),
+  activePortalTokens: firebaseAdminProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input }) => {
+    const { firestore } = await import("../_core/firestore.js");
+    const nowSec = Math.floor(Date.now() / 1000);
+    const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(50).get();
+    return snap.docs.map((d) => {
+      const data = d.data();
+      const ca = data.createdAt;
+      const createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
+      return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
+    }).filter((t) => !t.revokedAt && t.exp > nowSec);
   }),
   revokePortalToken: firebaseAdminProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
     const { revokePortalToken } = await import("../db/partnerPortal.js");

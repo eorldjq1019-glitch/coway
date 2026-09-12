@@ -1,0 +1,183 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { TRPCError } from "@trpc/server";
+
+let mockTokens: Record<string, any> = {};
+let tokenDocGetCount = 0;
+let mockDocGetError: Error | null = null;
+let mockDocSetError: Error | null = null;
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((collName: string) => ({
+      doc: vi.fn((docId: string) => ({
+        get: vi.fn(async () => {
+          if (mockDocGetError) throw mockDocGetError;
+          if (collName === "partnerPortalTokens") {
+            tokenDocGetCount++;
+            const data = mockTokens[docId];
+            return { exists: Boolean(data), data: () => data };
+          }
+          return { exists: false, data: () => null };
+        }),
+        set: vi.fn(async (val: any, opts?: any) => {
+          if (mockDocSetError) throw mockDocSetError;
+          if (collName === "partnerPortalTokens") {
+            mockTokens[docId] = opts?.merge ? { ...mockTokens[docId], ...val } : val;
+          }
+        }),
+      })),
+      where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
+      get: vi.fn(async () => ({ size: 0, docs: [] })),
+    })),
+  },
+}));
+
+const mockSaveBankAccount = vi.fn().mockResolvedValue({ success: true, maskedNumber: "110-***-***789" });
+vi.mock("./db/partnerBankAccounts.js", () => ({
+  savePartnerBankAccount: (...args: any[]) => mockSaveBankAccount(...args),
+  getPartnerBankAccountMasked: vi.fn().mockResolvedValue(null),
+  SUPPORTED_BANKS: ["신한은행", "국민은행", "우리은행", "하나은행", "농협은행"],
+}));
+vi.mock("./db/rateGuard.js", () => ({ checkRateGuardLimit: vi.fn().mockResolvedValue({ allowed: true }) }));
+vi.mock("./db.js", () => ({ createAuditLog: vi.fn().mockResolvedValue(undefined), getSystemConfig: vi.fn().mockResolvedValue(null) }));
+vi.mock("./db/partnerSettings.js", () => ({
+  getCommissionTiers: vi.fn().mockResolvedValue([{ name: "Standard", minLeads: 0, perUnitKrw: 180000 }]),
+}));
+
+import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, revokePortalToken } from "./db/partnerPortal.js";
+import { partnerPortalRouter } from "./routers/partnerPortal.js";
+
+describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () => {
+  const samplePayload = { partnerId: "partner-001", branchId: "gangnam-01", code: "COWAY-777" };
+
+  beforeEach(() => {
+    mockTokens = {};
+    tokenDocGetCount = 0;
+    mockSaveBankAccount.mockClear();
+    vi.restoreAllMocks();
+  });
+
+  it("1. 정상 토큰, 폐기 안 됨: payload 반환 (기존 동작 유지)", async () => {
+    const token = generatePartnerPortalToken(samplePayload, 30);
+    const verified = await verifyPartnerPortalToken(token);
+    expect(verified).not.toBeNull();
+    expect(verified?.partnerId).toBe(samplePayload.partnerId);
+    expect(verified?.code).toBe(samplePayload.code);
+  });
+
+  it("2. 🔴 폐기된 토큰: null 반환", async () => {
+    const jti = "revoked-token-jti-002";
+    const token = generatePartnerPortalToken({ ...samplePayload, jti }, 30);
+    await recordPortalToken(jti, { ...samplePayload, exp: Math.floor(Date.now() / 1000) + 86400 });
+    await revokePortalToken(jti, "security_incident");
+    const verified = await verifyPartnerPortalToken(token);
+    expect(verified).toBeNull();
+  });
+
+  it("3. 🔴 폐기된 토큰으로 saveBankAccount 호출: 거부 + 🔴 계좌 쓰기 0회", async () => {
+    const jti = "revoked-token-jti-003";
+    const token = generatePartnerPortalToken({ ...samplePayload, jti }, 30);
+    await recordPortalToken(jti, { ...samplePayload, exp: Math.floor(Date.now() / 1000) + 86400 });
+    await revokePortalToken(jti, "admin_revoked");
+
+    const caller = partnerPortalRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    let thrownError: any = null;
+    try {
+      await caller.saveBankAccount({ token, bankName: "신한은행", accountHolder: "홍길동", accountNumber: "110-123-456789" });
+    } catch (err) {
+      thrownError = err;
+    }
+    expect(thrownError).toBeInstanceOf(TRPCError);
+    expect(thrownError?.code).toBe("UNAUTHORIZED");
+    expect(mockSaveBankAccount).toHaveBeenCalledTimes(0);
+  });
+
+  it("4. 🔴 폐기된 토큰으로 summary 호출: 거부 + 🔴 정산 금액이 응답에 없음", async () => {
+    const jti = "revoked-token-jti-004";
+    const token = generatePartnerPortalToken({ ...samplePayload, jti }, 30);
+    await recordPortalToken(jti, { ...samplePayload, exp: Math.floor(Date.now() / 1000) + 86400 });
+    await revokePortalToken(jti, "admin_revoked");
+
+    const caller = partnerPortalRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    let summaryResult: any = null;
+    let thrownError: any = null;
+    try {
+      summaryResult = await caller.summary({ token });
+    } catch (err) {
+      thrownError = err;
+    }
+    expect(thrownError).toBeInstanceOf(TRPCError);
+    expect(thrownError?.code).toBe("UNAUTHORIZED");
+    expect(summaryResult).toBeNull();
+  });
+
+  it("5. 서명 위조 토큰: null, 🔴 Firestore 조회 0회 (서명이 먼저)", async () => {
+    const token = generatePartnerPortalToken(samplePayload, 30);
+    const [encodedData, signature] = token.split(".");
+    const tamperedSig = signature.slice(0, -2) + "xx";
+    const tamperedToken = `${encodedData}.${tamperedSig}`;
+
+    const beforeGets = tokenDocGetCount;
+    const verified = await verifyPartnerPortalToken(tamperedToken);
+    expect(verified).toBeNull();
+    expect(tokenDocGetCount - beforeGets).toBe(0);
+  });
+
+  it("6. 만료 토큰: null, 🔴 Firestore 조회 0회", async () => {
+    const expiredToken = generatePartnerPortalToken(samplePayload, -1);
+    const beforeGets = tokenDocGetCount;
+    const verified = await verifyPartnerPortalToken(expiredToken);
+    expect(verified).toBeNull();
+    expect(tokenDocGetCount - beforeGets).toBe(0);
+  });
+
+  it("7. 🔴 isPortalTokenRevoked 가 예외를 던짐: null (fail closed)", async () => {
+    const token = generatePartnerPortalToken(samplePayload, 30);
+    mockDocGetError = new Error("Firestore connection lost");
+    try {
+      const verified = await verifyPartnerPortalToken(token);
+      expect(verified).toBeNull();
+    } finally {
+      mockDocGetError = null;
+    }
+  });
+
+  it("8. 🔴 issueToken 호출: recordPortalToken 이 1회 호출됨", async () => {
+    const caller = partnerPortalRouter.createCaller({
+      user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+
+    const res = await caller.issueToken({ partnerId: "partner-test-8", branchId: "gangnam-01", code: "CODE-888" });
+    expect(res.token).toBeDefined();
+    const [encoded] = res.token.split(".");
+    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+    expect(parsed.jti).toBeDefined();
+    expect(mockTokens[parsed.jti]).toBeDefined();
+    expect(mockTokens[parsed.jti].partnerId).toBe("partner-test-8");
+  });
+
+  it("9. 🔴 recordPortalToken 이 실패: 토큰이 발급되지 않음", async () => {
+    mockDocSetError = new Error("Firestore write quota exceeded");
+    const caller = partnerPortalRouter.createCaller({
+      user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+
+    try {
+      await expect(
+        caller.issueToken({ partnerId: "partner-test-9", branchId: "gangnam-01", code: "CODE-999" })
+      ).rejects.toThrow();
+    } finally {
+      mockDocSetError = null;
+    }
+  });
+
+  it("10. 기록 없는(구) 토큰: 통과 (§1-3 의 의도된 동작)", async () => {
+    const legacyToken = generatePartnerPortalToken(samplePayload, 30);
+    const verified = await verifyPartnerPortalToken(legacyToken);
+    expect(verified).not.toBeNull();
+    expect(verified?.partnerId).toBe(samplePayload.partnerId);
+  });
+});

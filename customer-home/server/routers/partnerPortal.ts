@@ -1,9 +1,11 @@
+import crypto from "crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, publicProcedure, managerProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
 import {
   generatePartnerPortalToken,
   verifyPartnerPortalToken,
+  recordPortalToken,
   getPartnerPortalSummary,
   getPartnerPortalInbox,
 } from "../db/partnerPortal.js";
@@ -42,7 +44,10 @@ export const partnerPortalRouter = router({
   issueToken: managerProcedure
     .input(z.object({ partnerId: z.string(), branchId: z.string().default("main"), code: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const token = generatePartnerPortalToken({ partnerId: input.partnerId, branchId: input.branchId, code: input.code });
+      const jti = crypto.randomUUID();
+      const exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+      const token = generatePartnerPortalToken({ partnerId: input.partnerId, branchId: input.branchId, code: input.code, jti });
+      await recordPortalToken(jti, { partnerId: input.partnerId, branchId: input.branchId, code: input.code, exp });
       const actorId = ctx.user?.openId ?? "manager";
       await createAuditLog({
         actorId,
@@ -50,15 +55,15 @@ export const partnerPortalRouter = router({
         action: "partner_portal.issue_token",
         entityType: "partner",
         entityId: input.partnerId,
-        afterJson: { branchId: input.branchId, code: input.code, expiresInDays: 30 },
+        afterJson: { branchId: input.branchId, code: input.code, expiresInDays: 30, jti },
       });
-      return { token, expiresInDays: 30 };
+      return { token, expiresInDays: 30, jti };
     }),
 
   summary: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ input }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
@@ -73,7 +78,7 @@ export const partnerPortalRouter = router({
   inbox: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ input }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
@@ -97,7 +102,7 @@ export const partnerPortalRouter = router({
       })
     )
     .mutation(async ({ input }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
@@ -133,7 +138,7 @@ export const partnerPortalRouter = router({
   docs: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ input }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
@@ -143,7 +148,7 @@ export const partnerPortalRouter = router({
   getBankAccount: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ input }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }
@@ -160,7 +165,7 @@ export const partnerPortalRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const payload = verifyPartnerPortalToken(input.token);
+      const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       }

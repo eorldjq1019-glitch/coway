@@ -10,6 +10,7 @@ import * as firebaseToken from "./firebaseToken";
 import * as sessionsDb from "./db/sessions";
 import * as partnerReferralsDb from "./db/partnerReferrals";
 import * as collections from "./db/collections";
+import * as partnerPortalDb from "./db/partnerPortal";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -152,6 +153,7 @@ describe("RBAC Tier & Permission Security", () => {
 
   describe("A2: partnerAdmin approvePartner manager tier gate", () => {
     it("blocks agent and allows manager", async () => {
+      vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
       vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner").mockResolvedValue({ code: "RC-TEST" });
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       await expect(callerAs(agentUser).partnerAdmin.approvePartner({ consultationId: "c-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
