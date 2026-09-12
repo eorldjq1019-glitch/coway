@@ -5,6 +5,7 @@ import type { User } from "./db";
 import * as adminDb from "./db/admin";
 import * as collections from "./db/collections";
 import * as partnerReferralsDb from "./db/partnerReferrals";
+import * as partnerPortalDb from "./db/partnerPortal.js";
 import * as firebaseToken from "./firebaseToken";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
@@ -42,6 +43,7 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined);
     vi.spyOn(adminDb, "getUserByOpenId").mockResolvedValue(managerUser);
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
     vi.spyOn(collections, "consultationDoc").mockReturnValue({

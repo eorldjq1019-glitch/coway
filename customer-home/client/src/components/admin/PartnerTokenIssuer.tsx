@@ -57,16 +57,16 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
 
   const revokeMutation = (trpc.partnerAdmin as any)?.revokePortalToken?.useMutation?.({
     onSuccess: () => {
-      toast.success(t("partnerPortal.tokenRevoked", { defaultValue: "포털 토큰이 폐기되었습니다." }));
+      toast.success(t("partnerPortal.tokenRevoked"));
       tokensQuery?.refetch?.();
     },
     onError: (err: any) => {
-      toast.error(err?.message || t("partnerPortal.revokeFailed", { defaultValue: "토큰 폐기 실패" }));
+      toast.error(err?.message || t("partnerPortal.revokeFailed"));
     },
   });
 
   const handleRevoke = (jti: string) => {
-    const ok = window.confirm(t("partnerPortal.revokeConfirm", { defaultValue: "이 포털 토큰을 폐기하시겠습니까? 해당 링크는 즉시 무효화됩니다." }));
+    const ok = window.confirm(t("partnerPortal.revokeConfirm"));
     if (!ok) return;
     revokeMutation?.mutate?.({ jti, reason: "admin_manual_revoke" });
   };
@@ -164,7 +164,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       {tokensQuery?.data && tokensQuery.data.length > 0 && (
         <div className="flex flex-col gap-1.5 border-t border-slate-800/80 pt-2 text-[11px]">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="font-medium text-slate-300">{t("partnerPortal.activeTokens", { defaultValue: "활성 포털 토큰" })}</span>
+            <span className="font-medium text-slate-300">{t("partnerPortal.activeTokens")}</span>
             <span>{tokensQuery.data.length}</span>
           </div>
           <div className="flex flex-col gap-1">
@@ -182,7 +182,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
                   disabled={Boolean(revokeMutation?.isPending)}
                   className="rounded border border-rose-800/50 bg-rose-950/40 px-1.5 py-0.5 text-[11px] font-medium text-rose-400 hover:bg-rose-900/60 disabled:opacity-50"
                 >
-                  {t("partnerPortal.revokeBtn", { defaultValue: "폐기" })}
+                  {t("partnerPortal.revokeBtn")}
                 </button>
               </div>
             ))}

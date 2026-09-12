@@ -6,6 +6,7 @@ import * as adminDb from "./db/admin.js";
 import * as dbModule from "./db.js";
 import * as crmDb from "./db/crm.js";
 import * as intakePacketsDb from "./db/intakePackets.js";
+import * as partnerPortalDb from "./db/partnerPortal.js";
 import { User } from "./db.js";
 
 vi.mock("./firebaseToken.js", async (importOriginal) => {
@@ -69,6 +70,7 @@ describe("IDOR & Public Procedure Lockdown (M34a)", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined);
     vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
     vi.spyOn(dbModule, "createAuditLog").mockResolvedValue("audit-123" as any);
     vi.spyOn(crmDb, "getConsultationRequestByPortalToken").mockImplementation(async (token: string) => {

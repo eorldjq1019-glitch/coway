@@ -54,10 +54,10 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
     mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
   });
 
-  it("1. 30일 유효 서명 토큰 정상 발급 및 검증", () => {
+  it("1. 30일 유효 서명 토큰 정상 발급 및 검증", async () => {
     const token = generatePartnerPortalToken(samplePayload, 30);
     expect(token).toContain(".");
-    const verified = verifyPartnerPortalToken(token);
+    const verified = await verifyPartnerPortalToken(token);
     expect(verified).not.toBeNull();
     expect(verified?.partnerId).toBe(samplePayload.partnerId);
     expect(verified?.branchId).toBe(samplePayload.branchId);
@@ -65,18 +65,18 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
     expect(verified?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
   });
 
-  it("2. 토큰 변조 방지: 페이로드 또는 서명 수정 시 즉시 거부", () => {
+  it("2. 토큰 변조 방지: 페이로드 또는 서명 수정 시 즉시 거부", async () => {
     const token = generatePartnerPortalToken(samplePayload, 30);
     const [encodedData, signature] = token.split(".");
     const tamperedSig = signature.slice(0, -2) + "xx";
-    expect(verifyPartnerPortalToken(`${encodedData}.${tamperedSig}`)).toBeNull();
+    expect(await verifyPartnerPortalToken(`${encodedData}.${tamperedSig}`)).toBeNull();
     const tamperedPayload = Buffer.from(JSON.stringify({ ...samplePayload, partnerId: "hacker-999", exp: Math.floor(Date.now() / 1000) + 10000 })).toString("base64url");
-    expect(verifyPartnerPortalToken(`${tamperedPayload}.${signature}`)).toBeNull();
+    expect(await verifyPartnerPortalToken(`${tamperedPayload}.${signature}`)).toBeNull();
   });
 
-  it("3. 만료된 토큰 검증 거부", () => {
+  it("3. 만료된 토큰 검증 거부", async () => {
     const expiredToken = generatePartnerPortalToken(samplePayload, -1);
-    expect(verifyPartnerPortalToken(expiredToken)).toBeNull();
+    expect(await verifyPartnerPortalToken(expiredToken)).toBeNull();
   });
 
   it("4. 정산 서류 5년 보관 만료일자 산출 검증", () => {
