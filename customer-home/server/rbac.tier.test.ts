@@ -17,6 +17,19 @@ vi.mock("./firebaseToken", async (importOriginal) => {
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        get: vi.fn(async () => ({ exists: true, data: () => ({ branchId: "main" }) })),
+        set: vi.fn(async () => {}),
+      })),
+      where: vi.fn().mockReturnThis(),
+      get: vi.fn(async () => ({ docs: [] })),
+    })),
+  },
+}));
+
 function makeContext(token: string): TrpcContext {
   return {
     user: null,
@@ -39,11 +52,11 @@ describe("RBAC Tier & Permission Security", () => {
     createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
   const managerUser: User = {
-    id: "user-4", openId: "open-mgr", email: "mgr@coway.test", role: "manager",
+    id: "user-4", openId: "open-mgr", email: "mgr@coway.test", role: "manager", branchId: "main",
     createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
   const agentUser: User = {
-    id: "user-5", openId: "open-agent", email: "agent@coway.test", role: "agent",
+    id: "user-5", openId: "open-agent", email: "agent@coway.test", role: "agent", branchId: "main",
     createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
   const targetUser: User = {
@@ -75,8 +88,9 @@ describe("RBAC Tier & Permission Security", () => {
     vi.spyOn(adminDb, "getSystemConfig").mockResolvedValue(undefined);
     vi.spyOn(collections, "consultationDoc").mockReturnValue({
       set: vi.fn().mockResolvedValue(undefined),
-      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({}) }),
+      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ branchId: "main" }) }),
     } as any);
+    vi.spyOn(partnerPortalDb, "resolvePartnerBranchId").mockResolvedValue("main");
   });
 
   describe("firebaseAdminProcedure tier gate", () => {
@@ -159,6 +173,34 @@ describe("RBAC Tier & Permission Security", () => {
       await expect(callerAs(agentUser).partnerAdmin.approvePartner({ consultationId: "c-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
       const res = await callerAs(managerUser).partnerAdmin.approvePartner({ consultationId: "c-1" });
       expect(res).toMatchObject({ code: "RC-TEST" });
+    });
+  });
+
+  describe("A2: partnerAdmin activePortalTokens manager tier gate", () => {
+    it("blocks agent and allows manager", async () => {
+      await expect(callerAs(agentUser).partnerAdmin.activePortalTokens({ partnerId: "p-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      const res = await callerAs(managerUser).partnerAdmin.activePortalTokens({ partnerId: "p-1" });
+      expect(Array.isArray(res)).toBe(true);
+    });
+  });
+
+  describe("A2: partnerAdmin revokePortalToken manager tier gate", () => {
+    it("blocks agent and allows manager", async () => {
+      vi.spyOn(partnerPortalDb, "revokePortalToken").mockResolvedValue(undefined as any);
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+      await expect(callerAs(agentUser).partnerAdmin.revokePortalToken({ jti: "j-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      const res = await callerAs(managerUser).partnerAdmin.revokePortalToken({ jti: "j-1" });
+      expect(res).toEqual({ success: true });
+    });
+  });
+
+  describe("A2: partnerPortal issueToken manager tier gate", () => {
+    it("blocks agent and allows manager", async () => {
+      vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+      await expect(callerAs(agentUser).partnerPortal.issueToken({ partnerId: "p-1", branchId: "main", code: "C1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      const res = await callerAs(managerUser).partnerPortal.issueToken({ partnerId: "p-1", branchId: "main", code: "C1" });
+      expect(res.token).toBeDefined();
     });
   });
 

@@ -1,25 +1,18 @@
 import crypto from "crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, publicProcedure, managerProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
-import {
-  generatePartnerPortalToken,
-  verifyPartnerPortalToken,
-  recordPortalToken,
-  getPartnerPortalSummary,
-  getPartnerPortalInbox,
-} from "../db/partnerPortal.js";
+import { router, publicProcedure, branchScopedProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
+import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
-import {
-  savePartnerBankAccount,
-  getPartnerBankAccountMasked,
-  SUPPORTED_BANKS,
-} from "../db/partnerBankAccounts.js";
+import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { storagePut } from "../storage.js";
 import { validateUploadFile } from "../../shared/fileSignature.js";
 import { checkRateGuardLimit } from "../db/rateGuard.js";
+import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
+
+const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => ({
@@ -41,13 +34,19 @@ export const partnerPortalRouter = router({
     };
   }),
 
-  issueToken: managerProcedure
+  issueToken: branchScopedProcedure
     .input(z.object({ partnerId: z.string(), branchId: z.string().default("main"), code: z.string() }))
     .mutation(async ({ input, ctx }) => {
+      if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+      const bId = await resolvePartnerBranchId(input.partnerId);
+      if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 파트너입니다." });
+      if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
+      }
       const jti = crypto.randomUUID();
       const exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
-      const token = generatePartnerPortalToken({ partnerId: input.partnerId, branchId: input.branchId, code: input.code, jti });
-      await recordPortalToken(jti, { partnerId: input.partnerId, branchId: input.branchId, code: input.code, exp });
+      const token = generatePartnerPortalToken({ partnerId: input.partnerId, branchId: bId, code: input.code, jti });
+      await recordPortalToken(jti, { partnerId: input.partnerId, branchId: bId, code: input.code, exp });
       const actorId = ctx.user?.openId ?? "manager";
       await createAuditLog({
         actorId,
@@ -55,7 +54,7 @@ export const partnerPortalRouter = router({
         action: "partner_portal.issue_token",
         entityType: "partner",
         entityId: input.partnerId,
-        afterJson: { branchId: input.branchId, code: input.code, expiresInDays: 30, jti },
+        afterJson: { branchId: bId, code: input.code, expiresInDays: 30, jti },
       });
       return { token, expiresInDays: 30, jti };
     }),

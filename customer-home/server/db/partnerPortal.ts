@@ -78,6 +78,17 @@ export async function verifyPartnerPortalToken(
   }
 }
 
+export async function resolvePartnerBranchId(id: string, consultationOnly = false): Promise<string | null> {
+  const { consultationDoc } = await import("./collections.js");
+  const cSnap = await consultationDoc(id).get();
+  if (cSnap.exists) return (cSnap.data() as any)?.branchId || "main";
+  if (consultationOnly) return null;
+  const pSnap = await firestore.collection("partners").doc(id).get();
+  if (pSnap.exists) return (pSnap.data() as any)?.branchId || "main";
+  const uSnap = await firestore.collection("users").doc(id).get();
+  if (uSnap.exists) return (uSnap.data() as any)?.branchId || "main";
+  return null;
+}
 
 export interface PartnerPortalSummary {
   partnerId: string;

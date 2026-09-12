@@ -46,6 +46,7 @@ describe("IDOR & Public Procedure Lockdown (M34a)", () => {
     openId: "open-mgr",
     email: "mgr@coway.test",
     role: "manager",
+    branchId: "branch-01",
     createdAt: new Date(),
     updatedAt: new Date(),
     lastSignedIn: new Date(),
@@ -71,6 +72,7 @@ describe("IDOR & Public Procedure Lockdown (M34a)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined);
+    vi.spyOn(partnerPortalDb, "resolvePartnerBranchId").mockResolvedValue("branch-01");
     vi.spyOn(adminDb, "getUserByOpenId").mockImplementation(async (openId: string) => usersByOpenId[openId]);
     vi.spyOn(dbModule, "createAuditLog").mockResolvedValue("audit-123" as any);
     vi.spyOn(crmDb, "getConsultationRequestByPortalToken").mockImplementation(async (token: string) => {

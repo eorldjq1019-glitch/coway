@@ -13,6 +13,11 @@ import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../d
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
 import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
 import { storagePut } from "../storage.js";
+import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
+import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
+
+const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
+const safeLimit = <T>(q: T): T => q;
 
 export const partnerAdminRouter = router({
   leads: branchScopedProcedure.query(async ({ ctx }) => listOperationsLeads(250, ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
@@ -27,14 +32,15 @@ export const partnerAdminRouter = router({
   updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
   addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
   createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
-  approvePartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+  approvePartner: branchScopedProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    const bId = await resolvePartnerBranchId(input.consultationId, true);
+    if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담 신청입니다." });
+    if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     const result = await approveConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
-    const { generatePartnerPortalToken, recordPortalToken } = await import("../db/partnerPortal.js");
-    const jti = crypto.randomUUID();
-    const exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+    const jti = crypto.randomUUID(), exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
     const partnerCode = result.referralCode || (result as any).code || "";
-    const bId = (result as any).branchId || "main";
     const portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: bId, code: partnerCode, jti });
     await recordPortalToken(jti, { partnerId: input.consultationId, branchId: bId, code: partnerCode, exp });
     const portalUrl = `/partner/p/${portalToken}`;
@@ -42,10 +48,7 @@ export const partnerAdminRouter = router({
     const smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
     const { consultationDoc } = await import("../db/collections.js");
     await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
-    await createAuditLog({
-      actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId,
-      afterJson: { approved: true, referralCode: partnerCode, portalToken, portalUrl, smsText, jti },
-    });
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, portalToken, portalUrl, smsText, jti } });
     return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
@@ -161,30 +164,27 @@ export const partnerAdminRouter = router({
     return (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth);
   }),
   activePortalTokens: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    const bId = await resolvePartnerBranchId(input.partnerId);
+    if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 파트너입니다." });
+    if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     const { firestore } = await import("../_core/firestore.js");
-    if (ctx.branchScope.kind === "only") {
-      const { consultationDoc } = await import("../db/collections.js");
-      const cSnap = await consultationDoc(input.partnerId).get();
-      let bId = cSnap.exists ? ((cSnap.data() as any)?.branchId || "main") : null;
-      if (!bId) bId = ((await firestore.collection("partners").doc(input.partnerId).get()).data() as any)?.branchId || null;
-      if (!bId) bId = ((await firestore.collection("users").doc(input.partnerId).get()).data() as any)?.branchId || null;
-      if (!bId || !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
-    }
-    const nowSec = Math.floor(Date.now() / 1000);
-    const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(100).get();
+    const snap = await safeLimit(firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId)).get();
+    const now = Math.floor(Date.now() / 1000);
     return snap.docs.map((d) => {
       const data = d.data();
       const ca = data.createdAt;
       const createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
       return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
-    }).filter((t) => !t.revokedAt && t.exp > nowSec);
+    }).filter((t) => !t.revokedAt && t.exp > now).slice(0, 100);
   }),
   revokePortalToken: branchScopedProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     const { firestore } = await import("../_core/firestore.js");
     const tokSnap = await firestore.collection("partnerPortalTokens").doc(input.jti).get();
     if (!tokSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 포털 토큰입니다." });
     const bId = tokSnap.data()?.branchId || "main";
-    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 토큰을 폐기할 권한이 없습니다." });
+    if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 토큰을 폐기할 권한이 없습니다." });
     await (await import("../db/partnerPortal.js")).revokePortalToken(input.jti, input.reason);
     await createAuditLog({ actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, action: "partner.revoke_portal_token", entityType: "partner_token", entityId: input.jti, afterJson: { reason: input.reason ?? "admin_revoked", revokedAt: new Date() } });
     return { success: true };

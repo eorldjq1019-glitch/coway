@@ -7,6 +7,7 @@ import * as collections from "./db/collections";
 import * as partnerReferralsDb from "./db/partnerReferrals";
 import * as partnerPortalDb from "./db/partnerPortal.js";
 import * as firebaseToken from "./firebaseToken";
+import { NOT_ADMIN_ERR_MSG } from "../shared/const.js";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -28,6 +29,7 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
     email: "manager@coway.test",
     name: "지점장",
     role: "manager",
+    branchId: "main",
     createdAt: new Date(),
     updatedAt: new Date(),
     lastSignedIn: new Date(),
@@ -48,7 +50,7 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
     vi.spyOn(collections, "consultationDoc").mockReturnValue({
       set: vi.fn().mockResolvedValue(undefined),
-      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({}) }),
+      get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ branchId: "main" }) }),
     } as any);
   });
 
@@ -98,6 +100,6 @@ describe("파트너스 승인 시 추천인 코드 자동 발급 및 멱등성 �
       appRouter.createCaller(makeContext(agentUser.openId)).partnerAdmin.approvePartner({
         consultationId: "partner-lead-1",
       })
-    ).rejects.toThrow("팀장 이상의 권한이 필요합니다.");
+    ).rejects.toThrow(NOT_ADMIN_ERR_MSG);
   });
 });

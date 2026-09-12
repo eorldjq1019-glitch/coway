@@ -131,6 +131,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
   });
 
   it("8. 🔴 issueToken 호출: recordPortalToken 이 정확히 1회 호출됨", async () => {
+    mockConsultations["partner-test-8"] = { branchId: "gangnam-01" };
     const recordSpy = vi.spyOn(partnerPortalDb, "recordPortalToken");
     const caller = partnerPortalRouter.createCaller({
       user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
@@ -145,6 +146,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
   });
 
   it("9. 🔴 recordPortalToken 이 실패: 토큰이 발급되지 않음", async () => {
+    mockConsultations["partner-test-9"] = { branchId: "gangnam-01" };
     mockDocSetError = new Error("Firestore write quota exceeded");
     const caller = partnerPortalRouter.createCaller({
       user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
@@ -193,5 +195,42 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     try { await callerMgrA.revokePortalToken({ jti: "non-existent-jti" }); } catch (err) { notFoundErr = err; }
     expect(notFoundErr).toBeInstanceOf(TRPCError);
     expect(notFoundErr?.code).toBe("NOT_FOUND");
+  });
+
+  it("13. 🔴 A지점 매니저가 B지점 partnerId 로 issueToken: FORBIDDEN + recordPortalToken 0회", async () => {
+    mockConsultations["partner-b"] = { branchId: "bundang-02" };
+    const recordSpy = vi.spyOn(partnerPortalDb, "recordPortalToken");
+    const callerMgrA = partnerPortalRouter.createCaller({
+      user: { openId: "mgr-A", role: "manager", branchId: "gangnam-01" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+    let thrownError: any = null;
+    try {
+      await callerMgrA.issueToken({ partnerId: "partner-b", branchId: "gangnam-01", code: "CODE-B" });
+    } catch (err) {
+      thrownError = err;
+    }
+    expect(thrownError).toBeInstanceOf(TRPCError);
+    expect(thrownError?.code).toBe("FORBIDDEN");
+    expect(recordSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it("14. 🔴 A 매니저가 B consultationId 로 approvePartner: FORBIDDEN + approveConsultationAsPartner 0회", async () => {
+    mockConsultations["consult-b"] = { branchId: "bundang-02" };
+    const partnerReferralsDb = await import("./db/partnerReferrals.js");
+    const approveSpy = vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner");
+    const callerMgrA = partnerAdminRouter.createCaller({
+      user: { openId: "mgr-A", role: "manager", branchId: "gangnam-01" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+    let thrownError: any = null;
+    try {
+      await callerMgrA.approvePartner({ consultationId: "consult-b" });
+    } catch (err) {
+      thrownError = err;
+    }
+    expect(thrownError).toBeInstanceOf(TRPCError);
+    expect(thrownError?.code).toBe("FORBIDDEN");
+    expect(approveSpy).toHaveBeenCalledTimes(0);
   });
 });
