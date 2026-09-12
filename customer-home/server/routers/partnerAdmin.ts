@@ -6,11 +6,7 @@ import { monthKeyKst } from "../../shared/kst.js";
 import { searchPartners } from "../procedures/partnerLookup.js";
 import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import {
-  addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide,
-  ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns,
-  listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes,
-  listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setReferralCodeEnabled, updateMessageJobStatus,
-  updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
+  addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes, listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate,
 } from "../db.js";
 import { partnerGetSetting, partnerUpsertSetting } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
@@ -66,23 +62,18 @@ export const partnerAdminRouter = router({
     return createReferralCode(input);
   }),
   changeReferralCode: presidentProcedure.input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") })).mutation(async ({ input, ctx }) => {
-      const { changeReferralCode } = await import("../db/partnerReferrals.js");
-      let result;
-      try {
-        result = await changeReferralCode(input.oldCode, input.newCode);
-      } catch (err: any) {
-        if (err instanceof TRPCError) throw err;
-        if (err?.code === "PRECONDITION_FAILED" || err?.message?.includes("한 번에 옮길 수 없습니다")) throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
-        if (err?.message === "이미 사용 중인 추천인 코드입니다.") throw new TRPCError({ code: "CONFLICT", message: err.message });
-        throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "추천인 코드 변경 실패" });
-      }
-      const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
-      await createAuditLog({
-        actorId, actorEmail: ctx.user?.email ?? null, action: "referral.change_code", entityType: "referral_code", entityId: input.newCode,
-        afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount, migratedConsultationCount: result.migratedConsultationCount },
-      });
-      return result;
-    }),
+    const { changeReferralCode } = await import("../db/partnerReferrals.js");
+    let result;
+    try { result = await changeReferralCode(input.oldCode, input.newCode); } catch (err: any) {
+      if (err instanceof TRPCError) throw err;
+      if (err?.code === "PRECONDITION_FAILED" || err?.message?.includes("한 번에 옮길 수 없습니다")) throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
+      if (err?.message === "이미 사용 중인 추천인 코드입니다.") throw new TRPCError({ code: "CONFLICT", message: err.message });
+      throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "추천인 코드 변경 실패" });
+    }
+    const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral.change_code", entityType: "referral_code", entityId: input.newCode, afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount, migratedConsultationCount: result.migratedConsultationCount } });
+    return result;
+  }),
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
     const result = await setReferralCodeEnabled(input.id, input.enabled);
     const actorId = ctx.user?.openId ?? "firebase-admin";
@@ -145,38 +136,42 @@ export const partnerAdminRouter = router({
   careerCards: presidentProcedure.query(() => listCareerCards()),
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
-  uploadImage: presidentProcedure
-    .input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) }))
-    .mutation(async ({ input }) => {
-      let validated;
-      try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
-      catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
-      if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
-      return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
-    }),
-  exportSettlementCsv: presidentProcedure
-    .input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() }))
-    .mutation(async ({ input, ctx }) => {
-      try {
-        const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
-        return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
-      } catch (err: any) {
-        if (err?.isCommissionUnset || err?.code === "COMMISSION_NOT_CONFIGURED" || err?.message?.includes("commission_tiers") || err?.message?.includes("수수료")) {
-          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.", cause: err });
-        }
-        throw err;
+  uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
+    let validated;
+    try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
+    catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
+    if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
+    return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
+  }),
+  exportSettlementCsv: presidentProcedure.input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {
+    try {
+      const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
+      return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
+    } catch (err: any) {
+      if (err?.isCommissionUnset || err?.code === "COMMISSION_NOT_CONFIGURED" || err?.message?.includes("commission_tiers") || err?.message?.includes("수수료")) {
+        throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.", cause: err });
       }
-    }),
+      throw err;
+    }
+  }),
   revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
     return (await import("../db/partnerBankAccounts.js")).revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
   }),
   settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => {
     return (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth);
   }),
-  activePortalTokens: firebaseAdminProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input }) => {
+  activePortalTokens: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
     const { firestore } = await import("../_core/firestore.js");
+    if (ctx.branchScope.kind === "only") {
+      const { consultationDoc } = await import("../db/collections.js");
+      const cSnap = await consultationDoc(input.partnerId).get();
+      let bId = cSnap.exists ? ((cSnap.data() as any)?.branchId || "main") : null;
+      if (!bId) bId = ((await firestore.collection("partners").doc(input.partnerId).get()).data() as any)?.branchId || null;
+      if (!bId) bId = ((await firestore.collection("users").doc(input.partnerId).get()).data() as any)?.branchId || null;
+      if (!bId || !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
+    }
     const nowSec = Math.floor(Date.now() / 1000);
-    const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(50).get();
+    const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(100).get();
     return snap.docs.map((d) => {
       const data = d.data();
       const ca = data.createdAt;
@@ -184,9 +179,13 @@ export const partnerAdminRouter = router({
       return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
     }).filter((t) => !t.revokedAt && t.exp > nowSec);
   }),
-  revokePortalToken: firebaseAdminProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
-    const { revokePortalToken } = await import("../db/partnerPortal.js");
-    await revokePortalToken(input.jti, input.reason);
+  revokePortalToken: branchScopedProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
+    const { firestore } = await import("../_core/firestore.js");
+    const tokSnap = await firestore.collection("partnerPortalTokens").doc(input.jti).get();
+    if (!tokSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 포털 토큰입니다." });
+    const bId = tokSnap.data()?.branchId || "main";
+    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 토큰을 폐기할 권한이 없습니다." });
+    await (await import("../db/partnerPortal.js")).revokePortalToken(input.jti, input.reason);
     await createAuditLog({ actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, action: "partner.revoke_portal_token", entityType: "partner_token", entityId: input.jti, afterJson: { reason: input.reason ?? "admin_revoked", revokedAt: new Date() } });
     return { success: true };
   }),
