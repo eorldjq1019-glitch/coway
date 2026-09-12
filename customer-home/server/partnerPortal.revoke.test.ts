@@ -6,6 +6,8 @@ let mockConsultations: Record<string, any> = {};
 let tokenDocGetCount = 0;
 let mockDocGetError: Error | null = null;
 let mockDocSetError: Error | null = null;
+const mockLimit = vi.fn(function (this: any, _lim: number) { return this; });
+let currentWherePartnerId: string | null = null;
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -28,9 +30,26 @@ vi.mock("./_core/firestore.js", () => ({
           }
         }),
       })),
-      where: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn(async () => ({ size: 0, docs: [] })),
+      where: vi.fn(function (this: any, field: string, op: string, val: any) {
+        if (field === "partnerId" && op === "==") {
+          currentWherePartnerId = val;
+        }
+        return this;
+      }),
+      limit: mockLimit,
+      get: vi.fn(async function (this: any) {
+        if (collName === "partnerPortalTokens") {
+          let docs = Object.entries(mockTokens).map(([id, data]) => ({
+            id,
+            data: () => data,
+          }));
+          if (currentWherePartnerId) {
+            docs = docs.filter((d) => d.data().partnerId === currentWherePartnerId);
+          }
+          return { size: docs.length, docs };
+        }
+        return { size: 0, docs: [] };
+      }),
     })),
   },
 }));
@@ -59,6 +78,8 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     tokenDocGetCount = 0;
     mockSaveBankAccount.mockClear();
     vi.restoreAllMocks();
+    mockLimit.mockClear();
+    currentWherePartnerId = null;
   });
 
   it("1. 정상 토큰, 폐기 안 됨: payload 반환 (기존 동작 유지)", async () => {
@@ -137,7 +158,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
       user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
       req: { ip: "127.0.0.1" },
     } as any);
-    const res = await caller.issueToken({ partnerId: "partner-test-8", branchId: "gangnam-01", code: "CODE-888" });
+    const res = await caller.issueToken({ partnerId: "partner-test-8", code: "CODE-888" });
     expect(res.token).toBeDefined();
     expect(recordSpy).toHaveBeenCalledTimes(1);
     const parsed = JSON.parse(Buffer.from(res.token.split(".")[0], "base64url").toString("utf8"));
@@ -153,7 +174,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
       req: { ip: "127.0.0.1" },
     } as any);
     try {
-      await expect(caller.issueToken({ partnerId: "partner-test-9", branchId: "gangnam-01", code: "CODE-999" })).rejects.toThrow();
+      await expect(caller.issueToken({ partnerId: "partner-test-9", code: "CODE-999" })).rejects.toThrow();
     } finally { mockDocSetError = null; }
   });
 
@@ -206,7 +227,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     } as any);
     let thrownError: any = null;
     try {
-      await callerMgrA.issueToken({ partnerId: "partner-b", branchId: "gangnam-01", code: "CODE-B" });
+      await callerMgrA.issueToken({ partnerId: "partner-b", code: "CODE-B" });
     } catch (err) {
       thrownError = err;
     }
@@ -232,5 +253,60 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     expect(thrownError).toBeInstanceOf(TRPCError);
     expect(thrownError?.code).toBe("FORBIDDEN");
     expect(approveSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it("15. 목록 — 같은 partnerId 토큰 2개(branchId: seoul, busan), 호출자 branchScope = { kind: only, ids: [seoul] }, 파트너 문서 지점 seoul -> 반환 행 1개, jti 가 seoul 것", async () => {
+    const partnerId = "partner-filter-15";
+    mockConsultations[partnerId] = { branchId: "seoul" };
+    const now = Math.floor(Date.now() / 1000);
+    mockTokens["jti-seoul-15"] = {
+      partnerId,
+      branchId: "seoul",
+      code: "CODE-SEOUL",
+      createdAt: new Date().toISOString(),
+      exp: now + 3600,
+      revokedAt: null,
+    };
+    mockTokens["jti-busan-15"] = {
+      partnerId,
+      branchId: "busan",
+      code: "CODE-BUSAN",
+      createdAt: new Date().toISOString(),
+      exp: now + 3600,
+      revokedAt: null,
+    };
+
+    const callerSeoul = partnerAdminRouter.createCaller({
+      user: { openId: "mgr-seoul", role: "manager", branchId: "seoul" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+
+    const rows = await callerSeoul.activePortalTokens({ partnerId });
+    expect(rows.length).toBe(1);
+    expect(rows[0].jti).toBe("jti-seoul-15");
+    expect(rows.map((r: any) => r.branchId)).toEqual(["seoul"]);
+  });
+
+  it("16. 목록 — 목의 컬렉션 체인이 .limit(500) 을 정확히 1회 받았음을 단언", async () => {
+    const partnerId = "partner-limit-16";
+    mockConsultations[partnerId] = { branchId: "gangnam-01" };
+    mockTokens["jti-limit-16"] = {
+      partnerId,
+      branchId: "gangnam-01",
+      code: "CODE-16",
+      createdAt: new Date().toISOString(),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      revokedAt: null,
+    };
+    mockLimit.mockClear();
+
+    const caller = partnerAdminRouter.createCaller({
+      user: { openId: "mgr-01", role: "manager", branchId: "gangnam-01" },
+      req: { ip: "127.0.0.1" },
+    } as any);
+
+    await caller.activePortalTokens({ partnerId });
+    expect(mockLimit).toHaveBeenCalledWith(500);
+    expect(mockLimit).toHaveBeenCalledTimes(1);
   });
 });

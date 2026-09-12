@@ -17,7 +17,6 @@ import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
-const safeLimit = <T>(q: T): T => q;
 
 export const partnerAdminRouter = router({
   leads: branchScopedProcedure.query(async ({ ctx }) => listOperationsLeads(250, ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
@@ -169,14 +168,16 @@ export const partnerAdminRouter = router({
     if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 파트너입니다." });
     if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     const { firestore } = await import("../_core/firestore.js");
-    const snap = await safeLimit(firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId)).get();
+    // 파트너 1명당 포털 토큰은 수동 발급이라 수십 건 규모다. 500 은 상한이 아니라 폭주 방어선이며,
+    // 초과 시 목록이 잘리므로 폐기·만료 토큰 정리 배치가 필요하다(별건).
+    const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(500).get();
     const now = Math.floor(Date.now() / 1000);
     return snap.docs.map((d) => {
       const data = d.data();
       const ca = data.createdAt;
       const createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
       return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
-    }).filter((t) => !t.revokedAt && t.exp > now).slice(0, 100);
+    }).filter((t) => !t.revokedAt && t.exp > now && (ctx.branchScope.kind !== "only" || ctx.branchScope.ids.includes(t.branchId))).slice(0, 100);
   }),
   revokePortalToken: branchScopedProcedure.input(z.object({ jti: z.string().min(1), reason: z.string().optional() })).mutation(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });

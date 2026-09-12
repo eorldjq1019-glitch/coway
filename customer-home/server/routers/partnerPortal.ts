@@ -35,7 +35,7 @@ export const partnerPortalRouter = router({
   }),
 
   issueToken: branchScopedProcedure
-    .input(z.object({ partnerId: z.string(), branchId: z.string().default("main"), code: z.string() }))
+    .input(z.object({ partnerId: z.string(), code: z.string() }))
     .mutation(async ({ input, ctx }) => {
       if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
       const bId = await resolvePartnerBranchId(input.partnerId);

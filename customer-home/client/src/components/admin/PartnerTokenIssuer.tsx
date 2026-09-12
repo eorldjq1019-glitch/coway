@@ -81,7 +81,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   });
 
   const handleIssue = () => {
-    issueMutation.mutate({ partnerId, branchId, code });
+    issueMutation.mutate({ partnerId, code });
   };
 
   const handleCopySms = () => {

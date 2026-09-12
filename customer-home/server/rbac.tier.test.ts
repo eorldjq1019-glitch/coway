@@ -25,6 +25,7 @@ vi.mock("./_core/firestore.js", () => ({
         set: vi.fn(async () => {}),
       })),
       where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
       get: vi.fn(async () => ({ docs: [] })),
     })),
   },
