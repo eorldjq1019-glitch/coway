@@ -3,15 +3,12 @@ import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
 import { agentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { ENV } from "../_core/env.js";
-import {
-  createAppointment,
-  listAppointments,
-  getUpcomingAppointmentsForNotification,
-} from "../db/appointments.js";
+import { createAppointment, listAppointments, getUpcomingAppointmentsForNotification } from "../db/appointments.js";
 import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfaction.js";
 import { saveEstimate, getLatestEstimate } from "../db/estimates.js";
 import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
+import { assertRateLimit } from "../rateLimit.js";
 
 export const appointmentsRouter = router({
   create: agentProcedure
@@ -158,11 +155,11 @@ export const appointmentsRouter = router({
         customerName: z.string().optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`satisfaction:${ip}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
-      if (!consultation) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
-      }
+      if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       const id = await submitSatisfaction({
         consultationId: String(consultation.id),
         rating: input.rating,

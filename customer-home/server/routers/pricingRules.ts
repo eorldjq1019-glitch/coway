@@ -90,7 +90,7 @@ export const pricingRulesRouter = router({
   }),
 
   validateSpecialCode: publicProcedure
-    .input(z.object({ code: z.string() }))
+    .input(z.object({ code: z.string().min(1).max(64) }))
     .query(async ({ input }) => {
       if (!input.code) return null;
       try {

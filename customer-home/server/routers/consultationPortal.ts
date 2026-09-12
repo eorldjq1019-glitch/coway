@@ -53,6 +53,7 @@ export const consultationPortalRouter = router({
     .input(z.object({ token: z.string().min(24).max(48), eventType: z.enum(["view_portal", "view_quote", "view_appointment", "quote_accepted"]) }))
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`portal-event:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
       if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
       await recordPortalEvent(request.id, input.eventType, ip);

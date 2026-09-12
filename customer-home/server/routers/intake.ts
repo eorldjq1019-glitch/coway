@@ -7,6 +7,7 @@ import { getConsultationRequestByPortalToken } from "../db/crm.js";
 import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { assertRateLimit } from "../rateLimit.js";
 
 const contractorTypeSchema = z.enum(["individual", "soleProprietor", "corporate", "nonProfit"]);
 const hqStageSchema = z.enum(["submitted-to-hq", "hq-review", "contract-sent", "install-scheduled", "installed"]);
@@ -37,7 +38,9 @@ export const intakeRouter = router({
 
   updatePacket: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48), values: z.record(z.enum(INTAKE_FIELDS), z.string().max(200)), contractorType: contractorTypeSchema.optional() }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`intake-packet:${ip}`, { maxRequests: 30, windowMs: 15 * 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       return buildOrUpdateIntakePacket(String(consultation.id), input.values, input.contractorType || "individual");
@@ -45,7 +48,9 @@ export const intakeRouter = router({
 
   storeSensitive: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48), plainText: z.string().min(1).max(100) }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`intake-sensitive:${ip}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       return storeSensitiveEnvelope(String(consultation.id), input.plainText);

@@ -164,7 +164,7 @@ export const productsRouter = router({
       });
       return res;
     }),
-  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1) })).query(async ({ input }) => {
+  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1).max(64) })).query(async ({ input }) => {
     const trimmed = input.code.trim().toUpperCase();
     const snap = await firestore.collection("referralCodes").where("code", "==", trimmed).limit(1).get();
     if (snap.empty) return { valid: false, reason: "not_found" as const };

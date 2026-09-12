@@ -3,6 +3,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc.js";
 import { createSharedRentalPlan, getActiveSharedRentalPlan } from "../db.js";
 import { addSharedPlanVote, listSharedPlanVotes } from "../db/sharedPlans.js";
+import { assertRateLimit } from "../rateLimit.js";
 
 export const sharePlanRouter = router({
   create: publicProcedure
@@ -45,7 +46,9 @@ export const sharePlanRouter = router({
           .optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`share-create:${ip}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const expiresAt = new Date(Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000);
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const token = nanoid(10);
@@ -89,7 +92,9 @@ export const sharePlanRouter = router({
         comment: z.string().max(120).optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`share-vote:${ip}`, { maxRequests: 30, windowMs: 60 * 60 * 1000 });
       return await addSharedPlanVote(input);
     }),
 
