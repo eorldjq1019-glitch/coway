@@ -2,7 +2,9 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { archiveAuditLogsOlderThan, type ArchiveAuditLogsResult } from "./auditLogArchive.js";
 export { purgeClientErrors } from "./clientErrors.js";
+export { archiveAuditLogsOlderThan };
 
 export interface RetentionRunRecord {
   id: string; runAt: Date; retentionDays: number; cutoffDate: Date; processedCount: number; triggeredBy: string;
@@ -157,23 +159,8 @@ export async function runLeadRetentionPurge(
   return { processedCount, cutoffDate, hasMore };
 }
 
-export async function purgeAuditLogs(): Promise<number> {
-  const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
-  let totalDeleted = 0;
-  for (let round = 0; round < 20; round++) {
-    const snap = await firestore.collection("auditLogs").where("createdAt", "<", Timestamp.fromDate(cutoff)).limit(500).get();
-    if (!snap || !snap.docs || snap.docs.length === 0) break;
-    const batch = firestore.batch();
-    snap.docs.forEach((doc: any) => batch.delete(doc.ref));
-    await batch.commit();
-    totalDeleted += snap.docs.length;
-    if (snap.docs.length < 500) break;
-  }
-  await firestore.collection("retention_runs").add({
-    runAt: Timestamp.now(), type: "audit_logs_purge", retentionDays: 365,
-    cutoffDate: Timestamp.fromDate(cutoff), processedCount: totalDeleted, triggeredBy: "cron:purge-audit-logs",
-  });
-  return totalDeleted;
+export async function purgeAuditLogs(): Promise<ArchiveAuditLogsResult> {
+  return archiveAuditLogsOlderThan(365);
 }
 
 export async function purgeLeadImmediately(

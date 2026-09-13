@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { computeCutoffDate, runLeadRetentionPurge, resolveRetentionDays, purgeAuditLogs } from "./db/retention.js";
 
-const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn();
-const mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123" });
-const mockGet = vi.fn();
+const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn(), mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123" }), mockGet = vi.fn(), mockStoragePut = vi.fn(), mockStorageGetObject = vi.fn();
 let mockAuditLogDocs: any[] = [];
+vi.mock("./storage.js", () => ({ storagePut: (...args: any[]) => mockStoragePut(...args), storageGetObject: (...args: any[]) => mockStorageGetObject(...args) }));
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -121,32 +120,36 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
     );
   });
 
-  it("6. purgeAuditLogs: 364일 경과 건은 유지, 366일 초과 건은 삭제 (365일 고정)", async () => {
+  it("6-1. purgeAuditLogs: 업로드 검증 성공 → 삭제 1회", async () => {
     const now = Date.now();
-    const log364 = { id: "log-364", ref: { id: "log-364" }, data: () => ({ action: "intake.read", createdAt: new Date(now - 364 * 86400000) }) };
-    const log366 = { id: "log-366", ref: { id: "log-366" }, data: () => ({ action: "intake.read", createdAt: new Date(now - 366 * 86400000) }) };
-
+    const log364 = { id: "log-364", ref: { id: "log-364" }, data: () => ({ id: "log-364", createdAt: new Date(now - 364 * 86400000) }) };
+    const log366 = { id: "log-366", ref: { id: "log-366" }, data: () => ({ id: "log-366", createdAt: new Date(now - 366 * 86400000) }) };
     mockAuditLogDocs = [log364, log366];
+    mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2025-09/test.ndjson", url: "https://r2.coway/test" });
+    mockStorageGetObject.mockResolvedValueOnce({
+      stream: JSON.stringify({ id: "log-366", createdAt: new Date(now - 366 * 86400000).toISOString() }) + "\n",
+    });
 
-    const deleted = await purgeAuditLogs();
-    expect(deleted).toBe(1);
+    const res = await purgeAuditLogs();
+    expect(res.deleted).toBe(1);
+    expect(res.archived).toBe(1);
     expect(mockBatchDelete).toHaveBeenCalledWith(log366.ref);
     expect(mockBatchDelete).not.toHaveBeenCalledWith(log364.ref);
     expect(mockBatchCommit).toHaveBeenCalled();
+    expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ type: "audit_logs_archive", deleted: 1 }));
+  });
 
-    // 순수 함수 기준일 검증 (364일 유지 / 366일 파기)
-    const cutoff365 = computeCutoffDate(365, new Date(now));
-    expect(new Date(now - 364 * 86400000).getTime() < cutoff365.getTime()).toBe(false);
-    expect(new Date(now - 366 * 86400000).getTime() < cutoff365.getTime()).toBe(true);
+  it("6-2. purgeAuditLogs: 업로드 검증 실패 → 삭제 0회", async () => {
+    const now = Date.now();
+    const log366 = { id: "log-366", ref: { id: "log-366" }, data: () => ({ id: "log-366", createdAt: new Date(now - 366 * 86400000) }) };
+    mockAuditLogDocs = [log366];
+    mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2025-09/test.ndjson", url: "https://r2.coway/test" });
+    mockStorageGetObject.mockResolvedValueOnce({ stream: JSON.stringify({ id: "wrong-id" }) + "\n" });
 
-    // retention_runs 기록 확인 (순환 방지)
-    expect(mockAdd).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "audit_logs_purge",
-        retentionDays: 365,
-        processedCount: 1,
-      })
-    );
+    const res = await purgeAuditLogs();
+    expect(res.deleted).toBe(0);
+    expect(res.skipped).toBe(1);
+    expect(mockBatchDelete).not.toHaveBeenCalled();
   });
 
   it("7. 생성 1,800일 전 일반 건 (종료일 없음): 1826일 미만으로 파기 제외", async () => {
