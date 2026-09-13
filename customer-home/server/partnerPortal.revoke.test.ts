@@ -55,13 +55,18 @@ vi.mock("./_core/firestore.js", () => ({
 }));
 
 const mockSaveBankAccount = vi.fn().mockResolvedValue({ success: true, maskedNumber: "110-***-***789" });
+const mockApproveConsultationAsPartner = vi.fn().mockResolvedValue({ referralCode: "RC-MOCK", partnerName: "파트너" });
 vi.mock("./db/partnerBankAccounts.js", () => ({
   savePartnerBankAccount: (...args: any[]) => mockSaveBankAccount(...args),
   getPartnerBankAccountMasked: vi.fn().mockResolvedValue(null),
   SUPPORTED_BANKS: ["신한은행", "국민은행", "우리은행", "하나은행", "농협은행"],
 }));
 vi.mock("./db/rateGuard.js", () => ({ checkRateGuardLimit: vi.fn().mockResolvedValue({ allowed: true }) }));
-vi.mock("./db.js", () => ({ createAuditLog: vi.fn().mockResolvedValue(undefined), getSystemConfig: vi.fn().mockResolvedValue(null) }));
+vi.mock("./db.js", () => ({
+  createAuditLog: vi.fn().mockResolvedValue(undefined),
+  getSystemConfig: vi.fn().mockResolvedValue(null),
+  approveConsultationAsPartner: (...args: any[]) => mockApproveConsultationAsPartner(...args),
+}));
 vi.mock("./db/partnerSettings.js", () => ({ getCommissionTiers: vi.fn().mockResolvedValue([{ name: "Standard", minLeads: 0, perUnitKrw: 180000 }]) }));
 
 import * as partnerPortalDb from "./db/partnerPortal.js";
@@ -77,6 +82,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     mockConsultations = {};
     tokenDocGetCount = 0;
     mockSaveBankAccount.mockClear();
+    mockApproveConsultationAsPartner.mockClear();
     vi.restoreAllMocks();
     mockLimit.mockClear();
     currentWherePartnerId = null;
@@ -238,8 +244,6 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
 
   it("14. 🔴 A 매니저가 B consultationId 로 approvePartner: FORBIDDEN + approveConsultationAsPartner 0회", async () => {
     mockConsultations["consult-b"] = { branchId: "bundang-02" };
-    const partnerReferralsDb = await import("./db/partnerReferrals.js");
-    const approveSpy = vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner");
     const callerMgrA = partnerAdminRouter.createCaller({
       user: { openId: "mgr-A", role: "manager", branchId: "gangnam-01" },
       req: { ip: "127.0.0.1" },
@@ -252,7 +256,7 @@ describe("SETTLE-TOKEN: Partner Portal Token Revocation & Isolation Tests", () =
     }
     expect(thrownError).toBeInstanceOf(TRPCError);
     expect(thrownError?.code).toBe("FORBIDDEN");
-    expect(approveSpy).toHaveBeenCalledTimes(0);
+    expect(mockApproveConsultationAsPartner).toHaveBeenCalledTimes(0);
   });
 
   it("15. 목록 — 같은 partnerId 토큰 2개(branchId: seoul, busan), 호출자 branchScope = { kind: only, ids: [seoul] }, 파트너 문서 지점 seoul -> 반환 행 1개, jti 가 seoul 것", async () => {

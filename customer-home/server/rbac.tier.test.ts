@@ -168,10 +168,12 @@ describe("RBAC Tier & Permission Security", () => {
 
   describe("A2: partnerAdmin approvePartner manager tier gate", () => {
     it("blocks agent and allows manager", async () => {
-      vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
-      vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner").mockResolvedValue({ code: "RC-TEST" });
+      const recordSpy = vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
+      const approveSpy = vi.spyOn(partnerReferralsDb, "approveConsultationAsPartner").mockResolvedValue({ code: "RC-TEST" });
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       await expect(callerAs(agentUser).partnerAdmin.approvePartner({ consultationId: "c-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      expect(approveSpy).toHaveBeenCalledTimes(0);
+      expect(recordSpy).toHaveBeenCalledTimes(0);
       const res = await callerAs(managerUser).partnerAdmin.approvePartner({ consultationId: "c-1" });
       expect(res).toMatchObject({ code: "RC-TEST" });
     });
@@ -187,9 +189,10 @@ describe("RBAC Tier & Permission Security", () => {
 
   describe("A2: partnerAdmin revokePortalToken manager tier gate", () => {
     it("blocks agent and allows manager", async () => {
-      vi.spyOn(partnerPortalDb, "revokePortalToken").mockResolvedValue(undefined as any);
+      const revokeSpy = vi.spyOn(partnerPortalDb, "revokePortalToken").mockResolvedValue(undefined as any);
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       await expect(callerAs(agentUser).partnerAdmin.revokePortalToken({ jti: "j-1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      expect(revokeSpy).toHaveBeenCalledTimes(0);
       const res = await callerAs(managerUser).partnerAdmin.revokePortalToken({ jti: "j-1" });
       expect(res).toEqual({ success: true });
     });
@@ -197,9 +200,10 @@ describe("RBAC Tier & Permission Security", () => {
 
   describe("A2: partnerPortal issueToken manager tier gate", () => {
     it("blocks agent and allows manager", async () => {
-      vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
+      const recordSpy = vi.spyOn(partnerPortalDb, "recordPortalToken").mockResolvedValue(undefined as any);
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       await expect(callerAs(agentUser).partnerPortal.issueToken({ partnerId: "p-1", branchId: "main", code: "C1" })).rejects.toThrow(NOT_ADMIN_ERR_MSG);
+      expect(recordSpy).toHaveBeenCalledTimes(0);
       const res = await callerAs(managerUser).partnerPortal.issueToken({ partnerId: "p-1", branchId: "main", code: "C1" });
       expect(res.token).toBeDefined();
     });
