@@ -87,7 +87,7 @@ const GATES = [
   { id: 3, name: "i18n", cmd: "npm run check:i18n", run: () => runCmd("npm run check:i18n") },
   { id: 4, name: "assets", cmd: "npm run check:assets", run: () => runCmd("npm run check:assets") },
   { id: 5, name: "prebuild-test", cmd: "node scripts/prebuild.test.mjs", run: () => runCmd("node scripts/prebuild.test.mjs") },
-  { id: 6, name: "build", cmd: "npm run prebuild && vite build && node scripts/build-jsonld.mjs", run: () => runCmd("npm run prebuild && vite build && node scripts/build-jsonld.mjs") },
+  { id: 6, name: "build", cmd: "npm run build", run: () => runCmd("npm run build") },
   { id: 7, name: "brand", cmd: "npm run check:brand", run: () => runCmd("npm run check:brand") },
   { id: 8, name: "test", cmd: "vitest run", run: () => runCmd("vitest run") },
   { id: 9, name: "line-guard", cmd: "client/src·server 200줄 초과 래칫", run: checkLineGuard },
