@@ -5,26 +5,22 @@ import { captureServerError } from "../_core/monitoring.js";
 export { purgeClientErrors } from "./clientErrors.js";
 
 export interface RetentionRunRecord {
-  id: string;
-  runAt: Date;
-  retentionDays: number;
-  cutoffDate: Date;
-  processedCount: number;
-  triggeredBy: string;
+  id: string; runAt: Date; retentionDays: number; cutoffDate: Date; processedCount: number; triggeredBy: string;
 }
 
 export async function getRetentionDays(): Promise<number> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("retention").get();
-    if (snap.exists && typeof snap.data()?.retentionDays === "number") return snap.data()!.retentionDays;
+    const rd = snap.data()?.retentionDays;
+    if (snap.exists && typeof rd === "number") return rd;
   } catch (e) {
     captureServerError(e, { stage: "retention.getRetentionDays" });
   }
-  return 365;
+  return DEFAULT_GENERAL_RETENTION_DAYS;
 }
 
 export const CONTRACT_RETENTION_DAYS = 1826; // 5년 (365*5 + 1)
-export const DEFAULT_GENERAL_RETENTION_DAYS = 365;
+export const DEFAULT_GENERAL_RETENTION_DAYS = 1826; // 사장님 결정 2026-09-13: 일반 상담도 5년 보관(고객 문구 "상담 종료일로부터 5년" 과 일치)
 
 export function isContractLead(doc: any): boolean {
   if (!doc) return false;
@@ -49,7 +45,12 @@ export function getRetentionBaseDate(doc: any): Date {
   if (isContractLead(doc)) {
     return toDate(doc.contractCompletedAt) || toDate(doc.installedAt) || toDate(doc.updatedAt) || toDate(doc.createdAt) || new Date();
   }
-  return toDate(doc.createdAt) || toDate(doc.updatedAt) || new Date();
+  const updated = toDate(doc.updatedAt);
+  const created = toDate(doc.createdAt);
+  if (updated && created) {
+    return updated.getTime() >= created.getTime() ? updated : created;
+  }
+  return updated || created || new Date();
 }
 
 export function computeCutoffDate(retentionDays: number, now: Date = new Date()): Date {

@@ -1,15 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  computeCutoffDate,
-  runLeadRetentionPurge,
-  resolveRetentionDays,
-  purgeAuditLogs,
-} from "./db/retention.js";
+import { computeCutoffDate, runLeadRetentionPurge, resolveRetentionDays, purgeAuditLogs } from "./db/retention.js";
 
-const mockBatchSet = vi.fn();
-const mockBatchDelete = vi.fn();
-const mockBatchCommit = vi.fn().mockResolvedValue(undefined);
-const mockAdd = vi.fn().mockResolvedValue({ id: "run-123" });
+const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn();
+const mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123" });
 const mockGet = vi.fn();
 let mockAuditLogDocs: any[] = [];
 
@@ -20,7 +13,7 @@ vi.mock("./_core/firestore.js", () => ({
       let filterCutoff: number | null = null;
       const colObj: any = {
         doc: vi.fn(() => ({
-          get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ retentionDays: 365 }) }),
+          get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ retentionDays: 1826 }) }),
           set: vi.fn().mockResolvedValue(undefined),
         })),
         where: vi.fn((field: string, _op: string, val: any) => {
@@ -29,9 +22,7 @@ vi.mock("./_core/firestore.js", () => ({
           }
           return colObj;
         }),
-        orderBy: vi.fn().mockReturnThis(),
-        startAfter: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
         get: vi.fn(async () => {
           if (isAuditQuery && mockAuditLogDocs.length > 0) {
             const docs = mockAuditLogDocs.filter((d) => {
@@ -47,11 +38,7 @@ vi.mock("./_core/firestore.js", () => ({
       };
       return colObj;
     }),
-    batch: vi.fn(() => ({
-      set: mockBatchSet,
-      delete: mockBatchDelete,
-      commit: mockBatchCommit,
-    })),
+    batch: vi.fn(() => ({ set: mockBatchSet, delete: mockBatchDelete, commit: mockBatchCommit })),
   },
 }));
 
@@ -67,91 +54,65 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
     expect(Math.round((now.getTime() - cutoff365.getTime()) / 86400000)).toBe(365);
   });
 
-  it("2. resolveRetentionDays: 계약 건 1826일, 일반 365일", () => {
+  it("2. resolveRetentionDays: 계약 건 1826일, 일반 1826일", () => {
     expect(resolveRetentionDays({ status: "installed" })).toBe(1826);
     expect(resolveRetentionDays({ status: "completed" })).toBe(1826);
     expect(resolveRetentionDays({ contractNumber: "CW-2026" })).toBe(1826);
-    expect(resolveRetentionDays({ status: "new" })).toBe(365);
-    expect(resolveRetentionDays(null)).toBe(365);
+    expect(resolveRetentionDays({ status: "new" })).toBe(1826);
+    expect(resolveRetentionDays(null)).toBe(1826);
   });
 
   it("3. 보유기간 초과 일반 리드 파기: 마스킹 및 비식별화 처리", async () => {
     const expiredDoc = {
-      id: "lead-old",
-      ref: { id: "lead-old" },
-      data: () => ({
-        name: "홍길동",
-        phone: "01012345678",
-        email: "h@c.test",
-        createdAt: new Date(Date.now() - 400 * 86400000),
-        isPurged: false,
-      }),
+      id: "lead-old", ref: { id: "lead-old" },
+      data: () => ({ name: "홍길동", phone: "01012345678", email: "h@c.test", createdAt: new Date(Date.now() - 1900 * 86400000), isPurged: false }),
     };
     mockGet.mockResolvedValueOnce({ docs: [expiredDoc] });
-    const result = await runLeadRetentionPurge("auto_test", 365);
+    const result = await runLeadRetentionPurge("auto_test", 1826);
     expect(result.processedCount).toBe(1);
     expect(mockBatchSet).toHaveBeenCalledWith(
       expiredDoc.ref,
-      expect.objectContaining({
-        name: "***",
-        phone: "010-****-****",
-        email: "***@***.***",
-        isPurged: true,
-        purgedReason: expect.stringContaining("365일"),
-      }),
+      expect.objectContaining({ name: "***", phone: "010-****-****", email: "***@***.***", isPurged: true, purgedReason: expect.stringContaining("1826일") }),
       { merge: true }
     );
   });
 
   it("4. 5년 미만 계약 건은 제외, 5년 초과는 파기", async () => {
     const contractUnder5Years = {
-      id: "c-rec",
-      ref: { id: "c-rec" },
+      id: "c-rec", ref: { id: "c-rec" },
       data: () => ({ name: "고객1", status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
     };
     const contractOver5Years = {
-      id: "c-old",
-      ref: { id: "c-old" },
+      id: "c-old", ref: { id: "c-old" },
       data: () => ({ name: "고객2", status: "installed", createdAt: new Date(Date.now() - 2000 * 86400000), isPurged: false }),
     };
     mockGet.mockResolvedValueOnce({ docs: [contractUnder5Years, contractOver5Years] });
-    const result = await runLeadRetentionPurge("auto_test", 365);
+    const result = await runLeadRetentionPurge("auto_test", 1826);
     expect(result.processedCount).toBe(1);
     expect(mockBatchSet).not.toHaveBeenCalledWith(contractUnder5Years.ref, expect.anything(), expect.anything());
     expect(mockBatchSet).toHaveBeenCalledWith(
       contractOver5Years.ref,
-      expect.objectContaining({
-        name: "***",
-        phone: "010-****-****",
-        isPurged: true,
-        purgedReason: expect.stringContaining("1826일"),
-      }),
+      expect.objectContaining({ name: "***", phone: "010-****-****", isPurged: true, purgedReason: expect.stringContaining("1826일") }),
       { merge: true }
     );
   });
 
   it("5. 커서 페이지네이션: 계약 건 120건 뒤 만료 비계약 리드 1건 정상 파기", async () => {
     const round1Docs = Array.from({ length: 100 }, (_, i) => ({
-      id: `contract-r1-${i}`,
-      ref: { id: `contract-r1-${i}` },
+      id: `contract-r1-${i}`, ref: { id: `contract-r1-${i}` },
       data: () => ({ status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
     }));
     const round2Docs = [
       ...Array.from({ length: 20 }, (_, i) => ({
-        id: `contract-r2-${i}`,
-        ref: { id: `contract-r2-${i}` },
+        id: `contract-r2-${i}`, ref: { id: `contract-r2-${i}` },
         data: () => ({ status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
       })),
-      {
-        id: "lead-expired-target",
-        ref: { id: "lead-expired-target" },
-        data: () => ({ status: "in-progress", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
-      },
+      { id: "lead-expired-target", ref: { id: "lead-expired-target" }, data: () => ({ status: "in-progress", createdAt: new Date(Date.now() - 2000 * 86400000), isPurged: false }) },
     ];
 
     mockGet.mockResolvedValueOnce({ docs: round1Docs }).mockResolvedValueOnce({ docs: round2Docs });
 
-    const result = await runLeadRetentionPurge("auto_test", 365);
+    const result = await runLeadRetentionPurge("auto_test", 1826);
     expect(result.processedCount).toBe(1);
     expect(mockBatchSet).toHaveBeenCalledWith(
       expect.objectContaining({ id: "lead-expired-target" }),
@@ -186,5 +147,47 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
         processedCount: 1,
       })
     );
+  });
+
+  it("7. 생성 1,800일 전 일반 건 (종료일 없음): 1826일 미만으로 파기 제외", async () => {
+    const unexpiredDoc = {
+      id: "lead-1800d", ref: { id: "lead-1800d" },
+      data: () => ({ name: "김철수", status: "new", createdAt: new Date(Date.now() - 1800 * 86400000), isPurged: false }),
+    };
+    mockGet.mockResolvedValueOnce({ docs: [unexpiredDoc] });
+    const result = await runLeadRetentionPurge("auto_test", 1826);
+    expect(result.processedCount).toBe(0);
+    expect(mockBatchSet).not.toHaveBeenCalled();
+  });
+
+  it("8. 생성 1,827일 전 일반 건: 1826일 초과로 파기 및 마스킹", async () => {
+    const expiredDoc = {
+      id: "lead-1827d", ref: { id: "lead-1827d" },
+      data: () => ({ name: "이영희", phone: "01098765432", status: "new", createdAt: new Date(Date.now() - 1827 * 86400000), isPurged: false }),
+    };
+    mockGet.mockResolvedValueOnce({ docs: [expiredDoc] });
+    const result = await runLeadRetentionPurge("auto_test", 1826);
+    expect(result.processedCount).toBe(1);
+    expect(mockBatchSet).toHaveBeenCalledWith(
+      expiredDoc.ref,
+      expect.objectContaining({ name: "***", phone: "010-****-****", isPurged: true, purgedReason: expect.stringContaining("1826일") }),
+      { merge: true }
+    );
+  });
+
+  it("9. 종료일(updatedAt)이 생성일보다 늦을 때 종료일 기준 보존 연장", async () => {
+    const docWithRecentUpdate = {
+      id: "lead-updated-recently", ref: { id: "lead-updated-recently" },
+      data: () => ({
+        name: "박지성", status: "new",
+        createdAt: new Date(Date.now() - 1900 * 86400000),
+        updatedAt: new Date(Date.now() - 100 * 86400000),
+        isPurged: false,
+      }),
+    };
+    mockGet.mockResolvedValueOnce({ docs: [docWithRecentUpdate] });
+    const result = await runLeadRetentionPurge("auto_test", 1826);
+    expect(result.processedCount).toBe(0);
+    expect(mockBatchSet).not.toHaveBeenCalled();
   });
 });
