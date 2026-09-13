@@ -14,6 +14,7 @@
     "check:fake-fallback": "node ../customer-home/scripts/check-fake-fallback.mjs",
     "check:i18n": "node ../customer-home/scripts/check-i18n.mjs",
     "format": "prettier --write .",
+    "harness": "node scripts/harness.mjs",
     "test": "npm run check && npm run check:fake-fallback && npm run check:i18n && npm run check:assets && node scripts/prebuild.test.mjs && npm run prebuild && vite build && node scripts/build-jsonld.mjs && npm run check:brand && vitest run"
   },
   "dependencies": {

@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-09-13T10:52:00.000Z",
+  "maxOver200Files": 10,
+  "files": [
+    { "path": "client/src/components/ui/calendar.tsx", "lines": 211 },
+    { "path": "client/src/components/ui/carousel.tsx", "lines": 239 },
+    { "path": "client/src/components/ui/chart.tsx", "lines": 355 },
+    { "path": "client/src/components/ui/context-menu.tsx", "lines": 250 },
+    { "path": "client/src/components/ui/dialog.tsx", "lines": 209 },
+    { "path": "client/src/components/ui/dropdown-menu.tsx", "lines": 255 },
+    { "path": "client/src/components/ui/field.tsx", "lines": 242 },
+    { "path": "client/src/components/ui/menubar.tsx", "lines": 274 },
+    { "path": "client/src/components/ui/sidebar.tsx", "lines": 734 },
+    { "path": "client/src/pages/Home.tsx", "lines": 417 }
+  ]
+}
