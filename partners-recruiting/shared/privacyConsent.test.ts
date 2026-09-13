@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { PRIVACY_CONSENT_VERSION, privacyConsentSections } from "./privacyConsent.js";
+import {
+  PRIVACY_CONSENT_VERSION as CLIENT_PRIVACY_CONSENT_VERSION,
+  privacyConsentSections as clientPrivacyConsentSections,
+} from "../client/src/lib/privacyConsent.js";
+
+// 이동 전 client/src/lib/privacyConsent.ts 기준 SHA-256 해시값
+const EXPECTED_CONSENT_TEXT_HASH = "4aa5f7fd5968652a3c969193db66ad61a1ed93b0c9e66b43af88a5e52784cc74";
+
+describe("shared/privacyConsent", () => {
+  it("문구 이동 전후 sha256(JSON.stringify(privacyConsentSections)) 해시가 정확히 일치한다", () => {
+    const hash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
+    expect(hash).toBe(EXPECTED_CONSENT_TEXT_HASH);
+  });
+
+  it("PRIVACY_CONSENT_VERSION 형식이 YYYY-MM-DD를 준수한다", () => {
+    expect(PRIVACY_CONSENT_VERSION).toBeDefined();
+    expect(PRIVACY_CONSENT_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("client/src/lib/privacyConsent 재수출이 동일한 객체/상수 참조를 제공한다 (===)", () => {
+    expect(clientPrivacyConsentSections).toBe(privacyConsentSections);
+    expect(CLIENT_PRIVACY_CONSENT_VERSION).toBe(PRIVACY_CONSENT_VERSION);
+  });
+});
