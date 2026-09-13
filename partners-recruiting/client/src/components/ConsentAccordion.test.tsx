@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { ConsentAccordion, type ConsentItem } from "./ConsentAccordion";
 
 const mockItems: ConsentItem[] = [
-  { key: "privacy", required: true, label: "개인정보 수집 및 이용 동의", body: "개인정보 수집 및 이용 목적, 보유기간 1년 안내 전문입니다." },
+  { key: "privacy", required: true, label: "개인정보 수집 및 이용 동의", body: "개인정보 수집 및 이용 목적, 보유기간 5년 안내 전문입니다." },
   { key: "marketing", required: false, label: "광고성 정보 수신 동의", body: "마케팅 안내 수신 채널(문자, 알림톡, 전화), 보유기간 2년 안내 전문입니다." },
   { key: "night", required: false, label: "야간 광고성 정보 수신 동의", body: "21:00~08:00 야간 전송 안내 전문입니다." },
 ];

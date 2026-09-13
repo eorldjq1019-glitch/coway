@@ -18,7 +18,7 @@ describe("PrivacyConsentDialog", () => {
     render(<DialogHarness />);
     expect(screen.getByRole("heading", { name: "개인정보 수집 및 이용 동의" })).toBeTruthy();
     expect(screen.getByText("보유·이용 기간")).toBeTruthy();
-    expect(screen.getByText(/상담 종료일로부터 1년/)).toBeTruthy();
+    expect(screen.getByText(/상담 종료일로부터 5년/)).toBeTruthy();
     expect(document.querySelector(".privacy-dialog-body")).toBeTruthy();
   });
 

@@ -13,6 +13,7 @@ describe("privacy consent workflow", () => {
 
   it("contains clear retention and refusal information", () => {
     expect(privacyConsentSections.map((section) => section.title)).toEqual(["수집·이용 항목", "수집·이용 목적", "보유·이용 기간", "동의 거부권 및 불이익"]);
-    expect(privacyConsentSections[2].content).toContain("1년");
+    expect(privacyConsentSections[2].content).toContain("5년");
+    expect(privacyConsentSections[2].content).not.toContain("1년");
   });
 });
