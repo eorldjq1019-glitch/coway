@@ -20,6 +20,7 @@ vi.mock("./_core/firestore.js", () => ({
         doc: vi.fn(() => ({
           get: vi.fn().mockResolvedValue({ exists: false }),
           set: vi.fn().mockResolvedValue(undefined),
+          update: vi.fn().mockResolvedValue(undefined),
         })),
       };
     }),
@@ -48,9 +49,22 @@ vi.mock("./db.js", () => ({
   createAuditLog: vi.fn().mockResolvedValue("log-1"),
 }));
 
+import { createHash } from "node:crypto";
 vi.mock("./db/autoAssign.js", () => ({
   checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
   autoAssignLead: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("./db/legalDocs.js", () => ({
+  getLegalDoc: vi.fn(async (docId: string) => ({
+    docId,
+    title: "개인정보처리방침",
+    version: 3,
+    contentMd: "개인정보처리방침 원문 본문 내용입니다.",
+    effectiveDate: "2026-09-01",
+    updatedAt: "2026-09-01T00:00:00.000Z",
+    updatedBy: "admin",
+  })),
 }));
 
 vi.mock("./_core/supabase.js", () => ({
@@ -124,5 +138,24 @@ describe("HOTFIX19-A: 상담 접수 야간 동의 및 관리자 마케팅 동의
 
     const res = await caller.list({});
     expect(res.items.length).toBe(2);
+  });
+
+  it("5. consultations.create 호출 시 legal_docs/privacy_policy에서 버전과 해시가 채워진다", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await caller.create({
+      idempotencyKey: "33333333-3333-4333-8333-333333333333",
+      name: "버전검증고객",
+      phone: "010-8888-9999",
+      consent: true,
+      planJson: { productIds: ["p1"], monthlyTotal: 29900 },
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+    });
+
+    expect(mockCreateRequest).toHaveBeenCalled();
+    const calls = mockCreateRequest.mock.calls;
+    const passedArg = calls[calls.length - 1][0];
+    const expectedHash = createHash("sha256").update("개인정보처리방침 원문 본문 내용입니다.").digest("hex");
+    expect(passedArg.consentVersion).toBe("3");
+    expect(passedArg.consentTextHash).toBe(expectedHash);
   });
 });

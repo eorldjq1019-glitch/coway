@@ -42,6 +42,8 @@ export interface CreateConsultationCoreInput {
   assignedToUserId?: string | null;
   timezone?: string;
   branchId?: string | null;
+  consentVersion?: string | null;
+  consentTextHash?: string | null;
 }
 
 export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
@@ -110,6 +112,7 @@ export async function createConsultationCore(
     utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
     assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null,
     noResponseCount: 0, consentAgreedAt: now, consentAt: now,
+    consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null,
     marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: null,
     planJson: input.planJson || { productIds: [], monthlyTotal: 0 },
     quoteSnapshot: input.quoteSnapshot, specialCode: input.specialCode,

@@ -5,10 +5,9 @@ import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
 import { normalizePhone } from "../../shared/phone.js";
-import {
-  createConsultationActivity, createConsultationRequest, createOperatorNotification,
-  getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode,
-} from "../db.js";
+import { createHash } from "node:crypto";
+import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
+import { getLegalDoc } from "../db/legalDocs.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
@@ -70,10 +69,17 @@ export async function createConsultationCore(input: any) {
     throw new Error("너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요.");
   }
 
-  let id: string;
-  let portalToken: string;
-  let portalExpiresAt: Date;
-  let confirmationToken: string;
+  let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
+
+  let consentVersion: string | null = null;
+  let consentTextHash: string | null = null;
+  try {
+    const doc = await getLegalDoc("privacy_policy");
+    if (doc?.version != null) consentVersion = String(doc.version);
+    if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
+  } catch (e) {
+    console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e);
+  }
 
   try {
     const coreResult = await sharedCreateConsultationCore({
@@ -81,6 +87,8 @@ export async function createConsultationCore(input: any) {
       preferredAt,
       quoteSnapshot: finalSnapshot,
       specialCode: finalSpecialCode,
+      consentVersion,
+      consentTextHash,
     }, { firestore, createConsultationRequest, createConsultationActivity });
 
     id = coreResult.id;
@@ -105,22 +113,17 @@ export async function createConsultationCore(input: any) {
   try {
     const assignResult = await autoAssignLead({ consultationId: id, customerName: input.name });
     let resolvedBranchId = "unassigned";
-    if (assignResult.assigned && assignResult.assigneeId) {
+    if (assignResult?.assigned && assignResult?.assigneeId) {
       const allUsers = await listUsers();
-      const assignedAgent = (Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId);
-      resolvedBranchId = (assignedAgent as any)?.branchId || "unassigned";
+      resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || "unassigned";
     }
     await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId });
   } catch (e) { await handleFailure("autoAssign", id, e); }
   try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
-
   try {
     const users = await listUsers();
     const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-    await Promise.all(ops.map((op) =>
-      Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) }))
-        .catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))
-    ));
+    await Promise.all(ops.map((op) => Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))));
   } catch (e) { await handleFailure("operatorNotify", id, e); }
 
   if (input.referralCode) {
@@ -175,8 +178,7 @@ export const consultationsRouter = router({
     .mutation(async ({ input, ctx }): Promise<{ id: string; isDuplicate?: boolean; portalToken?: any; portalExpiresAt?: any; confirmationToken?: any; success?: boolean }> => {
       if ("action" in input && input.action === "resendSms") {
         const phone = input.phone;
-        try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); }
-        catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
+        try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
         let docId = input.consultationId || "";
         if (!docId) {
           const snap = await firestore.collection("consultationRequests").where("phone", "==", phone).limit(1).get();

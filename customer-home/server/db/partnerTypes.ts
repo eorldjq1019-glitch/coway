@@ -40,6 +40,8 @@ export type Consultation = {
   utmMedium?: string | null;
   utmCampaign?: string | null;
   consentAgreedAt?: Date | null;
+  consentVersion?: string | null;
+  consentTextHash?: string | null;
   createdAt: Date;
   updatedAt?: Date | null;
 };

@@ -106,4 +106,33 @@ describe("consultationCore 뿌리 방어 검증", () => {
     const undefinedPaths = findUndefinedPaths(capturedDoc);
     expect(undefinedPaths).toEqual([]);
   });
+
+  it("consentVersion과 consentTextHash가 전달되면 그대로 저장되고 없으면 null로 저장된다", async () => {
+    let capturedDoc: any = null;
+    const mockCreateRequest = vi.fn(async (docData: any) => {
+      capturedDoc = docData;
+      return "test-consultation-consent-1";
+    });
+
+    await createConsultationCore({
+      idempotencyKey: "test-consent-with-values",
+      name: "동의고객",
+      phone: "010-1234-5678",
+      consentVersion: "1",
+      consentTextHash: "abcdef123456",
+    } as any, { createConsultationRequest: mockCreateRequest });
+
+    expect(capturedDoc).not.toBeNull();
+    expect(capturedDoc?.consentVersion).toBe("1");
+    expect(capturedDoc?.consentTextHash).toBe("abcdef123456");
+
+    await createConsultationCore({
+      idempotencyKey: "test-consent-without-values",
+      name: "미전달고객",
+      phone: "010-1234-5678",
+    } as any, { createConsultationRequest: mockCreateRequest });
+
+    expect(capturedDoc?.consentVersion).toBeNull();
+    expect(capturedDoc?.consentTextHash).toBeNull();
+  });
 });

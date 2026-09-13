@@ -1,5 +1,8 @@
 type PrivacyConsentSection = { title: string; content: string; emphasis?: string };
 
+/** 문구를 바꿀 때 이 값을 올리는 것이 규칙 */
+export const PRIVACY_CONSENT_VERSION = "2026-09-13";
+
 export const privacyConsentSections: PrivacyConsentSection[] = [
   { title: "수집·이용 항목", content: "이름, 휴대전화번호, 상담 희망 시간" },
   { title: "수집·이용 목적", content: "코웨이 더좋은 공식대리점 상담 신청 접수, 담당자 배정, 상담 회신 및 상담 이력 관리" },

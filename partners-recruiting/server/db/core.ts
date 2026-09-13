@@ -1,9 +1,10 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTINGS, OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
+import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../client/src/lib/privacyConsent.js";
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
@@ -18,6 +19,7 @@ export type Consultation = {
   lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null;
   utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date;
   marketingConsentAt?: Date | null; nightConsentAt?: Date | null;
+  consentVersion?: string | null; consentTextHash?: string | null;
   idempotencyKey?: string | null;
 };
 
@@ -98,14 +100,25 @@ export async function createConsultation(input: {
   name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡";
   preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null;
   idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null;
+  consentVersion?: string | null;
 }) {
+  let consentVersion: string | null = null;
+  if (input.consentVersion) {
+    if (input.consentVersion === PRIVACY_CONSENT_VERSION) {
+      consentVersion = input.consentVersion;
+    } else {
+      console.warn(`[createConsultation] consentVersion mismatch: received "${input.consentVersion}", expected "${PRIVACY_CONSENT_VERSION}"`);
+    }
+  }
+  const consentTextHash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
+
   const staffSnap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "president", "developer"]).get();
   const staffIds = staffSnap.docs.map((d) => d.id).sort();
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
   const coreResult = await createConsultationCore({
-    ...input, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
+    ...input, consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
   }, { firestore });
 
   const id = coreResult.id;
