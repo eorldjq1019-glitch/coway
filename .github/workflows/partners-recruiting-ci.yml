@@ -29,18 +29,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Audit dependencies
-        run: npm audit --audit-level=high
-        continue-on-error: true
-
-      - name: Check TypeScript types
-        run: npm run check
-
-      - name: Run tests
-        run: npm run test
-
-      - name: Build project
-        run: npm run build
+      - name: Run harness verification
+        run: npm run harness
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
