@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { computeCutoffDate, runLeadRetentionPurge, resolveRetentionDays, purgeAuditLogs } from "./db/retention.js";
+import { serializeAuditLine } from "./db/auditLogArchive.js";
 
-const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn(), mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123" }), mockGet = vi.fn(), mockStoragePut = vi.fn(), mockStorageGetObject = vi.fn();
+const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn(), mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123", update: vi.fn().mockResolvedValue(undefined) }), mockGet = vi.fn(), mockStoragePut = vi.fn(), mockStorageGetObject = vi.fn();
 let mockAuditLogDocs: any[] = [];
 vi.mock("./storage.js", () => ({ storagePut: (...args: any[]) => mockStoragePut(...args), storageGetObject: (...args: any[]) => mockStorageGetObject(...args) }));
 
@@ -127,7 +128,7 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
     mockAuditLogDocs = [log364, log366];
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2025-09/test.ndjson", url: "https://r2.coway/test" });
     mockStorageGetObject.mockResolvedValueOnce({
-      stream: JSON.stringify({ id: "log-366", createdAt: new Date(now - 366 * 86400000).toISOString() }) + "\n",
+      stream: serializeAuditLine({ id: "log-366", createdAt: new Date(now - 366 * 86400000) }) + "\n",
     });
 
     const res = await purgeAuditLogs();
@@ -136,7 +137,7 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
     expect(mockBatchDelete).toHaveBeenCalledWith(log366.ref);
     expect(mockBatchDelete).not.toHaveBeenCalledWith(log364.ref);
     expect(mockBatchCommit).toHaveBeenCalled();
-    expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ type: "audit_logs_archive", deleted: 1 }));
+    expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ type: "audit_logs_archive", planned: 1 }));
   });
 
   it("6-2. purgeAuditLogs: 업로드 검증 실패 → 삭제 0회", async () => {

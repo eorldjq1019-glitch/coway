@@ -1,9 +1,12 @@
+import crypto from "crypto";
+import { Timestamp } from "firebase-admin/firestore";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { archiveAuditLogsOlderThan } from "./db/auditLogArchive.js";
+import { archiveAuditLogsOlderThan, serializeAuditLine } from "./db/auditLogArchive.js";
 
 const mockBatchDelete = vi.fn();
 const mockBatchCommit = vi.fn().mockResolvedValue(undefined);
-const mockAdd = vi.fn().mockResolvedValue({ id: "run-archive-1" });
+const mockUpdate = vi.fn().mockResolvedValue(undefined);
+const mockAdd = vi.fn().mockResolvedValue({ id: "run-archive-1", update: mockUpdate });
 const mockStoragePut = vi.fn();
 const mockStorageGetObject = vi.fn();
 let mockDocs: any[] = [];
@@ -17,20 +20,16 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn((name: string) => {
       if (name === "retention_runs") {
-        return { add: mockAdd };
+        return { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) };
       }
-      const colObj: any = {
+      return {
         where: vi.fn().mockReturnThis(),
         startAfter: vi.fn().mockReturnThis(),
         limit: vi.fn().mockReturnThis(),
         get: vi.fn(async () => ({ docs: mockDocs })),
       };
-      return colObj;
     }),
-    batch: vi.fn(() => ({
-      delete: mockBatchDelete,
-      commit: mockBatchCommit,
-    })),
+    batch: vi.fn(() => ({ delete: mockBatchDelete, commit: mockBatchCommit })),
   },
 }));
 
@@ -38,6 +37,8 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockDocs = [];
+    mockAdd.mockResolvedValue({ id: "run-archive-1", update: mockUpdate });
+    mockBatchCommit.mockResolvedValue(undefined);
   });
 
   it("(a) 월별 키 분리: 9월·10월 문서가 각각 분리되어 2개의 ndjson 객체로 업로드된다", async () => {
@@ -59,10 +60,10 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
 
     mockStorageGetObject
       .mockResolvedValueOnce({
-        stream: JSON.stringify({ id: "log-sep-1", action: "export.read" }) + "\n",
+        stream: serializeAuditLine({ id: "log-sep-1", action: "export.read", createdAt: new Date("2024-09-15T12:00:00.000Z") }) + "\n",
       })
       .mockResolvedValueOnce({
-        stream: JSON.stringify({ id: "log-oct-1", action: "lead.update" }) + "\n",
+        stream: serializeAuditLine({ id: "log-oct-1", action: "lead.update", createdAt: new Date("2024-10-20T12:00:00.000Z") }) + "\n",
       });
 
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
@@ -88,9 +89,7 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
       return { key: "auditLogs/2024-08/obj.ndjson", url: "https://r2/obj" };
     });
 
-    mockStorageGetObject.mockImplementation(async () => ({
-      stream: uploadedPayload,
-    }));
+    mockStorageGetObject.mockImplementation(async () => ({ stream: uploadedPayload }));
 
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
     expect(res.archived).toBe(2);
@@ -112,9 +111,7 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
     mockDocs = [d1, d2];
 
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/obj.ndjson", url: "https://r2/obj" });
-    mockStorageGetObject.mockResolvedValueOnce({
-      stream: JSON.stringify({ id: "log-1", action: "a1" }) + "\n",
-    });
+    mockStorageGetObject.mockResolvedValueOnce({ stream: JSON.stringify({ id: "log-1", action: "a1" }) + "\n" });
 
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
     expect(res.archived).toBe(0);
@@ -127,7 +124,6 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
   it("(d) storagePut 예외 시 삭제 0: 업로드 실패 시 안전하게 건너뛰고 문서를 보호한다", async () => {
     const d1 = { id: "log-err-1", ref: { id: "log-err-1" }, data: () => ({ id: "log-err-1", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
-
     mockStoragePut.mockRejectedValueOnce(new Error("R2 Connection Refused"));
 
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
@@ -144,7 +140,7 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
 
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/obj.ndjson", url: "https://r2/obj" });
     mockStorageGetObject.mockResolvedValueOnce({
-      stream: JSON.stringify({ id: "log-run-1" }) + "\n",
+      stream: serializeAuditLine({ id: "log-run-1", createdAt: new Date("2024-08-01") }) + "\n",
     });
 
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
@@ -154,12 +150,12 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
       expect.objectContaining({
         type: "audit_logs_archive",
         retentionDays: 365,
-        archived: 1,
-        deleted: 1,
+        planned: 1,
         skipped: 0,
         objectsCount: 1,
         triggeredBy: "cron:archive-audit-logs",
       })
     );
   });
+
 });

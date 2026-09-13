@@ -1,32 +1,51 @@
+import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { storagePut, storageGetObject } from "../storage.js";
 
 function formatTimestampForFilename(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const yyyy = d.getUTCFullYear();
-  const mm = pad(d.getUTCMonth() + 1);
-  const dd = pad(d.getUTCDate());
-  const hh = pad(d.getUTCHours());
-  const min = pad(d.getUTCMinutes());
-  const ss = pad(d.getUTCSeconds());
-  return `${yyyy}-${mm}-${dd}T${hh}${min}${ss}Z`;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
 }
 
-async function streamToString(stream: any): Promise<string> {
-  if (!stream) return "";
-  if (typeof stream === "string") return stream;
-  if (Buffer.isBuffer(stream)) return stream.toString("utf-8");
-  if (typeof stream.transformToString === "function") {
-    return await stream.transformToString("utf-8");
-  }
-  return new Promise<string>((resolve, reject) => {
+async function streamToBuffer(stream: any): Promise<Buffer> {
+  if (!stream) return Buffer.alloc(0);
+  if (Buffer.isBuffer(stream)) return stream;
+  if (typeof stream === "string") return Buffer.from(stream, "utf-8");
+  if (typeof stream.transformToByteArray === "function") return Buffer.from(await stream.transformToByteArray());
+  if (typeof stream.transformToString === "function") return Buffer.from(await stream.transformToString("utf-8"), "utf-8");
+  return new Promise<Buffer>((resolve, reject) => {
     const chunks: Buffer[] = [];
-    stream.on("data", (chunk: any) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+    stream.on("data", (c: any) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
     stream.on("error", reject);
-    stream.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
+    stream.on("end", () => resolve(Buffer.concat(chunks)));
   });
+}
+
+function sha256HexBuf(buf: Buffer): string {
+  return crypto.createHash("sha256").update(buf).digest("hex");
+}
+
+function sha256Hex(content: string | Buffer): string {
+  return typeof content === "string"
+    ? crypto.createHash("sha256").update(content, "utf-8").digest("hex")
+    : sha256HexBuf(content);
+}
+
+export function serializeAuditLine(doc: any): string {
+  function sortKeys(val: any): any {
+    if (!val || typeof val !== "object") return val instanceof Date ? val.toISOString() : val;
+    if (val instanceof Timestamp) {
+      return { _ts: { nanos: Number(val.nanoseconds), seconds: Number(val.seconds) } };
+    }
+    if (val instanceof Date) return val.toISOString();
+    if (Array.isArray(val)) return val.map(sortKeys);
+    const sorted: Record<string, any> = {};
+    for (const k of Object.keys(val).sort()) if (val[k] !== undefined) sorted[k] = sortKeys(val[k]);
+    return sorted;
+  }
+  return JSON.stringify(sortKeys(doc));
 }
 
 export interface ArchiveAuditLogsResult {
@@ -51,9 +70,7 @@ export async function archiveAuditLogsOlderThan(
 
   for (let round = 0; round < maxRounds; round++) {
     let q: any = firestore.collection("auditLogs").where("createdAt", "<", Timestamp.fromDate(cutoff));
-    if (lastSkippedDoc) {
-      q = q.startAfter(lastSkippedDoc);
-    }
+    if (lastSkippedDoc) q = q.startAfter(lastSkippedDoc);
     const snap = await q.limit(batchSize).get();
     if (!snap || !snap.docs || snap.docs.length === 0) break;
 
@@ -62,59 +79,51 @@ export async function archiveAuditLogsOlderThan(
       const data = doc.data() || {};
       const mKey = monthKeyKst(data.createdAt ?? cutoff);
       let list = monthGroups.get(mKey);
-      if (!list) {
-        list = [];
-        monthGroups.set(mKey, list);
-      }
+      if (!list) monthGroups.set(mKey, (list = []));
       list.push({ ref: doc.ref, id: doc.id, data });
     }
 
     let roundValid = true;
     const roundUploadedKeys: string[] = [];
+    const roundUploadedHashes: string[] = [];
     const now = new Date();
     const tsStr = formatTimestampForFilename(now);
 
     for (const [monthKey, groupDocs] of Array.from(monthGroups.entries())) {
       try {
-        const lines = groupDocs.map((item: { ref: any; id: string; data: any }) => {
-          const { id, data } = item;
-          const createdAtIso = data.createdAt?.toDate
-            ? data.createdAt.toDate().toISOString()
-            : data.createdAt instanceof Date
-            ? data.createdAt.toISOString()
-            : data.createdAt;
-          return JSON.stringify({ ...data, id, createdAt: createdAtIso });
+        const expectedHashes = new Map<string, string>();
+        const lines = groupDocs.map((item) => {
+          const line = serializeAuditLine({ ...item.data, id: item.id });
+          expectedHashes.set(item.id, sha256Hex(line));
+          return line;
         });
         const payload = lines.join("\n") + "\n";
+        const payloadBuf = Buffer.from(payload, "utf-8");
         const relKey = `auditLogs/${monthKey}/${tsStr}-${round}.ndjson`;
-        const putRes = await storagePut(relKey, Buffer.from(payload, "utf-8"), "application/x-ndjson");
+        const putRes = await storagePut(relKey, payloadBuf, "application/x-ndjson");
         roundUploadedKeys.push(putRes.key);
+        roundUploadedHashes.push(sha256Hex(payloadBuf));
 
         const getRes = await storageGetObject(putRes.key);
-        if (!getRes?.stream) {
-          roundValid = false;
-          break;
-        }
-        const text = await streamToString(getRes.stream);
+        if (!getRes?.stream) { roundValid = false; break; }
+        const readBuf = await streamToBuffer(getRes.stream);
+        if (sha256HexBuf(readBuf) !== sha256HexBuf(payloadBuf)) { roundValid = false; break; }
+        const text = readBuf.toString("utf-8");
         const readLines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (readLines.length !== groupDocs.length) {
-          roundValid = false;
-          break;
-        }
+        if (readLines.length !== groupDocs.length) { roundValid = false; break; }
         const readIdSet = new Set<string>();
         for (const line of readLines) {
           const parsed = JSON.parse(line);
-          if (typeof parsed?.id === "string") {
-            readIdSet.add(parsed.id);
-          }
-        }
-        for (const item of groupDocs) {
-          if (!readIdSet.has(item.id)) {
+          if (!parsed || typeof parsed.id !== "string") { roundValid = false; break; }
+          const expectedHash = expectedHashes.get(parsed.id);
+          if (!expectedHash || sha256Hex(serializeAuditLine(parsed)) !== expectedHash) {
             roundValid = false;
             break;
           }
+          readIdSet.add(parsed.id);
         }
-        if (!roundValid) break;
+        if (!roundValid || readIdSet.size !== groupDocs.length) { roundValid = false; break; }
+        if (groupDocs.some((item) => !readIdSet.has(item.id))) { roundValid = false; break; }
       } catch {
         roundValid = false;
         break;
@@ -122,9 +131,48 @@ export async function archiveAuditLogsOlderThan(
     }
 
     if (roundValid) {
-      const batch = firestore.batch();
-      snap.docs.forEach((doc: any) => batch.delete(doc.ref));
-      await batch.commit();
+      const runRef = await firestore.collection("retention_runs").add({
+        runAt: Timestamp.now(), type: "audit_logs_archive", status: "pending", retentionDays: days,
+        cutoffDate: Timestamp.fromDate(cutoff), objectKey: roundUploadedKeys[0] ?? "", objectKeys: roundUploadedKeys,
+        objectSha256: roundUploadedHashes[0] ?? "", objectSha256s: roundUploadedHashes, ids: snap.docs.length,
+        planned: snap.docs.length, skipped: totalSkipped,
+        objectsCount: roundUploadedKeys.length, objects: roundUploadedKeys, triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs",
+      });
+
+      const updateRun = async (status: string, extra = {}) => {
+        if (typeof runRef?.update === "function") await runRef.update({ status, ...extra });
+        else if (runRef?.id) await firestore.collection("retention_runs").doc(runRef.id).update({ status, ...extra });
+      };
+
+      const safeUpdate = async (status: string, extra = {}) => {
+        try {
+          await updateRun(status, extra);
+        } catch (upErr) {
+          console.error("[auditLogArchive] status update error:", upErr);
+        }
+      };
+
+      let committed = false;
+      try {
+        const batch = firestore.batch();
+        snap.docs.forEach((doc: any) => batch.delete(doc.ref));
+        await batch.commit();
+        committed = true;
+      } catch (commitErr) {
+        await safeUpdate("delete_failed", { deleted: 0 });
+        throw commitErr;
+      }
+
+      try {
+        await updateRun("done", {
+          deleted: snap.docs.length,
+          archived: snap.docs.length,
+          processedCount: snap.docs.length,
+        });
+      } catch (e) {
+        console.error("[auditLogArchive] done 기록 실패(원본은 삭제됨)", runRef.id, e);
+      }
+
       totalDeleted += snap.docs.length;
       totalArchived += snap.docs.length;
       roundUploadedKeys.forEach((k) => allObjects.push(k));
@@ -136,24 +184,13 @@ export async function archiveAuditLogsOlderThan(
     if (snap.docs.length < batchSize) break;
   }
 
-  await firestore.collection("retention_runs").add({
-    runAt: Timestamp.now(),
-    type: "audit_logs_archive",
-    retentionDays: days,
-    cutoffDate: Timestamp.fromDate(cutoff),
-    archived: totalArchived,
-    deleted: totalDeleted,
-    skipped: totalSkipped,
-    processedCount: totalDeleted,
-    objectsCount: allObjects.length,
-    objects: allObjects,
-    triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs",
-  });
+  if (totalDeleted === 0) {
+    await firestore.collection("retention_runs").add({
+      runAt: Timestamp.now(), type: "audit_logs_archive", status: totalSkipped > 0 ? "skipped" : "empty",
+      retentionDays: days, cutoffDate: Timestamp.fromDate(cutoff), archived: 0, deleted: 0, skipped: totalSkipped,
+      processedCount: 0, objectsCount: 0, objects: [], triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs",
+    });
+  }
 
-  return {
-    archived: totalArchived,
-    deleted: totalDeleted,
-    skipped: totalSkipped,
-    objects: allObjects,
-  };
+  return { archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, objects: allObjects };
 }
