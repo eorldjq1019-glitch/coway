@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { canAccessLead } from "../shared/leadAccess.js";
+import { maskPhoneNumber, maskEmail } from "../shared/pii.js";
 import { getConsultationRequestById } from "./db/crm.js";
 import type { ConsultationRequest } from "./db/crmTypes.js";
 
@@ -15,6 +16,7 @@ export type ActorLike = {
 export type LeadLike = {
   branchId?: string | null;
   assigneeId?: string | null;
+  assignedToUserId?: string | null;
   [key: string]: unknown;
 };
 
@@ -30,7 +32,7 @@ export function checkLeadAccess(
     actorOpenId: actor?.actorOpenId ?? actor?.openId ?? "",
     actorBranchId: actor?.actorBranchId ?? actor?.branchId ?? null,
     leadBranchId: (lead as any)?.branchId ?? null,
-    leadAssigneeId: lead?.assigneeId ?? null,
+    leadAssigneeId: lead?.assigneeId ?? lead?.assignedToUserId ?? null,
   }).allowed;
 }
 
@@ -42,18 +44,20 @@ export function assertLeadAccess(
   actor: ActorLike | undefined | null,
   lead: LeadLike
 ): void {
+  const actorOpenId = actor?.actorOpenId ?? actor?.openId ?? "";
+  const leadAssigneeId = lead?.assigneeId ?? lead?.assignedToUserId ?? null;
+
   const check = canAccessLead({
     actorRole: actor?.actorRole ?? actor?.role ?? "",
-    actorOpenId: actor?.actorOpenId ?? actor?.openId ?? "",
+    actorOpenId,
     actorBranchId: actor?.actorBranchId ?? actor?.branchId ?? null,
     leadBranchId: (lead as any)?.branchId ?? null,
-    leadAssigneeId: lead?.assigneeId ?? null,
+    leadAssigneeId,
   });
   if (!check.allowed) {
     throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
   }
 }
-
 
 /**
  * Fetches consultation request by ID and asserts actor access.
@@ -69,4 +73,101 @@ export async function assertLeadAccessById(
   }
   assertLeadAccess(actor, lead);
   return lead;
+}
+
+export type BranchScopeResult =
+  | { kind: "all" }
+  | { kind: "only"; branchId: string };
+
+/**
+ * Resolves branch query scope for the actor.
+ * - president / super_admin -> { kind: "all" }
+ * - non-president with branchId -> { kind: "only", branchId }
+ * - non-president without branchId -> fail-closed (FORBIDDEN "소속 지점이 없습니다.")
+ */
+export function resolveBranchScope(
+  actor: ActorLike | undefined | null
+): BranchScopeResult {
+  const role = actor?.actorRole ?? actor?.role ?? "";
+  if (role === "president" || role === "super_admin") {
+    return { kind: "all" };
+  }
+  const branchId = actor?.actorBranchId ?? actor?.branchId;
+  if (!branchId || typeof branchId !== "string" || !branchId.trim()) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "소속 지점이 없습니다.",
+    });
+  }
+  return { kind: "only", branchId: branchId.trim() };
+}
+
+/**
+ * Maps document or object to a strict whitelist lead list item.
+ * Keys outside the fixed whitelist never exist on the returned object.
+ */
+export function toLeadListItem(docOrObj: any): Record<string, any> {
+  const data = typeof docOrObj?.data === "function" ? (docOrObj.data() ?? {}) : (docOrObj ?? {});
+  const id = docOrObj?.id ?? data.id ?? "";
+
+  const name = data.name ?? data.customerName ?? "";
+  const rawPhone = data.phone ?? data.customerPhone ?? "";
+  const phone = rawPhone ? maskPhoneNumber(String(rawPhone)) : "";
+  const rawEmail = data.email ?? "";
+  const email = rawEmail ? maskEmail(String(rawEmail)) : "";
+
+  const toIso = (val: any) => {
+    if (!val) return undefined;
+    if (typeof val.toDate === "function") return val.toDate().toISOString();
+    if (val instanceof Date) return val.toISOString();
+    return String(val);
+  };
+
+  let lockedBy: { openId?: string; expiresAt?: string } | undefined = undefined;
+  if (data.lockedBy && typeof data.lockedBy === "object") {
+    const rawExp = data.lockedBy.expiresAt ?? data.lockedBy.lockedAt;
+    lockedBy = {
+      openId: data.lockedBy.openId,
+      ...(rawExp ? { expiresAt: toIso(rawExp) } : {}),
+    };
+  }
+
+  let agent: { name?: string; version?: string } | undefined = undefined;
+  if (data.agent && typeof data.agent === "object") {
+    const agName = data.agent.name ? String(data.agent.name) : undefined;
+    const agVer = data.agent.version ? String(data.agent.version) : undefined;
+    if (agName || agVer) {
+      agent = { ...(agName ? { name: agName } : {}), ...(agVer ? { version: agVer } : {}) };
+    }
+  }
+
+  return {
+    id,
+    name,
+    phone,
+    email,
+    status: data.status,
+    leadStage: data.leadStage,
+    source: data.source,
+    branchId: data.branchId,
+    assigneeId: data.assigneeId,
+    assignedToUserId: data.assignedToUserId,
+    assigneeName: data.assigneeName,
+    createdAt: toIso(data.createdAt),
+    updatedAt: toIso(data.updatedAt),
+    slaDueAt: toIso(data.slaDueAt),
+    callbackAt: toIso(data.callbackAt),
+    preferredAt: toIso(data.preferredAt),
+    preferredTime: data.preferredTime,
+    preferredChannel: data.preferredChannel,
+    product: data.product,
+    region: data.region,
+    quoteSnapshot: data.quoteSnapshot,
+    deletionRequestedAt: toIso(data.deletionRequestedAt),
+    reissueRequestedAt: toIso(data.reissueRequestedAt),
+    cancelReason: data.cancelReason,
+    cancelReasonDetail: data.cancelReasonDetail,
+    agent,
+    lockedBy,
+  };
 }

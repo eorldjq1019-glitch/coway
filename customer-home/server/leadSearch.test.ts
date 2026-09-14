@@ -29,6 +29,12 @@ vi.mock("./firebaseToken", async (importOriginal) => {
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    batch: () => ({
+      set: mockSet,
+      update: vi.fn(),
+      delete: vi.fn(),
+      commit: vi.fn(async () => undefined),
+    }),
     collection: vi.fn((name: string) => {
       if (name === "consultationRequests") {
         return {
@@ -86,11 +92,11 @@ describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
       docs: [
         {
           id: "lead-1",
-          data: () => ({ name: "홍길동", phone: "010-1234-5678", leadStage: "new", createdAt: new Date() }),
+          data: () => ({ name: "홍길동", phone: "010-1234-5678", branchId: "branch-A", assigneeId: "agent-1", leadStage: "new", createdAt: new Date() }),
         },
         {
           id: "lead-2",
-          data: () => ({ name: "김철수", phone: "010-9876-5432", leadStage: "new", createdAt: new Date() }),
+          data: () => ({ name: "김철수", phone: "010-9876-5432", branchId: "branch-A", assigneeId: "agent-1", leadStage: "new", createdAt: new Date() }),
         },
       ],
     });

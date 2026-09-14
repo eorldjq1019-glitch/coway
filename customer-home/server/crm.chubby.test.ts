@@ -49,7 +49,7 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
       customerName: "홍길동",
       phone: "01012345678",
       branchId: "branch-a",
-      assigneeId: "open-agent-2",
+      assigneeId: null,
       lockedBy: {
         openId: "open-agent-1",
         name: "상담원1",

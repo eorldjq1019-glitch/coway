@@ -4,16 +4,23 @@ import {
   createAppointment,
   getUpcomingAppointmentsForNotification,
   generateIcsFeed,
+  listAppointments,
   type Appointment,
 } from "./db/appointments.js";
+import { listUsers } from "./db/admin.users.js";
 
 const mockAdd = vi.fn().mockResolvedValue({ id: "appt-new-123" });
 const mockGet = vi.fn();
+
+vi.mock("./db/admin.users.js", () => ({
+  listUsers: vi.fn(),
+}));
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => ({
       where: vi.fn().mockReturnThis(),
+      orderBy: vi.fn().mockReturnThis(),
       limit: vi.fn().mockReturnThis(),
       add: mockAdd,
       get: mockGet,
@@ -167,5 +174,20 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
     expect(icsContent).toContain("STATUS:CONFIRMED");
     expect(icsContent).toContain("END:VEVENT");
     expect(icsContent).toContain("END:VCALENDAR");
+  });
+
+  it("5. 청크 2개(31명) 병합 정렬: startAt 오름차순 정렬 및 기간 밖 문서 제외", async () => {
+    const agents = Array.from({ length: 31 }, (_, i) => ({ openId: `ag-${i + 1}`, branchId: "b-1" }));
+    vi.mocked(listUsers).mockResolvedValue(agents as any);
+    const from = new Date("2026-09-10T00:00:00Z"), to = new Date("2026-09-20T00:00:00Z");
+    const d = (id: string, iso: string, agentId: string) => ({
+      id, data: () => ({ consultationId: "c", customerName: id, startAt: new Date(iso), endAt: new Date(iso), agentId }),
+    });
+    mockGet
+      .mockResolvedValueOnce({ docs: [d("a2", "2026-09-15T12:00:00Z", "ag-1"), d("out-past", "2026-08-01T00:00:00Z", "ag-2")] })
+      .mockResolvedValueOnce({ docs: [d("a1", "2026-09-12T09:00:00Z", "ag-31"), d("out-fut", "2026-10-01T00:00:00Z", "ag-31")] });
+    const res = await listAppointments({ branchId: "b-1", start: from, end: to });
+    expect(res.map((r) => r.id)).toEqual(["a1", "a2"]);
+    expect(res[0].startAt.getTime()).toBeLessThan(res[1].startAt.getTime());
   });
 });

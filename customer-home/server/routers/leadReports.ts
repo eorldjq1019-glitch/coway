@@ -2,6 +2,7 @@ import { z } from "zod";
 import { managerProcedure, router } from "../_core/trpc.js";
 import { getReportsAnalytics } from "../db/analyticsLeads.js";
 import { firestore } from "../_core/firestore.js";
+import { resolveBranchScope } from "../leadAccessHelpers.js";
 
 export const leadReportsRouter = router({
   getReports: managerProcedure
@@ -14,9 +15,8 @@ export const leadReportsRouter = router({
         .optional()
     )
     .query(async ({ input, ctx }) => {
-      const user = ctx.user;
-      const isSuper = user?.role === "president" || user?.role === "super_admin";
-      const branchId = isSuper ? undefined : user?.branchId || undefined;
+      const scope = resolveBranchScope(ctx.user);
+      const branchId = scope.kind === "only" ? scope.branchId : undefined;
 
       const from = input?.from ? new Date(input.from) : undefined;
       const to = input?.to ? new Date(input.to) : undefined;
@@ -31,11 +31,10 @@ export const leadReportsRouter = router({
     }),
 
   getWeeklyTrend: managerProcedure.query(async ({ ctx }) => {
-    const user = ctx.user;
-    const isSuper = user?.role === "president" || user?.role === "super_admin";
+    const scope = resolveBranchScope(ctx.user);
     let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
-    if (!isSuper && user?.branchId) {
-      query = query.where("branchId", "==", user.branchId);
+    if (scope.kind === "only") {
+      query = query.where("branchId", "==", scope.branchId);
     }
 
     const now = new Date();

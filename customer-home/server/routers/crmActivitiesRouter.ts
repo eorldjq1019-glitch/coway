@@ -4,6 +4,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
 import { consultationDoc } from "../db/collections.js";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
 
 /**
  * [W1 논문 기반 상담 락 및 CRM 활동 라우터]
@@ -13,9 +14,8 @@ import { consultationDoc } from "../db/collections.js";
 export const crmActivitiesRouter = router({
   list: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
-    .query(async ({ input }) => {
-      const snap = await consultationDoc(input.consultationId).get();
-      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
+    .query(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
       return listCrmActivities(input.consultationId);
     }),
 
@@ -29,8 +29,7 @@ export const crmActivitiesRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const snap = await consultationDoc(input.consultationId).get();
-      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
+      const lead = await assertLeadAccessById(input.consultationId, ctx.user);
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
       const id = await addCrmActivity({
@@ -42,10 +41,9 @@ export const crmActivitiesRouter = router({
         metadata: input.metadata ?? null,
       });
 
-      const data = snap.data();
-      if (data?.lockedBy?.openId === actorId) {
+      if ((lead as any)?.lockedBy?.openId === actorId) {
         await consultationDoc(input.consultationId).update({
-          lockedBy: { ...data.lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
+          lockedBy: { ...(lead as any).lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
         });
       }
 
@@ -60,8 +58,7 @@ export const crmActivitiesRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const snap = await consultationDoc(input.consultationId).get();
-      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담입니다." });
+      await assertLeadAccessById(input.consultationId, ctx.user);
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
 

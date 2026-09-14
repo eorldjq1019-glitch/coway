@@ -15,6 +15,7 @@ import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettin
 import { storagePut } from "../storage.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -28,29 +29,32 @@ export const partnerAdminRouter = router({
     if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) return null;
     return detail;
   }),
-  updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(({ input, ctx }) => updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin")),
-  addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(({ input, ctx }) => addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body)),
-  createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(({ input }) => createLeadSurvey(input.consultationId)),
+  updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(async ({ input, ctx }) => {
+    await assertLeadAccessById(input.id, ctx.user);
+    const res = await updateOperationsLead(input, ctx.user?.openId ?? ctx.user?.id ?? "admin");
+    if (res && typeof res === "object") { delete (res as any).portalToken; delete (res as any).confirmationToken; }
+    return res;
+  }),
+  addLeadNote: firebaseAgentProcedure.input(z.object({ consultationId: z.string().min(1), body: z.string().min(1) })).mutation(async ({ input, ctx }) => { await assertLeadAccessById(input.consultationId, ctx.user); return addOperationsNote(input.consultationId, ctx.user?.openId ?? ctx.user?.id ?? "admin", input.body); }),
+  createSurvey: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => { await assertLeadAccessById(input.consultationId, ctx.user); return createLeadSurvey(input.consultationId); }),
   approvePartner: branchScopedProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    await assertLeadAccessById(input.consultationId, ctx.user);
     const bId = await resolvePartnerBranchId(input.consultationId, true);
     if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담 신청입니다." });
     if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     const result = await approveConsultationAsPartner(input.consultationId);
-    const actorId = ctx.user?.openId ?? "firebase-admin";
-    const jti = crypto.randomUUID(), exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
-    const partnerCode = result.referralCode || (result as any).code || "";
-    const portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: bId, code: partnerCode, jti });
+    const actorId = ctx.user?.openId ?? "firebase-admin", jti = crypto.randomUUID(), exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+    const partnerCode = result.referralCode || (result as any).code || "", portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: bId, code: partnerCode, jti });
     await recordPortalToken(jti, { partnerId: input.consultationId, branchId: bId, code: partnerCode, exp });
-    const portalUrl = `/partner/p/${portalToken}`;
-    const { preparePartnerPortalSms } = await import("../../shared/consultationCore.js");
-    const smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
+    const portalUrl = `/partner/p/${portalToken}`, { preparePartnerPortalSms } = await import("../../shared/consultationCore.js"), smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
     const { consultationDoc } = await import("../db/collections.js");
     await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, portalToken, portalUrl, smsText, jti } });
     return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await assertLeadAccessById(input.consultationId, ctx.user);
     await rejectConsultationAsPartner(input.consultationId);
     const actorId = ctx.user?.openId ?? "firebase-admin";
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
@@ -58,11 +62,7 @@ export const partnerAdminRouter = router({
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
   searchPartners,
-  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => {
-    const existing = await listReferralCodes();
-    if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` });
-    return createReferralCode(input);
-  }),
+  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => { const existing = await listReferralCodes(); if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` }); return createReferralCode(input); }),
   changeReferralCode: presidentProcedure.input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") })).mutation(async ({ input, ctx }) => {
     const { changeReferralCode } = await import("../db/partnerReferrals.js");
     let result;
@@ -76,12 +76,7 @@ export const partnerAdminRouter = router({
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral.change_code", entityType: "referral_code", entityId: input.newCode, afterJson: { oldCode: input.oldCode, newCode: input.newCode, migratedUsagesCount: result.migratedUsagesCount, migratedConsultationCount: result.migratedConsultationCount } });
     return result;
   }),
-  setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => {
-    const result = await setReferralCodeEnabled(input.id, input.enabled);
-    const actorId = ctx.user?.openId ?? "firebase-admin";
-    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } });
-    return result;
-  }),
+  setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => { const result = await setReferralCodeEnabled(input.id, input.enabled); const actorId = ctx.user?.openId ?? "firebase-admin"; await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } }); return result; }),
   referralPerformance: branchScopedProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input, ctx }) => {
     const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
     const [codes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);

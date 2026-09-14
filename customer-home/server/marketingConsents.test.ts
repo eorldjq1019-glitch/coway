@@ -34,6 +34,17 @@ vi.mock("./_core/firestore.js", () => {
             })),
           })),
           doc: vi.fn((id: string) => ({
+            get: vi.fn(async () => {
+              const target = mockConsultations.find((d) => d.id === id);
+              return {
+                exists: Boolean(target),
+                id,
+                data: () =>
+                  target
+                    ? { branchId: "branch-a", assigneeId: null, ...target }
+                    : undefined,
+              };
+            }),
             update: vi.fn(async (updates: any) => {
               const target = mockConsultations.find((d) => d.id === id);
               if (target) {

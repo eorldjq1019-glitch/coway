@@ -7,43 +7,26 @@ import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
-
-const formatDoc = (doc: FirebaseFirestore.DocumentSnapshot) => {
-  const data = doc.data() ?? {};
-  return {
-    id: doc.id,
-    ...data,
-    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : data.createdAt,
-    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : data.updatedAt,
-  };
-};
+import { assertLeadAccessById, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 
 export const leadInboxRouter = router({
   list: firebaseAgentProcedure
-    .input(
-      z.object({
-        updatedAfter: z.string().optional(),
-        source: z.string().optional(),
-        scope: z.enum(["my", "branch", "all"]).optional(),
-        status: z.string().optional(),
-        marketingConsent: z.boolean().optional(),
-      }).optional()
-    )
+    .input(z.object({
+      updatedAfter: z.string().optional(), source: z.string().optional(),
+      scope: z.enum(["my", "branch", "all"]).optional(), status: z.string().optional(),
+      marketingConsent: z.boolean().optional(),
+    }).optional())
     .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-      const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
-      if (!isSuper && ctx.user?.branchId) {
-        query = query.where("branchId", "==", ctx.user.branchId);
-      }
-      if (input?.source) {
-        query = query.where("source", "==", input.source);
-      }
+      if (scope.kind === "only") query = query.where("branchId", "==", scope.branchId);
+      if (input?.source) query = query.where("source", "==", input.source);
       if (input?.status === "unassigned") {
         query = query.where("assignedToUserId", "==", null);
       } else if (input?.status === "in_progress") {
         query = query.where("leadStage", "in", [
           "qualified", "consulting", "quote_sent", "installation_review",
-          "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"
+          "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled",
         ]);
       } else if (input?.status === "agent_pending_confirmation") {
         query = query.where("status", "==", "agent_pending_confirmation");
@@ -53,75 +36,77 @@ export const leadInboxRouter = router({
         if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
       }
       const snap = await query.orderBy("updatedAt", "desc").limit(300).get();
-      let items = snap.docs.map(formatDoc);
+      let rawDocs = snap.docs;
       if (input?.scope === "my" && ctx.user?.openId) {
-        items = items.filter((item) => (item as any).assigneeId === ctx.user?.openId || (item as any).assignedToUserId === ctx.user?.openId);
+        rawDocs = rawDocs.filter((d: any) => {
+          const data = d.data();
+          return data?.assigneeId === ctx.user?.openId || data?.assignedToUserId === ctx.user?.openId;
+        });
       }
       if (input?.status) {
-        if (input.status === "agent_pending_confirmation") {
-          items = items.filter((item: any) => item.status === "agent_pending_confirmation");
-        } else if (input.status === "unassigned") {
-          items = items.filter((item: any) => !item.assigneeId && !item.assignedToUserId && item.status !== "agent_pending_confirmation");
-        } else if (input.status === "in_progress") {
-          items = items.filter((item: any) => (item.assigneeId || item.assignedToUserId) && item.status !== "agent_pending_confirmation" && item.status !== "completed" && item.status !== "cancelled");
-        } else {
-          items = items.filter((item: any) => item.status === input.status || item.leadStage === input.status);
-        }
+        rawDocs = rawDocs.filter((d: any) => {
+          const data = d.data();
+          if (input.status === "agent_pending_confirmation") return data?.status === "agent_pending_confirmation";
+          if (input.status === "unassigned") return !data?.assigneeId && !data?.assignedToUserId && data?.status !== "agent_pending_confirmation";
+          if (input.status === "in_progress") return (data?.assigneeId || data?.assignedToUserId) && data?.status !== "agent_pending_confirmation" && data?.status !== "completed" && data?.status !== "cancelled";
+          return data?.status === input.status || data?.leadStage === input.status;
+        });
       }
       if (input?.source) {
-        items = items.filter((item: any) => item.source === input.source);
+        rawDocs = rawDocs.filter((d: any) => d.data()?.source === input.source);
       }
       if (input?.marketingConsent) {
-        items = items.filter((item: any) => item.marketingConsentAt != null);
+        rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);
       }
 
       let agentPendingCount = 0;
       try {
         let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
-        if (!isSuper && ctx.user?.branchId) countQ = countQ.where("branchId", "==", ctx.user.branchId);
-        const countSnap = typeof (countQ as any).count === "function" ? await (countQ as any).count().get() : await countQ.get();
-        agentPendingCount = typeof countSnap.data === "function" ? countSnap.data().count : countSnap.size;
+        if (scope.kind === "only") countQ = countQ.where("branchId", "==", scope.branchId);
+        const countSnap = await (countQ as any).count().get();
+        agentPendingCount = countSnap.data().count;
       } catch {
-        agentPendingCount = items.filter((i: any) => i.status === "agent_pending_confirmation").length;
+        agentPendingCount = rawDocs.filter((d: any) => d.data()?.status === "agent_pending_confirmation").length;
       }
 
-      return { items, timestamp: new Date().toISOString(), agentPendingCount };
+      return { items: rawDocs.map(toLeadListItem), timestamp: new Date().toISOString(), agentPendingCount };
     }),
 
   agentPendingCount: firebaseAgentProcedure.query(async ({ ctx }) => {
+    const scope = resolveBranchScope(ctx.user);
     let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
-    const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
-    if (!isSuper && ctx.user?.branchId) countQ = countQ.where("branchId", "==", ctx.user.branchId);
-    const countSnap = typeof (countQ as any).count === "function" ? await (countQ as any).count().get() : await countQ.get();
-    const count = typeof countSnap.data === "function" ? countSnap.data().count : countSnap.size;
-    return { count };
+    if (scope.kind === "only") countQ = countQ.where("branchId", "==", scope.branchId);
+    try {
+      const countSnap = await (countQ as any).count().get();
+      return { count: countSnap.data().count };
+    } catch {
+      const snap = await countQ.get();
+      return { count: snap.size };
+    }
   }),
 
   updateStage: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1), stage: z.string().min(1), note: z.string().optional() }))
-    .mutation(async ({ input }) => {
-      const docRef = consultationDoc(input.id);
-      const snap = await docRef.get();
-      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
-      const fromStage = snap.data()?.leadStage || "new";
-      assertTransition(fromStage, input.stage);
+    .mutation(async ({ input, ctx }) => {
+      const lead = await assertLeadAccessById(input.id, ctx.user);
+      assertTransition(lead.leadStage || "new", input.stage);
       const now = new Date();
-      await docRef.update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
+      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
       return { success: true };
     }),
 
   consultationRequestsSince: firebaseAgentProcedure
     .input(z.object({ updatedAfter: z.string().optional() }))
     .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
-      const isSuper = ["president", "super_admin"].includes(ctx.user?.role ?? "agent");
-      if (!isSuper && ctx.user?.branchId) query = query.where("branchId", "==", ctx.user.branchId);
+      if (scope.kind === "only") query = query.where("branchId", "==", scope.branchId);
       if (input.updatedAfter) {
         const threshold = new Date(input.updatedAfter);
         if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
       }
       const snap = await query.orderBy("updatedAt", "desc").limit(100).get();
-      return { items: snap.docs.map(formatDoc), timestamp: new Date().toISOString() };
+      return { items: snap.docs.map(toLeadListItem), timestamp: new Date().toISOString() };
     }),
 
   notifications: firebaseAgentProcedure.query(async ({ ctx }) => {
@@ -148,6 +133,10 @@ export const leadInboxRouter = router({
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
+      const lead = await assertLeadAccessById(input.id, ctx.user);
+      if (lead.status === "cancelled" || lead.status === "completed") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
+      }
       const docRef = consultationDoc(input.id);
       const now = Date.now();
 
@@ -155,6 +144,9 @@ export const leadInboxRouter = router({
         const snap = await tx.get(docRef);
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
         const data = snap.data();
+        if (data?.status === "cancelled" || data?.status === "completed") {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
+        }
         const existingLock = data?.lockedBy;
         if (existingLock && existingLock.openId !== actorId) {
           const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
@@ -168,20 +160,15 @@ export const leadInboxRouter = router({
       });
 
       await createAuditLog({
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        action: "lead.claim",
-        entityType: "consultation",
-        entityId: input.id,
-        afterJson: { assigneeId: actorId },
+        actorId, actorEmail: ctx.user?.email ?? null, action: "lead.claim", entityType: "consultation", entityId: input.id, afterJson: { assigneeId: actorId },
       });
-
       return { success: true, ...result };
     }),
 
   processCancel: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.id, ctx.user);
       const { processConsultationCancel } = await import("../db/consultations.js");
       return await processConsultationCancel(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
     }),
@@ -189,6 +176,7 @@ export const leadInboxRouter = router({
   processDeletion: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.id, ctx.user);
       const { processConsultationDeletion } = await import("../db/consultations.js");
       return await processConsultationDeletion(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
     }),

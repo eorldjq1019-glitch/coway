@@ -13,6 +13,7 @@ import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { ENV } from "../_core/env.js";
 import { CANCEL_REASONS } from "../../shared/cancelReasons.js";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
 
 function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
   return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
@@ -67,6 +68,9 @@ export const consultationPortalRouter = router({
       await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
       if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
+      if (request.status === "cancelled" || request.status === "completed") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 일정을 변경할 수 없습니다." });
+      }
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 희망 시간은 현재 이후여야 합니다." });
       await updateConsultationRequest(request.id, {
@@ -159,10 +163,8 @@ export const consultationPortalRouter = router({
 
   getReissueStatus: agentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
-    .query(async ({ input }) => {
-      const doc = await firestore.collection("consultationRequests").doc(input.consultationId).get();
-      if (!doc.exists) return { hasReissueRequest: false, newPortalToken: null, reissueRequestedAt: null };
-      const data = doc.data() as any;
+    .query(async ({ input, ctx }) => {
+      const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
       return {
         hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt),
         newPortalToken: data.newPortalToken || null,
@@ -173,15 +175,17 @@ export const consultationPortalRouter = router({
   confirmReissue: agentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const docRef = firestore.collection("consultationRequests").doc(input.consultationId);
-      const doc = await docRef.get();
-      if (!doc.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
-      const data = doc.data() as any;
+      const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
       if (!data.newPortalToken) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
       const newToken = data.newPortalToken;
       const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-      await docRef.update({ portalToken: newToken, portalExpiresAt: newExpiresAt, portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null });
-      await createConsultationActivity({ consultationId: input.consultationId, type: "stage_changed", channel: "internal", actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)" });
+      await firestore.collection("consultationRequests").doc(input.consultationId).update({
+        portalToken: newToken, portalExpiresAt: newExpiresAt, portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null,
+      });
+      await createConsultationActivity({
+        consultationId: input.consultationId, type: "stage_changed", channel: "internal",
+        actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)",
+      });
       return { success: true, portalToken: newToken };
     }),
 });

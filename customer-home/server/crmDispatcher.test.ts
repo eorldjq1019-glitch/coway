@@ -15,6 +15,10 @@ vi.mock("./db/collections.js", () => ({
       const prev = consultationStore.get(id) || {};
       consultationStore.set(id, { ...prev, ...data });
     },
+    update: vi.fn(async (data: any) => {
+      const prev = consultationStore.get(id) || {};
+      consultationStore.set(id, { ...prev, ...data });
+    }),
   }),
 }));
 

@@ -5,7 +5,7 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
-import { checkLeadAccess } from "../leadAccessHelpers.js";
+import { checkLeadAccess, assertLeadAccessById } from "../leadAccessHelpers.js";
 
 const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
@@ -167,6 +167,7 @@ export const marketingConsentsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.id, ctx.user);
       const actorId = ctx.user?.openId ?? ctx.user?.id ?? "manager";
       const now = new Date().toISOString();
 

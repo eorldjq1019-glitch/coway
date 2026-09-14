@@ -4,6 +4,7 @@ import { addCrmActivity } from "./crmActivities.js";
 import { createAuditLog, getSystemConfig } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { maskPhoneNumber } from "../../shared/pii.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
 
@@ -38,15 +39,14 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   const chosen = sorted[0];
 
   const now = new Date();
-  await consultationDoc(consultationId).set(
-    {
-      assignedToUserId: chosen.openId,
-      assigneeName: chosen.name || "상담원",
-      branchId,
-      updatedAt: Timestamp.fromDate(now),
-    },
-    { merge: true }
-  );
+  const docRef = consultationDoc(consultationId);
+  const patch = {
+    assignedToUserId: chosen.openId,
+    assigneeName: chosen.name || "상담원",
+    branchId,
+    updatedAt: Timestamp.fromDate(now),
+  };
+  await (docRef as any).set(patch, { merge: true });
 
   await addCrmActivity({
     consultationId,
@@ -85,7 +85,7 @@ export async function prepareSmsTemplate(params: {
     }
   }
   const body = template.body(params.customerName || "고객", linkUrl);
-  const phoneMasked = params.customerPhone ? params.customerPhone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
+  const phoneMasked = params.customerPhone ? maskPhoneNumber(params.customerPhone) : "연락처 없음";
   const now = new Date();
 
   await addCrmActivity({

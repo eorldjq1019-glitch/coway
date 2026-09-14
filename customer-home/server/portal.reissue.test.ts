@@ -29,6 +29,7 @@ vi.mock("./_core/firestore.js", () => ({
           doc: (id: string) => ({
             get: async () => ({
               exists: Boolean(mockDb[id]),
+              id,
               data: () => mockDb[id],
             }),
             update: async (patch: any) => {
@@ -72,6 +73,7 @@ vi.mock("./db.js", () => ({
         id: "u1",
         openId: "agent-1",
         role: "agent",
+        branchId: "gangnam",
         name: "상담원",
         email: "agent@coway.test",
         status: "on_duty",
@@ -104,7 +106,7 @@ function createCaller(isAgent = false) {
       headers: isAgent ? { authorization: "Bearer agent-token" } : {},
     },
     res: {},
-    user: isAgent ? { openId: "agent-1", role: "agent", name: "상담원" } : null,
+    user: isAgent ? { openId: "agent-1", role: "agent", name: "상담원", branchId: "gangnam" } : null,
   };
   return consultationPortalRouter.createCaller(ctx);
 }
@@ -126,6 +128,8 @@ describe("consultationPortal reissue lifecycle", () => {
         preferredAt: new Date(),
         planJson: { productIds: ["p1"], monthlyTotal: 33900 },
         createdAt: new Date(),
+        branchId: "gangnam",
+        assigneeId: "agent-1",
       },
     };
   });

@@ -1,0 +1,168 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { appRouter } from "./routers.js";
+import type { TrpcContext } from "./_core/context.js";
+import type { User } from "./db.js";
+import * as crmDb from "./db/crm.js";
+import * as dbModule from "./db.js";
+import * as dispatcherDb from "./db/crmDispatcher.js";
+
+const mockSet = vi.fn();
+const mockUpdate = vi.fn();
+const mockAdd = vi.fn().mockResolvedValue({ id: "mock-appt" });
+const mockCommit = vi.fn().mockResolvedValue(undefined);
+const mockBatchSet = vi.fn();
+
+const mockDoc = (id: string) => ({
+  id,
+  get: vi.fn(async () => ({ exists: true, id, data: () => ({ id, branchId: id.includes("bd") ? "bundang" : "gangnam" }) })),
+  set: mockSet,
+  update: mockUpdate,
+});
+
+const mockQuery = {
+  where: vi.fn().mockReturnThis(),
+  limit: vi.fn().mockReturnThis(),
+  orderBy: vi.fn().mockReturnThis(),
+  get: vi.fn(async () => ({ docs: [], size: 0, empty: true })),
+  doc: vi.fn((id: string) => mockDoc(id)),
+  add: mockAdd,
+};
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => mockQuery),
+    batch: vi.fn(() => ({ set: mockBatchSet, commit: mockCommit })),
+    runTransaction: vi.fn(),
+  },
+}));
+
+vi.mock("./db.js", async (importOriginal) => {
+  const mod = await importOriginal<Record<string, unknown>>();
+  return {
+    ...mod,
+    createAuditLog: vi.fn().mockResolvedValue(undefined),
+    updateConsultationRequest: vi.fn().mockResolvedValue({ success: true }),
+    updateOperationsLead: vi.fn().mockResolvedValue({ id: "lead-gn", portalToken: "tok", confirmationToken: "c-tok" }),
+  };
+});
+
+vi.mock("./db/crmDispatcher.js", () => ({
+  dispatchNextAvailableAgent: vi.fn().mockResolvedValue({ agentId: "ag-1", assigned: true }),
+  prepareSmsTemplate: vi.fn().mockResolvedValue({ success: true }),
+}));
+
+function callerFor(user: User) {
+  return appRouter.createCaller({ user, req: { headers: {}, ip: "127.0.0.1" } as any, res: {} as any } as TrpcContext);
+}
+
+describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 테스트", () => {
+  const gnAg = { id: "u-gn-ag", openId: "op-gn-ag", role: "agent", branchId: "gangnam" } as User;
+  const gnMg = { id: "u-gn-mg", openId: "op-gn-mg", role: "manager", branchId: "gangnam" } as User;
+  const noMg = { id: "u-no-mg", openId: "op-no-mg", role: "manager" } as User;
+  const pres = { id: "u-pres", openId: "op-pres", role: "president" } as User;
+  const apptInput = { consultationId: "lead-bd", customerName: "고객", phone: "01012345678", type: "installation" as const, startAt: "2026-09-14T10:00:00.000Z", endAt: "2026-09-14T11:00:00.000Z", agentId: "op-gn-ag" };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(crmDb, "getConsultationRequestById").mockImplementation(async (id: string) => {
+      if (id === "lead-gn") return { id: "lead-gn", branchId: "gangnam", status: "new" } as any;
+      if (id === "lead-bd") return { id: "lead-bd", branchId: "bundang", status: "new" } as any;
+      if (id === "lead-assigned") return { id: "lead-assigned", branchId: "gangnam", assigneeId: "op-gn-ag", status: "new" } as any;
+      return null;
+    });
+  });
+
+  it("1-1. appointments.list: branchId 없는 manager -> FORBIDDEN", async () => {
+    await expect(callerFor(noMg).appointments.list()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("1-2. appointments.list: president -> 통과", async () => {
+    expect(Array.isArray(await callerFor(pres).appointments.list())).toBe(true);
+  });
+
+  it("2-1. appointments.create: A지점 agent->B문서 FORBIDDEN & add 0회", async () => {
+    await expect(callerFor(gnAg).appointments.create(apptInput)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mockAdd).not.toHaveBeenCalled();
+  });
+  it("2-2. appointments.create: president 통과 & add 호출", async () => {
+    const res = await callerFor(pres).appointments.create(apptInput);
+    expect(res.success).toBe(true);
+    expect(mockAdd).toHaveBeenCalled();
+  });
+
+  it("3-1. leadSearch.searchLeads: branchId 없는 manager -> FORBIDDEN", async () => {
+    await expect(callerFor(noMg).leadSearch.searchLeads({})).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("3-2. leadSearch.searchLeads: president -> 통과", async () => {
+    expect(Array.isArray(await callerFor(pres).leadSearch.searchLeads({}))).toBe(true);
+  });
+
+  it("4-1. leadSearch.bulkUpdate: 2개 중 1개 타지점 시 FORBIDDEN & batch.commit 0회", async () => {
+    await expect(callerFor(gnMg).leadSearch.bulkUpdate({ ids: ["lead-gn", "lead-bd"], status: "contacted" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mockCommit).not.toHaveBeenCalled();
+  });
+  it("4-2. leadSearch.bulkUpdate: branchId 없는 manager -> FORBIDDEN", async () => {
+    await expect(callerFor(noMg).leadSearch.bulkUpdate({ ids: ["lead-gn"] })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("4-3. leadSearch.bulkUpdate: president 통과 & batch.commit 호출", async () => {
+    const res = await callerFor(pres).leadSearch.bulkUpdate({ ids: ["lead-bd"], status: "contacted" });
+    expect(res.success).toBe(true);
+    expect(mockCommit).toHaveBeenCalled();
+  });
+
+  it("5-1. adminOps.unmaskConsultationPhone: A지점 agent->B문서 FORBIDDEN & audit 0회", async () => {
+    await expect(callerFor(gnAg).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(dbModule.createAuditLog).not.toHaveBeenCalled();
+  });
+  it("5-2. adminOps.unmaskConsultationPhone: branchId 없는 manager -> FORBIDDEN", async () => {
+    await expect(callerFor(noMg).adminOps.unmaskConsultationPhone({ consultationId: "lead-gn" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("5-3. adminOps.unmaskConsultationPhone: president 통과", async () => {
+    const res = await callerFor(pres).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" });
+    expect(res).toHaveProperty("phone");
+  });
+
+  it("6-1. adminOps.updateConsultationRequest: A지점 agent->B문서 FORBIDDEN & update 0회", async () => {
+    await expect(callerFor(gnAg).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(dbModule.updateConsultationRequest).not.toHaveBeenCalled();
+  });
+  it("6-2. adminOps.updateConsultationRequest: president 통과", async () => {
+    const res = await callerFor(pres).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" });
+    expect(res.success).toBe(true);
+  });
+
+  it("7-1. marketingConsents.optOut: A지점 manager->B문서 FORBIDDEN & update 0회", async () => {
+    await expect(callerFor(gnMg).marketingConsents.optOut({ id: "lead-bd", reason: "철회" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+  it("7-2. marketingConsents.optOut: branchId 없는 manager -> FORBIDDEN", async () => {
+    await expect(callerFor(noMg).marketingConsents.optOut({ id: "lead-gn", reason: "철회" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("7-3. marketingConsents.optOut: president 통과", async () => {
+    const res = await callerFor(pres).marketingConsents.optOut({ id: "lead-bd", reason: "철회" });
+    expect(res.success).toBe(true);
+  });
+
+  it("8-1. partnerAdmin.updateLead: A지점 agent->B문서 FORBIDDEN & update 0회", async () => {
+    await expect(callerFor(gnAg).partnerAdmin.updateLead({ id: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(dbModule.updateOperationsLead).not.toHaveBeenCalled();
+  });
+  it("8-2. partnerAdmin.updateLead: 통과 시 응답에 portalToken 없음 단언", async () => {
+    const res = await callerFor(gnAg).partnerAdmin.updateLead({ id: "lead-gn" });
+    expect((res as any).portalToken).toBeUndefined();
+    expect((res as any).confirmationToken).toBeUndefined();
+  });
+
+  it("9-1. crmDispatcher.autoAssign: 미존재 ID -> NOT_FOUND", async () => {
+    await expect(callerFor(gnAg).crmDispatcher.autoAssign({ consultationId: "lead-404" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+  it("9-2. crmDispatcher.autoAssign: A지점 agent->B문서 FORBIDDEN", async () => {
+    await expect(callerFor(gnAg).crmDispatcher.autoAssign({ consultationId: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("9-3. crmDispatcher.autoAssign: 이미 담당자 배정 건 -> CONFLICT", async () => {
+    await expect(callerFor(gnAg).crmDispatcher.autoAssign({ consultationId: "lead-assigned" })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+  it("9-4. crmDispatcher.autoAssign: 클라 branchId 무시 & 리드 소속 지점 배정", async () => {
+    await callerFor(gnAg).crmDispatcher.autoAssign({ consultationId: "lead-gn" });
+    expect(dispatcherDb.dispatchNextAvailableAgent).toHaveBeenCalledWith("gangnam", "lead-gn");
+  });
+});
