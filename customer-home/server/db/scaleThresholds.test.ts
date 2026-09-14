@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { clearMemo } from "./readMemo.js";
 
 const mockNotifications: Array<{ recipientId: string; type: string; title: string; message: string }> = [];
 const mockAlertDocs = new Map<string, any>();
@@ -35,17 +36,31 @@ vi.mock("../_core/firestore.js", () => ({
       }
       if (colName === "clientErrors") {
         const q: any = {
-          get: vi.fn(async () => ({
-            docs: mockClientErrors.map((e) => ({
-              id: e.id,
-              data: () => ({
-                count: e.count,
-                lastSeenAt: e.lastSeenAt ? { toDate: () => new Date(e.lastSeenAt!) } : undefined,
-                createdAt: e.createdAt ? { toDate: () => new Date(e.createdAt!) } : undefined,
-              }),
-            })),
-          })),
+          whereArgs: [] as any[],
+          where: vi.fn((...args: any[]) => { q.whereArgs.push(args); return q; }),
           limit: vi.fn(() => q),
+          get: vi.fn(async () => {
+            const filtered = mockClientErrors.filter((e) => {
+              const lastSeenWhere = q.whereArgs.find((a: any[]) => a[0] === "lastSeenAt");
+              if (lastSeenWhere && lastSeenWhere[1] === ">=") {
+                if (!e.lastSeenAt) return false;
+                const filterDate = lastSeenWhere[2]?.toDate ? lastSeenWhere[2].toDate() : new Date(lastSeenWhere[2]);
+                const docDate = new Date(e.lastSeenAt);
+                if (docDate < filterDate) return false;
+              }
+              return true;
+            });
+            return {
+              docs: filtered.map((e) => ({
+                id: e.id,
+                data: () => ({
+                  count: e.count,
+                  lastSeenAt: e.lastSeenAt ? { toDate: () => new Date(e.lastSeenAt!) } : undefined,
+                  createdAt: e.createdAt ? { toDate: () => new Date(e.createdAt!) } : undefined,
+                }),
+              })),
+            };
+          }),
         };
         return q;
       }
@@ -85,6 +100,7 @@ vi.mock("../_core/firestore.js", () => ({
 import {
   runScaleThresholdChecks,
   getScaleStatus,
+  getMonthErrorCount,
   SCALE_KEYS,
   ERROR_GAUGE_LIMIT,
   VISITOR_GAUGE_LIMIT,
@@ -92,6 +108,7 @@ import {
 
 describe("Scale Thresholds Alert Engine", () => {
   beforeEach(() => {
+    clearMemo();
     mockNotifications.length = 0;
     mockAlertDocs.clear();
     mockClientErrors = [];
@@ -153,6 +170,7 @@ describe("Scale Thresholds Alert Engine", () => {
     expect(mockNotifications).toHaveLength(1);
 
     // 4,500건 도달
+    clearMemo();
     mockClientErrors = [{ id: "err-1", count: 4500, lastSeenAt: "2026-09-10T12:00:00+09:00" }];
     const sentryRun = await runScaleThresholdChecks("2026-09");
     expect(sentryRun.alertsSent).toEqual([SCALE_KEYS.ERRORS_SENTRY_REVIEW]);
@@ -189,5 +207,16 @@ describe("Scale Thresholds Alert Engine", () => {
     expect(status.visitorLimit).toBe(10000);
     expect(status.monthErrors).toBe(120);
     expect(status.monthVisitors).toBe(550);
+  });
+
+  it("8. clientErrors 월 필터: createdAt 전월이라도 lastSeenAt 이달이면 포함, lastSeenAt 전월이면 제외, lastSeenAt 없는 문서는 제외", async () => {
+    mockClientErrors = [
+      { id: "err-1", count: 4000, createdAt: "2026-08-15T12:00:00+09:00", lastSeenAt: "2026-09-02T12:00:00+09:00" },
+      { id: "err-2", count: 2000, createdAt: "2026-08-01T12:00:00+09:00", lastSeenAt: "2026-08-31T23:59:59+09:00" },
+      { id: "err-3", count: 999, createdAt: "2026-09-05T12:00:00+09:00" },
+    ];
+    const errorCount = await getMonthErrorCount("2026-09");
+    expect(errorCount).not.toBe(4999);
+    expect(errorCount).toBe(4000);
   });
 });

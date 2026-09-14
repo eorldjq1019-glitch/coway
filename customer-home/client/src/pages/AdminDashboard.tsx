@@ -24,10 +24,10 @@ function DashboardContent() {
   const [activeNewLead, setActiveNewLead] = useState<any | null>(null);
 
   const metricsQuery = trpc.adminOpsMetrics.getLiveMetrics.useQuery(undefined, {
-    refetchInterval: autoPolling ? 30000 : false,
+    refetchInterval: autoPolling ? 30000 : false, refetchIntervalInBackground: false,
   });
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 15000 });
-  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false, refetchInterval: 15000 });
+  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
+  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
   const meQuery = trpc.admin.me.useQuery();
 
   const metrics = metricsQuery.data;

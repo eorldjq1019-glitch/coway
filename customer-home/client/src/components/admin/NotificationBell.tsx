@@ -10,7 +10,7 @@ export function NotificationBell() {
 
   const utils = trpc.useContext();
   const notificationsQuery = trpc.leadInbox.notifications.useQuery(undefined, {
-    refetchInterval: 10000,
+    refetchInterval: 60000, refetchIntervalInBackground: false,
   });
 
   const readMutation = trpc.leadInbox.readNotification.useMutation({

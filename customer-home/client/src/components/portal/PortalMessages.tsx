@@ -26,7 +26,7 @@ export function PortalMessages({
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.list.useQuery(
     { portalToken: portalToken || "" },
-    { enabled: Boolean(portalToken), refetchInterval: 10000 }
+    { enabled: Boolean(portalToken), refetchInterval: 60000, refetchIntervalInBackground: false }
   );
 
   const markReadMut = trpc.portalMessages.markRead.useMutation();

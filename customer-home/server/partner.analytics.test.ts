@@ -1,9 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { firestore } from "./_core/firestore";
 import { getPartnerAnalytics } from "./db/partnerAnalytics";
+import { clearMemo } from "./db/readMemo.js";
 
 describe("파트너스 리크루팅 퍼널 집계 정합성 테스트 (D2/R19)", () => {
   beforeEach(() => {
+    clearMemo();
     vi.restoreAllMocks();
   });
 

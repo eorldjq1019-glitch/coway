@@ -19,7 +19,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
 
   const agentsQuery = trpc.attendance.listAgentsWithStatus.useQuery(
     { branchId: branchId ?? "" },
-    { enabled: Boolean(branchId), retry: false, refetchInterval: 10000 }
+    { enabled: Boolean(branchId), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false }
   );
 
   // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드가 죽지 않도록 방어한다.

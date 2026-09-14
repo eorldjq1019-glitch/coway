@@ -42,7 +42,7 @@ export default function CustomerPortal() {
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
   const input = useMemo(() => ({ token }), [token]);
-  const request = trpc.consultations.portal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 15_000, refetchIntervalInBackground: false });
+  const request = trpc.consultations.portal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
   const productsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000 });
   const [preferredAt, setPreferredAt] = useState("");
   const [message, setMessage] = useState("");

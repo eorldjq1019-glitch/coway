@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { createOperatorNotification } from "./admin.notifications.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { monthKeyKst, toKstDate } from "../../shared/kst.js";
+import { memo } from "./readMemo.js";
 
 export interface ScaleThresholds {
   errorsWarn: number;
@@ -64,52 +65,56 @@ export async function getScaleThresholds(): Promise<ScaleThresholds> {
 }
 
 export async function getMonthErrorCount(monthKey: string): Promise<number> {
-  const start = new Date(`${monthKey}-01T00:00:00+09:00`);
-  const [y, m] = monthKey.split("-").map(Number);
-  const end = m === 12 ? new Date(`${y + 1}-01-01T00:00:00+09:00`) : new Date(`${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00+09:00`);
-  let count = 0;
-  try {
-    const snap = await firestore.collection("clientErrors").limit(5000).get();
-    for (const doc of snap.docs || []) {
-      const d = doc.data();
-      const dt = d.lastSeenAt?.toDate ? d.lastSeenAt.toDate() : (d.createdAt?.toDate ? d.createdAt.toDate() : null);
-      if (!dt || (dt >= start && dt < end)) count += typeof d.count === "number" ? d.count : 1;
-    }
-  } catch (err) { captureServerError(err, { stage: "scaleThresholds.getMonthErrorCount" }); }
-  return count;
+  return memo(`scaleThresholds:errors:${monthKey}`, 60000, async () => {
+    const start = new Date(`${monthKey}-01T00:00:00+09:00`);
+    const [y, m] = monthKey.split("-").map(Number);
+    const end = m === 12 ? new Date(`${y + 1}-01-01T00:00:00+09:00`) : new Date(`${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00+09:00`);
+    let count = 0;
+    try {
+      const snap = await firestore.collection("clientErrors").where("lastSeenAt", ">=", Timestamp.fromDate(start)).limit(5000).get();
+      for (const doc of snap.docs || []) {
+        const d = doc.data();
+        const dt = d.lastSeenAt?.toDate ? d.lastSeenAt.toDate() : (d.createdAt?.toDate ? d.createdAt.toDate() : null);
+        if (!dt || (dt >= start && dt < end)) count += typeof d.count === "number" ? d.count : 1;
+      }
+    } catch (err) { captureServerError(err, { stage: "scaleThresholds.getMonthErrorCount" }); }
+    return count;
+  });
 }
 
 export async function getMonthVisitorCount(monthKey: string): Promise<number> {
-  const [y, m] = monthKey.split("-").map(Number);
-  const start = new Date(`${monthKey}-01T00:00:00+09:00`);
-  const end = m === 12 ? new Date(`${y + 1}-01-01T00:00:00+09:00`) : new Date(`${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00+09:00`);
-  try {
-    const dailyStatsSnap = await firestore.collection("dailyStats").limit(100).get();
-    let hasUniqueVisitors = false, totalVisitors = 0;
-    for (const doc of dailyStatsSnap.docs || []) {
-      const d = doc.data();
-      if (String(d.date || "").startsWith(monthKey) && typeof d.uniqueVisitors === "number") {
-        hasUniqueVisitors = true;
-        totalVisitors += d.uniqueVisitors;
+  return memo(`scaleThresholds:visitors:${monthKey}`, 60000, async () => {
+    const [y, m] = monthKey.split("-").map(Number);
+    const start = new Date(`${monthKey}-01T00:00:00+09:00`);
+    const end = m === 12 ? new Date(`${y + 1}-01-01T00:00:00+09:00`) : new Date(`${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00+09:00`);
+    try {
+      const dailyStatsSnap = await firestore.collection("dailyStats").limit(100).get();
+      let hasUniqueVisitors = false, totalVisitors = 0;
+      for (const doc of dailyStatsSnap.docs || []) {
+        const d = doc.data();
+        if (String(d.date || "").startsWith(monthKey) && typeof d.uniqueVisitors === "number") {
+          hasUniqueVisitors = true;
+          totalVisitors += d.uniqueVisitors;
+        }
       }
-    }
-    if (hasUniqueVisitors) return totalVisitors;
-  } catch (err) { captureServerError(err, { stage: "scaleThresholds.dailyStats" }); }
+      if (hasUniqueVisitors) return totalVisitors;
+    } catch (err) { captureServerError(err, { stage: "scaleThresholds.dailyStats" }); }
 
-  let totalLeads = 0;
-  try {
-    const consultSnap = await firestore.collection("consultationRequests").limit(10000).get();
-    for (const doc of consultSnap.docs || []) {
-      const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
-      if (!dt || (dt >= start && dt < end)) totalLeads++;
-    }
-    const partnerSnap = await firestore.collection("partnerLeads").limit(10000).get();
-    for (const doc of partnerSnap.docs || []) {
-      const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
-      if (!dt || (dt >= start && dt < end)) totalLeads++;
-    }
-  } catch (err) { captureServerError(err, { stage: "scaleThresholds.leads" }); }
-  return totalLeads;
+    let totalLeads = 0;
+    try {
+      const consultSnap = await firestore.collection("consultationRequests").limit(10000).get();
+      for (const doc of consultSnap.docs || []) {
+        const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
+        if (!dt || (dt >= start && dt < end)) totalLeads++;
+      }
+      const partnerSnap = await firestore.collection("partnerLeads").limit(10000).get();
+      for (const doc of partnerSnap.docs || []) {
+        const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
+        if (!dt || (dt >= start && dt < end)) totalLeads++;
+      }
+    } catch (err) { captureServerError(err, { stage: "scaleThresholds.leads" }); }
+    return totalLeads;
+  });
 }
 
 export async function runScaleThresholdChecks(targetMonth?: string): Promise<{

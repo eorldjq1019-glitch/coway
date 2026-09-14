@@ -63,7 +63,7 @@
     },
     {
       "path": "server/db/partnerAnalytics.ts",
-      "lines": 194
+      "lines": 198
     },
     {
       "path": "server/seedProducts.ts",

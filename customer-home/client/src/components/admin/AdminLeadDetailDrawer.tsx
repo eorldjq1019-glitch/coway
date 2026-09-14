@@ -42,7 +42,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   usePiiVisibilityGuard({ onHidden: () => setUnmaskedPhone(null) });
 
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
-  const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 15000 }) : { data: null };
+  const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 60000, refetchIntervalInBackground: false }) : { data: null };
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();

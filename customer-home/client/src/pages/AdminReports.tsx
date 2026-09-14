@@ -23,11 +23,12 @@ function ReportsContent() {
 
   const reportsQuery = trpc.leadReports.getReports.useQuery(
     fromDate ? { from: fromDate } : undefined,
-    { refetchInterval: 30000 }
+    { refetchInterval: 30000, refetchIntervalInBackground: false }
   );
 
   const trendQuery = trpc.leadReports.getWeeklyTrend.useQuery(undefined, {
     refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 
   const analyticsQuery = trpc.analytics.summary.useQuery({ app: "customer" });

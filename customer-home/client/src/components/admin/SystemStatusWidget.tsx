@@ -7,9 +7,11 @@ export const SystemStatusWidget: React.FC = () => {
   const { t } = useI18n();
   const statusQuery = trpc.leadSearch.systemStatus.useQuery(undefined, {
     refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
   const healthQuery = trpc.systemConfigs.health.useQuery(undefined, {
     refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 
   const data = statusQuery.data;

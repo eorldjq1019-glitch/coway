@@ -13,6 +13,7 @@ export function FamilyVotes({ token }: Props) {
     { token },
     {
       refetchInterval: 30000,
+      refetchIntervalInBackground: false,
       enabled: Boolean(token),
     }
   );

@@ -18,11 +18,12 @@ export const AdminInbox: React.FC = () => {
   const [scope, setScope] = useState<"my" | "branch">("my");
   const [statusTab, setStatusTab] = useState<TabType>("all");
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const [realtimeMode, setRealtimeMode] = useState(false);
 
-  const leadsQuery = trpc.leadInbox.list.useQuery({
-    scope,
-    status: statusTab === "all" ? undefined : statusTab,
-  }, { refetchInterval: 15000 });
+  const leadsQuery = trpc.leadInbox.list.useQuery(
+    { scope, status: statusTab === "all" ? undefined : statusTab },
+    { refetchInterval: realtimeMode ? 15000 : 60000, refetchIntervalInBackground: false }
+  );
   const leads = (leadsQuery.data?.items ?? []) as any[];
   const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
 
@@ -38,22 +39,29 @@ export const AdminInbox: React.FC = () => {
             <p className="text-xs text-slate-400">{t("inbox.subtitle", { defaultValue: "내게 배정된 상담과 실시간 SLA 마감 리스트" })}</p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setRealtimeMode((prev) => !prev)}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium border transition-colors ${
+                realtimeMode
+                  ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
+                  : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+              }`}
+              title={realtimeMode ? "Realtime polling: 15s" : "Normal polling: 60s"}
+            >
+              Live {realtimeMode ? "ON" : "OFF"}
+            </button>
             <AdminInboxExportButton />
             <HqReportExportButton />
             <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
               <button
                 onClick={() => setScope("my")}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                  scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
-                }`}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}
               >
                 {t("inbox.myLeads", { defaultValue: "내 배정 상담" })}
               </button>
               <button
                 onClick={() => setScope("branch")}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                  scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"
-                }`}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}
               >
                 {t("inbox.branchLeads", { defaultValue: "지점 전체 상담" })}
               </button>
@@ -173,22 +181,16 @@ export const AdminInbox: React.FC = () => {
       {selectedLead && (
         <AdminLeadDetailDrawer
           consultation={{
-            id: selectedLead.id,
-            customerName: selectedLead.name,
-            phone: selectedLead.phone,
-            region: selectedLead.region,
+            id: selectedLead.id, customerName: selectedLead.name, phone: selectedLead.phone, region: selectedLead.region,
             status: selectedLead.leadStage || selectedLead.status || "new",
             preferredTime: selectedLead.preferredTime || selectedLead.preferredAt ? String(selectedLead.preferredTime || selectedLead.preferredAt) : null,
-            assigneeId: selectedLead.assigneeId,
-            assigneeName: selectedLead.assigneeName,
-            quoteSnapshot: selectedLead.quoteSnapshot,
+            assigneeId: selectedLead.assigneeId, assigneeName: selectedLead.assigneeName, quoteSnapshot: selectedLead.quoteSnapshot,
           }}
           onClose={() => { setSelectedLead(null); leadsQuery.refetch(); }}
         />
       )}
-    </div>
-  </AdminShell>
+      </div>
+    </AdminShell>
   );
 };
 export default AdminInbox;
-

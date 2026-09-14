@@ -27,7 +27,7 @@ export function LeadMessagesPanel({
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.listByConsultationId.useQuery(
     { consultationId },
-    { refetchInterval: 10000 }
+    { refetchInterval: 60000, refetchIntervalInBackground: false }
   );
 
   const markReadMut = trpc.portalMessages.markReadByConsultationId.useMutation();
@@ -41,7 +41,7 @@ export function LeadMessagesPanel({
   });
 
   const reissueQuery = trpc.consultationPortal?.getReissueStatus
-    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId }, { refetchInterval: 15000 })
+    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId }, { refetchInterval: 60000, refetchIntervalInBackground: false })
     : { data: null };
   const confirmReissueMut = trpc.consultationPortal?.confirmReissue
     ? trpc.consultationPortal.confirmReissue.useMutation({

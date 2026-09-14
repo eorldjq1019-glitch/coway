@@ -18,7 +18,7 @@ export function AdminHandoverNotes({ branchId }: Props) {
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
     { entityType: "branch", entityId: branchId ?? "" },
-    { retry: false, refetchInterval: 15000, enabled: Boolean(branchId) }
+    { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false, enabled: Boolean(branchId) }
   );
 
   const addNote = trpc.adminOps.addOperationNote.useMutation({

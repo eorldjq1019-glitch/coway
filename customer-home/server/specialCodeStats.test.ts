@@ -44,9 +44,11 @@ vi.mock("./_core/firestore.js", () => ({
 }));
 
 import { getSpecialCodeStats } from "./db/specialCodeStats.js";
+import { clearMemo } from "./db/readMemo.js";
 
 describe("M20: 특판 코드 성과 집계 검증 (specialCodeStats.test.ts)", () => {
   beforeEach(() => {
+    clearMemo();
     vi.clearAllMocks();
     mockAnalyticsEvents = [
       { name: "special_enter", properties: { code: "VIP2026" }, timestamp: "2026-03-01T10:00:00Z" },

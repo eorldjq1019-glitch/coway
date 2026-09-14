@@ -10,7 +10,7 @@ export interface UseLeadInboxOptions {
 }
 
 export function useLeadInbox(options: UseLeadInboxOptions = {}) {
-  const { source, scope = "all", refetchInterval = 15000, onNewLeads } = options;
+  const { source, scope = "all", refetchInterval = 60000, onNewLeads } = options;
 
   const utils = trpc.useUtils();
 
@@ -18,6 +18,7 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
     { source, scope },
     {
       refetchInterval,
+      refetchIntervalInBackground: false,
       staleTime: 5000,
     }
   );
