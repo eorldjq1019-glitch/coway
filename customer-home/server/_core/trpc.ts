@@ -21,6 +21,9 @@ export const publicProcedure = t.procedure;
 
 const requireUser = t.middleware(async ({ ctx, next }) => {
   if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  if (ctx.user.role === "resigned" || ctx.user.role === "revoked") {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
   if (ctx.user.role) (ctx.user as any).role = sanitizeRole(ctx.user.role);
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
@@ -29,23 +32,30 @@ export const protectedProcedure = t.procedure.use(requireUser);
 
 const requireFirebaseUser = t.middleware(async opts => {
   if (isTest() && opts.ctx.user && opts.ctx.req?.headers?.["x-test-enforce-mfa"] !== "true") {
+    if (opts.ctx.user.role === "resigned" || opts.ctx.user.role === "revoked") {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    }
     if (opts.ctx.user.role) (opts.ctx.user as any).role = sanitizeRole(opts.ctx.user.role);
-    return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
+    const mfaVerified = Boolean((opts.ctx.user as any)?.mfaVerified);
+    return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user, mfaVerified } });
   }
   let user: User | null | undefined = (isTest() && opts.ctx.user) ? opts.ctx.user : null;
   if (!user) {
     user = await resolveFirebaseUser(opts.ctx.req);
   }
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  if (user.role === "resigned" || user.role === "revoked") {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
   if (user.role) (user as any).role = sanitizeRole(user.role);
 
   let mfaSetupRequired = false;
   const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
+  let mfaVerified = false;
   if (mfaEnforced) {
     const isManagerPlus = ["manager", "branch_manager", "president", "super_admin"].includes(user.role);
     const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
 
-    let mfaVerified = false;
     const cookieHeader = opts.ctx.req?.headers?.cookie;
     let sessionToken: string | null = cookieHeader ? parseCookieHeader(cookieHeader)[COOKIE_NAME] || null : null;
     if (!sessionToken && typeof opts.ctx.req?.headers?.authorization === "string" && opts.ctx.req.headers.authorization.startsWith("Bearer ")) {
@@ -65,14 +75,14 @@ const requireFirebaseUser = t.middleware(async opts => {
     }
 
     const path = opts.path || "";
-    const isMfaBypass = path.startsWith("securityMfa") || path === "auth.me" || path === "admin.me" || path === "auth.logout" || path === "system.health";
+    const isMfaBypass = (path.startsWith("securityMfa") && path !== "securityMfa.disable") || path === "auth.me" || path === "admin.me" || path === "auth.logout" || path === "system.health";
     if (isManagerPlus && !mfaEnabled) mfaSetupRequired = true;
 
     if (!isMfaBypass) {
       if (mfaEnabled && !mfaVerified) {
         throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
       }
-      if (isManagerPlus && !mfaEnabled) {
+      if (isManagerPlus && !mfaEnabled && path !== "securityMfa.disable") {
         const grace = ENV.mfaSetupGraceUntil;
         if (!grace || ymdKst() > grace) {
           throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });
@@ -81,7 +91,7 @@ const requireFirebaseUser = t.middleware(async opts => {
     }
   }
 
-  return opts.next({ ctx: { ...opts.ctx, user, mfaSetupRequired } });
+  return opts.next({ ctx: { ...opts.ctx, user, mfaSetupRequired, mfaVerified } });
 });
 
 export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
