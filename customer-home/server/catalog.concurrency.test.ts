@@ -34,6 +34,7 @@ describe("카탈로그 동시성 및 낙관적 락 무결성 테스트 (A3)", ()
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: managerUser.openId,
       email: managerUser.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
     return appRouter.createCaller(makeContext(managerUser.openId));
   }
@@ -109,6 +110,7 @@ describe("카탈로그 동시성 및 낙관적 락 무결성 테스트 (A3)", ()
       vi.spyOn(adminDb, "getUserByOpenId").mockResolvedValue(agentUser);
       vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
         user_id: agentUser.openId,
+        auth_time: Math.floor(Date.now() / 1000),
       } as never);
 
       await expect(

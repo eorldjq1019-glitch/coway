@@ -41,7 +41,7 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
   };
 
   function callerAs(user: User) {
-    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({ user_id: user.openId, email: user.email ?? undefined } as never);
+    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({ user_id: user.openId, email: user.email ?? undefined, auth_time: Math.floor(Date.now() / 1000) } as never);
     return appRouter.createCaller(makeContext(user.openId));
   }
 

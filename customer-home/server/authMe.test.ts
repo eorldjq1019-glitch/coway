@@ -38,6 +38,7 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
           sub: "firebase-mgr-001",
           email: "fbmgr@coway.test",
           name: "FB Manager",
+          auth_time: Math.floor(Date.now() / 1000),
         };
       }
       return actual.verifyFirebaseIdToken(token);

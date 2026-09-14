@@ -61,6 +61,7 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: agentUser.openId,
       email: agentUser.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
 
     await expect(
@@ -73,6 +74,7 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: managerUser.openId,
       email: managerUser.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
 
     await expect(
@@ -85,6 +87,7 @@ describe("WORM 감사로그 전용 뷰어 권한 및 필터링 테스트 (E1/R26
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: presidentUser.openId,
       email: presidentUser.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
 
     const mockLogs = [

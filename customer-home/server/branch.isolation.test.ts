@@ -56,6 +56,7 @@ describe("단일 브랜치 격리 및 다중 지점 누설 차단 테스트 (C1/
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: user.openId,
       email: user.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
     return appRouter.createCaller(makeContext(user.openId));
   }

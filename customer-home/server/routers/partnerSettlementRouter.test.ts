@@ -35,7 +35,7 @@ describe("partnerSettlementRouter — 권한 등급 검증", () => {
 
   function callerAs(user: User) {
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue(
-      { user_id: user.openId, email: user.email ?? undefined } as never
+      { user_id: user.openId, email: user.email ?? undefined, auth_time: Math.floor(Date.now() / 1000) } as never
     );
     return appRouter.createCaller(makeContext(user.openId));
   }

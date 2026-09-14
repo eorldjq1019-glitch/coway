@@ -61,6 +61,7 @@ describe("IDOR & Public Procedure Lockdown (M34a)", () => {
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: user.openId,
       email: user.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
     return appRouter.createCaller(createAuthContext(user.openId));
   }

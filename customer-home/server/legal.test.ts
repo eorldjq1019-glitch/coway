@@ -93,6 +93,7 @@ describe("M31: legal.ts 라우터 및 약관 버전 이력 불변 백업 검증"
       vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
         user_id: user.openId,
         email: user.email ?? undefined,
+        auth_time: Math.floor(Date.now() / 1000),
       } as never);
       return appRouter.createCaller(makeContext(user.openId));
     }
