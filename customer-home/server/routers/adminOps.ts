@@ -3,10 +3,10 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { runDuePublications } from "../_core/scheduledTick.js";
-import { developerProcedure, firebaseAdminProcedure, firebaseAgentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { developerProcedure, firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { consultationDoc, activitiesOf } from "../db/collections.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
-import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { assertLeadAccessById, leadAssigneeOf } from "../leadAccessHelpers.js";
 import {
   addScheduledPublicationRun, createAuditLog, createBusinessAccount, createCatalogTag, createConsultationActivity,
   createConsultationQualityReview, createConsultationQuote, createContractHandoff, createCustomerNotificationJob,
@@ -51,7 +51,7 @@ export const adminOpsRouter = router({
           actorOpenId,
           actorBranchId,
           leadBranchId: r.branchId ?? null,
-          leadAssigneeId: r.assigneeId ?? null,
+          leadAssigneeId: leadAssigneeOf(r),
         }).allowed
       );
     }),
@@ -101,7 +101,7 @@ export const adminOpsRouter = router({
   createQualityReview: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), score: z.number().int().min(1).max(5), checklistJson: z.record(z.string(), z.unknown()), coachingNote: z.string().max(2000).optional() })).mutation(async ({ input, ctx }) => { await assertLeadAccessById(input.consultationId, ctx.user); const id = await createConsultationQualityReview({ ...input, reviewerId: ctx.user?.openId ?? "firebase-admin", coachingNote: input.coachingNote ?? null }); return { id }; }),
   organizationUnits: firebaseAdminProcedure.query(() => listOrganizationUnits()),
   createOrganizationUnit: firebaseAdminProcedure.input(z.object({ name: z.string().min(1).max(160), unitType: z.enum(["headquarters", "branch", "partner", "dealer"]), code: z.string().min(2).max(48), parentId: z.string().nullable().optional() })).mutation(async ({ input }) => ({ id: await createOrganizationUnit({ ...input, parentId: input.parentId ?? null, active: 1 }) })),
-  updateOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(160).optional(), code: z.string().trim().min(2).max(24).optional(), parentId: z.string().nullable().optional(), active: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional() })).mutation(async ({ input, ctx }) => {
+  updateOrganizationUnit: presidentProcedure.input(z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(160).optional(), code: z.string().trim().min(2).max(24).optional(), parentId: z.string().nullable().optional(), active: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional() })).mutation(async ({ input, ctx }) => {
     if (input.parentId !== undefined && input.parentId !== null) {
       const allUnits = await listOrganizationUnits();
       const branches = allUnits.map((u) => toBranch(u));

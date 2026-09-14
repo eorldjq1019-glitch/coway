@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { TRPCError } from "@trpc/server";
-import { resolveBranchScope, toLeadListItem, assertLeadAccessById, assertLeadAccess } from "./leadAccessHelpers.js";
+import { resolveBranchScope, toLeadListItem, assertLeadAccessById, assertLeadAccess, leadAssigneeOf } from "./leadAccessHelpers.js";
 import * as crmDb from "./db/crm.js";
 
 describe("leadAccessHelpers - resolveBranchScope 3케이스", () => {
@@ -51,41 +51,19 @@ describe("leadAccessHelpers - toLeadListItem & assertLeadAccessById", () => {
 
   it("toLeadListItem: 화이트리스트 외 필드(portalUrl, newPortalToken, 임의필드 등) 키 자체가 없음", () => {
     const raw = {
-      id: "lead-white-1",
-      name: "홍길동",
-      phone: "01012345678",
-      email: "test@coway.test",
-      status: "new",
-      leadStage: "new",
-      source: "web",
-      branchId: "gangnam",
-      assigneeId: "ag-1",
-      assignedToUserId: "ag-1",
-      assigneeName: "김상담",
-      createdAt: new Date("2026-09-14T00:00:00Z"),
-      updatedAt: new Date("2026-09-14T01:00:00Z"),
-      slaDueAt: "2026-09-14T03:00:00Z",
-      callbackAt: new Date("2026-09-14T04:00:00Z"),
-      preferredAt: new Date("2026-09-14T05:00:00Z"),
-      preferredTime: "14:00",
-      preferredChannel: "phone",
-      product: "coway-water",
-      region: "서울",
-      quoteSnapshot: { monthlyTotal: 39900 },
-      deletionRequestedAt: new Date("2026-09-14T06:00:00Z"),
-      reissueRequestedAt: new Date("2026-09-14T07:00:00Z"),
-      cancelReason: "고객변심",
-      cancelReasonDetail: "타사 선택",
+      id: "lead-white-1", name: "홍길동", phone: "01012345678", email: "test@coway.test",
+      status: "new", leadStage: "new", source: "web", branchId: "gangnam",
+      assigneeId: "ag-1", assignedToUserId: "ag-1", assigneeName: "김상담",
+      createdAt: new Date("2026-09-14T00:00:00Z"), updatedAt: new Date("2026-09-14T01:00:00Z"),
+      slaDueAt: "2026-09-14T03:00:00Z", callbackAt: new Date("2026-09-14T04:00:00Z"),
+      preferredAt: new Date("2026-09-14T05:00:00Z"), preferredTime: "14:00", preferredChannel: "phone",
+      product: "coway-water", region: "서울", quoteSnapshot: { monthlyTotal: 39900 },
+      deletionRequestedAt: new Date("2026-09-14T06:00:00Z"), reissueRequestedAt: new Date("2026-09-14T07:00:00Z"),
+      cancelReason: "고객변심", cancelReasonDetail: "타사 선택",
       agent: { name: "coway-bot", version: "2.0", secret: "agent-leak" },
       lockedBy: { openId: "ag-1", name: "김상담", lockedAt: new Date("2026-09-14T01:00:00Z"), expiresAt: "2026-09-14T01:15:00Z" },
-      portalUrl: "/partner/p/TOKEN",
-      newPortalToken: "T2",
-      portalToken: "secret-pt",
-      confirmationToken: "secret-ct",
-      ipHash: "hash123",
-      beforeJson: { a: 1 },
-      values: { b: 2 },
-      임의필드: "x",
+      portalUrl: "/partner/p/TOKEN", newPortalToken: "T2", portalToken: "secret-pt", confirmationToken: "secret-ct",
+      ipHash: "hash123", beforeJson: { a: 1 }, values: { b: 2 }, 임의필드: "x",
     };
     const item = toLeadListItem(raw);
     const jsonStr = JSON.stringify(item);
@@ -169,4 +147,28 @@ describe("leadAccessHelpers - toLeadListItem & assertLeadAccessById", () => {
       })
     );
   });
+
+  it("assertLeadAccess: assigneeId가 빈 문자열이고 assignedToUserId가 타인(op-2)이면 op-1 agent는 거부", () => {
+    const actor = { role: "agent", openId: "op-1", branchId: "gangnam" };
+    const lead = { branchId: "gangnam", assigneeId: "", assignedToUserId: "op-2" };
+    expect(() => assertLeadAccess(actor, lead)).toThrowError(
+      expect.objectContaining({
+        code: "FORBIDDEN",
+        message: "다른 상담원에게 배정된 상담입니다.",
+      })
+    );
+  });
+
+  it("leadAssigneeOf: assigneeId 우선, 빈값/null시 assignedToUserId 폴백 및 null 안전성", () => {
+    expect(leadAssigneeOf({ assigneeId: "ag-1", assignedToUserId: "ag-2" })).toBe("ag-1");
+    expect(leadAssigneeOf({ assigneeId: null, assignedToUserId: "ag-2" })).toBe("ag-2");
+    expect(leadAssigneeOf({ assigneeId: "", assignedToUserId: "ag-2" })).toBe("ag-2");
+    expect(leadAssigneeOf({ assignedToUserId: "ag-2" })).toBe("ag-2");
+    expect(leadAssigneeOf({ assigneeId: "ag-1" })).toBe("ag-1");
+    expect(leadAssigneeOf({ assigneeId: null, assignedToUserId: null })).toBeNull();
+    expect(leadAssigneeOf({})).toBeNull();
+    expect(leadAssigneeOf(null)).toBeNull();
+    expect(leadAssigneeOf(undefined)).toBeNull();
+  });
 });
+

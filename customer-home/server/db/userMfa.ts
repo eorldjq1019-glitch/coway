@@ -158,10 +158,12 @@ export async function verifyAndConsumeMfaTokenAtomic(
   options?: { invalidErrorMessage?: string; mode?: "all" | "totp_only" }
 ): Promise<{ success: boolean; usedBackup: boolean; remainingCodesCount: number }> {
   const cleanToken = token.trim();
-  const userRef = firestore.collection("users").doc(openId);
+  const userQuery = firestore.collection("users").where("openId", "==", openId).limit(1);
   return await firestore.runTransaction(async (tx) => {
-    const docSnap = await tx.get(userRef);
-    if (!docSnap.exists) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
+    const snap = await tx.get(userQuery);
+    if (snap.empty) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
+    const docSnap = snap.docs[0]!;
+    const userRef = docSnap.ref;
     const mfa = docSnap.data()?.mfa;
     if (!mfa || !mfa.enabled) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
     const res = applyVerifyLogic(cleanToken, mfa, options);

@@ -20,6 +20,10 @@ export type LeadLike = {
   [key: string]: unknown;
 };
 
+export function leadAssigneeOf(lead: LeadLike | any): string | null {
+  return lead?.assigneeId || lead?.assignedToUserId || null;
+}
+
 /**
  * Checks if actor can access the lead. Returns boolean.
  */
@@ -32,7 +36,7 @@ export function checkLeadAccess(
     actorOpenId: actor?.actorOpenId ?? actor?.openId ?? "",
     actorBranchId: actor?.actorBranchId ?? actor?.branchId ?? null,
     leadBranchId: (lead as any)?.branchId ?? null,
-    leadAssigneeId: lead?.assigneeId ?? lead?.assignedToUserId ?? null,
+    leadAssigneeId: leadAssigneeOf(lead),
   }).allowed;
 }
 
@@ -45,7 +49,7 @@ export function assertLeadAccess(
   lead: LeadLike
 ): void {
   const actorOpenId = actor?.actorOpenId ?? actor?.openId ?? "";
-  const leadAssigneeId = lead?.assigneeId ?? lead?.assignedToUserId ?? null;
+  const leadAssigneeId = leadAssigneeOf(lead);
 
   const check = canAccessLead({
     actorRole: actor?.actorRole ?? actor?.role ?? "",

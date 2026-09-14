@@ -4,6 +4,7 @@ let serialize = true;
 let txQueue = Promise.resolve();
 export let txUpdateCalls: { ref: any; patch: any }[] = [];
 let firestoreUserData: any = null;
+let firestoreUserDocId = "target-user-mfa-1";
 
 export function setPassThroughMode(val: boolean) {
   serialize = !val;
@@ -14,10 +15,13 @@ const createMockTx = () => {
   const pendingUpdates: { ref: any; patch: any }[] = [];
   return {
     tx: {
-      get: vi.fn(async (ref: any) => ({ exists: Boolean(snapshotData), data: () => snapshotData, ref })),
-      update: vi.fn((ref: any, patch: any) => {
-        pendingUpdates.push({ ref, patch });
+      get: vi.fn(async (target: any) => {
+        const id = target?._docId || target?.id || firestoreUserDocId;
+        const ref = { id, path: `users/${id}` };
+        const docSnap = { exists: Boolean(snapshotData), data: () => snapshotData, ref, id };
+        return target?._isQuery ? { empty: !snapshotData, docs: snapshotData ? [docSnap] : [] } : docSnap;
       }),
+      update: vi.fn((ref: any, patch: any) => { pendingUpdates.push({ ref, patch }); }),
     },
     commit: () => {
       for (const { ref, patch } of pendingUpdates) {
@@ -33,10 +37,15 @@ const createMockTx = () => {
 };
 
 vi.mock("./_core/firestore.js", () => {
-  const makeDocRef = (id: string) => ({ id, path: `users/${id}` });
+  const makeDocRef = (id: string) => ({ id, path: `users/${id}`, _docId: id });
   return {
     firestore: {
-      collection: vi.fn(() => ({ doc: vi.fn((id: string) => makeDocRef(id)) })),
+      collection: vi.fn(() => ({
+        doc: vi.fn((id: string) => makeDocRef(id)),
+        where: vi.fn((_f: string, _op: string, val: string) => ({
+          limit: vi.fn(() => ({ _isQuery: true, _openId: val, _docId: firestoreUserDocId })),
+        })),
+      })),
       runTransaction: vi.fn(async (cb: any) => {
         if (!serialize) {
           const { tx, commit } = createMockTx();
@@ -47,13 +56,7 @@ vi.mock("./_core/firestore.js", () => {
         return new Promise((resolve, reject) => {
           txQueue = txQueue.then(async () => {
             const { tx, commit } = createMockTx();
-            try {
-              const res = await cb(tx);
-              commit();
-              resolve(res);
-            } catch (err) {
-              reject(err);
-            }
+            try { const res = await cb(tx); commit(); resolve(res); } catch (err) { reject(err); }
           });
         });
       }),
@@ -84,6 +87,7 @@ describe("COWAY-FIX-B (3) MFA Atomic Transaction & Disable Protection", () => {
     txQueue = Promise.resolve();
     txUpdateCalls = [];
     firestoreUserData = null;
+    firestoreUserDocId = "target-user-mfa-1";
     serialize = true;
   });
 
@@ -146,11 +150,7 @@ describe("COWAY-FIX-B (3) MFA Atomic Transaction & Disable Protection", () => {
   });
 
   it("president는 manager 이하만 초기화 가능하며 다른 president/super_admin 초기화는 차단된다", async () => {
-    const usersMap: Record<string, any> = {
-      "target-mgr": { id: "target-mgr", openId: "target-mgr", role: "manager" },
-      "target-pres": { id: "target-pres", openId: "target-pres", role: "president" },
-      "target-super": { id: "target-super", openId: "target-super", role: "super_admin" },
-    };
+    const usersMap: Record<string, any> = { "target-mgr": { id: "target-mgr", openId: "target-mgr", role: "manager" }, "target-pres": { id: "target-pres", openId: "target-pres", role: "president" }, "target-super": { id: "target-super", openId: "target-super", role: "super_admin" } };
     setUserLookupForTests(async (oid) => usersMap[oid] || null);
 
     const presCaller = testRouter.createCaller({ user: { openId: "pres-caller", role: "president", mfaVerified: true }, req: { headers: {} } } as any);
@@ -162,10 +162,7 @@ describe("COWAY-FIX-B (3) MFA Atomic Transaction & Disable Protection", () => {
   });
 
   it("super_admin은 president 이하만 초기화 가능하며 다른 super_admin 초기화는 차단된다", async () => {
-    const usersMap: Record<string, any> = {
-      "target-pres": { id: "target-pres", openId: "target-pres", role: "president" },
-      "target-super2": { id: "target-super2", openId: "target-super2", role: "super_admin" },
-    };
+    const usersMap: Record<string, any> = { "target-pres": { id: "target-pres", openId: "target-pres", role: "president" }, "target-super2": { id: "target-super2", openId: "target-super2", role: "super_admin" } };
     setUserLookupForTests(async (oid) => usersMap[oid] || null);
 
     const superCaller = testRouter.createCaller({ user: { openId: "super-caller", role: "super_admin", mfaVerified: true }, req: { headers: {} } } as any);
@@ -180,5 +177,20 @@ describe("COWAY-FIX-B (3) MFA Atomic Transaction & Disable Protection", () => {
     const res = await bmCaller.securityMfa.enroll.start();
     expect(res.secret).toBeDefined();
     expect(res.backupCodes).toHaveLength(8);
+  });
+
+  it("(B_5 이월) 문서ID 'legacy-1'·openId 필드=uid 인 사용자로 verify 성공", async () => {
+    const legacyOpenId = "uid-legacy-42";
+    firestoreUserDocId = "legacy-1";
+    const mfaData = { secretEnc: { cipherText: enc.cipherText, iv: enc.iv, authTag: enc.authTag }, enabled: true, backupCodeHashes: [...hashedBackupCodes], updatedAt: new Date() };
+    firestoreUserData = { openId: legacyOpenId, mfa: mfaData };
+    setMemoryMfaRecord(legacyOpenId, mfaData);
+
+    const caller = testRouter.createCaller({ user: { openId: legacyOpenId, role: "manager", mfaVerified: true }, mfaVerified: true, req: { headers: {} } } as any);
+    const token = generateSync({ secret });
+    const res = await caller.securityMfa.challenge.verify({ token });
+    expect(res.success).toBe(true);
+    expect(txUpdateCalls).toHaveLength(1);
+    expect(txUpdateCalls[0].ref.id).toBe("legacy-1");
   });
 });

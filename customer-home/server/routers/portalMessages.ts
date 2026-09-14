@@ -9,6 +9,7 @@ import {
 } from "../db/portalMessages.js";
 import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
+import { leadAssigneeOf } from "../leadAccessHelpers.js";
 
 export const portalMessagesRouter = router({
   send: publicProcedure
@@ -86,7 +87,7 @@ export const portalMessagesRouter = router({
         actorOpenId: ctx.user?.openId ?? "",
         actorBranchId: ctx.user?.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return await sendPortalMessage(input.consultationId, input);
@@ -102,7 +103,7 @@ export const portalMessagesRouter = router({
         actorOpenId: ctx.user?.openId ?? "",
         actorBranchId: ctx.user?.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return await listPortalMessages(input.consultationId);
@@ -123,7 +124,7 @@ export const portalMessagesRouter = router({
         actorOpenId: ctx.user?.openId ?? "",
         actorBranchId: ctx.user?.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return await markPortalMessagesAsRead(input.consultationId, input.reader);

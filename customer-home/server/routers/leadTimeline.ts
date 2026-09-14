@@ -4,6 +4,7 @@ import { agentProcedure, router } from "../_core/trpc.js";
 import { addTimelineActivity, getTimelineActivities, scheduleLeadCallback } from "../db/timeline.js";
 import { firestore } from "../_core/firestore.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
+import { leadAssigneeOf } from "../leadAccessHelpers.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
@@ -16,7 +17,7 @@ async function assertLeadAccess(consultationId: string, user: { openId: string; 
     actorOpenId: user.openId,
     actorBranchId: user.branchId ?? null,
     leadBranchId: lead?.branchId ?? null,
-    leadAssigneeId: lead?.assigneeId ?? null,
+    leadAssigneeId: leadAssigneeOf(lead),
   });
   if (!result.allowed) {
     throw new TRPCError({ code: "FORBIDDEN", message: result.reason });
@@ -92,15 +93,28 @@ export const leadTimelineRouter = router({
       const user = ctx.user!;
       const isManager = user.role === "manager" || user.role === "president" || user.role === "super_admin";
 
-      let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
+      let docs: FirebaseFirestore.QueryDocumentSnapshot[] = [];
       if (input.scope === "my" || !isManager) {
-        query = query.where("assigneeId", "==", user.openId);
-      } else if (user.branchId) {
-        query = query.where("branchId", "==", user.branchId);
+        const q1 = firestore.collection("consultationRequests").where("assigneeId", "==", user.openId).limit(100);
+        const q2 = firestore.collection("consultationRequests").where("assignedToUserId", "==", user.openId).limit(100);
+        const [snap1, snap2] = await Promise.all([q1.get(), q2.get()]);
+        const seen = new Set<string>();
+        for (const doc of [...snap1.docs, ...snap2.docs]) {
+          if (!seen.has(doc.id)) {
+            seen.add(doc.id);
+            docs.push(doc);
+          }
+        }
+      } else {
+        let query = firestore.collection("consultationRequests") as FirebaseFirestore.Query;
+        if (user.branchId) {
+          query = query.where("branchId", "==", user.branchId);
+        }
+        const snap = await query.limit(100).get();
+        docs = snap.docs;
       }
 
-      const snap = await query.limit(100).get();
-      const items = snap.docs.map((d) => {
+      const items = docs.map((d) => {
         const data = d.data();
         const preferredAt = data.preferredAt?.toDate ? data.preferredAt.toDate() : data.preferredAt ? new Date(data.preferredAt) : new Date();
         const slaDueAt = data.slaDueAt?.toDate ? data.slaDueAt.toDate() : data.slaDueAt ? new Date(data.slaDueAt) : new Date(Date.now() + 4 * 3600000);
@@ -110,7 +124,7 @@ export const leadTimelineRouter = router({
           name: data.name || "익명",
           phone: data.phone || "",
           leadStage: data.leadStage || "new",
-          assigneeId: data.assigneeId || null,
+          assigneeId: leadAssigneeOf(data),
           assigneeName: data.assigneeName || null,
           preferredAt,
           slaDueAt,

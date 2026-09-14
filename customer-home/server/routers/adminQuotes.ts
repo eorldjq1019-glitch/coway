@@ -6,6 +6,7 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
 import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
+import { leadAssigneeOf } from "../leadAccessHelpers.js";
 
 const ManualDiscountSchema = z.object({
   kind: z.enum(["tradeIn", "rerent"]),
@@ -40,7 +41,7 @@ export const adminQuotesRouter = router({
         actorOpenId: ctx.user.openId,
         actorBranchId: ctx.user.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return saveAdminQuote(input as any, ctx.user.openId);
@@ -56,7 +57,7 @@ export const adminQuotesRouter = router({
         actorOpenId: ctx.user.openId,
         actorBranchId: ctx.user.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       return listAdminQuotes(input.consultationId);
@@ -103,7 +104,7 @@ export const adminQuotesRouter = router({
         actorOpenId: ctx.user.openId,
         actorBranchId: ctx.user.branchId ?? null,
         leadBranchId: (lead as any).branchId ?? null,
-        leadAssigneeId: lead.assigneeId ?? null,
+        leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
       const doc = await firestore

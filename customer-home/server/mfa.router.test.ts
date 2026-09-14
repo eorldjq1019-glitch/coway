@@ -9,15 +9,12 @@ import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests, setUserLookupFo
 vi.mock("./_core/firestore.js", () => {
   const tx = {
     get: vi.fn(async (ref: any) => {
-      const id = ref?.id || ref;
-      const { getUserMfa } = await import("./db/userMfa.js");
-      const mfa = await getUserMfa(id);
-      return { exists: Boolean(mfa), data: () => ({ mfa }) };
+      const id = ref?._openId || ref?.id || ref, { getUserMfa } = await import("./db/userMfa.js"), mfa = await getUserMfa(id);
+      const doc = { exists: Boolean(mfa), id, ref: { id, path: `users/${id}` }, data: () => ({ mfa }) };
+      return { exists: Boolean(mfa), id, ref: { id, path: `users/${id}` }, data: () => ({ mfa }), empty: !mfa, docs: mfa ? [doc] : [] };
     }),
     update: vi.fn(async (ref: any, patch: any) => {
-      const id = ref?.id || ref;
-      const { getUserMfa } = await import("./db/userMfa.js");
-      const mfa = await getUserMfa(id);
+      const id = ref?.id || ref?._openId || ref, { getUserMfa } = await import("./db/userMfa.js"), mfa = await getUserMfa(id);
       if (mfa) {
         if (patch["mfa.backupCodeHashes"]) mfa.backupCodeHashes = [...patch["mfa.backupCodeHashes"]];
         if (patch["mfa.lastTotpCounter"] !== undefined) mfa.lastTotpCounter = patch["mfa.lastTotpCounter"];
@@ -27,7 +24,10 @@ vi.mock("./_core/firestore.js", () => {
   };
   return {
     firestore: {
-      collection: vi.fn(() => ({ doc: vi.fn((id: string) => ({ id, path: `users/${id}` })) })),
+      collection: vi.fn(() => ({
+        doc: vi.fn((id: string) => ({ id, path: `users/${id}` })),
+        where: vi.fn((_f: string, _op: string, val: string) => ({ limit: vi.fn(() => ({ _openId: val, path: `users/${val}` })) })),
+      })),
       runTransaction: vi.fn(async (cb: any) => cb(tx)),
     },
   };

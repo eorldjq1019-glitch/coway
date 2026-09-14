@@ -36,7 +36,7 @@ export const appointmentsRouter = router({
       }
 
       const activeRoles = ["agent", "manager", "branch_manager", "president", "super_admin"];
-      const targetRole = target.role || "agent";
+      const targetRole = target.role ?? "";
       if (!activeRoles.includes(targetRole)) {
         throw new TRPCError({ code: "FORBIDDEN", message: "활성 상태의 담당자만 일정을 배정할 수 있습니다." });
       }
