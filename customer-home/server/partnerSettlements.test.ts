@@ -6,6 +6,14 @@ const partnerSettlementsStore: Record<string, any> = {};
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: async (ref: any) => ref.get(),
+        set: async (ref: any, data: any, opts?: any) => ref.set(data, opts),
+        update: async (ref: any, data: any) => ref.set(data, { merge: true }),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((colName: string) => {
       if (colName === "settlements") {
         return {
@@ -21,6 +29,29 @@ vi.mock("./_core/firestore.js", () => ({
         };
       }
       if (colName === "partnerSettlements") {
+        const createQuery = (field?: string, val?: any) => {
+          const query: any = {
+            where: vi.fn((f: string, op: string, v: any) => createQuery(f, v)),
+            limit: vi.fn(() => query),
+            orderBy: vi.fn(() => query),
+            startAfter: vi.fn(() => query),
+            get: vi.fn().mockImplementation(async () => {
+              const docs = Object.entries(partnerSettlementsStore)
+                .filter(([_, d]) => !field || (d && d[field] === val))
+                .map(([id, d]) => ({
+                  id,
+                  data: () => d,
+                  ref: {
+                    get: vi.fn().mockImplementation(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
+                    set: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
+                    update: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
+                  },
+                }));
+              return { docs, empty: docs.length === 0 };
+            }),
+          };
+          return query;
+        };
         return {
           doc: vi.fn((docId: string) => ({
             get: vi.fn().mockImplementation(async () => ({
@@ -30,27 +61,30 @@ vi.mock("./_core/firestore.js", () => ({
             set: vi.fn().mockImplementation(async (data: any) => {
               partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
             }),
+            update: vi.fn().mockImplementation(async (data: any) => {
+              partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
+            }),
           })),
-          where: vi.fn((field: string, op: string, val: any) => {
-            const query: any = {
-              limit: vi.fn(() => query),
-              get: vi.fn().mockImplementation(async () => {
-                const docs = Object.entries(partnerSettlementsStore)
-                  .filter(([_, d]) => d && d[field] === val)
-                  .map(([id, d]) => ({ id, data: () => d }));
-                return { docs };
-              }),
-            };
-            return query;
-          }),
+          where: vi.fn((field: string, op: string, val: any) => createQuery(field, val)),
+          limit: vi.fn(() => createQuery()),
+          get: vi.fn(async () => createQuery().get()),
         };
       }
       const defaultColl: any = {
-        doc: vi.fn(() => ({
-          get: vi.fn().mockResolvedValue({ exists: false, data: () => null }),
+        doc: vi.fn((docId?: string) => ({
+          get: vi.fn().mockResolvedValue({
+            exists: true,
+            data: () => ({
+              settingValue: JSON.stringify([
+                { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+                { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+              ]),
+            }),
+          }),
           set: vi.fn().mockResolvedValue(undefined),
         })),
         limit: vi.fn(() => defaultColl),
+        where: vi.fn(() => defaultColl),
         get: vi.fn().mockResolvedValue({ docs: [] }),
       };
       return defaultColl;

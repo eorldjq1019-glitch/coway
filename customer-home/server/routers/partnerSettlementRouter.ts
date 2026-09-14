@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
 import { closeMonth, confirmSettlement, markPaid, getMonthlySettlement, listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
@@ -8,53 +9,64 @@ import { commissionTableSchema } from "../../shared/commissionTiers.js";
 import { matchHqSettlement, saveHqSettlementRows, listHqSettlementRows, type OurReferralRecord } from "../db/hqSettlement.js";
 import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { ymdKst } from "../../shared/kst.js";
+import { resolveBranchScope } from "../leadAccessHelpers.js";
 
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
+      const branchId = scope.kind === "only" ? scope.branchId : undefined;
       const [items, monthly] = await Promise.all([
-        listPartnerSettlementsForMonth(input.yearMonth),
+        listPartnerSettlementsForMonth(input.yearMonth, branchId),
         getMonthlySettlement(input.yearMonth),
       ]);
       return {
         items,
         status: (monthly?.status || "open") as SettlementStatus,
-        monthly,
+        monthly: scope.kind === "only" ? null : monthly,
       };
     }),
 
   getMonthly: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => getMonthlySettlement(input.yearMonth)),
+    .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
+      if (scope.kind === "only") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "지점 관리자는 전체 월간 정산을 조회할 수 없습니다." });
+      }
+      return getMonthlySettlement(input.yearMonth);
+    }),
 
   close: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), grossAmount: z.number().optional(), totalContracts: z.number().optional() }))
+    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const res = await closeMonth(input.yearMonth, ctx.user.openId, { grossAmount: input.grossAmount, totalContracts: input.totalContracts });
+      const res = await closeMonth(input.yearMonth, ctx.user.openId, undefined, input.idempotencyKey);
       await createAuditLog({
         action: "settlement.close", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
         entityType: "settlement", entityId: input.yearMonth,
-        afterJson: { yearMonth: input.yearMonth, grossAmount: input.grossAmount, totalContracts: input.totalContracts },
+        afterJson: { yearMonth: input.yearMonth, status: "closed" },
       });
       return res;
     }),
 
   confirm: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional(), partnerId: z.string().optional() }))
+    .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated, partnerId: input.partnerId });
-      await createAuditLog({
-        action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", ...input },
-      });
-      return { success: true };
+      const result = await confirmSettlement(input.yearMonth, ctx.user.openId, input.idempotencyKey, { partnerId: input.partnerId });
+      if (!result?.isIdempotent) {
+        await createAuditLog({
+          action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+          entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", partnerId: input.partnerId },
+        });
+      }
+      return { success: true, ...(result?.snapshot ? { snapshot: result.snapshot } : {}) };
     }),
 
   markPaid: presidentProcedure
-    .input(z.object({ yearMonth: z.string() }))
+    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await markPaid(input.yearMonth, ctx.user.openId);
+      await markPaid(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       await createAuditLog({
         action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
         entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth, status: "paid" },
@@ -77,14 +89,8 @@ export const partnerSettlementRouter = router({
 
   tiers: managerProcedure.query(async () => getCommissionTiers()),
 
-  /** 화면 표에 그대로 쓰는 단가표. 갈래별 구간을 낮은 건수부터 준다. */
   commissionTable: managerProcedure.query(async () => getCommissionTable()),
 
-  /**
-   * 단가표 저장.
-   * 예전 입력 스키마는 perUnitKrw를 걸러내서, 정작 지급에 쓰이는 금액을
-   * 관리자 API로는 저장할 수 없었다(2026-09-08 수정).
-   */
   updateCommissionTable: presidentProcedure
     .input(commissionTableSchema)
     .mutation(async ({ ctx, input }) => {
@@ -154,14 +160,16 @@ export const partnerSettlementRouter = router({
     }),
 
   confirmHq: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), hqAmount: z.number().optional(), estimated: z.number().optional() }))
+    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await confirmSettlement(input.yearMonth, ctx.user.openId, undefined, { hqAmount: input.hqAmount, estimated: input.estimated });
-      await createAuditLog({
-        action: "settlement.confirm_hq", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement", entityId: input.yearMonth, afterJson: input,
-      });
-      return { success: true };
+      const result = await confirmSettlement(input.yearMonth, ctx.user.openId, input.idempotencyKey);
+      if (!result?.isIdempotent) {
+        await createAuditLog({
+          action: "settlement.confirm_hq", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+          entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth },
+        });
+      }
+      return { success: true, ...(result?.snapshot ? { snapshot: result.snapshot } : {}) };
     }),
 
   updatePartnerCowaySellerCode: presidentProcedure
@@ -175,7 +183,5 @@ export const partnerSettlementRouter = router({
       return { success: true };
     }),
 
-  listHq: managerProcedure
-    .input(z.object({ yearMonth: z.string() }))
-    .query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
+  listHq: managerProcedure.input(z.object({ yearMonth: z.string() })).query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
 });

@@ -15,10 +15,21 @@ vi.mock("firebase-admin/firestore", () => ({
 vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {
+      runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+        const tx = {
+          get: async (ref: any) => ref.get(),
+          set: async (ref: any, val: any, opts?: any) => ref.set(val, opts),
+          update: async (ref: any, val: any) => ref.set(val, { merge: true }),
+        };
+        return cb(tx);
+      }),
       collection: vi.fn((colName: string) => {
         if (colName === "consultationRequests") {
-          return {
-            where: vi.fn(() => ({
+          const createConsultQuery = () => {
+            const q: any = {
+              where: vi.fn(() => q),
+              orderBy: vi.fn(() => q),
+              limit: vi.fn(() => q),
               get: vi.fn(async () => {
                 if (shouldFailFirestore) {
                   throw new Error("FIRESTORE_UNAVAILABLE: Connection failed");
@@ -31,39 +42,33 @@ vi.mock("./_core/firestore.js", () => {
                   })),
                 };
               }),
-              limit: vi.fn(() => ({
-                get: vi.fn(async () => {
-                  if (shouldFailFirestore) {
-                    throw new Error("FIRESTORE_UNAVAILABLE");
-                  }
-                  return {
-                    size: mockConsultations.length,
-                    docs: mockConsultations.map((c, idx) => ({
-                      id: c.id || `lead-${idx}`,
-                      data: () => c,
-                    })),
-                  };
-                }),
-              })),
-            })),
+            };
+            return q;
           };
+          return createConsultQuery();
         }
-        if (colName === "settlements") {
-          return {
-            limit: vi.fn(() => ({
+        if (colName === "settlements" || colName === "partnerSettlements") {
+          const createSettleQuery = () => {
+            const q: any = {
+              where: vi.fn(() => q),
+              orderBy: vi.fn(() => q),
+              limit: vi.fn(() => q),
+              startAfter: vi.fn(() => q),
               get: vi.fn(async () => {
                 if (shouldFailFirestore) {
                   throw new Error("FIRESTORE_UNAVAILABLE");
                 }
                 return {
                   docs: mockSettlements.map((s) => ({
-                    id: s.month,
+                    id: s.month || "2026-08",
                     data: () => s,
                   })),
                 };
               }),
-            })),
+            };
+            return q;
           };
+          return createSettleQuery();
         }
         return {
           doc: vi.fn((docId?: string) => ({
@@ -71,7 +76,10 @@ vi.mock("./_core/firestore.js", () => {
               exists: true,
               data: () => ({
                 settingValue: docId === "commission_tiers"
-                  ? JSON.stringify([{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }])
+                  ? JSON.stringify([
+                      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+                      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+                    ])
                   : "",
               }),
             })),
@@ -101,8 +109,8 @@ describe("M43: getPartnerPortalSummary & getPartnerPortalInbox integrity", () =>
 
   it("2. 정상 조회 시 인위적 4배 방문자 곱셈 없이 실제 리드 수 반영", async () => {
     mockConsultations = [
-      { name: "홍길동", phone: "01012345678", status: "contract" },
-      { name: "김철수", phone: "01098765432", status: "consulting" },
+      { name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won" },
+      { name: "김철수", phone: "01098765432", status: "consulting", leadStage: "consulting" },
     ];
     const summary = await getPartnerPortalSummary("partner-1", "CODE-999");
     expect(summary.stats.leads).toBe(2);

@@ -12,6 +12,14 @@ const settlementsStore: Record<string, any> = {};
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: async (ref: any) => ref.get(),
+        set: async (ref: any, data: any, opts?: any) => ref.set(data, opts),
+        update: async (ref: any, data: any) => ref.set(data, { merge: true }),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((colName: string) => {
       if (colName === "settlements") {
         return {
@@ -26,12 +34,18 @@ vi.mock("./_core/firestore.js", () => ({
           })),
         };
       }
-      return {
+      const dummyQ: any = {
         doc: vi.fn(() => ({
           get: vi.fn().mockResolvedValue({ exists: false, data: () => null }),
           set: vi.fn().mockResolvedValue(undefined),
         })),
+        limit: vi.fn(() => dummyQ),
+        where: vi.fn(() => dummyQ),
+        orderBy: vi.fn(() => dummyQ),
+        startAfter: vi.fn(() => dummyQ),
+        get: vi.fn().mockResolvedValue({ docs: [] }),
       };
+      return dummyQ;
     }),
   },
 }));

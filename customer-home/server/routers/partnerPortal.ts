@@ -43,17 +43,31 @@ export const partnerPortalRouter = router({
       if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) {
         throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
       }
+      const { firestore } = await import("../_core/firestore.js");
+      let codeDoc: any = null;
+      const directSnap = await firestore.collection("referralCodes").doc(input.code).get();
+      if (directSnap?.exists) {
+        codeDoc = directSnap.data?.();
+      } else {
+        const qSnap = await firestore.collection("referralCodes").where("code", "==", input.code).limit(1).get();
+        if (qSnap && !qSnap.empty) codeDoc = qSnap.docs?.[0]?.data?.() ?? null;
+      }
+      if (!codeDoc) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
+      if (codeDoc.enabled === false) throw new TRPCError({ code: "BAD_REQUEST", message: "비활성화된 추천인 코드입니다." });
+      if (codeDoc.ownerPartnerId !== input.partnerId) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "해당 파트너 소유의 추천인 코드가 아닙니다." });
+      }
+      if (!codeDoc.branchId || codeDoc.branchId !== bId) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "코드 지점과 파트너 지점이 일치하지 않습니다." });
+      }
       const jti = crypto.randomUUID();
       const exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
       const token = generatePartnerPortalToken({ partnerId: input.partnerId, branchId: bId, code: input.code, jti });
       await recordPortalToken(jti, { partnerId: input.partnerId, branchId: bId, code: input.code, exp });
       const actorId = ctx.user?.openId ?? "manager";
       await createAuditLog({
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        action: "partner_portal.issue_token",
-        entityType: "partner",
-        entityId: input.partnerId,
+        actorId, actorEmail: ctx.user?.email ?? null, action: "partner_portal.issue_token",
+        entityType: "partner", entityId: input.partnerId,
         afterJson: { branchId: bId, code: input.code, expiresInDays: 30, jti },
       });
       return { token, expiresInDays: 30, jti };
@@ -70,7 +84,7 @@ export const partnerPortalRouter = router({
         return await getPartnerPortalSummary(payload.partnerId, payload.code, payload.branchId);
       } catch (err: any) {
         captureServerError(err, { stage: "partnerPortal.summary" });
-        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "포털 요약 조회 실패", cause: err });
+        throw err;
       }
     }),
 
@@ -85,7 +99,7 @@ export const partnerPortalRouter = router({
         return await getPartnerPortalInbox(payload.code);
       } catch (err: any) {
         captureServerError(err, { stage: "partnerPortal.inbox" });
-        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "인박스 조회 실패", cause: err });
+        throw err;
       }
     }),
 
@@ -134,25 +148,17 @@ export const partnerPortalRouter = router({
       return { docId, success: true, fileUrl: upload.url, fileName: validated.safeFileName };
     }),
 
-  docs: publicProcedure
-    .input(z.object({ token: z.string() }))
-    .query(async ({ input }) => {
-      const payload = await verifyPartnerPortalToken(input.token);
-      if (!payload) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
-      }
-      return getPartnerDocs(payload.partnerId);
-    }),
+  docs: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input }) => {
+    const payload = await verifyPartnerPortalToken(input.token);
+    if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
+    return getPartnerDocs(payload.partnerId);
+  }),
 
-  getBankAccount: publicProcedure
-    .input(z.object({ token: z.string() }))
-    .query(async ({ input }) => {
-      const payload = await verifyPartnerPortalToken(input.token);
-      if (!payload) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
-      }
-      return getPartnerBankAccountMasked(payload.partnerId);
-    }),
+  getBankAccount: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input }) => {
+    const payload = await verifyPartnerPortalToken(input.token);
+    if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
+    return getPartnerBankAccountMasked(payload.partnerId);
+  }),
 
   saveBankAccount: publicProcedure
     .input(

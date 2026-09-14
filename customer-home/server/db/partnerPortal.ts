@@ -3,9 +3,8 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { getCommissionTiers } from "./partnerSettings.js";
+import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
-import { computeReferralPayout } from "./partnerSettlementExport.js";
 import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
 
 function resolvePartnerPortalSecret(): string {
@@ -17,13 +16,7 @@ function resolvePartnerPortalSecret(): string {
 
 const PORTAL_SECRET = resolvePartnerPortalSecret();
 
-export interface PartnerPortalTokenPayload {
-  jti?: string;
-  partnerId: string;
-  branchId: string;
-  code: string;
-  exp: number;
-}
+export interface PartnerPortalTokenPayload { jti?: string; partnerId: string; branchId: string; code: string; exp: number; }
 
 export function generatePartnerPortalToken(
   payload: { partnerId: string; branchId: string; code: string; jti?: string },
@@ -40,12 +33,8 @@ export function generatePartnerPortalToken(
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
   await firestore.collection("partnerPortalTokens").doc(jti).set({
-    partnerId: meta.partnerId,
-    branchId: meta.branchId || "main",
-    code: meta.code || "",
-    exp: meta.exp,
-    createdAt: Timestamp.now(),
-    revokedAt: null,
+    partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", exp: meta.exp,
+    createdAt: Timestamp.now(), revokedAt: null,
   });
 }
 
@@ -56,8 +45,7 @@ export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
 
 export async function revokePortalToken(jti: string, reason?: string) {
   await firestore.collection("partnerPortalTokens").doc(jti).set(
-    { revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" },
-    { merge: true }
+    { revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" }, { merge: true }
   );
 }
 
@@ -83,36 +71,17 @@ export async function resolvePartnerBranchId(id: string, consultationOnly = fals
   const cSnap = await consultationDoc(id).get();
   if (cSnap.exists) return (cSnap.data() as any)?.branchId || "main";
   if (consultationOnly) return null;
-  const pSnap = await firestore.collection("partners").doc(id).get();
-  if (pSnap.exists) return (pSnap.data() as any)?.branchId || "main";
-  const uSnap = await firestore.collection("users").doc(id).get();
-  if (uSnap.exists) return (uSnap.data() as any)?.branchId || "main";
-  return null;
+  const [pSnap, uSnap] = await Promise.all([firestore.collection("partners").doc(id).get(), firestore.collection("users").doc(id).get()]);
+  return (pSnap.data() as any)?.branchId || (uSnap.data() as any)?.branchId || (pSnap.exists || uSnap.exists ? "main" : null);
 }
 
 export interface PartnerPortalSummary {
-  partnerId: string;
-  code: string;
-  branchId: string;
-  stats: {
-    visitors: number;
-    leads: number;
-    contracts: number;
-    commissionTotal: number;
-    pendingCommission: number;
-    confirmedAt?: string;
-  };
+  partnerId: string; code: string; branchId: string;
+  stats: { visitors: number; leads: number; contracts: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string };
   monthlySettlements: Array<{
-    month: string;
-    contracts: number;
-    grossAmount: number;
-    withholdingTax: number;
-    netAmount: number;
-    status: "paid" | "scheduled" | "review";
-    estimated?: number;
-    hqAmount?: number;
-    confirmedAt?: string | null;
-    paidAt?: string | null;
+    month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
+    status: "paid" | "scheduled" | "review"; estimated?: number; hqAmount?: number;
+    confirmedAt?: string | null; paidAt?: string | null;
   }>;
 }
 
@@ -121,24 +90,37 @@ export async function getPartnerPortalSummary(
   code: string,
   branchId = "main"
 ): Promise<PartnerPortalSummary> {
+  const codeSnap = await firestore.collection("referralCodes").doc(code).get();
+  if (codeSnap?.exists) {
+    const cd = codeSnap.data();
+    if (cd) {
+      if (cd.enabled === false) throw new Error("비활성화된 추천인 코드입니다.");
+      const owner = cd.partnerId || cd.ownerConsultationId || cd.ownerId || cd.code;
+      if (owner && owner !== partnerId && code !== partnerId) {
+        throw new Error("파트너 소유의 추천인 코드가 아닙니다.");
+      }
+    }
+  }
+
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   const leadsCount = snap.size;
   let contractsCount = 0;
   snap.docs.forEach((d) => {
-    const st = d.data().status;
-    if (st === "contract" || st === "installed" || st === "completed") contractsCount++;
+    const stage = d.data()?.leadStage;
+    if (stage === "won" || stage === "installed") {
+      contractsCount++;
+    }
   });
 
   let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
   let confirmedAt: string | undefined = undefined;
   try {
-    let col: any = firestore.collection("partnerSettlements");
-    if (typeof col?.where !== "function") col = firestore.collection("settlements");
-    let query: any = col;
-    if (typeof query?.where === "function") query = query.where("partnerId", "==", partnerId);
-    if (typeof query?.orderBy === "function") query = query.orderBy("yearMonth", "desc");
-    if (typeof query?.limit === "function") query = query.limit(12);
-    const psSnap = await query.get();
+    const psSnap = await firestore
+      .collection("partnerSettlements")
+      .where("partnerId", "==", partnerId)
+      .orderBy("yearMonth", "desc")
+      .limit(12)
+      .get();
 
     monthlySettlements = (psSnap.docs || []).map((doc: any) => {
       const d = doc.data(), ym = d.yearMonth || doc.id.split("_")[0], ca = d.confirmedAt, pa = d.paidAt;
@@ -162,13 +144,9 @@ export async function getPartnerPortalSummary(
     throw err;
   }
 
-  const tiers = await getCommissionTiers();
-  const sortedTiers = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
-  const matchedTier = sortedTiers.find((t) => contractsCount >= (t.minLeads ?? 0)) ?? sortedTiers[sortedTiers.length - 1];
-  const commissionPerUnit = (matchedTier as { perUnitKrw?: number } | undefined)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;
-
-  const payout = computeReferralPayout(contractsCount, commissionPerUnit);
-  const commissionTotal = payout.grossAmount;
+  const rawTiers = await getCommissionTiers();
+  const commission = computeCommission(rawTiers, { contracts: contractsCount, referrals: 0 });
+  const commissionTotal = commission.grossAmount;
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
 
   return {
@@ -180,6 +158,10 @@ export async function getPartnerPortalSummary(
 export type { PartnerPortalInboxItem };
 
 export async function getPartnerPortalInbox(code: string): Promise<PartnerPortalInboxItem[]> {
+  const codeSnap = await firestore.collection("referralCodes").doc(code).get();
+  if (codeSnap?.exists && codeSnap.data()?.enabled === false) {
+    throw new Error("비활성화된 추천인 코드입니다.");
+  }
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   return snap.docs.map((doc) => {
     const data = doc.data();
@@ -191,4 +173,3 @@ export async function getPartnerPortalInbox(code: string): Promise<PartnerPortal
     return { id: doc.id, maskedName, maskedPhone, status: data.status || "new", createdAt };
   });
 }
-

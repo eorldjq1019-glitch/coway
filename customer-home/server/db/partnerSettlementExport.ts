@@ -1,23 +1,20 @@
+import { firestore } from "../_core/firestore.js";
 import { listReferralCodes, listReferralUsages } from "./partnerReferrals.js";
 import { createAuditLog } from "./admin.js";
 import { monthKeyKst } from "../../shared/kst.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
-import { getCommissionTiers } from "./partnerSettings.js";
-import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
+import { getCommissionTiers, computeCommission } from "./partnerSettings.js";
+import { getMonthlySettlement, getPartnerSettlementSnapshots, isWonLead } from "./partnerSettlements.js";
 
 export type SettlementRecord = {
-  code: string;
-  partnerName: string;
-  bankName: string;
-  accountNumber: string;
-  usageCount: number;
-  grossAmount: number;
-  incomeTax: number;
-  localIncomeTax: number;
-  netPayout: number;
+  code: string; partnerName: string; bankName: string; accountNumber: string;
+  usageCount: number; grossAmount: number; incomeTax: number; localIncomeTax: number; netPayout: number;
+  payoutStatus?: string;
 };
 
-export function computeReferralPayout(usageCount: number, commissionPerUnit: number = DEFAULT_COMMISSION.perUnitKrw) {
+export function computeReferralPayout(usageCount: number, commissionPerUnit: number) {
+  if (commissionPerUnit === undefined || commissionPerUnit === null || Number.isNaN(commissionPerUnit)) {
+    throw new Error("정산 단가가 유효하지 않습니다.");
+  }
   const grossAmount = usageCount * commissionPerUnit;
   const incomeTax = Math.floor(grossAmount * 0.03); // 사업소득세 3%
   const localIncomeTax = Math.floor(grossAmount * 0.003); // 지방소득세 0.3%
@@ -26,140 +23,133 @@ export function computeReferralPayout(usageCount: number, commissionPerUnit: num
 }
 
 export async function exportPartnerSettlementCsv(params: {
-  year: number;
-  month: number;
-  actorId: string;
-  actorEmail?: string | null;
-  branchId?: string;
-}): Promise<{
-  fileName: string;
-  csvContent: string;
-  totalPayout: number;
-  recordCount: number;
-  unregisterCount: number;
-  summary: string;
-}> {
-  const tiers = await getCommissionTiers();
-  const codes = await listReferralCodes();
-  const usages = await listReferralUsages();
+  year: number; month: number; actorId: string; actorEmail?: string | null; branchId?: string;
+}): Promise<{ fileName: string; csvContent: string; totalPayout: number; recordCount: number; unregisterCount: number; summary: string }> {
   const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
-
-  const usagesByCode = new Map<string, typeof usages>();
-  for (const u of usages) {
-    if (u.createdAt && monthKeyKst(u.createdAt) === ym) {
-      const list = usagesByCode.get(u.referralCode) ?? [];
-      list.push(u);
-      usagesByCode.set(u.referralCode, list);
-    }
+  const snapshotMap = await getPartnerSettlementSnapshots(ym);
+  if (!snapshotMap || snapshotMap.size === 0) {
+    throw new Error("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
   }
+  const [codes, monthly] = await Promise.all([listReferralCodes(), getMonthlySettlement(ym)]);
 
-  const sorted = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
-  const defaultTier = sorted[sorted.length - 1];
-  const defaultCommissionPerUnit = (defaultTier as any)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;
+  const defaultPayoutStatus = monthly?.status === "paid" ? "지급완료" : "지급예정";
   const records: SettlementRecord[] = [];
+  const seenSnapshots = new Set<any>();
   let unregisterCount = 0;
 
   for (const c of codes) {
-    const codeUsages = usagesByCode.get(c.code) ?? [];
-    const usageCount = codeUsages.length;
-    const matchedTier = sorted.find((t) => usageCount >= (t.minLeads ?? 0)) ?? defaultTier;
-    const commissionPerUnit = (matchedTier as any)?.perUnitKrw ?? defaultCommissionPerUnit;
-    const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
-
     const partnerKey = (c as any).ownerId || c.ownerConsultationId || (c as any).partnerId || c.code;
-    const bank = await getDecryptedBankAccountForExport(partnerKey);
+    const snap = snapshotMap.get(partnerKey) ?? snapshotMap.get(c.code);
+    if (!snap || seenSnapshots.has(snap)) continue;
+    seenSnapshots.add(snap);
 
-    let bankName = "계좌 미등록";
-    let accountNumber = "계좌 미등록";
-    if (bank) {
-      bankName = bank.bankName;
-      accountNumber = bank.accountNumber;
-    } else {
-      unregisterCount++;
+    if (snap.grossAmount === undefined || snap.grossAmount === null || snap.netPayout === undefined || snap.netPayout === null) {
+      throw new Error(`스냅샷 정산 금액이 누락되었습니다: ${c.code}`);
     }
 
+    const payoutStatus = snap.status === "paid" || monthly?.status === "paid" ? "지급완료" : (snap.payoutStatus || defaultPayoutStatus);
     records.push({
-      code: c.code,
-      partnerName: c.ownerName || c.label || "파트너",
-      bankName,
-      accountNumber,
-      usageCount,
-      grossAmount,
-      incomeTax,
-      localIncomeTax,
-      netPayout,
+      code: snap.code || c.code, partnerName: snap.partnerName || c.ownerName || c.label || "파트너",
+      bankName: snap.bankName || "계좌 미등록", accountNumber: snap.accountNumber || "계좌 미등록",
+      usageCount: snap.usageCount ?? snap.contracts ?? 0, grossAmount: snap.grossAmount,
+      incomeTax: snap.incomeTax ?? 0, localIncomeTax: snap.localIncomeTax ?? 0, netPayout: snap.netPayout,
+      payoutStatus,
     });
+    if (!snap.bankName || snap.bankName === "계좌 미등록") unregisterCount++;
   }
 
   const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,유치건수,총지급액(원),사업소득세(3%),지방소득세(0.3%),실수령액(96.7%),지급상태\n";
   const rows = records.map((r) =>
-    `"${ym}","${r.code}","${r.partnerName}","${r.bankName} ${r.accountNumber}",${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},"지급예정"`
+    `"${ym}","${r.code}","${r.partnerName}","${r.bankName} ${r.accountNumber}",${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},"${r.payoutStatus || defaultPayoutStatus}"`
   );
 
   const csvContent = header + rows.join("\n");
   const totalPayout = records.reduce((sum, r) => sum + r.netPayout, 0);
 
   await createAuditLog({
-    actorId: params.actorId,
-    actorEmail: params.actorEmail ?? null,
-    action: "partner.tax_csv_export",
-    entityType: "settlement",
-    entityId: ym,
-    afterJson: {
-      yearMonth: ym,
-      recordCount: records.length,
-      unregisterCount,
-      totalPayout,
-      exportedAt: new Date(),
-    },
+    actorId: params.actorId, actorEmail: params.actorEmail ?? null, action: "partner.tax_csv_export",
+    entityType: "settlement", entityId: ym,
+    afterJson: { yearMonth: ym, recordCount: records.length, unregisterCount, totalPayout, exportedAt: new Date() },
   });
 
   return {
-    fileName: `${ym}_코웨이_파트너스_원천징수명세서.csv`,
-    csvContent,
-    totalPayout,
-    recordCount: records.length,
-    unregisterCount,
-    summary: `미등록 ${unregisterCount}명`,
+    fileName: `${ym}_코웨이_파트너스_원천징수명세서.csv`, csvContent, totalPayout,
+    recordCount: records.length, unregisterCount, summary: `미등록 ${unregisterCount}명`,
   };
 }
 
 export async function getMonthlySettlementSummary(yearMonth: string) {
-  const codes = await listReferralCodes();
-  const usages = await listReferralUsages();
+  const [codes, usages, tiers] = await Promise.all([listReferralCodes(), listReferralUsages(), getCommissionTiers()]);
+  const monthUsages = usages.filter((u) => u.createdAt && monthKeyKst(u.createdAt) === yearMonth);
 
-  const usagesByCode = new Map<string, typeof usages>();
-  for (const u of usages) {
-    if (u.createdAt && monthKeyKst(u.createdAt) === yearMonth) {
-      const list = usagesByCode.get(u.referralCode) ?? [];
-      list.push(u);
-      usagesByCode.set(u.referralCode, list);
+  const earliestUsageByCid = new Map<string, typeof usages[0]>();
+  for (const u of monthUsages) {
+    if (!u.consultationId) continue;
+    const prev = earliestUsageByCid.get(u.consultationId);
+    if (!prev || (u.createdAt && prev.createdAt && new Date(u.createdAt).getTime() < new Date(prev.createdAt).getTime())) {
+      earliestUsageByCid.set(u.consultationId, u);
     }
   }
 
-  const tiers = await getCommissionTiers();
-  const sorted = [...tiers].sort((a, b) => (b.minLeads ?? 0) - (a.minLeads ?? 0));
-  const defaultTier = sorted[sorted.length - 1];
-  const defaultCommissionPerUnit = (defaultTier as any)?.perUnitKrw ?? DEFAULT_COMMISSION.perUnitKrw;
+  const consultMap = new Map<string, any>();
+  const uniqueCids = Array.from(new Set(monthUsages.map((u) => u.consultationId).filter(Boolean) as string[]));
+  await Promise.all(uniqueCids.map(async (cid) => {
+    try {
+      const snap = await firestore.collection("consultationRequests").doc(cid).get();
+      if (snap?.exists) consultMap.set(cid, snap.data());
+    } catch {
+      // 조회 실패 처리
+    }
+  }));
+
+  const usagesByCode = new Map<string, typeof usages>();
+  for (const u of monthUsages) {
+    const list = usagesByCode.get(u.referralCode) ?? [];
+    list.push(u);
+    usagesByCode.set(u.referralCode, list);
+  }
+
   const records: SettlementRecord[] = [];
+  let totalUnresolved = 0;
+  const unresolvedItems: Array<{ consultationId?: string; reason: string; code: string }> = [];
 
   for (const c of codes) {
     const codeUsages = usagesByCode.get(c.code) ?? [];
-    const usageCount = codeUsages.length;
-    const matchedTier = sorted.find((t) => usageCount >= (t.minLeads ?? 0)) ?? defaultTier;
-    const commissionPerUnit = (matchedTier as any)?.perUnitKrw ?? defaultCommissionPerUnit;
-    const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(usageCount, commissionPerUnit);
+    let wonCount = 0;
+    for (const u of codeUsages) {
+      const cid = u.consultationId;
+      if (!cid) {
+        unresolvedItems.push({ reason: "missing", code: c.code });
+        totalUnresolved++;
+        continue;
+      }
+      if (earliestUsageByCid.get(cid)?.id !== u.id) {
+        unresolvedItems.push({ consultationId: cid, reason: "attributedElsewhere", code: c.code });
+        totalUnresolved++;
+        continue;
+      }
+      const consult = consultMap.get(cid);
+      if (!consult) {
+        unresolvedItems.push({ consultationId: cid, reason: "missing", code: c.code });
+        totalUnresolved++;
+        continue;
+      }
+      if (isWonLead(consult)) {
+        wonCount++;
+      } else {
+        unresolvedItems.push({ consultationId: cid, reason: "notWon", code: c.code });
+        totalUnresolved++;
+      }
+    }
+
+    // referral 트랙 데이터 원천 없음 — 사장님 결정 대기(REPORT 후속)
+    const commission = computeCommission(tiers, { contracts: wonCount, referrals: 0 });
+    const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(wonCount, commission.contractPerUnit);
 
     records.push({
-      code: c.code,
-      partnerName: c.ownerName || c.label || "파트너",
-      bankName: "계좌 미등록",
-      accountNumber: "계좌 미등록",
-      usageCount,
-      grossAmount,
-      incomeTax,
-      localIncomeTax,
-      netPayout,
+      code: c.code, partnerName: c.ownerName || c.label || "파트너",
+      bankName: "계좌 미등록", accountNumber: "계좌 미등록",
+      usageCount: wonCount, grossAmount, incomeTax, localIncomeTax, netPayout,
     });
   }
 
@@ -169,11 +159,7 @@ export async function getMonthlySettlementSummary(yearMonth: string) {
   const totalNetAmount = records.reduce((sum, r) => sum + r.netPayout, 0);
 
   return {
-    yearMonth,
-    totalDeals,
-    totalGrossAmount,
-    totalTaxAmount,
-    totalNetAmount,
-    records,
+    yearMonth, totalDeals, totalGrossAmount, totalTaxAmount, totalNetAmount, records,
+    unresolved: totalUnresolved, unresolvedItems,
   };
 }

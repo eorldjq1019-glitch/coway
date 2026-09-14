@@ -3,9 +3,9 @@ import { generatePartnerPortalToken, verifyPartnerPortalToken, getPartnerPortalS
 import { compute5YearRetentionExpiry } from "./db/partnerDocs.js";
 
 const initialConsultations = [
-  { id: "lead_a1", referralCode: "CODE_A", name: "홍길동", phone: "01012345678", status: "contract" },
-  { id: "lead_a2", referralCode: "CODE_A", name: "김철수", phone: "01087654321", status: "new" },
-  { id: "lead_b1", referralCode: "CODE_B", name: "이영희", phone: "01099998888", status: "contract" },
+  { id: "lead_a1", referralCode: "CODE_A", name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won" },
+  { id: "lead_a2", referralCode: "CODE_A", name: "김철수", phone: "01087654321", status: "new", leadStage: "new" },
+  { id: "lead_b1", referralCode: "CODE_B", name: "이영희", phone: "01099998888", status: "contract", leadStage: "won" },
 ];
 
 const initialSettlements = [
@@ -18,6 +18,14 @@ let mockPartnerSettlementDocs: any[] = [];
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: async (ref: any) => ref.get(),
+        set: async (ref: any, val: any, opts?: any) => ref.set(val, opts),
+        update: async (ref: any, val: any) => ref.set(val, { merge: true }),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((collName: string) => {
       const getDocs = () => (collName === "consultationRequests" ? mockConsultationDocs : collName === "partnerSettlements" ? mockPartnerSettlementDocs : []);
       const buildQuery = (currentDocs: any[]) => ({
@@ -42,8 +50,17 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
-let mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
-vi.mock("./db/partnerSettings.js", () => ({ getCommissionTiers: vi.fn(async () => mockTiers) }));
+let mockTiers = [
+  { track: "contract", minCount: 0, perUnitKrw: 180000, label: "Standard" },
+  { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },
+];
+vi.mock("./db/partnerSettings.js", async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    getCommissionTiers: vi.fn(async () => mockTiers),
+  };
+});
 
 describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", () => {
   const samplePayload = { partnerId: "partner-001", branchId: "gangnam-01", code: "COWAY-PARTNER-777" };
@@ -51,7 +68,10 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
   beforeEach(() => {
     mockConsultationDocs = JSON.parse(JSON.stringify(initialConsultations));
     mockPartnerSettlementDocs = JSON.parse(JSON.stringify(initialSettlements));
-    mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
+    mockTiers = [
+      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "Standard" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },
+    ];
   });
 
   it("1. 30일 유효 서명 토큰 정상 발급 및 검증", async () => {
@@ -90,7 +110,16 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
   it("5. 계좌/서류 등록 레이트가드: 5회 허용 후 6번째 호출 거부", async () => {
     const { checkRateGuardLimit } = await import("./db/rateGuard.js");
     let storedData: any = null;
-    const mockDb = { collection: () => ({ doc: () => ({ get: async () => ({ exists: Boolean(storedData), data: () => storedData }), set: async (val: any) => { storedData = val; } }) }) };
+    const mockDb: any = {
+      runTransaction: async (cb: any) => {
+        const tx = {
+          get: async (ref: any) => ref.get(),
+          set: async (ref: any, val: any) => ref.set(val),
+        };
+        return cb(tx);
+      },
+      collection: () => ({ doc: () => ({ get: async () => ({ exists: Boolean(storedData), data: () => storedData }), set: async (val: any) => { storedData = val; } }) }),
+    };
     const key = "partner_bank:test-partner-1";
     for (let i = 1; i <= 5; i++) {
       const res = await checkRateGuardLimit(key, 5, 3600_000, 1000 + i * 10, mockDb);
@@ -117,7 +146,10 @@ describe("M54-B: Partner Portal isolation and dynamic commission", () => {
   beforeEach(() => {
     mockConsultationDocs = JSON.parse(JSON.stringify(initialConsultations));
     mockPartnerSettlementDocs = JSON.parse(JSON.stringify(initialSettlements));
-    mockTiers = [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }];
+    mockTiers = [
+      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "Standard" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },
+    ];
   });
 
   it("7. isolates partner settlements: partner A gets only partner A data with zero leaks from partner B", async () => {
@@ -140,7 +172,10 @@ describe("M54-B: Partner Portal isolation and dynamic commission", () => {
     const defaultSummary = await getPartnerPortalSummary("partner_a", "CODE_A");
     expect(defaultSummary.stats.commissionTotal).toBe(180000);
     expect(defaultSummary.stats.pendingCommission).toBe(54000);
-    mockTiers = [{ name: "ProTier", rate: 0.15, minLeads: 0, perUnitKrw: 240000 }];
+    mockTiers = [
+      { track: "contract", minCount: 0, perUnitKrw: 240000, label: "ProTier" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },
+    ];
     const updatedSummary = await getPartnerPortalSummary("partner_a", "CODE_A");
     expect(updatedSummary.stats.commissionTotal).toBe(240000);
     expect(updatedSummary.stats.pendingCommission).toBe(72000);

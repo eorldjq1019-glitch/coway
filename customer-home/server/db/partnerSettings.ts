@@ -1,35 +1,22 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { PartnerSiteSettingsInput } from "../partnerSchemas.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { toKstDateString } from "../../shared/kst.js";
 import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
-import { normalizeCommissionTable, type CommissionTierRow } from "../../shared/commissionTiers.js";
+import { normalizeCommissionTable, resolveCommissionTier, type CommissionTierRow, COMMISSION_TRACKS } from "../../shared/commissionTiers.js";
 
 export async function partnerGetSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection("siteSettings").doc(settingKey).get();
-  if (doc.exists) {
-    return (doc.data()?.settingValue as string | undefined) ?? "";
-  }
-  const snap = await firestore
-    .collection("siteSettings")
-    .where("settingKey", "==", settingKey)
-    .limit(1)
-    .get();
-  const firstDoc = snap.docs[0];
-  return (firstDoc?.data()?.settingValue as string | undefined) ?? "";
+  if (doc.exists) return (doc.data()?.settingValue as string | undefined) ?? "";
+  const snap = await firestore.collection("siteSettings").where("settingKey", "==", settingKey).limit(1).get();
+  return (snap.docs[0]?.data()?.settingValue as string | undefined) ?? "";
 }
 
-export async function partnerUpsertSetting(
-  settingKey: string,
-  settingValue: string
-): Promise<void> {
+export async function partnerUpsertSetting(settingKey: string, settingValue: string): Promise<void> {
   await firestore.collection("siteSettings").doc(settingKey).set(
-    {
-      settingKey,
-      settingValue,
-      updatedAt: Timestamp.fromDate(new Date()),
-    },
+    { settingKey, settingValue, updatedAt: Timestamp.fromDate(new Date()) },
     { merge: true }
   );
 }
@@ -37,37 +24,18 @@ export async function partnerUpsertSetting(
 export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput> {
   const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, claimsRaw, commissionRaw] =
     await Promise.all([
-      partnerGetSetting("kakaoChannelUrl"),
-      partnerGetSetting("messagingProvider"),
-      partnerGetSetting("heroTopEarning"),
-      partnerGetSetting("heroAvgEarning"),
-      partnerGetSetting("heroOfficeWorkerAvg"),
-      partnerGetSetting("recruitingClaims"),
+      partnerGetSetting("kakaoChannelUrl"), partnerGetSetting("messagingProvider"),
+      partnerGetSetting("heroTopEarning"), partnerGetSetting("heroAvgEarning"),
+      partnerGetSetting("heroOfficeWorkerAvg"), partnerGetSetting("recruitingClaims"),
       partnerGetSetting("commission"),
     ]);
 
   const validProviders = ["unconfigured", "solapi", "aligo", "twilio", "webhook"] as const;
-  const provider = validProviders.includes(messagingProvider as any)
-    ? (messagingProvider as (typeof validProviders)[number])
-    : "unconfigured";
+  const provider = validProviders.includes(messagingProvider as any) ? (messagingProvider as (typeof validProviders)[number]) : "unconfigured";
 
-  let commission = null;
-  if (commissionRaw) {
-    try {
-      commission = JSON.parse(commissionRaw);
-    } catch (e) {
-      captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.commission" });
-    }
-  }
-
-  let recruitingClaims: any = null;
-  if (claimsRaw) {
-    try {
-      recruitingClaims = JSON.parse(claimsRaw);
-    } catch (e) {
-      captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" });
-    }
-  }
+  let commission = null, recruitingClaims: any = null;
+  try { if (commissionRaw) commission = JSON.parse(commissionRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.commission" }); }
+  try { if (claimsRaw) recruitingClaims = JSON.parse(claimsRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" }); }
 
   return {
     kakaoChannelUrl,
@@ -90,7 +58,6 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     evidenceNote: input.recruitingClaims?.evidenceNote ?? input.evidenceNote ?? "",
     selfRentalAllowed: input.selfRentalAllowed ?? true,
   };
-
   await Promise.all([
     partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
     partnerUpsertSetting("messagingProvider", input.messagingProvider),
@@ -117,11 +84,10 @@ export const DEFAULT_COMMISSION_TIERS: CommissionTier[] = [
   { name: "Master", rate: 0.15, minLeads: 15 },
 ];
 
-export class CommissionNotConfiguredError extends Error {
+export class CommissionNotConfiguredError extends TRPCError {
   isCommissionUnset = true;
-  code = "COMMISSION_NOT_CONFIGURED";
-  constructor(message = "파트너 수수료 정책(commission_tiers)이 CMS에 설정되지 않았습니다.") {
-    super(message);
+  constructor(message = "수수료 CMS 미설정") {
+    super({ code: "SERVICE_UNAVAILABLE", message });
     this.name = "CommissionNotConfiguredError";
   }
 }
@@ -137,12 +103,8 @@ export async function notifyCommissionUnsetOncePerDay(targetDate?: string): Prom
     type: "system",
     title: "수수료 정책 미설정 경고",
     message: "파트너스 수수료 기준(commission_tiers)이 CMS에 설정되지 않아 정산 기능이 일시 중단되었습니다. CMS에서 수수료 정책을 등록해 주세요.",
-    recipientId: null,
-    targetRoles: ["president", "super_admin"],
-    branchId: null,
-    readBy: [],
-    createdAt: Timestamp.fromDate(now),
-    updatedAt: Timestamp.fromDate(now),
+    recipientId: null, targetRoles: ["president", "super_admin"], branchId: null, readBy: [],
+    createdAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
   });
   return true;
 }
@@ -166,16 +128,65 @@ export async function updateCommissionTiers(tiers: unknown): Promise<void> {
   await partnerUpsertSetting("commission_tiers", JSON.stringify(tiers));
 }
 
-/**
- * 갈래(계약·소개)별 단가표를 읽는다.
- *
- * 저장된 값이 예전 형식이면 계약 갈래로 옮기고 소개 구간을 채워 준다.
- * 아무것도 저장돼 있지 않으면 `getCommissionTiers`가 던지므로,
- * 여기서 조용히 기본 표로 넘어가 미설정을 감추는 일은 없다.
- */
 export async function getCommissionTable(): Promise<CommissionTierRow[]> {
   const raw = await getCommissionTiers();
   const table = normalizeCommissionTable(raw);
   if (!table) throw new CommissionNotConfiguredError("저장된 커미션 단가표에서 건당 지급액을 읽을 수 없습니다.");
   return table;
+}
+
+export interface CommissionBreakdown {
+  grossAmount: number;
+  contractCount: number;
+  referralCount: number;
+  contractPerUnit: number;
+  referralPerUnit: number;
+  contractGross: number;
+  referralGross: number;
+  perUnitKrw: number;
+}
+
+export function computeCommission(
+  table: unknown,
+  counts: number | { contract?: number; referral?: number; contracts?: number; referrals?: number }
+): CommissionBreakdown {
+  if (!Array.isArray(table) || table.length === 0) {
+    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  }
+  const hasContract = table.some((r: any) => r?.track === "contract" || (!r?.track && (r?.minCount !== undefined || r?.minLeads !== undefined)));
+  const hasReferral = table.some((r: any) => r?.track === "referral");
+  if (!hasContract || !hasReferral) {
+    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  }
+  const normalized = normalizeCommissionTable(table);
+  if (!normalized) {
+    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  }
+  const contractCount = typeof counts === "number"
+    ? Math.max(0, Math.floor(counts))
+    : Math.max(0, Math.floor(counts.contracts ?? counts.contract ?? 0));
+  const referralCount = typeof counts === "number"
+    ? 0
+    : Math.max(0, Math.floor(counts.referrals ?? counts.referral ?? 0));
+  const contractTier = resolveCommissionTier(COMMISSION_TRACKS[0], contractCount, normalized);
+  const referralTier = resolveCommissionTier(COMMISSION_TRACKS[1], referralCount, normalized);
+  if (!contractTier || !referralTier) {
+    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  }
+  const contractPerUnit = contractTier.perUnitKrw;
+  const referralPerUnit = referralTier.perUnitKrw;
+  const contractGross = contractCount * contractPerUnit;
+  const referralGross = referralCount * referralPerUnit;
+  return {
+    grossAmount: contractGross + referralGross,
+    contractCount, referralCount, contractPerUnit, referralPerUnit,
+    contractGross, referralGross, perUnitKrw: contractPerUnit,
+  };
+}
+
+export async function computeCurrentCommission(
+  counts: number | { contract?: number; referral?: number; contracts?: number; referrals?: number }
+): Promise<CommissionBreakdown> {
+  const table = await getCommissionTable();
+  return computeCommission(table, counts);
 }
