@@ -76,7 +76,7 @@ describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-seq-1", action: "export.read", createdAt: new Date("2024-08-01") }) + "\n" });
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
     expect(res.deleted).toBe(1);
-    expect(callOrder).toEqual(["add:pending", "batch.commit", "update:done"]);
+    expect(callOrder).toEqual(["add:pending", "batch.commit", "update:done", "add:done_summary"]);
   });
 
   it("A-4-(e) 삭제 실패 시 delete_failed", async () => {
@@ -125,9 +125,15 @@ describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
     const d1 = { id: "log-p2-3", ref: { id: "log-p2-3" }, data: () => ({ id: "log-p2-3", action: "lead.update", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
     let pendingRecord: any = null, doneUpdateRecord: any = null;
+    let addCallCount = 0;
     mockAdd.mockImplementation(async (data: any) => {
-      pendingRecord = data;
-      return { id: "run-p2-3", update: vi.fn(async (upData: any) => { if (upData.status === "done") doneUpdateRecord = upData; }) };
+      addCallCount++;
+      if (addCallCount === 1) {
+        // 첫 번째 add = round pending 레코드
+        pendingRecord = data;
+      }
+      // 두 번째 add = 루프 후 요약 레코드 (summaryStatus)
+      return { id: `run-p2-3-${addCallCount}`, update: vi.fn(async (upData: any) => { if (upData.status === "done") doneUpdateRecord = upData; }) };
     });
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/p2-3.ndjson", url: "https://r2/p2-3" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-p2-3", action: "lead.update", createdAt: new Date("2024-08-01") }) + "\n" });

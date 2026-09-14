@@ -13,14 +13,17 @@ async function streamToBuffer(stream: any): Promise<Buffer> {
   if (!stream) return Buffer.alloc(0);
   if (Buffer.isBuffer(stream)) return stream;
   if (typeof stream === "string") return Buffer.from(stream, "utf-8");
+  if (stream instanceof Uint8Array) return Buffer.from(stream);
   if (typeof stream.transformToByteArray === "function") return Buffer.from(await stream.transformToByteArray());
-  if (typeof stream.transformToString === "function") return Buffer.from(await stream.transformToString("utf-8"), "utf-8");
-  return new Promise<Buffer>((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    stream.on("data", (c: any) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-    stream.on("error", reject);
-    stream.on("end", () => resolve(Buffer.concat(chunks)));
-  });
+  if (typeof stream.on === "function") {
+    return new Promise<Buffer>((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      stream.on("data", (c: any) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+      stream.on("error", reject);
+      stream.on("end", () => resolve(Buffer.concat(chunks)));
+    });
+  }
+  throw new Error("unsupported stream");
 }
 
 function sha256HexBuf(buf: Buffer): string {
@@ -152,12 +155,10 @@ export async function archiveAuditLogsOlderThan(
         }
       };
 
-      let committed = false;
       try {
         const batch = firestore.batch();
         snap.docs.forEach((doc: any) => batch.delete(doc.ref));
         await batch.commit();
-        committed = true;
       } catch (commitErr) {
         await safeUpdate("delete_failed", { deleted: 0 });
         throw commitErr;
@@ -184,13 +185,10 @@ export async function archiveAuditLogsOlderThan(
     if (snap.docs.length < batchSize) break;
   }
 
-  if (totalDeleted === 0) {
-    await firestore.collection("retention_runs").add({
-      runAt: Timestamp.now(), type: "audit_logs_archive", status: totalSkipped > 0 ? "skipped" : "empty",
-      retentionDays: days, cutoffDate: Timestamp.fromDate(cutoff), archived: 0, deleted: 0, skipped: totalSkipped,
-      processedCount: 0, objectsCount: 0, objects: [], triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs",
-    });
-  }
+  const summaryStatus = totalSkipped > 0
+    ? (totalDeleted > 0 ? "partial" : "skipped")
+    : (totalDeleted > 0 ? "done_summary" : "empty");
+  await firestore.collection("retention_runs").add({ scope: "summary", runAt: Timestamp.now(), type: "audit_logs_archive", status: summaryStatus, retentionDays: days, cutoffDate: Timestamp.fromDate(cutoff), archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, processedCount: totalDeleted, objectsCount: allObjects.length, objects: allObjects, triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs" }).catch((e) => console.error("[auditLogArchive] 요약 기록 실패(원본은 삭제됨)", e));
 
   return { archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, objects: allObjects };
 }
