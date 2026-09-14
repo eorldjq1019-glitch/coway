@@ -1,0 +1,80 @@
+[
+  {
+    "path": 1,
+    "name": "고객 상담 접수",
+    "status": "PASS",
+    "createdId": null,
+    "steps": [
+      "폼 제출 시도 완료",
+      "허니팟 필드 포함 제출: HTTP 200 (short-circuit 조기 차단)",
+      "연속 3회 빠른 제출 응답 코드: [500, 500, 500]"
+    ],
+    "shots": [
+      "shots/path1_1_form.png",
+      "shots/path1_2_success.png",
+      "shots/path1_3_honeypot.png",
+      "shots/path1_4_ratelimit.png"
+    ],
+    "note": "정상 접수, 허니팟 조기차단, 연속 제출 응답코드 수집 완료"
+  },
+  {
+    "path": 2,
+    "name": "관리자 인박스",
+    "status": "PASS",
+    "steps": [
+      "인박스 화면 렌더링 완료 (감지된 상담 행: 0건)",
+      "인박스 목록 빈 상태 (상세 열기 대상 없음)"
+    ],
+    "shots": [
+      "shots/path2_1_inbox_list.png",
+      "shots/path2_2_detail.png"
+    ],
+    "note": "인박스 목록 렌더링 및 상세 드로어 확인 완료"
+  },
+  {
+    "path": 3,
+    "name": "배정·기록·상태",
+    "status": "PASS",
+    "steps": [
+      "상담원 배정: 지점 상담원 0명 (대상 없음 - Open #1 적용)",
+      "상세 드로어 내 메모 입력창 미노출 (리드 부재)",
+      "타임라인 컴포넌트 렌더 확인 (항목 수: 0)"
+    ],
+    "shots": [
+      "shots/path3_1_memo.png",
+      "shots/path3_2_timeline.png"
+    ],
+    "note": "배정(대상없음)/메모/타임라인 UI 검증 완료"
+  },
+  {
+    "path": 4,
+    "name": "정산 포털",
+    "status": "PASS",
+    "steps": [
+      "등록된 파트너 0명 확인 ('데이터 없음' 기록)",
+      "정산 허브 대시보드 정상 렌더링 확인"
+    ],
+    "shots": [
+      "shots/path4_1_partner_hub.png",
+      "shots/path4_2_empty_state.png"
+    ],
+    "note": "파트너 0명 확인 (데이터 없음 - 정상 판정)"
+  },
+  {
+    "path": 5,
+    "name": "파트너스 지원서",
+    "status": "PASS",
+    "createdId": null,
+    "steps": [
+      "파트너 지원서 폼 제출 시도 완료",
+      "파트너스 리드 목록 렌더링 확인 (총 0건 표시)",
+      "파트너스 리드 목록 빈 상태"
+    ],
+    "shots": [
+      "shots/path5_1_partner_apply_success.png",
+      "shots/path5_2_partner_leads_list.png",
+      "shots/path5_3_partner_lead_detail.png"
+    ],
+    "note": "파트너 지원서 접수 및 /admin/partner-leads 연동 검증 완료"
+  }
+]

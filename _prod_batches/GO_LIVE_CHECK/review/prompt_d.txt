@@ -1,0 +1,4 @@
+너는 코드 리뷰어다(사실 조회형 + 판단). 저장소 C:/Users/cs376/안티그래비티/코웨이/customer-home. 파일 수정·네트워크·실 DB 호출 금지, 읽기와 `npx vitest run <파일>` 만.
+범위(운영·내보내기·크론·감사 도메인): server/routers/auditLogsRouter.ts, consultationsExport.ts, hqReportExport.ts, leadReports.ts, analytics.ts, llmOps.ts, adminAssets.ts, sceneAnchors.ts + server/_core/cronRoutes.ts, scheduledTick.ts, monitoring.ts, clientErrorRoute.ts, storageProxy.ts + server/db/retention.ts, auditLogArchive.ts, auditLogs.ts.
+찾아라(file:line + 재현): (1) 내보내기(CSV/XLSX) — 권한 티어, 지점 격리, PII 마스킹 여부, 행 수 상한, 수식 인젭션(=,+,-,@ 로 시작하는 셀) (2) 크론 — CRON_SECRET 검사 누락 라우트, 실패 시 기록, `cronRoutes.ts:68` count 추출에 deleted 키 없음(기존 결함)과 `:56` deletedCount 에 객체가 담기는 것 확인 (3) 감사로그 — WORM(update/delete 금지) 이 규칙과 코드 양쪽에 있는가, 감사 대상 누락 프로시저(auditCoverage.test 기준) (4) storageProxy — 경로 탐색(../), 허용 prefix (5) clientErrorRoute — 본문 크기 상한, 레이트리밋, 저장 PII (6) 스토리지 URL 노출.
+출력(한국어, 35줄 이내): 첫 줄 판정(실사용 가능/조건부/불가), P1/P2 목록 file:line + 재현, 마지막에 "정정 배치에 넣을 항목" 번호 목록.

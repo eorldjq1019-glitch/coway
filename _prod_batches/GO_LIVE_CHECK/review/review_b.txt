@@ -1,0 +1,38 @@
+불가 — 지점 간 정보 노출·변조, MFA 초기화 우회, 퇴사·로그아웃 후 접근 잔존이 있습니다.
+정적 분석 판정이며 아래 입력은 실행하지 않았습니다. 경로는 저장소 기준, A=호출자 지점·B/C=타 지점이며 별도 언급 없으면 정상 인증·MFA 완료 상태입니다.
+
+프로시저 티어: `server/_core/trpc.ts:89`부터 agent={agent,manager,branch_manager,president,super_admin}, manager={manager 이상}, branchManager={branch_manager 이상}, president={president,super_admin}, developer/superAdmin={super_admin}. 각 티어 자체에는 지점 검사가 없습니다.
+권한 출처: `server/_core/firebaseAuth.ts:31`, `server/db/admin.users.ts:58`에서 매 요청 DB 재조회. 토큰 role claims는 사용하지 않으며 DB의 developer는 super_admin으로 정규화합니다(`shared/roles.ts:38`).
+승인 경로: `server/routers/admin.ts:17`에서 자기 변경 차단. 재현 변형: 본인 openId로 `setUserRole(role:"manager")` / `updateUserRole(role:"branch_manager")` / `approveUser(role:"agent")` 모두 차단. OWNER 설정 일치 계정의 자동 승격은 별도 존재합니다(`firebaseAuth.ts:53`).
+
+- **[1·P1] 타 지점 리드 접근·변조** — `server/routers/adminOps.ts:62,76`, `server/routers/marketingConsents.ts:173`; 대상 소속 검사 없이 직접 읽기·쓰기(`server/db/crm.ts:85`).
+  재현 3종: agent가 `unmaskConsultationPhone({consultationId:B리드})`; agent가 `updateConsultationRequest({id:B리드,assigneeId:본인})`; manager가 `marketingConsents.optOut({id:B리드,reason:"철회처리"})`.
+- **[2·P1] 전 지점 직원·근태 조회** — `server/routers/attendance.ts:31`, `server/db/attendance.ts:100`; agent부터 호출 가능하며 호출자의 branchId를 사용하지 않습니다.
+  재현: A지점 branch_manager가 `listAgentsWithStatus({})` / `{branchId:"all"}` / `{branchId:"B"}` → 타 지점 이름·근무상태·통화량·매출 반환.
+- **[3·P1] 근태 입력으로 자기 지점 지정** — `server/routers/attendance.ts:17`, `server/db/attendance.ts:50,69`; 소속 없는 사용자의 입력 branchId가 users에도 저장됩니다.
+  재현: branchId=null인 manager가 `setWorkStatus({branchId:"B",workStatus:"on_duty"})` / B·break / C·meeting → 임의 소속 확보 후 해당 지점 관리 경로 접근.
+- **[4·P1] 퇴사·권한회수 계정의 직원정보 조회 잔존** — `server/routers/admin.ts:66`, `server/_core/firebaseAuth.ts:79`, `server/db/admin.users.ts:163`; resigned/revoked 차단 누락, 퇴사 시 세션도 폐기하지 않습니다.
+  재현: 살아 있는 Firebase 토큰으로 `admin.listUsers()`; 상태 변형은 resigned·A / revoked·A / resigned·무소속 → 각각 동일 소속 사용자 반환. MFA가 남아 있으면 기존 유효 MFA 쿠키 사용. agent 이상 전용 API는 차단됩니다.
+- **[5·P1] 로그아웃·강제 로그아웃의 불완전한 무효화** — `server/routers/misc.ts:64`, `server/routers/admin.ts:116`, `server/firebaseToken.ts:21`, `server/_core/trpc.ts:54`; 로그아웃은 쿠키 삭제뿐이고 Firebase 인증에는 sessionVersion·토큰 취소 검사가 없습니다.
+  재현 3종: agent가 logout 후 기존 Bearer로 근태 조회; forceLogout된 agent가 기존 Bearer로 조회; manager가 logout 전 MFA 쿠키와 Firebase 토큰을 재전송 → MFA 유효기간 내 접근.
+- **[6·P1] MFA 미검증 상태에서 타인 MFA 초기화** — `server/_core/trpc.ts:68`, `server/routers/securityMfa.ts:182`; securityMfa 전체를 예외 처리하고 disable에는 호출자 MFA 재확인이 없습니다.
+  재현: MFA 쿠키 없이 `disable({targetOpenId:T,reason:"복구 요청입니다"})`; president→manager / president→다른 president / super_admin→다른 super_admin 모두 초기화 경로 통과.
+- **[7·P1] 백업코드·TOTP 동시 재사용** — `server/routers/securityMfa.ts:130,139`, `server/db/userMfa.ts:128,139`; 검증과 소비가 분리된 일반 update입니다.
+  재현: 동일 백업코드로 challenge.verify 동시 2건; 서로 다른 백업코드 2개 동시 소비 후 덮어쓰기로 복원된 코드 재사용; 동일 TOTP 동시 2건. 모두 소비 전 동일 DB 상태를 읽도록 교차 실행하면 중복 성공 가능.
+- **[8·P1] 병합으로 상위 계정 삭제 제한 우회** — `server/routers/admin.ts:146`, `server/db/admin.users.ts:174,196`; 동일 이메일·대상 역할·지점 검증 없이 hard_delete합니다.
+  재현: president가 `mergeDuplicateUsers({keepOpenId:본인,dropOpenId:T})`; T=super_admin / 다른 president / 타 지점 agent. 정상 권한변경·삭제 경로의 보호를 우회합니다.
+- **[9·P1] 조직 트리 변조로 지점 범위 확대** — `server/routers/adminOps.ts:104`, `server/db/business.org.ts:52`; manager부터 모든 조직 수정 가능하며 소유권 검사가 없습니다.
+  재현: A지점 branch_manager가 `updateOrganizationUnit({id:"B",parentId:"A"})` / C→A / B→A의 기존 하위지점. 순환 없는 구조라면 통과하고 `shared/branchScope.ts:41`의 접근 범위에 편입됩니다.
+- **[10·P1] 비밀 설정을 공개 응답에 저장 가능** — `server/routers/systemConfigs.ts:136,177`, `server/db/admin.systemConfig.ts:48`; 비밀 판정은 권한검사에만 쓰고 저장에는 입력 isSecret을 그대로 사용합니다.
+  재현: super_admin이 `save({key:K,valueJson:"TEST_SECRET_123456"})`에서 isSecret 생략; K=`llm.gemini` / `solapi_sms` / `api.gateway_key` → 익명 `systemConfigs.public()`에 값 노출.
+- **[11·P2] 지점장 MFA 등록 불능** — `server/_core/trpc.ts:45,75`는 branch_manager에 MFA 필수, `server/routers/securityMfa.ts:16,38`의 등록 허용 목록에는 누락.
+  재현 3종: MFA 없는 신규 지점장 / 미등록 manager를 지점장으로 승격 / 기존 지점장 MFA 초기화 후 `enroll.start({})` → 등록 거부, 유예 종료 후 업무 접근도 거부.
+- **[12·P2] 서버리스 기능 차단 상태 불일치** — `server/db/featureFlags.ts:122,158,190`; 변경 인스턴스만 캐시 갱신하며 읽기 실패 시 이전값 또는 기본 활성값 반환.
+  재현: A인스턴스에서 emergency_killswitch=true 후 B 캐시 조회; online_quote=false 후 콜드 인스턴스 DB 읽기 실패; partner_recruiting=false 후 기존 활성 캐시의 DB 읽기 실패 → 차단 상태 미반영.
+
+설정 권한·영향: 일반 설정·신청 스키마는 manager 이상(`systemConfigs.ts:73,123`), 임계값·약관은 president 이상(`systemConfig.ts:22`, `legal.ts:14`), 기능 플래그는 super_admin만 변경. site_url·business_info·할인 표시·신청 필드는 다음 조회부터 고객 측에 영향하며 브라우저 캐시 때문에 즉시 반영은 보장되지 않습니다.
+리크루팅 공유 설정은 `siteSettings`의 commission_tiers/recruitingClaims/businessInfo/commission입니다(`../partners-recruiting/server/db/settingsConfig.ts:18,28,40,54`). 이번 시스템 설정 라우터의 systemConfigurations/systemConfigs와 별개이므로 해당 수수료까지 직접 바뀐다고 단정할 수 없습니다.
+쿠키 속성은 HttpOnly·SameSite=Lax·운영 Secure=true(`server/_core/cookies.ts:21`). MFA 시도 제한은 사용자별 경로당 5회/5분·IP 20회/5분이며 운영 Redis 필수(`securityMfa.ts:117`, `server/rateLimit.ts:19,128`); 인메모리 무제한 우회로 판정하지 않았습니다.
+검증: `npx.cmd vitest run server/mfa.test.ts server/mfa.enforce.test.ts`는 설정 로딩 중 디렉터리 접근 거부로 exit 1, 테스트 미실행. 파일 수정·네트워크·실 DB 호출 없음.
+정정 배치에 넣을 항목: ① 리드 소속검사 ② 근태 조회 스코프 ③ 서버 지점 귀속 ④ 퇴사 차단 ⑤ 세션 무효화 ⑥ MFA 초기화 재인증 ⑦ 원자적 코드 소비 ⑧ 병합 대상 보호 ⑨ 조직 변경 권한 ⑩ 비밀값 공개 차단 ⑪ 지점장 MFA 등록 ⑫ 분산 차단 상태 일관성.
+codex rc=0

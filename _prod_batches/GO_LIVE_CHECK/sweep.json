@@ -1,0 +1,476 @@
+[
+  {
+    "route": "/admin",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_375.png",
+      "1280": "shots/admin_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3292,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3292자)"
+  },
+  {
+    "route": "/admin/approvals",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_approvals_375.png",
+      "1280": "shots/admin_approvals_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3015,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3015자)"
+  },
+  {
+    "route": "/admin/assets",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_assets_375.png",
+      "1280": "shots/admin_assets_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2785,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2785자)"
+  },
+  {
+    "route": "/admin/audit",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_audit_375.png",
+      "1280": "shots/admin_audit_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 13834,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 13834자)"
+  },
+  {
+    "route": "/admin/audit-logs",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_audit-logs_375.png",
+      "1280": "shots/admin_audit-logs_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 13834,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 13834자)"
+  },
+  {
+    "route": "/admin/branches",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_branches_375.png",
+      "1280": "shots/admin_branches_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2833,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2833자)"
+  },
+  {
+    "route": "/admin/callcenter",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_callcenter_375.png",
+      "1280": "shots/admin_callcenter_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3185,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3185자)"
+  },
+  {
+    "route": "/admin/customers",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_customers_375.png",
+      "1280": "shots/admin_customers_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3262,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3262자)"
+  },
+  {
+    "route": "/admin/developer-console",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_developer-console_375.png",
+      "1280": "shots/admin_developer-console_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 4092,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 4092자)"
+  },
+  {
+    "route": "/admin/growth",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_growth_375.png",
+      "1280": "shots/admin_growth_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2964,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2964자)"
+  },
+  {
+    "route": "/admin/inbox",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_inbox_375.png",
+      "1280": "shots/admin_inbox_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2871,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2871자)"
+  },
+  {
+    "route": "/admin/legal",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_legal_375.png",
+      "1280": "shots/admin_legal_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2901,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2901자)"
+  },
+  {
+    "route": "/admin/marketing-consents",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_marketing-consents_375.png",
+      "1280": "shots/admin_marketing-consents_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3096,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3096자)"
+  },
+  {
+    "route": "/admin/operations",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_operations_375.png",
+      "1280": "shots/admin_operations_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 7738,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 7738자)"
+  },
+  {
+    "route": "/admin/partner-analytics",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-analytics_375.png",
+      "1280": "shots/admin_partner-analytics_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3121,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3121자)"
+  },
+  {
+    "route": "/admin/partner-campaigns",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-campaigns_375.png",
+      "1280": "shots/admin_partner-campaigns_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3454,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3454자)"
+  },
+  {
+    "route": "/admin/partner-content",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-content_375.png",
+      "1280": "shots/admin_partner-content_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2789,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2789자)"
+  },
+  {
+    "route": "/admin/partner-frontend",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-frontend_375.png",
+      "1280": "shots/admin_partner-frontend_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2889,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2889자)"
+  },
+  {
+    "route": "/admin/partner-hub",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-hub_375.png",
+      "1280": "shots/admin_partner-hub_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3279,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3279자)"
+  },
+  {
+    "route": "/admin/partner-leads",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-leads_375.png",
+      "1280": "shots/admin_partner-leads_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3083,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3083자)"
+  },
+  {
+    "route": "/admin/partner-messages",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-messages_375.png",
+      "1280": "shots/admin_partner-messages_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3937,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3937자)"
+  },
+  {
+    "route": "/admin/partner-referrals",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-referrals_375.png",
+      "1280": "shots/admin_partner-referrals_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3753,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3753자)"
+  },
+  {
+    "route": "/admin/partner-settings",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_partner-settings_375.png",
+      "1280": "shots/admin_partner-settings_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3158,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3158자)"
+  },
+  {
+    "route": "/admin/pricing-rules",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_pricing-rules_375.png",
+      "1280": "shots/admin_pricing-rules_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3601,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3601자)"
+  },
+  {
+    "route": "/admin/products",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_products_375.png",
+      "1280": "shots/admin_products_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 11949,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 11949자)"
+  },
+  {
+    "route": "/admin/reports",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_reports_375.png",
+      "1280": "shots/admin_reports_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2903,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2903자)"
+  },
+  {
+    "route": "/admin/scenes",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_scenes_375.png",
+      "1280": "shots/admin_scenes_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3996,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3996자)"
+  },
+  {
+    "route": "/admin/staff-approvals",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_staff-approvals_375.png",
+      "1280": "shots/admin_staff-approvals_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3015,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3015자)"
+  },
+  {
+    "route": "/admin/system",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_system_375.png",
+      "1280": "shots/admin_system_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3321,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 3321자)"
+  },
+  {
+    "route": "/admin/tags",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_tags_375.png",
+      "1280": "shots/admin_tags_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 2817,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 2817자)"
+  },
+  {
+    "route": "/admin/visitors",
+    "status": "FAIL",
+    "shots": {
+      "375": "shots/admin_visitors_375.png",
+      "1280": "shots/admin_visitors_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 3022,
+    "consoleErrors": [
+      "[1280] Failed to load resource: the server responded with a status of 401 ()",
+      "[1280] Failed to load resource: the server responded with a status of 401 ()",
+      "[1280] Failed to load resource: the server responded with a status of 401 ()",
+      "[1280] Failed to load resource: the server responded with a status of 401 ()"
+    ],
+    "failedRequests": [
+      {
+        "url": "https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/trpc/analytics.summary?batch=1&input=%7B%220%22%3A%7B%22json%22%3A%7B%22app%22%3A%22customer%22%2C%22from%22%3A1788748858600%2C%22to%22%3A1789353658600%7D%7D%7D",
+        "status": 401,
+        "viewport": "1280"
+      },
+      {
+        "url": "https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/trpc/analytics.summary?batch=1&input=%7B%220%22%3A%7B%22json%22%3A%7B%22app%22%3A%22customer%22%2C%22from%22%3A1788748858600%2C%22to%22%3A1789353658600%7D%7D%7D",
+        "status": 401,
+        "viewport": "1280"
+      },
+      {
+        "url": "https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/trpc/attendance.todayStatus?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
+        "status": 401,
+        "viewport": "1280"
+      },
+      {
+        "url": "https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/trpc/leadInbox.notifications?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
+        "status": 401,
+        "viewport": "1280"
+      }
+    ],
+    "note": "콘솔오류 4건"
+  },
+  {
+    "route": "/admin/login",
+    "status": "PASS",
+    "shots": {
+      "375": "shots/admin_login_375.png",
+      "1280": "shots/admin_login_1280.png"
+    },
+    "detailShot": null,
+    "firstRowOpened": false,
+    "bodyLength": 155,
+    "consoleErrors": [],
+    "failedRequests": [],
+    "note": "정상 렌더링 완료 (본문 길이: 155자)"
+  }
+]

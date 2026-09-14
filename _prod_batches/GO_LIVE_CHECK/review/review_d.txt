@@ -1,0 +1,26 @@
+판정: 불가 — P1 개인정보·감사 WORM 위반을 먼저 정정해야 합니다.
+
+P1
+- `server/db/auditLogArchive.ts:158-161`, `server/db/retention.ts:162-163` — WORM 주석(`auditLogs.ts:5-8`)과 달리 365일 후 원본을 `batch.delete`합니다. 재현: 365일 이전 감사로그를 조회하게 하면 아카이브 검증 뒤 삭제 배치가 실행됩니다.
+- `server/_core/storageProxy.ts:20-24,57-64` — `admin-assets/`, `internal/` 외 모든 키를 인증·허용목록 없이 서명 URL로 307 리다이렉트하며 public cache를 부여합니다. 재현: `GET /manus-storage/auditLogs/x.ndjson`은 차단되지 않고 백엔드 서명 URL을 응답 Location으로 노출합니다.
+- `server/routers/leadReports.ts:18-25,35-44` — manager에게 `branchId`가 없으면 `undefined` 스코프로 전체 지점 데이터를 조회합니다. 재현: branchId 없는 manager 컨텍스트로 `getReports`/`getWeeklyTrend` 호출.
+- `server/routers/hqReportExport.ts:102-125` — XLSX 셀 수식 무해화가 없습니다. 재현: 고객명·주소 등을 `=1+1`, `@...`로 저장 후 본사보고 XLSX를 열면 수식으로 해석될 수 있습니다.
+- `server/_core/clientErrorRoute.ts:64-73`, `server/db/clientErrors.ts:70-82` — 공개 POST의 message/stack/url/userAgent를 PII 마스킹 없이 보관하고 manager가 요약을 열람합니다. 재현: message에 전화번호를 넣어 POST 후 관리 API 조회.
+
+P2
+- `server/_core/cronRoutes.ts:56` — `deletedCount`에 숫자 대신 `{ archived, deleted, ... }` 객체가 담깁니다.
+- `server/_core/cronRoutes.ts:68` — nightly count 추출에 `deleted`가 없어 purge-audit-logs 성공 수가 `undefined`입니다.
+- `server/_core/cronRoutes.ts:30-147` — 모든 cron 경로는 `verifyCronAuth`를 호출합니다. 실패는 `captureServerError`로 시도하지만 비동기·무시형이라 실행 이력의 영속 성공 보장은 없습니다.
+- `server/routers/auditLogsRouter.ts:71-95` — CSV 수식 인젝션 방어와 1,000행 상한은 있으나 actor email 및 before/after JSON PII를 마스킹하지 않습니다.
+- `server/routers/consultationsExport.ts:20-27,60,103-107` — CSV 수식 방어·1,000행 상한·대통령 권한은 적용됐습니다. 지점별 export는 제공하지 않아 본사 전역 조회입니다.
+- `server/auditCoverage.test.ts:40-54` — 파일에 `createAuditLog` 문자열만 있으면 통과합니다. 예: `llmOps.ts:84-140`의 번역 mutation은 감사로그 없이 usage만 기록합니다.
+
+정정 배치에 넣을 항목
+
+1. 감사로그 삭제 금지 및 5년 보존/WORM 아카이브 정책 재설계  
+2. storage proxy allowlist·인증·no-store 및 민감 prefix 차단  
+3. branchId 없는 manager fail-closed  
+4. XLSX 셀 수식 이스케이프  
+5. client-error/audit export PII 마스킹과 감사 커버리지 행위 기반 테스트  
+6. cron `deleted` count 및 실행 실패 영속 기록 수정
+codex rc=0

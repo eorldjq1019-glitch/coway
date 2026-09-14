@@ -1,0 +1,34 @@
+불가 — 정산 금액 오류와 지점 권한 우회가 남아 있습니다.
+
+정적 검토 결과이며 아래 재현은 미실행입니다. 기존 정산 테스트 2개는 `npx.cmd vitest run` 실행 시 샌드박스 접근 제한으로 설정 로딩 실패(exit 1). 파일 수정·네트워크·실 DB 호출 없음.
+
+- **P1 금액 신뢰·가짜 기본값** — `server/routers/partnerSettlementRouter.ts:32`, `server/db/partnerSettlements.ts:72`. 대표 권한으로 `close({yearMonth:"2026-09"})` → 실제 실적 없이 **120만원·8명·10건** 마감. 변형: `grossAmount:-1`, `0.5`, `totalContracts:-2.5`도 허용. `confirm`의 `hqAmount/estimated` 역시 서버 대조 없이 저장(:107).
+- **P1 커미션 구간·트랙 오계산** — `server/db/partnerSettings.ts:155`, `server/db/partnerSettlementExport.ts:56`, `server/db/partnerPortal.ts:166`. 현대 CMS 표는 `track/minCount`인데 계산은 `minLeads`만 사용. 기본 6행 표 저장 시 변형: 계약 11건은 242만원 대신 220만원, 16건은 400만원 대신 320만원, 소개 1건에도 첫 계약단가 20만원 적용.
+- **P1 미성사·중복 건 지급액 산입** — `server/db/partnerSettlementExport.ts:49`, `:64`. 해당 월 `referralUsages` 개수만 계산하고 계약 상태·상담 ID 중복을 검사하지 않음. 변형: 신규 상담, 취소 상담, 동일 `consultationId` 2행 모두 지급액에 포함. 실제 상담 접수 시 usage 생성 근거: `server/routers/consultations.ts:132`.
+- **P1 확정 후 지급자료 변동** — `server/db/partnerSettlementExport.ts:42`, `:69`, `:96`. 지급 CSV가 확정 스냅샷 대신 현재 단가·usage·계좌를 재조회하며 매번 지급예정으로 출력. 변형: 확정 후 단가 변경, 계좌 변경, 이미 `paid`인 월 재출력 → 지급자료가 바뀌거나 재지급 대상으로 표시됨.
+- **P1 지점 간 리드 열람·변조** — `server/routers/partnerAdmin.ts:31`, `server/db/partnerLeads.ts:164`, `:173`. A지점 agent가 B리드에 `updateLead({id:B})`만 호출해도 원본 상세 반환. 변형: `{id:B,status:"archived"}`, `{id:B,assignedToUserId:A}`로 상태·담당자 변경. 원본에 저장된 PII·포털 토큰도 반환 가능.
+- **P1 파트너 심사·정산 지점 격리 누락** — `server/routers/partnerReviewRouter.ts:16`, `:31`, `:50`; `partnerSettlementRouter.ts:17`; `partnerCampaignRouter.ts:43`. A지점 계정으로 변형: B파트너 심사 조회/승인, B의 보류 플래그 해제, 전체 월정산·리더보드 조회 가능. `managerProcedure`는 역할만 검사(`server/_core/trpc.ts:98`).
+- **P1 다른 파트너 코드로 토큰 발급** — `server/routers/partnerPortal.ts:48`, `server/db/partnerPortal.ts:124`, `:183`. A지점 manager가 `issueToken({partnerId:A파트너,code:B추천코드})` → B코드의 상담 통계·인박스 열람. 변형: 같은 지점 다른 파트너 코드, 타 지점 코드, 비활성 코드 모두 소유권 대조 없음.
+- **P1 개별 정산 확정이 월 전체를 잠금** — `server/db/partnerSettlements.ts:100`, `:109`, `:113`. 월 총액 30만원 마감 후 A파트너만 확정하면 월 전체가 `confirmed`; 다음 B파트너 확정은 실패. A의 `estimated` 생략 시 월 총액 30만원을 복사하며, 이후 `markPaid`는 월 문서만 바꿔 A파트너 문서는 미지급 상태로 남음.
+- **P1 가격표 금액 검증 우회** — `server/routers/products.ts:49`, `server/db/productPricingSchema.ts:49`, `shared/pricing.ts:24`. manager가 정상 상품 입력의 `priceTable.cells["general:36:visit"].monthlyFee`를 `-1` / `0.5` / `1e20`으로 바꿔 저장 가능. 상위 `monthlyFee`의 비음수 정수 검증과 달리 실제 가격표에는 원화 정수·상한 검증 없음.
+- **P1 CSV 가격 오독** — `server/db/pricingBulk.ts:92`. 기존 상품의 CSV `monthlyFee`를 `"1e4"` / `"29900.9"` / `"30,000"`으로 입력 → 각각 1원 / 29,900원 / 30원으로 해석 가능. 숫자 전체 검증과 정상 CSV 파싱 없이 `parseInt`·쉼표 분할 사용.
+- **P2 확정 생략·재시도 실패** — `server/db/partnerSettlements.ts:128`, `server/routers/partnerSettlementRouter.ts:46`, `:57`. `close→markPaid`로 확정 생략 가능. `confirm` 또는 `markPaid` 연속·동시 호출은 트랜잭션 상태 검사로 두 번째 변경을 막지만 오류 반환; 라우터가 멱등키를 전달하지 않음. **실제 중복 송금 경로는 확인되지 않음.**
+- **P2 프로모션 우선순위·만료 검증** — `shared/rentalQuote.ts:91`, `:140`; `server/routers/pricingRules.ts:102`. 같은 기간 반값·정액 할인 배열 순서를 뒤집으면 마지막 항목으로 할인액 변경. 만료된 카드의 `validUntil`은 계산에서 무시. 특판코드는 `validFrom/validTo:"invalid"`로 저장해도 날짜 비교를 통과.
+- **P2 가격 이력 덮어쓰기·경합** — `server/db/pricingHistory.ts:10`, `:32`. 대표 둘이 같은 `rules.version:7`로 서로 다른 요금을 저장 → 둘 다 v8, 현재 규칙과 이력에 마지막 요청만 남음. 재시도·오래된 버전 제출도 동일 문제; 서버 버전 비교·원자적 이력 생성 없음.
+- **P2 공유 가격 위조·만료 후 열람·PII** — `server/routers/sharePlan.ts:15`, `:56`; `server/db/sharedPlans.ts:130`. 정상 생성 입력에서 `monthlyTotal:0`으로 변경하면 그대로 공유 표시. 만료 토큰도 `getVotes`는 댓글·`deviceId` 반환. `brandMessage:"연락처 010-1234-5678"`도 필터 없이 공개 저장·반환.
+- **P2 메시지 주체 위장** — `server/routers/portalMessages.ts:58`, `:76`, `:92`. 담당 agent가 `sender:"customer"`로 고객 발언 작성, `senderName:"대표"`로 발신자명 위장 가능. 고객도 `{portalToken:T,reader:"agent"}`로 자기 발신 메시지를 상담사가 읽은 것처럼 처리 가능.
+- **P2 서버리스 가격 캐시 불일치** — `server/db/catalogCache.ts:64`, `:80`; `server/db/pricingBulk.ts:183`, `server/db/pricingSchedule.ts:104`. A인스턴스 가격 변경 후 B의 메모리에는 최대 60초 구가격 유지. CSV·예약가격 반영은 캐시 무효화 자체가 없어 Redis 구가격도 최대 300초 유지 가능.
+
+정정 확인: 토큰 목록의 `limit(500)`·지점 필터는 존재(`partnerAdmin.ts:173`, `:180`). 서명·만료·명시적 폐기 검사도 존재하지만, 검증 시 토큰 등록 문서 부재는 허용(`partnerPortal.ts:54`).
+XSS: 메시지는 React `{m.text}`로 렌더링되어 실행 경로 미확인. 운영 레이트리밋도 Redis 필수이므로 인메모리 우회로 판정하지 않음.
+
+정정 배치에 넣을 항목
+
+1. 서버 실적 기반 마감·확정, 원화 정수 검증, 현대 커미션 트랙·구간 계산 통일.
+2. 성사·취소·중복 제외 및 확정 단가·수취계좌·지급자료 스냅샷 고정.
+3. 리드·심사·정산·캠페인 API에 지점 및 대상 소유권 검증.
+4. 토큰 발급 코드 귀속 검증, 등록·폐기·파트너 상태 검증 강화.
+5. 월/파트너 상태 전이 분리, 확정 필수화, 멱등키와 지급 상태 동기화.
+6. 가격 CSV·기간·우선순위 검증, 원자적 버전 이력, 분산 캐시 무효화.
+7. 공유 가격 서버 재계산·만료/PII 통제, 메시지 발신자·읽음 주체 서버 고정.
+codex rc=0

@@ -1,0 +1,32 @@
+불가 — 타 지점 상담 변경·고객 토큰 탈취·중복 예약으로 이어지는 P1 결함이 있습니다.
+
+검증 한계: 각 항목의 3가지 변형을 **코드 경로에 정적으로 대입**했습니다. Vitest는 디렉터리 접근 거부로 시작 실패(exit 1); 동적 재현·실 DB 검증은 하지 않았습니다. 파일 수정·네트워크 호출도 하지 않았습니다.
+표기: `L_B`=타 지점의 기존 상담 ID, `L_A`=접근 가능한 상담 ID, `T`=유효한 고객 포털 토큰. 아래 경로는 customer-home 기준입니다.
+
+- **1. P1 / 타 지점 상담 훼손** — `server/routers/leadInbox.ts:154,185,192`: 지점 검사 없이 실행. A지점 agent로 `claimLead({id:L_B})`, `processCancel({id:L_B})`, `processDeletion({id:L_B})` → 각각 담당자 탈취·취소·비식별 삭제. 선점은 유효한 타인 락이 없고, 삭제는 계약 보호 조건이 없는 상담에서 성립.
+- **2. P1 / CRM 접근·강제 해제 권한 우회** — `server/routers/crmActivitiesRouter.ts:17,32`, `server/routers/consultationLocks.ts:86`: A지점 agent의 `list({consultationId:L_B})`, `add({consultationId:L_B,type:"note",note:"변조"})`, `forceUnlockConsultation({consultationId:L_B})`가 지점 검사 없이 진행. 강제 해제도 관리자 티어가 아님.
+- **3. P1 / 배정으로 지점 이동·유령 문서 생성** — `server/routers/crmDispatcherRouter.ts:36`, `server/db/crmDispatcher.ts:41`: `autoAssign({consultationId:L_B})` → branchId를 A로 덮어씀; 미존재 ID → 불완전 상담 생성; 소속 없는 agent가 `{consultationId:L_B,branchId:"C"}` → 클라이언트 지점 채택. 모두 후보 직원 존재 시 성립하며 기존 담당자·락·상태 검사도 없음.
+- **4. P1 / 일정 PII 전 지점 조회** — `server/routers/appointments.ts:65`, `server/db/appointments.ts:83`: A지점 agent가 `list({})`, `list({agentId:"B직원"})`, `getUpcomingAlerts()` → 타 지점 일정의 이름·전화·주소·메모 반환. 마지막은 알림 시간 범위 내 일정.
+- **5. P1 / 소속 누락 시 전체 조회·토큰 과다 반환** — `server/routers/leadInbox.ts:35,118`, `server/routers/leadSearch.ts:29,48`: branchId 없는 manager로 `leadInbox.list({})`, `consultationRequestsSince({})`, `searchLeads({})` → 지점 필터 없음. 문서 전체 펼치기로 전화·이메일·포털/확인 토큰까지 반환하며, 소속이 있어도 목록 필드 제한은 없음.
+- **6. P1 / 공개 멱등키로 고객 토큰 탈취** — `server/routers/consultations.ts:103`: 기존 상담 UUID를 `idempotencyKey`로 지정하고 정상 생성 본문에서 전화만 `01011112222`, `01022223333`, `01033334444`로 변경 → 기존 문서 생성 충돌 후 기존 `portalToken/confirmationToken` 반환. 세 번호에 기존 상담·레이트 제한이 없다는 조건이며 본문 소유권 대조가 없음.
+- **7. P1 / 재발급 토큰 획득·활성화 권한 우회** — `server/routers/consultationPortal.ts:163,176`: 재발급 대기 문서를 대상으로 `getReissueStatus`→`confirmReissue` 호출. 대상 변형 `B지점 상담`, `C지점 상담`, `A지점 다른 담당자 상담` 모두 접근 검사 없이 새 토큰 획득·활성화.
+- **8. P1 / 락 경쟁 조건** — `server/routers/consultationLocks.ts:14,45,67,81`: 두 관리자의 동일 상담 요청에서 ①빈 락 동시 획득 ②만료 락 동시 획득 ③기존 소유자 heartbeat 읽기→다른 관리자 재획득→기존 heartbeat 쓰기. 각각 양쪽 획득 성공 또는 새 소유자 덮어쓰기 가능. 별도 DB 트랜잭션 함수는 이 라우터에서 사용하지 않음.
+- **9. P1 / 중복 예약 생성** — `server/db/appointments.ts:60,66`: 동일 agent에 두 요청을 겹침 조회 완료 후 함께 저장. 시간 변형 `10–11/10–11`, `10–11/10:30–11:30`, `10–12/10:30–11` 모두 생성 가능. 조회·추가가 분리되고 requestId도 없음.
+- **10. P1 / 상태 기계 우회** — `server/routers/leadSearch.ts:87`, `server/routers/consultationPortal.ts:72`, `server/routers/leadInbox.ts:166`: ①완료 상담에 `bulkUpdate({ids:[L_A],status:"new"})` ②취소 상담에 `reschedule({token:T,preferredAt:"2030-01-01T01:00:00Z"})` ③취소 상담에 `claimLead({id:L_A})` → 신규 단계·예약 상태 복귀 또는 재배정. 상태와 단계의 불일치도 발생.
+- **11. P1 / 민감정보 암호화 경로 우회** — `server/routers/intake.ts:40`, `server/db/intakePackets.ts:80,96`: `updatePacket({portalToken:T,values:…})`에 `residentRegistrationNumber:"900101-1234567"`, `accountNumber:"123456789012"`, `birthOrRegNo:"9001011234567"`를 각각 전달 → 일반 `intakePackets.values`에 평문 저장·응답. 전용 암호화 저장 및 복호화 감사 경로를 우회.
+- **12. P1 / 무인증 재발송·작업 중복 생성** — `server/routers/consultations.ts:181,188`, `server/db/partnerMessaging.ts:101`: `{action:"resendSms",consultationId:L_B,phone:P}`에서 P를 `01011112222/01022223333/01033334444`로 변경 → 피해 상담 전화로 발송 작업을 반복 생성. 입력 전화는 제한 키에만 쓰이고 상담 전화와 대조하지 않음.
+- **13. P1 / 중복 접수 방어 비원자적** — `server/db/autoAssign.ts:34`, `server/db/rateGuard.ts:34,58`: 같은 전화·서로 다른 UUID로 동시에 2건 생성. 전화 변형 `01012345678`, `010-1234-5678`, `+82 10 1234 5678`는 정규화 후 같은 번호지만 두 사전 조회가 모두 비어 있으면 중복 저장 가능. 전화 제한 쓰기는 await도 없어 서버리스 응답 종료 후 완료를 보장하지 못함.
+- **14. P1 / 마스킹 실패로 감사로그에 전화 원문** — `server/db/crmDispatcher.ts:88,107`: 정상 template 입력의 `customerPhone`을 `010-1234-5678`, `010 1234 5678`, `02-123-4567`로 변경 → 정규식 불일치로 `phoneMasked` 응답·감사로그에 원문 기록.
+- **15. P2 / 인스턴스별 직원 캐시로 잘못된 배정** — `server/db/admin.users.ts:81,86`, `server/db/autoAssign.ts:71`: 인스턴스 X가 캐시한 후 Y에서 직원의 ①role=revoked ②role=resigned ③branchId=A→B 변경. X는 최대 60초 이전 직원 정보로 자동 배정·지점 결정 가능. 캐시 무효화는 해당 프로세스에만 적용.
+- **16. P2 / 입력 의미·길이 검증 부족** — `server/routers/appointments.ts:17`, `server/routers/crmActivitiesRouter.ts:27`, `server/routers/intake.ts:40`: 정상 본문에서 ①예약 `phone:"abc"` ②CRM `note:"x".repeat(100000)` ③접수 `values:{email:"not-email"}` 모두 해당 스키마 통과. 예약 agentId의 소속 확인과 종료>시작 검사도 없음.
+- **17. P2 / 페이지 제한 후 필터링으로 검색 누락** — `server/routers/leadSearch.ts:39,50`, `server/db/appointments.ts:87,108`: `limit:1`에서 첫 2건 밖에만 있는 이름 `q`, 상태 `status`, 기간 `from/to`를 각각 검색 → 실제 일치 상담이 있어도 빈 결과. 일정도 첫 200건 이후 날짜 일정을 찾지 못함.
+
+인덱스 대조: 루트 `../firestore.indexes.json:397` 이후에 개별 상태·source·배정·단계+updatedAt↓ 정의가 있습니다. `source:"agent"`와 상태 `unassigned/in_progress/agent_pending_confirmation`의 3조합은 직접 정의가 없지만, 인덱스 병합·배포 상태를 검증하지 못해 장애로 확정하지 않았습니다.
+티어는 Bearer 검증 후 DB 사용자를 사용하지만(`server/_core/trpc.ts:37,89`), 지점 검사를 자동 강제하지 않습니다. 검색 limit은 200 상한이 있으며, 입력 없는 `readAllNotifications`의 Zod 부재 자체는 결함으로 세지 않았습니다.
+
+정정 배치에 넣을 항목
+1. **1–7:** 모든 문서·목록 접근에 지점/담당자 검사, 응답 필드 제한, 멱등키·재발급 소유권 검증.
+2. **8–10, 13:** 배정·락·예약·상태 전이를 트랜잭션으로 통합하고 중복 생성 방지.
+3. **11–12, 14:** 민감정보 전용 저장 강제, 발송 대상 대조·멱등성, 공통 전화 마스킹.
+4. **15–17:** 배정 시 직원 정보 재검증, 입력 상한·형식 검사, 필터를 반영한 페이지네이션. 실제 라우터 경쟁 테스트와 복합 인덱스 검증 추가.
+codex rc=0
