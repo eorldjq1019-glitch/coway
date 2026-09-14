@@ -1,0 +1,184 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+
+let serialize = true;
+let txQueue = Promise.resolve();
+export let txUpdateCalls: { ref: any; patch: any }[] = [];
+let firestoreUserData: any = null;
+
+export function setPassThroughMode(val: boolean) {
+  serialize = !val;
+}
+
+const createMockTx = () => {
+  const snapshotData = firestoreUserData ? JSON.parse(JSON.stringify(firestoreUserData)) : null;
+  const pendingUpdates: { ref: any; patch: any }[] = [];
+  return {
+    tx: {
+      get: vi.fn(async (ref: any) => ({ exists: Boolean(snapshotData), data: () => snapshotData, ref })),
+      update: vi.fn((ref: any, patch: any) => {
+        pendingUpdates.push({ ref, patch });
+      }),
+    },
+    commit: () => {
+      for (const { ref, patch } of pendingUpdates) {
+        txUpdateCalls.push({ ref, patch });
+        if (firestoreUserData?.mfa) {
+          if (patch["mfa.backupCodeHashes"] !== undefined) firestoreUserData.mfa.backupCodeHashes = [...patch["mfa.backupCodeHashes"]];
+          if (patch["mfa.lastTotpCounter"] !== undefined) firestoreUserData.mfa.lastTotpCounter = patch["mfa.lastTotpCounter"];
+          firestoreUserData.mfa.updatedAt = new Date();
+        }
+      }
+    },
+  };
+};
+
+vi.mock("./_core/firestore.js", () => {
+  const makeDocRef = (id: string) => ({ id, path: `users/${id}` });
+  return {
+    firestore: {
+      collection: vi.fn(() => ({ doc: vi.fn((id: string) => makeDocRef(id)) })),
+      runTransaction: vi.fn(async (cb: any) => {
+        if (!serialize) {
+          const { tx, commit } = createMockTx();
+          const res = await cb(tx);
+          commit();
+          return res;
+        }
+        return new Promise((resolve, reject) => {
+          txQueue = txQueue.then(async () => {
+            const { tx, commit } = createMockTx();
+            try {
+              const res = await cb(tx);
+              commit();
+              resolve(res);
+            } catch (err) {
+              reject(err);
+            }
+          });
+        });
+      }),
+    },
+  };
+});
+
+import { clearMemoryMfaStore, setMemoryMfaRecord } from "./db/userMfa.js";
+import { generateSync } from "otplib";
+import { generateTotpSecret, generateBackupCodes } from "./_core/mfa.js";
+import { encryptSensitiveData } from "./_core/sensitiveEnvelope.js";
+import { securityMfaRouter, setUserLookupForTests, resetUserLookupForTests } from "./routers/securityMfa.js";
+import { router } from "./_core/trpc.js";
+
+const testRouter = router({
+  securityMfa: securityMfaRouter,
+});
+
+describe("COWAY-FIX-B (3) MFA Atomic Transaction & Disable Protection", () => {
+  const targetOpenId = "target-user-mfa-1";
+  const { secret } = generateTotpSecret("user@coway.kr", "Coway");
+  const enc = encryptSensitiveData(secret);
+  const { backupCodes, hashedBackupCodes } = generateBackupCodes(6);
+
+  beforeEach(() => {
+    clearMemoryMfaStore();
+    resetUserLookupForTests();
+    txQueue = Promise.resolve();
+    txUpdateCalls = [];
+    firestoreUserData = null;
+    serialize = true;
+  });
+
+  const setupEnabledUser = () => {
+    const mfaData = { secretEnc: { cipherText: enc.cipherText, iv: enc.iv, authTag: enc.authTag }, enabled: true, backupCodeHashes: [...hashedBackupCodes], updatedAt: new Date(), lastTotpCounter: undefined };
+    firestoreUserData = { mfa: mfaData };
+    setMemoryMfaRecord(targetOpenId, mfaData);
+    txUpdateCalls = [];
+  };
+
+  const createCaller = (role = "manager") =>
+    testRouter.createCaller({ user: { openId: targetOpenId, role, mfaVerified: true }, mfaVerified: true, req: { headers: {} } } as any);
+
+  it("호출부 1 (challenge.verify): 동일 백업코드 동시 2건 제출 시 runTransaction 직렬화로 1 성공 1 실패한다", async () => {
+    setupEnabledUser();
+    const caller = createCaller(), code = backupCodes[0];
+    const results = await Promise.allSettled([caller.securityMfa.challenge.verify({ token: code }), caller.securityMfa.challenge.verify({ token: code })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    expect(txUpdateCalls).toHaveLength(1);
+  });
+
+  it("호출부 1 (challenge.verify): 동일 TOTP 토큰 동시 2건 제출 시 runTransaction 직렬화로 1 성공 1 실패한다", async () => {
+    setupEnabledUser();
+    const caller = createCaller(), token = generateSync({ secret });
+    const results = await Promise.allSettled([caller.securityMfa.challenge.verify({ token }), caller.securityMfa.challenge.verify({ token })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    expect(txUpdateCalls).toHaveLength(1);
+  });
+
+  it("호출부 2 (enroll.start 재등록): 동일 백업코드 동시 2건 제출 시 runTransaction 직렬화로 1 성공 1 실패한다", async () => {
+    setupEnabledUser();
+    const caller = createCaller(), code = backupCodes[1];
+    const results = await Promise.allSettled([caller.securityMfa.enroll.start({ currentToken: code }), caller.securityMfa.enroll.start({ currentToken: code })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    expect(txUpdateCalls).toHaveLength(1);
+  });
+
+  it("호출부 3 (regenerateBackupCodes): 동일 TOTP 토큰 동시 2건 제출 시 runTransaction 직렬화로 1 성공 1 실패한다", async () => {
+    setupEnabledUser();
+    const caller = createCaller(), token = generateSync({ secret });
+    const results = await Promise.allSettled([caller.securityMfa.regenerateBackupCodes({ token }), caller.securityMfa.regenerateBackupCodes({ token })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    expect(txUpdateCalls).toHaveLength(1);
+  });
+
+  it("MFA 미검증 상태에서는 disable 호출 시 FORBIDDEN 차단된다", async () => {
+    setUserLookupForTests(async (oid) => ({ id: oid, openId: oid, role: "manager", name: "팀장", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() } as any));
+    const callerNoMfa = testRouter.createCaller({ user: { openId: "pres-1", role: "president", mfaVerified: false }, mfaVerified: false, req: { headers: {} } } as any);
+    await expect(callerNoMfa.securityMfa.disable({ targetOpenId: "mgr-1", reason: "단말기 분실 재설정" })).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("자기 MFA 꺼진 president가 disable(target) 호출 시 FORBIDDEN 차단된다", async () => {
+    setUserLookupForTests(async (oid) => ({ id: oid, openId: oid, role: "manager", name: "팀장", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() } as any));
+    const presCallerNoMfa = testRouter.createCaller({ user: { openId: "pres-off-1", role: "president", mfaEnabled: false }, mfaVerified: false, req: { headers: {} } } as any);
+    await expect(presCallerNoMfa.securityMfa.disable({ targetOpenId: "mgr-1", reason: "팀장 단말 분실 리셋" })).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
+  });
+
+  it("president는 manager 이하만 초기화 가능하며 다른 president/super_admin 초기화는 차단된다", async () => {
+    const usersMap: Record<string, any> = {
+      "target-mgr": { id: "target-mgr", openId: "target-mgr", role: "manager" },
+      "target-pres": { id: "target-pres", openId: "target-pres", role: "president" },
+      "target-super": { id: "target-super", openId: "target-super", role: "super_admin" },
+    };
+    setUserLookupForTests(async (oid) => usersMap[oid] || null);
+
+    const presCaller = testRouter.createCaller({ user: { openId: "pres-caller", role: "president", mfaVerified: true }, req: { headers: {} } } as any);
+    const okMgr = await presCaller.securityMfa.disable({ targetOpenId: "target-mgr", reason: "팀장 MFA 초기화" });
+    expect(okMgr.success).toBe(true);
+
+    await expect(presCaller.securityMfa.disable({ targetOpenId: "target-pres", reason: "타 사장 초기화 시도" })).rejects.toThrow(/팀장\(manager\) 이하/);
+    await expect(presCaller.securityMfa.disable({ targetOpenId: "target-super", reason: "개발자 초기화 시도" })).rejects.toThrow();
+  });
+
+  it("super_admin은 president 이하만 초기화 가능하며 다른 super_admin 초기화는 차단된다", async () => {
+    const usersMap: Record<string, any> = {
+      "target-pres": { id: "target-pres", openId: "target-pres", role: "president" },
+      "target-super2": { id: "target-super2", openId: "target-super2", role: "super_admin" },
+    };
+    setUserLookupForTests(async (oid) => usersMap[oid] || null);
+
+    const superCaller = testRouter.createCaller({ user: { openId: "super-caller", role: "super_admin", mfaVerified: true }, req: { headers: {} } } as any);
+    const okPres = await superCaller.securityMfa.disable({ targetOpenId: "target-pres", reason: "사장 MFA 초기화" });
+    expect(okPres.success).toBe(true);
+
+    await expect(superCaller.securityMfa.disable({ targetOpenId: "target-super2", reason: "타 최고관리자 초기화 시도" })).rejects.toThrow(/최고 관리자\(super_admin\)의 MFA는 초기화할 수 없습니다/);
+  });
+
+  it("branch_manager는 enroll 등록이 정상 허용된다", async () => {
+    const bmCaller = testRouter.createCaller({ user: { openId: "bm-user-1", role: "branch_manager", mfaEnabled: false }, req: { headers: {} } } as any);
+    const res = await bmCaller.securityMfa.enroll.start();
+    expect(res.secret).toBeDefined();
+    expect(res.backupCodes).toHaveLength(8);
+  });
+});

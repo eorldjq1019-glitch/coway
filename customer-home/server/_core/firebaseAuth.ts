@@ -31,6 +31,10 @@ export async function resolveFirebaseUserFromToken(token: string): Promise<User>
   const userName = (claims.name as string | undefined) ?? null;
   const isOwner = isOwnerClaims(claims, openId);
 
+  if (user && (user.role === "resigned" || user.role === "revoked")) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
+
   if (!user) {
     await upsertUser({
       openId,
@@ -77,5 +81,30 @@ export async function resolveFirebaseUserFromToken(token: string): Promise<User>
   }
 
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+
+  if (user.role === "resigned" || user.role === "revoked") {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
+
+  const authTimeSec = typeof claims?.auth_time === "number" ? claims.auth_time : null;
+  if (authTimeSec == null) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
+
+  const invalidatedAt = (user as any).sessionInvalidatedAt;
+  if (invalidatedAt != null) {
+    const invalidatedAtMs =
+      typeof invalidatedAt === "number"
+        ? invalidatedAt
+        : invalidatedAt?.toMillis
+        ? invalidatedAt.toMillis()
+        : invalidatedAt instanceof Date
+        ? invalidatedAt.getTime()
+        : Number(invalidatedAt);
+    if (authTimeSec * 1000 < invalidatedAtMs) {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    }
+  }
+
   return user;
 }

@@ -55,7 +55,11 @@ describe("Admin Access Control & Approval Workflow", () => {
 
   // Caller identity is authenticated as whichever user's openId is used as the token.
   function callerAs(user: User) {
-    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({ user_id: user.openId, email: user.email ?? undefined } as never);
+    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
+      user_id: user.openId,
+      email: user.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
+    } as never);
     return appRouter.createCaller(makeContext(user.openId));
   }
 
@@ -127,6 +131,52 @@ describe("Admin Access Control & Approval Workflow", () => {
       await expect(callerAs(pendingUser).products.adminList()).rejects.toThrow("승인 대기 중입니다.");
       const res = await callerAs(agentUser).products.adminList();
       expect(res).toBeDefined();
+    });
+
+    it("owner 이메일 + role revoked -> UNAUTHORIZED 차단 및 upsertUser 호출 0회", async () => {
+      const origOwnerEmails = process.env.OWNER_EMAILS;
+      process.env.OWNER_EMAILS = "revoked-owner@coway.test";
+      try {
+        const revokedOwner: User = {
+          id: "user-revoked-owner",
+          openId: "open-revoked-owner",
+          email: "revoked-owner@coway.test",
+          role: "revoked",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          lastSignedIn: new Date(),
+        };
+        usersByOpenId["open-revoked-owner"] = revokedOwner;
+
+        const upsertSpy = vi.spyOn(adminDb, "upsertUser").mockResolvedValue();
+
+        vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValueOnce({
+          user_id: "open-revoked-owner",
+          email: "revoked-owner@coway.test",
+          email_verified: true,
+          auth_time: Math.floor(Date.now() / 1000),
+        } as never);
+
+        const caller = appRouter.createCaller(makeContext("open-revoked-owner"));
+        await expect(caller.admin.me()).rejects.toMatchObject({
+          code: "UNAUTHORIZED",
+        });
+        expect(upsertSpy).toHaveBeenCalledTimes(0);
+      } finally {
+        process.env.OWNER_EMAILS = origOwnerEmails;
+      }
+    });
+
+    it("auth_time 없는 토큰은 invalidatedAt이 없어도 UNAUTHORIZED 차단된다", async () => {
+      vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValueOnce({
+        user_id: agentUser.openId,
+        email: agentUser.email ?? undefined,
+      } as never);
+
+      const caller = appRouter.createCaller(makeContext(agentUser.openId));
+      await expect(caller.admin.me()).rejects.toMatchObject({
+        code: "UNAUTHORIZED",
+      });
     });
   });
 });

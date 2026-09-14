@@ -6,6 +6,33 @@ import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/
 import { resetRateLimitForTests } from "./rateLimit.js";
 import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests, setUserLookupForTests, resetUserLookupForTests } from "./routers/securityMfa.js";
 
+vi.mock("./_core/firestore.js", () => {
+  const tx = {
+    get: vi.fn(async (ref: any) => {
+      const id = ref?.id || ref;
+      const { getUserMfa } = await import("./db/userMfa.js");
+      const mfa = await getUserMfa(id);
+      return { exists: Boolean(mfa), data: () => ({ mfa }) };
+    }),
+    update: vi.fn(async (ref: any, patch: any) => {
+      const id = ref?.id || ref;
+      const { getUserMfa } = await import("./db/userMfa.js");
+      const mfa = await getUserMfa(id);
+      if (mfa) {
+        if (patch["mfa.backupCodeHashes"]) mfa.backupCodeHashes = [...patch["mfa.backupCodeHashes"]];
+        if (patch["mfa.lastTotpCounter"] !== undefined) mfa.lastTotpCounter = patch["mfa.lastTotpCounter"];
+        mfa.updatedAt = new Date();
+      }
+    }),
+  };
+  return {
+    firestore: {
+      collection: vi.fn(() => ({ doc: vi.fn((id: string) => ({ id, path: `users/${id}` })) })),
+      runTransaction: vi.fn(async (cb: any) => cb(tx)),
+    },
+  };
+});
+
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
     clearMemoryMfaStore();
@@ -22,7 +49,7 @@ describe("Security MFA Router (M47b)", () => {
   }
 
   const agentUser = { id: "u_agt1", openId: "agt-001", email: "agent@coway.test", role: "agent" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
-  const superAdminUser = { id: "u_super1", openId: "super-001", email: "super@coway.test", role: "super_admin" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+  const superAdminUser = { id: "u_super1", openId: "super-001", email: "super@coway.test", role: "super_admin" as const, mfaVerified: true, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
 
   function createCaller(user: any, headers: Record<string, string> = {}) {
     const defaultIp = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
@@ -246,7 +273,7 @@ describe("Security MFA Router (M47b)", () => {
     const superCaller = createCaller(superAdminUser);
     setUserLookupForTests(async (openId: string) => {
       if (openId === manager.openId) return manager as any;
-      if (openId === superAdminUser.openId) return superAdminUser as any;
+      if (openId === superAdminUser.openId) return { ...superAdminUser, mfaVerified: true } as any;
       return undefined;
     });
 
@@ -265,13 +292,13 @@ describe("Security MFA Router (M47b)", () => {
   });
 
   it("(8-b) disable: president(사장)는 manager(팀장) 리셋 성공, developer(개발자) 리셋 시 FORBIDDEN 거부된다 (M53-A)", async () => {
-    const presidentUser = { id: "u_pres1", openId: "pres-001", email: "pres@coway.test", role: "president" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+    const presidentUser = { id: "u_pres1", openId: "pres-001", email: "pres@coway.test", role: "president" as const, mfaVerified: true, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
     const devSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const devUser = { id: `u_dev_${devSuffix}`, openId: `dev_${devSuffix}`, email: `dev_${devSuffix}@coway.test`, role: "developer" as const, createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
     const manager = makeManager("t8b_mgr");
 
     setUserLookupForTests(async (openId: string) => {
-      if (openId === presidentUser.openId) return presidentUser as any;
+      if (openId === presidentUser.openId) return { ...presidentUser, mfaVerified: true } as any;
       if (openId === devUser.openId) return devUser as any;
       if (openId === manager.openId) return manager as any;
       return undefined;

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   generateTotpSecret,
   generateBackupCodes,
@@ -8,6 +8,19 @@ import {
   shouldEnforceMfa,
 } from "./_core/mfa.js";
 import { generateSync } from "otplib";
+
+vi.mock("./_core/firestore.js", () => {
+  const tx = {
+    get: vi.fn(async (_ref: any) => ({ exists: false, data: () => ({}) })),
+    update: vi.fn(async () => {}),
+  };
+  return {
+    firestore: {
+      collection: vi.fn(() => ({ doc: vi.fn((id: string) => ({ id, path: `users/${id}` })) })),
+      runTransaction: vi.fn(async (cb: any) => cb(tx)),
+    },
+  };
+});
 
 describe("M9: TOTP MFA & Backup Codes Tests", () => {
   it("1. TOTP 시크릿 및 URI 정상 생성", () => {
