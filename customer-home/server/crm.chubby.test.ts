@@ -6,11 +6,19 @@ import * as adminDb from "./db/admin";
 import * as collections from "./db/collections";
 import * as crmActivitiesDb from "./db/crmActivities";
 import * as firebaseToken from "./firebaseToken";
+import { firestore } from "./_core/firestore.js";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    runTransaction: vi.fn(),
+    collection: vi.fn(),
+  },
+}));
 
 function makeContext(token: string): TrpcContext {
   return {
@@ -75,6 +83,21 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
       if (openId === agent2.openId) return agent2;
       return null;
     });
+
+    vi.spyOn(firestore, "runTransaction").mockImplementation(async (fn: any) => {
+      const tx = {
+        get: vi.fn(async (docRef: any) => {
+          if (docRef?.get && typeof docRef.get === "function") return await docRef.get();
+          return { exists: true, data: () => mockDocData };
+        }),
+        update: vi.fn((docRef: any, payload: any) => {
+          if (docRef?.update && typeof docRef.update === "function") return docRef.update(payload);
+          return updateSpy(payload);
+        }),
+        set: vi.fn((docRef: any, payload: any) => updateSpy(payload)),
+      };
+      return await fn(tx);
+    });
   });
 
   it("락 소유자가 heartbeatLock 호출 시 lockedAt이 현재 시각으로 갱신되어야 한다", async () => {
@@ -127,8 +150,8 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
     const t20 = t0 + 20 * 60 * 1000;
     dateSpy.mockReturnValue(t20);
 
-    const checkRes = await callerFor(agent2).consultationLocks.lockConsultation({ consultationId: "c-100" });
-    expect(checkRes.isLocked).toBe(true);
-    expect(checkRes.lockedBy.openId).toBe("open-agent-1");
+    await expect(
+      callerFor(agent2).consultationLocks.lockConsultation({ consultationId: "c-100" })
+    ).rejects.toThrow("선점 중");
   });
 });

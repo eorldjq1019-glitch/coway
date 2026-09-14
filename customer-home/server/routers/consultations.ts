@@ -12,7 +12,8 @@ import { assertRateLimit } from "../rateLimit.js";
 import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
 import { consultationPortalRouter } from "./consultationPortal.js";
-import { autoAssignLead, checkDuplicateLead } from "../db/autoAssign.js";
+import { autoAssignLead, checkDuplicateLead, recordLeadGuard } from "../db/autoAssign.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { createConsultationCore as sharedCreateConsultationCore } from "../../shared/consultationCore.js";
 
 export const QuoteSnapshotSchema = z.object({
@@ -38,7 +39,7 @@ export async function createConsultationCore(input: any) {
 
   const preferredAt = input.preferredAt ? new Date(input.preferredAt) : new Date(Date.now() + 24 * 3600000);
   if (input.status !== "agent_pending_confirmation" && preferredAt.getTime() <= Date.now()) {
-    throw new Error("상담 희망 시간은 현재 이후여야 합니다.");
+    throw new Error("상담 희망 일시는 현재 시점 이후여야 합니다.");
   }
   const now = new Date();
 
@@ -70,7 +71,6 @@ export async function createConsultationCore(input: any) {
   }
 
   let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
-
   let consentVersion: string | null = null;
   let consentTextHash: string | null = null;
   try {
@@ -83,28 +83,23 @@ export async function createConsultationCore(input: any) {
 
   try {
     const coreResult = await sharedCreateConsultationCore({
-      ...input,
-      preferredAt,
-      quoteSnapshot: finalSnapshot,
-      specialCode: finalSpecialCode,
-      consentVersion,
-      consentTextHash,
+      ...input, preferredAt, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode, consentVersion, consentTextHash,
     }, { firestore, createConsultationRequest, createConsultationActivity });
 
-    id = coreResult.id;
-    portalToken = coreResult.portalToken;
-    portalExpiresAt = coreResult.portalExpiresAt;
-    confirmationToken = coreResult.confirmationToken;
-
-    if ((coreResult as any).isExisting) {
-      return { id, portalToken, portalExpiresAt, confirmationToken };
-    }
+    id = coreResult.id; portalToken = coreResult.portalToken; portalExpiresAt = coreResult.portalExpiresAt; confirmationToken = coreResult.confirmationToken;
+    try { await recordLeadGuard(input.phone, id, now); } catch (e) { console.warn("[consultations.create] recordLeadGuard failed:", e); }
+    if ((coreResult as any).isExisting) return { id, portalToken, portalExpiresAt, confirmationToken };
   } catch (err: any) {
     const isAlreadyExists = err?.code === 6 || (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
     if (isAlreadyExists) {
       const existing = await getConsultationRequestById(input.idempotencyKey);
       if (existing) {
-        return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: (existing as any).confirmationToken || "" };
+        const normInput = normalizePhoneKr(input.phone);
+        const normExisting = normalizePhoneKr(existing.phone);
+        if (normInput && normInput === normExisting) {
+          return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: (existing as any).confirmationToken || "" };
+        }
+        throw new TRPCError({ code: "CONFLICT", message: "멱등키 소유자 전화번호와 일치하지 않습니다." });
       }
     }
     throw err;
@@ -168,8 +163,7 @@ const LeadInputSchema = z.object({
 
 const ResendInputSchema = z.object({
   action: z.literal("resendSms"),
-  phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
-  consultationId: z.string().optional(),
+  consultationId: z.string().min(1),
 });
 
 export const consultationsRouter = router({
@@ -177,14 +171,13 @@ export const consultationsRouter = router({
     .input(z.union([ResendInputSchema, LeadInputSchema]))
     .mutation(async ({ input, ctx }): Promise<{ id: string; isDuplicate?: boolean; portalToken?: any; portalExpiresAt?: any; confirmationToken?: any; success?: boolean }> => {
       if ("action" in input && input.action === "resendSms") {
-        const phone = input.phone;
+        const docId = input.consultationId;
+        const snap = await firestore.collection("consultationRequests").doc(docId).get();
+        if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+        const docPhone = snap.data()?.phone;
+        const phone = normalizePhone(docPhone);
+        if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 정보에 유효한 연락처가 없습니다." });
         try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
-        let docId = input.consultationId || "";
-        if (!docId) {
-          const snap = await firestore.collection("consultationRequests").where("phone", "==", phone).limit(1).get();
-          if (snap.empty) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
-          docId = snap.docs[0].id;
-        }
         try { await queueLeadAutomations(docId); } catch (e) { captureServerError(e, { stage: "consultations.resendSms", docId }); }
         try { await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" }); } catch (e) { captureServerError(e, { stage: "consultations.resendSms.activity", docId }); }
         return { id: docId, isDuplicate: true, success: true };

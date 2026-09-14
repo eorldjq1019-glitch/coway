@@ -9,31 +9,21 @@ import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 
 export interface IntakePacket {
-  consultationId: string;
-  contractorType: ContractorType;
-  schemaVersion: number;
-  isReady: boolean;
-  missingKeys: string[];
-  values: Record<string, any>;
-  hqOrderedFields: Array<{ field: IntakeSchemaField; value: any }>;
-  updatedAt: Date;
+  consultationId: string; contractorType: ContractorType; schemaVersion: number;
+  isReady: boolean; missingKeys: string[]; values: Record<string, any>;
+  hqOrderedFields: Array<{ field: IntakeSchemaField; value: any }>; updatedAt: Date;
 }
 
 export async function getIntakeSchema(): Promise<IntakeSchema> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("intakeSchema").get();
-    if (snap.exists && Array.isArray(snap.data()?.fields)) {
-      return snap.data() as IntakeSchema;
-    }
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.getSchema" });
-  }
+    if (snap.exists && Array.isArray(snap.data()?.fields)) return snap.data() as IntakeSchema;
+  } catch (e) { captureServerError(e, { stage: "intakePackets.getSchema" }); }
   return DEFAULT_INTAKE_SCHEMA;
 }
 
 export async function saveIntakeSchema(
-  schema: IntakeSchema,
-  actor: { id: string; name: string }
+  schema: IntakeSchema, actor: { id: string; name: string }
 ): Promise<IntakeSchema> {
   for (const f of schema.fields) {
     if (f.type === "sensitive") {
@@ -43,21 +33,44 @@ export async function saveIntakeSchema(
       }
     }
   }
-
   const newVersion = (schema.version || 1) + 1;
   const updatedSchema: IntakeSchema = { ...schema, version: newVersion };
-
   await firestore.collection("systemConfigs").doc("intakeSchema").set(updatedSchema);
   try {
     await firestore.collection("auditLogs").add({
       action: "intake_schema_update", actorId: actor.id, actorName: actor.name,
       version: newVersion, createdAt: Timestamp.now(),
     });
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.auditLog" });
-  }
-
+  } catch (e) { captureServerError(e, { stage: "intakePackets.auditLog" }); }
   return updatedSchema;
+}
+
+function validateNoSensitiveData(values: Record<string, any>): void {
+  const rrnPattern = /\d{6}[-–. ]?[1-8]?\d{6,7}/;
+  for (const [k, v] of Object.entries(values)) {
+    if (["residentRegistrationNumber", "rrn", "주민번호"].includes(k) && v && String(v).trim()) {
+      throw new Error("주민등록번호 등 민감정보는 일반 저장할 수 없습니다.");
+    }
+    if (k === "accountNumber" && v && String(v).trim()) {
+      throw new Error("계좌번호 등 민감정보는 일반 저장할 수 없습니다.");
+    }
+    if (typeof v !== "string" || !v.trim()) continue;
+    const str = v.trim();
+    if (rrnPattern.test(str) || (k === "birthOrRegNo" && /^\d{13}$/.test(str.replace(/[^0-9]/g, "")))) {
+      throw new Error("민감정보 패턴이 감지되었습니다. 민감정보는 보안 입력란에만 입력해 주세요.");
+    }
+    const digitRuns = str.match(/\d{10,14}/g);
+    if (digitRuns) {
+      for (const run of digitRuns) {
+        const isMobile = /^01[016789]\d{7,8}$/.test(run);
+        const isLandline = /^0[2-6][1-5]?\d{6,8}$/.test(run);
+        if ((k === "phone" || k === "emergencyPhone") && (isMobile || isLandline)) continue;
+        if (run.length >= 12 || (!isMobile && !isLandline)) {
+          throw new Error("민감정보 패턴(계좌번호)이 감지되었습니다. 민감정보는 보안 입력란에만 입력해 주세요.");
+        }
+      }
+    }
+  }
 }
 
 export async function buildOrUpdateIntakePacket(
@@ -65,6 +78,8 @@ export async function buildOrUpdateIntakePacket(
   newValues: Record<string, any> = {},
   contractorType: ContractorType = "individual"
 ): Promise<IntakePacket> {
+  validateNoSensitiveData(newValues);
+
   const schema = await getIntakeSchema();
   const leadRef = firestore.collection("consultationRequests").doc(consultationId);
   const packetRef = firestore.collection("intakePackets").doc(consultationId);
@@ -76,10 +91,8 @@ export async function buildOrUpdateIntakePacket(
     const leadData = (leadDoc.exists ? leadDoc.data() : {}) as any;
     const existingValues = packetDoc.exists ? (packetDoc.data()?.values || {}) : {};
 
-    // 상담 리드 데이터 우선순위 역전 (고객 입력이 덮어쓰지 못하게 방어)
     const combinedValues: Record<string, any> = {
-      ...existingValues,
-      ...newValues,
+      ...existingValues, ...newValues,
       installAddress: newValues.installAddress || existingValues.installAddress || leadData.installAddress || leadData.remoteRequest?.installAddress || "",
       preferredDate1: newValues.preferredDate1 || existingValues.preferredDate1 || leadData.preferredDate1 || leadData.remoteRequest?.preferredDate1 || "",
       preferredDate2: newValues.preferredDate2 || existingValues.preferredDate2 || leadData.preferredDate2 || leadData.remoteRequest?.preferredDate2 || "",
@@ -114,57 +127,44 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
       if (!values.contractorName) values.contractorName = lead.customerName || lead.name || "";
       if (!values.phone) values.phone = lead.phone || "";
     }
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" });
-  }
+  } catch (e) { captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" }); }
   return { ...data, values, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };
 }
 
 export async function submitIntakeToHq(
-  consultationId: string,
-  actor: { id: string; name: string; role: string }
+  consultationId: string, actor: { id: string; name: string; role: string }
 ): Promise<{ success: boolean; schemaVersion: number }> {
   const packet = await getIntakePacket(consultationId);
   if (!packet || !packet.isReady) {
     throw new Error("접수 필수 항목이 아직 완결되지 않아 본사 접수를 진행할 수 없습니다.");
   }
-
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
     leadStage: "submitted-to-hq", status: "submitted-to-hq", submittedToHqAt: now, submittedBy: actor.id, schemaVersion: packet.schemaVersion,
   });
   await clearEnvelopeExpiresAt(consultationId);
-
   try {
     await firestore.collection("consultationActivities").add({
       consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 접수 준비 완료(수동 이관 대기)", createdAt: now,
     });
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.submitToHqActivity" });
-  }
-
+  } catch (e) { captureServerError(e, { stage: "intakePackets.submitToHqActivity" }); }
   return { success: true, schemaVersion: packet.schemaVersion };
 }
 
 export async function confirmHqTransferred(
-  consultationId: string,
-  actor: { id: string; name: string; role: string }
+  consultationId: string, actor: { id: string; name: string; role: string }
 ): Promise<{ success: boolean }> {
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
     leadStage: "hq-transferred", status: "hq-transferred", hqTransferredAt: now, hqTransferredBy: actor.id,
   });
   await clearEnvelopeExpiresAt(consultationId);
-
   try {
     await firestore.collection("consultationActivities").add({
       consultationId, type: "stage_changed", channel: "internal", actorId: actor.id,
       body: "본사 이관 완료 확인 (주민번호는 야간 배치에서 자동 파기)", createdAt: now,
     });
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.confirmHqActivity" });
-  }
-
+  } catch (e) { captureServerError(e, { stage: "intakePackets.confirmHqActivity" }); }
   return { success: true };
 }
 
@@ -175,17 +175,12 @@ export async function updateLeadHqStage(
 ): Promise<void> {
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
-    leadStage: stage,
-    updatedAt: now,
+    leadStage: stage, updatedAt: now,
   });
-
   try {
     await firestore.collection("consultationActivities").add({
       consultationId, type: "stage_changed", channel: "internal", actorId: actor.id,
       body: `진행 단계 변경: ${stage}`, createdAt: now,
     });
-  } catch (e) {
-    captureServerError(e, { stage: "intakePackets.updateStageActivity" });
-  }
+  } catch (e) { captureServerError(e, { stage: "intakePackets.updateStageActivity" }); }
 }
-

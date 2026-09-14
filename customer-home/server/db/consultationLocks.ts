@@ -32,10 +32,7 @@ export async function acquireConsultationLock(
         : new Date(existingLock.lockedAt as any).getTime();
       const diffMinutes = (now - lockedTime) / (1000 * 60);
       if (diffMinutes < 15) {
-        return {
-          isLocked: true,
-          lockedBy: existingLock,
-        };
+        return { isLocked: true, lockedBy: existingLock };
       }
     }
 
@@ -65,23 +62,34 @@ export async function heartbeatConsultationLock(
   actorName: string
 ): Promise<{ success: boolean; lockedBy: ConsultationLockInfo }> {
   const docRef = consultationDoc(consultationId);
-  const snap = await docRef.get();
-  if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
-
-  const data = snap.data();
-  const existingLock = data?.lockedBy;
-  if (!existingLock || existingLock.openId !== actorId) {
-    throw new Error("락 소유자만 하트비트를 갱신할 수 있습니다.");
-  }
-
   const now = Date.now();
-  const lockPayload: ConsultationLockInfo = {
-    openId: actorId,
-    name: actorName,
-    lockedAt: Timestamp.fromMillis(now),
-  };
-  await docRef.update({ lockedBy: lockPayload });
-  return { success: true, lockedBy: lockPayload };
+
+  return await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (!snap.exists) throw new Error("상담 내역을 찾을 수 없습니다.");
+
+    const data = snap.data();
+    const existingLock = data?.lockedBy as ConsultationLockInfo | undefined;
+    if (!existingLock || existingLock.openId !== actorId) {
+      throw new Error("락 소유자만 하트비트를 갱신할 수 있습니다.");
+    }
+
+    const lockedTime = (existingLock.lockedAt as any)?.toMillis
+      ? (existingLock.lockedAt as any).toMillis()
+      : new Date(existingLock.lockedAt as any).getTime();
+    const diffMinutes = (now - lockedTime) / (1000 * 60);
+    if (diffMinutes >= 15) {
+      throw new Error("만료된 락은 하트비트로 갱신할 수 없습니다. 다시 잠금을 획득하세요.");
+    }
+
+    const lockPayload: ConsultationLockInfo = {
+      openId: actorId,
+      name: actorName,
+      lockedAt: Timestamp.fromMillis(now),
+    };
+    tx.update(docRef, { lockedBy: lockPayload });
+    return { success: true, lockedBy: lockPayload };
+  });
 }
 
 export async function unlockConsultation(
@@ -89,14 +97,17 @@ export async function unlockConsultation(
   actorId: string
 ): Promise<{ success: boolean }> {
   const docRef = consultationDoc(consultationId);
-  const snap = await docRef.get();
-  if (!snap.exists) return { success: true };
 
-  const data = snap.data();
-  if (data?.lockedBy?.openId === actorId) {
-    await docRef.update({ lockedBy: FieldValue.delete() });
-  }
-  return { success: true };
+  return await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (!snap.exists) return { success: true };
+
+    const data = snap.data();
+    if (data?.lockedBy?.openId === actorId) {
+      tx.update(docRef, { lockedBy: FieldValue.delete() });
+    }
+    return { success: true };
+  });
 }
 
 export async function forceUnlockConsultation(
@@ -106,7 +117,13 @@ export async function forceUnlockConsultation(
   actorEmail?: string | null
 ): Promise<{ success: boolean }> {
   const docRef = consultationDoc(consultationId);
-  await docRef.update({ lockedBy: FieldValue.delete() });
+
+  await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (snap.exists) {
+      tx.update(docRef, { lockedBy: FieldValue.delete() });
+    }
+  });
 
   await createAuditLog({
     actorId,

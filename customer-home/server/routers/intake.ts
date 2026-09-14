@@ -37,8 +37,50 @@ export const intakeRouter = router({
     }),
 
   updatePacket: publicProcedure
-    .input(z.object({ portalToken: z.string().min(24).max(48), values: z.record(z.enum(INTAKE_FIELDS), z.string().max(200)), contractorType: contractorTypeSchema.optional() }))
+    .input(z.object({
+      portalToken: z.string().min(24).max(48),
+      values: z.record(z.enum(INTAKE_FIELDS), z.string().max(2000)),
+      contractorType: contractorTypeSchema.optional(),
+    }))
     .mutation(async ({ input, ctx }) => {
+      const keys = Object.keys(input.values);
+      if (keys.length > 30) throw new TRPCError({ code: "BAD_REQUEST", message: "입력 필드 개수 상한(30개)을 초과했습니다." });
+      if (input.values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.values.email)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "유효한 이메일 형식이 아닙니다." });
+      }
+      if (input.values.note && input.values.note.length > 2000) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "메모는 최대 2,000자까지 입력 가능합니다." });
+      }
+      for (const [k, v] of Object.entries(input.values)) {
+        if (k !== "note" && v.length > 200) throw new TRPCError({ code: "BAD_REQUEST", message: `${k} 필드는 최대 200자까지 입력 가능합니다.` });
+      }
+
+      const sensitiveKeys = ["residentRegistrationNumber", "accountNumber", "rrn", "주민번호"];
+      for (const [k, v] of Object.entries(input.values)) {
+        if (sensitiveKeys.includes(k) && typeof v === "string" && v.trim().length > 0) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "민감정보는 보안 입력란에만 입력해 주세요." });
+        }
+      }
+      const rrnPattern = /\d{6}[-–. ]?[1-8]?\d{6,7}/;
+      for (const [k, v] of Object.entries(input.values)) {
+        if (typeof v !== "string" || v.trim().length === 0) continue;
+        const str = v.trim();
+        if (rrnPattern.test(str) || (k === "birthOrRegNo" && /^\d{13}$/.test(str.replace(/[^0-9]/g, "")))) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "민감정보는 보안 입력란에만 입력해 주세요." });
+        }
+        const digitRuns = str.match(/\d{10,14}/g);
+        if (digitRuns) {
+          for (const run of digitRuns) {
+            const isMobile = /^01[016789]\d{7,8}$/.test(run);
+            const isLandline = /^0[2-6][1-5]?\d{6,8}$/.test(run);
+            if ((k === "phone" || k === "emergencyPhone") && (isMobile || isLandline)) continue;
+            if (run.length >= 12 || (!isMobile && !isLandline)) {
+              throw new TRPCError({ code: "BAD_REQUEST", message: "민감정보는 보안 입력란에만 입력해 주세요." });
+            }
+          }
+        }
+      }
+
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`intake-packet:${ip}`, { maxRequests: 30, windowMs: 15 * 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
@@ -59,119 +101,47 @@ export const intakeRouter = router({
   revealSensitive: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const actorId = ctx.user?.openId ?? "agent";
-      const actorRole = ctx.user?.role ?? "agent";
-      const actorName = ctx.user?.name ?? "상담원";
-      // 지점 격리 검사 — consultationId만 알면 복호화되던 구멍 폐쇄
-      await assertLeadAccessById(input.consultationId, {
-        actorRole,
-        actorOpenId: actorId,
-        actorBranchId: ctx.user?.branchId ?? null,
-      });
-      return revealSensitiveEnvelope(input.consultationId, {
-        id: actorId,
-        role: actorRole,
-        name: actorName,
-      });
+      const actorId = ctx.user?.openId ?? "agent", actorRole = ctx.user?.role ?? "agent", actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, { actorRole, actorOpenId: actorId, actorBranchId: ctx.user?.branchId ?? null });
+      return revealSensitiveEnvelope(input.consultationId, { id: actorId, role: actorRole, name: actorName });
     }),
 
   logSensitiveCopy: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent";
-      await assertLeadAccessById(input.consultationId, {
-        actorRole: ctx.user?.role ?? "",
-        actorOpenId: actorId,
-        actorBranchId: ctx.user?.branchId ?? null,
-      });
-      await createAuditLog({
-        action: "intake.copy_sensitive",
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "consultation",
-        entityId: input.consultationId,
-        afterJson: { copied: true },
-      });
+      await assertLeadAccessById(input.consultationId, { actorRole: ctx.user?.role ?? "", actorOpenId: actorId, actorBranchId: ctx.user?.branchId ?? null });
+      await createAuditLog({ action: "intake.copy_sensitive", actorId, actorEmail: ctx.user?.email ?? null, entityType: "consultation", entityId: input.consultationId, afterJson: { copied: true } });
       return { success: true };
     }),
 
   submitToHq: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const actorId = ctx.user?.openId ?? "agent";
-      const actorRole = ctx.user?.role ?? "agent";
-      const actorName = ctx.user?.name ?? "상담원";
-      await assertLeadAccessById(input.consultationId, {
-        actorRole,
-        actorOpenId: actorId,
-        actorBranchId: ctx.user?.branchId ?? null,
-      });
-      const res = await submitIntakeToHq(input.consultationId, {
-        id: actorId, role: actorRole, name: actorName,
-      });
-      await createAuditLog({
-        action: "intake.submit_to_hq",
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "consultation",
-        entityId: input.consultationId,
-        afterJson: { submitted: true },
-      });
+      const actorId = ctx.user?.openId ?? "agent", actorRole = ctx.user?.role ?? "agent", actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, { actorRole, actorOpenId: actorId, actorBranchId: ctx.user?.branchId ?? null });
+      const res = await submitIntakeToHq(input.consultationId, { id: actorId, role: actorRole, name: actorName });
+      await createAuditLog({ action: "intake.submit_to_hq", actorId, actorEmail: ctx.user?.email ?? null, entityType: "consultation", entityId: input.consultationId, afterJson: { submitted: true } });
       return res;
     }),
 
   confirmHqTransferred: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
-      const actorId = ctx.user?.openId ?? "agent";
-      const actorRole = ctx.user?.role ?? "agent";
-      const actorName = ctx.user?.name ?? "상담원";
-      await assertLeadAccessById(input.consultationId, {
-        actorRole,
-        actorOpenId: actorId,
-        actorBranchId: ctx.user?.branchId ?? null,
-      });
-      const res = await confirmHqTransferred(input.consultationId, {
-        id: actorId, role: actorRole, name: actorName,
-      });
-      await createAuditLog({
-        action: "intake.confirm_hq_transferred",
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "consultation",
-        entityId: input.consultationId,
-        afterJson: { confirmed: true },
-      });
+      const actorId = ctx.user?.openId ?? "agent", actorRole = ctx.user?.role ?? "agent", actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, { actorRole, actorOpenId: actorId, actorBranchId: ctx.user?.branchId ?? null });
+      const res = await confirmHqTransferred(input.consultationId, { id: actorId, role: actorRole, name: actorName });
+      await createAuditLog({ action: "intake.confirm_hq_transferred", actorId, actorEmail: ctx.user?.email ?? null, entityType: "consultation", entityId: input.consultationId, afterJson: { confirmed: true } });
       return res;
     }),
 
   updateHqStage: firebaseAgentProcedure
-    .input(
-      z.object({
-        consultationId: z.string().min(1),
-        stage: hqStageSchema,
-      })
-    )
+    .input(z.object({ consultationId: z.string().min(1), stage: hqStageSchema }))
     .mutation(async ({ input, ctx }) => {
-      const actorId = ctx.user?.openId ?? "agent";
-      const actorName = ctx.user?.name ?? "상담원";
-      await assertLeadAccessById(input.consultationId, {
-        actorRole: ctx.user?.role ?? "",
-        actorOpenId: actorId,
-        actorBranchId: ctx.user?.branchId ?? null,
-      });
-      await updateLeadHqStage(input.consultationId, input.stage, {
-        id: actorId,
-        name: actorName,
-      });
-      await createAuditLog({
-        action: "intake.update_hq_stage",
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "consultation",
-        entityId: input.consultationId,
-        afterJson: { stage: input.stage },
-      });
+      const actorId = ctx.user?.openId ?? "agent", actorName = ctx.user?.name ?? "상담원";
+      await assertLeadAccessById(input.consultationId, { actorRole: ctx.user?.role ?? "", actorOpenId: actorId, actorBranchId: ctx.user?.branchId ?? null });
+      await updateLeadHqStage(input.consultationId, input.stage, { id: actorId, name: actorName });
+      await createAuditLog({ action: "intake.update_hq_stage", actorId, actorEmail: ctx.user?.email ?? null, entityType: "consultation", entityId: input.consultationId, afterJson: { stage: input.stage } });
       return { success: true, stage: input.stage };
     }),
 
@@ -182,18 +152,9 @@ export const intakeRouter = router({
   updateSensitiveRetentionDays: presidentProcedure
     .input(z.object({ days: z.number().int().min(30).max(90) }))
     .mutation(async ({ input, ctx }) => {
-      await firestore.collection("systemConfigs").doc("retention").set({
-        sensitiveEnvelopeDays: input.days,
-      }, { merge: true });
+      await firestore.collection("systemConfigs").doc("retention").set({ sensitiveEnvelopeDays: input.days }, { merge: true });
       const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
-      await createAuditLog({
-        action: "system_config.sensitive_retention_update",
-        actorId,
-        actorEmail: ctx.user?.email ?? null,
-        entityType: "system_configuration",
-        entityId: "retention",
-        afterJson: { sensitiveEnvelopeDays: input.days },
-      });
+      await createAuditLog({ action: "system_config.sensitive_retention_update", actorId, actorEmail: ctx.user?.email ?? null, entityType: "system_configuration", entityId: "retention", afterJson: { sensitiveEnvelopeDays: input.days } });
       return { success: true, days: input.days };
     }),
 });

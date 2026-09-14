@@ -8,6 +8,7 @@ import { saveUserFilter, listUserFilters, deleteUserFilter } from "../db/savedFi
 import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { assertLeadAccessById, checkLeadAccess, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
+import { canStatusTransition } from "../../shared/consultationTransitions.js";
 
 export const leadSearchRouter = router({
   searchLeads: agentProcedure
@@ -49,7 +50,7 @@ export const leadSearchRouter = router({
         })
         .filter((lead: any) => {
           if (!checkLeadAccess(ctx.user, lead)) return false;
-          if (input.assigneeId && (lead.assigneeId ?? lead.assignedToUserId) !== input.assigneeId) return false;
+          if (input.assigneeId && (lead.assigneeId || lead.assignedToUserId) !== input.assigneeId) return false;
           if (normQ) {
             const leadPhone = normalizePhone(lead.phone || "") || lead.phone || "";
             const leadName = (lead.name || "").toLowerCase();
@@ -75,7 +76,7 @@ export const leadSearchRouter = router({
       const now = new Date();
       const updateData: Record<string, unknown> = { updatedAt: now };
       if (input.assigneeId) updateData.assigneeId = input.assigneeId;
-      if (input.status) updateData.leadStage = input.status;
+      if (input.status) updateData.status = input.status;
 
       await Promise.all(input.ids.map((id) => assertLeadAccessById(id, ctx.user)));
 
@@ -89,6 +90,15 @@ export const leadSearchRouter = router({
         const docRef = docRefs[index];
         if (!id || !docRef) return;
         const currentData = docSnap.data() || {};
+        if (input.status) {
+          const currentStatus = currentData.status || "new";
+          if (!canStatusTransition(currentStatus, input.status)) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.`,
+            });
+          }
+        }
         const patch: Record<string, unknown> = { ...updateData };
         if (input.tags && input.tags.length > 0) {
           const currentTags = Array.isArray(currentData.tags) ? currentData.tags : [];

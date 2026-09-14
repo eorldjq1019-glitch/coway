@@ -5,6 +5,7 @@ import { createAuditLog, getSystemConfig } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
+import { canStatusTransition } from "../../shared/consultationTransitions.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
 
@@ -38,15 +39,31 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   const sorted = [...onDutyAgents].sort((a, b) => (a.todayCallCount ?? 0) - (b.todayCallCount ?? 0));
   const chosen = sorted[0];
 
-  const now = new Date();
   const docRef = consultationDoc(consultationId);
+  const snap = await docRef.get();
+  if (snap?.exists) {
+    const curData = snap.data();
+    const curStatus = curData?.status;
+    const curStage = curData?.leadStage;
+    if (
+      curStatus === "cancelled" ||
+      curStatus === "completed" ||
+      curStage === "lost" ||
+      curStage === "cancelled" ||
+      !canStatusTransition(curStatus || "new", "contacted")
+    ) {
+      throw new Error("이미 취소되거나 완료된 상담은 배정할 수 없습니다.");
+    }
+  }
+
+  const now = new Date();
   const patch = {
     assignedToUserId: chosen.openId,
     assigneeName: chosen.name || "상담원",
     branchId,
     updatedAt: Timestamp.fromDate(now),
   };
-  await (docRef as any).set(patch, { merge: true });
+  await docRef.set(patch, { merge: true });
 
   await addCrmActivity({
     consultationId,
@@ -149,15 +166,9 @@ export async function dispatchLeadPostCreation(params: {
     await Promise.all(
       ops.map((op) =>
         createOperatorNotification({
-          recipientId: op.openId,
-          type: "new_consultation",
-          title: "새 상담 신청",
-          message: `${params.name}님이 상담을 신청했습니다.`,
-          entityType: "consultation",
-          entityId: params.id,
-        }).catch((e) => {
-          captureServerError(e, { stage: "crmDispatcher.notifyOp", opId: op.openId });
-        })
+          recipientId: op.openId, type: "new_consultation", title: "새 상담 신청",
+          message: `${params.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: params.id,
+        }).catch((e) => { captureServerError(e, { stage: "crmDispatcher.notifyOp", opId: op.openId }); })
       )
     );
   } catch (e: any) {
@@ -170,11 +181,8 @@ export async function dispatchLeadPostCreation(params: {
       const validation = await validateReferralCode(params.referralCode);
       if (validation.valid) {
         await recordReferralUsage({
-          referralCode: params.referralCode,
-          consultationId: params.id,
-          customerName: params.name,
-          monthlyTotal: params.planJson?.monthlyTotal || 0,
-          productIds: params.planJson?.productIds || [],
+          referralCode: params.referralCode, consultationId: params.id, customerName: params.name,
+          monthlyTotal: params.planJson?.monthlyTotal || 0, productIds: params.planJson?.productIds || [],
         });
       }
     } catch (e: any) {

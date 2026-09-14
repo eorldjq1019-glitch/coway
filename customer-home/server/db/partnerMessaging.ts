@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
+import { ymdKst } from "../../shared/kst.js";
 import type { MessageChannel, MessageJobStatus } from "../partnerSchemas.js";
 import {
   type MessageJob,
@@ -98,21 +99,30 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
   for (const template of templates) {
     if (!template.enabled) continue;
     const scheduledAt = getAutomationSchedule(template.templateKey, now);
-    await firestore.collection("messageJobs").add(
-      toFirestoreDoc({
-        consultationId: leadId,
-        templateKey: template.templateKey,
-        channel: template.channel,
-        recipient: lead.phone,
-        body: renderMessageTemplate(template.body, lead),
-        scheduledAt,
-        status: "scheduled",
-        attemptCount: 0,
-        lastError: null,
-        sentAt: null,
-        createdAt: now,
-      })
-    );
+    const ymd = ymdKst(now).replace(/-/g, "");
+    const hhmm = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+    const jobId = `${leadId}_${template.templateKey}_${ymd}${hhmm}`;
+    const jobRef = firestore.collection("messageJobs").doc(jobId);
+
+    const jobData = toFirestoreDoc({
+      consultationId: leadId,
+      templateKey: template.templateKey,
+      channel: template.channel,
+      recipient: lead.phone,
+      body: renderMessageTemplate(template.body, lead),
+      scheduledAt,
+      status: "scheduled",
+      attemptCount: 0,
+      lastError: null,
+      sentAt: null,
+      createdAt: now,
+    });
+
+    await firestore.runTransaction(async (tx) => {
+      const jobSnap = await tx.get(jobRef);
+      if (jobSnap?.exists) return;
+      tx.set(jobRef, jobData);
+    });
   }
   await firestore.collection("consultationEvents").add(
     toFirestoreDoc({

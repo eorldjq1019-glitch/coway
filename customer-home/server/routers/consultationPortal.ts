@@ -14,10 +14,8 @@ import { assertRateLimit } from "../rateLimit.js";
 import { ENV } from "../_core/env.js";
 import { CANCEL_REASONS } from "../../shared/cancelReasons.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { canStatusTransition } from "../../shared/consultationTransitions.js";
 
-function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 20): T {
-  return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
-}
 
 /**
  * 🔒 고객 전용 포털 라우터 (조회, 일정 변경, 재발급 전달)
@@ -68,7 +66,7 @@ export const consultationPortalRouter = router({
       await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
       if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
-      if (request.status === "cancelled" || request.status === "completed") {
+      if (!canStatusTransition(request.status, "scheduled") || request.status === "cancelled" || request.status === "completed" || request.leadStage === "lost") {
         throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 일정을 변경할 수 없습니다." });
       }
       const preferredAt = new Date(input.preferredAt);
@@ -77,7 +75,6 @@ export const consultationPortalRouter = router({
         preferredAt,
         timezone: input.timezone,
         status: "scheduled",
-        leadStage: "consulting",
         nextActionAt: preferredAt,
       });
       await createConsultationActivity({
@@ -101,18 +98,15 @@ export const consultationPortalRouter = router({
 
       try {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-        const snap = await safeLimit(
-          firestore.collection("consultationRequests").where("phone", "==", normPhone),
-          20
-        ).get();
+        const snap = await firestore.collection("consultationRequests").where("phone", "==", normPhone).limit(20).get();
         if (!snap.empty) {
           const docs = snap.docs
-            .map((d) => ({ id: d.id, ...(d.data() as any) }))
-            .filter((d) => {
+            .map((d: any) => ({ id: d.id, ...(d.data() as any) }))
+            .filter((d: any) => {
               const ca = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt || 0);
               return ca >= thirtyDaysAgo;
             })
-            .sort((a, b) => {
+            .sort((a: any, b: any) => {
               const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
               const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
               return tb - ta;
