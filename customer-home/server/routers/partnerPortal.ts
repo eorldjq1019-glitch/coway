@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, publicProcedure, branchScopedProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
-import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox } from "../db/partnerPortal.js";
+import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox, referralCodeOwner } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
 import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
@@ -47,14 +47,15 @@ export const partnerPortalRouter = router({
       let codeDoc: any = null;
       const directSnap = await firestore.collection("referralCodes").doc(input.code).get();
       if (directSnap?.exists) {
-        codeDoc = directSnap.data?.();
+        codeDoc = directSnap.data();
       } else {
         const qSnap = await firestore.collection("referralCodes").where("code", "==", input.code).limit(1).get();
-        if (qSnap && !qSnap.empty) codeDoc = qSnap.docs?.[0]?.data?.() ?? null;
+        if (qSnap && !qSnap.empty && qSnap.docs?.length) codeDoc = qSnap.docs[0].data();
       }
       if (!codeDoc) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
       if (codeDoc.enabled === false) throw new TRPCError({ code: "BAD_REQUEST", message: "비활성화된 추천인 코드입니다." });
-      if (codeDoc.ownerPartnerId !== input.partnerId) {
+      const owner = referralCodeOwner(codeDoc);
+      if (!owner || owner !== input.partnerId) {
         throw new TRPCError({ code: "FORBIDDEN", message: "해당 파트너 소유의 추천인 코드가 아닙니다." });
       }
       if (!codeDoc.branchId || codeDoc.branchId !== bId) {
@@ -179,12 +180,7 @@ export const partnerPortalRouter = router({
       if (!rateRes.allowed) {
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "계좌 등록 시도 한도(시간당 5회)를 초과했습니다." });
       }
-      const result = await savePartnerBankAccount(
-        payload.partnerId,
-        input.bankName,
-        input.accountNumber,
-        input.accountHolder
-      );
+      const result = await savePartnerBankAccount(payload.partnerId, input.bankName, input.accountNumber, input.accountHolder);
       const last4 = input.accountNumber.replace(/\D/g, "").slice(-4);
       await createAuditLog({
         actorId: payload.partnerId,

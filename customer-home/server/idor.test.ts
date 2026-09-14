@@ -14,6 +14,19 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn((code?: string) => ({
+        get: vi.fn(async () => ({
+          exists: true,
+          data: () => ({ code: code ?? "REC123", partnerId: "partner-001", enabled: true, branchId: "branch-01" }),
+        })),
+      })),
+    })),
+  },
+}));
+
 function createPublicContext() {
   return {
     user: null,

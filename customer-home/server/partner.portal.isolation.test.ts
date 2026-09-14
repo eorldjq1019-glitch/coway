@@ -17,7 +17,7 @@ const { mockConsultations } = vi.hoisted(() => ({
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: (_colName: string) => {
+    collection: (colName: string) => {
       let filterVal: any = null;
       return {
         where: (_field: string, _op: string, val: any) => {
@@ -37,11 +37,22 @@ vi.mock("./_core/firestore.js", () => ({
         limit: () => ({ get: async () => ({ empty: true, docs: [] }) }),
         get: async () => ({ empty: true, docs: [] }),
         add: async () => ({ id: "mock-id" }),
-        doc: () => ({
-          get: async () => ({ exists: false }),
-          set: async () => {},
-          update: async () => {},
-        }),
+        doc: (docId?: string) => {
+          const isReferralCode = colName === "referralCodes" && Boolean(docId);
+          return {
+            get: async () => ({
+              exists: isReferralCode,
+              data: () => isReferralCode ? ({
+                code: docId,
+                partnerId: "CW_PARTNER_01",
+                branchId: "gangnam",
+                enabled: true,
+              }) : undefined,
+            }),
+            set: async () => {},
+            update: async () => {},
+          };
+        },
       };
     },
   },

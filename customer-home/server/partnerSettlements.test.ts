@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { closeMonth, confirmSettlement, listPartnerSettlementsForMonth } from "./db/partnerSettlements.js";
+import { closeMonth, confirmSettlement, listPartnerSettlementsForMonth, getPartnerSettlementSnapshots } from "./db/partnerSettlements.js";
 
 const settlementsStore: Record<string, any> = {};
 const partnerSettlementsStore: Record<string, any> = {};
+
+let startAfterCallCount = 0;
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -29,44 +31,74 @@ vi.mock("./_core/firestore.js", () => ({
         };
       }
       if (colName === "partnerSettlements") {
-        const createQuery = (field?: string, val?: any) => {
+        const createQuery = () => {
+          const filters: Array<{ field: string; val: any }> = [];
+          let limitNum = 500;
+          let afterId: string | null = null;
+          let orderField: any = null;
           const query: any = {
-            where: vi.fn((f: string, op: string, v: any) => createQuery(f, v)),
-            limit: vi.fn(() => query),
-            orderBy: vi.fn(() => query),
-            startAfter: vi.fn(() => query),
+            where: vi.fn((f: string, op: string, v: any) => { filters.push({ field: f, val: v }); return query; }),
+            limit: vi.fn((num: number) => { limitNum = num; return query; }),
+            orderBy: vi.fn((f?: any) => { orderField = f; return query; }),
+            startAfter: vi.fn((lastDocOrId: any) => {
+              startAfterCallCount++;
+              afterId = typeof lastDocOrId === "string" ? lastDocOrId : (lastDocOrId?.id ?? null);
+              return query;
+            }),
             get: vi.fn().mockImplementation(async () => {
-              const docs = Object.entries(partnerSettlementsStore)
-                .filter(([_, d]) => !field || (d && d[field] === val))
-                .map(([id, d]) => ({
+              let entries = Object.entries(partnerSettlementsStore).filter(([_, d]) => {
+                return filters.every((f) => d && d[f.field] === f.val);
+              });
+              const isDocId = !orderField || (typeof orderField === "object" && typeof (orderField as any)?.isEqual === "function") || String(orderField).includes("documentId") || orderField === "__name__";
+              if (isDocId) {
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+              } else {
+                entries = entries.filter(([_, d]) => d && d[orderField] !== undefined).sort((a, b) => {
+                  const valA = a[1]?.[orderField];
+                  const valB = b[1]?.[orderField];
+                  return String(valA).localeCompare(String(valB));
+                });
+              }
+              if (afterId) {
+                const idx = entries.findIndex(([id]) => id === afterId);
+                if (idx >= 0) entries = entries.slice(idx + 1);
+              }
+              const paged = entries.slice(0, limitNum);
+              const docs = paged.map(([id, d]) => {
+                const refObj: any = {
                   id,
-                  data: () => d,
-                  ref: {
-                    get: vi.fn().mockImplementation(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
-                    set: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
-                    update: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
-                  },
-                }));
+                  get: vi.fn().mockImplementation(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id], ref: refObj })),
+                  set: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
+                  update: vi.fn().mockImplementation(async (data: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...data }; }),
+                };
+                return { id, data: () => d, ref: refObj };
+              });
               return { docs, empty: docs.length === 0 };
             }),
           };
           return query;
         };
         return {
-          doc: vi.fn((docId: string) => ({
-            get: vi.fn().mockImplementation(async () => ({
-              exists: Boolean(partnerSettlementsStore[docId]),
-              data: () => partnerSettlementsStore[docId],
-            })),
-            set: vi.fn().mockImplementation(async (data: any) => {
-              partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
-            }),
-            update: vi.fn().mockImplementation(async (data: any) => {
-              partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
-            }),
-          })),
-          where: vi.fn((field: string, op: string, val: any) => createQuery(field, val)),
-          limit: vi.fn(() => createQuery()),
+          doc: vi.fn((docId: string) => {
+            const refObj: any = {
+              id: docId,
+              get: vi.fn().mockImplementation(async () => ({
+                exists: Boolean(partnerSettlementsStore[docId]),
+                data: () => partnerSettlementsStore[docId],
+                ref: refObj,
+              })),
+              set: vi.fn().mockImplementation(async (data: any) => {
+                partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
+              }),
+              update: vi.fn().mockImplementation(async (data: any) => {
+                partnerSettlementsStore[docId] = { ...(partnerSettlementsStore[docId] || {}), ...data };
+              }),
+            };
+            return refObj;
+          }),
+          where: vi.fn((field: string, op: string, val: any) => createQuery().where(field, op, val)),
+          limit: vi.fn((num: number) => createQuery().limit(num)),
+          orderBy: vi.fn(() => createQuery()),
           get: vi.fn(async () => createQuery().get()),
         };
       }
@@ -85,7 +117,9 @@ vi.mock("./_core/firestore.js", () => ({
         })),
         limit: vi.fn(() => defaultColl),
         where: vi.fn(() => defaultColl),
-        get: vi.fn().mockResolvedValue({ docs: [] }),
+        orderBy: vi.fn(() => defaultColl),
+        startAfter: vi.fn(() => defaultColl),
+        get: vi.fn().mockResolvedValue({ docs: [], empty: true }),
       };
       return defaultColl;
     }),
@@ -137,4 +171,24 @@ describe("partnerSettlements - Partner-specific confirm and monthly fallback rem
     expect(item?.hqAmount).toBe(483500);
     expect(item?.unmapped).toBe(false);
   });
+
+  it("getPartnerSettlementSnapshots 호출 시 501건 파트너 문서 전건 맵 매핑 (2페이지 커서 startAfter 검증)", async () => {
+    startAfterCallCount = 0;
+    for (let i = 1; i <= 501; i++) {
+      const padId = `p${String(i).padStart(4, "0")}`;
+      partnerSettlementsStore[padId] = {
+        partnerId: padId,
+        yearMonth: ym,
+        status: "confirmed",
+        snapshot: { partnerId: padId, contracts: 1, grossAmount: 180000 },
+      };
+    }
+    const map = await getPartnerSettlementSnapshots(ym);
+    expect(map.size).toBe(501);
+    expect(startAfterCallCount).toBeGreaterThanOrEqual(1);
+    for (let i = 1; i <= 501; i++) {
+      const padId = `p${String(i).padStart(4, "0")}`;
+      expect(map.has(padId)).toBe(true);
+    }
+  }, { timeout: 5000 });
 });

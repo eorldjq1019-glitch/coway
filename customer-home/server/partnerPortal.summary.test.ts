@@ -70,19 +70,44 @@ vi.mock("./_core/firestore.js", () => {
           };
           return createSettleQuery();
         }
-        return {
-          doc: vi.fn((docId?: string) => ({
-            get: vi.fn(async () => ({
-              exists: true,
-              data: () => ({
-                settingValue: docId === "commission_tiers"
-                  ? JSON.stringify([
-                      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
-                      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
-                    ])
-                  : "",
+        if (colName === "referralCodes") {
+          return {
+            doc: vi.fn((docId?: string) => ({
+              get: vi.fn(async () => {
+                if (shouldFailFirestore) {
+                  throw new Error("FIRESTORE_UNAVAILABLE");
+                }
+                return {
+                  exists: true,
+                  data: () => ({
+                    code: docId || "CODE-999",
+                    partnerId: "partner-1",
+                    branchId: "main",
+                    enabled: true,
+                  }),
+                };
               }),
             })),
+          };
+        }
+        return {
+          doc: vi.fn((docId?: string) => ({
+            get: vi.fn(async () => {
+              if (shouldFailFirestore) {
+                throw new Error("FIRESTORE_UNAVAILABLE");
+              }
+              return {
+                exists: true,
+                data: () => ({
+                  settingValue: docId === "commission_tiers"
+                    ? JSON.stringify([
+                        { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+                        { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+                      ])
+                    : "",
+                }),
+              };
+            }),
             set: vi.fn(),
           })),
         };

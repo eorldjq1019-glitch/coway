@@ -76,14 +76,12 @@ export async function rejectConsultationAsPartner(consultationId: string): Promi
 }
 
 export async function listReferralUsages(referralCode?: string): Promise<ReferralUsage[]> {
-  try {
-    let q: FirebaseFirestore.Query = firestore.collection("referralUsages");
-    if (referralCode) q = q.where("referralCode", "==", referralCode);
-    const snap = await q.get();
-    if (snap.empty) return [];
-    return snap.docs.map((doc) => fromFirestoreDoc<ReferralUsage>(doc))
-      .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
-  } catch { return []; }
+  let q: FirebaseFirestore.Query = firestore.collection("referralUsages");
+  if (referralCode) q = q.where("referralCode", "==", referralCode);
+  const snap = await q.get();
+  if (snap.empty) return [];
+  return snap.docs.map((doc) => fromFirestoreDoc<ReferralUsage>(doc))
+    .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
 }
 
 export async function listReferralCodes(branchIds?: string[]): Promise<ReferralCode[]> {
@@ -175,17 +173,15 @@ export interface AttributionDispute {
 }
 
 export async function listAttributionDisputes(): Promise<AttributionDispute[]> {
-  try {
-    const snap = await firestore.collection("attributionDisputes").orderBy("createdAt", "desc").limit(50).get();
-    return snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id, phone: data.phone || "", firstCode: data.firstCode || "", lastCode: data.lastCode || "", rule: data.rule || "first",
-        status: data.status || "open", resolvedCode: data.resolvedCode, resolvedBy: data.resolvedBy,
-        resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : undefined, createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
-      };
-    });
-  } catch { return []; }
+  const snap = await firestore.collection("attributionDisputes").orderBy("createdAt", "desc").limit(50).get();
+  return snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      id: d.id, phone: data.phone || "", firstCode: data.firstCode || "", lastCode: data.lastCode || "", rule: data.rule || "first",
+      status: data.status || "open", resolvedCode: data.resolvedCode, resolvedBy: data.resolvedBy,
+      resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : undefined, createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+    };
+  });
 }
 
 export async function recordAttributionDispute(params: { phone: string; firstCode: string; lastCode: string; rule?: "first" | "last" }): Promise<string> {

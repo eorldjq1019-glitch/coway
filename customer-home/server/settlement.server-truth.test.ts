@@ -28,33 +28,43 @@ vi.mock("./_core/firestore.js", () => ({
       }
       if (colName === "partnerSettlements") {
         const createQuery = () => {
+          const filters: Array<{ field: string; op: string; val: any }> = [];
           const q: any = {
-            where: vi.fn(() => q),
+            where: vi.fn((field: string, op: string, val: any) => { filters.push({ field, op, val }); return q; }),
             limit: vi.fn(() => q),
             orderBy: vi.fn(() => q),
             startAfter: vi.fn(() => q),
-            get: vi.fn(async () => ({
-              empty: Object.keys(partnerSettlementsStore).length === 0,
-              docs: Object.entries(partnerSettlementsStore).map(([id, data]) => ({
-                id,
-                data: () => data,
-                ref: {
-                  get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
-                  set: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
-                  update: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
-                },
-              })),
-            })),
+            get: vi.fn(async () => {
+              const matching = Object.entries(partnerSettlementsStore).filter(([id, data]) => {
+                return filters.every((f) => (f.op === "==" ? data[f.field] === f.val : true));
+              });
+              return {
+                empty: matching.length === 0,
+                docs: matching.map(([id, data]) => {
+                  const refObj: any = {
+                    id,
+                    get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id], ref: refObj })),
+                    set: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
+                    update: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
+                  };
+                  return { id, data: () => data, ref: refObj };
+                }),
+              };
+            }),
           };
           return q;
         };
         return {
-          doc: vi.fn((id: string) => ({
-            get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
-            set: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
-            update: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
-          })),
-          where: vi.fn(() => createQuery()),
+          doc: vi.fn((id: string) => {
+            const refObj: any = {
+              id,
+              get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id], ref: refObj })),
+              set: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
+              update: vi.fn(async (d: any) => { partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
+            };
+            return refObj;
+          }),
+          where: vi.fn((field: string, op: string, val: any) => createQuery().where(field, op, val)),
           limit: vi.fn(() => createQuery()),
           get: vi.fn(async () => createQuery().get()),
         };

@@ -131,7 +131,9 @@ export async function updateCommissionTiers(tiers: unknown): Promise<void> {
 export async function getCommissionTable(): Promise<CommissionTierRow[]> {
   const raw = await getCommissionTiers();
   const table = normalizeCommissionTable(raw);
-  if (!table) throw new CommissionNotConfiguredError("저장된 커미션 단가표에서 건당 지급액을 읽을 수 없습니다.");
+  if (!table || !table.some((r) => r.track === "contract") || !table.some((r) => r.track === "referral")) {
+    throw new CommissionNotConfiguredError("수수료 CMS 미설정: contract 및 referral 트랙이 모두 필요합니다.");
+  }
   return table;
 }
 

@@ -6,13 +6,78 @@ import * as adminDb from "./db/admin.js";
 import * as partnerSettingsDb from "./db/partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../shared/commissionDefaults.js";
 
+const partnerSettlementsStore: Record<string, any> = {};
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((colName: string) => {
+      if (colName === "partnerSettlements") {
+        const createQuery = () => {
+          const filters: Array<{ field: string; val: any }> = [];
+          let limitNum = 500;
+          let afterId: string | null = null;
+          let orderField: any = null;
+          const query: any = {
+            where: vi.fn((f: string, op: string, v: any) => { filters.push({ field: f, val: v }); return query; }),
+            limit: vi.fn((num: number) => { limitNum = num; return query; }),
+            orderBy: vi.fn((f?: any) => { orderField = f; return query; }),
+            startAfter: vi.fn((lastDocOrId: any) => {
+              afterId = typeof lastDocOrId === "string" ? lastDocOrId : (lastDocOrId?.id ?? null);
+              return query;
+            }),
+            get: vi.fn().mockImplementation(async () => {
+              let entries = Object.entries(partnerSettlementsStore).filter(([_, d]) => {
+                return filters.every((f) => d && d[f.field] === f.val);
+              });
+              const isDocId = !orderField || (typeof orderField === "object" && typeof (orderField as any)?.isEqual === "function") || String(orderField).includes("documentId") || orderField === "__name__";
+              if (isDocId) {
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+              } else {
+                entries = entries.filter(([_, d]) => d && d[orderField] !== undefined).sort((a, b) => {
+                  const valA = a[1]?.[orderField];
+                  const valB = b[1]?.[orderField];
+                  return String(valA).localeCompare(String(valB));
+                });
+              }
+              if (afterId) {
+                const idx = entries.findIndex(([id]) => id === afterId);
+                if (idx >= 0) entries = entries.slice(idx + 1);
+              }
+              const paged = entries.slice(0, limitNum);
+              const docs = paged.map(([id, d]) => ({
+                id,
+                data: () => d,
+                ref: { id },
+              }));
+              return { docs, empty: docs.length === 0 };
+            }),
+          };
+          return query;
+        };
+        return {
+          where: vi.fn((field: string, op: string, val: any) => createQuery().where(field, op, val)),
+          limit: vi.fn((num: number) => createQuery().limit(num)),
+          orderBy: vi.fn((field?: any) => createQuery().orderBy(field)),
+          get: vi.fn(async () => createQuery().get()),
+        };
+      }
+      return {
+        doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
+        where: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })), limit: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })) })) })),
+      };
+    }),
+  },
+}));
+
 describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    for (const k of Object.keys(partnerSettlementsStore)) delete partnerSettlementsStore[k];
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue({} as any);
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
-      { name: "Standard", rate: 0.10, minLeads: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw } as any,
-    ]);
+      { track: "contract", minCount: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw, label: "T1" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+    ] as any);
   });
 
   it("excludes usages from other months based on KST month boundaries", async () => {
@@ -33,6 +98,15 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
     vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
+
+    partnerSettlementsStore["p1"] = {
+      yearMonth: "2026-09", partnerId: "partner1", code: "PARTNER_01",
+      snapshot: { partnerId: "partner1", code: "PARTNER_01", partnerName: "김철수", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
+    };
+    partnerSettlementsStore["p2"] = {
+      yearMonth: "2026-09", partnerId: "partner2", code: "PARTNER_02",
+      snapshot: { partnerId: "partner2", code: "PARTNER_02", partnerName: "이영희", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
+    };
 
     const result = await exportPartnerSettlementCsv({
       year: 2026,
@@ -77,6 +151,15 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
       return null;
     });
 
+    partnerSettlementsStore["p1"] = {
+      yearMonth: "2026-09", partnerId: "user_registered", code: "CODE_WITH_BANK",
+      snapshot: { partnerId: "user_registered", code: "CODE_WITH_BANK", partnerName: "등록자", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
+    };
+    partnerSettlementsStore["p2"] = {
+      yearMonth: "2026-09", partnerId: "user_unregistered", code: "CODE_NO_BANK",
+      snapshot: { partnerId: "user_unregistered", code: "CODE_NO_BANK", partnerName: "미등록자", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
+    };
+
     const result = await exportPartnerSettlementCsv({
       year: 2026,
       month: 9,
@@ -101,6 +184,11 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
     vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
 
+    partnerSettlementsStore["p1"] = {
+      yearMonth: "2026-09", partnerId: "p9", code: "CW9999",
+      snapshot: { partnerId: "p9", code: "CW9999", partnerName: "테스트", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
+    };
+
     const result = await exportPartnerSettlementCsv({
       year: 2026,
       month: 9,
@@ -122,8 +210,14 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
     vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
-      { name: "CustomTier", rate: 0.20, minLeads: 0, perUnitKrw: 250000 } as any,
+      { name: "CustomTier", rate: 0.20, minLeads: 0, perUnitKrw: 250000, track: "contract" } as any,
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" } as any,
     ]);
+
+    partnerSettlementsStore["p1"] = {
+      yearMonth: "2026-09", partnerId: "p_pro", code: "CW_PRO",
+      snapshot: { partnerId: "p_pro", code: "CW_PRO", partnerName: "프로파트너", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: 250000, netPayout: 241750 },
+    };
 
     const result = await exportPartnerSettlementCsv({
       year: 2026,

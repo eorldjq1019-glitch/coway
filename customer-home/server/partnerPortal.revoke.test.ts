@@ -20,6 +20,17 @@ vi.mock("./_core/firestore.js", () => ({
             const data = mockTokens[docId];
             return { exists: Boolean(data), data: () => data };
           }
+          if (collName === "referralCodes") {
+            return {
+              exists: true,
+              data: () => ({
+                code: docId,
+                partnerId: docId === "CODE-888" ? "partner-test-8" : (docId === "CODE-999" ? "partner-test-9" : docId),
+                branchId: "gangnam-01",
+                enabled: true,
+              }),
+            };
+          }
           const cData = mockConsultations[docId];
           return { exists: Boolean(cData), data: () => cData };
         }),
@@ -46,9 +57,9 @@ vi.mock("./_core/firestore.js", () => ({
           if (currentWherePartnerId) {
             docs = docs.filter((d) => d.data().partnerId === currentWherePartnerId);
           }
-          return { size: docs.length, docs };
+          return { size: docs.length, docs, empty: docs.length === 0 };
         }
-        return { size: 0, docs: [] };
+        return { size: 0, docs: [], empty: true };
       }),
     })),
   },

@@ -4,12 +4,92 @@ import * as partnerReferralsDb from "./db/partnerReferrals";
 import * as partnerSettingsDb from "./db/partnerSettings";
 import { DEFAULT_COMMISSION } from "../shared/commissionDefaults";
 
+const consultationStore: Record<string, any> = {
+  c1: { leadStage: "won" },
+  c2: { leadStage: "won" },
+  c3: { leadStage: "won" },
+  c4: { leadStage: "won" },
+};
+const partnerSettlementsStore: Record<string, any> = {};
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((colName: string) => {
+      if (colName === "consultationRequests") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({
+              exists: Boolean(consultationStore[docId]),
+              data: () => consultationStore[docId],
+            })),
+          })),
+        };
+      }
+      if (colName === "partnerSettlements") {
+        const createQuery = () => {
+          const filters: Array<{ field: string; val: any }> = [];
+          let limitNum = 500;
+          let afterId: string | null = null;
+          let orderField: any = null;
+          const query: any = {
+            where: vi.fn((f: string, op: string, v: any) => { filters.push({ field: f, val: v }); return query; }),
+            limit: vi.fn((num: number) => { limitNum = num; return query; }),
+            orderBy: vi.fn((f?: any) => { orderField = f; return query; }),
+            startAfter: vi.fn((lastDocOrId: any) => {
+              afterId = typeof lastDocOrId === "string" ? lastDocOrId : (lastDocOrId?.id ?? null);
+              return query;
+            }),
+            get: vi.fn().mockImplementation(async () => {
+              let entries = Object.entries(partnerSettlementsStore).filter(([_, d]) => {
+                return filters.every((f) => d && d[f.field] === f.val);
+              });
+              const isDocId = !orderField || (typeof orderField === "object" && typeof (orderField as any)?.isEqual === "function") || String(orderField).includes("documentId") || orderField === "__name__";
+              if (isDocId) {
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+              } else {
+                entries = entries.filter(([_, d]) => d && d[orderField] !== undefined).sort((a, b) => {
+                  const valA = a[1]?.[orderField];
+                  const valB = b[1]?.[orderField];
+                  return String(valA).localeCompare(String(valB));
+                });
+              }
+              if (afterId) {
+                const idx = entries.findIndex(([id]) => id === afterId);
+                if (idx >= 0) entries = entries.slice(idx + 1);
+              }
+              const paged = entries.slice(0, limitNum);
+              const docs = paged.map(([id, d]) => ({
+                id,
+                data: () => d,
+                ref: { id },
+              }));
+              return { docs, empty: docs.length === 0 };
+            }),
+          };
+          return query;
+        };
+        return {
+          where: vi.fn((field: string, op: string, val: any) => createQuery().where(field, op, val)),
+          limit: vi.fn((num: number) => createQuery().limit(num)),
+          orderBy: vi.fn((field?: any) => createQuery().orderBy(field)),
+          get: vi.fn(async () => createQuery().get()),
+        };
+      }
+      return {
+        doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
+        where: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })), limit: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })) })) })),
+      };
+    }),
+  },
+}));
+
 describe("파트너스 정산 집계 및 3.3% 원천징수 정밀 산식 검증 (D3/R17)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
-      { name: "Standard", rate: 0.10, minLeads: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw } as any,
-    ]);
+      { track: "contract", minCount: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw, label: "T1" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+    ] as any);
   });
 
   it("computeReferralPayout: 1원 단위 절사 및 3.3% 원천징수 정확성 검증", () => {

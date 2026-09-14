@@ -21,7 +21,7 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => ({
       doc: vi.fn(() => ({
-        get: vi.fn(async () => ({ exists: true, data: () => ({ branchId: "main" }) })),
+        get: vi.fn(async () => ({ exists: true, data: () => ({ branchId: "main", partnerId: "p-1", enabled: true }) })),
         set: vi.fn(async () => {}),
       })),
       where: vi.fn().mockReturnThis(),

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -85,21 +86,28 @@ export interface PartnerPortalSummary {
   }>;
 }
 
+export function referralCodeOwner(cd: any): string | null { return cd?.partnerId ?? null; }
+
 export async function getPartnerPortalSummary(
   partnerId: string,
   code: string,
-  branchId = "main"
+  branchId?: string
 ): Promise<PartnerPortalSummary> {
   const codeSnap = await firestore.collection("referralCodes").doc(code).get();
-  if (codeSnap?.exists) {
-    const cd = codeSnap.data();
-    if (cd) {
-      if (cd.enabled === false) throw new Error("비활성화된 추천인 코드입니다.");
-      const owner = cd.partnerId || cd.ownerConsultationId || cd.ownerId || cd.code;
-      if (owner && owner !== partnerId && code !== partnerId) {
-        throw new Error("파트너 소유의 추천인 코드가 아닙니다.");
-      }
-    }
+  if (!codeSnap?.exists) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
+  }
+  const cd = codeSnap.data();
+  if (!cd) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
+  }
+  if (cd.enabled === false) throw new TRPCError({ code: "BAD_REQUEST", message: "비활성화된 추천인 코드입니다." });
+  const owner = referralCodeOwner(cd);
+  if (!owner || owner !== partnerId) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "파트너 소유의 추천인 코드가 아닙니다." });
+  }
+  if (branchId && (!cd.branchId || cd.branchId !== branchId)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "코드 지점과 파트너 지점이 일치하지 않습니다." });
   }
 
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
@@ -150,7 +158,7 @@ export async function getPartnerPortalSummary(
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
 
   return {
-    partnerId, code, branchId, stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, commissionTotal, pendingCommission, confirmedAt },
+    partnerId, code, branchId: branchId || cd.branchId || "main", stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, commissionTotal, pendingCommission, confirmedAt },
     monthlySettlements,
   };
 }

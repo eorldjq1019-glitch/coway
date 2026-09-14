@@ -4,6 +4,8 @@ import { createAuditLog } from "./admin.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { getCommissionTiers, computeCommission } from "./partnerSettings.js";
 import { getMonthlySettlement, getPartnerSettlementSnapshots, isWonLead } from "./partnerSettlements.js";
+import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 
 export type SettlementRecord = {
   code: string; partnerName: string; bankName: string; accountNumber: string;
@@ -11,7 +13,7 @@ export type SettlementRecord = {
   payoutStatus?: string;
 };
 
-export function computeReferralPayout(usageCount: number, commissionPerUnit: number) {
+export function computeReferralPayout(usageCount: number, commissionPerUnit: number = DEFAULT_COMMISSION.perUnitKrw) {
   if (commissionPerUnit === undefined || commissionPerUnit === null || Number.isNaN(commissionPerUnit)) {
     throw new Error("정산 단가가 유효하지 않습니다.");
   }
@@ -30,6 +32,7 @@ export async function exportPartnerSettlementCsv(params: {
   if (!snapshotMap || snapshotMap.size === 0) {
     throw new Error("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
   }
+  await getCommissionTiers();
   const [codes, monthly] = await Promise.all([listReferralCodes(), getMonthlySettlement(ym)]);
 
   const defaultPayoutStatus = monthly?.status === "paid" ? "지급완료" : "지급예정";
@@ -47,15 +50,22 @@ export async function exportPartnerSettlementCsv(params: {
       throw new Error(`스냅샷 정산 금액이 누락되었습니다: ${c.code}`);
     }
 
+    let bankName = snap.bankName || "계좌 미등록";
+    let accountNumber = snap.accountNumber || "계좌 미등록";
+    if (bankName === "계좌 미등록") {
+      const bank = await getDecryptedBankAccountForExport(partnerKey);
+      if (bank) { bankName = bank.bankName; accountNumber = bank.accountNumber; }
+    }
+
     const payoutStatus = snap.status === "paid" || monthly?.status === "paid" ? "지급완료" : (snap.payoutStatus || defaultPayoutStatus);
     records.push({
       code: snap.code || c.code, partnerName: snap.partnerName || c.ownerName || c.label || "파트너",
-      bankName: snap.bankName || "계좌 미등록", accountNumber: snap.accountNumber || "계좌 미등록",
+      bankName, accountNumber,
       usageCount: snap.usageCount ?? snap.contracts ?? 0, grossAmount: snap.grossAmount,
       incomeTax: snap.incomeTax ?? 0, localIncomeTax: snap.localIncomeTax ?? 0, netPayout: snap.netPayout,
       payoutStatus,
     });
-    if (!snap.bankName || snap.bankName === "계좌 미등록") unregisterCount++;
+    if (!bankName || bankName === "계좌 미등록") unregisterCount++;
   }
 
   const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,유치건수,총지급액(원),사업소득세(3%),지방소득세(0.3%),실수령액(96.7%),지급상태\n";
@@ -94,12 +104,8 @@ export async function getMonthlySettlementSummary(yearMonth: string) {
   const consultMap = new Map<string, any>();
   const uniqueCids = Array.from(new Set(monthUsages.map((u) => u.consultationId).filter(Boolean) as string[]));
   await Promise.all(uniqueCids.map(async (cid) => {
-    try {
-      const snap = await firestore.collection("consultationRequests").doc(cid).get();
-      if (snap?.exists) consultMap.set(cid, snap.data());
-    } catch {
-      // 조회 실패 처리
-    }
+    const snap = await firestore.collection("consultationRequests").doc(cid).get();
+    if (snap?.exists) consultMap.set(cid, snap.data());
   }));
 
   const usagesByCode = new Map<string, typeof usages>();

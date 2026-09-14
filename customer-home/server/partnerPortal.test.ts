@@ -15,6 +15,11 @@ const initialSettlements = [
 
 let mockConsultationDocs: any[] = [];
 let mockPartnerSettlementDocs: any[] = [];
+const initialReferralCodes = [
+  { id: "CODE_A", code: "CODE_A", partnerId: "partner_a", branchId: "branch-1", enabled: true },
+  { id: "CODE-CONF", code: "CODE-CONF", partnerId: "partner-test-conf", branchId: "main", enabled: true },
+];
+let mockReferralCodeDocs: any[] = [];
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -27,7 +32,7 @@ vi.mock("./_core/firestore.js", () => ({
       return cb(tx);
     }),
     collection: vi.fn((collName: string) => {
-      const getDocs = () => (collName === "consultationRequests" ? mockConsultationDocs : collName === "partnerSettlements" ? mockPartnerSettlementDocs : []);
+      const getDocs = () => (collName === "consultationRequests" ? mockConsultationDocs : collName === "partnerSettlements" ? mockPartnerSettlementDocs : collName === "referralCodes" ? mockReferralCodeDocs : []);
       const buildQuery = (currentDocs: any[]) => ({
         where: vi.fn((field: string, op: string, val: any) => buildQuery(currentDocs.filter((d) => op === "==" && d[field] === val))),
         orderBy: vi.fn((field: string, dir: string) => buildQuery([...currentDocs].sort((a, b) => (dir === "desc" ? (b[field] > a[field] ? 1 : -1) : a[field] > b[field] ? 1 : -1)))),
@@ -68,6 +73,7 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
   beforeEach(() => {
     mockConsultationDocs = JSON.parse(JSON.stringify(initialConsultations));
     mockPartnerSettlementDocs = JSON.parse(JSON.stringify(initialSettlements));
+    mockReferralCodeDocs = JSON.parse(JSON.stringify(initialReferralCodes));
     mockTiers = [
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "Standard" },
       { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },
@@ -146,6 +152,7 @@ describe("M54-B: Partner Portal isolation and dynamic commission", () => {
   beforeEach(() => {
     mockConsultationDocs = JSON.parse(JSON.stringify(initialConsultations));
     mockPartnerSettlementDocs = JSON.parse(JSON.stringify(initialSettlements));
+    mockReferralCodeDocs = JSON.parse(JSON.stringify(initialReferralCodes));
     mockTiers = [
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "Standard" },
       { track: "referral", minCount: 0, perUnitKrw: 50000, label: "Ref" },

@@ -1,4 +1,4 @@
-import { Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
+import { Timestamp, FieldPath, type DocumentSnapshot } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { computeWithholding } from "../../shared/withholding.js";
@@ -15,9 +15,7 @@ export interface PartnerSettlementMonthItem {
   partnerId: string; name: string; cowaySellerCode: string; contracts?: number; estimated: number; hqAmount: number; confirmedAt?: string | null; unmapped: boolean; branchId?: string;
 }
 
-export function isWonLead(lead?: { leadStage?: string | null } | null): boolean {
-  return Boolean(lead?.leadStage && (lead.leadStage === "won" || lead.leadStage === "installed"));
-}
+export function isWonLead(lead?: { leadStage?: string | null } | null): boolean { return Boolean(lead?.leadStage && (lead.leadStage === "won" || lead.leadStage === "installed")); }
 
 export async function getMonthlySettlement(ym: string): Promise<MonthlySettlementRecord | null> {
   const snap = await firestore.collection("settlements").doc(ym).get();
@@ -30,24 +28,29 @@ export async function getMonthlySettlement(ym: string): Promise<MonthlySettlemen
 
 export async function getPartnerSettlementSnapshots(ym: string): Promise<Map<string, any>> {
   const map = new Map<string, any>();
-  const pSnap = await firestore.collection("partnerSettlements").where("yearMonth", "==", ym).limit(200).get();
-  for (const d of pSnap?.docs || []) {
-    const data = d.data();
-    if (!data?.snapshot) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `파트너(${d.id}) 스냅샷이 존재하지 않습니다.` });
-    if (data.partnerId) map.set(data.partnerId, data.snapshot);
-    if (data.code) map.set(data.code, data.snapshot);
-    map.set(d.id, data.snapshot);
+  let lastId: string | null = null, pages = 0;
+  while (true) {
+    if (pages++ > 1000) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "페이지 상한" });
+    let q: any = firestore.collection("partnerSettlements").where("yearMonth", "==", ym).orderBy(FieldPath.documentId());
+    if (lastId) q = q.startAfter(lastId);
+    const pSnap = await q.limit(500).get();
+    if (pSnap.empty || !pSnap.docs?.length) break;
+    for (const d of pSnap.docs) {
+      const data = d.data();
+      if (!data?.snapshot) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `파트너(${d.id}) 스냅샷이 존재하지 않습니다.` });
+      if (data.partnerId) map.set(data.partnerId, data.snapshot);
+      if (data.code) map.set(data.code, data.snapshot);
+      map.set(d.id, data.snapshot);
+    }
+    lastId = pSnap.docs[pSnap.docs.length - 1].id;
+    if (pSnap.docs.length < 500) break;
   }
   return map;
 }
 
 async function loadConsultMap(cids: (string | undefined)[]): Promise<Map<string, any>> {
-  const map = new Map<string, any>();
-  const cleanCids = Array.from(new Set(cids.filter(Boolean) as string[]));
-  await Promise.all(cleanCids.map(async (cid) => {
-    const d = await firestore.collection("consultationRequests").doc(cid).get();
-    if (d?.exists) map.set(cid, d.data());
-  }));
+  const map = new Map<string, any>(), cleanCids = Array.from(new Set(cids.filter(Boolean) as string[]));
+  await Promise.all(cleanCids.map(async (cid) => { const d = await firestore.collection("consultationRequests").doc(cid).get(); if (d?.exists) map.set(cid, d.data()); }));
   return map;
 }
 
@@ -92,8 +95,7 @@ export async function closeMonth(ym: string, closedBy: string, snapshotData?: Pa
 export async function confirmSettlement(ym: string, confirmedBy: string, idempotencyKey?: string, options?: { hqAmount?: number; estimated?: number; partnerId?: string }): Promise<{ snapshot?: any; isIdempotent?: boolean }> {
   const now = new Date();
   if (options?.partnerId) {
-    const pid = options.partnerId; const pRef = firestore.collection("partnerSettlements").doc(`${ym}_${pid}`);
-    let ret: { snapshot?: any; isIdempotent?: boolean } = {};
+    const pid = options.partnerId, pRef = firestore.collection("partnerSettlements").doc(`${ym}_${pid}`); let ret: { snapshot?: any; isIdempotent?: boolean } = {};
     await firestore.runTransaction(async (tx) => {
       const existingDoc = await tx.get(pRef) as DocumentSnapshot;
       if (existingDoc?.exists) {
@@ -115,7 +117,7 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
   }
   const docRef = firestore.collection("settlements").doc(ym); let retMonthly: { snapshot?: any; isIdempotent?: boolean } = {};
   await firestore.runTransaction(async (tx) => {
-    const snap = await tx.get(docRef) as DocumentSnapshot; const data = snap?.exists ? snap.data() : null;
+    const snap = await tx.get(docRef) as DocumentSnapshot, data = snap?.exists ? snap.data() : null;
     if (data?.status === "confirmed") {
       if (idempotencyKey && data?.idempotencyKey === idempotencyKey) { retMonthly = { snapshot: data, isIdempotent: true }; return; }
       throw new TRPCError({ code: "CONFLICT", message: "이미 확정된 월 정산입니다. (멱등키 불일치)" });
@@ -131,60 +133,59 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
 }
 
 export async function markPaid(ym: string, paidBy: string, idempotencyKey?: string, pageSize = 400): Promise<void> {
-  const docRef = firestore.collection("settlements").doc(ym); const now = new Date(); let alreadyPaid = false;
+  const docRef = firestore.collection("settlements").doc(ym), now = new Date(); let alreadyPaid = false;
   await firestore.runTransaction(async (tx) => {
-    const snap = await tx.get(docRef) as DocumentSnapshot; const data = snap?.exists ? snap.data() : null;
+    const snap = await tx.get(docRef) as DocumentSnapshot, data = snap?.exists ? snap.data() : null;
     if (idempotencyKey && data?.idempotencyKey === idempotencyKey && data?.status === "paid" && data?.paidStatus === "paid") { alreadyPaid = true; return; }
     if (!data || (data.status !== "confirmed" && data.paidStatus !== "paying")) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정(confirmed)된 정산만 지급 완료 처리할 수 있습니다." });
     tx.set(docRef, { paidStatus: "paying", paidBy, updatedAt: Timestamp.fromDate(now), ...(idempotencyKey ? { idempotencyKey } : {}) }, { merge: true });
   });
   if (alreadyPaid) return;
-  let lastDoc: any = null;
-try {
-  while (true) {
-    let query: any = firestore.collection("partnerSettlements").where("yearMonth", "==", ym).where("status", "==", "confirmed").limit(pageSize);
-    if (lastDoc) query = query.startAfter ? query.startAfter(lastDoc) : query;
-    const pageSnap = await query.get(); if (!pageSnap?.docs?.length) break;
+  try {
+    let pages = 0;
+    while (pages++ < 1000) {
+      const snap = await firestore.collection("partnerSettlements").where("yearMonth", "==", ym).where("status", "==", "confirmed").limit(pageSize).get();
+      if (snap.empty || !snap.docs?.length) break;
       await firestore.runTransaction(async (tx) => {
-        for (const doc of pageSnap.docs) {
-          const fresh = (await tx.get(doc.ref)) as unknown as DocumentSnapshot;
-          const curData = fresh.data();
-          if (fresh.exists && curData?.status === "confirmed") {
-            const curSnap = curData?.snapshot ? { ...curData.snapshot, status: "paid" } : { status: "paid" };
-            await tx.update(doc.ref, { status: "paid", paidAt: Timestamp.fromDate(now), snapshot: curSnap });
-          }
-        }
+        const fresh = await Promise.all(snap.docs.map((d) => tx.get(d.ref) as Promise<DocumentSnapshot>));
+        for (const f of fresh) { const fd = f.data(); if (f.exists && fd?.status === "confirmed" && !fd?.snapshot) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "스냅샷 없는 확정 문서" }); }
+        for (const f of fresh) { const fd = f.data(); if (f.exists && fd?.status === "confirmed" && fd?.snapshot) await tx.update(f.ref, { status: "paid", paidAt: Timestamp.fromDate(now), snapshot: { ...fd.snapshot, status: "paid" } }); }
       });
-      lastDoc = pageSnap.docs[pageSnap.docs.length - 1];
-      if (pageSnap.docs.length < pageSize) break;
     }
-    await firestore.runTransaction(async (tx) => {
-      tx.set(docRef, { status: "paid", paidStatus: "paid", paidAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) }, { merge: true });
-    });
+    if (pages > 1000) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "markPaid 페이지 상한(1000) 초과" });
+    await firestore.runTransaction(async (tx) => { tx.set(docRef, { status: "paid", paidStatus: "paid", paidAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) }, { merge: true }); });
   } catch (err: any) {
-    await firestore.runTransaction(async (tx) => {
-      tx.set(docRef, { paidStatus: "paying", paidError: err?.message || String(err), updatedAt: Timestamp.fromDate(now) }, { merge: true });
-    }).catch(() => {});
+    await firestore.runTransaction(async (tx) => { tx.set(docRef, { paidStatus: "paying", paidError: err?.message || String(err), updatedAt: Timestamp.fromDate(now) }, { merge: true }); }).catch(() => {});
     throw err;
   }
 }
 
-export async function raiseSettlementDispute(yearMonth: string, partnerId: string, reason: string): Promise<void> {
-  await firestore.collection("settlement_disputes").add({ yearMonth, partnerId, reason, status: "open", createdAt: Timestamp.fromDate(new Date()) });
+export async function raiseSettlementDispute(yearMonth: string, partnerId: string, reason: string): Promise<void> { await firestore.collection("settlement_disputes").add({ yearMonth, partnerId, reason, status: "open", createdAt: Timestamp.fromDate(new Date()) }); }
+
+async function fetchAllDocs(baseQuery: any): Promise<any[]> {
+  const docs: any[] = []; let lastId: string | null = null, pages = 0;
+  while (true) {
+    if (pages++ > 1000) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "페이지 상한" });
+    let q = baseQuery.orderBy(FieldPath.documentId());
+    if (lastId) q = q.startAfter(lastId);
+    const snap = await q.limit(500).get();
+    if (snap.empty || !snap.docs?.length) break;
+    docs.push(...snap.docs); lastId = snap.docs[snap.docs.length - 1].id;
+    if (snap.docs.length < 500) break;
+  }
+  return docs;
 }
 
 export async function listPartnerSettlementsForMonth(ym: string, branchId?: string): Promise<PartnerSettlementMonthItem[]> {
-  let pQuery = firestore.collection("partnerSettlements").where("yearMonth", "==", ym);
-  if (branchId) pQuery = pQuery.where("branchId", "==", branchId);
-  let rQuery = firestore.collection("referralCodes");
-  if (branchId) rQuery = rQuery.where("branchId", "==", branchId) as any;
-  const [pSnap, rSnap] = await Promise.all([pQuery.limit(200).get(), rQuery.limit(200).get()]);
+  let pQuery: any = firestore.collection("partnerSettlements").where("yearMonth", "==", ym), rQuery: any = firestore.collection("referralCodes");
+  if (branchId) { pQuery = pQuery.where("branchId", "==", branchId); rQuery = rQuery.where("branchId", "==", branchId); }
+  const [pDocs, rDocs] = await Promise.all([fetchAllDocs(pQuery), fetchAllDocs(rQuery)]);
   const map = new Map<string, PartnerSettlementMonthItem>();
-  for (const d of rSnap?.docs || []) {
+  for (const d of rDocs) {
     const r = d.data(); const pid = r.code || d.id;
     map.set(pid, { partnerId: pid, name: r.ownerName || r.label || "파트너", cowaySellerCode: r.cowaySellerCode || "", contracts: 0, estimated: 0, hqAmount: 0, confirmedAt: null, unmapped: !r.cowaySellerCode, branchId: r.branchId });
   }
-  for (const d of pSnap?.docs || []) {
+  for (const d of pDocs) {
     const p = d.data(); const pid = p.partnerId || d.id.replace(`${ym}_`, ""); const ex = map.get(pid);
     map.set(pid, {
       partnerId: pid, name: p.name || p.snapshot?.partnerName || ex?.name || "파트너", cowaySellerCode: p.cowaySellerCode || ex?.cowaySellerCode || "",

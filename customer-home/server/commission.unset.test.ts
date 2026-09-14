@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TRPCError } from "@trpc/server";
-import { getCommissionTiers, CommissionNotConfiguredError, notifyCommissionUnsetOncePerDay } from "./db/partnerSettings.js";
+import { getCommissionTiers, getCommissionTable, CommissionNotConfiguredError, notifyCommissionUnsetOncePerDay } from "./db/partnerSettings.js";
 import { OPERATOR_NOTIFICATIONS } from "../shared/collections.js";
 import { appRouter } from "./routers.js";
 import * as firebaseToken from "./firebaseToken";
@@ -43,6 +43,32 @@ vi.mock("./_core/firestore.js", () => ({
             }),
           })),
         };
+      }
+      if (colName === "partnerSettlements") {
+        const dummyDoc = {
+          id: "ps-1",
+          data: () => ({
+            yearMonth: "2026-09",
+            partnerId: "p-1",
+            code: "P1",
+            grossAmount: 100000,
+            netPayout: 96700,
+            snapshot: {
+              partnerId: "p-1",
+              code: "P1",
+              grossAmount: 100000,
+              netPayout: 96700,
+            },
+          }),
+        };
+        const query: any = {
+          where: vi.fn(() => query),
+          orderBy: vi.fn(() => query),
+          startAfter: vi.fn(() => query),
+          limit: vi.fn(() => query),
+          get: vi.fn(async () => ({ empty: false, docs: [dummyDoc] })),
+        };
+        return query;
       }
       return {
         doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
@@ -113,4 +139,22 @@ describe("X1 / §17-B 4: 수수료 CMS 미설정 시 getCommissionTiers throw �
       expect(err.message).toContain("수수료 CMS 미설정");
     }
   });
+
+  it("3. getCommissionTable: 레거시 표 정상 반환, modern contract-only 및 빈 표 SERVICE_UNAVAILABLE", async () => {
+    // 1) 레거시 표: [{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }] -> 정상(contract+referral 2행 이상)
+    mockSiteSettingsValue = JSON.stringify([{ name: "Standard", rate: 0.1, minLeads: 0, perUnitKrw: 180000 }]);
+    const legacyTable = await getCommissionTable();
+    expect(legacyTable.length).toBeGreaterThanOrEqual(2);
+    expect(legacyTable.some((r) => r.track === "contract")).toBe(true);
+    expect(legacyTable.some((r) => r.track === "referral")).toBe(true);
+
+    // 2) modern contract-only: [{ track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" }] -> SERVICE_UNAVAILABLE
+    mockSiteSettingsValue = JSON.stringify([{ track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" }]);
+    await expect(getCommissionTable()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+
+    // 3) 빈 표: [] -> SERVICE_UNAVAILABLE
+    mockSiteSettingsValue = JSON.stringify([]);
+    await expect(getCommissionTable()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+  });
 });
+

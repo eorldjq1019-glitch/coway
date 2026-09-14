@@ -22,10 +22,15 @@ let shouldRejectThirdPageUpdate = false;
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      let written = false;
       const tx = {
-        get: async (ref: any) => ref.get(),
-        set: async (ref: any, d: any, o?: any) => { writeCount++; return ref.set(d, o); },
+        get: async (ref: any) => {
+          if (written) throw new Error("READ_AFTER_WRITE_VIOLATION");
+          return ref.get();
+        },
+        set: async (ref: any, d: any, o?: any) => { written = true; writeCount++; return ref.set(d, o); },
         update: async (ref: any, d: any) => {
+          written = true;
           writeCount++;
           if (shouldRejectThirdPageUpdate && ref?.id === "2026-10_p5") throw new Error("PAGE_3_REJECTED");
           return ref.update ? ref.update(d) : ref.set(d, { merge: true });
@@ -45,54 +50,64 @@ vi.mock("./_core/firestore.js", () => ({
       }
       if (col === "partnerSettlements") {
         const createQuery = () => {
-          let offset = 0;
+          const filters: Array<{ field: string; op: string; val: any }> = [];
+          let limitNum = 500;
+          let afterId: string | null = null;
           const q: any = {
-            where: vi.fn(() => q),
+            where: vi.fn((field: string, op: string, val: any) => {
+              filters.push({ field, op, val });
+              return q;
+            }),
             orderBy: vi.fn(() => q),
-            startAfter: vi.fn((lastDoc: any) => {
-              const keys = Object.keys(partnerSettlementsStore);
-              const idx = keys.findIndex((k) => k === lastDoc?.id);
-              offset = idx >= 0 ? idx + 1 : 0;
+            startAfter: vi.fn((lastDocOrId: any) => {
+              afterId = typeof lastDocOrId === "string" ? lastDocOrId : (lastDocOrId?.id ?? null);
               return q;
             }),
             limit: vi.fn((num: number) => {
-              const limited: any = {
-                get: vi.fn(async () => {
-                  const all = Object.entries(partnerSettlementsStore).slice(offset, offset + num);
-                  return {
-                    empty: all.length === 0,
-                    docs: all.map(([id, data]) => ({
-                      id,
-                      data: () => data,
+              limitNum = num;
+              return q;
+            }),
+            get: vi.fn(async () => {
+              let entries = Object.entries(partnerSettlementsStore).filter(([id, data]) => {
+                return filters.every((f) => {
+                  if (f.op === "==") return data[f.field] === f.val;
+                  return true;
+                });
+              });
+              if (afterId) {
+                const idx = entries.findIndex(([id]) => id === afterId);
+                if (idx >= 0) entries = entries.slice(idx + 1);
+              }
+              const paged = entries.slice(0, limitNum);
+              return {
+                empty: paged.length === 0,
+                docs: paged.map(([id, data]) => ({
+                  id,
+                  data: () => data,
+                  ref: {
+                    id,
+                    get: vi.fn(async () => ({
+                      exists: Boolean(partnerSettlementsStore[id]),
+                      data: () => partnerSettlementsStore[id],
                       ref: {
                         id,
-                        get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
-                        set: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...data, ...d }; }),
                         update: vi.fn(async (d: any) => {
                           writeCount++;
                           if (shouldRejectThirdPageUpdate && id === "2026-10_p5") throw new Error("PAGE_3_REJECTED");
-                          partnerSettlementsStore[id] = { ...data, ...d };
+                          partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d };
                         }),
                       },
                     })),
-                  };
-                }),
+                    set: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
+                    update: vi.fn(async (d: any) => {
+                      writeCount++;
+                      if (shouldRejectThirdPageUpdate && id === "2026-10_p5") throw new Error("PAGE_3_REJECTED");
+                      partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d };
+                    }),
+                  },
+                })),
               };
-              return limited;
             }),
-            get: vi.fn(async () => ({
-              empty: Object.keys(partnerSettlementsStore).length === 0,
-              docs: Object.entries(partnerSettlementsStore).map(([id, data]) => ({
-                id,
-                data: () => data,
-                ref: {
-                  id,
-                  get: vi.fn(async () => ({ exists: Boolean(partnerSettlementsStore[id]), data: () => partnerSettlementsStore[id] })),
-                  set: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...data, ...d }; }),
-                  update: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...data, ...d }; }),
-                },
-              })),
-            })),
           };
           return q;
         };
@@ -103,7 +118,7 @@ vi.mock("./_core/firestore.js", () => ({
             set: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
             update: vi.fn(async (d: any) => { writeCount++; partnerSettlementsStore[id] = { ...(partnerSettlementsStore[id] || {}), ...d }; }),
           })),
-          where: vi.fn(() => createQuery()),
+          where: vi.fn((f: string, op: string, val: any) => createQuery().where(f, op, val)),
           get: vi.fn(async () => createQuery().get()),
         };
       }
@@ -186,11 +201,11 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTable").mockRejectedValue(new CommissionNotConfiguredError("수수료 CMS 미설정"));
     await expect(computeCurrentCommission(5)).rejects.toThrow("수수료 CMS 미설정");
     await expect(computeCurrentCommission(5)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
-  });
+  }, { timeout: 5000 });
 
   it("Variant 2: 스냅샷 부재 시 CSV 생성 실패 (현재 자료 재계산 금지)", async () => {
     await expect(exportPartnerSettlementCsv({ year: 2026, month: 10, actorId: "admin-1" })).rejects.toThrow("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
-  });
+  }, { timeout: 5000 });
 
   it("Variant 3: 상담 조회 reject 시 confirm throw 및 쓰기 0회 단언", async () => {
     shouldRejectConsultationGet = true;
@@ -200,7 +215,7 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     await expect(confirmSettlement(ym, "admin-1", undefined, { partnerId: "p1" })).rejects.toThrow("CONSULTATION_LOOKUP_REJECTED");
     expect(writeCount).toBe(0);
     expect(partnerSettlementsStore[`${ym}_p1`]).toBeUndefined();
-  });
+  }, { timeout: 5000 });
 
   it("Variant 4: 재확정 멱등성 — 같은 키 재시도(동일값·쓰기0·감사0) 및 다른 키(CONFLICT·쓰기0)", async () => {
     const existingSnap = { partnerId: "p1", contracts: 2, grossAmount: 360000, bankName: "국민", status: "confirmed" };
@@ -215,7 +230,7 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     writeCount = 0;
     await expect(caller.confirm({ yearMonth: ym, partnerId: "p1", idempotencyKey: "key-diff" })).rejects.toMatchObject({ code: "CONFLICT" });
     expect(writeCount).toBe(0);
-  });
+  }, { timeout: 5000 });
 
   it("Variant 5: 월 요약 성사 판정 — new/lost/없음(0원 3건) 및 같은 상담 A·B코드(1건+attributedElsewhere 1건)", async () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
@@ -239,7 +254,7 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(sum2.totalDeals).toBe(1);
     expect(sum2.unresolved).toBe(1);
     expect(sum2.unresolvedItems[0].reason).toBe("attributedElsewhere");
-  });
+  }, { timeout: 5000 });
 
   it("Variant 6: markPaid 페이지네이션 — pageSize 2/confirmed 5(전체 paid) 및 3번째 페이지 reject 격리", async () => {
     settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
@@ -262,9 +277,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(partnerSettlementsStore[`${ym}_p5`].status).toBe("confirmed");
     expect(settlementsStore[ym].paidStatus).toBe("paying");
     expect(settlementsStore[ym].paidError).toContain("PAGE_3_REJECTED");
-  });
+  }, { timeout: 5000 });
 
-  it("Variant 7: 지점/소유권 격리 — campaign FORBIDDEN 및 issueToken {partnerId:A, ownerPartnerId:B} FORBIDDEN", async () => {
+  it("Variant 7: 지점/소유권 격리 — campaign FORBIDDEN 및 issueToken {partnerId:A, partnerId:B} FORBIDDEN", async () => {
     const mgrCtx = makeCtx({ id: "m1", openId: "mgr-1", role: "manager", branchId: "branch-A" });
     const campCaller = partnerCampaignRouter.createCaller(mgrCtx);
     campaignStore["camp-b"] = { slug: "camp-b", branchId: "branch-B" };
@@ -273,13 +288,27 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     await expect(campCaller.conversions({ slug: "camp-nobranch" })).rejects.toMatchObject({ code: "FORBIDDEN" });
 
     vi.spyOn(partnerPortalDb, "resolvePartnerBranchId").mockResolvedValue("branch-A");
-    referralCodesStore["code-conflict"] = { code: "code-conflict", partnerId: "partner-A", ownerPartnerId: "partner-B", branchId: "branch-A", enabled: true };
     const portalCaller = partnerPortalRouter.createCaller(mgrCtx);
+
+    referralCodesStore["code-valid"] = { code: "code-valid", partnerId: "partner-A", branchId: "branch-A", enabled: true };
+    const issueRes = await portalCaller.issueToken({ partnerId: "partner-A", code: "code-valid" });
+    expect(issueRes.token).toBeDefined();
+    expect(issueRes.expiresInDays).toBe(30);
+
+    referralCodesStore["code-conflict"] = { code: "code-conflict", partnerId: "partner-B", branchId: "branch-A", enabled: true };
     await expect(portalCaller.issueToken({ partnerId: "partner-A", code: "code-conflict" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    referralCodesStore["code-no-partner"] = { code: "code-no-partner", branchId: "branch-A", enabled: true };
+    await expect(portalCaller.issueToken({ partnerId: "partner-A", code: "code-no-partner" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(portalCaller.issueToken({ partnerId: "partner-A", code: "code-non-existent" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    referralCodesStore["code-branch-mismatch"] = { code: "code-branch-mismatch", partnerId: "partner-A", branchId: "branch-B", enabled: true };
+    await expect(portalCaller.issueToken({ partnerId: "partner-A", code: "code-branch-mismatch" })).rejects.toMatchObject({ code: "FORBIDDEN" });
 
     const settleCaller = partnerSettlementRouter.createCaller(mgrCtx);
     await expect(settleCaller.getMonthly({ yearMonth: ym })).rejects.toMatchObject({ code: "FORBIDDEN" });
-  });
+  }, { timeout: 5000 });
 
   it("Variant 8: markPaid 시 confirmed만 paid 및 snapshot.status 객체 필드 단언 (:162)", async () => {
     settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
@@ -289,5 +318,59 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(partnerSettlementsStore[`${ym}_p1`].status).toBe("paid");
     expect(partnerSettlementsStore[`${ym}_p1`].snapshot.status).toBe("paid");
     expect(partnerSettlementsStore[`${ym}_p2`].status).toBe("closed");
-  });
+  }, { timeout: 5000 });
+
+  it("Variant 9: snapshot 없는 confirmed 1건 시 throw 및 paidStatus paying, 파트너 쓰기 0회 단언", async () => {
+    settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
+    partnerSettlementsStore[`${ym}_nosnap`] = { partnerId: "nosnap", yearMonth: ym, status: "confirmed" };
+    await expect(markPaid(ym, "admin-1")).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    expect(partnerSettlementsStore[`${ym}_nosnap`].status).toBe("confirmed");
+    expect(settlementsStore[ym].paidStatus).toBe("paying");
+    expect(settlementsStore[ym].paidError).toContain("스냅샷 없는 확정 문서");
+  }, { timeout: 5000 });
+
+  it("Variant 10: getCommissionTable 호출 시 contract 또는 referral 트랙 누락되면 SERVICE_UNAVAILABLE", async () => {
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValueOnce([
+      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+    ] as any);
+    await expect(partnerSettingsDb.getCommissionTable()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+  }, { timeout: 5000 });
+
+  it("Variant 11: 상담 get reject 시 월 요약 전체 throw", async () => {
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
+      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+    ] as any);
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue([{ code: "CODE_ERR" }] as any);
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue([
+      { id: "u-rej", referralCode: "CODE_ERR", consultationId: "rej-1", createdAt: new Date("2026-10-01") },
+    ] as any);
+    shouldRejectConsultationGet = true;
+    await expect(getMonthlySettlementSummary(ym)).rejects.toThrow("CONSULTATION_LOOKUP_REJECTED");
+  }, { timeout: 5000 });
+
+  it("Variant 12: usages 조회 reject 시 confirm throw 및 쓰기 0회 단언", async () => {
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockRejectedValueOnce(new Error("USAGES_LOOKUP_REJECTED"));
+    vi.spyOn(partnerSettingsDb, "getCommissionTable").mockResolvedValue([
+      { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
+      { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
+    ] as any);
+    writeCount = 0; auditLogs = [];
+    await expect(confirmSettlement(ym, "admin-1", undefined, { partnerId: "p1" })).rejects.toThrow("USAGES_LOOKUP_REJECTED");
+    expect(writeCount).toBe(0);
+    expect(auditLogs.length).toBe(0);
+  }, { timeout: 5000 });
+
+  it("Variant 13: getPartnerPortalSummary 소유권 단일화 — 코드 문서 없음 NOT_FOUND 및 partnerId 불일치/부재/지점불일치 FORBIDDEN", async () => {
+    await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "non-existent-code")).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    referralCodesStore["code-other-owner"] = { code: "code-other-owner", partnerId: "partner-B", branchId: "branch-A", enabled: true };
+    await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "code-other-owner", "branch-A")).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    referralCodesStore["code-no-owner"] = { code: "code-no-owner", branchId: "branch-A", enabled: true };
+    await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "code-no-owner", "branch-A")).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    referralCodesStore["code-branch-diff"] = { code: "code-branch-diff", partnerId: "partner-A", branchId: "branch-B", enabled: true };
+    await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "code-branch-diff", "branch-A")).rejects.toMatchObject({ code: "FORBIDDEN" });
+  }, { timeout: 5000 });
 });
