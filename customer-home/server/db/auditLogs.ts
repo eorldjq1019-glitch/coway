@@ -3,7 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 
 /**
- * WORM 감사로그. 추가만 하고 수정·삭제하지 않는다.
+ * WORM 감사로그. 추가만 하고 수정 불가. 365일 경과 문서는 R2 이관·검증 후 삭제(5년 보관, 사장님 정책 2026-09-12).
  * 사용자 관리와는 별개 책임이라 admin.users.ts에서 떼어냈다.
  */
 export type AuditLog = {

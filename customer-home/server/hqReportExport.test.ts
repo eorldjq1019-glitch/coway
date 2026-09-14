@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { hqReportExportRouter, consumeToken, hqReportTokens } from "./routers/hqReportExport.js";
+import { hqReportExportRouter, consumeToken, hqReportTokens, escapeXlsxCell } from "./routers/hqReportExport.js";
 import { encryptSensitiveData } from "./_core/sensitiveEnvelope.js";
 // @ts-expect-error untyped
 import XlsxPopulate from "xlsx-populate";
@@ -138,5 +138,38 @@ describe("hqReportExport router", () => {
     const result = await caller.create({ from: "2026-09-01", to: "2026-09-07", reason: "대량 데이터 추출" });
     expect(result.truncated).toBe(true);
     expect(auditLogStore[auditLogStore.length - 1].truncated).toBe(true);
+  });
+
+  it("5. XLSX 셀 수식(=, +, -, @, \\t, \\r) 이스케이프 방어 (=1+1 -> '=1+1)", async () => {
+    const enc = encryptSensitiveData("900101-1234567");
+    envelopeStore.set("lead-formula", { ...enc, last4: enc.last4 });
+    consultationStore.push({
+      id: "lead-formula",
+      name: "=1+1",
+      phone: "+821012345678",
+      address: "@malicious",
+      productName: "-discount",
+      status: "submitted-to-hq",
+      submittedToHqAt: new Date(),
+    });
+
+    const caller = hqReportExportRouter.createCaller({ user: { id: "pres-1", role: "president" } } as any);
+    const result = await caller.create({ from: "2026-09-01", to: "2026-09-07", reason: "수식 인젝션 테스트" });
+
+    expect(escapeXlsxCell("=1+1")).toBe("'=1+1");
+    expect(escapeXlsxCell("+SUM(A1)")).toBe("'+SUM(A1)");
+    expect(escapeXlsxCell("-100")).toBe("'-100");
+    expect(escapeXlsxCell("@admin")).toBe("'@admin");
+    expect(escapeXlsxCell("\tcmd")).toBe("'\tcmd");
+    expect(escapeXlsxCell("\rcmd")).toBe("'\rcmd");
+    expect(escapeXlsxCell("일반문자열")).toBe("일반문자열");
+
+    const opened = await XlsxPopulate.fromDataAsync(lastUploadedBuffer!, { password: result.password });
+    const sheet = opened.sheet(0);
+    // B2 = name, C2 = phone, F2 = address, G2 = product
+    expect(sheet.cell("B2").value()).toBe("'=1+1");
+    expect(sheet.cell("C2").value()).toBe("'+821012345678");
+    expect(sheet.cell("F2").value()).toBe("'@malicious");
+    expect(sheet.cell("G2").value()).toBe("'-discount");
   });
 });

@@ -58,6 +58,9 @@ function generatePassword(length = 16): string {
   return res;
 }
 
+import { escapeSpreadsheetCell } from "../../shared/csvEscape.js";
+export const escapeXlsxCell = escapeSpreadsheetCell;
+
 export const hqReportExportRouter = router({
   create: presidentProcedure
     .input(
@@ -110,7 +113,7 @@ export const hqReportExportRouter = router({
         const product = String(doc.productName || doc.product || "");
         const contractNumber = String(doc.contractNumber || "");
         const assignee = String(doc.assigneeName || doc.assignedToName || doc.agentName || doc.managerName || "");
-        return [hqDate, name, phone, birthDate, plainRrn, address, product, contractNumber, assignee];
+        return [hqDate, name, phone, birthDate, plainRrn, address, product, contractNumber, assignee].map(escapeXlsxCell);
       });
 
       const password = generatePassword(16);

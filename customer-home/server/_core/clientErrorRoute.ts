@@ -6,10 +6,10 @@ import { saveClientError, getClientErrorsSummary } from "../db/clientErrors.js";
 import { resolveFirebaseUser } from "./firebaseAuth.js";
 
 const clientErrorSchema = z.object({
-  message: z.string().min(1).max(2000),
-  stack: z.string().max(4000).optional().nullable(),
-  url: z.string().max(1000).optional().nullable(),
-  userAgent: z.string().max(1000).optional().nullable(),
+  message: z.string().min(1).max(32768),
+  stack: z.string().max(32768).optional().nullable(),
+  url: z.string().max(32768).optional().nullable(),
+  userAgent: z.string().max(32768).optional().nullable(),
   viewport: z.string().max(100).optional().nullable(),
   ts: z.union([z.number(), z.string()]).optional().nullable(),
   buildId: z.string().max(100).optional().nullable(),
@@ -18,13 +18,13 @@ const clientErrorSchema = z.object({
 
 export function registerClientErrorRoute(app: Express): void {
   const jsonParser = express.json({
-    limit: "16kb",
+    limit: "32kb",
     type: ["application/json", "text/plain", "*/*"],
   });
 
   const payloadTooLargeHandler = (err: any, _req: Request, res: Response, next: NextFunction) => {
     if (err?.status === 413 || err?.type === "entity.too.large") {
-      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "16KB limit exceeded" });
+      return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "32KB limit exceeded" });
     }
     next(err);
   };

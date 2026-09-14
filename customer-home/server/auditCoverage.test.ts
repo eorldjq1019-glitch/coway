@@ -1,7 +1,52 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import { validateCoreEnv } from "./_core/env.js";
+
+const { mockAuditLogs } = vi.hoisted(() => ({
+  mockAuditLogs: [] as any[],
+}));
+
+vi.mock("./db/admin.users.js", () => ({
+  createAuditLog: vi.fn(async (data: any) => {
+    mockAuditLogs.push(data);
+  }),
+}));
+vi.mock("./db/auditLogs.js", () => ({
+  createAuditLog: vi.fn(async (data: any) => {
+    mockAuditLogs.push(data);
+  }),
+}));
+vi.mock("./db.js", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, any>>();
+  return {
+    ...actual,
+    createAuditLog: vi.fn(async (data: any) => {
+      mockAuditLogs.push(data);
+    }),
+    getSystemConfig: vi.fn(async () => null),
+  };
+});
+vi.mock("./db/systemConfigs.js", () => ({
+  getSystemConfig: vi.fn(async () => null),
+}));
+vi.mock("./db/partnerSettlements.js", () => ({
+  closeMonth: vi.fn(async () => ({ success: true })),
+  confirmSettlement: vi.fn(async () => ({ success: true })),
+  markPaid: vi.fn(async () => ({ success: true })),
+}));
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        set: vi.fn(async () => {}),
+        get: vi.fn(async () => ({ exists: false })),
+        update: vi.fn(async () => {}),
+        delete: vi.fn(async () => {}),
+      })),
+    })),
+  },
+}));
 
 describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
   const routersDir = path.resolve(__dirname, "routers");
@@ -24,17 +69,50 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     "leadTimeline.ts",
   ]);
 
-  it("1. Verifies partnerSettlementRouter, pricingRules, and intake have createAuditLog", () => {
-    const targetFiles = [
-      "partnerSettlementRouter.ts",
-      "pricingRules.ts",
-      "intake.ts",
-    ];
+  it("1. Verifies 5 key mutation procedures behaviorally invoke createAuditLog spy when executed", async () => {
+    mockAuditLogs.length = 0;
 
-    for (const file of targetFiles) {
-      const content = fs.readFileSync(path.join(routersDir, file), "utf-8");
-      expect(content).toContain("createAuditLog");
-    }
+    // (1) partnerSettlementRouter.close -> settlement.close
+    const { partnerSettlementRouter } = await import("./routers/partnerSettlementRouter.js");
+    const settlementCaller = partnerSettlementRouter.createCaller({
+      user: { id: "p-1", openId: "p-1", role: "president", email: "pres@coway.test" },
+    } as any);
+    await settlementCaller.close({ yearMonth: "2026-09" });
+    expect(mockAuditLogs.some((l) => l.action === "settlement.close")).toBe(true);
+
+    // (2) llmOps.testConnection -> llm_ops.test_connection
+    const { llmOpsRouter } = await import("./routers/llmOps.js");
+    const llmCaller = llmOpsRouter.createCaller({
+      user: { id: "dev-1", openId: "dev-1", role: "super_admin", email: "admin@coway.test" },
+    } as any);
+    await llmCaller.testConnection({ provider: "gemini" });
+    expect(mockAuditLogs.some((l) => l.action === "llm_ops.test_connection")).toBe(true);
+
+    // (3) llmOps.translateProductText -> llm.translate
+    const llmPresCaller = llmOpsRouter.createCaller({
+      user: { id: "p-1", openId: "p-1", role: "president", email: "pres@coway.test" },
+    } as any);
+    await llmPresCaller.translateProductText({ name: "아이콘 정수기", targetLangs: ["en"] });
+    expect(mockAuditLogs.some((l) => l.action === "llm.translate")).toBe(true);
+
+    // (4) pricingRules.specialCodes.delete -> special_code.delete
+    const { pricingRulesRouter } = await import("./routers/pricingRules.js");
+    const pricingCaller = pricingRulesRouter.createCaller({
+      user: { id: "p-1", openId: "p-1", role: "president", email: "pres@coway.test" },
+    } as any);
+    await pricingCaller.specialCodes.delete({ code: "TEST_PROMO" });
+    expect(mockAuditLogs.some((l) => l.action === "special_code.delete")).toBe(true);
+
+    // (5) intake.updateSensitiveRetentionDays -> system_config.sensitive_retention_update
+    const { intakeRouter } = await import("./routers/intake.js");
+    const intakeCaller = intakeRouter.createCaller({
+      user: { id: "p-1", openId: "p-1", role: "president", email: "pres@coway.test" },
+    } as any);
+    await intakeCaller.updateSensitiveRetentionDays({ days: 45 });
+    expect(mockAuditLogs.some((l) => l.action === "system_config.sensitive_retention_update")).toBe(true);
+
+    // 최소 5개 감사로그 호출 검증
+    expect(mockAuditLogs.length).toBeGreaterThanOrEqual(5);
   });
 
   it("2. Verifies all router files with mutations either implement createAuditLog or are on the customer action whitelist", () => {

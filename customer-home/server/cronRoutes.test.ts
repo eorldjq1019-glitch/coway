@@ -12,7 +12,14 @@ const mockRetentionPurge = vi.fn(), mockPurgeAuditLogs = vi.fn(), mockRunPublica
 const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregation = vi.fn();
 const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn(), mockPurgeClientErrors = vi.fn();
 const mockScaleThresholds = vi.fn(), mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
+const callOrder: string[] = [];
+const mockCaptureServerError = vi.fn(async (..._args: any[]) => {
+  callOrder.push("captureServerError:start");
+  await new Promise((r) => setTimeout(r, 50));
+  callOrder.push("captureServerError:end");
+});
 
+vi.mock("./_core/monitoring.js", () => ({ captureServerError: (...args: any[]) => mockCaptureServerError(...args) }));
 vi.mock("./db/retention.js", () => ({ runLeadRetentionPurge: () => mockRetentionPurge(), purgeAuditLogs: () => mockPurgeAuditLogs() }));
 vi.mock("./db/clientErrors.js", () => ({ purgeClientErrors: () => mockPurgeClientErrors() }));
 vi.mock("./db/scaleThresholds.js", () => ({ runScaleThresholdChecks: (m?: string) => mockScaleThresholds(m) }));
@@ -23,27 +30,11 @@ vi.mock("./db/dailyAggregation.js", () => ({ runDailyAggregation: (d?: string) =
 vi.mock("./db/agentIntake.js", () => ({ expireUnconfirmedAgentIntakes: () => mockExpireAgentPending() }));
 vi.mock("./_core/firebaseAuth.js", () => ({ resolveFirebaseUser: (req: any) => mockResolveFirebaseUser(req) }));
 vi.mock("./db/admin.users.js", () => ({ createAuditLog: (data: any) => mockCreateAuditLog(data) }));
-vi.mock("./storage.js", () => ({
-  storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args),
-  storageDelete: vi.fn(async () => true),
-  storageGetObject: vi.fn(async () => null),
-}));
+vi.mock("./storage.js", () => ({ storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args), storageDelete: vi.fn(async () => true), storageGetObject: vi.fn(async () => null) }));
 vi.mock("./_core/firestore.js", () => ({
-  firestore: {
-    collection: vi.fn(() => ({
-      doc: vi.fn(() => ({
-        set: vi.fn(async () => {}),
-        get: vi.fn(async () => ({ exists: false })),
-        delete: vi.fn(async () => {}),
-      })),
-    })),
-  },
+  firestore: { collection: vi.fn(() => ({ doc: vi.fn(() => ({ set: vi.fn(async () => {}), get: vi.fn(async () => ({ exists: false })), delete: vi.fn(async () => {}) })) })) },
 }));
-vi.mock("./_core/env.js", () => ({
-  ENV: { cronSecret: "test-cron-secret-12345678" },
-  isTest: () => true,
-  getProcessEnv: () => process.env,
-}));
+vi.mock("./_core/env.js", () => ({ ENV: { cronSecret: "test-cron-secret-12345678" }, isTest: () => true, getProcessEnv: () => process.env }));
 
 import { registerCronRoutes } from "./_core/cronRoutes.js";
 import { hqReportTokens } from "./routers/hqReportExport.js";
@@ -52,6 +43,11 @@ describe("cronRoutes and vercelConfig tests", () => {
   let server: http.Server | null = null;
   const app = express();
   app.use(express.json());
+  app.use((_req, res, next) => {
+    const origJson = res.json.bind(res);
+    res.json = (body: any) => { callOrder.push("res.json"); return origJson(body); };
+    next();
+  });
   registerCronRoutes(app);
 
   beforeEach(() => {
@@ -59,16 +55,13 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockResolveFirebaseUser.mockReset();
     mockCreateAuditLog.mockClear();
     mockRetentionPurge.mockResolvedValue({ processedCount: 2, cutoffDate: new Date() });
-    mockCleanupEnvelopes.mockResolvedValue(3);
-    mockPurgeAuditLogs.mockResolvedValue(5);
-    mockPurgeClientErrors.mockResolvedValue(0);
-    mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
+    mockCleanupEnvelopes.mockResolvedValue(3); mockPurgeAuditLogs.mockResolvedValue(5);
+    mockPurgeClientErrors.mockResolvedValue(0); mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
     mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
-    mockScaleThresholds.mockResolvedValue({ alertsSent: [] });
-    mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
-    mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 });
-    mockStorageDeleteStale.mockResolvedValue(2);
+    mockScaleThresholds.mockResolvedValue({ alertsSent: [] }); mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
+    mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 }); mockStorageDeleteStale.mockResolvedValue(2);
     hqReportTokens.clear();
+    callOrder.length = 0;
   });
 
   afterAll(async () => {
@@ -82,19 +75,18 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   it("1. Bearer 없음 401", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, { method: "POST" });
-    expect(res.status).toBe(401);
+    expect((await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, { method: "POST" })).status).toBe(401);
   });
 
   it("2. Bearer 틀림 401", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
+    expect((await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
       method: "POST", headers: { authorization: "Bearer wrong-secret" },
-    });
-    expect(res.status).toBe(401);
+    })).status).toBe(401);
   });
 
   it("3. nightly 10단계 순서 및 scale-thresholds 포함 확인", async () => {
+    mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
       method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
@@ -104,9 +96,10 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(body.ok).toBe(true);
     expect(body.steps).toHaveLength(10);
     expect(body.steps.map((s: any) => s.step)).toEqual([
-      "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors",
-      "expire-agent-pending", "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports",
+      "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors", "expire-agent-pending",
+      "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports",
     ]);
+    expect(body.steps.find((s: any) => s.step === "purge-audit-logs")?.count).toBe(3);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
   });
 
@@ -128,20 +121,23 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(JSON.parse(raw).crons).toBeUndefined();
   });
 
-  it("6. /api/cron/purge-audit-logs 개별 실행 성공", async () => {
+  it("6. /api/cron/purge-audit-logs 개별 실행 성공 및 {deleted: 3} 객체 반환 시 deletedCount 숫자 3 추출", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, {
-      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
-    });
-    expect(res.status).toBe(200);
-    expect(((await res.json()) as any).deletedCount).toBe(5);
+    const res1 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    expect(res1.status).toBe(200);
+    expect(((await res1.json()) as any).deletedCount).toBe(5);
+
+    mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
+    const res2 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    expect(res2.status).toBe(200);
+    const body2 = (await res2.json()) as any;
+    expect(body2.deletedCount).toBe(3);
+    expect(typeof body2.deletedCount).toBe("number");
   });
 
   it("7. /api/cron/purge-hq-reports 24시간 경과 객체 배치 삭제", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, {
-      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
-    });
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).count).toBe(2);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
@@ -149,9 +145,7 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   it("8. /api/cron/scale-thresholds 개별 실행 성공", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/scale-thresholds`, {
-      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
-    });
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/scale-thresholds`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).ok).toBe(true);
   });
@@ -175,22 +169,25 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(forbiddenRes.status).toBe(403);
 
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test" });
-    const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { authorization: "Bearer pres-token" },
-    });
+    const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, { headers: { authorization: "Bearer pres-token" } });
     expect(firstRes.status).toBe(200);
-    const content = await firstRes.text();
-    expect(content).toBe("fake-excel-content");
-    expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({
-      action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8),
-    }));
+    expect(await firstRes.text()).toBe("fake-excel-content");
+    expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8) }));
 
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president" });
-    const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { authorization: "Bearer pres-token" },
-    });
+    const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, { headers: { authorization: "Bearer pres-token" } });
     expect(secondRes.status).toBe(404);
-    const errBody = (await secondRes.json()) as any;
-    expect(errBody.error).toBe("NOT_FOUND");
+    expect(((await secondRes.json()) as any).error).toBe("NOT_FOUND");
+  });
+
+  it("10. 스텝 실패 시 captureServerError 완료(await) 후 res.json 호출 순서 보장", async () => {
+    callOrder.length = 0;
+    mockCleanupEnvelopes.mockRejectedValueOnce(new Error("DB timeout for order test"));
+    const port = await getPort();
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
+      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
+    });
+    expect(res.status).toBe(500);
+    expect(callOrder).toEqual(["captureServerError:start", "captureServerError:end", "res.json"]);
   });
 });

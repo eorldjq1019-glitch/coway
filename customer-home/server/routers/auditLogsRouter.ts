@@ -4,15 +4,7 @@ import { presidentProcedure, superAdminProcedure, router } from "../_core/trpc.j
 import { listAuditLogs } from "../db/admin.js";
 import { createAuditLog } from "../db.js";
 import { ymdKst } from "../../shared/kst.js";
-
-function escapeCsv(val: any): string {
-  if (val === null || val === undefined) return '""';
-  let str = typeof val === "object" ? JSON.stringify(val) : String(val);
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
-  return `"${str.replace(/"/g, '""')}"`;
-}
+import { escapeCsv } from "../../shared/csvEscape.js";
 
 export const auditLogsRouter = router({
   list: presidentProcedure

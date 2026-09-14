@@ -40,7 +40,7 @@ function computeServerErrorDocId(
 export function captureServerError(
   error: unknown,
   context?: Record<string, unknown>
-): void {
+): Promise<void> {
   const safeContext = context ? maskPii(context) : undefined;
   // 항상 console.error는 유지 (기존 동작 보존)
   console.error("[ServerError]", error, safeContext ?? "");
@@ -55,8 +55,8 @@ export function captureServerError(
   const stack = error instanceof Error ? error.stack ?? null : null;
   const docId = computeServerErrorDocId(message, stack, safeContext);
 
-  // 비동기로 실행, await 없음 — Promise 결과는 무시
-  (async () => {
+  // 비동기 작업 실행 및 Promise 반환 (await 시 완료 대기 가능, 실패 시에도 예외 throw 없이 흡수)
+  return (async () => {
     try {
       const docRef = firestore.collection("serverErrors").doc(docId);
       const now = new Date();

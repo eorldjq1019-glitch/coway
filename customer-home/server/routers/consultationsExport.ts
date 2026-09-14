@@ -8,6 +8,7 @@ import { createAuditLog } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
+import { escapeCsv } from "../../shared/csvEscape.js";
 
 function kstDateTime(val: any): string {
   if (!val) return "";
@@ -17,14 +18,6 @@ function kstDateTime(val: any): string {
   return `${ymdKst(d)} ${time}`;
 }
 
-function escapeCsv(val: any): string {
-  if (val === null || val === undefined) return '""';
-  let str = String(val);
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
-  return `"${str.replace(/"/g, '""')}"`;
-}
 
 function parseTime(val: any): number | null {
   if (!val) return null;

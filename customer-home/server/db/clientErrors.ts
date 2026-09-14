@@ -3,6 +3,7 @@ import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { createOperatorNotification } from "./admin.notifications.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { maskEmail } from "../../shared/pii.js";
 
 export interface ClientErrorRecord {
   id: string;
@@ -31,15 +32,27 @@ export interface SaveClientErrorInput {
   ipHash: string;
 }
 
+export function maskErrorPii(text?: string | null): string {
+  if (!text || typeof text !== "string") return "";
+  return text
+    .replace(/\b(\d{6})[-.\s]?([0-9]\d{6})\b/g, "$1-*******")
+    .replace(/(?:(\+82[- ]?)?0?(1[016789]))[- ]?(\d{3,4})[- ]?(\d{4})/g, (_m, p1, p2, _p3, p4) => `${p1 ? `${p1}${p2}` : `0${p2}`}-****-${p4}`)
+    .replace(/(?<!\d)(\+82[- ]?\d{1,2})[- ]?(\d{3,4})[- ]?(\d{4})(?!\d)/g, "$1-****-$3")
+    .replace(/(?<!\d)(0\d{1,2})[- ]?(\d{3,4})[- ]?(\d{4})(?!\d)/g, "$1-****-$3")
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, (match) => maskEmail(match));
+}
+
 export function computeErrorDocId(message: string, stack?: string | null, buildId?: string | null): string {
   const stackPrefix = (stack || "").slice(0, 200);
-  return crypto
-    .createHash("sha1")
-    .update(`${message}|${stackPrefix}|${buildId || ""}`)
-    .digest("hex");
+  return crypto.createHash("sha1").update(`${message}|${stackPrefix}|${buildId || ""}`).digest("hex");
 }
 
 export async function saveClientError(input: SaveClientErrorInput): Promise<{ id: string; count: number }> {
+  const cleanMessage = maskErrorPii(input.message).slice(0, 2048);
+  const cleanStack = input.stack ? maskErrorPii(input.stack).slice(0, 8192) : null;
+  const cleanUrl = input.url ? maskErrorPii(input.url).slice(0, 1000) : "/";
+  const cleanUa = input.userAgent ? maskErrorPii(input.userAgent).slice(0, 1000) : "unknown";
+
   const docId = computeErrorDocId(input.message, input.stack, input.buildId);
   const docRef = firestore.collection("clientErrors").doc(docId);
   const now = new Date();
@@ -60,18 +73,18 @@ export async function saveClientError(input: SaveClientErrorInput): Promise<{ id
       await docRef.update({
         count: FieldValue.increment(1),
         lastSeenAt: nowTs,
-        url: input.url || "/",
-        userAgent: input.userAgent || "unknown",
+        url: cleanUrl,
+        userAgent: cleanUa,
         viewport: input.viewport || null,
         sessionId: input.sessionId || null,
         ipHash: input.ipHash,
       });
     } else {
       await docRef.set({
-        message: input.message,
-        stack: input.stack || null,
-        url: input.url || "/",
-        userAgent: input.userAgent || "unknown",
+        message: cleanMessage,
+        stack: cleanStack,
+        url: cleanUrl,
+        userAgent: cleanUa,
         viewport: input.viewport || null,
         buildId: input.buildId || "unknown",
         sessionId: input.sessionId || null,
@@ -181,4 +194,3 @@ export async function getClientErrorsSummary(): Promise<{
 
   return { totalCount24h, topErrors, deviceDistribution: devices, scaleStatus };
 }
-

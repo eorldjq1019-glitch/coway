@@ -30,31 +30,35 @@ export function registerCronRoutes(app: Express): void {
   app.all("/api/cron/retention-purge", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try { res.json({ ok: true, result: await runLeadRetentionPurge() }); }
-    catch (e) { captureServerError(e, { stage: "cron.retention-purge" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    catch (e) { await captureServerError(e, { stage: "cron.retention-purge" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 
   app.all("/api/cron/run-publications", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try { res.json({ ok: true, result: await runDuePublications() }); }
-    catch (e) { captureServerError(e, { stage: "cron.run-publications" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    catch (e) { await captureServerError(e, { stage: "cron.run-publications" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 
   app.all("/api/cron/purge-envelopes", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try { res.json({ ok: true, purgedCount: await cleanupStaleSensitiveEnvelopes() }); }
-    catch (e) { captureServerError(e, { stage: "cron.purge-envelopes" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    catch (e) { await captureServerError(e, { stage: "cron.purge-envelopes" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 
   app.all("/api/cron/retry-sync", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try { res.json({ ok: true, result: await retrySyncFailures(50) }); }
-    catch (e) { captureServerError(e, { stage: "cron.retry-sync" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    catch (e) { await captureServerError(e, { stage: "cron.retry-sync" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 
   app.all("/api/cron/purge-audit-logs", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
-    try { res.json({ ok: true, deletedCount: await purgeAuditLogs() }); }
-    catch (e) { captureServerError(e, { stage: "cron.purge-audit-logs" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    try {
+      const result: any = await purgeAuditLogs();
+      const deletedCount = typeof result === "number" ? result : (typeof result?.deleted === "number" ? result.deleted : 0);
+      res.json({ ok: true, deletedCount });
+    }
+    catch (e) { await captureServerError(e, { stage: "cron.purge-audit-logs" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 
   app.all("/api/cron/nightly", async (req: Request, res: Response) => {
@@ -65,10 +69,10 @@ export function registerCronRoutes(app: Express): void {
       const t0 = Date.now();
       try {
         const val = await fn();
-        const count = typeof val === "number" ? val : (typeof (val as any)?.processedCount === "number" ? (val as any).processedCount : (typeof (val as any)?.expiredCount === "number" ? (val as any).expiredCount : (typeof (val as any)?.succeeded === "number" ? (val as any).succeeded : (Array.isArray((val as any)?.processed) ? (val as any).processed.length : undefined))));
+        const count = typeof val === "number" ? val : (typeof (val as any)?.deleted === "number" ? (val as any).deleted : (typeof (val as any)?.processedCount === "number" ? (val as any).processedCount : (typeof (val as any)?.expiredCount === "number" ? (val as any).expiredCount : (typeof (val as any)?.succeeded === "number" ? (val as any).succeeded : (Array.isArray((val as any)?.processed) ? (val as any).processed.length : undefined)))));
         steps.push({ step, ok: true, count, ms: Date.now() - t0 });
       } catch (err) {
-        captureServerError(err, { stage: `cron.nightly.${step}` });
+        await captureServerError(err, { stage: `cron.nightly.${step}` });
         steps.push({ step, ok: false, ms: Date.now() - t0 });
       }
     };
@@ -99,7 +103,7 @@ export function registerCronRoutes(app: Express): void {
       const { purgeClientErrors } = await import("../db/clientErrors.js");
       res.json({ ok: true, count: await purgeClientErrors() });
     } catch (e) {
-      captureServerError(e, { stage: "cron.purge-client-errors" });
+      await captureServerError(e, { stage: "cron.purge-client-errors" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
@@ -110,7 +114,7 @@ export function registerCronRoutes(app: Express): void {
       const { storageDeleteStale } = await import("../storage.js");
       res.json({ ok: true, count: await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000) });
     } catch (e) {
-      captureServerError(e, { stage: "cron.purge-hq-reports" });
+      await captureServerError(e, { stage: "cron.purge-hq-reports" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
@@ -121,7 +125,7 @@ export function registerCronRoutes(app: Express): void {
       const { expireUnconfirmedAgentIntakes } = await import("../db/agentIntake.js");
       res.json({ ok: true, result: await expireUnconfirmedAgentIntakes() });
     } catch (e) {
-      captureServerError(e, { stage: "cron.expire-agent-pending" });
+      await captureServerError(e, { stage: "cron.expire-agent-pending" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
@@ -132,7 +136,7 @@ export function registerCronRoutes(app: Express): void {
       const targetDate = typeof req.query.date === "string" ? req.query.date : undefined;
       res.json({ ok: true, result: await runDailyAggregation(targetDate) });
     } catch (e) {
-      captureServerError(e, { stage: "cron.aggregate-daily" });
+      await captureServerError(e, { stage: "cron.aggregate-daily" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
@@ -144,7 +148,7 @@ export function registerCronRoutes(app: Express): void {
       const targetMonth = typeof req.query.month === "string" ? req.query.month : undefined;
       res.json({ ok: true, result: await runScaleThresholdChecks(targetMonth) });
     } catch (e) {
-      captureServerError(e, { stage: "cron.scale-thresholds" });
+      await captureServerError(e, { stage: "cron.scale-thresholds" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
     }
   });
@@ -174,7 +178,7 @@ export function registerCronRoutes(app: Express): void {
       action: "intake.hq_report_download", actorId: u.openId ?? u.id, actorEmail: u.email ?? null,
       entityType: "hq_report", entityId: token.slice(0, 8),
       afterJson: { tokenPrefix: token.slice(0, 8), filename: data.filename },
-    }).catch((err) => { captureServerError(err, { stage: "hq_report.download.audit" }); });
+    }).catch(async (err) => { await captureServerError(err, { stage: "hq_report.download.audit" }); });
     res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(data.filename)}"`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     if (data.buffer) res.send(data.buffer);

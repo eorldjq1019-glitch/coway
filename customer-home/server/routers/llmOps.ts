@@ -92,6 +92,7 @@ export const llmOpsRouter = router({
 
       if (!rawKey) {
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: "API 키가 설정되지 않았습니다" });
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, error: "API 키가 설정되지 않았습니다" } });
         return { ok: false, message: "API 키가 설정되지 않았습니다", errorCategory: "키 없음" as LlmErrorCategory, results: {} as Record<string, { name?: string; spec1?: string; spec2?: string }>, failedLangs: allowedLangs };
       }
 
@@ -109,6 +110,7 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
         if (!res.ok) {
           const classified = classifyLlmError(res.status);
           await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: classified.errorKind });
+          await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, status: res.status } });
           return { ok: false, message: `API 호출 실패 (상태: ${res.status})`, errorCategory: classified.errorCategory, results: {}, failedLangs: allowedLangs };
         }
 
@@ -122,6 +124,7 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
         let parsed: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
         try { parsed = JSON.parse(text); } catch (_e) {
           await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: false, errorKind: "JSON 파싱 실패", isEstimatedTokens: isEstimated });
+          await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, error: "JSON 파싱 실패" } });
           return { ok: false, message: "번역 결과 JSON 파싱에 실패했습니다.", errorCategory: "기타" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };
         }
 
@@ -134,9 +137,11 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
         }
 
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: true, isEstimatedTokens: isEstimated });
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: true } });
         return { ok: true, message: failedLangs.length > 0 ? `일부 언어 번역 실패: ${failedLangs.join(", ")}` : "번역 성공", results, failedLangs };
       } catch (_err) {
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: "네트워크 오류" });
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, error: "네트워크 오류" } });
         return { ok: false, message: "네트워크 오류가 발생했습니다.", errorCategory: "네트워크 오류" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };
       }
     }),
