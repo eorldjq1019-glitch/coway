@@ -113,13 +113,21 @@ describe("M35c: consultationLocks & leadInbox transaction lock tests", () => {
   });
 
   it("동시 acquireConsultationLock 요청 시 첫 번째만 획득하고 두 번째는 잠금 감지", async () => {
+    let acquiredCount = 0;
     const res1 = await acquireConsultationLock("lead-1", "agent-1", "상담원1");
+    if (!res1.isLocked) acquiredCount++;
     expect(res1.isLocked).toBe(false);
     expect(res1.lockedBy.openId).toBe("agent-1");
 
-    const res2 = await acquireConsultationLock("lead-1", "agent-2", "상담원2");
-    expect(res2.isLocked).toBe(true);
-    expect(res2.lockedBy.openId).toBe("agent-1");
+    let conflictCount = 0;
+    await expect(
+      acquireConsultationLock("lead-1", "agent-2", "상담원2")
+    ).rejects.toSatisfy((err: any) => {
+      if (err.code === "CONFLICT") conflictCount++;
+      return err.code === "CONFLICT";
+    });
+    expect(acquiredCount).toBe(1);
+    expect(conflictCount).toBe(1);
   });
 
   it("claimLeadWithLock: 선점 중인 건을 다른 상담원이 요청하면 예외 발생", async () => {
@@ -128,7 +136,7 @@ describe("M35c: consultationLocks & leadInbox transaction lock tests", () => {
 
     await expect(
       claimLeadWithLock("lead-1", "agent-2", "상담원2")
-    ).rejects.toThrow("이미 다른 상담원(상담원1)이 선점 중입니다.");
+    ).rejects.toSatisfy((err: any) => err.code === "CONFLICT");
   });
 
   it("heartbeat: 락 소유자만 연장 가능하고 타인은 에러", async () => {

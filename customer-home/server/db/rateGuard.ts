@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
@@ -21,19 +22,21 @@ export interface RateGuardCheckResult {
 export async function checkPhoneRateGuard(
   phone: string,
   now: number = Date.now(),
-  customDb?: any
+  customDb?: any,
+  tx?: any
 ): Promise<RateGuardCheckResult> {
   if (!phone) return { allowed: true };
 
+  const phoneHash = hashPhoneNumber(phone);
+
   try {
     const db = customDb ?? firestore;
-    if (!db) return { allowed: true };
+    if (!db && !tx) return { allowed: true };
 
-    const phoneHash = hashPhoneNumber(phone);
-    const docRef = db.collection("rate_guard").doc(phoneHash);
+    const docRef = (db ?? firestore).collection("rate_guard").doc(phoneHash);
 
-    return await db.runTransaction(async (tx: any) => {
-      const snap = await tx.get(docRef);
+    const runInTx = async (t: any) => {
+      const snap = await t.get(docRef);
       if (snap && snap.exists) {
         const data = snap.data();
         const lastAt =
@@ -51,16 +54,24 @@ export async function checkPhoneRateGuard(
         }
       }
 
-      tx.set(docRef, {
+      t.set(docRef, {
         phoneHash,
         createdAt: new Date(now),
         expiresAt: new Date(now + RATE_GUARD_WINDOW_MS),
       });
       return { allowed: true };
-    });
+    };
+
+    if (tx) return await runInTx(tx);
+    return await db.runTransaction(runInTx);
   } catch (e) {
+    if (e instanceof TRPCError) throw e;
     captureServerError(e, { stage: "rateGuard.check" });
-    return { allowed: true };
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "레이트가드 점검 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+      cause: e,
+    });
   }
 }
 
@@ -108,8 +119,13 @@ export async function checkRateGuardLimit(
       return { allowed: true };
     });
   } catch (e) {
+    if (e instanceof TRPCError) throw e;
     captureServerError(e, { stage: "rateGuard.checkKey" });
-    return { allowed: true };
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "레이트가드 점검 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+      cause: e,
+    });
   }
 }
 

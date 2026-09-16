@@ -8,6 +8,9 @@ const {
   queueLeadAutomations,
   createOperatorNotification,
   listUsers,
+  createConsultationAtomic,
+  autoAssignLead,
+  getAutoAssignConfig,
 } = vi.hoisted(() => ({
   createConsultationRequest: vi.fn(),
   createConsultationActivity: vi.fn(),
@@ -16,6 +19,9 @@ const {
   queueLeadAutomations: vi.fn(),
   createOperatorNotification: vi.fn(),
   listUsers: vi.fn(),
+  createConsultationAtomic: vi.fn(),
+  autoAssignLead: vi.fn().mockResolvedValue({ assigned: false, assigneeId: null }),
+  getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
 }));
 
 vi.mock("./db", () => ({
@@ -33,9 +39,9 @@ vi.mock("./db/syncFailures", () => ({
 }));
 
 vi.mock("./db/autoAssign", () => ({
-  checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
-  autoAssignLead: vi.fn().mockResolvedValue({ assigned: false, assigneeId: null }),
-  getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
+  createConsultationAtomic,
+  autoAssignLead,
+  getAutoAssignConfig,
 }));
 
 vi.mock("./rateLimit.js", () => ({
@@ -88,7 +94,13 @@ describe("consultations.create idempotency test", () => {
   });
 
   it("creates new consultation request when key does not conflict", async () => {
-    createConsultationRequest.mockResolvedValue("req-id-123");
+    createConsultationAtomic.mockResolvedValue({
+      id: "req-id-123",
+      isDuplicate: false,
+      portalToken: "portal-tok",
+      portalExpiresAt: new Date(),
+      confirmationToken: "conf-tok",
+    });
     listUsers.mockResolvedValue([
       { openId: "user-1", role: "agent", branchId: "branch-a" },
       { openId: "user-2", role: "pending", branchId: "branch-a" },
@@ -106,8 +118,8 @@ describe("consultations.create idempotency test", () => {
       consent: true,
     });
 
-    expect(createConsultationRequest).toHaveBeenCalledTimes(1);
-    expect(createConsultationRequest).toHaveBeenCalledWith(
+    expect(createConsultationAtomic).toHaveBeenCalledTimes(1);
+    expect(createConsultationAtomic).toHaveBeenCalledWith(
       expect.objectContaining({
         idempotencyKey,
         name: "홍길동",
@@ -128,7 +140,7 @@ describe("consultations.create idempotency test", () => {
     const idempotencyKey = "123e4567-e89b-12d3-a456-426614174000";
     const existingDate = new Date();
 
-    createConsultationRequest.mockRejectedValueOnce(
+    createConsultationAtomic.mockRejectedValueOnce(
       Object.assign(new Error("Document already exists"), { code: 6 })
     );
 
@@ -165,7 +177,7 @@ describe("consultations.create idempotency test", () => {
       consent: true,
     });
 
-    expect(createConsultationRequest).toHaveBeenCalledTimes(1);
+    expect(createConsultationAtomic).toHaveBeenCalledTimes(1);
     expect(getConsultationRequestById).toHaveBeenCalledWith(idempotencyKey);
     expect(queueLeadAutomations).not.toHaveBeenCalled();
     expect(createOperatorNotification).not.toHaveBeenCalled();

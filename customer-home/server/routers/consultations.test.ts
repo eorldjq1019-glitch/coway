@@ -42,6 +42,12 @@ vi.mock("../db.js", () => ({
 vi.mock("../db/autoAssign.js", () => ({
   checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
   autoAssignLead: vi.fn().mockResolvedValue(undefined),
+  createConsultationAtomic: vi.fn(async (input: any) => {
+    const payload: any = { ...input };
+    if (payload.specialCode === undefined) delete payload.specialCode;
+    const cid = await mockCreateRequest(payload);
+    return { id: cid || "consultation-hotfix22-lead-id", isDuplicate: false, portalToken: "pt-tok", portalExpiresAt: new Date(), confirmationToken: "ct-tok" };
+  }),
 }));
 
 vi.mock("../_core/supabase.js", () => ({

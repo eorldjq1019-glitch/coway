@@ -51,3 +51,13 @@ export function toKstDateString(input: Date | string | number = new Date()): str
   return ymdKst(input);
 }
 
+export function hhmmKst(input: Date | string | number = new Date()): string {
+  const d = toKstDate(input);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Seoul",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(d).replace(/\D/g, "");
+}
+

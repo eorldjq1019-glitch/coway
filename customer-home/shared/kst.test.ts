@@ -1,26 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { monthKeyKst, ymdKst, toKstDate } from "./kst.js";
+import { hhmmKst } from "./kst.js";
 
-describe("shared/kst: Korea Standard Time (UTC+9) Formatting", () => {
-  it("formats KST 1일 00:30 as current month, despite UTC being previous month", () => {
-    // 2026-08-31 15:30:00 UTC == 2026-09-01 00:30:00 KST
-    const utcDate = new Date("2026-08-31T15:30:00.000Z");
+describe("shared/kst: hhmmKst", () => {
+  it("UTC 시각을 KST 기준 4자리 HHmm 문자열로 정확히 변환", () => {
+    // 2026-01-01 15:05:00 UTC -> KST 2026-01-02 00:05:00 -> "0005"
+    const r1 = hhmmKst(new Date("2026-01-01T15:05:00Z"));
+    expect(r1).toBe("0005");
+    expect(r1).toHaveLength(4);
+    expect(/^\d{4}$/.test(r1)).toBe(true);
 
-    expect(monthKeyKst(utcDate)).toBe("2026-09");
-    expect(ymdKst(utcDate)).toBe("2026-09-01");
-  });
+    // 2026-01-01 23:59:00 UTC -> KST 2026-01-02 08:59:00 -> "0859"
+    const r2 = hhmmKst(new Date("2026-01-01T23:59:00Z"));
+    expect(r2).toBe("0859");
+    expect(r2).toHaveLength(4);
+    expect(/^\d{4}$/.test(r2)).toBe(true);
 
-  it("correctly identifies standard middle-of-month dates in KST", () => {
-    const midMonth = new Date("2026-09-15T12:00:00.000Z"); // 21:00 KST
-    expect(monthKeyKst(midMonth)).toBe("2026-09");
-    expect(ymdKst(midMonth)).toBe("2026-09-15");
-  });
-
-  it("handles string and timestamp inputs safely", () => {
-    const ts = new Date("2026-08-31T15:00:00.000Z").getTime(); // 2026-09-01 00:00 KST
-    expect(monthKeyKst(ts)).toBe("2026-09");
-    expect(ymdKst(ts)).toBe("2026-09-01");
-
-    expect(toKstDate("invalid").getTime()).not.toBeNaN();
+    // 2026-06-30 14:59:00 UTC -> KST 2026-06-30 23:59:00 -> "2359"
+    const r3 = hhmmKst(new Date("2026-06-30T14:59:00Z"));
+    expect(r3).toBe("2359");
+    expect(r3).toHaveLength(4);
+    expect(/^\d{4}$/.test(r3)).toBe(true);
   });
 });

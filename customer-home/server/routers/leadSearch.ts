@@ -73,62 +73,63 @@ export const leadSearchRouter = router({
       tags: z.array(z.string()).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
+      if (input.ids.length > 500) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "한 번에 최대 500건까지 일괄 수정할 수 있습니다." });
+      }
       const now = new Date();
       const updateData: Record<string, unknown> = { updatedAt: now };
       if (input.assigneeId) updateData.assigneeId = input.assigneeId;
       if (input.status) updateData.status = input.status;
 
       await Promise.all(input.ids.map((id) => assertLeadAccessById(id, ctx.user)));
-
-      const docRefs = input.ids.map((id) => firestore.collection("consultationRequests").doc(id));
-      const docSnaps = await Promise.all(docRefs.map((ref) => ref.get()));
-      const validItems: { id: string; docRef: any; patch: Record<string, unknown> }[] = [];
-
-      docSnaps.forEach((docSnap, index) => {
-        if (!docSnap.exists) return;
-        const id = input.ids[index];
-        const docRef = docRefs[index];
-        if (!id || !docRef) return;
-        const currentData = docSnap.data() || {};
-        if (input.status) {
-          const currentStatus = currentData.status || "new";
-          if (!canStatusTransition(currentStatus, input.status)) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.`,
-            });
-          }
-        }
-        const patch: Record<string, unknown> = { ...updateData };
-        if (input.tags && input.tags.length > 0) {
-          const currentTags = Array.isArray(currentData.tags) ? currentData.tags : [];
-          patch.tags = Array.from(new Set([...currentTags, ...input.tags]));
-        }
-        validItems.push({ id, docRef, patch });
-      });
-
-      const batch = firestore.batch();
-      validItems.forEach(({ docRef, patch }) => batch.set(docRef, patch, { merge: true }));
-      if (validItems.length > 0) await batch.commit();
-      const updatedCount = validItems.length;
       const actorId = ctx.user?.openId ?? "manager";
 
+      const updatedIds = await firestore.runTransaction(async (tx) => {
+        const docRefs = input.ids.map((id) => firestore.collection("consultationRequests").doc(id));
+        const snapshots = await tx.getAll(...docRefs);
+
+        if (input.status) {
+          for (const snap of snapshots) {
+            if (!snap.exists) continue;
+            const currentStatus = snap.data()?.status || "new";
+            if (!canStatusTransition(currentStatus, input.status)) {
+              throw new TRPCError({
+                code: "CONFLICT",
+                message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.`,
+              });
+            }
+          }
+        }
+
+        const validIds: string[] = [];
+        for (let i = 0; i < snapshots.length; i++) {
+          const snap = snapshots[i];
+          if (!snap.exists) continue;
+          const currentData = snap.data() || {};
+          const patch: Record<string, unknown> = { ...updateData };
+          if (input.tags && input.tags.length > 0) {
+            const currentTags = Array.isArray(currentData.tags) ? currentData.tags : [];
+            patch.tags = Array.from(new Set([...currentTags, ...input.tags]));
+          }
+          tx.update(docRefs[i], patch);
+          validIds.push(snap.id || input.ids[i]);
+        }
+        return validIds;
+      });
+
+      const updatedCount = updatedIds.length;
       await Promise.all(
-        validItems.map(({ id }) =>
+        updatedIds.map((id) =>
           createAuditLog({
-            actorId,
-            action: "consultation.bulk_update",
-            entityType: "consultation",
-            entityId: id,
+            actorId, action: "consultation.bulk_update", entityType: "consultation", entityId: id,
             afterJson: { assigneeId: input.assigneeId, status: input.status, tags: input.tags, updatedAt: now.toISOString() },
-          }).catch((e) => {
-            captureServerError(e, { stage: "leadSearch.bulkUpdateAudit" });
-          })
+          }).catch((e) => captureServerError(e, { stage: "leadSearch.bulkUpdateAudit" }))
         )
       );
 
       return { success: true, updatedCount };
     }),
+
 
   saveFilter: agentProcedure
     .input(z.object({ name: z.string().min(1).max(50), criteria: z.record(z.string(), z.unknown()) }))

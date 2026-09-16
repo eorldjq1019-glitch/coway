@@ -1,0 +1,11 @@
+# PROGRESS_A2_5.md (COWAY-FIX-A2-5 진행 기록)
+
+- [x] 1. 문서 조립 복원 (createConsultationAtomic) | 붉음: FAIL server/consultations.payload.test.ts (4 tests failed) | 초록: ✓ server/consultations.payload.test.ts (4 tests) 20ms (변형 4종 undefined 0건, 동의 필드 3개·completionToken 존재 통과)
+- [x] 2. 인덱스 추가 (../firestore.indexes.json) | 붉음: ❌ [FAIL] 누락된 복합 인덱스 (4건): appointments -> [agentId, status, startAt] (in appointments.ts); consultationRequests -> [phoneNorm, createdAt] (in autoAssign.ts)... | 초록: ✅ [PASS] 복합 쿼리 인덱스 검증 완료 (총 41개 코드 복합 쿼리 인덱스 일치 확인) exit 0
+- [x] 3. bulkUpdate 원자성 (routers/leadSearch.ts) | 붉음: FAIL bulkUpdate 문서별 tx Promise.all로 부분 커밋 발생 및 선검증 부재 | 초록: ✓ server/leadSearch.test.ts (5 tests) 12ms (단일 runTransaction 2단계 전이검증, ['정상','cancelled'] 시 CONFLICT·update 0·감사 0 원자적 롤백 통과)
+- [x] 4. 읽기 상한 (db/appointments.ts, db/autoAssign.ts) | 붉음: ❌ [FAIL] 비제한 쿼리 감지 (1건): appointments in db/appointments.ts | 초록: ✅ [PASS] 모든 Firestore 쿼리가 제한(limit/count)되었거나 허용 목록에 등록되어 있습니다. exit 0
+- [x] 5. autoAssign 정합 (typeof 제거, 상태검사 복원, branchId 검증, leadStage 'new') | 붉음: FAIL server/autoAssign.test.ts (지점 없는 상담원 FORBIDDEN 미검증 및 typeof 잔존) | 초록: ✓ server/autoAssign.test.ts (7 tests) 27ms (지점 없는 상담원 FORBIDDEN 포함 4변형 전건 통과, typeof 0건)
+- [x] 6. 재발송 멱등 (db/partnerMessaging.ts, routers/consultations.ts) | 붉음: FAIL 기존 작업 존재 시 runTransaction throw CONFLICT로 후속 템플릿 처리 중단 및 events 누락 | 초록: ✓ server/partnerMessaging.test.ts (5 tests) & server/consultations.dedupe.test.ts (9 tests) (기존 작업 건너뛰기 created:false 및 events 보존, 전건 건너뜀 시만 CONFLICT 반환 2건 테스트 통과)
+- [x] 7. intakePackets 전화번호 오탐 방지 (db/intakePackets.ts) | 붉음: FAIL +82 및 0082 전화번호가 rrn/계좌번호 패턴에 매칭되어 400 거부 발생 | 초록: ✓ server/consultations.atomic.test.ts (12 tests) 98ms (값 검사 전 normalizePhoneKr 전화후보 선제외로 +821012345678 등 400 거부 방지 통과)
+- [x] 8. leadInbox try/catch 정리 & rateGuard 단일화 | 붉음: FAIL leadInbox.ts:11-20 무의미한 동일 예외 재throw 및 autoAssign.ts 내 인라인 rate_guard 중복 구현 잔존 | 초록: ✓ leadInbox.ts 죽은 try/catch 제거(단순 호출), checkPhoneRateGuard(tx) 단일화 완료 (호출부 1건 grep 확인)
+- [x] 9. consultationLocks.test.ts CONFLICT 단언 | 붉음: FAIL /선점 중|CONFLICT/ 정규식 toThrow 단언 잔존 | 초록: ✓ server/consultationLocks.test.ts (4 tests) 6ms (toSatisfy err.code === "CONFLICT" 정확한 에러코드 단언 통과)

@@ -38,6 +38,16 @@ vi.mock("./_core/firestore.js", () => ({
 vi.mock("./db/autoAssign.js", () => ({
   autoAssignLead: vi.fn().mockResolvedValue({ assignedTo: "agent-1" }),
   checkDuplicateLead: vi.fn().mockImplementation(async () => ({ isDuplicate: mockDuplicate, docId: "stolen-lead-id" })),
+  createConsultationAtomic: vi.fn().mockImplementation(async (input: any) => {
+    if (mockDuplicate) return { id: "stolen-lead-id", isDuplicate: true };
+    return {
+      id: input?.idempotencyKey || "consultation-mock-123",
+      isDuplicate: false,
+      portalToken: "pt-" + Math.random().toString(36).slice(2),
+      portalExpiresAt: new Date(Date.now() + 86400000),
+      confirmationToken: "ct-" + Math.random().toString(36).slice(2),
+    };
+  }),
 }));
 
 vi.mock("./_core/monitoring.js", () => ({ captureServerError: vi.fn() }));

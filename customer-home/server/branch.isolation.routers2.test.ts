@@ -6,35 +6,34 @@ import * as crmDb from "./db/crm.js";
 import * as dbModule from "./db.js";
 import * as dispatcherDb from "./db/crmDispatcher.js";
 
-const mockSet = vi.fn(), mockUpdate = vi.fn(), mockCommit = vi.fn().mockResolvedValue(undefined), mockBatchSet = vi.fn();
-const mockAdd = vi.fn().mockResolvedValue({ id: "mock-appt" });
+const { mockSet, mockUpdate, mockCommit, mockBatchSet, mockAdd, mockTxGetAll } = vi.hoisted(() => ({
+  mockSet: vi.fn(), mockUpdate: vi.fn(), mockCommit: vi.fn().mockResolvedValue(undefined),
+  mockBatchSet: vi.fn(), mockAdd: vi.fn().mockResolvedValue({ id: "mock-appt" }), mockTxGetAll: vi.fn(),
+}));
 const txDocMap = new Map<string, Record<string, unknown>>([
-  ["lead-gn", { id: "lead-gn", branchId: "gangnam", status: "new", leadStage: "new" }],
-  ["lead-bd", { id: "lead-bd", branchId: "bundang", status: "new", leadStage: "new" }],
+  ["lead-gn", { id: "lead-gn", branchId: "gangnam", status: "new", leadStage: "new" }], ["lead-bd", { id: "lead-bd", branchId: "bundang", status: "new", leadStage: "new" }],
   ["lead-assigned", { id: "lead-assigned", branchId: "gangnam", assigneeId: "op-gn-ag", status: "new", leadStage: "new" }],
 ]);
 
 const mockDoc = (id: string = "mock-id") => ({
-  id, _isDoc: true,
+  id, _isDoc: true, set: mockSet, update: mockUpdate,
   get: vi.fn(async () => ({
     exists: !id.startsWith("appt-new"), id,
     data: () => ({ id, ...(id === "op-no-role" ? {} : { role: "agent" }), branchId: id?.includes("bd") ? "bundang" : "gangnam" }),
   })),
-  set: mockSet, update: mockUpdate,
 });
 
 const makeQuery = (colName: string = "default", filters: Array<[string, string, unknown]> = []) => ({
   _isQuery: true, _collection: colName,
   where: vi.fn((f: string, op: string, v: unknown) => makeQuery(colName, [...filters, [f, op, v]])),
   limit: vi.fn().mockReturnThis(), orderBy: vi.fn().mockReturnThis(),
+  doc: vi.fn((id?: string) => mockDoc(id || "appt-new-id")), add: mockAdd,
   get: vi.fn(async () => {
     const matchAssigned = filters.some(([f, , v]) => f === "assignedToUserId" && v === "op-gn-ag");
-    if (matchAssigned) {
-      return { docs: [{ id: "lead-assigned-only", data: () => ({ id: "lead-assigned-only", assignedToUserId: "op-gn-ag", branchId: "gangnam", name: "홍길동" }) }], size: 1, empty: false };
-    }
-    return { docs: [], size: 0, empty: true };
+    return matchAssigned
+      ? { docs: [{ id: "lead-assigned-only", data: () => ({ id: "lead-assigned-only", assignedToUserId: "op-gn-ag", branchId: "gangnam", name: "홍길동" }) }], size: 1, empty: false }
+      : { docs: [], size: 0, empty: true };
   }),
-  doc: vi.fn((id?: string) => mockDoc(id || "appt-new-id")), add: mockAdd,
 });
 
 vi.mock("./_core/firestore.js", () => ({
@@ -42,7 +41,7 @@ vi.mock("./_core/firestore.js", () => ({
     collection: vi.fn((name: string) => makeQuery(name)),
     batch: vi.fn(() => ({ set: mockBatchSet, commit: mockCommit })),
     runTransaction: vi.fn(async (fn: any) => {
-      const tx = {
+      const tx: any = {
         get: vi.fn(async (refOrQuery: any) => {
           if (refOrQuery?._isQuery) {
             if (refOrQuery._collection === "appointments") return { docs: [], size: 0, empty: true };
@@ -54,6 +53,10 @@ vi.mock("./_core/firestore.js", () => ({
           }
           throw new Error("Unsupported target in tx.get");
         }),
+        getAll: vi.fn(async (...refs: any[]) => {
+          mockTxGetAll(refs.length);
+          return Promise.all(refs.map((r: any) => tx.get(r)));
+        }),
         create: vi.fn((ref: any, data: any) => { mockAdd(data); }),
         set: vi.fn((ref: any, data: any) => { mockAdd(data); }),
         update: vi.fn((ref: any, patch: any) => { mockCommit(); mockUpdate(patch); }),
@@ -63,15 +66,12 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
-vi.mock("./db.js", async (importOriginal) => {
-  const mod = await importOriginal<Record<string, unknown>>();
-  return {
-    ...mod,
-    createAuditLog: vi.fn().mockResolvedValue(undefined),
-    updateConsultationRequest: vi.fn().mockResolvedValue({ success: true }),
-    updateOperationsLead: vi.fn().mockResolvedValue({ id: "lead-gn", portalToken: "tok", confirmationToken: "c-tok" }),
-  };
-});
+vi.mock("./db.js", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  createAuditLog: vi.fn().mockResolvedValue(undefined),
+  updateConsultationRequest: vi.fn().mockResolvedValue({ success: true }),
+  updateOperationsLead: vi.fn().mockResolvedValue({ id: "lead-gn", portalToken: "tok", confirmationToken: "c-tok" }),
+}));
 
 vi.mock("./db/crmDispatcher.js", () => ({
   dispatchNextAvailableAgent: vi.fn().mockResolvedValue({ agentId: "ag-1", assigned: true }),
@@ -85,18 +85,17 @@ function callerFor(user: User) {
 describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 테스트", () => {
   const gnAg = { id: "u-gn-ag", openId: "op-gn-ag", role: "agent", branchId: "gangnam" } as User;
   const gnMg = { id: "u-gn-mg", openId: "op-gn-mg", role: "manager", branchId: "gangnam" } as User;
-  const noMg = { id: "u-no-mg", openId: "op-no-mg", role: "manager" } as User;
-  const pres = { id: "u-pres", openId: "op-pres", role: "president" } as User;
+  const noMg = { id: "u-no-mg", openId: "op-no-mg", role: "manager" } as User, pres = { id: "u-pres", openId: "op-pres", role: "president" } as User;
   const apptInput = { consultationId: "lead-bd", customerName: "고객", phone: "01012345678", type: "installation" as const, startAt: "2026-09-14T10:00:00.000Z", endAt: "2026-09-14T11:00:00.000Z", agentId: "op-gn-ag" };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(crmDb, "getConsultationRequestById").mockImplementation(async (id: string) => {
-      if (id === "lead-gn") return { id: "lead-gn", branchId: "gangnam", status: "new" } as any;
-      if (id === "lead-bd") return { id: "lead-bd", branchId: "bundang", status: "new" } as any;
-      if (id === "lead-assigned") return { id: "lead-assigned", branchId: "gangnam", assigneeId: "op-gn-ag", status: "new" } as any;
-      return null;
-    });
+    mockTxGetAll.mockClear();
+    vi.spyOn(crmDb, "getConsultationRequestById").mockImplementation(async (id: string) => (
+      id === "lead-gn" ? { id: "lead-gn", branchId: "gangnam", status: "new" } as any :
+      id === "lead-bd" ? { id: "lead-bd", branchId: "bundang", status: "new" } as any :
+      id === "lead-assigned" ? { id: "lead-assigned", branchId: "gangnam", assigneeId: "op-gn-ag", status: "new" } as any :
+      id === "lead-none" ? { id: "lead-none", branchId: "gangnam", status: "new" } as any : null));
   });
 
   it("1-1. appointments.list: branchId 없는 manager -> FORBIDDEN", async () => {
@@ -134,6 +133,15 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     const res = await callerFor(pres).leadSearch.bulkUpdate({ ids: ["lead-bd"], status: "contacted" });
     expect(res.success).toBe(true);
     expect(mockCommit).toHaveBeenCalled();
+    expect(mockTxGetAll).toHaveBeenCalledTimes(1);
+    expect(mockTxGetAll).toHaveBeenCalledWith(1);
+    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: "contacted" }));
+  });
+  it("4-4. leadSearch.bulkUpdate: 미존재 id 혼합 시 존재하는 리드만 업데이트", async () => {
+    const res = await callerFor(pres).leadSearch.bulkUpdate({ ids: ["lead-bd", "lead-none"], status: "contacted" });
+    expect(res.success).toBe(true);
+    expect(mockTxGetAll).toHaveBeenCalledWith(2);
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
   });
   it("5-1. adminOps.unmaskConsultationPhone: A지점 agent->B문서 FORBIDDEN & audit 0회", async () => {
     await expect(callerFor(gnAg).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -143,16 +151,14 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     await expect(callerFor(noMg).adminOps.unmaskConsultationPhone({ consultationId: "lead-gn" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
   it("5-3. adminOps.unmaskConsultationPhone: president 통과", async () => {
-    const res = await callerFor(pres).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" });
-    expect(res).toHaveProperty("phone");
+    expect(await callerFor(pres).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" })).toHaveProperty("phone");
   });
   it("6-1. adminOps.updateConsultationRequest: A지점 agent->B문서 FORBIDDEN & update 0회", async () => {
     await expect(callerFor(gnAg).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(dbModule.updateConsultationRequest).not.toHaveBeenCalled();
   });
   it("6-2. adminOps.updateConsultationRequest: president 통과", async () => {
-    const res = await callerFor(pres).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" });
-    expect(res.success).toBe(true);
+    expect((await callerFor(pres).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" })).success).toBe(true);
   });
   it("7-1. marketingConsents.optOut: A지점 manager->B문서 FORBIDDEN & update 0회", async () => {
     await expect(callerFor(gnMg).marketingConsents.optOut({ id: "lead-bd", reason: "철회" })).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -162,17 +168,16 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     await expect(callerFor(noMg).marketingConsents.optOut({ id: "lead-gn", reason: "철회" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
   it("7-3. marketingConsents.optOut: president 통과", async () => {
-    const res = await callerFor(pres).marketingConsents.optOut({ id: "lead-bd", reason: "철회" });
-    expect(res.success).toBe(true);
+    expect((await callerFor(pres).marketingConsents.optOut({ id: "lead-bd", reason: "철회" })).success).toBe(true);
   });
   it("8-1. partnerAdmin.updateLead: A지점 agent->B문서 FORBIDDEN & update 0회", async () => {
     await expect(callerFor(gnAg).partnerAdmin.updateLead({ id: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(dbModule.updateOperationsLead).not.toHaveBeenCalled();
   });
   it("8-2. partnerAdmin.updateLead: 통과 시 응답에 portalToken 없음 단언", async () => {
-    const res = await callerFor(gnAg).partnerAdmin.updateLead({ id: "lead-gn" });
-    expect((res as any).portalToken).toBeUndefined();
-    expect((res as any).confirmationToken).toBeUndefined();
+    const res: any = await callerFor(gnAg).partnerAdmin.updateLead({ id: "lead-gn" });
+    expect(res.portalToken).toBeUndefined();
+    expect(res.confirmationToken).toBeUndefined();
   });
   it("9-1. crmDispatcher.autoAssign: 미존재 ID -> NOT_FOUND", async () => {
     await expect(callerFor(gnAg).crmDispatcher.autoAssign({ consultationId: "lead-404" })).rejects.toMatchObject({ code: "NOT_FOUND" });

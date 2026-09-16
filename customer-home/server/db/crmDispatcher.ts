@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { addCrmActivity } from "./crmActivities.js";
 import { createAuditLog, getSystemConfig } from "./admin.js";
@@ -40,22 +41,6 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   const chosen = sorted[0];
 
   const docRef = consultationDoc(consultationId);
-  const snap = await docRef.get();
-  if (snap?.exists) {
-    const curData = snap.data();
-    const curStatus = curData?.status;
-    const curStage = curData?.leadStage;
-    if (
-      curStatus === "cancelled" ||
-      curStatus === "completed" ||
-      curStage === "lost" ||
-      curStage === "cancelled" ||
-      !canStatusTransition(curStatus || "new", "contacted")
-    ) {
-      throw new Error("이미 취소되거나 완료된 상담은 배정할 수 없습니다.");
-    }
-  }
-
   const now = new Date();
   const patch = {
     assignedToUserId: chosen.openId,
@@ -63,7 +48,26 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
     branchId,
     updatedAt: Timestamp.fromDate(now),
   };
-  await docRef.set(patch, { merge: true });
+
+  // 항목3: runTransaction 안에서 상태 검사 + 쓰기 (TOCTOU 방지)
+  await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (snap?.exists) {
+      const curData = snap.data();
+      const curStatus = curData?.status;
+      const curStage = curData?.leadStage;
+      if (
+        curStatus === "cancelled" ||
+        curStatus === "completed" ||
+        curStage === "lost" ||
+        curStage === "cancelled" ||
+        !canStatusTransition(curStatus || "new", "contacted")
+      ) {
+        throw new Error("이미 취소되거나 완료된 상담은 배정할 수 없습니다.");
+      }
+    }
+    tx.set(docRef, patch, { merge: true });
+  });
 
   await addCrmActivity({
     consultationId,
@@ -79,6 +83,7 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
     assigneeName: chosen.name || "상담원",
   };
 }
+
 
 export async function prepareSmsTemplate(params: {
   consultationId: string;

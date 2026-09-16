@@ -4,6 +4,10 @@ const activitiesStore: any[] = [];
 const auditStore: any[] = [];
 const consultationStore = new Map<string, any>();
 let mockAgents: any[] = [];
+const mockSet = vi.fn(async (id: string, data: any, options?: { merge?: boolean }) => {
+  const prev = consultationStore.get(id) || {};
+  consultationStore.set(id, { ...prev, ...data });
+});
 
 vi.mock("./db/attendance.js", () => ({
   listOnDutyAgents: async () => mockAgents,
@@ -11,15 +15,29 @@ vi.mock("./db/attendance.js", () => ({
 
 vi.mock("./db/collections.js", () => ({
   consultationDoc: (id: string) => ({
-    set: async (data: any) => {
-      const prev = consultationStore.get(id) || {};
-      consultationStore.set(id, { ...prev, ...data });
-    },
-    update: vi.fn(async (data: any) => {
-      const prev = consultationStore.get(id) || {};
-      consultationStore.set(id, { ...prev, ...data });
-    }),
+    _isDoc: true,
+    id,
+    get: vi.fn(async () => ({ exists: consultationStore.has(id), id, data: () => consultationStore.get(id) })),
+    set: vi.fn(async (data: any, options?: { merge?: boolean }) => mockSet(id, data, options)),
   }),
+}));
+
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    runTransaction: vi.fn(async (fn: any) => {
+      const tx = {
+        get: vi.fn(async (docRef: any) => {
+          if (docRef?._isDoc) return await docRef.get();
+          return { exists: false, data: () => null };
+        }),
+        set: vi.fn((docRef: any, data: any, options?: any) => {
+          if (docRef?._isDoc) docRef.set(data, options);
+        }),
+        update: vi.fn(),
+      };
+      return await fn(tx);
+    }),
+  },
 }));
 
 vi.mock("./db/crmActivities.js", () => ({
@@ -44,6 +62,7 @@ describe("crmDispatcher 배정 엔진 및 SMS 템플릿 검증", () => {
     auditStore.length = 0;
     consultationStore.clear();
     mockAgents = [];
+    mockSet.mockClear();
   });
 
   it("출근 상담원이 없으면 배정에 실패한다", async () => {
@@ -63,6 +82,12 @@ describe("crmDispatcher 배정 엔진 및 SMS 템플릿 검증", () => {
     const result = await dispatchNextAvailableAgent("gangnam", "c-100");
     expect(result.assignedToUserId).toBe("agent-free");
     expect(result.assigneeName).toBe("한가한상담원");
+
+    expect(mockSet).toHaveBeenCalledWith(
+      "c-100",
+      expect.objectContaining({ assignedToUserId: "agent-free", branchId: "gangnam" }),
+      { merge: true }
+    );
 
     const saved = consultationStore.get("c-100");
     expect(saved.assignedToUserId).toBe("agent-free");
@@ -94,5 +119,16 @@ describe("crmDispatcher 배정 엔진 및 SMS 템플릿 검증", () => {
     expect(auditStore[0].action).toBe("crm.prepare_sms_template");
     expect(auditStore[0].entityId).toBe("c-200");
     expect(auditStore[0].afterJson.phoneMasked).toBe("010-****-5678");
+  });
+
+  it("상담 상태가 cancelled 이면 배정이 거부되고 쓰기(set)가 실행되지 않는다", async () => {
+    mockAgents = [{ openId: "agent-1", name: "상담원1", todayCallCount: 0 }];
+    consultationStore.set("c-cancelled", { status: "cancelled" });
+
+    await expect(
+      dispatchNextAvailableAgent("gangnam", "c-cancelled")
+    ).rejects.toThrow("이미 취소되거나 완료된 상담은 배정할 수 없습니다.");
+
+    expect(mockSet).not.toHaveBeenCalled();
   });
 });

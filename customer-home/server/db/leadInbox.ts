@@ -11,10 +11,6 @@ export async function claimLeadWithLock(
     assignLead: true,
   });
 
-  if (result.isLocked) {
-    throw new Error(`이미 다른 상담원(${result.lockedBy.name || "담당자"})이 선점 중입니다.`);
-  }
-
   await createAuditLog({
     actorId,
     actorEmail: actorEmail ?? null,

@@ -38,20 +38,24 @@ vi.mock("./_core/firestore.js", () => ({
               }
             },
           }),
-          where: (field: string, _op: string, val: any) => ({
-            get: async () => {
-              const matched = Object.entries(mockDb)
-                .filter(([, v]) => v[field] === val)
-                .map(([id, data]) => ({
-                  id,
-                  data: () => data,
-                }));
-              return {
-                empty: matched.length === 0,
-                docs: matched,
-              };
-            },
-          }),
+          where: (field: string, _op: string, val: any) => {
+            const queryObj: any = {
+              limit: () => queryObj,
+              get: async () => {
+                const matched = Object.entries(mockDb)
+                  .filter(([, v]) => v[field] === val)
+                  .map(([id, data]) => ({
+                    id,
+                    data: () => data,
+                  }));
+                return {
+                  empty: matched.length === 0,
+                  docs: matched,
+                };
+              },
+            };
+            return queryObj;
+          },
         };
       }
       return {
@@ -145,6 +149,7 @@ describe("consultationPortal reissue lifecycle", () => {
     const stored = mockDb[consultationId];
     expect(stored.newPortalToken).toBeDefined();
     expect(typeof stored.newPortalToken).toBe("string");
+    expect(stored.newPortalToken.length).toBeGreaterThanOrEqual(32);
     expect(stored.reissueRequestedAt).toBeDefined();
 
     // 3. 기존 토큰은 여전히 유효해야 함 (즉시 무효화 금지)

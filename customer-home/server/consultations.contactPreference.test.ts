@@ -33,6 +33,25 @@ vi.mock("./_core/supabase.js", () => ({
   getSupabaseClient: () => ({}),
 }));
 
+vi.mock("./db/autoAssign.js", () => ({
+  checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
+  autoAssignLead: vi.fn().mockResolvedValue(undefined),
+  createConsultationAtomic: vi.fn().mockImplementation(async (input: any) => {
+    let finalChannel = input.preferredChannel || "phone";
+    if (input.contactPreference?.mode === "no-call") {
+      finalChannel = input.contactPreference.channels?.find((c: any) => c !== "phone") || "sms";
+    }
+    await mockCreateRequest({ ...input, preferredChannel: finalChannel });
+    return {
+      id: "consultation-contact-pref-123",
+      isDuplicate: false,
+      portalToken: "pt-" + Math.random().toString(36).slice(2),
+      portalExpiresAt: new Date(Date.now() + 86400000),
+      confirmationToken: "ct-" + Math.random().toString(36).slice(2),
+    };
+  }),
+}));
+
 import { appRouter } from "./routers.js";
 
 describe("M35a: Consultations Contact Preference Tests", () => {

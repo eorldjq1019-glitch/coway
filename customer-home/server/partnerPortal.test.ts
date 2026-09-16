@@ -135,6 +135,21 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
     expect(sixth.allowed).toBe(false);
   });
 
+  it("5-b. checkRateGuardLimit: runTransaction이 rejects하는 mockDb는 INTERNAL_SERVER_ERROR를 던진다", async () => {
+    const { checkRateGuardLimit } = await import("./db/rateGuard.js");
+    const mockDb: any = {
+      collection: () => ({ doc: () => ({}) }),
+      runTransaction: vi.fn().mockRejectedValue(new Error("tx failed")),
+    };
+    await expect(checkRateGuardLimit("k", 5, 3600_000, 1000, mockDb)).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+  });
+
+  it("5-c. checkRateGuardLimit: runTransaction이 없는 mockDb도 TypeError를 삼키지 않고 INTERNAL_SERVER_ERROR를 던진다", async () => {
+    const { checkRateGuardLimit } = await import("./db/rateGuard.js");
+    const mockDb: any = { collection: () => ({ doc: () => ({}) }) };
+    await expect(checkRateGuardLimit("k", 5, 3600_000, 1000, mockDb)).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+  });
+
   it("6. 정산 확정 문서가 존재할 경우 stats.confirmedAt을 정상 반환", async () => {
     const { firestore } = await import("./_core/firestore.js");
     const now = new Date();

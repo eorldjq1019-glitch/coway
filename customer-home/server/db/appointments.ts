@@ -1,4 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { createHash } from "node:crypto";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { startOfDayKst } from "../../shared/kst.js";
 import { maskPhoneNumber } from "./crmActivities.js";
@@ -12,16 +14,29 @@ export interface Appointment {
   status: "scheduled" | "completed" | "cancelled"; notes?: string; createdAt: Date;
 }
 
+export const MAX_APPOINTMENT_MS = 24 * 60 * 60 * 1000;
+const toDateSafe = (v: any): Date => (v?.toDate ? v.toDate() : new Date(v));
+
+/** bodyHash = sha256(agentId|startAt|endAt|phoneNorm) */
+function computeBodyHash(agentId: string, startAt: Date, endAt: Date, phoneNorm: string): string {
+  return createHash("sha256")
+    .update(`${agentId}|${startAt.toISOString()}|${endAt.toISOString()}|${phoneNorm}`)
+    .digest("hex");
+}
+
 export async function checkAppointmentOverlap(
   agentId: string, startAt: Date, endAt: Date, excludeId?: string
 ): Promise<boolean> {
   const snap = await firestore.collection("appointments")
-    .where("agentId", "==", agentId).where("status", "==", "scheduled").limit(100).get();
+    .where("agentId", "==", agentId)
+    .where("status", "==", "scheduled")
+    .where("endAt", ">", Timestamp.fromDate(startAt))
+    .limit(500)
+    .get(); if (snap.size >= 500) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "예약 겹침 검사 상한(500)에 도달했습니다. 관리자에게 문의해 주세요." });
   for (const doc of snap.docs) {
     if (excludeId && doc.id === excludeId) continue;
     const data = doc.data();
-    const exStart = data.startAt?.toDate ? data.startAt.toDate() : new Date(data.startAt);
-    const exEnd = data.endAt?.toDate ? data.endAt.toDate() : new Date(data.endAt);
+    const exStart = toDateSafe(data.startAt), exEnd = toDateSafe(data.endAt);
     if (startAt.getTime() < exEnd.getTime() && endAt.getTime() > exStart.getTime()) return true;
   }
   return false;
@@ -32,11 +47,15 @@ export async function createAppointment(params: {
   address?: string; type: "installation" | "home_visit"; startAt: Date; endAt: Date;
   agentId: string; agentName?: string; notes?: string; requestId?: string;
 }): Promise<string> {
+  const span = params.endAt.getTime() - params.startAt.getTime(); if (!(span > 0) || span > MAX_APPOINTMENT_MS) throw new TRPCError({ code: "BAD_REQUEST", message: "예약 종료가 시작보다 뒤여야 하고 24시간을 넘을 수 없습니다." });
   const now = new Date();
-  const phoneNorm = normalizePhoneKr(params.phone);
+  const phoneNorm = normalizePhoneKr(params.phone) || params.phone;
+  const bodyHash = computeBodyHash(params.agentId, params.startAt, params.endAt, phoneNorm);
+
   const payload: Record<string, any> = {
     ...params,
-    phone: phoneNorm || params.phone,
+    phone: phoneNorm,
+    bodyHash,
     startAt: Timestamp.fromDate(params.startAt),
     endAt: Timestamp.fromDate(params.endAt),
     status: "scheduled",
@@ -45,41 +64,43 @@ export async function createAppointment(params: {
   if (!params.branchId) delete payload.branchId;
   delete payload.requestId;
 
+  const col = firestore.collection("appointments");
+
   return await firestore.runTransaction(async (tx) => {
-    if (params.requestId) {
-      const docRef = firestore.collection("appointments").doc(params.requestId);
-      const existingSnap = await tx.get(docRef);
-      if (existingSnap?.exists) {
-        const existing = existingSnap.data();
-        const exStart = existing?.startAt?.toDate ? existing.startAt.toDate().getTime() : new Date(existing?.startAt).getTime();
-        const exEnd = existing?.endAt?.toDate ? existing.endAt.toDate().getTime() : new Date(existing?.endAt).getTime();
-        const exPhone = normalizePhoneKr(existing?.phone);
-        const isMatch = existing?.agentId === params.agentId &&
-          exStart === params.startAt.getTime() &&
-          exEnd === params.endAt.getTime() &&
-          exPhone === phoneNorm;
-        if (isMatch) return params.requestId;
-        throw new Error("CONFLICT: requestId 재시도의 본문 내용(agentId, startAt, endAt, phone)이 기존 예약과 일치하지 않습니다.");
-      }
-    }
+    // 1. 겹침 판정: endAt > params.startAt 범위 (limit 500)
+    const overlapQ = col
+      .where("agentId", "==", params.agentId)
+      .where("status", "==", "scheduled")
+      .where("endAt", ">", Timestamp.fromDate(params.startAt))
+      .limit(500);
+    const snap = await tx.get(overlapQ); if (snap.size >= 500) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "예약 겹침 검사 상한(500)에 도달했습니다. 관리자에게 문의해 주세요." });
 
-    const q = firestore.collection("appointments")
-      .where("agentId", "==", params.agentId).where("status", "==", "scheduled").limit(100);
-    const snap = await tx.get(q);
-    for (const doc of snap?.docs || []) {
-      if (params.requestId && doc.id === params.requestId) continue;
+    for (const doc of snap.docs) {
+      const excludeId = params.requestId;
+      if (excludeId && doc.id === excludeId) continue;
       const d = doc.data();
-      const exStart = d.startAt?.toDate ? d.startAt.toDate() : new Date(d.startAt);
-      const exEnd = d.endAt?.toDate ? d.endAt.toDate() : new Date(d.endAt);
+      const exStart = toDateSafe(d.startAt), exEnd = toDateSafe(d.endAt);
       if (params.startAt.getTime() < exEnd.getTime() && params.endAt.getTime() > exStart.getTime()) {
-        throw new Error("선택하신 시간대에 이미 다른 예약 일정이 배정되어 있습니다.");
+        throw new TRPCError({ code: "CONFLICT", message: "선택하신 시간대에 이미 다른 예약 일정이 배정되어 있습니다." });
       }
     }
 
-    const docRef = params.requestId
-      ? firestore.collection("appointments").doc(params.requestId)
-      : firestore.collection("appointments").doc();
-    tx.set(docRef, payload);
+    // 2. requestId 멱등성 처리 (결정적 ID)
+    const docRef = params.requestId ? col.doc(params.requestId) : col.doc();
+
+    const cur = await tx.get(docRef);
+    if (cur.exists) {
+      const existing = cur.data();
+      const match = existing?.bodyHash
+        ? existing.bodyHash === bodyHash
+        : (existing?.agentId && existing?.startAt && existing?.endAt && existing?.phone
+            ? computeBodyHash(existing.agentId, toDateSafe(existing.startAt), toDateSafe(existing.endAt), normalizePhoneKr(existing.phone) || existing.phone) === bodyHash
+            : false);
+      if (match) return docRef.id;
+      throw new TRPCError({ code: "CONFLICT", message: "CONFLICT: requestId 재시도의 본문 내용(agentId, startAt, endAt, phone)이 기존 예약과 일치하지 않습니다." });
+    }
+
+    tx.create(docRef, payload);
     return docRef.id;
   });
 }

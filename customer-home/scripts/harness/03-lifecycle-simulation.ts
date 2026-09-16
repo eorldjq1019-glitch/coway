@@ -8,30 +8,25 @@ export async function runLifecycleSimulation(baseDir: string) {
   const docStore = new Map<string, any>();
   const auditStore: any[] = [];
   const origCollection = firestore.collection.bind(firestore);
+  const origRunTransaction = firestore.runTransaction?.bind(firestore);
+
+  const applyPatch = (id: string, patch: any) => {
+    const cur = docStore.get(id) || {};
+    for (const [k, v] of Object.entries(patch)) {
+      if (!v || (typeof v === "object" && ("_methodName" in (v as any) || (v as any).constructor?.name?.includes("Delete") || (v as any).constructor?.name?.includes("FieldValue") || (v as any).constructor?.name?.includes("Sentinel")))) {
+        delete cur[k];
+      } else { cur[k] = v; }
+    }
+    docStore.set(id, cur);
+  };
 
   firestore.collection = ((collName: string) => {
     if (collName === CONSULTATIONS) {
       return {
         doc: (id: string) => ({
+          id,
           get: async () => ({ exists: true, data: () => ({ branchId: "branch-a", ...docStore.get(id) }) }),
-          update: async (patch: any) => {
-            const cur = docStore.get(id) || {};
-            for (const [k, v] of Object.entries(patch)) {
-              if (
-                !v ||
-                (typeof v === "object" &&
-                  ("_methodName" in (v as any) ||
-                    (v as any).constructor?.name?.includes("Delete") ||
-                    (v as any).constructor?.name?.includes("FieldValue") ||
-                    (v as any).constructor?.name?.includes("Sentinel")))
-              ) {
-                delete cur[k];
-              } else {
-                cur[k] = v;
-              }
-            }
-            docStore.set(id, cur);
-          },
+          update: async (patch: any) => applyPatch(id, patch),
         }),
       } as any;
     }
@@ -44,6 +39,17 @@ export async function runLifecycleSimulation(baseDir: string) {
       } as any;
     }
     return origCollection(collName);
+  }) as any;
+
+  firestore.runTransaction = (async (fn: any) => {
+    const tx = {
+      get: async (ref: any) => {
+        const id = ref?.id || "c-100";
+        return { exists: true, data: () => ({ branchId: "branch-a", ...docStore.get(id) }) };
+      },
+      update: async (ref: any, patch: any) => applyPatch(ref?.id || "c-100", patch),
+    };
+    return await fn(tx);
   }) as any;
 
   // 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증 (실제 프로시저 호출)
@@ -60,7 +66,14 @@ export async function runLifecycleSimulation(baseDir: string) {
     } as any);
 
     const r1 = await caller1.lockConsultation({ consultationId: "c-100" });
-    const r2 = await caller2.lockConsultation({ consultationId: "c-100" });
+    let r2Conflict = false;
+    try {
+      await caller2.lockConsultation({ consultationId: "c-100" });
+    } catch (err: any) {
+      if (err.code === "CONFLICT") {
+        r2Conflict = true;
+      }
+    }
 
     // 16분 전으로 타임스탬프 수정하여 15분 stale 타임아웃 유도
     const lockedData = docStore.get("c-100");
@@ -69,9 +82,9 @@ export async function runLifecycleSimulation(baseDir: string) {
     }
     const r3 = await caller2.lockConsultation({ consultationId: "c-100" });
 
-    const pass1 = !r1.isLocked && r1.lockedBy.openId === "agent-1";
-    const pass2 = r2.isLocked && r2.lockedBy.openId === "agent-1";
-    const pass3 = !r3.isLocked && r3.lockedBy.openId === "agent-2";
+    const pass1 = !r1.isLocked && r1.lockedBy?.openId === "agent-1";
+    const pass2 = r2Conflict;
+    const pass3 = !r3.isLocked && r3.lockedBy?.openId === "agent-2";
 
     if (pass1 && pass2 && pass3) {
       gates.push({ name: "시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증", pass: true });
@@ -79,7 +92,7 @@ export async function runLifecycleSimulation(baseDir: string) {
       gates.push({
         name: "시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증",
         pass: false,
-        error: `락 전이 실패: r1=${JSON.stringify(r1)}, r2=${JSON.stringify(r2)}, r3=${JSON.stringify(r3)}`,
+        error: `락 전이 실패: r1=${JSON.stringify(r1)}, r2Conflict=${r2Conflict}, r3=${JSON.stringify(r3)}`,
       });
     }
   } catch (err: any) {
@@ -159,6 +172,7 @@ export async function runLifecycleSimulation(baseDir: string) {
   }
 
   firestore.collection = origCollection;
+  if (origRunTransaction) firestore.runTransaction = origRunTransaction;
   return { name: "3계층: 실무 라이프사이클 E2E 시뮬레이터", gates };
 }
 

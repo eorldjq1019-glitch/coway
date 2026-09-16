@@ -7,14 +7,12 @@ import { recordSyncFailure } from "../db/syncFailures.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createHash } from "node:crypto";
 import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
-import { getLegalDoc } from "../db/legalDocs.js";
 import { assertRateLimit } from "../rateLimit.js";
-import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
 import { consultationPortalRouter } from "./consultationPortal.js";
-import { autoAssignLead, checkDuplicateLead, recordLeadGuard } from "../db/autoAssign.js";
+import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { createConsultationCore as sharedCreateConsultationCore } from "../../shared/consultationCore.js";
+import { getLegalDoc } from "../db/legalDocs.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -60,35 +58,29 @@ export async function createConsultationCore(input: any) {
     }
   }
 
-  const dup = await checkDuplicateLead(input.phone, now);
-  if (dup.isDuplicate && dup.docId) {
-    return { id: dup.docId, isDuplicate: true } as any;
-  }
-
-  const guardResult = await rateGuard.checkPhoneRateGuard(input.phone, now.getTime());
-  if (!guardResult.allowed) {
-    throw new Error("너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요.");
-  }
-
   let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
-  let consentVersion: string | null = null;
-  let consentTextHash: string | null = null;
+  let consentVersion: string | null = null, consentTextHash: string | null = null;
   try {
     const doc = await getLegalDoc("privacy_policy");
     if (doc?.version != null) consentVersion = String(doc.version);
     if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
-  } catch (e) {
-    console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e);
-  }
+  } catch (e) { console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e); }
 
   try {
-    const coreResult = await sharedCreateConsultationCore({
-      ...input, preferredAt, quoteSnapshot: finalSnapshot, specialCode: finalSpecialCode, consentVersion, consentTextHash,
-    }, { firestore, createConsultationRequest, createConsultationActivity });
-
-    id = coreResult.id; portalToken = coreResult.portalToken; portalExpiresAt = coreResult.portalExpiresAt; confirmationToken = coreResult.confirmationToken;
-    try { await recordLeadGuard(input.phone, id, now); } catch (e) { console.warn("[consultations.create] recordLeadGuard failed:", e); }
-    if ((coreResult as any).isExisting) return { id, portalToken, portalExpiresAt, confirmationToken };
+    const atomicResult = await createConsultationAtomic({
+      ...input,
+      preferredAt,
+      quoteSnapshot: finalSnapshot,
+      specialCode: finalSpecialCode,
+      consentVersion,
+      consentTextHash,
+      now,
+    });
+    if (atomicResult.isDuplicate) return { id: atomicResult.id, isDuplicate: true } as any;
+    id = atomicResult.id;
+    portalToken = atomicResult.portalToken || "";
+    portalExpiresAt = atomicResult.portalExpiresAt || new Date();
+    confirmationToken = atomicResult.confirmationToken || "";
   } catch (err: any) {
     const isAlreadyExists = err?.code === 6 || (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
     if (isAlreadyExists) {
@@ -106,6 +98,14 @@ export async function createConsultationCore(input: any) {
   }
 
   try {
+    await createConsultationActivity({
+      consultationId: id, type: "created", channel: "internal",
+      body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : input.source === "partner_application" ? "파트너스 지원 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.",
+      metadataJson: { preferredChannel: input.preferredChannel || "phone", marketingConsent: Boolean(input.marketingConsent), source: input.source || "home_tour" },
+    });
+  } catch (e) { console.warn("[consultations.createActivity error]", e); }
+
+  try {
     const assignResult = await autoAssignLead({ consultationId: id, customerName: input.name });
     let resolvedBranchId = "unassigned";
     if (assignResult?.assigned && assignResult?.assigneeId) {
@@ -114,7 +114,9 @@ export async function createConsultationCore(input: any) {
     }
     await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId });
   } catch (e) { await handleFailure("autoAssign", id, e); }
-  try { await queueLeadAutomations(id); } catch (e) { await handleFailure("leadAutomations", id, e); }
+  try {
+    await queueLeadAutomations(id);
+  } catch (e) { await handleFailure("leadAutomations", id, e); }
   try {
     const users = await listUsers();
     const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
@@ -175,10 +177,16 @@ export const consultationsRouter = router({
         const snap = await firestore.collection("consultationRequests").doc(docId).get();
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
         const docPhone = snap.data()?.phone;
-        const phone = normalizePhone(docPhone);
+        const phone = normalizePhoneKr(docPhone);
         if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 정보에 유효한 연락처가 없습니다." });
         try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
-        try { await queueLeadAutomations(docId); } catch (e) { captureServerError(e, { stage: "consultations.resendSms", docId }); }
+        try {
+          const res = (await queueLeadAutomations(docId)) as any;
+          if (res?.createdCount === 0 && (res?.skippedCount ?? 0) > 0) throw new TRPCError({ code: "CONFLICT", message: "모든 메시지 작업이 이미 존재합니다." });
+        } catch (e: any) {
+          if (e?.code === "CONFLICT" || e?.message?.includes("CONFLICT")) throw e;
+          captureServerError(e, { stage: "consultations.resendSms", docId });
+        }
         try { await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" }); } catch (e) { captureServerError(e, { stage: "consultations.resendSms.activity", docId }); }
         return { id: docId, isDuplicate: true, success: true };
       }

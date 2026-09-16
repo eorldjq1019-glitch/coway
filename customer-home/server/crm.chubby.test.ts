@@ -43,6 +43,7 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
   function callerFor(user: User) {
     vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
       user_id: user.openId, email: user.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
     } as never);
     return appRouter.createCaller(makeContext(user.openId));
   }
@@ -71,6 +72,7 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
     });
 
     vi.spyOn(collections, "consultationDoc").mockReturnValue({
+      _isDoc: true,
       get: vi.fn().mockResolvedValue({
         exists: true,
         data: () => mockDocData,
@@ -87,11 +89,11 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
     vi.spyOn(firestore, "runTransaction").mockImplementation(async (fn: any) => {
       const tx = {
         get: vi.fn(async (docRef: any) => {
-          if (docRef?.get && typeof docRef.get === "function") return await docRef.get();
+          if (docRef?._isDoc) return await docRef.get();
           return { exists: true, data: () => mockDocData };
         }),
         update: vi.fn((docRef: any, payload: any) => {
-          if (docRef?.update && typeof docRef.update === "function") return docRef.update(payload);
+          if (docRef?._isDoc) return docRef.update(payload);
           return updateSpy(payload);
         }),
         set: vi.fn((docRef: any, payload: any) => updateSpy(payload)),
@@ -150,8 +152,13 @@ describe("상담 락 Chubby 리스 정밀화 및 하트비트 연장 테스트 (
     const t20 = t0 + 20 * 60 * 1000;
     dateSpy.mockReturnValue(t20);
 
-    await expect(
-      callerFor(agent2).consultationLocks.lockConsultation({ consultationId: "c-100" })
-    ).rejects.toThrow("선점 중");
+    // 항목6: CONFLICT throw로 변경됨
+    try {
+      await callerFor(agent2).consultationLocks.lockConsultation({ consultationId: "c-100" });
+      expect.unreachable("이미 선점 중인 상담은 CONFLICT 에러로 거절되어야 합니다.");
+    } catch (err: any) {
+      expect(err.code).toBe("CONFLICT");
+      expect(err.message).toMatch(/선점 중/);
+    }
   });
 });

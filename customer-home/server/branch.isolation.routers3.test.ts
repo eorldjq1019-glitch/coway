@@ -115,7 +115,7 @@ describe("COWAY-FIX-A1-5 routers3: 규칙6 caller & 화이트리스트 & 레거�
       status: "new",
       leadStage: "new",
       portalUrl: "/partner/p/TOKEN",
-      newPortalToken: "T2",
+      newPortalToken: "LEAK-SENTINEL-T2",
       portalToken: "TOKEN-pt",
       confirmationToken: "TOKEN-ct",
       ipHash: "hash-ip",
@@ -127,21 +127,21 @@ describe("COWAY-FIX-A1-5 routers3: 규칙6 caller & 화이트리스트 & 레거�
     const listRes = await callerFor(ag1).leadInbox.list({});
     const listJson = JSON.stringify(listRes);
     expect(listJson).not.toContain("TOKEN");
-    expect(listJson).not.toContain("T2");
+    expect(listJson).not.toContain("LEAK-SENTINEL-T2");
     expect(listJson).not.toContain("임의필드");
     expect(listJson).not.toContain('"x"');
 
     const sinceRes = await callerFor(ag1).leadInbox.consultationRequestsSince({});
     const sinceJson = JSON.stringify(sinceRes);
     expect(sinceJson).not.toContain("TOKEN");
-    expect(sinceJson).not.toContain("T2");
+    expect(sinceJson).not.toContain("LEAK-SENTINEL-T2");
     expect(sinceJson).not.toContain("임의필드");
     expect(sinceJson).not.toContain('"x"');
 
     const searchRes = await callerFor(gnMg).leadSearch.searchLeads({});
     const searchJson = JSON.stringify(searchRes);
     expect(searchJson).not.toContain("TOKEN");
-    expect(searchJson).not.toContain("T2");
+    expect(searchJson).not.toContain("LEAK-SENTINEL-T2");
     expect(searchJson).not.toContain("임의필드");
     expect(searchJson).not.toContain('"x"');
   });

@@ -1,4 +1,5 @@
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { createAuditLog } from "./admin.js";
@@ -32,7 +33,11 @@ export async function acquireConsultationLock(
         : new Date(existingLock.lockedAt as any).getTime();
       const diffMinutes = (now - lockedTime) / (1000 * 60);
       if (diffMinutes < 15) {
-        return { isLocked: true, lockedBy: existingLock };
+        // 항목6: {isLocked:true} 반환 대신 CONFLICT throw
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: `이미 다른 상담원(${existingLock.name ?? existingLock.openId})이 선점 중입니다.`,
+        });
       }
     }
 
@@ -55,6 +60,7 @@ export async function acquireConsultationLock(
     return { isLocked: false, lockedBy: lockPayload };
   });
 }
+
 
 export async function heartbeatConsultationLock(
   consultationId: string,

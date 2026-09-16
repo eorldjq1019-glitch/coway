@@ -1,7 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
-import { ymdKst } from "../../shared/kst.js";
+import { ymdKst, hhmmKst } from "../../shared/kst.js";
 import type { MessageChannel, MessageJobStatus } from "../partnerSchemas.js";
 import {
   type MessageJob,
@@ -80,10 +80,10 @@ export async function upsertMessageTemplate(input: {
   }
 }
 
-export async function queueLeadAutomations(consultationId: string | number): Promise<void> {
+export async function queueLeadAutomations(consultationId: string | number): Promise<{ createdCount: number; skippedCount: number }> {
   const leadId = String(consultationId);
   const leadDoc = await consultationDoc(leadId).get();
-  if (!leadDoc.exists) return;
+  if (!leadDoc.exists) return { createdCount: 0, skippedCount: 0 };
   const lead = fromFirestoreDoc<{
     name: string;
     phone: string;
@@ -91,16 +91,18 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
     preferredTimeSlot?: string | null;
     preferredContactMethod?: string;
   }>(leadDoc);
-  if (!lead) return;
+  if (!lead) return { createdCount: 0, skippedCount: 0 };
 
   const templates = await ensureMessageTemplates();
   const now = new Date();
+  let createdCount = 0;
+  let skippedCount = 0;
 
   for (const template of templates) {
     if (!template.enabled) continue;
     const scheduledAt = getAutomationSchedule(template.templateKey, now);
     const ymd = ymdKst(now).replace(/-/g, "");
-    const hhmm = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+    const hhmm = hhmmKst(now);
     const jobId = `${leadId}_${template.templateKey}_${ymd}${hhmm}`;
     const jobRef = firestore.collection("messageJobs").doc(jobId);
 
@@ -118,11 +120,14 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
       createdAt: now,
     });
 
-    await firestore.runTransaction(async (tx) => {
+    const created = await firestore.runTransaction(async (tx) => {
       const jobSnap = await tx.get(jobRef);
-      if (jobSnap?.exists) return;
-      tx.set(jobRef, jobData);
+      if (jobSnap?.exists) return false;
+      tx.create(jobRef, jobData);
+      return true;
     });
+    if (created) createdCount++;
+    else skippedCount++;
   }
   await firestore.collection("consultationEvents").add(
     toFirestoreDoc({
@@ -132,6 +137,7 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
       createdAt: now,
     })
   );
+  return { createdCount, skippedCount };
 }
 
 export async function listMessageQueue(limit = 250) {

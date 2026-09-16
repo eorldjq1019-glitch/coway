@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createConsultationRequest, createConsultationActivity, validateReferralCode, recordReferralUsage } = vi.hoisted(() => ({
-  createConsultationRequest: vi.fn(),
-  createConsultationActivity: vi.fn(),
-  validateReferralCode: vi.fn(),
-  recordReferralUsage: vi.fn(),
-}));
+const { createConsultationRequest, createConsultationActivity, validateReferralCode, recordReferralUsage, createConsultationAtomic } = vi.hoisted(() => {
+  const ccr = vi.fn();
+  return {
+    createConsultationRequest: ccr, createConsultationActivity: vi.fn(), validateReferralCode: vi.fn(), recordReferralUsage: vi.fn(),
+    createConsultationAtomic: vi.fn(async (i: any) => ({ id: (await ccr(i)) || "consultation-123", isDuplicate: false, portalToken: "pt-tok", portalExpiresAt: new Date(), confirmationToken: "ct-tok" })),
+  };
+});
 
 vi.mock("./db", () => ({
   createConsultationRequest,
@@ -44,6 +45,13 @@ vi.mock("./db/autoAssign", () => ({
   checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
   autoAssignLead: vi.fn().mockResolvedValue({ assigned: false, assigneeId: null }),
   getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
+  createConsultationAtomic,
+}));
+vi.mock("./db/autoAssign.js", () => ({
+  checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
+  autoAssignLead: vi.fn().mockResolvedValue({ assigned: false, assigneeId: null }),
+  getAutoAssignConfig: vi.fn().mockResolvedValue({ enabled: false, mode: "roundRobin", onlyOnDuty: true }),
+  createConsultationAtomic,
 }));
 
 vi.mock("./rateLimit", () => ({

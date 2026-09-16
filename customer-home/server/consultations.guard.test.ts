@@ -13,21 +13,25 @@ describe("M30: 상담 신청 보안 가드 검증 (consultations.guard.test.ts)"
 
   it("2. 같은 전화번호로 10분 내 재신청 시 checkPhoneRateGuard 차단", async () => {
     const mockStore = new Map<string, any>();
+    const createMockDoc = (docId: string) => ({
+      id: docId,
+      get: async () => {
+        const data = mockStore.get(docId);
+        return { exists: !!data, data: () => data };
+      },
+      set: async (val: any) => {
+        mockStore.set(docId, val);
+      },
+    });
     const mockDb = {
       collection: (col: string) => {
         expect(col).toBe("rate_guard");
-        return {
-          doc: (docId: string) => ({
-            get: async () => {
-              const data = mockStore.get(docId);
-              return { exists: !!data, data: () => data };
-            },
-            set: async (val: any) => {
-              mockStore.set(docId, val);
-            },
-          }),
-        };
+        return { doc: (docId: string) => createMockDoc(docId) };
       },
+      runTransaction: async (fn: any) => fn({
+        get: async (ref: any) => ref.get(),
+        set: (ref: any, val: any) => { mockStore.set(ref.id, val); },
+      }),
     };
 
     const baseTime = Date.now();
@@ -47,12 +51,16 @@ describe("M30: 상담 신청 보안 가드 검증 (consultations.guard.test.ts)"
 
   it("3. 다른 전화번호는 독립적으로 통과", async () => {
     const mockStore = new Map<string, any>();
+    const createMockDoc = (id: string) => ({
+      id,
+      get: async () => ({ exists: mockStore.has(id), data: () => mockStore.get(id) }),
+      set: async (val: any) => mockStore.set(id, val),
+    });
     const mockDb = {
-      collection: () => ({
-        doc: (id: string) => ({
-          get: async () => ({ exists: mockStore.has(id), data: () => mockStore.get(id) }),
-          set: async (val: any) => mockStore.set(id, val),
-        }),
+      collection: () => ({ doc: (id: string) => createMockDoc(id) }),
+      runTransaction: async (fn: any) => fn({
+        get: async (ref: any) => ref.get(),
+        set: (ref: any, val: any) => { mockStore.set(ref.id, val); },
       }),
     };
 

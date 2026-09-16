@@ -16,6 +16,7 @@ import { generateIcsFeed } from "../db/appointments.js";
 import { CSP_DIRECTIVES, isCspEnforced } from "../../shared/csp.js";
 import { saveCspReport } from "../db/cspReports.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { jsonErrorHandler } from "./errorHandler.js";
 
 interface HelmetCspOptions {
   contentSecurityPolicy?: {
@@ -189,6 +190,8 @@ export function createApp(opts?: {
       },
     })
   );
+
+  app.use(jsonErrorHandler);
 
   return { app, configError };
 }

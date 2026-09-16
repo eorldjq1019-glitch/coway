@@ -9,45 +9,105 @@ import {
 } from "./db/appointments.js";
 import { listUsers } from "./db/admin.users.js";
 
+const store = new Map<string, any>();
 const mockAdd = vi.fn().mockResolvedValue({ id: "appt-new-123" });
-const mockGet = vi.fn();
+const mockGet = vi.fn(async () => ({
+  docs: Array.from(store.entries()).map(([id, d]) => ({
+    id,
+    data: () => d,
+  })),
+}));
 
 vi.mock("./db/admin.users.js", () => ({
   listUsers: vi.fn(),
 }));
 
-const mockCol: any = {
-  where: vi.fn().mockReturnThis(),
-  orderBy: vi.fn().mockReturnThis(),
-  limit: vi.fn().mockReturnThis(),
-  add: mockAdd,
-  get: mockGet,
-  doc: vi.fn((id?: string) => ({
-    id: id || "appt-new-123",
-    get: vi.fn(async () => ({ exists: false, data: () => null })),
-    set: vi.fn(async (data: any) => mockAdd(data)),
-  })),
+let currentLimit: number | undefined = undefined;
+
+const mockQuery: any = {
+  _isQuery: true,
+  where: vi.fn(() => mockQuery),
+  orderBy: vi.fn(() => mockQuery),
+  limit: vi.fn((n: number) => {
+    currentLimit = n;
+    return mockQuery;
+  }),
+  get: vi.fn(async () => {
+    const res = await mockGet();
+    if (res && Array.isArray(res.docs) && currentLimit !== undefined) {
+      return { ...res, docs: res.docs.slice(0, currentLimit) };
+    }
+    return res;
+  }),
 };
+
+const createDocRef = (id: string) => ({
+  _isDocRef: true,
+  id,
+  get: vi.fn(async () => {
+    const data = store.get(id);
+    return { exists: data !== undefined, id, data: () => data };
+  }),
+  set: vi.fn(async (data: any) => {
+    store.set(id, data);
+    mockAdd(data);
+  }),
+});
+
+const mockCol: any = {
+  where: vi.fn(() => mockQuery),
+  orderBy: vi.fn(() => mockQuery),
+  limit: vi.fn((n: number) => {
+    currentLimit = n;
+    return mockQuery;
+  }),
+  add: mockAdd,
+  get: vi.fn(async () => mockQuery.get()),
+  doc: vi.fn((id?: string) => createDocRef(id || "appt-new-123")),
+};
+
+let txQueue: Promise<any> = Promise.resolve();
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => mockCol),
     runTransaction: vi.fn(async (fn: any) => {
-      const tx = {
-        get: vi.fn(async (refOrQuery: any) => {
-          if (typeof refOrQuery?.get === "function" && refOrQuery !== mockCol) {
-            return await refOrQuery.get();
-          }
-          return await mockGet();
-        }),
-        set: vi.fn((ref: any, data: any) => {
-          mockAdd(data);
-        }),
-        create: vi.fn((ref: any, data: any) => {
-          mockAdd(data);
-        }),
+      const run = async () => {
+        const tx = {
+          get: vi.fn(async (refOrQuery: any) => {
+            if (refOrQuery && refOrQuery._isDocRef) {
+              const data = store.get(refOrQuery.id);
+              return {
+                exists: data !== undefined,
+                id: refOrQuery.id,
+                data: () => data,
+              };
+            }
+            if (refOrQuery && refOrQuery._isQuery) {
+              return await refOrQuery.get();
+            }
+            return await mockGet();
+          }),
+          set: vi.fn((ref: any, data: any) => {
+            store.set(ref.id, data);
+            mockAdd(data);
+          }),
+          create: vi.fn((ref: any, data: any) => {
+            if (store.has(ref.id)) {
+              const err: any = new Error("Document already exists");
+              err.code = 6;
+              throw err;
+            }
+            store.set(ref.id, data);
+            mockAdd(data);
+          }),
+        };
+        return await fn(tx);
       };
-      return await fn(tx);
+
+      const execute = txQueue.then(run, run);
+      txQueue = execute.catch(() => {});
+      return await execute;
     }),
   },
 }));
@@ -55,6 +115,8 @@ vi.mock("./_core/firestore.js", () => ({
 describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    store.clear();
+    currentLimit = undefined;
   });
 
   it("1. 일정 겹침 방지: 동일 상담원의 중복 시간대 배정을 차단한다", async () => {
@@ -177,5 +239,96 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
     const res = await listAppointments({ branchId: "b-1", start: from, end: to });
     expect(res.map((r) => r.id)).toEqual(["a1", "a2"]);
     expect(res[0].startAt.getTime()).toBeLessThan(res[1].startAt.getTime());
+  });
+
+  it("6. [NEW] 101번째 겹침 예약(목 문서 101개)도 거부한다 (limit(100) 없음)", async () => {
+    const existingStart = new Date("2026-09-04T10:00:00.000Z");
+    const existingEnd = new Date("2026-09-04T11:00:00.000Z");
+    // 0~99번: 겹치지 않는 시간대 (08:00~09:00)
+    // 100번째(101개째): 10:00~11:00 (10:30~11:30과 겹침)
+    const docs = Array.from({ length: 101 }, (_, i) => ({
+      id: `appt-${i}`,
+      data: () => ({
+        agentId: "agent-x",
+        status: "scheduled",
+        startAt: i < 100 ? new Date("2026-09-04T08:00:00.000Z") : existingStart,
+        endAt: i < 100 ? new Date("2026-09-04T09:00:00.000Z") : existingEnd,
+      }),
+    }));
+    mockGet.mockResolvedValueOnce({ docs });
+
+    await expect(
+      createAppointment({
+        consultationId: "c-101",
+        customerName: "테스트",
+        phone: "01012340000",
+        type: "installation",
+        startAt: new Date("2026-09-04T10:30:00.000Z"),
+        endAt: new Date("2026-09-04T11:30:00.000Z"),
+        agentId: "agent-x",
+      })
+    ).rejects.toThrow("선택하신 시간대에 이미 다른 예약 일정이 배정되어 있습니다.");
+  });
+
+  it("7. [NEW] 같은 requestId 다른 시간(다른 bodyHash) → CONFLICT", async () => {
+    mockGet.mockResolvedValueOnce({ docs: [] });
+    store.set("req-id-123", { bodyHash: "different-hash-xxxx" });
+
+    await expect(
+      createAppointment({
+        consultationId: "c-req1",
+        customerName: "멱등테스트",
+        phone: "01099990000",
+        type: "installation",
+        startAt: new Date("2026-09-05T10:00:00.000Z"),
+        endAt: new Date("2026-09-05T11:00:00.000Z"),
+        agentId: "agent-y",
+        requestId: "req-id-123",
+      })
+    ).rejects.toThrow(/CONFLICT/);
+  });
+
+  it("8. [NEW] 동시 2건 직렬화: 같은 시간대 동시 배정 시 하나만 성공하고 다른 하나는 CONFLICT", async () => {
+    mockGet.mockImplementation(async () => ({
+      docs: Array.from(store.entries()).map(([id, d]) => ({
+        id,
+        data: () => d,
+      })),
+    }));
+
+    const slotStart = new Date("2026-09-06T14:00:00.000Z");
+    const slotEnd = new Date("2026-09-06T15:00:00.000Z");
+
+    const p1 = createAppointment({
+      consultationId: "c-conc-1",
+      customerName: "고객1",
+      phone: "01011112222",
+      type: "installation",
+      startAt: slotStart,
+      endAt: slotEnd,
+      agentId: "agent-sim",
+      requestId: "req-conc-1",
+    });
+
+    const p2 = createAppointment({
+      consultationId: "c-conc-2",
+      customerName: "고객2",
+      phone: "01033334444",
+      type: "installation",
+      startAt: slotStart,
+      endAt: slotEnd,
+      agentId: "agent-sim",
+      requestId: "req-conc-2",
+    });
+
+    const results = await Promise.allSettled([p1, p2]);
+    const fulfilled = results.filter((r) => r.status === "fulfilled");
+    const rejected = results.filter((r) => r.status === "rejected");
+
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    if (rejected[0].status === "rejected") {
+      expect(rejected[0].reason?.message || String(rejected[0].reason)).toMatch(/선택하신 시간대에 이미 다른 예약 일정이 배정되어 있습니다|CONFLICT/);
+    }
   });
 });

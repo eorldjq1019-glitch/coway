@@ -1,21 +1,31 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-// Mock dependencies
 const mockUpdate = vi.fn().mockResolvedValue(undefined);
 const mockGet = vi.fn();
 const mockAdd = vi.fn().mockResolvedValue({ id: "notif-123" });
 
+let mockLeadData: any = { status: "new", leadStage: "new", branchId: "branch-A" };
+let mockAgentData: any = { role: "agent", status: "active", branchId: "branch-A" };
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: (name: string) => ({
-      doc: (id: string) => ({
-        get: mockGet,
-        update: mockUpdate,
-      }),
-      where: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: mockGet,
-      add: mockAdd,
+    collection: (name: string) => {
+      const q: any = { _isQuery: true, _colName: name, where: vi.fn(() => q), limit: vi.fn(() => q), get: mockGet, orderBy: vi.fn(() => q) };
+      return {
+        _colName: name,
+        doc: (id: string) => ({ _isDoc: true, _colName: name, id, get: mockGet, update: mockUpdate }),
+        where: vi.fn(() => q), limit: vi.fn(() => q), orderBy: vi.fn(() => q), get: mockGet, add: mockAdd,
+      };
+    },
+    runTransaction: vi.fn(async (fn: any) => {
+      const tx = {
+        get: vi.fn(async (refOrQuery: any) => {
+          if (refOrQuery?._colName === "users") return { exists: true, docs: [{ exists: true, data: () => mockAgentData }] };
+          return { exists: true, data: () => mockLeadData };
+        }),
+        update: vi.fn((ref: any, data: any) => mockUpdate(data)),
+      };
+      return await fn(tx);
     }),
   },
 }));
@@ -38,89 +48,96 @@ import { autoAssignLead, getAutoAssignConfig } from "./db/autoAssign.js";
 describe("M4: autoAssignLead Unit Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLeadData = { status: "new", leadStage: "new", branchId: "branch-A" };
+    mockAgentData = { role: "agent", status: "active", branchId: "branch-A" };
   });
 
   it("1. 자동 배정 설정 기본값 로드", async () => {
-    mockGet.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }),
-    });
-
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
     const config = await getAutoAssignConfig();
     expect(config.enabled).toBe(true);
     expect(config.mode).toBe("roundRobin");
   });
 
   it("2. 출근한 상담원 중 당일 배정 건수가 적은 상담원에게 배정 (RoundRobin / Least-Assigned)", async () => {
-    // Config: enabled
-    mockGet.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }),
-    });
-
-    // Users
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
     mockListUsers.mockResolvedValue([
       { openId: "agent_A", name: "김상담", role: "agent", status: "active" },
       { openId: "agent_B", name: "이상담", role: "agent", status: "active" },
     ]);
-
-    // Attendance checks: single batch query returning both on_duty
     mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [
-        { data: () => ({ openId: "agent_A", status: "on_duty" }) },
-        { data: () => ({ openId: "agent_B", status: "on_duty" }) },
-      ],
+      empty: false, docs: [{ data: () => ({ openId: "agent_A", status: "on_duty" }) }, { data: () => ({ openId: "agent_B", status: "on_duty" }) }],
     });
-
-    // Today assignment counts: agent_A has 3, agent_B has 1
     mockGet.mockResolvedValueOnce({ size: 3 });
     mockGet.mockResolvedValueOnce({ size: 1 });
 
-    const result = await autoAssignLead({
-      consultationId: "consult-101",
-      customerName: "홍길동",
-    });
-
+    const result = await autoAssignLead({ consultationId: "consult-101", customerName: "홍길동" });
     expect(result.assigned).toBe(true);
     expect(result.assigneeId).toBe("agent_B");
-    expect(mockUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        assigneeId: "agent_B",
-        leadStage: "consulting",
-      })
-    );
+    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ assigneeId: "agent_B", leadStage: "consulting" }));
     expect(mockCreateAuditLog).toHaveBeenCalled();
   });
 
   it("3. 출근 중인 상담원이 없는 경우 미배정 처리 및 관리자 알림 발행", async () => {
-    // Config: enabled
-    mockGet.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }),
-    });
-
-    // Users
-    mockListUsers.mockResolvedValue([
-      { openId: "agent_A", name: "김상담", role: "agent", status: "active" },
-    ]);
-
-    // Attendance check: empty (미출근)
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
     mockGet.mockResolvedValueOnce({ empty: true, docs: [] });
 
-    const result = await autoAssignLead({
-      consultationId: "consult-102",
-      customerName: "박고객",
-    });
-
+    const result = await autoAssignLead({ consultationId: "consult-102", customerName: "박고객" });
     expect(result.assigned).toBe(false);
     expect(result.reason).toBe("no_agent_available");
-    expect(mockCreateNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "system",
-        title: "상담 자동 배정 대기",
-        targetRoles: ["manager", "president"],
-      })
-    );
+    expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "system", title: "상담 자동 배정 대기", targetRoles: ["manager", "president"] }));
+  });
+
+  it("4. agent status === 'revoked' 인 경우 배정 실패 (assigned: false)", async () => {
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ data: () => ({ openId: "agent_A", status: "on_duty" }) }] });
+    mockGet.mockResolvedValueOnce({ size: 0 });
+    mockAgentData = { role: "agent", status: "revoked", branchId: "branch-A" };
+
+    const result = await autoAssignLead({ consultationId: "c-revoked", customerName: "테스트" });
+    expect(result.assigned).toBe(false);
+    expect(result.reason).toBe("agent_inactive_or_transferred");
+  });
+
+  it("5. agent status === 'resigned' 인 경우 배정 실패 (assigned: false)", async () => {
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ data: () => ({ openId: "agent_A", status: "on_duty" }) }] });
+    mockGet.mockResolvedValueOnce({ size: 0 });
+    mockAgentData = { role: "agent", status: "resigned", branchId: "branch-A" };
+
+    const result = await autoAssignLead({ consultationId: "c-resigned", customerName: "테스트" });
+    expect(result.assigned).toBe(false);
+    expect(result.reason).toBe("agent_inactive_or_transferred");
+  });
+
+  it("6. 상담 문서 지점과 상담원 지점 불일치 시 branch_mismatch 반환 + 관리자 알림 1회", async () => {
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ data: () => ({ openId: "agent_A", status: "on_duty" }) }] });
+    mockGet.mockResolvedValueOnce({ size: 0 });
+    mockLeadData = { status: "new", leadStage: "new", branchId: "branch-A" };
+    mockAgentData = { role: "agent", status: "active", branchId: "branch-B" };
+
+    const result = await autoAssignLead({ consultationId: "c-diff-branch", customerName: "테스트" });
+    expect(result.assigned).toBe(false);
+    expect(result.reason).toBe("branch_mismatch");
+    expect(mockCreateNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it("7. 상담 문서에 지점 있으나 상담원 지점 없음 시 branch_mismatch 반환 + 관리자 알림 1회", async () => {
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ data: () => ({ openId: "agent_A", status: "on_duty" }) }] });
+    mockGet.mockResolvedValueOnce({ size: 0 });
+    mockLeadData = { status: "new", leadStage: "new", branchId: "branch-A" };
+    mockAgentData = { role: "agent", status: "active", branchId: null };
+
+    const result = await autoAssignLead({ consultationId: "c-no-branch", customerName: "테스트" });
+    expect(result.assigned).toBe(false);
+    expect(result.reason).toBe("branch_mismatch");
+    expect(mockCreateNotification).toHaveBeenCalledTimes(1);
   });
 });

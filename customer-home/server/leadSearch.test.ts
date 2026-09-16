@@ -39,6 +39,7 @@ vi.mock("./_core/firestore.js", () => ({
       if (name === "consultationRequests") {
         return {
           doc: vi.fn((id: string) => ({
+            id,
             get: mockGetDoc,
             set: mockSet,
           })),
@@ -60,6 +61,14 @@ vi.mock("./_core/firestore.js", () => ({
         add: vi.fn().mockResolvedValue({ id: "saved-1" }),
       };
     }),
+    runTransaction: vi.fn(async (fn: any) => {
+      const tx = {
+        get: vi.fn(async (docRef: any) => mockGetDoc(docRef)),
+        getAll: vi.fn(async (...refs: any[]) => Promise.all(refs.map((r) => mockGetDoc(r)))),
+        update: vi.fn((docRef: any, data: any) => mockSet(docRef, data)),
+      };
+      return await fn(tx);
+    }),
   },
 }));
 
@@ -79,7 +88,10 @@ function makeContext(token: string): TrpcContext {
 
 describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
   function callerAs(user: any) {
-    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({ user_id: user.openId, email: user.email ?? undefined } as never);
+    vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
+      user_id: user.openId, email: user.email ?? undefined,
+      auth_time: Math.floor(Date.now() / 1000),
+    } as never);
     return appRouter.createCaller(makeContext(user.openId));
   }
 
@@ -144,7 +156,7 @@ describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
     const result = await caller.leadSearch.bulkUpdate({
       ids: ["lead-101", "lead-102", "lead-103"],
       assigneeId: "agent-1",
-      status: "consulting",
+      status: "contacted",
       tags: ["우선상담"],
     });
 
@@ -158,5 +170,30 @@ describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
         actorId: "mgr-A",
       })
     );
+  });
+
+  it("4. ['정상', 'cancelled'] bulkUpdate 시 CONFLICT 발생, update 0건, 감사 0건 (원자적 롤백)", async () => {
+    mockGetDoc.mockImplementation(async (ref: any) => {
+      if (ref?.id === "lead-normal") {
+        return { exists: true, data: () => ({ branchId: "branch-A", status: "new" }) };
+      }
+      return { exists: true, data: () => ({ branchId: "branch-A", status: "cancelled" }) };
+    });
+    const caller = callerAs(usersMap["mgr-A"]);
+    await expect(
+      caller.leadSearch.bulkUpdate({ ids: ["lead-normal", "lead-cancelled"], status: "contacted" })
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(mockSet).not.toHaveBeenCalled();
+    expect(mockAuditLog).not.toHaveBeenCalled();
+  });
+
+  it("5. 존재하지 않는 id 포함 시 updatedCount 미증가", async () => {
+    mockGetDoc
+      .mockResolvedValueOnce({ exists: true, data: () => ({ branchId: "branch-A" }) })
+      .mockResolvedValueOnce({ exists: false, data: () => ({}) });
+    const caller = callerAs(usersMap["mgr-A"]);
+    const res = await caller.leadSearch.bulkUpdate({ ids: ["non-existent"], status: "contacted" });
+    expect(res.updatedCount).toBe(0);
+    expect(mockAuditLog).not.toHaveBeenCalled();
   });
 });

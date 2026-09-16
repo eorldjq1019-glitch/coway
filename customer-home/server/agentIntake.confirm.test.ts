@@ -8,6 +8,7 @@ import {
   expireUnconfirmedAgentIntakes,
 } from "./db/agentIntake.js";
 import { handleAgentConfirmPost, handleAgentConfirmGet } from "./routers/agentIntake.js";
+import { firestore } from "./_core/firestore.js";
 
 const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
@@ -15,6 +16,13 @@ const mockRateGuard: Record<string, any> = {};
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) =>
+      cb({
+        get: async (ref: any) => ref.get(),
+        set: async (ref: any, val: any, opts?: any) => ref.set(val, opts),
+        update: async (ref: any, val: any) => ref.update(val),
+      })
+    ),
     collection: (col: string) => {
       if (col === "auditLogs") {
         return { add: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id: `audit_${mockAuditLogs.length}` }; }) };
@@ -171,9 +179,50 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       await handleAgentConfirmPost(call.req, call.res);
       lastStatus = call.getStatus();
       lastJson = call.getJson();
+      if (i < 20) {
+        expect(call.getStatus()).toBe(200);
+      }
     }
     expect(lastStatus).toBe(429);
     expect(lastJson?.message).toContain("확인 요청 한도를 초과했습니다");
+
+    const ipKeyHash = crypto.createHash("sha256").update(`agentconfirm:ip:${fixedIp}`).digest("hex").slice(0, 32);
+    const ipDoc = mockRateGuard["limit_" + ipKeyHash];
+    expect(ipDoc).toBeDefined();
+    expect(ipDoc.count).toBe(20);
+    expect(ipDoc.timestamps.length).toBe(20);
+
+    mockDocs["lead-rate-01"] = {
+      id: "lead-rate-01",
+      confirmationToken: "rate_tok_01",
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+    const otherIp = "192.168.10.100";
+    const otherCall = mockReqRes({ token: "rate_tok_01" }, {}, otherIp);
+    await handleAgentConfirmPost(otherCall.req, otherCall.res);
+    expect(otherCall.getStatus()).toBe(200);
+
+    const otherKeyHash = crypto.createHash("sha256").update(`agentconfirm:ip:${otherIp}`).digest("hex").slice(0, 32);
+    const otherDoc = mockRateGuard["limit_" + otherKeyHash];
+    expect(otherDoc).toBeDefined();
+    expect(otherDoc.count).toBe(1);
+    expect(Object.keys(mockRateGuard).filter((k) => k.startsWith("limit_")).length).toBe(2);
+  });
+
+  it("(h) IP 가드 runTransaction reject 시 fail-closed 예외를 던지고 확인 처리 0", async () => {
+    mockDocs["lead-failclosed"] = {
+      id: "lead-failclosed",
+      confirmationToken: "failclosed_tok",
+      status: "agent_pending_confirmation",
+      source: "agent",
+      phone: "010-9999-8888",
+    };
+    (firestore as any).runTransaction.mockRejectedValueOnce(new Error("boom"));
+    const call = mockReqRes({ token: "failclosed_tok" });
+    await expect(handleAgentConfirmPost(call.req, call.res)).rejects.toThrow();
+    expect(mockDocs["lead-failclosed"].confirmationToken).toBe("failclosed_tok");
+    expect(mockDocs["lead-failclosed"].status).toBe("agent_pending_confirmation");
   });
 
   it("(i) 73시간 경과 웹 리드(source: web) 토큰으로 confirm 시 409 거부 및 phone·status 불변", async () => {

@@ -1,42 +1,56 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { FieldValue } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 
-const mockDocUpdate = vi.fn().mockResolvedValue(undefined);
-const mockDocGet = vi.fn();
-const mockAddSyncFailure = vi.fn().mockResolvedValue({ id: "sync-fail-1" });
-const mockGet = vi.fn();
+const mockDocUpdate = vi.fn().mockResolvedValue(undefined), mockDocGet = vi.fn(), mockGet = vi.fn(), mockColGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
+const rateLimitCalls = new Map<string, number>(), mockCreateRequest = vi.fn(), mockCreateActivity = vi.fn(), mockQueueLeadAutomations = vi.fn().mockResolvedValue(undefined);
+const txDocStore = new Map<string, any>();
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn((name: string) => {
-      if (name === "sync_failures") return { add: mockAddSyncFailure };
+      if (name === "sync_failures") return { add: vi.fn().mockResolvedValue({ id: "sync-fail-1" }) };
       return {
-        doc: (id: string) => ({ update: mockDocUpdate, get: mockDocGet }),
-        where: vi.fn().mockReturnThis(),
-        orderBy: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockReturnThis(),
-        get: mockGet,
+        _isCol: true, name,
+        doc: (id: string) => ({
+          _isDoc: true, id, colName: name, update: mockDocUpdate, set: vi.fn().mockResolvedValue(undefined),
+          get: vi.fn(async () => {
+            if (name === "legal_docs") return { exists: true, data: () => ({ version: "1.0", contentHash: "h" }) };
+            return await mockDocGet(id);
+          }),
+        }),
+        where: vi.fn().mockReturnThis(), orderBy: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
+        get: mockColGet,
       };
+    }),
+    runTransaction: vi.fn(async (fn: any) => {
+      const tx = {
+        get: vi.fn(async (refOrQuery: any) => {
+          if (refOrQuery?._isDoc) {
+            if (txDocStore.has(refOrQuery.id)) return { exists: true, id: refOrQuery.id, data: () => txDocStore.get(refOrQuery.id) };
+            if (refOrQuery.colName === "leadGuards") return { exists: false };
+            return await mockDocGet(refOrQuery.id);
+          }
+          return await mockGet();
+        }),
+        set: vi.fn((ref: any, data: any) => { if (ref?.id) txDocStore.set(ref.id, data); }),
+        update: vi.fn((ref: any, data: any) => {
+          if (ref?.id && txDocStore.has(ref.id)) txDocStore.set(ref.id, { ...txDocStore.get(ref.id), ...data });
+          mockDocUpdate(data);
+        }),
+        create: vi.fn((ref: any, data: any) => { if (ref?.id) txDocStore.set(ref.id, data); }),
+      };
+      return await fn(tx);
     }),
   },
 }));
 
-const rateLimitCalls = new Map<string, number>();
-const mockAssertRateLimit = vi.fn(async (key: string, opts?: any) => {
-  const current = (rateLimitCalls.get(key) || 0) + 1;
-  rateLimitCalls.set(key, current);
-  const max = opts?.maxRequests ?? 5;
-  if (current > max) {
-    throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
-  }
-});
-
 vi.mock("./rateLimit.js", () => ({
-  assertRateLimit: (...args: any[]) => mockAssertRateLimit(args[0], args[1]),
+  assertRateLimit: (key: string, opts?: any) => {
+    const cur = (rateLimitCalls.get(key) || 0) + 1;
+    rateLimitCalls.set(key, cur);
+    if (cur > (opts?.maxRequests ?? 5)) throw Object.assign(new Error("Rate limit exceeded"), { code: "TOO_MANY_REQUESTS" });
+  },
 }));
-
-const mockCreateRequest = vi.fn();
-const mockCreateActivity = vi.fn();
 
 vi.mock("./db.js", () => ({
   createConsultationRequest: (...args: any[]) => mockCreateRequest(...args),
@@ -44,7 +58,7 @@ vi.mock("./db.js", () => ({
   getConsultationRequestById: vi.fn(),
   listUsers: vi.fn().mockResolvedValue([]),
   createOperatorNotification: vi.fn().mockResolvedValue(undefined),
-  queueLeadAutomations: vi.fn().mockResolvedValue(undefined),
+  queueLeadAutomations: (...args: any[]) => mockQueueLeadAutomations(...args),
   recordReferralUsage: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -55,10 +69,19 @@ vi.mock("./_core/supabase.js", () => ({
 
 import { consultationsRouter } from "./routers/consultations.js";
 
+const basePayload = (overrides: Record<string, any> = {}) => ({
+  idempotencyKey: crypto.randomUUID(), name: "테스트고객", phone: "010-1234-5678",
+  preferredAt: new Date(Date.now() + 86400000).toISOString(), timezone: "Asia/Seoul",
+  planJson: { productIds: ["p1"], monthlyTotal: 30000 }, preferredChannel: "phone",
+  marketingConsent: true, consent: true, ...overrides,
+});
+
 describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    txDocStore.clear();
     rateLimitCalls.clear();
+    mockColGet.mockResolvedValue({ empty: true, docs: [] });
   });
 
   it("1. 30일 이내 중복 인입 시 토큰 미반환 및 JSON 토큰/경로 0건 검증", async () => {
@@ -71,20 +94,12 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
         data: () => ({ reapplyCount: 1, portalToken: "portal-token-existing-123", portalExpiresAt: new Date(Date.now() + 86400000) }),
       }],
     });
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const result = await caller.create({
-      idempotencyKey: crypto.randomUUID(), name: "재신청고객", phone: "010-1234-5678",
-      preferredAt: tomorrow, timezone: "Asia/Seoul", planJson: { productIds: ["p1"], monthlyTotal: 30000 },
-      preferredChannel: "phone", marketingConsent: true, consent: true,
-    });
+    const result = await caller.create(basePayload({ name: "재신청고객" }));
     expect(result.id).toBe("consult-existing-001");
     expect(result.isDuplicate).toBe(true);
     expect(result.portalToken).toBeUndefined();
     expect(result.confirmationToken).toBeUndefined();
     const json = JSON.stringify(result);
-    console.log("=== RAW DUPLICATE LEAD RESPONSE JSON ===");
-    console.log(json);
-    console.log("=========================================");
     expect(json).not.toMatch(/portalToken|confirmationToken|\/my-consultation\//);
     expect(mockDocUpdate).toHaveBeenCalledWith(expect.objectContaining({ duplicateOf: "consult-existing-001", reopenedAt: expect.any(Date) }));
     expect(mockDocUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ leadStage: "new" }));
@@ -93,45 +108,41 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
 
   it("2. 안내 문자 재발송: 3회 성공 후 4회째 429(TOO_MANY_REQUESTS) 반환 및 전화번호/토큰 미노출", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
-    mockDocGet.mockResolvedValue({
-      exists: true,
-      data: () => ({ phone: "010-1234-5678", name: "재신청고객", portalToken: "secret-token-123" }),
-    });
+    mockDocGet.mockResolvedValue({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재신청고객", portalToken: "secret-token-123" }) });
     for (let i = 1; i <= 3; i++) {
       const res = await caller.create({ action: "resendSms", consultationId: "consult-existing-001", phone: "010-1234-5678" });
       expect(res.success).toBe(true);
-      const json = JSON.stringify(res);
-      expect(json).not.toMatch(/portalToken|confirmationToken|\/my-consultation\/|secret-token-123/);
+      expect(JSON.stringify(res)).not.toMatch(/portalToken|confirmationToken|\/my-consultation\/|secret-token-123/);
     }
     try {
       await caller.create({ action: "resendSms", consultationId: "consult-existing-001", phone: "010-1234-5678" });
       expect.unreachable("4회째 호출은 429 에러로 거부되어야 합니다.");
     } catch (err: any) {
-      console.log("=== RAW 429 ERROR OUTPUT ===");
-      console.log(`code: ${err.code}`);
-      console.log(`message: ${err.message}`);
-      console.log("============================");
       expect(err.code).toBe("TOO_MANY_REQUESTS");
-      expect(err.message).toMatch(/문자 재발송 한도|TOO_MANY_REQUESTS/);
+      expect(err.message).toMatch(/문자 재발송 한도/);
     }
+  });
+
+  it("2-b. 안내 문자 재발송 시 모든 템플릿 예약된 경우 CONFLICT 반환", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
+    mockDocGet.mockResolvedValueOnce({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재발송고객" }) });
+    mockQueueLeadAutomations.mockResolvedValueOnce({ createdCount: 0, skippedCount: 3 });
+    await expect(caller.create({ action: "resendSms", consultationId: "consult-conflict-001", phone: "010-1234-5678" })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("2-c. 안내 문자 재발송 시 일부 템플릿 성공적 예약 시 정상 반환", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
+    mockDocGet.mockResolvedValueOnce({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재발송고객" }) });
+    mockQueueLeadAutomations.mockResolvedValueOnce({ createdCount: 1, skippedCount: 2 });
+    const res = await caller.create({ action: "resendSms", consultationId: "consult-partial-001", phone: "010-1234-5678" });
+    expect(res.success).toBe(true);
+    expect(res.id).toBe("consult-partial-001");
   });
 
   it("3. 종결군(installed) 리드 재신청 시 leadStage 유지", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [{
-        id: "consult-installed-001",
-        ref: { update: mockDocUpdate },
-        data: () => ({ leadStage: "installed", reapplyCount: 2 }),
-      }],
-    });
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const result = await caller.create({
-      idempotencyKey: crypto.randomUUID(), name: "설치완료고객", phone: "010-1111-2222",
-      preferredAt: tomorrow, timezone: "Asia/Seoul", planJson: { productIds: ["p1"], monthlyTotal: 30000 },
-      preferredChannel: "phone", marketingConsent: true, consent: true,
-    });
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ id: "consult-installed-001", ref: { update: mockDocUpdate }, data: () => ({ leadStage: "installed", reapplyCount: 2 }) }] });
+    const result = await caller.create(basePayload({ name: "설치완료고객", phone: "010-1111-2222" }));
     expect(result.id).toBe("consult-installed-001");
     expect(mockDocUpdate).toHaveBeenCalledWith(expect.objectContaining({ duplicateOf: "consult-installed-001", reopenedAt: expect.any(Date) }));
     expect(mockDocUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ leadStage: expect.anything() }));
@@ -139,20 +150,8 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
 
   it("4. 진행군(consulting) 리드 재신청 시 leadStage 유지 및 reopenedAt/reopenCount 기록", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [{
-        id: "consult-ongoing-001",
-        ref: { update: mockDocUpdate },
-        data: () => ({ leadStage: "consulting", reopenCount: 1 }),
-      }],
-    });
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const result = await caller.create({
-      idempotencyKey: crypto.randomUUID(), name: "진행중고객", phone: "010-3333-4444",
-      preferredAt: tomorrow, timezone: "Asia/Seoul", planJson: { productIds: ["p1"], monthlyTotal: 30000 },
-      preferredChannel: "phone", marketingConsent: true, consent: true,
-    });
+    mockGet.mockResolvedValueOnce({ empty: false, docs: [{ id: "consult-ongoing-001", ref: { update: mockDocUpdate }, data: () => ({ leadStage: "consulting", reopenCount: 1 }) }] });
+    const result = await caller.create(basePayload({ name: "진행중고객", phone: "010-3333-4444" }));
     expect(result.id).toBe("consult-ongoing-001");
     expect(mockDocUpdate).toHaveBeenCalledWith(expect.objectContaining({ duplicateOf: "consult-ongoing-001", reopenedAt: expect.any(Date), reopenCount: expect.anything() }));
     expect(mockDocUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ leadStage: expect.anything() }));
@@ -161,15 +160,40 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
   it("5. 신규 리드 접수 후 후속 활동 실패 시에도 상담 접수는 성공(200) 응답 반환", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockGet.mockResolvedValueOnce({ empty: true, docs: [] });
-    mockCreateRequest.mockResolvedValueOnce("consult-new-999");
     mockCreateActivity.mockRejectedValueOnce(new Error("Activity service network fail"));
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const result = await caller.create({
-      idempotencyKey: crypto.randomUUID(), name: "신규고객", phone: "010-9876-5432",
-      preferredAt: tomorrow, timezone: "Asia/Seoul", planJson: { productIds: ["p2"], monthlyTotal: 45000 },
-      preferredChannel: "phone", marketingConsent: true, consent: true,
-    });
-    expect(result.id).toBe("consult-new-999");
+    const idemKey = crypto.randomUUID();
+    const result = await caller.create(basePayload({ idempotencyKey: idemKey, name: "신규고객", phone: "010-9876-5432" }));
+    expect(result.id).toBe(idemKey);
     expect(result.portalToken).toBeDefined();
+  });
+
+  it("6. 레거시 30일 조회: 저장 +821012345678, 00821012345678, 010-1234-5678 각각에 대해 숫자형 재접수 시 기존 ID 반환", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
+    for (const legacyPhone of ["+821012345678", "00821012345678", "010-1234-5678"]) {
+      txDocStore.clear(); mockGet.mockReset(); mockDocUpdate.mockReset();
+      mockColGet.mockResolvedValueOnce({ empty: false, docs: [{ id: `legacy-${legacyPhone}`, ref: { update: mockDocUpdate }, data: () => ({ phone: legacyPhone, leadStage: "consulting", reopenCount: 0 }) }] });
+      mockGet.mockResolvedValueOnce({ empty: true, docs: [] });
+      mockDocGet.mockResolvedValueOnce({ exists: true, id: `legacy-${legacyPhone}`, ref: { update: mockDocUpdate }, data: () => ({ phone: legacyPhone, leadStage: "consulting", reopenCount: 0 }) });
+      const result = await caller.create(basePayload({ name: "레거시고객", phone: "01012345678" }));
+      expect(result.id).toBe(`legacy-${legacyPhone}`);
+    }
+  });
+
+  it("7. 안내 문자 재발송: 기존 작업 존재 시 CONFLICT 에러 전파", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
+    mockDocGet.mockResolvedValue({ exists: true, data: () => ({ phone: "010-9999-8888", name: "재발송고객" }) });
+    mockQueueLeadAutomations.mockRejectedValueOnce(new TRPCError({ code: "CONFLICT", message: "메시지 작업이 이미 존재합니다" }));
+    await expect(caller.create({ action: "resendSms", consultationId: "consult-conflict-001" })).rejects.toThrow("메시지 작업이 이미 존재합니다");
+  });
+
+  it("8. 같은 전화번호로 연속 신청 시 두 번째는 leadGuards 감지로 isDuplicate:true 및 기존 ID 반환", async () => {
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
+    const res1 = await caller.create(basePayload({ phone: "010-7777-8888", name: "중복고객" }));
+    expect(res1.id).toBeDefined();
+    expect(res1.portalToken).toBeDefined();
+
+    const res2 = await caller.create(basePayload({ phone: "010-7777-8888", name: "중복고객재신청" }));
+    expect(res2.isDuplicate).toBe(true);
+    expect(res2.id).toBe(res1.id);
   });
 });

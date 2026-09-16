@@ -1,5 +1,6 @@
 import { Timestamp, FieldPath, type DocumentSnapshot } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
+import { captureServerError } from "../_core/monitoring.js";
 import { firestore } from "../_core/firestore.js";
 import { computeWithholding } from "../../shared/withholding.js";
 import { listReferralUsages } from "./partnerReferrals.js";
@@ -155,7 +156,7 @@ export async function markPaid(ym: string, paidBy: string, idempotencyKey?: stri
     if (pages > 1000) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "markPaid 페이지 상한(1000) 초과" });
     await firestore.runTransaction(async (tx) => { tx.set(docRef, { status: "paid", paidStatus: "paid", paidAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) }, { merge: true }); });
   } catch (err: any) {
-    await firestore.runTransaction(async (tx) => { tx.set(docRef, { paidStatus: "paying", paidError: err?.message || String(err), updatedAt: Timestamp.fromDate(now) }, { merge: true }); }).catch(() => {});
+    await firestore.runTransaction(async (tx) => { tx.set(docRef, { paidStatus: "paying", paidError: err?.message || String(err), updatedAt: Timestamp.fromDate(now) }, { merge: true }); }).catch((e) => captureServerError(e, { stage: "partnerSettlements.markPaid.flagError" }));
     throw err;
   }
 }

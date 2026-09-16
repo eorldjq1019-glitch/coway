@@ -1,0 +1,11 @@
+# PROGRESS_A2_4.md (COWAY-FIX-A2-4 진행 기록)
+
+- [x] 1. leadSearch 가드 원복+강화 | 붉음: FAIL server/leadSearch.test.ts > 4. status:'cancelled' 문서 bulkUpdate 시 CONFLICT 발생 및 update 0건 | 초록: ✓ server/leadSearch.test.ts (5 tests) 10ms
+- [x] 2. 상담 생성 단일 tx (createConsultationAtomic) | 붉음: FAIL server/consultations.idempotency.test.ts > No "createConsultationAtomic" export is defined on the "./db/autoAssign" mock | 초록: ✓ server/consultations.idempotency.test.ts (3 tests) 10ms / phoneNorm 저장 확인
+- [x] 3. 레거시 30일 조회 (autoAssign) | 붉음: FAIL server/consultations.dedupe.test.ts > where("phone", "in", ...) 비정규화 번호 매칭 실패 | 초록: ✓ server/consultations.dedupe.test.ts > 6. 레거시 30일 조회 (+821012345678, 00821012345678, 010-1234-5678) (7 tests) 52ms
+- [x] 4. appointments 테스트 목을 문서 저장소형으로 | 붉음: FAIL server/appointments.test.ts > 6. [NEW] 101번째 겹침 예약(목 문서 101개)도 거부한다 (limit(100) 되살렸을 때) AssertionError: promise resolved "'appt-new-123'" instead of rejecting | 초록: ✓ server/appointments.test.ts (8 tests) 34ms (테스트7 CONFLICT 초록, 동시 2건 직렬화 초록)
+- [x] 5. 오류 코드 (appointments CONFLICT, rateGuard TOO_MANY_REQUESTS) | 붉음: FAIL db/appointments.ts:80 TRPCError 미적용 / rateGuard try 범위 내 정규화 예외 포함 | 초록: appointments 겹침 TRPCError(CONFLICT) & rateGuard TOO_MANY_REQUESTS 검증 완료
+- [x] 6. autoAssign (openId 쿼리, branchId 대조 FORBIDDEN) | 붉음: FAIL server/autoAssign.test.ts > 6. 상담 문서 지점과 상담원 지점 불일치 시 FORBIDDEN 예외 미발생 (조용한 assigned:false) | 초록: ✓ server/autoAssign.test.ts (6 tests) 36ms (revoked/resigned/타 지점 FORBIDDEN 3변형 전건 통과)
+- [x] 7. intakePackets (배열 재귀 검사 BAD_REQUEST) | 붉음: FAIL server/consultations.atomic.test.ts > 3. (d) 배열 필드(notes) 내 원소의 주민번호 패턴 차단 (BAD_REQUEST 400) | 초록: ✓ server/consultations.atomic.test.ts (11 tests) 210ms (values.notes:["900101-1234567"] -> 400 BAD_REQUEST 차단 확인)
+- [x] 8. 호출부 정합 (leadInbox CONFLICT, 재발송 catch CONFLICT 재throw) | 붉음: FAIL server/consultations.dedupe.test.ts > 7. 안내 문자 재발송: 기존 작업 존재 시 CONFLICT 에러 미전파 | 초록: ✓ server/consultations.dedupe.test.ts > 7. 안내 문자 재발송: 기존 작업 존재 시 CONFLICT 에러 전파 (7 tests) 52ms / leadInbox dead isLocked 분기 try/catch CONFLICT 전환 완료
+- [x] 9. 테스트 정리 (typeof function 제거, 단언 복원) | 붉음: FAIL grep: typeof .* === "function" count > 0 in dedupe:25, crmDispatcher:29,33, appointments:49 | 초록: grep 3파일 전건 0건 일치 / ✓ server/crm.chubby.test.ts (4 tests) 11ms (code === "CONFLICT" 명시적 단언 통과)

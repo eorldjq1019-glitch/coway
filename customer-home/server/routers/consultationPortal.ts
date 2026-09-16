@@ -66,17 +66,29 @@ export const consultationPortalRouter = router({
       await assertRateLimit(`portal-reschedule:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
       const request = await getConsultationRequestByPortalToken(input.token);
       if (!request) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
-      if (!canStatusTransition(request.status, "scheduled") || request.status === "cancelled" || request.status === "completed" || request.leadStage === "lost") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 일정을 변경할 수 없습니다." });
-      }
       const preferredAt = new Date(input.preferredAt);
       if (preferredAt.getTime() <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 희망 시간은 현재 이후여야 합니다." });
-      await updateConsultationRequest(request.id, {
-        preferredAt,
-        timezone: input.timezone,
-        status: "scheduled",
-        nextActionAt: preferredAt,
+
+      // 항목3: runTransaction 안에서 상태 검사 + 쓰기
+      const docRef = firestore.collection("consultationRequests").doc(request.id);
+      await firestore.runTransaction(async (tx) => {
+        const cur = await tx.get(docRef);
+        if (!cur.exists) throw new TRPCError({ code: "NOT_FOUND", message: "portal.notFound" });
+        const curData = cur.data();
+        const curStatus = curData?.status || "new";
+        const curStage = curData?.leadStage;
+        if (!canStatusTransition(curStatus, "scheduled") || curStatus === "cancelled" || curStatus === "completed" || curStage === "lost") {
+          throw new TRPCError({ code: "CONFLICT", message: "이미 취소되거나 완료된 상담은 일정을 변경할 수 없습니다." });
+        }
+        tx.update(docRef, {
+          preferredAt,
+          timezone: input.timezone,
+          status: "scheduled",
+          nextActionAt: preferredAt,
+          updatedAt: new Date(),
+        });
       });
+
       await createConsultationActivity({
         consultationId: request.id,
         type: "contact_attempt",
@@ -86,6 +98,7 @@ export const consultationPortalRouter = router({
       });
       return { success: true };
     }),
+
 
   reissueLink: publicProcedure
     .input(z.object({ phone: z.string().min(8).max(20) }))

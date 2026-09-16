@@ -18,7 +18,7 @@ export const appointmentsRouter = router({
       address: z.string().optional(), type: z.enum(["installation", "home_visit"]),
       startAt: z.string().datetime(), endAt: z.string().datetime(),
       agentId: z.string(), agentName: z.string().optional(), notes: z.string().optional(),
-    }))
+    }).refine((v) => { const s = new Date(v.startAt).getTime(), e = new Date(v.endAt).getTime(); return !isNaN(s) && !isNaN(e) && e > s && e - s <= 24 * 60 * 60 * 1000; }, { message: "예약 종료가 시작보다 뒤여야 하고 24시간을 넘을 수 없습니다." }))
     .mutation(async ({ input, ctx }) => {
       const lead = await assertLeadAccessById(input.consultationId, ctx.user);
       const callerOpenId = ctx.user?.openId ?? "";
@@ -35,18 +35,19 @@ export const appointmentsRouter = router({
         throw new TRPCError({ code: "FORBIDDEN", message: "존재하지 않는 담당자" });
       }
 
-      const activeRoles = ["agent", "manager", "branch_manager", "president", "super_admin"];
-      const targetRole = target.role ?? "";
-      if (!activeRoles.includes(targetRole)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "활성 상태의 담당자만 일정을 배정할 수 있습니다." });
-      }
-
       if (!isPresident) {
         const callerBranch = ctx.user?.branchId;
         if (!callerBranch || target.branchId !== callerBranch) {
           throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점의 사용자에게만 일정을 배정할 수 있습니다." });
         }
       }
+
+      const activeRoles = ["agent", "manager", "branch_manager", "president", "super_admin"];
+      const targetRole = target.role ?? "";
+      if (!activeRoles.includes(targetRole)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "활성 상태의 담당자만 일정을 배정할 수 있습니다." });
+      }
+      if (((target as any).status ?? "active") !== "active") throw new TRPCError({ code: "FORBIDDEN", message: "활성 상태의 담당자만 일정을 배정할 수 있습니다." });
 
       if (!target.branchId) {
         throw new TRPCError({ code: "FORBIDDEN", message: "담당자에 소속 지점이 없습니다" });

@@ -1,0 +1,29 @@
+# PROGRESS_A2_6.md — 실시간 진행 추적
+
+- [x] 1. 배열 undefined (`db/autoAssign.ts:124`, `consultations.payload.test.ts` 5번째 변형)
+  - 붉음: `AssertionError: expected [ 'planJson.items.0.variantId', 'quoteSnapshot.items.0.fee' ] to have a length of 0 but got 2`
+  - 초록: `✓ server/consultations.payload.test.ts (5 tests) 29ms` (`toFirestoreDoc(stripUndefined(docData))` 적용)
+- [x] 2. 지점 가드 = 실패 사유 (`db/autoAssign.ts:176-178`, `autoAssign.test.ts` 4번째 변형)
+  - 붉음: `TRPCError: [FORBIDDEN] 타 지점의 리드는 배정할 수 없습니다.` (throw 시 호출부 catch 삼킴)
+  - 초록: `✓ server/autoAssign.test.ts (7 tests) 31ms` (`return { assigned: false, assigneeId: null, reason: "branch_mismatch" }` 및 관리자 알림 1회 유지)
+- [x] 3. 레거시 스캔 tx 밖 분리 & rateGuard 매핑 (`db/autoAssign.ts`, `db/rateGuard.ts`)
+  - 붉음: `Error: TOO_MANY_REQUESTS` (t.get reject 시 rateGuard가 429로 마스킹, limit(500) 스캔이 tx 내부 읽기셋에 진입)
+  - 초록: `✓ server/consultations.atomic.test.ts (13 tests) 246ms` (tx 밖 스캔 분리 및 get reject -> INTERNAL_SERVER_ERROR 전파)
+- [x] 4. 인덱스 방향 정합 (`../firestore.indexes.json`, `check-indexes.mjs`)
+  - 붉음: `❌ [FAIL] consultationRequests(phoneNorm ASCENDING, createdAt DESCENDING) 방향 불일치`
+  - 초록: `✅ [PASS] 복합 쿼리 인덱스 검증 완료 (총 41개 코드 복합 쿼리 인덱스 일치 확인) (exit code 0)`
+- [x] 5. atomic 테스트 정규식 제거 및 CONFLICT 코드 단언 (`server/consultations.atomic.test.ts:86-88`)
+  - 붉음: `server/consultations.atomic.test.ts:86 expect(err.message).toMatch(/선점 중|CONFLICT/)`
+  - 초록: `grep -rn "선점 중|CONFLICT" server --include=*.test.ts -> 0건 매치 (0 matches)`
+- [x] 6. intakePackets 조기 continue 전화 정규화 매치 한정 (`db/intakePackets.ts:60-61`)
+  - 붉음: `AssertionError: expected [Function] to throw an error containing '민감정보 패턴'` ({ rrn: "9001011234567" } 통과 버그)
+  - 초록: `✓ server/consultations.atomic.test.ts > 3. intakePackets 민감정보 패턴 검증 ({ rrn } 400, { note: "+82..." } 200)`
+- [x] 7. leadSearch tx.getAll 및 consultations.ts:113 사문 재throw 제거
+  - 붉음: `server/routers/leadSearch.ts: Promise.all(docRefs.map((ref) => tx.get(ref)))` N회 개별 조회
+  - 초록: `✓ server/leadSearch.test.ts (5 tests) 12ms` (`await tx.getAll(...docRefs)` 1회 호출 및 사문 재throw 제거)
+- [x] 8. 03-lifecycle-simulation.ts 락 재선점 CONFLICT 단언 정합
+  - 붉음: `시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증: 락 전이 실패: r1=..., r2={"isLocked":true...}`
+  - 초록: `✅ PASS : 시나리오 1: 상담 락 소유권 및 15분 Stale-Lock 타임아웃 검증 (r2Conflict === true 단언)`
+- [x] 9. REPORT_COWAY_FIX_A2_6.md 작성 및 전체 검증 (tsc, vitest, harness, check-indexes)
+  - 붉음: `tsc --noEmit: error TS2322: Type '"INTERNAL"' is not assignable to type ...`
+  - 초록: `npx tsc --noEmit -p . -> 0 (0 Errors) & 13 vitest test files 80 passed (exit 0) & harness 34/35 PASS`

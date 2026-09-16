@@ -4,7 +4,7 @@ import type { TrpcContext } from "./_core/context.js";
 import type { User } from "./db.js";
 import * as crmDb from "./db/crm.js";
 
-const { mockAdd, mockListUsers, mockGetUserByOpenId } = vi.hoisted(() => {
+const { mockAdd, mockCreate, mockListUsers, mockGetUserByOpenId } = vi.hoisted(() => {
   const mockUsers = [
     { openId: "ag-gn-1", branchId: "gangnam", role: "agent" },
     { openId: "ag-gn-2", branchId: "gangnam", role: "agent" },
@@ -14,11 +14,13 @@ const { mockAdd, mockListUsers, mockGetUserByOpenId } = vi.hoisted(() => {
   ];
   return {
     mockAdd: vi.fn().mockResolvedValue({ id: "appt-new-999" }),
+    mockCreate: vi.fn(),
     mockListUsers: vi.fn().mockResolvedValue(mockUsers),
     mockGetUserByOpenId: vi.fn(async (openId: string) => mockUsers.find((u) => u.openId === openId)),
   };
 });
 
+let createdDocs: any[] = [];
 let queryDocs: any[] = [];
 
 const createQuery = () => {
@@ -31,6 +33,7 @@ const createQuery = () => {
       size: queryDocs.length,
       empty: queryDocs.length === 0,
     })),
+    doc: vi.fn((id?: string) => ({ id: id ?? "appt-new-999", get: async () => ({ exists: false, id: id ?? "appt-new-999", data: () => undefined }) })),
     add: mockAdd,
   };
   return q;
@@ -40,25 +43,23 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => createQuery()),
     batch: vi.fn(() => ({ set: vi.fn(), commit: vi.fn() })),
-    runTransaction: vi.fn(),
+    runTransaction: vi.fn(async (cb: (tx: any) => any) => cb({
+      get: async (x: any) => x.get(),
+      create: (ref: any, data: any) => { mockCreate(ref, data); createdDocs.push({ id: ref.id, ...data }); },
+      set: (ref: any, data: any) => { mockCreate(ref, data); createdDocs.push({ id: ref.id, ...data }); },
+      update: vi.fn(),
+    })),
   },
 }));
 
-vi.mock("./db/admin.users.js", async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  return {
-    ...actual,
-    listUsers: mockListUsers,
-    getUserByOpenId: mockGetUserByOpenId,
-  };
-});
+vi.mock("./db/admin.users.js", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  listUsers: mockListUsers,
+  getUserByOpenId: mockGetUserByOpenId,
+}));
 
 function callerFor(user: User) {
-  return appRouter.createCaller({
-    user,
-    req: { headers: {}, ip: "127.0.0.1" } as any,
-    res: {} as any,
-  } as TrpcContext);
+  return appRouter.createCaller({ user, req: { headers: {}, ip: "127.0.0.1" } as any, res: {} as any } as TrpcContext);
 }
 
 describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 권한 검증", () => {
@@ -67,17 +68,14 @@ describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 
   const pres1 = { id: "u-pres-1", openId: "pres-1", role: "president", branchId: "gangnam" } as User;
 
   const baseAppt = (agentId: string) => ({
-    consultationId: "lead-gn-1",
-    customerName: "방문고객",
-    phone: "01012345678",
-    type: "installation" as const,
-    startAt: "2026-09-15T10:00:00.000Z",
-    endAt: "2026-09-15T11:00:00.000Z",
-    agentId,
+    consultationId: "lead-gn-1", customerName: "방문고객", phone: "01012345678",
+    type: "installation" as const, startAt: "2026-09-15T10:00:00.000Z", endAt: "2026-09-15T11:00:00.000Z", agentId,
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
+    createdDocs = [];
+    mockCreate.mockClear();
     queryDocs = [];
     vi.spyOn(crmDb, "getConsultationRequestById").mockImplementation(async (id: string) => {
       if (id === "lead-gn-1") return { id: "lead-gn-1", branchId: "gangnam", assigneeId: "ag-gn-1", status: "new" } as any;
@@ -112,19 +110,17 @@ describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 
 
   it("3. appointments.create: A지점 agent 가 B지점 agentId -> FORBIDDEN (쓰기 0회)", async () => {
     await expect(callerFor(gnAgent1).appointments.create(baseAppt("ag-bd-1"))).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "다른 상담원의 일정은 등록할 수 없습니다.",
+      code: "FORBIDDEN", message: "다른 상담원의 일정은 등록할 수 없습니다.",
     });
-    expect(mockAdd).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
     expect(mockListUsers).not.toHaveBeenCalled();
   });
 
   it("4. appointments.create: A지점 agent 가 같은 지점 다른 agentId -> FORBIDDEN (쓰기 0회)", async () => {
     await expect(callerFor(gnAgent1).appointments.create(baseAppt("ag-gn-2"))).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "다른 상담원의 일정은 등록할 수 없습니다.",
+      code: "FORBIDDEN", message: "다른 상담원의 일정은 등록할 수 없습니다.",
     });
-    expect(mockAdd).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
     expect(mockListUsers).not.toHaveBeenCalled();
   });
 
@@ -135,35 +131,53 @@ describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 
       type: "home_visit",
     });
     expect(res.success).toBe(true);
-    expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ branchId: "gangnam", agentId: "ag-gn-2", status: "scheduled" }));
+    expect(mockCreate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ branchId: "gangnam", agentId: "ag-gn-2", status: "scheduled" }));
+    expect(mockAdd).not.toHaveBeenCalled();
+    expect(createdDocs.length).toBe(1);
+    expect(createdDocs[0].branchId).toBe("gangnam");
+    expect(createdDocs[0].agentId).toBe("ag-gn-2");
     expect(mockListUsers).not.toHaveBeenCalled();
     expect(mockGetUserByOpenId).toHaveBeenCalledWith("ag-gn-2");
   });
 
+  it("5b. appointments.create: 시간이 겹치는 기존 예약이 있으면 CONFLICT 로 거부 (생성 0회)", async () => {
+    queryDocs = [{
+      id: "appt-exist-1",
+      agentId: "ag-gn-2",
+      status: "scheduled",
+      startAt: { toDate: () => new Date("2026-09-15T10:00:00.000Z") },
+      endAt: { toDate: () => new Date("2026-09-15T11:00:00.000Z") },
+    }];
+    await expect(callerFor(gnMgr1).appointments.create({
+      ...baseAppt("ag-gn-2"),
+      consultationId: "lead-gn-unassigned",
+      type: "home_visit",
+    })).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(createdDocs.length).toBe(0);
+  });
+
   it("6. appointments.create: manager(gangnam) 가 B지점 agent -> FORBIDDEN (쓰기 0회)", async () => {
     await expect(callerFor(gnMgr1).appointments.create(baseAppt("ag-bd-1"))).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "소속 지점의 사용자에게만 일정을 배정할 수 있습니다.",
+      code: "FORBIDDEN", message: "소속 지점의 사용자에게만 일정을 배정할 수 있습니다.",
     });
-    expect(mockAdd).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
     expect(mockListUsers).not.toHaveBeenCalled();
   });
 
   it("7. appointments.create: president 가 미존재 agentId('ghost-999') -> FORBIDDEN (쓰기 0회)", async () => {
     await expect(callerFor(pres1).appointments.create(baseAppt("ghost-999"))).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "존재하지 않는 담당자",
+      code: "FORBIDDEN", message: "존재하지 않는 담당자",
     });
-    expect(mockAdd).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
     expect(mockListUsers).not.toHaveBeenCalled();
   });
 
   it("8. appointments.create: president 가 비활성(resigned) agent -> FORBIDDEN (쓰기 0회)", async () => {
     await expect(callerFor(pres1).appointments.create(baseAppt("user-resigned"))).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "활성 상태의 담당자만 일정을 배정할 수 있습니다.",
+      code: "FORBIDDEN", message: "활성 상태의 담당자만 일정을 배정할 수 있습니다.",
     });
-    expect(mockAdd).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
     expect(mockListUsers).not.toHaveBeenCalled();
   });
 });

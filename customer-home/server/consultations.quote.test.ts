@@ -42,6 +42,11 @@ vi.mock("./db.js", () => ({
 vi.mock("./db/autoAssign.js", () => ({
   checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
   autoAssignLead: vi.fn().mockResolvedValue(undefined),
+  createConsultationAtomic: vi.fn(async (input: any) => {
+    const finalChannel = input.contactPreference?.mode === "no-call" ? (input.contactPreference.channels?.find((c: any) => c !== "phone") || "sms") : (input.preferredChannel || "phone");
+    const cid = await mockCreateRequest({ ...input, preferredChannel: finalChannel });
+    return { id: cid || input?.idempotencyKey || "test-lead-id", isDuplicate: false, portalToken: "pt-tok", portalExpiresAt: new Date(), confirmationToken: "ct-tok" };
+  }),
 }));
 
 vi.mock("./_core/supabase.js", () => ({

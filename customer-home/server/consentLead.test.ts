@@ -53,6 +53,22 @@ import { createHash } from "node:crypto";
 vi.mock("./db/autoAssign.js", () => ({
   checkDuplicateLead: vi.fn().mockResolvedValue({ isDuplicate: false }),
   autoAssignLead: vi.fn().mockResolvedValue(undefined),
+  createConsultationAtomic: vi.fn().mockImplementation(async (input: any) => {
+    const now = input.now || new Date();
+    const payload = {
+      ...input,
+      marketingConsentAt: input.marketingConsent ? now : null,
+      nightConsentAt: input.nightConsent ? now : null,
+    };
+    await mockCreateRequest(payload);
+    return {
+      id: input?.idempotencyKey || "test-lead-consent-id",
+      isDuplicate: false,
+      portalToken: "pt-" + Math.random().toString(36).slice(2),
+      portalExpiresAt: new Date(now.getTime() + 86400000),
+      confirmationToken: "ct-" + Math.random().toString(36).slice(2),
+    };
+  }),
 }));
 
 vi.mock("./db/legalDocs.js", () => ({
