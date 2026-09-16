@@ -81,7 +81,16 @@ describe("Client Error Route & Storage (/api/client-error)", () => {
     const url = await getTestAppUrl();
     const res = await fetch(`${url}/api/client-error`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "TypeError: undefined", url: "/living", userAgent: "Mozilla/5.0", ts: Date.now(), buildId: "v1.0.0" }),
+      body: JSON.stringify({
+        message: "TypeError: undefined",
+        stack: "TypeError: undefined\n    at Component.tsx:10:5",
+        url: "/living",
+        userAgent: "Mozilla/5.0",
+        viewport: "1920x1080",
+        sessionId: "sess-1234",
+        ts: Date.now(),
+        buildId: "v1.0.0",
+      }),
     });
     expect(res.status).toBe(204);
   });

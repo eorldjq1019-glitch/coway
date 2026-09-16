@@ -98,6 +98,10 @@ describe("storageProxy", () => {
       expect(res5.status).toBe(400);
       expect(res5.cacheControl).toBe("no-store");
 
+      // ..%2fsecret.txt -> 400
+      const resDotDot = await fetch(`http://127.0.0.1:${port}/manus-storage/..%2fsecret.txt`);
+      expect(resDotDot.status).toBe(400);
+
       // 6. x.exe -> 403
       const res6 = await fetch(`http://127.0.0.1:${port}/manus-storage/x.exe`);
       expect(res6.status).toBe(403);
