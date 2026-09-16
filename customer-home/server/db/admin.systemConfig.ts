@@ -2,6 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 
 export type SystemConfiguration = {
+  id?: string;
   key: string;
   valueJson: unknown;
   isSecret: number;
@@ -17,6 +18,72 @@ export type InsertSystemConfiguration = {
   updatedAt?: Date;
 };
 
+// 새 공개 키는 여기 + 클라이언트 소비처에 함께 추가
+const PUBLIC_CONFIG_KEYS = new Set([
+  "contact",
+  "bundle_discount",
+  "affiliate_card",
+  "business_info",
+]);
+
+const NON_SECRET_SUFFIXES = [
+  "_enabled",
+  "_count",
+  "_limit",
+  "_days",
+  "_label",
+  "_title",
+  "_name",
+  "_desc",
+  "_description",
+];
+
+const STRONG_SECRET_WORDS = [
+  "secret",
+  "token",
+  "jwt",
+  "signing",
+  "password",
+  "passwd",
+  "private",
+  "bearer",
+  "credential",
+  "webhook",
+  "dsn",
+  "service_account",
+  "service_json",
+  "access_key",
+  "connection_string",
+  "upstash",
+  "redis",
+  "smtp",
+  "oauth",
+  "gateway_key",
+  "_url",
+  "_uri",
+  "database",
+  "mongodb",
+  "postgres",
+  "pg_",
+  "amqp",
+  "_pat",
+  "encryption",
+  "cert",
+  "pem",
+];
+
+const WEAK_SECRET_WORDS = ["api", "sms", "kakao"];
+
+export function isServerSecretKey(key: string, inputIsSecret?: number): boolean {
+  if (inputIsSecret === 1) return true;
+  const k = key.toLowerCase();
+  if (k.startsWith("llm.")) return true;
+  if (NON_SECRET_SUFFIXES.some((s) => k.endsWith(s))) return false;
+  if (STRONG_SECRET_WORDS.some((w) => k.includes(w))) return true;
+  if (WEAK_SECRET_WORDS.some((w) => k.includes(w))) return true;
+  return false;
+}
+
 export async function getSystemConfig(key: string): Promise<SystemConfiguration | null> {
   const doc = await firestore.collection("systemConfigurations").doc(key).get();
   if (!doc.exists) return null;
@@ -30,10 +97,11 @@ export async function setSystemConfig(input: {
   isSecret?: number;
   updatedBy: string;
 }): Promise<InsertSystemConfiguration> {
+  const secretFlag = isServerSecretKey(input.key, input.isSecret) ? 1 : 0;
   const values: InsertSystemConfiguration = {
     key: input.key,
     valueJson: input.valueJson,
-    isSecret: input.isSecret ?? 0,
+    isSecret: secretFlag,
     updatedBy: input.updatedBy,
     updatedAt: new Date(),
   };
@@ -46,10 +114,18 @@ export async function setSystemConfig(input: {
 
 export async function listPublicSystemConfigs(): Promise<{ key: string; valueJson: any }[]> {
   const snapshot = await firestore.collection("systemConfigurations").where("isSecret", "==", 0).get();
-  return snapshot.docs.map((doc) => {
-    const data = doc.data();
-    return { key: (data.key as string | undefined) ?? doc.id, valueJson: data.valueJson };
-  });
+  return snapshot.docs
+    .map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        key: (data.key as string | undefined) ?? doc.id,
+        valueJson: data.valueJson,
+        isSecret: (data.isSecret as number | undefined) ?? 0,
+      };
+    })
+    .filter((item) => PUBLIC_CONFIG_KEYS.has(item.id) && item.key === item.id && item.isSecret !== 1 && !isServerSecretKey(item.id))
+    .map(({ key, valueJson }) => ({ key, valueJson }));
 }
 
 export async function listAllSystemConfigs(): Promise<SystemConfiguration[]> {

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { TRPCError } from "@trpc/server";
 import { appRouter } from "../routers.js";
 import type { TrpcContext } from "../_core/context.js";
 import type { User } from "../db.js";
@@ -22,7 +23,7 @@ function makeContext(token: string): TrpcContext {
 
 describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
   const presidentUser: User = {
-    id: "u-pres", openId: "open-pres", email: "pres@coway.test", role: "president",
+    id: "u-pres", openId: "open-pres", email: "pres@coway.test", role: "president", branchId: "gangnam",
     createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
   const managerUser: User = {
@@ -168,5 +169,22 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
       beforeJson: { branchId: "gangnam" },
       afterJson: { branchId: null },
     }));
+  });
+
+  it("forceLogout: 있는 사용자 호출 시 sessionVersion n+1 반환", async () => {
+    vi.spyOn(adminDb, "bumpSessionVersion").mockResolvedValue(2);
+    const caller = callerAs(presidentUser);
+    const res = await caller.admin.forceLogout({ userId: "open-pending" });
+    expect(res).toEqual({ sessionVersion: 2 });
+  });
+
+  it("forceLogout: 없는 사용자 호출 시 NOT_FOUND 에러 발생", async () => {
+    vi.spyOn(adminDb, "bumpSessionVersion").mockRejectedValue(
+      new TRPCError({ code: "NOT_FOUND", message: "세션을 무효화할 사용자를 찾을 수 없습니다." })
+    );
+    const caller = callerAs(presidentUser);
+    await expect(caller.admin.forceLogout({ userId: "non-existent" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
   });
 });

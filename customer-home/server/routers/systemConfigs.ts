@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
-import { createAuditLog, getSystemConfig, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
+import { createAuditLog, getSystemConfig, isServerSecretKey, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 
 export function maskSecretString(str: string | undefined | null): string {
@@ -96,7 +96,7 @@ export const systemConfigsRouter = router({
   list: firebaseAgentProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
     return allConfigs.map((cfg) => {
-      if (cfg.isSecret === 1) {
+      if (cfg.isSecret === 1 || isServerSecretKey(cfg.key) || isServerSecretKey(cfg.id ?? "")) {
         const rawVal = cfg.valueJson;
         let maskedVal: Record<string, unknown> = { masked: true, hasValue: false };
 
@@ -133,12 +133,7 @@ export const systemConfigsRouter = router({
       // API 키·연동 비밀은 개발자 센터에서만 다룬다(사장님 결정 2026-09-08).
       // 화면은 super_admin 전용인데 서버가 대표까지 통과시키면 API 직접 호출로 우회된다.
       const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
-      const isSecretConfig =
-        input.isSecret === 1 ||
-        input.key.includes("api") ||
-        input.key.includes("sms") ||
-        input.key.includes("kakao") ||
-        input.key.startsWith("llm.");
+      const isSecretConfig = isServerSecretKey(input.key, input.isSecret);
 
       if (isSecretConfig && !isDeveloper) {
         throw new TRPCError({
@@ -171,10 +166,11 @@ export const systemConfigsRouter = router({
       }
 
       const actorId = ctx.user?.openId ?? "firebase-admin";
+      const finalIsSecret = isSecretConfig ? 1 : 0;
       await setSystemConfig({
         key: input.key,
         valueJson: finalValueJson,
-        isSecret: input.isSecret,
+        isSecret: finalIsSecret,
         updatedBy: actorId,
       });
       await createAuditLog({
@@ -183,7 +179,7 @@ export const systemConfigsRouter = router({
         action: "system_config.save",
         entityType: "system_configuration",
         entityId: input.key,
-        afterJson: { isSecret: input.isSecret, key: input.key },
+        afterJson: { isSecret: finalIsSecret, key: input.key },
       });
       return { success: true };
     }),

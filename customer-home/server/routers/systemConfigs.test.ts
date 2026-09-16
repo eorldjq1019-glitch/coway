@@ -8,17 +8,59 @@ const mockSetSystemConfig = vi.fn(async (payload: any) => {
   return payload;
 });
 
-vi.mock("../db.js", () => ({
-  getSystemConfig: vi.fn(async (key: string) => {
-    return mockConfigStore.get(key) ?? null;
-  }),
-  setSystemConfig: (payload: any) => mockSetSystemConfig(payload),
-  createAuditLog: vi.fn(async (log: any) => {
-    mockAuditLogs.push(log);
-  }),
-  listAllSystemConfigs: vi.fn(async () => Array.from(mockConfigStore.values())),
-  listPublicSystemConfigs: vi.fn(async () => []),
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((colName: string) => {
+      if (colName === "systemConfigs" || colName === "systemConfigurations") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({
+              exists: mockConfigStore.has(docId),
+              data: () => mockConfigStore.get(docId),
+            })),
+            set: vi.fn(async (data: any) => {
+              mockConfigStore.set(docId, data);
+            }),
+          })),
+          where: vi.fn((field: string, _op: string, val: any) => ({
+            get: vi.fn(async () => {
+              const entries = Array.from(mockConfigStore.entries());
+              const filtered = entries.filter(([_, d]) => d[field] === val);
+              return {
+                docs: filtered.map(([id, d]) => ({
+                  id,
+                  data: () => d,
+                })),
+              };
+            }),
+          })),
+        };
+      }
+      return {
+        doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
+      };
+    }),
+  },
 }));
+
+vi.mock("../db.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../db.js")>();
+  return {
+    ...actual,
+    getSystemConfig: vi.fn(async (key: string) => {
+      return mockConfigStore.get(key) ?? null;
+    }),
+    setSystemConfig: (payload: any) => mockSetSystemConfig(payload),
+    createAuditLog: vi.fn(async (log: any) => {
+      mockAuditLogs.push(log);
+    }),
+    listAllSystemConfigs: vi.fn(async () =>
+      Array.from(mockConfigStore.entries()).map(([id, d]) => ({ id, ...d }))
+    ),
+    listPublicSystemConfigs: actual.listPublicSystemConfigs,
+    isServerSecretKey: actual.isServerSecretKey,
+  };
+});
 
 vi.mock("../db/intakePackets.js", () => ({
   getIntakeSchema: vi.fn(async () => null),
@@ -132,5 +174,109 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     const savedArg = mockSetSystemConfig.mock.calls[0][0];
     expect(savedArg.valueJson.apiKey).toBe("PRESERVE_ME_SECRET");
     expect(savedArg.valueJson.senderPhone).toBe("");
+  });
+
+  it("agent list: llm.gemini (isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+    mockConfigStore.set("llm.gemini", {
+      key: "llm.gemini",
+      isSecret: 0,
+      valueJson: "sk-live-abc123",
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+    mockConfigStore.set("site_title", {
+      key: "site_title",
+      isSecret: 0,
+      valueJson: "코웨이",
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+
+    const agentCtx: any = {
+      user: {
+        id: "agent-1",
+        openId: "agent-open-id",
+        role: "agent",
+        name: "상담원",
+        email: "agent@coway.test",
+      },
+    };
+
+    const caller = systemConfigsRouter.createCaller(agentCtx);
+    const configs = await caller.list();
+
+    const geminiCfg = configs.find((c) => c.key === "llm.gemini");
+    const siteTitleCfg = configs.find((c) => c.key === "site_title");
+
+    expect(geminiCfg).toBeDefined();
+    expect(JSON.stringify(geminiCfg)).not.toContain("sk-live");
+    expect((geminiCfg?.valueJson as any)?.masked).toBe(true);
+
+    expect(siteTitleCfg).toBeDefined();
+    expect(siteTitleCfg?.valueJson).toBe("코웨이");
+  });
+
+  it("agent list: 문서 id 'llm.gemini' (key: 'site_title', isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+    mockConfigStore.set("llm.gemini", {
+      key: "site_title",
+      isSecret: 0,
+      valueJson: "sk-live-zzz",
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+    mockConfigStore.set("site_title", {
+      key: "site_title",
+      isSecret: 0,
+      valueJson: "코웨이",
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+
+    const agentCtx: any = {
+      user: {
+        id: "agent-1",
+        openId: "agent-open-id",
+        role: "agent",
+        name: "상담원",
+        email: "agent@coway.test",
+      },
+    };
+
+    const caller = systemConfigsRouter.createCaller(agentCtx);
+    const configs = await caller.list();
+
+    const maskedCfg = configs.find((c) => c.id === "llm.gemini");
+    const siteTitleCfg = configs.find((c) => c.id === "site_title");
+
+    expect(maskedCfg).toBeDefined();
+    expect(JSON.stringify(configs)).not.toContain("sk-live");
+    expect((maskedCfg?.valueJson as any)?.masked).toBe(true);
+
+    expect(siteTitleCfg).toBeDefined();
+    expect(siteTitleCfg?.valueJson).toBe("코웨이");
+  });
+
+  it("7. public: listPublicSystemConfigs 실제 함수 연동 — contact만 포함되고 database_url 및 postgres:// 제외", async () => {
+    mockConfigStore.set("contact", {
+      key: "contact",
+      isSecret: 0,
+      valueJson: { phone: "02-1588-5200" },
+    });
+    mockConfigStore.set("database_url", {
+      key: "database_url",
+      isSecret: 0,
+      valueJson: "postgres://u:p@h/db",
+    });
+
+    const publicCaller = systemConfigsRouter.createCaller({} as any);
+    const result = await publicCaller.public();
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({
+      key: "contact",
+      valueJson: { phone: "02-1588-5200" },
+    });
+    expect(result.find((c) => c.key === "database_url")).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain("postgres://");
   });
 });

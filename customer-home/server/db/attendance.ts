@@ -46,8 +46,8 @@ export async function setAgentWorkStatus(
       updatedAt: now,
     };
     await ref.set(newRecord);
-    // users 컬렉션에도 최신 상태 미러링 (정규 upsertUser 사용)
-    await upsertUser({ openId, branchId, workStatus });
+    // users 컬렉션에도 최신 상태 미러링 (정규 upsertUser 사용, branchId 제외)
+    await upsertUser({ openId, workStatus });
     try {
       const uSnap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
       if (!uSnap.empty) {
@@ -66,7 +66,7 @@ export async function setAgentWorkStatus(
     ...(workStatus === "off_duty" ? { checkOutAt: now } : {}),
   };
   await ref.update(updateData);
-  await upsertUser({ openId, branchId, workStatus });
+  await upsertUser({ openId, workStatus });
   try {
     const uSnap = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
     if (!uSnap.empty) {

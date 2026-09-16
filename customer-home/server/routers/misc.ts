@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { COOKIE_NAME } from "../../shared/const.js";
+import { COOKIE_NAME, UNAUTHED_ERR_MSG } from "../../shared/const.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
 import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
-import { createMarkerClick, getMarkerClickStats } from "../db.js";
+import { TRPCError } from "@trpc/server";
+import { createMarkerClick, getMarkerClickStats, bumpSessionVersion } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { resolveFirebaseUser } from "../_core/firebaseAuth.js";
 import { getUserMfa } from "../db/userMfa.js";
@@ -61,7 +62,15 @@ export const authRouter = router({
       backupCodesRemaining,
     };
   }),
-  logout: publicProcedure.mutation(({ ctx }) => {
+  logout: publicProcedure.mutation(async ({ ctx }) => {
+    let user = ctx.user;
+    if (!user && ctx.req) {
+      user = await resolveFirebaseUser(ctx.req);
+    }
+    if (!user?.openId) {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    }
+    try { await bumpSessionVersion(user.openId); } catch (e) { if (!(e instanceof TRPCError && e.code === "NOT_FOUND")) throw e; }
     const cookieOptions = getSessionCookieOptions(ctx.req);
     ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     return { success: true } as const;

@@ -7,6 +7,7 @@ import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 import { purgeLeadImmediately } from "../db/retention.js";
 import { decidePurgeMode } from "../../shared/userPurge.js";
 import { listOrganizationUnits } from "../db/business.org.js";
+import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
   const callerRole = normalizeRole(ctx.user?.role);
@@ -26,6 +27,9 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
     throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 권한은 변경할 수 없습니다." });
   }
   await updateUserRole(input.openId, input.role as any);
+  if (input.role === "resigned" || input.role === "revoked") {
+    await bumpSessionVersion(input.openId);
+  }
   if (!existing.branchId && callerBranch) await upsertUser({ openId: input.openId, branchId: callerBranch });
   await createAuditLog({
     actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
@@ -63,7 +67,7 @@ export const adminRouter = router({
   }),
   listUsers: firebaseAuthedProcedure.query(async ({ ctx }) => {
     const role = ctx.user?.role ?? "agent";
-    if (role === "agent" || role === "pending" || role === "rejected" || (role === "manager" && !ctx.user?.branchId)) {
+    if (role === "agent" || role === "pending" || role === "rejected" || role === "resigned" || role === "revoked" || (role === "manager" && !ctx.user?.branchId)) {
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
     const isMaster = role === "president" || role === "super_admin";
@@ -119,37 +123,34 @@ export const adminRouter = router({
     const target = await getUserByOpenId(input.openId);
     if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
     const activityCount = await countUserActivity(input.openId);
-    const decision = decidePurgeMode({
-      targetRole: target.role, actorRole: ctx.user.role,
-      isSelf: ctx.user.openId === input.openId, hasActivity: activityCount > 0,
-    });
+    const decision = decidePurgeMode({ targetRole: target.role, actorRole: ctx.user.role, isSelf: ctx.user.openId === input.openId, hasActivity: activityCount > 0 });
     return { mode: decision.mode, reason: decision.reason, activityCount };
   }),
   purgeUser: presidentProcedure.input(z.object({ openId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const target = await getUserByOpenId(input.openId);
     if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
     const count = await countUserActivity(input.openId);
-    const decision = decidePurgeMode({
-      targetRole: target.role, actorRole: ctx.user.role,
-      isSelf: ctx.user.openId === input.openId, hasActivity: count > 0,
-    });
+    const decision = decidePurgeMode({ targetRole: target.role, actorRole: ctx.user.role, isSelf: ctx.user.openId === input.openId, hasActivity: count > 0 });
     if (decision.mode === "blocked") throw new TRPCError({ code: "FORBIDDEN", message: decision.reason });
     await purgeUser(input.openId, decision.mode);
     await createAuditLog({
-      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
-      action: "user.purge", entityType: "user", entityId: input.openId,
-      beforeJson: { role: target.role, email: target.email },
-      afterJson: { mode: decision.mode, reason: decision.reason },
+      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.purge", entityType: "user", entityId: input.openId,
+      beforeJson: { role: target.role, email: target.email }, afterJson: { mode: decision.mode, reason: decision.reason },
     });
     return { success: true, mode: decision.mode, reason: decision.reason };
   }),
   mergeDuplicateUsers: presidentProcedure.input(z.object({ keepOpenId: z.string().min(1), dropOpenId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
-    await mergeDuplicateUsers(input.keepOpenId, input.dropOpenId);
+    if (input.keepOpenId === input.dropOpenId) throw new TRPCError({ code: "BAD_REQUEST", message: "동일한 계정은 병합할 수 없습니다." });
+    const [keepUser, dropUser] = await Promise.all([getUserByOpenId(input.keepOpenId), getUserByOpenId(input.dropOpenId)]);
+    assertMergeAllowed(ctx.user, keepUser, dropUser);
+    try {
+      await mergeDuplicateUsers(input.keepOpenId, input.dropOpenId);
+    } catch (e: any) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: e?.message || "병합에 실패했습니다." });
+    }
     await createAuditLog({
-      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
-      action: "user.merge", entityType: "user", entityId: input.keepOpenId,
-      beforeJson: { dropOpenId: input.dropOpenId },
-      afterJson: { keepOpenId: input.keepOpenId, dropOpenId: input.dropOpenId },
+      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.merge", entityType: "user", entityId: input.keepOpenId,
+      beforeJson: { dropOpenId: input.dropOpenId }, afterJson: { keepOpenId: input.keepOpenId, dropOpenId: input.dropOpenId },
     });
     return { success: true };
   }),

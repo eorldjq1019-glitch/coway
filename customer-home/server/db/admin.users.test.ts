@@ -90,7 +90,7 @@ vi.mock("../_core/firestore.js", () => {
   };
 });
 
-import { upsertUser, listUsers, purgeUser, mergeDuplicateUsers } from "./admin.users.js";
+import { upsertUser, listUsers, purgeUser, mergeDuplicateUsers, bumpSessionVersion } from "./admin.users.js";
 
 describe("admin.users upsert and duplicate detection", () => {
   beforeEach(() => {
@@ -244,5 +244,27 @@ describe("admin.users upsert and duplicate detection", () => {
     expect(keepDoc?.name).toBe("이이름");
     expect(keepDoc?.phone).toBe("010-8888-9999");
     expect(keepDoc?.branchId).toBe("branch_gangnam");
+  });
+
+  describe("bumpSessionVersion", () => {
+    it("(a) 없는 사용자 -> rejects.toMatchObject({ code: 'NOT_FOUND' }) 및 update 0회", async () => {
+      await expect(bumpSessionVersion("non_existent_user")).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+      expect(mockUsersStore.has("non_existent_user")).toBe(false);
+    });
+
+    it("(b) 있는 사용자 sessionVersion:3 -> 반환 4, update 인자에 sessionVersion:4 및 sessionInvalidatedAt 포함", async () => {
+      mockUsersStore.set("target_user", {
+        openId: "target_user",
+        sessionVersion: 3,
+        role: "agent",
+      });
+      const nextVer = await bumpSessionVersion("target_user");
+      expect(nextVer).toBe(4);
+      const updated = mockUsersStore.get("target_user");
+      expect(updated.sessionVersion).toBe(4);
+      expect(typeof updated.sessionInvalidatedAt).toBe("number");
+    });
   });
 });

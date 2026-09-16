@@ -1,12 +1,13 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 export { createAuditLog, listAuditLogs, type AuditLog, type InsertAuditLog } from "./auditLogs.js";
 
 export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent" | "manager" | "branch_manager" | "president" | "super_admin";
-export type User = { id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
-export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
+export type User = { id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
+export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
 export type Assignee = { id: string; openId: string; name: string; role: UserRole; status: string; branchId?: string | null };
 export type PublicUser = { id: string; openId: string; email?: string | null; name?: string | null; role: UserRole; phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null; mfaEnabled: boolean; workStatus?: string | null; requestedRole?: string | null; lastSignedIn?: Date | string | null; duplicateEmail?: boolean; };
 
@@ -28,6 +29,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       ...(user.requestedRole !== undefined ? { requestedRole: user.requestedRole ?? null } : {}),
       ...(user.loginMethod !== undefined ? { loginMethod: user.loginMethod ?? null } : {}),
       ...(user.sessionVersion !== undefined ? { sessionVersion: user.sessionVersion } : {}),
+      ...(user.sessionInvalidatedAt !== undefined ? { sessionInvalidatedAt: user.sessionInvalidatedAt } : {}),
     });
   } else {
     const role: UserRole = isOwner ? "super_admin" : (user.role ?? "pending");
@@ -35,8 +37,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       openId: user.openId, name: user.name ?? null, email: user.email ?? null, phone: user.phone ?? null,
       branchId: user.branchId ?? null, workStatus: user.workStatus ?? null,
       requestedRole: user.requestedRole ?? null, loginMethod: user.loginMethod ?? null, role,
-      sessionVersion: user.sessionVersion ?? 1, createdAt: user.createdAt ?? now,
-      updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
+      sessionVersion: user.sessionVersion ?? 1, sessionInvalidatedAt: user.sessionInvalidatedAt ?? null,
+      createdAt: user.createdAt ?? now, updatedAt: user.updatedAt ?? now, lastSignedIn: user.lastSignedIn ?? now,
     }), { merge: true });
   }
   clearCache();
@@ -48,10 +50,11 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
   if (!snap.exists) {
     const q = await usersRef.where("openId", "==", userId).limit(1).get();
     if (!q.empty) { docRef = q.docs[0].ref; snap = q.docs[0]; }
-    else throw new Error("User not found for bumpSessionVersion");
+    else throw new TRPCError({ code: "NOT_FOUND", message: "세션을 무효화할 사용자를 찾을 수 없습니다." });
   }
   const next = ((snap.data()?.sessionVersion as number | undefined) ?? 1) + 1;
-  await docRef.update({ sessionVersion: next, updatedAt: Timestamp.fromDate(new Date()) });
+  const now = new Date();
+  await docRef.update({ sessionVersion: next, sessionInvalidatedAt: now.getTime(), updatedAt: Timestamp.fromDate(now) });
   return next;
 }
 
@@ -151,18 +154,14 @@ export async function purgeUser(openId: string, mode: "hard_delete" | "anonymize
   const usersRef = firestore.collection("users");
   const snap = await usersRef.where("openId", "==", openId).get();
   const refs = snap.docs.map((d) => d.ref);
-  const docRef = usersRef.doc(openId);
-  const byId = await docRef.get();
+  const docRef = usersRef.doc(openId), byId = await docRef.get();
   if (byId.exists && !refs.some((r) => r.id === openId)) refs.push(docRef as any);
 
   if (mode === "hard_delete") {
     await Promise.all(refs.map((r) => (r.delete ? r.delete() : usersRef.doc(r.id).delete())));
   } else {
     const now = new Date();
-    const updateData = {
-      name: "***", email: null, phone: null, role: "resigned" as UserRole,
-      isPurged: true, purgedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
-    };
+    const updateData = { name: "***", email: null, phone: null, role: "resigned" as UserRole, isPurged: true, purgedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) };
     await Promise.all(refs.map((r) => r.update(updateData)));
   }
   clearCache();
@@ -173,6 +172,8 @@ export async function mergeDuplicateUsers(keepOpenId: string, dropOpenId: string
   const usersRef = firestore.collection("users");
   const [keepUser, dropUser] = await Promise.all([getUserByOpenId(keepOpenId), getUserByOpenId(dropOpenId)]);
   if (!keepUser || !dropUser) throw new Error("병합할 사용자를 찾을 수 없습니다.");
+  const kEm = keepUser.email?.trim().toLowerCase(), dEm = dropUser.email?.trim().toLowerCase();
+  if (!kEm || !dEm || kEm !== dEm) throw new Error("이메일이 일치하는 계정만 병합할 수 있습니다.");
 
   const patch: Record<string, unknown> = {};
   if (!keepUser.name && dropUser.name) patch.name = dropUser.name;
@@ -180,8 +181,7 @@ export async function mergeDuplicateUsers(keepOpenId: string, dropOpenId: string
   if (!keepUser.branchId && dropUser.branchId) patch.branchId = dropUser.branchId;
   if (Object.keys(patch).length > 0) {
     const kSnap = await usersRef.where("openId", "==", keepOpenId).get();
-    const kRefs = kSnap.docs.map((d) => d.ref);
-    if (kRefs.length === 0) kRefs.push(usersRef.doc(keepOpenId));
+    const kRefs = kSnap.docs.length ? kSnap.docs.map((d) => d.ref) : [usersRef.doc(keepOpenId)];
     await Promise.all(kRefs.map((r) => r.update(patch)));
   }
 

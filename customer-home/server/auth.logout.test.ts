@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { TRPCError } from "@trpc/server";
 import { appRouter } from "./routers.js";
 import { COOKIE_NAME } from "../shared/const.js";
 import type { TrpcContext } from "./_core/context.js";
 import { verifyFirebaseIdToken } from "./firebaseToken.js";
+import { bumpSessionVersion } from "./db/admin.users.js";
 
 type CookieCall = {
   name: string;
@@ -17,6 +19,14 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
   return {
     ...actual,
     verifyFirebaseIdToken: vi.fn(),
+  };
+});
+
+vi.mock("./db/admin.users.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/admin.users.js")>();
+  return {
+    ...actual,
+    bumpSessionVersion: vi.fn(actual.bumpSessionVersion),
   };
 });
 
@@ -138,5 +148,30 @@ describe("auth.logout", () => {
       code: "UNAUTHORIZED",
     });
     expect(userDocUpdateSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it("(d) bumpSessionVersion이 NOT_FOUND를 던져도 쿠키 삭제 및 success 반환", async () => {
+    vi.mocked(bumpSessionVersion).mockRejectedValueOnce(
+      new TRPCError({ code: "NOT_FOUND", message: "세션을 무효화할 사용자를 찾을 수 없습니다." })
+    );
+    const { ctx, clearedCookies } = createAuthContext("deleted-user-01");
+    const caller = appRouter.createCaller(ctx);
+
+    const result = await caller.auth.logout();
+    expect(result).toEqual({ success: true });
+    expect(clearedCookies).toHaveLength(1);
+    expect(clearedCookies[0]?.name).toBe(COOKIE_NAME);
+  });
+
+  it("(e) 다른 오류(INTERNAL_SERVER_ERROR)는 전파", async () => {
+    vi.mocked(bumpSessionVersion).mockRejectedValueOnce(
+      new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "db crash" })
+    );
+    const { ctx } = createAuthContext("error-user-01");
+    const caller = appRouter.createCaller(ctx);
+
+    await expect(caller.auth.logout()).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+    });
   });
 });
