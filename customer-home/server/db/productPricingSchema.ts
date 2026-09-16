@@ -45,8 +45,20 @@ export const ProductSceneImagesSchema = z
   .record(z.string(), z.record(HousingIdSchema, z.string()))
   .optional();
 
+export const PriceTableCellKrwSchema = z.object({
+  monthlyFee: z
+    .number({ message: "렌탈료는 숫자여야 합니다" })
+    .int("렌탈료는 정수여야 합니다")
+    .min(0, "렌탈료는 0원 이상이어야 합니다")
+    .max(99_999_999, "렌탈료는 99,999,999원 이하여야 합니다"),
+});
+
+export const PriceTableKrwSchema = PriceTableSchema.extend({
+  cells: z.record(z.string(), PriceTableCellKrwSchema),
+});
+
 export const productPricingFieldsSchema = z.object({
-  priceTable: PriceTableSchema.optional(),
+  priceTable: PriceTableKrwSchema.optional(),
   promotions: z.array(PromotionSchema).optional(),
   variants: ProductVariantsSchema.optional(),
   sceneImages: ProductSceneImagesSchema.optional(),

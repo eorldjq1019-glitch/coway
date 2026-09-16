@@ -142,7 +142,39 @@ describe("M18: 가격 운영 고도화 검증 (pricingBulk.test.ts)", () => {
     expect(res.invalidRows.length).toBe(3);
     expect(res.invalidRows[0].reason).toContain("존재하지 않는 제품");
     expect(res.invalidRows[1].reason).toContain("유효하지 않은 채널");
-    expect(res.invalidRows[2].reason).toContain("렌탈료는 0보다 큰 숫자");
+    expect(res.invalidRows[2].reason).toContain("렌탈료는 0~99,999,999 원화 정수여야 합니다");
+  });
+
+  it("2-b. 요금 검증 변형: 정수·지수·소수·상한·0원", async () => {
+    const variantCsv = [
+      "productId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version",
+      "p1,아이콘,general,60,visit,abc,true,1",
+      "p1,아이콘,general,60,visit,1e5,true,1",
+      "p1,아이콘,general,60,visit,12.5,true,1",
+      "p1,아이콘,general,60,visit,100000000,true,1",
+      "p1,아이콘,general,60,visit,0,true,1",
+    ].join("\n");
+
+    const res = await importPriceTablesCsv(variantCsv, true, "tester");
+    expect(res.invalidRows.length).toBe(4);
+    expect(res.invalidRows[0].reason).toContain("렌탈료는 0~99,999,999 원화 정수여야 합니다");
+    expect(res.invalidRows[1].reason).toContain("렌탈료는 0~99,999,999 원화 정수여야 합니다");
+    expect(res.invalidRows[2].reason).toContain("렌탈료는 0~99,999,999 원화 정수여야 합니다");
+    expect(res.invalidRows[3].reason).toContain("렌탈료는 0~99,999,999 범위 내 정수여야 합니다");
+    expect(res.validCount).toBe(1);
+
+    const zeroLive = await importPriceTablesCsv(
+      [
+        "productId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version",
+        "p1,아이콘,general,60,visit,0,true,1",
+      ].join("\n"),
+      false,
+      "tester"
+    );
+    expect(zeroLive.success).toBe(true);
+    expect(zeroLive.validCount).toBe(1);
+    const lastCall = mockDocSet.mock.calls.at(-1)?.[0];
+    expect(lastCall?.priceTable?.cells?.["general:60:visit"]?.monthlyFee === 0).toBe(true);
   });
 
   it("3. dryRun이 true인 경우 DB 쓰기(set)를 전혀 수행하지 않는다", async () => {

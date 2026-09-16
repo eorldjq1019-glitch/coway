@@ -44,6 +44,22 @@ export async function exportPriceTablesCsv(): Promise<string> {
   return rows.join("\n");
 }
 
+export function splitCsvLine(line: string): string[] {
+  const parts: string[] = [];
+  let cur = "", inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (c === ',' && !inQuotes) { parts.push(cur.trim()); cur = ""; }
+    else cur += c;
+  }
+  if (inQuotes) throw new Error("CSV_UNCLOSED_QUOTE");
+  parts.push(cur.trim());
+  return parts;
+}
+
 export async function importPriceTablesCsv(
   csvContent: string,
   dryRun: boolean = true,
@@ -59,13 +75,18 @@ export async function importPriceTablesCsv(
   const productMap = new Map<string, any>();
   for (const doc of snap.docs) productMap.set(doc.id, doc.data());
 
-  const invalidRows: { rowNum: number; reason: string }[] = [];
-  const parsedRows: ImportPreviewRow[] = [];
+  const invalidRows: { rowNum: number; reason: string }[] = [], parsedRows: ImportPreviewRow[] = [];
   const validTerms = new Set([36, 60, 72, 84, 108]);
 
   for (let i = 1; i < lines.length; i++) {
     const rowNum = i + 1;
-    const parts = lines[i].split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
+    let parts: string[];
+    try {
+      parts = splitCsvLine(lines[i]);
+    } catch {
+      invalidRows.push({ rowNum, reason: "CSV 따옴표가 닫히지 않았습니다" });
+      continue;
+    }
     if (parts.length < 6) {
       invalidRows.push({ rowNum, reason: "열 개수 부족 (최소 6개 필요)" });
       continue;
@@ -89,9 +110,14 @@ export async function importPriceTablesCsv(
       invalidRows.push({ rowNum, reason: `유효하지 않은 관리방식: ${careType}` });
       continue;
     }
-    const fee = parseInt(feeStr, 10);
-    if (isNaN(fee) || fee <= 0) {
-      invalidRows.push({ rowNum, reason: `렌탈료는 0보다 큰 숫자여야 합니다: ${feeStr}` });
+    const cleanFee = (feeStr ?? "").trim().replace(/,/g, "");
+    if (!/^\d+$/.test(cleanFee)) {
+      invalidRows.push({ rowNum, reason: `렌탈료는 0~99,999,999 원화 정수여야 합니다 (지수·소수 불가): ${feeStr}` });
+      continue;
+    }
+    const fee = Number(cleanFee);
+    if (!Number.isSafeInteger(fee) || fee < 0 || fee > 99_999_999) {
+      invalidRows.push({ rowNum, reason: `렌탈료는 0~99,999,999 범위 내 정수여야 합니다: ${feeStr}` });
       continue;
     }
 
@@ -101,45 +127,25 @@ export async function importPriceTablesCsv(
     const isNew = !oldCell;
     const oldFee = oldCell?.monthlyFee;
 
-    const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined;
-    const heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined;
-    const depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined;
-    const firstPurchase = fpStr && !isNaN(parseInt(fpStr, 10)) ? parseInt(fpStr, 10) : undefined;
-    const bundle = bdStr && !isNaN(parseInt(bdStr, 10)) ? parseInt(bdStr, 10) : undefined;
+    const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined,
+      heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined,
+      depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined,
+      firstPurchase = fpStr && !isNaN(parseInt(fpStr, 10)) ? parseInt(fpStr, 10) : undefined,
+      bundle = bdStr && !isNaN(parseInt(bdStr, 10)) ? parseInt(bdStr, 10) : undefined;
 
     parsedRows.push({
-      rowNum,
-      productId,
-      channel: channel as Channel,
-      term,
-      careType: careType as CareType,
-      monthlyFee: fee,
-      autoDebitIncluded: autoDebitStr === "true",
+      rowNum, productId, channel: channel as Channel, term, careType: careType as CareType,
+      monthlyFee: fee, autoDebitIncluded: autoDebitStr === "true",
       version: versionStr ? parseInt(versionStr, 10) : undefined,
-      isNew,
-      oldFee,
-      widthMm,
-      heightMm,
-      depthMm,
-      firstPurchase,
-      bundle,
+      isNew, oldFee, widthMm, heightMm, depthMm, firstPurchase, bundle,
     });
   }
 
-  let newCellsCount = 0;
-  let changedCellsCount = 0;
-  const affectedSet = new Set<string>();
-
+  let newCellsCount = 0, changedCellsCount = 0; const affectedSet = new Set<string>();
   for (const r of parsedRows) {
-    if (r.isNew) {
-      newCellsCount++;
-      affectedSet.add(r.productId);
-    } else if (r.oldFee !== r.monthlyFee) {
-      changedCellsCount++;
-      affectedSet.add(r.productId);
-    }
+    if (r.isNew) { newCellsCount++; affectedSet.add(r.productId); }
+    else if (r.oldFee !== r.monthlyFee) { changedCellsCount++; affectedSet.add(r.productId); }
   }
-
   const affectedProducts = Array.from(affectedSet);
 
   if (dryRun || invalidRows.length > 0) {
@@ -149,7 +155,6 @@ export async function importPriceTablesCsv(
     };
   }
 
-  // dryRun: false 인 경우 실제 Firestore 반영
   const byProduct = new Map<string, ImportPreviewRow[]>();
   for (const r of parsedRows) {
     const list = byProduct.get(r.productId) || [];

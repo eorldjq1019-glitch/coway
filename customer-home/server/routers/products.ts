@@ -20,7 +20,7 @@ export function maskPartnerName(name: string): string {
   return t ? maskName(t) : "파트너";
 }
 
-const productUpsertInput = z.object({
+export const productUpsertInput = z.object({
   id: z.string().min(1).max(96),
   expectedVersion: z.number().int().optional(),
   sceneId: z.string().min(1).max(64),
@@ -36,7 +36,7 @@ const productUpsertInput = z.object({
   image: z.string().min(1).max(1024),
   specs: z.tuple([z.string(), z.string()]),
   description: z.string().max(2000).optional(),
-  monthlyFee: z.number().int().nonnegative(),
+  monthlyFee: z.number().int().min(0).max(99_999_999),
   rentalPlans: z.record(z.string(), z.number().int().nonnegative()).optional(),
   placementLabel: z.string().max(160).optional(),
   size: z.string().max(128).default("clamp(130px, 17vw, 260px)"),
