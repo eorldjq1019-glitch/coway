@@ -36,13 +36,13 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
       aria-label="상담 신청 빠른 실행"
     >
       <div className="h-14 px-5 bg-white border border-[oklab(0_0_0/0.06)] rounded-[28px] shadow-[var(--shadow-md)] flex items-center justify-between gap-3">
-        <div className="text-xs text-[#08304c] font-medium leading-tight">
+        <div className="text-xs text-foreground font-medium leading-tight">
           <span className="font-bold block">궁금한 점이 있으신가요?</span>
           <span className="text-[#797979]">부담 없이 상담 신청해 보세요</span>
         </div>
         <Link
           href="/apply"
-          className="rainbow-outline px-4 py-2 text-xs font-bold text-[#08304c] no-underline hover:opacity-90 flex-shrink-0"
+          className="rainbow-outline px-4 py-2 text-xs font-bold text-foreground no-underline hover:opacity-90 flex-shrink-0"
         >
           신청하기
         </Link>

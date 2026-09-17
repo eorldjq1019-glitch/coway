@@ -149,7 +149,7 @@ export function WalletCard({
 
   return (
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
-      <div className="text-xs sm:text-sm font-bold text-[#08304c] mb-2 tracking-tight">예시: 이렇게 추천하면</div>
+      <div className="text-xs sm:text-sm font-bold text-foreground mb-2 tracking-tight">예시: 이렇게 추천하면</div>
       <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none overflow-visible [will-change:transform]">
         <WalletArt prefersReducedMotion={shouldReduceMotion}>
           <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-white/90 text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
@@ -178,7 +178,7 @@ export function WalletCard({
       </div>
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">
         <p className="text-[11px] text-[#797979] leading-relaxed">{caption}</p>
-        <a href="#income-simulator" className="text-xs font-semibold text-[#08304c] hover:opacity-75 transition-opacity inline-flex items-center gap-1">
+        <a href="#income-simulator" className="text-xs font-semibold text-foreground hover:opacity-75 transition-opacity inline-flex items-center gap-1">
           내 조건으로 계산해 보기 ↓
         </a>
       </div>

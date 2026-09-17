@@ -148,7 +148,7 @@ export function HeroCollage({
             <div
               key={`${item.category}-${idx}`}
               data-testid={`hero-static-card-${idx}`}
-              className={`hero-static-card aspect-[3/4] rounded-xl rounded-[24px] border border-border dark:border-white/15 flex flex-col items-center justify-between p-2 sm:p-3 relative overflow-hidden ${BW_CARD_BG[idx % 3]}`}
+              className={`hero-static-card aspect-[3/4] rounded-xl border border-border dark:border-white/15 flex flex-col items-center justify-between p-2 sm:p-3 relative overflow-hidden ${BW_CARD_BG[idx % 3]}`}
               style={{ boxShadow: BW_CARD_SHADOW }}
             >
               <HeroCardInner item={item} />
@@ -173,7 +173,7 @@ export function HeroCollage({
           return (
             <div
               key={`${item.category}-${idx}`}
-              className={`absolute w-24 h-32 lg:w-36 lg:h-48 rounded-xl rounded-[24px] border border-border dark:border-white/15 relative flex flex-col items-center justify-between p-2 lg:p-[14px] transition-transform ${BW_CARD_BG[idx % 3]} ${posClasses}`}
+              className={`absolute w-24 h-32 lg:w-36 lg:h-48 rounded-xl border border-border dark:border-white/15 relative flex flex-col items-center justify-between p-2 lg:p-[14px] transition-transform ${BW_CARD_BG[idx % 3]} ${posClasses}`}
               style={{ boxShadow: BW_CARD_SHADOW, transform: `rotate(${deg}deg)` }}
             >
               <HeroCardInner item={item} />
