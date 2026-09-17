@@ -1,4 +1,5 @@
 import React from "react";
+import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 
@@ -17,43 +18,20 @@ export function ThemeToggle() {
   const { toggleTheme } = themeContext;
 
   return (
-    <div
-      role="group"
-      aria-label={t("themeToggle.light") + " / " + t("themeToggle.dark")}
+    <button
+      type="button"
+      onClick={() => toggleTheme()}
+      aria-label={isDark ? t("themeToggle.light") : t("themeToggle.dark")}
+      title={isDark ? t("themeToggle.light") : t("themeToggle.dark")}
+      aria-pressed={isDark}
       data-theme-toggle="true"
-      className="inline-flex items-center shrink-0 whitespace-nowrap rounded-md border border-border bg-background p-0.5 text-xs"
+      className="h-9 w-9 rounded-full border border-border bg-background text-foreground hover:bg-muted inline-flex items-center justify-center transition-colors"
     >
-      <button
-        type="button"
-        aria-pressed={!isDark}
-        onClick={() => {
-          if (isDark) toggleTheme();
-        }}
-        className={`px-2 py-1 rounded transition-colors whitespace-nowrap cursor-pointer ${
-          !isDark
-            ? "bg-foreground text-background font-semibold"
-            : "bg-background text-foreground border-border hover:bg-muted"
-        }`}
-      >
-        {t("themeToggle.light")}
-      </button>
-      <button
-        type="button"
-        aria-pressed={isDark}
-        onClick={() => {
-          if (!isDark) toggleTheme();
-        }}
-        className={`px-2 py-1 rounded transition-colors whitespace-nowrap cursor-pointer ${
-          isDark
-            ? "bg-foreground text-background font-semibold"
-            : "bg-background text-foreground border-border hover:bg-muted"
-        }`}
-      >
-        {t("themeToggle.dark")}
-      </button>
-    </div>
+      {isDark ? <Moon size={16} /> : <Sun size={16} />}
+    </button>
   );
 }
 
 export default ThemeToggle;
+
 
