@@ -38,7 +38,7 @@ export default function LeadSurvey() {
     <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
       <section className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
         <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-3">
-          COWAY PARTNERS
+          COWAY SECOND JOB
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08304c] mb-2">상담 경험은 어떠셨나요?</h1>
         <p className="text-xs sm:text-sm text-[#797979] mb-6">별점을 선택하고, 개선 의견이 있다면 남겨 주세요.</p>

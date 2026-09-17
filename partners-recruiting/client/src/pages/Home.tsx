@@ -26,9 +26,9 @@ const activityScenarios = [
   {
     cls: "card-b",
     pre: "나만의 시간에 가볍게 시작하고 싶다면",
-    title: "교육과 활동 도구를 순서대로 준비해 보세요.",
-    story: "온라인 교육과 전용 도구를 통해 활동 방식과 기본 절차를 차근차근 익힐 수 있습니다.",
-    tag: "교육·활동 도구",
+    title: "활동 도구를 순서대로 준비해 보세요.",
+    story: "전용 도구로 활동 방식과 기본 절차를 차근차근 익힐 수 있습니다.",
+    tag: "활동 도구",
     image: "/manus-storage/coway-merit-flexible-time_10ecbb24.jpg",
     alt: "원하는 시간에 자유롭게 활동하는 모습",
   },
@@ -185,17 +185,17 @@ export default function Home() {
                   <span className="text-xs font-bold text-muted-foreground block mb-1">01 상담신청</span>
                   <strong className="text-base font-bold text-foreground block mb-2">전담 매니저 배정</strong>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed m-0">
-                    담당자가 배정되어 교육안내부터 수수료 발생까지 도와줄 거예요!
+                    담당자가 배정되어 담당자 안내부터 수수료 발생까지 도와줄 거예요!
                   </p>
                 </div>
               </div>
 
               <div className="rounded-xl bg-background border border-border p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
                 <div>
-                  <span className="text-xs font-bold text-muted-foreground block mb-1">02 온라인 강의</span>
-                  <strong className="text-base font-bold text-foreground block mb-2">20분 모바일 수강</strong>
+                  <span className="text-xs font-bold text-muted-foreground block mb-1">02 지점 담당자 안내</span>
+                  <strong className="text-base font-bold text-foreground block mb-2">계약 및 시작 자료</strong>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed m-0">
-                    휴대폰으로 20분만 수강하면 즉시 활동 가능해요.
+                    계약과 시작 자료를 담당자가 직접 안내해요.
                   </p>
                 </div>
               </div>
@@ -375,7 +375,7 @@ export default function Home() {
           )}
           <div className="mt-6">
             <a href="/tools" className="text-xs font-semibold text-foreground hover:opacity-75 inline-flex items-center gap-1">
-              활동 도구·교육 자료 둘러보기 <ChevronRight size={15} />
+              활동 도구·시작 자료 둘러보기 <ChevronRight size={15} />
             </a>
           </div>
         </section>

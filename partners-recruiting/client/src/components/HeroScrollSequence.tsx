@@ -13,7 +13,7 @@ export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCar
   return [
     ...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
     { category: "partners", categoryLabel: "공식대리점", productName: "코웨이 더좋은 공식대리점", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/brand/hero-card-photo-partner.webp", srcSet: "/brand/hero-card-photo-partner-1x.webp 450w, /brand/hero-card-photo-partner.webp 900w", isFallback: false, kind: "photo" },
-    { category: "merit", categoryLabel: "공식 혜택", productName: "파트너 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" },
+    { category: "merit", categoryLabel: "공식 혜택", productName: "세컨드잡 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" },
   ];
 }
 
@@ -143,7 +143,7 @@ export function HeroScrollSequence({
   useEffect(() => { if (onItemsPicked) onItemsPicked(cards); }, [cards, onItemsPicked]);
 
   const slide = slidesData?.[0];
-  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세일즈 파트너 모집", rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료", statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너";
+  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세컨드잡 모집", rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료", statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원";
   const { titleMain, lastWord } = useMemo(() => {
     const words = rawHeadline.trim().split(" ");
     return words.length <= 1 ? { titleMain: rawHeadline, lastWord: "" } : { titleMain: words.slice(0, -1).join(" "), lastWord: words[words.length - 1] ?? "" };
@@ -173,7 +173,7 @@ export function HeroScrollSequence({
           <p className="text-xs sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
             <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
-            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">이미 파트너인가요? 포털 →</Link>
+            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
           </div>
         </motion.div>
         <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center">

@@ -73,7 +73,7 @@ export default function Strength() {
       <main id="strength-top" className="max-w-[1168px] mx-auto px-4 py-8">
         <section className="text-center py-12 sm:py-16">
           <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-3">
-            COWAY PARTNERS
+            COWAY SECOND JOB
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#08304c] leading-tight mb-4">
             내 일상에 더하는<br />네 가지 특장점
@@ -139,7 +139,7 @@ export default function Strength() {
                     className="w-full aspect-[4/3] object-cover rounded-[16px]"
                   />
                   <figcaption className="text-[11px] text-[#797979] text-center pt-2 font-mono">
-                    COWAY PARTNERS / {feature.number}
+                    COWAY SECOND JOB / {feature.number}
                   </figcaption>
                 </figure>
               </section>

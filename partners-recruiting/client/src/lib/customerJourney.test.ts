@@ -11,7 +11,7 @@ describe("customer journey guidance", () => {
   });
 
   it("explains whether a specific agent or the operations team will follow up", () => {
-    expect(getAssigneeGuide("김파트너")).toContain("김파트너 담당자");
+    expect(getAssigneeGuide("김세컨드")).toContain("김세컨드 담당자");
     expect(getAssigneeGuide(null)).toContain("운영팀");
   });
 });

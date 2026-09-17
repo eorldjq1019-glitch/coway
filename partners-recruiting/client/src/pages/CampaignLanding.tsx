@@ -41,7 +41,7 @@ export default function CampaignLanding() {
   return (
     <main className="campaign-page py-8 px-4 max-w-[1200px] mx-auto">
       <HeroCollage
-        eyebrow="PARTNER INVITATION"
+        eyebrow="SECOND JOB INVITATION"
         headline={item.headline}
         statLine={item.subheadline || "내 생활에 맞는 시간으로 새로운 활동 기회를 만들어 보세요."}
         ctaHref={`/apply?${query.toString()}`}
@@ -56,7 +56,7 @@ export default function CampaignLanding() {
           </div>
           <div className="p-3.5 rounded-[16px] bg-[#e8f1ff] flex items-center gap-2 text-xs font-semibold text-[#08304c]">
             <BadgeCheck size={18} className="text-[#08304c] flex-shrink-0" />
-            <span>교육부터 상담까지 안내</span>
+            <span>상담부터 활동 시작까지 안내</span>
           </div>
           <div className="p-3.5 rounded-[16px] bg-[#e8f1ff] flex items-center gap-2 text-xs font-semibold text-[#08304c]">
             <BadgeCheck size={18} className="text-[#08304c] flex-shrink-0" />

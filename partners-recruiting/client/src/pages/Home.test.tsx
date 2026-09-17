@@ -17,9 +17,9 @@ vi.mock("@/lib/trpc", () => ({
         useQuery: () => ({
           data: mockIsError ? undefined : [
             {
-              eyebrow: "코웨이 공식 세일즈 파트너 모집",
+              eyebrow: "코웨이 공식 세컨드잡 모집",
               headline: "상담만 연결해도 쌓이는 수수료",
-              statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너",
+              statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원",
             },
           ],
           isError: mockIsError,

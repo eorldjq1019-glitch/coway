@@ -16,7 +16,7 @@ export function TestimonialCards() {
             REAL STORY
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-            함께 활동하는 파트너들의 생생한 후기
+            함께 활동하는 세컨드잡 회원들의 생생한 후기
           </h2>
         </div>
         <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 text-center shadow-[var(--shadow-subtle)]">
@@ -35,7 +35,7 @@ export function TestimonialCards() {
           REAL STORY
         </span>
         <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
-          함께 활동하는 파트너들의 생생한 후기
+          함께 활동하는 세컨드잡 회원들의 생생한 후기
         </h2>
       </div>
 

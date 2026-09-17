@@ -66,9 +66,9 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   if (!rates || (rates.perUnitKrw == null && (!rates.byCategory || Object.keys(rates.byCategory).length === 0))) {
     return (
       <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
-        <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 text-center shadow-[var(--shadow-subtle)]">
-          <h2 className="text-xl font-bold text-[#08304c] mb-2">예상 활동 수익 시뮬레이터</h2>
-          <p className="text-sm text-[#797979] m-0">수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.</p>
+        <div className="rounded-[24px] bg-background border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
+          <h2 className="text-xl font-bold text-foreground mb-2">예상 활동 수익 (평균)</h2>
+          <p className="text-sm text-muted-foreground m-0">수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.</p>
         </div>
       </section>
     );
@@ -99,18 +99,18 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
 
   return (
     <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
-      <div className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 sm:p-8 shadow-[var(--shadow-subtle)]">
-        <div className="mb-6 p-4 rounded-[16px] bg-[#e8f1ff] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="rounded-[24px] bg-background border border-border p-6 sm:p-8 shadow-[var(--shadow-subtle)]">
+        <div className="mb-6 p-4 rounded-[16px] bg-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <span className="text-xs font-bold text-[#08304c] block">이번 달 예상 수입 (평균 기준 · 상세 계산기)</span>
-            <span className="text-xs text-[#08304c]/70">실수령액 기준 (3.3% 사업소득세 반영)</span>
+            <span className="text-xs font-bold text-foreground block">이번 달 예상 수입 (평균 기준 · 상세 계산기)</span>
+            <span className="text-xs text-muted-foreground">실수령액 기준 (3.3% 사업소득세 반영)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-[#08304c]">
+            <span className="text-2xl font-bold text-foreground">
               <AnimatedNumber value={net} />원
             </span>
             {delta > 0 && (
-              <span className="text-xs font-bold text-[#08304c] bg-white/70 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-foreground bg-background/70 px-2 py-0.5 rounded-full">
                 +{delta.toLocaleString()}원
               </span>
             )}
@@ -126,8 +126,8 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
             return (
               <div className="flex items-center justify-between py-2 border-b border-[oklab(0_0_0/0.04)]" key={cat}>
                 <div>
-                  <strong className="text-sm font-semibold text-[#08304c]">{cat}</strong>
-                  <small className="text-xs text-[#08304c]/70 block">
+                  <strong className="text-sm font-semibold text-foreground">{cat}</strong>
+                  <small className="text-xs text-muted-foreground block">
                     {isConfigured
                       ? `${count}대 × 평균 ${catRate.toLocaleString()}원 = ${lineAmount.toLocaleString()}원`
                       : "단가 미설정"}
@@ -139,17 +139,17 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
                     onClick={() => updateUnits(cat, -1)}
                     disabled={!isConfigured || count <= 0}
                     aria-label={`${cat} 대수 감소`}
-                    className="w-8 h-8 rounded-full border border-[oklab(0_0_0/0.12)] bg-white text-[#08304c] font-bold disabled:opacity-30 cursor-pointer"
+                    className="w-8 h-8 rounded-full border border-border bg-background text-foreground font-bold disabled:opacity-30 cursor-pointer"
                   >
                     -
                   </button>
-                  <span className="w-8 text-center text-xs font-bold text-[#08304c]">{count}대</span>
+                  <span className="w-8 text-center text-xs font-bold text-foreground">{count}대</span>
                   <button
                     type="button"
                     onClick={() => updateUnits(cat, 1)}
                     disabled={!isConfigured || count >= 10}
                     aria-label={`${cat} 대수 증가`}
-                    className="w-8 h-8 rounded-full border border-[oklab(0_0_0/0.12)] bg-white text-[#08304c] font-bold disabled:opacity-30 cursor-pointer"
+                    className="w-8 h-8 rounded-full border border-border bg-background text-foreground font-bold disabled:opacity-30 cursor-pointer"
                   >
                     +
                   </button>
@@ -161,14 +161,14 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
 
         <div className="mt-8 pt-6 border-t border-[oklab(0_0_0/0.06)]">
           <div className="flex justify-between items-center">
-            <span className="text-xs text-[#08304c]/70">12개월 누적 예상 수입 (평균 기준)</span>
-            <strong className="text-sm font-bold text-[#08304c]">
+            <span className="text-xs text-muted-foreground">12개월 누적 예상 수입 (평균 기준)</span>
+            <strong className="text-sm font-bold text-foreground">
               12개월 누적 평균 {twelveMonthsTotal.toLocaleString()}원
             </strong>
           </div>
         </div>
 
-        <p className="text-[11px] text-[#08304c]/80 mt-6 mb-2 leading-relaxed">
+        <p className="text-[11px] text-muted-foreground mt-6 mb-2 leading-relaxed">
           ※ 관리자가 등록한 기본 수수료 단가{asOf ? `(기준 ${asOf})` : ""}로 계산한 평균 예시입니다. 수수료는 약정기간이 길수록, 방문관리(코디)를 선택할수록 높아집니다. 실제 지급액은 제품·약정·관리방식·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.
         </p>
 
@@ -176,7 +176,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
           <a
             href="/apply"
             onClick={handleCta}
-            className="text-xs sm:text-sm font-bold text-[#08304c] hover:opacity-75 transition-opacity inline-flex items-center gap-1.5 no-underline"
+            className="text-xs sm:text-sm font-bold text-foreground hover:opacity-75 transition-opacity inline-flex items-center gap-1.5 no-underline"
           >
             이 예상 수입으로 공식대리점 시작하기 →
           </a>

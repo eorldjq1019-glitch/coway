@@ -57,9 +57,9 @@ export function ConsentAccordion({
   const hasUncheckedRequired = Boolean(firstUncheckedRequiredKey);
 
   return (
-    <div className={`consent-accordion rounded-[20px] border border-[oklab(0_0_0/0.08)] bg-white p-4 ${className}`}>
+    <div className={`consent-accordion rounded-[20px] border border-border bg-card p-4 ${className}`}>
       <div
-        className="flex items-center justify-between min-h-[44px] pb-3 border-b border-[oklab(0_0_0/0.06)] cursor-pointer select-none"
+        className="flex items-center justify-between min-h-[44px] pb-3 border-b border-border cursor-pointer select-none"
         onClick={() => setListOpen((prev) => !prev)}
         aria-expanded={listOpen}
         aria-controls="consent-items-list"
@@ -78,18 +78,18 @@ export function ConsentAccordion({
             checked={allChecked}
             onChange={handleMasterToggle}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] cursor-pointer shrink-0"
+            className="w-4 h-4 rounded border-input text-primary focus:ring-primary cursor-pointer shrink-0"
             aria-label="약관 전체 동의"
           />
-          <strong className="text-sm font-bold text-[#08304c] break-keep">약관 전체 동의</strong>
+          <strong className="text-sm font-bold text-foreground break-keep">약관 전체 동의</strong>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-[11px] text-[#08304c]/70 font-medium whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground font-medium whitespace-nowrap">
             필수 {requiredCount} · 선택 {optionalCount}
           </span>
           <ChevronDown
             size={16}
-            className={`text-[#08304c]/70 transition-transform duration-200 motion-reduce:duration-0 ${
+            className={`text-muted-foreground transition-transform duration-200 motion-reduce:duration-0 ${
               listOpen ? "rotate-180" : ""
             }`}
           />
@@ -117,7 +117,7 @@ export function ConsentAccordion({
           const labelId = `consent-item-${item.key}`;
 
           return (
-            <li key={item.key} className="rounded-[12px] bg-[#f8fafc] p-2.5 transition-colors">
+            <li key={item.key} className="rounded-[12px] bg-muted/50 p-2.5 transition-colors">
               <div className="flex items-center justify-between gap-2">
                 <label className="flex items-center gap-2 flex-1 min-w-0 min-h-[44px] py-1 cursor-pointer select-none">
                   <input
@@ -125,11 +125,11 @@ export function ConsentAccordion({
                     id={`consent-checkbox-${item.key}`}
                     checked={isChecked}
                     onChange={(e) => onChange(item.key, e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] shrink-0"
+                    className="w-4 h-4 rounded border-input text-primary focus:ring-primary shrink-0"
                     aria-describedby={isUncheckedRequired ? `alert-${item.key}` : undefined}
                   />
-                  <span id={labelId} className="text-xs text-[#08304c] font-semibold whitespace-normal break-keep leading-snug">
-                    <span className={`shrink-0 mr-1 ${item.required ? "text-[#08304c] font-bold" : "text-[#08304c]/70"}`}>
+                  <span id={labelId} className="text-xs text-foreground font-semibold whitespace-normal break-keep leading-snug">
+                    <span className={`shrink-0 mr-1 ${item.required ? "text-foreground font-bold" : "text-muted-foreground"}`}>
                       [{item.required ? "필수" : "선택"}]
                     </span>
                     {item.label}
@@ -142,7 +142,7 @@ export function ConsentAccordion({
                   aria-expanded={isExpanded}
                   aria-controls={bodyId}
                   aria-label={`${item.label} 전문 ${isExpanded ? "접기" : "펼치기"}`}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-[#08304c]/70 hover:text-[#08304c] hover:bg-black/5 transition-colors shrink-0 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-black/5 transition-colors shrink-0 cursor-pointer"
                 >
                   <ChevronDown
                     size={16}
@@ -162,10 +162,10 @@ export function ConsentAccordion({
                 role="region"
                 aria-labelledby={labelId}
                 className={`overflow-hidden transition-[max-height] duration-200 motion-reduce:duration-0 ${
-                  isExpanded ? "max-h-96 mt-2 pt-2 border-t border-[oklab(0_0_0/0.06)]" : "max-h-0"
+                  isExpanded ? "max-h-96 mt-2 pt-2 border-t border-border" : "max-h-0"
                 }`}
               >
-                <div className="text-[11px] text-[#08304c]/80 leading-relaxed whitespace-pre-line p-2.5 bg-white rounded border border-[oklab(0_0_0/0.04)] max-h-48 overflow-y-auto">
+                <div className="text-[11px] text-muted-foreground leading-relaxed whitespace-pre-line p-2.5 bg-background rounded border border-border max-h-48 overflow-y-auto">
                   {item.body}
                 </div>
               </div>

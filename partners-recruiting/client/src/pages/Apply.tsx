@@ -35,7 +35,7 @@ const consentItems: ConsentItem[] = [
     key: "marketing",
     required: false,
     label: "광고성 정보 수신 동의",
-    body: "1. 전송자: 코웨이 더좋은 공식대리점 본부 및 소속 지점\n2. 수신 채널: 휴대전화 문자 메시지(SMS/LMS), 카카오톡 알림톡/친구톡, 전화\n3. 전송 내용: 코웨이 더좋은 공식대리점 모집, 교육 안내, 결합 할인 혜택, 프로모션 및 신제품 안내\n4. 보유 및 이용 기간: 동의 철회 시 또는 마지막 거래·활동 후 2년 (2년 주기 재동의 확인)\n5. 철회 방법 및 불이익: 수신 문자 내 '수신거부' 회신 또는 관리자 연락처를 통해 언제든지 동의를 철회할 수 있습니다. 본 동의는 선택 사항이며, 미동의 시에도 상담 신청에 어떠한 불이익도 없습니다.",
+    body: "1. 전송자: 코웨이 더좋은 공식대리점 본부 및 소속 지점\n2. 수신 채널: 휴대전화 문자 메시지(SMS/LMS), 카카오톡 알림톡/친구톡, 전화\n3. 전송 내용: 코웨이 더좋은 공식대리점 모집, 활동 안내, 결합 할인 혜택, 프로모션 및 신제품 안내\n4. 보유 및 이용 기간: 동의 철회 시 또는 마지막 거래·활동 후 2년 (2년 주기 재동의 확인)\n5. 철회 방법 및 불이익: 수신 문자 내 '수신거부' 회신 또는 관리자 연락처를 통해 언제든지 동의를 철회할 수 있습니다. 본 동의는 선택 사항이며, 미동의 시에도 상담 신청에 어떠한 불이익도 없습니다.",
   },
   // 야간 수신 동의는 걷어냈다(사장님 결정 2026-09-08). 야간 발송 계획이 없어
   // 동의 항목만 늘리는 셈이었다. 고객앱에서도 같은 이유로 제거했다.
@@ -144,7 +144,7 @@ export default function Apply() {
         <TextSizeControl />
       </header>
       <main className="apply-main">
-        <p className="apply-eyebrow">PARTNERS CONSULTATION</p>
+        <p className="apply-eyebrow">SECOND JOB CONSULTATION</p>
         <h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1>
         <p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 공식대리점 활동 흐름을 안내해 드립니다.</p>
         <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}>

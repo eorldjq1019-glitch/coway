@@ -42,7 +42,7 @@ describe("IncomeSimulator", () => {
   it("renders empty state card when perUnitKrw is null and byCategory is absent", () => {
     mockConfigData = { commission: { perUnitKrw: null } };
     const { container } = render(<IncomeSimulator />);
-    expect(container.textContent).toContain("예상 활동 수익 시뮬레이터");
+    expect(container.textContent).toContain("예상 활동 수익 (평균)");
     expect(container.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
   });
 
@@ -144,7 +144,8 @@ describe("IncomeSimulator", () => {
   it("(회귀 핀 5) 미설정 상태에서 안내 문구에 '평균'이 붙지 않는다", () => {
     mockConfigData = { commission: { perUnitKrw: null } };
     const { container } = render(<IncomeSimulator />);
-    expect(container.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
-    expect(container.textContent).not.toContain("평균");
+    const guide = container.querySelector("p");
+    expect(guide?.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
+    expect(guide?.textContent).not.toContain("평균");
   });
 });

@@ -70,7 +70,7 @@ export function SiteHeader() {
               </span>
             </div>
             <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
-              공식대리점 세일즈 파트너
+              공식대리점 세컨드잡
             </span>
           </div>
         </Link>

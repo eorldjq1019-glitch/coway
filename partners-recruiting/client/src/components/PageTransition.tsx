@@ -1,4 +1,4 @@
-/* Coway Partners motion — 탭 간 전환은 짧고 명료하게, 모션 감소 환경에서는 즉시 이동한다. */
+/* Coway Second Job motion — 탭 간 전환은 짧고 명료하게, 모션 감소 환경에서는 즉시 이동한다. */
 import { MouseEvent, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 

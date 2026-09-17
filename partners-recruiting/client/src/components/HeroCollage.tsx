@@ -93,7 +93,7 @@ function HeroHeadlineBlock({
           href="/customer"
           className="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity"
         >
-          이미 파트너인가요? 포털 →
+          이미 세컨드잡 회원이신가요? 포털 →
         </Link>
       </div>
     </div>
@@ -122,9 +122,9 @@ export function HeroCollage({
   }, [desktopCards, onItemsPicked]);
 
   const slide = slidesData?.[0];
-  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세일즈 파트너 모집";
+  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세컨드잡 모집";
   const rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료";
-  const statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너";
+  const statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원";
 
   const { titleMain, lastWord } = useMemo(() => {
     const words = rawHeadline.trim().split(" ");

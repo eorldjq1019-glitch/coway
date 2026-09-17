@@ -37,7 +37,7 @@ vi.mock("framer-motion", async (importOriginal) => {
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
-      heroSlides: { useQuery: () => ({ data: [{ eyebrow: "코웨이 공식 세일즈 파트너 모집", headline: "상담만 연결해도 쌓이는 수수료", statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 파트너" }] }) },
+      heroSlides: { useQuery: () => ({ data: [{ eyebrow: "코웨이 공식 세컨드잡 모집", headline: "상담만 연결해도 쌓이는 수수료", statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원" }] }) },
       config: { useQuery: () => ({ data: { commission: { perUnitKrw: 150000, byCategory: {}, withholdingRate: 0.033, asOf: "2026-09", selfRentalAllowed: true } } }) },
     },
   },
