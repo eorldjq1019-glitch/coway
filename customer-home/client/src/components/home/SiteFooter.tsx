@@ -4,7 +4,6 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "../../lib/trpc";
 import { ShieldCheck, PhoneCall } from "lucide-react";
 import brandAssets from "@shared/brandAssets.json";
-import { ThemeToggle } from "../common/ThemeToggle";
 
 interface SiteFooterProps {
   configs?: any[];
@@ -65,8 +64,6 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               <Link href="/terms" className="text-slate-400 hover:text-primary transition-colors">
                 서비스이용약관
               </Link>
-              <span className="text-slate-700">|</span>
-              <ThemeToggle />
             </div>
             <div className="flex items-center gap-2 text-[11px] text-slate-500">
               <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0" />

@@ -76,10 +76,10 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
     expect(missingUsages, `정의 누락된 커스텀 클래스 발견: ${JSON.stringify(missingUsages, null, 2)}`).toEqual([]);
   });
 
-  it("M33b: HousingSelectionScreen.tsx에 data-theme=\"showroom\" 속성이 명시되어야 한다", () => {
+  it("M33b / COWAY_LIGHT_DEFAULT: HousingSelectionScreen.tsx에 data-theme=\"showroom\" 속성이 제거되어 기본 라이트가 유지되어야 한다", () => {
     const tsxPath = path.resolve(__dirname, "../components/home/1an/HousingSelectionScreen.tsx");
     const tsxContent = fs.readFileSync(tsxPath, "utf-8");
-    expect(tsxContent.includes('data-theme="showroom"')).toBe(true);
+    expect(tsxContent.includes('data-theme="showroom"')).toBe(false);
   });
 
   it("M33b: HousingSelectionScreen.css에 하드코딩 글자색 패턴(f2f7f4|a7f3d0 등)이 직접 쓰이지 않고 토큰화되어야 한다", () => {
@@ -118,5 +118,19 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
     expect(indexCss).not.toContain("fonts.googleapis.com");
     expect(indexHtml).not.toContain("fonts.googleapis.com");
   });
+
+  it("COWAY_LIGHT_DEFAULT: index.css에 다크 강제 블록이 없고 .home-tour에 background: var(--foreground)가 없다", () => {
+    const indexCss = fs.readFileSync(INDEX_CSS_PATH, "utf-8");
+    const hasForcedDarkBlock =
+      indexCss.includes('[data-theme="showroom"]') ||
+      indexCss.includes(".hybrid-1an-tour");
+    expect(hasForcedDarkBlock).toBe(false);
+
+    const homeTourMatch = indexCss.match(/\.home-tour\s*\{([^}]+)\}/);
+    expect(homeTourMatch).not.toBeNull();
+    const homeTourBody = homeTourMatch ? homeTourMatch[1] : "";
+    expect(homeTourBody).not.toContain("background: var(--foreground)");
+  });
 });
+
 

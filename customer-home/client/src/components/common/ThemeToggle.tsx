@@ -1,3 +1,4 @@
+import React from "react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 
@@ -13,21 +14,46 @@ export function ThemeToggle() {
   if (!themeContext?.toggleTheme) return null;
 
   const isDark = themeContext.theme === "dark";
-  const label = isDark
-    ? t("themeToggle.light", { defaultValue: "라이트 모드" })
-    : t("themeToggle.dark", { defaultValue: "다크 모드" });
+  const { toggleTheme } = themeContext;
 
   return (
-    <button
-      type="button"
+    <div
+      role="group"
+      aria-label={t("themeToggle.light") + " / " + t("themeToggle.dark")}
       data-theme-toggle="true"
-      onClick={themeContext.toggleTheme}
-      aria-pressed={isDark}
-      className="text-xs font-semibold px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+      className="inline-flex items-center shrink-0 whitespace-nowrap rounded-md border border-border bg-background p-0.5 text-xs"
     >
-      {label}
-    </button>
+      <button
+        type="button"
+        aria-pressed={!isDark}
+        onClick={() => {
+          if (isDark) toggleTheme();
+        }}
+        className={`px-2 py-1 rounded transition-colors whitespace-nowrap cursor-pointer ${
+          !isDark
+            ? "bg-foreground text-background font-semibold"
+            : "bg-background text-foreground border-border hover:bg-muted"
+        }`}
+      >
+        {t("themeToggle.light")}
+      </button>
+      <button
+        type="button"
+        aria-pressed={isDark}
+        onClick={() => {
+          if (!isDark) toggleTheme();
+        }}
+        className={`px-2 py-1 rounded transition-colors whitespace-nowrap cursor-pointer ${
+          isDark
+            ? "bg-foreground text-background font-semibold"
+            : "bg-background text-foreground border-border hover:bg-muted"
+        }`}
+      >
+        {t("themeToggle.dark")}
+      </button>
+    </div>
   );
 }
 
 export default ThemeToggle;
+

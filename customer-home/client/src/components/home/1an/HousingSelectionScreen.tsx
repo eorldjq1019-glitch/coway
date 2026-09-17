@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Check, PawPrint } from "lucide-react";
 import { CareModeSelectionWidget, CareMode } from "../CareModeSelectionWidget";
 import { LanguageSelector } from "../common/LanguageSelector";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
@@ -53,7 +54,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
   const activeCount = products.filter((p: any) => p.status !== "discontinued").length;
 
   return (
-    <div className="housing-selection-screen" data-theme="showroom">
+    <div className="housing-selection-screen">
       {isError && (
         <div role="status" className="py-2 px-4 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center text-xs font-semibold text-amber-300">
           {t("showroom.housing.degradedBanner")}
@@ -66,7 +67,10 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
             <h1 className="housing-main-title">{t("showroom.housing.mainTitle")}</h1>
             <p className="housing-subtitle">{t("showroom.housing.subtitle")}</p>
           </div>
-          <LanguageSelector />
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <LanguageSelector />
+          </div>
         </div>
 
         <div className="housing-pet-toggle-wrap">

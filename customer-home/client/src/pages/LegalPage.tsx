@@ -44,7 +44,7 @@ export function LegalPage() {
   };
 
   return (
-    <div data-theme="showroom" className="min-h-screen bg-background text-foreground font-sans">
+    <div className="min-h-screen bg-background text-foreground font-sans">
       {isPendingDoc && <meta name="robots" content="noindex" />}
       {/* 상단 네비게이션 헤더 */}
       <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md">

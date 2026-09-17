@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowLeft, Box, Image as ImageIcon, Calculator, Info } from "lucide-react";
 import { LanguageSelector } from "../common/LanguageSelector";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { useI18n } from "@/lib/i18n/useI18n";
 import "./ShowroomHeader.css";
 
@@ -81,6 +82,7 @@ export function ShowroomHeader({
           <span className="sr-only">{t("showroom.footerHandle", { defaultValue: "사업자 정보" })}</span>
         </button>
 
+        <ThemeToggle />
         <div className="header-lang-wrap">
           <LanguageSelector />
         </div>
