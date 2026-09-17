@@ -25,24 +25,29 @@ describe("leadAccessHelpers - resolveBranchScope 3케이스", () => {
 
   it("(3) 소속 지점이 없는 비-president 는 fail-closed(FORBIDDEN '소속 지점이 없습니다') 처리된다", () => {
     expect(() => resolveBranchScope({ role: "manager", branchId: null })).toThrowError(
-      expect.objectContaining({
-        code: "FORBIDDEN",
-        message: "소속 지점이 없습니다.",
-      })
+      expect.objectContaining({ code: "FORBIDDEN", message: "소속 지점이 없습니다." })
     );
-
     expect(() => resolveBranchScope({ role: "agent", branchId: "" })).toThrowError(
-      expect.objectContaining({
-        code: "FORBIDDEN",
-        message: "소속 지점이 없습니다.",
-      })
+      expect.objectContaining({ code: "FORBIDDEN", message: "소속 지점이 없습니다." })
     );
-
     expect(() => resolveBranchScope(null)).toThrowError(
-      expect.objectContaining({
-        code: "FORBIDDEN",
-        message: "소속 지점이 없습니다.",
-      })
+      expect.objectContaining({ code: "FORBIDDEN", message: "소속 지점이 없습니다." })
+    );
+  });
+
+  it("(4) president / super_admin 은 scope: 'unassigned' 및 includeUnassigned 옵션을 지원한다", () => {
+    const unassignedRes = resolveBranchScope({ role: "president" }, { scope: "unassigned" });
+    expect(unassignedRes).toEqual({ kind: "unassigned" });
+    const incRes = resolveBranchScope({ role: "super_admin" }, { includeUnassigned: true });
+    expect(incRes).toEqual({ kind: "all", includeUnassigned: true });
+  });
+
+  it("(5) 비-president 가 scope: 'unassigned' 요청 시 FORBIDDEN 처리된다", () => {
+    expect(() => resolveBranchScope({ role: "manager", branchId: "gangnam" }, { scope: "unassigned" })).toThrowError(
+      expect.objectContaining({ code: "FORBIDDEN", message: "미배정 내역은 본사 관리자만 조회할 수 있습니다." })
+    );
+    expect(() => resolveBranchScope({ role: "agent", branchId: "gangnam" }, { scope: "unassigned" })).toThrowError(
+      expect.objectContaining({ code: "FORBIDDEN", message: "미배정 내역은 본사 관리자만 조회할 수 있습니다." })
     );
   });
 });

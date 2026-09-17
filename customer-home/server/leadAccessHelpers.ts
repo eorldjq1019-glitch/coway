@@ -44,23 +44,14 @@ export function checkLeadAccess(
  * Asserts that actor can access the lead.
  * Throws TRPCError FORBIDDEN if not allowed.
  */
-export function assertLeadAccess(
-  actor: ActorLike | undefined | null,
-  lead: LeadLike
-): void {
-  const actorOpenId = actor?.actorOpenId ?? actor?.openId ?? "";
-  const leadAssigneeId = leadAssigneeOf(lead);
-
+export function assertLeadAccess(actor: ActorLike | undefined | null, lead: LeadLike): void {
+  const actorOpenId = actor?.actorOpenId ?? actor?.openId ?? "", leadAssigneeId = leadAssigneeOf(lead);
   const check = canAccessLead({
-    actorRole: actor?.actorRole ?? actor?.role ?? "",
-    actorOpenId,
+    actorRole: actor?.actorRole ?? actor?.role ?? "", actorOpenId,
     actorBranchId: actor?.actorBranchId ?? actor?.branchId ?? null,
-    leadBranchId: (lead as any)?.branchId ?? null,
-    leadAssigneeId,
+    leadBranchId: (lead as any)?.branchId ?? null, leadAssigneeId,
   });
-  if (!check.allowed) {
-    throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
-  }
+  if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
 }
 
 /**
@@ -79,23 +70,45 @@ export async function assertLeadAccessById(
   return lead;
 }
 
-export type BranchScopeResult =
-  | { kind: "all" }
-  | { kind: "only"; branchId: string };
+export type BranchScopeOptions = {
+  includeUnassigned?: boolean;
+  scope?: string;
+};
 
-/**
- * Resolves branch query scope for the actor.
- * - president / super_admin -> { kind: "all" }
- * - non-president with branchId -> { kind: "only", branchId }
- * - non-president without branchId -> fail-closed (FORBIDDEN "소속 지점이 없습니다.")
- */
+export type BranchScopeResult =
+  | { kind: "all"; includeUnassigned?: boolean }
+  | { kind: "only"; branchId: string }
+  | { kind: "unassigned" };
+
 export function resolveBranchScope(
-  actor: ActorLike | undefined | null
+  actor: ActorLike | undefined | null,
+  options?: { includeUnassigned?: boolean }
+): { kind: "all"; includeUnassigned?: boolean } | { kind: "only"; branchId: string };
+export function resolveBranchScope(
+  actor: ActorLike | undefined | null,
+  options: BranchScopeOptions
+): BranchScopeResult;
+export function resolveBranchScope(
+  actor: ActorLike | undefined | null,
+  options?: BranchScopeOptions
 ): BranchScopeResult {
   const role = actor?.actorRole ?? actor?.role ?? "";
-  if (role === "president" || role === "super_admin") {
-    return { kind: "all" };
+  const isPresident = role === "president" || role === "super_admin";
+
+  if (options?.scope === "unassigned") {
+    if (!isPresident) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "미배정 내역은 본사 관리자만 조회할 수 있습니다.",
+      });
+    }
+    return { kind: "unassigned" };
   }
+
+  if (isPresident) {
+    return options?.includeUnassigned ? { kind: "all", includeUnassigned: true } : { kind: "all" };
+  }
+
   const branchId = actor?.actorBranchId ?? actor?.branchId;
   if (!branchId || typeof branchId !== "string" || !branchId.trim()) {
     throw new TRPCError({

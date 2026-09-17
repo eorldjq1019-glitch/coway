@@ -107,12 +107,12 @@ export async function createConsultationCore(input: any) {
 
   try {
     const assignResult = await autoAssignLead({ consultationId: id, customerName: input.name });
-    let resolvedBranchId = "unassigned";
+    let resolvedBranchId: string | null = null;
     if (assignResult?.assigned && assignResult?.assigneeId) {
       const allUsers = await listUsers();
-      resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || "unassigned";
+      resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || null;
     }
-    await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId });
+    await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId, branchUnassigned: resolvedBranchId ? false : true });
   } catch (e) { await handleFailure("autoAssign", id, e); }
   try {
     await queueLeadAutomations(id);
