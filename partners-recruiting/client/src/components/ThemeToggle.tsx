@@ -1,3 +1,4 @@
+import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
 
 export function ThemeToggle() {
@@ -14,37 +15,21 @@ export function ThemeToggle() {
   const isDark = theme === "dark";
 
   return (
-    <div
-      role="group"
-      aria-label="테마"
+    <button
+      type="button"
+      onClick={() => toggleTheme()}
+      aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+      title={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+      aria-pressed={isDark}
       data-testid="theme-toggle"
-      className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
+      className="h-9 w-9 rounded-full border border-border bg-background text-foreground hover:bg-muted inline-flex items-center justify-center cursor-pointer transition-colors"
     >
-      <button
-        type="button"
-        onClick={() => {
-          if (isDark) toggleTheme();
-        }}
-        aria-pressed={!isDark}
-        className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-          !isDark ? "bg-foreground text-background" : "bg-background text-foreground hover:bg-muted"
-        }`}
-      >
-        라이트
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          if (!isDark) toggleTheme();
-        }}
-        aria-pressed={isDark}
-        className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-          isDark ? "bg-foreground text-background" : "bg-background text-foreground hover:bg-muted"
-        }`}
-      >
-        다크
-      </button>
-    </div>
+      {isDark ? (
+        <Moon className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Sun className="h-4 w-4" aria-hidden="true" />
+      )}
+    </button>
   );
 }
 
