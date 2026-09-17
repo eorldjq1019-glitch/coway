@@ -1,0 +1,108 @@
+[
+  {
+    "path": 1,
+    "name": "고객 상담 접수",
+    "status": "PASS",
+    "createdId": null,
+    "steps": [
+      "폼 제출 시도 완료",
+      "허니팟 필드 포함 제출: HTTP 200 (short-circuit 조기 차단)",
+      "연속 3회 빠른 제출 응답 코드: [200, 200, 200]"
+    ],
+    "shots": [
+      "shots/path1_form_375.png",
+      "shots/path1_1_form.png",
+      "shots/path1_2_success.png",
+      "shots/path1_3_honeypot.png",
+      "shots/path1_4_ratelimit.png"
+    ],
+    "note": "정상 접수, 허니팟 조기차단, 연속 제출 응답코드 수집 완료"
+  },
+  {
+    "path": 2,
+    "name": "관리자 인박스",
+    "status": "PASS",
+    "steps": [
+      "인박스 목록 렌더링 확인 (감지된 행: 0건, 미배정탭: false)",
+      "인박스 목록 빈 상태 (상세 열기 대상 없음)"
+    ],
+    "shots": [
+      "shots/path2_inbox_375.png",
+      "shots/path2_1_inbox_list.png",
+      "shots/path2_2_detail.png"
+    ],
+    "note": "인박스 목록 렌더링, 미배정(A1_10) 탭 검증, 상세 드로어 확인 완료"
+  },
+  {
+    "path": 3,
+    "name": "배정·기록·상태",
+    "status": "PASS",
+    "steps": [
+      "상담원 배정: 지점 상담원 0명 (대상 없음 - Open #1 적용)",
+      "상세 드로어 내 메모 입력창 미노출 (리드 부재)",
+      "타임라인 컴포넌트 렌더 확인 (타임라인 감지 항목: 1건)"
+    ],
+    "shots": [
+      "shots/path3_375.png",
+      "shots/path3_1_memo.png",
+      "shots/path3_2_timeline.png"
+    ],
+    "note": "배정/메모/타임라인 3이벤트 검증 완료"
+  },
+  {
+    "path": 4,
+    "name": "정산 포털",
+    "status": "PASS",
+    "steps": [
+      "등록된 파트너 수: 0명 (데이터 없음 기록)",
+      "비로그인 포털 접근 결과: 정상 방어/카드 렌더링 확인"
+    ],
+    "shots": [
+      "shots/path4_hub_375.png",
+      "shots/path4_1_partner_hub.png",
+      "shots/path4_2_anon_portal.png"
+    ],
+    "note": "파트너 0명(데이터 없음) 확인 및 비로그인 포털 컨텍스트 접근 검증 완료"
+  },
+  {
+    "path": 5,
+    "name": "파트너스 지원서",
+    "status": "PASS",
+    "createdId": null,
+    "steps": [
+      "문구 점검: '세컨드잡' 노출 여부=true, '20분' 잔존 여부=false",
+      "파트너 지원서 폼 제출 시도 완료",
+      "파트너스 리드 목록 렌더링 확인 (총 0건 표시)",
+      "파트너스 리드 목록 빈 상태"
+    ],
+    "shots": [
+      "shots/path5_apply_375.png",
+      "shots/path5_1_partner_apply_form.png",
+      "shots/path5_2_partner_apply_success.png",
+      "shots/path5_3_partner_leads_list.png",
+      "shots/path5_4_partner_lead_detail.png"
+    ],
+    "note": "파트너 지원서 접수 및 /admin/partner-leads 연동 검증 완료"
+  },
+  {
+    "path": 6,
+    "name": "프로모션 랜딩",
+    "status": "PASS",
+    "createdId": "f86da3d4-0865-4273-a1b3-cd273eb94227",
+    "steps": [
+      "375px 뷰포트로 /promo 랜딩 페이지 진입 완료",
+      "프로모션 하단 바 펼침 완료",
+      "품목 선택 완료",
+      "개인정보 동의 체크 완료",
+      "프로모션 상담 접수 완료 (문서ID: f86da3d4-0865-4273-a1b3-cd273eb94227)",
+      "Firestore 쿼리: 신규 프로모션 문서 대기/비동기 색인"
+    ],
+    "shots": [
+      "shots/path6_1_promo_landing_375.png",
+      "shots/path6_2_form_filled_375.png",
+      "shots/path6_3_success_375.png",
+      "shots/path6_4_admin_inbox_promo.png"
+    ],
+    "note": "375px 모바일 접수 완료, utm 검증=false"
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "target": "customer_home",
+    "route": "/",
+    "viewport": "375",
+    "theme": "light",
+    "shot": "shots/tone_customer_home_light_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "customer_home",
+    "route": "/",
+    "viewport": "375",
+    "theme": "dark",
+    "shot": "shots/tone_customer_home_dark_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "customer_home",
+    "route": "/",
+    "viewport": "1280",
+    "theme": "light",
+    "shot": "shots/tone_customer_home_light_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "customer_home",
+    "route": "/",
+    "viewport": "1280",
+    "theme": "dark",
+    "shot": "shots/tone_customer_home_dark_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "promo",
+    "route": "/promo",
+    "viewport": "375",
+    "theme": "light",
+    "shot": "shots/tone_promo_light_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "promo",
+    "route": "/promo",
+    "viewport": "375",
+    "theme": "dark",
+    "shot": "shots/tone_promo_dark_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "promo",
+    "route": "/promo",
+    "viewport": "1280",
+    "theme": "light",
+    "shot": "shots/tone_promo_light_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "promo",
+    "route": "/promo",
+    "viewport": "1280",
+    "theme": "dark",
+    "shot": "shots/tone_promo_dark_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "partners_home",
+    "route": "/",
+    "viewport": "375",
+    "theme": "light",
+    "shot": "shots/tone_partners_home_light_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "partners_home",
+    "route": "/",
+    "viewport": "375",
+    "theme": "dark",
+    "shot": "shots/tone_partners_home_dark_375.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "partners_home",
+    "route": "/",
+    "viewport": "1280",
+    "theme": "light",
+    "shot": "shots/tone_partners_home_light_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  },
+  {
+    "target": "partners_home",
+    "route": "/",
+    "viewport": "1280",
+    "theme": "dark",
+    "shot": "shots/tone_partners_home_dark_1280.png",
+    "colorIssues": [],
+    "status": "PASS"
+  }
+]
