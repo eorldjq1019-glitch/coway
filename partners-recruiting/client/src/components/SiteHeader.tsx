@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { TextSizeControl } from "./TextSizeControl";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
   const [location] = useLocation();
@@ -45,7 +46,7 @@ export function SiteHeader() {
         <Link
           href="/"
           onClick={handleHomeClick}
-          className="flex items-center gap-1.5 sm:gap-2 text-[#08304c] hover:opacity-85 no-underline flex-shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 sm:gap-2 text-foreground hover:opacity-85 no-underline flex-shrink-0 cursor-pointer"
           aria-label="코웨이 더좋은 공식대리점 홈으로 이동"
         >
           <img
@@ -59,17 +60,16 @@ export function SiteHeader() {
             className="w-8 h-8 rounded-full flex-shrink-0"
           />
           <span
-            className="hidden sm:block w-[1px] h-4 bg-[rgba(8,48,76,0.15)] flex-shrink-0"
+            className="hidden sm:block w-[1px] h-4 bg-border flex-shrink-0"
             aria-hidden="true"
           />
           <div className="flex flex-col justify-center">
             <div className="inline-flex items-center gap-1 leading-tight">
-              <span className="text-[12px] sm:text-[15px] font-bold text-[#08304c] tracking-tight whitespace-nowrap">
+              <span className="text-[12px] sm:text-[15px] font-bold text-foreground tracking-tight whitespace-nowrap">
                 코웨이 더좋은 공식대리점
               </span>
-              <span className="rainbow-mark accent-dot" aria-hidden="true" />
             </div>
-            <span className="text-[10.5px] font-medium text-[#5b7083] leading-none hidden sm:block whitespace-nowrap mt-0.5">
+            <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
               공식대리점 세일즈 파트너
             </span>
           </div>
@@ -77,7 +77,7 @@ export function SiteHeader() {
 
         {/* Center: Route Tabs */}
         <div
-          className="flex items-center gap-1 bg-[#f1f5f9] p-1 rounded-full flex-shrink-0"
+          className="flex items-center gap-1 bg-muted p-1 rounded-xl flex-shrink-0"
           role="tablist"
         >
           <Link
@@ -86,10 +86,10 @@ export function SiteHeader() {
             role="tab"
             aria-selected={isHome}
             aria-current={isHome ? "page" : undefined}
-            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
+            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
               isHome
-                ? "bg-white text-[#08304c] shadow-[var(--shadow-subtle)]"
-                : "text-[#5b7083] hover:text-[#08304c]"
+                ? "bg-background text-foreground shadow-[var(--shadow-subtle)]"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             공식대리점이란
@@ -99,10 +99,10 @@ export function SiteHeader() {
             role="tab"
             aria-selected={isStrength}
             aria-current={isStrength ? "page" : undefined}
-            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
+            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
               isStrength
-                ? "bg-white text-[#08304c] shadow-[var(--shadow-subtle)]"
-                : "text-[#5b7083] hover:text-[#08304c]"
+                ? "bg-background text-foreground shadow-[var(--shadow-subtle)]"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             특장점
@@ -111,13 +111,14 @@ export function SiteHeader() {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <ThemeToggle />
           <div className="hidden sm:flex items-center">
             <TextSizeControl />
           </div>
           {!isApplyPage && (
             <Link
               href="/apply"
-              className="rainbow-outline h-9 px-3 sm:px-4 text-[13px] font-bold text-[#08304c] flex items-center justify-center no-underline cursor-pointer transition-opacity"
+              className="rainbow-outline h-9 px-3 sm:px-4 text-[13px] font-bold text-primary-foreground bg-primary rounded-lg flex items-center justify-center no-underline cursor-pointer hover:opacity-90 transition-opacity"
             >
               신청하기
             </Link>

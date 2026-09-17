@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BookOpen, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, Coins, MapPin, PackageSearch, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
@@ -25,7 +25,7 @@ const toolCopy = {
   },
 };
 
-function ContentList({ type, icon: Icon, title, description, locale, loading, empty, open }: { type: ContentType; icon: typeof BookOpen; title: string; description: string; locale: Locale; loading: string; empty: string; open: string }) {
+function ContentList({ type, title, description, locale, loading, empty, open }: { type: ContentType; title: string; description: string; locale: Locale; loading: string; empty: string; open: string }) {
   const content = trpc.public.content.useQuery({ type, locale });
   const errorTitle = locale === "ko" ? "콘텐츠를 불러오지 못했어요." : "We could not load this content.";
   const errorDescription = locale === "ko" ? "네트워크 상태를 확인한 뒤 다시 시도해 주세요." : "Check your connection and try again.";
@@ -38,11 +38,10 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
   }, [content.data]);
 
   return (
-    <section className="tool-content-card rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white text-[#08304c] p-6 shadow-[var(--shadow-subtle)]">
+    <section className="tool-content-card rounded-xl border border-border bg-background text-foreground p-6 shadow-[var(--shadow-subtle)]">
       <div className="tool-card-heading">
-        <span className="text-[#08304c]"><Icon size={19} /></span>
         <div>
-          <h2 className="text-[#08304c]">{title}</h2>
+          <h2 className="text-foreground">{title}</h2>
           <p>{description}</p>
         </div>
       </div>
@@ -55,13 +54,13 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
           {validItems.map((item) => {
             const summary = item.summary && !/^\d+$/.test(item.summary.trim()) ? item.summary : item.body && !/^\d+$/.test(item.body.trim()) ? item.body : "";
             return (
-              <article key={item.id} className="border-b border-[oklab(0_0_0/0.06)] last:border-b-0 py-3">
+              <article key={item.id} className="border-b border-border last:border-b-0 py-3">
                 <div>
-                  <strong className="text-[#08304c]">{item.title}</strong>
+                  <strong className="text-foreground">{item.title}</strong>
                   {summary ? <p>{summary}</p> : null}
-                  {item.region && <small><MapPin size={12} /> {item.region}</small>}
+                  {item.region && <small className="text-muted-foreground">· {item.region}</small>}
                 </div>
-                {item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer" className="text-[#08304c]">{open} <ChevronRight size={14} /></a> : null}
+                {item.resourceUrl ? <a href={item.resourceUrl} target="_blank" rel="noreferrer" className="text-foreground font-semibold">{open} <ChevronRight size={14} /></a> : null}
               </article>
             );
           })}
@@ -72,8 +71,6 @@ function ContentList({ type, icon: Icon, title, description, locale, loading, em
     </section>
   );
 }
-
-const icons: Record<ContentType, typeof BookOpen> = { education: BookOpen, resource: PackageSearch, notice: Sparkles, event: CalendarDays, region: MapPin, product: PackageSearch, comparison: PackageSearch };
 
 export default function PartnerTools() {
   const [locale, setLocale] = useState<Locale>(() => new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "ko");
@@ -104,57 +101,57 @@ export default function PartnerTools() {
 
   const assessmentMessage = score === 4 ? copy.assessmentMessages[2] : score >= 2 ? copy.assessmentMessages[1] : copy.assessmentMessages[0];
   return (
-    <main className="tools-page bg-white text-[#08304c] pb-24">
+    <main className="tools-page bg-background text-foreground pb-24">
       <a className="skip-link" href="#tools-main">{copy.skip}</a>
-      <header className="tools-hero border-b border-[oklab(0_0_0/0.06)]">
+      <header className="tools-hero border-b border-border bg-background">
         <div className="flex items-center justify-between max-w-[900px] mx-auto mb-4">
-          <a href="/" className="tools-brand text-[#08304c]">coway <span>공식대리점</span></a>
-          <button type="button" className="locale-toggle" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
+          <a href="/" className="tools-brand text-foreground">coway <span>공식대리점</span></a>
+          <button type="button" className="locale-toggle border border-border bg-background text-foreground" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
         </div>
-        <p className="text-xs font-bold text-[#797979]">{copy.eyebrow}</p>
-        <h1 className="text-2xl font-bold text-[#08304c]">{copy.title}</h1>
-        <span className="text-[#797979]">{copy.description}</span>
+        <p className="text-xs font-bold text-muted-foreground">{copy.eyebrow}</p>
+        <h1 className="text-2xl font-bold text-foreground">{copy.title}</h1>
+        <span className="text-muted-foreground">{copy.description}</span>
       </header>
       <div id="tools-main" className="tools-container">
-        <section className="tool-grid tool-assessment rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
-          <div className="tool-card-heading"><span className="text-[#08304c]"><ClipboardCheck size={20} /></span><div><h2 className="text-[#08304c]">{copy.assessmentTitle}</h2><p>{copy.assessmentDescription}</p></div></div>
+        <section className="tool-grid tool-assessment rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground">
+          <div className="tool-card-heading"><div><h2 className="text-foreground">{copy.assessmentTitle}</h2><p>{copy.assessmentDescription}</p></div></div>
           <ul className="assessment-list flex flex-col gap-2" role="list">
             {copy.questions.map((question, index) => (
               <li key={question} className="assessment-item">
-                <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-[#08304c] font-medium leading-snug">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-foreground font-medium leading-snug">
                   <input
                     type="checkbox"
                     checked={Boolean(answers[index])}
                     onChange={(event) => setAnswers((current) => ({ ...current, [index]: event.target.checked }))}
-                    className="w-4 h-4 rounded border-gray-300 text-[#08304c] focus:ring-[#08304c] shrink-0 mt-0.5"
+                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary shrink-0 mt-0.5"
                   />
                   <span>{question}</span>
                 </label>
               </li>
             ))}
           </ul>
-          <div className="assessment-result"><strong className="text-[#08304c]">{locale === "ko" ? `점수 ${score}/4` : `Score ${score}/4`}</strong><p>{assessmentMessage}</p><a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-[#08304c]">{copy.apply} <ChevronRight size={15} /></a></div>
+          <div className="assessment-result"><strong className="text-foreground">{locale === "ko" ? `점수 ${score}/4` : `Score ${score}/4`}</strong><p>{assessmentMessage}</p><a href="/apply" className="inline-flex items-center gap-1 px-4 py-2 text-xs font-bold bg-primary text-primary-foreground rounded-lg">{copy.apply} <ChevronRight size={15} /></a></div>
         </section>
         {!hasRate ? (
-          <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c] text-center">
-            <div className="tool-card-heading justify-center"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2></div></div>
-            <p className="text-sm text-[#797979] m-0">{locale === "ko" ? "수수료 단가 설정 후 상세 수익 계산기를 이용하실 수 있습니다." : "The income estimator will be available once reference rates are configured."}</p>
+          <section className="tool-grid tool-calculator rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground text-center">
+            <div className="tool-card-heading justify-center"><div><h2 className="text-foreground">{copy.calculatorTitle}</h2></div></div>
+            <p className="text-sm text-muted-foreground m-0">{locale === "ko" ? "수수료 단가 설정 후 상세 수익 계산기를 이용하실 수 있습니다." : "The income estimator will be available once reference rates are configured."}</p>
           </section>
         ) : (
-          <section className="tool-grid tool-calculator rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
-            <div className="tool-card-heading"><span className="text-[#08304c]"><Coins size={20} /></span><div><h2 className="text-[#08304c]">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>
-            <label className="tool-range text-[#08304c]">{copy.shareGoal} <strong className="text-[#08304c]">{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label>
-            <label className="tool-range text-[#08304c]">{copy.referenceReward} <strong className="text-[#08304c]">{currentReward.toLocaleString()}{copy.won}</strong><input type="range" min={minReward} max={maxReward} step={5000} value={currentReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label>
-            <div className="calculator-total text-[#08304c]"><span>{copy.monthlyEstimate}</span><div className="flex flex-col items-end"><strong className="text-[#08304c]">{estimate.toLocaleString()}{copy.won}</strong>{asOf && <span className="text-[11px] text-[#797979]">기준: {asOf}</span>}</div></div>
-            <small className="text-[#797979]">{copy.disclaimer}{asOf ? ` (기준: ${asOf})` : ""}</small>
+          <section className="tool-grid tool-calculator rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground">
+            <div className="tool-card-heading"><div><h2 className="text-foreground">{copy.calculatorTitle}</h2><p>{copy.calculatorDescription}</p></div></div>
+            <label className="tool-range text-foreground">{copy.shareGoal} <strong className="text-foreground">{monthlyShares}{copy.count}</strong><input type="range" min="1" max="20" value={monthlyShares} onChange={(event) => setMonthlyShares(Number(event.target.value))} /></label>
+            <label className="tool-range text-foreground">{copy.referenceReward} <strong className="text-foreground">{currentReward.toLocaleString()}{copy.won}</strong><input type="range" min={minReward} max={maxReward} step={5000} value={currentReward} onChange={(event) => setReferenceReward(Number(event.target.value))} /></label>
+            <div className="calculator-total bg-muted text-foreground p-3 rounded-lg flex justify-between items-center"><span>{copy.monthlyEstimate}</span><div className="flex flex-col items-end"><strong className="text-foreground">{estimate.toLocaleString()}{copy.won}</strong>{asOf && <span className="text-[11px] text-muted-foreground">기준: {asOf}</span>}</div></div>
+            <small className="text-muted-foreground">{copy.disclaimer}{asOf ? ` (기준: ${asOf})` : ""}</small>
           </section>
         )}
-        <section className="tool-grid tool-onboarding rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 shadow-[var(--shadow-subtle)] text-[#08304c]">
-          <div className="tool-card-heading"><span className="text-[#08304c]"><CheckCircle2 size={20} /></span><div><h2 className="text-[#08304c]">{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div>
-          <ol>{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))}>{steps[index] ? <CheckCircle2 size={19} /> : <span>{index + 1}</span>} {step}</button></li>)}</ol>
-          <a href="/apply" className="text-[#08304c] font-semibold">{copy.onboardingLink} <ChevronRight size={15} /></a>
+        <section className="tool-grid tool-onboarding rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground">
+          <div className="tool-card-heading"><div><h2 className="text-foreground">{copy.onboardingTitle}</h2><p>{copy.onboardingDescription}</p></div></div>
+          <ol className="flex flex-col gap-2 my-3">{copy.steps.map((step, index) => <li key={step}><button type="button" aria-pressed={steps[index]} onClick={() => setSteps((current) => current.map((value, stepIndex) => stepIndex === index ? !value : value))} className="flex items-center gap-2 text-sm">{steps[index] ? <span className="font-bold text-foreground">✓</span> : <span className="text-muted-foreground">·</span>} {step}</button></li>)}</ol>
+          <a href="/apply" className="text-foreground font-semibold inline-flex items-center gap-1">{copy.onboardingLink} <ChevronRight size={15} /></a>
         </section>
-        {copy.sections.map((section) => <ContentList key={section.type} type={section.type} icon={icons[section.type]} title={section.title} description={section.description} locale={locale} loading={copy.loading} empty={copy.empty} open={copy.open} />)}
+        {copy.sections.map((section) => <ContentList key={section.type} type={section.type} title={section.title} description={section.description} locale={locale} loading={copy.loading} empty={copy.empty} open={copy.open} />)}
       </div>
       <SiteFooter />
     </main>
