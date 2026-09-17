@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "Kakao Channel Search ID (e.g. @coway)",
   "admin.sms.senderPhoneRequired": "Please enter the sender phone number.",
   "admin.sms.saveFailed": "Save failed",
-  "admin.sms.saveSuccess": "Saved. The dispatch module is not yet connected, so actual messages will not be sent."
+  "admin.sms.saveSuccess": "Saved. The dispatch module is not yet connected, so actual messages will not be sent.",
+  "themeToggle.dark": "Dark mode",
+  "themeToggle.light": "Light mode"
 }

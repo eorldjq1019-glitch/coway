@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { CalendarClock, CheckCircle2, ClipboardList, Clock3, MessageCircle, PackageCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useRoute } from "wouter";
@@ -93,7 +92,6 @@ export default function CustomerPortal() {
             <span>{t("portal.welcomeName", { name: item?.name || "고객" })}</span>
             <h1>{t("portal.welcomeTitleLine1")}<br />{t("portal.welcomeTitleLine2")}</h1>
           </div>
-          <PackageCheck size={30} />
         </div>
         <div className="portal-stage">
           <span>{getStageLabel(item?.leadStage || "new", t)}</span>
@@ -102,17 +100,14 @@ export default function CustomerPortal() {
         </div>
         <div className="portal-grid">
           <article>
-            <CalendarClock size={17} />
             <span>{t("portal.preferredTimeLabel")}</span>
             <b>{preferredDateStr}</b>
           </article>
           <article>
-            <ClipboardList size={17} />
             <span>{t("portal.selectedPlanLabel")}</span>
             <b>{t("portal.selectedPlanVal", { count: productIds.length, total: monthlyTotalStr })}</b>
           </article>
           <article>
-            <MessageCircle size={17} />
             <span>{t("portal.preferredChannelLabel")}</span>
             <b>{getChannelLabel(item?.preferredChannel || "kakao", t)}</b>
           </article>
@@ -140,7 +135,6 @@ export default function CustomerPortal() {
         )}
         <div className="portal-reschedule">
           <div>
-            <Clock3 size={17} />
             <span><b>{t("portal.rescheduleTitle")}</b><small>{t("portal.rescheduleDesc")}</small></span>
           </div>
           <input
@@ -154,8 +148,8 @@ export default function CustomerPortal() {
             {t("portal.rescheduleBtn")}
           </Button>
         </div>
-        {message && <div className="portal-success"><CheckCircle2 size={15} /> {message}</div>}
-        {errorMessage && <div className="portal-error-message"><X size={15} /> {errorMessage}</div>}
+        {message && <div className="portal-success">· {message}</div>}
+        {errorMessage && <div className="portal-error-message">· {errorMessage}</div>}
 
         <div style={{ marginTop: "16px" }}>
           <PortalQuoteCard consultationId={String(item.id)} portalToken={token} quote={item.quoteSnapshot} />

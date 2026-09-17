@@ -39,15 +39,15 @@ export function ReferralBanner() {
 
   if (!data.valid) {
     return (
-      <div className="w-full bg-amber-500/15 border-b border-amber-500/30 text-amber-200 px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md z-50">
+      <div className="w-full bg-muted border-b border-border text-muted-foreground px-4 py-2.5 text-xs flex items-center justify-between z-50">
         <div className="flex items-center gap-2 max-w-4xl mx-auto">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>추천인 코드가 만료되었거나 올바르지 않습니다. (일반 혜택으로 진행됩니다)</span>
         </div>
         <button
           type="button"
           onClick={() => setClosed(true)}
-          className="text-amber-300 hover:text-white p-1"
+          className="text-muted-foreground hover:text-foreground p-1"
           aria-label="닫기"
         >
           <X className="w-3.5 h-3.5" />
@@ -57,7 +57,7 @@ export function ReferralBanner() {
   }
 
   return (
-    <div className="w-full bg-gradient-to-r from-primary/30 via-accent/40 to-primary/30 border-b border-primary/40 text-foreground px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md z-50 shadow-sm">
+    <div className="w-full bg-muted border-b border-border text-foreground px-4 py-2.5 text-xs flex items-center justify-between z-50">
       <div className="flex items-center gap-2 max-w-4xl mx-auto">
         <Sparkles className="w-3.5 h-3.5 text-primary shrink-0 animate-pulse" />
         <span>

@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "ID สำหรับค้นหา Kakao Channel (เช่น @coway)",
   "admin.sms.senderPhoneRequired": "กรุณากรอกหมายเลขผู้ส่ง",
   "admin.sms.saveFailed": "บันทึกไม่สำเร็จ",
-  "admin.sms.saveSuccess": "บันทึกแล้ว โมดูลส่งข้อความยังไม่ได้เชื่อมต่อ ดังนั้นข้อความจริงจะยังไม่ถูกส่งออก"
+  "admin.sms.saveSuccess": "บันทึกแล้ว โมดูลส่งข้อความยังไม่ได้เชื่อมต่อ ดังนั้นข้อความจริงจะยังไม่ถูกส่งออก",
+  "themeToggle.dark": "โหมดมืด",
+  "themeToggle.light": "โหมดสว่าง"
 }

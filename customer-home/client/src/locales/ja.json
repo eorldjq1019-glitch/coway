@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "カカオチャンネル検索用ID（例: @coway）",
   "admin.sms.senderPhoneRequired": "発信元番号を入力してください。",
   "admin.sms.saveFailed": "保存失敗",
-  "admin.sms.saveSuccess": "保存しました。送信モジュールがまだ接続されていないため、実際のメッセージは送信されません。"
+  "admin.sms.saveSuccess": "保存しました。送信モジュールがまだ接続されていないため、実際のメッセージは送信されません。",
+  "themeToggle.dark": "ダークモード",
+  "themeToggle.light": "ライトモード"
 }

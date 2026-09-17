@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "../../lib/trpc";
 import { ShieldCheck, PhoneCall } from "lucide-react";
 import brandAssets from "@shared/brandAssets.json";
+import { ThemeToggle } from "../common/ThemeToggle";
 
 interface SiteFooterProps {
   configs?: any[];
@@ -56,7 +57,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
 
           {/* 우측: 약관 링크 및 안전 고지 */}
           <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between gap-4 border-t border-slate-900 md:border-t-0 pt-4 md:pt-0">
-            <div className="flex flex-wrap gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
               <Link href="/privacy" className="font-semibold text-slate-300 hover:text-primary transition-colors">
                 개인정보처리방침
               </Link>
@@ -64,9 +65,11 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               <Link href="/terms" className="text-slate-400 hover:text-primary transition-colors">
                 서비스이용약관
               </Link>
+              <span className="text-slate-700">|</span>
+              <ThemeToggle />
             </div>
             <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0" />
               <span>개인정보보호법 및 5년 법정보관 규격 준수</span>
             </div>
           </div>

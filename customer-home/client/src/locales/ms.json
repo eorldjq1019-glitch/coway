@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "ID Carian Saluran Kakao (cth: @coway)",
   "admin.sms.senderPhoneRequired": "Sila masukkan nombor telefon penghantar.",
   "admin.sms.saveFailed": "Gagal menyimpan",
-  "admin.sms.saveSuccess": "Disimpan. Modul penghantaran belum disambungkan, jadi mesej sebenar tidak akan dihantar."
+  "admin.sms.saveSuccess": "Disimpan. Modul penghantaran belum disambungkan, jadi mesej sebenar tidak akan dihantar.",
+  "themeToggle.dark": "Mod gelap",
+  "themeToggle.light": "Mod cerah"
 }

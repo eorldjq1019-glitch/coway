@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "ID tìm kiếm kênh Kakao (ví dụ: @coway)",
   "admin.sms.senderPhoneRequired": "Vui lòng nhập số điện thoại người gửi.",
   "admin.sms.saveFailed": "Lưu thất bại",
-  "admin.sms.saveSuccess": "Đã lưu. Mô-đun gửi chưa được kết nối, vì vậy tin nhắn thực tế sẽ không được gửi."
+  "admin.sms.saveSuccess": "Đã lưu. Mô-đun gửi chưa được kết nối, vì vậy tin nhắn thực tế sẽ không được gửi.",
+  "themeToggle.dark": "Chế độ tối",
+  "themeToggle.light": "Chế độ sáng"
 }

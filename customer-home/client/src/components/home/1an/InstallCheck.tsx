@@ -5,7 +5,6 @@ import {
   InstallCheckResult,
 } from "@/lib/installCheck";
 import { track } from "@/lib/track";
-import { CheckCircle2, AlertTriangle, HelpCircle, Check, X, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -56,23 +55,22 @@ export function InstallCheck({
     <div className="bg-card border rounded-xl p-3.5 shadow-sm space-y-3 text-xs">
       <div className="flex items-center justify-between border-b pb-2">
         <div className="flex items-center gap-1.5 font-bold text-foreground">
-          <Ruler size={14} className="text-primary" />
           <span>{category} 설치 가능 환경 진단</span>
         </div>
         <div>
           {result.status === "ok" && (
-            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[11px] py-0 gap-1">
-              <CheckCircle2 size={11} /> 설치 가능 (적합)
+            <Badge className="bg-muted text-foreground border text-[11px] py-0">
+              설치 가능 (적합)
             </Badge>
           )}
           {result.status === "needs" && (
-            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[11px] py-0 gap-1">
-              <AlertTriangle size={11} /> 사전 조치 필요
+            <Badge className="bg-muted text-foreground border text-[11px] py-0">
+              사전 조치 필요
             </Badge>
           )}
           {result.status === "unknown" && (
-            <Badge variant="outline" className="text-[11px] py-0 gap-1 text-muted-foreground">
-              <HelpCircle size={11} /> 확인 필요 ({result.answeredCount}/{result.totalCount})
+            <Badge variant="outline" className="text-[11px] py-0 text-muted-foreground">
+              확인 필요 ({result.answeredCount}/{result.totalCount})
             </Badge>
           )}
         </div>
@@ -95,17 +93,17 @@ export function InstallCheck({
                       size="sm"
                       variant={currentVal === true ? "default" : "outline"}
                       onClick={() => handleBoolAnswer(q.id, true)}
-                      className="h-6 px-2 text-[11px] gap-1"
+                      className="h-6 px-2 text-[11px]"
                     >
-                      <Check size={10} /> 예
+                      예
                     </Button>
                     <Button
                       size="sm"
                       variant={currentVal === false ? "destructive" : "outline"}
                       onClick={() => handleBoolAnswer(q.id, false)}
-                      className="h-6 px-2 text-[11px] gap-1"
+                      className="h-6 px-2 text-[11px]"
                     >
-                      <X size={10} /> 아니오
+                      아니오
                     </Button>
                   </div>
                 ) : (
@@ -128,25 +126,17 @@ export function InstallCheck({
 
       {/* 진단 결과 가이드 안내문 */}
       {result.notes.length > 0 && (
-        <div
-          className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
-            result.status === "ok"
-              ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-700"
-              : result.status === "needs"
-              ? "bg-amber-500/5 border-amber-500/20 text-amber-700"
-              : "bg-muted/40 border-muted text-muted-foreground"
-          }`}
-        >
+        <div className="p-2.5 rounded-lg border bg-muted/40 border-border text-[11px] space-y-1 text-foreground">
           <strong className="block text-[11px] font-bold">
             {result.status === "needs"
-              ? "⚠️ 이런 조건이 사전에 필요합니다:"
+              ? "사전 확인 필요 조건:"
               : result.status === "ok"
-              ? "✅ 완벽합니다!"
-              : "ℹ️ 안내사항"}
+              ? "적합 완료 안내:"
+              : "안내사항"}
           </strong>
           {result.notes.map((note, idx) => (
             <p key={idx} className="leading-tight text-[11px]">
-              • {note}
+              · {note}
             </p>
           ))}
         </div>

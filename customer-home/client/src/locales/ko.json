@@ -1526,5 +1526,7 @@
   "admin.sms.kakaoPfIdPlaceholder": "카카오 채널 검색용 ID (예: @coway)",
   "admin.sms.senderPhoneRequired": "발신번호를 입력해주세요.",
   "admin.sms.saveFailed": "저장 실패",
-  "admin.sms.saveSuccess": "저장했습니다. 발송기가 아직 연결되지 않아 실제 전송은 되지 않습니다."
+  "admin.sms.saveSuccess": "저장했습니다. 발송기가 아직 연결되지 않아 실제 전송은 되지 않습니다.",
+  "themeToggle.dark": "다크 모드",
+  "themeToggle.light": "라이트 모드"
 }
