@@ -67,7 +67,7 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     expect(cardContainer?.className).toContain("z-0");
     expect(cardContainer?.className).not.toContain("-z-10");
 
-    const cards = cardContainer?.querySelectorAll("div[class*='rounded-[24px]']") ?? [];
+    const cards = cardContainer?.querySelectorAll("div.hero-static-card, div.rounded-xl") ?? [];
     expect(cards.length).toBeGreaterThanOrEqual(4);
     for (let i = 0; i < Math.min(4, cards.length); i++) {
       const card = cards[i] as HTMLElement;
