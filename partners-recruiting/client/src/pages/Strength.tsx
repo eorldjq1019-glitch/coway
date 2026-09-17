@@ -72,10 +72,10 @@ export default function Strength() {
     <div className={`page strength-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <main id="strength-top" className="max-w-[1168px] mx-auto px-4 py-8">
         <section className="text-center py-12 sm:py-16">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-3">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-3">
             COWAY SECOND JOB
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#08304c] leading-tight mb-4">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground leading-tight mb-4">
             내 일상에 더하는<br />네 가지 특장점
           </h1>
           <p className="text-base text-[#797979] max-w-[480px] mx-auto leading-relaxed">
@@ -84,7 +84,7 @@ export default function Strength() {
         </section>
 
         <section className="text-center py-6 mb-8 border-y border-[oklab(0_0_0/0.06)]">
-          <p className="text-sm sm:text-base font-semibold text-[#08304c] m-0">
+          <p className="text-sm sm:text-base font-semibold text-foreground m-0">
             삶의 흐름을 바꾸지 않고도, <strong>새로운 가능성</strong>을 더할 수 있어요.
           </p>
         </section>
@@ -102,7 +102,7 @@ export default function Strength() {
               >
                 <div className="order-2 lg:order-1">
                   <span className="text-xs font-bold text-[#797979] block mb-1">{feature.number}</span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-3 leading-snug">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 leading-snug">
                     {feature.title}
                   </h2>
                   <p className="text-sm sm:text-base text-[#797979] leading-relaxed mb-3">
@@ -117,7 +117,7 @@ export default function Strength() {
                     {feature.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e8f1ff] text-[#08304c]"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e8f1ff] text-foreground"
                       >
                         {tag}
                       </span>
@@ -149,17 +149,17 @@ export default function Strength() {
 
         <section className="text-center py-16 mt-12">
           <span className="text-xs font-bold text-[#797979] block mb-2">FIND YOUR WAY</span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c] mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
             지금 내게 맞는<br />활동 방식을 알아보세요.
           </h2>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-            <a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-5 py-2.5 text-sm font-bold text-[#08304c]">
+            <a href="/apply" className="rainbow-outline inline-flex items-center gap-1 px-5 py-2.5 text-sm font-bold text-foreground">
               상담 신청하기 <ChevronRight size={15} />
             </a>
           </div>
           <a
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:opacity-75 transition-opacity"
           >
             <ArrowLeft size={16} /> 공식대리점 소개로 돌아가기
           </a>

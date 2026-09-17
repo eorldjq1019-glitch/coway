@@ -24,10 +24,10 @@ export default function LeadSurvey() {
     return (
       <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
         <section className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
-          <div className="w-14 h-14 rounded-full bg-[#d7ffe2] text-[#08304c] flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 rounded-full bg-[#d7ffe2] text-foreground flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 size={28} />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#08304c] mb-2">의견을 보내주셔서 감사합니다.</h1>
+          <h1 className="text-2xl font-extrabold text-foreground mb-2">의견을 보내주셔서 감사합니다.</h1>
           <p className="text-sm text-[#797979]">더 나은 상담 경험을 만드는 데 소중히 활용하겠습니다.</p>
         </section>
       </main>
@@ -37,10 +37,10 @@ export default function LeadSurvey() {
   return (
     <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
       <section className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-3">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-3">
           COWAY SECOND JOB
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08304c] mb-2">상담 경험은 어떠셨나요?</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">상담 경험은 어떠셨나요?</h1>
         <p className="text-xs sm:text-sm text-[#797979] mb-6">별점을 선택하고, 개선 의견이 있다면 남겨 주세요.</p>
 
         <div className="flex justify-center gap-2 mb-6">
@@ -62,14 +62,14 @@ export default function LeadSurvey() {
           onChange={(event) => setFeedback(event.target.value)}
           placeholder="상담 경험 또는 개선 의견을 남겨 주세요. (선택)"
           maxLength={1000}
-          className="w-full h-28 p-3.5 rounded-[16px] border border-[oklab(0_0_0/0.08)] bg-white text-sm text-[#08304c] outline-none focus:border-[#08304c] resize-none mb-6"
+          className="w-full h-28 p-3.5 rounded-[16px] border border-[oklab(0_0_0/0.08)] bg-white text-sm text-foreground outline-none focus:border-border resize-none mb-6"
         />
 
         <button
           type="button"
           disabled={score === 0 || submit.isPending}
           onClick={() => submit.mutate({ token, score, feedback: feedback || undefined })}
-          className="rainbow-outline w-full py-3.5 rounded-full text-base font-bold text-[#08304c] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-opacity"
+          className="rainbow-outline w-full py-3.5 rounded-full text-base font-bold text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-opacity"
         >
           의견 보내기
         </button>

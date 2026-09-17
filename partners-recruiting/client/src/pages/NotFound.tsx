@@ -9,14 +9,14 @@ export default function NotFound() {
     <div className="min-h-screen w-full flex items-center justify-center bg-white px-4">
       <div className="w-full max-w-md rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-8 text-center shadow-[var(--shadow-subtle)]">
         <div className="flex justify-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-[#ffebd6] flex items-center justify-center text-[#08304c]">
+          <div className="w-16 h-16 rounded-full bg-[#ffebd6] flex items-center justify-center text-foreground">
             <AlertCircle className="h-8 w-8" />
           </div>
         </div>
 
-        <h1 className="text-4xl font-extrabold text-[#08304c] mb-2 font-display">404</h1>
+        <h1 className="text-4xl font-extrabold text-foreground mb-2 font-display">404</h1>
 
-        <h2 className="text-lg font-bold text-[#08304c] mb-3">
+        <h2 className="text-lg font-bold text-foreground mb-3">
           페이지를 찾을 수 없습니다
         </h2>
 

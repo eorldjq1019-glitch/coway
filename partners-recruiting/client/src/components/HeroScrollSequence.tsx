@@ -168,12 +168,12 @@ export function HeroScrollSequence({
       <div style={supportsDvh ? { height: "100dvh" } : undefined} className="sticky top-0 h-[100vh] w-full overflow-hidden flex items-center justify-center relative select-none">
         <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, rgba(142,81,255,0.12) 0%, rgba(38,192,255,0.10) 35%, rgba(255,161,48,0.10) 70%, transparent 85%)" }} />
         <motion.div data-testid="hero-scroll-headline" style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }} className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4">
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold tracking-wide">{eyebrow}</span>
-          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-[#08304c] leading-[1.25] tracking-tight">{titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}</h1>
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold tracking-wide">{eyebrow}</span>
+          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.25] tracking-tight">{titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}</h1>
           <p className="text-xs sm:text-lg text-[#797979] max-w-[500px] font-normal leading-relaxed">{statLine}</p>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
-            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
-            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-[#08304c] hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
+            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
           </div>
         </motion.div>
         <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center">

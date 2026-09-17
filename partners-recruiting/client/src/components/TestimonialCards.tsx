@@ -12,10 +12,10 @@ export function TestimonialCards() {
     return (
       <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="공식대리점 생생 후기">
         <div className="text-center mb-6">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-2">
             REAL STORY
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
             함께 활동하는 세컨드잡 회원들의 생생한 후기
           </h2>
         </div>
@@ -31,10 +31,10 @@ export function TestimonialCards() {
   return (
     <section className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="공식대리점 생생 후기">
       <div className="text-center mb-8">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-[#08304c] text-xs font-bold mb-2">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-2">
           REAL STORY
         </span>
-        <h2 className="text-2xl sm:text-3xl font-bold text-[#08304c]">
+        <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
           함께 활동하는 세컨드잡 회원들의 생생한 후기
         </h2>
       </div>
@@ -47,10 +47,10 @@ export function TestimonialCards() {
           >
             <div>
               <div className="flex items-center justify-between text-xs text-[#797979] mb-3">
-                <span className="font-semibold text-[#08304c]">{item.name || item.title}</span>
+                <span className="font-semibold text-foreground">{item.name || item.title}</span>
                 {item.asOf && <span>기준: {item.asOf}</span>}
               </div>
-              <blockquote className="text-base font-medium text-[#08304c] leading-snug line-clamp-2 m-0">
+              <blockquote className="text-base font-medium text-foreground leading-snug line-clamp-2 m-0">
                 "{item.quote || item.body || item.summary}"
               </blockquote>
             </div>

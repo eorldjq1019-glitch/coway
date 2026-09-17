@@ -19,25 +19,25 @@ export default function CustomerPortal() {
         <div className="customer-card customer-dashboard customer-info-card">
           <header className="text-center mb-6">
             <p className="text-xs font-bold text-[#797979] mb-1">COWAY SECOND JOB</p>
-            <h1 className="text-2xl font-bold text-[#08304c] mb-2">공식대리점 상담 포털 안내</h1>
+            <h1 className="text-2xl font-bold text-foreground mb-2">공식대리점 상담 포털 안내</h1>
             <span className="text-xs sm:text-sm text-[#797979]">
               상담 신청 현황과 맞춤 활동 가이드를 확인하실 수 있습니다.
             </span>
           </header>
           <div className="customer-status flex items-center gap-3 p-4 rounded-[16px] bg-[#fafbfc] border border-[oklab(0_0_0/0.06)] mb-6">
-            <span className="w-10 h-10 rounded-[12px] bg-[#e8f1ff] text-[#08304c] flex items-center justify-center flex-shrink-0">
+            <span className="w-10 h-10 rounded-[12px] bg-[#e8f1ff] text-foreground flex items-center justify-center flex-shrink-0">
               <MessageCircle size={20} />
             </span>
             <div>
-              <strong className="block text-sm font-bold text-[#08304c]">상담 전용 링크 안내</strong>
+              <strong className="block text-sm font-bold text-foreground">상담 전용 링크 안내</strong>
               <p className="text-xs text-[#797979] m-0">상담 안내 문자에 담긴 링크로 접속해 주세요.</p>
             </div>
           </div>
           <div className="customer-actions flex flex-col sm:flex-row gap-3">
-            <a href="/apply" className="rainbow-outline flex-1 py-3 px-4 rounded-full text-center text-sm font-bold text-[#08304c] no-underline">
+            <a href="/apply" className="rainbow-outline flex-1 py-3 px-4 rounded-full text-center text-sm font-bold text-foreground no-underline">
               상담 신청하기
             </a>
-            <a href="/tools" className="flex-1 py-3 px-4 rounded-full text-center text-xs font-semibold text-[#08304c] border border-[#dedede] hover:bg-[#fafbfc] no-underline flex items-center justify-center gap-1">
+            <a href="/tools" className="flex-1 py-3 px-4 rounded-full text-center text-xs font-semibold text-foreground border border-[#dedede] hover:bg-[#fafbfc] no-underline flex items-center justify-center gap-1">
               활동 도구 둘러보기
             </a>
           </div>

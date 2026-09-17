@@ -17,10 +17,10 @@ export default function LegalPage() {
     : "https://www.coway.com";
 
   return (
-    <main className="legal-page min-h-screen bg-white text-[#08304c] py-8 px-4">
+    <main className="legal-page min-h-screen bg-white text-foreground py-8 px-4">
       <div className="max-w-[680px] mx-auto">
         <div className="mb-6">
-          <a href="/" className="apply-home inline-flex items-center gap-1.5 text-xs font-semibold text-[#08304c] hover:opacity-75 transition-opacity no-underline">
+          <a href="/" className="apply-home inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:opacity-75 transition-opacity no-underline">
             <ArrowLeft size={15} /> 공식대리점 홈으로 돌아가기
           </a>
         </div>
@@ -31,7 +31,7 @@ export default function LegalPage() {
             <span>COWAY SECOND JOB 공식 고지 문서</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08304c] mb-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-3">
             {title}
           </h1>
 
@@ -43,10 +43,10 @@ export default function LegalPage() {
 
           {!isTerms && (
             <div className="flex flex-col gap-4 border-t border-[oklab(0_0_0/0.06)] pt-6 mb-6 text-left">
-              <h2 className="text-sm font-bold text-[#08304c] mb-1">공식대리점 상담 신청 개인정보 처리 기준</h2>
+              <h2 className="text-sm font-bold text-foreground mb-1">공식대리점 상담 신청 개인정보 처리 기준</h2>
               {privacyConsentSections.map((sec) => (
                 <div key={sec.title} className="p-3.5 rounded-[16px] bg-[#fafbfc] border border-[oklab(0_0_0/0.06)]">
-                  <strong className="block text-xs font-bold text-[#08304c] mb-1">{sec.title}</strong>
+                  <strong className="block text-xs font-bold text-foreground mb-1">{sec.title}</strong>
                   <p className="text-xs text-[#797979] leading-relaxed m-0">{sec.content}</p>
                 </div>
               ))}
@@ -58,7 +58,7 @@ export default function LegalPage() {
               href={externalDocUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rainbow-outline inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-[#08304c] no-underline hover:opacity-90 shadow-[var(--shadow-subtle)]"
+              className="rainbow-outline inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)]"
             >
               공식 {title} 전문 확인하기 <ExternalLink size={15} />
             </a>
