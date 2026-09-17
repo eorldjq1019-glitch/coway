@@ -166,7 +166,7 @@ export function HeroScrollSequence({
         </React.Suspense>
       )}
       <div style={supportsDvh ? { height: "100dvh" } : undefined} className="sticky top-0 h-[100vh] w-full overflow-hidden flex items-center justify-center relative select-none">
-        <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, rgba(142,81,255,0.12) 0%, rgba(38,192,255,0.10) 35%, rgba(255,161,48,0.10) 70%, transparent 85%)" }} />
+        <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-foreground) 6%, transparent) 0%, transparent 70%)" }} />
         <motion.div data-testid="hero-scroll-headline" style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }} className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4">
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold tracking-wide">{eyebrow}</span>
           <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.25] tracking-tight">{titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}</h1>

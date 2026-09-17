@@ -179,9 +179,6 @@
 .polaroid:hover { transform: scale(1.02) !important; }
 
 /* Hero scroll sequence monochrome overrides */
-[data-testid="hero-scroll-track"] [style*="radial-gradient"] {
-  display: none !important;
-}
 .dark [data-testid="hero-scroll-headline"] span {
   background-color: var(--color-muted) !important;
   color: var(--color-foreground) !important;

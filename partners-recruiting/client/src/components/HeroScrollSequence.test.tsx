@@ -184,4 +184,11 @@ describe("HeroScrollSequence (P2 Motion & Polish + P4 Fallback)", () => {
     expect(sticky?.className).toContain("h-[100vh]");
     (CSS as any).supports = origSupports;
   });
+
+  it("(j) index.css hero-scroll-track 셀렉터 블록에 display: none 금지", async () => {
+    const fs = await import("fs"), path = await import("path");
+    const css = fs.readFileSync(path.resolve(__dirname, "../index.css"), "utf8");
+    expect(css).not.toMatch(/hero-scroll-track[^{]*\{[^}]*display:\s*none/);
+  });
 });
+

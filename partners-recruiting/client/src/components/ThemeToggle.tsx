@@ -10,18 +10,41 @@ export function ThemeToggle() {
 
   if (!themeContext?.toggleTheme) return null;
 
-  const isDark = themeContext.theme === "dark";
-  const label = isDark ? "라이트 모드" : "다크 모드";
+  const { theme, toggleTheme } = themeContext;
+  const isDark = theme === "dark";
 
   return (
-    <button
-      type="button"
-      onClick={themeContext.toggleTheme}
-      aria-pressed={isDark}
-      className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground hover:bg-muted transition-colors cursor-pointer"
+    <div
+      role="group"
+      aria-label="테마"
+      data-testid="theme-toggle"
+      className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
     >
-      {label}
-    </button>
+      <button
+        type="button"
+        onClick={() => {
+          if (isDark) toggleTheme();
+        }}
+        aria-pressed={!isDark}
+        className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+          !isDark ? "bg-foreground text-background" : "bg-background text-foreground hover:bg-muted"
+        }`}
+      >
+        라이트
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          if (!isDark) toggleTheme();
+        }}
+        aria-pressed={isDark}
+        className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+          isDark ? "bg-foreground text-background" : "bg-background text-foreground hover:bg-muted"
+        }`}
+      >
+        다크
+      </button>
+    </div>
   );
 }
 
