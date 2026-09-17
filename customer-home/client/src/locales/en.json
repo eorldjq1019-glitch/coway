@@ -1567,6 +1567,7 @@
   "promo.bar.privacyDetail": "[View details]",
   "promo.bar.submit": "Request Free Consultation",
   "promo.bar.collapsed": "Request Free Consultation",
+  "promo.bar.collapse": "Collapse consult bar",
   "promo.done": "Application received. Our advisor will contact you shortly.",
   "promo.error": "An error occurred. Please try again in a moment.",
   "promo.footer.pending": "Business information pending",

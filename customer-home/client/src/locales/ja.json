@@ -1567,6 +1567,7 @@
   "promo.bar.privacyDetail": "[詳細を見る]",
   "promo.bar.submit": "無料相談を申し込む",
   "promo.bar.collapsed": "無料相談を申し込む",
+  "promo.bar.collapse": "相談バーを閉じる",
   "promo.done": "受付が完了しました。担当者よりまもなくご連絡いたします。",
   "promo.error": "受付中にエラーが発生しました。しばらくしてから再度お試しください。",
   "promo.footer.pending": "事業者情報準備中",

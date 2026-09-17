@@ -13,6 +13,7 @@ interface PromoConsultBarProps {
   selectedProductId?: string;
   selectedCategorySlug?: PromoCategoryKey;
   barRef?: React.Ref<HTMLDivElement>;
+  firstFieldRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 export function PromoConsultBar({
@@ -23,6 +24,7 @@ export function PromoConsultBar({
   selectedProductId,
   selectedCategorySlug,
   barRef,
+  firstFieldRef,
 }: PromoConsultBarProps) {
   const { t } = useI18n();
 
@@ -31,7 +33,6 @@ export function PromoConsultBar({
       ref={barRef}
       role="region"
       aria-label={t("promo.bar.collapsed")}
-      aria-expanded={expanded}
       className="fixed bottom-0 inset-x-0 z-40 bg-background border-t border-border shadow-lg transition-all"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -47,13 +48,15 @@ export function PromoConsultBar({
                 <button
                   type="button"
                   onClick={onToggle}
+                  aria-expanded={expanded}
+                  aria-controls="promo-bar-form"
                   className="w-full h-14 flex items-center justify-between px-2 text-sm font-bold text-foreground"
                 >
                   <span>{t("promo.bar.collapsed")}</span>
                   <span className="text-xs text-muted-foreground">▲</span>
                 </button>
               ) : (
-                <div className="py-3 space-y-2">
+                <div id="promo-bar-form" className="py-3 space-y-2">
                   <div className="flex items-center justify-between pb-1 border-b border-border/50">
                     <span className="text-xs font-bold text-foreground">
                       {t("promo.bar.submit")}
@@ -61,12 +64,17 @@ export function PromoConsultBar({
                     <button
                       type="button"
                       onClick={onToggle}
+                      aria-label={t("promo.bar.collapse")}
+                      aria-expanded={expanded}
+                      aria-controls="promo-bar-form"
                       className="text-xs text-muted-foreground hover:text-foreground px-1"
                     >
                       ▼
                     </button>
                   </div>
                   <PromoBarForm
+                    firstFieldRef={firstFieldRef}
+                    expanded={expanded}
                     selectedProductId={selectedProductId}
                     selectedCategorySlug={selectedCategorySlug}
                     onSuccess={onSuccess}
@@ -78,6 +86,8 @@ export function PromoConsultBar({
             {/* Desktop persistent / expanded bar */}
             <div className="hidden lg:block py-3">
               <PromoBarForm
+                firstFieldRef={firstFieldRef}
+                expanded={expanded}
                 selectedProductId={selectedProductId}
                 selectedCategorySlug={selectedCategorySlug}
                 onSuccess={onSuccess}

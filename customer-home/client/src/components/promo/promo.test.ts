@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parseUtm } from "./useUtmParams";
 import { PROMO } from "./promoContent";
+import { resolveProductIds } from "./usePromoSubmit";
 
 describe("Promo UTM parser", () => {
   it("parses valid UTM and click parameters", () => {
@@ -49,5 +50,31 @@ describe("PROMO content integrity", () => {
   it("has no duplicates in productOrder", () => {
     const set = new Set(PROMO.productOrder);
     expect(set.size).toBe(PROMO.productOrder.length);
+  });
+});
+
+describe("resolveProductIds", () => {
+  const mockProducts = [
+    { id: "prod-water-1", category: "purifier" },
+    { id: "prod-water-2", category: "purifier" },
+    { id: "prod-air-1", category: "air" },
+  ];
+
+  it("prioritizes matching category first product id over fallback", () => {
+    const result = resolveProductIds("purifier", mockProducts, "prod-fallback");
+    expect(result).toEqual(["prod-water-1"]);
+  });
+
+  it("falls back to fallbackId when category is empty", () => {
+    const resultWithFallback = resolveProductIds("", mockProducts, "prod-fallback");
+    expect(resultWithFallback).toEqual(["prod-fallback"]);
+
+    const resultWithoutFallback = resolveProductIds("", mockProducts);
+    expect(resultWithoutFallback).toEqual([]);
+  });
+
+  it("returns empty array for nonexistent category even if fallbackId is given", () => {
+    const result = resolveProductIds("unknown_cat", mockProducts, "prod-fallback");
+    expect(result).toEqual([]);
   });
 });

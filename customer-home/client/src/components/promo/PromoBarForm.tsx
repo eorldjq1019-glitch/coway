@@ -1,22 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { formatPhoneInput } from "@/lib/phone";
 import { toast } from "sonner";
 import { PROMO, PromoCategoryKey } from "./promoContent";
-import { usePromoSubmit } from "./usePromoSubmit";
+import { usePromoSubmit, resolveProductIds } from "./usePromoSubmit";
 
 interface PromoBarFormProps {
+  firstFieldRef?: React.RefObject<HTMLInputElement | null>;
+  expanded?: boolean;
   selectedProductId?: string;
   selectedCategorySlug?: PromoCategoryKey;
   onSuccess?: () => void;
 }
 
 export function PromoBarForm({
+  firstFieldRef,
+  expanded,
   selectedProductId,
   selectedCategorySlug,
   onSuccess,
 }: PromoBarFormProps) {
   const { t } = useI18n();
+  const { products = [] } = useHomeProducts();
+  const localRef = useRef<HTMLInputElement>(null);
+  const ref = firstFieldRef ?? localRef;
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [category, setCategory] = useState<PromoCategoryKey | "">(
@@ -24,6 +33,12 @@ export function PromoBarForm({
   );
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
+
+  useEffect(() => {
+    if (expanded) {
+      ref.current?.focus();
+    }
+  }, [expanded, ref]);
 
   useEffect(() => {
     if (selectedCategorySlug) {
@@ -46,10 +61,11 @@ export function PromoBarForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const productIds = resolveProductIds(category, products, selectedProductId);
     submit({
       name,
       phone,
-      productId: selectedProductId,
+      productIds,
       consent,
       website,
     });
@@ -71,6 +87,7 @@ export function PromoBarForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         <div>
           <input
+            ref={ref}
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}

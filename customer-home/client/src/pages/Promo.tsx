@@ -14,6 +14,7 @@ import { PromoConsultBar } from "@/components/promo/PromoConsultBar";
 export default function Promo() {
   const { t } = useI18n();
   const barRef = useRef<HTMLDivElement>(null);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
   const barState = useBarState();
 
   const [selectedProductId, setSelectedProductId] = useState<string | undefined>(undefined);
@@ -39,8 +40,8 @@ export default function Promo() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
-      <main className="flex-1 pb-24 md:pb-32">
+    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased pb-24 md:pb-32">
+      <main className="flex-1">
         <PromoHero onCta={handleCta} />
         <PromoBenefits />
         <PromoProducts
@@ -64,6 +65,7 @@ export default function Promo() {
         selectedProductId={selectedProductId}
         selectedCategorySlug={selectedCategorySlug}
         barRef={barRef}
+        firstFieldRef={firstFieldRef}
       />
     </div>
   );
