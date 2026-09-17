@@ -1,0 +1,57 @@
+export const PROMO = {
+  brandKey: "promo.brand",
+  heroImage: "/products/coway_purifier.png",
+  categoryImage: {
+    purifier: "/products/coway_purifier.png",
+    air: "/products/coway_air.png",
+    bidet: "/products/coway_bidet.png",
+    softener: "/products/coway_softener.png",
+    mattress: "/products/coway_mattress.png",
+    massage: "/products/coway_massage.png",
+    induction: "/products/coway_induction.png",
+    style: "/products/coway_style.png",
+    dehumidifier: "/products/coway_dehumidifier.png",
+  },
+  productOrder: [
+    "purifier",
+    "air",
+    "bidet",
+    "softener",
+    "mattress",
+    "massage",
+    "induction",
+    "style",
+    "dehumidifier",
+  ],
+  categoryMap: {
+    purifier: "정수기",
+    air: "공기청정기",
+    bidet: "비데",
+    softener: "연수기",
+    mattress: "매트리스",
+    massage: "안마의자",
+    induction: "인덕션",
+    style: "의류청정기",
+    dehumidifier: "제습기",
+  },
+  maxPerCategory: 2,
+  benefits: [
+    { key: "promo.benefit.support" },
+    { key: "promo.benefit.sameDay" },
+    { key: "promo.benefit.freeMonths" },
+    { key: "promo.benefit.bundle" },
+    { key: "promo.benefit.tradeIn" },
+  ],
+  steps: [
+    { key: "promo.step.1" },
+    { key: "promo.step.2" },
+    { key: "promo.step.3" },
+  ],
+  why: [
+    "promo.why.p1",
+    "promo.why.p2",
+    "promo.why.p3",
+  ],
+} as const;
+
+export type PromoCategoryKey = (typeof PROMO.productOrder)[number];

@@ -11,6 +11,7 @@ const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
 const PartnerPortal = lazy(() => import("./pages/PartnerPortal"));
 const SharedPlanPage = lazy(() => import("./pages/SharedPlanPage"));
+const Promo = lazy(() => import("./pages/Promo"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminSceneEditor = lazy(() => import("./pages/AdminSceneEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -107,6 +108,8 @@ function Router() {
         <Route path={"/terms"} component={LegalPage} />
         <Route path={"/:lang/privacy"} component={LegalPage} />
         <Route path={"/:lang/terms"} component={LegalPage} />
+        <Route path={"/promo"} component={Promo} />
+        <Route path={"/:lang/promo"} component={Promo} />
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />

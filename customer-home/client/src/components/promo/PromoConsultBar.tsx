@@ -1,0 +1,91 @@
+import React from "react";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { PromoCategoryKey } from "./promoContent";
+import { PromoBarForm } from "./PromoBarForm";
+
+interface PromoConsultBarProps {
+  expanded: boolean;
+  done: boolean;
+  onExpand: () => void;
+  onCollapse: () => void;
+  onToggle: () => void;
+  onSuccess: () => void;
+  selectedProductId?: string;
+  selectedCategorySlug?: PromoCategoryKey;
+  barRef?: React.Ref<HTMLDivElement>;
+}
+
+export function PromoConsultBar({
+  expanded,
+  done,
+  onToggle,
+  onSuccess,
+  selectedProductId,
+  selectedCategorySlug,
+  barRef,
+}: PromoConsultBarProps) {
+  const { t } = useI18n();
+
+  return (
+    <div
+      ref={barRef}
+      role="region"
+      aria-label={t("promo.bar.collapsed")}
+      aria-expanded={expanded}
+      className="fixed bottom-0 inset-x-0 z-40 bg-background border-t border-border shadow-lg transition-all"
+    >
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        {done ? (
+          <div className="h-14 flex items-center justify-center text-center text-sm font-semibold text-foreground">
+            {t("promo.done")}
+          </div>
+        ) : (
+          <div>
+            {/* Mobile collapsed bar button */}
+            <div className="block lg:hidden">
+              {!expanded ? (
+                <button
+                  type="button"
+                  onClick={onToggle}
+                  className="w-full h-14 flex items-center justify-between px-2 text-sm font-bold text-foreground"
+                >
+                  <span>{t("promo.bar.collapsed")}</span>
+                  <span className="text-xs text-muted-foreground">▲</span>
+                </button>
+              ) : (
+                <div className="py-3 space-y-2">
+                  <div className="flex items-center justify-between pb-1 border-b border-border/50">
+                    <span className="text-xs font-bold text-foreground">
+                      {t("promo.bar.submit")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onToggle}
+                      className="text-xs text-muted-foreground hover:text-foreground px-1"
+                    >
+                      ▼
+                    </button>
+                  </div>
+                  <PromoBarForm
+                    selectedProductId={selectedProductId}
+                    selectedCategorySlug={selectedCategorySlug}
+                    onSuccess={onSuccess}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Desktop persistent / expanded bar */}
+            <div className="hidden lg:block py-3">
+              <PromoBarForm
+                selectedProductId={selectedProductId}
+                selectedCategorySlug={selectedCategorySlug}
+                onSuccess={onSuccess}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
