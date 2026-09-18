@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { firestore } from "../_core/firestore.js";
+import { consultationPortalRouter } from "./consultationPortal.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { getLegalDoc } from "../db/legalDocs.js";
@@ -193,4 +194,5 @@ export const consultationsRouter = router({
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       return createConsultationCore(input as any);
     }),
+  portal: consultationPortalRouter,
 });

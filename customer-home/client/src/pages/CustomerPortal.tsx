@@ -41,17 +41,17 @@ export default function CustomerPortal() {
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
   const input = useMemo(() => ({ token }), [token]);
-  const request = trpc.consultationPortal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
+  const request = trpc.consultations.portal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
   const productsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000 });
   const [preferredAt, setPreferredAt] = useState("");
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const reschedule = trpc.consultationPortal.reschedule.useMutation({
+  const reschedule = trpc.consultations.portal.reschedule.useMutation({
     onSuccess: () => { setMessage(t("portal.rescheduleSuccess")); setErrorMessage(""); request.refetch(); },
     onError: (error) => { setErrorMessage(error.message || t("portal.rescheduleError")); setMessage(""); },
   });
-  const cancelMutation = trpc.consultationPortal.requestCancel.useMutation({ onSuccess: () => request.refetch() });
-  const deletionMutation = trpc.consultationPortal.requestDeletion.useMutation({ onSuccess: () => request.refetch() });
+  const cancelMutation = trpc.consultations.portal.requestCancel.useMutation({ onSuccess: () => request.refetch() });
+  const deletionMutation = trpc.consultations.portal.requestDeletion.useMutation({ onSuccess: () => request.refetch() });
 
   if (request.isLoading) return <main className="customer-portal"><div className="portal-card">{t("portal.loading")}</div></main>;
   if (request.error || !request.data) {

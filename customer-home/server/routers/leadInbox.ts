@@ -108,17 +108,9 @@ export const leadInboxRouter = router({
     .input(z.object({ id: z.string().min(1), stage: z.string().min(1), note: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       const lead = await assertLeadAccessById(input.id, ctx.user);
-      const prevStage = lead.leadStage || "new";
-      assertTransition(prevStage, input.stage);
+      assertTransition(lead.leadStage || "new", input.stage);
       const now = new Date();
       await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
-      try {
-        await createAuditLog({
-          actorId: ctx.user?.openId ?? "agent", actorEmail: ctx.user?.email ?? null,
-          action: "lead.stage_change", entityType: "consultation", entityId: input.id,
-          beforeJson: { stage: prevStage }, afterJson: { stage: input.stage },
-        });
-      } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
       return { success: true };
     }),
 

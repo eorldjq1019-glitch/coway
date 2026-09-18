@@ -81,7 +81,7 @@ export const consultationLocksRouter = router({
       const docRef = consultationDoc(input.consultationId);
       const actorId = ctx.user?.openId ?? "agent";
 
-      const result = await firestore.runTransaction(async (tx) => {
+      return await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
         if (!snap.exists) return { success: true };
         const data = snap.data();
@@ -90,16 +90,6 @@ export const consultationLocksRouter = router({
         }
         return { success: true };
       });
-
-      try {
-        await createAuditLog({
-          actorId, actorEmail: ctx.user?.email ?? null,
-          action: "consultation.force_unlock", entityType: "consultation", entityId: input.consultationId,
-          afterJson: { unlockedAt: new Date().toISOString() },
-        });
-      } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
-
-      return result;
     }),
 
   forceUnlockConsultation: firebaseAdminProcedure

@@ -144,13 +144,6 @@ export const leadSearchRouter = router({
     .input(z.object({ filterId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       await deleteUserFilter(ctx.user?.openId ?? "", input.filterId);
-      try {
-        await createAuditLog({
-          actorId: ctx.user?.openId ?? "agent", actorEmail: (ctx.user as any)?.email ?? null,
-          action: "lead_filter.delete", entityType: "saved_filter", entityId: input.filterId,
-          afterJson: { filterId: input.filterId },
-        });
-      } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
       return { success: true };
     }),
 
