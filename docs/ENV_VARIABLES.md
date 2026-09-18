@@ -1,8 +1,8 @@
 # 코웨이 시스템 환경변수 통합 분류표 (customer-home & partners-recruiting)
 
 ## 1. 3줄 요약
-- **전체 현황**: 총 52개 변수 (필수 11개 / 선택 32개 / 레거시 9개)
-- **customer-home**: 총 49개 변수 (필수 11개 / 선택 30개 / 레거시 8개)
+- **전체 현황**: 총 53개 변수 (필수 11개 / 선택 33개 / 레거시 9개)
+- **customer-home**: 총 50개 변수 (필수 11개 / 선택 31개 / 레거시 8개)
 - **partners-recruiting**: 총 19개 변수 (필수 5개 / 선택 6개 / 레거시 8개)
 
 ---
@@ -34,7 +34,7 @@
 ## 3. 환경변수 상세 분류표
 
 | 변수명 | 앱 | 분류 | 용도 한 줄 | 없을 때 동작 | 근거 file:line |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | `CALENDAR_FEED_SECRET` | customer | 필수 | 방문 및 설치 캘린더 피드(ICS) 서명 시크릿 (32자 이상) | 기동 실패(throw) / API 503 | customer-home/server/_core/env.ts:38 |
 | `CRON_SECRET` | customer | 필수 | Vercel 크론 작업 실행 승인 Bearer 시크릿 (32자 이상) | 기동 실패(throw) / API 503 | customer-home/server/_core/env.ts:40 |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | 공통 | 필수 | Firebase Admin SDK 서비스 계정 자격증명 JSON | 기동 실패(throw) / API 503 | customer-home/server/_core/env.ts:6 |
@@ -63,8 +63,9 @@
 | `FIREBASE_PRIVATE_KEY` | customer | 선택 | Firebase Admin 서비스 계정 비공개 키 (분임 폴백) | JSON 파싱 값 사용 | customer-home/server/_core/env.ts:9 |
 | `FIREBASE_PROJECT_ID` | 공통 | 선택 | Firebase 프로젝트 식별자 (서버 폴백) | VITE_FIREBASE_PROJECT_ID 또는 JSON 값 사용 | customer-home/server/_core/env.ts:10 |
 | `FIREBASE_SERVICE_ACCOUNT_KEY` | customer | 선택 | Firebase 서비스 계정 키 파일 경로 또는 내용 폴백 | JSON 파싱 값 사용 | customer-home/server/_core/env.ts:7 |
+| `FIRESTORE_EMULATOR_HOST` | customer | 선택 | 로컬 Firestore 에뮬레이터 주소 (관리자 QA 레인 전용, 예: 127.0.0.1:8080). Firestore 트래픽만 에뮬레이터로 감 — Auth·R2·Supabase는 실서비스 | 프로덕션 Firestore 사용 | customer-home/server/_core/env.ts:18 |
 | `GCLOUD_PROJECT` | customer | 선택 | Google Cloud 플랫폼 프로젝트 ID 폴백 | FIREBASE_PROJECT_ID 값 사용 | customer-home/server/_core/env.ts:10 |
-| `MFA_ENFORCE` | customer | 선택 | 관리자 2단계 인증(MFA) 강제 여부 | 프로덕션 기본 강제 적용 | customer-home/server/_core/env.ts:18 |
+| `MFA_ENFORCE` | customer | 선택 | 관리자 2단계 인증(MFA) 강제 여부 | 프로덕션 기본 강제 적용 | customer-home/server/_core/env.ts:19 |
 | `MFA_SETUP_GRACE_UNTIL` | customer | 선택 | 관리자 MFA 설정 유예 마감일 (YYYY-MM-DD) | 유예 없이 즉시 강제 | customer-home/server/_core/env.ts:41 |
 | `NODE_ENV` | 공통 | 선택 | 런타임 환경 모드 (production / development / test) | development 모드로 동작 | customer-home/server/_core/env.ts:14 |
 | `OWNER_EMAILS` | customer | 선택 | 시스템 총괄 관리자 이메일 목록 (쉼표 구분) | 기본 등록 관리자만 권한 부여 | customer-home/server/_core/env.ts:13 |

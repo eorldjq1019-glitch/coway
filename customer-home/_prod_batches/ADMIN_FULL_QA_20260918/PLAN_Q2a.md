@@ -20,8 +20,10 @@ owns:
   - _prod_batches/ADMIN_FULL_QA_20260918/shots/**
   - _prod_batches/REPORT_Q2a.md
 verify: node --check scripts/admin-qa/lane.mjs && node scripts/admin-qa/lane.mjs --selftest && node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed none --scenarios routes-all --out _prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json && npm run harness && node scripts/check-artifacts.mjs Q2a
-attempt: 1
+attempt: 2
 prior_failure:
+  - 1차(21분): 파일 8개는 만들었으나 routes-all 이 /admin/visitors 에서 `waitUntil:"networkidle"` 로 영원히 대기해 24/31 장에서 40분 타임아웃. facts·REPORT·커밋 없음. 이번엔 **기존 파일을 지우지 말고 이어서** 마무리하라 — networkidle 금지(아래 §6 수정), 라우트당 하드 타임아웃 40초
+  - 1차에서 `__qa_lane__` 은 Firestore 예약 이름(`__…__`)이라 쓸 수 없음을 발견 → `_qa_lane` 컬렉션으로 확정(계약 §2 의 `__qa_lane__` 문구는 `_qa_lane` 으로 읽어라)
   - _tools/ops/admin-qa-drive.mjs:119 가 pageerror 리스너를 모든 네비게이션 뒤에 달아 pageErrors 가 항상 [] 였다
   - agy 가 서버·하네스를 백그라운드로 띄우고 조용히 무작업 종료한 적 3회
 open:
@@ -69,7 +71,7 @@ open:
 
 ## 6. `scripts/admin-qa/scenarios/routes-all.mjs`
 - `export const ROUTES = [ … 31개 … ]` — App.tsx:71-104 의 `/admin/*` 전부(`{ path, kind:"page"|"aux", expectHeading }`; `/admin/login`·`/admin/audit` 는 aux). `expectHeading` 은 각 페이지 컴포넌트의 실제 h1/첫 heading 문자열을 **소스에서 읽어** 적는다(추측 금지, REPORT 에 파일:행).
-- 각 라우트: goto → networkidle → 본문에 `관리자 로그인|권한이 없|403` 이 보이면 FAIL, heading 불일치 FAIL, pageErrors·consoleErrors 1건이라도 FAIL, 스크린샷 `_prod_batches/ADMIN_FULL_QA_20260918/shots/<slug>.png`. aux 는 리다이렉트 결과 URL 만 기록(heading 검사 생략).
+- 각 라우트: `goto(url, { waitUntil: "domcontentloaded", timeout: 30000 })` → heading 셀렉터 `waitFor({ timeout: 15000 })` → 추가 1500ms 대기(**`networkidle` 금지** — 분석 페이지가 폴링해 끝나지 않는다) → 라우트당 하드 타임아웃 40초(`Promise.race`), 초과 시 그 라우트 FAIL 로 기록하고 다음으로 → 본문에 `관리자 로그인|권한이 없|403` 이 보이면 FAIL, heading 불일치 FAIL, pageErrors·consoleErrors 1건이라도 FAIL, 스크린샷 `_prod_batches/ADMIN_FULL_QA_20260918/shots/<slug>.png`. aux 는 리다이렉트 결과 URL 만 기록(heading 검사 생략).
 - `--seed none` 레인은 빈 DB 라 목록이 비어도 heading 은 있어야 한다. 비어서 heading 자체가 안 나오는 페이지가 있으면 그 라우트를 FAIL 로 두고 REPORT 에 파일:행 — **skip 으로 바꾸지 않는다.**
 
 ## 7. REPORT_Q2a.md

@@ -15,6 +15,7 @@ export const ENV = {
   isTestEnv: process.env.NODE_ENV === "test" || Boolean(process.env.VITEST),
   port: process.env.PORT || "3000",
   canonicalOrigin: process.env.CANONICAL_ORIGIN ?? "",
+  firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST ?? "",
   mfaEnforce: process.env.MFA_ENFORCE ?? "",
   sentryDsn: process.env.SENTRY_DSN ?? "",
   // Cloudflare R2 Storage

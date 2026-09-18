@@ -10443,5 +10443,101 @@
     "maxLines": [
       ["customer-home/scripts/admin-qa/prod-cleanup.mjs", 200]
     ]
+  },
+  "Q2b": {
+    "files": [
+      "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+      "customer-home/_prod_batches/REPORT_Q2b.md"
+    ],
+    "grep": [
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"nonce\""],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"skipped\": ?0"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"fail\": ?0[\\s\\S]*\"fail\": ?0"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"pass\": ?68"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "products\\.upsert"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "__absent__"],
+      ["customer-home/_prod_batches/REPORT_Q2b.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){68}"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [["customer-home/scripts/admin-qa/scenarios", 4]]
+  },
+  "Q5": {
+    "files": [
+      "customer-home/server/integration.setup.ts",
+      "customer-home/vitest.integration.config.ts",
+      "customer-home/scripts/admin-qa/check-integration.mjs",
+      "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q5.json",
+      "customer-home/_prod_batches/REPORT_Q5.md"
+    ],
+    "grep": [
+      ["customer-home/vitest.config.ts", "integration\\.test\\.ts"],
+      ["customer-home/package.json", "\"test:integration\""],
+      ["customer-home/package.json", "^(?![\\s\\S]*passWithNoTests)[\\s\\S]*$"],
+      ["customer-home/vitest.integration.config.ts", "coway-2026"],
+      ["customer-home/vitest.integration.config.ts", "integration\\.setup"],
+      ["customer-home/server/integration.setup.ts", "_qa_lane"],
+      ["customer-home/server/integration.setup.ts", "systemConfigs"],
+      ["customer-home/server/integration.setup.ts", "^(?![\\s\\S]*_core/firestore)[\\s\\S]*$"],
+      ["customer-home/scripts/admin-qa/check-integration.mjs", "passWithNoTests"],
+      ["customer-home/scripts/admin-qa/check-integration.mjs", "expected"],
+      ["customer-home/_prod_batches/REPORT_Q5.md", "forceLogout"],
+      ["customer-home/_prod_batches/REPORT_Q5.md", "revealBankAccount"],
+      ["customer-home/_prod_batches/REPORT_Q5.md", "confirmHq"],
+      ["customer-home/_prod_batches/REPORT_Q5.md", "appointments\\.create"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/integration.setup.ts", 200],
+      ["customer-home/scripts/admin-qa/check-integration.mjs", 200]
+    ]
+  },
+  "Q4": {
+    "files": [
+      "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+      "customer-home/_prod_batches/REPORT_Q4.md"
+    ],
+    "grep": [
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"nonce\""],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"skipped\": ?0"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"pass\": ?58"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "admin\\.purgeUser"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "unverified"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "^(?![\\s\\S]*securityMfa\\.disable)(?![\\s\\S]*regenerateBackupCodes)[\\s\\S]*$"],
+      ["customer-home/_prod_batches/REPORT_Q4.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){58}"],
+      ["customer-home/_prod_batches/REPORT_Q4.md", "부수효과"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [],
+    "minCount": [["customer-home/scripts/admin-qa/scenarios", 7]]
+  },
+  "Q6": {
+    "files": [
+      "customer-home/scripts/check-admin-qa.mjs",
+      "customer-home/scripts/check-admin-qa.test.mjs",
+      "customer-home/scripts/admin-qa/README.md",
+      "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json",
+      "customer-home/_prod_batches/REPORT_Q6.md"
+    ],
+    "grep": [
+      ["customer-home/scripts/harness.mjs", "checkAdminQaGate"],
+      ["customer-home/scripts/harness.mjs", "adminQaGate"],
+      ["customer-home/scripts/check-admin-qa.mjs", "export async function checkAdminQaGate"],
+      ["customer-home/scripts/check-admin-qa.mjs", "7 ?\\* ?24|SEVEN_DAYS|7일"],
+      ["customer-home/scripts/check-admin-qa.mjs", "^(?![\\s\\S]*skip: ?true)(?![\\s\\S]*pass: ?true, ?skipped)[\\s\\S]*$"],
+      ["customer-home/scripts/check-admin-qa.test.mjs", "(?:[\\s\\S]*?\\bit\\(){4}"],
+      ["customer-home/scripts/admin-qa/README.md", "prod-cleanup"],
+      ["customer-home/scripts/admin-qa/README.md", "Auth"],
+      ["customer-home/_prod_batches/REPORT_Q6.md", "37"],
+      ["customer-home/_prod_batches/REPORT_Q6.md", "FAIL"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/scripts/check-admin-qa.mjs", 200]
+    ]
   }
 }

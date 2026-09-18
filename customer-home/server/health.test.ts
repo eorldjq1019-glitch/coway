@@ -5,6 +5,7 @@ import type { AddressInfo } from "net";
 import { buildHealthHandler } from "./_core/health.js";
 
 vi.mock("./_core/firestore.js", () => ({
+  firestoreEmulatorHost: null,
   firestore: {
     collection: vi.fn(() => ({
       limit: vi.fn(() => ({
@@ -98,5 +99,57 @@ describe("M34c: Minimal Public /api/health and Authenticated Verbose Checks", ()
     expect(json.checks.rateLimitBackend).toBe("redis");
     expect(json.summary?.clientErrors).toBe(true);
     expect(json.warnings || []).not.toContain("SENTRY_DSN_MISSING");
+  });
+
+  it("5. Verbose query with emulator host captures and returns firestoreEmulator host", async () => {
+    const emuApp = express();
+    emuApp.get(
+      "/api/health",
+      buildHealthHandler(null, {
+        ...testEnv,
+        FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
+      })
+    );
+    const emuServer = http.createServer(emuApp);
+    await new Promise<void>((resolve) => emuServer.listen(0, resolve));
+    const emuPort = (emuServer.address() as AddressInfo).port;
+    try {
+      const res = await fetch(`http://127.0.0.1:${emuPort}/api/health?verbose=1`, {
+        headers: { "x-health-token": "valid-secret-health-token-12345" },
+      });
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as any;
+      expect(json.checks).toBeDefined();
+      expect(json.checks.firestoreEmulator).toBe("127.0.0.1:8080");
+      expect(["ok", "fail"]).toContain(json.checks.firestoreEmulatorProbe);
+    } finally {
+      await new Promise<void>((resolve) => emuServer.close(() => resolve()));
+    }
+  });
+
+  it("6. Verbose query without emulator host returns null firestoreEmulator", async () => {
+    const noEmuApp = express();
+    noEmuApp.get(
+      "/api/health",
+      buildHealthHandler(null, {
+        ...testEnv,
+        FIRESTORE_EMULATOR_HOST: "",
+      })
+    );
+    const noEmuServer = http.createServer(noEmuApp);
+    await new Promise<void>((resolve) => noEmuServer.listen(0, resolve));
+    const noEmuPort = (noEmuServer.address() as AddressInfo).port;
+    try {
+      const res = await fetch(`http://127.0.0.1:${noEmuPort}/api/health?verbose=1`, {
+        headers: { "x-health-token": "valid-secret-health-token-12345" },
+      });
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as any;
+      expect(json.checks).toBeDefined();
+      expect(json.checks.firestoreEmulator).toBeNull();
+      expect(json.checks.firestoreEmulatorProbe).toBeNull();
+    } finally {
+      await new Promise<void>((resolve) => noEmuServer.close(() => resolve()));
+    }
   });
 });

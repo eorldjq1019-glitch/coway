@@ -91,6 +91,7 @@ const app = getApps().length
       return initializeApp({ projectId: projId });
     })();
 
+export const firestoreEmulatorHost: string | null = ENV.firestoreEmulatorHost || null;
 export const firestore = getFirestore(app);
 export { getFirestore };
 export function getFirestoreDb() { return firestore; }

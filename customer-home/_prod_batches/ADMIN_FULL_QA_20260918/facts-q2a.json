@@ -1,0 +1,273 @@
+{
+  "lane": {
+    "emulator": "127.0.0.1:8080",
+    "port": 3002,
+    "nonce": "aec99c9c-ac6c-48a6-8ac8-5c460034de68"
+  },
+  "routes": {
+    "/admin/login": {
+      "heading": "REDIRECT:http://localhost:3002/admin/login",
+      "expectHeading": "관리자 로그인",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "",
+      "pass": true
+    },
+    "/admin": {
+      "heading": "지점 실시간 총괄 관제탑",
+      "expectHeading": "지점 실시간 총괄 관제탑",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/admin.png",
+      "pass": true
+    },
+    "/admin/products": {
+      "heading": "제품 마스터 관리",
+      "expectHeading": "제품 마스터 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/products.png",
+      "pass": true
+    },
+    "/admin/scenes": {
+      "heading": "실사 배치 편집",
+      "expectHeading": "실사 배치 편집",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/scenes.png",
+      "pass": true
+    },
+    "/admin/assets": {
+      "heading": "이미지 자산 보관함",
+      "expectHeading": "이미지 자산 보관함",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/assets.png",
+      "pass": true
+    },
+    "/admin/audit": {
+      "heading": "REDIRECT:http://localhost:3002/admin/audit-logs",
+      "expectHeading": "시스템 보안 감사 로그",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "",
+      "pass": true
+    },
+    "/admin/audit-logs": {
+      "heading": "시스템 보안 감사 로그",
+      "expectHeading": "시스템 보안 감사 로그",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/audit-logs.png",
+      "pass": true
+    },
+    "/admin/developer-console": {
+      "heading": "상위 관리자 전용 메뉴입니다",
+      "expectHeading": "개발자 기능 제어 센터",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/developer-console.png",
+      "pass": false
+    },
+    "/admin/tags": {
+      "heading": "제품 운영 태그 사전",
+      "expectHeading": "제품 운영 태그 사전",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/tags.png",
+      "pass": true
+    },
+    "/admin/approvals": {
+      "heading": "지점 관리자 승인 & 역할 관리 센터",
+      "expectHeading": "지점 관리자 승인 & 역할 관리 센터",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/approvals.png",
+      "pass": true
+    },
+    "/admin/branches": {
+      "heading": "지점·조직도 관리",
+      "expectHeading": "지점·조직도 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/branches.png",
+      "pass": true
+    },
+    "/admin/operations": {
+      "heading": "지점 자동화 & 태그 운영 관제 센터",
+      "expectHeading": "지점 자동화 & 태그 운영 관제 센터",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/operations.png",
+      "pass": true
+    },
+    "/admin/inbox": {
+      "heading": "상담원 인박스",
+      "expectHeading": "상담원 인박스",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/inbox.png",
+      "pass": true
+    },
+    "/admin/customers": {
+      "heading": "상담 전환 및 시스템 운영 관리",
+      "expectHeading": "상담 전환 및 시스템 운영 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/customers.png",
+      "pass": true
+    },
+    "/admin/marketing-consents": {
+      "heading": "마케팅 수신 동의자 관리",
+      "expectHeading": "마케팅 수신 동의자 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/marketing-consents.png",
+      "pass": true
+    },
+    "/admin/callcenter": {
+      "heading": "상위 관리자 전용 메뉴입니다",
+      "expectHeading": "AI 콜센터 & CTI 관제 (데모)",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/callcenter.png",
+      "pass": false
+    },
+    "/admin/growth": {
+      "heading": "패키지 프로모션 & 결합 혜택 운영",
+      "expectHeading": "패키지 프로모션 & 결합 혜택 운영",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/growth.png",
+      "pass": true
+    },
+    "/admin/partner-leads": {
+      "heading": "파트너스 지원자 관리",
+      "expectHeading": "파트너스 지원자 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-leads.png",
+      "pass": true
+    },
+    "/admin/partner-referrals": {
+      "heading": "추천인 실적 & 3.3% 세무 정산",
+      "expectHeading": "추천인 실적 & 3.3% 세무 정산",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-referrals.png",
+      "pass": true
+    },
+    "/admin/partner-hub": {
+      "heading": "파트너스 리크루팅 & 운영 설정 허브",
+      "expectHeading": "파트너스 리크루팅 & 운영 설정 허브",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-hub.png",
+      "pass": true
+    },
+    "/admin/partner-content": {
+      "heading": "파트너스 콘텐츠 스튜디오",
+      "expectHeading": "파트너스 콘텐츠 스튜디오",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-content.png",
+      "pass": true
+    },
+    "/admin/partner-frontend": {
+      "heading": "파트너스 프론트엔드 콘텐츠 관리자",
+      "expectHeading": "파트너스 프론트엔드 콘텐츠 관리자",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-frontend.png",
+      "pass": true
+    },
+    "/admin/partner-campaigns": {
+      "heading": "추천 캠페인·전환 분석",
+      "expectHeading": "추천 캠페인·전환 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-campaigns.png",
+      "pass": true
+    },
+    "/admin/partner-messages": {
+      "heading": "자동 발송 준비",
+      "expectHeading": "자동 발송 준비",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-messages.png",
+      "pass": true
+    },
+    "/admin/partner-analytics": {
+      "heading": "파트너스 운영 분석",
+      "expectHeading": "파트너스 운영 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-analytics.png",
+      "pass": true
+    },
+    "/admin/partner-settings": {
+      "heading": "파트너스 사이트 설정",
+      "expectHeading": "파트너스 사이트 설정",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-settings.png",
+      "pass": true
+    },
+    "/admin/visitors": {
+      "heading": "방문자 행동 분석",
+      "expectHeading": "방문자 행동 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/visitors.png",
+      "pass": true
+    },
+    "/admin/reports": {
+      "heading": "성과 분석 & 전환 퍼널 리포트",
+      "expectHeading": "성과 분석 & 전환 퍼널 리포트",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/reports.png",
+      "pass": true
+    },
+    "/admin/pricing-rules": {
+      "heading": "전역 가격 규칙 및 특판 코드 관리",
+      "expectHeading": "전역 가격 규칙 및 특판 코드 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/pricing-rules.png",
+      "pass": true
+    },
+    "/admin/legal": {
+      "heading": "약관 관리",
+      "expectHeading": "약관 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/legal.png",
+      "pass": true
+    },
+    "/admin/system": {
+      "heading": "시스템 운영 설정",
+      "expectHeading": "시스템 운영 설정",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[API Query Error] code=NOT_FOUND path=systemConfig.getScaleThresholds"
+      ],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/system.png",
+      "pass": false
+    }
+  },
+  "scenarios": {},
+  "summary": {
+    "routes": {
+      "total": 31,
+      "fail": 3
+    },
+    "scenarios": {
+      "total": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 0
+    }
+  }
+}

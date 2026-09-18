@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import crypto from "crypto";
-import { firestore } from "./firestore.js";
+import { firestore, firestoreEmulatorHost } from "./firestore.js";
 import { isSupabaseConfigured } from "./supabase.js";
 import { getProcessEnv } from "./env.js";
 
@@ -75,6 +75,23 @@ export function buildHealthHandler(
     const isEnvelopeConfigured = Boolean(env.SENSITIVE_ENVELOPE_KEY);
     const warnings: string[] = [];
 
+    const emulatorHost = (env === getProcessEnv())
+      ? (firestoreEmulatorHost || null)
+      : (env.FIRESTORE_EMULATOR_HOST !== undefined ? (env.FIRESTORE_EMULATOR_HOST || null) : (firestoreEmulatorHost || null));
+
+    let firestoreEmulatorProbe: "ok" | "fail" | null = null;
+    if (emulatorHost) {
+      try {
+        const probeRes = await fetch(`http://${emulatorHost}/`, {
+          signal: AbortSignal.timeout(2000),
+        });
+        const probeText = await probeRes.text();
+        firestoreEmulatorProbe = (probeRes.status === 200 && probeText.includes("Ok")) ? "ok" : "fail";
+      } catch {
+        firestoreEmulatorProbe = "fail";
+      }
+    }
+
     if (isAuthorizedVerbose || isLegacyFactoryTest) {
       res.status(statusCode).json({
         ok: isHealthy,
@@ -90,6 +107,8 @@ export function buildHealthHandler(
         checks: {
           config: configStatus,
           firestore: firestoreStatus,
+          firestoreEmulator: emulatorHost,
+          firestoreEmulatorProbe,
           supabase: isSupabaseConfigured() ? "ok" : "disabled",
           r2: isR2Configured ? "configured" : "missing",
           redis: isRedisConfigured ? "configured" : "missing",
