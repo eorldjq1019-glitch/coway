@@ -6,8 +6,6 @@ import { Input } from "@/components/ui/input";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { toast } from "sonner";
-import { fmtKst, kstDayRangeIso } from "@/lib/adminDate";
 
 const ACTION_OPTIONS = [
   { value: "all", label: "전체 액션" },
@@ -30,15 +28,13 @@ function AuditViewer() {
   const [to, setTo] = useState("");
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
-  const LIMIT = 100;
-  const kstRange = kstDayRangeIso(from, to);
   const query = trpc.auditLogs.list.useQuery(
     {
       actorId: actorId || undefined,
       action: action === "all" ? undefined : action,
-      from: kstRange.from,
-      to: kstRange.to,
-      limit: LIMIT,
+      from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
+      to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
+      limit: 100,
     },
     { retry: false }
   );
@@ -56,14 +52,13 @@ function AuditViewer() {
           a.click();
           URL.revokeObjectURL(a.href);
         },
-        onError: (e: any) => toast.error(e.message),
       })
-    : null;
+    : ({ mutate: () => {}, isPending: false } as any);
 
   const handleServerExportCsv = () => {
-    exportCsvMutation?.mutate({
-      from: kstRange.from,
-      to: kstRange.to,
+    exportCsvMutation.mutate({
+      from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
+      to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
       action: action === "all" ? undefined : action,
     });
   };
@@ -105,7 +100,7 @@ function AuditViewer() {
               <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
             </Button>
             {isSuperAdmin && (
-              <Button size="sm" onClick={handleServerExportCsv} disabled={!exportCsvMutation || exportCsvMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
+              <Button size="sm" onClick={handleServerExportCsv} disabled={exportCsvMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
                 <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
               </Button>
             )}
@@ -154,7 +149,7 @@ function AuditViewer() {
                 logs.map((log) => (
                   <tr key={log.id} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>
-                      {fmtKst(log.createdAt)}
+                      {new Date(log.createdAt).toLocaleString("ko-KR")}
                     </td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>
                       {log.actorEmail || log.actorId}
@@ -187,14 +182,6 @@ function AuditViewer() {
               )}
             </tbody>
           </table>
-          {logs.length >= LIMIT && (
-            <div style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border)" }}>
-              <span style={{ display: "inline-block", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "10px", padding: "2px 10px", fontWeight: 700 }}>
-                100+
-              </span>{" "}
-              조회 결과가 {LIMIT}건 이상입니다. 날짜 범위를 좁혀 검색하세요.
-            </div>
-          )}
         </div>
       </main>
     </AdminShell>
