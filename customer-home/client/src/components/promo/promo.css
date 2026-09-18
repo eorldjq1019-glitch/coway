@@ -1,0 +1,27 @@
+.promo-theme,
+.dark .promo-theme {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0b1f33;
+  --card: #ffffff;
+  --card-foreground: #0b1f33;
+  --muted: #eef5fb;
+  --muted-foreground: #4a5b6b;
+  --border: #d6e4f0;
+  --input: #d6e4f0;
+  --primary: #0b6bcb;
+  --primary-foreground: #ffffff;
+  --ring: #0b6bcb;
+  --accent: #e6f3ff;
+  --accent-foreground: #0b1f33;
+  --promo-sky: #e6f3ff;
+  --promo-sky-deep: #c9e4fb;
+  --promo-blue: #0b6bcb;
+  --promo-navy: #0b1f33;
+}
+
+body:has(.promo-theme),
+.dark body:has(.promo-theme) {
+  background-color: #ffffff !important;
+  color: #0b1f33 !important;
+}

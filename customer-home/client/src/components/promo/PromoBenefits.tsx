@@ -14,17 +14,24 @@ export function PromoBenefits() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          {PROMO.benefits.map((benefit) => (
+          {PROMO.benefits.map((benefit, idx) => (
             <div
               key={benefit.key}
-              className="border border-border rounded-lg p-4 bg-muted/30 flex flex-col justify-between space-y-2 text-left"
+              className="border border-border rounded-lg p-4 bg-card border-l-4 border-l-[var(--promo-blue)] flex flex-col justify-between space-y-3 text-left"
             >
-              <h3 className="text-sm font-bold text-foreground">
-                {t(benefit.key)}
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t(`${benefit.key}.desc`)}
-              </p>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-accent text-[var(--promo-blue)]">
+                  {idx + 1}
+                </span>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-foreground">
+                  {t(benefit.key)}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t(`${benefit.key}.desc`)}
+                </p>
+              </div>
             </div>
           ))}
         </div>

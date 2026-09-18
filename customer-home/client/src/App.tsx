@@ -6,6 +6,7 @@ import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { isPromoHost } from "./components/promo/promoHost";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
@@ -59,9 +60,12 @@ function PageLoading() {
 
 /** Design reminder: the application enters through an editorial Korean home tour. */
 function Router() {
+  const promoHost = typeof window !== "undefined" && isPromoHost(window.location.hostname);
   return (
     <Suspense fallback={<PageLoading />}>
       <Switch>
+        {promoHost && <Route path={"/"} component={Promo} />}
+        {promoHost && <Route path={"/:lang"} component={Promo} />}
         <Route path={"/"} component={Home} />
         <Route path={"/r/:token"} component={Home} />
         <Route path={"/plan/:token"} component={SharedPlanPage} />

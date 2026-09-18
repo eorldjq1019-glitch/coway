@@ -93,8 +93,8 @@ export function PromoBarForm({
             onChange={(e) => setName(e.target.value)}
             placeholder={t("promo.bar.name")}
             aria-label={t("promo.bar.name")}
-            className={`w-full px-3 py-2 text-xs sm:text-sm rounded-md border bg-background text-foreground ${
-              fieldErrors.name ? "border-destructive" : "border-border"
+            className={`w-full px-3 py-2 text-xs sm:text-sm rounded-md border bg-white text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] ${
+              fieldErrors.name ? "border-destructive ring-1 ring-destructive" : "border-[var(--border)]"
             }`}
           />
         </div>
@@ -106,8 +106,8 @@ export function PromoBarForm({
             onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
             placeholder={t("promo.bar.phone")}
             aria-label={t("promo.bar.phone")}
-            className={`w-full px-3 py-2 text-xs sm:text-sm rounded-md border bg-background text-foreground ${
-              fieldErrors.phone ? "border-destructive" : "border-border"
+            className={`w-full px-3 py-2 text-xs sm:text-sm rounded-md border bg-white text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] ${
+              fieldErrors.phone ? "border-destructive ring-1 ring-destructive" : "border-[var(--border)]"
             }`}
           />
         </div>
@@ -117,7 +117,7 @@ export function PromoBarForm({
             value={category}
             onChange={(e) => setCategory(e.target.value as PromoCategoryKey | "")}
             aria-label={t("promo.bar.product")}
-            className="w-full px-3 py-2 text-xs sm:text-sm rounded-md border border-border bg-background text-foreground"
+            className="w-full px-3 py-2 text-xs sm:text-sm rounded-md border border-[var(--border)] bg-white text-[var(--foreground)]"
           >
             <option value="">{t("promo.bar.product")}</option>
             {PROMO.productOrder.map((slug) => (
@@ -132,23 +132,23 @@ export function PromoBarForm({
           <button
             type="submit"
             disabled={isPending}
-            className="w-full h-full min-h-[38px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+            className="w-full h-full min-h-[38px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
           >
             {isPending ? "..." : t("promo.bar.submit")}
           </button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
+      <div className="flex items-center justify-between text-xs text-white/90 pt-1">
         <label className="inline-flex items-center gap-2 cursor-pointer select-none">
           <input
             type="checkbox"
             id="promo-consent"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="rounded border-border"
+            className="rounded border-white/40 text-primary focus:ring-primary"
           />
-          <span className={fieldErrors.consent ? "text-destructive font-medium" : ""}>
+          <span className={fieldErrors.consent ? "text-red-300 font-medium" : "text-white/90"}>
             {t("promo.bar.consent")}
           </span>
         </label>
@@ -156,7 +156,7 @@ export function PromoBarForm({
           href="/privacy"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-foreground text-[11px]"
+          className="underline hover:text-white text-[11px] text-white/80"
         >
           {t("promo.bar.privacyDetail")}
         </a>

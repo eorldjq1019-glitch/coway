@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { parseUtm } from "./useUtmParams";
 import { PROMO } from "./promoContent";
 import { resolveProductIds } from "./usePromoSubmit";
+import { isPromoHost, promoCanonical } from "./promoHost";
 
 describe("Promo UTM parser", () => {
   it("parses valid UTM and click parameters", () => {
@@ -76,5 +77,24 @@ describe("resolveProductIds", () => {
   it("returns empty array for nonexistent category even if fallbackId is given", () => {
     const result = resolveProductIds("unknown_cat", mockProducts, "prod-fallback");
     expect(result).toEqual([]);
+  });
+});
+
+describe("promoHost", () => {
+  it("detects promo host prefix", () => {
+    expect(isPromoHost("promo.cowaygoodlife.kr")).toBe(true);
+  });
+
+  it("detects non-promo host", () => {
+    expect(isPromoHost("coway.cowaygoodlife.kr")).toBe(false);
+  });
+
+  it("returns canonical url for promo host and default host", () => {
+    expect(promoCanonical("promo.cowaygoodlife.kr", "/")).toBe(
+      "https://promo.cowaygoodlife.kr/"
+    );
+    expect(promoCanonical("coway.cowaygoodlife.kr", "/promo")).toBe(
+      "https://coway.cowaygoodlife.kr/promo"
+    );
   });
 });

@@ -33,11 +33,11 @@ export function PromoConsultBar({
       ref={barRef}
       role="region"
       aria-label={t("promo.bar.collapsed")}
-      className="fixed bottom-0 inset-x-0 z-40 bg-background border-t border-border shadow-lg transition-all"
+      className="fixed bottom-0 inset-x-0 z-40 bg-[var(--promo-navy)] text-white border-t border-[var(--promo-navy)] shadow-2xl transition-all"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {done ? (
-          <div className="h-14 flex items-center justify-center text-center text-sm font-semibold text-foreground">
+          <div className="h-14 flex items-center justify-center text-center text-sm font-semibold text-white">
             {t("promo.done")}
           </div>
         ) : (
@@ -50,15 +50,15 @@ export function PromoConsultBar({
                   onClick={onToggle}
                   aria-expanded={expanded}
                   aria-controls="promo-bar-form"
-                  className="w-full h-14 flex items-center justify-between px-2 text-sm font-bold text-foreground"
+                  className="w-full h-14 flex items-center justify-between px-2 text-sm font-bold text-white cursor-pointer"
                 >
                   <span>{t("promo.bar.collapsed")}</span>
-                  <span className="text-xs text-muted-foreground">▲</span>
+                  <span className="text-xs text-white/80">▲</span>
                 </button>
               ) : (
                 <div id="promo-bar-form" className="py-3 space-y-2">
-                  <div className="flex items-center justify-between pb-1 border-b border-border/50">
-                    <span className="text-xs font-bold text-foreground">
+                  <div className="flex items-center justify-between pb-1 border-b border-white/20">
+                    <span className="text-xs font-bold text-white">
                       {t("promo.bar.submit")}
                     </span>
                     <button
@@ -67,7 +67,7 @@ export function PromoConsultBar({
                       aria-label={t("promo.bar.collapse")}
                       aria-expanded={expanded}
                       aria-controls="promo-bar-form"
-                      className="text-xs text-muted-foreground hover:text-foreground px-1"
+                      className="text-xs text-white/70 hover:text-white px-1 cursor-pointer"
                     >
                       ▼
                     </button>

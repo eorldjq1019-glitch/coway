@@ -5,6 +5,7 @@ import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { PROMO, PromoCategoryKey } from "./promoContent";
 
 interface PromoProductsProps {
+  selectedProductId?: string;
   onSelectProduct?: (productId: string, categorySlug: PromoCategoryKey) => void;
   onCta?: () => void;
 }
@@ -17,7 +18,11 @@ interface DisplayProduct {
   monthlyFee: number | null | undefined;
 }
 
-export function PromoProducts({ onSelectProduct, onCta }: PromoProductsProps) {
+export function PromoProducts({
+  selectedProductId,
+  onSelectProduct,
+  onCta,
+}: PromoProductsProps) {
   const { t } = useI18n();
   const { products, status } = useHomeProducts();
 
@@ -77,14 +82,25 @@ export function PromoProducts({ onSelectProduct, onCta }: PromoProductsProps) {
                 inquiryLabel: t("promo.products.askPrice"),
                 t,
               });
+              const isSelected = selectedProductId === prod.id;
 
               return (
                 <button
                   type="button"
                   key={prod.id}
                   onClick={() => handleCardClick(prod.id, prod.categorySlug)}
-                  className="border border-border rounded-lg p-4 bg-background hover:bg-muted/20 transition-colors flex flex-col items-center text-center space-y-3 cursor-pointer group"
+                  className={`relative overflow-hidden border rounded-lg p-4 bg-card transition-colors flex flex-col items-center text-center space-y-3 cursor-pointer group hover:border-[var(--promo-blue)] ${
+                    isSelected
+                      ? "border-[var(--promo-blue)]"
+                      : "border-border hover:bg-muted/30"
+                  }`}
                 >
+                  {isSelected && (
+                    <div
+                      className="absolute top-0 inset-x-0 h-1 bg-[var(--promo-blue)] pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="w-full aspect-square max-h-48 flex items-center justify-center p-2">
                     <img
                       src={prod.image}

@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { PromoCategoryKey } from "@/components/promo/promoContent";
 import { useBarState } from "@/components/promo/useBarState";
+import { promoCanonical } from "@/components/promo/promoHost";
 import { PromoHero } from "@/components/promo/PromoHero";
 import { PromoBenefits } from "@/components/promo/PromoBenefits";
 import { PromoProducts } from "@/components/promo/PromoProducts";
@@ -10,6 +11,7 @@ import { PromoWhy } from "@/components/promo/PromoWhy";
 import { PromoSteps } from "@/components/promo/PromoSteps";
 import { PromoCta } from "@/components/promo/PromoCta";
 import { PromoConsultBar } from "@/components/promo/PromoConsultBar";
+import "@/components/promo/promo.css";
 
 export default function Promo() {
   const { t } = useI18n();
@@ -27,6 +29,37 @@ export default function Promo() {
     }
   }, [t]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prevBg = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = "#ffffff";
+
+    const href = promoCanonical(window.location.hostname, window.location.pathname);
+    const existing = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let created = false;
+    let link = existing;
+    const prevHref = existing ? existing.getAttribute("href") : null;
+
+    if (!link) {
+      link = document.createElement("link");
+      link.setAttribute("rel", "canonical");
+      document.head.appendChild(link);
+      created = true;
+    }
+    link.setAttribute("href", href);
+
+    return () => {
+      document.body.style.backgroundColor = prevBg;
+      if (created && link?.parentNode) {
+        link.parentNode.removeChild(link);
+      } else if (link && prevHref !== null) {
+        link.setAttribute("href", prevHref);
+      } else if (link && prevHref === null) {
+        link.removeAttribute("href");
+      }
+    };
+  }, []);
+
   const handleCta = () => {
     barState.expand();
     if (barRef.current) {
@@ -40,11 +73,12 @@ export default function Promo() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased pb-24 md:pb-32">
+    <div className="promo-theme min-h-screen bg-background text-foreground flex flex-col antialiased pb-24 md:pb-32">
       <main className="flex-1">
         <PromoHero onCta={handleCta} />
         <PromoBenefits />
         <PromoProducts
+          selectedProductId={selectedProductId}
           onSelectProduct={handleSelectProduct}
           onCta={handleCta}
         />
