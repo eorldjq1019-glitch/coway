@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "Phone Number",
   "promo.bar.product": "Select Category",
   "promo.bar.consent": "I agree to personal information collection",
+  "promo.bar.required": "[Required]",
+  "promo.bar.marketing": "[Optional] Receive promotional messages",
   "promo.bar.privacyDetail": "[View details]",
   "promo.bar.submit": "Request Free Consultation",
   "promo.bar.collapsed": "Request Free Consultation",

@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "ご連絡先",
   "promo.bar.product": "ご希望の製品区分",
   "promo.bar.consent": "個人情報の収集および利用に同意",
+  "promo.bar.required": "[必須]",
+  "promo.bar.marketing": "[任意] 広告・プロモーション情報の受信に同意",
   "promo.bar.privacyDetail": "[詳細を見る]",
   "promo.bar.submit": "無料相談を申し込む",
   "promo.bar.collapsed": "無料相談を申し込む",

@@ -37,6 +37,7 @@ export interface PromoSubmitValues {
   productId?: string;
   productIds?: string[];
   consent: boolean;
+  marketing?: boolean;
   website?: string;
 }
 
@@ -44,6 +45,47 @@ export interface PromoSubmitOptions {
   onSuccess?: () => void;
   onError?: (error: Error) => void;
   landingSlug?: string | null;
+}
+
+export interface BuildPromoPayloadParams {
+  values: PromoSubmitValues;
+  effectiveSlug?: string | null;
+  utm?: Record<string, string>;
+  preferredAt?: string;
+  idempotencyKey?: string;
+}
+
+export function buildPromoPayload({
+  values,
+  effectiveSlug,
+  utm = {},
+  preferredAt,
+  idempotencyKey,
+}: BuildPromoPayloadParams) {
+  const productIds =
+    values.productIds ?? (values.productId ? [values.productId] : []);
+
+  return {
+    idempotencyKey:
+      idempotencyKey ??
+      (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : "test-idempotency-key"),
+    name: values.name.trim(),
+    phone: values.phone.trim(),
+    preferredAt:
+      preferredAt ?? new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    timezone: "Asia/Seoul",
+    planJson: {
+      productIds,
+      monthlyTotal: 0,
+    },
+    preferredChannel: "phone" as const,
+    source: buildPromoSource(effectiveSlug ?? null, utm),
+    marketingConsent: values.marketing === true,
+    consent: true as const,
+    website: values.website || undefined,
+  };
 }
 
 export function usePromoSubmit(
@@ -106,26 +148,13 @@ export function usePromoSubmit(
 
     setFieldErrors({});
 
-    const preferredAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    const productIds =
-      values.productIds ?? (values.productId ? [values.productId] : []);
-
-    mutation.mutate({
-      idempotencyKey: crypto.randomUUID(),
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      preferredAt,
-      timezone: "Asia/Seoul",
-      planJson: {
-        productIds,
-        monthlyTotal: 0,
-      },
-      preferredChannel: "phone",
-      source: buildPromoSource(effectiveSlug, utm),
-      marketingConsent: false,
-      consent: true,
-      website: values.website || undefined,
+    const payload = buildPromoPayload({
+      values,
+      effectiveSlug,
+      utm,
     });
+
+    mutation.mutate(payload);
 
     return true;
   };

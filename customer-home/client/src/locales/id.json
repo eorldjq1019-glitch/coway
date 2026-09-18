@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "Nomor Telepon",
   "promo.bar.product": "Pilih Kategori Produk",
   "promo.bar.consent": "Setuju pengumpulan informasi pribadi",
+  "promo.bar.required": "[Wajib]",
+  "promo.bar.marketing": "[Opsional] Setuju menerima info promosi",
   "promo.bar.privacyDetail": "[Lihat rincian]",
   "promo.bar.submit": "Ajukan Konsultasi Gratis",
   "promo.bar.collapsed": "Ajukan Konsultasi Gratis",

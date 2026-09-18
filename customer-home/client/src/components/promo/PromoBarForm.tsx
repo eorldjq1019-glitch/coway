@@ -32,6 +32,7 @@ export function PromoBarForm({
     selectedCategorySlug || ""
   );
   const [consent, setConsent] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [website, setWebsite] = useState("");
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export function PromoBarForm({
       setPhone("");
       setWebsite("");
       setConsent(false);
+      setMarketing(false);
       onSuccess?.();
     },
     onError: () => {
@@ -67,6 +69,7 @@ export function PromoBarForm({
       phone,
       productIds,
       consent,
+      marketing,
       website,
     });
   };
@@ -139,27 +142,44 @@ export function PromoBarForm({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-white/90 pt-1">
-        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            id="promo-consent"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            className="rounded border-white/40 text-primary focus:ring-primary"
-          />
-          <span className={fieldErrors.consent ? "text-red-300 font-medium" : "text-white/90"}>
-            {t("promo.bar.consent")}
-          </span>
-        </label>
-        <a
-          href="/privacy"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-white text-[11px] text-white/80"
-        >
-          {t("promo.bar.privacyDetail")}
-        </a>
+      <div className="space-y-1.5 pt-1 text-xs text-white/90">
+        <div className="flex items-center justify-between gap-2">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="promo-consent"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="rounded border-white/40 text-primary focus:ring-primary"
+            />
+            <span className={fieldErrors.consent ? "text-red-300 font-medium" : "text-white/90"}>
+              {t("promo.bar.required")} {t("promo.bar.consent")}
+            </span>
+          </label>
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-white text-[11px] text-white/80 shrink-0"
+          >
+            {t("promo.bar.privacyDetail")}
+          </a>
+        </div>
+
+        <div className="flex items-center">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="promo-marketing"
+              checked={marketing}
+              onChange={(e) => setMarketing(e.target.checked)}
+              className="rounded border-white/40 text-primary focus:ring-primary"
+            />
+            <span className="text-white/90">
+              {t("promo.bar.marketing")}
+            </span>
+          </label>
+        </div>
       </div>
     </form>
   );

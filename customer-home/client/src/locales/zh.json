@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "联系电话",
   "promo.bar.product": "选择意向品类",
   "promo.bar.consent": "同意个人信息收集与使用",
+  "promo.bar.required": "[必填]",
+  "promo.bar.marketing": "[可选] 同意接收营销信息",
   "promo.bar.privacyDetail": "[查看详情]",
   "promo.bar.submit": "提交免费咨询",
   "promo.bar.collapsed": "免费咨询申请",

@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "연락처 (010-0000-0000)",
   "promo.bar.product": "희망 품목 선택",
   "promo.bar.consent": "개인정보 수집 및 이용 동의",
+  "promo.bar.required": "[필수]",
+  "promo.bar.marketing": "[선택] 광고성 정보 수신 동의",
   "promo.bar.privacyDetail": "[내용보기]",
   "promo.bar.submit": "무료 상담 신청",
   "promo.bar.collapsed": "무료 상담 신청",

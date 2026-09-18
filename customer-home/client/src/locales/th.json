@@ -1570,6 +1570,8 @@
   "promo.bar.phone": "เบอร์โทรศัพท์",
   "promo.bar.product": "เลือกประเภทผลิตภัณฑ์",
   "promo.bar.consent": "ยินยอมให้เก็บรวบรวมและใช้ข้อมูลส่วนบุคคล",
+  "promo.bar.required": "[จำเป็น]",
+  "promo.bar.marketing": "[ไม่บังคับ] ยินยอมรับข้อมูลโปรโมชัน",
   "promo.bar.privacyDetail": "[ดูรายละเอียด]",
   "promo.bar.submit": "สมัครปรึกษาฟรี",
   "promo.bar.collapsed": "สมัครปรึกษาฟรี",

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parseUtm } from "./useUtmParams";
 import { PROMO, pickPromoRepresentative } from "./promoContent";
-import { resolveProductIds } from "./usePromoSubmit";
+import { resolveProductIds, buildPromoPayload } from "./usePromoSubmit";
 import {
   SLUG_RE,
   normalizeLandingSlug,
@@ -167,5 +167,14 @@ describe("landingSlug", () => {
     const result = buildPromoSource(null, {});
     expect(result.landing).toBe("/promo");
     expect(result.landingSlug).toBeUndefined();
+  });
+});
+
+describe("buildPromoPayload", () => {
+  it("maps marketing: true to marketingConsent: true, and unassigned/false to false", () => {
+    const base = { name: "홍길동", phone: "010-1234-5678", consent: true };
+    expect(buildPromoPayload({ values: { ...base, marketing: true } }).marketingConsent).toBe(true);
+    expect(buildPromoPayload({ values: base }).marketingConsent).toBe(false);
+    expect(buildPromoPayload({ values: { ...base, marketing: false } }).marketingConsent).toBe(false);
   });
 });
