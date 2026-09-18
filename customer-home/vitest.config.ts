@@ -15,6 +15,7 @@ export default defineConfig({
   test: {
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
+    exclude: ["**/*.integration.test.ts"],
     include: [
       "server/**/*.test.ts",
       "server/**/*.spec.ts",
