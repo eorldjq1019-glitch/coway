@@ -126,7 +126,7 @@ export function ConsentAccordion({
                     checked={isChecked}
                     onChange={(e) => onChange(item.key, e.target.checked)}
                     className="w-4 h-4 rounded border-input text-primary focus:ring-primary shrink-0"
-                    aria-describedby={isUncheckedRequired ? `alert-${item.key}` : undefined}
+                    aria-describedby={hasError && isUncheckedRequired ? `alert-${item.key}` : undefined}
                   />
                   <span id={labelId} className="text-xs text-foreground font-semibold whitespace-normal break-keep leading-snug">
                     <span className={`shrink-0 mr-1 ${item.required ? "text-foreground font-bold" : "text-muted-foreground"}`}>
@@ -151,7 +151,7 @@ export function ConsentAccordion({
                 </button>
               </div>
 
-              {isUncheckedRequired && (
+              {hasError && isUncheckedRequired && (
                 <div id={`alert-${item.key}`} role="alert" className="mt-1 pl-6 text-[11px] font-medium text-red-500">
                   필수 동의 항목입니다.
                 </div>

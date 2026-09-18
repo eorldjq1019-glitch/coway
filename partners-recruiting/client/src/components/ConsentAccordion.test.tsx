@@ -55,10 +55,15 @@ describe("ConsentAccordion", () => {
   });
 
   it("필수 항목 미체크 시 role=alert 경고가 표시된다", () => {
-    render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} />);
+    render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} hasError={true} />);
     const alert = screen.getByRole("alert");
     expect(alert).toBeDefined();
     expect(alert.textContent).toContain("필수 동의 항목입니다.");
+  });
+
+  it("hasError 없이 필수 항목 미체크 시 role=alert 경고가 없다", () => {
+    render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} />);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("모바일 375 레이아웃 클래스(break-keep, shrink-0, truncate 배제)가 적용되어 있다", () => {

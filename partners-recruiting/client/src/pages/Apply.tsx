@@ -165,7 +165,7 @@ export default function Apply() {
             <ConsentAccordion
               items={consentItems}
               values={consentValues}
-              defaultOpen={true}
+              defaultOpen={false}
               onChange={(key, val) => {
                 setConsentValues((prev) => ({ ...prev, [key]: val }));
                 if (key === "privacy" && val) {
