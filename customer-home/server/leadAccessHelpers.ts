@@ -5,23 +5,27 @@ import { getConsultationRequestById } from "./db/crm.js";
 import type { ConsultationRequest } from "./db/crmTypes.js";
 
 export type ActorLike = {
-  role?: string | null;
-  openId?: string | null;
-  branchId?: string | null;
-  actorRole?: string | null;
-  actorOpenId?: string | null;
-  actorBranchId?: string | null;
+  role?: string | null; openId?: string | null; branchId?: string | null;
+  actorRole?: string | null; actorOpenId?: string | null; actorBranchId?: string | null;
 };
 
 export type LeadLike = {
-  branchId?: string | null;
-  assigneeId?: string | null;
-  assignedToUserId?: string | null;
-  [key: string]: unknown;
+  branchId?: string | null; assigneeId?: string | null;
+  assignedToUserId?: string | null; [key: string]: unknown;
 };
 
 export function leadAssigneeOf(lead: LeadLike | any): string | null {
   return lead?.assigneeId || lead?.assignedToUserId || null;
+}
+
+export function leadSourceChannel(source: unknown): string | null {
+  if (typeof source === "string") return source;
+  if (source && typeof source === "object") {
+    const s = source as Record<string, unknown>;
+    if (typeof s.channel === "string") return s.channel;
+    if (s.cta === "form") return "home_form";
+  }
+  return null;
 }
 
 /**

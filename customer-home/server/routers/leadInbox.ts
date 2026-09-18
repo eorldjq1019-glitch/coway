@@ -7,10 +7,9 @@ import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
-import { assertLeadAccessById, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
+import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
-  if (input?.source) q = q.where("source", "==", input.source);
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
   else if (input?.status === "agent_pending_confirmation") q = q.where("status", "==", "agent_pending_confirmation");
@@ -69,7 +68,7 @@ export const leadInboxRouter = router({
         });
       }
       if (input?.source) {
-        rawDocs = rawDocs.filter((d: any) => d.data()?.source === input.source);
+        rawDocs = rawDocs.filter((d: any) => leadSourceChannel(d.data()?.source) === input.source);
       }
       if (input?.marketingConsent) {
         rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);
