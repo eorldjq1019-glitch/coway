@@ -64,28 +64,31 @@ describe("PROMO content integrity", () => {
 });
 
 describe("resolveProductIds", () => {
-  const mockProducts = [
-    { id: "prod-water-1", category: "purifier" },
-    { id: "prod-water-2", category: "purifier" },
-    { id: "prod-air-1", category: "air" },
+  const products = [
+    { id: "p1", category: "공기청정기" },
+    { id: "p2", category: "정수기" },
   ];
 
-  it("prioritizes matching category first product id over fallback", () => {
-    const result = resolveProductIds("purifier", mockProducts, "prod-fallback");
-    expect(result).toEqual(["prod-water-1"]);
+  it("resolves slug to catalog Korean label for air and purifier", () => {
+    expect(resolveProductIds("air", products)).toEqual(["p1"]);
+    expect(resolveProductIds("purifier", products, "fallback")).toEqual(["p2"]);
   });
 
   it("falls back to fallbackId when category is empty", () => {
-    const resultWithFallback = resolveProductIds("", mockProducts, "prod-fallback");
-    expect(resultWithFallback).toEqual(["prod-fallback"]);
-
-    const resultWithoutFallback = resolveProductIds("", mockProducts);
-    expect(resultWithoutFallback).toEqual([]);
+    expect(resolveProductIds("", products, "fallback")).toEqual(["fallback"]);
+    expect(resolveProductIds("", products)).toEqual([]);
   });
 
-  it("returns empty array for nonexistent category even if fallbackId is given", () => {
-    const result = resolveProductIds("unknown_cat", mockProducts, "prod-fallback");
-    expect(result).toEqual([]);
+  it("returns empty array for nonexistent slug even if fallbackId is given", () => {
+    expect(resolveProductIds("unknown_slug", products, "fallback")).toEqual([]);
+  });
+
+  it("prioritizes product with image when multiple match", () => {
+    const multi = [
+      { id: "p1-no-img", category: "공기청정기", image: "" },
+      { id: "p1-with-img", category: "공기청정기", image: "https://r2.coway.com/air.png" },
+    ];
+    expect(resolveProductIds("air", multi)).toEqual(["p1-with-img"]);
   });
 });
 

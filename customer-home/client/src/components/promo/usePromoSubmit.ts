@@ -4,15 +4,29 @@ import { trpc } from "@/lib/trpc";
 import { normalizePhone } from "@/lib/phone";
 import { useUtmParams } from "./useUtmParams";
 import { buildPromoSource, normalizeLandingSlug } from "./landingSlug";
+import { PROMO } from "./promoContent";
 
 export function resolveProductIds(
   category: string | "",
-  products: { id: string; category: string }[],
+  products: { id: string; category: string; image?: string }[],
   fallbackId?: string
 ): string[] {
-  if (category) {
-    const matched = products.find((p) => p.category === category);
-    return matched ? [matched.id] : [];
+  const trimmed = typeof category === "string" ? category.trim() : "";
+  if (trimmed) {
+    const label =
+      (PROMO.categoryMap as Record<string, string>)[trimmed] ?? trimmed;
+    const matched = products.filter(
+      (p) => p.category === label || p.category === trimmed
+    );
+    if (matched.length > 0) {
+      const first = matched[0];
+      if (!first) return [];
+      const withImage = matched.find(
+        (p) => typeof p.image === "string" && p.image.trim().length > 0
+      );
+      return [(withImage ?? first).id];
+    }
+    return [];
   }
   return fallbackId ? [fallbackId] : [];
 }
