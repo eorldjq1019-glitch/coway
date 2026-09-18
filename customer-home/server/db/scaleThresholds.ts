@@ -14,11 +14,7 @@ export interface ScaleThresholds {
 }
 
 export const DEFAULT_SCALE_THRESHOLDS: ScaleThresholds = {
-  errorsWarn: 3000,
-  errorsSentry: 4500,
-  visitorsWarn: 8000,
-  errorsMax: 5000,
-  visitorsMax: 10000,
+  errorsWarn: 3000, errorsSentry: 4500, visitorsWarn: 8000, errorsMax: 5000, visitorsMax: 10000,
 };
 
 export const ERRORS_WARN_THRESHOLD = 3000;
@@ -46,7 +42,6 @@ export function getKstNextResetDays(refDate: Date = new Date()): number {
   const diffMs = nextReset.getTime() - d.getTime();
   return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
-
 export async function getScaleThresholds(): Promise<ScaleThresholds> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("scaleThresholds").get();
@@ -62,6 +57,10 @@ export async function getScaleThresholds(): Promise<ScaleThresholds> {
     }
   } catch (err) { captureServerError(err, { stage: "scaleThresholds.getScaleThresholds" }); }
   return { ...DEFAULT_SCALE_THRESHOLDS };
+}
+
+export async function saveScaleThresholds(input: ScaleThresholds): Promise<void> {
+  await firestore.collection("systemConfigs").doc("scaleThresholds").set({ ...input, updatedAt: new Date() }, { merge: true });
 }
 
 export async function getMonthErrorCount(monthKey: string): Promise<number> {

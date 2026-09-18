@@ -29,6 +29,7 @@ export const ALLOWED_UNSCOPED = {
   "systemConfigs.public": "프론트엔드 공통 설정 마스터",
   "systemConfigs.intakeSchema": "상담 신청 폼 스키마 정의",
   "systemConfigs.list": "전사 시스템 환경설정 목록",
+  "systemConfigs.getScaleThresholds": "전사 확장 임계치 설정 조회(지점 구분 없음)",
   "systemConfig.getScaleThresholds": "서버 스케일링 임계값 설정",
   "systemConfig.get": "서버 모니터링 설정",
   "featureFlags.publicFlags": "공개 기능 플래그",

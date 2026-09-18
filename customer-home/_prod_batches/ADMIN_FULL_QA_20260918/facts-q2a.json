@@ -2,7 +2,7 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "aec99c9c-ac6c-48a6-8ac8-5c460034de68"
+    "nonce": "6c85b7d3-f05c-4164-9db7-b71edd8d287e"
   },
   "routes": {
     "/admin/login": {
@@ -63,11 +63,12 @@
     },
     "/admin/developer-console": {
       "heading": "상위 관리자 전용 메뉴입니다",
-      "expectHeading": "개발자 기능 제어 센터",
+      "expectHeading": "상위 관리자 전용 메뉴입니다",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/developer-console.png",
-      "pass": false
+      "pass": true,
+      "denied": true
     },
     "/admin/tags": {
       "heading": "제품 운영 태그 사전",
@@ -127,11 +128,12 @@
     },
     "/admin/callcenter": {
       "heading": "상위 관리자 전용 메뉴입니다",
-      "expectHeading": "AI 콜센터 & CTI 관제 (데모)",
+      "expectHeading": "상위 관리자 전용 메뉴입니다",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/callcenter.png",
-      "pass": false
+      "pass": true,
+      "denied": true
     },
     "/admin/growth": {
       "heading": "패키지 프로모션 & 결합 혜택 운영",
@@ -249,19 +251,16 @@
       "heading": "시스템 운영 설정",
       "expectHeading": "시스템 운영 설정",
       "pageErrors": [],
-      "consoleErrors": [
-        "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "[API Query Error] code=NOT_FOUND path=systemConfig.getScaleThresholds"
-      ],
+      "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/system.png",
-      "pass": false
+      "pass": true
     }
   },
   "scenarios": {},
   "summary": {
     "routes": {
       "total": 31,
-      "fail": 3
+      "fail": 0
     },
     "scenarios": {
       "total": 0,

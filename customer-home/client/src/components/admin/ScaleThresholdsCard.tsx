@@ -11,13 +11,8 @@ interface ScaleThresholdsCardProps {
 
 export const ScaleThresholdsCard: React.FC<ScaleThresholdsCardProps> = ({ isPresident }) => {
   const { t } = useI18n();
-  const systemConfigTrpc = (trpc as any).systemConfig;
-  const query = systemConfigTrpc?.getScaleThresholds?.useQuery
-    ? systemConfigTrpc.getScaleThresholds.useQuery()
-    : { data: null, refetch: () => {} };
-  const updateMut = systemConfigTrpc?.updateScaleThresholds?.useMutation
-    ? systemConfigTrpc.updateScaleThresholds.useMutation()
-    : { mutateAsync: async () => {} };
+  const query = trpc.systemConfigs.getScaleThresholds.useQuery();
+  const updateMut = trpc.systemConfigs.updateScaleThresholds.useMutation();
 
   const [errorsWarn, setErrorsWarn] = useState<number>(3000);
   const [errorsSentry, setErrorsSentry] = useState<number>(4500);
@@ -58,8 +53,9 @@ export const ScaleThresholdsCard: React.FC<ScaleThresholdsCardProps> = ({ isPres
       });
       toast.success(t("scaleThresholds.saved"));
       query.refetch();
-    } catch (err: any) {
-      toast.error(err?.message || t("scaleThresholds.saveError"));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : t("scaleThresholds.saveError");
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

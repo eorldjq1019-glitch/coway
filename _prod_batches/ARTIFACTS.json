@@ -10453,7 +10453,7 @@
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"nonce\""],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"skipped\": ?0"],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"fail\": ?0[\\s\\S]*\"fail\": ?0"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"pass\": ?68"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"pass\": ?69"],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "products\\.upsert"],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "__absent__"],
       ["customer-home/_prod_batches/REPORT_Q2b.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){68}"]
@@ -10538,6 +10538,37 @@
     "absent": [],
     "maxLines": [
       ["customer-home/scripts/check-admin-qa.mjs", 200]
+    ]
+  },
+  "Q2c": {
+    "files": [
+      "customer-home/server/procedures/systemConfigsScale.ts",
+      "customer-home/server/procedures/systemConfigsScale.test.ts",
+      "customer-home/_prod_batches/REPORT_Q2a.md",
+      "customer-home/_prod_batches/REPORT_Q2c.md"
+    ],
+    "grep": [
+      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "^(?![\\s\\S]*as any)[\\s\\S]*$"],
+      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "trpc\\.systemConfigs\\.getScaleThresholds"],
+      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "trpc\\.systemConfigs\\.updateScaleThresholds"],
+      ["customer-home/server/procedures/systemConfigsScale.ts", "updateScaleThresholds"],
+      ["customer-home/server/procedures/systemConfigsScale.ts", "createAuditLog"],
+      ["customer-home/server/routers/systemConfigs.ts", "scaleProcedures|systemConfigsScale"],
+      ["customer-home/server/db/scaleThresholds.ts", "export async function saveScaleThresholds"],
+      ["customer-home/server/procedures/systemConfigsScale.test.ts", "(?:[\\s\\S]*?\\bit\\(){4}"],
+      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "minRole"],
+      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "상위 관리자 전용"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json", "\"routes\": ?\\{[^}]*\"fail\": ?0"],
+      ["customer-home/_prod_batches/REPORT_Q2a.md", "exit 2"],
+      ["customer-home/_prod_batches/REPORT_Q2a.md", "netstat"]
+    ],
+    "wired": ["saveScaleThresholds"],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/routers/systemConfigs.ts", 200],
+      ["customer-home/server/procedures/systemConfigsScale.ts", 200],
+      ["customer-home/server/db/scaleThresholds.ts", 200],
+      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", 200]
     ]
   }
 }

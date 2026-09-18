@@ -4,6 +4,7 @@ import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, isServerSecretKey, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
+import { scaleProcedures } from "../procedures/systemConfigsScale.js";
 
 export function maskSecretString(str: string | undefined | null): string {
   if (!str || typeof str !== "string") return "";
@@ -36,12 +37,10 @@ export function sanitizeSecretRecord(record: Record<string, unknown>): Record<st
 }
 
 export const systemConfigsRouter = router({
+  ...scaleProcedures,
   health: managerProcedure.query(async () => {
     const isR2Configured = Boolean(
-      ENV.r2AccountId &&
-      ENV.r2AccessKeyId &&
-      ENV.r2SecretAccessKey &&
-      ENV.r2PublicUrl
+      ENV.r2AccountId && ENV.r2AccessKeyId && ENV.r2SecretAccessKey && ENV.r2PublicUrl
     );
     const isRedisConfigured = Boolean(
       ENV.upstashRedisRestUrl &&

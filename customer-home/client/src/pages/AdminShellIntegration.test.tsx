@@ -76,6 +76,8 @@ vi.mock("../lib/trpc.js", () => ({
       exportStaticSnapshot: {
         useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
       },
+      getScaleThresholds: { useQuery: () => ({ data: undefined, isLoading: false }) },
+      updateScaleThresholds: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
     },
     pricingRules: {
       get: { useQuery: () => ({ data: null, isLoading: false, refetch: vi.fn() }) },

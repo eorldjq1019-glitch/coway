@@ -12,6 +12,7 @@ vi.mock("./_core/firestore.js", () => ({
       })),
     })),
   },
+  firestoreEmulatorHost: null,
   getFirestore: vi.fn(),
   getFirestoreDb: vi.fn(),
 }));

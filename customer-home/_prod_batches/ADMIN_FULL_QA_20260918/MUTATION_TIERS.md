@@ -204,3 +204,11 @@
 ### 중첩 라우터 보정 (2단 grep 으로는 "UI 없음"으로 오판된다)
 
 `securityMfa.enroll.start` / `securityMfa.enroll.confirm` / `securityMfa.challenge.verify`, `pricingRules.specialCodes.create` / `.update` / `.delete` — 파일 안의 키 이름은 `start`·`create` 등이지만 tRPC 경로는 3단이다.
+
+### 2026-09-19 추가 (Q2c) — 150번째 mutation
+
+| # | router.procedure | 파일:행 | 권한 | 계층 | UI 호출처 | 비고 |
+|---|---|---|---|---|---|---|
+| 150 | systemConfigs.updateScaleThresholds | server/routers/systemConfigsScale.ts | presidentProcedure | B | components/admin/ScaleThresholdsCard.tsx | Q2c 에서 실체화. 이전에는 클라이언트가 존재하지 않는 `systemConfig.updateScaleThresholds` 를 any 캐스트로 호출해 프로덕션 404 였다 |
+
+계층 소계 갱신: B 23 → 24, write-safe 기대 68 → 69, 총 150.

@@ -12,7 +12,7 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
-    systemConfig: {
+    systemConfigs: {
       getScaleThresholds: {
         useQuery: () => ({
           data: {
