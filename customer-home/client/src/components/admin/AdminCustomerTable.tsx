@@ -23,6 +23,9 @@ export interface AdminCustomerTableProps {
   onToggleSelect?: (id: string, checked: boolean) => void;
 }
 
+const displayName = (item: any) => item?.customerName ?? item?.name ?? "";
+const displayPhone = (item: any) => item?.phone ?? item?.customerPhone ?? "";
+
 export function AdminCustomerTable({
   query: searchQuery = "",
   stages = [],
@@ -45,8 +48,8 @@ export function AdminCustomerTable({
 
   const filtered = useMemo(() => {
     return leads.filter((item: any) => {
-      const nameMatch = !q || Boolean(item.customerName?.toLowerCase().includes(q));
-      const phoneMatch = !q || Boolean(item.phone?.replace(/-/g, "").includes(qClean));
+      const nameMatch = !q || Boolean(displayName(item).toLowerCase().includes(q));
+      const phoneMatch = !q || Boolean(displayPhone(item).replace(/-/g, "").includes(qClean));
       const currentStage = item.leadStage || item.status;
       const stageMatch = stages.length === 0 || stages.includes(currentStage);
       return (nameMatch || phoneMatch) && stageMatch;
@@ -135,11 +138,11 @@ export function AdminCustomerTable({
                         type="checkbox"
                         checked={selectedIds.includes(lead.id)}
                         onChange={(e) => onToggleSelect?.(lead.id, e.target.checked)}
-                        aria-label={lead.customerName || "select lead"}
+                        aria-label={displayName(lead) || "select lead"}
                       />
                     </td>
-                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{lead.customerName}</td>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(lead.phone)}</td>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{displayName(lead)}</td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(displayPhone(lead))}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "#fff", backgroundColor: stage.color }}>
                         {stage.label}

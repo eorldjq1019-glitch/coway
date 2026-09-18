@@ -39,6 +39,17 @@ const mockLeads = [
     preferredTime: "상시",
     createdAt: new Date("2026-09-03T12:00:00Z"),
   },
+  {
+    id: "lead-4",
+    name: "GO_LIVE_0918_TEST_PROD",
+    phone: "010-0000-0920",
+    leadStage: "new",
+    status: "new",
+    assigneeName: null,
+    region: "경기",
+    preferredTime: "상시",
+    createdAt: new Date("2026-09-04T12:00:00Z"),
+  },
 ];
 
 vi.mock("@/lib/trpc", () => ({
@@ -110,5 +121,20 @@ describe("AdminCustomerTable", () => {
 
     fireEvent.click(checkbox);
     expect(handleToggleSelect).toHaveBeenCalledWith("lead-1", true);
+  });
+
+  it("(d) customerName 없이 name 만 있는 행도 query='GO_LIVE' 로 검색되고 이름 셀에 텍스트가 렌더된다", () => {
+    render(
+      <AdminCustomerTable
+        query="GO_LIVE"
+        stages={[]}
+        selectedIds={[]}
+        onToggleSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("GO_LIVE_0918_TEST_PROD")).toBeDefined();
+    expect(screen.getByLabelText("GO_LIVE_0918_TEST_PROD")).toBeDefined();
+    expect(screen.queryByText("홍길동")).toBeNull();
   });
 });
