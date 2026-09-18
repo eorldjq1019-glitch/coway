@@ -1,0 +1,76 @@
+import { trpc } from "@/lib/trpc";
+
+export type AdminInboxTabType = "all" | "agent_pending_confirmation" | "unassigned" | "in_progress";
+
+export interface UseAdminInboxQueriesParams {
+  scope: "my" | "branch";
+  statusTab: AdminInboxTabType;
+  marketingOnly: boolean;
+  source?: string;
+  realtimeMode: boolean;
+}
+
+export function useAdminInboxQueries({
+  scope,
+  statusTab,
+  marketingOnly,
+  source,
+  realtimeMode,
+}: UseAdminInboxQueriesParams) {
+  const isUnassigned = statusTab === "unassigned";
+  const filterParams: { marketingConsent?: boolean; source?: string } = {};
+  if (marketingOnly) filterParams.marketingConsent = true;
+  if (source) filterParams.source = source;
+
+  const mainInput = isUnassigned
+    ? { scope: "branch" as const, status: "unassigned", ...filterParams }
+    : statusTab === "all"
+      ? { scope, ...filterParams }
+      : { scope, status: statusTab, ...filterParams };
+
+  const queryOpts = {
+    refetchInterval: realtimeMode ? 15000 : 60000,
+    refetchIntervalInBackground: false,
+  };
+
+  const leadsQuery = trpc.leadInbox.list.useQuery(mainInput, queryOpts);
+  const unassignedScopeQuery = trpc.leadInbox.list.useQuery(
+    { scope: "unassigned" as const, ...filterParams },
+    { ...queryOpts, enabled: isUnassigned }
+  );
+
+  const rawList = isUnassigned
+    ? [...(leadsQuery.data?.items ?? []), ...(unassignedScopeQuery.data?.items ?? [])]
+    : (leadsQuery.data?.items ?? []);
+
+  const seenIds = new Set<string>();
+  const leads = (rawList as any[]).filter((item) => {
+    if (!item?.id || seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
+
+  const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
+  const isLoading = leadsQuery.isLoading || (isUnassigned && unassignedScopeQuery.isLoading);
+  const isError = leadsQuery.isError || (isUnassigned && unassignedScopeQuery.isError);
+  const errorMessage =
+    leadsQuery.error?.message ||
+    (isUnassigned ? unassignedScopeQuery.error?.message : undefined) ||
+    "리드 목록을 불러오지 못했습니다.";
+
+  const refetchAll = () => {
+    leadsQuery.refetch();
+    if (isUnassigned) unassignedScopeQuery.refetch();
+  };
+
+  return {
+    leads,
+    leadsQuery,
+    unassignedScopeQuery,
+    agentPendingCount,
+    isLoading,
+    isError,
+    errorMessage,
+    refetchAll,
+  };
+}

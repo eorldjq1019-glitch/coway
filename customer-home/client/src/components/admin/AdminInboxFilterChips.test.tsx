@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { AdminInboxFilterChips } from "./AdminInboxFilterChips";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { AdminInboxFilterChips, SOURCE_OPTIONS } from "./AdminInboxFilterChips";
 
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
@@ -15,6 +15,11 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 }));
 
 describe("AdminInboxFilterChips", () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = "";
+  });
+
   it("renders marketing filter chips and triggers onToggleMarketing", () => {
     const handleToggle = vi.fn();
     const { rerender } = render(
@@ -37,5 +42,40 @@ describe("AdminInboxFilterChips", () => {
 
     fireEvent.click(allBtn);
     expect(handleToggle).toHaveBeenCalledWith(false);
+  });
+
+  it("renders source chips and triggers onSourceChange with selected value or undefined on toggle", () => {
+    const handleSourceChange = vi.fn();
+    const { rerender } = render(
+      <AdminInboxFilterChips
+        marketingOnly={false}
+        onToggleMarketing={vi.fn()}
+        source={undefined}
+        onSourceChange={handleSourceChange}
+      />
+    );
+
+    for (const opt of SOURCE_OPTIONS) {
+      expect(screen.getByTestId(`filter-chip-source-${opt}`)).toBeDefined();
+    }
+
+    const promoBtn = screen.getByTestId("filter-chip-source-promo");
+    expect(promoBtn.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(promoBtn);
+    expect(handleSourceChange).toHaveBeenCalledWith("promo");
+
+    rerender(
+      <AdminInboxFilterChips
+        marketingOnly={false}
+        onToggleMarketing={vi.fn()}
+        source="promo"
+        onSourceChange={handleSourceChange}
+      />
+    );
+    expect(screen.getByTestId("filter-chip-source-promo").getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(promoBtn);
+    expect(handleSourceChange).toHaveBeenCalledWith(undefined);
   });
 });

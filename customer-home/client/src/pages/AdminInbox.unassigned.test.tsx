@@ -15,6 +15,8 @@ const screen = {
   getByText: (text: string | RegExp) => within(document.body).getByText(text),
   queryByText: (text: string | RegExp) => within(document.body).queryByText(text),
   getAllByText: (text: string | RegExp) => within(document.body).getAllByText(text),
+  getByTestId: (id: string) => within(document.body).getByTestId(id),
+  queryByTestId: (id: string) => within(document.body).queryByTestId(id),
 };
 
 const mockMyLead = { id: "lead-my", name: "홍길동_내리드", phone: "010-1111-2222", slaDueAt: new Date().toISOString() };
@@ -132,5 +134,45 @@ describe("AdminInbox — 미배정 탭 및 스코프 통합 (ADMIN_FIX_3_UNASSIG
 
     fireEvent.click(screen.getByText("전체"));
     expect(mockListUseQuery).toHaveBeenCalledWith({ scope: "my" }, expect.any(Object));
+  });
+
+  it("4. 칩 marketingOnly=true 시 leadInbox.list.useQuery 입력에 marketingConsent: true 포함된다", () => {
+    render(<AdminInbox />);
+
+    const marketingBtn = screen.getByTestId("filter-chip-marketing");
+    fireEvent.click(marketingBtn);
+
+    expect(mockListUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ marketingConsent: true }),
+      expect.any(Object)
+    );
+  });
+
+  it("5. 칩 source 선택 시 leadInbox.list.useQuery 입력에 source 가 포함된다", () => {
+    render(<AdminInbox />);
+
+    const promoBtn = screen.getByTestId("filter-chip-source-promo");
+    fireEvent.click(promoBtn);
+
+    expect(mockListUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "promo" }),
+      expect.any(Object)
+    );
+  });
+
+  it("6. 인박스 목록이 300건 이상이면 300+ 상한 텍스트가 표시된다", () => {
+    const manyLeads = Array.from({ length: 300 }, (_, i) => ({
+      id: `lead-${i}`,
+      name: `리드_${i}`,
+      phone: "010-0000-0000",
+      slaDueAt: new Date().toISOString(),
+    }));
+    mockListUseQuery.mockReturnValue({
+      data: { items: manyLeads, agentPendingCount: 0 },
+      isLoading: false, isError: false, isFetching: false, refetch: vi.fn(),
+    });
+
+    render(<AdminInbox />);
+    expect(screen.getByText("300+")).toBeDefined();
   });
 });
