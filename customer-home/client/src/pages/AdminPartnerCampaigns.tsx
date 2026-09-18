@@ -9,6 +9,7 @@ import { CampaignFunnelSection } from "./adminPartner/CampaignFunnelSection";
 import { LinkQrGenerator } from "@/components/admin/LinkQrGenerator";
 import { PromoLinkGenerator } from "@/components/admin/PromoLinkGenerator";
 import { downloadCsv } from "./adminPartner/campaignUtils";
+import { fmtKst } from "@/lib/adminDate";
 import "./AdminPartnerCampaigns.css";
 
 function CampaignsScreen() {
@@ -41,7 +42,7 @@ function CampaignsScreen() {
         희망시간: lead.preferredTimeSlot || lead.preferredTime,
         연락방법: lead.preferredContactMethod,
         추천코드: lead.referralCode ?? "없음",
-        접수일: new Date(lead.createdAt).toLocaleString("ko-KR"),
+        접수일: fmtKst(lead.createdAt),
       }))
     );
   };

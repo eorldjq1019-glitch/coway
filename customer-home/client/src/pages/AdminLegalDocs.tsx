@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { trpc } from "../lib/trpc.js";
 import { miniMarkdown } from "../lib/miniMarkdown.js";
+import { fmtKst } from "@/lib/adminDate";
 import { ShieldCheck, FileText, Save, History, Eye, Edit3, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AdminShell from "./AdminShell";
@@ -147,7 +148,7 @@ export function AdminLegalDocs() {
           {(historyQuery.data || []).map((h) => (
             <div key={h.version} className="flex items-center justify-between p-2 rounded bg-slate-900/60 text-slate-400">
               <span className="font-mono text-slate-200">v{h.version} (시행: {h.effectiveDate})</span>
-              <span className="text-[11px] text-slate-500">보관일: {new Date(h.archivedAt).toLocaleDateString()} by {h.updatedBy}</span>
+              <span className="text-[11px] text-slate-500">보관일: {fmtKst(h.archivedAt, { year: "numeric", month: "2-digit", day: "2-digit" })} by {h.updatedBy}</span>
             </div>
           ))}
           {(!historyQuery.data || historyQuery.data.length === 0) && (

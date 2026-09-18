@@ -1,52 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Sliders, RefreshCw, Layers, Shield, Lock, Check, Loader2 } from "lucide-react";
+import { Sliders, RefreshCw, Layers, Lock, Check, Loader2 } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
+import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
-
-function RetentionCard({ isPresident }: { isPresident: boolean }) {
-  const { t } = useI18n();
-  const intakeTrpc = (trpc as any).intake;
-  const query = intakeTrpc?.getSensitiveRetentionDays?.useQuery ? intakeTrpc.getSensitiveRetentionDays.useQuery() : { data: { days: 60 }, refetch: () => {} };
-  const updateMut = intakeTrpc?.updateSensitiveRetentionDays?.useMutation ? intakeTrpc.updateSensitiveRetentionDays.useMutation() : { mutateAsync: async () => {} };
-  const [days, setDays] = useState<number>(60);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => { if (query.data?.days) setDays(query.data.days); }, [query.data?.days]);
-
-  const handleSave = async () => {
-    if (days < 30 || days > 90) return toast.error(t("systemConfig.retentionRangeError"));
-    setSaving(true);
-    try {
-      await updateMut.mutateAsync({ days });
-      toast.success(t("systemConfig.retentionSaved"));
-      query.refetch();
-    } catch (err: any) { toast.error(err?.message || t("systemConfig.retentionSaveFailed")); } finally { setSaving(false); }
-  };
-
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-3">
-      <div className="flex items-center gap-2">
-        <Shield className="h-5 w-5 text-amber-400" /><h3 className="text-sm font-bold text-slate-200">{t("systemConfig.sensitiveRetentionTitle")}</h3>
-      </div>
-      <p className="text-xs text-slate-400">{t("systemConfig.sensitiveRetentionDesc")}</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <input type="number" min={30} max={90} value={days} disabled={!isPresident || saving} onChange={(e) => setDays(Number(e.target.value))} className="w-24 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-100 disabled:opacity-50" />
-          <span className="text-xs text-slate-300">{t("systemConfig.retentionDaysUnit")}</span>
-        </div>
-        {isPresident && (
-          <button type="button" onClick={handleSave} disabled={saving || days < 30 || days > 90} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-warning-text)", color: "#ffffff" }}>
-            {saving ? t("systemConfig.retentionSaving") : t("systemConfig.retentionSave")}
-          </button>
-        )}
-      </div>
-      {!isPresident && <p className="text-[11px] text-slate-500">{t("systemConfig.retentionPresidentOnly")}</p>}
-    </div>
-  );
-}
 
 function SystemOperationsForm() {
   const { t } = useI18n();
@@ -98,7 +57,7 @@ function SystemOperationsForm() {
           </h3>
           <p className="text-xs text-slate-400">{t("systemConfig.subtitle")}</p>
         </div>
-        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "var(--admin-accent-text)", color: "#ffffff" }}>
+        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "var(--admin-accent-text)" }}>
           {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : null}
           <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
         </button>
@@ -111,6 +70,16 @@ function SystemOperationsForm() {
         <div>
           <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.normalSlaLabel")}</label>
           <input type="number" value={normalSla} onChange={(e) => setNormalSla(Number(e.target.value))} min={30} max={1440} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-800/80 pt-3">
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.workStartLabel")}</label>
+          <input type="time" value={workStart} onChange={(e) => setWorkStart(e.target.value)} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.workEndLabel")}</label>
+          <input type="time" value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-4 border-t border-slate-800/80 pt-3">
@@ -133,6 +102,11 @@ export function AdminSystem() {
   const meQuery = trpc.admin.me.useQuery();
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const exportSnapshotMut = trpc.systemConfigs.exportStaticSnapshot.useMutation();
+
+  const hasRetentionProcedure = Boolean(
+    (trpc as any).intake?.getSensitiveRetentionDays?.useQuery &&
+    (trpc as any).intake?.updateSensitiveRetentionDays?.useMutation
+  );
 
   const handleRefreshSnapshot = async () => {
     setSnapshotLoading(true);
@@ -172,7 +146,7 @@ export function AdminSystem() {
           )}
         </div>
 
-        <RetentionCard isPresident={isPresident} />
+        {hasRetentionProcedure && <AdminRetentionCard isPresident={isPresident} />}
         <ScaleThresholdsCard isPresident={isPresident} />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
@@ -182,7 +156,7 @@ export function AdminSystem() {
             </h3>
             <p className="text-xs text-slate-400 mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
           </div>
-          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-accent-text)", color: "#ffffff" }}>
+          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-accent-text)" }}>
             <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
             <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
           </button>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Download, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import { toast } from "sonner";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
@@ -54,7 +55,7 @@ export function AdminKanbanCRM() {
     if (!isExcelExportEnabled) return toast.error("현재 엑셀 다운로드가 잠금(OFF)되어 있습니다.");
     if (!filteredRequests.length) return toast.error("내보낼 상담 데이터가 없습니다.");
     const headers = ["접수번호", "고객명", "연락처", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "상담원", "접수일시"];
-    const rows = filteredRequests.map((r) => [r.id, r.name, r.phone, r.email ?? "", new Date(r.preferredAt).toLocaleString("ko-KR"), r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "", r.leadStage, r.assigneeName ?? "미배정", new Date(r.createdAt).toLocaleString("ko-KR")]);
+    const rows = filteredRequests.map((r) => [r.id, r.name, r.phone, r.email ?? "", fmtKst(r.preferredAt), r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "", r.leadStage, r.assigneeName ?? "미배정", fmtKst(r.createdAt)]);
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))].join("\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
@@ -135,7 +136,7 @@ export function AdminKanbanCRM() {
                               </span>
                             )}
                           </div>
-                          <small style={{ fontSize: "10px", color: "var(--admin-success)" }}>{new Date(item.preferredAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</small>
+                          <small style={{ fontSize: "10px", color: "var(--admin-success)" }}>{fmtKst(item.preferredAt, { month: "numeric", day: "numeric" })}</small>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
                           <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-success-soft)" }}>{item.phone}</p>

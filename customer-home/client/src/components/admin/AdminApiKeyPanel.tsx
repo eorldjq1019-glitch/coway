@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Key, Save, Activity, CheckCircle2, XCircle, AlertTriangle, Shield, Clock } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import { toast } from "sonner";
 
 interface TestState {
@@ -114,7 +115,7 @@ export function AdminApiKeyPanel() {
                 </div>
                 {statusInfo?.updatedAt && (
                   <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", display: "flex", alignItems: "center", gap: "4px" }}>
-                    <Clock size={11} /> {new Date(statusInfo.updatedAt).toLocaleDateString()} 수정됨
+                    <Clock size={11} /> {fmtKst(statusInfo.updatedAt, { year: "numeric", month: "2-digit", day: "2-digit" })} 수정됨
                   </span>
                 )}
               </div>

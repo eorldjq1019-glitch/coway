@@ -4,6 +4,7 @@ import { MessageSquare, Send, CheckCircle, Clock, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import "./AdminHandoverNotes.css";
 
 interface Props {
@@ -109,7 +110,7 @@ export function AdminHandoverNotes({ branchId }: Props) {
             <div key={item.id} className={`admin-handover-item ${cls}`}>
               <div>
                 <div className="admin-handover-meta">
-                  <strong>{item.authorId}</strong> · <Clock size={11} /> {new Date(item.createdAt).toLocaleString("ko-KR")}
+                  <strong>{item.authorId}</strong> · <Clock size={11} /> {fmtKst(item.createdAt)}
                   {item.acknowledgedBy && (
                     <span className="admin-ack-badge">✓ 확인 완료: {item.acknowledgedBy}</span>
                   )}

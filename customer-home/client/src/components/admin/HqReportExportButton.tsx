@@ -5,8 +5,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 
 export const HqReportExportButton: React.FC = () => {
   const { t } = useI18n();
-  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
-  const userRole = meQuery.data?.role ?? "";
+  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : null;
+  const userRole = meQuery?.data?.role;
 
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState("");
@@ -21,17 +21,31 @@ export const HqReportExportButton: React.FC = () => {
         onSuccess: (data: any) => { setExportResult(data); setError(null); },
         onError: (err: any) => setError(err.message || "오류가 발생했습니다"),
       })
-    : ({ mutate: () => {}, isPending: false } as any);
+    : null;
 
-  if (userRole !== "president" && userRole !== "super_admin") return null;
+  // RBAC: manager and agent accounts must not see this button (HOTFIX15-C)
+  if (userRole === "manager" || userRole === "agent") return null;
+
+  const isRoleAuthorized = userRole === "president" || userRole === "super_admin";
+  const isAvailable = Boolean(exportMutation && isRoleAuthorized);
+  const buttonTitle = !isRoleAuthorized
+    ? "권한 확인이 필요합니다"
+    : !exportMutation
+    ? "본사 보고서 생성 기능을 사용할 수 없습니다"
+    : undefined;
 
   const handleExport = () => {
+    if (!exportMutation) return;
     setError(null);
     if (!reason.trim() || reason.trim().length < 5) {
       setError(t("admin.inbox.hqExportReason", { defaultValue: "내보내기 사유를 5자 이상 입력하세요" }));
       return;
     }
-    exportMutation.mutate({ from: from || undefined, to: to || undefined, reason: reason.trim() });
+    exportMutation.mutate({
+      from: (from || undefined) as unknown as string,
+      to: (to || undefined) as unknown as string,
+      reason: reason.trim(),
+    });
   };
 
   const handleClose = () => {
@@ -51,8 +65,10 @@ export const HqReportExportButton: React.FC = () => {
     <>
       <button
         data-testid="hq-report-export-btn"
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:border-amber-400/70 hover:bg-amber-500/20"
+        onClick={() => { if (isAvailable) setOpen(true); }}
+        disabled={!isAvailable}
+        title={buttonTitle}
+        className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:border-amber-400/70 hover:bg-amber-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Lock className="h-3.5 w-3.5 text-amber-400" />
         <span>{t("admin.inbox.hqExportBtn")}</span>
@@ -98,8 +114,8 @@ export const HqReportExportButton: React.FC = () => {
                   <button type="button" onClick={handleClose} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">
                     {t("admin.inbox.hqExportCancel")}
                   </button>
-                  <button type="button" disabled={exportMutation.isPending} onClick={handleExport} className="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-500 disabled:opacity-50">
-                    {exportMutation.isPending ? (<><Loader2 className="h-3.5 w-3.5 animate-spin" /><span>{t("admin.inbox.hqExportGenerating")}</span></>) : (<span>{t("admin.inbox.hqExportExecute")}</span>)}
+                  <button type="button" disabled={!exportMutation || exportMutation.isPending} title={!exportMutation ? "기능을 사용할 수 없습니다" : undefined} onClick={handleExport} className="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-500 disabled:opacity-50">
+                    {exportMutation?.isPending ? (<><Loader2 className="h-3.5 w-3.5 animate-spin" /><span>{t("admin.inbox.hqExportGenerating")}</span></>) : (<span>{t("admin.inbox.hqExportExecute")}</span>)}
                   </button>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import { PartnerLeaderboard } from "@/components/admin/PartnerLeaderboard";
 import AdminShell from "./AdminShell";
+import { fmtKst } from "@/lib/adminDate";
 import "./AdminPartnerStyles.css";
 
 const metrics = [
@@ -142,7 +143,7 @@ function AnalyticsContent() {
                       <strong style={{ display: "block", fontSize: "0.9rem" }}>{item.title}</strong>
                       <p style={{ margin: "0.2rem 0", fontSize: "0.85rem", color: "var(--admin-text-muted)" }}>{item.body}</p>
                       <small style={{ color: "var(--admin-text-muted)" }}>
-                        {new Date(item.createdAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}
+                        {fmtKst(item.createdAt, { dateStyle: "short", timeStyle: "short" })}
                       </small>
                     </div>
                     <button

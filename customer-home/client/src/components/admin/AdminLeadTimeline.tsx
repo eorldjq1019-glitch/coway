@@ -1,5 +1,6 @@
 import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import "./AdminLeadTimeline.css";
 
 interface Props {
@@ -27,7 +28,7 @@ export function AdminLeadTimeline({ consultationId }: Props) {
             <span className="admin-timeline-dot" />
             <div className="admin-timeline-meta">
               <IconComponent size={12} color="#a25530" />
-              <strong>{act.actorName}</strong> · <Clock size={10} /> {new Date(act.createdAt).toLocaleString("ko-KR")}
+              <strong>{act.actorName}</strong> · <Clock size={10} /> {fmtKst(act.createdAt)}
             </div>
             <div className="admin-timeline-note">{act.note}</div>
           </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import { ROLE_RANK } from "@shared/roles";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -50,10 +51,8 @@ function PartnerLeadsContent() {
 
   const items = (leadInbox.leads ?? []) as unknown as PartnerLeadItem[];
   const counts = useMemo(() => ({
-    all: items.length,
-    new: items.filter((i) => i.status === "new").length,
-    approved: items.filter((i) => i.partnerApprovalStatus === "approved").length,
-    rejected: items.filter((i) => i.partnerApprovalStatus === "rejected").length,
+    all: items.length, new: items.filter((i) => i.status === "new").length,
+    approved: items.filter((i) => i.partnerApprovalStatus === "approved").length, rejected: items.filter((i) => i.partnerApprovalStatus === "rejected").length,
   }), [items]);
 
   const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
@@ -63,7 +62,7 @@ function PartnerLeadsContent() {
     name: i.name || "지원자",
     phone: i.phone || "",
     stage: i.partnerApprovalStatus === "approved" ? "contracted" : i.status === "qualified" || i.status === "contacted" ? "interview" : "applied",
-    appliedAt: i.createdAt ? new Date(i.createdAt).toLocaleDateString("ko-KR", { month: "2-digit", day: "2-digit" }) : "",
+    appliedAt: i.createdAt ? fmtKst(i.createdAt, { month: "2-digit", day: "2-digit" }) : "",
   })), [items]);
 
   const me = trpc.admin.me.useQuery();

@@ -1,24 +1,15 @@
 import { useState } from "react";
-import { ShieldCheck, Search, Download, RefreshCw, ChevronDown, ChevronUp, Lock } from "lucide-react";
+import { Download, RefreshCw, ChevronDown, ChevronUp, Lock } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { toast } from "sonner";
+import { fmtKst, kstDayRangeIso } from "@/lib/adminDate";
+import { AdminAuditLogFilters } from "@/components/admin/AdminAuditLogFilters";
 
-const ACTION_OPTIONS = [
-  { value: "all", label: "전체 액션" },
-  { value: "phone_unmasked", label: "번호 마스킹 해제 (phone_unmasked)" },
-  { value: "role.update", label: "역할 권한 변경 (role.update)" },
-  { value: "lead.delete", label: "리드/고객 삭제 (lead.delete)" },
-  { value: "auth.login", label: "로그인 (auth.login)" },
-  { value: "auth.logout", label: "로그아웃 (auth.logout)" },
-  { value: "partner.approve", label: "파트너 승인 (partner.approve)" },
-  { value: "partner.reject", label: "파트너 거절 (partner.reject)" },
-  { value: "lock.steal", label: "락 강제 해제 (lock.steal)" },
-  { value: "product.upsert", label: "제품 등록/수정 (product.upsert)" },
-];
+const LIMIT = 100;
 
 function AuditViewer() {
   const { t } = useI18n();
@@ -28,19 +19,13 @@ function AuditViewer() {
   const [to, setTo] = useState("");
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
+  const kstRange = kstDayRangeIso(from, to);
   const query = trpc.auditLogs.list.useQuery(
-    {
-      actorId: actorId || undefined,
-      action: action === "all" ? undefined : action,
-      from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
-      to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
-      limit: 100,
-    },
+    { actorId: actorId || undefined, action: action === "all" ? undefined : action, from: kstRange.from, to: kstRange.to, limit: LIMIT },
     { retry: false }
   );
 
   const logs = query.data ?? [];
-
   const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
   const isSuperAdmin = meQuery.data?.role === "super_admin";
 
@@ -48,25 +33,25 @@ function AuditViewer() {
     ? trpc.auditLogs.exportCsv.useMutation({
         onSuccess: (data: any) => {
           const blob = new Blob([data.csv || data.csvContent], { type: "text/csv;charset=utf-8;" });
-          const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: data.fileName || "audit-logs.csv" });
+          const a = Object.assign(document.createElement("a"), {
+            href: URL.createObjectURL(blob),
+            download: data.fileName || "audit-logs.csv",
+          });
           a.click();
           URL.revokeObjectURL(a.href);
         },
+        onError: (e: any) => toast.error(e?.message || "오류가 발생했습니다"),
       })
-    : ({ mutate: () => {}, isPending: false } as any);
+    : null;
 
   const handleServerExportCsv = () => {
-    exportCsvMutation.mutate({
-      from: from ? new Date(`${from}T00:00:00.000Z`).toISOString() : undefined,
-      to: to ? new Date(`${to}T23:59:59.999Z`).toISOString() : undefined,
-      action: action === "all" ? undefined : action,
-    });
+    exportCsvMutation?.mutate({ from: kstRange.from, to: kstRange.to, action: action === "all" ? undefined : action });
   };
 
   const handleExportCsv = () => {
     const csvHeader = "\uFEFF일시,작업자ID,이메일,액션,대상종류,대상ID,변경전데이터,변경후데이터\n";
     const rows = logs.map((l) => {
-      const time = new Date(l.createdAt).toISOString();
+      const time = fmtKst(l.createdAt);
       const before = JSON.stringify(l.beforeJson ?? "").replace(/"/g, '""');
       const after = JSON.stringify(l.afterJson ?? "").replace(/"/g, '""');
       return `"${time}","${l.actorId}","${l.actorEmail ?? ""}","${l.action}","${l.entityType}","${l.entityId ?? ""}","${before}","${after}"`;
@@ -100,33 +85,18 @@ function AuditViewer() {
               <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
             </Button>
             {isSuperAdmin && (
-              <Button size="sm" onClick={handleServerExportCsv} disabled={exportCsvMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
+              <Button size="sm" onClick={handleServerExportCsv} disabled={!exportCsvMutation || exportCsvMutation.isPending} className="text-white" style={{ backgroundColor: "var(--admin-accent-text)" }}>
                 <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
               </Button>
             )}
-            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
+            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} className="text-white" style={{ backgroundColor: "var(--admin-accent-text)" }}>
               <Download size={13} className="mr-1" /> 법적 소명용 CSV 다운로드
             </Button>
           </div>
         </div>
 
-        {/* Filters */}
-        <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "12px 16px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
-          <span style={{ color: "var(--admin-text-muted)" }}>~</span>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={{ width: "140px", height: "34px", fontSize: "12px" }} />
-          <div style={{ position: "relative", flex: 1, minWidth: "200px" }}>
-            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
-            <Input value={actorId} onChange={(e) => setActorId(e.target.value)} placeholder="작업자 ID(actor) / 이메일 검색..." style={{ paddingLeft: "30px", height: "34px", fontSize: "13px" }} />
-          </div>
-          <select value={action} onChange={(e) => setAction(e.target.value)} style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "var(--admin-card)" }}>
-            {ACTION_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </div>
+        <AdminAuditLogFilters from={from} setFrom={setFrom} to={to} setTo={setTo} actorId={actorId} setActorId={setActorId} action={action} setAction={setAction} />
 
-        {/* Logs Table */}
         <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
             <thead>
@@ -140,28 +110,18 @@ function AuditViewer() {
             </thead>
             <tbody>
               {logs.length === 0 ? (
-                <tr>
-                  <td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
-                    기록된 감사 로그가 없습니다.
-                  </td>
-                </tr>
+                <tr><td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>기록된 감사 로그가 없습니다.</td></tr>
               ) : (
                 logs.map((log) => (
                   <tr key={log.id} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>
-                      {new Date(log.createdAt).toLocaleString("ko-KR")}
-                    </td>
-                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>
-                      {log.actorEmail || log.actorId}
-                    </td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>{fmtKst(log.createdAt)}</td>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid #f2e1d7" }}>
                         {log.action}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>
-                      {log.entityType}{log.entityId ? ` · ${log.entityId}` : ""}
-                    </td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{log.entityType}{log.entityId ? ` · ${log.entityId}` : ""}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <button
                         type="button"
@@ -182,6 +142,11 @@ function AuditViewer() {
               )}
             </tbody>
           </table>
+          {logs.length >= LIMIT && (
+            <div style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border)" }}>
+              <span style={{ fontWeight: 700, color: "var(--admin-text-muted)" }}>100+</span> 조회 결과가 {LIMIT}건 이상입니다. 날짜 범위를 좁혀 검색하세요.
+            </div>
+          )}
         </div>
       </main>
     </AdminShell>

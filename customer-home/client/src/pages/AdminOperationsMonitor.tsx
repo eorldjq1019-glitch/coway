@@ -9,6 +9,7 @@ import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
 import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
 import { ClientErrorsPanel } from "@/components/admin/ClientErrorsPanel";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import "./AdminOperationsMonitor.css";
 
 export default function AdminOperationsMonitor() {
@@ -86,7 +87,7 @@ export default function AdminOperationsMonitor() {
                       </span>
                     </div>
                     <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
-                      예약 일시: {new Date(job.publishAt).toLocaleString("ko-KR")} · 대상 제품 {job.productIds.length}개
+                      예약 일시: {fmtKst(job.publishAt)} · 대상 제품 {job.productIds.length}개
                     </span>
                   </div>
 

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw, UserCheck, Calendar } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 import { Button } from "@/components/ui/button";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 
@@ -76,7 +77,7 @@ export function AdminCustomerTable({
     if (!d) return "-";
     try {
       const dt = d.toDate ? d.toDate() : new Date(d);
-      return dt.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      return fmtKst(dt, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
     } catch { return "-"; }
   };
 
