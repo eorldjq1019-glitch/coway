@@ -7,10 +7,9 @@ import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
 import { AdminInboxExportButton } from "../components/admin/AdminInboxExportButton";
 import { HqReportExportButton } from "../components/admin/HqReportExportButton";
 import { ExperienceState } from "@/components/ExperienceState";
-import { Inbox, Clock, Calendar, Phone, RefreshCw, AlertCircle } from "lucide-react";
+import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
 const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
-
 type TabType = "all" | "agent_pending_confirmation" | "unassigned" | "in_progress";
 
 export const AdminInbox: React.FC = () => {
@@ -20,12 +19,33 @@ export const AdminInbox: React.FC = () => {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [realtimeMode, setRealtimeMode] = useState(false);
 
-  const leadsQuery = trpc.leadInbox.list.useQuery(
-    { scope, status: statusTab === "all" ? undefined : statusTab },
-    { refetchInterval: realtimeMode ? 15000 : 60000, refetchIntervalInBackground: false }
-  );
-  const leads = (leadsQuery.data?.items ?? []) as any[];
+  const isUnassigned = statusTab === "unassigned";
+  const mainInput = isUnassigned
+    ? { scope: "branch" as const, status: "unassigned" }
+    : statusTab === "all" ? { scope } : { scope, status: statusTab };
+  const queryOpts = { refetchInterval: realtimeMode ? 15000 : 60000, refetchIntervalInBackground: false };
+
+  const leadsQuery = trpc.leadInbox.list.useQuery(mainInput, queryOpts);
+  const unassignedScopeQuery = trpc.leadInbox.list.useQuery({ scope: "unassigned" }, { ...queryOpts, enabled: isUnassigned });
+
+  const rawList = isUnassigned
+    ? [...(leadsQuery.data?.items ?? []), ...(unassignedScopeQuery.data?.items ?? [])]
+    : (leadsQuery.data?.items ?? []);
+  const seenIds = new Set<string>();
+  const leads = (rawList as any[]).filter((item) => {
+    if (!item?.id || seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
+
   const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
+  const isLoading = leadsQuery.isLoading || (isUnassigned && unassignedScopeQuery.isLoading);
+  const isError = leadsQuery.isError || (isUnassigned && unassignedScopeQuery.isError);
+  const errorMessage = leadsQuery.error?.message || (isUnassigned ? unassignedScopeQuery.error?.message : undefined) || "리드 목록을 불러오지 못했습니다.";
+  const refetchAll = () => {
+    leadsQuery.refetch();
+    if (isUnassigned) unassignedScopeQuery.refetch();
+  };
 
   return (
     <AdminShell eyebrow="LEAD INBOX" title={t("inbox.title", { defaultValue: "상담원 인박스" })}>
@@ -53,73 +73,40 @@ export const AdminInbox: React.FC = () => {
             <AdminInboxExportButton />
             <HqReportExportButton />
             <div className="flex rounded-lg border border-slate-800 bg-slate-900 p-1">
-              <button
-                onClick={() => setScope("my")}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}
-              >
+              <button onClick={() => setScope("my")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "my" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}>
                 {t("inbox.myLeads", { defaultValue: "내 배정 상담" })}
               </button>
-              <button
-                onClick={() => setScope("branch")}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}
-              >
+              <button onClick={() => setScope("branch")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "branch" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400 hover:text-slate-200"}`}>
                 {t("inbox.branchLeads", { defaultValue: "지점 전체 상담" })}
               </button>
             </div>
-            <button
-              onClick={() => leadsQuery.refetch()}
-              className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white"
-            >
-              <RefreshCw className={`h-4 w-4 ${leadsQuery.isFetching ? "animate-spin" : ""}`} />
+            <button onClick={refetchAll} className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white">
+              <RefreshCw className={`h-4 w-4 ${(leadsQuery.isFetching || (isUnassigned && unassignedScopeQuery.isFetching)) ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
 
         {/* 상단 상태 탭 바 (전체 / 대리접수 대기 / 미배정 / 진행중) */}
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
-          <button
-            onClick={() => setStatusTab("all")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              statusTab === "all" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
-            }`}
-          >
+          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"}`}>
             전체
           </button>
-          <button
-            onClick={() => setStatusTab("agent_pending_confirmation")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              statusTab === "agent_pending_confirmation" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "text-slate-400 hover:text-white"
-            }`}
-          >
+          <button onClick={() => setStatusTab("agent_pending_confirmation")} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "agent_pending_confirmation" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "text-slate-400 hover:text-white"}`}>
             <span>대리접수 대기</span>
-            {agentPendingCount > 0 && (
-              <span className="rounded-full bg-amber-500/30 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
-                {agentPendingCount}
-              </span>
-            )}
+            {agentPendingCount > 0 && <span className="rounded-full bg-amber-500/30 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">{agentPendingCount}</span>}
           </button>
-          <button
-            onClick={() => setStatusTab("unassigned")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              statusTab === "unassigned" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
-            }`}
-          >
+          <button onClick={() => setStatusTab("unassigned")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "unassigned" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"}`}>
             미배정
           </button>
-          <button
-            onClick={() => setStatusTab("in_progress")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              statusTab === "in_progress" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"
-            }`}
-          >
+          <button onClick={() => setStatusTab("in_progress")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "in_progress" ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-white"}`}>
             진행중
           </button>
         </div>
 
-        {leadsQuery.isLoading ? (
+        {isLoading ? (
           <ExperienceState kind="loading" title="리드 인박스 조회 중" description="배정된 상담 목록을 불러오고 있습니다..." />
-        ) : leadsQuery.isError ? (
-          <ExperienceState kind="error" title="조회 실패" description={leadsQuery.error?.message || "리드 목록을 불러오지 못했습니다."} actionLabel="다시 시도" onAction={() => leadsQuery.refetch()} />
+        ) : isError ? (
+          <ExperienceState kind="error" title="조회 실패" description={errorMessage} actionLabel="다시 시도" onAction={refetchAll} />
         ) : leads.length === 0 ? (
           <ExperienceState kind="empty" title="인박스가 비어 있습니다" description={t("inbox.empty", { defaultValue: "배정된 상담 리드가 없습니다." })} />
         ) : (
@@ -186,7 +173,7 @@ export const AdminInbox: React.FC = () => {
             preferredTime: selectedLead.preferredTime || selectedLead.preferredAt ? String(selectedLead.preferredTime || selectedLead.preferredAt) : null,
             assigneeId: selectedLead.assigneeId, assigneeName: selectedLead.assigneeName, quoteSnapshot: selectedLead.quoteSnapshot,
           }}
-          onClose={() => { setSelectedLead(null); leadsQuery.refetch(); }}
+          onClose={() => { setSelectedLead(null); refetchAll(); }}
         />
       )}
       </div>
