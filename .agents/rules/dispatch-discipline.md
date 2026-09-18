@@ -98,3 +98,12 @@ trigger: always_on
 - 셸 명령은 **감싸지 말고 그대로** 실행한다: `grep -n "패턴" 파일`, `git grep -n`, `node -e`, `npx vitest run …`. `bash -c`·`sh -c`·`wsl` 금지.
 - 종료 코드는 `; echo $?` 대신 툴이 돌려주는 값을 쓴다.
 - 러너(`C:/Users/cs376/안티그래비티/_tools/ops/agy-run.mjs`)는 `--stall 10m`(기본) 동안 stdout·stderr·작업 트리 변화가 없으면 **강제 종료**하고 텔레그램에 "멈춤(무진전)" 으로 알린다. 멈춤이 뜨면 마지막 실행 명령이 위 규칙 위반인지 먼저 본다.
+
+## 8. 관리자 화면을 건드리면 QA 계정 실주행이 완료 조건이다 (2026-09-18)
+
+**증상**: 같은 날 정적 검수 + 단위 테스트가 결함 3건을 연속으로 놓쳤다 — 희망 품목 slug↔한글 라벨, 고객명 `customerName`↔`name`, 접수 출처 문자열↔객체. 공통 원인은 **픽스처가 실제 DB 값이 아니라 상상한 값**이었다는 것.
+
+**규칙**
+- `client/src/pages/Admin*`·`components/admin/**`·`server/routers/**` 를 바꾸는 계약은 `verify` 의 하네스 외에 **`node C:/Users/cs376/안티그래비티/_tools/ops/admin-qa-drive.mjs --base http://localhost:3002`** 실주행 결과(facts.json + 스크린샷)를 REPORT 에 붙인다. 전제: dev 를 `MFA_ENFORCE=false FIREBASE_PROJECT_ID=coway-2026 PORT=3002 npm run dev` 로 띄우고, `.env.local` 에 `VITE_FIREBASE_API_KEY`·`VITE_FIREBASE_PROJECT_ID` 가 있어야 한다. QA 계정은 `.env` `GO_LIVE_CHECK_UID`(president, MFA 없음) — 비밀번호 입력·MFA 시크릿 복호화 금지.
+- 필드 매핑·검색·필터를 바꾸는 함수의 테스트 픽스처에는 **Firestore 실제 문서 1건**(마스킹)을 넣는다. `node C:/Users/cs376/안티그래비티/_tools/ops/firestore-sample.mjs <collection> [--where field=value]` 로 뽑는다(전화·이메일 마스킹).
+- 프로덕션 관리자 실클릭은 사장님 계정(MFA)만. 에이전트는 프로덕션에 세션을 주입하지 않는다.

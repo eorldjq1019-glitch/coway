@@ -10,3 +10,23 @@ Thumbs.db
 __pycache__/
 제품/
 customer-home/제품/**
+
+# 에이전트 산출물 (2026-09-18 REPO_HYGIENE) — 코드 아님
+agy_*_stdout.txt
+agy_*_stderr.txt
+codex_*_prompt.txt
+codex_*_review.txt
+codex_*_stderr.txt
+harness_*_claude.txt
+verify_*_claude.txt
+snap_*.txt
+**/.handoff-snapshot.json
+**/PLAN.md
+**/PROGRESS*.md
+**/shots/
+**/scripts/out/
+**/_prod_batches/**/agy_stdout.txt
+**/_prod_batches/**/agy_stderr.txt
+**/_prod_batches/**/prompt.txt
+**/_prod_batches/**/*.png
+**/_prod_batches/**/runner.log
