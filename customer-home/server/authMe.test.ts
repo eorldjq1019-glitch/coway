@@ -96,6 +96,7 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
       mfaEnabled: false,
       mfaVerified: false,
       mfaSetupRequired: true,
+      mfaEnforced: false,
       backupCodesRemaining: 2,
     });
   });

@@ -9,6 +9,7 @@ import { resolveFirebaseUser } from "../_core/firebaseAuth.js";
 import { getUserMfa } from "../db/userMfa.js";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "../_core/sdk.js";
+import { ENV, isTest } from "../_core/env.js";
 
 export const authRouter = router({
   me: publicProcedure.query(async (opts) => {
@@ -25,6 +26,7 @@ export const authRouter = router({
     const mfaRecord = await getUserMfa(user.openId);
     const mfaEnabled = Boolean(mfaRecord?.enabled ?? (user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
     const isManagerPlus = ["manager", "president", "super_admin"].includes(user.role);
+    const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
     const mfaSetupRequired = isManagerPlus && !mfaEnabled;
     const backupCodesRemaining = mfaRecord?.backupCodeHashes
       ? mfaRecord.backupCodeHashes.length
@@ -59,6 +61,7 @@ export const authRouter = router({
       mfaEnabled,
       mfaVerified,
       mfaSetupRequired,
+      mfaEnforced,
       backupCodesRemaining,
     };
   }),

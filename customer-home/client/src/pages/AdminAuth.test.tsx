@@ -156,4 +156,45 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
     const mfaSetupEl = findElement(vdom, (node) => node?.type === MfaSetup || node?.type?.name === "MfaSetup");
     expect(mfaSetupEl).toBeNull();
   });
+
+  it("mfaEnforced: false + mfaEnabled: false 인 president 가 MfaSetup 없이 children 을 렌더한다", () => {
+    mockMeData = {
+      role: "president",
+      mfaEnforced: false,
+      mfaSetupRequired: false,
+      mfaEnabled: false,
+      mfaVerified: false,
+    };
+
+    const vdom = evaluateAdminAuth(
+      <div data-testid="protected-content">대표 대시보드 본문</div>,
+      "manager"
+    );
+
+    const protectedContent = findElement(vdom, (node) => node?.props?.["data-testid"] === "protected-content");
+    expect(protectedContent).not.toBeNull();
+
+    const mfaSetupEl = findElement(vdom, (node) => node?.type === MfaSetup || node?.type?.name === "MfaSetup");
+    expect(mfaSetupEl).toBeNull();
+  });
+
+  it("mfaEnforced 필드 없음 + mfaEnabled: false 면 기본 강제(mfaEnforced: true)로 MfaSetup 이 뜬다", () => {
+    mockMeData = {
+      role: "president",
+      mfaSetupRequired: false,
+      mfaEnabled: false,
+      mfaVerified: false,
+    };
+
+    const vdom = evaluateAdminAuth(
+      <div data-testid="protected-content">대표 대시보드 본문</div>,
+      "manager"
+    );
+
+    const mfaSetupEl = findElement(vdom, (node) => node?.type === MfaSetup || node?.type?.name === "MfaSetup");
+    expect(mfaSetupEl).not.toBeNull();
+
+    const protectedContent = findElement(vdom, (node) => node?.props?.["data-testid"] === "protected-content");
+    expect(protectedContent).toBeNull();
+  });
 });

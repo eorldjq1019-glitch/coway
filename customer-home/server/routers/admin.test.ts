@@ -7,6 +7,7 @@ import * as adminDb from "../db/admin.js";
 import * as retentionDb from "../db/retention.js";
 import * as orgDb from "../db/business.org.js";
 import * as firebaseToken from "../firebaseToken.js";
+import { ENV } from "../_core/env.js";
 
 vi.mock("../firebaseToken.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../firebaseToken.js")>();
@@ -130,61 +131,69 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
   });
 
   it("CL-BR: 존재하지 않는 branchId로 setUserBranch 호출 시 BAD_REQUEST 거절", async () => {
-    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([
-      { id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() },
-    ]);
-    const caller = callerAs(presidentUser);
-    await expect(caller.admin.setUserBranch({ openId: "open-pending", branchId: "non-existent" })).rejects.toThrow("존재하지 않는 지점입니다.");
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([{ id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() }]);
+    await expect(callerAs(presidentUser).admin.setUserBranch({ openId: "open-pending", branchId: "non-existent" })).rejects.toThrow("존재하지 않는 지점입니다.");
   });
 
   it("CL-BR: president 토큰으로 유효한 branchId로 setUserBranch 호출 시 성공", async () => {
-    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([
-      { id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() },
-    ]);
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([{ id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", active: 1, createdAt: new Date() }]);
     const upsertSpy = vi.spyOn(adminDb, "upsertUser").mockResolvedValue();
     const auditSpy = vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
-
-    const caller = callerAs(presidentUser);
-    const res = await caller.admin.setUserBranch({ openId: "open-pending", branchId: "gangnam" });
+    const res = await callerAs(presidentUser).admin.setUserBranch({ openId: "open-pending", branchId: "gangnam" });
     expect(res).toEqual({ success: true });
     expect(upsertSpy).toHaveBeenCalledWith({ openId: "open-pending", branchId: "gangnam" });
-    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({
-      action: "user.set_branch",
-      entityId: "open-pending",
-      afterJson: { branchId: "gangnam" },
-    }));
+    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({ action: "user.set_branch", entityId: "open-pending", afterJson: { branchId: "gangnam" } }));
   });
 
   it("CL-BR: president 토큰으로 branchId null로 setUserBranch 호출 시 지점 해제 성공", async () => {
     const upsertSpy = vi.spyOn(adminDb, "upsertUser").mockResolvedValue();
     const auditSpy = vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
-
-    const caller = callerAs(presidentUser);
-    const res = await caller.admin.setUserBranch({ openId: "open-mgr", branchId: null });
+    const res = await callerAs(presidentUser).admin.setUserBranch({ openId: "open-mgr", branchId: null });
     expect(res).toEqual({ success: true });
     expect(upsertSpy).toHaveBeenCalledWith({ openId: "open-mgr", branchId: null });
-    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({
-      action: "user.set_branch",
-      entityId: "open-mgr",
-      beforeJson: { branchId: "gangnam" },
-      afterJson: { branchId: null },
-    }));
+    expect(auditSpy).toHaveBeenCalledWith(expect.objectContaining({ action: "user.set_branch", entityId: "open-mgr", beforeJson: { branchId: "gangnam" }, afterJson: { branchId: null } }));
   });
 
   it("forceLogout: 있는 사용자 호출 시 sessionVersion n+1 반환", async () => {
     vi.spyOn(adminDb, "bumpSessionVersion").mockResolvedValue(2);
-    const caller = callerAs(presidentUser);
-    const res = await caller.admin.forceLogout({ userId: "open-pending" });
+    const res = await callerAs(presidentUser).admin.forceLogout({ userId: "open-pending" });
     expect(res).toEqual({ sessionVersion: 2 });
   });
 
   it("forceLogout: 없는 사용자 호출 시 NOT_FOUND 에러 발생", async () => {
-    vi.spyOn(adminDb, "bumpSessionVersion").mockRejectedValue(
-      new TRPCError({ code: "NOT_FOUND", message: "세션을 무효화할 사용자를 찾을 수 없습니다." })
-    );
-    const caller = callerAs(presidentUser);
-    await expect(caller.admin.forceLogout({ userId: "non-existent" })).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    });
+    vi.spyOn(adminDb, "bumpSessionVersion").mockRejectedValue(new TRPCError({ code: "NOT_FOUND", message: "세션을 무효화할 사용자를 찾을 수 없습니다." }));
+    await expect(callerAs(presidentUser).admin.forceLogout({ userId: "non-existent" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("auth.me: MFA_ENFORCE='false' 면 mfaEnforced: false 반환 (mfaSetupRequired 는 강제 여부와 무관하게 등록 상태만 반영)", async () => {
+    const prev = ENV.mfaEnforce;
+    try {
+      ENV.mfaEnforce = "false";
+      process.env.MFA_ENFORCE = "false";
+      const res = await callerAs(presidentUser).auth.me();
+      expect(res).toMatchObject({ mfaEnforced: false });
+      expect(typeof res?.mfaSetupRequired).toBe("boolean");
+    } finally {
+      ENV.mfaEnforce = prev;
+      delete process.env.MFA_ENFORCE;
+    }
+  });
+
+  it("auth.me: 미설정(테스트) mfaEnforced: false, MFA_ENFORCE='true' 강제 시 mfaEnforced: true 반환", async () => {
+    const prev = ENV.mfaEnforce;
+    try {
+      ENV.mfaEnforce = "";
+      delete process.env.MFA_ENFORCE;
+      const resUnset = await callerAs(presidentUser).auth.me();
+      expect(resUnset?.mfaEnforced).toBe(false);
+
+      ENV.mfaEnforce = "true";
+      process.env.MFA_ENFORCE = "true";
+      const resEnforce = await callerAs(presidentUser).auth.me();
+      expect(resEnforce).toMatchObject({ mfaEnforced: true, mfaSetupRequired: true });
+    } finally {
+      ENV.mfaEnforce = prev;
+      delete process.env.MFA_ENFORCE;
+    }
   });
 });
