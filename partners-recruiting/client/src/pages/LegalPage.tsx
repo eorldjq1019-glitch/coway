@@ -9,12 +9,12 @@ export default function LegalPage() {
   const [location] = useLocation();
   const isTerms = location.includes("/terms");
   const { data: config } = trpc.public.config.useQuery();
+  const CUSTOMER_SITE_FALLBACK = "https://coway.cowaygoodlife.kr";
   const customerSiteUrl = ((config as any)?.customerSiteUrl || import.meta.env.VITE_CUSTOMER_SITE_URL || "").replace(/\/$/, "");
+  const base = customerSiteUrl || CUSTOMER_SITE_FALLBACK;
 
   const title = isTerms ? "이용약관" : "개인정보처리방침";
-  const externalDocUrl = customerSiteUrl
-    ? `${customerSiteUrl}${isTerms ? "/terms" : "/privacy"}`
-    : "https://www.coway.com";
+  const externalDocUrl = `${base}${isTerms ? "/terms" : "/privacy"}`;
 
   return (
     <main className="legal-page min-h-screen bg-background text-foreground py-8 px-4">
