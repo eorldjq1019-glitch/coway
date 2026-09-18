@@ -177,4 +177,13 @@ describe("buildPromoPayload", () => {
     expect(buildPromoPayload({ values: base }).marketingConsent).toBe(false);
     expect(buildPromoPayload({ values: { ...base, marketing: false } }).marketingConsent).toBe(false);
   });
+
+  it("generates distinct idempotencyKey across multiple calls", () => {
+    const base = { name: "홍길동", phone: "010-1234-5678", consent: true };
+    const p1 = buildPromoPayload({ values: base });
+    const p2 = buildPromoPayload({ values: base });
+    expect(p1.idempotencyKey).toBeTruthy();
+    expect(p2.idempotencyKey).toBeTruthy();
+    expect(p1.idempotencyKey).not.toBe(p2.idempotencyKey);
+  });
 });

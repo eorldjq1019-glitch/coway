@@ -70,7 +70,7 @@ export function buildPromoPayload({
       idempotencyKey ??
       (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
-        : "test-idempotency-key"),
+        : `promo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`),
     name: values.name.trim(),
     phone: values.phone.trim(),
     preferredAt:
