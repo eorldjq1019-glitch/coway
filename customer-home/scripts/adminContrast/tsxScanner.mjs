@@ -39,7 +39,7 @@ export function parseInlineStyles(tsxContent) {
 
 export function evaluateTsxContent(tsxContent, filePath, themes) {
   const styles = parseInlineStyles(tsxContent);
-  const violations = [];
+  const violationsMap = new Map();
   const skipped = [];
 
   for (const item of styles) {
@@ -75,23 +75,32 @@ export function evaluateTsxContent(tsxContent, filePath, themes) {
 
       const ratio = calculateContrastRatio(fgRes.hex, bgRes.hex);
       if (ratio !== null && ratio < reqRatio) {
-        violations.push({
-          id: `${filePath}:${line}::${theme}::${fgRes.hex}-on-${bgRes.hex}`,
-          file: filePath,
-          line,
-          theme,
-          fg: fgRes.hex,
-          bg: bgRes.hex,
-          ratio: Number(ratio.toFixed(2)),
-          requiredRatio: reqRatio,
-          rawFg: color,
-          rawBg: background,
-        });
+        const id = `${filePath}::${theme}::${fgRes.hex}-on-${bgRes.hex}`;
+        const existing = violationsMap.get(id);
+        if (existing) {
+          if (!existing.lines.includes(line)) {
+            existing.lines.push(line);
+          }
+        } else {
+          violationsMap.set(id, {
+            id,
+            file: filePath,
+            line,
+            lines: [line],
+            theme,
+            fg: fgRes.hex,
+            bg: bgRes.hex,
+            ratio: Number(ratio.toFixed(2)),
+            requiredRatio: reqRatio,
+            rawFg: color,
+            rawBg: background,
+          });
+        }
       }
     }
   }
 
-  return { violations, skipped, totalStyles: styles.length };
+  return { violations: Array.from(violationsMap.values()), skipped, totalStyles: styles.length };
 }
 
 export function scanTsxFiles(baseDir, themes, filePaths) {

@@ -140,4 +140,44 @@ describe("check-admin-contrast 게이트 단위 테스트", () => {
     expect(themes.green["--admin-bg"]).toBe("#04150f");
     expect(themes.light["--admin-on-accent"]).toBe("#071f18");
   });
+
+  it("같은 파일에서 같은 색 조합이 두 줄이면 위반 1건에 lines 2개가 수집된다", () => {
+    const tsx = `<div style={{ color: "#fff", background: "#6ee7b7" }}>하나</div>\n<div style={{ color: "#fff", background: "#6ee7b7" }}>둘</div>`;
+    const { currentViolations } = evaluateContrast(standardThemes, [], {
+      tsxContent: tsx,
+      filePath: "mock/SameColor.tsx",
+    });
+    const lightViolations = currentViolations.filter(
+      (v) => v.theme === "light" && v.fg === "#ffffff" && v.bg === "#6ee7b7"
+    );
+    expect(lightViolations.length).toBe(1);
+    expect(lightViolations[0].id).toBe("mock/SameColor.tsx::light::#ffffff-on-#6ee7b7");
+    expect(lightViolations[0].line).toBe(1);
+    expect(lightViolations[0].lines).toEqual([1, 2]);
+  });
+
+  it("깨뜨려 확인: 베이스라인에 없는 신규 색 조합 TSX는 newViolations에 1건으로 잡힌다", () => {
+    const tsx = `<span style={{ color: "#ffff00", background: "#ffffff" }}>신규 위반</span>`;
+    const baseline = ["mock/NewViolation.tsx::light::#000000-on-#000000"];
+    const { currentViolations, newViolations } = evaluateContrast(standardThemes, baseline, {
+      tsxContent: tsx,
+      filePath: "mock/NewViolation.tsx",
+    });
+    const lightNew = newViolations.filter(
+      (v) => v.theme === "light" && v.fg === "#ffff00" && v.bg === "#ffffff"
+    );
+    expect(lightNew.length).toBe(1);
+    expect(lightNew[0].id).toBe("mock/NewViolation.tsx::light::#ffff00-on-#ffffff");
+    expect(lightNew[0].lines).toEqual([1]);
+
+    const baselineWithNew = ["mock/NewViolation.tsx::light::#ffff00-on-#ffffff"];
+    const resWithBaseline = evaluateContrast(standardThemes, baselineWithNew, {
+      tsxContent: tsx,
+      filePath: "mock/NewViolation.tsx",
+    });
+    const lightSuppressed = resWithBaseline.newViolations.filter(
+      (v) => v.theme === "light" && v.fg === "#ffff00" && v.bg === "#ffffff"
+    );
+    expect(lightSuppressed.length).toBe(0);
+  });
 });

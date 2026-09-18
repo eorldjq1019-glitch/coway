@@ -141,10 +141,12 @@ export function checkAdminContrast(baseDir = defaultBaseDir, options = {}) {
     tsxFiles,
   });
 
+  const lineSuffix = (v) => (v.lines?.length ? `:${v.lines.join(",")}` : (v.line ? `:${v.line}` : ""));
+
   // Verify baseline entries are all >= 3.0
   const baselineUnder3 = currentViolations.filter((v) => baselineViolations.includes(v.id) && v.ratio < 3.0);
   if (baselineUnder3.length > 0) {
-    const sample = baselineUnder3.slice(0, 5).map((v) => `  - [${v.id}] ratio=${v.ratio} (< 3.0)`).join("\n");
+    const sample = baselineUnder3.slice(0, 5).map((v) => `  - [${v.id}]${lineSuffix(v)} ratio=${v.ratio} (< 3.0)`).join("\n");
     return {
       name: "관리자 색 대비 검사 (check-admin-contrast)",
       pass: false,
@@ -161,7 +163,7 @@ export function checkAdminContrast(baseDir = defaultBaseDir, options = {}) {
 
   const sample = newViolations
     .slice(0, 10)
-    .map((v) => `  - [${v.id}] fg=${v.fg || v.fgColor} bg=${v.bg || v.bgColor} 대비비=${v.ratio}:1`)
+    .map((v) => `  - [${v.id}]${lineSuffix(v)} fg=${v.fg || v.fgColor} bg=${v.bg || v.bgColor} 대비비=${v.ratio}:1`)
     .join("\n");
 
   return {
