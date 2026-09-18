@@ -145,7 +145,7 @@ export function SelfQuoteSheet({
 
         {/* 개인정보 비수집 안심 고지 */}
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/90 justify-center">
-          <ShieldCheck size={13} className="text-emerald-500" />
+          <ShieldCheck size={13} className="text-muted-foreground" />
           <span>{t("selfQuote.noPersonalData")}</span>
         </div>
       </SheetContent>

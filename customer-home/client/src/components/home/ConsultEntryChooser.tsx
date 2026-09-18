@@ -49,9 +49,9 @@ export function ConsultEntryChooser({
         <button
           type="button"
           onClick={() => handleChoice("no-call")}
-          className="flex flex-col items-start p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500 hover:bg-emerald-500/10 transition-all text-left group"
+          className="flex flex-col items-start p-3.5 rounded-xl border border-border bg-muted/30 hover:border-foreground hover:bg-muted transition-all text-left group"
         >
-          <div className="flex items-center gap-2 mb-1.5 text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-2 mb-1.5 text-foreground">
             <MessageSquare size={16} className="group-hover:scale-110 transition-transform" />
             <span className="text-xs font-bold">{t("entry.noCallTitle")}</span>
           </div>

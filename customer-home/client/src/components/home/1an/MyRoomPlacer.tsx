@@ -137,8 +137,8 @@ export function MyRoomPlacer({ open, onClose, product, selectedVariant }: Props)
           <button onClick={onClose} aria-label="닫기" className="p-1 rounded-full text-muted-foreground hover:bg-muted"><X size={16} /></button>
         </div>
 
-        <div className="bg-emerald-500/10 border-b border-emerald-500/20 px-3 py-1.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
-          <ShieldCheck size={13} className="shrink-0" />
+        <div className="bg-muted border-b border-border px-3 py-1.5 flex items-center gap-1.5 text-[11px] text-foreground">
+          <ShieldCheck size={13} className="shrink-0 text-muted-foreground" />
           <span>본 사진은 서버로 전송되거나 저장되지 않으며, 화면을 닫으면 즉시 완전 폐기됩니다.</span>
         </div>
 

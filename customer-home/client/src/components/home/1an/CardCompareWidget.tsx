@@ -94,7 +94,7 @@ export function CardCompareWidget({
                   </span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  월 <strong className="text-emerald-600 font-mono">-{card.discount.toLocaleString()}원</strong> 할인
+                  월 <strong className="text-foreground font-mono font-bold">-{card.discount.toLocaleString()}원</strong> 할인
                 </div>
               </div>
 

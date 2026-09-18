@@ -247,7 +247,7 @@
 .panel-drag-handle:active { cursor: grabbing; }
 .panel-head-actions { display: flex; align-items: center; gap: 2px; }
 .panel-head-actions button { display: grid; width: 26px; height: 26px; place-items: center; border: 0; background: transparent; color: var(--muted-foreground); }
-.panel-head-actions button:hover { background: var(--border); color: var(--accent-orange); }
+.panel-head-actions button:hover { background: var(--muted); color: var(--foreground); }
 @media (max-width: 700px) {
   .scene-description { display: block; max-width: min(320px, calc(100vw - 56px)); padding: 6px 8px; line-height: 1.55; }
   .scene-route-copy { max-width: calc(100vw - 56px); padding: 6px 8px; font-size: 11px; }

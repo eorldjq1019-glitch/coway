@@ -83,7 +83,7 @@ export function FloorplanPinSummaryCard({
               onClick={() => onChipBounce(item)}
               aria-label={`${pinNum}번 ${item.name}`}
             >
-              <span className="summary-chip-num font-bold text-emerald-400">{pinNum}</span>
+              <span className="summary-chip-num font-bold text-foreground">{pinNum}</span>
               <span className="summary-chip-name">{item.name}</span>
             </button>
           );
@@ -109,17 +109,17 @@ export function FloorplanMoreSheet({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="bg-neutral-900 border border-emerald-500/20 rounded-2xl p-5 w-full max-w-sm shadow-2xl text-white" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
-          <h3 className="text-sm font-bold text-emerald-400">{`추가 가전 (${items.length}종)`}</h3>
-          <button type="button" className="text-white/60 hover:text-white p-1 text-sm cursor-pointer" onClick={onClose} aria-label="닫기">✕</button>
+      <div className="bg-card text-card-foreground border border-border rounded-2xl p-5 w-full max-w-sm shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
+          <h3 className="text-sm font-bold text-foreground">{`추가 가전 (${items.length}종)`}</h3>
+          <button type="button" className="text-muted-foreground hover:text-foreground p-1 text-sm cursor-pointer" onClick={onClose} aria-label="닫기">✕</button>
         </div>
         <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pt-1">
           {items.map((item) => (
             <button
               key={item.id}
               type="button"
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition-colors min-h-[44px] cursor-pointer"
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/50 hover:bg-muted border border-border text-left transition-colors min-h-[44px] cursor-pointer"
               onClick={() => onSelect(item)}
             >
               <img src={item.icon} alt={item.name} className="w-8 h-8 object-contain" />

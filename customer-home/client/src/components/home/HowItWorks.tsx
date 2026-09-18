@@ -50,7 +50,7 @@ export function HowItWorks({ className = "" }: { className?: string }) {
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">{t("howItWorks.subtitle")}</p>
         </div>
-        <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+        <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground bg-muted px-2.5 py-1 rounded-full border border-border">
           <PhoneOff size={12} />
           <span>{t("howItWorks.headerNoCallNotice")}</span>
         </div>
@@ -71,7 +71,7 @@ export function HowItWorks({ className = "" }: { className?: string }) {
                   <span
                     className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
                       s.isNoCallBadge
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-muted text-foreground"
                         : "bg-muted text-muted-foreground"
                     }`}
                   >

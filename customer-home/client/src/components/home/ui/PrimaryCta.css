@@ -56,35 +56,34 @@
 }
 
 .primary-cta--secondary {
-  background: rgba(4, 21, 15, 0.8);
-  color: #f0fdf4;
-  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
 }
 
 .primary-cta--secondary:hover:not(:disabled) {
-  background: rgba(7, 31, 24, 0.95);
-  border-color: rgba(52, 211, 153, 0.4);
+  background: var(--accent);
 }
 
 .primary-cta--outline {
   background: transparent;
-  color: #00bac7;
-  border: 1px solid #00bac7;
+  color: var(--foreground);
+  border: 1px solid var(--border);
 }
 
 .primary-cta--outline:hover:not(:disabled) {
-  background: rgba(0, 186, 199, 0.1);
+  background: var(--muted);
 }
 
 .primary-cta--ghost {
   background: transparent;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   border: 1px solid transparent;
 }
 
 .primary-cta--ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  color: #f8fafc;
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 .primary-cta__icon {

@@ -106,8 +106,8 @@
   border: 1px solid color-mix(in srgb, var(--brand-green-300) 20%, transparent);
 }
 .chip-type-tag {
-  background: color-mix(in srgb, var(--brand-green-600) 90%, transparent);
-  color: var(--foreground);
+  background: var(--brand-green-600);
+  color: var(--background);
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
@@ -131,7 +131,7 @@
 .badge-cyan, .badge-blue, .badge-emerald {
   background: color-mix(in srgb, var(--brand-green-600) 20%, transparent);
   border: 1px solid color-mix(in srgb, var(--brand-green-300) 40%, transparent);
-  color: var(--brand-green-300);
+  color: var(--foreground);
 }
 .housing-plan-card-content h3 { font-size: 16px; font-weight: 800; color: var(--foreground); margin: 0 0 4px; }
 .housing-spec-line { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin: 0 0 10px; }

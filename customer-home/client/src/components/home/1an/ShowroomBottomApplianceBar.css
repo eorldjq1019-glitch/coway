@@ -17,14 +17,14 @@
   padding: 0 12px;
   box-sizing: border-box;
   pointer-events: auto;
-  background: rgba(4, 21, 15, 0.7);
+  background: var(--background);
   backdrop-filter: blur(8px);
-  border-top: 1px solid rgba(52, 211, 153, 0.1);
+  border-top: 1px solid var(--border);
 }
 .showroom-footer-handle-btn {
   background: transparent;
   border: none;
-  color: rgba(242, 247, 244, 0.7);
+  color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -35,7 +35,7 @@
   transition: color 0.15s ease;
 }
 .showroom-footer-handle-btn:hover {
-  color: #34d399;
+  color: var(--foreground);
 }
 .showroom-bottom-dock-nav {
   position: relative;
@@ -44,12 +44,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(4, 21, 15, 0.95);
-  border-top: 1px solid rgba(52, 211, 153, 0.15);
+  background: var(--background);
+  border-top: 1px solid var(--border);
   padding: 6px 10px 10px;
   box-sizing: border-box;
   backdrop-filter: blur(16px);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--foreground) 10%, transparent);
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
   overflow: hidden;
   pointer-events: auto;
@@ -60,16 +60,16 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 4px 8px;
   min-width: 54px;
   height: 48px;
-  color: #fff;
+  color: var(--background);
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--foreground) 30%, transparent);
 }
 .dock-cart-icon-wrap {
   position: relative;
@@ -81,8 +81,8 @@
   position: absolute;
   top: -5px;
   right: -7px;
-  background: #ea580c;
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
   font-size: 11px;
   font-weight: 900;
   width: 14px;
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #04150f;
+  border: 1.5px solid var(--background);
 }
 .dock-cart-label {
   font-size: 11px;
@@ -125,22 +125,22 @@
   min-width: 44px;
   height: 48px;
   cursor: pointer;
-  color: #a7f3d0;
+  color: var(--muted-foreground);
   transition: all 0.15s ease;
   flex-shrink: 0;
 }
 .dock-item-btn.active {
-  background: rgba(5, 150, 105, 0.25);
-  border-color: rgba(52, 211, 153, 0.6);
-  color: #34d399;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-color: var(--border);
+  color: var(--foreground);
 }
 .dock-item-btn.is-linked {
-  border-color: #34d399;
+  border-color: var(--foreground);
   animation: linkedPulse 1.5s ease-out;
 }
 @keyframes linkedPulse {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.9); background: rgba(5, 150, 105, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); background: rgba(5, 150, 105, 0.2); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foreground) 50%, transparent); background: color-mix(in srgb, var(--foreground) 20%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--foreground) 0%, transparent); background: color-mix(in srgb, var(--foreground) 10%, transparent); }
   100% { box-shadow: none; }
 }
 .dock-item-badge {
@@ -150,14 +150,14 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #059669;
-  color: #ffffff;
+  background: var(--foreground);
+  color: var(--background);
   font-size: 9.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #04150f;
+  border: 1.5px solid var(--background);
   z-index: 2;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }

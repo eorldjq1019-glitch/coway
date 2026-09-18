@@ -23,6 +23,7 @@ import { checkBranchScopeGate } from "./check-branch-scope.mjs";
 import { checkTestIsolationGate } from "./check-test-isolation.mjs";
 import { checkLocaleScriptGate } from "./check-locale-script.mjs";
 import { checkFontsGate } from "./check-fonts.mjs";
+import { checkHomeContrastGate } from "./check-home-contrast.mjs";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -115,7 +116,8 @@ async function main() {
   const testIsolationGate = await checkTestIsolationGate(baseDir);
   const localeScriptGate = checkLocaleScriptGate(baseDir);
   const fontsGate = await checkFontsGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate);
+  const homeContrastGate = checkHomeContrastGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

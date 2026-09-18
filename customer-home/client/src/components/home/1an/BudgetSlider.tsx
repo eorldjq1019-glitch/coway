@@ -111,7 +111,7 @@ export function BudgetSlider({
             <span>추천 조합 ({result.selectedProducts.length}개 제품)</span>
           </div>
           {result.savingMessage && (
-            <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[11px] py-0 px-2">
+            <Badge variant="secondary" className="bg-muted text-foreground border-border text-[11px] py-0 px-2 font-bold">
               🎉 {result.savingMessage} (-{result.savedAmount.toLocaleString()}원)
             </Badge>
           )}

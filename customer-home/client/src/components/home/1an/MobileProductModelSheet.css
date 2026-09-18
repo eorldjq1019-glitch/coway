@@ -58,7 +58,7 @@
 .viewfinder-meta-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .viewfinder-badge-row { display: flex; align-items: center; gap: 5px; }
 .viewfinder-badge {
-  background: var(--brand-green-600); color: var(--primary-foreground); font-size: 11px; font-weight: 800; padding: 2px 5px; border-radius: var(--radius-sm);
+  background: var(--brand-green-600); color: var(--background); font-size: 11px; font-weight: 800; padding: 2px 5px; border-radius: var(--radius-sm);
 }
 .viewfinder-cat { font-size: 11px; font-weight: 700; color: var(--brand-green-300); }
 .viewfinder-title { font-size: 14px; font-weight: 800; color: var(--foreground); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -85,7 +85,7 @@
 .sheet-model-details h4 { font-size: 12px; font-weight: 700; color: var(--foreground); margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet-model-pricing .monthly-bold { font-size: 11px; font-weight: 800; color: var(--brand-green-300); }
 .preview-active-tag {
-  background: var(--brand-green-600); color: var(--accent); font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 2px;
+  background: var(--brand-green-600); color: var(--background); font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 2px;
 }
 .preview-tap-btn {
   background: color-mix(in srgb, white 8%, transparent); color: var(--muted-foreground); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-sm);
@@ -93,16 +93,16 @@
 .sheet-bottom-actions-bar { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
 .sheet-apply-showroom-btn {
   background: linear-gradient(135deg, var(--brand-green-600) 0%, var(--brand-green-500) 100%);
-  border: 1px solid var(--brand-green-300); border-radius: var(--radius-md); padding: 10px; color: var(--primary-foreground);
+  border: 1px solid var(--brand-green-300); border-radius: var(--radius-md); padding: 10px; color: var(--background);
   font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
 }
 .sheet-cart-add-btn {
   background: linear-gradient(135deg, var(--brand-green-600) 0%, var(--brand-green-500) 100%);
-  border: 1px solid var(--brand-green-300); border-radius: var(--radius-md); padding: 10px; color: var(--primary-foreground);
+  border: 1px solid var(--brand-green-300); border-radius: var(--radius-md); padding: 10px; color: var(--background);
   font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--brand-green-500) 45%, transparent); transition: all 0.15s ease;
 }
 .sheet-cart-add-btn:active { transform: scale(0.97); }
 .sheet-cart-add-btn.is-active {
-  background: var(--brand-green-600); border-color: var(--brand-green-300); color: var(--accent); box-shadow: none;
+  background: var(--brand-green-600); border-color: var(--brand-green-300); color: var(--background); box-shadow: none;
 }

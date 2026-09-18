@@ -36,7 +36,7 @@ export function FamilyVotes({ token }: Props) {
           </Badge>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-medium">
-          <span className="flex items-center gap-1 text-emerald-600">
+          <span className="flex items-center gap-1 text-foreground font-bold">
             <ThumbsUp size={12} /> {likeCount}
           </span>
           <span className="flex items-center gap-1 text-destructive">
@@ -54,7 +54,7 @@ export function FamilyVotes({ token }: Props) {
             <div className="space-y-0.5 flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 {v.type === "like" ? (
-                  <ThumbsUp size={12} className="text-emerald-500 shrink-0" />
+                  <ThumbsUp size={12} className="text-muted-foreground shrink-0" />
                 ) : (
                   <ThumbsDown size={12} className="text-destructive shrink-0" />
                 )}
