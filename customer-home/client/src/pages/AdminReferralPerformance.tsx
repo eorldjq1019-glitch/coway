@@ -75,11 +75,15 @@ function PerformanceContent() {
         <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> Refresh</button>
       </div>
 
-      <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
-      <AdminCommissionTableCard />
-      <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
-      <SettlementBoard />
-      <AttributionDisputes />
+      {isPresidentOrAbove && (
+        <>
+          <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
+          <AdminCommissionTableCard />
+          <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
+          <SettlementBoard />
+          <AttributionDisputes />
+        </>
+      )}
 
       <div className="partner-panel">
         <div className="partner-search-bar" style={{ padding: "12px 16px" }}>

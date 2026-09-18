@@ -77,7 +77,6 @@
 | `VITE_APP_ID` | 공통 | 선택 | 클라이언트 애플리케이션 식별자 | 기본 앱 설정 사용 | customer-home/server/_core/env.ts:4 |
 | `VITE_BUILD_ID` | customer | 선택 | 빌드 고유 식별자 (클라이언트 모니터링/캐시용) | "dev" 문자열 사용 | customer-home/client/src/lib/monitoring.ts:115 |
 | `VITE_CUSTOMER_SITE_URL` | partners | 선택 | 고객용 사이트 URL (파트너 레거시 링크 301 리다이렉트용) | "http://localhost:5173" 사용 | partners-recruiting/server/index.ts:19 |
-| `VITE_ENABLE_CALL_CENTER_DEMO` | customer | 선택 | CTI 콜센터 데모 탭 노출 플래그 | 데모 탭 미노출 | customer-home/client/src/components/admin/AdminCallCenter.tsx:4 |
 | `VITE_FIREBASE_API_KEY` | customer | 선택 | Firebase 웹 클라이언트 API 키 (관리자 로그인에 필요) | 공개 홈 정상 렌더, 관리자 로그인 시 오류 | customer-home/client/src/lib/firebase.ts:6 |
 | `VITE_FIREBASE_APP_ID` | customer | 선택 | Firebase 웹 클라이언트 App ID | 기본 클라이언트 식별자 미연동 | customer-home/client/src/lib/firebase.ts:11 |
 | `VITE_FIREBASE_AUTH_DOMAIN` | customer | 선택 | Firebase Auth 인증 도메인 | 기본 도메인 연동 | customer-home/client/src/lib/firebase.ts:7 |

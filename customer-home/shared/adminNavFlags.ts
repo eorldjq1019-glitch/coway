@@ -10,12 +10,6 @@ export const NAV_FLAG_MAP: Record<string, string> = {
   "/admin/partner-leads": "partner_recruiting",
   "/admin/partner-referrals": "payout_settlement",
   "/admin/partner-hub": "partner_recruiting",
-  "/admin/partner-content": "partner_recruiting",
-  "/admin/partner-frontend": "partner_recruiting",
-  "/admin/partner-campaigns": "partner_recruiting",
-  "/admin/partner-messages": "partner_recruiting",
-  "/admin/partner-analytics": "partner_recruiting",
-  "/admin/partner-settings": "partner_recruiting",
 };
 
 /**
