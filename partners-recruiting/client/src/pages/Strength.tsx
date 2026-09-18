@@ -72,13 +72,13 @@ export default function Strength() {
     <div className={`page strength-page transition-page ${isEntering ? "page-entering" : ""} ${isLeaving ? "page-leaving" : ""}`}>
       <main id="strength-top" className="max-w-[1168px] mx-auto px-4 py-8">
         <section className="text-center py-12 sm:py-16">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-3">
+          <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold mb-3">
             COWAY SECOND JOB
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground leading-tight mb-4">
             내 일상에 더하는<br />네 가지 특장점
           </h1>
-          <p className="text-base text-[#797979] max-w-[480px] mx-auto leading-relaxed">
+          <p className="text-base text-muted-foreground max-w-[480px] mx-auto leading-relaxed">
             나에게 맞는 시간과 방식으로 시작하고,<br />노력한 만큼 새로운 기회를 만들어 보세요.
           </p>
         </section>
@@ -98,18 +98,18 @@ export default function Strength() {
             return (
               <section
                 key={feature.number}
-                className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-6 sm:p-10 shadow-[var(--shadow-subtle)]"
+                className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-[24px] bg-card border border-border p-6 sm:p-10 shadow-[var(--shadow-subtle)]"
               >
                 <div className="order-2 lg:order-1">
-                  <span className="text-xs font-bold text-[#797979] block mb-1">{feature.number}</span>
+                  <span className="text-xs font-bold text-muted-foreground block mb-1">{feature.number}</span>
                   <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 leading-snug">
                     {feature.title}
                   </h2>
-                  <p className="text-sm sm:text-base text-[#797979] leading-relaxed mb-3">
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
                     {body}
                   </p>
                   {note && (
-                    <p className="text-xs text-[#797979] mb-4">
+                    <p className="text-xs text-muted-foreground mb-4">
                       {note}
                     </p>
                   )}
@@ -117,7 +117,7 @@ export default function Strength() {
                     {feature.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e8f1ff] text-foreground"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-full bg-muted text-foreground"
                       >
                         {tag}
                       </span>
@@ -126,7 +126,7 @@ export default function Strength() {
                 </div>
 
                 <figure
-                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-white border border-[oklab(0_0_0/0.06)] p-3 shadow-[var(--shadow-md)] mx-auto max-w-[480px] w-full"
+                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-card border border-border p-3 shadow-[var(--shadow-md)] mx-auto max-w-[480px] w-full"
                   style={{ transform: `rotate(${rotation}deg)` }}
                 >
                   <img
@@ -138,7 +138,7 @@ export default function Strength() {
                     decoding="async"
                     className="w-full aspect-[4/3] object-cover rounded-[16px]"
                   />
-                  <figcaption className="text-[11px] text-[#797979] text-center pt-2 font-mono">
+                  <figcaption className="text-[11px] text-muted-foreground text-center pt-2 font-mono">
                     COWAY SECOND JOB / {feature.number}
                   </figcaption>
                 </figure>
@@ -148,7 +148,7 @@ export default function Strength() {
         </div>
 
         <section className="text-center py-16 mt-12">
-          <span className="text-xs font-bold text-[#797979] block mb-2">FIND YOUR WAY</span>
+          <span className="text-xs font-bold text-muted-foreground block mb-2">FIND YOUR WAY</span>
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
             지금 내게 맞는<br />활동 방식을 알아보세요.
           </h2>

@@ -17,9 +17,9 @@ export interface HeroCollageProps {
 }
 
 const BW_CARD_BG = [
-  "bg-[#f4f4f4] dark:bg-[#262626]",
-  "bg-[#e5e5e5] dark:bg-[#333333]",
-  "bg-[#d4d4d4] dark:bg-[#404040]",
+  "bg-muted/50",
+  "bg-muted/75",
+  "bg-muted",
 ];
 const BW_CARD_SHADOW = "0 1px 2px rgba(0,0,0,.08)";
 

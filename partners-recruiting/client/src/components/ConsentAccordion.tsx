@@ -97,7 +97,7 @@ export function ConsentAccordion({
       </div>
 
       {hasUncheckedRequired && (
-        <p role="status" className="mt-2 text-[11px] font-medium text-[#c4433b]">
+        <p role="status" className="mt-2 text-[11px] font-medium text-muted-foreground">
           필수 약관에 동의해야 신청할 수 있어요. 눌러서 확인해 주세요.
         </p>
       )}

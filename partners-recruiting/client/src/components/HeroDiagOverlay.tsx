@@ -92,14 +92,14 @@ export function HeroDiagOverlay(props: HeroDiagOverlayProps) {
     <div
       id="hero-diag-overlay"
       data-testid="hero-diag-overlay"
-      className="fixed top-2 left-2 right-2 z-50 p-3 bg-black/85 text-white text-xs rounded-lg shadow-xl font-mono backdrop-blur-sm pointer-events-auto border border-white/20 select-text"
+      className="fixed top-2 left-2 right-2 z-50 p-3 bg-card text-foreground text-xs rounded-lg shadow-xl font-mono backdrop-blur-sm pointer-events-auto border border-border select-text"
     >
-      <div className="flex items-center justify-between mb-2 pb-1 border-b border-white/20">
+      <div className="flex items-center justify-between mb-2 pb-1 border-b border-border">
         <span className="font-bold text-emerald-400">Hero Sequence Diag (?diag=1)</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded text-[11px] font-semibold transition-colors"
+          className="px-2 py-0.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded text-[11px] font-semibold transition-colors"
         >
           {copied ? "복사됨!" : "진단값 복사"}
         </button>

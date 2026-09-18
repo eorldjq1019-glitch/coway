@@ -6,10 +6,10 @@ export default function NotFound() {
   const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-white px-4">
-      <div className="w-full max-w-md rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-8 text-center shadow-[var(--shadow-subtle)]">
+    <div className="min-h-screen w-full flex items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-[24px] border border-border bg-card p-8 text-center shadow-[var(--shadow-subtle)]">
         <div className="flex justify-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-[#ffebd6] flex items-center justify-center text-foreground">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center text-foreground">
             <AlertCircle className="h-8 w-8" />
           </div>
         </div>
@@ -20,7 +20,7 @@ export default function NotFound() {
           페이지를 찾을 수 없습니다
         </h2>
 
-        <p className="text-sm text-[#797979] mb-6 leading-relaxed">
+        <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
           요청하신 페이지가 존재하지 않거나 주소가 변경되었을 수 있습니다.
         </p>
 

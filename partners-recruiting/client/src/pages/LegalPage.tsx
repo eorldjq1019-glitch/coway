@@ -17,7 +17,7 @@ export default function LegalPage() {
     : "https://www.coway.com";
 
   return (
-    <main className="legal-page min-h-screen bg-white text-foreground py-8 px-4">
+    <main className="legal-page min-h-screen bg-background text-foreground py-8 px-4">
       <div className="max-w-[680px] mx-auto">
         <div className="mb-6">
           <a href="/" className="apply-home inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:opacity-75 transition-opacity no-underline">
@@ -25,8 +25,8 @@ export default function LegalPage() {
           </a>
         </div>
 
-        <section className="rounded-[24px] border border-[oklab(0_0_0/0.06)] bg-white p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#797979] mb-2">
+        <section className="rounded-[24px] border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
+          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mb-2">
             {isTerms ? <FileText size={16} /> : <ShieldCheck size={16} />}
             <span>COWAY SECOND JOB 공식 고지 문서</span>
           </div>
@@ -35,19 +35,19 @@ export default function LegalPage() {
             {title}
           </h1>
 
-          <p className="text-xs sm:text-sm text-[#797979] leading-relaxed mb-6">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-6">
             {isTerms
               ? "코웨이 더좋은 공식대리점 및 고객 서비스 이용약관 전문은 코웨이 본사 공식 시스템을 통해 투명하게 공개 및 관리됩니다."
               : "코웨이 더좋은 공식대리점은 개인정보보호법 및 관계 법령을 준수하며, 상담 및 활동 접수 시 수집된 정보는 안전하게 보관·관리됩니다."}
           </p>
 
           {!isTerms && (
-            <div className="flex flex-col gap-4 border-t border-[oklab(0_0_0/0.06)] pt-6 mb-6 text-left">
+            <div className="flex flex-col gap-4 border-t border-border pt-6 mb-6 text-left">
               <h2 className="text-sm font-bold text-foreground mb-1">공식대리점 상담 신청 개인정보 처리 기준</h2>
               {privacyConsentSections.map((sec) => (
-                <div key={sec.title} className="p-3.5 rounded-[16px] bg-[#fafbfc] border border-[oklab(0_0_0/0.06)]">
+                <div key={sec.title} className="p-3.5 rounded-[16px] bg-muted border border-border">
                   <strong className="block text-xs font-bold text-foreground mb-1">{sec.title}</strong>
-                  <p className="text-xs text-[#797979] leading-relaxed m-0">{sec.content}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed m-0">{sec.content}</p>
                 </div>
               ))}
             </div>

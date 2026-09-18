@@ -23,12 +23,12 @@ export default function LeadSurvey() {
   if (survey.data?.submittedAt) {
     return (
       <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
-        <section className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
-          <div className="w-14 h-14 rounded-full bg-[#d7ffe2] text-foreground flex items-center justify-center mx-auto mb-4">
+        <section className="rounded-[24px] bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
+          <div className="w-14 h-14 rounded-full bg-muted text-foreground flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 size={28} />
           </div>
           <h1 className="text-2xl font-extrabold text-foreground mb-2">의견을 보내주셔서 감사합니다.</h1>
-          <p className="text-sm text-[#797979]">더 나은 상담 경험을 만드는 데 소중히 활용하겠습니다.</p>
+          <p className="text-sm text-muted-foreground">더 나은 상담 경험을 만드는 데 소중히 활용하겠습니다.</p>
         </section>
       </main>
     );
@@ -36,12 +36,12 @@ export default function LeadSurvey() {
 
   return (
     <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
-      <section className="rounded-[24px] bg-white border border-[oklab(0_0_0/0.06)] p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#e8f1ff] text-foreground text-xs font-bold mb-3">
+      <section className="rounded-[24px] bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
+        <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold mb-3">
           COWAY SECOND JOB
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">상담 경험은 어떠셨나요?</h1>
-        <p className="text-xs sm:text-sm text-[#797979] mb-6">별점을 선택하고, 개선 의견이 있다면 남겨 주세요.</p>
+        <p className="text-xs sm:text-sm text-muted-foreground mb-6">별점을 선택하고, 개선 의견이 있다면 남겨 주세요.</p>
 
         <div className="flex justify-center gap-2 mb-6">
           {[1, 2, 3, 4, 5].map((value) => (
@@ -62,7 +62,7 @@ export default function LeadSurvey() {
           onChange={(event) => setFeedback(event.target.value)}
           placeholder="상담 경험 또는 개선 의견을 남겨 주세요. (선택)"
           maxLength={1000}
-          className="w-full h-28 p-3.5 rounded-[16px] border border-[oklab(0_0_0/0.08)] bg-white text-sm text-foreground outline-none focus:border-border resize-none mb-6"
+          className="w-full h-28 p-3.5 rounded-[16px] border border-border bg-background text-sm text-foreground outline-none focus:border-border resize-none mb-6"
         />
 
         <button

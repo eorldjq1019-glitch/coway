@@ -122,8 +122,8 @@
 /* 3 Exclusive Rainbow Elements */
 .rainbow-outline {
   border: 1.5px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-rainbow-spectrum) border-box;
-  color: var(--color-portrait-ink, var(--color-foreground));
+  background: linear-gradient(var(--color-background), var(--color-background)) padding-box, var(--gradient-rainbow-spectrum) border-box;
+  color: var(--color-foreground);
   border-radius: 28px;
   transition: opacity 0.15s ease;
 }

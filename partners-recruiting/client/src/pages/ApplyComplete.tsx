@@ -23,7 +23,7 @@ export default function ApplyComplete() {
     <div className={`apply-page complete-page completion-${guide.method.replace(" ", "-")}`}>
       <main className="complete-main" aria-live="polite">
         <span className="complete-icon"><CheckCircle2 size={42} /></span>
-        <span className="inline-block px-3 py-1 rounded-full bg-[#d7ffe2] text-foreground text-xs font-bold my-3">접수 완료</span>
+        <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold my-3">접수 완료</span>
         <p className="apply-eyebrow">CONSULTATION RECEIVED</p>
         {content}
         <button type="button" className="apply-home text-sm font-semibold text-foreground hover:opacity-75 bg-transparent border-0 cursor-pointer mt-6 inline-flex items-center gap-1.5" onClick={() => setLocation("/")}>

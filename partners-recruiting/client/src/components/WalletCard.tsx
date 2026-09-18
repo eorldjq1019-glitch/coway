@@ -152,32 +152,32 @@ export function WalletCard({
       <div className="text-xs sm:text-sm font-bold text-foreground mb-2 tracking-tight">예시: 이렇게 추천하면</div>
       <div className="w-full max-w-[420px] aspect-[1156/973] relative select-none overflow-visible [will-change:transform]">
         <WalletArt prefersReducedMotion={shouldReduceMotion}>
-          <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-white/90 text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
-            <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
+          <div className="absolute top-[3%] inset-x-0 flex items-center justify-between text-foreground text-xs px-3 sm:px-4 pt-1 pointer-events-auto">
+            <button type="button" onClick={handlePrev} disabled={!isDone} className="p-1 hover:bg-muted rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="이전 시나리오">
               <ChevronLeft size={20} />
             </button>
             <span className="font-semibold tracking-wide text-center truncate max-w-[min(240px,calc(100vw-120px))] px-3 py-1 rounded-full bg-black/20 backdrop-blur-xs">
               {source === "simulator" ? "내 조건으로 계산한 예시" : activeScenario.label}
             </span>
-            <button type="button" onClick={handleNext} disabled={!isDone} className="p-1 hover:bg-white/10 rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="다음 시나리오">
+            <button type="button" onClick={handleNext} disabled={!isDone} className="p-1 hover:bg-muted rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" aria-label="다음 시나리오">
               <ChevronRight size={20} />
             </button>
           </div>
           <div data-testid="wallet-amount-text" className="absolute top-[52%] inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-40" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
-              <span className={`text-white font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-base sm:text-xl" : "text-3xl sm:text-4xl"}`}>
+              <span className={`text-foreground font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-base sm:text-xl" : "text-3xl sm:text-4xl"}`}>
                 {isUnconfigured ? "관리자 설정 후 표시됩니다" : shouldReduceMotion ? `평균 ${targetValue.toLocaleString()}원` : isDone ? `평균 ${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
               </span>
-              {!isUnconfigured && hasEvidence && <span className="text-white/80 text-[11px] font-medium">기준: {commission.asOf}</span>}
+              {!isUnconfigured && hasEvidence && <span className="text-muted-foreground text-[11px] font-medium">기준: {commission.asOf}</span>}
             </div>
-            <span className="text-white/85 text-xs mt-1 font-medium truncate max-w-[min(340px,calc(100vw-48px))]">
+            <span className="text-muted-foreground text-xs mt-1 font-medium truncate max-w-[min(340px,calc(100vw-48px))]">
               {isUnconfigured ? "수수료 단가가 등록되면 예상 수익이 표시됩니다" : source === "simulator" ? `평균 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)` : activeScenario.sublabel ? `평균 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})` : `평균 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
             </span>
           </div>
         </WalletArt>
       </div>
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">
-        <p className="text-[11px] text-[#797979] leading-relaxed">{caption}</p>
+        <p className="text-[11px] text-muted-foreground leading-relaxed">{caption}</p>
         <a href="#income-simulator" className="text-xs font-semibold text-foreground hover:opacity-75 transition-opacity inline-flex items-center gap-1">
           내 조건으로 계산해 보기 ↓
         </a>
