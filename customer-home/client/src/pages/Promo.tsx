@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useRoute } from "wouter";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { PromoCategoryKey } from "@/components/promo/promoContent";
 import { useBarState } from "@/components/promo/useBarState";
-import { promoCanonical } from "@/components/promo/promoHost";
+import { normalizeLandingSlug } from "@/components/promo/landingSlug";
+import { usePromoSubmit } from "@/components/promo/usePromoSubmit";
 import { PromoHero } from "@/components/promo/PromoHero";
 import { PromoBenefits } from "@/components/promo/PromoBenefits";
 import { PromoProducts } from "@/components/promo/PromoProducts";
@@ -18,6 +20,12 @@ export default function Promo() {
   const barRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const barState = useBarState();
+
+  const [, paramsSlug] = useRoute("/p/:slug");
+  const [, paramsLangSlug] = useRoute("/:lang/p/:slug");
+  const rawSlug = paramsSlug?.slug ?? paramsLangSlug?.slug;
+  const landingSlug = normalizeLandingSlug(rawSlug);
+  usePromoSubmit(landingSlug);
 
   const [selectedProductId, setSelectedProductId] = useState<string | undefined>(undefined);
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<PromoCategoryKey | undefined>(undefined);
@@ -34,7 +42,7 @@ export default function Promo() {
     const prevBg = document.body.style.backgroundColor;
     document.body.style.backgroundColor = "#ffffff";
 
-    const href = promoCanonical(window.location.hostname, window.location.pathname);
+    const href = `${window.location.origin}${window.location.pathname}`;
     const existing = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     let created = false;
     let link = existing;

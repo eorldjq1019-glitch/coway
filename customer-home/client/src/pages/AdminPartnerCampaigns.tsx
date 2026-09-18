@@ -7,6 +7,7 @@ import AdminShell from "./AdminShell";
 import { CampaignCreateSection } from "./adminPartner/CampaignCreateSection";
 import { CampaignFunnelSection } from "./adminPartner/CampaignFunnelSection";
 import { LinkQrGenerator } from "@/components/admin/LinkQrGenerator";
+import { PromoLinkGenerator } from "@/components/admin/PromoLinkGenerator";
 import { downloadCsv } from "./adminPartner/campaignUtils";
 import "./AdminPartnerCampaigns.css";
 
@@ -150,6 +151,10 @@ function CampaignsScreen() {
 
           <div style={{ marginTop: "16px", marginBottom: "16px" }}>
             <LinkQrGenerator />
+          </div>
+
+          <div style={{ marginTop: "16px", marginBottom: "16px" }}>
+            <PromoLinkGenerator />
           </div>
 
           <CampaignFunnelSection funnels={funnels} />

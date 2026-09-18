@@ -68,7 +68,26 @@
 | `--promo-blue` | `#0b6bcb` | 5.4:1 (흰 배경) | 코웨이 블루, 혜택 바 |
 | `--promo-navy` | `#0b1f33` | 16:1 (흰 배경) | 하단 상담 바 배경, 히어로 제목 |
 
-### 호스트 라우팅 규칙
-- `promoHost.ts`: `isPromoHost(hostname)`은 `promo.` 접두사 또는 `promo.localhost`일 때 `true` 반환.
-- `promoCanonical(hostname, path)`: promo 호스트일 때 `https://promo.cowaygoodlife.kr/`, 그 외 `https://coway.cowaygoodlife.kr/promo`.
-- `App.tsx`: `promoHost === true`일 때 `<Switch>` 최상단에 `<Route path="/" component={Promo} />` 및 `<Route path="/:lang" component={Promo} />`를 두어 루트를 프로모션 랜딩으로 라우팅.
+### 경로 난수(`/p/<난수>`) 및 slug 규격 (2026-09-18 대체)
+> status: 대체됨 → /p/<난수> (기존 promoHost.ts 서브도메인 방식 폐기)
+
+- **규격**: `SLUG_RE = /^[a-z0-9]{6,12}$/`
+- **문자셋**: `abcdefghjkmnpqrstuvwxyz23456789` (31자, 혼동 문자 i, l, o, 0, 1 제외)
+- **생성 함수**: `generateLandingSlug(len = 8)` (`crypto.getRandomValues`)
+- **정규화**: `normalizeLandingSlug(raw)` (소문자화, trim, 정규식 검증 실패 시 null)
+- **라우트**: `/p/:slug` 및 `/:lang/p/:slug` (기존 `/promo`, `/:lang/promo` 유지)
+- **Canonical**: 현재 경로 그대로(`${window.location.origin}${window.location.pathname}`)
+
+### 상담 접수 source 필드 매핑
+| 필드명 | 타입 | 값 예시 | 설명 |
+|---|---|---|---|
+| `channel` | `string` | `"promo"` | 프로모션 랜딩 유입 고정 |
+| `landing` | `string` | `"/p/abc123"` 또는 `"/promo"` | 랜딩 URL 경로 (`slug` 존재 시 `/p/${slug}`) |
+| `landingSlug` | `string \| undefined` | `"abc123"` | 고유 경로 난수 (미제공 시 undefined) |
+| `utm_source` | `string \| undefined` | `"meta"` | 유입 광고 매체 |
+| `utm_medium` | `string \| undefined` | `"cpc"` | 마케팅 매체 유형 |
+| `utm_campaign` | `string \| undefined` | `"summer2026"` | 캠페인 식별자 |
+| `utm_content` | `string \| undefined` | `"banner_a"` | 광고 소재 구분 |
+| `utm_term` | `string \| undefined` | `"purifier"` | 검색 키워드 |
+| `fbclid` | `string \| undefined` | `"..."` | 메타 클릭 식별자 |
+

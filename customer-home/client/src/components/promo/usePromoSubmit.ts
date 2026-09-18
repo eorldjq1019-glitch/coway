@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { normalizePhone } from "@/lib/phone";
 import { useUtmParams } from "./useUtmParams";
+import { buildPromoSource, normalizeLandingSlug } from "./landingSlug";
 
 export function resolveProductIds(
   category: string | "",
@@ -27,9 +29,37 @@ export interface PromoSubmitValues {
 export interface PromoSubmitOptions {
   onSuccess?: () => void;
   onError?: (error: Error) => void;
+  landingSlug?: string | null;
 }
 
-export function usePromoSubmit(options?: PromoSubmitOptions) {
+export function usePromoSubmit(
+  optionsOrSlug?: PromoSubmitOptions | string | null,
+  maybeSlug?: string | null
+) {
+  const [, paramsSlug] = useRoute("/p/:slug");
+  const [, paramsLangSlug] = useRoute("/:lang/p/:slug");
+  const urlSlug = paramsSlug?.slug ?? paramsLangSlug?.slug;
+
+  let options: PromoSubmitOptions | undefined;
+  let explicitSlug: string | null | undefined;
+
+  if (typeof optionsOrSlug === "string" || optionsOrSlug === null) {
+    explicitSlug = optionsOrSlug;
+    if (typeof maybeSlug === "object") {
+      options = maybeSlug ?? undefined;
+    }
+  } else if (optionsOrSlug && typeof optionsOrSlug === "object") {
+    options = optionsOrSlug;
+    if (typeof maybeSlug === "string" || maybeSlug === null) {
+      explicitSlug = maybeSlug;
+    } else if (options.landingSlug !== undefined) {
+      explicitSlug = options.landingSlug;
+    }
+  }
+
+  const effectiveSlug =
+    explicitSlug !== undefined ? explicitSlug : normalizeLandingSlug(urlSlug);
+
   const utm = useUtmParams();
   const [fieldErrors, setFieldErrors] = useState<{
     name?: boolean;
@@ -77,11 +107,7 @@ export function usePromoSubmit(options?: PromoSubmitOptions) {
         monthlyTotal: 0,
       },
       preferredChannel: "phone",
-      source: {
-        channel: "promo",
-        landing: "/promo",
-        ...utm,
-      },
+      source: buildPromoSource(effectiveSlug, utm),
       marketingConsent: false,
       consent: true,
       website: values.website || undefined,

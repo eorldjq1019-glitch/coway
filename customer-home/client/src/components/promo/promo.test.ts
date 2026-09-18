@@ -2,7 +2,12 @@ import { describe, it, expect } from "vitest";
 import { parseUtm } from "./useUtmParams";
 import { PROMO, pickPromoRepresentative } from "./promoContent";
 import { resolveProductIds } from "./usePromoSubmit";
-import { isPromoHost, promoCanonical } from "./promoHost";
+import {
+  SLUG_RE,
+  normalizeLandingSlug,
+  generateLandingSlug,
+  buildPromoSource,
+} from "./landingSlug";
 
 describe("Promo UTM parser", () => {
   it("parses valid UTM and click parameters", () => {
@@ -129,21 +134,35 @@ describe("pickPromoRepresentative", () => {
   });
 });
 
-describe("promoHost", () => {
-  it("detects promo host prefix", () => {
-    expect(isPromoHost("promo.cowaygoodlife.kr")).toBe(true);
+describe("landingSlug", () => {
+  it("normalizes valid slug to lowercase", () => {
+    expect(normalizeLandingSlug("7F3K9Q2M")).toBe("7f3k9q2m");
   });
 
-  it("detects non-promo host", () => {
-    expect(isPromoHost("coway.cowaygoodlife.kr")).toBe(false);
+  it("returns null for invalid or short slug", () => {
+    expect(normalizeLandingSlug("ab")).toBeNull();
   });
 
-  it("returns canonical url for promo host and default host", () => {
-    expect(promoCanonical("promo.cowaygoodlife.kr", "/")).toBe(
-      "https://promo.cowaygoodlife.kr/"
-    );
-    expect(promoCanonical("coway.cowaygoodlife.kr", "/promo")).toBe(
-      "https://coway.cowaygoodlife.kr/promo"
-    );
+  it("generates slug that matches SLUG_RE and produces 0 duplicates in 100 iterations", () => {
+    const slugs = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      const slug = generateLandingSlug();
+      expect(SLUG_RE.test(slug)).toBe(true);
+      slugs.add(slug);
+    }
+    expect(slugs.size).toBe(100);
+  });
+
+  it("builds promo source with landing slug and utm parameters", () => {
+    const result = buildPromoSource("abc123", { utm_source: "meta" });
+    expect(result.landing).toBe("/p/abc123");
+    expect(result.landingSlug).toBe("abc123");
+    expect(result.utm_source).toBe("meta");
+  });
+
+  it("builds promo source with default /promo when slug is null", () => {
+    const result = buildPromoSource(null, {});
+    expect(result.landing).toBe("/promo");
+    expect(result.landingSlug).toBeUndefined();
   });
 });
