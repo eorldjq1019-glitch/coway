@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { pickHeroProductImages } from "./randomProductImage";
+import { pickHeroProductImages, CATEGORY_FAMILY } from "./randomProductImage";
 
 describe("randomProductImage (Hero Products Selection)", () => {
   beforeEach(() => {
@@ -67,6 +67,25 @@ describe("randomProductImage (Hero Products Selection)", () => {
     const items = pickHeroProductImages(6, { seed: "no-og-partners", skipSessionStorage: true });
     for (const item of items) {
       expect(item.imageUrl).not.toContain("og-partners.png");
+    }
+  });
+
+  it("seed 0~50 전부에서 결과 4개의 family 가 서로 다르다 (제품군 다양성)", () => {
+    for (let seed = 0; seed <= 50; seed++) {
+      const items = pickHeroProductImages(4, { seed, skipSessionStorage: true });
+      expect(items).toHaveLength(4);
+      const families = items.map((i) => CATEGORY_FAMILY[i.category] ?? i.category);
+      const uniqueFamilies = new Set(families);
+      expect(uniqueFamilies.size).toBe(4);
+    }
+  });
+
+  it("mattress·onebody·bed-frame 이 한 결과에 둘 이상 같이 나오지 않는다 (침구류 중복 방지)", () => {
+    const sleepCats = ["mattress", "onebody", "bed-frame"];
+    for (let seed = 0; seed <= 50; seed++) {
+      const items = pickHeroProductImages(4, { seed, skipSessionStorage: true });
+      const sleepCount = items.filter((i) => sleepCats.includes(i.category)).length;
+      expect(sleepCount).toBeLessThanOrEqual(1);
     }
   });
 });
