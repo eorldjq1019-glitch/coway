@@ -34,7 +34,7 @@ export const PROMO = {
     style: "의류청정기",
     dehumidifier: "제습기",
   },
-  maxPerCategory: 2,
+  maxPerCategory: 1,
   benefits: [
     { key: "promo.benefit.support" },
     { key: "promo.benefit.sameDay" },
@@ -55,3 +55,18 @@ export const PROMO = {
 } as const;
 
 export type PromoCategoryKey = (typeof PROMO.productOrder)[number];
+
+export function pickPromoRepresentative<
+  T extends { id: string; category: string; image?: string; name: string }
+>(products: T[], slug: string): T | undefined {
+  const categoryLabel = (PROMO.categoryMap as Record<string, string>)[slug];
+  const matched = products.filter(
+    (p) => p.category === slug || (categoryLabel && p.category === categoryLabel)
+  );
+  if (matched.length === 0) return undefined;
+
+  const withImage = matched.find(
+    (p) => typeof p.image === "string" && p.image.trim().length > 0
+  );
+  return withImage ?? matched[0];
+}

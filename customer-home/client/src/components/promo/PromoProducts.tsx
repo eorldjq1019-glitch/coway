@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { formatWon } from "@/lib/formatMoney";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
-import { PROMO, PromoCategoryKey } from "./promoContent";
+import { PROMO, PromoCategoryKey, pickPromoRepresentative } from "./promoContent";
 
 interface PromoProductsProps {
   selectedProductId?: string;
@@ -31,19 +31,16 @@ export function PromoProducts({
 
     const result: DisplayProduct[] = [];
     for (const slug of PROMO.productOrder) {
-      const categoryLabel = PROMO.categoryMap[slug];
-      const matched = products.filter((p) => p.category === categoryLabel);
-      const topItems = matched.slice(0, PROMO.maxPerCategory);
+      const rep = pickPromoRepresentative(products, slug);
+      if (!rep) continue;
 
-      for (const item of topItems) {
-        result.push({
-          id: item.id,
-          name: item.name,
-          categorySlug: slug,
-          image: PROMO.categoryImage[slug] || item.image || PROMO.heroImage,
-          monthlyFee: item.monthlyFee,
-        });
-      }
+      result.push({
+        id: rep.id,
+        name: rep.name,
+        categorySlug: slug,
+        image: rep.image || PROMO.categoryImage[slug] || PROMO.heroImage,
+        monthlyFee: rep.monthlyFee,
+      });
     }
     return result;
   }, [products]);
