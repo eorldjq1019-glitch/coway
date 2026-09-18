@@ -1,16 +1,16 @@
-import fs from "node:fs";
-import path from "node:path";
-import crypto from "node:crypto";
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { ENV } from "../_core/env.js";
 import { getCategoryLabel } from "../../shared/categoryLabels.js";
 import { toColorSlug } from "../../shared/productImageSlug.js";
+import { assertSeedTarget } from "./catalogSeedGuard.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export interface SeedManifestOptions {
   dryRun?: boolean; project?: string; existingProducts?: any[];
   manifestPath?: string; firestore?: any; hasCredentials?: boolean;
+  emulatorHost?: string; allowProd?: boolean;
 }
 
 interface ProductSummary {
@@ -148,6 +148,7 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
   let verifiedCount: { total: number; manifest: number } | undefined;
 
   if (!dryRun) {
+    assertSeedTarget(options);
     const fsClient = options.firestore ?? (await import("../_core/firestore.js")).firestore;
     const { invalidateCatalogCache } = await import("./catalogCache.js");
     const ops: Array<{ type: "set" | "update"; ref: any; data: any }> = [

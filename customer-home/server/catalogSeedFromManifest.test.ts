@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { seedCatalogFromManifest } from "./db/catalogSeedFromManifest.js";
+import { assertSeedTarget } from "./db/catalogSeedGuard.js";
 import { CATEGORY_LABELS, getCategoryLabel } from "../shared/categoryLabels.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -121,6 +122,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
       seedCatalogFromManifest({
         dryRun: false,
         hasCredentials: true,
+        allowProd: true,
         firestore: mockFsMismatch,
       })
     ).rejects.toThrow("Verification failed: expected 127 manifest products, found 50");
@@ -155,11 +157,34 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
     const res = await seedCatalogFromManifest({
       dryRun: false,
       hasCredentials: true,
+      allowProd: true,
       firestore: mockFsSuccess,
     });
 
     expect(res.success).toBe(true);
     expect(res.verifiedCount).toEqual({ total: 127, manifest: 127 });
     expect(commitCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it("8. emulatorHost 없음 + allowProd 없음 + dryRun:false → rejects.toThrow(/refusing/)", async () => {
+    await expect(
+      seedCatalogFromManifest({
+        dryRun: false,
+        hasCredentials: true,
+        existingProducts: [],
+      })
+    ).rejects.toThrow(/refusing/);
+  });
+
+  it("9. 허용되지 않은 emulatorHost (10.0.0.1:8080) → throw /refusing/", async () => {
+    expect(() => assertSeedTarget({ emulatorHost: "10.0.0.1:8080" })).toThrow(/refusing/);
+    await expect(
+      seedCatalogFromManifest({
+        dryRun: false,
+        hasCredentials: true,
+        emulatorHost: "10.0.0.1:8080",
+        existingProducts: [],
+      })
+    ).rejects.toThrow(/refusing/);
   });
 });

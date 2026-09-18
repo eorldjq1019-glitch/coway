@@ -1,0 +1,752 @@
+{
+  "meta": {
+    "dumpedAt": "2026-09-18T15:52:09.938Z",
+    "qaUid": "fAC9***"
+  },
+  "collections": {
+    "users": [
+      {
+        "id": "wEBRV6J1hptqb1vmIeZq",
+        "data": {
+          "openId": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+          "email": "qa+177792c1@example.invalid",
+          "name": "Q**",
+          "role": "president",
+          "branchId": "gangnam",
+          "loginMethod": "custom-token",
+          "sessionVersion": 1,
+          "workStatus": "off_duty",
+          "mfaEnabled": false,
+          "createdAt": {
+            "__ts__": "2026-09-14T07:45:02.732Z"
+          },
+          "updatedAt": {
+            "__ts__": "2026-09-14T07:45:02.732Z"
+          },
+          "lastSignedIn": {
+            "__ts__": "2026-09-14T07:45:02.732Z"
+          },
+          "mfa": {
+            "secretEnc": "[masked]",
+            "enabled": false,
+            "verifiedAt": null,
+            "backupCodeHashes": "[masked]",
+            "updatedAt": {
+              "__ts__": "2026-09-18T11:57:57.404Z"
+            }
+          }
+        }
+      },
+      {
+        "id": "ia9OBX5Uvd5OjmFipDGZ",
+        "data": {
+          "openId": "2QsiksVU5OYeepu58pCXAm1MXyz2",
+          "email": "qa+0ce42cf4@example.invalid",
+          "phone": null,
+          "requestedRole": null,
+          "loginMethod": null,
+          "createdAt": {
+            "__ts__": "2026-08-24T22:55:53.708Z"
+          },
+          "name": "장**",
+          "lastSignedIn": {
+            "__ts__": "2026-08-25T09:38:39.672Z"
+          },
+          "role": "president",
+          "updatedAt": {
+            "__ts__": "2026-08-25T09:38:43.460Z"
+          },
+          "mfa": {
+            "secretEnc": "[masked]",
+            "enabled": false,
+            "verifiedAt": null,
+            "backupCodeHashes": "[masked]",
+            "updatedAt": {
+              "__ts__": "2026-09-10T05:42:27.832Z"
+            }
+          },
+          "mfaEnabled": false
+        }
+      }
+    ],
+    "consultationRequests": [
+      {
+        "id": "0682a85f-7945-491e-9fdf-b4b5fe138f99",
+        "data": {
+          "name": "G**",
+          "phone": "01042804671",
+          "email": null,
+          "preferredAt": {
+            "__ts__": "2026-09-18T13:59:08.832Z"
+          },
+          "preferredTime": "상시 가능",
+          "preferredTimeSlot": "오전 (09:00 ~ 12:00)",
+          "preferredContactMethod": "전화",
+          "preferredDays": null,
+          "preferredChannel": "phone",
+          "contactPreference": {
+            "mode": "call",
+            "channels": [
+              "phone"
+            ]
+          },
+          "portalToken": "[masked]",
+          "portalExpiresAt": {
+            "__ts__": "2026-10-17T13:59:08.832Z"
+          },
+          "confirmationToken": "[masked]",
+          "completionToken": "[masked]",
+          "customerToken": "[masked]",
+          "slaDueAt": {
+            "__ts__": "2026-09-17T17:59:08.832Z"
+          },
+          "status": "new",
+          "leadStage": "new",
+          "priority": "normal",
+          "source": "partner_application",
+          "partnerApprovalStatus": "pending",
+          "referralCode": null,
+          "issuedReferralCode": null,
+          "utmSource": null,
+          "utmMedium": null,
+          "utmCampaign": null,
+          "assignedToUserId": "wEBRV6J1hptqb1vmIeZq",
+          "resultType": null,
+          "lastContactedAt": null,
+          "nextFollowUpAt": null,
+          "noResponseCount": 0,
+          "consentAgreedAt": {
+            "__ts__": "2026-09-17T13:59:08.832Z"
+          },
+          "consentAt": {
+            "__ts__": "2026-09-17T13:59:08.832Z"
+          },
+          "consentVersion": null,
+          "consentTextHash": "[masked]",
+          "marketingConsentAt": null,
+          "nightConsentAt": null,
+          "planJson": {
+            "productIds": [],
+            "monthlyTotal": 0
+          },
+          "sourceToken": "[masked]",
+          "agent": null,
+          "origin": "home_tour",
+          "contractReadiness": "consultation",
+          "timezone": "Asia/Seoul",
+          "reapplyCount": 1,
+          "idempotencyKey": "0682a85f-7945-491e-9fdf-b4b5fe138f99",
+          "createdAt": {
+            "__ts__": "2026-09-17T13:59:08.832Z"
+          },
+          "updatedAt": {
+            "__ts__": "2026-09-17T13:59:08.832Z"
+          },
+          "branchId": null
+        }
+      },
+      {
+        "id": "11bdb618-c617-4ad5-ba33-d7e2e76715b3",
+        "data": {
+          "name": "G**",
+          "phone": "01090891873",
+          "phoneNorm": "01090891873",
+          "email": null,
+          "preferredAt": {
+            "__ts__": "2026-09-18T03:20:13.632Z"
+          },
+          "preferredTime": null,
+          "preferredTimeSlot": null,
+          "preferredContactMethod": "전화",
+          "preferredDays": null,
+          "preferredChannel": "phone",
+          "contactPreference": {
+            "mode": "call",
+            "channels": [
+              "phone"
+            ]
+          },
+          "portalToken": "[masked]",
+          "portalExpiresAt": {
+            "__ts__": "2026-10-18T02:20:13.715Z"
+          },
+          "confirmationToken": "[masked]",
+          "completionToken": "[masked]",
+          "customerToken": "[masked]",
+          "slaDueAt": {
+            "__ts__": "2026-09-18T06:20:13.715Z"
+          },
+          "status": "new",
+          "leadStage": "new",
+          "priority": "normal",
+          "source": {
+            "channel": "promo",
+            "landing": "/p/claude918",
+            "landingSlug": "claude918",
+            "utm_source": "claude_e2e",
+            "utm_medium": "test"
+          },
+          "partnerApprovalStatus": null,
+          "referralCode": null,
+          "issuedReferralCode": null,
+          "utmSource": null,
+          "utmMedium": null,
+          "utmCampaign": null,
+          "assignedToUserId": null,
+          "resultType": null,
+          "lastContactedAt": null,
+          "nextFollowUpAt": null,
+          "noResponseCount": 0,
+          "consentAgreedAt": {
+            "__ts__": "2026-09-18T02:20:13.715Z"
+          },
+          "consentAt": {
+            "__ts__": "2026-09-18T02:20:13.715Z"
+          },
+          "consentVersion": "1",
+          "consentTextHash": "[masked]",
+          "marketingConsentAt": null,
+          "nightConsentAt": null,
+          "planJson": {
+            "productIds": [],
+            "monthlyTotal": 0
+          },
+          "sourceToken": "[masked]",
+          "agent": null,
+          "origin": "home_tour",
+          "contractReadiness": "consultation",
+          "timezone": "Asia/Seoul",
+          "idempotencyKey": "11bdb618-c617-4ad5-ba33-d7e2e76715b3",
+          "createdAt": {
+            "__ts__": "2026-09-18T02:20:13.715Z"
+          },
+          "updatedAt": {
+            "__ts__": "2026-09-18T02:20:13.715Z"
+          },
+          "branchId": null,
+          "branchUnassigned": true,
+          "duplicateOf": "11bdb618-c617-4ad5-ba33-d7e2e76715b3",
+          "reopenedAt": {
+            "__ts__": "2026-09-18T02:34:00.215Z"
+          },
+          "reapplyCount": 3,
+          "reopenCount": 2
+        }
+      }
+    ],
+    "consultationActivities": [
+      {
+        "id": "5QM4OxXeNeImSPskmCxi",
+        "data": {
+          "consultationId": "3e166b0d-c1c3-42bb-8048-5bf2f0b13e5d",
+          "type": "created",
+          "channel": "internal",
+          "body": "홈 투어에서 상담 신청이 접수되었습니다.",
+          "metadataJson": {
+            "preferredChannel": "phone",
+            "marketingConsent": true,
+            "source": {
+              "cta": "form"
+            }
+          },
+          "createdAt": {
+            "__ts__": "2026-09-11T10:05:09.808Z"
+          }
+        }
+      },
+      {
+        "id": "5aKS1uMNPUFMsDCkqT85",
+        "data": {
+          "consultationId": "FDPrS52JZWo5BZ5ZqNdj",
+          "type": "created",
+          "channel": "internal",
+          "body": "홈 투어에서 상담 신청이 접수되었습니다.",
+          "metadataJson": {
+            "preferredChannel": "phone",
+            "marketingConsent": true
+          },
+          "createdAt": {
+            "__ts__": "2026-08-23T07:40:16.545Z"
+          }
+        }
+      },
+      {
+        "id": "B94pUuZV6bxcaIg8tBE7",
+        "data": {
+          "consultationId": "fWEjYGDXTR6PTr0bNmtp",
+          "type": "created",
+          "channel": "internal",
+          "body": "홈 투어에서 상담 신청이 접수되었습니다.",
+          "metadataJson": {
+            "preferredChannel": "phone",
+            "marketingConsent": true
+          },
+          "createdAt": {
+            "__ts__": "2026-08-23T07:16:39.533Z"
+          }
+        }
+      },
+      {
+        "id": "DCN05JtPlQbeFxjrIKfC",
+        "data": {
+          "consultationId": "2de7c575-be12-42e7-ae8d-de2e6e11b166",
+          "type": "created",
+          "channel": "internal",
+          "body": "홈 투어에서 상담 신청이 접수되었습니다.",
+          "metadataJson": {
+            "preferredChannel": "phone",
+            "marketingConsent": false,
+            "source": {
+              "channel": "promo",
+              "landing": "/p/mapcheck1",
+              "landingSlug": "mapcheck1",
+              "utm_source": "claude_e2e",
+              "utm_medium": "test"
+            }
+          },
+          "createdAt": {
+            "__ts__": "2026-09-18T02:38:53.516Z"
+          }
+        }
+      },
+      {
+        "id": "KOhXGTQf0EL5jtWSOGxp",
+        "data": {
+          "consultationId": "5185e481-2b13-47d5-ba76-d978845dc9ac",
+          "type": "created",
+          "channel": "internal",
+          "body": "파트너스 지원 상담 신청이 접수되었습니다.",
+          "metadataJson": {
+            "preferredChannel": "phone",
+            "marketingConsent": false,
+            "source": "partner_application"
+          },
+          "createdAt": {
+            "__ts__": "2026-09-17T13:58:56.384Z"
+          }
+        }
+      }
+    ],
+    "auditLogs": [
+      {
+        "id": "0Erh4fX4aPkh8RKlU645",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "pricing_rules.apply_scheduled",
+          "entityType": "pricing_schedule",
+          "entityId": "scheduled_apply",
+          "beforeJson": null,
+          "afterJson": {
+            "applied": true
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T02:42:48.501Z"
+          }
+        }
+      },
+      {
+        "id": "0e8G636HbrggzryAobGI",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_order.update",
+          "entityType": "scene",
+          "entityId": "living",
+          "beforeJson": null,
+          "afterJson": {
+            "productIds": [
+              "air-purifier",
+              "massage-chair",
+              "dehumidifier"
+            ],
+            "status": "draft"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-22T18:01:11.450Z"
+          }
+        }
+      },
+      {
+        "id": "18eSgdEyCJx2PsFH8QtD",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "3tcS6Ge1Psdk2ghAku19Asahx8p1",
+          "beforeJson": {
+            "role": "manager"
+          },
+          "afterJson": {
+            "role": "manager"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-24T21:50:24.414Z"
+          }
+        }
+      },
+      {
+        "id": "1pnNERGOs8Zx1mSNEMSq",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "3tcS6Ge1Psdk2ghAku19Asahx8p1",
+          "beforeJson": {
+            "role": "agent"
+          },
+          "afterJson": {
+            "role": "resigned"
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T02:38:54.319Z"
+          }
+        }
+      },
+      {
+        "id": "3sdJsvMaS2RobQnZ3xwg",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "2QsiksVU5OYeepu58pCXAm1MXyz2",
+          "beforeJson": {
+            "role": "manager"
+          },
+          "afterJson": {
+            "role": "president"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-25T09:38:43.666Z"
+          }
+        }
+      },
+      {
+        "id": "4D52vB2GzPd8vx1u9RUO",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "3tcS6Ge1Psdk2ghAku19Asahx8p1",
+          "beforeJson": {
+            "role": "rejected"
+          },
+          "afterJson": {
+            "role": "agent"
+          },
+          "createdAt": {
+            "__ts__": "2026-09-08T02:48:07.652Z"
+          }
+        }
+      },
+      {
+        "id": "4Z6VLQ3PKiKnFykYhKEI",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_anchor.save",
+          "entityType": "sceneAnchor",
+          "entityId": "studio-mattress",
+          "beforeJson": null,
+          "afterJson": {
+            "bottomY": 88,
+            "centerX": 47,
+            "widthPct": 80
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T03:28:18.124Z"
+          }
+        }
+      },
+      {
+        "id": "5Rqf56LHjIP8lwr0GefD",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "feature_flag.enable",
+          "entityType": "system_feature_flag",
+          "entityId": "online_quote",
+          "beforeJson": null,
+          "afterJson": {
+            "key": "online_quote",
+            "isEnabled": true
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T02:54:10.158Z"
+          }
+        }
+      },
+      {
+        "id": "5gjM79dsHIaAbcO11Ga8",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "feature_flag.disable",
+          "entityType": "system_feature_flag",
+          "entityId": "online_quote",
+          "beforeJson": null,
+          "afterJson": {
+            "key": "online_quote",
+            "isEnabled": false
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T02:54:08.964Z"
+          }
+        }
+      },
+      {
+        "id": "7mENZUzBgDIhfirpfk4s",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "3tcS6Ge1Psdk2ghAku19Asahx8p1",
+          "beforeJson": {
+            "role": "manager"
+          },
+          "afterJson": {
+            "role": "agent"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-24T22:35:06.282Z"
+          }
+        }
+      },
+      {
+        "id": "8C8qreGbbH3OE0chPX3M",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_anchor.save",
+          "entityType": "sceneAnchor",
+          "entityId": "studio-dehumidifier",
+          "beforeJson": null,
+          "afterJson": {
+            "bottomY": 84,
+            "centerX": 32,
+            "widthPct": 80
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T03:27:17.656Z"
+          }
+        }
+      },
+      {
+        "id": "8zagckppmPOHhpM8bhnP",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_order.update",
+          "entityType": "scene",
+          "entityId": "kitchen",
+          "beforeJson": null,
+          "afterJson": {
+            "productIds": [
+              "water-purifier",
+              "induction"
+            ],
+            "status": "draft"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-22T18:01:39.458Z"
+          }
+        }
+      },
+      {
+        "id": "9ig5IRqc5JYLPOkwDasH",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "feature_flag.enable",
+          "entityType": "system_feature_flag",
+          "entityId": "showroom_3d",
+          "beforeJson": null,
+          "afterJson": {
+            "key": "showroom_3d",
+            "isEnabled": true
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T03:18:34.864Z"
+          }
+        }
+      },
+      {
+        "id": "9ucRBgr1H8b7btM3rWCj",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "user.role_change",
+          "entityType": "user",
+          "entityId": "3tcS6Ge1Psdk2ghAku19Asahx8p1",
+          "beforeJson": {
+            "role": "agent"
+          },
+          "afterJson": {
+            "role": "rejected"
+          },
+          "createdAt": {
+            "__ts__": "2026-09-08T15:33:41.834Z"
+          }
+        }
+      },
+      {
+        "id": "B0bGinEDZFA8r1QSd5pg",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "feature_flag.disable",
+          "entityType": "system_feature_flag",
+          "entityId": "ai_callcenter",
+          "beforeJson": null,
+          "afterJson": {
+            "key": "ai_callcenter",
+            "isEnabled": false
+          },
+          "createdAt": {
+            "__ts__": "2026-09-08T15:40:18.333Z"
+          }
+        }
+      },
+      {
+        "id": "B1nAzN8qgmu3NdwM6NVw",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "feature_flag.enable",
+          "entityType": "system_feature_flag",
+          "entityId": "consultation_lock",
+          "beforeJson": null,
+          "afterJson": {
+            "key": "consultation_lock",
+            "isEnabled": true
+          },
+          "createdAt": {
+            "__ts__": "2026-09-08T15:39:54.745Z"
+          }
+        }
+      },
+      {
+        "id": "CLuKARJLH11RyBv9CX16",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "mfa_enroll_start",
+          "entityType": "user",
+          "entityId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "beforeJson": null,
+          "afterJson": null,
+          "createdAt": {
+            "__ts__": "2026-09-06T17:12:15.127Z"
+          }
+        }
+      },
+      {
+        "id": "CX1xe8PVdUepiopWAenS",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "mfa_auth_success",
+          "entityType": "user",
+          "entityId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "beforeJson": null,
+          "afterJson": null,
+          "createdAt": {
+            "__ts__": "2026-09-17T13:59:24.369Z"
+          }
+        }
+      },
+      {
+        "id": "DhjWceu0S7kOE2hFBR7t",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_anchor.save",
+          "entityType": "sceneAnchor",
+          "entityId": "studio-massage",
+          "beforeJson": null,
+          "afterJson": {
+            "bottomY": 87,
+            "centerX": 52.5,
+            "widthPct": 80
+          },
+          "createdAt": {
+            "__ts__": "2026-09-09T03:28:00.670Z"
+          }
+        }
+      },
+      {
+        "id": "ELVVQEPo3uQ6U7SJrwME",
+        "data": {
+          "actorId": "po61nbaIAbbJGWiZ5WlOz5e2TwC2",
+          "actorEmail": "qa+89b031fe@example.invalid",
+          "action": "scene_order.update",
+          "entityType": "scene",
+          "entityId": "living",
+          "beforeJson": null,
+          "afterJson": {
+            "productIds": [
+              "air-purifier",
+              "massage-chair",
+              "dehumidifier"
+            ],
+            "status": "draft"
+          },
+          "createdAt": {
+            "__ts__": "2026-08-22T18:01:02.722Z"
+          }
+        }
+      }
+    ],
+    "systemConfigs": [],
+    "legal_docs": [
+      {
+        "id": "privacy_policy",
+        "data": {
+          "title": "개인정보처리방침",
+          "contentMd": "코웨이 더좋은 공식대리점(이하 \"회사\")은 「개인정보 보호법」 제30조에 따라 정보주체의 개인정보를 보호하고 이와 관련한 고충을 신속하고 원활하게 처리하기 위하여 다음과 같이 개인정보 처리방침을 수립·공개합니다. 회사는 코웨이(주)의 공식 대리점으로서 렌탈 상담 접수와 계약 체결 대행을 수행하며, 코웨이(주)의 개인정보 처리는 코웨이(주)의 처리방침에 따릅니다.\n\n## 1. 개인정보의 처리 목적\n회사는 다음의 목적을 위하여 개인정보를 처리합니다. 처리한 개인정보는 다음 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경되는 경우 「개인정보 보호법」 제18조에 따라 별도의 동의를 받는 등 필요한 조치를 이행합니다.\n- 렌탈 상담 신청 접수, 상담 담당자 배정, 상담 일정 안내 및 회신\n- 렌탈 견적 산출·발송, 제품 추천, 코웨이 렌탈 계약 체결 및 설치 접수 대행\n- 상담 이력 관리, 고객 문의 응대, 상담 취소·변경 처리\n- 추천인(세컨드잡 파트너) 귀속 확인 및 수수료 정산 근거 관리\n- 서비스 이용 통계 분석, 유입 경로(광고·랜딩 링크) 성과 측정, 부정 이용 방지\n- (별도 동의 시) 프로모션·혜택 안내 등 마케팅 정보 전송\n\n## 2. 처리하는 개인정보의 항목\n회사는 다음의 개인정보 항목을 처리합니다.\n- **필수** — 항목: 성명, 휴대전화번호 / 수집 경로: 상담 신청 폼(홈 쇼룸·프로모션 랜딩·파트너 추천 링크)\n- **선택** — 항목: 이메일, 상담 희망 일시·시간대, 희망 제품·품목, 주거 형태·예산(견적 시뮬레이션 입력값), 설치 주소(계약 진행 시) / 수집 경로: 상담 신청 폼, 견적 시뮬레이션\n- **자동 수집** — 항목: 접속 IP 주소, 브라우저·기기 정보(User-Agent), 접속 일시, 유입 경로(UTM 파라미터·랜딩 링크 식별자), 추천인 코드, 서비스 이용 기록(화면 이동·클릭) / 수집 경로: 웹사이트 이용 과정에서 자동 생성\n- **쿠키·로컬스토리지** — 항목: 추천인 코드(30일), 화면 테마·언어 설정, 유입 경로 저장값 / 수집 경로: 브라우저\n\n회사는 만 14세 미만 아동의 개인정보를 수집하지 않으며, 주민등록번호·계좌번호 등 고유식별정보와 금융정보는 상담 단계에서 수집하지 않습니다. 계약 체결에 필요한 정보는 코웨이(주) 계약 절차에서 별도로 수집됩니다.\n\n## 3. 개인정보의 처리 및 보유 기간\n- 회사는 상담 접수일로부터 **5년간** 개인정보를 보유·이용합니다(「전자상거래 등에서의 소비자보호에 관한 법률」 제6조 계약 또는 청약철회 등에 관한 기록 5년, 「방문판매 등에 관한 법률」 준용). 계약 미체결 상담도 동일하게 5년 보관 후 파기합니다.\n- 정보주체가 동의를 철회하거나 삭제를 요청한 경우 법령상 보존 의무가 없는 정보는 지체 없이 파기합니다.\n- 접속 기록(IP·접속 일시)은 「통신비밀보호법」에 따라 3개월 이상 보관합니다.\n- AI 에이전트 등 대리인을 통한 미확인 접수는 72시간 보관 후 본인 확인이 없으면 비식별 처리·파기합니다(제8조).\n\n## 4. 개인정보의 제3자 제공\n회사는 정보주체의 동의가 있거나 법령의 규정에 해당하는 경우에만 개인정보를 제3자에게 제공합니다.\n- **코웨이(주)** — 제공 목적: 렌탈 계약 체결, 제품 설치, 정기 관리 및 사후 서비스 / 제공 항목: 성명, 연락처, 설치 주소, 신청 제품·모델, 희망 설치일 / 보유·이용 기간: 렌탈 계약 종료 및 관계 법령상 보존 기간 만료 시까지\n\n## 5. 개인정보 처리업무의 위탁 및 국외 이전\n회사는 서비스 제공을 위해 다음과 같이 개인정보 처리업무를 위탁하고 있으며, 수탁자의 서버가 국외에 있어 「개인정보 보호법」 제28조의8에 따라 국외 이전 사항을 함께 고지합니다.\n- **Vercel Inc.** — 위탁 업무: 웹사이트·API 호스팅 / 이전되는 항목: 서비스 이용 과정의 전 항목(전송 중) / 이전 국가: 미국 / 이전 시기·방법: 서비스 이용 시 네트워크 전송 / 보유·이용 기간: 위탁 계약 종료 시까지\n- **Google LLC (Firebase)** — 위탁 업무: 데이터베이스·관리자 인증 / 이전되는 항목: 제2조 전 항목 / 이전 국가: 미국 / 이전 시기·방법: 접수 즉시 전송·저장 / 보유·이용 기간: 제3조 보유 기간\n- **Supabase Inc.** — 위탁 업무: 상담 데이터 이중 보관·분석 / 이전되는 항목: 성명, 연락처, 상담 정보 / 이전 국가: 미국 / 이전 시기·방법: 접수 즉시 전송·저장 / 보유·이용 기간: 제3조 보유 기간\n- **Cloudflare Inc.** — 위탁 업무: 이미지 저장·전송 / 이전되는 항목: 서비스 이용 기록(요청 로그) / 이전 국가: 미국 / 이전 시기·방법: 서비스 이용 시 / 보유·이용 기간: 위탁 계약 종료 시까지\n- **Upstash Inc.** — 위탁 업무: 요청 제한·임시 캐시 / 이전되는 항목: 접속 IP(해시), 전화번호(해시) / 이전 국가: 미국 / 이전 시기·방법: 접수 시 / 보유·이용 기간: 최대 24시간\n- **Functional Software Inc. (Sentry)** — 위탁 업무: 오류 모니터링 / 이전되는 항목: 오류 발생 시 접속 정보(개인정보 마스킹) / 이전 국가: 미국 / 이전 시기·방법: 오류 발생 시 / 보유·이용 기간: 90일\n\n회사는 현재 문자·알림톡 자동 발송 서비스를 이용하지 않으며, 도입 시 수탁자를 본 방침에 추가하여 고지합니다. 정보주체는 국외 이전을 거부할 수 있으나, 이 경우 상담 서비스 이용이 제한됩니다.\n\n## 6. 정보주체와 법정대리인의 권리·의무 및 행사 방법\n- 정보주체는 언제든지 개인정보 열람·정정·삭제·처리정지 요구 및 동의 철회를 할 수 있습니다.\n- 행사 방법: 상담 접수 시 발송된 **고객 포털 링크**에서 직접 상담 취소·정보 수정을 하거나, 제10조의 개인정보 보호책임자에게 서면·전화·이메일로 요청할 수 있습니다. 회사는 지체 없이(10일 이내) 조치합니다.\n- 권리 행사는 법정대리인이나 위임을 받은 자를 통해서도 할 수 있으며, 이 경우 위임장을 제출해야 합니다.\n- 법령에서 보존을 요구하는 정보는 삭제 요청이 있어도 해당 기간 동안 보관됩니다.\n\n## 7. 개인정보의 파기 절차 및 방법\n- 파기 절차: 보유 기간 경과·처리 목적 달성 시 매일 자동 점검을 통해 파기 대상을 선별하고, 1차로 열람 불가 처리(삭제 표시) 후 30일 이내에 영구 삭제합니다.\n- 파기 방법: 전자적 파일은 복구할 수 없는 방법으로 영구 삭제하며, 종이 문서는 분쇄 또는 소각합니다.\n\n## 8. AI 에이전트 등 대리인을 통한 접수 처리 기준\n- 회사는 사람이 직접 입력하는 상담 폼 외에 AI 에이전트 등 대리 시스템(공개 API)을 통한 접수를 받을 수 있습니다.\n- 대리 접수는 고객 본인 확인 전까지 \"대리 접수 대기\" 상태로 분리 보관되며, 고객 연락처로 발송된 확인 링크에서 본인이 동의한 때에 정식 상담으로 전환됩니다. 대리인의 진술만으로는 동의가 성립하지 않습니다.\n- 확인 요청 후 72시간 내 본인 확인이 없으면 비식별 처리 후 파기합니다.\n- 대리 접수의 대리인 식별자·접속 IP·접수 시각·제출 항목·본인 확인 시각은 동의 입증을 위해 변경 불가한 감사 기록으로 보관합니다.\n\n## 9. 개인정보의 안전성 확보 조치\n- 기술적 조치: 전 구간 HTTPS 암호화, 민감 항목 AES-256-GCM 암호화 저장, 접근 권한 등급(상담원·팀장·관리자·대표) 분리, 관리자 2단계 인증, 요청 횟수 제한 및 자동입력 차단\n- 관리적 조치: 개인정보 취급 담당자 최소화, 접근·변경 이력의 변경 불가 감사 기록 보관, 정기 점검\n- 물리적 조치: 서버는 수탁사의 보안 인증 데이터센터에서 운영\n\n## 10. 쿠키 및 유사 기술의 운용\n- 회사는 추천인 귀속(30일), 화면 테마·언어 설정, 유입 경로 기억을 위해 쿠키와 브라우저 저장소를 사용합니다. 광고 식별자나 제3자 추적 쿠키는 사용하지 않습니다.\n- 정보주체는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있으며, 이 경우 추천인 귀속과 설정 기억 기능이 제한될 수 있습니다.\n\n## 11. 마케팅 정보 수신\n- 프로모션·혜택 안내는 상담 신청과 별도로 동의한 경우에만 전송하며, 언제든지 고객 포털 또는 제12조 연락처로 수신을 철회할 수 있습니다.\n- 야간(21시~08시) 광고성 정보 전송은 별도 동의가 있는 경우에만 합니다.\n\n## 12. 개인정보 보호책임자 및 열람 청구 접수 부서\n- **개인정보 보호책임자** — 내용: 대표 (대표)\n- **연락처** — 내용: 전화 고객센터(웹사이트 하단 안내) / 이메일 고객센터(웹사이트 하단 안내)\n- **사업자** — 내용: 코웨이 더좋은 공식대리점 (사업자등록번호 추후 표기) / 추후 표기\n\n## 13. 권익침해 구제 방법\n정보주체는 개인정보 침해에 대한 신고나 상담이 필요한 경우 아래 기관에 문의할 수 있습니다.\n- 개인정보침해신고센터(한국인터넷진흥원): 국번 없이 118 / privacy.kisa.or.kr\n- 개인정보분쟁조정위원회: 1833-6972 / www.kopico.go.kr\n- 대검찰청 사이버수사과: 국번 없이 1301\n- 경찰청 사이버수사국: 국번 없이 182\n\n## 14. 개인정보 처리방침의 변경\n- 본 방침은 2026년 9월 18일부터 적용됩니다.\n- 이전 버전: v1 (2026-09-01 시행) — 관리자 개정 이력에서 열람할 수 있습니다.\n- 내용의 추가·삭제·수정이 있는 경우 시행 7일 전부터 웹사이트에 고지합니다.",
+          "version": 3,
+          "effectiveDate": "2026-09-18",
+          "updatedAt": "2026-09-18T03:46:09.857Z",
+          "updatedBy": "claude_publish_20260918"
+        }
+      },
+      {
+        "id": "terms_of_service",
+        "data": {
+          "title": "서비스 이용약관",
+          "contentMd": "## 제1조 (목적)\n본 약관은 코웨이 더좋은 공식대리점(이하 \"회사\")이 운영하는 웹사이트(coway.cowaygoodlife.kr, good.cowaygoodlife.kr 및 하위 경로)에서 제공하는 3D 홈 쇼룸, 렌탈 견적 시뮬레이션, 상담 예약, 프로모션 안내, 세컨드잡(추천 파트너) 모집 서비스(이하 \"서비스\")의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정함을 목적으로 합니다.\n\n## 제2조 (정의)\n1. \"이용자\"란 본 약관에 따라 서비스를 이용하는 고객 및 방문자를 말합니다.\n2. \"상담 신청\"이란 이용자가 성명·연락처 등을 입력하여 렌탈 상담을 요청하는 행위를 말합니다.\n3. \"견적\"이란 서비스가 산출하는 예상 월 렌탈료 및 조건으로, 참고용 정보입니다.\n4. \"세컨드잡 파트너\"란 회사와 별도 약정을 맺고 고객을 추천하여 수수료를 받는 자를 말합니다.\n\n## 제3조 (약관의 효력 및 변경)\n1. 본 약관은 웹사이트에 게시함으로써 효력이 발생합니다.\n2. 회사는 관계 법령을 위배하지 않는 범위에서 약관을 개정할 수 있으며, 개정 시 적용일자와 개정 사유를 명시하여 적용일 7일 전부터(이용자에게 불리한 변경은 30일 전부터) 게시합니다.\n3. 이용자가 개정 약관에 동의하지 않는 경우 서비스 이용을 중단할 수 있습니다.\n\n## 제4조 (서비스의 내용)\n1. 3D 홈 쇼룸: 주거 형태별 가상 공간에서 제품을 배치·비교하는 체험 기능\n2. 견적 시뮬레이션: 선택 제품·의무기간·제휴 조건에 따른 예상 월 렌탈료 산출\n3. 상담 예약: 상담 신청 접수, 담당자 배정, 고객 포털을 통한 일정 확인·취소\n4. 프로모션 랜딩: 기간 한정 혜택 안내 및 상담 접수\n5. 세컨드잡: 추천 파트너 모집·활동 안내 및 수수료 예시 계산\n\n## 제5조 (견적의 성격)\n1. 서비스가 제공하는 견적·혜택은 코웨이(주) 및 제휴 금융사의 기준 시점 조건을 바탕으로 한 **참고용 정보**이며, 최종 렌탈료·혜택은 코웨이(주)와 체결하는 렌탈 계약서에 따라 확정됩니다.\n2. 제품 가격·프로모션은 예고 없이 변경될 수 있으며, 회사는 기준 시점을 화면에 표기합니다.\n\n## 제6조 (상담 신청과 취소)\n1. 상담 신청은 이용자가 필수 항목을 입력하고 개인정보 처리에 동의한 때에 접수됩니다.\n2. 이용자는 접수 후 발송되는 고객 포털에서 상담 일정 변경·취소를 요청할 수 있습니다.\n3. 회사는 허위 정보, 타인의 정보 도용, 자동화된 수단에 의한 반복 접수로 판단되는 신청을 거절하거나 삭제할 수 있습니다.\n\n## 제7조 (렌탈 계약의 체결 및 청약철회)\n1. 렌탈 계약은 코웨이(주)의 렌탈 약관에 따라 코웨이(주)와 이용자 사이에 체결되며, 회사는 상담과 계약 접수를 대행합니다.\n2. 계약의 청약철회, 해지, 위약금, 제품 설치·반환은 코웨이(주) 렌탈 계약서와 「전자상거래 등에서의 소비자보호에 관한 법률」·「방문판매 등에 관한 법률」에 따릅니다.\n3. 회사는 계약 관련 기록을 관계 법령에 따라 5년간 보관합니다.\n\n## 제8조 (세컨드잡 파트너 활동)\n1. 세컨드잡 파트너의 수수료는 회사가 관리자 화면에 게시한 기준 단가와 조건에 따르며, 화면에 표시되는 수익 예시는 기준 시점의 예시일 뿐 수익을 보장하지 않습니다.\n2. 수수료 지급 시 소득세법에 따른 원천징수(3.3%)가 적용됩니다.\n3. 파트너가 공유하는 추천 링크에는 「표시·광고의 공정화에 관한 법률」에 따른 경제적 이해관계 고지가 포함됩니다.\n4. 파트너 활동의 세부 조건은 별도의 파트너 약정에 따릅니다.\n\n## 제9조 (이용자의 의무)\n1. 이용자는 본인의 정확한 정보를 입력해야 하며, 타인의 정보를 무단으로 사용해서는 안 됩니다.\n2. 이용자는 서비스를 부정한 목적(허위 접수, 자동화 도구를 이용한 대량 요청, 시스템 침해 등)으로 이용해서는 안 됩니다.\n3. 이용자는 서비스의 콘텐츠(이미지·3D 자산·문구)를 회사의 사전 동의 없이 복제·배포·상업적으로 이용할 수 없습니다.\n\n## 제10조 (회사의 의무)\n1. 회사는 관계 법령과 본 약관에 따라 지속적이고 안정적으로 서비스를 제공하기 위해 노력합니다.\n2. 회사는 개인정보 처리방침에 따라 이용자의 개인정보를 보호합니다.\n3. 회사는 이용자의 문의·불만을 접수하여 합리적인 기간 내에 처리합니다.\n\n## 제11조 (서비스의 변경 및 중단)\n회사는 시스템 점검, 장애, 사업상 사유로 서비스의 전부 또는 일부를 변경·중단할 수 있으며, 이 경우 사전에(긴급한 경우 사후에) 웹사이트에 고지합니다.\n\n## 제12조 (지식재산권)\n서비스에 포함된 3D 공간, 이미지, 문구, 소프트웨어에 대한 권리는 회사 또는 정당한 권리자에게 있으며, 코웨이 상표와 제품 이미지에 대한 권리는 코웨이(주)에 있습니다.\n\n## 제13조 (면책)\n1. 회사는 천재지변, 통신 장애 등 불가항력으로 서비스를 제공할 수 없는 경우 책임을 지지 않습니다.\n2. 회사는 이용자가 입력한 정보의 오류로 인한 불이익에 대해 책임을 지지 않습니다.\n3. 견적은 참고용이며, 견적과 최종 계약 조건의 차이로 인한 손해에 대해 회사는 고의·중과실이 없는 한 책임을 지지 않습니다.\n\n## 제14조 (분쟁 해결 및 준거법)\n1. 회사와 이용자 간 분쟁은 상호 협의하여 해결하며, 협의가 되지 않을 경우 한국소비자원 등 분쟁조정기구에 조정을 신청할 수 있습니다.\n2. 본 약관은 대한민국 법률에 따르며, 소송은 「민사소송법」상의 관할 법원에 제기합니다.\n\n## 부칙\n1. 본 약관은 2026년 9월 18일부터 시행합니다.\n2. 이전 약관: v1 (2026-09-01 시행).\n3. 사업자 정보: 코웨이 더좋은 공식대리점 / 대표 대표 / 사업자등록번호 추후 표기 / 추후 표기 / 고객센터 고객센터(웹사이트 하단 안내) / 고객센터(웹사이트 하단 안내)",
+          "version": 3,
+          "effectiveDate": "2026-09-18",
+          "updatedAt": "2026-09-18T03:46:10.099Z",
+          "updatedBy": "claude_publish_20260918"
+        }
+      }
+    ],
+    "catalogTags": [],
+    "organizationUnits": [
+      {
+        "id": "CboqLxfA6MzY2JCXRDsa",
+        "data": {
+          "name": "부**",
+          "unitType": "headquarters",
+          "code": "BS",
+          "parentId": null,
+          "active": 1,
+          "createdAt": {
+            "__ts__": "2026-09-09T08:03:11.141Z"
+          }
+        }
+      }
+    ],
+    "referralCodes": [],
+    "partnerLeads": [],
+    "partnerSettlements": [],
+    "partnerHeroSlides": [],
+    "partnerCareerCards": []
+  }
+}

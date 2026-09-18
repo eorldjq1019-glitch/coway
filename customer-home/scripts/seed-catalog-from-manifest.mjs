@@ -20,13 +20,49 @@ const { seedCatalogFromManifest } = await import("../server/db/catalogSeedFromMa
 
 const args = process.argv.slice(2);
 const isApply = args.includes("--apply");
+const allowProd = args.includes("--allow-prod");
+const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
 const projectIdx = args.indexOf("--project");
 const project = projectIdx >= 0 ? args[projectIdx + 1] : "coway-2026";
 
 console.log(`[seed-catalog-from-manifest] Running in ${isApply ? "APPLY" : "DRY-RUN"} mode (project: ${project})...`);
 
 try {
-  const result = await seedCatalogFromManifest({ dryRun: !isApply, project });
+  if (isApply) {
+    const { assertSeedTarget } = await import("../server/db/catalogSeedGuard.ts");
+    assertSeedTarget({ emulatorHost, allowProd });
+
+    const { firestore } = await import("../server/_core/firestore.js");
+    const plansSnap = await firestore.collection("productRentalPlans").limit(1).get();
+    if (plansSnap.empty) {
+      const { INITIAL_PRODUCTS } = await import("../server/seedProducts.data.ts");
+      const batch = firestore.batch();
+      for (const item of INITIAL_PRODUCTS) {
+        const { rentalPlans, positions, specs, tags, ...base } = item;
+        batch.set(firestore.collection("products").doc(item.id), {
+          ...base, specsJson: specs, tagsJson: tags, visible: true, createdAt: new Date(), updatedAt: new Date()
+        });
+        if (item.rentalPlans) {
+          for (const [term, monthlyFee] of Object.entries(item.rentalPlans)) {
+            const ref = firestore.collection("productRentalPlans").doc();
+            batch.set(ref, { id: ref.id, productId: item.id, term, monthlyFee, createdAt: new Date() });
+          }
+        }
+        if (item.positions) {
+          for (const bp of ["desktop", "tablet", "mobile"]) {
+            const pos = item.positions[bp];
+            if (pos) {
+              const ref = firestore.collection("productPositions").doc();
+              batch.set(ref, { id: ref.id, productId: item.id, sceneId: item.sceneId, breakpoint: bp, leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: new Date() });
+            }
+          }
+        }
+      }
+      await batch.commit();
+    }
+  }
+
+  const result = await seedCatalogFromManifest({ dryRun: !isApply, project, allowProd, emulatorHost });
 
   console.log(`[seed-catalog-from-manifest] Summary:`);
   console.log(`  Total products in manifest: ${result.newCount + result.updatedCount + result.skippedCount}`);
