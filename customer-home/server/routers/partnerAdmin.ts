@@ -129,10 +129,22 @@ export const partnerAdminRouter = router({
   upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
   heroSlides: presidentProcedure.query(() => listHeroSlides()),
   upsertHeroSlide: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
-  deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteHeroSlide(input.id)),
+  deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await deleteHeroSlide(input.id);
+    try {
+      await createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "hero_slide", entityId: input.id, afterJson: { id: input.id, kind: "heroSlide" } });
+    } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
+    return { success: true };
+  }),
   careerCards: presidentProcedure.query(() => listCareerCards()),
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
-  deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => deleteCareerCard(input.id)),
+  deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await deleteCareerCard(input.id);
+    try {
+      await createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "career_card", entityId: input.id, afterJson: { id: input.id, kind: "careerCard" } });
+    } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
+    return { success: true };
+  }),
   uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
     let validated;
     try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
