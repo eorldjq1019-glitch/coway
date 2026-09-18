@@ -1,8 +1,7 @@
-import { useState, useMemo } from "react";
-import { Search, ChevronLeft, ChevronRight, RefreshCw, UserCheck, Calendar } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { ChevronLeft, ChevronRight, RefreshCw, UserCheck, Calendar } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
@@ -16,9 +15,19 @@ const STAGE_LABELS: Record<string, { label: string; color: string }> = {
   on_hold: { label: "보류/재연락", color: "var(--admin-warning-text)" },
 };
 
-export function AdminCustomerTable() {
-  const [search, setSearch] = useState("");
-  const [selectedStage, setSelectedStage] = useState<string>("all");
+export interface AdminCustomerTableProps {
+  query?: string;
+  stages?: string[];
+  selectedIds?: string[];
+  onToggleSelect?: (id: string, checked: boolean) => void;
+}
+
+export function AdminCustomerTable({
+  query: searchQuery = "",
+  stages = [],
+  selectedIds = [],
+  onToggleSelect,
+}: AdminCustomerTableProps = {}) {
   const [page, setPage] = useState(1);
   const pageSize = 12;
   const [selectedLead, setSelectedLead] = useState<any>(null);
@@ -26,18 +35,37 @@ export function AdminCustomerTable() {
   const query = trpc.adminOps.consultationRequests.useQuery();
   const leads = query.data ?? [];
 
+  const q = searchQuery.trim().toLowerCase();
+  const qClean = q.replace(/-/g, "");
+
+  useEffect(() => {
+    setPage(1);
+  }, [q, stages.join(",")]);
+
   const filtered = useMemo(() => {
     return leads.filter((item: any) => {
-      const nameMatch = !search || item.customerName?.toLowerCase().includes(search.toLowerCase());
-      const phoneMatch = !search || item.phone?.includes(search.replace(/-/g, ""));
-      const stageMatch = selectedStage === "all" || (item.leadStage || item.status) === selectedStage;
+      const nameMatch = !q || Boolean(item.customerName?.toLowerCase().includes(q));
+      const phoneMatch = !q || Boolean(item.phone?.replace(/-/g, "").includes(qClean));
+      const currentStage = item.leadStage || item.status;
+      const stageMatch = stages.length === 0 || stages.includes(currentStage);
       return (nameMatch || phoneMatch) && stageMatch;
     });
-  }, [leads, search, selectedStage]);
+  }, [leads, q, qClean, stages]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const isAllSelected = paginated.length > 0 && paginated.every((item: any) => selectedIds.includes(item.id));
+
+  const handleToggleAll = (checked: boolean) => {
+    if (!onToggleSelect) return;
+    paginated.forEach((item: any) => {
+      if (item.id) {
+        onToggleSelect(item.id, checked);
+      }
+    });
+  };
 
   const maskPhone = (p?: string) => {
     if (!p) return "-";
@@ -54,29 +82,7 @@ export function AdminCustomerTable() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1, minWidth: "260px" }}>
-          <div style={{ position: "relative", flex: 1, maxWidth: "320px" }}>
-            <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
-            <Input
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="고객명 또는 전화번호 검색..."
-              style={{ paddingLeft: "30px", height: "34px", fontSize: "13px" }}
-            />
-          </div>
-          <select
-            value={selectedStage}
-            onChange={(e) => { setSelectedStage(e.target.value); setPage(1); }}
-            style={{ height: "34px", borderRadius: "6px", border: "1px solid #d1d5db", padding: "0 10px", fontSize: "12px", background: "var(--admin-card)" }}
-          >
-            <option value="all">전체 상태 ({leads.length})</option>
-            {Object.entries(STAGE_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v.label}</option>
-            ))}
-          </select>
-        </div>
-
+      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <Button variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
             <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
@@ -89,6 +95,14 @@ export function AdminCustomerTable() {
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
             <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
+              <th style={{ padding: "10px 14px", width: "40px" }}>
+                <input
+                  type="checkbox"
+                  aria-label="Select all"
+                  checked={isAllSelected}
+                  onChange={(e) => handleToggleAll(e.target.checked)}
+                />
+              </th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>고객명</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>연락처 (PIPA)</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>진행 단계</th>
@@ -100,7 +114,7 @@ export function AdminCustomerTable() {
           <tbody>
             {paginated.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
+                <td colSpan={7} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
                   검색 조건과 일치하는 상담 리드가 없습니다.
                 </td>
               </tr>
@@ -115,6 +129,14 @@ export function AdminCustomerTable() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--admin-bg)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                   >
+                    <td style={{ padding: "10px 14px", width: "40px" }} onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(lead.id)}
+                        onChange={(e) => onToggleSelect?.(lead.id, e.target.checked)}
+                        aria-label={lead.customerName || "select lead"}
+                      />
+                    </td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{lead.customerName}</td>
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(lead.phone)}</td>
                     <td style={{ padding: "10px 14px" }}>

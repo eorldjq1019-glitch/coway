@@ -131,7 +131,16 @@ export default function AdminCustomers() {
               selectedIds={selectedLeadIds}
               onClearSelection={() => setSelectedLeadIds([])}
             />
-            <AdminCustomerTable />
+            <AdminCustomerTable
+              query={searchQuery}
+              stages={searchStatus}
+              selectedIds={selectedLeadIds}
+              onToggleSelect={(id, checked) =>
+                setSelectedLeadIds((prev) =>
+                  checked ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((item) => item !== id)
+                )
+              }
+            />
           </div>
         )}
       </main>
