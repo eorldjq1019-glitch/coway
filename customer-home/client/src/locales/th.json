@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "ส่งลิงก์พอร์ทัลแล้ว",
   "inbox.sentBadge": "ส่งแล้ว",
   "inbox.unsentBadge": "ยังไม่ส่ง",
+  "inbox.landingBadge": "ลีดจากแลนดิ้ง",
   "showroom.floorplan.legend": "คำอธิบายแปลนห้อง",
   "agent.confirmSmsTemplate": "[ตัวแทนจำหน่าย Coway อย่างเป็นทางการ] สวัสดีคุณ {name} นี่คือคำขอยืนยันการปรึกษาผ่านเอเจนต์ AI โปรดคลิกลิงก์ด้านล่างเพื่อยืนยัน:\n{url}",
   "partnerPortal.defaultPartnerName": "พาร์ทเนอร์",

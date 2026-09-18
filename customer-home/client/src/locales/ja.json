@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "ポータルリンク送信完了",
   "inbox.sentBadge": "送信完了",
   "inbox.unsentBadge": "未送信",
+  "inbox.landingBadge": "LP経由",
   "showroom.floorplan.legend": "間取り図の凡例",
   "agent.confirmSmsTemplate": "【コーウェイ公式代理店】{name}様、AIエージェントによるご相談受付の確認依頼です。以下のリンクから受付を確定してください：\n{url}",
   "partnerPortal.defaultPartnerName": "パートナー",

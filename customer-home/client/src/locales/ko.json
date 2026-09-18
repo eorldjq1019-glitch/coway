@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "포털 링크 발송 완료",
   "inbox.sentBadge": "발송 완료",
   "inbox.unsentBadge": "미발송",
+  "inbox.landingBadge": "랜딩 접수",
   "showroom.floorplan.legend": "배치 가전 범례",
   "agent.confirmSmsTemplate": "[코웨이 공식대리점] {name}님, AI 에이전트를 통한 상담 접수 확인 요청입니다. 아래 링크를 눌러 접수를 확정해 주세요:\n{url}",
   "partnerPortal.defaultPartnerName": "파트너",

@@ -19,6 +19,7 @@ const defaultDict: Record<string, string> = {
   "agent.confirmed": "대리 접수 확정", "agent.expired": "대리 접수 만료",
   "agent.createConfirmSms": "확인 문자 문구 생성", "inbox.title": "인박스",
   "inbox.subtitle": "상담 리드", "inbox.myLeads": "내 리드", "inbox.branchLeads": "지점 리드",
+  "inbox.landingBadge": "랜딩 접수",
 };
 let mockT = vi.fn((key: string) => defaultDict[key] || key);
 
@@ -106,5 +107,34 @@ describe("LeadInboxPanel & Operational Inbox Integration (FIX5-A & M56-C)", () =
     const text = container.textContent || "";
     const hasKorean = /[가-힣]/.test(text);
     expect(hasKorean).toBe(false);
+  });
+
+  it("6. 프로모션 랜딩 리드(source: promo 객체)는 '랜딩 접수' 배지와 랜딩 경로, utm_source가 렌더된다", () => {
+    const promoLead = {
+      id: "doc-promo-01",
+      name: "홍길동",
+      phone: "010-1234-5678",
+      source: { channel: "promo", landing: "/p/abc123", utm_source: "meta" },
+      status: "new",
+    };
+    const { getByText, queryByText } = render(<LeadInboxPanel lead={promoLead} />);
+    expect(getByText(/랜딩 접수/)).toBeDefined();
+    expect(getByText(/\/p\/abc123/)).toBeDefined();
+    expect(getByText(/meta/)).toBeDefined();
+    expect(queryByText("AI 에이전트")).toBeNull();
+  });
+
+  it("7. source가 'agent' 문자열인 리드는 랜딩 배지가 없고 기존 에이전트 배지만 렌더된다", () => {
+    const agentLead = {
+      id: "doc-agent-01",
+      name: "김철수",
+      phone: "010-5555-6666",
+      source: "agent",
+      status: "agent_pending_confirmation",
+      confirmationToken: "sec_tok_agent",
+    };
+    const { getByText, queryByText } = render(<LeadInboxPanel lead={agentLead} />);
+    expect(getByText("AI 에이전트")).toBeDefined();
+    expect(queryByText(/랜딩 접수/)).toBeNull();
   });
 });

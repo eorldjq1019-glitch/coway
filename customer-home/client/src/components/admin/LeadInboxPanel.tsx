@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { Bot, Copy, Check, MessageSquare, ExternalLink, XCircle, Trash2 } from "lucide-react";
+import { Bot, Copy, Check, MessageSquare, ExternalLink, XCircle, Trash2, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
 export interface LeadInboxPanelProps {
   lead: {
-    id: string; name: string; phone: string; source?: string | null; status?: string; leadStage?: string;
+    id: string; name: string; phone: string;
+    source?: string | { channel?: string; landing?: string; landingSlug?: string; utm_source?: string; utm_campaign?: string } | null | undefined;
+    status?: string; leadStage?: string;
     confirmationToken?: string; agent?: { name: string; version?: string; contact?: string } | null;
     createdAt?: any; cancelReason?: string | null; cancelReasonDetail?: string | null;
     deletionRequestedAt?: any; deletionDueAt?: any;
@@ -42,12 +44,13 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
   });
 
   const isAgent = lead.source === "agent";
+  const landing = typeof lead.source === "object" && lead.source?.channel === "promo" ? lead.source : null;
   const isPending = lead.status === "agent_pending_confirmation";
   const isConfirmed = lead.status === "confirmed", isExpired = lead.status === "expired";
   const isCancelRequested = lead.status === "cancel_requested";
   const isDeletionRequested = Boolean(lead.deletionRequestedAt);
 
-  if (!isAgent && !isCancelRequested && !isDeletionRequested) return null;
+  if (!isAgent && !isCancelRequested && !isDeletionRequested && !landing) return null;
 
   const confirmUrl = lead.confirmationToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/confirm/${encodeURIComponent(lead.confirmationToken)}` : "";
   const smsText = t("agent.confirmSmsTemplate", { name: lead.name, url: confirmUrl });
@@ -67,6 +70,12 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
             <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 text-[11px] font-semibold text-purple-300">
               <Bot className="w-3 h-3" />
               <span>{t("agent.badge")}</span>
+            </span>
+          )}
+          {landing && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
+              <Megaphone className="w-3 h-3" />
+              <span>{t("inbox.landingBadge")} · {landing.landing ?? "/promo"}{landing.utm_source ? ` · ${landing.utm_source}` : ""}</span>
             </span>
           )}
           {isPending && <span className="rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[11px] font-medium text-amber-300">{t("agent.pendingConfirmation")}</span>}

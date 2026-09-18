@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "Portal link sent",
   "inbox.sentBadge": "Sent",
   "inbox.unsentBadge": "Not Sent",
+  "inbox.landingBadge": "Landing lead",
   "showroom.floorplan.legend": "Floorplan Legend",
   "agent.confirmSmsTemplate": "[Coway Official Agency] Hello {name}, please confirm your consultation requested via AI Agent. Click the link below to confirm:\n{url}",
   "partnerPortal.defaultPartnerName": "Partner",

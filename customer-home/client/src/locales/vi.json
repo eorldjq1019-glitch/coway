@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "Đã gửi liên kết cổng thông tin",
   "inbox.sentBadge": "Đã gửi",
   "inbox.unsentBadge": "Chưa gửi",
+  "inbox.landingBadge": "Khách từ landing",
   "showroom.floorplan.legend": "Chú giải mặt bằng",
   "agent.confirmSmsTemplate": "[Đại lý chính thức Coway] Chào quý khách {name}, đây là yêu cầu xác nhận tư vấn qua Đại lý AI. Vui lòng bấm vào liên kết bên dưới để xác nhận:\n{url}",
   "partnerPortal.defaultPartnerName": "Đối tác",

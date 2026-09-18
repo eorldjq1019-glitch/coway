@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "Pautan portal dihantar",
   "inbox.sentBadge": "Dihantar",
   "inbox.unsentBadge": "Belum Dihantar",
+  "inbox.landingBadge": "Petunjuk landing",
   "showroom.floorplan.legend": "Petunjuk Pelan Lantai",
   "agent.confirmSmsTemplate": "[Pengedar Sah Coway] Salam {name}, ini permintaan pengesahan perundingan melalui Ejen AI. Sila klik pautan di bawah untuk pengesahan:\n{url}",
   "partnerPortal.defaultPartnerName": "Rakan Kongsi",

@@ -1304,6 +1304,7 @@
   "inbox.sentCheckbox": "门户链接已发送",
   "inbox.sentBadge": "已发送",
   "inbox.unsentBadge": "未发送",
+  "inbox.landingBadge": "落地页线索",
   "showroom.floorplan.legend": "户型图例",
   "agent.confirmSmsTemplate": "【Coway官方代理店】您好 {name}，这是通过AI代理的咨询受理确认请求。请点击以下链接确认受理：\n{url}",
   "partnerPortal.defaultPartnerName": "合伙人",
