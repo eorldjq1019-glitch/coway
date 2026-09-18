@@ -118,13 +118,7 @@ export const adminRouter = router({
     const existing = await getUserByOpenId(input.userId);
     if ((ROLE_RANK[normalizeRole(existing?.role)] ?? 0) > (ROLE_RANK[normalizeRole(ctx.user?.role)] ?? 0)) throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다." });
     const sessionVersion = await bumpSessionVersion(input.userId);
-    try {
-      await createAuditLog({
-        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
-        action: "user.force_logout", entityType: "user", entityId: input.userId,
-        afterJson: { sessionVersion },
-      });
-    } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
+    void createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.force_logout", entityType: "user", entityId: input.userId, afterJson: { sessionVersion } }).catch(() => {});
     return { sessionVersion };
   }),
   previewPurgeUser: presidentProcedure.input(z.object({ openId: z.string().min(1) })).query(async ({ input, ctx }) => {
