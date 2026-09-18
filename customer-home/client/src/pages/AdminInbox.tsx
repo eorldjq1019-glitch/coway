@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { fmtKst } from "@/lib/adminDate";
 import AdminShell from "./AdminShell";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
@@ -136,12 +137,12 @@ export const AdminInbox: React.FC = () => {
                       </div>
                       <div className={`flex items-center gap-1.5 ${isUrgent ? "font-semibold text-rose-400" : ""}`}>
                         <Clock className="h-3 w-3" />
-                        <span>SLA: {new Date(lead.slaDueAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</span>
+                        <span>SLA: {fmtKst(lead.slaDueAt, { hour: "2-digit", minute: "2-digit" })}</span>
                       </div>
                       {lead.callbackAt && (
                         <div className="flex items-center gap-1.5 text-amber-300">
                           <Calendar className="h-3 w-3" />
-                          <span>재통화: {new Date(lead.callbackAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                          <span>재통화: {fmtKst(lead.callbackAt, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                         </div>
                       )}
                       <LeadInboxPanel lead={lead} />

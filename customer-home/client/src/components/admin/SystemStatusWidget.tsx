@@ -1,6 +1,7 @@
 import React from "react";
 import { trpc } from "../../lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { fmtKst } from "@/lib/adminDate";
 import { Database, AlertOctagon, Server, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 
 export const SystemStatusWidget: React.FC = () => {
@@ -49,7 +50,7 @@ export const SystemStatusWidget: React.FC = () => {
           </div>
           <div className="my-2">
             <div className="text-sm font-semibold text-slate-200">
-              {data?.lastBackupAt ? new Date(data.lastBackupAt).toLocaleString() : t("systemStatus.noBackupRecord")}
+              {data?.lastBackupAt ? fmtKst(data.lastBackupAt) : t("systemStatus.noBackupRecord")}
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
@@ -121,7 +122,7 @@ export const SystemStatusWidget: React.FC = () => {
             {(data?.recentSyncFailures || []).map((fail: any) => (
               <div key={fail.id} className="flex items-center justify-between text-[11px] text-slate-400">
                 <span>{fail.channel || "Sync Job"}: {fail.error || "Unknown Error"}</span>
-                <span className="text-slate-500">{fail.failedAt ? new Date(fail.failedAt).toLocaleTimeString() : ""}</span>
+                <span className="text-slate-500">{fail.failedAt ? fmtKst(fail.failedAt, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""}</span>
               </div>
             ))}
           </div>

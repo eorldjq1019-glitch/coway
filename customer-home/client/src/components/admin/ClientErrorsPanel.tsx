@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { AlertTriangle, Monitor, Smartphone, Tablet, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 
 interface ClientErrorItem {
   id: string; message: string; count: number; lastSeenAt: string; url: string; buildId: string;
@@ -85,7 +86,7 @@ export const ClientErrorsPanel: React.FC = () => {
             <div className="flex items-center justify-between text-xs"><span className="font-semibold text-slate-300">{t("clientErrors.monthVisitors")}</span><span className={`font-mono font-bold ${visPct >= 90 ? "text-rose-400" : visPct >= 60 ? "text-amber-400" : "text-slate-200"}`}>{monthVisitors.toLocaleString()} / {visitorLimit.toLocaleString()}</span></div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800"><div className={`h-full transition-all duration-500 ${visPct >= 90 ? "bg-rose-500" : visPct >= 60 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${visPct}%` }} /></div>
           </div>
-          <div className="flex flex-col justify-center text-xs"><span className="text-slate-400">{t("clientErrors.lastAlertTime")}</span><span className="mt-1 font-mono font-medium text-slate-200">{data?.scaleStatus?.lastNotifiedAt ? new Date(data.scaleStatus.lastNotifiedAt).toLocaleString() : t("clientErrors.noAlertYet")}</span></div>
+          <div className="flex flex-col justify-center text-xs"><span className="text-slate-400">{t("clientErrors.lastAlertTime")}</span><span className="mt-1 font-mono font-medium text-slate-200">{data?.scaleStatus?.lastNotifiedAt ? fmtKst(data.scaleStatus.lastNotifiedAt) : t("clientErrors.noAlertYet")}</span></div>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
           <span className="font-medium text-cyan-400">{t("clientErrors.resetInfo", { days: nextReset, defaultValue: `매월 1일 00:00(KST) 초기화 · 다음 초기화까지 ${nextReset}일` })}</span>
@@ -109,7 +110,7 @@ export const ClientErrorsPanel: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
             <table className="w-full text-left text-xs"><thead className="border-b border-slate-800 text-slate-400"><tr><th className="p-2">{t("clientErrors.message")}</th><th className="p-2 text-center">{t("clientErrors.count")}</th><th className="p-2">{t("clientErrors.page")}</th><th className="p-2">{t("clientErrors.buildId")}</th><th className="p-2">{t("clientErrors.lastSeen")}</th></tr></thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-300">{topList.map((err) => (
-                <tr key={err.id} className="hover:bg-slate-900/40"><td className="max-w-xs truncate p-2 font-mono text-[11px] text-rose-300" title={err.message}>{err.message}</td><td className="p-2 text-center font-bold text-slate-100">{err.count}</td><td className="p-2 font-mono text-[11px] text-slate-400">{err.url}</td><td className="p-2 font-mono text-[11px] text-slate-500">{err.buildId}</td><td className="p-2 text-[11px] text-slate-400">{new Date(err.lastSeenAt).toLocaleString()}</td></tr>
+                <tr key={err.id} className="hover:bg-slate-900/40"><td className="max-w-xs truncate p-2 font-mono text-[11px] text-rose-300" title={err.message}>{err.message}</td><td className="p-2 text-center font-bold text-slate-100">{err.count}</td><td className="p-2 font-mono text-[11px] text-slate-400">{err.url}</td><td className="p-2 font-mono text-[11px] text-slate-500">{err.buildId}</td><td className="p-2 text-[11px] text-slate-400">{fmtKst(err.lastSeenAt)}</td></tr>
               ))}</tbody>
             </table>
           </div>
@@ -122,7 +123,7 @@ export const ClientErrorsPanel: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
             <table className="w-full text-left text-xs"><thead className="border-b border-slate-800 text-slate-400"><tr><th className="p-2">{t("clientErrors.alertMonth")}</th><th className="p-2">{t("clientErrors.alertType")}</th><th className="p-2">{t("clientErrors.alertSentAt")}</th><th className="p-2 text-right">{t("clientErrors.alertCount")}</th></tr></thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono text-[11px]">{alertHistory.map((a: any) => (
-                <tr key={a.id} className="hover:bg-slate-900/40"><td className="p-2 font-bold text-slate-200">{a.month}</td><td className="p-2 text-amber-300">{a.key}</td><td className="p-2 text-slate-400">{a.sentAt ? new Date(a.sentAt).toLocaleString() : "-"}</td><td className="p-2 text-right text-slate-100">{a.count?.toLocaleString?.() ?? a.count}</td></tr>
+                <tr key={a.id} className="hover:bg-slate-900/40"><td className="p-2 font-bold text-slate-200">{a.month}</td><td className="p-2 text-amber-300">{a.key}</td><td className="p-2 text-slate-400">{fmtKst(a.sentAt)}</td><td className="p-2 text-right text-slate-100">{a.count?.toLocaleString?.() ?? a.count}</td></tr>
               ))}</tbody>
             </table>
           </div>

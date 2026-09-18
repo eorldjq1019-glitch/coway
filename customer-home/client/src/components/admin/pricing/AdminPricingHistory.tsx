@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { toast } from "sonner";
+import { fmtKst } from "@/lib/adminDate";
 
 export function AdminPricingHistory() {
   const [activeTab, setActiveTab] = useState<"rules" | "product">("rules");
@@ -26,7 +27,7 @@ export function AdminPricingHistory() {
       it.version || "-",
       it.actor || "-",
       (it.note || "").replace(/,/g, " "),
-      it.createdAt ? new Date(it.createdAt).toLocaleString("ko-KR") : "-",
+      it.createdAt ? fmtKst(it.createdAt) : "-",
     ]);
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -93,7 +94,7 @@ export function AdminPricingHistory() {
                 </div>
                 <div className="text-[11px] text-muted-foreground">
                   수정자: <span className="font-medium text-foreground">{item.actor}</span> |{" "}
-                  {item.createdAt ? new Date(item.createdAt).toLocaleString("ko-KR") : ""}
+                  {item.createdAt ? fmtKst(item.createdAt) : ""}
                 </div>
               </div>
               <ShieldCheck size={16} className="text-emerald-500" />
@@ -138,7 +139,7 @@ export function AdminPricingHistory() {
                     <span className="text-muted-foreground">수정자: {item.actor}</span>
                   </div>
                   <span className="text-[11px] text-muted-foreground">
-                    {item.createdAt ? new Date(item.createdAt).toLocaleString("ko-KR") : ""}
+                    {item.createdAt ? fmtKst(item.createdAt) : ""}
                   </span>
                 </div>
                 {item.priceTable?.cells && (

@@ -3,6 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { FileText, Save, Download, Loader2, Check } from "lucide-react";
 import { withFeedback } from "@/lib/adminMutationFeedback";
+import { fmtKst } from "@/lib/adminDate";
 
 export interface EstimateEditorProps {
   consultationId: string;
@@ -59,7 +60,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
   };
 
   const handleDownloadPdf = () => {
-    const content = `[코웨이 맞춤 견적서]\n상담번호: ${consultationId}\n약정: ${term}개월\n월 요금: ${finalMonthly.toLocaleString()}원 (할인: ${discountAmount.toLocaleString()}원)\n비고: ${notes || "없음"}\n발행일: ${new Date().toLocaleDateString("ko-KR")}`;
+    const content = `[코웨이 맞춤 견적서]\n상담번호: ${consultationId}\n약정: ${term}개월\n월 요금: ${finalMonthly.toLocaleString()}원 (할인: ${discountAmount.toLocaleString()}원)\n비고: ${notes || "없음"}\n발행일: ${fmtKst(new Date(), { year: "numeric", month: "2-digit", day: "2-digit" })}`;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

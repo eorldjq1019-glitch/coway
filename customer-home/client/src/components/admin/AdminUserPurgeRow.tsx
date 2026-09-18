@@ -3,6 +3,7 @@ import { UserCheck, UserX, RotateCcw, Edit2, Check, X, ShieldCheck, Trash2, GitM
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MfaRecoveryPanel } from "@/components/admin/MfaRecoveryPanel";
+import { fmtKst } from "@/lib/adminDate";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -65,8 +66,8 @@ export function AdminUserPurgeRow({
           <span>이메일: {user.email || "미제공"}</span>
           {user.phone && <span>연락처: {user.phone}</span>}
           {user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}
-          <span>가입일: {new Date(user.createdAt).toLocaleDateString("ko-KR")}</span>
-          {user.lastSignedIn && <span>최근접속: {new Date(user.lastSignedIn).toLocaleDateString("ko-KR")}</span>}
+          <span>가입일: {fmtKst(user.createdAt, { year: "numeric", month: "2-digit", day: "2-digit" })}</span>
+          {user.lastSignedIn && <span>최근접속: {fmtKst(user.lastSignedIn, { year: "numeric", month: "2-digit", day: "2-digit" })}</span>}
         </div>
       </div>
 

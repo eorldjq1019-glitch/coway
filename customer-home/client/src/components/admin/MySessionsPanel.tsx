@@ -2,6 +2,7 @@ import { Laptop, Smartphone, Globe, LogOut, X, Shield, RefreshCw } from "lucide-
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { fmtKst } from "@/lib/adminDate";
 
 export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const utils = trpc.useUtils();
@@ -22,9 +23,7 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
   };
 
   const formatDate = (d: string | Date) => {
-    try {
-      return new Date(d).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    } catch { return "-"; }
+    return fmtKst(d, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
 
   return (

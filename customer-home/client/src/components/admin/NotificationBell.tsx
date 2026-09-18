@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Bell, CheckCheck, Volume2, VolumeX, AlertTriangle, PhoneCall, Info } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
+import { fmtKst } from "@/lib/adminDate";
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -164,7 +165,7 @@ export function NotificationBell() {
                           {item.title}
                         </span>
                         <small style={{ fontSize: "10px", color: "var(--admin-text-muted)" }}>
-                          {new Date(item.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+                          {fmtKst(item.createdAt, { hour: "2-digit", minute: "2-digit" })}
                         </small>
                       </div>
                       <p style={{ margin: "3px 0 0", fontSize: "11px", color: "var(--admin-success-soft)", lineHeight: 1.4 }}>

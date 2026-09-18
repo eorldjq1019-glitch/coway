@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { prepareSmsTemplate } from "@/lib/smsTemplates";
+import { fmtKst } from "@/lib/adminDate";
 
 export interface PartnerTokenIssuerProps {
   partnerId: string;
@@ -172,9 +173,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
               <div key={tok.jti} className="flex items-center justify-between rounded bg-slate-900 px-2 py-1">
                 <div className="flex items-center gap-1.5 font-mono text-[11px]">
                   <span className="text-cyan-400">{tok.jti.slice(0, 8)}...</span>
-                  <span className="text-slate-500">
-                    {tok.exp ? new Date(tok.exp * 1000).toLocaleDateString() : ""}
-                  </span>
+                  <span className="text-slate-500">{tok.exp ? fmtKst(tok.exp * 1000, { year: "numeric", month: "2-digit", day: "2-digit" }) : ""}</span>
                 </div>
                 <button
                   type="button"

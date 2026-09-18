@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { fmtKst } from "@/lib/adminDate";
 import { Calendar, Copy, Check, Clock, Wrench, Home } from "lucide-react";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -109,8 +110,8 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
                   <div className="flex items-center gap-1 text-[11px] text-slate-400">
                     <Clock className="h-3 w-3 text-cyan-400" />
                     <span>
-                      {startDate.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}{" "}
-                      {startDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+                      {fmtKst(startDate, { month: "numeric", day: "numeric" })}{" "}
+                      {fmtKst(startDate, { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import { ChevronDown, ChevronUp, Copy } from "lucide-react";
+import { fmtKst } from "@/lib/adminDate";
 
 export type PerformanceItem = {
   code: string;
@@ -96,12 +97,10 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
               <span>{usage.customerName || "고객"}</span>
               <strong>월 {Number(usage.monthlyTotal || 0).toLocaleString()}원</strong>
               <time>
-                {usage.createdAt
-                  ? new Date(usage.createdAt).toLocaleString("ko-KR", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })
-                  : "-"}
+                {fmtKst(usage.createdAt, {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
               </time>
             </div>
           ))}

@@ -3,6 +3,7 @@ import { Send, Copy, Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { fmtKst } from "@/lib/adminDate";
 
 interface LeadMessagesPanelProps {
   consultationId: string;
@@ -116,7 +117,7 @@ export function LeadMessagesPanel({
             return (
               <div key={m.id} className={`flex flex-col ${isAgent ? "items-end" : "items-start"}`}>
                 <div className="text-[10px] text-slate-400 mb-0.5">
-                  {isAgent ? "담당 플래너 (나)" : `${customerName} 고객`} • {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {isAgent ? "담당 플래너 (나)" : `${customerName} 고객`} • {fmtKst(m.createdAt, { hour: "2-digit", minute: "2-digit" })}
                 </div>
                 <div className={`max-w-[85%] rounded-xl px-3 py-1.5 leading-relaxed whitespace-pre-wrap ${
                   isAgent ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-200 border border-slate-700"
