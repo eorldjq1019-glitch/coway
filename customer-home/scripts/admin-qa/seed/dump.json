@@ -1,6 +1,6 @@
 {
   "meta": {
-    "dumpedAt": "2026-09-18T15:52:09.938Z",
+    "dumpedAt": "2026-09-18T18:10:20.191Z",
     "qaUid": "fAC9***"
   },
   "collections": {
@@ -703,6 +703,88 @@
       }
     ],
     "systemConfigs": [],
+    "siteSettings": [
+      {
+        "id": "commission",
+        "data": {
+          "settingValue": "{\"perUnitKrw\":200000,\"byCategory\":{},\"withholdingRate\":0.033,\"asOf\":\"2026-09\"}",
+          "settingKey": "commission",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.290Z"
+          }
+        }
+      },
+      {
+        "id": "commission_tiers",
+        "data": {
+          "settingValue": "[{\"track\":\"contract\",\"minCount\":0,\"perUnitKrw\":200000,\"label\":\"10건 이하\"},{\"track\":\"contract\",\"minCount\":11,\"perUnitKrw\":220000,\"label\":\"11~15건\"},{\"track\":\"contract\",\"minCount\":16,\"perUnitKrw\":250000,\"label\":\"16건 이상\"},{\"track\":\"referral\",\"minCount\":0,\"perUnitKrw\":50000,\"label\":\"10건 이하\"},{\"track\":\"referral\",\"minCount\":11,\"perUnitKrw\":70000,\"label\":\"11~15건\"},{\"track\":\"referral\",\"minCount\":16,\"perUnitKrw\":100000,\"label\":\"16건 이상\"}]",
+          "settingKey": "commission_tiers",
+          "updatedAt": {
+            "__ts__": "2026-09-09T00:40:51.020Z"
+          }
+        }
+      },
+      {
+        "id": "heroAvgEarning",
+        "data": {
+          "settingValue": "",
+          "settingKey": "heroAvgEarning",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.289Z"
+          }
+        }
+      },
+      {
+        "id": "heroOfficeWorkerAvg",
+        "data": {
+          "settingValue": "",
+          "settingKey": "heroOfficeWorkerAvg",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.289Z"
+          }
+        }
+      },
+      {
+        "id": "heroTopEarning",
+        "data": {
+          "settingValue": "",
+          "settingKey": "heroTopEarning",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.289Z"
+          }
+        }
+      },
+      {
+        "id": "kakaoChannelUrl",
+        "data": {
+          "settingValue": "",
+          "settingKey": "kakaoChannelUrl",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.288Z"
+          }
+        }
+      },
+      {
+        "id": "messagingProvider",
+        "data": {
+          "settingValue": "unconfigured",
+          "settingKey": "messagingProvider",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.289Z"
+          }
+        }
+      },
+      {
+        "id": "recruitingClaims",
+        "data": {
+          "settingValue": "{\"supportMaxAmount\":null,\"supportCondition\":\"\",\"asOf\":\"2026-09\",\"evidenceNote\":\"\",\"selfRentalAllowed\":true}",
+          "settingKey": "recruitingClaims",
+          "updatedAt": {
+            "__ts__": "2026-09-08T15:37:07.290Z"
+          }
+        }
+      }
+    ],
     "legal_docs": [
       {
         "id": "privacy_policy",

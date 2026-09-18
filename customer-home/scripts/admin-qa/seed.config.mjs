@@ -23,6 +23,7 @@ export const SEED = [
   { collection: "consultationActivities", limit: 5 },
   { collection: "auditLogs", limit: 20 },
   { collection: "systemConfigs", limit: 500 },
+  { collection: "siteSettings", limit: 200 },
   { collection: "legal_docs", limit: 50 },
   { collection: "catalogTags", limit: 3 },
   { collection: "organizationUnits", limit: 3 },
