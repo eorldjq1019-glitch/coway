@@ -40,7 +40,6 @@ import { consultationsExportRouter } from "./routers/consultationsExport.js";
 import { hqReportExportRouter } from "./routers/hqReportExport.js";
 import { marketingConsentsRouter } from "./routers/marketingConsents.js";
 import { operationsRouter } from "./routers/operations.js";
-import { systemConfigRouter } from "./routers/systemConfig.js";
 
 export const appRouter = router({
   marketingConsents: marketingConsentsRouter,
@@ -84,7 +83,6 @@ export const appRouter = router({
   legal: legalRouter,
   sceneAnchors: sceneAnchorsRouter,
   operations: operationsRouter,
-  systemConfig: systemConfigRouter,
 });
 
 export type AppRouter = typeof appRouter;
