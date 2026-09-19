@@ -138,7 +138,7 @@ export function HeroCollage({
 
   if (shouldReduceMotion) {
     return (
-      <section className="relative overflow-hidden py-10 sm:py-16 px-4 flex flex-col items-center justify-center min-h-[640px]">
+      <section className="relative overflow-hidden overflow-x-clip py-10 sm:py-16 px-4 flex flex-col items-center justify-center min-h-[640px]">
         <HeroHeadlineBlock
           eyebrow={eyebrow} titleMain={titleMain} lastWord={lastWord} statLine={statLine}
           ctaHref={ctaHref} onCtaClick={onCtaClick} ctaText={ctaText} className="mb-8"
@@ -160,7 +160,7 @@ export function HeroCollage({
   }
 
   return (
-    <section className="relative overflow-hidden py-14 sm:py-20 px-4 min-h-[640px] flex items-center justify-center">
+    <section className="relative overflow-hidden overflow-x-clip py-14 sm:py-20 px-4 min-h-[640px] flex items-center justify-center">
       <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
         {desktopCards.map((item, idx) => {
           const deg = cardRotations[idx] ?? 0;

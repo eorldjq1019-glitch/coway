@@ -65,7 +65,7 @@ export function WalletArt({
       {/* Amount Overlay Container (zIndex: 40) */}
       <div
         data-testid="wallet-amount-overlay"
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-40"
         style={{ zIndex: 40 }}
       >
         {children}

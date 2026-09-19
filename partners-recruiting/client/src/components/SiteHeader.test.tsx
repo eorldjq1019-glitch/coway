@@ -148,4 +148,14 @@ describe("SiteHeader (Brand Redesign)", () => {
     expect(scrollToMock).toHaveBeenCalledTimes(1);
     expect(scrollToMock).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
   });
+
+  it("모바일 레이아웃 클래스 단언: 헤더 루트 overflow-x-clip 및 탭 그룹 overflow-x-auto", () => {
+    const { container } = render(<SiteHeader />);
+    const header = container.querySelector("header");
+    expect(header?.className).toContain("overflow-x-clip");
+
+    const tablist = container.querySelector("[role='tablist']");
+    expect(tablist?.className).toContain("overflow-x-auto");
+    expect(tablist?.className).toContain("no-scrollbar");
+  });
 });

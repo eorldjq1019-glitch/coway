@@ -27,11 +27,22 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
     return () => observer.disconnect();
   }, [heroTargetId]);
 
+  useEffect(() => {
+    if (visible && typeof document !== "undefined") {
+      document.body.style.paddingBottom = "88px";
+    }
+    return () => {
+      if (typeof document !== "undefined") {
+        document.body.style.paddingBottom = "";
+      }
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 z-40 max-w-[560px] mx-auto transition-all duration-300 ease-out"
+      className="fixed bottom-4 left-4 right-4 z-50 max-w-[560px] mx-auto transition-all duration-300 ease-out"
       role="region"
       aria-label="상담 신청 빠른 실행"
     >

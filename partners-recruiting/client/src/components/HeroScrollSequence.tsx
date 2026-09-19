@@ -152,20 +152,20 @@ export function HeroScrollSequence({
   const { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY } = useHeroMotionValues(progress);
 
   if (shouldReduceMotion) return (
-    <div className="hero-scroll-static flex flex-col" data-testid="hero-scroll-static">
+    <div className="hero-scroll-static flex flex-col overflow-x-clip" data-testid="hero-scroll-static">
       <HeroCollage eyebrow={eyebrow} headline={rawHeadline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} prefersReducedMotion={true} />
       <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={true} onScenarioChange={onScenarioChange} prefersReducedMotion={true} />
     </div>
   );
 
   return (
-    <section ref={trackRef} className="relative h-[200vh]" data-testid="hero-scroll-track">
+    <section ref={trackRef} className="relative h-[200vh] overflow-x-clip" data-testid="hero-scroll-track">
       {DiagOverlay && (
         <React.Suspense fallback={null}>
           <DiagOverlay dvhSupported={supportsDvh} reducedMotion={Boolean(shouldReduceMotion)} trackHeight={trackMetrics.height} stickyHeight={dims.vh} progress={currentProgressVal} source={progressSource} />
         </React.Suspense>
       )}
-      <div style={supportsDvh ? { height: "100dvh" } : undefined} className="sticky top-0 h-[100vh] w-full overflow-hidden flex items-center justify-center relative select-none">
+      <div style={supportsDvh ? { height: "100dvh" } : undefined} className="sticky top-0 h-[100vh] w-full overflow-hidden overflow-x-clip flex items-center justify-center relative select-none">
         <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-foreground) 6%, transparent) 0%, transparent 70%)" }} />
         <motion.div data-testid="hero-scroll-headline" style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }} className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4">
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold tracking-wide">{eyebrow}</span>
@@ -176,7 +176,7 @@ export function HeroScrollSequence({
             <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
           </div>
         </motion.div>
-        <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center">
+        <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center overflow-x-clip">
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-card border border-border shadow-[var(--shadow-subtle)]" />
           <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
             {cards.map((item, idx) => {

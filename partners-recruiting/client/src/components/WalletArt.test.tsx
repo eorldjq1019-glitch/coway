@@ -103,4 +103,20 @@ describe("WalletArt unit tests", () => {
       expect(sizes).toBe("(max-width: 640px) 92vw, 640px");
     }
   });
+
+  it("(e) 모바일 배치 분기: 금액 오버레이 z-40 유지 및 렌더 구조 확인", () => {
+    const { container } = render(
+      <WalletArt className="w-full">
+        <div data-testid="wallet-amount-text" className="relative z-40">
+          <span className="font-extrabold text-3xl">평균 580,200원</span>
+        </div>
+      </WalletArt>
+    );
+    const overlay = container.querySelector("[data-testid='wallet-amount-overlay']") as HTMLElement;
+    expect(overlay.style.zIndex).toBe("40");
+    expect(overlay.className).toContain("z-40");
+    const amountText = container.querySelector("[data-testid='wallet-amount-text']");
+    expect(amountText).not.toBeNull();
+    expect(amountText?.textContent).toContain("평균 580,200원");
+  });
 });

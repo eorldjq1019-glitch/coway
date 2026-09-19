@@ -39,11 +39,14 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; min-width: 320px; background: var(--color-background); color: var(--color-foreground); font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; word-break: keep-all; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body { margin: 0; min-width: 320px; overflow-x: clip; background: var(--color-background); color: var(--color-foreground); font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; word-break: keep-all; }
   button, a { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), a[href] { cursor: pointer; }
 }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 .skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .skip-link:focus { left: 16px; top: 16px; width: auto; height: auto; padding: 8px 12px; background: var(--color-background); color: var(--color-foreground); z-index: 100; border-radius: 8px; box-shadow: var(--shadow-subtle); border: 1px solid var(--color-border); }
@@ -209,4 +212,20 @@
 .dark #wallet p {
   color: var(--color-muted-foreground) !important;
 }
+
+/* F2: Wallet headline text z-index & positioning */
+[data-testid="wallet-amount-text"] {
+  position: relative !important;
+  z-index: 40 !important;
+}
+[data-testid="wallet-amount-text"] * {
+  position: relative;
+  z-index: 40;
+}
+
+/* F3: ConsultBar body clearance */
+body:has([aria-label="상담 신청 빠른 실행"]) {
+  padding-bottom: 88px;
+}
+
 

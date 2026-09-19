@@ -35,7 +35,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-3 z-40 px-2 sm:px-3 max-w-[1168px] mx-auto w-full mb-4 sm:mb-5">
+    <header className="sticky top-3 z-40 px-2 sm:px-3 max-w-[1168px] mx-auto w-full mb-4 sm:mb-5 overflow-x-clip">
       <nav
         className={`site-header-nav w-full flex items-center justify-between px-2.5 sm:px-5 ${
           scrolled ? "scrolled" : ""
@@ -46,7 +46,7 @@ export function SiteHeader() {
         <Link
           href="/"
           onClick={handleHomeClick}
-          className="flex items-center gap-1.5 sm:gap-2 text-foreground hover:opacity-85 no-underline flex-shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 sm:gap-2 text-foreground hover:opacity-85 no-underline flex-shrink-0 cursor-pointer min-w-0"
           aria-label="코웨이 더좋은 공식대리점 홈으로 이동"
         >
           <img
@@ -63,10 +63,11 @@ export function SiteHeader() {
             className="hidden sm:block w-[1px] h-4 bg-border flex-shrink-0"
             aria-hidden="true"
           />
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center min-w-0">
             <div className="inline-flex items-center gap-1 leading-tight">
               <span className="text-[12px] sm:text-[15px] font-bold text-foreground tracking-tight whitespace-nowrap">
-                코웨이 더좋은 공식대리점
+                <span>코웨이</span>
+                <span className="hidden sm:inline"> 더좋은 공식대리점</span>
               </span>
             </div>
             <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
@@ -77,7 +78,7 @@ export function SiteHeader() {
 
         {/* Center: Route Tabs */}
         <div
-          className="flex items-center gap-1 bg-muted p-1 rounded-xl flex-shrink-0"
+          className="flex items-center gap-1 bg-muted p-1 rounded-xl overflow-x-auto no-scrollbar flex-shrink min-w-0"
           role="tablist"
         >
           <Link
@@ -86,7 +87,7 @@ export function SiteHeader() {
             role="tab"
             aria-selected={isHome}
             aria-current={isHome ? "page" : undefined}
-            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
+            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center whitespace-nowrap ${
               isHome
                 ? "bg-background text-foreground shadow-[var(--shadow-subtle)]"
                 : "text-muted-foreground hover:text-foreground"
@@ -99,7 +100,7 @@ export function SiteHeader() {
             role="tab"
             aria-selected={isStrength}
             aria-current={isStrength ? "page" : undefined}
-            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center ${
+            className={`min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-colors duration-150 no-underline cursor-pointer flex items-center justify-center whitespace-nowrap ${
               isStrength
                 ? "bg-background text-foreground shadow-[var(--shadow-subtle)]"
                 : "text-muted-foreground hover:text-foreground"
@@ -110,7 +111,7 @@ export function SiteHeader() {
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <ThemeToggle />
           <div className="hidden sm:flex items-center">
             <TextSizeControl />
@@ -118,7 +119,7 @@ export function SiteHeader() {
           {!isApplyPage && (
             <Link
               href="/apply"
-              className="rainbow-outline h-9 px-3 sm:px-4 text-[13px] font-bold text-primary-foreground bg-primary rounded-lg flex items-center justify-center no-underline cursor-pointer hover:opacity-90 transition-opacity"
+              className="rainbow-outline h-9 px-2.5 sm:px-4 text-[12px] sm:text-[13px] font-bold text-primary-foreground bg-primary rounded-lg flex items-center justify-center no-underline cursor-pointer hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               신청하기
             </Link>
