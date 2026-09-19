@@ -4,7 +4,6 @@ import { createAuditLog } from "./admin.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { getCommissionTiers, computeCommission } from "./partnerSettings.js";
 import { getMonthlySettlement, getPartnerSettlementSnapshots, isWonLead } from "./partnerSettlements.js";
-import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 
 export type SettlementRecord = {
@@ -13,7 +12,7 @@ export type SettlementRecord = {
   payoutStatus?: string;
 };
 
-export function computeReferralPayout(usageCount: number, commissionPerUnit: number = DEFAULT_COMMISSION.perUnitKrw) {
+export function computeReferralPayout(usageCount: number, commissionPerUnit: number) {
   if (commissionPerUnit === undefined || commissionPerUnit === null || Number.isNaN(commissionPerUnit)) {
     throw new Error("정산 단가가 유효하지 않습니다.");
   }

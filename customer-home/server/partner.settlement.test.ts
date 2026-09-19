@@ -109,13 +109,8 @@ describe("파트너스 정산 집계 및 3.3% 원천징수 정밀 산식 검증 
     expect(payout1.netPayout).toBe(48350);
     expect(payout1.netPayout + payout1.incomeTax + payout1.localIncomeTax).toBe(50000);
 
-    // tiers 기본 수수료(180,000원) 생략 시 단일 출처 적용
-    const payoutDefault = computeReferralPayout(1);
-    expect(payoutDefault.grossAmount).toBe(180000);
-    expect(payoutDefault.incomeTax).toBe(5400);
-    expect(payoutDefault.localIncomeTax).toBe(540);
-    expect(payoutDefault.netPayout).toBe(174060);
-    expect(payoutDefault.netPayout + payoutDefault.incomeTax + payoutDefault.localIncomeTax).toBe(180000);
+    // commissionPerUnit 필수 인자 누락 또는 유효하지 않은 값 검증
+    expect(() => (computeReferralPayout as any)(1)).toThrow("정산 단가가 유효하지 않습니다.");
   });
 
   it("getMonthlySettlementSummary: 파트너별 월별 실적 집합 및 합산 무결성 검증", async () => {
