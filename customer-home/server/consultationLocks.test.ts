@@ -49,7 +49,13 @@ vi.mock("./_core/firestore.js", () => {
           }),
           update: vi.fn((docRef: any, updateData: any) => {
             const state = mockDocStore.get(docRef.id) ?? { data: {} };
-            state.data = { ...state.data, ...updateData };
+            for (const [key, val] of Object.entries(updateData)) {
+              if (val && typeof val === "object" && (val as any).isDelete) {
+                delete state.data[key];
+              } else {
+                state.data[key] = val;
+              }
+            }
             mockDocStore.set(docRef.id, state);
           }),
         };
