@@ -1,5 +1,5 @@
-export type ConsultationLeadStage = "new" | "qualified" | "consulting" | "quote_sent" | "installation_review" | "won" | "lost" | "on_hold" | "submitted-to-hq" | "hq-review" | "contract-sent" | "install-scheduled" | "installed";
-export type ConsultationStatus = "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "submitted-to-hq" | "contract-sent";
+export type ConsultationLeadStage = "new" | "qualified" | "consulting" | "quote_sent" | "installation_review" | "won" | "lost" | "on_hold" | "submitted-to-hq" | "hq-review" | "contract-sent" | "install-scheduled" | "installed" | "confirmed" | "expired";
+export type ConsultationStatus = "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "submitted-to-hq" | "contract-sent" | "agent_pending_confirmation" | "remote-request" | "confirmed" | "expired" | "deleted";
 export type ConsultationPriority = "low" | "normal" | "high" | "urgent";
 export type PreferredChannel = "kakao" | "sms" | "email" | "phone";
 
