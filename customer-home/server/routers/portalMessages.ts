@@ -56,7 +56,7 @@ export const portalMessagesRouter = router({
     .input(
       z.object({
         portalToken: z.string().min(24).max(48),
-        reader: z.enum(["customer", "agent"]).default("customer"),
+        reader: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -66,7 +66,7 @@ export const portalMessagesRouter = router({
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       }
-      return await markPortalMessagesAsRead(String(consultation.id), input.reader);
+      return await markPortalMessagesAsRead(String(consultation.id), "customer");
     }),
 
   // 상담원/관리자 전용 프로시저 (IDOR 방어: agentProcedure)

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Request, Response } from "express";
 import { router } from "../_core/trpc.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { jsonErrorHandler } from "../_core/errorHandler.js";
 import { rateGuard } from "../db/rateGuard.js";
 import { createConsultationCore } from "./consultations.js";
 import { recordAgentIntakeReceived, confirmAgentConsultation, getAgentConsultationByToken, isTokenFailBlocked } from "../db/agentIntake.js";
@@ -122,6 +123,9 @@ export async function handleAgentConfirmPost(req: Request, res: Response) {
       const failCheck = await rateGuard.checkRateGuardLimit(`agentconfirm:fail:ip:${ip}`, 5, 3600_000);
       if (!failCheck.allowed) return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
     }
+    if (status === 500) {
+      return jsonErrorHandler(err, req, res, () => {});
+    }
     return res.status(status).json({
       error: err.code || (status === 404 ? "NOT_FOUND" : status === 409 ? "INVALID_STATUS" : status === 410 ? "EXPIRED" : "CONFIRM_FAILED"),
       message: err.message,
@@ -160,6 +164,6 @@ export async function handleAgentConfirmGet(req: Request, res: Response) {
       productInterest: record.planJson?.productIds || [],
     });
   } catch (err: any) {
-    return res.status(500).json({ error: "INTERNAL_ERROR", message: err.message });
+    return jsonErrorHandler(err, req, res, () => {});
   }
 }
