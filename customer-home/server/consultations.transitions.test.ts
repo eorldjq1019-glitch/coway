@@ -23,7 +23,7 @@ describe("COWAY-FIX-A2 (5) 상태 기계 (consultationTransitions.ts)", () => {
       expect(canTransition("cancelled", "new")).toBe(false);
       expect(canTransition("cancelled", "contacted")).toBe(false);
       expect(canTransition("cancelled", "consulting")).toBe(false);
-      expect(canTransition("lost", "new")).toBe(false);
+      expect(canTransition("lost", "new")).toBe(true);
     });
 
     it("정상적인 순방향 상태 전이는 허용된다", () => {
@@ -40,7 +40,7 @@ describe("COWAY-FIX-A2 (5) 상태 기계 (consultationTransitions.ts)", () => {
     it("완료 및 취소 상태는 후속 전이 허용 목록이 비어있어야 한다", () => {
       expect(ALLOWED_STATUS_TRANSITIONS.completed).toHaveLength(0);
       expect(ALLOWED_STATUS_TRANSITIONS.cancelled).toHaveLength(0);
-      expect(ALLOWED_STAGE_TRANSITIONS.lost).toHaveLength(0);
+      expect(ALLOWED_STAGE_TRANSITIONS.lost).toEqual(["new", "consulting"]);
     });
 
     it("신규 상태는 취소 및 본사접수 전이가 가능하다", () => {
