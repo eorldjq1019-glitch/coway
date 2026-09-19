@@ -11,8 +11,20 @@ export default [
     page: "/admin/partner-leads",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/partner-leads`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const snap = await adminDb.collection("consultationRequests").limit(1).get();
-      cLeadId = snap.empty ? "none" : snap.docs[0].id;
+      let snap = await adminDb.collection("consultationRequests").limit(1).get();
+      if (snap.empty) {
+        const ref = await adminDb.collection("consultationRequests").add({
+          name: "QA파트너리드",
+          phone: "010-9999-8888",
+          branchId: "gangnam",
+          status: "new",
+          createdAt: new Date(),
+        });
+        cLeadId = ref.id;
+      } else {
+        cLeadId = snap.docs[0].id;
+        await adminDb.collection("consultationRequests").doc(cLeadId).update({ branchId: "gangnam" });
+      }
       await trpcCall(page, "partnerAdmin.updateLead", { id: cLeadId, status: "contacted" });
       return { ui: "파트너 리드 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "status", expected: "contacted" } };
     },
@@ -56,9 +68,18 @@ export default [
     mode: "api",
     page: "/admin/partner-messages",
     run: async ({ page, adminDb }) => {
-      await adminDb.collection("messageQueue").doc("qa_job_01").set({ status: "pending", createdAt: new Date() });
-      await trpcCall(page, "partnerAdmin.updateMessageJob", { id: "qa_job_01", status: "pending" });
-      return { ui: "메시지 작업 갱신", doc: { collection: "messageQueue", id: "qa_job_01", field: "status", expected: "pending" } };
+      await adminDb.collection("messageJobs").doc("qa_job_01").set({
+        consultationId: "qa_lead_01",
+        templateKey: "qa_key",
+        channel: "sms",
+        recipient: "01012345678",
+        body: "QA 메시지 본문",
+        status: "scheduled",
+        attemptCount: 0,
+        createdAt: new Date(),
+      });
+      await trpcCall(page, "partnerAdmin.updateMessageJob", { id: "qa_job_01", status: "ready" });
+      return { ui: "메시지 작업 갱신", doc: { collection: "messageJobs", id: "qa_job_01", field: "status", expected: "ready" } };
     },
   },
   {
@@ -66,9 +87,9 @@ export default [
     mode: "api",
     page: "/admin/partner-analytics",
     run: async ({ page, adminDb }) => {
-      await adminDb.collection("partnerAppNotifications").doc("qa_notif_01").set({ title: "QA 알림", read: false, createdAt: new Date() });
+      await adminDb.collection("appNotifications").doc("qa_notif_01").set({ title: "QA 알림", isRead: false, createdAt: new Date() });
       await trpcCall(page, "partnerAdmin.readNotification", { id: "qa_notif_01" });
-      return { ui: "파트너 알림 읽음", doc: { collection: "partnerAppNotifications", id: "qa_notif_01", field: "read", expected: true } };
+      return { ui: "파트너 알림 읽음", doc: { collection: "appNotifications", id: "qa_notif_01", field: "isRead", expected: true } };
     },
   },
   {

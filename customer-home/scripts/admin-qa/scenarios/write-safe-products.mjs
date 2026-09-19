@@ -27,10 +27,21 @@ export default [
       const modelInp = form.locator("input[placeholder*='Coway Water Care']").first();
       await modelInp.fill("CHP-QA99");
 
+      const imgInp = form.locator(".url-manual-input input, input[placeholder*='assets']").first();
+      await imgInp.fill("/assets/test-product.png");
+
+      const priceTabBtn = form.locator("button[type='button']", { hasText: "가격표" }).first();
+      await priceTabBtn.waitFor({ state: "visible", timeout: 5000 });
+      await priceTabBtn.click();
+
+      const feeInp = form.locator("input[type='number'][placeholder*='요금 입력']").first();
+      await feeInp.waitFor({ state: "visible", timeout: 5000 });
+      await feeInp.fill("29900");
+
       const saveBtn = form.locator("button[type='submit']").first();
       const [res] = await Promise.all([
         page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/products.upsert") && r.status() === 200,
+          (r) => r.url().includes("products.upsert") && r.status() === 200,
           { timeout: 15000 }
         ),
         saveBtn.click(),
@@ -48,12 +59,48 @@ export default [
     page: "/admin/products",
     run: async ({ page, base }) => {
       await page.goto(`${base}/admin/products`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const row = page.locator("tr", { hasText: cProdId }).first();
-      await row.waitFor({ state: "visible", timeout: 10000 });
-      const delBtn = row.locator("button:has(svg.lucide-trash-2)").first();
+      const visSelect = page.locator("select.admin-filter-select:has(option[value='all'])").first();
+      if (await visSelect.isVisible()) {
+        await visSelect.selectOption("all");
+      }
+      const searchInp = page.locator(".search-box input, input[placeholder*='검색']").first();
+      await searchInp.waitFor({ state: "visible", timeout: 10000 });
+      await searchInp.fill("QA 테스트 제품");
+      await page.waitForTimeout(500);
+
+      const rows = page.locator("table.admin-product-table tbody tr", { hasText: "QA 테스트 제품" });
+      try {
+        await rows.first().waitFor({ state: "visible", timeout: 10000 });
+      } catch (err) {
+        const count = await rows.count();
+        throw new Error(`[products.delete] row not visible (count=${count}): ${err.message}`);
+      }
+
+      let count = await rows.count();
+      let targetRow = rows.first();
+      if (count > 1) {
+        const exactRows = page.locator("table.admin-product-table tbody tr", { hasText: cProdId });
+        const exactCount = await exactRows.count();
+        if (exactCount === 1) {
+          targetRow = exactRows.first();
+          count = 1;
+        }
+      }
+
+      if (count !== 1) {
+        const texts = [];
+        for (let i = 0; i < count; i++) {
+          texts.push(await rows.nth(i).innerText().catch(() => ""));
+        }
+        throw new Error(`[products.delete] expected 1 row, got ${count}: ${texts.join(" | ")}`);
+      }
+
+      const delBtn = targetRow.locator(".table-actions button").nth(1);
+      await delBtn.waitFor({ state: "visible", timeout: 5000 });
+
       const [res] = await Promise.all([
         page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/products.delete") && r.status() === 200,
+          (r) => r.url().includes("products.delete") && r.status() === 200,
           { timeout: 15000 }
         ),
         delBtn.click(),
@@ -96,16 +143,18 @@ export default [
     page: "/admin/pricing-rules",
     run: async ({ page, base }) => {
       await page.goto(`${base}/admin/pricing-rules`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const item = page.locator("div.border", { hasText: cCode }).first();
+      const item = page.locator("div.flex.items-center.justify-between", { hasText: cCode }).first();
       await item.waitFor({ state: "visible", timeout: 10000 });
-      const delBtn = item.locator("button:has(svg.lucide-trash-2)").first();
+      const delBtn = item.locator("button.text-destructive").first();
+      await delBtn.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/pricingRules.specialCodes.delete") && r.status() === 200,
+          (r) => r.url().includes("specialCodes.delete") && r.status() === 200,
           { timeout: 15000 }
         ),
         delBtn.click(),
       ]);
+      await item.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
       await page.waitForTimeout(500);
       return {
         ui: `특판 코드 삭제 완료 (status: ${res.status()})`,
@@ -119,7 +168,7 @@ export default [
     page: "/admin/system",
     run: async ({ page, base }) => {
       await page.goto(`${base}/admin/system`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const card = page.locator("div:has-text('부하 임계치 관리')").first();
+      const card = page.locator("div:has(input#errorsWarn)").first();
       await card.waitFor({ state: "visible", timeout: 10000 });
       const saveBtn = card.locator("form button[type='submit']").first();
       const [res] = await Promise.all([

@@ -42,7 +42,12 @@ export default [
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/scenes`, { waitUntil: "domcontentloaded", timeout: 20000 });
       const prodSnap = await adminDb.collection("products").limit(1).get();
-      const pid = prodSnap.empty ? "CHP-264L" : prodSnap.docs[0].id;
+      let pid = "CHP-264L";
+      if (prodSnap.empty) {
+        await adminDb.collection("products").doc(pid).set({ name: "테스트 제품", sizeScale: 1.0 });
+      } else {
+        pid = prodSnap.docs[0].id;
+      }
       const res = await trpcCall(page, "sceneAnchors.saveProductScale", {
         productId: pid,
         sizeScale: 1.15,

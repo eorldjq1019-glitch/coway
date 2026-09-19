@@ -14,13 +14,35 @@ export default [
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const snap = await adminDb.collection("consultationRequests").limit(1).get();
-      cLeadId = snap.empty ? "none" : snap.docs[0].id;
-      await adminDb.collection("consultationRequests").doc(cLeadId).update({
-        portalToken: cPortalToken,
-        portalExpiresAt: new Date(Date.now() + 86400000),
-      });
-      await trpcCall(page, "intake.updatePacket", { portalToken: cPortalToken, values: { note: "QA 패킷 메모" } });
+      let snap = await adminDb.collection("consultationRequests").limit(1).get();
+      if (snap.empty) {
+        const ref = await adminDb.collection("consultationRequests").add({
+          name: "QA고객",
+          phone: "010-1234-5678",
+          portalToken: cPortalToken,
+          portalExpiresAt: new Date(Date.now() + 86400000),
+          status: "new",
+          leadStage: "new",
+          branchId: "gangnam",
+          createdAt: new Date(),
+        });
+        cLeadId = ref.id;
+      } else {
+        cLeadId = snap.docs[0].id;
+        await adminDb.collection("consultationRequests").doc(cLeadId).update({
+          portalToken: cPortalToken,
+          portalExpiresAt: new Date(Date.now() + 86400000),
+          branchId: "gangnam",
+        });
+      }
+      const validValues = {
+        contractorName: "홍길동", birthOrRegNo: "", phone: "01012345678", emergencyPhone: "",
+        birthDate: "", businessNumber: "", corporateNumber: "", installAddress: "서울",
+        preferredDate1: "", preferredDate2: "", businessLicenseFile: "", corporateSealFile: "",
+        bankName: "", accountNumber: "", accountHolder: "", residentRegistrationNumber: "",
+        email: "", note: "QA 패킷 메모",
+      };
+      await trpcCall(page, "intake.updatePacket", { portalToken: cPortalToken, values: validValues });
       return { ui: "패킷 갱신", doc: { collection: "intakePackets", id: cLeadId, field: "values.note", expected: "QA 패킷 메모" } };
     },
   },
@@ -29,8 +51,8 @@ export default [
     mode: "api",
     page: "/admin/customers",
     run: async ({ page }) => {
-      await trpcCall(page, "intake.updateHqStage", { consultationId: cLeadId, stage: "transferred" });
-      return { ui: "HQ 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "hqStage", expected: "transferred" } };
+      await trpcCall(page, "intake.updateHqStage", { consultationId: cLeadId, stage: "submitted-to-hq" });
+      return { ui: "HQ 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "leadStage", expected: "submitted-to-hq" } };
     },
   },
   {
@@ -39,8 +61,8 @@ export default [
     page: "/admin/customers",
     run: async ({ page, adminDb }) => {
       await adminDb.collection("consultationRequests").doc(cLeadId).update({ leadStage: "new" });
-      await trpcCall(page, "leadInbox.updateStage", { id: cLeadId, stage: "contacted", note: "연락 완료" });
-      return { ui: "리드 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "leadStage", expected: "contacted" } };
+      await trpcCall(page, "leadInbox.updateStage", { id: cLeadId, stage: "qualified", note: "연락 완료" });
+      return { ui: "리드 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "leadStage", expected: "qualified" } };
     },
   },
   {
@@ -123,6 +145,10 @@ export default [
     mode: "api",
     page: "/admin/customers",
     run: async ({ page, adminDb }) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const agDoc = { openId: "qa_agent_gn", name: "강남상담원", role: "agent", branchId: "gangnam", workStatus: "on_duty", lastCheckInAt: new Date() };
+      await adminDb.collection("users").doc("qa_agent_gn").set(agDoc, { merge: true });
+      await adminDb.collection("agentAttendances").doc(`qa_agent_gn_${today}`).set({ ...agDoc, date: today, checkInAt: new Date(), checkOutAt: null, dailyCallGoal: 10, dailyCallsCompleted: 0, updatedAt: new Date() }, { merge: true });
       await adminDb.collection("consultationRequests").doc(cLeadId).update({ branchId: "gangnam", assigneeId: null, assignedToUserId: null, lockedBy: null, status: "new" });
       await trpcCall(page, "crmDispatcher.autoAssign", { consultationId: cLeadId });
       return { ui: "자동 배정 완료", doc: { collection: "consultationRequests", id: cLeadId, field: "branchId", expected: "gangnam" } };

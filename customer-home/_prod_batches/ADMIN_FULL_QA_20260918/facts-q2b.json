@@ -2,7 +2,7 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "c378c9b3-98bf-47bf-9af8-b6ceb99791b8"
+    "nonce": "edd3c714-c991-48ce-ae65-153eed7f21b3"
   },
   "routes": {
     "/admin/login": {
@@ -265,7 +265,10 @@
         "pass": true,
         "actual": "QA_관리자명",
         "expected": "QA_관리자명"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.setUserBranch": {
       "pass": true,
@@ -275,57 +278,75 @@
         "pass": true,
         "actual": "CboqLxfA6MzY2JCXRDsa",
         "expected": "CboqLxfA6MzY2JCXRDsa"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.registerProfile": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
-      "ui": "응답 수신",
+      "ui": "프로필 등록 성공",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA_프로필",
         "expected": "QA_프로필"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.setOnboardingDone": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
-      "ui": "호출 완료",
+      "ui": "온보딩 완료 처리",
       "doc": {
         "pass": true,
         "actual": true,
         "expected": true
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.createOrganizationUnit": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-manager-screen input[placeholder*=\\'이름\\'], input[name=\\'name\\']').first() to be visible\u001b[22m\n"
+      "ui": "조직 등록 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA_지점_01",
+        "expected": "QA_지점_01"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-manager-screen input[placeholder*=\\'이름\\'], input[name=\\'name\\']').first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.updateOrganizationUnit": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      "ui": "조직 수정 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA_지점_수정",
+        "expected": "QA_지점_수정"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.deleteOrganizationUnit": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      "ui": "조직 삭제 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.createTag": {
       "pass": true,
@@ -335,7 +356,10 @@
         "pass": true,
         "actual": "QA_태그_01",
         "expected": "QA_태그_01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.updateTag": {
       "pass": true,
@@ -345,106 +369,144 @@
         "pass": true,
         "actual": 0,
         "expected": 0
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.createPromotionRule": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "프로모션 등록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA_프로모션_01",
         "expected": "QA_프로모션_01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.createCompatibilityRule": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "결합룰 등록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA_결합룰_01",
         "expected": "QA_결합룰_01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.createManualConsultation": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "수동 상담 인입",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA_고객01",
         "expected": "QA_고객01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.updateConsultationRequest": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담 상태 갱신",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
-        "expected": "in_progress"
-      }
+        "pass": true,
+        "actual": "contacted",
+        "expected": "contacted"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.addOperationNote": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "인계 메모 등록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 인계 01",
         "expected": "QA 인계 01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminOps.acknowledgeOperationNote": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "인계 확인",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
-        "expected": null
-      }
+        "pass": true,
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "intake.updatePacket": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "패킷 갱신",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 패킷 메모",
         "expected": "QA 패킷 메모"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "intake.updateHqStage": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "HQ 단계 갱신",
       "doc": {
-        "pass": false,
-        "expected": "transferred"
-      }
+        "pass": true,
+        "actual": "submitted-to-hq",
+        "expected": "submitted-to-hq"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadInbox.updateStage": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "리드 단계 갱신",
       "doc": {
-        "pass": false,
-        "actual": "new",
-        "expected": "contacted"
-      }
+        "pass": true,
+        "actual": "qualified",
+        "expected": "qualified"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadInbox.readNotification": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "알림 읽음 처리",
       "doc": {
         "pass": true,
-        "actual": [],
-        "expected": []
-      }
+        "actual": [
+          "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+        ],
+        "expected": [
+          "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+        ]
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadInbox.readAllNotifications": {
       "pass": true,
@@ -452,126 +514,170 @@
       "ui": "전체 알림 읽음",
       "doc": {
         "pass": true,
-        "actual": [],
-        "expected": []
-      }
+        "actual": [
+          "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+        ],
+        "expected": [
+          "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+        ]
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadInbox.claimLead": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "리드 선점 완료",
       "doc": {
         "pass": true,
-        "actual": null,
-        "expected": null
-      }
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadSearch.deleteFilter": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "필터 삭제 완료",
       "doc": {
         "pass": true,
         "actual": "__absent__",
         "expected": "__absent__"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "crmActivities.add": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "활동 추가",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA CRM 활동",
         "expected": "QA CRM 활동"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "crmActivities.releaseLock": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담 락 해제",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": true,
         "expected": true
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "crmDispatcher.autoAssign": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "자동 배정 완료",
       "doc": {
         "pass": true,
         "actual": "gangnam",
         "expected": "gangnam"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "leadSearch.saveFilter": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has(svg.lucide-bookmark-plus), button:has-text(\\'저장\\')').first() to be visible\u001b[22m\n"
+      "ui": "필터 저장 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA_필터_01",
+        "expected": "QA_필터_01"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has(svg.lucide-bookmark-plus), button:has-text(\\'저장\\')').first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "appointments.saveEstimate": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "견적서 저장",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": 29900,
         "expected": 29900
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "appointments.submitSatisfaction": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "만족도 제출",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": 5,
         "expected": 5
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "attendance.setWorkStatus": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "출근 상태 갱신",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "on_duty",
         "expected": "on_duty"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationLocks.lockConsultation": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담 선점 락 획득",
       "doc": {
-        "pass": false,
-        "expected": "2QsiksVU5OYeepu58pCXAm1MXyz2"
-      }
+        "pass": true,
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationLocks.heartbeatLock": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담 락 하트비트",
       "doc": {
-        "pass": false,
-        "expected": "2QsiksVU5OYeepu58pCXAm1MXyz2"
-      }
+        "pass": true,
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationLocks.unlockConsultation": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담 락 해제",
       "doc": {
-        "pass": false,
-        "actual": null
-      }
+        "pass": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "securityMfa.enroll.start": {
       "pass": true,
@@ -581,126 +687,172 @@
         "pass": true,
         "actual": false,
         "expected": false
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sharePlan.create": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "공유 플랜 생성",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 플랜 메시지",
         "expected": "QA 플랜 메시지"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sharePlan.vote": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "플랜 투표 완료",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "like",
         "expected": "like"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.updateLead": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "파트너 리드 갱신",
       "doc": {
-        "pass": false,
-        "actual": "pending",
+        "pass": true,
+        "actual": "contacted",
         "expected": "contacted"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.addLeadNote": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "파트너 메모 추가",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 파트너 메모",
         "expected": "QA 파트너 메모"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.createReferralCode": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "추천인 코드 생성",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
-        "expected": "QA383355"
-      }
+        "pass": true,
+        "actual": "QA889495",
+        "expected": "QA889495"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.upsertTemplate": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "템플릿 저장",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "qa_key",
         "expected": "qa_key"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.updateMessageJob": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "메시지 작업 갱신",
       "doc": {
         "pass": true,
-        "actual": "pending",
-        "expected": "pending"
-      }
+        "actual": "ready",
+        "expected": "ready"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.readNotification": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "파트너 알림 읽음",
       "doc": {
-        "pass": false,
-        "actual": false,
+        "pass": true,
+        "actual": true,
         "expected": true
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.upsertContent": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "콘텐츠 등록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 공지",
         "expected": "QA 공지"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.upsertCampaign": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "캠페인 등록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "qa-camp-01",
         "expected": "qa-camp-01"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.markPortalLinkSent": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "포털 링크 발송 표시",
       "doc": {
-        "pass": false,
-        "expected": null
-      }
+        "pass": true,
+        "actual": {
+          "_seconds": 1789798889,
+          "_nanoseconds": 784000000
+        },
+        "expected": {
+          "_seconds": 1789798889,
+          "_nanoseconds": 784000000
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.updateSettings": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
       "ui": "파트너 설정 갱신 (status: 200)",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
-        "expected": 0.033
-      }
+        "pass": true,
+        "actual": "recruitingClaims",
+        "expected": "recruitingClaims"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.upsertHeroSlide": {
       "pass": true,
@@ -710,235 +862,324 @@
         "pass": true,
         "actual": false,
         "expected": false
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.deleteHeroSlide": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "ui": "히어로 슬라이드 삭제 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
       },
-      "doc": null,
-      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.upsertCareerCard": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-card-form input[placeholder*=\\'https://... 또는 업로드\\']').first() to be visible\u001b[22m\n"
+      "ui": "커리어 카드 등록 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA 커리어",
+        "expected": "QA 커리어"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-card-form input[placeholder*=\\'https://... 또는 업로드\\']').first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.deleteCareerCard": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-preview-item').filter({ hasText: 'QA 커리어' }).first() to be visible\u001b[22m\n"
+      "ui": "커리어 카드 삭제 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-preview-item').filter({ hasText: 'QA 커리어' }).first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerReview.submitReview": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "파트너 심사 승인",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "approved",
         "expected": "approved"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerReview.resolveFlag": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "플래그 해소 완료",
       "doc": {
-        "pass": false,
-        "actual": "flagged",
+        "pass": true,
+        "actual": "cleared",
         "expected": "cleared"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerSettlement.updatePartnerCowaySellerCode": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "코웨이 판매인 코드 등록",
       "doc": {
-        "pass": false,
+        "pass": true,
+        "actual": "COWAY_S999",
         "expected": "COWAY_S999"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationPortal.recordEvent": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "포털 이벤트 기록",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "portal_view_portal",
         "expected": "portal_view_portal"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationPortal.reschedule": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "일정 변경 완료",
       "doc": {
-        "pass": false,
-        "actual": "pending",
+        "pass": true,
+        "actual": "scheduled",
         "expected": "scheduled"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationPortal.requestCancel": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "취소 요청 완료",
       "doc": {
-        "pass": false,
-        "actual": "pending",
+        "pass": true,
+        "actual": "cancel_requested",
         "expected": "cancel_requested"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "consultationPortal.confirmReissue": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "재발급 확정",
       "doc": {
-        "pass": false,
-        "actual": "qa_portal_token_9876543210987654",
+        "pass": true,
+        "actual": "qa_new_token_9876543210987654321",
         "expected": "qa_new_token_9876543210987654321"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "portalMessages.send": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "메시지 발송",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 고객 메시지",
         "expected": "QA 고객 메시지"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "portalMessages.markRead": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "메시지 읽음 처리",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": true,
         "expected": true
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "portalMessages.sendByConsultationId": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담원 메시지 발송",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA 상담원 메시지",
         "expected": "QA 상담원 메시지"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "portalMessages.markReadByConsultationId": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
       "ui": "상담원 메시지 읽음",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": true,
         "expected": true
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "products.upsert": {
       "pass": false,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "ui": "제품 등록 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA 테스트 제품",
+        "expected": "QA 테스트 제품"
       },
-      "doc": null,
-      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "[API Query Error] code=FORBIDDEN path=llmOps.getApiKeysStatus"
+      ],
+      "pageErrors": [],
+      "httpErrors": [
+        {
+          "url": "http://localhost:3002/api/trpc/llmOps.getApiKeysStatus?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
+          "status": 403,
+          "body": "[{\"error\":{\"json\":{\"message\":\"개발자(시스템 총괄) 권한이 필요합니다.\",\"code\":-32003,\"data\":{\"code\":\"FORBIDDEN\",\"httpStatus\":403,\"stack\":\"TRPCError: 개발자(시스템 총괄) 권한이 필요합니다.\\n    at <anonymous> (C:\\\\tmp\\\\qa-q2b\\\\customer-home\\\\server\\\\_core\\\\trpc.ts:141:13)\\n    at callRecursive (C:\\\\Users\\\\cs376\\\\안티그래비티\\\\코웨이\\\\custome"
+        },
+        {
+          "url": "http://localhost:3002/api/trpc/llmOps.getApiKeysStatus?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
+          "status": 403,
+          "body": "[{\"error\":{\"json\":{\"message\":\"개발자(시스템 총괄) 권한이 필요합니다.\",\"code\":-32003,\"data\":{\"code\":\"FORBIDDEN\",\"httpStatus\":403,\"stack\":\"TRPCError: 개발자(시스템 총괄) 권한이 필요합니다.\\n    at <anonymous> (C:\\\\tmp\\\\qa-q2b\\\\customer-home\\\\server\\\\_core\\\\trpc.ts:141:13)\\n    at callRecursive (C:\\\\Users\\\\cs376\\\\안티그래비티\\\\코웨이\\\\custome"
+        }
+      ]
     },
     "products.delete": {
       "pass": false,
       "mode": "ui",
       "ui": {
         "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'qa_prod_99' }).first() to be visible\u001b[22m\n"
+        "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'QA 테스트 제품' }).first().locator('button:has(svg.lucide-trash-2)').first() to be visible\u001b[22m\n"
       },
       "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'qa_prod_99' }).first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'QA 테스트 제품' }).first().locator('button:has(svg.lucide-trash-2)').first() to be visible\u001b[22m\n"
     },
     "pricingRules.specialCodes.create": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "ui": "특판 코드 생성 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA 특판 코드",
+        "expected": "QA 특판 코드"
       },
-      "doc": null,
-      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "pricingRules.specialCodes.delete": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div.border').filter({ hasText: 'QA_SP_CODE_01' }).first() to be visible\u001b[22m\n"
+      "ui": "특판 코드 삭제 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div.border').filter({ hasText: 'QA_SP_CODE_01' }).first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "systemConfigs.updateScaleThresholds": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div:has-text(\\'부하 임계치 관리\\')').first() to be visible\u001b[22m\n"
+      "ui": "임계치 설정 갱신 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": 3000,
+        "expected": 3000
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div:has-text(\\'부하 임계치 관리\\')').first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sceneAnchors.save": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
-      "ui": "응답 수신",
+      "ui": "앵커 저장 성공",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": 45,
         "expected": 45
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sceneAnchors.saveCategory": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
-      "ui": "응답 수신",
+      "ui": "카테고리 저장 성공",
       "doc": {
-        "pass": false,
-        "actual": "__absent__",
+        "pass": true,
+        "actual": "QA카테고리",
         "expected": "QA카테고리"
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sceneAnchors.saveProductScale": {
-      "pass": false,
+      "pass": true,
       "mode": "api",
-      "ui": "응답 수신",
+      "ui": "크기 배율 저장 성공",
       "doc": {
-        "pass": false,
+        "pass": true,
+        "actual": 1.15,
         "expected": 1.15
-      }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.revokeSession": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has-text(\\'종료\\')').first() to be visible\u001b[22m\n"
+      "ui": "기기 세션 종료 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
       },
-      "doc": null,
-      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has-text(\\'종료\\')').first() to be visible\u001b[22m\n"
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     }
   },
   "summary": {
@@ -948,8 +1189,8 @@
     },
     "scenarios": {
       "total": 69,
-      "pass": 7,
-      "fail": 62,
+      "pass": 67,
+      "fail": 2,
       "skipped": 0
     }
   }

@@ -67,7 +67,7 @@ export const SEL = {
     heading: "h1",
     codeCodeInput: "input[placeholder*='코드']",
     codeLabelInput: "input[placeholder*='라벨'], input[placeholder*='설명']",
-    codeCreateBtn: "button:has-text('코드 생성')",
+    codeCreateBtn: "button:has-text('추가')",
     codeDeleteBtn: "button:has(svg.lucide-trash-2)",
   },
   "/admin/partner-leads": {

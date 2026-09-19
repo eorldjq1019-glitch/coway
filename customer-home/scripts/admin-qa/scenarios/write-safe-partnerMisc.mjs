@@ -11,8 +11,19 @@ export default [
     page: "/admin/partner-leads",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/partner-leads`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const snap = await adminDb.collection("consultationRequests").limit(1).get();
-      cPartnerId = snap.empty ? "none" : snap.docs[0].id;
+      let snap = await adminDb.collection("consultationRequests").limit(1).get();
+      if (snap.empty) {
+        const ref = await adminDb.collection("consultationRequests").add({
+          name: "QA파트너",
+          phone: "010-9999-7777",
+          branchId: "gangnam",
+          createdAt: new Date(),
+        });
+        cPartnerId = ref.id;
+      } else {
+        cPartnerId = snap.docs[0].id;
+        await adminDb.collection("consultationRequests").doc(cPartnerId).update({ branchId: "gangnam" });
+      }
       await trpcCall(page, "partnerReview.submitReview", {
         partnerId: cPartnerId,
         idVerified: true,
@@ -35,6 +46,7 @@ export default [
         reason: "QA 점검",
         status: "flagged",
         occurrences: 1,
+        branchId: "gangnam",
         createdAt: new Date(),
       });
       cFlagId = flagRef.id;

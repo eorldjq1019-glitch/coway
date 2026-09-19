@@ -64,7 +64,6 @@ export default [
     mode: "ui",
     page: "/admin",
     run: async ({ page, adminDb, base }) => {
-      await page.goto(`${base}/admin`, { waitUntil: "domcontentloaded", timeout: 20000 });
       const uid = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
       const sid = "QA_SESSION_01";
       await adminDb.collection("users").doc(uid).collection("sessions").doc(sid).set({
@@ -74,7 +73,18 @@ export default [
         createdAt: new Date(),
         lastActiveAt: new Date(),
       });
-      const btn = page.locator("button[title='내 세션 관리']").first();
+      const uSnap = await adminDb.collection("users").where("openId", "==", uid).limit(1).get();
+      if (!uSnap.empty && uSnap.docs[0].id !== uid) {
+        await adminDb.collection("users").doc(uSnap.docs[0].id).collection("sessions").doc(sid).set({
+          id: sid,
+          ua: "Mozilla/5.0 QA Web Browser",
+          revoked: false,
+          createdAt: new Date(),
+          lastActiveAt: new Date(),
+        });
+      }
+      await page.goto(`${base}/admin`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const btn = page.locator("button[title='내 세션 관리'], button:has-text('내 세션')").first();
       await btn.waitFor({ state: "visible", timeout: 10000 });
       await btn.click();
       const revokeBtn = page.locator("button:has-text('종료')").first();

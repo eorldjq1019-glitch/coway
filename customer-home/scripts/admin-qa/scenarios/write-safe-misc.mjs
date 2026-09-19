@@ -14,8 +14,19 @@ export default [
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const snap = await adminDb.collection("consultationRequests").limit(1).get();
-      cLeadId = snap.empty ? "none" : snap.docs[0].id;
+      let snap = await adminDb.collection("consultationRequests").limit(1).get();
+      if (snap.empty) {
+        const ref = await adminDb.collection("consultationRequests").add({
+          name: "QA고객",
+          phone: "010-3333-4444",
+          branchId: "gangnam",
+          status: "new",
+          createdAt: new Date(),
+        });
+        cLeadId = ref.id;
+      } else {
+        cLeadId = snap.docs[0].id;
+      }
       const res = await trpcCall(page, "appointments.saveEstimate", {
         consultationId: cLeadId,
         planJson: { product: "아이콘 정수기" },

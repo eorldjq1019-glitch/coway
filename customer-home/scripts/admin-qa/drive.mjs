@@ -40,6 +40,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
 
   const pageErrors = [];
   const consoleErrors = [];
+  const httpErrors = [];
   page.on("pageerror", (err) => {
     pageErrors.push(String(err?.message || err).slice(0, 200));
   });
@@ -47,6 +48,18 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
     if (msg.type() === "error") {
       consoleErrors.push(msg.text().slice(0, 200));
     }
+  });
+  page.on("response", async (res) => {
+    try {
+      const url = res.url();
+      if (url.includes("/api/trpc/") && res.status() >= 400) {
+        let body = "";
+        try {
+          body = (await res.text()).slice(0, 300);
+        } catch {}
+        httpErrors.push({ url, status: res.status(), body });
+      }
+    } catch {}
   });
 
   await login(page, base);
@@ -97,6 +110,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
       console.log("[drive] ▶ " + item.id);
       pageErrors.length = 0;
       consoleErrors.length = 0;
+      httpErrors.length = 0;
       let uiResult = null;
       let docResult = null;
       let pass = true;
@@ -142,6 +156,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
         doc: docResult,
         consoleErrors: consoleErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
         pageErrors: pageErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
+        httpErrors: httpErrors.slice(0, 5),
       };
       if (errStr) scenData.error = errStr;
       facts.scenarios[item.id] = scenData;

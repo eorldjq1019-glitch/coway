@@ -13,13 +13,28 @@ export default [
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const snap = await adminDb.collection("consultationRequests").limit(1).get();
-      cLeadId = snap.empty ? "none" : snap.docs[0].id;
-      await adminDb.collection("consultationRequests").doc(cLeadId).update({
-        portalToken: cToken,
-        portalExpiresAt: new Date(Date.now() + 86400000),
-        status: "new",
-      });
+      let snap = await adminDb.collection("consultationRequests").limit(1).get();
+      if (snap.empty) {
+        const ref = await adminDb.collection("consultationRequests").add({
+          name: "QA포털고객",
+          phone: "010-1111-2222",
+          portalToken: cToken,
+          portalExpiresAt: new Date(Date.now() + 86400000),
+          status: "new",
+          leadStage: "new",
+          branchId: "gangnam",
+          createdAt: new Date(),
+        });
+        cLeadId = ref.id;
+      } else {
+        cLeadId = snap.docs[0].id;
+        await adminDb.collection("consultationRequests").doc(cLeadId).update({
+          portalToken: cToken,
+          portalExpiresAt: new Date(Date.now() + 86400000),
+          status: "new",
+          branchId: "gangnam",
+        });
+      }
       await trpcCall(page, "consultationPortal.recordEvent", { token: cToken, eventType: "view_portal" });
       const aSnap = await adminDb.collection("consultationActivities").where("consultationId", "==", cLeadId).where("type", "==", "portal_view_portal").limit(1).get();
       const docId = aSnap.empty ? "none" : aSnap.docs[0].id;
