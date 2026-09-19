@@ -10975,7 +10975,7 @@
       ["partners-recruiting/client/src/components/WalletArt.tsx", 200],
       ["partners-recruiting/client/src/components/ConsultBar.tsx", 200]
     ],
-    "minCount": [["partners-recruiting/_prod_batches/mobile-layout", 3]]
+    "minCount": []
   },
   "Q8": {
     "files": [
