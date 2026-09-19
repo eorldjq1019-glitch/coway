@@ -10543,6 +10543,54 @@
       ["customer-home/scripts/check-admin-qa.mjs", 200]
     ]
   },
+  "Q7": {
+    "files": [
+      "customer-home/_prod_batches/REPORT_Q7.md"
+    ],
+    "grep": [
+      ["customer-home/server/db/adminQuotes.ts", "JSON\\.parse\\(JSON\\.stringify|toPlainQuote|serializ"],
+      ["customer-home/server/routers/appointments.ts", "address: input\\.address \\?\\? null"],
+      ["customer-home/server/routers/appointments.ts", "notes: input\\.notes \\?\\? null"],
+      ["customer-home/client/src/components/admin/AdminProductFormI18n.tsx", "enabled:"],
+      ["customer-home/client/src/locales/ko.json", "productForm\\.i18n\\.developerOnly"],
+      ["customer-home/client/src/locales/ms.json", "productForm\\.i18n\\.developerOnly"],
+      ["customer-home/client/src/components/admin/LeadSearchBar.tsx", "deleteFilterMut\\.mutateAsync"],
+      ["customer-home/client/src/locales/ko.json", "leadSearch\\.deleteFilter"],
+      ["customer-home/server/routers/misc.ts", "^(?![\\s\\S]*analyticsRouter)[\\s\\S]*$"],
+      ["customer-home/server/adminMutations.lead.integration.test.ts", "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"],
+      ["customer-home/server/adminMutations.timeline.integration.test.ts", "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"],
+      ["customer-home/_prod_batches/REPORT_Q7.md", "markerClick"],
+      ["customer-home/_prod_batches/REPORT_Q7.md", "18/18"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/db/adminQuotes.ts", 200],
+      ["customer-home/server/routers/appointments.ts", 200],
+      ["customer-home/client/src/components/admin/AdminProductFormI18n.tsx", 200],
+      ["customer-home/client/src/components/admin/LeadSearchBar.tsx", 200]
+    ]
+  },
+  "Q7b": {
+    "files": [
+      "customer-home/server/products.upsert.test.ts",
+      "customer-home/_prod_batches/REPORT_Q7b.md"
+    ],
+    "grep": [
+      ["customer-home/server/db/partnerMessaging.ts", "NOT_FOUND"],
+      ["customer-home/server/db/partnerMessaging.ts", "^(?![\\s\\S]*new Error\\(\"메시지 작업을 찾을 수 없습니다)[\\s\\S]*$"],
+      ["customer-home/server/products.upsert.test.ts", "(?:[\\s\\S]*?\\bit\\(){2}"],
+      ["customer-home/_prod_batches/REPORT_Q7b.md", "check-firestore-undefined"],
+      ["customer-home/_prod_batches/REPORT_Q7b.md", "36"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/db/catalog.ts", 200],
+      ["customer-home/server/routers/products.ts", 200],
+      ["customer-home/server/db/partnerMessaging.ts", 200]
+    ]
+  },
   "Q2c": {
     "files": [
       "customer-home/server/procedures/systemConfigsScale.ts",
