@@ -50,7 +50,7 @@ export function AdminHandoverNotes({ branchId }: Props) {
       <div className="admin-handover-head">
         <div>
           <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
-            <MessageSquare size={16} color="#a25530" /> 지점 교대 인계 & 비상 공지 허브
+            <MessageSquare size={16} color="var(--admin-accent-text)" /> 지점 교대 인계 & 비상 공지 허브
           </strong>
           <small style={{ color: "var(--admin-text-muted)" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
         </div>
@@ -68,7 +68,7 @@ export function AdminHandoverNotes({ branchId }: Props) {
               <input type="radio" name="priority" checked={priority === "important"} onChange={() => setPriority("important")} />
               중요
             </label>
-            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "#374151" : "var(--admin-text-muted)", fontWeight: priority === "normal" ? 700 : 500 }}>
+            <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "3px", cursor: "pointer", color: priority === "normal" ? "var(--admin-text-main)" : "var(--admin-text-muted)", fontWeight: priority === "normal" ? 700 : 500 }}>
               <input type="radio" name="priority" checked={priority === "normal"} onChange={() => setPriority("normal")} />
               일반
             </label>

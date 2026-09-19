@@ -18,12 +18,12 @@ export function AdminUserPurgeLeadModal({ consultationId: _id, customerName, isO
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }} onClick={onClose}>
-      <div style={{ background: "var(--card, #1e293b)", border: "1px solid var(--border, #334155)", borderRadius: "12px", maxWidth: "420px", width: "100%", padding: "20px", color: "var(--foreground, #f8fafc)" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: "var(--destructive, #ef4444)" }}>
+      <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", maxWidth: "420px", width: "100%", padding: "20px", color: "var(--admin-text-main)" }} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: "var(--admin-danger)" }}>
           <ShieldAlert size={20} />
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>고객 개인정보 즉시 파기</h3>
         </div>
-        <p style={{ fontSize: "12px", color: "var(--muted-foreground, #94a3b8)", marginBottom: "14px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", marginBottom: "14px", lineHeight: 1.5 }}>
           [{customerName}] 고객의 이름, 연락처 등 식별 정보를 완전히 파기(마스킹)합니다. 법정 보관 의무 및 WORM 감사로그에 사유가 기록됩니다.
         </p>
         <Input

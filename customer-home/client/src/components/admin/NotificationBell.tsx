@@ -153,9 +153,9 @@ export function NotificationBell() {
                 >
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
                     {item.type === "sla_alert" ? (
-                      <AlertTriangle size={15} color="#ef4444" style={{ marginTop: "2px", flexShrink: 0 }} />
+                      <AlertTriangle size={15} color="var(--admin-danger)" style={{ marginTop: "2px", flexShrink: 0 }} />
                     ) : item.type === "lead_new" ? (
-                      <PhoneCall size={15} color="#34d399" style={{ marginTop: "2px", flexShrink: 0 }} />
+                      <PhoneCall size={15} color="var(--admin-success)" style={{ marginTop: "2px", flexShrink: 0 }} />
                     ) : (
                       <Info size={15} color="var(--admin-accent-text)" style={{ marginTop: "2px", flexShrink: 0 }} />
                     )}

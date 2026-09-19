@@ -68,7 +68,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
       <div className="admin-live-card">
         <div className="admin-live-head">
           <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Activity size={16} color="#a25530" /> 최근 접수 상담 타임라인
+            <Activity size={16} color="var(--admin-accent-text)" /> 최근 접수 상담 타임라인
           </h3>
           <Button variant="ghost" size="sm" onClick={onNavigateCustomers}>
             전체 보기 <ArrowRight size={13} className="ml-1" />

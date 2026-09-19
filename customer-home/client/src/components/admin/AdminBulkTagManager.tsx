@@ -58,7 +58,7 @@ export function AdminBulkTagManager({ tags }: Props) {
       <div className="admin-bulk-toolbar">
         <div>
           <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
-            <Layers size={16} color="#a25530" /> 제품 태그 일괄 배치 관리자
+            <Layers size={16} color="var(--admin-accent-text)" /> 제품 태그 일괄 배치 관리자
           </strong>
           <small style={{ color: "var(--admin-text-muted)" }}>제품을 다중 선택하여 태그를 서버 DB에 원자적으로 일괄 부여/제거합니다.</small>
         </div>
@@ -96,7 +96,7 @@ export function AdminBulkTagManager({ tags }: Props) {
               key={cat}
               type="button"
               onClick={() => selectByCategory(cat)}
-              style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "12px", border: "1px solid #ebdcd0", background: "var(--admin-bg)", cursor: "pointer", color: "var(--admin-text-main)", fontWeight: 600 }}
+              style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "12px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", cursor: "pointer", color: "var(--admin-text-main)", fontWeight: 600 }}
             >
               {cat}만 선택
             </button>
@@ -113,7 +113,7 @@ export function AdminBulkTagManager({ tags }: Props) {
           const isSelected = selectedIds.includes(p.id);
           return (
             <div key={p.id} className={`admin-bulk-item ${isSelected ? "is-selected" : ""}`} onClick={() => toggleSelect(p.id)}>
-              {isSelected ? <CheckSquare size={16} color="#a25530" /> : <Square size={16} color="#9ca3af" />}
+              {isSelected ? <CheckSquare size={16} color="var(--admin-accent-text)" /> : <Square size={16} color="var(--admin-text-muted)" />}
               <img src={p.image || "/images/placeholder.webp"} alt={p.name} className="admin-bulk-thumb" />
               <div className="admin-bulk-info">
                 <span className="admin-bulk-name">{p.name}</span>

@@ -56,7 +56,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Sparkles size={18} color="#34d399" />
+          <Sparkles size={18} color="var(--admin-success)" />
           <strong style={{ fontSize: "14px" }}>신규 운영자 온보딩 체크리스트 ({completedCount}/4)</strong>
         </div>
         <span style={{ fontSize: "12px", color: "var(--admin-success-soft)" }}>
@@ -66,13 +66,13 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", marginBottom: "14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
-          {step1 ? <CheckCircle2 size={16} color="#34d399" /> : <Circle size={16} color="var(--admin-text-muted)" />}
+          {step1 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Circle size={16} color="var(--admin-text-muted)" />}
           <span style={{ fontSize: "12px" }}>프로필 등록 ({meQuery.data?.name || "미등록"})</span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            {step2 ? <CheckCircle2 size={16} color="#34d399" /> : <Bell size={16} color="#fbbf24" />}
+            {step2 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Bell size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>브라우저 알림</span>
           </div>
           {!step2 && (
@@ -84,7 +84,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            {step3 ? <CheckCircle2 size={16} color="#34d399" /> : <Volume2 size={16} color="#fbbf24" />}
+            {step3 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Volume2 size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>신규 리드 알림음</span>
           </div>
           {!step3 && (
@@ -96,7 +96,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            {step4 ? <CheckCircle2 size={16} color="#34d399" /> : <UserCheck size={16} color="#fbbf24" />}
+            {step4 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <UserCheck size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>출근 상태 등록</span>
           </div>
           {!step4 && (

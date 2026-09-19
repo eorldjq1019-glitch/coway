@@ -27,7 +27,7 @@ export function AdminLeadTimeline({ consultationId }: Props) {
           <div key={act.id} className="admin-timeline-item">
             <span className="admin-timeline-dot" />
             <div className="admin-timeline-meta">
-              <IconComponent size={12} color="#a25530" />
+              <IconComponent size={12} color="var(--admin-accent-text)" />
               <strong>{act.actorName}</strong> · <Clock size={10} /> {fmtKst(act.createdAt)}
             </div>
             <div className="admin-timeline-note">{act.note}</div>

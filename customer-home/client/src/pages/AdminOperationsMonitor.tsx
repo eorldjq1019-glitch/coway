@@ -62,7 +62,7 @@ export default function AdminOperationsMonitor() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
             <div>
               <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
-                <Calendar size={16} color="#a25530" /> 자동화 예약 게시 스케줄러
+                <Calendar size={16} color="var(--admin-accent-text)" /> 자동화 예약 게시 스케줄러
               </strong>
               <small style={{ color: "var(--admin-text-muted)" }}>지정된 시간에 맞춰 쇼룸 장면 및 제품 카탈로그가 자동 게시됩니다.</small>
             </div>
@@ -80,7 +80,7 @@ export default function AdminOperationsMonitor() {
                 <div key={job.id} className="admin-scheduled-item">
                   <div className="admin-scheduled-left">
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Clock size={14} color="#a25530" />
+                      <Clock size={14} color="var(--admin-accent-text)" />
                       <strong>장면 [{job.sceneId}] 자동 배포 예약</strong>
                       <span className={`admin-status-pill ${job.status === "completed" ? "pill-completed" : "pill-scheduled"}`}>
                         {job.status === "completed" ? "게시 완료" : isPast ? "실행 대기 중" : `${diffHours}시간 ${diffMins}분 후 실행`}

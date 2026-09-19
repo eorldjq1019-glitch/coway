@@ -46,7 +46,7 @@ export default function AdminUserApproval() {
   const rejectedUsers = filtered.filter((u) => ["rejected", "revoked", "resigned"].includes(u.role));
 
   if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
-  if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-no-access-card"><ShieldAlert size={32} color="#a3443d" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
+  if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-no-access-card"><ShieldAlert size={32} color="var(--admin-danger)" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
 
   const handleConfirmAction = (action: "reject" | "revoke" | "resign", u: PublicUser) => {
     const name = u.name || u.email || "해당 직원";
@@ -85,7 +85,7 @@ export default function AdminUserApproval() {
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
           <div><span className="admin-section-label">USER ACCESS CONTROL</span><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>
-          <ShieldCheck size={32} color="#d46f3a" />
+          <ShieldCheck size={32} color="var(--admin-accent-text)" />
         </header>
 
         <MfaRecoveryPanel variant="banner" users={users} />
@@ -100,7 +100,7 @@ export default function AdminUserApproval() {
 
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenPending(!openPending)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="#d46f3a" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="var(--admin-warning)" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
             <span>{openPending ? "▲" : "▼"}</span>
           </button>
           {openPending && (
@@ -113,7 +113,7 @@ export default function AdminUserApproval() {
 
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenActive(!openActive)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="#059669" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2></div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="var(--admin-success)" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2></div>
             <span>{openActive ? "▲" : "▼"}</span>
           </button>
           {openActive && (
@@ -126,7 +126,7 @@ export default function AdminUserApproval() {
         {rejectedUsers.length > 0 && (
           <section className="admin-approval-section">
             <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenRejected(!openRejected)}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Ban size={16} color="#8c796d" /><h2>거절 / 퇴사자 목록 ({rejectedUsers.length})</h2></div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Ban size={16} color="var(--admin-text-muted)" /><h2>거절 / 퇴사자 목록 ({rejectedUsers.length})</h2></div>
               <span>{openRejected ? "▲" : "▼"}</span>
             </button>
             {openRejected && (

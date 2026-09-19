@@ -46,11 +46,11 @@ function PartnerHubContent() {
             <h1>파트너스 리크루팅 & 운영 설정 허브</h1>
             <span>유입 분석부터 랜딩페이지 콘텐츠, 캠페인, 알림 메시지 설정을 한 화면에서 전환 관리합니다.</span>
           </div>
-          <Settings2 size={26} color="#a25530" />
+          <Settings2 size={26} color="var(--admin-accent-text)" />
         </header>
 
         {/* 6대 파트너스 설정 탭 바 */}
-        <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "12px", marginBottom: "16px", borderBottom: "1px solid #e7ded5" }}>
+        <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "12px", marginBottom: "16px", borderBottom: "1px solid var(--admin-card-border)" }}>
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

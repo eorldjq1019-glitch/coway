@@ -94,7 +94,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
     onError: (err) => toast.error(err.message || "상태 변경 실패"),
   });
 
-  if (isLoading || !packet) return <div style={{ padding: "16px", color: "var(--muted-foreground)" }}>로딩 중...</div>;
+  if (isLoading || !packet) return <div style={{ padding: "16px", color: "var(--admin-text-muted)" }}>로딩 중...</div>;
 
   const handleCopy = (text: string, key: string, isSensitive: boolean) => {
     navigator.clipboard.writeText(isSensitive ? (text ? `****-****-${String(text).slice(-4)}` : "") : text);
@@ -121,10 +121,10 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
       {isBlurred && (<div className="pii-guard-overlay" onClick={unblur} role="button" tabIndex={0}><span className="pii-guard-overlay-badge">{overlayText}</span></div>)}
       <div className={`lead-intake-status-header ${packet.isReady ? "" : "is-pending"}`}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          {packet.isReady ? <CheckCircle2 size={18} color="var(--primary)" /> : <AlertCircle size={18} color="var(--destructive)" />}
+          {packet.isReady ? <CheckCircle2 size={18} color="var(--admin-success)" /> : <AlertCircle size={18} color="var(--admin-danger)" />}
           <div>
             <span className="lead-intake-status-title">{packet.isReady ? "본사 접수 가능 (완결됨)" : `보완 필요 (${packet.missingKeys.length}건)`}</span>
-            <span style={{ fontSize: "11px", color: "var(--muted-foreground)", marginLeft: "6px" }}>스키마 v{packet.schemaVersion}</span>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginLeft: "6px" }}>스키마 v{packet.schemaVersion}</span>
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px" }}>
@@ -155,7 +155,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
                   </Button>
                 )}
                 <Button size="sm" variant="outline" onClick={() => handleCopy(String(value || ""), field.key, isSensitive)} style={{ height: "26px", padding: "0 8px", fontSize: "11px" }}>
-                  {copiedKey === field.key ? <Check size={12} color="var(--primary)" /> : <Copy size={12} />}
+                  {copiedKey === field.key ? <Check size={12} color="var(--admin-accent-text)" /> : <Copy size={12} />}
                 </Button>
               </div>
             </div>
@@ -164,24 +164,24 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
       </div>
 
       <div className="lead-intake-actions">
-        <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--primary)" : "var(--muted)", color: "var(--primary-foreground)", fontWeight: 700 }}>
+        <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--admin-accent)" : "var(--admin-bg)", color: "var(--admin-on-accent)", fontWeight: 700 }}>
           <Send size={15} style={{ marginRight: "6px" }} />코웨이 본사 접수 완료 (submitted-to-hq)
         </Button>
-        <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--destructive)", color: "var(--destructive)", fontWeight: 700 }}>
+        <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--admin-danger)", color: "var(--admin-danger)", fontWeight: 700 }}>
           <Lock size={14} style={{ marginRight: "6px" }} />{t("admin.intake.confirmTransfer")}
         </Button>
         <div className="lead-intake-caption">{t("admin.intake.confirmTransferCaption", { days: sensitiveDays })}</div>
       </div>
 
       <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <AlertDialogContent style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}>
+        <AlertDialogContent style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)", color: "var(--admin-text-main)" }}>
           <AlertDialogHeader>
-            <AlertDialogTitle style={{ color: "var(--foreground)" }}>{t("admin.intake.dialogTitle")}</AlertDialogTitle>
-            <AlertDialogDescription style={{ color: "var(--muted-foreground)", fontSize: "12px", lineHeight: "1.5" }}>{t("admin.intake.dialogDescription", { days: sensitiveDays })}</AlertDialogDescription>
+            <AlertDialogTitle style={{ color: "var(--admin-text-main)" }}>{t("admin.intake.dialogTitle")}</AlertDialogTitle>
+            <AlertDialogDescription style={{ color: "var(--admin-text-muted)", fontSize: "12px", lineHeight: "1.5" }}>{t("admin.intake.dialogDescription", { days: sensitiveDays })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel style={{ background: "var(--muted)", color: "var(--foreground)", borderColor: "var(--border)" }}>{t("admin.intake.dialogCancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setConfirmDialogOpen(false); confirmHqTransferredMutation.mutate({ consultationId }); }} style={{ backgroundColor: "var(--destructive)", color: "var(--destructive-foreground)", fontWeight: 700 }}>{t("admin.intake.dialogConfirm")}</AlertDialogAction>
+            <AlertDialogCancel style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)", borderColor: "var(--admin-card-border)" }}>{t("admin.intake.dialogCancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirmDialogOpen(false); confirmHqTransferredMutation.mutate({ consultationId }); }} style={{ backgroundColor: "var(--admin-danger)", color: "var(--admin-card)", fontWeight: 700 }}>{t("admin.intake.dialogConfirm")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

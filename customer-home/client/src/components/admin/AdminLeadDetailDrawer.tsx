@@ -94,20 +94,20 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
       <aside className="admin-drawer-panel" onClick={(e) => e.stopPropagation()}>
         <PiiWatermark />
         <header className="admin-drawer-header">
-          <div><div style={{ fontSize: "10px", color: "var(--primary)", fontWeight: 700 }}>{t("admin.drawer.leadIntelligence")}</div><h3>{consultation.customerName} 고객 상담 관리</h3></div>
+          <div><div style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>{t("admin.drawer.leadIntelligence")}</div><h3>{consultation.customerName} 고객 상담 관리</h3></div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기"><X size={18} /></Button>
         </header>
 
         {reissueQuery.data?.hasReissueRequest && (
-          <div style={{ background: "color-mix(in srgb, #eab308 15%, var(--card))", borderBottom: "1px solid rgba(234, 179, 8, 0.3)", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "11px", color: "var(--foreground)" }}>
+          <div style={{ background: "color-mix(in srgb, var(--admin-warning) 15%, var(--admin-card))", borderBottom: "1px solid var(--admin-warning-border)", padding: "8px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "11px", color: "var(--admin-text-main)" }}>
             <span style={{ fontWeight: 700 }}>⚠️ [재발급 요청] 고객 포털 링크 재발급 대기</span>
           </div>
         )}
 
         {isLockedByOther && (
-          <div style={{ background: "color-mix(in srgb, var(--destructive) 15%, var(--card))", borderBottom: "1px solid color-mix(in srgb, var(--destructive) 30%, transparent)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "var(--destructive)" }}>
+          <div style={{ background: "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))", borderBottom: "1px solid color-mix(in srgb, var(--admin-danger) 30%, transparent)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "var(--admin-danger)" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 }}><Lock size={14} /> {lockInfo.lockedBy?.name || "다른 상담원"}이(가) 상담 진행 중입니다</span>
-            {canForceUnlock && (<Button size="sm" variant="outline" disabled={forceUnlockMut.isPending} onClick={() => { if (window.confirm("상담원이 진행 중인 상담 잠금을 강제로 해제하시겠습니까?")) forceUnlockMut.mutate({ consultationId: consultation.id }); }} style={{ height: "24px", fontSize: "11px", borderColor: "var(--destructive)", color: "var(--destructive)" }}><Unlock size={12} className="mr-1" /> 팀장 해제</Button>)}
+            {canForceUnlock && (<Button size="sm" variant="outline" disabled={forceUnlockMut.isPending} onClick={() => { if (window.confirm("상담원이 진행 중인 상담 잠금을 강제로 해제하시겠습니까?")) forceUnlockMut.mutate({ consultationId: consultation.id }); }} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)" }}><Unlock size={12} className="mr-1" /> 팀장 해제</Button>)}
           </div>
         )}
 
@@ -123,20 +123,20 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <section className="admin-drawer-section">
                 <div className="admin-info-grid">
                   <div><small>고객명</small><strong>{consultation.customerName}</strong></div>
-                  <div data-pii="true"><small>연락처 (PIPA)</small><strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>{unmaskedPhone ? (<a href={`tel:${unmaskedPhone}`} style={{ color: "var(--primary)", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>) : (masked)}<button type="button" onClick={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))} disabled={unmaskMutation.isPending} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--primary)" }}>{unmaskedPhone ? <EyeOff size={14} /> : <Eye size={14} />}</button></strong></div>
+                  <div data-pii="true"><small>연락처 (PIPA)</small><strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>{unmaskedPhone ? (<a href={`tel:${unmaskedPhone}`} style={{ color: "var(--admin-accent-text)", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>) : (masked)}<button type="button" onClick={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))} disabled={unmaskMutation.isPending} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)" }}>{unmaskedPhone ? <EyeOff size={14} /> : <Eye size={14} />}</button></strong></div>
                   <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
                   <div><small>상담 희망 시간</small><strong>{formatPreferredTime(consultation.preferredTime)}</strong></div>
-                  {consultation.quoteSnapshot && (<div style={{ gridColumn: "span 2", background: "var(--muted)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "var(--muted-foreground)" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>)}
-                  {(consultation as any).planJson?.installCheck && (<div style={{ gridColumn: "span 2", background: "color-mix(in srgb, var(--primary) 15%, var(--card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--foreground)" }}><small style={{ color: "var(--primary)" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>)}
+                  {consultation.quoteSnapshot && (<div style={{ gridColumn: "span 2", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "var(--admin-text-muted)" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>)}
+                  {(consultation as any).planJson?.installCheck && (<div style={{ gridColumn: "span 2", background: "color-mix(in srgb, var(--admin-accent-text) 15%, var(--admin-card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--admin-text-main)" }}><small style={{ color: "var(--admin-accent-text)" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>)}
                   {(() => {
                     const mAt = (consultation as any).marketingConsentAt ? new Date((consultation as any).marketingConsentAt) : null, isM = Boolean(mAt && !isNaN(mAt.getTime())), isN = Boolean((consultation as any).nightConsentAt), isRe = isM && mAt && (Date.now() - mAt.getTime() > 2 * 365 * 24 * 60 * 60 * 1000), dtStr = isM && mAt ? `${mAt.getFullYear()}.${String(mAt.getMonth() + 1).padStart(2, "0")}.${String(mAt.getDate()).padStart(2, "0")}` : "";
-                    return (<div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--muted)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><div><small style={{ color: "var(--muted-foreground)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small><strong>{isM ? `○ (${dtStr})` : "×"} · {t("admin.drawer.consentNight")} {isN ? "○" : "×"}</strong></div>{isRe && (<span style={{ fontSize: "11px", fontWeight: 700, color: "var(--destructive)", background: "color-mix(in srgb, var(--destructive) 15%, transparent)", padding: "1px 6px", borderRadius: "4px" }}>⚠️ {t("admin.drawer.reconsentNeeded")}</span>)}</div>);
+                    return (<div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><div><small style={{ color: "var(--admin-text-muted)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small><strong>{isM ? `○ (${dtStr})` : "×"} · {t("admin.drawer.consentNight")} {isN ? "○" : "×"}</strong></div>{isRe && (<span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-danger-text)", background: "var(--admin-danger-soft)", padding: "1px 6px", borderRadius: "4px" }}>⚠️ {t("admin.drawer.reconsentNeeded")}</span>)}</div>);
                   })()}
-                  <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--destructive) 15%, var(--card))" : "color-mix(in srgb, var(--primary) 15%, var(--card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--foreground)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
+                  <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))" : "color-mix(in srgb, var(--admin-accent-text) 15%, var(--admin-card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--admin-text-main)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
                 </div>
                 <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  {isPresident && (<Button size="sm" variant="outline" disabled={purgeLeadPii.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--destructive)", color: "var(--destructive)", fontWeight: 700 }} onClick={() => setShowPurgeModal(true)}><Trash2 size={12} className="mr-1" /> 개인정보 즉시 파기</Button>)}
-                  <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--primary)", color: "var(--primary)", fontWeight: 700 }} onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
+                  {isPresident && (<Button size="sm" variant="outline" disabled={purgeLeadPii.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)", fontWeight: 700 }} onClick={() => setShowPurgeModal(true)}><Trash2 size={12} className="mr-1" /> 개인정보 즉시 파기</Button>)}
+                  <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)", fontWeight: 700 }} onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
                 </div>
               </section>
 
@@ -144,14 +144,14 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
               <section className="admin-drawer-section">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--foreground)" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
                   <div style={{ display: "flex", gap: "6px" }}>
-                    <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "var(--primary)", color: "var(--primary)", fontWeight: 700 }}>⚡ 자동 배정</Button>
+                    <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)", fontWeight: 700 }}>⚡ 자동 배정</Button>
                     <select value={selectedAssignee} onChange={(e) => {
                       const val = e.target.value; setSelectedAssignee(val);
                       const target = (usersQuery.data ?? []).find((u) => u.openId === val || u.id === val);
                       updateLead.mutate({ id: consultation.id, assigneeId: val || undefined, assigneeName: target?.name || "미배정" });
-                    }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--border)", fontSize: "12px", fontWeight: 600, background: "var(--card)", color: "var(--foreground)" }}>
+                    }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600, background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                       <option value="">미배정 (선택)</option>
                       {activeAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>))}
                     </select>
@@ -166,10 +166,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                 isSmsPending={sendSmsMut.isPending} onAddActivity={(act) => addActivity.mutate(act)} isAddPending={addActivity.isPending}
               />
               <section className="admin-drawer-section">
-                <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--foreground)", marginBottom: "8px" }}>💬 포털 비동기 메시지</h4>
+                <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "8px" }}>💬 포털 비동기 메시지</h4>
                 <LeadMessagesPanel consultationId={consultation.id} customerName={consultation.customerName} customerPhone={consultation.phone} />
               </section>
-              <section className="admin-drawer-section"><h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--foreground)", marginBottom: "8px" }}>상담 타임라인</h4><AdminLeadTimeline consultationId={consultation.id} /></section>
+              <section className="admin-drawer-section"><h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "8px" }}>상담 타임라인</h4><AdminLeadTimeline consultationId={consultation.id} /></section>
             </>
           )}
 
