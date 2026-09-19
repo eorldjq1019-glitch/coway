@@ -110,11 +110,14 @@ export async function main() {
 
     const { nonce, db } = await assertEmulatorLane({ host, base, healthToken });
 
-    const driveRes = await runScenarios({ base, scenarios, adminDb: db, out });
-    driveRes.facts.lane = { emulator: host, port: selectedPort, nonce };
+    let driveRes = { pass: true, facts: { lane: {}, routes: {}, scenarios: {}, summary: {} } };
+    if (scenarios && scenarios !== "none") {
+      driveRes = await runScenarios({ base, scenarios, adminDb: db, out });
+    }
+    driveRes.facts.lane = { emulator: host, port: selectedPort, nonce, startedAt: new Date().toISOString() };
 
-    if (out) {
-      const outPath = path.isAbsolute(out) ? out : path.resolve(APP_DIR, out);
+    const outPath = out ? (path.isAbsolute(out) ? out : path.resolve(APP_DIR, out)) : null;
+    if (outPath) {
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
     }
@@ -127,8 +130,37 @@ export async function main() {
         console.error("Q5 미구현");
         exitCode = 1;
       } else {
-        const intProc = spawnSync("node", [checkScript], { stdio: "inherit" });
+        const checkArgs = [checkScript];
+        if (out) checkArgs.push("--out", out);
+        const intProc = spawnSync("node", checkArgs, {
+          cwd: APP_DIR,
+          encoding: "utf8",
+          stdio: ["inherit", "pipe", "inherit"],
+        });
+        if (intProc.stdout) process.stdout.write(intProc.stdout);
         if (intProc.status !== 0) exitCode = 1;
+
+        const summaryLine = (intProc.stdout || "")
+          .split("\n")
+          .map((l) => l.trim())
+          .find((l) => l.startsWith("[check-integration] SUMMARY "));
+        if (summaryLine) {
+          try {
+            const raw = summaryLine.replace("[check-integration] SUMMARY ", "").trim();
+            const s = JSON.parse(raw);
+            driveRes.facts.integration = {
+              total: s.total,
+              pass: s.pass,
+              fail: s.fail,
+              skipped: s.skipped,
+            };
+            if (outPath) {
+              fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+            }
+          } catch (e) {
+            console.error(`[run-inside] Failed to parse integration summary: ${e.message}`);
+          }
+        }
       }
     }
   } finally {

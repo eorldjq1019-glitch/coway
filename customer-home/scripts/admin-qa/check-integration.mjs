@@ -110,7 +110,10 @@ export function main() {
   }
 
   const outIdx = args.indexOf("--out");
-  const factsPath = outIdx >= 0 ? path.resolve(APP_DIR, args[outIdx + 1]) : DEFAULT_FACTS_PATH;
+  const rawOut = outIdx >= 0 ? path.resolve(APP_DIR, args[outIdx + 1]) : DEFAULT_FACTS_PATH;
+  const factsPath = rawOut.endsWith(".json")
+    ? rawOut.slice(0, -5) + ".integration.json"
+    : rawOut + ".integration.json";
 
   fs.mkdirSync(path.dirname(factsPath), { recursive: true });
 
@@ -165,6 +168,14 @@ export function main() {
   const describes = extractDescribeNames(reportJson);
   console.log(`[check-integration] Verified ${describes.size}/${expectedList.length} describe blocks (skipped: ${reportJson.numPendingTests || 0}, failed: ${reportJson.numFailedTests || 0})`);
   console.log(`✅ [check-integration] PASS: all ${describes.size}/${expectedList.length} integration mutations verified in ${factsPath}`);
+  const summary = {
+    total: expectedList.length,
+    pass: describes.size,
+    fail: reportJson.numFailedTests || 0,
+    skipped: reportJson.numPendingTests || 0,
+    describes: Array.from(describes),
+  };
+  console.log(`[check-integration] SUMMARY ${JSON.stringify(summary)}`);
   process.exit(0);
 }
 

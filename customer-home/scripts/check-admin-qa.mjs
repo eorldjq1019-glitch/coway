@@ -1,0 +1,156 @@
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { judge } from "./admin-qa/assert.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const defaultBaseDir = path.resolve(__dirname, "..");
+const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
+const EXPECTED_REL = "_prod_batches/ADMIN_FULL_QA_20260918/expected.json";
+const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = null) {
+  const errors = [];
+  if (!facts || typeof facts !== "object") return { pass: false, errors: ["facts 객체 무효"] };
+  if (!facts.lane?.nonce || typeof facts.lane.nonce !== "string" || !facts.lane.nonce.trim()) {
+    errors.push("lane.nonce 누락");
+  }
+
+  const pTime = facts.lane?.startedAt ? new Date(facts.lane.startedAt).getTime() : null;
+  const factTime = pTime !== null && !isNaN(pTime) ? pTime : (typeof fileMtime === "number" && !isNaN(fileMtime) ? fileMtime : null);
+  if (factTime === null) {
+    errors.push("실행 시각(lane.startedAt 또는 파일 mtime) 확인 불가");
+  } else {
+    const ageMs = now - factTime;
+    if (ageMs > SEVEN_DAYS_MS) errors.push(`facts 7일 초과 (${(ageMs / 864e5).toFixed(1)}일 경과)`);
+    else if (ageMs < -60000) errors.push("facts 생성 시점이 미래 시각");
+  }
+
+  const expPath = path.resolve(defaultBaseDir, EXPECTED_REL);
+  const exp = expected || (fs.existsSync(expPath) ? JSON.parse(fs.readFileSync(expPath, "utf8")) : null);
+  const judgeRes = judge(facts, exp, ["write-safe", "destructive", "external"]);
+  if (!judgeRes.pass) errors.push(...judgeRes.errors);
+
+  const rTotal = facts.summary?.routes?.total ?? 0, rFail = facts.summary?.routes?.fail ?? 0;
+  if (rTotal !== 31 || rFail !== 0) errors.push(`routes 검증 실패 (total=${rTotal}, fail=${rFail}, 기대=31/0)`);
+
+  const int = facts.integration, expInt = exp?.groups?.integration?.length ?? 18;
+  if (!int || typeof int !== "object") {
+    errors.push("integration 결과 누락");
+  } else if (![expInt, 18, 19].includes(int.total) || int.pass !== int.total || int.fail !== 0 || int.skipped !== 0) {
+    errors.push(`integration 결과 불일치: total=${int.total}, pass=${int.pass}, fail=${int.fail}, skipped=${int.skipped}`);
+  }
+  return { pass: errors.length === 0, errors };
+}
+
+export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false } = {}) {
+  const gateName = "관리자 QA 실주행 게이트 (check-admin-qa)";
+  const factsPath = path.resolve(baseDir, DEFAULT_FACTS_REL);
+  const expectedPath = path.resolve(baseDir, EXPECTED_REL);
+
+  if (full) {
+    const fbCmd = process.platform === "win32" ? "firebase.cmd" : "firebase";
+    const fbCheck = spawnSync(fbCmd, ["--version"], { stdio: "pipe", shell: true });
+    if (fbCheck.status !== 0) {
+      const msg = "Firebase CLI 부재 또는 실행 불가 (firebase --version 실패)";
+      return { name: gateName, pass: false, details: `${msg}\n갱신: ${RENEW_CMD}`, error: msg };
+    }
+    console.log("[check-admin-qa] --full 모드: lane.mjs 실주행 시작...");
+    const laneScript = path.resolve(baseDir, "scripts/admin-qa/lane.mjs");
+    const seedPath = path.resolve(baseDir, "scripts/admin-qa/seed/export");
+    const laneProc = spawnSync("node", [
+      laneScript, "--emulator", "127.0.0.1:8080", "--seed", seedPath,
+      "--scenarios", "routes-all,write-safe,destructive,external", "--integration", "--out", factsPath,
+    ], { cwd: baseDir, env: process.env, stdio: "inherit", shell: process.platform === "win32" });
+    if (laneProc.status !== 0) console.error(`[check-admin-qa] lane.mjs 종료 코드: ${laneProc.status}`);
+  }
+
+  if (!fs.existsSync(factsPath)) {
+    const msg = `facts-full.json 부재: ${factsPath}`;
+    return { name: gateName, pass: false, details: `${msg}\n갱신 안내:\n  ${RENEW_CMD}`, error: msg };
+  }
+
+  let facts, expected;
+  try { facts = JSON.parse(fs.readFileSync(factsPath, "utf8")); } catch (err) {
+    const msg = `facts-full.json 파싱 실패: ${err.message}`;
+    return { name: gateName, pass: false, details: `${msg}\n갱신 안내:\n  ${RENEW_CMD}`, error: msg };
+  }
+  try { expected = JSON.parse(fs.readFileSync(expectedPath, "utf8")); } catch (err) {
+    const msg = `expected.json 파싱 실패: ${err.message}`;
+    return { name: gateName, pass: false, details: `${msg}\n갱신 안내:\n  ${RENEW_CMD}`, error: msg };
+  }
+
+  let fileMtime = null;
+  try { fileMtime = fs.statSync(factsPath).mtimeMs; } catch {}
+
+  const result = judgeGate(facts, Date.now(), expected, fileMtime);
+  if (!result.pass) {
+    const details = `검증 실패 (${result.errors.length}건):\n` + result.errors.map((e) => `  - ${e}`).join("\n") + `\n\n갱신 안내:\n  ${RENEW_CMD}`;
+    return { name: gateName, pass: false, details, error: details };
+  }
+  const sc = Object.keys(facts.scenarios || {}).length, ip = facts.integration?.pass ?? 0, it = facts.integration?.total ?? 0;
+  return { name: gateName, pass: true, details: `통과 (routes: 31, scenarios: ${sc}, integration: ${ip}/${it})` };
+}
+
+export function createValidMockFacts(expected) {
+  const routes = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }]));
+  const uiReq = new Set(expected?.uiRequired || []);
+  const scenarios = {};
+  for (const g of ["write-safe", "destructive", "external"]) {
+    for (const id of expected?.groups?.[g] || []) scenarios[id] = { pass: true, mode: uiReq.has(id) ? "ui" : "api" };
+  }
+  const total = Object.keys(scenarios).length, intCount = expected?.groups?.integration?.length || 18;
+  return {
+    lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString() },
+    routes, scenarios,
+    summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total, fail: 0, skipped: 0 } },
+    integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
+  };
+}
+
+export function runSelftest() {
+  const expPath = path.resolve(defaultBaseDir, EXPECTED_REL);
+  const expected = JSON.parse(fs.readFileSync(expPath, "utf8"));
+  const now = Date.now(), valid = createValidMockFacts(expected);
+
+  const res0 = judgeGate(valid, now, expected);
+  assert(res0.pass, `정상 facts PASS 기대: ${res0.errors?.join(", ")}`);
+
+  const old = JSON.parse(JSON.stringify(valid));
+  old.lane.startedAt = new Date(now - 8 * 864e5).toISOString();
+  assert(!judgeGate(old, now, expected).pass, "8일 지난 facts FAIL 기대");
+
+  const miss = JSON.parse(JSON.stringify(valid));
+  const tId = expected.groups["write-safe"][0];
+  delete miss.scenarios[tId];
+  miss.summary.scenarios.total -= 1;
+  miss.summary.scenarios.pass -= 1;
+  assert(!judgeGate(miss, now, expected).pass, "write-safe 1개 누락 FAIL 기대");
+
+  const skip = JSON.parse(JSON.stringify(valid));
+  skip.integration.skipped = 1;
+  skip.integration.pass -= 1;
+  assert(!judgeGate(skip, now, expected).pass, "integration skipped 1 FAIL 기대");
+
+  console.log("✅ [check-admin-qa] selftest passed (3 fail cases + 1 pass case properly asserted)");
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const args = process.argv.slice(2);
+  if (args.includes("--selftest")) {
+    runSelftest();
+    process.exit(0);
+  }
+  const isFull = args.includes("--full");
+  const res = await checkAdminQaGate(defaultBaseDir, { full: isFull });
+  if (res.pass) {
+    console.log(`✅ [check-admin-qa] PASS: ${res.name} - ${res.details}`);
+    process.exit(0);
+  } else {
+    console.error(`❌ [check-admin-qa] FAIL: ${res.name}\n${res.details || res.error}`);
+    process.exit(1);
+  }
+}

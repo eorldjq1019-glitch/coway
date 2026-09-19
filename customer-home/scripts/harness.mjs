@@ -24,6 +24,7 @@ import { checkTestIsolationGate } from "./check-test-isolation.mjs";
 import { checkLocaleScriptGate } from "./check-locale-script.mjs";
 import { checkFontsGate } from "./check-fonts.mjs";
 import { checkHomeContrastGate } from "./check-home-contrast.mjs";
+import { checkAdminQaGate } from "./check-admin-qa.mjs";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -117,7 +118,8 @@ async function main() {
   const localeScriptGate = checkLocaleScriptGate(baseDir);
   const fontsGate = await checkFontsGate(baseDir);
   const homeContrastGate = checkHomeContrastGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate);
+  const adminQaGate = await checkAdminQaGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 
