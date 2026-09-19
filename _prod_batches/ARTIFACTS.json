@@ -10953,6 +10953,21 @@
       ]
     ]
   },
+  "Q8": {
+    "files": [
+      "customer-home/client/src/pages/AdminUserApproval.test.tsx",
+      "customer-home/_prod_batches/REPORT_Q8.md"
+    ],
+    "grep": [
+      ["customer-home/client/src/pages/AdminUserApproval.tsx", "^(?![\\s\\S]*key=\\{u\\.openId \\|\\| u\\.id\\})[\\s\\S]*$"],
+      ["customer-home/client/src/pages/AdminUserApproval.tsx", "key=\\{u\\.id"],
+      ["customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs", "QA_lock_"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/DEFECTS_FOUND.md", "11 \\|[\\s\\S]*정정 완료"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [["customer-home/client/src/pages/AdminUserApproval.tsx", 200], ["customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs", 200]]
+  },
   "Q7b": {
     "files": [
       "customer-home/server/products.upsert.test.ts",

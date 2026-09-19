@@ -15,6 +15,8 @@
 | 9 | 제품 폼 제출(`products.upsert`)에서 가격표를 비우면 서버가 `priceTable: undefined` 를 Firestore 문서에 써서 500 — #5 와 같은 부류. `check-firestore-undefined` 게이트도 못 잡았다 | Q2b 7차 facts httpErrors 본문, server/routers/products.ts:87-112, server/db/catalog.ts upsertProductCatalogItem | **가격표 없이 제품을 등록하면 항상 실패**(프로덕션 재현 가능) | **정정 완료** Q7b(0f151ad, 저장 객체 undefined 제거, 테스트 8/8) |
 | 10 | `partnerAdmin.updateMessageJob` 이 없는 jobId 에 plain `Error` 를 던져 500 으로 노출(NOT_FOUND 여야 함) | Q2b 7차 httpErrors, server/db/partnerMessaging.ts:184 | 오류 코드 오분류(모니터링 노이즈) | **정정 완료** Q7b(0f151ad, TRPCError NOT_FOUND) |
 
+| 11 | `/admin/approvals` 사용자 목록이 **중복 React key** 로 렌더 — 같은 openId/이메일의 사용자가 둘 이상이면 콘솔 오류 "Encountered two children with the same key" (중복 계정 병합 기능이 존재하는 이상 실제로 발생하는 상태) | 전 그룹 통합 주행(facts-full, write-safe 의 registerProfile 뒤 destructive 의 setUserRole·purgeUser·mergeDuplicateUsers 3건에서 consoleErrors) | 목록 행 누락/중복 표시 가능, 콘솔 오류 | 미정정 → Q8 |
+
 ## 게이트 공백(후속 배치 후보)
 - `check-rbac-parity`: 컴포넌트가 호출하는 프로시저의 권한 티어와 그 화면의 minRole 을 비교하지 않는다(#8).
 - `check-firestore-undefined`: 스프레드로 들어오는 undefined 를 못 잡는다(#5 #9).
