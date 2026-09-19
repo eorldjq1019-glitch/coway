@@ -10959,21 +10959,54 @@
       "partners-recruiting/_prod_batches/REPORT_MOBILE_LAYOUT.md"
     ],
     "grep": [
-      ["partners-recruiting/client/src/components/SiteHeader.tsx", "overflow-x-(clip|auto)"],
-      ["partners-recruiting/client/src/index.css", "overflow-x:\\s*clip"],
-      ["partners-recruiting/client/src/components/ConsultBar.tsx", "z-50"],
-      ["partners-recruiting/scripts/check-mobile-layout.mjs", "innerWidth"],
-      ["partners-recruiting/scripts/check-mobile-layout.mjs", "1280"],
-      ["partners-recruiting/scripts/check-mobile-layout.mjs", "KAKAOTALK"],
-      ["partners-recruiting/_prod_batches/REPORT_MOBILE_LAYOUT.md", "360"]
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        "overflow-x-(clip|auto)"
+      ],
+      [
+        "partners-recruiting/client/src/index.css",
+        "overflow-x:\\s*clip"
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsultBar.tsx",
+        "z-50"
+      ],
+      [
+        "partners-recruiting/scripts/check-mobile-layout.mjs",
+        "innerWidth"
+      ],
+      [
+        "partners-recruiting/scripts/check-mobile-layout.mjs",
+        "1280"
+      ],
+      [
+        "partners-recruiting/scripts/check-mobile-layout.mjs",
+        "KAKAOTALK"
+      ],
+      [
+        "partners-recruiting/_prod_batches/REPORT_MOBILE_LAYOUT.md",
+        "360"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["partners-recruiting/scripts/check-mobile-layout.mjs", 200],
-      ["partners-recruiting/client/src/components/SiteHeader.tsx", 200],
-      ["partners-recruiting/client/src/components/WalletArt.tsx", 200],
-      ["partners-recruiting/client/src/components/ConsultBar.tsx", 200]
+      [
+        "partners-recruiting/scripts/check-mobile-layout.mjs",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/SiteHeader.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/WalletArt.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/ConsultBar.tsx",
+        200
+      ]
     ],
     "minCount": []
   },
@@ -10983,14 +11016,35 @@
       "customer-home/_prod_batches/REPORT_Q8.md"
     ],
     "grep": [
-      ["customer-home/client/src/pages/AdminUserApproval.tsx", "^(?![\\s\\S]*key=\\{u\\.openId \\|\\| u\\.id\\})[\\s\\S]*$"],
-      ["customer-home/client/src/pages/AdminUserApproval.tsx", "key=\\{u\\.id"],
-      ["customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs", "QA_lock_"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/DEFECTS_FOUND.md", "11 \\|[\\s\\S]*정정 완료"]
+      [
+        "customer-home/client/src/pages/AdminUserApproval.tsx",
+        "^(?![\\s\\S]*key=\\{u\\.openId \\|\\| u\\.id\\})[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/pages/AdminUserApproval.tsx",
+        "key=\\{u\\.id"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs",
+        "QA_lock_"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/DEFECTS_FOUND.md",
+        "11 \\|[\\s\\S]*정정 완료"
+      ]
     ],
     "wired": [],
     "absent": [],
-    "maxLines": [["customer-home/client/src/pages/AdminUserApproval.tsx", 200], ["customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs", 200]]
+    "maxLines": [
+      [
+        "customer-home/client/src/pages/AdminUserApproval.tsx",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs",
+        200
+      ]
+    ]
   },
   "Q7b": {
     "files": [
@@ -11116,6 +11170,33 @@
       ],
       [
         "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx",
+        200
+      ]
+    ]
+  },
+  "Q8b": {
+    "files": [
+      "customer-home/_prod_batches/REPORT_Q8b.md"
+    ],
+    "grep": [
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-misc.mjs",
+        "^(?![sS]*consultationLocks.unlockConsultation)[sS]*$"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-misc.mjs",
+        "^(?![sS]*consultationLocks.lockConsultation)[sS]*$"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs",
+        "consultationLocks.unlockConsultation"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/scripts/admin-qa/scenarios/write-safe-misc.mjs",
         200
       ]
     ]
