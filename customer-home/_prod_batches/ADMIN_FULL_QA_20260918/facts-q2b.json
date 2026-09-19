@@ -2,7 +2,7 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "edd3c714-c991-48ce-ae65-153eed7f21b3"
+    "nonce": "62be8dd6-7e65-45fa-9986-ca9f94983ccf"
   },
   "routes": {
     "/admin/login": {
@@ -750,8 +750,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "QA889495",
-        "expected": "QA889495"
+        "actual": "QA678156",
+        "expected": "QA678156"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -829,12 +829,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1789798889,
-          "_nanoseconds": 784000000
+          "_seconds": 1789799678,
+          "_nanoseconds": 393000000
         },
         "expected": {
-          "_seconds": 1789798889,
-          "_nanoseconds": 784000000
+          "_seconds": 1789799678,
+          "_nanoseconds": 393000000
         }
       },
       "consoleErrors": [],
@@ -1050,7 +1050,7 @@
       "httpErrors": []
     },
     "products.upsert": {
-      "pass": false,
+      "pass": true,
       "mode": "ui",
       "ui": "제품 등록 완료 (status: 200)",
       "doc": {
@@ -1058,37 +1058,22 @@
         "actual": "QA 테스트 제품",
         "expected": "QA 테스트 제품"
       },
-      "consoleErrors": [
-        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-        "[API Query Error] code=FORBIDDEN path=llmOps.getApiKeysStatus"
-      ],
-      "pageErrors": [],
-      "httpErrors": [
-        {
-          "url": "http://localhost:3002/api/trpc/llmOps.getApiKeysStatus?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
-          "status": 403,
-          "body": "[{\"error\":{\"json\":{\"message\":\"개발자(시스템 총괄) 권한이 필요합니다.\",\"code\":-32003,\"data\":{\"code\":\"FORBIDDEN\",\"httpStatus\":403,\"stack\":\"TRPCError: 개발자(시스템 총괄) 권한이 필요합니다.\\n    at <anonymous> (C:\\\\tmp\\\\qa-q2b\\\\customer-home\\\\server\\\\_core\\\\trpc.ts:141:13)\\n    at callRecursive (C:\\\\Users\\\\cs376\\\\안티그래비티\\\\코웨이\\\\custome"
-        },
-        {
-          "url": "http://localhost:3002/api/trpc/llmOps.getApiKeysStatus?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D",
-          "status": 403,
-          "body": "[{\"error\":{\"json\":{\"message\":\"개발자(시스템 총괄) 권한이 필요합니다.\",\"code\":-32003,\"data\":{\"code\":\"FORBIDDEN\",\"httpStatus\":403,\"stack\":\"TRPCError: 개발자(시스템 총괄) 권한이 필요합니다.\\n    at <anonymous> (C:\\\\tmp\\\\qa-q2b\\\\customer-home\\\\server\\\\_core\\\\trpc.ts:141:13)\\n    at callRecursive (C:\\\\Users\\\\cs376\\\\안티그래비티\\\\코웨이\\\\custome"
-        }
-      ]
-    },
-    "products.delete": {
-      "pass": false,
-      "mode": "ui",
-      "ui": {
-        "pass": false,
-        "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'QA 테스트 제품' }).first().locator('button:has(svg.lucide-trash-2)').first() to be visible\u001b[22m\n"
-      },
-      "doc": null,
       "consoleErrors": [],
       "pageErrors": [],
-      "httpErrors": [],
-      "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'QA 테스트 제품' }).first().locator('button:has(svg.lucide-trash-2)').first() to be visible\u001b[22m\n"
+      "httpErrors": []
+    },
+    "products.delete": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "제품 삭제 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "pricingRules.specialCodes.create": {
       "pass": true,
@@ -1189,8 +1174,8 @@
     },
     "scenarios": {
       "total": 69,
-      "pass": 67,
-      "fail": 2,
+      "pass": 69,
+      "fail": 0,
       "skipped": 0
     }
   }
