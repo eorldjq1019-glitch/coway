@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "3bcf8ad9-a2c7-49d0-b5a8-7fbc5223e3d8",
-    "startedAt": "2026-09-19T08:18:32.227Z"
+    "nonce": "0e839d23-86b2-4c83-8914-8fdfcf465f0a",
+    "startedAt": "2026-09-19T09:41:29.589Z"
   },
   "routes": {
     "/admin/login": {
@@ -258,32 +258,6 @@
     }
   },
   "scenarios": {
-    "admin.registerProfile": {
-      "pass": true,
-      "mode": "api",
-      "ui": "프로필 등록 성공",
-      "doc": {
-        "pass": true,
-        "actual": "QA_프로필",
-        "expected": "QA_프로필"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "admin.revokeSession": {
-      "pass": true,
-      "mode": "ui",
-      "ui": "기기 세션 종료 완료 (status: 200)",
-      "doc": {
-        "pass": true,
-        "actual": true,
-        "expected": true
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
     "admin.updateUserName": {
       "pass": true,
       "mode": "ui",
@@ -310,6 +284,19 @@
       "pageErrors": [],
       "httpErrors": []
     },
+    "admin.registerProfile": {
+      "pass": true,
+      "mode": "api",
+      "ui": "프로필 등록 성공",
+      "doc": {
+        "pass": true,
+        "actual": "QA_프로필",
+        "expected": "QA_프로필"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
     "admin.setOnboardingDone": {
       "pass": true,
       "mode": "api",
@@ -318,58 +305,6 @@
         "pass": true,
         "actual": true,
         "expected": true
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "adminOps.createManualConsultation": {
-      "pass": true,
-      "mode": "api",
-      "ui": "수동 상담 인입",
-      "doc": {
-        "pass": true,
-        "actual": "QA_고객01",
-        "expected": "QA_고객01"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "adminOps.updateConsultationRequest": {
-      "pass": true,
-      "mode": "api",
-      "ui": "상담 상태 갱신",
-      "doc": {
-        "pass": true,
-        "actual": "contacted",
-        "expected": "contacted"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "adminOps.createPromotionRule": {
-      "pass": true,
-      "mode": "api",
-      "ui": "프로모션 등록",
-      "doc": {
-        "pass": true,
-        "actual": "QA_프로모션_01",
-        "expected": "QA_프로모션_01"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "adminOps.createCompatibilityRule": {
-      "pass": true,
-      "mode": "api",
-      "ui": "결합룰 등록",
-      "doc": {
-        "pass": true,
-        "actual": "QA_결합룰_01",
-        "expected": "QA_결합룰_01"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -414,32 +349,6 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "adminOps.addOperationNote": {
-      "pass": true,
-      "mode": "api",
-      "ui": "인계 메모 등록",
-      "doc": {
-        "pass": true,
-        "actual": "QA 인계 01",
-        "expected": "QA 인계 01"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "adminOps.acknowledgeOperationNote": {
-      "pass": true,
-      "mode": "api",
-      "ui": "인계 확인",
-      "doc": {
-        "pass": true,
-        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
-        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
     "adminOps.createTag": {
       "pass": true,
       "mode": "ui",
@@ -466,168 +375,79 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "appointments.saveEstimate": {
+    "adminOps.createPromotionRule": {
       "pass": true,
       "mode": "api",
-      "ui": "견적서 저장",
+      "ui": "프로모션 등록",
       "doc": {
         "pass": true,
-        "actual": 29900,
-        "expected": 29900
+        "actual": "QA_프로모션_01",
+        "expected": "QA_프로모션_01"
       },
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
     },
-    "appointments.submitSatisfaction": {
+    "adminOps.createCompatibilityRule": {
       "pass": true,
       "mode": "api",
-      "ui": "만족도 제출",
+      "ui": "결합룰 등록",
       "doc": {
         "pass": true,
-        "actual": 5,
-        "expected": 5
+        "actual": "QA_결합룰_01",
+        "expected": "QA_결합룰_01"
       },
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
     },
-    "attendance.setWorkStatus": {
+    "adminOps.createManualConsultation": {
       "pass": true,
       "mode": "api",
-      "ui": "출근 상태 갱신",
+      "ui": "수동 상담 인입",
       "doc": {
         "pass": true,
-        "actual": "on_duty",
-        "expected": "on_duty"
+        "actual": "QA_고객01",
+        "expected": "QA_고객01"
       },
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
     },
-    "consultationLocks.lockConsultation": {
+    "adminOps.updateConsultationRequest": {
       "pass": true,
       "mode": "api",
-      "ui": "상담 선점 락 획득",
+      "ui": "상담 상태 갱신",
+      "doc": {
+        "pass": true,
+        "actual": "contacted",
+        "expected": "contacted"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "adminOps.addOperationNote": {
+      "pass": true,
+      "mode": "api",
+      "ui": "인계 메모 등록",
+      "doc": {
+        "pass": true,
+        "actual": "QA 인계 01",
+        "expected": "QA 인계 01"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "adminOps.acknowledgeOperationNote": {
+      "pass": true,
+      "mode": "api",
+      "ui": "인계 확인",
       "doc": {
         "pass": true,
         "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
         "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationLocks.heartbeatLock": {
-      "pass": true,
-      "mode": "api",
-      "ui": "상담 락 하트비트",
-      "doc": {
-        "pass": true,
-        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
-        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationLocks.unlockConsultation": {
-      "pass": true,
-      "mode": "api",
-      "ui": "상담 락 해제",
-      "doc": {
-        "pass": true
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationPortal.recordEvent": {
-      "pass": true,
-      "mode": "api",
-      "ui": "포털 이벤트 기록",
-      "doc": {
-        "pass": true,
-        "actual": "portal_view_portal",
-        "expected": "portal_view_portal"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationPortal.reschedule": {
-      "pass": true,
-      "mode": "api",
-      "ui": "일정 변경 완료",
-      "doc": {
-        "pass": true,
-        "actual": "scheduled",
-        "expected": "scheduled"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationPortal.requestCancel": {
-      "pass": true,
-      "mode": "api",
-      "ui": "취소 요청 완료",
-      "doc": {
-        "pass": true,
-        "actual": "cancel_requested",
-        "expected": "cancel_requested"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "consultationPortal.confirmReissue": {
-      "pass": true,
-      "mode": "api",
-      "ui": "재발급 확정",
-      "doc": {
-        "pass": true,
-        "actual": "qa_new_token_9876543210987654321",
-        "expected": "qa_new_token_9876543210987654321"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "crmActivities.add": {
-      "pass": true,
-      "mode": "api",
-      "ui": "활동 추가",
-      "doc": {
-        "pass": true,
-        "actual": "QA CRM 활동",
-        "expected": "QA CRM 활동"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "crmActivities.releaseLock": {
-      "pass": true,
-      "mode": "api",
-      "ui": "상담 락 해제",
-      "doc": {
-        "pass": true,
-        "actual": true,
-        "expected": true
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "crmDispatcher.autoAssign": {
-      "pass": true,
-      "mode": "api",
-      "ui": "자동 배정 완료",
-      "doc": {
-        "pass": true,
-        "actual": "gangnam",
-        "expected": "gangnam"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -719,6 +539,97 @@
       "pageErrors": [],
       "httpErrors": []
     },
+    "leadSearch.deleteFilter": {
+      "pass": true,
+      "mode": "api",
+      "ui": "필터 삭제 완료",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "crmActivities.add": {
+      "pass": true,
+      "mode": "api",
+      "ui": "활동 추가",
+      "doc": {
+        "pass": true,
+        "actual": "QA CRM 활동",
+        "expected": "QA CRM 활동"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "crmActivities.releaseLock": {
+      "pass": true,
+      "mode": "api",
+      "ui": "상담 락 해제",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "crmDispatcher.autoAssign": {
+      "pass": true,
+      "mode": "api",
+      "ui": "자동 배정 완료",
+      "doc": {
+        "pass": true,
+        "actual": "gangnam",
+        "expected": "gangnam"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationLocks.lockConsultation": {
+      "pass": true,
+      "mode": "api",
+      "ui": "상담 선점 락 획득",
+      "doc": {
+        "pass": true,
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationLocks.heartbeatLock": {
+      "pass": true,
+      "mode": "api",
+      "ui": "상담 락 하트비트",
+      "doc": {
+        "pass": true,
+        "actual": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1",
+        "expected": "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationLocks.unlockConsultation": {
+      "pass": true,
+      "mode": "api",
+      "ui": "상담 락 해제",
+      "doc": {
+        "pass": true,
+        "actual": null,
+        "expected": null
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
     "leadSearch.saveFilter": {
       "pass": true,
       "mode": "ui",
@@ -732,14 +643,79 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "leadSearch.deleteFilter": {
+    "appointments.saveEstimate": {
       "pass": true,
       "mode": "api",
-      "ui": "필터 삭제 완료",
+      "ui": "견적서 저장",
       "doc": {
         "pass": true,
-        "actual": "__absent__",
-        "expected": "__absent__"
+        "actual": 29900,
+        "expected": 29900
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "appointments.submitSatisfaction": {
+      "pass": true,
+      "mode": "api",
+      "ui": "만족도 제출",
+      "doc": {
+        "pass": true,
+        "actual": 5,
+        "expected": 5
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "attendance.setWorkStatus": {
+      "pass": true,
+      "mode": "api",
+      "ui": "출근 상태 갱신",
+      "doc": {
+        "pass": true,
+        "actual": "on_duty",
+        "expected": "on_duty"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "securityMfa.enroll.start": {
+      "pass": true,
+      "mode": "api",
+      "ui": "MFA 등록 시작",
+      "doc": {
+        "pass": true,
+        "actual": false,
+        "expected": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "sharePlan.create": {
+      "pass": true,
+      "mode": "api",
+      "ui": "공유 플랜 생성",
+      "doc": {
+        "pass": true,
+        "actual": "QA 플랜 메시지",
+        "expected": "QA 플랜 메시지"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "sharePlan.vote": {
+      "pass": true,
+      "mode": "api",
+      "ui": "플랜 투표 완료",
+      "doc": {
+        "pass": true,
+        "actual": "like",
+        "expected": "like"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -777,8 +753,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "QA678156",
-        "expected": "QA678156"
+        "actual": "QA829268",
+        "expected": "QA829268"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -823,19 +799,6 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "partnerAdmin.updateSettings": {
-      "pass": true,
-      "mode": "ui",
-      "ui": "파트너 설정 갱신 (status: 200)",
-      "doc": {
-        "pass": true,
-        "actual": "recruitingClaims",
-        "expected": "recruitingClaims"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
     "partnerAdmin.upsertContent": {
       "pass": true,
       "mode": "api",
@@ -857,6 +820,38 @@
         "pass": true,
         "actual": "qa-camp-01",
         "expected": "qa-camp-01"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.markPortalLinkSent": {
+      "pass": true,
+      "mode": "api",
+      "ui": "포털 링크 발송 표시",
+      "doc": {
+        "pass": true,
+        "actual": {
+          "_seconds": 1789810829,
+          "_nanoseconds": 531000000
+        },
+        "expected": {
+          "_seconds": 1789810829,
+          "_nanoseconds": 531000000
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.updateSettings": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "파트너 설정 갱신 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "recruitingClaims",
+        "expected": "recruitingClaims"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -914,25 +909,6 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "partnerAdmin.markPortalLinkSent": {
-      "pass": true,
-      "mode": "api",
-      "ui": "포털 링크 발송 표시",
-      "doc": {
-        "pass": true,
-        "actual": {
-          "_seconds": 1789799678,
-          "_nanoseconds": 393000000
-        },
-        "expected": {
-          "_seconds": 1789799678,
-          "_nanoseconds": 393000000
-        }
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
     "partnerReview.submitReview": {
       "pass": true,
       "mode": "api",
@@ -967,6 +943,58 @@
         "pass": true,
         "actual": "COWAY_S999",
         "expected": "COWAY_S999"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.recordEvent": {
+      "pass": true,
+      "mode": "api",
+      "ui": "포털 이벤트 기록",
+      "doc": {
+        "pass": true,
+        "actual": "portal_view_portal",
+        "expected": "portal_view_portal"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.reschedule": {
+      "pass": true,
+      "mode": "api",
+      "ui": "일정 변경 완료",
+      "doc": {
+        "pass": true,
+        "actual": "scheduled",
+        "expected": "scheduled"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.requestCancel": {
+      "pass": true,
+      "mode": "api",
+      "ui": "취소 요청 완료",
+      "doc": {
+        "pass": true,
+        "actual": "cancel_requested",
+        "expected": "cancel_requested"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.confirmReissue": {
+      "pass": true,
+      "mode": "api",
+      "ui": "재발급 확정",
+      "doc": {
+        "pass": true,
+        "actual": "qa_new_token_9876543210987654321",
+        "expected": "qa_new_token_9876543210987654321"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1024,6 +1052,32 @@
       "pageErrors": [],
       "httpErrors": []
     },
+    "products.upsert": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "제품 등록 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA 테스트 제품",
+        "expected": "QA 테스트 제품"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "products.delete": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "제품 삭제 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
     "pricingRules.specialCodes.create": {
       "pass": true,
       "mode": "ui",
@@ -1050,19 +1104,6 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "products.upsert": {
-      "pass": true,
-      "mode": "ui",
-      "ui": "제품 등록 완료 (status: 200)",
-      "doc": {
-        "pass": true,
-        "actual": "QA 테스트 제품",
-        "expected": "QA 테스트 제품"
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
     "systemConfigs.updateScaleThresholds": {
       "pass": true,
       "mode": "ui",
@@ -1071,19 +1112,6 @@
         "pass": true,
         "actual": 3000,
         "expected": 3000
-      },
-      "consoleErrors": [],
-      "pageErrors": [],
-      "httpErrors": []
-    },
-    "products.delete": {
-      "pass": true,
-      "mode": "ui",
-      "ui": "제품 삭제 완료 (status: 200)",
-      "doc": {
-        "pass": true,
-        "actual": "__absent__",
-        "expected": "__absent__"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1128,40 +1156,92 @@
       "pageErrors": [],
       "httpErrors": []
     },
-    "securityMfa.enroll.start": {
+    "admin.revokeSession": {
       "pass": true,
-      "mode": "api",
-      "ui": "MFA 등록 시작",
+      "mode": "ui",
+      "ui": "기기 세션 종료 완료 (status: 200)",
       "doc": {
         "pass": true,
-        "actual": false,
-        "expected": false
+        "actual": true,
+        "expected": true
       },
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
     },
-    "sharePlan.create": {
+    "adminOps.runDuePublications": {
       "pass": true,
       "mode": "api",
-      "ui": "공유 플랜 생성",
+      "ui": "예약 배포 즉시 실행 완료",
       "doc": {
         "pass": true,
-        "actual": "QA 플랜 메시지",
-        "expected": "QA 플랜 메시지"
+        "actual": "running",
+        "expected": "running"
       },
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
     },
-    "sharePlan.vote": {
+    "adminOps.cancelScheduledPublication": {
       "pass": true,
       "mode": "api",
-      "ui": "플랜 투표 완료",
+      "ui": "예약 배포 취소 완료",
       "doc": {
         "pass": true,
-        "actual": "like",
-        "expected": "like"
+        "actual": "cancelled",
+        "expected": "cancelled"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.requestDeletion": {
+      "pass": true,
+      "mode": "api",
+      "ui": "포털 개인정보 삭제 요청 접수 완료",
+      "doc": {
+        "pass": true,
+        "actual": "QA 개인정보 삭제 요청",
+        "expected": "QA 개인정보 삭제 요청"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "featureFlags.toggle": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "pass": true,
+        "skipped": true,
+        "reason": "developer/super_admin 권한 필요 (allowedSkips)"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "leadInbox.processCancel": {
+      "pass": true,
+      "mode": "api",
+      "ui": "상담 취소 확정 처리 완료",
+      "doc": {
+        "pass": true,
+        "actual": "cancelled",
+        "expected": "cancelled"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "leadSearch.bulkUpdate": {
+      "pass": true,
+      "mode": "api",
+      "ui": "리드 대량 상태 업데이트 완료",
+      "doc": {
+        "pass": true,
+        "actual": "contacted",
+        "expected": "contacted"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1169,235 +1249,689 @@
     },
     "admin.setUserRole": {
       "pass": true,
-      "mode": "api"
+      "mode": "ui",
+      "ui": "권한 승인 변경 완료 (status: 200) [거부경로: 미변경시 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "manager",
+        "expected": "manager"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.purgeUser": {
       "pass": true,
-      "mode": "api"
+      "mode": "ui",
+      "ui": "계정 파기 완료 (status: 200) [거부경로: 취소 시 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.mergeDuplicateUsers": {
       "pass": true,
-      "mode": "api"
+      "mode": "ui",
+      "ui": "중복 계정 병합 완료 (status: 200) [거부경로: 동일계정 선택시 버튼 비활성 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "admin.purgeLeadPii": {
       "pass": true,
-      "mode": "api"
-    },
-    "adminOps.unmaskConsultationPhone": {
-      "pass": true,
-      "mode": "api"
-    },
-    "adminOps.runDuePublications": {
-      "pass": true,
-      "mode": "api"
-    },
-    "adminOps.cancelScheduledPublication": {
-      "pass": true,
-      "mode": "api"
-    },
-    "consultationLocks.forceUnlockConsultation": {
-      "pass": true,
-      "mode": "api"
-    },
-    "consultationPortal.requestDeletion": {
-      "pass": true,
-      "mode": "api"
-    },
-    "featureFlags.toggle": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.storeSensitive": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.revealSensitive": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.logSensitiveCopy": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.confirmHqTransferred": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.updateSensitiveRetentionDays": {
-      "pass": true,
-      "mode": "api"
-    },
-    "leadInbox.processCancel": {
-      "pass": true,
-      "mode": "api"
-    },
-    "leadInbox.processDeletion": {
-      "pass": true,
-      "mode": "api"
-    },
-    "leadSearch.bulkUpdate": {
-      "pass": true,
-      "mode": "api"
-    },
-    "legal.update": {
-      "pass": true,
-      "mode": "api"
-    },
-    "marketingConsents.optOut": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerAdmin.approvePartner": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerAdmin.rejectPartner": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerAdmin.changeReferralCode": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerAdmin.revokePortalToken": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerPortal.saveBankAccount": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.close": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.confirm": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.markPaid": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.resolveDispute": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.updateCommissionTable": {
-      "pass": true,
-      "mode": "api"
-    },
-    "partnerSettlement.matchHq": {
-      "pass": true,
-      "mode": "api"
-    },
-    "pricingRules.save": {
-      "pass": true,
-      "mode": "api"
-    },
-    "pricingRules.expirePromotions": {
-      "pass": true,
-      "mode": "api"
-    },
-    "pricingRules.importPriceTables": {
-      "pass": true,
-      "mode": "api"
-    },
-    "pricingRules.applyScheduled": {
-      "pass": true,
-      "mode": "api"
+      "mode": "ui",
+      "ui": "고객 PII 파기 완료 (status: 200) [거부경로: 사유 미입력시 버튼 비활성 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "products.bulkUpdateTags": {
       "pass": true,
-      "mode": "api"
+      "mode": "ui",
+      "ui": "제품 태그 일괄 부여 완료 (status: 200) [거부경로: 미선택 시 버튼 비활성 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "air-dresser",
+        "expected": "air-dresser"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "pricingRules.save": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "전역 가격 규칙 저장 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": 1800,
+        "expected": 1800
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "legal.update": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "약관 개정 저장 완료 (status: 200) [거부경로: 자리표시자 포함 시 저장 비활성 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "2026-10-01",
+        "expected": "2026-10-01"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "adminOps.unmaskConsultationPhone": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "전화번호 언마스킹 열람 완료 (status: 200) [거부경로: 사전 감사로그 부존재 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "consultation.unmask_phone",
+        "expected": "consultation.unmask_phone"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationLocks.forceUnlockConsultation": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "상담 락 강제 해제 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": null,
+        "expected": null
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "leadInbox.processDeletion": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "인박스 삭제/마스킹 집행 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "marketingConsents.optOut": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "마케팅 수신동의 철회 완료 (status: 200) [거부경로: 사유 미입력시 버튼 비활성 부수효과 0회 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "고객 본인 유선 철회 요청",
+        "expected": "고객 본인 유선 철회 요청"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.storeSensitive": {
+      "pass": true,
+      "mode": "api",
+      "ui": "민감정보 봉투 암호화 저장 완료",
+      "doc": {
+        "pass": true,
+        "actual": "9012",
+        "expected": "9012"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.revealSensitive": {
+      "pass": true,
+      "mode": "api",
+      "ui": "민감정보 1회 열람 및 감사로그 기록 완료",
+      "doc": {
+        "pass": true,
+        "actual": "sensitive_envelope_reveal",
+        "expected": "sensitive_envelope_reveal"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.logSensitiveCopy": {
+      "pass": true,
+      "mode": "api",
+      "ui": "민감정보 클립보드 복사 감사로그 완료",
+      "doc": {
+        "pass": true,
+        "actual": "intake.copy_sensitive",
+        "expected": "intake.copy_sensitive"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.confirmHqTransferred": {
+      "pass": true,
+      "mode": "api",
+      "ui": "본사 이관 완료 확인 처리 완료",
+      "doc": {
+        "pass": true,
+        "actual": "hq-transferred",
+        "expected": "hq-transferred"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.updateSensitiveRetentionDays": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "민감정보 보존기간 설정 실클릭 완료 (status: 200) [거부경로: 30일미만 토스트 노출 및 요청 0건 확인, DB 45일 불변]",
+      "doc": {
+        "pass": true,
+        "actual": 45,
+        "expected": 45
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.revokePortalToken": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "파트너 포털 토큰 폐기 실클릭 완료 (status: 200) [거부경로: 잘못된 jti 4xx 거부 및 기존토큰 불변 확인]",
+      "doc": {
+        "pass": true,
+        "actual": "admin_manual_revoke",
+        "expected": "admin_manual_revoke"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerPortal.saveBankAccount": {
+      "pass": true,
+      "mode": "api",
+      "ui": "파트너 계좌번호 저장 완료",
+      "doc": {
+        "pass": true,
+        "actual": "***-9012",
+        "expected": "***-9012"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.close": {
+      "pass": true,
+      "mode": "api",
+      "ui": "월간 정산 마감 완료",
+      "doc": {
+        "pass": true,
+        "actual": "closed",
+        "expected": "closed"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.confirm": {
+      "pass": true,
+      "mode": "api",
+      "ui": "정산 내역 확정 완료",
+      "doc": {
+        "pass": true,
+        "actual": "confirmed",
+        "expected": "confirmed"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.markPaid": {
+      "pass": true,
+      "mode": "api",
+      "ui": "정산 지급 완료 처리",
+      "doc": {
+        "pass": true,
+        "actual": "paid",
+        "expected": "paid"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.resolveDispute": {
+      "pass": true,
+      "mode": "api",
+      "ui": "기여 분쟁 해결 완료",
+      "doc": {
+        "pass": true,
+        "actual": "resolved",
+        "expected": "resolved"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.updateCommissionTable": {
+      "pass": true,
+      "mode": "api",
+      "ui": "커미션 테이블 갱신 완료",
+      "doc": {
+        "pass": true,
+        "actual": "commission_tiers",
+        "expected": "commission_tiers"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerSettlement.matchHq": {
+      "pass": true,
+      "mode": "api",
+      "ui": "본사 대사 매칭 완료",
+      "doc": {
+        "pass": true,
+        "actual": "HQ001",
+        "expected": "HQ001"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.approvePartner": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "파트너 승인 실클릭 완료",
+      "doc": {
+        "pass": true,
+        "actual": "approved",
+        "expected": "approved"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.rejectPartner": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "파트너 거절 실클릭 완료",
+      "doc": {
+        "pass": true,
+        "actual": "rejected",
+        "expected": "rejected"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.changeReferralCode": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "추천인 코드 변경 실클릭 완료 (거부경로: 4자미만 취소시 부수효과 0회 확인)",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "pricingRules.expirePromotions": {
+      "pass": true,
+      "mode": "api",
+      "ui": "만료 프로모션 자동 만료 완료",
+      "doc": {
+        "pass": true,
+        "actual": "expired",
+        "expected": "expired"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "pricingRules.importPriceTables": {
+      "pass": true,
+      "mode": "api",
+      "ui": "가격표 일괄 가져오기 검증 완료",
+      "doc": {
+        "pass": true,
+        "actual": "pricing_rules.import_csv",
+        "expected": "pricing_rules.import_csv"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "pricingRules.applyScheduled": {
+      "pass": true,
+      "mode": "api",
+      "ui": "예약 가격 정책 적용 완료",
+      "doc": {
+        "pass": true,
+        "actual": "pricing_rules.apply_scheduled",
+        "expected": "pricing_rules.apply_scheduled"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "products.seedManifest": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": "카탈로그 매니페스트 시드 검증 완료",
+      "doc": {
+        "pass": true,
+        "actual": "catalog.seed_manifest",
+        "expected": "catalog.seed_manifest"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "sceneAnchors.deleteCategory": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": "장면 카테고리 삭제 완료",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "systemConfigs.saveIntakeSchema": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": "접수 스키마 저장 완료",
+      "doc": {
+        "pass": true,
+        "actual": 2,
+        "expected": 2
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "systemConfigs.save": {
       "pass": true,
-      "mode": "api"
-    },
-    "admin.resendApproval": {
-      "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": "시스템 설정값 저장 완료",
+      "doc": {
+        "pass": true,
+        "actual": "qa_cfg_1789810886451",
+        "expected": "qa_cfg_1789810886451"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "adminAssets.upload": {
       "pass": true,
-      "mode": "api"
-    },
-    "appointments.issueCalendarToken": {
-      "pass": true,
-      "mode": "api"
-    },
-    "auditLogs.exportCsv": {
-      "pass": true,
-      "mode": "api"
-    },
-    "consultationPortal.reissueLink": {
-      "pass": true,
-      "mode": "api"
-    },
-    "consultations.create": {
-      "pass": true,
-      "mode": "api"
-    },
-    "consultationsExport.exportCsv": {
-      "pass": true,
-      "mode": "api"
-    },
-    "crmDispatcher.prepareSmsTemplate": {
-      "pass": true,
-      "mode": "api"
-    },
-    "hqReportExport.create": {
-      "pass": true,
-      "mode": "api"
-    },
-    "intake.submitToHq": {
-      "pass": true,
-      "mode": "api"
-    },
-    "llmOps.testConnection": {
-      "pass": true,
-      "mode": "api"
-    },
-    "llmOps.translateProductText": {
-      "pass": true,
-      "mode": "api"
-    },
-    "marketingConsents.exportCsv": {
-      "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "message": "R2 미설정 폴백 가짜 자산 URL 반환 확인",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "partnerAdmin.uploadImage": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "message": "파트너 CMS 이미지 업로드 폴백 확인",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
-    "partnerAdmin.exportSettlementCsv": {
+    "llmOps.testConnection": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "pass": true,
+        "skipped": true,
+        "reason": "developer/super_admin 권한 필요 (allowedSkips)",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
-    "partnerPortal.issueToken": {
+    "llmOps.translateProductText": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "message": "LLM 제품 번역 폴백(키 미설정 처리) 확인",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "products.autoMatchImages": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "message": "제품 이미지 자동 매칭 모의실행 완료",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "product.auto_match_images.dry_run",
+        "expected": "product.auto_match_images.dry_run"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "auditLogs.exportCsv": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "pass": true,
+        "skipped": true,
+        "reason": "super_admin 권한 필요 (allowedSkips)",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationsExport.exportCsv": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "상담 내보내기 CSV 헤더 및 감사로그 확인",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "consultations.export_csv",
+        "expected": "consultations.export_csv"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "hqReportExport.create": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "본사 보고서 생성 및 감사로그 확인",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "hq_report.export",
+        "expected": "hq_report.export"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "marketingConsents.exportCsv": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "마케팅 동의 CSV 헤더 및 감사로그 확인",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "marketing.export",
+        "expected": "marketing.export"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerAdmin.exportSettlementCsv": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "파트너 정산 CSV 헤더 및 감사로그 확인",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "partner.tax_csv_export",
+        "expected": "partner.tax_csv_export"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     },
     "systemConfigs.exportStaticSnapshot": {
       "pass": true,
-      "mode": "api"
+      "mode": "api",
+      "ui": {
+        "message": "정적 스냅샷 내보내기 성공",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "admin.resendApproval": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "관리자 승인 재요청 알림 발송 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "appointments.issueCalendarToken": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "캘린더 ICS 피드 토큰 발급 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultationPortal.reissueLink": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "고객 포털 링크 재발급 요청 처리 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "consultations.create": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "상담 안내 문자 재발송 처리 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "crmDispatcher.prepareSmsTemplate": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "상담원 SMS 템플릿 준비 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "intake.submitToHq": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "본사 수기접수 대기 상태 전이 완료",
+        "unverified": "external"
+      },
+      "doc": {
+        "pass": true,
+        "actual": "submitted-to-hq",
+        "expected": "submitted-to-hq"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "partnerPortal.issueToken": {
+      "pass": true,
+      "mode": "api",
+      "ui": {
+        "message": "파트너 포털 인증 토큰 발급 완료",
+        "unverified": "external"
+      },
+      "doc": null,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
     }
   },
   "summary": {

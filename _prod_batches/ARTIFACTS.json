@@ -11181,11 +11181,11 @@
     "grep": [
       [
         "customer-home/scripts/admin-qa/scenarios/write-safe-misc.mjs",
-        "^(?![sS]*consultationLocks.unlockConsultation)[sS]*$"
+        "^(?![\\s\\S]*consultationLocks\\.unlockConsultation)[\\s\\S]*$"
       ],
       [
         "customer-home/scripts/admin-qa/scenarios/write-safe-misc.mjs",
-        "^(?![sS]*consultationLocks.lockConsultation)[sS]*$"
+        "^(?![\\s\\S]*consultationLocks\\.lockConsultation)[\\s\\S]*$"
       ],
       [
         "customer-home/scripts/admin-qa/scenarios/write-safe-crm.mjs",
