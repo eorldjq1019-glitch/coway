@@ -1,18 +1,24 @@
 ---
 intent: "관리자 전수 검증 Q6 — 관리자 QA 주행을 하네스 게이트로 편입한다. 평시 하네스는 facts-full.json 의 신선도(7일)·expected 집합 일치를 검사하고, --full 은 lane.mjs 로 전 그룹을 실주행한다. README 로 절차를 남긴다"
 risk: medium
-owns_source: 'ls scripts/harness.mjs scripts/check-home-contrast.mjs scripts/admin-qa/lane.mjs'
+owns_source: 'ls scripts/harness.mjs scripts/admin-qa/run-inside.mjs scripts/admin-qa/check-integration.mjs'
 owns:
   - scripts/check-admin-qa.mjs
   - scripts/check-admin-qa.test.mjs
   - scripts/harness.mjs
   - scripts/admin-qa/README.md
+  - scripts/admin-qa/run-inside.mjs
+  - scripts/admin-qa/check-integration.mjs
   - _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
+  - _prod_batches/ADMIN_FULL_QA_20260918/facts-full.integration.json
   - _prod_batches/REPORT_Q6.md
 verify: node --check scripts/check-admin-qa.mjs && node scripts/check-admin-qa.mjs --selftest && node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json && node scripts/check-admin-qa.mjs --full && npm run harness && node scripts/check-artifacts.mjs Q6
 attempt: 1
 prior_failure:
   - 실행되지 않는 게이트는 거짓 안심이다 — skip 으로 통과시키는 게이트를 만들지 마라
+  - (클로드 사전 확인) `run-inside.mjs` 가 `--integration` 일 때 `check-integration.mjs` 를 spawn 하고, check-integration 은 vitest JSON 을 **같은 `--out` 경로에 덮어쓴다**(Q5 실측: facts-q5.json 이 vitest JSON 으로 바뀜). 전 그룹 + integration 을 한 facts 로 합치려면 **§0-1** 이 필요하다(owns 에 두 파일 추가함).
+  - judge 는 routes 31 을 항상 요구한다 → 전 그룹 주행 명령에 `routes-all` 이 반드시 포함돼야 한다(README 에 명시).
+  - agy 는 이 주에 verify 를 한 번도 끝까지 안 돌렸다 — 클로드가 돌린다. 코드만 정확히.
 open:
   - none
 ---
@@ -25,6 +31,11 @@ open:
 - 포그라운드만. 레인은 lane.mjs 만. **시드된 레인이 살아 있는 동안 `npm run harness` 금지**(F8: 1607개 테스트가 8080 을 향한다) — verify 순서대로 lane 이 끝나고 8080 이 닫힌 뒤에 하네스. 셸 env 프리픽스·`bash -c`·백그라운드 금지.
 - `harness.mjs` 수정은 **정확히 2줄**: `import { checkAdminQaGate } from "./check-admin-qa.mjs";`(26행 뒤) 와 `const adminQaGate = await checkAdminQaGate(baseDir);` + `tier1.gates.push(...)` 에 `adminQaGate` 추가(120행). 다른 게이트 변경 금지.
 - skip 으로 통과하는 경로 금지. firebase CLI 부재·facts 부재·오래됨·집합 불일치 전부 **FAIL**. 200줄 이하, 새 의존성 금지. 끝에 `git add <owns> && git commit -m "Q6: 관리자 QA 하네스 게이트 + README"`.
+
+## 0-1. `run-inside.mjs` / `check-integration.mjs` — integration 결과를 facts 에 합친다 (이 두 파일은 이것만 수정)
+- `check-integration.mjs`: vitest JSON 출력 경로를 `--out` 이 아니라 **`<out 경로>.integration.json`**(예 `facts-full.integration.json`) 으로. 판정(18/18·skip 0·fail 0) 로직은 그대로. 판정 결과 요약 `{ total, pass, fail, skipped, describes:[...] }` 를 stdout 마지막 줄에 `[check-integration] SUMMARY {json}` 으로 출력.
+- `run-inside.mjs`: `--integration` 일 때 check-integration 의 stdout 에서 `SUMMARY` 줄을 파싱해 `facts.integration = {total, pass, fail, skipped}` 로 넣고 facts 를 **다시 저장**(drive facts 가 덮어쓰이지 않게 순서: drive facts 저장 → check-integration 실행 → facts 에 integration 병합 → 재저장). integration 판정 실패면 exitCode 1 유지.
+- `--integration` 만 단독일 때(scenarios 없음)도 같은 구조.
 
 ## 1. `scripts/check-admin-qa.mjs`
 - `export async function checkAdminQaGate(baseDir, { full = false } = {})` → `{ name: "관리자 QA 실주행 게이트 (check-admin-qa)", pass, details }`.

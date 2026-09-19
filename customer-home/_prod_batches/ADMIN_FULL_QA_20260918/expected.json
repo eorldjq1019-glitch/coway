@@ -169,7 +169,12 @@
   "admin.forceLogout",
   "auth.logout"
  ],
- "allowedSkips": [],
+ "allowedSkips": [
+  "featureFlags.toggle",
+  "llmOps.testConnection",
+  "auditLogs.exportCsv"
+ ],
+ "allowedSkipsReason": "developer/super_admin 전용 프로시저. 시드 QA 계정은 president 이고 super_admin 계정을 만들려면 Firebase Auth 쓰기(F3 금지)가 필요 → 사장님 계정 수동 검증(README). 통합테스트에서는 권한 거부(FORBIDDEN)만 단언한다",
  "uiRequired": [
   "admin.updateUserName",
   "adminOps.createOrganizationUnit",
@@ -187,8 +192,6 @@
   "products.upsert",
   "products.delete",
   "partnerAdmin.updateSettings",
-  "partnerAdmin.revokePortalToken",
-  "intake.updateSensitiveRetentionDays",
   "systemConfigs.updateScaleThresholds"
  ],
  "uiRequiredDestructive": [
@@ -205,7 +208,9 @@
   "legal.update",
   "partnerAdmin.approvePartner",
   "partnerAdmin.rejectPartner",
-  "partnerAdmin.changeReferralCode"
+  "partnerAdmin.changeReferralCode",
+  "intake.updateSensitiveRetentionDays",
+  "partnerAdmin.revokePortalToken"
  ],
  "apiModeNotes": {
   "admin.registerProfile": "UI 는 Firebase Auth 계정 생성(회원가입)을 요구 — F3 Auth 쓰기 금지 → API 모드",

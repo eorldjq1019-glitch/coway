@@ -10349,29 +10349,87 @@
       "customer-home/_prod_batches/REPORT_Q1.md"
     ],
     "grep": [
-      ["customer-home/scripts/admin-qa/mask.mjs", "__ts__"],
-      ["customer-home/scripts/admin-qa/mask.mjs", "example\\.invalid"],
-      ["customer-home/scripts/admin-qa/mask.test.mjs", "(?:[\\s\\S]*?\\bit\\(){4}"],
-      ["customer-home/scripts/admin-qa/firestore-dump.mjs", "emulators:exec"],
-      ["customer-home/scripts/admin-qa/firestore-dump.mjs", "--load-inner"],
-      ["customer-home/scripts/admin-qa/firestore-dump.mjs", "--allow-prod"],
-      ["customer-home/scripts/admin-qa/firestore-dump.mjs", "^(?![\\s\\S]*export-on-exit[\\s\\S]*--dump)[\\s\\S]*$"],
-      ["customer-home/server/db/catalogSeedGuard.ts", "assertSeedTarget"],
-      ["customer-home/server/db/catalogSeedFromManifest.ts", "assertSeedTarget"],
-      ["customer-home/scripts/seed-catalog-from-manifest.mjs", "allow-prod"],
-      ["customer-home/scripts/seed-catalog-from-manifest.mjs", "FIRESTORE_EMULATOR_HOST"],
-      ["customer-home/_prod_batches/REPORT_Q1.md", "exit 2"],
-      ["customer-home/_prod_batches/REPORT_Q1.md", "products"]
+      [
+        "customer-home/scripts/admin-qa/mask.mjs",
+        "__ts__"
+      ],
+      [
+        "customer-home/scripts/admin-qa/mask.mjs",
+        "example\\.invalid"
+      ],
+      [
+        "customer-home/scripts/admin-qa/mask.test.mjs",
+        "(?:[\\s\\S]*?\\bit\\(){4}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/firestore-dump.mjs",
+        "emulators:exec"
+      ],
+      [
+        "customer-home/scripts/admin-qa/firestore-dump.mjs",
+        "--load-inner"
+      ],
+      [
+        "customer-home/scripts/admin-qa/firestore-dump.mjs",
+        "--allow-prod"
+      ],
+      [
+        "customer-home/scripts/admin-qa/firestore-dump.mjs",
+        "^(?![\\s\\S]*export-on-exit[\\s\\S]*--dump)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/db/catalogSeedGuard.ts",
+        "assertSeedTarget"
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        "assertSeedTarget"
+      ],
+      [
+        "customer-home/scripts/seed-catalog-from-manifest.mjs",
+        "allow-prod"
+      ],
+      [
+        "customer-home/scripts/seed-catalog-from-manifest.mjs",
+        "FIRESTORE_EMULATOR_HOST"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q1.md",
+        "exit 2"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q1.md",
+        "products"
+      ]
     ],
-    "wired": ["assertSeedTarget"],
+    "wired": [
+      "assertSeedTarget"
+    ],
     "absent": [],
     "maxLines": [
-      ["customer-home/scripts/admin-qa/firestore-dump.mjs", 200],
-      ["customer-home/scripts/admin-qa/mask.mjs", 200],
-      ["customer-home/server/db/catalogSeedFromManifest.ts", 200],
-      ["customer-home/server/db/catalogSeedGuard.ts", 200]
+      [
+        "customer-home/scripts/admin-qa/firestore-dump.mjs",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/mask.mjs",
+        200
+      ],
+      [
+        "customer-home/server/db/catalogSeedFromManifest.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/catalogSeedGuard.ts",
+        200
+      ]
     ],
-    "minCount": [["customer-home/scripts/admin-qa/seed/export", 1]]
+    "minCount": [
+      [
+        "customer-home/scripts/admin-qa/seed/export",
+        1
+      ]
+    ]
   },
   "Q2a": {
     "files": [
@@ -10387,39 +10445,127 @@
       "customer-home/_prod_batches/REPORT_Q2a.md"
     ],
     "grep": [
-      ["customer-home/server/_core/env.ts", "firestoreEmulatorHost"],
-      ["customer-home/server/_core/firestore.ts", "export const firestoreEmulatorHost"],
-      ["customer-home/server/_core/health.ts", "firestoreEmulatorProbe"],
-      ["customer-home/server/health.test.ts", "firestoreEmulator"],
-      ["docs/ENV_VARIABLES.md", "FIRESTORE_EMULATOR_HOST"],
-      ["customer-home/scripts/admin-qa/lane-guard.mjs", "__qa_lane__"],
-      ["customer-home/scripts/admin-qa/lane-guard.mjs", "ssl: ?false"],
-      ["customer-home/scripts/admin-qa/lane.mjs", "^(?![\\s\\S]*export-on-exit)[\\s\\S]*$"],
-      ["customer-home/scripts/admin-qa/lane.mjs", "STAGE_TIMEOUT_MS"],
-      ["customer-home/scripts/admin-qa/lane.mjs", "taskkill"],
-      ["customer-home/scripts/admin-qa/run-inside.mjs", "UPSTASH_REDIS_REST_TOKEN"],
-      ["customer-home/scripts/admin-qa/run-inside.mjs", "R2_SECRET_ACCESS_KEY"],
-      ["customer-home/scripts/admin-qa/run-inside.mjs", "SUPABASE_SERVICE_ROLE_KEY"],
-      ["customer-home/scripts/admin-qa/drive.mjs", "pageerror"],
-      ["customer-home/scripts/admin-qa/assert.mjs", "allowedSkips"],
-      ["customer-home/scripts/admin-qa/assert.mjs", "export function judge"],
-      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "(?:[\\s\\S]*?path:){31}"],
-      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "^(?![\\s\\S]*skipped)[\\s\\S]*$"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json", "\"total\": ?31"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json", "\"nonce\""],
-      ["customer-home/_prod_batches/REPORT_Q2a.md", "exit 2"]
+      [
+        "customer-home/server/_core/env.ts",
+        "firestoreEmulatorHost"
+      ],
+      [
+        "customer-home/server/_core/firestore.ts",
+        "export const firestoreEmulatorHost"
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        "firestoreEmulatorProbe"
+      ],
+      [
+        "customer-home/server/health.test.ts",
+        "firestoreEmulator"
+      ],
+      [
+        "docs/ENV_VARIABLES.md",
+        "FIRESTORE_EMULATOR_HOST"
+      ],
+      [
+        "customer-home/scripts/admin-qa/lane-guard.mjs",
+        "__qa_lane__"
+      ],
+      [
+        "customer-home/scripts/admin-qa/lane-guard.mjs",
+        "ssl: ?false"
+      ],
+      [
+        "customer-home/scripts/admin-qa/lane.mjs",
+        "^(?![\\s\\S]*export-on-exit)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/scripts/admin-qa/lane.mjs",
+        "STAGE_TIMEOUT_MS"
+      ],
+      [
+        "customer-home/scripts/admin-qa/lane.mjs",
+        "taskkill"
+      ],
+      [
+        "customer-home/scripts/admin-qa/run-inside.mjs",
+        "UPSTASH_REDIS_REST_TOKEN"
+      ],
+      [
+        "customer-home/scripts/admin-qa/run-inside.mjs",
+        "R2_SECRET_ACCESS_KEY"
+      ],
+      [
+        "customer-home/scripts/admin-qa/run-inside.mjs",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ],
+      [
+        "customer-home/scripts/admin-qa/drive.mjs",
+        "pageerror"
+      ],
+      [
+        "customer-home/scripts/admin-qa/assert.mjs",
+        "allowedSkips"
+      ],
+      [
+        "customer-home/scripts/admin-qa/assert.mjs",
+        "export function judge"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/routes-all.mjs",
+        "(?:[\\s\\S]*?path:){31}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/routes-all.mjs",
+        "^(?![\\s\\S]*skipped)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json",
+        "\"total\": ?31"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json",
+        "\"nonce\""
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q2a.md",
+        "exit 2"
+      ]
     ],
-    "wired": ["firestoreEmulatorHost"],
+    "wired": [
+      "firestoreEmulatorHost"
+    ],
     "absent": [],
     "maxLines": [
-      ["customer-home/scripts/admin-qa/lane.mjs", 200],
-      ["customer-home/scripts/admin-qa/run-inside.mjs", 200],
-      ["customer-home/scripts/admin-qa/drive.mjs", 200],
-      ["customer-home/scripts/admin-qa/assert.mjs", 200],
-      ["customer-home/server/_core/health.ts", 200],
-      ["customer-home/server/_core/env.ts", 200]
+      [
+        "customer-home/scripts/admin-qa/lane.mjs",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/run-inside.mjs",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/drive.mjs",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/assert.mjs",
+        200
+      ],
+      [
+        "customer-home/server/_core/health.ts",
+        200
+      ],
+      [
+        "customer-home/server/_core/env.ts",
+        200
+      ]
     ],
-    "minCount": [["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/shots", 29]]
+    "minCount": [
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/shots",
+        29
+      ]
+    ]
   },
   "Q3": {
     "files": [
@@ -10429,19 +10575,46 @@
       "customer-home/_prod_batches/REPORT_Q3.md"
     ],
     "grep": [
-      ["customer-home/scripts/admin-qa/prod-a1-checklist.md", "(?:[\\s\\S]*?\\n\\| ?\\d+ ?\\|){17}"],
-      ["customer-home/scripts/admin-qa/prod-a1-checklist.md", "^(?![\\s\\S]*consultations\\.create)(?![\\s\\S]*resendSms)[\\s\\S]*$"],
-      ["customer-home/scripts/admin-qa/prod-a1-checklist.md", "QA_"],
-      ["customer-home/scripts/admin-qa/prod-cleanup.mjs", "export function selectTargets"],
-      ["customer-home/scripts/admin-qa/prod-cleanup.mjs", "export function resolveMode"],
-      ["customer-home/scripts/admin-qa/prod-cleanup.mjs", "--confirm"],
-      ["customer-home/scripts/admin-qa/prod-cleanup.test.mjs", "(?:[\\s\\S]*?\\bit\\(){5}"],
-      ["customer-home/scripts/admin-qa/prod-cleanup.test.mjs", "^(?![\\s\\S]*spawn)(?![\\s\\S]*firebase-admin)[\\s\\S]*$"]
+      [
+        "customer-home/scripts/admin-qa/prod-a1-checklist.md",
+        "(?:[\\s\\S]*?\\n\\| ?\\d+ ?\\|){17}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-a1-checklist.md",
+        "^(?![\\s\\S]*consultations\\.create)(?![\\s\\S]*resendSms)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-a1-checklist.md",
+        "QA_"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.mjs",
+        "export function selectTargets"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.mjs",
+        "export function resolveMode"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.mjs",
+        "--confirm"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.test.mjs",
+        "(?:[\\s\\S]*?\\bit\\(){5}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.test.mjs",
+        "^(?![\\s\\S]*spawn)(?![\\s\\S]*firebase-admin)[\\s\\S]*$"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["customer-home/scripts/admin-qa/prod-cleanup.mjs", 200]
+      [
+        "customer-home/scripts/admin-qa/prod-cleanup.mjs",
+        200
+      ]
     ]
   },
   "Q2b": {
@@ -10450,21 +10623,56 @@
       "customer-home/_prod_batches/REPORT_Q2b.md"
     ],
     "grep": [
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"nonce\""],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"skipped\": ?0"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"fail\": ?0[\\s\\S]*\"fail\": ?0"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"pass\": ?69"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "products\\.upsert"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "__absent__"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "(?:[\\s\\S]*?\"mode\": ?\"ui\"){19}"],
-      ["customer-home/scripts/admin-qa/drive.mjs", "\\[drive\\] ▶"],
-      ["customer-home/scripts/admin-qa/assert.mjs", "uiRequired"],
-      ["customer-home/_prod_batches/REPORT_Q2b.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){68}"]
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "\"nonce\""
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "\"skipped\": ?0"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "\"fail\": ?0[\\s\\S]*\"fail\": ?0"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "\"pass\": ?69"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "products\\.upsert"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "__absent__"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json",
+        "(?:[\\s\\S]*?\"mode\": ?\"ui\"){19}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/drive.mjs",
+        "\\[drive\\] ▶"
+      ],
+      [
+        "customer-home/scripts/admin-qa/assert.mjs",
+        "uiRequired"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q2b.md",
+        "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){68}"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [],
-    "minCount": [["customer-home/scripts/admin-qa/scenarios", 4]]
+    "minCount": [
+      [
+        "customer-home/scripts/admin-qa/scenarios",
+        4
+      ]
+    ]
   },
   "Q5": {
     "files": [
@@ -10475,26 +10683,74 @@
       "customer-home/_prod_batches/REPORT_Q5.md"
     ],
     "grep": [
-      ["customer-home/vitest.config.ts", "integration\\.test\\.ts"],
-      ["customer-home/package.json", "\"test:integration\""],
-      ["customer-home/package.json", "^(?![\\s\\S]*passWithNoTests)[\\s\\S]*$"],
-      ["customer-home/vitest.integration.config.ts", "coway-2026"],
-      ["customer-home/vitest.integration.config.ts", "integration\\.setup"],
-      ["customer-home/server/integration.setup.ts", "_qa_lane"],
-      ["customer-home/server/integration.setup.ts", "systemConfigs"],
-      ["customer-home/server/integration.setup.ts", "^(?![\\s\\S]*_core/firestore)[\\s\\S]*$"],
-      ["customer-home/scripts/admin-qa/check-integration.mjs", "passWithNoTests"],
-      ["customer-home/scripts/admin-qa/check-integration.mjs", "expected"],
-      ["customer-home/_prod_batches/REPORT_Q5.md", "forceLogout"],
-      ["customer-home/_prod_batches/REPORT_Q5.md", "revealBankAccount"],
-      ["customer-home/_prod_batches/REPORT_Q5.md", "confirmHq"],
-      ["customer-home/_prod_batches/REPORT_Q5.md", "appointments\\.create"]
+      [
+        "customer-home/vitest.config.ts",
+        "integration\\.test\\.ts"
+      ],
+      [
+        "customer-home/package.json",
+        "\"test:integration\""
+      ],
+      [
+        "customer-home/package.json",
+        "^(?![\\s\\S]*passWithNoTests)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/vitest.integration.config.ts",
+        "coway-2026"
+      ],
+      [
+        "customer-home/vitest.integration.config.ts",
+        "integration\\.setup"
+      ],
+      [
+        "customer-home/server/integration.setup.ts",
+        "_qa_lane"
+      ],
+      [
+        "customer-home/server/integration.setup.ts",
+        "systemConfigs"
+      ],
+      [
+        "customer-home/server/integration.setup.ts",
+        "^(?![\\s\\S]*_core/firestore)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/scripts/admin-qa/check-integration.mjs",
+        "passWithNoTests"
+      ],
+      [
+        "customer-home/scripts/admin-qa/check-integration.mjs",
+        "expected"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q5.md",
+        "forceLogout"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q5.md",
+        "revealBankAccount"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q5.md",
+        "confirmHq"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q5.md",
+        "appointments\\.create"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["customer-home/server/integration.setup.ts", 200],
-      ["customer-home/scripts/admin-qa/check-integration.mjs", 200]
+      [
+        "customer-home/server/integration.setup.ts",
+        200
+      ],
+      [
+        "customer-home/scripts/admin-qa/check-integration.mjs",
+        200
+      ]
     ]
   },
   "Q4": {
@@ -10503,19 +10759,48 @@
       "customer-home/_prod_batches/REPORT_Q4.md"
     ],
     "grep": [
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"nonce\""],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"skipped\": ?0"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "\"pass\": ?58"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "admin\\.purgeUser"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "unverified"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json", "^(?![\\s\\S]*securityMfa\\.disable)(?![\\s\\S]*regenerateBackupCodes)[\\s\\S]*$"],
-      ["customer-home/_prod_batches/REPORT_Q4.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){58}"],
-      ["customer-home/_prod_batches/REPORT_Q4.md", "부수효과"]
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "\"nonce\""
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "\"skipped\": ?0"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "\"pass\": ?58"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "admin\\.purgeUser"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "unverified"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json",
+        "^(?![\\s\\S]*securityMfa\\.disable)(?![\\s\\S]*regenerateBackupCodes)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q4.md",
+        "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){58}"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q4.md",
+        "부수효과"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [],
-    "minCount": [["customer-home/scripts/admin-qa/scenarios", 7]]
+    "minCount": [
+      [
+        "customer-home/scripts/admin-qa/scenarios",
+        7
+      ]
+    ]
   },
   "Q6": {
     "files": [
@@ -10523,24 +10808,70 @@
       "customer-home/scripts/check-admin-qa.test.mjs",
       "customer-home/scripts/admin-qa/README.md",
       "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json",
-      "customer-home/_prod_batches/REPORT_Q6.md"
+      "customer-home/_prod_batches/REPORT_Q6.md",
+      "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-full.integration.json"
     ],
     "grep": [
-      ["customer-home/scripts/harness.mjs", "checkAdminQaGate"],
-      ["customer-home/scripts/harness.mjs", "adminQaGate"],
-      ["customer-home/scripts/check-admin-qa.mjs", "export async function checkAdminQaGate"],
-      ["customer-home/scripts/check-admin-qa.mjs", "7 ?\\* ?24|SEVEN_DAYS|7일"],
-      ["customer-home/scripts/check-admin-qa.mjs", "^(?![\\s\\S]*skip: ?true)(?![\\s\\S]*pass: ?true, ?skipped)[\\s\\S]*$"],
-      ["customer-home/scripts/check-admin-qa.test.mjs", "(?:[\\s\\S]*?\\bit\\(){4}"],
-      ["customer-home/scripts/admin-qa/README.md", "prod-cleanup"],
-      ["customer-home/scripts/admin-qa/README.md", "Auth"],
-      ["customer-home/_prod_batches/REPORT_Q6.md", "37"],
-      ["customer-home/_prod_batches/REPORT_Q6.md", "FAIL"]
+      [
+        "customer-home/scripts/harness.mjs",
+        "checkAdminQaGate"
+      ],
+      [
+        "customer-home/scripts/harness.mjs",
+        "adminQaGate"
+      ],
+      [
+        "customer-home/scripts/check-admin-qa.mjs",
+        "export async function checkAdminQaGate"
+      ],
+      [
+        "customer-home/scripts/check-admin-qa.mjs",
+        "7 ?\\* ?24|SEVEN_DAYS|7일"
+      ],
+      [
+        "customer-home/scripts/check-admin-qa.mjs",
+        "^(?![\\s\\S]*skip: ?true)(?![\\s\\S]*pass: ?true, ?skipped)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/scripts/check-admin-qa.test.mjs",
+        "(?:[\\s\\S]*?\\bit\\(){4}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/README.md",
+        "prod-cleanup"
+      ],
+      [
+        "customer-home/scripts/admin-qa/README.md",
+        "Auth"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q6.md",
+        "37"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q6.md",
+        "FAIL"
+      ],
+      [
+        "customer-home/scripts/admin-qa/run-inside.mjs",
+        "facts.integration"
+      ],
+      [
+        "customer-home/scripts/admin-qa/check-integration.mjs",
+        "SUMMARY"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json",
+        "\"integration\""
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["customer-home/scripts/check-admin-qa.mjs", 200]
+      [
+        "customer-home/scripts/check-admin-qa.mjs",
+        200
+      ]
     ]
   },
   "Q7": {
@@ -10548,27 +10879,78 @@
       "customer-home/_prod_batches/REPORT_Q7.md"
     ],
     "grep": [
-      ["customer-home/server/db/adminQuotes.ts", "JSON\\.parse\\(JSON\\.stringify|toPlainQuote|serializ"],
-      ["customer-home/server/routers/appointments.ts", "address: input\\.address \\?\\? null"],
-      ["customer-home/server/routers/appointments.ts", "notes: input\\.notes \\?\\? null"],
-      ["customer-home/client/src/components/admin/AdminProductFormI18n.tsx", "enabled:"],
-      ["customer-home/client/src/locales/ko.json", "productForm\\.i18n\\.developerOnly"],
-      ["customer-home/client/src/locales/ms.json", "productForm\\.i18n\\.developerOnly"],
-      ["customer-home/client/src/components/admin/LeadSearchBar.tsx", "deleteFilterMut\\.mutateAsync"],
-      ["customer-home/client/src/locales/ko.json", "leadSearch\\.deleteFilter"],
-      ["customer-home/server/routers/misc.ts", "^(?![\\s\\S]*analyticsRouter)[\\s\\S]*$"],
-      ["customer-home/server/adminMutations.lead.integration.test.ts", "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"],
-      ["customer-home/server/adminMutations.timeline.integration.test.ts", "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"],
-      ["customer-home/_prod_batches/REPORT_Q7.md", "markerClick"],
-      ["customer-home/_prod_batches/REPORT_Q7.md", "18/18"]
+      [
+        "customer-home/server/db/adminQuotes.ts",
+        "JSON\\.parse\\(JSON\\.stringify|toPlainQuote|serializ"
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        "address: input\\.address \\?\\? null"
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        "notes: input\\.notes \\?\\? null"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductFormI18n.tsx",
+        "enabled:"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "productForm\\.i18n\\.developerOnly"
+      ],
+      [
+        "customer-home/client/src/locales/ms.json",
+        "productForm\\.i18n\\.developerOnly"
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadSearchBar.tsx",
+        "deleteFilterMut\\.mutateAsync"
+      ],
+      [
+        "customer-home/client/src/locales/ko.json",
+        "leadSearch\\.deleteFilter"
+      ],
+      [
+        "customer-home/server/routers/misc.ts",
+        "^(?![\\s\\S]*analyticsRouter)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/adminMutations.lead.integration.test.ts",
+        "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/adminMutations.timeline.integration.test.ts",
+        "^(?![\\s\\S]*결함 고정 Q7)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q7.md",
+        "markerClick"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q7.md",
+        "18/18"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["customer-home/server/db/adminQuotes.ts", 200],
-      ["customer-home/server/routers/appointments.ts", 200],
-      ["customer-home/client/src/components/admin/AdminProductFormI18n.tsx", 200],
-      ["customer-home/client/src/components/admin/LeadSearchBar.tsx", 200]
+      [
+        "customer-home/server/db/adminQuotes.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/appointments.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductFormI18n.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/LeadSearchBar.tsx",
+        200
+      ]
     ]
   },
   "Q7b": {
@@ -10577,18 +10959,42 @@
       "customer-home/_prod_batches/REPORT_Q7b.md"
     ],
     "grep": [
-      ["customer-home/server/db/partnerMessaging.ts", "NOT_FOUND"],
-      ["customer-home/server/db/partnerMessaging.ts", "^(?![\\s\\S]*new Error\\(\"메시지 작업을 찾을 수 없습니다)[\\s\\S]*$"],
-      ["customer-home/server/products.upsert.test.ts", "(?:[\\s\\S]*?\\bit\\(){2}"],
-      ["customer-home/_prod_batches/REPORT_Q7b.md", "check-firestore-undefined"],
-      ["customer-home/_prod_batches/REPORT_Q7b.md", "36"]
+      [
+        "customer-home/server/db/partnerMessaging.ts",
+        "NOT_FOUND"
+      ],
+      [
+        "customer-home/server/db/partnerMessaging.ts",
+        "^(?![\\s\\S]*new Error\\(\"메시지 작업을 찾을 수 없습니다)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/products.upsert.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){2}"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q7b.md",
+        "check-firestore-undefined"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q7b.md",
+        "36"
+      ]
     ],
     "wired": [],
     "absent": [],
     "maxLines": [
-      ["customer-home/server/db/catalog.ts", 200],
-      ["customer-home/server/routers/products.ts", 200],
-      ["customer-home/server/db/partnerMessaging.ts", 200]
+      [
+        "customer-home/server/db/catalog.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/partnerMessaging.ts",
+        200
+      ]
     ]
   },
   "Q2c": {
@@ -10599,27 +11005,80 @@
       "customer-home/_prod_batches/REPORT_Q2c.md"
     ],
     "grep": [
-      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "^(?![\\s\\S]*as any)[\\s\\S]*$"],
-      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "trpc\\.systemConfigs\\.getScaleThresholds"],
-      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", "trpc\\.systemConfigs\\.updateScaleThresholds"],
-      ["customer-home/server/procedures/systemConfigsScale.ts", "updateScaleThresholds"],
-      ["customer-home/server/procedures/systemConfigsScale.ts", "createAuditLog"],
-      ["customer-home/server/routers/systemConfigs.ts", "scaleProcedures|systemConfigsScale"],
-      ["customer-home/server/db/scaleThresholds.ts", "export async function saveScaleThresholds"],
-      ["customer-home/server/procedures/systemConfigsScale.test.ts", "(?:[\\s\\S]*?\\bit\\(){4}"],
-      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "minRole"],
-      ["customer-home/scripts/admin-qa/scenarios/routes-all.mjs", "상위 관리자 전용"],
-      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json", "\"routes\": ?\\{[^}]*\"fail\": ?0"],
-      ["customer-home/_prod_batches/REPORT_Q2a.md", "exit 2"],
-      ["customer-home/_prod_batches/REPORT_Q2a.md", "netstat"]
+      [
+        "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx",
+        "^(?![\\s\\S]*as any)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx",
+        "trpc\\.systemConfigs\\.getScaleThresholds"
+      ],
+      [
+        "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx",
+        "trpc\\.systemConfigs\\.updateScaleThresholds"
+      ],
+      [
+        "customer-home/server/procedures/systemConfigsScale.ts",
+        "updateScaleThresholds"
+      ],
+      [
+        "customer-home/server/procedures/systemConfigsScale.ts",
+        "createAuditLog"
+      ],
+      [
+        "customer-home/server/routers/systemConfigs.ts",
+        "scaleProcedures|systemConfigsScale"
+      ],
+      [
+        "customer-home/server/db/scaleThresholds.ts",
+        "export async function saveScaleThresholds"
+      ],
+      [
+        "customer-home/server/procedures/systemConfigsScale.test.ts",
+        "(?:[\\s\\S]*?\\bit\\(){4}"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/routes-all.mjs",
+        "minRole"
+      ],
+      [
+        "customer-home/scripts/admin-qa/scenarios/routes-all.mjs",
+        "상위 관리자 전용"
+      ],
+      [
+        "customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2a.json",
+        "\"routes\": ?\\{[^}]*\"fail\": ?0"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q2a.md",
+        "exit 2"
+      ],
+      [
+        "customer-home/_prod_batches/REPORT_Q2a.md",
+        "netstat"
+      ]
     ],
-    "wired": ["saveScaleThresholds"],
+    "wired": [
+      "saveScaleThresholds"
+    ],
     "absent": [],
     "maxLines": [
-      ["customer-home/server/routers/systemConfigs.ts", 200],
-      ["customer-home/server/procedures/systemConfigsScale.ts", 200],
-      ["customer-home/server/db/scaleThresholds.ts", 200],
-      ["customer-home/client/src/components/admin/ScaleThresholdsCard.tsx", 200]
+      [
+        "customer-home/server/routers/systemConfigs.ts",
+        200
+      ],
+      [
+        "customer-home/server/procedures/systemConfigsScale.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/scaleThresholds.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/ScaleThresholdsCard.tsx",
+        200
+      ]
     ]
   }
 }
