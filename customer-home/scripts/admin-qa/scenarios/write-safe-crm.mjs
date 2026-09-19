@@ -1,0 +1,131 @@
+import { trpcCall } from "../trpc-client.mjs";
+
+let cLeadId = "none";
+let cPortalToken = "qa_portal_token_1234567890123456";
+let cNotifId = "none";
+let cFilterId = "none";
+let cActId = "none";
+let cRelActId = "none";
+
+export default [
+  {
+    id: "intake.updatePacket",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb, base }) => {
+      await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const snap = await adminDb.collection("consultationRequests").limit(1).get();
+      cLeadId = snap.empty ? "none" : snap.docs[0].id;
+      await adminDb.collection("consultationRequests").doc(cLeadId).update({
+        portalToken: cPortalToken,
+        portalExpiresAt: new Date(Date.now() + 86400000),
+      });
+      await trpcCall(page, "intake.updatePacket", { portalToken: cPortalToken, values: { note: "QA 패킷 메모" } });
+      return { ui: "패킷 갱신", doc: { collection: "intakePackets", id: cLeadId, field: "values.note", expected: "QA 패킷 메모" } };
+    },
+  },
+  {
+    id: "intake.updateHqStage",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page }) => {
+      await trpcCall(page, "intake.updateHqStage", { consultationId: cLeadId, stage: "transferred" });
+      return { ui: "HQ 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "hqStage", expected: "transferred" } };
+    },
+  },
+  {
+    id: "leadInbox.updateStage",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      await adminDb.collection("consultationRequests").doc(cLeadId).update({ leadStage: "new" });
+      await trpcCall(page, "leadInbox.updateStage", { id: cLeadId, stage: "contacted", note: "연락 완료" });
+      return { ui: "리드 단계 갱신", doc: { collection: "consultationRequests", id: cLeadId, field: "leadStage", expected: "contacted" } };
+    },
+  },
+  {
+    id: "leadInbox.readNotification",
+    mode: "api",
+    page: "/admin",
+    run: async ({ page, adminDb }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      const nRef = await adminDb.collection("operatorNotifications").add({
+        type: "system",
+        title: "QA 알림 01",
+        message: "QA 메시지",
+        readBy: [],
+        createdAt: new Date(),
+      });
+      cNotifId = nRef.id;
+      await trpcCall(page, "leadInbox.readNotification", { id: cNotifId });
+      return { ui: "알림 읽음 처리", doc: { collection: "operatorNotifications", id: cNotifId, field: "readBy", expected: [actorId] } };
+    },
+  },
+  {
+    id: "leadInbox.readAllNotifications",
+    mode: "api",
+    page: "/admin",
+    run: async ({ page }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      await trpcCall(page, "leadInbox.readAllNotifications", {});
+      return { ui: "전체 알림 읽음", doc: { collection: "operatorNotifications", id: cNotifId, field: "readBy", expected: [actorId] } };
+    },
+  },
+  {
+    id: "leadInbox.claimLead",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      await adminDb.collection("consultationRequests").doc(cLeadId).update({ assigneeId: null, lockedBy: null, status: "new" });
+      await trpcCall(page, "leadInbox.claimLead", { id: cLeadId });
+      return { ui: "리드 선점 완료", doc: { collection: "consultationRequests", id: cLeadId, field: "assigneeId", expected: actorId } };
+    },
+  },
+  {
+    id: "leadSearch.deleteFilter",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      cFilterId = "qa_del_filter";
+      await adminDb.collection("users").doc(actorId).collection("savedFilters").doc(cFilterId).set({
+        name: "QA_삭제필터",
+        createdAt: new Date(),
+      });
+      await trpcCall(page, "leadSearch.deleteFilter", { filterId: cFilterId });
+      return { ui: "필터 삭제 완료", doc: { collection: `users/${actorId}/savedFilters`, id: cFilterId, field: "name", expected: "__absent__" } };
+    },
+  },
+  {
+    id: "crmActivities.add",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page }) => {
+      const res = await trpcCall(page, "crmActivities.add", { consultationId: cLeadId, type: "note", note: "QA CRM 활동" });
+      cActId = res?.result?.data?.id || "none";
+      return { ui: "활동 추가", doc: { collection: `consultationRequests/${cLeadId}/activities`, id: cActId, field: "note", expected: "QA CRM 활동" } };
+    },
+  },
+  {
+    id: "crmActivities.releaseLock",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      await trpcCall(page, "crmActivities.releaseLock", { consultationId: cLeadId, reason: "manual" });
+      const snap = await adminDb.collection("consultationRequests").doc(cLeadId).collection("activities").where("metadata.lockReleased", "==", true).limit(1).get();
+      cRelActId = snap.empty ? "none" : snap.docs[0].id;
+      return { ui: "상담 락 해제", doc: { collection: `consultationRequests/${cLeadId}/activities`, id: cRelActId, field: "metadata.lockReleased", expected: true } };
+    },
+  },
+  {
+    id: "crmDispatcher.autoAssign",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      await adminDb.collection("consultationRequests").doc(cLeadId).update({ branchId: "gangnam", assigneeId: null, assignedToUserId: null, lockedBy: null, status: "new" });
+      await trpcCall(page, "crmDispatcher.autoAssign", { consultationId: cLeadId });
+      return { ui: "자동 배정 완료", doc: { collection: "consultationRequests", id: cLeadId, field: "branchId", expected: "gangnam" } };
+    },
+  },
+];

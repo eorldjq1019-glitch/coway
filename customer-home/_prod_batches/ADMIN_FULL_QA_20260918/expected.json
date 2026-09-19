@@ -169,5 +169,46 @@
   "admin.forceLogout",
   "auth.logout"
  ],
- "allowedSkips": []
+ "allowedSkips": [],
+ "uiRequired": [
+  "admin.updateUserName",
+  "adminOps.createOrganizationUnit",
+  "adminOps.updateOrganizationUnit",
+  "adminOps.deleteOrganizationUnit",
+  "adminOps.createTag",
+  "adminOps.updateTag",
+  "leadSearch.saveFilter",
+  "partnerAdmin.upsertHeroSlide",
+  "partnerAdmin.deleteHeroSlide",
+  "partnerAdmin.upsertCareerCard",
+  "partnerAdmin.deleteCareerCard",
+  "pricingRules.specialCodes.create",
+  "pricingRules.specialCodes.delete",
+  "products.upsert",
+  "products.delete",
+  "partnerAdmin.updateSettings",
+  "partnerAdmin.revokePortalToken",
+  "intake.updateSensitiveRetentionDays",
+  "systemConfigs.updateScaleThresholds"
+ ],
+ "uiRequiredDestructive": [
+  "admin.purgeUser",
+  "admin.mergeDuplicateUsers",
+  "admin.purgeLeadPii",
+  "admin.setUserRole",
+  "leadInbox.processDeletion",
+  "consultationLocks.forceUnlockConsultation",
+  "adminOps.unmaskConsultationPhone",
+  "marketingConsents.optOut",
+  "products.bulkUpdateTags",
+  "pricingRules.save",
+  "legal.update",
+  "partnerAdmin.approvePartner",
+  "partnerAdmin.rejectPartner",
+  "partnerAdmin.changeReferralCode"
+ ],
+ "apiModeNotes": {
+  "admin.registerProfile": "UI 는 Firebase Auth 계정 생성(회원가입)을 요구 — F3 Auth 쓰기 금지 → API 모드",
+  "leadSearch.deleteFilter": "화면에 삭제 버튼 없음(DEFECTS #3) → API 모드"
+ }
 }

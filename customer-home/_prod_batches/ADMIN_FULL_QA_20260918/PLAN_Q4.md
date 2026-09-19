@@ -6,6 +6,7 @@ owns:
   - scripts/admin-qa/scenarios/destructive-*.mjs
   - scripts/admin-qa/scenarios/external-*.mjs
   - scripts/admin-qa/selectors.mjs
+  - scripts/admin-qa/assert.mjs
   - _prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json
   - _prod_batches/REPORT_Q4.md
 verify: node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios destructive,external --out _prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json && npm run harness && node scripts/check-artifacts.mjs Q4
@@ -26,6 +27,11 @@ open:
 - `data-testid` 소스 추가·소스 수정 금지. UI 로 못 일으키면 skip 이 아니라 `open` 보고(REPORT 미달성 표).
 - 시나리오는 **자기 대상 문서를 먼저 만들고** 파괴한다. Q1 시드 문서(consultationRequests 10 등)를 지우거나 purge 하지 않는다 — 다음 시나리오가 쓴다.
 - 파일 200줄 이하(라우터별 분할), 새 의존성 금지. 끝에 `git add <owns> && git commit -m "Q4: destructive 40 + external 18 시나리오"`.
+
+## 0. 혼합 모드 (사장님 결정 2026-09-19, Q2b 와 동일)
+- 모든 시나리오에 `mode: "ui" | "api"` 필수. `expected.json.uiRequiredDestructive` **14건은 반드시 UI 실클릭**(확인 다이얼로그 포함, `page.evaluate` 로 tRPC 호출 금지, `page.waitForResponse` 로 해당 프로시저 응답을 잡는다). 나머지 destructive 26 + external 18 은 API 모드 허용(1차 Q2b 방식: 페이지 컨텍스트에서 Bearer 토큰으로 tRPC 호출) — facts 에 `mode:"api"` 로 정직하게 기록.
+- judge 는 `uiRequiredDestructive` 의 `mode === "ui"` 를 강제한다(Q2b attempt 2 가 assert.mjs 에 `uiRequired` 강제를 넣었다 — 같은 방식으로 `uiRequiredDestructive` 도 읽도록 **assert.mjs 를 owns 에 추가**해 확장. 다른 로직 수정 금지).
+- 거부 경로(부수효과 0회) 10건 이상은 UI 모드 중에서 고른다(낮은 권한 계정으로 버튼이 안 보이거나 눌러도 거부되는지).
 
 ## 1. destructive (40)
 - 각 id: 대상 생성 → 화면에서 실제 버튼(확인 다이얼로그 포함) → **사후 상태 단언**: 삭제·purge 는 `doc.expected: "__absent__"`, 권한 변경은 role 값, flag 는 flag 값, 정산은 status 값, 언마스킹·reveal 은 응답에 원문 필드가 있고 `auditLogs` 에 해당 action 문서가 생겼는지(감사로그 단언은 `doc` 로 `auditLogs` 의 새 문서 필드 확인).

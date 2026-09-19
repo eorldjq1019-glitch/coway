@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { execSync } from "node:child_process";
 import { login, relogin } from "./auth.mjs";
 import { assertDoc, judge } from "./assert.mjs";
@@ -27,6 +27,7 @@ function loadPlaywright() {
 }
 
 export async function runScenarios({ base = "http://localhost:3002", scenarios = "routes-all", adminDb, out, shotsDir }) {
+  process.on("unhandledRejection", (e) => console.error("[drive] unhandledRejection", String(e).slice(0, 200)));
   const { chromium } = loadPlaywright();
   const scenarioList = (Array.isArray(scenarios) ? scenarios : String(scenarios).split(",")).map((s) => s.trim());
   const actualShotsDir = shotsDir || path.resolve(APP_DIR, "_prod_batches/ADMIN_FULL_QA_20260918/shots");
@@ -35,6 +36,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  page.on("dialog", (d) => d.accept().catch(() => {}));
 
   const pageErrors = [];
   const consoleErrors = [];
@@ -82,7 +84,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
   for (const scenName of otherScenarios) {
     const scenFile = path.resolve(__dirname, `scenarios/${scenName}.mjs`);
     if (!fs.existsSync(scenFile)) continue;
-    const mod = await import(scenFile);
+    const mod = await import(pathToFileURL(scenFile).href);
     const list = Array.isArray(mod.default) ? [...mod.default] : [];
 
     list.sort((a, b) => {
@@ -92,11 +94,19 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
     });
 
     for (const item of list) {
+      console.log("[drive] ▶ " + item.id);
       pageErrors.length = 0;
       consoleErrors.length = 0;
       let uiResult = null;
       let docResult = null;
       let pass = true;
+      const mode = item.mode;
+      let errStr = null;
+
+      if (!mode || (mode !== "ui" && mode !== "api")) {
+        pass = false;
+        errStr = `invalid mode: ${mode}`;
+      }
 
       try {
         const runRes = await item.run({
@@ -115,11 +125,26 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
         }
       } catch (err) {
         pass = false;
-        uiResult = { error: err.message };
+        errStr = String(err?.message || err).slice(0, 300);
+        uiResult = { pass: false, error: errStr };
+        try {
+          if (item.page) {
+            await page.goto(base + item.page, { waitUntil: "domcontentloaded", timeout: 15000 });
+          }
+        } catch {}
       }
 
       if (pageErrors.length > 0 || consoleErrors.length > 0) pass = false;
-      facts.scenarios[item.id] = { pass, ui: uiResult, doc: docResult };
+      const scenData = {
+        pass,
+        mode,
+        ui: uiResult,
+        doc: docResult,
+        consoleErrors: consoleErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
+        pageErrors: pageErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
+      };
+      if (errStr) scenData.error = errStr;
+      facts.scenarios[item.id] = scenData;
       facts.summary.scenarios.total++;
       if (pass) facts.summary.scenarios.pass++;
       else facts.summary.scenarios.fail++;

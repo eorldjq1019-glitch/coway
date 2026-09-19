@@ -1,0 +1,956 @@
+{
+  "lane": {
+    "emulator": "127.0.0.1:8080",
+    "port": 3002,
+    "nonce": "c378c9b3-98bf-47bf-9af8-b6ceb99791b8"
+  },
+  "routes": {
+    "/admin/login": {
+      "heading": "REDIRECT:http://localhost:3002/admin/login",
+      "expectHeading": "관리자 로그인",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "",
+      "pass": true
+    },
+    "/admin": {
+      "heading": "지점 실시간 총괄 관제탑",
+      "expectHeading": "지점 실시간 총괄 관제탑",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/admin.png",
+      "pass": true
+    },
+    "/admin/products": {
+      "heading": "제품 마스터 관리",
+      "expectHeading": "제품 마스터 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/products.png",
+      "pass": true
+    },
+    "/admin/scenes": {
+      "heading": "실사 배치 편집",
+      "expectHeading": "실사 배치 편집",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/scenes.png",
+      "pass": true
+    },
+    "/admin/assets": {
+      "heading": "이미지 자산 보관함",
+      "expectHeading": "이미지 자산 보관함",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/assets.png",
+      "pass": true
+    },
+    "/admin/audit": {
+      "heading": "REDIRECT:http://localhost:3002/admin/audit-logs",
+      "expectHeading": "시스템 보안 감사 로그",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "",
+      "pass": true
+    },
+    "/admin/audit-logs": {
+      "heading": "시스템 보안 감사 로그",
+      "expectHeading": "시스템 보안 감사 로그",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/audit-logs.png",
+      "pass": true
+    },
+    "/admin/developer-console": {
+      "heading": "상위 관리자 전용 메뉴입니다",
+      "expectHeading": "상위 관리자 전용 메뉴입니다",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/developer-console.png",
+      "pass": true,
+      "denied": true
+    },
+    "/admin/tags": {
+      "heading": "제품 운영 태그 사전",
+      "expectHeading": "제품 운영 태그 사전",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/tags.png",
+      "pass": true
+    },
+    "/admin/approvals": {
+      "heading": "지점 관리자 승인 & 역할 관리 센터",
+      "expectHeading": "지점 관리자 승인 & 역할 관리 센터",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/approvals.png",
+      "pass": true
+    },
+    "/admin/branches": {
+      "heading": "지점·조직도 관리",
+      "expectHeading": "지점·조직도 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/branches.png",
+      "pass": true
+    },
+    "/admin/operations": {
+      "heading": "지점 자동화 & 태그 운영 관제 센터",
+      "expectHeading": "지점 자동화 & 태그 운영 관제 센터",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/operations.png",
+      "pass": true
+    },
+    "/admin/inbox": {
+      "heading": "상담원 인박스",
+      "expectHeading": "상담원 인박스",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/inbox.png",
+      "pass": true
+    },
+    "/admin/customers": {
+      "heading": "상담 전환 및 시스템 운영 관리",
+      "expectHeading": "상담 전환 및 시스템 운영 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/customers.png",
+      "pass": true
+    },
+    "/admin/marketing-consents": {
+      "heading": "마케팅 수신 동의자 관리",
+      "expectHeading": "마케팅 수신 동의자 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/marketing-consents.png",
+      "pass": true
+    },
+    "/admin/callcenter": {
+      "heading": "상위 관리자 전용 메뉴입니다",
+      "expectHeading": "상위 관리자 전용 메뉴입니다",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/callcenter.png",
+      "pass": true,
+      "denied": true
+    },
+    "/admin/growth": {
+      "heading": "패키지 프로모션 & 결합 혜택 운영",
+      "expectHeading": "패키지 프로모션 & 결합 혜택 운영",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/growth.png",
+      "pass": true
+    },
+    "/admin/partner-leads": {
+      "heading": "파트너스 지원자 관리",
+      "expectHeading": "파트너스 지원자 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-leads.png",
+      "pass": true
+    },
+    "/admin/partner-referrals": {
+      "heading": "추천인 실적 & 3.3% 세무 정산",
+      "expectHeading": "추천인 실적 & 3.3% 세무 정산",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-referrals.png",
+      "pass": true
+    },
+    "/admin/partner-hub": {
+      "heading": "파트너스 리크루팅 & 운영 설정 허브",
+      "expectHeading": "파트너스 리크루팅 & 운영 설정 허브",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-hub.png",
+      "pass": true
+    },
+    "/admin/partner-content": {
+      "heading": "파트너스 콘텐츠 스튜디오",
+      "expectHeading": "파트너스 콘텐츠 스튜디오",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-content.png",
+      "pass": true
+    },
+    "/admin/partner-frontend": {
+      "heading": "파트너스 프론트엔드 콘텐츠 관리자",
+      "expectHeading": "파트너스 프론트엔드 콘텐츠 관리자",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-frontend.png",
+      "pass": true
+    },
+    "/admin/partner-campaigns": {
+      "heading": "추천 캠페인·전환 분석",
+      "expectHeading": "추천 캠페인·전환 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-campaigns.png",
+      "pass": true
+    },
+    "/admin/partner-messages": {
+      "heading": "자동 발송 준비",
+      "expectHeading": "자동 발송 준비",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-messages.png",
+      "pass": true
+    },
+    "/admin/partner-analytics": {
+      "heading": "파트너스 운영 분석",
+      "expectHeading": "파트너스 운영 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-analytics.png",
+      "pass": true
+    },
+    "/admin/partner-settings": {
+      "heading": "파트너스 사이트 설정",
+      "expectHeading": "파트너스 사이트 설정",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-settings.png",
+      "pass": true
+    },
+    "/admin/visitors": {
+      "heading": "방문자 행동 분석",
+      "expectHeading": "방문자 행동 분석",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/visitors.png",
+      "pass": true
+    },
+    "/admin/reports": {
+      "heading": "성과 분석 & 전환 퍼널 리포트",
+      "expectHeading": "성과 분석 & 전환 퍼널 리포트",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/reports.png",
+      "pass": true
+    },
+    "/admin/pricing-rules": {
+      "heading": "전역 가격 규칙 및 특판 코드 관리",
+      "expectHeading": "전역 가격 규칙 및 특판 코드 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/pricing-rules.png",
+      "pass": true
+    },
+    "/admin/legal": {
+      "heading": "약관 관리",
+      "expectHeading": "약관 관리",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/legal.png",
+      "pass": true
+    },
+    "/admin/system": {
+      "heading": "시스템 운영 설정",
+      "expectHeading": "시스템 운영 설정",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/system.png",
+      "pass": true
+    }
+  },
+  "scenarios": {
+    "admin.updateUserName": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "이름 수정 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA_관리자명",
+        "expected": "QA_관리자명"
+      }
+    },
+    "admin.setUserBranch": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "지점 배정 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "CboqLxfA6MzY2JCXRDsa",
+        "expected": "CboqLxfA6MzY2JCXRDsa"
+      }
+    },
+    "admin.registerProfile": {
+      "pass": false,
+      "mode": "api",
+      "ui": "응답 수신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA_프로필"
+      }
+    },
+    "admin.setOnboardingDone": {
+      "pass": false,
+      "mode": "api",
+      "ui": "호출 완료",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      }
+    },
+    "adminOps.createOrganizationUnit": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-manager-screen input[placeholder*=\\'이름\\'], input[name=\\'name\\']').first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-manager-screen input[placeholder*=\\'이름\\'], input[name=\\'name\\']').first() to be visible\u001b[22m\n"
+    },
+    "adminOps.updateOrganizationUnit": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+    },
+    "adminOps.deleteOrganizationUnit": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.branch-tree-node').filter({ hasText: 'QA_B01' }).first() to be visible\u001b[22m\n"
+    },
+    "adminOps.createTag": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "태그 등록 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": "QA_태그_01",
+        "expected": "QA_태그_01"
+      }
+    },
+    "adminOps.updateTag": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "태그 비활성화 완료 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      }
+    },
+    "adminOps.createPromotionRule": {
+      "pass": false,
+      "mode": "api",
+      "ui": "프로모션 등록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA_프로모션_01"
+      }
+    },
+    "adminOps.createCompatibilityRule": {
+      "pass": false,
+      "mode": "api",
+      "ui": "결합룰 등록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA_결합룰_01"
+      }
+    },
+    "adminOps.createManualConsultation": {
+      "pass": false,
+      "mode": "api",
+      "ui": "수동 상담 인입",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA_고객01"
+      }
+    },
+    "adminOps.updateConsultationRequest": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담 상태 갱신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "in_progress"
+      }
+    },
+    "adminOps.addOperationNote": {
+      "pass": false,
+      "mode": "api",
+      "ui": "인계 메모 등록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 인계 01"
+      }
+    },
+    "adminOps.acknowledgeOperationNote": {
+      "pass": false,
+      "mode": "api",
+      "ui": "인계 확인",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": null
+      }
+    },
+    "intake.updatePacket": {
+      "pass": false,
+      "mode": "api",
+      "ui": "패킷 갱신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 패킷 메모"
+      }
+    },
+    "intake.updateHqStage": {
+      "pass": false,
+      "mode": "api",
+      "ui": "HQ 단계 갱신",
+      "doc": {
+        "pass": false,
+        "expected": "transferred"
+      }
+    },
+    "leadInbox.updateStage": {
+      "pass": false,
+      "mode": "api",
+      "ui": "리드 단계 갱신",
+      "doc": {
+        "pass": false,
+        "actual": "new",
+        "expected": "contacted"
+      }
+    },
+    "leadInbox.readNotification": {
+      "pass": false,
+      "mode": "api",
+      "ui": "알림 읽음 처리",
+      "doc": {
+        "pass": true,
+        "actual": [],
+        "expected": []
+      }
+    },
+    "leadInbox.readAllNotifications": {
+      "pass": true,
+      "mode": "api",
+      "ui": "전체 알림 읽음",
+      "doc": {
+        "pass": true,
+        "actual": [],
+        "expected": []
+      }
+    },
+    "leadInbox.claimLead": {
+      "pass": false,
+      "mode": "api",
+      "ui": "리드 선점 완료",
+      "doc": {
+        "pass": true,
+        "actual": null,
+        "expected": null
+      }
+    },
+    "leadSearch.deleteFilter": {
+      "pass": false,
+      "mode": "api",
+      "ui": "필터 삭제 완료",
+      "doc": {
+        "pass": true,
+        "actual": "__absent__",
+        "expected": "__absent__"
+      }
+    },
+    "crmActivities.add": {
+      "pass": false,
+      "mode": "api",
+      "ui": "활동 추가",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA CRM 활동"
+      }
+    },
+    "crmActivities.releaseLock": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담 락 해제",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": true
+      }
+    },
+    "crmDispatcher.autoAssign": {
+      "pass": false,
+      "mode": "api",
+      "ui": "자동 배정 완료",
+      "doc": {
+        "pass": true,
+        "actual": "gangnam",
+        "expected": "gangnam"
+      }
+    },
+    "leadSearch.saveFilter": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has(svg.lucide-bookmark-plus), button:has-text(\\'저장\\')').first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has(svg.lucide-bookmark-plus), button:has-text(\\'저장\\')').first() to be visible\u001b[22m\n"
+    },
+    "appointments.saveEstimate": {
+      "pass": false,
+      "mode": "api",
+      "ui": "견적서 저장",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": 29900
+      }
+    },
+    "appointments.submitSatisfaction": {
+      "pass": false,
+      "mode": "api",
+      "ui": "만족도 제출",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": 5
+      }
+    },
+    "attendance.setWorkStatus": {
+      "pass": false,
+      "mode": "api",
+      "ui": "출근 상태 갱신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "on_duty"
+      }
+    },
+    "consultationLocks.lockConsultation": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담 선점 락 획득",
+      "doc": {
+        "pass": false,
+        "expected": "2QsiksVU5OYeepu58pCXAm1MXyz2"
+      }
+    },
+    "consultationLocks.heartbeatLock": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담 락 하트비트",
+      "doc": {
+        "pass": false,
+        "expected": "2QsiksVU5OYeepu58pCXAm1MXyz2"
+      }
+    },
+    "consultationLocks.unlockConsultation": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담 락 해제",
+      "doc": {
+        "pass": false,
+        "actual": null
+      }
+    },
+    "securityMfa.enroll.start": {
+      "pass": true,
+      "mode": "api",
+      "ui": "MFA 등록 시작",
+      "doc": {
+        "pass": true,
+        "actual": false,
+        "expected": false
+      }
+    },
+    "sharePlan.create": {
+      "pass": false,
+      "mode": "api",
+      "ui": "공유 플랜 생성",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 플랜 메시지"
+      }
+    },
+    "sharePlan.vote": {
+      "pass": false,
+      "mode": "api",
+      "ui": "플랜 투표 완료",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "like"
+      }
+    },
+    "partnerAdmin.updateLead": {
+      "pass": false,
+      "mode": "api",
+      "ui": "파트너 리드 갱신",
+      "doc": {
+        "pass": false,
+        "actual": "pending",
+        "expected": "contacted"
+      }
+    },
+    "partnerAdmin.addLeadNote": {
+      "pass": false,
+      "mode": "api",
+      "ui": "파트너 메모 추가",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 파트너 메모"
+      }
+    },
+    "partnerAdmin.createReferralCode": {
+      "pass": false,
+      "mode": "api",
+      "ui": "추천인 코드 생성",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA383355"
+      }
+    },
+    "partnerAdmin.upsertTemplate": {
+      "pass": false,
+      "mode": "api",
+      "ui": "템플릿 저장",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "qa_key"
+      }
+    },
+    "partnerAdmin.updateMessageJob": {
+      "pass": false,
+      "mode": "api",
+      "ui": "메시지 작업 갱신",
+      "doc": {
+        "pass": true,
+        "actual": "pending",
+        "expected": "pending"
+      }
+    },
+    "partnerAdmin.readNotification": {
+      "pass": false,
+      "mode": "api",
+      "ui": "파트너 알림 읽음",
+      "doc": {
+        "pass": false,
+        "actual": false,
+        "expected": true
+      }
+    },
+    "partnerAdmin.upsertContent": {
+      "pass": false,
+      "mode": "api",
+      "ui": "콘텐츠 등록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 공지"
+      }
+    },
+    "partnerAdmin.upsertCampaign": {
+      "pass": false,
+      "mode": "api",
+      "ui": "캠페인 등록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "qa-camp-01"
+      }
+    },
+    "partnerAdmin.markPortalLinkSent": {
+      "pass": false,
+      "mode": "api",
+      "ui": "포털 링크 발송 표시",
+      "doc": {
+        "pass": false,
+        "expected": null
+      }
+    },
+    "partnerAdmin.updateSettings": {
+      "pass": false,
+      "mode": "ui",
+      "ui": "파트너 설정 갱신 (status: 200)",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": 0.033
+      }
+    },
+    "partnerAdmin.upsertHeroSlide": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "히어로 슬라이드 등록 (status: 200)",
+      "doc": {
+        "pass": true,
+        "actual": false,
+        "expected": false
+      }
+    },
+    "partnerAdmin.deleteHeroSlide": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      },
+      "doc": null,
+      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+    },
+    "partnerAdmin.upsertCareerCard": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-card-form input[placeholder*=\\'https://... 또는 업로드\\']').first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-card-form input[placeholder*=\\'https://... 또는 업로드\\']').first() to be visible\u001b[22m\n"
+    },
+    "partnerAdmin.deleteCareerCard": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-preview-item').filter({ hasText: 'QA 커리어' }).first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.partner-preview-item').filter({ hasText: 'QA 커리어' }).first() to be visible\u001b[22m\n"
+    },
+    "partnerReview.submitReview": {
+      "pass": false,
+      "mode": "api",
+      "ui": "파트너 심사 승인",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "approved"
+      }
+    },
+    "partnerReview.resolveFlag": {
+      "pass": false,
+      "mode": "api",
+      "ui": "플래그 해소 완료",
+      "doc": {
+        "pass": false,
+        "actual": "flagged",
+        "expected": "cleared"
+      }
+    },
+    "partnerSettlement.updatePartnerCowaySellerCode": {
+      "pass": false,
+      "mode": "api",
+      "ui": "코웨이 판매인 코드 등록",
+      "doc": {
+        "pass": false,
+        "expected": "COWAY_S999"
+      }
+    },
+    "consultationPortal.recordEvent": {
+      "pass": false,
+      "mode": "api",
+      "ui": "포털 이벤트 기록",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "portal_view_portal"
+      }
+    },
+    "consultationPortal.reschedule": {
+      "pass": false,
+      "mode": "api",
+      "ui": "일정 변경 완료",
+      "doc": {
+        "pass": false,
+        "actual": "pending",
+        "expected": "scheduled"
+      }
+    },
+    "consultationPortal.requestCancel": {
+      "pass": false,
+      "mode": "api",
+      "ui": "취소 요청 완료",
+      "doc": {
+        "pass": false,
+        "actual": "pending",
+        "expected": "cancel_requested"
+      }
+    },
+    "consultationPortal.confirmReissue": {
+      "pass": false,
+      "mode": "api",
+      "ui": "재발급 확정",
+      "doc": {
+        "pass": false,
+        "actual": "qa_portal_token_9876543210987654",
+        "expected": "qa_new_token_9876543210987654321"
+      }
+    },
+    "portalMessages.send": {
+      "pass": false,
+      "mode": "api",
+      "ui": "메시지 발송",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 고객 메시지"
+      }
+    },
+    "portalMessages.markRead": {
+      "pass": false,
+      "mode": "api",
+      "ui": "메시지 읽음 처리",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": true
+      }
+    },
+    "portalMessages.sendByConsultationId": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담원 메시지 발송",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA 상담원 메시지"
+      }
+    },
+    "portalMessages.markReadByConsultationId": {
+      "pass": false,
+      "mode": "api",
+      "ui": "상담원 메시지 읽음",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": true
+      }
+    },
+    "products.upsert": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      },
+      "doc": null,
+      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+    },
+    "products.delete": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'qa_prod_99' }).first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr').filter({ hasText: 'qa_prod_99' }).first() to be visible\u001b[22m\n"
+    },
+    "pricingRules.specialCodes.create": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+      },
+      "doc": null,
+      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+    },
+    "pricingRules.specialCodes.delete": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div.border').filter({ hasText: 'QA_SP_CODE_01' }).first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div.border').filter({ hasText: 'QA_SP_CODE_01' }).first() to be visible\u001b[22m\n"
+    },
+    "systemConfigs.updateScaleThresholds": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div:has-text(\\'부하 임계치 관리\\')').first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('div:has-text(\\'부하 임계치 관리\\')').first() to be visible\u001b[22m\n"
+    },
+    "sceneAnchors.save": {
+      "pass": false,
+      "mode": "api",
+      "ui": "응답 수신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": 45
+      }
+    },
+    "sceneAnchors.saveCategory": {
+      "pass": false,
+      "mode": "api",
+      "ui": "응답 수신",
+      "doc": {
+        "pass": false,
+        "actual": "__absent__",
+        "expected": "QA카테고리"
+      }
+    },
+    "sceneAnchors.saveProductScale": {
+      "pass": false,
+      "mode": "api",
+      "ui": "응답 수신",
+      "doc": {
+        "pass": false,
+        "expected": 1.15
+      }
+    },
+    "admin.revokeSession": {
+      "pass": false,
+      "mode": "ui",
+      "ui": {
+        "pass": false,
+        "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has-text(\\'종료\\')').first() to be visible\u001b[22m\n"
+      },
+      "doc": null,
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has-text(\\'종료\\')').first() to be visible\u001b[22m\n"
+    }
+  },
+  "summary": {
+    "routes": {
+      "total": 31,
+      "fail": 0
+    },
+    "scenarios": {
+      "total": 69,
+      "pass": 7,
+      "fail": 62,
+      "skipped": 0
+    }
+  }
+}

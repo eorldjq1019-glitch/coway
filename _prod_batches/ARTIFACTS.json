@@ -10456,6 +10456,9 @@
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "\"pass\": ?69"],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "products\\.upsert"],
       ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "__absent__"],
+      ["customer-home/_prod_batches/ADMIN_FULL_QA_20260918/facts-q2b.json", "(?:[\\s\\S]*?\"mode\": ?\"ui\"){19}"],
+      ["customer-home/scripts/admin-qa/drive.mjs", "\\[drive\\] ▶"],
+      ["customer-home/scripts/admin-qa/assert.mjs", "uiRequired"],
       ["customer-home/_prod_batches/REPORT_Q2b.md", "(?:[\\s\\S]*?\\n\\| ?[a-zA-Z]+\\.[a-zA-Z.]+ ?\\|){68}"]
     ],
     "wired": [],

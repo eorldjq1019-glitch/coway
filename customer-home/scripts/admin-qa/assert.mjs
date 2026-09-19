@@ -60,7 +60,12 @@ export function judge(facts, expected, groups = []) {
     }
 
     const allowedSkips = new Set(expected?.allowedSkips || []);
+    const uiRequired = new Set(expected?.uiRequired || []);
+
     for (const [sId, sData] of Object.entries(facts?.scenarios || {})) {
+      if (uiRequired.has(sId) && sData?.mode !== "ui") {
+        errors.push(`scenario ${sId} is uiRequired but has mode: ${sData?.mode || "none"}`);
+      }
       if (sData?.skipped) {
         if (!allowedSkips.has(sId)) {
           errors.push(`scenario ${sId} skipped but not in allowedSkips`);
@@ -85,6 +90,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       routesTotal: 31,
       groups: { "test-group": ["test.one", "test.two"] },
       allowedSkips: [],
+      uiRequired: ["test.one"],
     };
 
     // 1. 빈 결과 → FAIL
@@ -101,8 +107,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       routes: {},
       summary: { routes: { total: 31, fail: 0 }, scenarios: { total: 2, pass: 1, fail: 0 } },
       scenarios: {
-        "test.one": { pass: true },
-        "test.two": { pass: false, skipped: true },
+        "test.one": { pass: true, mode: "ui" },
+        "test.two": { pass: false, skipped: true, mode: "api" },
       },
     };
     const j2 = judge(skipFacts, mockExpected, ["test-group"]);
@@ -113,18 +119,31 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       routes: {},
       summary: { routes: { total: 31, fail: 0 }, scenarios: { total: 3, pass: 3, fail: 0 } },
       scenarios: {
-        "test.one": { pass: true },
-        "test.two": { pass: true },
-        "test.extra": { pass: true },
+        "test.one": { pass: true, mode: "ui" },
+        "test.two": { pass: true, mode: "api" },
+        "test.extra": { pass: true, mode: "api" },
       },
     };
     const j3 = judge(extraFacts, mockExpected, ["test-group"]);
     assert(!j3.pass, "집합 초과 must FAIL");
 
-    console.log("✅ [assert] selftest passed: 3 judge assertions passed");
+    // 4. uiRequired id 가 api 모드 → FAIL
+    const apiModeFacts = {
+      routes: {},
+      summary: { routes: { total: 31, fail: 0 }, scenarios: { total: 2, pass: 2, fail: 0 } },
+      scenarios: {
+        "test.one": { pass: true, mode: "api" },
+        "test.two": { pass: true, mode: "api" },
+      },
+    };
+    const j4 = judge(apiModeFacts, mockExpected, ["test-group"]);
+    assert(!j4.pass, "uiRequired id 가 api 모드 must FAIL");
+
+    console.log("✅ [assert] selftest passed: 4 judge assertions passed");
     console.log("  - Case 1 (빈 결과 → FAIL): PASS");
     console.log("  - Case 2 (skipped 1 → FAIL): PASS");
     console.log("  - Case 3 (집합 초과 → FAIL): PASS");
+    console.log("  - Case 4 (uiRequired id 가 api 모드 → FAIL): PASS");
     process.exit(0);
   }
 }

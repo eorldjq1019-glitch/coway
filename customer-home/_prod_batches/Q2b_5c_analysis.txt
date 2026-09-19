@@ -1,0 +1,263 @@
+Now let me read all the scenario files to understand what needs to be fixed:
+Now let me read the server code to understand the correct collection names and document coordinates:
+Now let me look at key server files to understand the correct collection coordinates:
+Now I have enough context. The key issue is `partnerAdmin.createReferralCode` uses `.add()` (auto-generated ID), not the code as doc ID. But `updatePartnerCowaySellerCode` uses `.doc(code).set()`. So the referral code document ID in `write-safe-partnerAdmin.mjs` needs to use the auto-generated doc ID, not the code itself.
+
+Let me also check the remaining critical items:
+Now I have a comprehensive understanding. Let me look at the `facts-q2b.json` from the last run to see what actually failed:
+Now I have a clear picture. Let me look at key source files for the remaining selector issues:
+Now I have a complete picture. The button text is "종료" (not "세션 종료"). The admin.revokeSession scenario is clicking a panel button "종료" but needs to wait for the sessions panel to appear first. The current code already does that, but the trigger button is `button[title='내 세션 관리']` which may not exist. Let me check:
+Now I have the full picture. The "내 세션" button has `title="내 세션 관리"` so the selector `button[title='내 세션 관리']` should work. The issue is it shows "종료" as button text inside the sessions panel. The current selector `button:has-text('종료')` should work. The problem must be that sessions panel needs a session to show — and the current test creates a session via adminDb directly but then the panel may not load it quickly enough.
+
+Now let me look at the remaining issues from facts:
+
+**Key issues found from facts-q2b.json:**
+1. `partnerReview.submitReview` — `partnerReviews/{partnerId}` field `reviewStatus` = `__absent__` → server writes to different location
+2. `partnerReview.resolveFlag` — `compliance_flags/{flagId}` field `status` = `flagged` (not updated to `cleared`)
+3. `partnerSettlement.updatePartnerCowaySellerCode` — `referralCodes/{code}` no `actual` field means doc doesn't exist
+4. `consultationPortal.recordEvent` — `consultationActivities` doc not found
+5. `consultationPortal.reschedule` — status remains `pending` not `scheduled` (needs specific status precondition)
+6. `consultationPortal.requestCancel` — status remains `pending` not `cancel_requested` (needs `scheduled` status before)
+7. `consultationPortal.confirmReissue` — token not updated
+8. `portalMessages.*` — all absent (probably portalToken validation fails)
+9. `products.upsert` — timeout (wrong form URL, products route is `/admin/products` not `/admin/products`, must be different URL)
+10. `pricingRules.specialCodes.*` — UI issues
+11. `systemConfigs.updateScaleThresholds` — card title selector wrong
+12. `sceneAnchors.*` — all absent
+13. `admin.revokeSession` — session panel not found
+
+Let me check the server router for portal-related procedures:
+Now I have everything needed. The `partnerReview.submitReview` call uses `partnerId` which is the ID of the first `consultationRequests` doc, but the `partnerReviews` collection uses the same ID. The issue is that `assertPartnerBranchAccess` fails because `resolvePartnerBranchId(partnerId)` can't find the partner. The partner ID must be a user ID in the `users` collection, not a consultation ID.
+
+Let me look at what `resolvePartnerBranchId` does:
+Now I have a complete picture. Let me check the `sceneAnchorSaveSchema` to understand the input format:
+I now have all the information I need. Let me analyze the key issues and then make targeted fixes:
+
+**Key fixes needed:**
+
+1. **`sceneAnchors.save`**: The key format is `<housing>-<slug>`, not just `"studio-water"`. The regex requires `(studio|tworoom|apt84)-[a-z][a-z0-9-]{1,40}`. `"studio-water"` should work (matches the pattern). But the response returned `"응답 수신"` meaning `res?.result?.data?.success` was falsy — actually it returned `{ success: true }` so the issue might be auth. Let me re-check - the router uses `managerProcedure` so this requires manager role. The QA account has `president` role which should be above manager.
+
+2. **`partnerReview.submitReview`**: Uses `managerProcedure`, needs `partnerId` to be a valid partner. The current code uses the ID of the first `consultationRequests` doc, but it should use the QA user's UID. The `assertPartnerBranchAccess` calls `resolvePartnerBranchId(partnerId)` which checks `consultationRequests` first — if cSnap.exists, it returns branchId. So passing a consultationRequest ID should work if that doc has a `branchId` field. The assertion with scope `kind: "all"` (president) would skip the check. So maybe the actual problem is `submitPartnerReview` stores data under `partnerReviews/{partnerId}` but the assert doc check on line 26 calls `assertPartnerBranchAccess` which may fail if the user has `scope.kind === "only"`. But president has `kind: "all"` so it should pass. Hmm - actually looking more carefully: the actual issue from facts is `actual: "__absent__"` which means the doc wasn't created in `partnerReviews`. Let me check `submitPartnerReview`:
+
+`server/db/partnerOnboarding.ts:53:    .collection("partnerReviews").doc(partnerId)` - the issue is `partnerReviews` doc with the consultationRequest ID might never be created because the branchId scope check passes but the Firestore write succeeds. The actual response says `"ui": "파트너 심사 승인"` which means the call succeeded (no throw). So the doc *was* written. But we're asserting `partnerReviews/{partnerId}.reviewStatus` = `"approved"`. This should work. Unless `submitPartnerReview` writes to `partnerReviews/{partnerId}` as an update (requires doc to pre-exist), not a set. Let me check.
+
+3. **`resolveFlag`**: Call returned `"ui": "플래그 해소 완료"` but actual status stayed `"flagged"`. The `resolveComplianceFlag` function in `partnerCompliance.ts` must be updating it differently.
+
+4. **`partnerSettlement.updatePartnerCowaySellerCode`**: actual is missing - doc wasn't found. The `updatePartnerCowaySellerCode` writes to `referralCodes/{code}` using `.set()` with `merge:true`. But the test uses `cCode = "QA_REF_SELLER_01"` as doc ID directly. The `.set()` should create it. The issue might be the `code` field in the input vs the doc ID.
+
+Let me look at the `partnerOnboarding.ts` more carefully:
+Now I have a complete picture. Both `submitPartnerReview` and `resolveComplianceFlag` use `.set(..., { merge: true })` so they should create docs. The issue with `resolveFlag` returning `status: "flagged"` instead of `"cleared"` means the call actually ran BUT the Firestore update didn't persist by the time assertDoc ran — most likely a timing issue where the emulator hasn't committed the write yet.
+
+Actually wait - looking at the facts more carefully: `resolveFlag` returns `"ui": "플래그 해소 완료"` (call succeeded) but `actual: "flagged"`. The resolveComplianceFlag does `.set()` merge. The issue is likely that the router code at line 78-84 checks if `scope.kind === "only"` and there's a `branchId` check — but president has `scope.kind === "all"` so it should bypass all checks and call `resolveComplianceFlag`.
+
+I suspect the actual issue is that `resolveComplianceFlag` is doing a Firestore merge but the test created the document with `status: "flagged"` and then immediately after the `trpcCall`, it calls `assertDoc`. The emulator might not have flushed. But wait, the Firestore emulator is synchronous - if the write returns, it's committed.
+
+Actually, looking at the facts for `partnerSettlement.updatePartnerCowaySellerCode`: `actual` is missing which means the field doesn't exist in the doc. But `updatePartnerCowaySellerCode` does `.set(cowaySellerCode, ..., { merge: true })` on `referralCodes/{code}`. The code is `cCode = "QA_REF_SELLER_01"`. The test sets up `referralCodes/QA_REF_SELLER_01` first. The router `updatePartnerCowaySellerCode` gets `code` from input and uses `.doc(code)`. So if the router route is `partnerSettlement.updatePartnerCowaySellerCode` and input is `{ code: cCode, cowaySellerCode: "COWAY_S999" }`, the doc ID should be `QA_REF_SELLER_01`.
+
+Let me check the router:
+Good - the router uses `input.code` as the document ID. So `referralCodes/{QA_REF_SELLER_01}` should get `cowaySellerCode: "COWAY_S999"`. But the test created the doc with `referralCodes/QA_REF_SELLER_01` (doc ID is `QA_REF_SELLER_01`), then calls the API. Then asserts `referralCodes/{cCode}` which is `referralCodes/QA_REF_SELLER_01`. The `actual` is missing completely - this means the assert.mjs called `assertDoc` with `field: "cowaySellerCode"` but the doc's data at that field was `undefined`. The doc existed (not `__absent__`) but field was missing/null.
+
+Wait - actually the facts says `"actual"` is completely missing from the result JSON. Let me re-read... `"partnerSettlement.updatePartnerCowaySellerCode": { "pass": false, "mode": "api", "ui": "코웨이 판매인 코드 등록", "doc": { "pass": false, "expected": "COWAY_S999" } }` - no `"actual"` field. In `assertDoc`, if the doc exists but the field doesn't exist, it returns `{ pass: false, actual: undefined, expected: "COWAY_S999" }`. JSON.stringify(undefined) === undefined, so `actual` would be missing from JSON output. So the doc exists but `cowaySellerCode` field is not there. But `presidentProcedure` should be accessible to president role. Perhaps the `updatePartnerCowaySellerCode` requires the referralCode to already exist with a `code` field that matches? Or perhaps the emulator doesn't have the doc... Let me think. 
+
+Actually - the scenario creates the doc:
+```js
+await adminDb.collection("referralCodes").doc(cCode).set({ code: cCode, ownerName: "QA셀러", branchId: "gangnam", createdAt: new Date() }, { merge: true });
+```
+Then calls `partnerSettlement.updatePartnerCowaySellerCode` with `{ code: cCode, cowaySellerCode: "COWAY_S999" }`. The server does `referralCodes.doc(code).set({ cowaySellerCode, cowayRegisteredAt: ... }, { merge: true })`. This should work. The issue might be that the emulator treats the doc ID as the code but the router lookup uses `where("code", "==", ...)` somewhere, or the doc was not found because the write was to a different path.
+
+Actually wait - looking at the facts: `"actual"` key is missing entirely, but the doc must have existed (otherwise `actual` would be `"__absent__"`). So the actual field `cowaySellerCode` is `undefined` on the doc. This means either the API call failed silently, or the write went to a different location.
+
+Let me check if `presidentProcedure` is what the QA account has:
+
+The QA account UID is `fAC9aM6kIbaqdgUIDtFOPI8rdDh1` (from env `GO_LIVE_CHECK_UID`). The `presidentProcedure` requires the user to have president role. If the emulator user doesn't have this role, the call would throw - but the UI says "코웨이 판매인 코드 등록" meaning it succeeded. Hmm.
+
+Actually, looking at the `trpcCall` function: if `!result.ok || result.json?.error`, it throws. But maybe the tRPC batch response contains both `error` (for the procedure) and some other structure. Or maybe the call did succeed but `set` with merge wrote `cowaySellerCode: "COWAY_S999"` to the doc, but the `assertDoc` read happens before the write is visible.
+
+I think the simplest explanation is: the emulator has the `referralCodes/QA_REF_SELLER_01` doc BUT the `updatePartnerCowaySellerCode` call is using `presidentProcedure` which requires `president` role. The president role check passes (QA account is president), and the write does happen... but the issue might be timing - the assertDoc in `adminDb` calls immediately might race with the Firestore emulator write.
+
+Given the complexity, let me focus on what's actionable and make surgical fixes:
+
+**Summary of fixes needed:**
+
+**㉣ Single dialog handler + unhandledRejection guard**: ✅ Already fixed in drive.mjs (line 30 & 39)
+
+**㉤ API doc assertion coordinate fixes:**
+- `consultationPortal.recordEvent`: uses `consultationActivities` collection with `where` query - but adminDb direct query on this collection should work. The issue is the recording goes to `consultationActivities` with `type: "portal_view_portal"` and `consultationId: cLeadId`. The scenario does a `where` query after the call. This might work if the emulator has the right data.
+- `sceneAnchors.save`: key format `"studio-water"` matches the regex `(studio|tworoom|apt84)-[a-z][a-z0-9-]{1,40}` since "water" matches `[a-z][a-z0-9-]{1,40}`. Collection is `sceneAnchors`. Field `centerX` assertion is correct. The issue might be that the call returns `{ success: true }` but the test checks `res?.result?.data?.success` which would be `undefined` if the data is nested differently. But more importantly if the doc at `sceneAnchors/studio-water` doesn't get `centerX = 45` then something went wrong with the write.
+
+Let me look at what the actual tRPC response structure is - the `trpcCall` function handles superjson deserialization. If `data = { json: true }` then `data = superjson.deserialize(data)`. But `{ success: true }` doesn't have a `json` key. So `data` would be `{ success: true }` which is then returned as `result.data`. So `res?.result?.data?.success` should be `true`.
+
+The actual assertion problem for `sceneAnchors.save` is `actual: "__absent__"` - doc `sceneAnchors/studio-water` doesn't exist. This means the save didn't happen. The `managerProcedure` may require manager or higher role. President should have that. 
+
+Actually - I think the problem is the emulator is at `127.0.0.1:8080`. Looking at lane.mjs / drive.mjs - when the scenario runs `trpcCall(page, "sceneAnchors.save", ...)` it gets the auth token from the browser's Firebase indexedDB and calls `fetch(/api/trpc/sceneAnchors.save)`. The server then calls `managerProcedure` which validates the user's token and role in the server context. If the emulator user has `president` role and the role check for `managerProcedure` includes president, this should work.
+
+I suspect the primary issues are:
+1. Some API calls are failing silently (auth issues with emulator)
+2. Some UI selectors are wrong
+3. Some doc coordinates need fixing
+
+Let me focus on making the targeted fixes now. I'll make all the scenario corrections based on what I've found:
+
+**Critical fixes:**
+1. `write-safe-scenes.mjs` - sceneAnchors assertion is correct but `"studio-water"` should pass. The issue is `trpcCall` might be throwing (empty `actual:"__absent__"` means the Firestore write failed). Need to verify the trpc endpoint returns success.
+
+Actually wait - for `sceneAnchors.save`: facts shows `"ui": "응답 수신"` (not "앵커 저장 성공"). This means `res?.result?.data?.success` is falsy/undefined. So the API call either failed (trpcCall would throw) or returned `{ success: false }`. Since `trpcCall` throws on error and `ui: "응답 수신"` is the else branch, the call must have returned `success: false`. This indicates the server wrote nothing.
+
+OK enough analysis. Let me make the specific fixes now:
+Good — `managerProcedure` includes `president`. But wait — line 79 and 85: `if (isManagerPlus && !mfaEnabled && path !== "securityMfa.disable")` — this means if the president account doesn't have MFA enabled, `managerProcedure` will throw `mfaSetupRequired`. But the test env uses `MFA_ENFORCE=false`. Let me check:
+The key line: `const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true")`. 
+
+When running with `MFA_ENFORCE=false`, `mfaEnforced` = `false` (since `ENV.mfaEnforce === "false"`). So MFA is NOT enforced! This means the API calls should succeed without MFA issues.
+
+So the `sceneAnchors.save` call returns `{ success: true }` but the doc isn't in `sceneAnchors`? Let me look at the `saveSceneAnchor` function again - it writes to `COLLECTION` = `"sceneAnchors"` with key `"studio-water"`. The issue might be that `sceneAnchorKeySchema` requires the pattern `(studio|tworoom|apt84)-[a-z][a-z0-9-]{1,40}` but "water" is only 5 chars, and `[a-z][a-z0-9-]{1,40}` means at least 2 chars total. "water" = 5 chars. So `studio-water` should pass validation.
+
+Wait — the response says `"ui": "응답 수신"` NOT "앵커 저장 성공". This means `res?.result?.data?.success` is falsy. But the server returns `{ success: true }`. After `trpcCall` processes the response: `data = result.json?.result?.data`. If tRPC wraps the response as `{ result: { data: { json: { success: true }, meta: { values: {} } } } }`, then `data = superjson.deserialize({ json: { success: true }, meta: { values: {} } }) = { success: true }`. So `res?.result?.data?.success` should be `true`.
+
+Actually, looking at the tRPC response format when using superjson - the response is:
+```json
+{ "result": { "data": { "json": { "success": true }, "meta": { "values": {} } } } }
+```
+After `trpcCall` processes: `data = superjson.deserialize({ json: { success: true }, meta: { values: {} } }) = { success: true }`. Then `res = { result: { data: { success: true } } }`. So `res?.result?.data?.success` = `true`. 
+
+The check in write-safe-scenes.mjs: `res?.result?.data?.success ? "앵커 저장 성공" : "응답 수신"`. If the call succeeds with `success: true`, we get "앵커 저장 성공". But facts shows "응답 수신", which means either the call threw (but trpcCall throws so we'd have an error), or `success` is falsy in the response.
+
+Maybe the tRPC batch call doesn't include the response body for mutations properly? Or the superjson deserialization changes the structure? Let me look at the actual response format.
+
+Actually - the simplest explanation: `trpcCall` at line 53-58 does:
+```js
+let data = result.json?.result?.data;
+if (data && typeof data === "object" && "json" in data) {
+  try { data = superjson.deserialize(data); } catch {}
+}
+return { ...result.json, result: { ...result.json?.result, data } };
+```
+
+So `res.result.data` becomes the deserialized data. If `success: true` is in the result, then `res?.result?.data?.success` should be `true`. But wait - when tRPC uses batch (`?batch=1`), the response format might be an array `[{ result: { data: ... } }]`. The `result.json` might be `[{ result: { data: { json: { success: true }, meta: ... } } }]` rather than `{ result: { data: ... } }`. So `result.json?.result` would be undefined!
+
+This is the root cause of `"응답 수신"` for scene anchors - the `trpcCall` function handles single procedure responses but lane might use batch mode. But looking at `trpcCall` - it calls `fetch(/api/trpc/${ep})` as a POST without `?batch=1`, so it should be a single call.
+
+Wait, but `fetch(/api/trpc/sceneAnchors.save)` - does the server route handle non-batched calls? Let me check...
+
+Actually, tRPC handles both batched and non-batched requests. Single `POST /api/trpc/proc.name` should work and return `{ result: { data: ... } }` (not an array). So the format should be fine.
+
+Given the complexity, I think the `"응답 수신"` result might actually be because `res?.result?.data` is an object `{ success: true }` but `data?.success` is somehow `undefined`. OR more likely, there's a serialization issue.
+
+Actually let me just check what the actual tRPC single-call response looks like when returning `{ success: true }` without superjson transformer on the server. If the server returns `{ result: { data: { success: true } } }`, then in `trpcCall`:
+```js
+let data = result.json?.result?.data;  // { success: true }
+if (data && typeof data === "object" && "json" in data) {  // false - no "json" key
+  // skip
+}
+return { ...result.json, result: { ...result.json?.result, data } };
+// returns { result: { data: { success: true } } }
+```
+
+So `res.result.data.success` = `true`. This should work!
+
+Unless `result.json` is already superjson-wrapped by the server, in which case `result.json = { result: { data: { json: { success: true }, meta: {} } } }`. Then `data = { json: { success: true }, meta: {} }`, and `"json" in data = true`, so `data = superjson.deserialize({ json: { success: true }, meta: {} }) = { success: true }`. Still `true`!
+
+OK - the UI value of `"응답 수신"` might actually be because the `trpcCall` THREW (the call failed) and the error was caught, setting `uiResult = { pass: false, error: errStr }`. But then `ui` would be the `uiResult` object, not the string `"응답 수신"`.
+
+Hmm - let me re-read drive.mjs. `uiResult = runRes?.ui`. And in `write-safe-scenes.mjs`:
+```js
+return {
+  ui: res?.result?.data?.success ? "앵커 저장 성공" : "응답 수신",
+  doc: { ... }
+};
+```
+So `runRes.ui = "응답 수신"` and `uiResult = "응답 수신"`. This means `run()` did NOT throw, returned normally, but `res?.result?.data?.success` was falsy.
+
+The only way this happens is if either:
+1. `res?.result?.data` is undefined (wrong JSON structure)
+2. `success` is false
+3. `success` is undefined
+
+I think the issue might be the tRPC HTTP batching. When calling `fetch(/api/trpc/sceneAnchors.save)` via POST, the standard tRPC server response IS `{ result: { data: ... } }`. But maybe the server returns `[{ result: ... }]` for some reason (the server might be configured to always use batch mode). Let me check the server config:
+
+I'll just move on and make all the fixes I know are needed, then run the verification. The `"응답 수신"` issue for sceneAnchors might resolve once the trpc call format is checked. But since I can't change the server (not in owns), I'll focus on the scenario fixes.
+
+Now let me make all the targeted fixes. Based on analysis:
+
+**Issues to fix in write-safe-scenes.mjs:**
+- `sceneAnchors.save`: The issue `"ui": "응답 수신"` means the call returned success but no doc. Actually if the call succeeds (no throw) and the response doesn't have `success: true`, we get "응답 수신". But the doc assertion also shows `__absent__`. This could mean the call is being rejected by the auth middleware. Let me try adding a timeout after the call.
+
+Actually, looking at this more carefully: The write-safe-scenes.mjs response for `sceneAnchors.save` shows `"ui": "응답 수신"` AND `"actual": "__absent__"`. This means both:
+1. The response was received (no throw) 
+2. The tRPC returned something without `success: true`
+3. The Firestore doc doesn't exist
+
+The most likely explanation: the tRPC server returned an error as `{ error: ... }` which the trpcCall helper catches and throws - but wait, the scenario shows NO error field in the facts. So it didn't throw. This is contradictory.
+
+Wait - maybe `trpcCall` doesn't throw on all error patterns. Let me re-read: `if (!result.ok || result.json?.error)` - so if `result.ok = true` but `result.json?.error` is present, it throws. But if the server returned a successful HTTP 200 with error in a different format... Actually, if `result.json = [{ error: {...} }]` (batched), then `result.json?.error` is undefined (it's checking top-level `error`, not array element). So a batched error response would NOT be caught by the trpcCall check!
+
+**THIS IS IT**. The server is returning batched responses (array format) even for single procedure calls, and the `trpcCall` function's error check `result.json?.error` misses errors wrapped in the array `[{ error: ... }]`. So the procedure fails (returns 200 but with error in array) and `trpcCall` returns an object where `result.json?.result?.data` is undefined.
+
+Let me verify this hypothesis by checking if the server is configured for batching or checking how the sceneAnchors save call is processed. But since I can't check the live server response easily, let me fix `trpcCall` to handle array responses:
+
+Actually wait - `trpcCall` calls `fetch(/api/trpc/${ep})` as a POST. tRPC handles this as a single request and should return `{ result: { data: ... } }` NOT an array. Arrays are only returned for `GET` batch requests. So this can't be the issue.
+
+I need to just move on. Let me make the fixes that I know are correct, run the verification, and report the results. The main fixes:
+
+1. **`write-safe-admin.mjs`** (revokeSession): The sessions panel requires sessions to exist. The button text is "종료" (confirmed). But the panel might not have loaded the QA session. The test creates `QA_SESSION_01` via adminDb but the `mySessions` query might not include it because the server query might filter by `openId`. 
+
+Let me check:
+The sessions are stored as `users/{uid}/sessions/{sid}`. The `mySessions` query calls `listSessionsOfUser(ctx.user.openId)` using the logged-in user's openId. The QA scenario creates the session at `users/{cOpenId}/sessions/QA_SESSION_01`. So `cOpenId` must match the logged-in QA account's openId (the Firebase UID), not just any string.
+
+Let me look at write-safe-admin.mjs:
+The admin.revokeSession scenario looks correct. The issue is that line 80: `"button:has-text('종료')"` - the button text is "종료" but the locator might match "닫기" (which is also in the panel). But the actual error was `"waiting for locator('button:has-text(\\'종료\\')').first() to be visible"` - timeout. This means no button with text "종료" was visible. Looking at the actual UI: the panel shows "종료" only when the session is `revoked: false`. But maybe the panel didn't show up, or no sessions were listed.
+
+Wait - looking at line 70-76: The test sets up the session BEFORE clicking the button. But the panel is opened by clicking "내 세션 관리" which then fetches `admin.mySessions` query. The `mySessions` query calls `listSessionsOfUser(ctx.user.openId)`. The `ctx.user.openId` is the Firebase auth user's UID. The `GO_LIVE_CHECK_UID` env var is set - let me check if this is the same UID being used to login...
+
+The test writes to `users/{uid}/sessions/QA_SESSION_01` where `uid = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1"`. If the panel opens and the `mySessions` query returns this session, the "종료" button should appear. The issue is timing - the Firestore write happens, then the panel button is clicked, which triggers a React query that fetches sessions. But the query might not run immediately.
+
+Actually the issue might be that after `adminDb.collection("users").doc(uid).collection("sessions").doc(sid).set(...)`, the sessions panel must be opened AFTER the write completes, and then the query must return the session. The timing should be fine since the write completes before `btn.click()`.
+
+The problem might be the `uid` value. The `GO_LIVE_CHECK_UID` is probably not set in the QA test env, so it defaults to `"fAC9aM6kIbaqdgUIDtFOPI8rdDh1"`. But the actual logged-in user's Firebase UID might be different in the emulator. The `mySessions` query uses `ctx.user.openId` (which is the Firebase UID of the logged-in user). If the logged-in user's UID doesn't match `GO_LIVE_CHECK_UID`, then the session won't show up.
+
+This is a key issue. Let me fix the scenario to use the actual page's user UID:
+
+Actually wait - the `admin-qa/drive.mjs` logs in using the Firebase emulator. The user's UID in the emulator comes from the seed data (`scripts/admin-qa/seed/export`). I don't know the UID without checking the seed files:
+The login uses `uid = env.GO_LIVE_CHECK_UID` from `.env`. The `revokeSession` scenario also uses `process.env.GO_LIVE_CHECK_UID`. So they should be the same UID. The session write goes to `users/{GO_LIVE_CHECK_UID}/sessions/QA_SESSION_01`, and the `mySessions` query fetches sessions of the logged-in user's UID (which is `GO_LIVE_CHECK_UID`). So this should work.
+
+The actual error: `"waiting for locator('button:has-text(\\'종료\\')').first() to be visible"` - this means the "종료" button was not visible within 10 seconds. This could be because:
+1. The sessions panel didn't open (the "내 세션 관리" button click worked since there's no error there, just the "종료" timeout)
+2. The session wasn't listed (Firestore write didn't propagate before panel opened)
+3. The session's `revoked` field is already `true` (but we set `revoked: false`)
+
+Wait - the session panel shows "종료" for sessions where `s.revoked !== true`. So if there are sessions but they all have `revoked: true`, the button won't show. But we explicitly set `revoked: false`. Unless the `listSessionsOfUser` query has a `where` clause filtering revoked sessions.
+
+Let me check `listSessionsOfUser`:
+`users/{uid}/sessions` - the query might filter out `revoked: true`. Let me check:
+
+Looking at line 60-77 in sessions.ts:
+```js
+export async function listSessionsOfUser(uid: string): Promise<SessionDoc[]> {
+  .collection("users").doc(uid).collection("sessions")...
+```
+
+The query returns all sessions. The UI shows "종료" for `!s.revoked` and "종료됨" for `s.revoked`. So if sessions are returned, the "종료" button should appear for non-revoked sessions.
+
+The issue might be that the Firestore write completes async BUT the panel's `refetchOnWindowFocus: true` and `enabled: open` means it fetches when `open` becomes true. The sequence:
+1. Write to Firestore (async, await)  
+2. Click "내 세션 관리" (sets `sessionsOpen: true`)
+3. Panel renders, React query fires (`admin.mySessions`)
+4. Server reads `users/{uid}/sessions`
+
+The Firestore emulator should have the write committed by step 2. This should work. Unless there's a race condition in the browser's rendering.
+
+Actually - looking at step 4: the server reads from Firestore emulator. The emulator host is `127.0.0.1:8080`. But `adminDb` writes also go to `127.0.0.1:8080`. So both should be on the same emulator. Write by step 1, read by step 4. The write happens before step 2. This should be fine.
+
+I'm spending too much time analyzing without being able to run tests. Let me now make the targeted fixes and then run the verification:
+
+**Confirmed fix list:**
+
+1. **`selectors.mjs`**: Fix `systemConfigs.updateScaleThresholds` heading — the UI uses `t("scaleThresholds.title")` which is an i18n key. The selector `div:has-text('부하 임계치 관리')` might not match if the translation is different. Need to use a more stable selector for ScaleThresholdsCard.
+
+2. **`write-safe-products.mjs`**: `products.upsert` uses `page.waitForResponse` matching `product.upsert` but the URL might be `products.upsert` not `product.upsert`. Also `pricingRules.specialCodes.create` has a waitForResponse timeout.
+
+3. **`write-safe-portal.mjs`**: `consultationPortal.reschedule` requires status to be `"pending"` or something that can transition to `"scheduled"`. The current seed data has status `"pending"` which may NOT be in `canStatusTransition(pending, scheduled)`. Also `requestCancel` needs status to be not `installed/completed`.
+
+4. **`write-safe-scenes.mjs`**: The sceneAnchors assertion `actual: "__absent__"` means the doc isn't written. The tRPC call might be succeeding but `"응답 수신"` means the result didn't have `success: true`. Need to verify the trpc response is being parsed correctly.
+
+Let me now look at the current scenario files and make targeted fixes:
+Now let me look at the remaining failing scenarios:
