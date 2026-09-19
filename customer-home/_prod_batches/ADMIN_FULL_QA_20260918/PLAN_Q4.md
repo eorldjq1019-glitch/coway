@@ -11,8 +11,9 @@ owns:
   - _prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json
   - _prod_batches/REPORT_Q4.md
 verify: node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios destructive,external --out _prod_batches/ADMIN_FULL_QA_20260918/facts-q4.json && npm run harness && node scripts/check-artifacts.mjs Q4
-attempt: 6
+attempt: 7
 prior_failure:
+  - 6차(4.9분): trpcCallNode 반영, revokePortalToken PASS. 클로드 실행: **57/58**. 마지막 1건 `intake.updateSensitiveRetentionDays` 의 원인은 셀렉터다(destructive-intakeApi.mjs:96-99): `page.locator("div").filter({ has: input }).first()` 는 그 input 을 **포함하는 모든 div 중 문서 순서 첫 번째 = 최상위 컨테이너**를 잡는다 → `card.locator("button").first()` 가 페이지의 **첫 버튼(사이드바 등)** 을 클릭해 요청이 안 나간다(콘솔·http 0건이 그 증거). attempt 7 의 할 일(이것만): 카드 루트는 `AdminRetentionCard.tsx:38` 의 `div.rounded-xl` 이므로 `page.locator("div.rounded-xl", { has: page.locator("input[type='number'][min='30'][max='90']") }).first()` 로, 저장 버튼은 그 카드 안 `button[type='button']` (isPresident 일 때만 렌더, :57) 의 `.first()`. 나머지 흐름(정상 45 → 거부 20)은 유지. 그 다음 verify(`--scenarios routes-all,destructive,external`) **실제 실행** → REPORT append → **커밋**.
   - 5차(6.3분): 거부 경로 재작성 반영. verify 미실행·미커밋. 클로드 실행: **56/58**, 같은 2건이 다른 이유로 실패:
     ① `partnerAdmin.revokePortalToken`: 정상 경로 200·문서 단언 PASS, 거부 경로(잘못된 jti → 404) 도 의도대로 동작했으나 **그 404 가 브라우저 콘솔 "Failed to load resource 404" 로 남아 drive 의 콘솔 오류 규칙에 걸려 FAIL**. 해결: `trpc-client.mjs` 에 **Node 측 호출** `trpcCallNode(page, ep, body)` 를 추가(`getAuthToken(page)` 로 Bearer 토큰만 얻고 Node `fetch` 로 `http://localhost:<port>/api/trpc/<ep>` 호출 — 브라우저 콘솔에 남지 않는다; base 는 run 인자 `base` 사용). 거부 경로 호출은 전부 `trpcCallNode` 로(이 시나리오뿐 아니라 destructive/external 의 거부 경로 API 호출 전부 점검 — 콘솔 4xx 노이즈 제거).
     ② `intake.updateSensitiveRetentionDays`: 거부 경로(20 입력 → 토스트) 뒤 정상 경로(45 입력 → 저장)에서 `waitForResponse` 15s 타임아웃, httpErrors 0. 4차에서는 정상 경로만 있을 때 200 이었다 → 거부 경로 뒤 상태가 남는다(`saving` 잠김·입력 커밋 안 됨·같은 버튼 disabled). 해결: **정상 경로를 먼저**, 거부 경로를 뒤에(문서 값이 45 로 유지됨을 마지막에 단언). 그리고 45 입력은 `fill` 뒤 `input.press("Tab")` 또는 `dispatchEvent("change")` 로 커밋, 저장 버튼은 `toBeEnabled` 대기 후 클릭. 실패 시 버튼 `disabled` 상태·입력값을 error 문자열에 포함.

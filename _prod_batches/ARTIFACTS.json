@@ -10953,6 +10953,30 @@
       ]
     ]
   },
+  "MOBILE_LAYOUT": {
+    "files": [
+      "partners-recruiting/scripts/check-mobile-layout.mjs",
+      "partners-recruiting/_prod_batches/REPORT_MOBILE_LAYOUT.md"
+    ],
+    "grep": [
+      ["partners-recruiting/client/src/components/SiteHeader.tsx", "overflow-x-(clip|auto)"],
+      ["partners-recruiting/client/src/index.css", "overflow-x:\\s*clip"],
+      ["partners-recruiting/client/src/components/ConsultBar.tsx", "z-50"],
+      ["partners-recruiting/scripts/check-mobile-layout.mjs", "innerWidth"],
+      ["partners-recruiting/scripts/check-mobile-layout.mjs", "1280"],
+      ["partners-recruiting/scripts/check-mobile-layout.mjs", "KAKAOTALK"],
+      ["partners-recruiting/_prod_batches/REPORT_MOBILE_LAYOUT.md", "360"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["partners-recruiting/scripts/check-mobile-layout.mjs", 200],
+      ["partners-recruiting/client/src/components/SiteHeader.tsx", 200],
+      ["partners-recruiting/client/src/components/WalletArt.tsx", 200],
+      ["partners-recruiting/client/src/components/ConsultBar.tsx", 200]
+    ],
+    "minCount": [["partners-recruiting/_prod_batches/mobile-layout", 3]]
+  },
   "Q8": {
     "files": [
       "customer-home/client/src/pages/AdminUserApproval.test.tsx",
