@@ -6,14 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
 
-export const ROLE_RANK = {
-  super_admin: 5,
-  president: 3,
-  manager: 2,
-  agent: 1,
-  pending: 0,
-  rejected: 0,
-};
+import { ROLE_RANK } from "../shared/roles.ts";
+export { ROLE_RANK };
 
 // Route -> Primary tRPC procedures defining access control
 export const ROUTE_PROCEDURE_MAP = {
