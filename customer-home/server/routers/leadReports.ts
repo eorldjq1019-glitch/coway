@@ -47,6 +47,7 @@ export const leadReportsRouter = router({
 
     for (const d of snap.docs) {
       const data = d.data();
+      if (data?.isPurged === true) continue;
       const rawCreated = data.createdAt;
       const createdAt = rawCreated?.toDate ? rawCreated.toDate() : rawCreated ? new Date(rawCreated) : null;
       if (createdAt && createdAt >= sevenDaysAgo) {

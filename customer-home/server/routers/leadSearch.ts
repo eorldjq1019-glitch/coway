@@ -49,6 +49,7 @@ export const leadSearchRouter = router({
           return { id: d.id, ...data, createdAt };
         })
         .filter((lead: any) => {
+          if (lead.isPurged === true) return false;
           if (!checkLeadAccess(ctx.user, lead)) return false;
           if (input.assigneeId && (lead.assigneeId || lead.assignedToUserId) !== input.assigneeId) return false;
           if (normQ) {

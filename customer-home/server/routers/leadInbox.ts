@@ -41,9 +41,8 @@ export const leadInboxRouter = router({
           if (!seen.has(d.id)) { seen.add(d.id); rawDocs.push(d); }
         }
         rawDocs.sort((a, b) => {
-          const tA = a.data()?.updatedAt?.toMillis ? a.data().updatedAt.toMillis() : (a.data()?.updatedAt ? new Date(a.data().updatedAt).getTime() : 0);
-          const tB = b.data()?.updatedAt?.toMillis ? b.data().updatedAt.toMillis() : (b.data()?.updatedAt ? new Date(b.data().updatedAt).getTime() : 0);
-          return tB - tA;
+          const parseT = (d: any) => d.data()?.updatedAt?.toMillis ? d.data().updatedAt.toMillis() : (d.data()?.updatedAt ? new Date(d.data().updatedAt).getTime() : 0);
+          return parseT(b) - parseT(a);
         });
         if (rawDocs.length > 300) rawDocs = rawDocs.slice(0, 300);
       } else {
@@ -52,6 +51,7 @@ export const leadInboxRouter = router({
         const snap = await applyLeadFilters(query, input).orderBy("updatedAt", "desc").limit(300).get();
         rawDocs = snap.docs;
       }
+      rawDocs = rawDocs.filter((d: any) => d.data()?.isPurged !== true);
       if (input?.scope === "my" && ctx.user?.openId) {
         rawDocs = rawDocs.filter((d: any) => {
           const data = d.data();

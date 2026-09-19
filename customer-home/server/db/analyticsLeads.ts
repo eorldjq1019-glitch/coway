@@ -167,6 +167,7 @@ export async function getReportsAnalytics(params: { branchId?: string; from?: Da
   const leads = leadsSnap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((l: any) => {
+      if (l.isPurged === true) return false;
       const rawCreated = l.createdAt;
       const d = rawCreated?.toDate ? rawCreated.toDate() : rawCreated ? new Date(rawCreated) : null;
       if (!d) return true;
