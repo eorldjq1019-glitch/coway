@@ -1,10 +1,8 @@
-import { z } from "zod";
 import { COOKIE_NAME, UNAUTHED_ERR_MSG } from "../../shared/const.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
-import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { publicProcedure, router } from "../_core/trpc.js";
 import { TRPCError } from "@trpc/server";
-import { createMarkerClick, getMarkerClickStats, bumpSessionVersion } from "../db.js";
-import { assertRateLimit } from "../rateLimit.js";
+import { bumpSessionVersion } from "../db.js";
 import { resolveFirebaseUser } from "../_core/firebaseAuth.js";
 import { getUserMfa } from "../db/userMfa.js";
 import { parse as parseCookieHeader } from "cookie";
@@ -78,23 +76,4 @@ export const authRouter = router({
     ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     return { success: true } as const;
   }),
-});
-
-export const analyticsRouter = router({
-  markerClick: publicProcedure
-    .input(
-      z.object({
-        productId: z.string().min(1).max(96),
-        sceneId: z.string().min(1).max(64),
-        sessionId: z.string().min(8).max(128),
-      })
-    )
-    .mutation(async ({ input }) => {
-      await assertRateLimit(`markerClick:${input.sessionId}`, { maxRequests: 60, windowMs: 60 * 1000 });
-      await createMarkerClick(input);
-      return { success: true } as const;
-    }),
-  markerStats: firebaseAdminProcedure
-    .input(z.object({ period: z.enum(["day", "week", "month"]).default("week") }))
-    .query(({ input }) => getMarkerClickStats(input.period)),
 });

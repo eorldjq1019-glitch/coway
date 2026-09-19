@@ -1587,5 +1587,9 @@
   "promo.category.massage": "안마의자",
   "promo.category.induction": "인덕션",
   "promo.category.style": "의류청정기",
-  "promo.category.dehumidifier": "제습기"
+  "promo.category.dehumidifier": "제습기",
+  "productForm.i18n.developerOnly": "번역 기능은 개발자 권한에서만 사용 가능합니다",
+  "leadSearch.deleteFilter": "필터 삭제",
+  "leadSearch.deleteFilterConfirm": "저장된 필터를 삭제하시겠습니까?",
+  "leadSearch.savedFilters": "저장된 필터"
 }

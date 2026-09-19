@@ -1587,5 +1587,9 @@
   "promo.category.massage": "Kerusi Urut",
   "promo.category.induction": "Dapur Induksi",
   "promo.category.style": "Penyegar Pakaian",
-  "promo.category.dehumidifier": "Penyahlembap"
+  "promo.category.dehumidifier": "Penyahlembap",
+  "productForm.i18n.developerOnly": "Ciri terjemahan hanya tersedia untuk kebenaran pembangun",
+  "leadSearch.deleteFilter": "Padam penapis",
+  "leadSearch.deleteFilterConfirm": "Adakah anda pasti mahu memadamkan penapis yang disimpan ini?",
+  "leadSearch.savedFilters": "Penapis Disimpan"
 }

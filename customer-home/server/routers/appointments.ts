@@ -58,13 +58,13 @@ export const appointmentsRouter = router({
         branchId: target.branchId,
         customerName: input.customerName,
         phone: input.phone,
-        address: input.address,
+        address: input.address ?? null as any,
         type: input.type,
         startAt: new Date(input.startAt),
         endAt: new Date(input.endAt),
         agentId: input.agentId,
-        agentName: input.agentName || ctx.user?.name || undefined,
-        notes: input.notes,
+        agentName: (input.agentName || ctx.user?.name || null) as any,
+        notes: input.notes ?? null as any,
       });
       return { success: true, appointmentId: id };
     }),

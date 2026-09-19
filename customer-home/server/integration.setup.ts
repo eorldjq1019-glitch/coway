@@ -2,6 +2,7 @@ import { beforeAll, vi } from "vitest";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, Firestore } from "firebase-admin/firestore";
 import type { TrpcContext } from "./_core/context.js";
+import { ENV } from "./_core/env.js";
 import { appRouter } from "./routers.js";
 
 vi.mock("./firebaseToken.js", async (importOriginal) => {
@@ -15,35 +16,6 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
     })),
   };
 });
-
-const DUMMY_KEYS: Record<string, string> = {
-  SENSITIVE_ENVELOPE_KEY: "test-only-sensitive-envelope-key-32chars-min",
-  JWT_SECRET: "test-only-jwt-secret-key-for-vitest-runner-32chars",
-  CRON_SECRET: "test-only-cron-secret-key-for-vitest-runner-32chars",
-  PARTNER_PORTAL_SECRET: "test-only-partner-portal-secret-key-32chars-min",
-  IP_HASH_SECRET: "test-only-ip-hash-secret-key-for-vitest-runner-32chars",
-  CALENDAR_FEED_SECRET: "test-only-calendar-feed-secret-key-32chars-min",
-  BUILT_IN_FORGE_API_URL: "http://127.0.0.1:9999",
-  BUILT_IN_FORGE_API_KEY: "test-forge-api-key",
-};
-
-for (const [key, fallbackValue] of Object.entries(DUMMY_KEYS)) {
-  if (!process.env[key]) {
-    process.env[key] = fallbackValue;
-  }
-}
-
-process.env.FIREBASE_PROJECT_ID = "coway-2026";
-process.env.GCLOUD_PROJECT = "coway-2026";
-process.env.MFA_ENFORCE = "false";
-process.env.UPSTASH_REDIS_REST_URL = "";
-process.env.UPSTASH_REDIS_REST_TOKEN = "";
-process.env.SUPABASE_URL = "";
-process.env.SUPABASE_SERVICE_ROLE_KEY = "";
-process.env.R2_ACCOUNT_ID = "";
-process.env.R2_ACCESS_KEY_ID = "";
-process.env.R2_SECRET_ACCESS_KEY = "";
-process.env.R2_PUBLIC_URL = "";
 
 const APP_NAME = "qa-integ";
 
@@ -128,7 +100,7 @@ export function callerAs(openId?: string) {
 }
 
 beforeAll(async () => {
-  const host = process.env.FIRESTORE_EMULATOR_HOST ?? "";
+  const host = ENV.firestoreEmulatorHost;
   if (!host.startsWith("127.0.0.1:") && !host.startsWith("localhost:")) {
     throw new Error(`FIRESTORE_EMULATOR_HOST must start with 127.0.0.1: or localhost: (got: ${host})`);
   }

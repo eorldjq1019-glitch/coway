@@ -1587,5 +1587,9 @@
   "promo.category.massage": "Kursi Pijat",
   "promo.category.induction": "Kompor Induksi",
   "promo.category.style": "Perawatan Pakaian",
-  "promo.category.dehumidifier": "Penurun Kelembapan"
+  "promo.category.dehumidifier": "Penurun Kelembapan",
+  "productForm.i18n.developerOnly": "Fitur terjemahan hanya tersedia untuk izin pengembang",
+  "leadSearch.deleteFilter": "Hapus filter",
+  "leadSearch.deleteFilterConfirm": "Apakah Anda yakin ingin menghapus filter tersimpan ini?",
+  "leadSearch.savedFilters": "Filter Tersimpan"
 }

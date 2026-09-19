@@ -1587,5 +1587,9 @@
   "promo.category.massage": "マッサージチェア",
   "promo.category.induction": "IHクッキングヒーター",
   "promo.category.style": "衣類クリーナー",
-  "promo.category.dehumidifier": "除湿機"
+  "promo.category.dehumidifier": "除湿機",
+  "productForm.i18n.developerOnly": "翻訳機能は開発者権限でのみ利用可能です",
+  "leadSearch.deleteFilter": "フィルター削除",
+  "leadSearch.deleteFilterConfirm": "保存済みフィルターを削除しますか？",
+  "leadSearch.savedFilters": "保存済みフィルター"
 }

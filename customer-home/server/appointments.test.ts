@@ -331,4 +331,32 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
       expect(rejected[0].reason?.message || String(rejected[0].reason)).toMatch(/선택하신 시간대에 이미 다른 예약 일정이 배정되어 있습니다|CONFLICT/);
     }
   });
+
+  it("9. 선택 필드 전부 생략한 입력으로 create가 성공하고 저장 객체에 undefined가 없다", async () => {
+    mockGet.mockResolvedValueOnce({ docs: [] });
+
+    const newStart = new Date("2026-09-07T14:00:00.000Z");
+    const newEnd = new Date("2026-09-07T15:00:00.000Z");
+
+    const id = await createAppointment({
+      consultationId: "c-optional-omit",
+      customerName: "생략테스트",
+      phone: "01099998888",
+      type: "home_visit",
+      startAt: newStart,
+      endAt: newEnd,
+      agentId: "agent-1",
+      address: null as any,
+      notes: null as any,
+      agentName: null as any,
+    });
+
+    expect(id).toBe("appt-new-123");
+    expect(mockAdd).toHaveBeenCalled();
+    const lastCall = mockAdd.mock.calls[mockAdd.mock.calls.length - 1][0];
+
+    for (const [key, val] of Object.entries(lastCall)) {
+      expect(val).not.toBeUndefined();
+    }
+  });
 });

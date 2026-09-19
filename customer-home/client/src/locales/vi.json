@@ -1587,5 +1587,9 @@
   "promo.category.massage": "Ghế massage",
   "promo.category.induction": "Bếp từ",
   "promo.category.style": "Tủ chăm sóc quần áo",
-  "promo.category.dehumidifier": "Máy hút ẩm"
+  "promo.category.dehumidifier": "Máy hút ẩm",
+  "productForm.i18n.developerOnly": "Tính năng dịch chỉ khả dụng với quyền nhà phát triển",
+  "leadSearch.deleteFilter": "Xóa bộ lọc",
+  "leadSearch.deleteFilterConfirm": "Bạn có chắc chắn muốn xóa bộ lọc đã lưu này không?",
+  "leadSearch.savedFilters": "Bộ lọc đã lưu"
 }

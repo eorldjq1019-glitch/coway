@@ -1587,5 +1587,9 @@
   "promo.category.massage": "Massage Chair",
   "promo.category.induction": "Induction",
   "promo.category.style": "Clothing Care",
-  "promo.category.dehumidifier": "Dehumidifier"
+  "promo.category.dehumidifier": "Dehumidifier",
+  "productForm.i18n.developerOnly": "Translation feature is only available for developer permissions",
+  "leadSearch.deleteFilter": "Delete filter",
+  "leadSearch.deleteFilterConfirm": "Are you sure you want to delete this saved filter?",
+  "leadSearch.savedFilters": "Saved filters"
 }

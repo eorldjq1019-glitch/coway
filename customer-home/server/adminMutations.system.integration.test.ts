@@ -142,7 +142,7 @@ describe("products.reorder", () => {
 describe("system.notifyOwner", () => {
   const db = getTestDb();
 
-  it("관리자 권한으로 시스템 알림 호출 시 URL 미설정 예외를 던지고 컬렉션 부수효과가 없다", async () => {
+  it("관리자 권한으로 시스템 알림 호출 시 URL 미설정 시 실패를 반환하고 컬렉션 부수효과가 없다", async () => {
     const caller = callerAs(TEST_USERS.manager.openId);
     const beforeSnap = await db.collection("notifications").get();
     await expect(
@@ -150,7 +150,7 @@ describe("system.notifyOwner", () => {
         title: "통합테스트 알림",
         content: "테스트 내용입니다.",
       })
-    ).rejects.toThrow(/not configured/);
+    ).resolves.toEqual({ success: false });
 
     const afterSnap = await db.collection("notifications").get();
     expect(afterSnap.size).toBe(beforeSnap.size);

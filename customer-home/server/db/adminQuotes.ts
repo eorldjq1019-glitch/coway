@@ -78,6 +78,9 @@ export async function saveAdminQuote(
     throw new Error("해당 조건의 렌탈 요금을 계산할 수 없습니다.");
   }
 
+  // Firestore 직렬화 가능한 필드만 추출 (함수 클로저인 penaltyAt 등 배제)
+  const serializableResult = JSON.parse(JSON.stringify(quoteResult));
+
   // 5. 서브컬렉션 quotes 번호 채번 (counters 트랜잭션 사용)
   const leadRef = firestore.collection(CONSULTATIONS).doc(input.consultationId);
   const quotesCol = leadRef.collection("quotes");
@@ -98,7 +101,7 @@ export async function saveAdminQuote(
     prepayMonths: input.prepayMonths || 0,
     isBusiness: Boolean(input.isBusiness),
     manualDiscount: input.manualDiscount || null,
-    result: quoteResult,
+    result: serializableResult,
     actor,
     createdAt: Timestamp.fromDate(now),
     validUntil: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
@@ -111,8 +114,8 @@ export async function saveAdminQuote(
   await leadRef.set(
     {
       quoteSnapshot: {
-        ...quoteResult,
-        rulesVersion: rules.version,
+        ...serializableResult,
+        rulesVersion: rules.version || 1,
         priceTableVersion: priceTable?.version || 1,
         channel: quoteResult.channelUsed,
         items: [{ productId: input.productId, term: input.term, careType: input.careType }],

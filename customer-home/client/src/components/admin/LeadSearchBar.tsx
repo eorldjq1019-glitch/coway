@@ -78,23 +78,6 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {/* 저장된 필터 불러오기 */}
-          {(filtersQuery.data || []).length > 0 && (
-            <select
-              onChange={(e) => {
-                const target = (filtersQuery.data || []).find((f) => f.id === e.target.value);
-                if (target) handleApplyFilter(target);
-              }}
-              defaultValue=""
-              className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs text-slate-300 focus:border-cyan-500 focus:outline-none"
-            >
-              <option value="" disabled>{t("leadSearch.savedFilterSelect")}</option>
-              {(filtersQuery.data || []).map((f) => (
-                <option key={f.id} value={f.id}>{f.name}</option>
-              ))}
-            </select>
-          )}
-
           <button
             type="button"
             onClick={() => setShowSaveModal(true)}
@@ -116,6 +99,42 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
           )}
         </div>
       </div>
+
+      {/* 저장된 필터 칩 목록 (삭제 버튼 포함) */}
+      {(filtersQuery.data || []).length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="mr-1 flex items-center gap-1 text-[11px] font-medium text-slate-500">
+            <Bookmark className="h-3 w-3 text-cyan-400" />
+            {t("leadSearch.savedFilters")}:
+          </span>
+          {(filtersQuery.data || []).map((f) => (
+            <div
+              key={f.id}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-0.5 text-[11px] text-slate-300"
+            >
+              <button
+                type="button"
+                onClick={() => handleApplyFilter(f)}
+                className="hover:text-cyan-300"
+              >
+                {f.name}
+              </button>
+              <button
+                type="button"
+                aria-label={t("leadSearch.deleteFilter")}
+                onClick={async () => {
+                  if (typeof window !== "undefined" && window.confirm && !window.confirm(t("leadSearch.deleteFilterConfirm") || "필터를 삭제하시겠습니까?")) return;
+                  await deleteFilterMut.mutateAsync({ filterId: f.id });
+                  filtersQuery.refetch();
+                }}
+                className="ml-0.5 text-slate-500 hover:text-red-400"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* 상태 필터 칩 */}
       <div className="flex flex-wrap items-center gap-1.5 pt-1">

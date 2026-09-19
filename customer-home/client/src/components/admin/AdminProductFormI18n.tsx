@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Globe, Sparkles, Loader2, AlertCircle } from
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES } from "@/lib/i18n/languages";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "@/lib/trpc";
 import type { ProductFormData } from "./AdminProductFormTypes";
 
@@ -12,11 +13,18 @@ interface Props {
 }
 
 export function AdminProductFormI18n({ formData, update }: Props) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const targetLanguages = LANGUAGES.filter((l) => l.code !== "ko");
 
-  const apiKeysQuery = trpc.llmOps.getApiKeysStatus.useQuery();
+  const meQuery = trpc.auth.me.useQuery(undefined, { staleTime: 60_000 });
+  const role = meQuery.data?.role as string | undefined;
+  const isDeveloper = role === "super_admin" || role === "developer";
+
+  const apiKeysQuery = trpc.llmOps.getApiKeysStatus.useQuery(undefined, {
+    enabled: isDeveloper,
+  });
   const translateMutation = trpc.llmOps.translateProductText.useMutation();
 
   const geminiStatus = apiKeysQuery.data?.find((s) => s.provider === "gemini");
@@ -105,7 +113,7 @@ export function AdminProductFormI18n({ formData, update }: Props) {
             type="button"
             size="sm"
             variant="outline"
-            disabled={!hasKey || translateMutation.isPending || isKeyLoading || !formData.name}
+            disabled={!isDeveloper || !hasKey || translateMutation.isPending || isKeyLoading || !formData.name}
             onClick={handleAiTranslate}
             style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", height: "30px" }}
           >
@@ -115,7 +123,13 @@ export function AdminProductFormI18n({ formData, update }: Props) {
         </div>
       </div>
 
-      {!hasKey && !isKeyLoading && (
+      {!isDeveloper && (
+        <p style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
+          <AlertCircle size={12} /> {t("productForm.i18n.developerOnly")}
+        </p>
+      )}
+
+      {isDeveloper && !hasKey && !isKeyLoading && (
         <p style={{ fontSize: "11px", color: "var(--admin-warning)", marginTop: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
           <AlertCircle size={12} /> 개발자 콘솔에서 API 키를 먼저 등록하세요 (AI 번역 비활성화됨)
         </p>

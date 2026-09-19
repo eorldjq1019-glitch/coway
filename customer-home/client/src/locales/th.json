@@ -1587,5 +1587,9 @@
   "promo.category.massage": "เก้าอี้นวด",
   "promo.category.induction": "เตาแม่เหล็กไฟฟ้า",
   "promo.category.style": "เครื่องดูแลเสื้อผ้า",
-  "promo.category.dehumidifier": "เครื่องลดความชื้น"
+  "promo.category.dehumidifier": "เครื่องลดความชื้น",
+  "productForm.i18n.developerOnly": "ฟีเจอร์แปลภาษาใช้ได้เฉพาะสิทธิ์นักพัฒนาเท่านั้น",
+  "leadSearch.deleteFilter": "ลบตัวกรอง",
+  "leadSearch.deleteFilterConfirm": "คุณแน่ใจหรือไม่ว่าต้องการลบตัวกรองที่บันทึกไว้นี้?",
+  "leadSearch.savedFilters": "ตัวกรองที่บันทึก"
 }

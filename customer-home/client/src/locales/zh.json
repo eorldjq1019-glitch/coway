@@ -1587,5 +1587,9 @@
   "promo.category.massage": "按摩椅",
   "promo.category.induction": "电磁灶",
   "promo.category.style": "衣物护理机",
-  "promo.category.dehumidifier": "除湿机"
+  "promo.category.dehumidifier": "除湿机",
+  "productForm.i18n.developerOnly": "翻译功能仅限开发者权限使用",
+  "leadSearch.deleteFilter": "删除筛选条件",
+  "leadSearch.deleteFilterConfirm": "确定要删除此保存的筛选条件吗？",
+  "leadSearch.savedFilters": "已存筛选条件"
 }

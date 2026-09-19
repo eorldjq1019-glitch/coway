@@ -60,30 +60,37 @@ describe("adminQuotes.save", () => {
     }
   });
 
-  it("[결함 고정 Q7] 상담원 권한으로 견적 저장 시 함수 프로퍼티 인코딩 불가 에러가 발생한다", async () => {
+  it("상담원 권한으로 견적 저장 시 정상 저장되고 최신 견적이 생성된다", async () => {
     const caller = callerAs(TEST_USERS.agent.openId);
-    await expect(
-      caller.adminQuotes.save({
-        consultationId: consultId,
-        productId: testProductId,
-        term: testTerm,
-        careType: testCareType,
-      })
-    ).rejects.toThrow(/Cannot encode value/);
+    const res = await caller.adminQuotes.save({
+      consultationId: consultId,
+      productId: testProductId,
+      term: testTerm,
+      careType: testCareType,
+    });
+    expect(res.quoteId).toBeDefined();
+    expect(res.quoteNumber).toBeGreaterThan(0);
+    expect(res.monthlyFee).toBeGreaterThan(0);
+
+    const estimateSnap = await db.collection("consultationRequests").doc(consultId).collection("estimates").doc("latest").get();
+    expect(estimateSnap.exists).toBe(true);
+    expect(estimateSnap.data()?.productId).toBe(testProductId);
   });
 
   it("승인 대기 계정으로 저장 시 FORBIDDEN 거절되고 견적이 생성되지 않는다", async () => {
     const caller = callerAs(TEST_USERS.pending.openId);
+    const separateConsultId = "lead-quote-reject-consult";
+    await setupLead(db, separateConsultId, "견적거절고객");
     await expect(
       caller.adminQuotes.save({
-        consultationId: consultId,
+        consultationId: separateConsultId,
         productId: testProductId,
         term: testTerm,
         careType: testCareType,
       })
     ).rejects.toThrow(TRPCError);
 
-    const estimateSnap = await db.collection("consultationRequests").doc(consultId).collection("estimates").doc("latest").get();
+    const estimateSnap = await db.collection("consultationRequests").doc(separateConsultId).collection("estimates").doc("latest").get();
     expect(estimateSnap.exists).toBe(false);
   });
 });
@@ -123,20 +130,26 @@ describe("appointments.create", () => {
     expect(apptSnap.data()?.customerName).toBe("방문예약고객");
   });
 
-  it("[결함 고정 Q7] 선택 필드 하나라도 생략 시 서버 결함으로 undefined Firestore 쓰기 에러가 발생한다", async () => {
+  it("선택 필드를 생략해도 일정 등록이 정상 완료되고 저장 객체의 선택 필드는 null로 저장된다", async () => {
     const caller = callerAs(TEST_USERS.agent.openId);
     const now = Date.now();
-    await expect(
-      caller.appointments.create({
-        consultationId: consultId,
-        customerName: "주소미입력고객",
-        phone: "01012345678",
-        type: "home_visit",
-        startAt: new Date(now + 10800000).toISOString(),
-        endAt: new Date(now + 14400000).toISOString(),
-        agentId: TEST_USERS.agent.openId,
-      })
-    ).rejects.toThrow(/undefined/);
+    const res = await caller.appointments.create({
+      consultationId: consultId,
+      customerName: "주소미입력고객",
+      phone: "01012345678",
+      type: "home_visit",
+      startAt: new Date(now + 10800000).toISOString(),
+      endAt: new Date(now + 14400000).toISOString(),
+      agentId: TEST_USERS.agent.openId,
+    });
+    expect(res.success).toBe(true);
+    expect(typeof res.appointmentId).toBe("string");
+
+    const apptSnap = await db.collection("appointments").doc(res.appointmentId).get();
+    expect(apptSnap.exists).toBe(true);
+    const data = apptSnap.data();
+    expect(data?.address).toBeNull();
+    expect(data?.notes).toBeNull();
   });
 
   it("승인 대기 계정으로 등록 시 FORBIDDEN 거절되고 일정 문서가 생성되지 않는다", async () => {
