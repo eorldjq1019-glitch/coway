@@ -127,13 +127,14 @@ export async function upsertProductCatalogItem(
       nextVer = currentVer + 1;
     }
 
-    const productDocData: Record<string, unknown> = {
+    const rawDocData: Record<string, unknown> = {
       ...restData,
       id: productId,
       version: nextVer,
       updatedAt: Timestamp.fromDate(now),
       createdAt: restData.createdAt ? Timestamp.fromDate(restData.createdAt) : (snap.exists ? snap.data()?.createdAt : Timestamp.fromDate(now)),
     };
+    const productDocData = Object.fromEntries(Object.entries(rawDocData).filter(([, v]) => v !== undefined));
     transaction.set(docRef, productDocData, { merge: true });
     return nextVer;
   });

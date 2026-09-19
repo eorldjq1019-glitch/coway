@@ -92,6 +92,7 @@ import {
   upsertMessageTemplate,
   listMessageTemplates,
   queueLeadAutomations,
+  updateMessageJobStatus,
 } from "./db/partnerMessaging.js";
 
 describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
@@ -182,5 +183,10 @@ describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
     const secondRes = await queueLeadAutomations("lead-102");
     expect(secondRes.createdCount).toBe(0);
     expect(secondRes.skippedCount).toBe(firstRes.createdCount);
+  });
+
+  it("updateMessageJobStatus: 없는 jobId → code: NOT_FOUND throw", async () => {
+    await expect(updateMessageJobStatus("non-existent-job", "failed", "error"))
+      .rejects.toMatchObject({ code: "NOT_FOUND", message: "메시지 작업을 찾을 수 없습니다." });
   });
 });

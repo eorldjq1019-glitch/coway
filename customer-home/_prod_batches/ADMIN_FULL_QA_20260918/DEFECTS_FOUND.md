@@ -18,6 +18,10 @@
 | 9 | 제품 폼 실제 제출(`products.upsert`)에서 가격표를 비우면 서버가 `priceTable: undefined` 를 Firestore 문서에 써서 500 (`Cannot use "undefined" as a Firestore value (found in field "priceTable")`) — #5 와 같은 부류 | Q2b 7차 facts httpErrors 본문, server/routers/products.ts:87-112 → server/db/catalog.ts upsertProductCatalogItem | **가격표 없이 제품을 등록하면 항상 실패** (프로덕션 재현 가능) | 미정정 → Q7b |
 | 10 | `partnerAdmin.updateMessageJob` 이 없는 jobId 에 대해 plain `Error` 를 던져 500 INTERNAL_SERVER_ERROR 로 노출(NOT_FOUND 여야 함) | Q2b 7차 httpErrors, server/db/partnerMessaging.ts:184 | 오류 코드 오분류(모니터링 노이즈), 클라이언트 처리 불가 | 미정정 → Q7b |
 
+| 8 | `/admin/products` 제품 폼이 `llmOps.getApiKeysStatus`(developerProcedure) 를 모든 관리자에게 호출 → president·manager 에게 콘솔 403. `check-rbac-parity` 게이트가 못 잡음(게이트 공백) | Q2b 6차 facts consoleErrors, client/src/components/admin/AdminProductFormI18n.tsx:19, server/routers/llmOps.ts:157 | 제품 편집 화면마다 403 오류 로그, 번역 패널 오동작 가능 | 미정정 → Q7 |
+| 9 | 제품 폼 실제 제출(`products.upsert`)에서 가격표를 비우면 서버가 `priceTable: undefined` 를 Firestore 문서에 써서 500 (`Cannot use "undefined" as a Firestore value (found in field "priceTable")`) — #5 와 같은 부류 | Q2b 7차 facts httpErrors 본문, server/routers/products.ts:87-112 → server/db/catalog.ts upsertProductCatalogItem | **가격표 없이 제품을 등록하면 항상 실패** (프로덕션 재현 가능) | **정정 완료** (Q7b) |
+| 10 | `partnerAdmin.updateMessageJob` 이 없는 jobId 에 대해 plain `Error` 를 던져 500 INTERNAL_SERVER_ERROR 로 노출(NOT_FOUND 여야 함) | Q2b 7차 httpErrors, server/db/partnerMessaging.ts:184 | 오류 코드 오분류(모니터링 노이즈), 클라이언트 처리 불가 | **정정 완료** (Q7b) |
+
 ## 결정이 필요한 것
 - #2 데드코드: 삭제(권고) / 마운트. 
 - #3 삭제 버튼: 추가(권고, 소형) / 기능 자체 제거.

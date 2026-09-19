@@ -87,9 +87,10 @@ export const productsRouter = router({
   upsert: firebaseAdminProcedure.input(productUpsertInput).mutation(async ({ input, ctx }) => {
     try {
       const { rentalPlans, positions, specs, tags, visible, expectedVersion, ...baseProduct } = input;
+      const cleanBaseProduct: any = Object.fromEntries(Object.entries(baseProduct).filter(([, v]) => v !== undefined));
       const res = await upsertProductCatalogItem(
         {
-          ...baseProduct,
+          ...cleanBaseProduct,
           expectedVersion,
           manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
           powerConsumption: baseProduct.powerConsumption ?? null,
@@ -99,9 +100,7 @@ export const productsRouter = router({
           badge: baseProduct.badge ?? null,
           description: baseProduct.description ?? null,
           placementLabel: baseProduct.placementLabel ?? null,
-          specsJson: specs,
-          tagsJson: tags || [],
-          visible: visible ? 1 : 0,
+          specsJson: specs, tagsJson: tags || [], visible: visible ? 1 : 0,
         },
         rentalPlans,
         positions

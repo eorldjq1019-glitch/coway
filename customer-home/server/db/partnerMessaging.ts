@@ -1,4 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { ymdKst, hhmmKst } from "../../shared/kst.js";
@@ -181,7 +182,7 @@ export async function updateMessageJobStatus(
   const jobId = String(id);
   const docRef = firestore.collection("messageJobs").doc(jobId);
   const docSnap = await docRef.get();
-  if (!docSnap.exists) throw new Error("메시지 작업을 찾을 수 없습니다.");
+  if (!docSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메시지 작업을 찾을 수 없습니다." });
   const updateData: Record<string, unknown> = {
     status,
     lastError: error ?? null,
