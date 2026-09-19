@@ -10,6 +10,23 @@ export interface ConsultationLockInfo {
   lockedAt: Timestamp;
 }
 
+function parseLockedAtToMillis(lockedAt: unknown): number | null {
+  if (!lockedAt) return null;
+  if (typeof (lockedAt as { toMillis?: unknown }).toMillis === "function") {
+    const ms = (lockedAt as { toMillis: () => number }).toMillis();
+    return Number.isNaN(ms) ? null : ms;
+  }
+  if (lockedAt instanceof Date) {
+    const ms = lockedAt.getTime();
+    return Number.isNaN(ms) ? null : ms;
+  }
+  if (typeof lockedAt === "string" || typeof lockedAt === "number") {
+    const ms = new Date(lockedAt).getTime();
+    return Number.isNaN(ms) ? null : ms;
+  }
+  return null;
+}
+
 export async function acquireConsultationLock(
   consultationId: string,
   actorId: string,
@@ -28,11 +45,10 @@ export async function acquireConsultationLock(
     const data = snap.data();
     const existingLock = data?.lockedBy as ConsultationLockInfo | undefined;
     if (existingLock && existingLock.openId !== actorId) {
-      const lockedTime = (existingLock.lockedAt as any)?.toMillis
-        ? (existingLock.lockedAt as any).toMillis()
-        : new Date(existingLock.lockedAt as any).getTime();
-      const diffMinutes = (now - lockedTime) / (1000 * 60);
-      if (diffMinutes < 15) {
+      const lockedTime = parseLockedAtToMillis(existingLock.lockedAt);
+      // lockedTime이 없거나 NaN(파싱 실패)인 경우 안전을 위해 락이 유효한 것으로 간주하여 CONFLICT 처리
+      const isLockActive = lockedTime === null || (now - lockedTime) / (1000 * 60) < 15;
+      if (isLockActive) {
         // 항목6: {isLocked:true} 반환 대신 CONFLICT throw
         throw new TRPCError({
           code: "CONFLICT",
@@ -80,11 +96,9 @@ export async function heartbeatConsultationLock(
       throw new Error("락 소유자만 하트비트를 갱신할 수 있습니다.");
     }
 
-    const lockedTime = (existingLock.lockedAt as any)?.toMillis
-      ? (existingLock.lockedAt as any).toMillis()
-      : new Date(existingLock.lockedAt as any).getTime();
-    const diffMinutes = (now - lockedTime) / (1000 * 60);
-    if (diffMinutes >= 15) {
+    const lockedTime = parseLockedAtToMillis(existingLock.lockedAt);
+    const isExpired = lockedTime !== null && (now - lockedTime) / (1000 * 60) >= 15;
+    if (isExpired) {
       throw new Error("만료된 락은 하트비트로 갱신할 수 없습니다. 다시 잠금을 획득하세요.");
     }
 

@@ -165,4 +165,40 @@ describe("M35c: consultationLocks & leadInbox transaction lock tests", () => {
     expect(res3.isLocked).toBe(false);
     expect(res3.lockedBy.openId).toBe("agent-3");
   });
+
+  it("정상 Timestamp인 경우 15분 미만이면 선점 충돌(CONFLICT) 발생", async () => {
+    mockDocStore.set("lead-normal-time", {
+      data: {
+        id: "lead-normal-time",
+        lockedBy: {
+          openId: "agent-1",
+          name: "상담원1",
+          lockedAt: {
+            toMillis: () => Date.now(),
+          },
+        },
+      },
+    });
+
+    await expect(
+      acquireConsultationLock("lead-normal-time", "agent-2", "상담원2")
+    ).rejects.toSatisfy((err: any) => err.code === "CONFLICT");
+  });
+
+  it("깨진 값(잘못된 문자열 등)으로 lockedAt 파싱 실패 시 락을 유효한 것으로 처리하여 CONFLICT 발생", async () => {
+    mockDocStore.set("lead-broken-lock", {
+      data: {
+        id: "lead-broken-lock",
+        lockedBy: {
+          openId: "agent-1",
+          name: "상담원1",
+          lockedAt: "invalid-date-string-cannot-be-parsed",
+        },
+      },
+    });
+
+    await expect(
+      acquireConsultationLock("lead-broken-lock", "agent-2", "상담원2")
+    ).rejects.toSatisfy((err: any) => err.code === "CONFLICT");
+  });
 });
