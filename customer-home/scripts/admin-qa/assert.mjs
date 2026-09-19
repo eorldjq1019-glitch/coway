@@ -16,7 +16,8 @@ export async function assertDoc(adminDb, { collection, id, field, expected }) {
   }
 
   const data = snap.data() || {};
-  const actual = field.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), data);
+  const rawActual = field.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), data);
+  const actual = rawActual === undefined ? null : rawActual;
   const pass = JSON.stringify(actual) === JSON.stringify(expected);
   return { pass, actual, expected };
 }
@@ -60,13 +61,17 @@ export function judge(facts, expected, groups = []) {
     }
 
     const allowedSkips = new Set(expected?.allowedSkips || []);
-    const uiRequired = new Set(expected?.uiRequired || []);
+    const uiRequired = new Set([
+      ...(expected?.uiRequired || []),
+      ...(expected?.uiRequiredDestructive || []),
+    ]);
 
     for (const [sId, sData] of Object.entries(facts?.scenarios || {})) {
       if (uiRequired.has(sId) && sData?.mode !== "ui") {
         errors.push(`scenario ${sId} is uiRequired but has mode: ${sData?.mode || "none"}`);
       }
-      if (sData?.skipped) {
+      const isSkipped = Boolean(sData?.skipped || sData?.ui?.skipped);
+      if (isSkipped) {
         if (!allowedSkips.has(sId)) {
           errors.push(`scenario ${sId} skipped but not in allowedSkips`);
         }
@@ -139,11 +144,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const j4 = judge(apiModeFacts, mockExpected, ["test-group"]);
     assert(!j4.pass, "uiRequired id 가 api 모드 must FAIL");
 
-    console.log("✅ [assert] selftest passed: 4 judge assertions passed");
+    // 5. uiRequiredDestructive id 가 api 모드 → FAIL
+    const mockExpectedDestructive = {
+      routesTotal: 31,
+      groups: { "test-group": ["test.one", "test.two"] },
+      allowedSkips: [],
+      uiRequired: [],
+      uiRequiredDestructive: ["test.two"],
+    };
+    const j5 = judge(apiModeFacts, mockExpectedDestructive, ["test-group"]);
+    assert(!j5.pass, "uiRequiredDestructive id 가 api 모드 must FAIL");
+
+    console.log("✅ [assert] selftest passed: 5 judge assertions passed");
     console.log("  - Case 1 (빈 결과 → FAIL): PASS");
     console.log("  - Case 2 (skipped 1 → FAIL): PASS");
     console.log("  - Case 3 (집합 초과 → FAIL): PASS");
     console.log("  - Case 4 (uiRequired id 가 api 모드 → FAIL): PASS");
+    console.log("  - Case 5 (uiRequiredDestructive id 가 api 모드 → FAIL): PASS");
     process.exit(0);
   }
 }

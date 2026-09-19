@@ -137,21 +137,25 @@ export const SEL = {
   },
 };
 
-export function ensureWriteSafeAggregator() {
+export function ensureAggregator(prefix) {
   const scenDir = path.resolve(__dirname, "scenarios");
   if (!fs.existsSync(scenDir)) return;
   const files = fs.readdirSync(scenDir)
-    .filter((f) => f.startsWith("write-safe-") && f.endsWith(".mjs"))
+    .filter((f) => f.startsWith(`${prefix}-`) && f.endsWith(".mjs"))
     .sort();
   if (files.length === 0) return;
-  const aggPath = path.resolve(scenDir, "write-safe.mjs");
+  const aggPath = path.resolve(scenDir, `${prefix}.mjs`);
   const imports = files.map((f, i) => `import s${i} from "./${f}";`).join("\n");
   const spreads = files.map((_, i) => `...s${i}`).join(",\n  ");
   const content = `// auto-generated aggregator\n${imports}\n\nexport default [\n  ${spreads}\n];\n`;
   fs.writeFileSync(aggPath, content, "utf8");
 }
 
-ensureWriteSafeAggregator();
+export const ensureWriteSafeAggregator = () => ensureAggregator("write-safe");
+
+ensureAggregator("write-safe");
+ensureAggregator("destructive");
+ensureAggregator("external");
 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
