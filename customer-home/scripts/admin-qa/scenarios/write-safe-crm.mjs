@@ -6,6 +6,7 @@ let cNotifId = "none";
 let cFilterId = "none";
 let cActId = "none";
 let cRelActId = "none";
+let cLockLeadId = "none";
 
 export default [
   {
@@ -152,6 +153,43 @@ export default [
       await adminDb.collection("consultationRequests").doc(cLeadId).update({ branchId: "gangnam", assigneeId: null, assignedToUserId: null, lockedBy: null, status: "new" });
       await trpcCall(page, "crmDispatcher.autoAssign", { consultationId: cLeadId });
       return { ui: "자동 배정 완료", doc: { collection: "consultationRequests", id: cLeadId, field: "branchId", expected: "gangnam" } };
+    },
+  },
+  {
+    id: "consultationLocks.lockConsultation",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page, adminDb }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      if (cLockLeadId === "none") {
+        cLockLeadId = `QA_lock_${Date.now()}`;
+        const seedSnap = await adminDb.collection("consultationRequests").limit(1).get();
+        const seedData = seedSnap.empty ? { name: "QA고객", phone: "010-1234-5678", branchId: "gangnam", status: "new" } : seedSnap.docs[0].data();
+        await adminDb.collection("consultationRequests").doc(cLockLeadId).set({ ...seedData, assigneeId: actorId, lockedBy: null, createdAt: new Date() });
+      } else {
+        await adminDb.collection("consultationRequests").doc(cLockLeadId).update({ lockedBy: null });
+      }
+      await trpcCall(page, "consultationLocks.lockConsultation", { consultationId: cLockLeadId });
+      return { ui: "상담 선점 락 획득", doc: { collection: "consultationRequests", id: cLockLeadId, field: "lockedBy.openId", expected: actorId } };
+    },
+  },
+  {
+    id: "consultationLocks.heartbeatLock",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page }) => {
+      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+      await trpcCall(page, "consultationLocks.heartbeatLock", { consultationId: cLockLeadId });
+      return { ui: "상담 락 하트비트", doc: { collection: "consultationRequests", id: cLockLeadId, field: "lockedBy.openId", expected: actorId } };
+    },
+  },
+  {
+    id: "consultationLocks.unlockConsultation",
+    mode: "api",
+    page: "/admin/customers",
+    run: async ({ page }) => {
+      await trpcCall(page, "consultationLocks.unlockConsultation", { consultationId: cLockLeadId });
+      return { ui: "상담 락 해제", doc: { collection: "consultationRequests", id: cLockLeadId, field: "lockedBy", expected: null } };
     },
   },
 ];

@@ -56,7 +56,7 @@ export default function AdminUserApproval() {
   };
 
   const renderUserCard = (u: PublicUser) => (
-    <div key={u.openId || u.id} className="admin-user-card-wrapper">
+    <div key={u.id} className="admin-user-card-wrapper">
       <AdminUserPurgeRow
         user={u}
         currentUserRole={meQuery.data?.role}
