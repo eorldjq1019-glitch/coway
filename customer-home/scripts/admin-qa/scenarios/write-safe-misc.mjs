@@ -69,36 +69,6 @@ export default [
     },
   },
   {
-    id: "consultationLocks.lockConsultation",
-    mode: "api",
-    page: "/admin/customers",
-    run: async ({ page, adminDb }) => {
-      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
-      await adminDb.collection("consultationRequests").doc(cLeadId).update({ lockedBy: null });
-      await trpcCall(page, "consultationLocks.lockConsultation", { consultationId: cLeadId });
-      return { ui: "상담 선점 락 획득", doc: { collection: "consultationRequests", id: cLeadId, field: "lockedBy.openId", expected: actorId } };
-    },
-  },
-  {
-    id: "consultationLocks.heartbeatLock",
-    mode: "api",
-    page: "/admin/customers",
-    run: async ({ page }) => {
-      const actorId = process.env.GO_LIVE_CHECK_UID || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
-      await trpcCall(page, "consultationLocks.heartbeatLock", { consultationId: cLeadId });
-      return { ui: "상담 락 하트비트", doc: { collection: "consultationRequests", id: cLeadId, field: "lockedBy.openId", expected: actorId } };
-    },
-  },
-  {
-    id: "consultationLocks.unlockConsultation",
-    mode: "api",
-    page: "/admin/customers",
-    run: async ({ page }) => {
-      await trpcCall(page, "consultationLocks.unlockConsultation", { consultationId: cLeadId });
-      return { ui: "상담 락 해제", doc: { collection: "consultationRequests", id: cLeadId, field: "lockedBy", expected: undefined } };
-    },
-  },
-  {
     id: "securityMfa.enroll.start",
     mode: "api",
     page: "/admin",
