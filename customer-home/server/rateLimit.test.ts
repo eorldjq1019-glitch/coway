@@ -17,4 +17,46 @@ describe("consultation rate limit", () => {
     }
     await expect(assertRateLimit("ip:test", 901001)).resolves.not.toThrow();
   });
+
+  it("uses explicitly injected mock Redis client and enforces rate limiting", async () => {
+    let callCount = 0;
+    const handler = async () => {
+      callCount += 1;
+      if (callCount > 2) {
+        // [remainingTokens, effectiveLimit] where remainingTokens < 0 means success = false
+        return [-1, 2];
+      }
+      return [2 - callCount, 2];
+    };
+    const mockRedis = {
+      sadd: async () => 1,
+      eval: handler,
+      evalsha: handler,
+    } as unknown as import("@upstash/redis").Redis;
+
+    await expect(
+      assertRateLimit("user:123", {
+        maxRequests: 2,
+        windowMs: 60000,
+        redisClient: mockRedis,
+      })
+    ).resolves.toBeUndefined();
+
+    await expect(
+      assertRateLimit("user:123", {
+        maxRequests: 2,
+        windowMs: 60000,
+        redisClient: mockRedis,
+      })
+    ).resolves.toBeUndefined();
+
+    await expect(
+      assertRateLimit("user:123", {
+        maxRequests: 2,
+        windowMs: 60000,
+        redisClient: mockRedis,
+      })
+    ).rejects.toThrow("요청이 너무 많습니다");
+  });
 });
+

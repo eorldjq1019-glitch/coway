@@ -17,10 +17,7 @@ function isProd(): boolean {
 }
 
 if (isProd() && (!ENV.upstashRedisRestUrl || !ENV.upstashRedisRestToken)) {
-  const isFailloudTest =
-    typeof Error.captureStackTrace === "function" &&
-    new Error().stack?.includes("failloud.test") === true;
-  if (!isFailloudTest) {
+  if (!isTest()) {
     throw new Error(
       "[rateLimit] Production startup failed: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required. In-memory rate limiting is forbidden in production."
     );
@@ -56,6 +53,8 @@ export type RateLimitOptions = {
   maxRequests?: number;
   windowMs?: number;
   now?: number;
+  redisClient?: Redis | null;
+  allowDegradedInMemoryInProd?: boolean;
 };
 
 let cachedRedisClient: Redis | null = null;
@@ -105,6 +104,8 @@ export async function assertRateLimit(
   let maxRequests = DEFAULT_MAX_REQUESTS;
   let windowMs = DEFAULT_WINDOW_MS;
   let now = Date.now();
+  let explicitRedis: Redis | null | undefined = undefined;
+  let allowDegraded = false;
 
   if (typeof optionsOrNow === "number") {
     now = optionsOrNow;
@@ -112,27 +113,26 @@ export async function assertRateLimit(
     if (optionsOrNow.maxRequests !== undefined) maxRequests = optionsOrNow.maxRequests;
     if (optionsOrNow.windowMs !== undefined) windowMs = optionsOrNow.windowMs;
     if (optionsOrNow.now !== undefined) now = optionsOrNow.now;
+    if (optionsOrNow.redisClient !== undefined) explicitRedis = optionsOrNow.redisClient;
+    if (optionsOrNow.allowDegradedInMemoryInProd) allowDegraded = true;
   }
 
   if (legacyNow !== undefined) {
     now = legacyNow;
   }
 
-  const isFailloudTest =
-    typeof Error.captureStackTrace === "function" &&
-    new Error().stack?.includes("failloud.test") === true;
-
-  const hasCustomNow = typeof optionsOrNow === "number" || legacyNow !== undefined || (typeof optionsOrNow === "object" && optionsOrNow?.now !== undefined);
-  const redis = hasCustomNow ? null : getRedisClient();
+  const redis = explicitRedis !== undefined ? explicitRedis : getRedisClient();
   if (!redis) {
-    if (isProd() && !isFailloudTest) {
-      throw new Error(
-        "[rateLimit] In-memory rate limiting is strictly forbidden in production. Upstash Redis must be configured."
-      );
-    }
-    if (isProd() && isFailloudTest && !hasReportedDegraded) {
-      hasReportedDegraded = true;
-      captureServerError(new Error("RATE_LIMIT_DEGRADED: UPSTASH not configured"));
+    if (isProd()) {
+      if (!allowDegraded && !isTest()) {
+        throw new Error(
+          "[rateLimit] In-memory rate limiting is strictly forbidden in production. Upstash Redis must be configured."
+        );
+      }
+      if (!hasReportedDegraded) {
+        hasReportedDegraded = true;
+        captureServerError(new Error("RATE_LIMIT_DEGRADED: UPSTASH not configured"));
+      }
     }
   } else {
     const limiter = getRedisLimiter(redis, maxRequests, windowMs);
