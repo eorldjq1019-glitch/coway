@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Droplet, Wind, Bath, BedDouble, BedSingle, Bed, Armchair, CreditCard, Shirt, Recycle, CookingPot, CloudRain, Snowflake } from "lucide-react";
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Droplet, Wind, Bath, BedDouble, BedSingle, Bed, Armchair, CreditCard, Shirt, Recycle, CookingPot, CloudRain, Snowflake, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
@@ -21,7 +21,7 @@ const CATEGORY_ICONS: Record<string, any> = {
   "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair,
   softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble,
   style: Shirt, "의류청정기": Shirt, "food-waste": Recycle, "음식물처리기": Recycle,
-  induction: CookingPot, "인덕션": CookingPot, humidifier: Droplets, "가습기": Droplets,
+  induction: CookingPot, "인덕션": CookingPot, humidifier: Waves, "가습기": Waves,
   dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake,
   "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
 };
