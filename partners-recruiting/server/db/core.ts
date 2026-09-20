@@ -1,10 +1,12 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTINGS, OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
+import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
+
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
@@ -14,12 +16,10 @@ export type Consultation = {
   preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null;
   status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent";
   partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null;
-  source?: string; leadStage?: string;
-  resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null;
+  source?: string; leadStage?: string; resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null;
   lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null;
   utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date;
-  marketingConsentAt?: Date | null; nightConsentAt?: Date | null;
-  consentVersion?: string | null; consentTextHash?: string | null;
+  marketingConsentAt?: Date | null; nightConsentAt?: Date | null; consentVersion?: string | null; consentTextHash?: string | null;
   idempotencyKey?: string | null;
 };
 
@@ -32,12 +32,10 @@ export function toFirestoreDoc<T extends Record<string, unknown>>(data: T): Reco
   const doc: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(data)) {
     if (val === undefined) continue;
-    if (val instanceof Date) doc[key] = Timestamp.fromDate(val);
-    else doc[key] = val;
+    doc[key] = val instanceof Date ? Timestamp.fromDate(val) : val;
   }
   return doc;
 }
-
 export function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data() ?? {};
   const convert = (val: unknown): unknown => {
@@ -53,13 +51,10 @@ export function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T 
   };
   return { id: doc.id, ...(convert(data) as Record<string, unknown>) } as T;
 }
-
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
   const snapshot = await firestore.collection(USERS).where("openId", "==", openId).limit(1).get();
-  const firstDoc = snapshot.docs[0];
-  return firstDoc ? fromFirestoreDoc<User>(firstDoc) : undefined;
+  return snapshot.docs[0] ? fromFirestoreDoc<User>(snapshot.docs[0]) : undefined;
 }
-
 export async function upsertUser(user: InsertUser): Promise<User> {
   const existing = await getUserByOpenId(user.openId);
   const now = new Date();
@@ -79,8 +74,7 @@ export async function getUserById(id: string | number): Promise<User | undefined
 
 export async function getUserByEmail(email: string): Promise<User | undefined> {
   const snapshot = await firestore.collection(USERS).where("email", "==", email).limit(1).get();
-  const firstDoc = snapshot.docs[0];
-  return firstDoc ? fromFirestoreDoc<User>(firstDoc) : undefined;
+  return snapshot.docs[0] ? fromFirestoreDoc<User>(snapshot.docs[0]) : undefined;
 }
 
 export function getRoundRobinAssignee<T extends string | number>(staffIds: T[], activeLeadCount: number): T | null {
@@ -90,10 +84,15 @@ export function getRoundRobinAssignee<T extends string | number>(staffIds: T[], 
 
 export async function getConsultationByIdempotencyKey(key: string): Promise<Consultation | undefined> {
   const doc = await firestore.collection(CONSULTATIONS).doc(key).get();
-  if (doc.exists) return fromFirestoreDoc<Consultation>(doc);
-  const snap = await firestore.collection(CONSULTATIONS).where("idempotencyKey", "==", key).limit(1).get();
-  const firstDoc = snap.docs[0];
-  return firstDoc ? fromFirestoreDoc<Consultation>(firstDoc) : undefined;
+  let consultation: Consultation | undefined;
+  if (doc.exists) {
+    consultation = fromFirestoreDoc<Consultation>(doc);
+  } else {
+    const snap = await firestore.collection(CONSULTATIONS).where("idempotencyKey", "==", key).limit(1).get();
+    consultation = snap.docs[0] ? fromFirestoreDoc<Consultation>(snap.docs[0]) : undefined;
+  }
+  if (!consultation) return undefined;
+  return { ...consultation, name: decryptLeadField(consultation.name), phone: decryptLeadField(consultation.phone) };
 }
 
 export async function createConsultation(input: {
@@ -104,21 +103,20 @@ export async function createConsultation(input: {
 }) {
   let consentVersion: string | null = null;
   if (input.consentVersion) {
-    if (input.consentVersion === PRIVACY_CONSENT_VERSION) {
-      consentVersion = input.consentVersion;
-    } else {
-      console.warn(`[createConsultation] consentVersion mismatch: received "${input.consentVersion}", expected "${PRIVACY_CONSENT_VERSION}"`);
-    }
+    if (input.consentVersion === PRIVACY_CONSENT_VERSION) consentVersion = input.consentVersion;
+    else console.warn(`[createConsultation] consentVersion mismatch: received "${input.consentVersion}", expected "${PRIVACY_CONSENT_VERSION}"`);
   }
   const consentTextHash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
-
   const staffSnap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "president", "developer"]).get();
   const staffIds = staffSnap.docs.map((d) => d.id).sort();
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
   const coreResult = await createConsultationCore({
-    ...input, consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
+    ...input,
+    name: encryptLeadField(input.name),
+    phone: encryptLeadField(input.phone),
+    consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
   }, { firestore });
 
   const id = coreResult.id;
@@ -134,6 +132,7 @@ export async function createConsultation(input: {
   return {
     ...coreResult, id, createdAt, completionToken: coreResult.completionToken,
     customerToken: coreResult.customerToken, assignedToUserId: coreResult.assignedToUserId ?? assignedToUserId ?? null,
+    name: input.name, phone: input.phone,
   };
 }
 
@@ -175,7 +174,10 @@ export async function recordTrackingEvent(input: {
 
 export async function listConsultations(limit = 100): Promise<Consultation[]> {
   const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
-  return snap.docs.map((doc) => fromFirestoreDoc<Consultation>(doc));
+  return snap.docs.map((doc) => {
+    const item = fromFirestoreDoc<Consultation>(doc);
+    return { ...item, name: decryptLeadField(item.name), phone: decryptLeadField(item.phone) };
+  });
 }
 
 export async function updateConsultationStatus(id: string | number, status: "new" | "contacted" | "qualified" | "closed" | "archived"): Promise<void> {
@@ -186,8 +188,7 @@ export async function getSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection(SITE_SETTINGS).doc(settingKey).get();
   if (doc.exists) return (doc.data()?.settingValue as string | undefined) ?? "";
   const snap = await firestore.collection(SITE_SETTINGS).where("settingKey", "==", settingKey).limit(1).get();
-  const firstDoc = snap.docs[0];
-  return (firstDoc?.data()?.settingValue as string | undefined) ?? "";
+  return (snap.docs[0]?.data()?.settingValue as string | undefined) ?? "";
 }
 
 export async function upsertSetting(settingKey: string, settingValue: string): Promise<void> {

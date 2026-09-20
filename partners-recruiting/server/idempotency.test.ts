@@ -96,6 +96,7 @@ import { createConsultation, getConsultationByIdempotencyKey } from "./db/core.j
 
 describe("Consultation Idempotency", () => {
   beforeEach(() => {
+    process.env.SENSITIVE_ENVELOPE_KEY = "test-sensitive-envelope-key-for-idempotency-testing-32bytes!";
     collections[CONSULTATIONS] = [];
     collections[CONSULTATION_EVENTS] = [];
     autoId = 1;
@@ -113,8 +114,14 @@ describe("Consultation Idempotency", () => {
     });
 
     expect(res1.id).toBe(key);
+    expect(res1.name).toBe("홍길동");
+    expect(res1.phone).toBe("010-1234-5678");
     expect(collections[CONSULTATIONS].length).toBe(1);
     expect(collections[CONSULTATION_EVENTS].length).toBe(2);
+
+    const savedDoc = collections[CONSULTATIONS][0].data;
+    expect(savedDoc.name).toMatch(/^enc:v1:/);
+    expect(savedDoc.phone).toMatch(/^enc:v1:/);
   });
 
   it("returns existing consultation on second call with the same idempotencyKey without creating duplicates", async () => {
@@ -151,9 +158,14 @@ describe("Consultation Idempotency", () => {
       idempotencyKey: key,
     });
 
+    const savedDoc = collections[CONSULTATIONS][0].data;
+    expect(savedDoc.name).toMatch(/^enc:v1:/);
+    expect(savedDoc.phone).toMatch(/^enc:v1:/);
+
     const found = await getConsultationByIdempotencyKey(key);
     expect(found).toBeDefined();
     expect(found?.name).toBe("김철수");
+    expect(found?.phone).toBe("010-9876-5432");
     expect(found?.idempotencyKey).toBe(key);
   });
 });

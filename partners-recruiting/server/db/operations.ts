@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus } from "./operationsTypes.js";
 import type { Consultation } from "./core.js";
 import { USERS, CONSULTATIONS, CONSULTATION_NOTES, CONSULTATION_EVENTS, MESSAGE_JOBS } from "../../shared/collections.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export * from "./operationsTypes.js";
 export * from "./operationsSurveys.js";
@@ -57,16 +58,20 @@ export async function listOperationsLeads(limit = 250) {
 
   const phoneCounts = new Map<string, number>();
   for (const lead of leads) {
-    const phone = typeof lead.phone === "string" ? lead.phone : "";
+    const rawPhone = typeof lead.phone === "string" ? lead.phone : "";
+    const phone = decryptLeadField(rawPhone);
     if (phone) phoneCounts.set(phone, (phoneCounts.get(phone) ?? 0) + 1);
   }
 
   return leads.map((lead) => {
-    const phone = typeof lead.phone === "string" ? lead.phone : "";
+    const rawPhone = typeof lead.phone === "string" ? lead.phone : "";
+    const phone = decryptLeadField(rawPhone);
+    const rawName = typeof lead.name === "string" ? lead.name : "";
+    const name = decryptLeadField(rawName);
     const assignedId = lead.assignedToUserId ? String(lead.assignedToUserId) : null;
     return {
       id: String(lead.id ?? ""),
-      name: (lead.name as string) ?? "",
+      name,
       phone,
       status: (lead.status as LeadStatus) ?? "new",
       priority: (lead.priority as LeadPriority) ?? "normal",
@@ -95,7 +100,12 @@ export async function getOperationsLead(id: string | number) {
   const leadId = String(id);
   const leadSnap = await firestore.collection(CONSULTATIONS).doc(leadId).get();
   if (!leadSnap.exists) return null;
-  const lead = fromFirestoreDoc<Consultation>(leadSnap);
+  const rawLead = fromFirestoreDoc<Consultation>(leadSnap);
+  const lead: Consultation = {
+    ...rawLead,
+    name: decryptLeadField(rawLead.name),
+    phone: decryptLeadField(rawLead.phone),
+  };
 
   const [notesSnap, eventsSnap, jobsSnap] = await Promise.all([
     firestore.collection(CONSULTATION_NOTES).where("consultationId", "==", leadId).get(),
