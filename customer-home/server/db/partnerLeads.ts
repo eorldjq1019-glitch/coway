@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus, type Consultation } from "./partnerTypes.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
@@ -39,14 +40,18 @@ async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
   }
   const phoneCounts = new Map<string, number>();
   for (const lead of leads) {
-    const phone = typeof lead.phone === "string" ? lead.phone : "";
+    const rawPhone = typeof lead.phone === "string" ? lead.phone : "";
+    const phone = rawPhone ? decryptLeadField(rawPhone, false) : "";
     if (phone) phoneCounts.set(phone, (phoneCounts.get(phone) ?? 0) + 1);
   }
   return leads.map((lead) => {
-    const phone = typeof lead.phone === "string" ? lead.phone : "";
+    const rawPhone = typeof lead.phone === "string" ? lead.phone : "";
+    const phone = rawPhone ? decryptLeadField(rawPhone, false) : "";
+    const rawName = typeof lead.name === "string" ? lead.name : "";
+    const name = rawName ? decryptLeadField(rawName, false) : "";
     const assignedId = lead.assignedToUserId ? String(lead.assignedToUserId) : null;
     return {
-      id: String(lead.id ?? ""), name: (lead.name as string) ?? "", phone, status: (lead.status as LeadStatus) ?? "new",
+      id: String(lead.id ?? ""), name, phone, status: (lead.status as LeadStatus) ?? "new",
       priority: (lead.priority as LeadPriority) ?? "normal", resultType: (lead.resultType as string | null) ?? null,
       preferredTime: (lead.preferredTime as string) ?? "", preferredTimeSlot: (lead.preferredTimeSlot as string | null) ?? null,
       preferredContactMethod: (lead.preferredContactMethod as string) ?? "전화", preferredDays: (lead.preferredDays as string | null) ?? null,

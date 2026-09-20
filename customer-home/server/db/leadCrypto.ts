@@ -39,8 +39,7 @@ export function decryptLeadField(value: unknown, throwOnFail = true): string {
 function getHashKey(): Buffer {
   const base =
     (isTest() ? getProcessEnv().SENSITIVE_ENVELOPE_KEY : undefined) ||
-    ENV.sensitiveEnvelopeKey ||
-    process.env.SENSITIVE_ENVELOPE_KEY;
+    ENV.sensitiveEnvelopeKey;
   if (!base) throw new Error("SENSITIVE_ENVELOPE_KEY 미설정 — phoneHash 계산 불가");
   return crypto.createHash("sha256").update(`${base}:phoneHash`).digest();
 }

@@ -93,7 +93,7 @@ describe("단일 브랜치 격리 및 다중 지점 누설 차단 테스트 (C1/
     expect(setMock).toHaveBeenCalledWith(
       expect.objectContaining({
         branchId: "gangnam",
-        customerName: "강남고객",
+        customerName: expect.stringMatching(/^enc:v1:/),
       })
     );
   });

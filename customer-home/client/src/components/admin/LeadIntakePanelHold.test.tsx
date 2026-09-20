@@ -130,7 +130,7 @@ describe("LeadIntakePanel Hold-to-reveal (HOTFIX14)", () => {
 
   it("본사 홈페이지 입력용 복사 시 logSensitiveCopy 감사로그가 전송된다", async () => {
     const { getByText } = render(<LeadIntakePanel consultationId="cons-test-1" />);
-    const copyHqBtn = getByText("본사 홈페이지 입력용 복사");
+    const copyHqBtn = getByText("홈페이지 양식용 복사");
 
     await act(async () => {
       fireEvent.click(copyHqBtn);
