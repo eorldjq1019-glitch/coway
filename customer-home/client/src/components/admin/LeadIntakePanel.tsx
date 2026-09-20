@@ -12,13 +12,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import "./LeadIntakePanel.css";
-
-const HQ_STAGE_LABELS: Record<string, string> = {
-  "hq-review": "본사 검토중",
-  "contract-sent": "계약서 발송",
-  "install-scheduled": "설치 예약됨",
-  installed: "설치 완료",
-};
+import { HQ_STAGE_LABELS } from "./leadIntakeStageLabels.js";
 
 interface LeadIntakePanelProps { consultationId: string; onStatusChanged?: () => void; }
 
