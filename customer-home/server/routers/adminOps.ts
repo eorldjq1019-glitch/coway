@@ -103,7 +103,7 @@ export const adminOpsRouter = router({
     });
     return { success: true };
   }),
-  deleteOrganizationUnit: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+  deleteOrganizationUnit: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await deleteOrganizationUnit(input.id);
     await createAuditLog({
       actorId: ctx.user?.openId ?? "firebase-admin",
