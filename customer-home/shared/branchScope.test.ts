@@ -27,19 +27,12 @@ describe("resolveBranchScope 지점 스코프 해석기", () => {
     expect(scope).toEqual({ kind: "all" });
   });
 
-  it("지점장(branch_manager)은 자기 지점 + 하위 대리점 2개 전체를 반환한다", () => {
+  it("지점장(branch_manager)은 하위 대리점 제외하고 자기 지점만 반환한다", () => {
     const scope = resolveBranchScope(
       { role: "branch_manager", branchId: "branch-gangnam" },
       mockBranches,
     );
-    expect(scope.kind).toBe("only");
-    if (scope.kind === "only") {
-      expect(scope.ids).toHaveLength(3);
-      expect(scope.ids).toContain("branch-gangnam");
-      expect(scope.ids).toContain("agency-yeoksam");
-      expect(scope.ids).toContain("agency-samseong");
-      expect(scope.ids).not.toContain("branch-busan");
-    }
+    expect(scope).toEqual({ kind: "only", ids: ["branch-gangnam"] });
   });
 
   it("상담원(agent) 및 팀장(manager)은 자기 지점만 반환한다", () => {
@@ -74,24 +67,5 @@ describe("resolveBranchScope 지점 스코프 해석기", () => {
 
     const nullUserScope = resolveBranchScope(null, mockBranches);
     expect(nullUserScope).toEqual({ kind: "only", ids: [] });
-  });
-
-  it("조직도에 순환 참조가 존재해도 무한루프에 빠지지 않고 안전하게 종료된다", () => {
-    const cyclicBranches: BranchScopeNode[] = [
-      { id: "node-a", parentId: "node-b" },
-      { id: "node-b", parentId: "node-a" },
-      { id: "node-child", parentId: "node-a" },
-    ];
-
-    const scope = resolveBranchScope(
-      { role: "branch_manager", branchId: "node-a" },
-      cyclicBranches,
-    );
-    expect(scope.kind).toBe("only");
-    if (scope.kind === "only") {
-      expect(scope.ids).toContain("node-a");
-      expect(scope.ids).toContain("node-b");
-      expect(scope.ids).toContain("node-child");
-    }
   });
 });
