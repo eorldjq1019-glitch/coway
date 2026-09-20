@@ -7,7 +7,7 @@ export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
 
 export async function listStaffUsers() {
-  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "super_admin"]).get();
+  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager"]).get();
   const list = snap.docs.map((d) => {
     const data = d.data() ?? {};
     return {
@@ -15,7 +15,7 @@ export async function listStaffUsers() {
       openId: typeof data.openId === "string" ? data.openId : d.id,
       name: typeof data.name === "string" ? data.name : "",
       email: typeof data.email === "string" ? data.email : null,
-      role: (data.role ?? "agent") as "agent" | "manager" | "super_admin",
+      role: (data.role ?? "agent") as "agent" | "manager",
     };
   });
   return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));

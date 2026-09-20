@@ -83,11 +83,12 @@ vi.mock("./_core/firestore.js", () => ({
 import { listStaffUsers, listOperationsLeads } from "./db/partnerLeads.js";
 
 describe("partnerLeads 운영 리드 및 스태프 조회 검증", () => {
-  it("listStaffUsers: staff 권한만 필터링하고 이름 가나다순으로 정렬한다", async () => {
+  it("listStaffUsers: staff 권한(agent, manager)만 필터링하고 super_admin은 제외하며 이름 가나다순으로 정렬한다", async () => {
     const staff = await listStaffUsers();
-    expect(staff).toHaveLength(3);
-    expect(staff.map((s) => s.name)).toEqual(["강상담", "박지점장", "최관리자"]);
+    expect(staff).toHaveLength(2);
+    expect(staff.map((s) => s.name)).toEqual(["강상담", "박지점장"]);
     expect(staff.some((s) => (s as any).role === "pending")).toBe(false);
+    expect(staff.some((s) => (s as any).role === "super_admin")).toBe(false);
   });
 
   it("listOperationsLeads: 담당자 이름 매핑 및 전화번호 중복 건수를 정확히 산출한다", async () => {
