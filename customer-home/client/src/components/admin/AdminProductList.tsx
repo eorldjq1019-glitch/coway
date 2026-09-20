@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Wind, Bath, BedDouble, Armchair, CreditCard } from "lucide-react";
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Droplet, Wind, Bath, BedDouble, BedSingle, Bed, Armchair, CreditCard, Shirt, Recycle, CookingPot, CloudRain, Snowflake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
@@ -15,11 +15,15 @@ interface Props {
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
-  "water-purifier": Droplets, "정수기": Droplets,
-  "air-purifier": Wind, "공기청정기": Wind,
-  "bidet": Bath, "비데": Bath,
-  "mattress": BedDouble, "매트리스": BedDouble,
-  "massage-chair": Armchair, "안마의자": Armchair,
+  "water-purifier": Droplets, purifier: Droplets, "정수기": Droplets,
+  "air-purifier": Wind, air: Wind, "공기청정기": Wind,
+  bidet: Bath, "비데": Bath, mattress: BedDouble, "매트리스": BedDouble,
+  "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair,
+  softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble,
+  style: Shirt, "의류청정기": Shirt, "food-waste": Recycle, "음식물처리기": Recycle,
+  induction: CookingPot, "인덕션": CookingPot, humidifier: Droplets, "가습기": Droplets,
+  dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake,
+  "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
 };
 
 export function AdminProductList({
