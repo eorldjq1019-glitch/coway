@@ -5,10 +5,12 @@ import { createContext } from "../server/_core/context.js";
 import { captureServerError } from "../server/_core/monitoring.js";
 import { registerCspReport } from "../server/_core/app.js";
 import { validateCoreEnv } from "../server/_core/env.js";
+import { handlePartnersTrack } from "../server/track.js";
 
 validateCoreEnv();
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ limit: "1mb", extended: true }));
 
@@ -31,6 +33,8 @@ app.use(
     },
   })
 );
+
+app.post("/api/track", handlePartnersTrack);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
