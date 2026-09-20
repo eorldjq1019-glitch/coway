@@ -13,6 +13,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import "./LeadIntakePanel.css";
 
+const HQ_STAGE_LABELS: Record<string, string> = {
+  "hq-review": "본사 검토중",
+  "contract-sent": "계약서 발송",
+  "install-scheduled": "설치 예약됨",
+  installed: "설치 완료",
+};
+
 interface LeadIntakePanelProps { consultationId: string; onStatusChanged?: () => void; }
 
 export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakePanelProps) {
@@ -124,15 +131,14 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
           {packet.isReady ? <CheckCircle2 size={18} color="var(--admin-success)" /> : <AlertCircle size={18} color="var(--admin-danger)" />}
           <div>
             <span className="lead-intake-status-title">{packet.isReady ? "본사 접수 가능 (완결됨)" : `보완 필요 (${packet.missingKeys.length}건)`}</span>
-            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginLeft: "6px" }}>스키마 v{packet.schemaVersion}</span>
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px" }}>
           <Button size="sm" onClick={handleCopyHqFormatted} variant="secondary" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
-            <Copy size={14} /><span>본사 홈페이지 입력용 복사</span>
+            <Copy size={14} /><span>홈페이지 양식용 복사</span>
           </Button>
           <Button size="sm" onClick={handleCopyAll} variant="outline" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
-            {allCopied ? <Check size={14} /> : <Copy size={14} />}<span>전체 복사 (본사 순서)</span>
+            {allCopied ? <Check size={14} /> : <Copy size={14} />}<span>엑셀/표 붙여넣기용 복사</span>
           </Button>
         </div>
       </div>
@@ -165,7 +171,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
 
       <div className="lead-intake-actions">
         <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--admin-accent)" : "var(--admin-bg)", color: "var(--admin-on-accent)", fontWeight: 700 }}>
-          <Send size={15} style={{ marginRight: "6px" }} />코웨이 본사 접수 완료 (submitted-to-hq)
+          <Send size={15} style={{ marginRight: "6px" }} />코웨이 본사 접수 완료
         </Button>
         <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--admin-danger)", color: "var(--admin-danger)", fontWeight: 700 }}>
           <Lock size={14} style={{ marginRight: "6px" }} />{t("admin.intake.confirmTransfer")}
@@ -188,7 +194,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
 
       <div className="lead-intake-stages">
         {(["hq-review", "contract-sent", "install-scheduled", "installed"] as const).map((st) => (
-          <Button key={st} size="sm" variant="outline" onClick={() => updateStageMutation.mutate({ consultationId, stage: st })} disabled={updateStageMutation.isPending} style={{ fontSize: "11px", height: "28px" }}>{st}</Button>
+          <Button key={st} size="sm" variant="outline" onClick={() => updateStageMutation.mutate({ consultationId, stage: st })} disabled={updateStageMutation.isPending} style={{ fontSize: "11px", height: "28px" }}>{HQ_STAGE_LABELS[st] || st}</Button>
         ))}
       </div>
     </div>
