@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { FieldValue } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -11,6 +10,15 @@ import { canLeadStageTransition } from "../../shared/consultationTransitions.js"
 import { checkPhoneRateGuard } from "./rateGuard.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
+import { encryptLeadField, computePhoneHash } from "./leadCrypto.js";
+import {
+  findLegacyLeadIdOutsideTx,
+  findDuplicateInTx,
+  checkDuplicateLead,
+  recordLeadGuard,
+} from "./autoAssign.dedup.js";
+
+export { checkDuplicateLead, recordLeadGuard };
 
 export interface AutoAssignConfig { enabled: boolean; mode: "roundRobin" | "leastAssigned"; onlyOnDuty: boolean; }
 
@@ -22,71 +30,18 @@ export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
   return { enabled: true, mode: "roundRobin", onlyOnDuty: true };
 }
 
-async function findLegacyLeadIdOutsideTx(phoneNorm: string, thirtyDaysAgo: Date): Promise<string | null> {
-  try {
-    const snap = await firestore.collection("consultationRequests").where("createdAt", ">=", thirtyDaysAgo).orderBy("createdAt", "desc").limit(500).get();
-    for (const d of snap?.docs || []) if (d.data()?.phone && normalizePhoneKr(d.data()?.phone) === phoneNorm) return d.id;
-  } catch (e) { captureServerError(e, { stage: "autoAssign.legacyScan" }); }
-  return null;
-}
-
-async function findDuplicateInTx(tx: any, phoneNorm: string, now: Date, guardRef: any, legacyDocId?: string | null) {
-  const snap = await tx.get(guardRef), exId = snap?.exists ? (snap.data()?.consultationId || snap.data()?.docId) : null;
-  if (exId) {
-    const cRef = firestore.collection("consultationRequests").doc(exId), cSnap = await tx.get(cRef);
-    if (cSnap?.exists) {
-      tx.update(cRef, { reopenedAt: now, reopenCount: FieldValue.increment(1), reapplyCount: FieldValue.increment(1), duplicateOf: exId });
-      return { isDuplicate: true, docId: exId };
-    }
-  }
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
-  const normSnap = await tx.get(firestore.collection("consultationRequests").where("phoneNorm", "==", phoneNorm).where("createdAt", ">=", thirtyDaysAgo).limit(1));
-  let doc: any = (normSnap?.docs && !normSnap.empty) ? normSnap.docs[0] : null;
-  if (!doc && legacyDocId) {
-    const legSnap = await tx.get(firestore.collection("consultationRequests").doc(legacyDocId));
-    if (legSnap?.exists) doc = legSnap;
-  }
-  if (doc) {
-    tx.update(doc.ref, { reopenedAt: now, reopenCount: FieldValue.increment(1), reapplyCount: FieldValue.increment(1), duplicateOf: doc.id });
-    tx.set(guardRef, { phoneNorm, dateKey: ymdKst(now), consultationId: doc.id, docId: doc.id, createdAt: now });
-    return { isDuplicate: true, docId: doc.id };
-  }
-  return { isDuplicate: false };
-}
-
-export async function checkDuplicateLead(phone: string, now: Date, consultationId?: string): Promise<{ isDuplicate: boolean; docId?: string; reapplyCount?: number }> {
-  try {
-    const phoneNorm = normalizePhoneKr(phone);
-    if (!phoneNorm) return { isDuplicate: false };
-    const guardRef = firestore.collection("leadGuards").doc(`${phoneNorm}_${ymdKst(now)}`);
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
-    const legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo);
-    return await firestore.runTransaction(async (tx) => {
-      const res = await findDuplicateInTx(tx, phoneNorm, now, guardRef, legacyDocId);
-      if (res.isDuplicate) return res;
-      if (consultationId) tx.set(guardRef, { phoneNorm, dateKey: ymdKst(now), consultationId, docId: consultationId, createdAt: now });
-      return { isDuplicate: false };
-    });
-  } catch (e) { captureServerError(e, { stage: "autoAssign.checkDuplicate" }); }
-  return { isDuplicate: false };
-}
-
-export async function recordLeadGuard(phone: string, consultationId: string, now: Date = new Date()): Promise<void> {
-  const phoneNorm = normalizePhoneKr(phone);
-  if (phoneNorm && consultationId) await firestore.collection("leadGuards").doc(`${phoneNorm}_${ymdKst(now)}`).set({ phoneNorm, dateKey: ymdKst(now), consultationId, docId: consultationId, createdAt: now }, { merge: true });
-}
-
 export async function createConsultationAtomic(input: any): Promise<{
   id: string; isDuplicate: boolean; portalToken?: string; portalExpiresAt?: Date; confirmationToken?: string;
 }> {
   const now = input.now || new Date(), phone = input.phone, phoneNorm = normalizePhoneKr(phone);
   if (!phoneNorm) throw new TRPCError({ code: "BAD_REQUEST", message: "유효하지 않은 전화번호입니다." });
-  const dateKey = ymdKst(now), guardRef = firestore.collection("leadGuards").doc(`${phoneNorm}_${dateKey}`);
+  const phoneHash = computePhoneHash(phoneNorm);
+  const dateKey = ymdKst(now), guardRef = firestore.collection("leadGuards").doc(`${phoneHash}_${dateKey}`);
   const consultationId = input.idempotencyKey || crypto.randomUUID(), consultRef = firestore.collection("consultationRequests").doc(consultationId);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo);
 
   return await firestore.runTransaction(async (tx) => {
-    const dup = await findDuplicateInTx(tx, phoneNorm, now, guardRef, legacyDocId);
+    const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
 
     const rateRes = await checkPhoneRateGuard(phone, now.getTime(), undefined, tx);
@@ -104,7 +59,7 @@ export async function createConsultationAtomic(input: any): Promise<{
 
     const initialStatus = input.status === "agent_pending_confirmation" ? "agent_pending_confirmation" : (input.status === "remote-request" ? "remote-request" : "new");
     const docData: Record<string, any> = {
-      name: input.name, phone: input.phone, phoneNorm, email: input.email ? input.email.trim().toLowerCase() : null,
+      name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash, email: input.email ? input.email.trim().toLowerCase() : null,
       preferredAt, preferredTime: input.preferredTime ?? null, preferredTimeSlot: input.preferredTimeSlot ?? null,
       preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
       preferredChannel: finalChannel, contactPreference, portalToken, portalExpiresAt, confirmationToken, completionToken, customerToken,
@@ -123,7 +78,7 @@ export async function createConsultationAtomic(input: any): Promise<{
     if (input.quoteSnapshot != null) docData.quoteSnapshot = input.quoteSnapshot;
     if (input.specialCode != null && input.specialCode.trim().length > 0) docData.specialCode = input.specialCode.trim();
 
-    tx.create(guardRef, { consultationId, phoneNorm, dateKey, createdAt: now });
+    tx.create(guardRef, { consultationId, phoneHash, dateKey, createdAt: now });
     tx.create(consultRef, toFirestoreDoc(stripUndefined(docData)));
     return { id: consultationId, isDuplicate: false, portalToken, portalExpiresAt, confirmationToken };
   });

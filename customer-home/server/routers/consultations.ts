@@ -12,6 +12,8 @@ import { firestore } from "../_core/firestore.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { getLegalDoc } from "../db/legalDocs.js";
+import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { maskPhoneNumber } from "../../shared/pii.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -86,7 +88,7 @@ export async function createConsultationCore(input: any) {
       const existing = await getConsultationRequestById(input.idempotencyKey);
       if (existing) {
         const normInput = normalizePhoneKr(input.phone);
-        const normExisting = normalizePhoneKr(existing.phone);
+        const normExisting = normalizePhoneKr(decryptLeadField(existing.phone));
         if (normInput && normInput === normExisting) {
           return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: (existing as any).confirmationToken || "" };
         }
@@ -132,7 +134,7 @@ export async function createConsultationCore(input: any) {
   if (isSupabaseConfigured()) {
     try {
       const sb = getSupabaseClient();
-      await sb.from("consultation_leads").insert({ id: String(id), name: input.name, phone: input.phone, email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson?.monthlyTotal || 0, term: input.planJson?.term ?? "5년", product_count: input.planJson?.productIds?.length || 0, channel: input.preferredChannel || "phone", created_at: now.toISOString() });
+      await sb.from("consultation_leads").insert({ id: String(id), name: maskDisplayName(input.name), phone: maskPhoneNumber(input.phone), email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson?.monthlyTotal || 0, term: input.planJson?.term ?? "5년", product_count: input.planJson?.productIds?.length || 0, channel: input.preferredChannel || "phone", created_at: now.toISOString() });
     } catch (e) { await handleFailure("supabaseSync", id, e); }
   }
 
@@ -176,7 +178,7 @@ export const consultationsRouter = router({
         const snap = await firestore.collection("consultationRequests").doc(docId).get();
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
         const docPhone = snap.data()?.phone;
-        const phone = normalizePhoneKr(docPhone);
+        const phone = normalizePhoneKr(decryptLeadField(docPhone));
         if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 정보에 유효한 연락처가 없습니다." });
         try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
         try {

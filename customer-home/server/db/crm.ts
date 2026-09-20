@@ -3,6 +3,8 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { appendStatusHistory } from "./statusHistory.js";
 import { assertTransition } from "../../shared/leadStage.js";
+import { encryptLeadField, computePhoneHash, decryptLeadContact } from "./leadCrypto.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
   ConsultationRequest, ConsultationStatus, CustomerNotificationJob, InsertConsultationActivity, InsertConsultationQualityReview,
@@ -36,15 +38,24 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
     }
     return val;
   };
-  return { id: doc.id, ...(convert(data) as Record<string, unknown>) } as T;
+  const raw = { id: doc.id, ...(convert(data) as Record<string, unknown>) };
+  if (doc.ref?.parent?.id === CONSULTATIONS || doc.ref?.parent?.id === "consultationRequests") {
+    return decryptLeadContact(raw, false) as T;
+  }
+  return raw as T;
 }
 
 export async function createConsultationRequest(input: InsertConsultationRequest): Promise<string> {
   const docId = input.idempotencyKey || crypto.randomUUID();
   const docRef = consultationDoc(docId);
+  const normPhone = input.phone ? normalizePhoneKr(input.phone) : "";
+  const phoneHash = normPhone ? computePhoneHash(normPhone) : undefined;
   await docRef.create(
     toFirestoreDoc({
       ...input,
+      name: encryptLeadField(input.name),
+      phone: encryptLeadField(input.phone),
+      ...(phoneHash ? { phoneHash } : {}),
       idempotencyKey: docId,
       createdAt: input.createdAt ?? new Date(),
       updatedAt: input.updatedAt ?? new Date(),

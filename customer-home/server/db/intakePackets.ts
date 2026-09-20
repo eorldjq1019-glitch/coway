@@ -9,6 +9,7 @@ import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
 import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export interface IntakePacket {
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
@@ -114,8 +115,8 @@ export async function buildOrUpdateIntakePacket(
       installAddress: newValues.installAddress || existingValues.installAddress || leadData.installAddress || leadData.remoteRequest?.installAddress || "",
       preferredDate1: newValues.preferredDate1 || existingValues.preferredDate1 || leadData.preferredDate1 || leadData.remoteRequest?.preferredDate1 || "",
       preferredDate2: newValues.preferredDate2 || existingValues.preferredDate2 || leadData.preferredDate2 || leadData.remoteRequest?.preferredDate2 || "",
-      contractorName: leadData.customerName || leadData.name || existingValues.contractorName || newValues.contractorName || "",
-      phone: leadData.phone || existingValues.phone || newValues.phone || "",
+      contractorName: decryptLeadField(leadData.customerName || leadData.name) || existingValues.contractorName || newValues.contractorName || "",
+      phone: decryptLeadField(leadData.phone) || existingValues.phone || newValues.phone || "",
     };
 
     // 항목5: 병합 후 저장될 전체 객체 재귀 검사 (저장 직전 1회)
@@ -133,7 +134,6 @@ export async function buildOrUpdateIntakePacket(
   return { ...packetData, updatedAt: now };
 }
 
-
 export async function getIntakePacket(consultationId: string): Promise<IntakePacket | null> {
   const snap = await firestore.collection("intakePackets").doc(consultationId).get();
   if (!snap.exists) return null;
@@ -146,8 +146,8 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
       if (!values.installAddress) values.installAddress = lead.installAddress || lead.remoteRequest?.installAddress || "";
       if (!values.preferredDate1) values.preferredDate1 = lead.preferredDate1 || lead.remoteRequest?.preferredDate1 || "";
       if (!values.birthOrRegNo) values.birthOrRegNo = lead.birthOrRegNo || lead.birthDate || "";
-      if (!values.contractorName) values.contractorName = lead.customerName || lead.name || "";
-      if (!values.phone) values.phone = lead.phone || "";
+      if (!values.contractorName) values.contractorName = decryptLeadField(lead.customerName || lead.name) || "";
+      if (!values.phone) values.phone = decryptLeadField(lead.phone) || "";
     }
   } catch (e) { captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" }); }
   return { ...data, values, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };

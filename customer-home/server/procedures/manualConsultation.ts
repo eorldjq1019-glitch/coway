@@ -3,6 +3,9 @@ import { TRPCError } from "@trpc/server";
 import { firebaseAgentProcedure } from "../_core/trpc.js";
 import { consultationDoc, activitiesOf } from "../db/collections.js";
 import { createAuditLog, validateReferralCode } from "../db.js";
+import { encryptLeadField, computePhoneHash, maskDisplayName } from "../db/leadCrypto.js";
+import { maskPhoneNumber } from "../../shared/pii.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 
 export const manualConsultationInput = z.object({
   name: z.string().min(1).max(80),
@@ -52,10 +55,15 @@ export const createManualConsultation = firebaseAgentProcedure
       }
     }
 
+    const rawPhone = input.phone.trim();
+    const normPhone = normalizePhoneKr(rawPhone) || rawPhone;
+    const phoneHash = computePhoneHash(normPhone);
+
     const consultationData = {
-      name: input.name.trim(),
-      customerName: input.name.trim(),
-      phone: input.phone.trim(),
+      name: encryptLeadField(input.name.trim()),
+      customerName: encryptLeadField(input.name.trim()),
+      phone: encryptLeadField(rawPhone),
+      phoneHash,
       referralCode,
       // 수기등록은 파트너가 번호만 넘기고 상담은 본사가 한 건이다.
       referralTrack: referralCode ? "referral" : null,
@@ -97,7 +105,13 @@ export const createManualConsultation = firebaseAgentProcedure
       action: "consultation.manual_create",
       entityType: "consultation",
       entityId: docId,
-      afterJson: { name: input.name, phone: input.phone, channel: input.inboundChannel, referralCode, referralTrack: referralCode ? "referral" : null },
+      afterJson: {
+        name: maskDisplayName(input.name.trim()),
+        phone: maskPhoneNumber(rawPhone),
+        channel: input.inboundChannel,
+        referralCode,
+        referralTrack: referralCode ? "referral" : null,
+      },
     });
 
     return { success: true, id: docId };

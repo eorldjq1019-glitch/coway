@@ -3,6 +3,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { getConsultationRequestByPortalToken, createConsultationActivity } from "./crm.js";
 import { createAuditLog } from "./admin.js";
+import { decryptLeadContact } from "./leadCrypto.js";
 
 export async function getConsultationByConfirmationToken(token: string) {
   if (!token) return null;
@@ -13,7 +14,7 @@ export async function getConsultationByConfirmationToken(token: string) {
     .get();
   if (!snap.empty) {
     const doc = snap.docs[0];
-    return { id: doc.id, ...doc.data() };
+    return decryptLeadContact({ id: doc.id, ...doc.data() });
   }
   return null;
 }

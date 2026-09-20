@@ -4,14 +4,10 @@ import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { ymdKst, hhmmKst } from "../../shared/kst.js";
 import type { MessageChannel, MessageJobStatus } from "../partnerSchemas.js";
+import { decryptLeadContact, decryptLeadField } from "./leadCrypto.js";
 import {
-  type MessageJob,
-  type MessageTemplate,
-  defaultTemplates,
-  fromFirestoreDoc,
-  getAutomationSchedule,
-  renderMessageTemplate,
-  toFirestoreDoc,
+  type MessageJob, type MessageTemplate, defaultTemplates, fromFirestoreDoc,
+  getAutomationSchedule, renderMessageTemplate, toFirestoreDoc,
 } from "./partnerMessagingTypes.js";
 
 export type { MessageChannel, MessageJobStatus, MessageJob, MessageTemplate };
@@ -85,14 +81,15 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
   const leadId = String(consultationId);
   const leadDoc = await consultationDoc(leadId).get();
   if (!leadDoc.exists) return { createdCount: 0, skippedCount: 0 };
-  const lead = fromFirestoreDoc<{
+  const rawLead = fromFirestoreDoc<{
     name: string;
     phone: string;
     preferredTime: string;
     preferredTimeSlot?: string | null;
     preferredContactMethod?: string;
   }>(leadDoc);
-  if (!lead) return { createdCount: 0, skippedCount: 0 };
+  if (!rawLead) return { createdCount: 0, skippedCount: 0 };
+  const lead = decryptLeadContact(rawLead, true);
 
   const templates = await ensureMessageTemplates();
   const now = new Date();
@@ -154,7 +151,7 @@ export async function listMessageQueue(limit = 250) {
     for (const doc of leadDocs) {
       if (doc.exists) {
         const data = doc.data();
-        if (data && typeof data.name === "string") leadNameMap.set(doc.id, data.name);
+        if (data && typeof data.name === "string") leadNameMap.set(doc.id, decryptLeadField(data.name, false));
       }
     }
   }

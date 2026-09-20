@@ -4,6 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
 import { getCommissionTiers } from "./partnerSettings.js";
+import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 
 export type { ReferralCode };
 
@@ -29,7 +30,9 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   const consultSnap = await consultRef.get();
   if (!consultSnap.exists) throw new Error("존재하지 않는 상담 신청입니다.");
   const consultData = consultSnap.data() ?? {};
-  const ownerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
+  const rawOwnerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
+  const decryptedName = decryptLeadField(rawOwnerName, false);
+  const ownerName = decryptedName ? maskDisplayName(decryptedName) : "";
   if (consultData.partnerApprovalStatus === "approved" && (consultData.referralCode || consultData.issuedReferralCode)) {
     const existingCode = String(consultData.referralCode || consultData.issuedReferralCode);
     return { success: true, referralCode: existingCode, code: existingCode, branchId: (consultData.branchId as string) || "main", partnerName: ownerName || "파트너" };

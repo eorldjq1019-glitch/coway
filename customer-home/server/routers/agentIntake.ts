@@ -8,6 +8,7 @@ import { createConsultationCore } from "./consultations.js";
 import { recordAgentIntakeReceived, confirmAgentConsultation, getAgentConsultationByToken, isTokenFailBlocked } from "../db/agentIntake.js";
 import { getConsultationRequestById } from "../db.js";
 import { normalizePhone } from "../../shared/phone.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 
 export const agentIntakeRouter = router({});
 
@@ -152,9 +153,9 @@ export async function handleAgentConfirmGet(req: Request, res: Response) {
       return res.status(404).json({ error: "NOT_FOUND", message: "상담 접수 내역을 찾을 수 없습니다." });
     }
 
-    const rawName = String(record.name || "고객");
+    const rawName = decryptLeadField(record.name, false) || "고객";
     const maskedName = rawName.length > 2 ? `${rawName[0]}*${rawName.slice(-1)}` : `${rawName[0]}*`;
-    const digits = String(record.phone || "").replace(/\D/g, "");
+    const digits = decryptLeadField(record.phone, false).replace(/\D/g, "");
     const maskedPhone = digits.length >= 10 ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : "010-****-****";
 
     return res.status(200).json({

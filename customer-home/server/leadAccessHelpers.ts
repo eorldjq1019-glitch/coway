@@ -3,6 +3,7 @@ import { canAccessLead } from "../shared/leadAccess.js";
 import { maskPhoneNumber, maskEmail } from "../shared/pii.js";
 import { getConsultationRequestById } from "./db/crm.js";
 import type { ConsultationRequest } from "./db/crmTypes.js";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 export type ActorLike = {
   role?: string | null; openId?: string | null; branchId?: string | null;
@@ -131,9 +132,10 @@ export function toLeadListItem(docOrObj: any): Record<string, any> {
   const data = typeof docOrObj?.data === "function" ? (docOrObj.data() ?? {}) : (docOrObj ?? {});
   const id = docOrObj?.id ?? data.id ?? "";
 
-  const name = data.name ?? data.customerName ?? "";
+  const name = decryptLeadField(data.name ?? data.customerName ?? "", false);
   const rawPhone = data.phone ?? data.customerPhone ?? "";
-  const phone = rawPhone ? maskPhoneNumber(String(rawPhone)) : "";
+  const decryptedPhone = decryptLeadField(rawPhone, false);
+  const phone = decryptedPhone ? maskPhoneNumber(String(decryptedPhone)) : "";
   const rawEmail = data.email ?? "";
   const email = rawEmail ? maskEmail(String(rawEmail)) : "";
 

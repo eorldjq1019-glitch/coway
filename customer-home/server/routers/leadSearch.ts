@@ -9,6 +9,7 @@ import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { assertLeadAccessById, checkLeadAccess, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
+import { decryptLeadContact } from "../db/leadCrypto.js";
 
 export const leadSearchRouter = router({
   searchLeads: agentProcedure
@@ -46,7 +47,7 @@ export const leadSearchRouter = router({
         .map((d) => {
           const data = d.data();
           const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt ? new Date(data.createdAt) : new Date();
-          return { id: d.id, ...data, createdAt };
+          return decryptLeadContact({ id: d.id, ...data, createdAt }, false);
         })
         .filter((lead: any) => {
           if (lead.isPurged === true) return false;

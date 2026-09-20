@@ -5,6 +5,7 @@ import { addTimelineActivity, getTimelineActivities, scheduleLeadCallback } from
 import { firestore } from "../_core/firestore.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
@@ -121,8 +122,8 @@ export const leadTimelineRouter = router({
         const callbackAt = data.callbackAt?.toDate ? data.callbackAt.toDate() : data.callbackAt ? new Date(data.callbackAt) : null;
         return {
           id: d.id,
-          name: data.name || "익명",
-          phone: data.phone || "",
+          name: decryptLeadField(data.name, false) || "익명",
+          phone: decryptLeadField(data.phone, false) || "",
           leadStage: data.leadStage || "new",
           assigneeId: leadAssigneeOf(data),
           assigneeName: data.assigneeName || null,

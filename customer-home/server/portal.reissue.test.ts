@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { computePhoneHash } from "./db/leadCrypto.js";
 
 // In-memory store for consultation requests
 let mockDb: Record<string, any> = {};
@@ -125,6 +126,7 @@ describe("consultationPortal reissue lifecycle", () => {
         id: consultationId,
         name: "홍길동",
         phone: "01012345678",
+        phoneHash: computePhoneHash("01012345678"),
         portalToken: oldToken,
         portalExpiresAt: new Date(Date.now() + 30 * 24 * 3600 * 1000),
         leadStage: "consulting",

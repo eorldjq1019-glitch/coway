@@ -4,10 +4,8 @@ import { TRPCError } from "@trpc/server";
 import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import {
-  createConsultationActivity,
-  getConsultationRequestByPortalToken,
-  touchConsultationPortal,
-  updateConsultationRequest,
+  createConsultationActivity, getConsultationRequestByPortalToken,
+  touchConsultationPortal, updateConsultationRequest,
 } from "../db.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
@@ -15,12 +13,8 @@ import { ENV } from "../_core/env.js";
 import { CANCEL_REASONS } from "../../shared/cancelReasons.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
+import { computePhoneHash, decryptLeadField } from "../db/leadCrypto.js";
 
-
-/**
- * 🔒 고객 전용 포털 라우터 (조회, 일정 변경, 재발급 전달)
- * 200-Line Single Responsibility Principle Compliant.
- */
 const portalCustomerProcedure = publicProcedure;
 
 export const consultationPortalRouter = router({
@@ -38,7 +32,7 @@ export const consultationPortalRouter = router({
     await recordPortalEvent(request.id, "view_portal", ip);
     return {
       id: request.id,
-      name: request.name,
+      name: decryptLeadField(request.name, false),
       leadStage: request.leadStage,
       status: request.status,
       preferredAt: request.preferredAt,
@@ -111,7 +105,11 @@ export const consultationPortalRouter = router({
 
       try {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-        const snap = await firestore.collection("consultationRequests").where("phone", "==", normPhone).limit(20).get();
+        const computedHash = computePhoneHash(normPhone);
+        let snap = await firestore.collection("consultationRequests").where("phoneHash", "==", computedHash).limit(20).get();
+        if (snap.empty) {
+          snap = await firestore.collection("consultationRequests").where("phone", "==", normPhone).limit(20).get();
+        }
         if (!snap.empty) {
           const docs = snap.docs
             .map((d: any) => ({ id: d.id, ...(d.data() as any) }))

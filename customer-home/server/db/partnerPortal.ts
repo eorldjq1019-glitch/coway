@@ -7,6 +7,7 @@ import { captureServerError } from "../_core/monitoring.js";
 import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 function resolvePartnerPortalSecret(): string {
   const secret = ENV.partnerPortalSecret;
@@ -173,9 +174,9 @@ export async function getPartnerPortalInbox(code: string): Promise<PartnerPortal
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   return snap.docs.map((doc) => {
     const data = doc.data();
-    const rawName = String(data.name || "고객");
+    const rawName = decryptLeadField(data.name, false) || "고객";
     const maskedName = rawName.length > 2 ? `${rawName[0]}*${rawName.slice(-1)}` : `${rawName[0]}*`;
-    const rawPhone = String(data.phone || "01000000000").replace(/\D/g, "");
+    const rawPhone = decryptLeadField(data.phone, false).replace(/\D/g, "") || "01000000000";
     const maskedPhone = rawPhone.length >= 10 ? `${rawPhone.slice(0, 3)}-****-${rawPhone.slice(-4)}` : "010-****-****";
     const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : (typeof data.createdAt === "string" ? data.createdAt : new Date().toISOString());
     return { id: doc.id, maskedName, maskedPhone, status: data.status || "new", createdAt };

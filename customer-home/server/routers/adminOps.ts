@@ -15,6 +15,7 @@ import {
 } from "../db.js";
 import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
@@ -44,7 +45,8 @@ export const adminOpsRouter = router({
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().max(255).default("상담 및 안내 전화 발신") }))
     .mutation(async ({ input, ctx }) => {
       const lead = await assertLeadAccessById(input.consultationId, ctx.user);
-      const phone = lead.phone || "연락처 없음";
+      const rawPhone = lead.phone || "연락처 없음";
+      const phone = decryptLeadField(rawPhone, true);
       const actorId = ctx.user?.openId ?? "firebase-admin";
       await createAuditLog({
         actorId,
