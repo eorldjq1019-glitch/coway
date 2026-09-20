@@ -85,7 +85,12 @@ export const securityMfaRouter = router({
 
         await confirmUserMfa(ctx.user.openId, delta.counter);
 
-        const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
+        const sessionToken = await sdk.createSessionToken(ctx.user.openId, {
+          name: ctx.user.name || undefined,
+          mfaVerifiedAt: Date.now(),
+          ua: (ctx.req.headers["user-agent"] as string) || undefined,
+          ip,
+        });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enrolled", entityType: "user", entityId: ctx.user.openId });
         return { success: true, sessionToken };
@@ -104,7 +109,12 @@ export const securityMfaRouter = router({
         if (usedBackup) {
           await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_used", entityType: "user", entityId: ctx.user.openId, afterJson: { remainingCount: remainingCodesCount } });
         }
-        const sessionToken = await sdk.createSessionToken(ctx.user.openId, { name: ctx.user.name || undefined, mfaVerifiedAt: Date.now() });
+        const sessionToken = await sdk.createSessionToken(ctx.user.openId, {
+          name: ctx.user.name || undefined,
+          mfaVerifiedAt: Date.now(),
+          ua: (ctx.req.headers["user-agent"] as string) || undefined,
+          ip,
+        });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId });
         return { success: true, sessionToken, backupCodeUsed: usedBackup, backupCodesRemaining: remainingCodesCount, remainingBackupCodes: remainingCodesCount };

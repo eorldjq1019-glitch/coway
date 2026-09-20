@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { THIRTY_DAYS_MS } from "../../shared/const.js";
 
 export type SessionDoc = {
   id: string;
@@ -66,15 +67,19 @@ export async function listSessionsOfUser(uid: string): Promise<SessionDoc[]> {
     .limit(20)
     .get();
 
-  return snap.docs.map((doc) => {
-    const d = doc.data();
-    return {
-      id: doc.id,
-      ua: (d.ua as string) || "웹 브라우저",
-      ip: (d.ip as string) || null,
-      createdAt: d.createdAt instanceof Timestamp ? d.createdAt.toDate() : new Date(d.createdAt || Date.now()),
-      lastActiveAt: d.lastActiveAt instanceof Timestamp ? d.lastActiveAt.toDate() : new Date(d.lastActiveAt || Date.now()),
-      revoked: d.revoked === true,
-    };
-  });
+  const cutoff = Date.now() - THIRTY_DAYS_MS;
+
+  return snap.docs
+    .map((doc) => {
+      const d = doc.data();
+      return {
+        id: doc.id,
+        ua: (d.ua as string) || "웹 브라우저",
+        ip: (d.ip as string) || null,
+        createdAt: d.createdAt instanceof Timestamp ? d.createdAt.toDate() : new Date(d.createdAt || Date.now()),
+        lastActiveAt: d.lastActiveAt instanceof Timestamp ? d.lastActiveAt.toDate() : new Date(d.lastActiveAt || Date.now()),
+        revoked: d.revoked === true,
+      };
+    })
+    .filter((s) => s.createdAt.getTime() >= cutoff);
 }

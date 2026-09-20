@@ -10,6 +10,11 @@ function getQueryParam(req: Request, key: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+function getClientIp(req: Request): string {
+  const fwd = req.headers["x-forwarded-for"];
+  return (typeof fwd === "string" ? fwd.split(",")[0]?.trim() : null) || req.ip || req.socket?.remoteAddress || "127.0.0.1";
+}
+
 export function registerOAuthRoutes(app: Express) {
   app.get("/api/oauth/callback", async (req: Request, res: Response) => {
     const code = getQueryParam(req, "code");
@@ -51,6 +56,8 @@ export function registerOAuthRoutes(app: Express) {
       const sessionToken = await sdk.createSessionToken(userInfo.openId, {
         name: userInfo.name || "",
         expiresInMs: THIRTY_DAYS_MS,
+        ua: (req.headers["user-agent"] as string) || undefined,
+        ip: getClientIp(req),
       });
 
       const cookieOptions = getSessionCookieOptions(req);
