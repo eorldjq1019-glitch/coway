@@ -177,7 +177,7 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(savedArg.valueJson.senderPhone).toBe("");
   });
 
-  it("manager list: llm.gemini (isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+  it("president list: llm.gemini (isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
     mockConfigStore.set("llm.gemini", {
       key: "llm.gemini",
       isSecret: 0,
@@ -193,17 +193,17 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       updatedBy: "system",
     });
 
-    const managerCtx: any = {
+    const presidentCtx: any = {
       user: {
-        id: "manager-1",
-        openId: "manager-open-id",
-        role: "manager",
-        name: "매니저",
-        email: "manager@coway.test",
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(managerCtx);
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
     const configs = await caller.list();
 
     const geminiCfg = configs.find((c) => c.key === "llm.gemini");
@@ -217,7 +217,7 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(siteTitleCfg?.valueJson).toBe("코웨이");
   });
 
-  it("manager list: 문서 id 'llm.gemini' (key: 'site_title', isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+  it("president list: 문서 id 'llm.gemini' (key: 'site_title', isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
     mockConfigStore.set("llm.gemini", {
       key: "site_title",
       isSecret: 0,
@@ -233,17 +233,17 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       updatedBy: "system",
     });
 
-    const managerCtx: any = {
+    const presidentCtx: any = {
       user: {
-        id: "manager-1",
-        openId: "manager-open-id",
-        role: "manager",
-        name: "매니저",
-        email: "manager@coway.test",
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(managerCtx);
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
     const configs = await caller.list();
 
     const maskedCfg = configs.find((c) => c.id === "llm.gemini");
@@ -333,14 +333,7 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(result.find((c) => c.key === "database_url")).toBeUndefined();
   });
 
-  it("manager 권한으로 list 호출 시 정상 동작", async () => {
-    mockConfigStore.set("salesCopy", {
-      key: "salesCopy",
-      isSecret: 0,
-      valueJson: { title: "세일즈카피" },
-      updatedAt: new Date(),
-      updatedBy: "manager",
-    });
+  it("매니저(manager) 권한으로 list 호출 시 FORBIDDEN (403) 에러 발생", async () => {
     const managerCtx: any = {
       user: {
         id: "manager-1",
@@ -351,6 +344,29 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       },
     };
     const caller = systemConfigsRouter.createCaller(managerCtx);
+    await expect(caller.list()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+  });
+
+  it("대표(president) 권한으로 list 호출 시 정상 동작", async () => {
+    mockConfigStore.set("salesCopy", {
+      key: "salesCopy",
+      isSecret: 0,
+      valueJson: { title: "세일즈카피" },
+      updatedAt: new Date(),
+      updatedBy: "president",
+    });
+    const presidentCtx: any = {
+      user: {
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
+      },
+    };
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
     const result = await caller.list();
     expect(result).toBeDefined();
     expect(result.find((c) => c.key === "salesCopy")).toBeDefined();

@@ -76,7 +76,7 @@ export const PROCEDURE_ROLES = {
   "reports.list": "manager",
   "pricingRules.list": "president",
   "legal.list": "president",
-  "systemConfigs.list": "manager",
+  "systemConfigs.list": "president",
   "growth.list": "manager",
   "leadInbox.consultationRequestsSince": "agent",
   "crm.listConsultations": "agent",
