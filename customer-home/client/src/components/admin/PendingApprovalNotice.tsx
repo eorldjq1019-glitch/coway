@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ShieldAlert, ShieldCheck, LockKeyhole, Send, Phone, RefreshCw } from "lucide-react";
+import { ShieldAlert, ShieldCheck, LockKeyhole, Send, MessageCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
   });
 
   const contactConfig = configsQuery.data?.find((c: any) => c.key === "contact")?.valueJson;
-  const contactPhone = contactConfig?.phone || "02-1588-5200";
+  const contactKakao = contactConfig?.kakao || "cs376672@naver.com";
 
   return (
     <main className="admin-auth-page">
@@ -72,8 +72,8 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
             margin: "8px 0 16px",
           }}
         >
-          <Phone size={14} color="var(--admin-accent-text)" />
-          <span>관리자 문의 직통: <strong>{contactPhone}</strong></span>
+          <MessageCircle size={14} color="var(--admin-accent-text)" />
+          <span>카카오톡 문의: <strong>{contactKakao}</strong></span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
