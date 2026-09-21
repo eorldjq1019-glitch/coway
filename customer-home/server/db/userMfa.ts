@@ -24,7 +24,7 @@ export function setMemoryMfaRecord(openId: string, record: UserMfaRecord) { memo
 
 export async function logMfaAudit(input: {
   actorId: string; actorEmail: string | null; action: string;
-  entityType: string; entityId: string; beforeJson?: any; afterJson?: any;
+  entityType: string; entityId: string; entityLabel?: string; beforeJson?: any; afterJson?: any;
 }): Promise<void> {
   if (isTest()) return;
   await createAuditLog(input).catch((e) => console.warn(e));
