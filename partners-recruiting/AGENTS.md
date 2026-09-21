@@ -50,6 +50,7 @@ Antigravity는 상위 폴더 `.agents/rules/`를 트리거로 로드하고, Clau
 검증 명령: `npm run check && npm run test && npm run build`.
 
 @.agents/rules/common-security.md
+@.agents/rules/common-gateguard.md
 @../.agents/rules/handoff.md
 @../.agents/rules/dispatch-discipline.md
 
