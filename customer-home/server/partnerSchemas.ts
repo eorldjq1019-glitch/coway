@@ -33,6 +33,35 @@ export const analyticsDaysInputSchema = z.object({
   days: z.number().int().min(1).max(365).default(30),
 });
 
+export const commissionSchema = z.object({
+  perUnitKrw: z.number().int().nonnegative().nullable(),
+  byCategory: z
+    .record(
+      z.enum([
+        "정수기",
+        "공기청정기",
+        "비데",
+        "연수기",
+        "매트리스",
+        "의류청정기",
+        "전기레인지",
+        "안마의자",
+        "가습기",
+        "제습기",
+        "에어컨",
+        "음식물처리기",
+        "원바디",
+        "안마베드",
+        "침대프레임",
+      ]),
+      z.number().int().nonnegative()
+    )
+    .optional(),
+  withholdingRate: z.number().default(0.033),
+  asOf: z.string().regex(/^\d{4}-\d{2}$/, "YYYY-MM 형식이어야 합니다"),
+});
+export type CommissionConfig = z.infer<typeof commissionSchema>;
+
 export const partnerSiteSettingsInputSchema = z.object({
   kakaoChannelUrl: z
     .string()
@@ -47,15 +76,7 @@ export const partnerSiteSettingsInputSchema = z.object({
   heroOfficeWorkerAvg: z.string().trim().default(""),
   evidenceNote: z.string().trim().optional(),
   selfRentalAllowed: z.boolean().default(true),
-  commission: z
-    .object({
-      perUnitKrw: z.number().nullable(),
-      byCategory: z.record(z.string(), z.number()).optional(),
-      withholdingRate: z.number().default(0.033),
-      asOf: z.string(),
-    })
-    .nullable()
-    .optional(),
+  commission: commissionSchema.nullable().optional(),
   recruitingClaims: z
     .object({
       supportMaxAmount: z.number().nullable().optional(),

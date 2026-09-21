@@ -7,10 +7,10 @@ import { searchPartners } from "../procedures/partnerLookup.js";
 import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes, listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate } from "../db.js";
-import { partnerGetSetting, partnerUpsertSetting } from "../db/partnerSettings.js";
+import { partnerGetSetting, partnerUpsertSetting, savePartnerCommission } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
-import { analyticsDaysInputSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
+import { analyticsDaysInputSchema, commissionSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
 import { storagePut } from "../storage.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
@@ -55,8 +55,7 @@ export const partnerAdminRouter = router({
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.consultationId, ctx.user);
     await rejectConsultationAsPartner(input.consultationId);
-    const actorId = ctx.user?.openId ?? "firebase-admin";
-    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
+    await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
     return { success: true };
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
@@ -109,8 +108,7 @@ export const partnerAdminRouter = router({
   }),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
   settings: presidentProcedure.query(async () => {
-    const base = await getPartnerSiteSettings();
-    const rawQuest = await partnerGetSetting("questRewards");
+    const base = await getPartnerSiteSettings(), rawQuest = await partnerGetSetting("questRewards");
     let questRewards = { q1Reward: "스타벅스 커피 쿠폰", q2Reward: "활동지원금 5만원", q3Reward: "첫 계약 축하금 10만원" };
     if (rawQuest) { try { questRewards = JSON.parse(rawQuest); } catch (err) { console.warn("[questRewards parse error]", err); } }
     return { ...base, questRewards };
@@ -119,6 +117,11 @@ export const partnerAdminRouter = router({
     if (input.questRewards) await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
     await updatePartnerSiteSettings(input as any).catch((err) => { console.warn("[updatePartnerSiteSettings error]", err); });
     await createAuditLog({ action: "partner_settings_updated", actorId: ctx.user?.openId ?? ctx.user?.id ?? "president", actorEmail: ctx.user?.email ?? null, entityType: "site_settings", entityId: "partnerSiteSettings", afterJson: input });
+    return { success: true };
+  }),
+  saveCommission: presidentProcedure.input(commissionSchema).mutation(async ({ input, ctx }) => {
+    await savePartnerCommission(input);
+    await createAuditLog({ action: "partner_commission_updated", actorId: ctx.user?.openId ?? ctx.user?.id ?? "president", actorEmail: ctx.user?.email ?? null, entityType: "site_settings", entityId: "commission", afterJson: input });
     return { success: true };
   }),
   content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
@@ -157,22 +160,17 @@ export const partnerAdminRouter = router({
   revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
     return (await import("../db/partnerBankAccounts.js")).revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
   }),
-  settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => {
-    return (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth);
-  }),
+  settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth)),
   activePortalTokens: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     const bId = await resolvePartnerBranchId(input.partnerId);
     if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 파트너입니다." });
     if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     const { firestore } = await import("../_core/firestore.js");
-    // 파트너 1명당 포털 토큰은 수동 발급이라 수십 건 규모다. 500 은 상한이 아니라 폭주 방어선이며,
-    // 초과 시 목록이 잘리므로 폐기·만료 토큰 정리 배치가 필요하다(별건).
     const snap = await firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(500).get();
     const now = Math.floor(Date.now() / 1000);
     return snap.docs.map((d) => {
-      const data = d.data();
-      const ca = data.createdAt;
+      const data = d.data(), ca = data.createdAt;
       const createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
       return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
     }).filter((t) => !t.revokedAt && t.exp > now && (ctx.branchScope.kind !== "only" || ctx.branchScope.ids.includes(t.branchId))).slice(0, 100);

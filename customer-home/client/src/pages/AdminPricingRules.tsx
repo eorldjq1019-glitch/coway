@@ -13,6 +13,7 @@ import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEdi
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
+import { AdminPartnerCommissionTab } from "@/components/admin/AdminPartnerCommissionTab";
 
 export function AdminPricingRules() {
   const utils = trpc.useUtils();
@@ -22,7 +23,7 @@ export function AdminPricingRules() {
   const createCodeMutation = trpc.pricingRules.specialCodes.create.useMutation();
   const deleteCodeMutation = trpc.pricingRules.specialCodes.delete.useMutation();
 
-  const [activeTab, setActiveTab] = useState<"rules" | "bulk" | "history" | "stats">("rules");
+  const [activeTab, setActiveTab] = useState<"rules" | "bulk" | "history" | "stats" | "partnerCommission">("rules");
   const [rules, setRules] = useState<GlobalPricingRules | null>(null);
   const [newCode, setNewCode] = useState({ code: "", label: "" });
 
@@ -98,11 +99,13 @@ export function AdminPricingRules() {
           <Button size="sm" variant={activeTab === "bulk" ? "default" : "outline"} onClick={() => setActiveTab("bulk")} className="text-xs h-8">가격표 엑셀 일괄</Button>
           <Button size="sm" variant={activeTab === "history" ? "default" : "outline"} onClick={() => setActiveTab("history")} className="text-xs h-8">가격 이력 조회</Button>
           <Button size="sm" variant={activeTab === "stats" ? "default" : "outline"} onClick={() => setActiveTab("stats")} className="text-xs h-8">특판 성과 분석</Button>
+          <Button size="sm" variant={activeTab === "partnerCommission" ? "default" : "outline"} onClick={() => setActiveTab("partnerCommission")} className="text-xs h-8">파트너스 제품 단가</Button>
         </div>
 
         {activeTab === "bulk" && <AdminPriceTableBulk />}
         {activeTab === "history" && <AdminPricingHistory />}
         {activeTab === "stats" && <AdminSpecialCodeStats />}
+        {activeTab === "partnerCommission" && <AdminPartnerCommissionTab />}
 
         {activeTab === "rules" && rules && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

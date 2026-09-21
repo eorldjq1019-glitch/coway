@@ -50,6 +50,7 @@ vi.mock("../lib/trpc.js", () => ({
     useUtils: () => ({
       admin: { mySessions: { invalidate: vi.fn() } },
       pricingRules: { invalidate: vi.fn() },
+      partnerAdmin: { settings: { invalidate: vi.fn() } },
     }),
     featureFlags: {
       publicFlags: {
@@ -110,6 +111,10 @@ vi.mock("../lib/trpc.js", () => ({
       get: { useQuery: () => ({ data: null, isLoading: false, refetch: vi.fn() }) },
       listVersions: { useQuery: () => ({ data: [], isLoading: false, refetch: vi.fn() }) },
       update: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+    partnerAdmin: {
+      settings: { useQuery: () => ({ data: null, isLoading: false, refetch: vi.fn() }) },
+      saveCommission: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
   },
 }));

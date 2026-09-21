@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
-import type { PartnerSiteSettingsInput } from "../partnerSchemas.js";
+import type { CommissionConfig, PartnerSiteSettingsInput } from "../partnerSchemas.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { toKstDateString } from "../../shared/kst.js";
 import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
@@ -38,15 +38,9 @@ export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput
   try { if (claimsRaw) recruitingClaims = JSON.parse(claimsRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" }); }
 
   return {
-    kakaoChannelUrl,
-    messagingProvider: provider,
-    heroTopEarning,
-    heroAvgEarning,
-    heroOfficeWorkerAvg,
-    evidenceNote: recruitingClaims?.evidenceNote ?? "",
-    selfRentalAllowed: recruitingClaims?.selfRentalAllowed ?? true,
-    commission,
-    recruitingClaims,
+    kakaoChannelUrl, messagingProvider: provider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
+    evidenceNote: recruitingClaims?.evidenceNote ?? "", selfRentalAllowed: recruitingClaims?.selfRentalAllowed ?? true,
+    commission, recruitingClaims,
   };
 }
 
@@ -58,18 +52,25 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     evidenceNote: input.recruitingClaims?.evidenceNote ?? input.evidenceNote ?? "",
     selfRentalAllowed: input.selfRentalAllowed ?? true,
   };
-  await Promise.all([
+  const tasks: Promise<unknown>[] = [
     partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
     partnerUpsertSetting("messagingProvider", input.messagingProvider),
     partnerUpsertSetting("heroTopEarning", input.heroTopEarning),
     partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning),
     partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
-    partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""),
     partnerUpsertSetting("recruitingClaims", JSON.stringify(recruitingClaimsData)),
     firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {
       captureServerError(e, { stage: "partnerSettings.deleteOldEvidenceNote" });
     }),
-  ]);
+  ];
+  if (input.commission !== undefined) {
+    tasks.push(partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""));
+  }
+  await Promise.all(tasks);
+}
+
+export async function savePartnerCommission(commission: CommissionConfig): Promise<void> {
+  await partnerUpsertSetting("commission", JSON.stringify(commission));
 }
 
 export interface CommissionTier {

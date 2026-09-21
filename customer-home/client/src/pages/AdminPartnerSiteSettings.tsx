@@ -6,12 +6,6 @@ import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import "./AdminPartnerStyles.css";
 
-const CATEGORIES = [
-  "정수기", "공기청정기", "비데", "연수기", "매트리스",
-  "의류청정기", "전기레인지", "안마의자", "가습기", "제습기",
-  "에어컨", "음식물처리기", "원바디", "안마베드", "침대프레임",
-];
-
 export function AdminPartnerSiteSettingsContent() {
   const settings = trpc.partnerAdmin.settings.useQuery();
   const utils = trpc.useUtils();
@@ -20,9 +14,6 @@ export function AdminPartnerSiteSettingsContent() {
   const [heroTopEarning, setHeroTopEarning] = useState("");
   const [heroAvgEarning, setHeroAvgEarning] = useState("");
   const [heroOfficeWorkerAvg, setHeroOfficeWorkerAvg] = useState("");
-  const [commissionPerUnit, setCommissionPerUnit] = useState("");
-  const [commissionAsOf, setCommissionAsOf] = useState(new Date().toISOString().slice(0, 7));
-  const [byCategory, setByCategory] = useState<Record<string, string>>({});
   const [selfRentalAllowed, setSelfRentalAllowed] = useState(true);
   const [supportMaxAmount, setSupportMaxAmount] = useState("");
   const [supportCondition, setSupportCondition] = useState("");
@@ -38,13 +29,6 @@ export function AdminPartnerSiteSettingsContent() {
       setHeroAvgEarning(d.heroAvgEarning ?? "");
       setHeroOfficeWorkerAvg(d.heroOfficeWorkerAvg ?? "");
       setSelfRentalAllowed(d.selfRentalAllowed ?? d.recruitingClaims?.selfRentalAllowed ?? true);
-      if (d.commission) {
-        setCommissionPerUnit(d.commission.perUnitKrw != null ? String(d.commission.perUnitKrw) : "");
-        setCommissionAsOf(d.commission.asOf || new Date().toISOString().slice(0, 7));
-        const m: Record<string, string> = {};
-        for (const [k, v] of Object.entries(d.commission.byCategory || {})) m[k] = String(v);
-        setByCategory(m);
-      }
       if (d.recruitingClaims) {
         setSupportMaxAmount(d.recruitingClaims.supportMaxAmount != null ? String(d.recruitingClaims.supportMaxAmount) : "");
         setSupportCondition(d.recruitingClaims.supportCondition ?? "");
@@ -63,16 +47,6 @@ export function AdminPartnerSiteSettingsContent() {
   });
 
   const handleSave = () => {
-    const catMap: Record<string, number> = {};
-    for (const [k, v] of Object.entries(byCategory)) {
-      if (v.trim() && !isNaN(Number(v))) catMap[k] = Number(v);
-    }
-    const commission = {
-      perUnitKrw: commissionPerUnit ? Number(commissionPerUnit) : null,
-      byCategory: catMap,
-      withholdingRate: 0.033,
-      asOf: commissionAsOf || new Date().toISOString().slice(0, 7),
-    };
     const recruitingClaims = {
       supportMaxAmount: supportMaxAmount ? Number(supportMaxAmount) : null,
       supportCondition,
@@ -82,7 +56,7 @@ export function AdminPartnerSiteSettingsContent() {
     };
     save.mutate({
       kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
-      selfRentalAllowed, commission, recruitingClaims, evidenceNote,
+      selfRentalAllowed, recruitingClaims, evidenceNote,
     });
   };
 
@@ -142,26 +116,12 @@ export function AdminPartnerSiteSettingsContent() {
           </section>
 
           <section className="partner-section">
-            <h2>수수료 단가 및 정책 (commission)</h2>
+            <h2>본인 렌탈 정책</h2>
             <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>기본 단가(원): <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="180000" style={{ padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>기준월: <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <span style={{ fontSize: "0.85rem", color: "var(--admin-text-muted)" }}>원천징수율: <strong>3.3%</strong> (고정)</span>
               <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.3rem", cursor: "pointer" }}>
                 <input type="checkbox" checked={selfRentalAllowed} onChange={(e) => setSelfRentalAllowed(e.target.checked)} />
                 selfRentalAllowed (본인 렌탈 수수료 허용)
               </label>
-            </div>
-            <div style={{ marginTop: "0.8rem" }}>
-              <p style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.4rem", color: "var(--admin-text-main)" }}>제품군별 단가 15종 (byCategory, 빈칸=기본 단가):</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "0.4rem" }}>
-                {CATEGORIES.map((cat) => (
-                  <div key={cat} style={{ fontSize: "0.75rem", border: "1px solid var(--admin-card-border)", padding: "0.3rem", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
-                    <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat}</div>
-                    <input type="number" value={byCategory[cat] ?? ""} onChange={(e) => setByCategory({ ...byCategory, [cat]: e.target.value })} placeholder="기본" style={{ width: "100%", padding: "0.2rem 0.3rem", fontSize: "0.75rem", border: "1px solid var(--admin-card-border)", borderRadius: "2px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
-                  </div>
-                ))}
-              </div>
             </div>
           </section>
 
