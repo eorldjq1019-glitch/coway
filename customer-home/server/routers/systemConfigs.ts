@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
-import { createAuditLog, getSystemConfig, isServerSecretKey, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
+import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystemConfigs, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
 
@@ -39,13 +39,8 @@ export function sanitizeSecretRecord(record: Record<string, unknown>): Record<st
 export const systemConfigsRouter = router({
   ...scaleProcedures,
   health: managerProcedure.query(async () => {
-    const isR2Configured = Boolean(
-      ENV.r2AccountId && ENV.r2AccessKeyId && ENV.r2SecretAccessKey && ENV.r2PublicUrl
-    );
-    const isRedisConfigured = Boolean(
-      ENV.upstashRedisRestUrl &&
-      ENV.upstashRedisRestToken
-    );
+    const isR2Configured = Boolean(ENV.r2AccountId && ENV.r2AccessKeyId && ENV.r2SecretAccessKey && ENV.r2PublicUrl);
+    const isRedisConfigured = Boolean(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken);
     const { getRecentCspViolationCount } = await import("../db/cspReports.js");
     const cspViolationsCount = await getRecentCspViolationCount(24);
     return {
@@ -65,6 +60,9 @@ export const systemConfigsRouter = router({
   }),
   public: publicProcedure.query(async () => {
     return listPublicSystemConfigs();
+  }),
+  listAgentSafe: firebaseAgentProcedure.query(async () => {
+    return listAgentSafeSystemConfigs();
   }),
   intakeSchema: publicProcedure.query(async () => {
     return getIntakeSchema();
@@ -92,7 +90,7 @@ export const systemConfigsRouter = router({
       const actorName = ctx.user?.name ?? "운영자";
       return saveIntakeSchema(input, { id: actorId, name: actorName });
     }),
-  list: firebaseAgentProcedure.query(async () => {
+  list: managerProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
     return allConfigs.map((cfg) => {
       if (cfg.isSecret === 1 || isServerSecretKey(cfg.key) || isServerSecretKey(cfg.id ?? "")) {
@@ -101,20 +99,11 @@ export const systemConfigsRouter = router({
 
         if (typeof rawVal === "string") {
           const str = rawVal.trim();
-          maskedVal = {
-            masked: true,
-            hasValue: str.length > 0,
-            maskedPreview: maskSecretString(str),
-          };
+          maskedVal = { masked: true, hasValue: str.length > 0, maskedPreview: maskSecretString(str) };
         } else if (rawVal && typeof rawVal === "object" && !Array.isArray(rawVal)) {
           maskedVal = sanitizeSecretRecord(rawVal as Record<string, unknown>);
         }
-        return {
-          ...cfg,
-          valueJson: maskedVal,
-          updatedAt: cfg.updatedAt,
-          updatedBy: cfg.updatedBy,
-        };
+        return { ...cfg, valueJson: maskedVal, updatedAt: cfg.updatedAt, updatedBy: cfg.updatedBy };
       }
       return cfg;
     });

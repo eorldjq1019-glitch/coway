@@ -26,6 +26,8 @@ const PUBLIC_CONFIG_KEYS = new Set([
   "business_info",
 ]);
 
+const AGENT_SAFE_CONFIG_KEYS = new Set(["salesCopy"]);
+
 const NON_SECRET_SUFFIXES = [
   "_enabled",
   "_count",
@@ -125,6 +127,17 @@ export async function listPublicSystemConfigs(): Promise<{ key: string; valueJso
       };
     })
     .filter((item) => PUBLIC_CONFIG_KEYS.has(item.id) && item.key === item.id && item.isSecret !== 1 && !isServerSecretKey(item.id))
+    .map(({ key, valueJson }) => ({ key, valueJson }));
+}
+
+export async function listAgentSafeSystemConfigs(): Promise<{ key: string; valueJson: any }[]> {
+  const snapshot = await firestore.collection("systemConfigurations").where("isSecret", "==", 0).get();
+  return snapshot.docs
+    .map((doc) => {
+      const data = doc.data();
+      return { id: doc.id, key: (data.key as string | undefined) ?? doc.id, valueJson: data.valueJson, isSecret: (data.isSecret as number | undefined) ?? 0 };
+    })
+    .filter((item) => AGENT_SAFE_CONFIG_KEYS.has(item.id) && item.key === item.id && item.isSecret !== 1 && !isServerSecretKey(item.id))
     .map(({ key, valueJson }) => ({ key, valueJson }));
 }
 

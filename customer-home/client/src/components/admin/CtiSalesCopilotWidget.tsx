@@ -11,7 +11,7 @@ interface CtiSalesCopilotWidgetProps {
 export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetProps) {
   const [activeTab, setActiveTab] = useState<ObjectionTab>("price");
 
-  const configQuery = trpc.systemConfigs?.list?.useQuery ? trpc.systemConfigs.list.useQuery() : ({ data: null } as any);
+  const configQuery = trpc.systemConfigs?.listAgentSafe?.useQuery ? trpc.systemConfigs.listAgentSafe.useQuery() : ({ data: null } as any);
   const pricingQuery = trpc.pricingRules?.get?.useQuery ? trpc.pricingRules.get.useQuery() : ({ data: null } as any);
 
   const salesCopy = (configQuery.data as any)?.find((c: any) => c.key === "salesCopy")?.valueJson;

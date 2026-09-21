@@ -58,6 +58,7 @@ vi.mock("../db.js", async (importOriginal) => {
       Array.from(mockConfigStore.entries()).map(([id, d]) => ({ id, ...d }))
     ),
     listPublicSystemConfigs: actual.listPublicSystemConfigs,
+    listAgentSafeSystemConfigs: actual.listAgentSafeSystemConfigs,
     isServerSecretKey: actual.isServerSecretKey,
   };
 });
@@ -176,7 +177,7 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(savedArg.valueJson.senderPhone).toBe("");
   });
 
-  it("agent list: llm.gemini (isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+  it("manager list: llm.gemini (isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
     mockConfigStore.set("llm.gemini", {
       key: "llm.gemini",
       isSecret: 0,
@@ -192,17 +193,17 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       updatedBy: "system",
     });
 
-    const agentCtx: any = {
+    const managerCtx: any = {
       user: {
-        id: "agent-1",
-        openId: "agent-open-id",
-        role: "agent",
-        name: "상담원",
-        email: "agent@coway.test",
+        id: "manager-1",
+        openId: "manager-open-id",
+        role: "manager",
+        name: "매니저",
+        email: "manager@coway.test",
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(agentCtx);
+    const caller = systemConfigsRouter.createCaller(managerCtx);
     const configs = await caller.list();
 
     const geminiCfg = configs.find((c) => c.key === "llm.gemini");
@@ -216,7 +217,7 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(siteTitleCfg?.valueJson).toBe("코웨이");
   });
 
-  it("agent list: 문서 id 'llm.gemini' (key: 'site_title', isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
+  it("manager list: 문서 id 'llm.gemini' (key: 'site_title', isSecret: 0)은 masked 처리되고 site_title은 원문 유지", async () => {
     mockConfigStore.set("llm.gemini", {
       key: "site_title",
       isSecret: 0,
@@ -232,17 +233,17 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       updatedBy: "system",
     });
 
-    const agentCtx: any = {
+    const managerCtx: any = {
       user: {
-        id: "agent-1",
-        openId: "agent-open-id",
-        role: "agent",
-        name: "상담원",
-        email: "agent@coway.test",
+        id: "manager-1",
+        openId: "manager-open-id",
+        role: "manager",
+        name: "매니저",
+        email: "manager@coway.test",
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(agentCtx);
+    const caller = systemConfigsRouter.createCaller(managerCtx);
     const configs = await caller.list();
 
     const maskedCfg = configs.find((c) => c.id === "llm.gemini");
@@ -278,5 +279,80 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     });
     expect(result.find((c) => c.key === "database_url")).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain("postgres://");
+  });
+
+  it("상담원(agent) 권한으로 list 호출 시 FORBIDDEN (403) 에러 발생", async () => {
+    const agentCtx: any = {
+      user: {
+        id: "agent-1",
+        openId: "agent-open-id",
+        role: "agent",
+        name: "상담원",
+        email: "agent@coway.test",
+      },
+    };
+    const caller = systemConfigsRouter.createCaller(agentCtx);
+    await expect(caller.list()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+  });
+
+  it("상담원(agent) 권한으로 listAgentSafe 호출 시 salesCopy만 포함된 배열이 반환되고 민감/비공개 키는 제외", async () => {
+    mockConfigStore.set("salesCopy", {
+      key: "salesCopy",
+      isSecret: 0,
+      valueJson: { objectionScripts: { price: { title: "가격 대응" } } },
+    });
+    mockConfigStore.set("contact", {
+      key: "contact",
+      isSecret: 0,
+      valueJson: { phone: "02-1588-5200" },
+    });
+    mockConfigStore.set("database_url", {
+      key: "database_url",
+      isSecret: 0,
+      valueJson: "postgres://u:p@h/db",
+    });
+
+    const agentCtx: any = {
+      user: {
+        id: "agent-1",
+        openId: "agent-open-id",
+        role: "agent",
+        name: "상담원",
+        email: "agent@coway.test",
+      },
+    };
+    const caller = systemConfigsRouter.createCaller(agentCtx);
+    const result = await caller.listAgentSafe();
+
+    expect(result).toHaveLength(1);
+    expect(result[0].key).toBe("salesCopy");
+    expect((result[0].valueJson as any)?.objectionScripts?.price?.title).toBe("가격 대응");
+    expect(result.find((c) => c.key === "contact")).toBeUndefined();
+    expect(result.find((c) => c.key === "database_url")).toBeUndefined();
+  });
+
+  it("manager 권한으로 list 호출 시 정상 동작", async () => {
+    mockConfigStore.set("salesCopy", {
+      key: "salesCopy",
+      isSecret: 0,
+      valueJson: { title: "세일즈카피" },
+      updatedAt: new Date(),
+      updatedBy: "manager",
+    });
+    const managerCtx: any = {
+      user: {
+        id: "manager-1",
+        openId: "manager-open-id",
+        role: "manager",
+        name: "매니저",
+        email: "manager@coway.test",
+      },
+    };
+    const caller = systemConfigsRouter.createCaller(managerCtx);
+    const result = await caller.list();
+    expect(result).toBeDefined();
+    expect(result.find((c) => c.key === "salesCopy")).toBeDefined();
   });
 });
