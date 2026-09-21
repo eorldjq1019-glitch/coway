@@ -5,7 +5,7 @@ const ALGORITHM = "aes-256-gcm";
 const PREFIX = "enc:v1:";
 
 function getKey(): Buffer {
-  const rawKey = ((ENV as Record<string, unknown>).sensitiveEnvelopeKey as string | undefined) ?? process.env.SENSITIVE_ENVELOPE_KEY;
+  const rawKey = ENV.sensitiveEnvelopeKey;
   if (!rawKey) throw new Error("SENSITIVE_ENVELOPE_KEY 환경변수가 설정되지 않았습니다.");
   if (rawKey.length === 64 && /^[0-9a-fA-F]+$/.test(rawKey)) return Buffer.from(rawKey, "hex");
   return crypto.createHash("sha256").update(rawKey).digest();
