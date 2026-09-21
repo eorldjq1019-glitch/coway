@@ -15,7 +15,7 @@ import {
 } from "../db.js";
 import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
-import { decryptLeadField } from "../db/leadCrypto.js";
+import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
@@ -48,12 +48,14 @@ export const adminOpsRouter = router({
       const rawPhone = lead.phone || "연락처 없음";
       const phone = decryptLeadField(rawPhone, true);
       const actorId = ctx.user?.openId ?? "firebase-admin";
+      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
       await createAuditLog({
         actorId,
         actorEmail: ctx.user?.email ?? null,
         action: "consultation.unmask_phone",
         entityType: "consultation",
         entityId: input.consultationId,
+        entityLabel: maskedLabel,
         afterJson: { reason: input.reason, unmaskedAt: new Date().toISOString() },
       });
       return { phone };

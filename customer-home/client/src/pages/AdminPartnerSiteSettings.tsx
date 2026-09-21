@@ -108,11 +108,11 @@ export function AdminPartnerSiteSettingsContent() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 카카오 채널 URL
-                <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.45rem", border: "1px solid #d8d0c7", borderRadius: "6px" }} />
+                <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px" }} />
               </label>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 자동 발송 제공자
-                <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value)} style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border, #d8d0c7)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
+                <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value)} style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                   <option value="unconfigured">연결 전 (발송 준비만)</option>
                   <option value="solapi">Solapi</option>
                   <option value="aligo">알리고</option>
@@ -126,26 +126,26 @@ export function AdminPartnerSiteSettingsContent() {
           <section className="partner-section">
             <h2>히어로 수익 수치 및 단정 문구 근거 (recruitingClaims)</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="월평균 수익" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>직장인 평균: <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="직장인 평균" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="월평균 수익" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>직장인 평균: <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="직장인 평균" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.6rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>지원금 최대액: <input type="number" value={supportMaxAmount} onChange={(e) => setSupportMaxAmount(e.target.value)} placeholder="300000" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>지원 조건: <input type="text" value={supportCondition} onChange={(e) => setSupportCondition(e.target.value)} placeholder="첫 달 3건 이상" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>공지 기준월: <input type="text" value={claimsAsOf} onChange={(e) => setClaimsAsOf(e.target.value)} placeholder="2026-09" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>지원금 최대액: <input type="number" value={supportMaxAmount} onChange={(e) => setSupportMaxAmount(e.target.value)} placeholder="300000" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>지원 조건: <input type="text" value={supportCondition} onChange={(e) => setSupportCondition(e.target.value)} placeholder="첫 달 3건 이상" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>공지 기준월: <input type="text" value={claimsAsOf} onChange={(e) => setClaimsAsOf(e.target.value)} placeholder="2026-09" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>
             <label style={{ fontSize: "0.85rem", display: "block", marginTop: "0.6rem" }}>
               단정 문구 근거 (evidenceNote - 비어있으면 히어로 소득 미노출):
-              <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 파트너스 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
+              <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 파트너스 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
             </label>
           </section>
 
           <section className="partner-section">
             <h2>수수료 단가 및 정책 (commission)</h2>
             <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>기본 단가(원): <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="180000" style={{ padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
-              <label style={{ fontSize: "0.85rem" }}>기준월: <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.4rem", border: "1px solid #d8d0c7", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>기본 단가(원): <input type="number" value={commissionPerUnit} onChange={(e) => setCommissionPerUnit(e.target.value)} placeholder="180000" style={{ padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>기준월: <input type="month" value={commissionAsOf} onChange={(e) => setCommissionAsOf(e.target.value)} style={{ padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <span style={{ fontSize: "0.85rem", color: "var(--admin-text-muted)" }}>원천징수율: <strong>3.3%</strong> (고정)</span>
               <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.3rem", cursor: "pointer" }}>
                 <input type="checkbox" checked={selfRentalAllowed} onChange={(e) => setSelfRentalAllowed(e.target.checked)} />
@@ -156,9 +156,9 @@ export function AdminPartnerSiteSettingsContent() {
               <p style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.4rem", color: "var(--admin-text-main)" }}>제품군별 단가 15종 (byCategory, 빈칸=기본 단가):</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "0.4rem" }}>
                 {CATEGORIES.map((cat) => (
-                  <div key={cat} style={{ fontSize: "0.75rem", border: "1px solid var(--admin-card-border, #e2e8f0)", padding: "0.3rem", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
+                  <div key={cat} style={{ fontSize: "0.75rem", border: "1px solid var(--admin-card-border)", padding: "0.3rem", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                     <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat}</div>
-                    <input type="number" value={byCategory[cat] ?? ""} onChange={(e) => setByCategory({ ...byCategory, [cat]: e.target.value })} placeholder="기본" style={{ width: "100%", padding: "0.2rem 0.3rem", fontSize: "0.75rem", border: "1px solid var(--admin-card-border, #cbd5e1)", borderRadius: "2px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
+                    <input type="number" value={byCategory[cat] ?? ""} onChange={(e) => setByCategory({ ...byCategory, [cat]: e.target.value })} placeholder="기본" style={{ width: "100%", padding: "0.2rem 0.3rem", fontSize: "0.75rem", border: "1px solid var(--admin-card-border)", borderRadius: "2px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
                   </div>
                 ))}
               </div>

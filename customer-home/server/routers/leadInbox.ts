@@ -8,6 +8,7 @@ import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
+import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
@@ -142,12 +143,10 @@ export const leadInboxRouter = router({
     return list.map((item) => ({ ...item, isRead: item.readBy.includes(actor.openId) }));
   }),
 
-  readNotification: firebaseAgentProcedure
-    .input(z.object({ id: z.string().min(1) }))
-    .mutation(async ({ input, ctx }) => {
-      await markNotificationRead(input.id, ctx.user?.openId ?? "anonymous");
-      return { success: true };
-    }),
+  readNotification: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    await markNotificationRead(input.id, ctx.user?.openId ?? "anonymous");
+    return { success: true };
+  }),
 
   readAllNotifications: firebaseAgentProcedure.mutation(async ({ ctx }) => {
     const actor = { openId: ctx.user?.openId ?? "anonymous", role: ctx.user?.role ?? "agent", branchId: ctx.user?.branchId ?? null };
@@ -181,7 +180,8 @@ export const leadInboxRouter = router({
         tx.update(docRef, { assigneeId: actorId, assignedAt: Timestamp.fromMillis(now), lockedBy: lockPayload, updatedAt: Timestamp.fromMillis(now) });
         return { id: input.id, assigneeId: actorId, lockedBy: lockPayload };
       });
-      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "lead.claim", entityType: "consultation", entityId: input.id, afterJson: { assigneeId: actorId } });
+      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
+      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "lead.claim", entityType: "consultation", entityId: input.id, entityLabel: maskedLabel, afterJson: { assigneeId: actorId } });
       return { success: true, ...result };
     }),
 

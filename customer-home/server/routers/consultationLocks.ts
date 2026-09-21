@@ -84,15 +84,15 @@ export const consultationLocksRouter = router({
 
       const result = await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
-        if (!snap.exists) return { success: true };
+        if (!snap.exists) return { success: true, name: undefined };
         const data = snap.data();
         if (data?.lockedBy?.openId === actorId) {
           tx.update(docRef, { lockedBy: FieldValue.delete() });
         }
-        return { success: true };
+        return { success: true, name: data?.name };
       });
 
-      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
+      const maskedLabel = result.name ? maskDisplayName(decryptLeadField(result.name, false)) : undefined;
 
       try {
         await createAuditLog({

@@ -101,7 +101,7 @@ function Router() {
         <Route path={"/admin/reports"} component={() => <AdminProtected minRole="manager"><AdminReports /></AdminProtected>} />
         <Route path={"/admin/pricing-rules"} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
         <Route path={"/admin/legal"} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
-        <Route path={"/admin/system"} component={() => <AdminProtected minRole="manager"><AdminSystem /></AdminProtected>} />
+        <Route path={"/admin/system"} component={() => <AdminProtected minRole="president"><AdminSystem /></AdminProtected>} />
         <Route path={"/privacy"} component={LegalPage} />
         <Route path={"/terms"} component={LegalPage} />
         <Route path={"/:lang/privacy"} component={LegalPage} />

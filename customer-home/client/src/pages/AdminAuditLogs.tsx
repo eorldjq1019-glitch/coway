@@ -72,7 +72,7 @@ function AuditViewer() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>WORM IMMUTABLE AUDIT TRAIL</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-success-text)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid var(--admin-success-border)", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-success-text)" }}>
                 <Lock size={11} /> 수정·삭제 불가 (불변 로그)
               </span>
             </div>
@@ -117,7 +117,7 @@ function AuditViewer() {
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>{fmtKst(log.createdAt)}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
                     <td style={{ padding: "10px 14px" }}>
-                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid #f2e1d7" }}>
+                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid var(--admin-card-border)" }}>
                         {log.action}
                       </span>
                     </td>

@@ -117,10 +117,10 @@ function PerformanceContent() {
                       onCopyLink={copyLink}
                     />
                     {isPresidentOrAbove && (
-                      <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "#f8fafc" }}>
+                      <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "var(--admin-bg)" }}>
                         <button
                           type="button"
-                          style={{ fontSize: "12px", color: "#4f46e5", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
+                          style={{ fontSize: "12px", color: "var(--admin-accent-text)", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
                           onClick={() => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
                         >코드 변경</button>
                       </div>
@@ -142,40 +142,40 @@ function PerformanceContent() {
 
       {targetItem && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", maxWidth: "440px", width: "90%" }}>
+          <div style={{ background: "var(--admin-card)", color: "var(--admin-text-main)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", padding: "24px", maxWidth: "440px", width: "90%" }}>
             <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>추천인 코드 변경</h3>
-            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "#64748b" }}>Code: <strong>{targetItem.code}</strong> (Usages: {targetItem.usageCount})</p>
+            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "var(--admin-text-muted)" }}>Code: <strong>{targetItem.code}</strong> (Usages: {targetItem.usageCount})</p>
             {!confirmStep ? (
               <>
                 <input
                   type="text" placeholder="NEW CODE (4~32, A-Z, 0-9, -)" value={newCode}
                   onChange={(e) => setNewCode(e.target.value.toUpperCase())} maxLength={32}
-                  style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", marginBottom: "16px", boxSizing: "border-box" }}
+                  style={{ width: "100%", padding: "8px 12px", border: "1px solid var(--admin-card-border)", background: "var(--admin-card)", color: "var(--admin-text-main)", borderRadius: "6px", marginBottom: "16px", boxSizing: "border-box" }}
                   disabled={changeMutation.isPending}
                 />
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", background: "#fff" }}>Cancel</button>
+                  <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>Cancel</button>
                   <button
                     type="button" disabled={!newCode.trim() || newCode.trim() === targetItem.code || changeMutation.isPending}
                     onClick={() => {
                       if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("Code format: 4~32 alphanumeric / hyphen");
                       setConfirmStep(true);
                     }}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#2563eb", color: "#fff" }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "var(--admin-accent-text)", color: "#fff" }}
                   >Next</button>
                 </div>
               </>
             ) : (
               <div>
-                <p style={{ margin: "0 0 20px", fontSize: "14px", color: "#dc2626", fontWeight: 600, lineHeight: 1.5 }}>
+                <p style={{ margin: "0 0 20px", fontSize: "14px", color: "var(--admin-danger)", fontWeight: 600, lineHeight: 1.5 }}>
                   {`추천인 코드를 변경하면 과거 실적 ${targetItem.usageCount}건이 새 코드로 이전됩니다. 계속하시겠습니까?`}
                 </p>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", background: "#fff" }}>Back</button>
+                  <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>Back</button>
                   <button
                     type="button" disabled={changeMutation.isPending}
                     onClick={() => changeMutation.mutate({ oldCode: targetItem.code, newCode: newCode.trim() })}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#dc2626", color: "#fff" }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "var(--admin-danger)", color: "#fff" }}
                   >{changeMutation.isPending ? "Updating..." : "확인 및 변경"}</button>
                 </div>
               </div>

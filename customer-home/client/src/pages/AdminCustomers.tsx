@@ -41,7 +41,7 @@ export default function AdminCustomers() {
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span className="admin-section-label">LEAD PIPELINE · SYSTEM CONFIG</span>
               {me.data?.branchName ? (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid #e4d7cf", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>🏛️ {me.data.branchName}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>🏛️ {me.data.branchName}</span>
               ) : null}
             </div>
             <h1>상담 전환 및 시스템 운영 관리</h1>

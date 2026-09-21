@@ -103,7 +103,7 @@ function CompatibilityPanel({ data, onRefetch }: { data: any[]; onRefetch: () =>
             {allProducts.map((p) => {
               const isSelected = selectedProductIds.includes(p.id);
               return (
-                <button type="button" key={p.id} onClick={() => toggleProduct(p.id)} style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, border: isSelected ? "1px solid var(--admin-accent-text)" : "1px solid #e5e7eb", background: isSelected ? "var(--admin-accent-text)" : "var(--admin-card)", color: isSelected ? "#fff" : "#374151", cursor: "pointer" }}>
+                <button type="button" key={p.id} onClick={() => toggleProduct(p.id)} style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, border: isSelected ? "1px solid var(--admin-accent-text)" : "1px solid var(--admin-card-border)", background: isSelected ? "var(--admin-accent-text)" : "var(--admin-card)", color: isSelected ? "#fff" : "var(--admin-text-main)", cursor: "pointer" }}>
                   {p.name}
                 </button>
               );

@@ -137,7 +137,7 @@ function ContentScreen() {
               <ExperienceState kind="error" title="콘텐츠를 불러오지 못했어요." description="다시 시도해 주세요." actionLabel="다시 시도" onAction={() => list.refetch()} className="admin-state-inline" />
             ) : list.data && list.data.length > 0 ? (
               list.data.map((item: any) => (
-                <article key={item.id} onClick={() => handleSelect(item)} style={{ cursor: "pointer", border: selectedId === item.id ? "1.5px solid #2e7d52" : undefined }}>
+                <article key={item.id} onClick={() => handleSelect(item)} style={{ cursor: "pointer", border: selectedId === item.id ? "1.5px solid var(--admin-accent)" : undefined }}>
                   <strong>{item.title || item.question || item.name}</strong>
                   <p>{item.quote || item.answer || item.summary || item.body || "내용 없음"}</p>
                   <small>
