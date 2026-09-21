@@ -8,6 +8,18 @@ const mockSaveMutate = vi.fn();
 const mockUpdateSettingsMutate = vi.fn();
 const mockInvalidate = vi.fn();
 
+const { mockSettingsData } = vi.hoisted(() => ({
+  mockSettingsData: {
+    kakaoChannelUrl: "https://pf.kakao.com/_test",
+    commission: {
+      perUnitKrw: 180000,
+      asOf: "2026-09",
+      byCategory: { 정수기: 200000 },
+      withholdingRate: 0.033,
+    },
+  },
+}));
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
@@ -20,15 +32,7 @@ vi.mock("@/lib/trpc", () => ({
     partnerAdmin: {
       settings: {
         useQuery: () => ({
-          data: {
-            kakaoChannelUrl: "https://pf.kakao.com/_test",
-            commission: {
-              perUnitKrw: 180000,
-              asOf: "2026-09",
-              byCategory: { 정수기: 200000 },
-              withholdingRate: 0.033,
-            },
-          },
+          data: mockSettingsData,
           isLoading: false,
           isError: false,
           refetch: vi.fn(),
