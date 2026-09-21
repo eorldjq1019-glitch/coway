@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystemConfigs, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
@@ -90,7 +90,7 @@ export const systemConfigsRouter = router({
       const actorName = ctx.user?.name ?? "운영자";
       return saveIntakeSchema(input, { id: actorId, name: actorName });
     }),
-  list: managerProcedure.query(async () => {
+  list: presidentProcedure.query(async () => {
     const allConfigs = await listAllSystemConfigs();
     return allConfigs.map((cfg) => {
       if (cfg.isSecret === 1 || isServerSecretKey(cfg.key) || isServerSecretKey(cfg.id ?? "")) {

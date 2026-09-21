@@ -161,7 +161,7 @@ function PerformanceContent() {
                       if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("Code format: 4~32 alphanumeric / hyphen");
                       setConfirmStep(true);
                     }}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "var(--admin-accent-text)", color: "#fff" }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#2563eb", color: "#fff" }}
                   >Next</button>
                 </div>
               </>
@@ -175,7 +175,7 @@ function PerformanceContent() {
                   <button
                     type="button" disabled={changeMutation.isPending}
                     onClick={() => changeMutation.mutate({ oldCode: targetItem.code, newCode: newCode.trim() })}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "var(--admin-danger)", color: "#fff" }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#dc2626", color: "#fff" }}
                   >{changeMutation.isPending ? "Updating..." : "확인 및 변경"}</button>
                 </div>
               </div>
