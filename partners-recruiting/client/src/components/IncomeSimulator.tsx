@@ -3,8 +3,13 @@ import { motion, useSpring, useTransform } from "framer-motion";
 import { computePayout, type PayoutItem } from "../../../shared/referralPayout";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { CATEGORIES, DEFAULT_VISIBLE_COUNT } from "./incomeSimulatorCategories";
+import { IncomeSimulatorCategoryRow } from "./IncomeSimulatorCategoryRow";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 
-const CATEGORIES = ["정수기", "공기청정기", "비데", "매트리스", "연수기"] as const;
+const INITIAL_UNITS: Record<string, number> = Object.fromEntries(
+  CATEGORIES.map((cat) => [cat, cat === "정수기" || cat === "공기청정기" ? 1 : 0])
+);
 
 export function AnimatedNumber({ value }: { value: number }) {
   const spring = useSpring(value, { stiffness: 75, damping: 15 });
@@ -35,9 +40,8 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
     asOf: commission.asOf,
   } : null), [commission]);
 
-  const [units, setUnits] = useState<Record<string, number>>({
-    정수기: 1, 공기청정기: 1, 비데: 0, 매트리스: 0, 연수기: 0,
-  });
+  const [units, setUnits] = useState<Record<string, number>>(INITIAL_UNITS);
+  const [expanded, setExpanded] = useState<boolean>(false);
 
   const touchedRef = useRef<boolean>(false);
   const prevNetRef = useRef<number>(0);
@@ -118,45 +122,34 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
         </div>
 
         <div className="wallet-steppers space-y-3">
-          {CATEGORIES.map((cat) => {
-            const count = units[cat] ?? 0;
-            const catRate = rates.byCategory?.[cat] ?? defaultUnitRate;
-            const isConfigured = catRate != null && catRate > 0;
-            const lineAmount = isConfigured ? count * catRate : 0;
-            return (
-              <div className="flex items-center justify-between py-2 border-b border-[oklab(0_0_0/0.04)]" key={cat}>
-                <div>
-                  <strong className="text-sm font-semibold text-foreground">{cat}</strong>
-                  <small className="text-xs text-muted-foreground block">
-                    {isConfigured
-                      ? `${count}대 × 평균 ${catRate.toLocaleString()}원 = ${lineAmount.toLocaleString()}원`
-                      : "단가 미설정"}
-                  </small>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => updateUnits(cat, -1)}
-                    disabled={!isConfigured || count <= 0}
-                    aria-label={`${cat} 대수 감소`}
-                    className="w-8 h-8 rounded-full border border-border bg-background text-foreground font-bold disabled:opacity-30 cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <span className="w-8 text-center text-xs font-bold text-foreground">{count}대</span>
-                  <button
-                    type="button"
-                    onClick={() => updateUnits(cat, 1)}
-                    disabled={!isConfigured || count >= 10}
-                    aria-label={`${cat} 대수 증가`}
-                    className="w-8 h-8 rounded-full border border-border bg-background text-foreground font-bold disabled:opacity-30 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {CATEGORIES.slice(0, DEFAULT_VISIBLE_COUNT).map((cat) => (
+            <IncomeSimulatorCategoryRow
+              key={cat}
+              category={cat}
+              count={units[cat] ?? 0}
+              rate={rates.byCategory?.[cat] ?? defaultUnitRate}
+              onChange={(diff) => updateUnits(cat, diff)}
+            />
+          ))}
+
+          <Collapsible open={expanded} onOpenChange={setExpanded}>
+            <CollapsibleContent className="space-y-3">
+              {CATEGORIES.slice(DEFAULT_VISIBLE_COUNT).map((cat) => (
+                <IncomeSimulatorCategoryRow
+                  key={cat}
+                  category={cat}
+                  count={units[cat] ?? 0}
+                  rate={rates.byCategory?.[cat] ?? defaultUnitRate}
+                  onChange={(diff) => updateUnits(cat, diff)}
+                />
+              ))}
+            </CollapsibleContent>
+            <div className="text-center mt-3">
+              <CollapsibleTrigger className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1.5 px-3 rounded-md hover:bg-muted">
+                {expanded ? "접기 ▴" : "나머지 10개 제품군 보기 ▾"}
+              </CollapsibleTrigger>
+            </div>
+          </Collapsible>
         </div>
 
         <div className="mt-8 pt-6 border-t border-[oklab(0_0_0/0.06)]">

@@ -1,28 +1,19 @@
 // @vitest-environment jsdom
 import React from "react";
+(globalThis as any).React = React;
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IncomeSimulator } from "./IncomeSimulator";
+import { CATEGORIES } from "./incomeSimulatorCategories";
 import { computePayout } from "../../../shared/referralPayout";
 
-let mockConfigData: any = {
-  commission: null,
-};
+let mockConfigData: any = { commission: null };
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
-      config: {
-        useQuery: () => ({
-          data: mockConfigData,
-          isLoading: false,
-        }),
-      },
-      track: {
-        useMutation: () => ({
-          mutate: vi.fn(),
-        }),
-      },
+      config: { useQuery: () => ({ data: mockConfigData, isLoading: false }) },
+      track: { useMutation: () => ({ mutate: vi.fn() }) },
     },
   },
 }));
@@ -31,6 +22,12 @@ vi.mock("@/lib/attribution", () => ({
   getAttribution: () => ({}),
   getVisitorId: () => "test-visitor-id",
 }));
+
+const make15Items = (overrides: Record<string, number> = {}) =>
+  CATEGORIES.map((category) => ({
+    category,
+    units: overrides[category] ?? 0,
+  }));
 
 beforeEach(() => {
   mockConfigData = { commission: null };
@@ -48,27 +45,14 @@ describe("IncomeSimulator", () => {
 
   it("renders net payout value matching computePayout and contains disclaimer and 12-month projection", () => {
     mockConfigData = {
-      commission: {
-        perUnitKrw: 50000,
-        withholdingRate: 0.033,
-        asOf: "2026-09",
-      },
+      commission: { perUnitKrw: 50000, withholdingRate: 0.033, asOf: "2026-09" },
     };
-
     const { container } = render(<IncomeSimulator />);
-
-    // Default initial units are 1 정수기, 1 공기청정기 = 2 units * 50,000 = 100,000
-    // computePayout for 2 units:
-    const expected = computePayout([
-      { category: "정수기", units: 1 },
-      { category: "공기청정기", units: 1 },
-      { category: "비데", units: 0 },
-      { category: "매트리스", units: 0 },
-      { category: "연수기", units: 0 },
-    ], { perUnitKrw: 50000 });
-
+    const expected = computePayout(
+      make15Items({ 정수기: 1, 공기청정기: 1 }),
+      { perUnitKrw: 50000 }
+    );
     expect(expected).not.toBeNull();
-    // Verify net amount formatting is present in container
     expect(container.textContent).toContain("이번 달 예상 수입");
     expect(container.textContent).toContain("12개월 누적");
     expect(container.textContent).toContain(
@@ -80,38 +64,25 @@ describe("IncomeSimulator", () => {
 
   it("(a) 마운트 시점에는 onNetChange를 호출하지 않고, + 버튼 클릭 시 1회 호출된다", () => {
     mockConfigData = {
-      commission: {
-        perUnitKrw: 50000,
-        withholdingRate: 0.033,
-        asOf: "2026-09",
-      },
+      commission: { perUnitKrw: 50000, withholdingRate: 0.033, asOf: "2026-09" },
     };
     const onNetChange = vi.fn();
     render(<IncomeSimulator onNetChange={onNetChange} />);
-
     expect(onNetChange).not.toHaveBeenCalled();
 
     const plusBtn = screen.getByLabelText("정수기 대수 증가");
     fireEvent.click(plusBtn);
 
     expect(onNetChange).toHaveBeenCalledTimes(1);
-    const expected = computePayout([
-      { category: "정수기", units: 2 },
-      { category: "공기청정기", units: 1 },
-      { category: "비데", units: 0 },
-      { category: "매트리스", units: 0 },
-      { category: "연수기", units: 0 },
-    ], { perUnitKrw: 50000 });
+    const expected = computePayout(
+      make15Items({ 정수기: 2, 공기청정기: 1 }),
+      { perUnitKrw: 50000 }
+    );
     expect(onNetChange).toHaveBeenCalledWith(expected?.net);
   });
 
   it("hides asOf note when asOf is not provided in commission config", () => {
-    mockConfigData = {
-      commission: {
-        perUnitKrw: 60000,
-        withholdingRate: 0.033,
-      },
-    };
+    mockConfigData = { commission: { perUnitKrw: 60000, withholdingRate: 0.033 } };
     const { container } = render(<IncomeSimulator />);
     expect(container.textContent).toContain("※ 관리자가 등록한 기본 수수료 단가로 계산한 평균 예시입니다.");
     expect(container.textContent).not.toContain("(기준");
@@ -119,11 +90,7 @@ describe("IncomeSimulator", () => {
 
   it("disables stepper and shows '단가 미설정' for categories without rate", () => {
     mockConfigData = {
-      commission: {
-        perUnitKrw: null,
-        byCategory: { 정수기: 70000 },
-        withholdingRate: 0.033,
-      },
+      commission: { perUnitKrw: null, byCategory: { 정수기: 70000 }, withholdingRate: 0.033 },
     };
     render(<IncomeSimulator />);
     expect(screen.getAllByText("단가 미설정").length).toBe(4);
@@ -147,5 +114,26 @@ describe("IncomeSimulator", () => {
     const guide = container.querySelector("p");
     expect(guide?.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
     expect(guide?.textContent).not.toContain("평균");
+  });
+
+  it("기본 닫힌 상태에서 나머지 10개 제품군은 숨겨져 있고 토글 클릭 시 노출된다", () => {
+    mockConfigData = { commission: { perUnitKrw: 50000, withholdingRate: 0.033 } };
+    render(<IncomeSimulator />);
+    expect(screen.queryByText("원바디")).toBeNull();
+    const toggleBtn = screen.getByRole("button", { name: /나머지 10개/ });
+    fireEvent.click(toggleBtn);
+    expect(screen.getByText("원바디")).not.toBeNull();
+  });
+
+  it("숨겨진 카테고리에 커스텀 단가가 있어도 무한 루프 없이 정상 렌더링된다", () => {
+    mockConfigData = {
+      commission: {
+        perUnitKrw: null,
+        byCategory: { 원바디: 30000 },
+        withholdingRate: 0.033,
+      },
+    };
+    render(<IncomeSimulator />);
+    expect(screen.getByText(/이번 달 예상 수입/)).not.toBeNull();
   });
 });
