@@ -6,6 +6,7 @@ import { consultationDoc } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 
 export const consultationLocksRouter = router({
   lockConsultation: firebaseAgentProcedure
@@ -91,10 +92,13 @@ export const consultationLocksRouter = router({
         return { success: true };
       });
 
+      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
+
       try {
         await createAuditLog({
           actorId, actorEmail: ctx.user?.email ?? null,
           action: "consultation.force_unlock", entityType: "consultation", entityId: input.consultationId,
+          entityLabel: maskedLabel,
           afterJson: { unlockedAt: new Date().toISOString() },
         });
       } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
@@ -105,7 +109,7 @@ export const consultationLocksRouter = router({
   forceUnlockConsultation: firebaseAdminProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().default("관리자 강제 잠금 해제") }))
     .mutation(async ({ input, ctx }) => {
-      await assertLeadAccessById(input.consultationId, ctx.user);
+      const lead = await assertLeadAccessById(input.consultationId, ctx.user);
       const docRef = consultationDoc(input.consultationId);
 
       await firestore.runTransaction(async (tx) => {
@@ -116,12 +120,14 @@ export const consultationLocksRouter = router({
       });
 
       const actorId = ctx.user?.openId ?? "manager";
+      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
       await createAuditLog({
         actorId,
         actorEmail: ctx.user?.email ?? null,
         action: "consultation.force_unlock",
         entityType: "consultation",
         entityId: input.consultationId,
+        entityLabel: maskedLabel,
         afterJson: { reason: input.reason, unlockedAt: new Date().toISOString() },
       });
       return { success: true };

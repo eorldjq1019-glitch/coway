@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { archiveAuditLogsOlderThan, type ArchiveAuditLogsResult } from "./auditLogArchive.js";
+import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 export { purgeClientErrors } from "./clientErrors.js";
 export { archiveAuditLogsOlderThan };
 
@@ -166,10 +167,12 @@ export async function purgeAuditLogs(): Promise<ArchiveAuditLogsResult> {
 export async function purgeLeadImmediately(
   consultationId: string,
   optionsOrRequestedBy?: string | { reason?: string; actorId?: string }
-): Promise<void> {
+): Promise<{ maskedName?: string }> {
   const ref = firestore.collection("consultationRequests").doc(String(consultationId));
   const snap = await ref.get();
   if (!snap.exists) throw new Error("해당 상담 건을 찾을 수 없습니다.");
+  const rawName = snap.data()?.name;
+  const maskedName = rawName ? maskDisplayName(decryptLeadField(rawName, false)) : undefined;
   const reason = typeof optionsOrRequestedBy === "object" ? optionsOrRequestedBy.reason || "customer_deletion_request" : optionsOrRequestedBy || "customer_deletion_request";
   const now = new Date();
   await ref.set({
@@ -181,4 +184,5 @@ export async function purgeLeadImmediately(
     runAt: Timestamp.fromDate(now), retentionDays: 0, cutoffDate: Timestamp.fromDate(now),
     processedCount: 1, triggeredBy: `immediate_purge:${reason}`,
   });
+  return { maskedName };
 }

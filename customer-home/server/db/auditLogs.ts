@@ -8,18 +8,20 @@ import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
  */
 export type AuditLog = {
   id: string; actorId: string; actorEmail?: string | null; action: string;
-  entityType: string; entityId?: string | null; beforeJson?: unknown | null;
+  entityType: string; entityId?: string | null; entityLabel?: string | null; beforeJson?: unknown | null;
   afterJson?: unknown | null; createdAt: Date;
 };
 
 export type InsertAuditLog = Omit<AuditLog, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
 export async function createAuditLog(input: InsertAuditLog): Promise<void> {
-  await firestore.collection("auditLogs").add(toFirestoreDoc({
+  const docData: Record<string, unknown> = {
     actorId: input.actorId, actorEmail: input.actorEmail ?? null, action: input.action,
     entityType: input.entityType, entityId: input.entityId ?? null, beforeJson: input.beforeJson ?? null,
     afterJson: input.afterJson ?? null, createdAt: input.createdAt ?? new Date(),
-  }));
+  };
+  if (input.entityLabel) docData.entityLabel = input.entityLabel;
+  await firestore.collection("auditLogs").add(toFirestoreDoc(docData));
 }
 
 export async function listAuditLogs(filters: { actorId?: string; action?: string; entityType?: string; from?: Date; to?: Date; limit?: number } = {}): Promise<AuditLog[]> {

@@ -53,7 +53,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const purgeLeadPii = trpc.admin.purgeLeadPii.useMutation({
     onSuccess: () => {
       toast.success("고객 개인정보가 즉시 파기되었습니다."); setShowPurgeModal(false);
-      utils.adminOps.consultationRequests.invalidate(); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); onClose();
+      utils.adminOps.consultationRequests.invalidate(); utils.crmActivities.list.invalidate({ consultationId: consultation.id });
+      utils.leadInbox.list.invalidate(); onClose();
     },
     onError: (err: any) => toast.error(err.message || "개인정보 파기 실패."),
   });

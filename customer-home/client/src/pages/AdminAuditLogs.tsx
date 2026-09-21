@@ -121,7 +121,7 @@ function AuditViewer() {
                         {log.action}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{log.entityType}{log.entityId ? ` · ${log.entityId}` : ""}</td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{log.entityType}{log.entityLabel ? ` · ${log.entityLabel}` : ""}{log.entityId ? ` (${log.entityId.slice(0, 8)})` : ""}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <button
                         type="button"

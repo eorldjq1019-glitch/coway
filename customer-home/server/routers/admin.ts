@@ -158,11 +158,11 @@ export const adminRouter = router({
     return { success: true };
   }),
   purgeLeadPii: presidentProcedure.input(z.object({ consultationId: z.string().min(1), reason: z.string().min(2).max(200) })).mutation(async ({ input, ctx }) => {
-    await purgeLeadImmediately(input.consultationId, { reason: input.reason, actorId: ctx.user.openId });
+    const purgeResult = await purgeLeadImmediately(input.consultationId, { reason: input.reason, actorId: ctx.user.openId });
     await createAuditLog({
       actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
       action: "lead.purge_pii", entityType: "consultation", entityId: input.consultationId,
-      afterJson: { reason: input.reason },
+      entityLabel: purgeResult?.maskedName, afterJson: { reason: input.reason },
     });
     return { success: true };
   }),
