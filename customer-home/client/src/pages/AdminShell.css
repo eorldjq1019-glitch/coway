@@ -171,3 +171,40 @@
   color: var(--admin-on-accent);
 }
 
+.product-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.product-category-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: var(--admin-radius-pill, 999px);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-muted);
+  font-size: var(--admin-fs-sm, 12px);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.product-category-tab svg {
+  flex-shrink: 0;
+}
+
+.product-category-tab:hover {
+  border-color: var(--admin-accent);
+  color: var(--admin-text-main);
+}
+
+.product-category-tab.is-active {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-on-accent, #fff);
+}
+
