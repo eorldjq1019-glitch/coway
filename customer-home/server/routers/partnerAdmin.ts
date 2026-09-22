@@ -15,6 +15,7 @@ import { storagePut } from "../storage.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { maskName } from "../../shared/pii.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -125,7 +126,7 @@ export const partnerAdminRouter = router({
     return { success: true };
   }),
   content: firebaseAdminProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale)),
-  upsertContent: firebaseAdminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input)),
+  upsertContent: firebaseAdminProcedure.input(contentInputSchema).mutation(({ input }) => upsertContent(input.contentType === "testimonial" && input.name ? { ...input, name: maskName(input.name) } : input)),
   campaigns: firebaseAdminProcedure.query(() => listCampaigns()),
   getCampaign: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getCampaign(input.slug)),
   upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
