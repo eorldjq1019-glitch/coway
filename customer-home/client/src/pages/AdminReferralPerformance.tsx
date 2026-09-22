@@ -11,6 +11,7 @@ import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTabl
 import { AdminPartnerCodeIssuer } from "@/components/admin/AdminPartnerCodeIssuer";
 import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
 import { PerformanceRow, type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
+import "./AdminPartnerStyles.css";
 import "./AdminReferralPerformance.css";
 
 function PerformanceContent() {
@@ -47,14 +48,14 @@ function PerformanceContent() {
   const changeMutation = trpc.partnerAdmin.changeReferralCode.useMutation({
     onSuccess: (res) => {
       const totalMigrated = (res.migratedUsagesCount ?? 0) + (res.migratedConsultationCount ?? 0);
-      toast.success(`Code changed to [${res.newCode}] (${totalMigrated} migrated)`);
+      toast.success(`코드가 [${res.newCode}]로 변경됐습니다 (${totalMigrated}건 이전)`);
       setTargetItem(null);
       setNewCode("");
       setConfirmStep(false);
       performance.refetch();
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to change code");
+      toast.error(err.message || "코드 변경 실패");
     },
   });
 
@@ -68,11 +69,11 @@ function PerformanceContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <p>REFERRAL SETTLEMENT & TAX</p>
+          <p>추천인 정산 & 세무</p>
           <h1>추천인 실적 & 3.3% 세무 정산</h1>
-          <span>Real-time monitoring of referral codes, performance and tax settlements.</span>
+          <span>추천인 코드·실적·세무 정산 현황을 실시간으로 확인합니다.</span>
         </div>
-        <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> Refresh</button>
+        <button className="partner-refresh" onClick={() => performance.refetch()}><RefreshCw size={15} /> 새로고침</button>
       </div>
 
       {isPresidentOrAbove && (
@@ -88,7 +89,7 @@ function PerformanceContent() {
       <div className="partner-panel">
         <div className="partner-search-bar" style={{ padding: "12px 16px" }}>
           <Search size={16} />
-          <input placeholder="Search referral codes, partners..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input placeholder="추천인 코드, 파트너명 검색..." value={query} onChange={(e) => setQuery(e.target.value)} />
           {query && <button onClick={() => setQuery("")}><X size={14} /></button>}
         </div>
 
@@ -96,13 +97,13 @@ function PerformanceContent() {
           <table className="partner-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Partner / Branch</th>
-                <th>Count</th>
-                <th>Monthly Sales</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Tools</th>
+                <th>코드</th>
+                <th>파트너 / 지점</th>
+                <th>건수</th>
+                <th>월 매출</th>
+                <th>상태</th>
+                <th>등록일</th>
+                <th>관리</th>
               </tr>
             </thead>
             <tbody>
@@ -131,7 +132,7 @@ function PerformanceContent() {
               {!filteredItems.length && (
                 <tr>
                   <td colSpan={7} style={{ textAlign: "center", padding: "30px", color: "var(--admin-text-muted)" }}>
-                    No referral codes registered.
+                    등록된 추천인 코드가 없습니다.
                   </td>
                 </tr>
               )}
@@ -144,25 +145,25 @@ function PerformanceContent() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
           <div style={{ background: "var(--admin-card)", color: "var(--admin-text-main)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", padding: "24px", maxWidth: "440px", width: "90%" }}>
             <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>추천인 코드 변경</h3>
-            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "var(--admin-text-muted)" }}>Code: <strong>{targetItem.code}</strong> (Usages: {targetItem.usageCount})</p>
+            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "var(--admin-text-muted)" }}>Code: <strong>{targetItem.code}</strong> (사용 건수: {targetItem.usageCount})</p>
             {!confirmStep ? (
               <>
                 <input
-                  type="text" placeholder="NEW CODE (4~32, A-Z, 0-9, -)" value={newCode}
+                  type="text" placeholder="새 코드 (4~32자, 영문 대문자·숫자·하이픈)" value={newCode}
                   onChange={(e) => setNewCode(e.target.value.toUpperCase())} maxLength={32}
                   style={{ width: "100%", padding: "8px 12px", border: "1px solid var(--admin-card-border)", background: "var(--admin-card)", color: "var(--admin-text-main)", borderRadius: "6px", marginBottom: "16px", boxSizing: "border-box" }}
                   disabled={changeMutation.isPending}
                 />
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>Cancel</button>
+                  <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>취소</button>
                   <button
                     type="button" disabled={!newCode.trim() || newCode.trim() === targetItem.code || changeMutation.isPending}
                     onClick={() => {
-                      if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("Code format: 4~32 alphanumeric / hyphen");
+                      if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("코드 형식: 4~32자 영문·숫자·하이픈");
                       setConfirmStep(true);
                     }}
                     style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#2563eb", color: "#fff" }}
-                  >Next</button>
+                  >다음</button>
                 </div>
               </>
             ) : (
@@ -171,12 +172,12 @@ function PerformanceContent() {
                   {`추천인 코드를 변경하면 과거 실적 ${targetItem.usageCount}건이 새 코드로 이전됩니다. 계속하시겠습니까?`}
                 </p>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>Back</button>
+                  <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>이전</button>
                   <button
                     type="button" disabled={changeMutation.isPending}
                     onClick={() => changeMutation.mutate({ oldCode: targetItem.code, newCode: newCode.trim() })}
                     style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#dc2626", color: "#fff" }}
-                  >{changeMutation.isPending ? "Updating..." : "확인 및 변경"}</button>
+                  >{changeMutation.isPending ? "변경 중..." : "확인 및 변경"}</button>
                 </div>
               </div>
             )}
