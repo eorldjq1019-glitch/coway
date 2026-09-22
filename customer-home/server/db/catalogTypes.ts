@@ -5,11 +5,13 @@ export type MediaAssetType = "product" | "scene";
 export type InsertMediaAsset = {
   id?: string; assetType: MediaAssetType; entityId: string; fileKey: string; url: string;
   fileName: string; mimeType: string; byteSize: number; createdBy: string; createdAt?: Date;
+  sourceHash?: string;
 };
 
 export type MediaAsset = {
   id: string; assetType: MediaAssetType; entityId: string; fileKey: string; url: string;
   fileName: string; mimeType: string; byteSize: number; createdBy: string; createdAt: Date;
+  sourceHash?: string;
 };
 
 export type InsertMarkerClickEvent = { id?: string; productId: string; sceneId: string; sessionId: string; createdAt?: Date; };

@@ -1,8 +1,9 @@
+import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { generateImage } from "../_core/imageGeneration.js";
 import { firebaseAdminProcedure, router } from "../_core/trpc.js";
-import { createAuditLog, createMediaAsset, listMediaAssets } from "../db.js";
+import { createAuditLog, createMediaAsset, listMediaAssets, findMediaAssetByHash } from "../db.js";
 import { storageGetSignedUrl, storagePut } from "../storage.js";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 
@@ -78,6 +79,16 @@ export const adminAssetsRouter = router({
       });
       if (!input.removeBackground || input.assetType !== "product")
         return { original: { ...asset, url: upload.url }, processed: null };
+
+      const hash = crypto.createHash("sha256").update(data).digest("hex");
+      const cached = await findMediaAssetByHash(hash);
+      if (cached) {
+        return {
+          original: { ...asset, url: upload.url },
+          processed: { ...cached, reusedCache: true },
+        };
+      }
+
       try {
         const sourceUrl = await storageGetSignedUrl(upload.key);
         const generated = await generateImage({
@@ -103,6 +114,7 @@ export const adminAssetsRouter = router({
           fileKey: processedUpload.key,
           url: processedUpload.url,
           createdBy,
+          sourceHash: hash,
         });
         return { original: { ...asset, url: upload.url }, processed: { ...processed, url: processedUpload.url } };
       } catch {

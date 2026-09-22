@@ -54,6 +54,32 @@ export async function listMediaAssets(entityId?: string): Promise<MediaAsset[]> 
   });
 }
 
+export async function findMediaAssetByHash(sourceHash: string): Promise<MediaAsset | null> {
+  const snap = await firestore
+    .collection("mediaAssets")
+    .where("sourceHash", "==", sourceHash)
+    .limit(1)
+    .get();
+  if (snap.empty) return null;
+  const doc = snap.docs[0];
+  if (!doc) return null;
+  const data = doc.data();
+  if (data.assetType !== "product") return null;
+  return {
+    id: doc.id,
+    assetType: data.assetType,
+    entityId: data.entityId ?? "",
+    fileKey: data.fileKey ?? "",
+    url: data.url ?? "",
+    fileName: data.fileName ?? "",
+    mimeType: data.mimeType ?? "",
+    byteSize: data.byteSize ?? 0,
+    createdBy: data.createdBy ?? "",
+    createdAt: toDate(data.createdAt),
+    sourceHash: data.sourceHash,
+  };
+}
+
 export async function upsertSceneProductOrders(
   input: InsertSceneProductOrder[]
 ): Promise<InsertSceneProductOrder[]> {
