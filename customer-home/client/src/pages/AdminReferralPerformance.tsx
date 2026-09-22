@@ -145,7 +145,7 @@ function PerformanceContent() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
           <div style={{ background: "var(--admin-card)", color: "var(--admin-text-main)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", padding: "24px", maxWidth: "440px", width: "90%" }}>
             <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontWeight: 700 }}>추천인 코드 변경</h3>
-            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "var(--admin-text-muted)" }}>Code: <strong>{targetItem.code}</strong> (사용 건수: {targetItem.usageCount})</p>
+            <p style={{ margin: "0 0 16px", fontSize: "13px", color: "var(--admin-text-muted)" }}>코드: <strong>{targetItem.code}</strong> (사용 건수: {targetItem.usageCount})</p>
             {!confirmStep ? (
               <>
                 <input

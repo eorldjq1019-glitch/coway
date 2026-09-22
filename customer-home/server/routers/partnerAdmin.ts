@@ -16,6 +16,8 @@ import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { maskName } from "../../shared/pii.js";
+import { listOrganizationUnits } from "../db/business.org.js";
+import { generateReferralCode } from "../db/referralCodeGenerator.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -61,7 +63,16 @@ export const partnerAdminRouter = router({
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
   searchPartners,
-  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => { const existing = await listReferralCodes(); if (existing.some((r) => r.code.toUpperCase() === input.code.toUpperCase())) throw new TRPCError({ code: "CONFLICT", message: `이미 존재하는 추천인 코드입니다: ${input.code}` }); return createReferralCode(input); }),
+  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => {
+    const units = await listOrganizationUnits(), branch = units.find((u) => u.id === input.branchId);
+    if (!branch) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+    if (!branch.code) throw new TRPCError({ code: "BAD_REQUEST", message: "선택한 지점에 코드가 설정되어 있지 않습니다. 운영 설정에서 지점 코드를 먼저 등록해 주세요." });
+    const existing = await listReferralCodes(), generatedCode = generateReferralCode(branch.code, existing.map((c) => c.code));
+    if (existing.some((c) => c.code === generatedCode)) throw new TRPCError({ code: "CONFLICT", message: "코드 생성 중 충돌이 발생했습니다. 다시 시도해 주세요." });
+    const label = `${branch.name} ${input.ownerName}`;
+    await createReferralCode({ code: generatedCode, label, ownerName: input.ownerName, phone: input.phone, branchId: input.branchId });
+    return { code: generatedCode };
+  }),
   changeReferralCode: presidentProcedure.input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") })).mutation(async ({ input, ctx }) => {
     const { changeReferralCode } = await import("../db/partnerReferrals.js");
     let result;
@@ -80,11 +91,7 @@ export const partnerAdminRouter = router({
     const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
     const [codes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);
     const usagesByCode = new Map<string, typeof usages>();
-    for (const u of usages) {
-      const list = usagesByCode.get(u.referralCode) ?? [];
-      list.push(u);
-      usagesByCode.set(u.referralCode, list);
-    }
+    for (const u of usages) { const list = usagesByCode.get(u.referralCode) ?? []; list.push(u); usagesByCode.set(u.referralCode, list); }
     const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;
     const codeLookup = new Map(codes.map((c) => [c.code, c]));
     const allKeys = ctx.branchScope.kind === "all"
@@ -103,10 +110,7 @@ export const partnerAdminRouter = router({
   updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
   analytics: firebaseAdminProcedure.input(analyticsDaysInputSchema).query(({ input }) => getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))),
   advancedAnalytics: firebaseAdminProcedure.query(() => getPartnerAdvancedAnalytics()),
-  notifications: firebaseAdminProcedure.query(({ ctx }) => {
-    const role = ctx.user?.role === "super_admin" ? "admin" : (ctx.user?.role ?? "agent");
-    return listPartnerAppNotifications(role as "agent" | "manager" | "admin");
-  }),
+  notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((ctx.user?.role === "super_admin" ? "admin" : (ctx.user?.role ?? "agent")) as "agent" | "manager" | "admin")),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
   settings: presidentProcedure.query(async () => {
     const base = await getPartnerSiteSettings(), rawQuest = await partnerGetSetting("questRewards");
@@ -132,14 +136,10 @@ export const partnerAdminRouter = router({
   upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
   heroSlides: presidentProcedure.query(() => listHeroSlides()),
   upsertHeroSlide: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
-  deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
-    await deleteHeroSlide(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "hero_slide", entityId: input.id, afterJson: { id: input.id, kind: "heroSlide" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteHeroSlide.audit" })); return { success: true };
-  }),
+  deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => { await deleteHeroSlide(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "hero_slide", entityId: input.id, afterJson: { id: input.id, kind: "heroSlide" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteHeroSlide.audit" })); return { success: true }; }),
   careerCards: presidentProcedure.query(() => listCareerCards()),
   upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
-  deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
-    await deleteCareerCard(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "career_card", entityId: input.id, afterJson: { id: input.id, kind: "careerCard" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteCareerCard.audit" })); return { success: true };
-  }),
+  deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => { await deleteCareerCard(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "career_card", entityId: input.id, afterJson: { id: input.id, kind: "careerCard" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteCareerCard.audit" })); return { success: true }; }),
   uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
     let validated;
     try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }

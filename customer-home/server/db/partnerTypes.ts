@@ -56,6 +56,8 @@ export type ReferralCode = {
   createdAt: Date;
   cowaySellerCode?: string | null;
   cowayRegisteredAt?: Date | null;
+  branchId?: string | null;
+  phone?: string | null;
 };
 
 export const consultationStatusSchema = z.enum(leadStatuses);
@@ -73,10 +75,9 @@ export const leadUpdateSchema = z.object({
 });
 
 export const referralCodeInputSchema = z.object({
-  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,32}$/, "3~32자의 영문 대문자·숫자·밑줄·하이픈만 사용할 수 있어요."),
-  label: z.string().trim().min(2).max(80),
-  ownerName: z.string().trim().max(80).optional(),
-  ownerConsultationId: z.string().trim().optional(),
+  branchId: z.string().trim().min(1, "지점을 선택해 주세요."),
+  ownerName: z.string().trim().min(2, "이름은 2자 이상 입력해 주세요.").max(40),
+  phone: z.string().trim().regex(/^01[016789]-?\d{3,4}-?\d{4}$/, "올바른 휴대폰 번호 형식이 아닙니다."),
 });
 
 export function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
