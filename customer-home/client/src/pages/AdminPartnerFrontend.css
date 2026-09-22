@@ -1,0 +1,62 @@
+/* AdminPartnerFrontend.css — 파트너스 히어로 / 커리어 카드 폼 레이아웃 */
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.form-row > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-text-main, #1c2a22);
+}
+
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--admin-radius-sm, 6px);
+  border: 1px solid var(--admin-card-border, #e2e8f0);
+  background: var(--admin-card, #ffffff);
+  color: var(--admin-text-main, #1c2a22);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.form-row input:focus,
+.form-row textarea:focus {
+  outline: none;
+  border-color: var(--admin-accent, #059669);
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 375px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.image-input-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.image-input-group input[type="text"],
+.image-input-group input {
+  flex: 1;
+}
+
+.image-input-group button {
+  flex-shrink: 0;
+}

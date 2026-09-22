@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import type { PartnerHeroSlide } from "../../../../server/db/partnerFrontendContent";
+import "../../pages/AdminPartnerFrontend.css";
 
 export function AdminPartnerHeroSection() {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -87,16 +88,16 @@ export function AdminPartnerHeroSection() {
           ) : null}
         </div>
 
-        <label>
-          이미지 URL
-          <div style={{ display: "flex", gap: "8px" }}>
+        <div className="form-row">
+          <label>이미지 URL</label>
+          <div className="image-input-group">
             <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
             <button type="button" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
               <Upload size={14} /> {upload.isPending ? "업로드중..." : "업로드"}
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileUpload} />
           </div>
-        </label>
+        </div>
 
         {imageUrl ? (
           <div style={{ margin: "8px 0", borderRadius: "6px", overflow: "hidden", maxWidth: "200px" }}>
@@ -104,9 +105,18 @@ export function AdminPartnerHeroSection() {
           </div>
         ) : null}
 
-        <label>대체 텍스트 (Alt)<input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" /></label>
-        <label>상단 소제목 (Eyebrow)<input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" /></label>
-        <label>헤드라인 (Headline)<input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" /></label>
+        <div className="form-row">
+          <label>대체 텍스트 (Alt)</label>
+          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
+        </div>
+        <div className="form-row">
+          <label>상단 소제목 (Eyebrow)</label>
+          <input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
+        </div>
+        <div className="form-row">
+          <label>헤드라인 (Headline)</label>
+          <input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
+        </div>
 
         <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
           <label style={{ flex: 1 }}>

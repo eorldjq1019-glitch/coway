@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 import type { PartnerCareerCard } from "../../../../server/db/partnerFrontendContent";
+import "../../pages/AdminPartnerFrontend.css";
 
 export function AdminPartnerCareerSection() {
   const [editingId, setEditingId] = useState<string | null>(null);
