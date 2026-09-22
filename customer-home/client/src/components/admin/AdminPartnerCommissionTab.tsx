@@ -3,6 +3,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { formatKoreanWon } from "@/lib/money";
 
 const CATEGORIES = [
   "정수기", "공기청정기", "비데", "연수기", "매트리스",
@@ -88,6 +89,9 @@ export function AdminPartnerCommissionTab() {
               placeholder="180000"
               className="h-8 px-3 text-xs border rounded bg-background text-foreground"
             />
+            {formatKoreanWon(commissionPerUnit) && (
+              <span className="text-[11px] text-muted-foreground">{formatKoreanWon(commissionPerUnit)}</span>
+            )}
           </label>
           <label className="text-xs font-medium flex flex-col gap-1">
             기준월:
@@ -121,6 +125,9 @@ export function AdminPartnerCommissionTab() {
                   placeholder="기본"
                   className="w-full px-2 py-1 text-xs border rounded bg-background text-foreground"
                 />
+                {formatKoreanWon(byCategory[cat]) && (
+                  <span className="text-[11px] text-muted-foreground">{formatKoreanWon(byCategory[cat])}</span>
+                )}
               </div>
             ))}
           </div>
