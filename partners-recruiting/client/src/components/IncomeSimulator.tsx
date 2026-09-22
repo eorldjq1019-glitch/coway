@@ -146,7 +146,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
             </CollapsibleContent>
             <div className="text-center mt-3">
               <CollapsibleTrigger className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1.5 px-3 rounded-md hover:bg-muted">
-                {expanded ? "접기 ▴" : "나머지 10개 제품군 보기 ▾"}
+                {expanded ? "접기 ▴" : `나머지 ${CATEGORIES.length - DEFAULT_VISIBLE_COUNT}개 제품군 보기 ▾`}
               </CollapsibleTrigger>
             </div>
           </Collapsible>
