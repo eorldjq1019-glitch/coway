@@ -69,7 +69,7 @@ describe("HeroScrollSequence (P2 Motion & Polish + P4 Fallback)", () => {
     headlineOpacity.on("change", () => {}); cardOpacity.on("change", () => {}); boardOpacity.on("change", () => {}); walletOpacity.on("change", () => {});
 
     await act(async () => { progress.set(0); await new Promise((r) => setTimeout(r, 20)); });
-    expect(headlineOpacity.get()).toBe(1); expect(cardOpacity.get()).toBe(1); expect(boardOpacity.get()).toBe(0);
+    expect(headlineOpacity.get()).toBe(1); expect(cardOpacity.get()).toBe(1); expect(boardOpacity.get()).toBe(1);
 
     await act(async () => { progress.set(0.22); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(1);

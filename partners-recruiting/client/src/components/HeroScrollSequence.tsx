@@ -10,38 +10,35 @@ import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout, slotCardTop
 import { getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW, HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG } from "./heroCardTheme";
 
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
-  return [
-    ...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
+  return [...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
     { category: "partners", categoryLabel: "공식대리점", productName: "코웨이 더좋은 공식대리점", modelCode: "PARTNERS-OG", colorName: "", imageUrl: "/brand/hero-card-photo-partner.webp", srcSet: "/brand/hero-card-photo-partner-1x.webp 450w, /brand/hero-card-photo-partner.webp 900w", isFallback: false, kind: "photo" },
-    { category: "merit", categoryLabel: "공식 혜택", productName: "세컨드잡 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" },
-  ];
+    { category: "merit", categoryLabel: "공식 혜택", productName: "세컨드잡 수익 혜택", modelCode: "MERIT-01", colorName: "", imageUrl: "/brand/hero-card-photo-benefit.webp", srcSet: "/brand/hero-card-photo-benefit-1x.webp 450w, /brand/hero-card-photo-benefit.webp 900w", isFallback: false, kind: "photo" }];
 }
 
 export function useHeroMotionValues(progress: MotionValue<number>) {
   const headlineOpacity = useTransform(progress, [0, 0.22, 0.32, 1], [1, 1, 0, 0]), headlineY = useTransform(progress, [0, 0.22, 0.32, 1], [0, 0, -60, -60]);
-  const boardOpacity = useTransform(progress, [0, 0.20, 0.30, 0.56, 0.62, 1], [0, 0, 1, 1, 0, 0]), boardScale = useTransform(progress, [0, 0.20, 0.30, 0.45, 0.62], [0.92, 0.92, 1, 1, 0.94]);
+  const boardOpacity = useTransform(progress, [0, 0.56, 0.62, 1], [1, 1, 0, 0]), boardScale = useTransform(progress, [0, 0.20, 0.30, 0.45, 0.62], [0.92, 0.92, 1, 1, 0.94]);
   const boardY = useTransform(progress, [0, 0.45, 0.62, 1], ["0vh", "0vh", "-75vh", "-75vh"]), cardOpacity = useTransform(progress, [0, 0.56, 0.62, 1], [1, 1, 0, 0]);
   const walletOpacity = useTransform(progress, [0, 0.50, 0.58, 1], [0, 0, 1, 1]), walletY = useTransform(progress, [0, 0.50, 0.68, 1], ["70vh", "70vh", "0vh", "0vh"]);
   return { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY };
 }
 
-function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, startRot, w }: {
-  item: HeroProductCardItem; idx: number; progress: MotionValue<number>; cardOpacity: MotionValue<number>;
-  startX: number; startY: number; startRot: number; w: number;
-}) {
+function HeroMotionCard({ item, idx, progress, cardOpacity, startX, startY, startRot, w }: { item: HeroProductCardItem; idx: number; progress: MotionValue<number>; cardOpacity: MotionValue<number>; startX: number; startY: number; startRot: number; w: number; }) {
   const x = useTransform(progress, [0, 0.30], [startX, 0]), y = useTransform(progress, [0, 0.30], [startY, 0]), rotate = useTransform(progress, [0, 0.30], [startRot, 0]);
   const theme = getHeroCardTheme(idx), isPhoto = item.kind === "photo";
   return (
     <motion.div data-testid={`hero-scroll-card-${idx}`} style={{ x, y, rotate, opacity: cardOpacity, background: getCardBackground(idx), borderColor: theme.border, boxShadow: HERO_CARD_SHADOW, width: `${w}px`, willChange: "transform" }} className="aspect-[3/4] rounded-[16px] sm:rounded-[20px] border relative overflow-hidden flex flex-col items-center justify-between p-2 sm:p-3">
       {isPhoto ? (
         <>
-          <img src={item.imageUrl} srcSet={item.srcSet} sizes="(max-width: 640px) 120px, 180px" alt={item.productName || item.categoryLabel} className="absolute inset-0 w-full h-full object-cover" loading="eager" />
+          <div className="hero-card-float w-full h-full absolute inset-0" style={{ animationDelay: `${idx * 0.15}s` }}>
+            <img src={item.imageUrl} srcSet={item.srcSet} sizes="(max-width: 640px) 120px, 180px" alt={item.productName || item.categoryLabel} className="w-full h-full object-cover" loading="eager" />
+          </div>
           <div className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none" style={{ background: HERO_PHOTO_OVERLAY_GRADIENT }} />
           <div className="w-full flex-1" /><span style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }} className="relative z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight truncate max-w-full shadow-xs">{item.categoryLabel}</span>
         </>
       ) : (
         <>
-          <div className="w-full flex-1 flex items-center justify-center relative p-0.5"><img src={item.imageUrl} alt={item.productName || item.categoryLabel} className="w-full h-full object-contain" style={{ filter: HERO_PRODUCT_IMAGE_FILTER }} loading="eager" /></div>
+          <div className="hero-card-float w-full flex-1 flex items-center justify-center relative p-0.5" style={{ animationDelay: `${idx * 0.15}s` }}><img src={item.imageUrl} alt={item.productName || item.categoryLabel} className="w-full h-full object-contain" style={{ filter: HERO_PRODUCT_IMAGE_FILTER }} loading="eager" /></div>
           <span style={{ color: theme.labelColor, backgroundColor: HERO_LABEL_BG }} className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight truncate max-w-full shadow-xs">{item.categoryLabel}</span>
         </>
       )}
@@ -175,13 +172,14 @@ export function HeroScrollSequence({
             <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
             <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
           </div>
+          {headlineActive && currentProgressVal < 0.05 && <p className="text-[11px] text-muted-foreground mt-3 animate-pulse">↓ 스크롤해서 예상 수입까지 확인해 보세요</p>}
         </motion.div>
         <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center overflow-x-clip">
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-card border border-border shadow-[var(--shadow-subtle)]" />
           <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
             {cards.map((item, idx) => {
               const slot = cardSlots[idx] ?? cardSlots[0] ?? { x: 0, y: 0, rot: 0, w: 100 }, bSlot = boardSlots[idx] ?? boardSlots[0] ?? { x: 0, y: 0 };
-              return <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} startX={slot.x - bSlot.x} startY={slot.y - bSlot.y} startRot={slot.rot} w={slot.w} />;
+              return <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} startX={0} startY={0} startRot={0} w={slot.w} />;
             })}
           </div>
         </motion.div>
