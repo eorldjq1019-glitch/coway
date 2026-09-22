@@ -91,7 +91,7 @@ export function AdminPartnerHeroSection() {
         <div className="form-row">
           <label>이미지 URL</label>
           <div className="image-input-group">
-            <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
+            <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
             <button type="button" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
               <Upload size={14} /> {upload.isPending ? "업로드중..." : "업로드"}
             </button>
@@ -107,15 +107,15 @@ export function AdminPartnerHeroSection() {
 
         <div className="form-row">
           <label>대체 텍스트 (Alt)</label>
-          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
+          <input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
         </div>
         <div className="form-row">
           <label>상단 소제목 (Eyebrow)</label>
-          <input value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
+          <input type="text" value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
         </div>
         <div className="form-row">
           <label>헤드라인 (Headline)</label>
-          <input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
+          <input type="text" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
         </div>
 
         <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
