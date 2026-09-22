@@ -174,12 +174,12 @@ export function HeroScrollSequence({
           </div>
           {headlineActive && currentProgressVal < 0.05 && <p className="text-[11px] text-muted-foreground mt-3 animate-pulse">↓ 스크롤해서 예상 수입까지 확인해 보세요</p>}
         </motion.div>
-        <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center overflow-x-clip">
+        <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center">
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-card border border-border shadow-[var(--shadow-subtle)]" />
           <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
             {cards.map((item, idx) => {
               const slot = cardSlots[idx] ?? cardSlots[0] ?? { x: 0, y: 0, rot: 0, w: 100 }, bSlot = boardSlots[idx] ?? boardSlots[0] ?? { x: 0, y: 0 };
-              return <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} startX={0} startY={0} startRot={0} w={slot.w} />;
+              return <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} startX={slot.x - bSlot.x} startY={slot.y - bSlot.y} startRot={slot.rot} w={slot.w} />;
             })}
           </div>
         </motion.div>
