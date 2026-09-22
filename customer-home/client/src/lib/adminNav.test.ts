@@ -78,12 +78,6 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
       "/admin/login",
       "/admin/staff-approvals",
       "/admin/audit",
-      "/admin/partner-content",
-      "/admin/partner-frontend",
-      "/admin/partner-campaigns",
-      "/admin/partner-messages",
-      "/admin/partner-analytics",
-      "/admin/partner-settings",
       "/admin/assets",
       "/admin/tags",
     ]);

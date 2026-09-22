@@ -55,6 +55,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/partner-leads", label: "세컨드잡 리드", icon: UserCheck, minRole: "agent" },
       { href: "/admin/partner-referrals", label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: "/admin/partner-hub", label: "세컨드잡 운영 허브", icon: Sliders, minRole: "manager" },
+      { href: "/admin/partner-content", label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "manager" },
+      { href: "/admin/partner-frontend", label: "홈 화면 관리", icon: LayoutDashboard, minRole: "president" },
+      { href: "/admin/partner-campaigns", label: "캠페인 관리", icon: Megaphone, minRole: "manager" },
+      { href: "/admin/partner-messages", label: "메시지 발송", icon: MessageSquare, minRole: "manager" },
+      { href: "/admin/partner-analytics", label: "운영 분석", icon: BarChart3, minRole: "manager" },
+      { href: "/admin/partner-settings", label: "사이트 설정", icon: Sliders, minRole: "president" },
     ],
   },
   {
