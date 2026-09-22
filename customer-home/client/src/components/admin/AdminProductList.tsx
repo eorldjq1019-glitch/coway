@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Droplet, Wind, Bath, BedDouble, BedSingle, Bed, Armchair, CreditCard, Shirt, Recycle, CookingPot, CloudRain, Snowflake, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
+import { AdminProductListPager } from "./AdminProductListPager";
+
+const PAGE_SIZE = 20;
 
 interface Props {
   products: DbCatalogProduct[];
@@ -15,25 +18,15 @@ interface Props {
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
-  "water-purifier": Droplets, purifier: Droplets, "정수기": Droplets,
-  "air-purifier": Wind, air: Wind, "공기청정기": Wind,
-  bidet: Bath, "비데": Bath, mattress: BedDouble, "매트리스": BedDouble,
-  "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair,
-  softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble,
-  style: Shirt, "의류청정기": Shirt, "food-waste": Recycle, "음식물처리기": Recycle,
-  induction: CookingPot, "인덕션": CookingPot, humidifier: Waves, "가습기": Waves,
-  dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake,
-  "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
+  "water-purifier": Droplets, purifier: Droplets, "정수기": Droplets, "air-purifier": Wind, air: Wind, "공기청정기": Wind,
+  bidet: Bath, "비데": Bath, mattress: BedDouble, "매트리스": BedDouble, "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair,
+  softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble, style: Shirt, "의류청정기": Shirt,
+  "food-waste": Recycle, "음식물처리기": Recycle, induction: CookingPot, "인덕션": CookingPot, humidifier: Waves, "가습기": Waves,
+  dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake, "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
 };
 
-export function AdminProductList({
-  products,
-  selectedProductId,
-  onSelectProduct,
-  onAddNew,
-  onDeleteProduct,
-  isDeleting,
-}: Props) {
+export function AdminProductList({ products, selectedProductId, onSelectProduct, onAddNew, onDeleteProduct, isDeleting }: Props) {
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [sceneFilter, setSceneFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -64,6 +57,14 @@ export function AdminProductList({
     });
   }, [products, search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
+
   return (
     <section className="admin-product-list-card">
       {brokenImageIds.size > 0 && (
@@ -72,23 +73,14 @@ export function AdminProductList({
         </div>
       )}
       <div className="product-category-tabs">
-        <button
-          type="button"
-          className={`product-category-tab ${categoryFilter === "all" ? "is-active" : ""}`}
-          onClick={() => setCategoryFilter("all")}
-        >
+        <button type="button" className={`product-category-tab ${categoryFilter === "all" ? "is-active" : ""}`} onClick={() => setCategoryFilter("all")}>
           <Layers size={14} />
           <span>전체 ({categoryCounts["all"] ?? 0})</span>
         </button>
         {categories.map((cat) => {
           const Icon = CATEGORY_ICONS[cat] || Filter;
           return (
-            <button
-              key={cat}
-              type="button"
-              className={`product-category-tab ${categoryFilter === cat ? "is-active" : ""}`}
-              onClick={() => setCategoryFilter(cat)}
-            >
+            <button key={cat} type="button" className={`product-category-tab ${categoryFilter === cat ? "is-active" : ""}`} onClick={() => setCategoryFilter(cat)}>
               <Icon size={14} />
               <span>{cat} ({categoryCounts[cat] ?? 0})</span>
             </button>
@@ -132,7 +124,7 @@ export function AdminProductList({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((product) => {
+            {paginated.map((product) => {
               const basePrice = product.monthlyFee || 0;
               const cardPrice = Math.max(0, basePrice - 13000);
               const dims = (product as any).dimensions;
@@ -193,6 +185,14 @@ export function AdminProductList({
           </tbody>
         </table>
       </div>
+      {totalPages > 1 && (
+        <AdminProductListPager
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+        />
+      )}
     </section>
   );
 }
