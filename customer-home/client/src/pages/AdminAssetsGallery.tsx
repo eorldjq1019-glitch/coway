@@ -79,7 +79,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
         <div>
           <span className="admin-section-label">MEDIA LIBRARY</span>
           <h1>이미지 자산 보관함</h1>
-          <p>제품 투명 PNG 및 3D 장면 배경 이미지를 한곳에서 관리합니다.</p>
+          <p>개별 이미지의 AI 배경제거 처리 전용 도구입니다. 제품 카탈로그 전체 이미지는 &quot;제품 관리 → R2 전량 동기화&quot;로 별도 관리됩니다.</p>
         </div>
         <FileImage size={28} color="var(--admin-accent-text)" />
       </header>
@@ -115,7 +115,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
         ))}
         {!filtered.length && (
           <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--admin-text-muted)", background: "var(--admin-card)", borderRadius: "8px", border: "1px dashed var(--admin-card-border)" }}>
-            등록된 이미지 자산이 없습니다.
+            등록된 이미지 자산이 없습니다. (제품 카탈로그 이미지는 여기 표시되지 않습니다 — 제품 관리 화면에서 확인하세요.)
           </div>
         )}
       </div>
