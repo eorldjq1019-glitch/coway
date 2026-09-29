@@ -104,6 +104,7 @@ export default [
 
       // 1. 거부 경로: 유효하지 않은 코드(형식 오류) 입력 시 Next 버튼 비활성 및 Cancel 시 부수효과 0회 검증
       const row = page.locator(`tr:has-text('${oldCode}')`).first();
+      await row.waitFor({ state: "visible", timeout: 10000 }).catch(() => null);
       const changeBtn = row.locator("button:has-text('코드 변경')");
       if (await changeBtn.isVisible().catch(() => false)) {
         await changeBtn.click();
@@ -111,10 +112,11 @@ export default [
         await page.locator("button:has-text('코드 변경')").first().click().catch(() => null);
       }
 
-      const input = page.locator("input[placeholder*='NEW CODE']");
+      const input = page.locator("input[placeholder*='새 코드']");
+      await input.waitFor({ state: "visible", timeout: 10000 });
       await input.fill("12"); // 4자 미만 -> 유효하지 않음
-      const nextBtn = page.locator("button:has-text('Next')");
-      const cancelBtn = page.locator("button:has-text('Cancel')");
+      const nextBtn = page.locator("button:has-text('다음')");
+      const cancelBtn = page.locator("button:has-text('취소')");
       await cancelBtn.click();
       await page.waitForTimeout(300);
 
@@ -129,10 +131,12 @@ export default [
       } else {
         await page.locator("button:has-text('코드 변경')").first().click().catch(() => null);
       }
+      await input.waitFor({ state: "visible", timeout: 10000 });
       await input.fill(newCode);
       await nextBtn.click();
 
       const confirmBtn = page.locator("button:has-text('확인 및 변경')");
+      await confirmBtn.waitFor({ state: "visible", timeout: 10000 });
       const [res] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("api/trpc/partnerAdmin.changeReferralCode") && r.status() === 200, { timeout: 15000 }),
         confirmBtn.click(),

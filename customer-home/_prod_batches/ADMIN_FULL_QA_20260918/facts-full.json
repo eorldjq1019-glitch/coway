@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "0e839d23-86b2-4c83-8914-8fdfcf465f0a",
-    "startedAt": "2026-09-19T09:41:29.589Z"
+    "nonce": "b14f419c-9352-437a-a851-f1ea7cfcc98f",
+    "startedAt": "2026-09-29T22:08:04.320Z"
   },
   "routes": {
     "/admin/login": {
@@ -407,8 +407,8 @@
       "ui": "수동 상담 인입",
       "doc": {
         "pass": true,
-        "actual": "QA_고객01",
-        "expected": "QA_고객01"
+        "actual": "phone_inbound",
+        "expected": "phone_inbound"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -753,8 +753,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "QA829268",
-        "expected": "QA829268"
+        "actual": "GN_01",
+        "expected": "GN_01"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -832,12 +832,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1789810829,
-          "_nanoseconds": 531000000
+          "_seconds": 1790719620,
+          "_nanoseconds": 643000000
         },
         "expected": {
-          "_seconds": 1789810829,
-          "_nanoseconds": 531000000
+          "_seconds": 1790719620,
+          "_nanoseconds": 643000000
         }
       },
       "consoleErrors": [],
@@ -1682,8 +1682,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1789810886451",
-        "expected": "qa_cfg_1789810886451"
+        "actual": "qa_cfg_1790719680112",
+        "expected": "qa_cfg_1790719680112"
       },
       "consoleErrors": [],
       "pageErrors": [],

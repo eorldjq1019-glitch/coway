@@ -50,10 +50,10 @@ export default [
       });
       cLeadId = res?.result?.data?.id || "none";
       if (cLeadId === "none") {
-        const snap = await adminDb.collection("consultationRequests").where("name", "==", "QA_고객01").limit(1).get();
+        const snap = await adminDb.collection("consultationRequests").where("inboundChannel", "==", "phone_inbound").limit(1).get();
         if (!snap.empty) cLeadId = snap.docs[0].id;
       }
-      return { ui: "수동 상담 인입", doc: { collection: "consultationRequests", id: cLeadId, field: "name", expected: "QA_고객01" } };
+      return { ui: "수동 상담 인입", doc: { collection: "consultationRequests", id: cLeadId, field: "inboundChannel", expected: "phone_inbound" } };
     },
   },
   {

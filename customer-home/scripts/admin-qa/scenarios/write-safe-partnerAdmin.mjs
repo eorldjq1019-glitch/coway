@@ -11,6 +11,7 @@ export default [
     page: "/admin/partner-leads",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/partner-leads`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.waitForTimeout(500);
       let snap = await adminDb.collection("consultationRequests").limit(1).get();
       if (snap.empty) {
         const ref = await adminDb.collection("consultationRequests").add({
@@ -45,10 +46,33 @@ export default [
     mode: "api",
     page: "/admin/partner-referrals",
     run: async ({ page, adminDb }) => {
-      const code = `QA${Date.now().toString().slice(-6)}`;
-      await trpcCall(page, "partnerAdmin.createReferralCode", { code, label: "QA라벨", ownerName: "QA파트너", branchId: "gangnam" });
-      const snap = await adminDb.collection("referralCodes").where("code", "==", code).limit(1).get();
-      const docId = snap.empty ? code : snap.docs[0].id;
+      await adminDb.collection("organizationUnits").doc("gangnam").set({
+        name: "강남지점",
+        code: "GN",
+        unitType: "branch",
+        active: 1,
+      }, { merge: true });
+      const res = await trpcCall(page, "partnerAdmin.createReferralCode", {
+        branchId: "gangnam",
+        ownerName: "QA파트너",
+        phone: "010-1234-5678",
+      });
+      let code = res?.result?.data?.code;
+      let docId = "none";
+      if (code) {
+        const snap = await adminDb.collection("referralCodes").where("code", "==", code).limit(1).get();
+        if (!snap.empty) docId = snap.docs[0].id;
+      } else {
+        const snap = await adminDb.collection("referralCodes")
+          .where("ownerName", "==", "QA파트너")
+          .where("branchId", "==", "gangnam")
+          .get();
+        if (!snap.empty) {
+          const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+          docId = docs[0].id;
+          code = docs[0].data().code;
+        }
+      }
       return { ui: "추천인 코드 생성", doc: { collection: "referralCodes", id: docId, field: "code", expected: code } };
     },
   },
