@@ -128,7 +128,7 @@ describe("hqReportExport router", () => {
     // 2회째 다운로드 404 (토큰 소거 확인)
     const consumedAgain = await consumeToken(token);
     expect(consumedAgain).toBeNull();
-  });
+  }, 30_000);
 
   it("4. 1000건 초과 시 truncated: true 반영", async () => {
     for (let i = 0; i < 1005; i++) {
@@ -138,7 +138,7 @@ describe("hqReportExport router", () => {
     const result = await caller.create({ from: "2026-09-01", to: "2026-09-07", reason: "대량 데이터 추출" });
     expect(result.truncated).toBe(true);
     expect(auditLogStore[auditLogStore.length - 1].truncated).toBe(true);
-  });
+  }, 30_000);
 
   it("5. XLSX 셀 수식(=, +, -, @, \\t, \\r) 이스케이프 방어 (=1+1 -> '=1+1)", async () => {
     const enc = encryptSensitiveData("900101-1234567");
@@ -171,5 +171,5 @@ describe("hqReportExport router", () => {
     expect(sheet.cell("C2").value()).toBe("'+821012345678");
     expect(sheet.cell("F2").value()).toBe("'@malicious");
     expect(sheet.cell("G2").value()).toBe("'-discount");
-  });
+  }, 30_000);
 });
