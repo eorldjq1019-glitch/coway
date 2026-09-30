@@ -21,6 +21,7 @@ function createMockRes() {
 
 function createMockReq(ip: string, body: any = {}) {
   return {
+    ip,
     headers: {
       "x-forwarded-for": ip,
       "user-agent": "Mozilla/5.0",
@@ -79,5 +80,74 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
     expect(res.statusCode).toBe(500);
     expect(res.body).toEqual({ error: "Analytics error" });
     expect(res.body.message).toBeUndefined();
+  });
+
+  it("(d) IP 는 x-forwarded-for 가 아니라 req.ip 로 구분된다", async () => {
+    const sharedXff = "203.0.113.1";
+    const ipA = "10.0.0.1";
+    const ipB = "10.0.0.2";
+    const validBody = { sid: "test_sid", events: [{ type: "page_view" }] };
+
+    // ipA 로 50회 — req.ip 가 다르므로 ipB 카운터에 영향 없음
+    for (let i = 0; i < 50; i++) {
+      const req: any = {
+        ip: ipA,
+        headers: { "x-forwarded-for": sharedXff, "user-agent": "Mozilla/5.0" },
+        socket: { remoteAddress: sharedXff },
+        body: validBody,
+      };
+      const res = createMockRes();
+      await handlePartnersTrack(req, res);
+      expect(res.statusCode).toBe(200);
+    }
+
+    // ipB 로 10회 — ipA 와 독립, 모두 200 이어야 함
+    for (let i = 0; i < 10; i++) {
+      const req: any = {
+        ip: ipB,
+        headers: { "x-forwarded-for": sharedXff, "user-agent": "Mozilla/5.0" },
+        socket: { remoteAddress: sharedXff },
+        body: validBody,
+      };
+      const res = createMockRes();
+      await handlePartnersTrack(req, res);
+      expect(res.statusCode).toBe(200);
+    }
+
+    // ipA 로 10회 더 (누적 60회) → 200
+    for (let i = 0; i < 10; i++) {
+      const req: any = {
+        ip: ipA,
+        headers: { "x-forwarded-for": sharedXff, "user-agent": "Mozilla/5.0" },
+        socket: { remoteAddress: sharedXff },
+        body: validBody,
+      };
+      const res = createMockRes();
+      await handlePartnersTrack(req, res);
+      expect(res.statusCode).toBe(200);
+    }
+
+    // ipA 로 61회째 → 429
+    const reqExceed: any = {
+      ip: ipA,
+      headers: { "x-forwarded-for": sharedXff, "user-agent": "Mozilla/5.0" },
+      socket: { remoteAddress: sharedXff },
+      body: validBody,
+    };
+    const resExceed = createMockRes();
+    await handlePartnersTrack(reqExceed, resExceed);
+    expect(resExceed.statusCode).toBe(429);
+    expect(resExceed.body).toEqual({ error: "TOO_MANY_REQUESTS" });
+
+    // ipB 는 여전히 한도 내 — 200 이어야 함
+    const reqBSafe: any = {
+      ip: ipB,
+      headers: { "x-forwarded-for": sharedXff, "user-agent": "Mozilla/5.0" },
+      socket: { remoteAddress: sharedXff },
+      body: validBody,
+    };
+    const resBSafe = createMockRes();
+    await handlePartnersTrack(reqBSafe, resBSafe);
+    expect(resBSafe.statusCode).toBe(200);
   });
 });

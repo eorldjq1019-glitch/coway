@@ -25,9 +25,7 @@ export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" 
 }
 
 export async function handlePartnersTrack(req: Request, res: Response): Promise<void> {
-  const xff = req.headers["x-forwarded-for"];
-  const rawIp = typeof xff === "string" ? xff.split(",")[0].trim() : (Array.isArray(xff) ? xff[0].split(",")[0].trim() : req.socket.remoteAddress);
-  const ip = rawIp || "127.0.0.1";
+  const ip = (req.ip || "unknown").split(",")[0].trim();
   try {
     await assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60_000 });
   } catch (err: any) {
