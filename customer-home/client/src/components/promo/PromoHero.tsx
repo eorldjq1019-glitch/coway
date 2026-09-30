@@ -11,33 +11,8 @@ export function PromoHero({ onCta }: PromoHeroProps) {
   return (
     <section
       className="w-full relative overflow-hidden py-12 md:py-20 border-b border-[var(--border)]"
-      style={{
-        background: "linear-gradient(180deg, var(--promo-sky) 0%, var(--promo-sky-deep) 100%)",
-      }}
+      style={{ background: "var(--promo-sky)" }}
     >
-      {/* Clean waterdrop accents (radial gradient, no blur or glow) */}
-      <div
-        className="absolute -top-16 -left-16 w-80 h-80 rounded-full pointer-events-none select-none"
-        style={{
-          background: "radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%)",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute top-1/4 right-8 w-60 h-60 rounded-full pointer-events-none select-none"
-        style={{
-          background: "radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%)",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-16 left-1/3 w-72 h-72 rounded-full pointer-events-none select-none"
-        style={{
-          background: "radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 70%)",
-        }}
-        aria-hidden="true"
-      />
-
       <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div className="flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">

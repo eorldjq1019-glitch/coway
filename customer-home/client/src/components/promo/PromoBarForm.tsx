@@ -135,7 +135,7 @@ export function PromoBarForm({
           <button
             type="submit"
             disabled={isPending}
-            className="w-full h-full min-h-[38px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+            className="w-full h-full min-h-[38px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
           >
             {isPending ? "..." : t("promo.bar.submit")}
           </button>

@@ -33,7 +33,7 @@ export function PromoConsultBar({
       ref={barRef}
       role="region"
       aria-label={t("promo.bar.collapsed")}
-      className="fixed bottom-0 inset-x-0 z-40 bg-[var(--promo-navy)] text-white border-t border-[var(--promo-navy)] shadow-2xl transition-all"
+      className="fixed bottom-0 inset-x-0 z-40 bg-[var(--promo-navy)] text-white border-t border-[var(--promo-navy)] transition-all"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {done ? (

@@ -17,7 +17,7 @@ export function PromoWhy() {
           {PROMO.why.map((sentenceKey) => (
             <div
               key={sentenceKey}
-              className="p-4 rounded-lg border border-border bg-card"
+              className="border-t border-border pt-4"
             >
               <p className="text-sm sm:text-base text-foreground leading-relaxed">
                 {t(sentenceKey)}

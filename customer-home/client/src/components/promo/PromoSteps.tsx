@@ -13,24 +13,15 @@ export function PromoSteps() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-x-8">
           {PROMO.steps.map((step, idx) => (
-            <div
-              key={step.key}
-              className="border border-border rounded-lg p-5 bg-card flex flex-col space-y-3 text-left"
-            >
-              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold font-mono">
-                {idx + 1}
-              </div>
-              <h3 className="text-base font-bold text-foreground">
-                {t(`${step.key}.title`)}
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {t(`${step.key}.desc`)}
-              </p>
-            </div>
+            <li key={step.key} className="border-t border-border py-4 space-y-2 text-left">
+              <span className="text-xs font-semibold text-[var(--promo-blue)]">{String(idx + 1).padStart(2, "0")}</span>
+              <h3 className="text-base font-bold text-foreground">{t(`${step.key}.title`)}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{t(`${step.key}.desc`)}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

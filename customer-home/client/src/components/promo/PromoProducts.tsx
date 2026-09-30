@@ -92,12 +92,6 @@ export function PromoProducts({
                       : "border-border hover:bg-muted/30"
                   }`}
                 >
-                  {isSelected && (
-                    <div
-                      className="absolute top-0 inset-x-0 h-1 bg-[var(--promo-blue)] pointer-events-none"
-                      aria-hidden="true"
-                    />
-                  )}
                   <div className="w-full aspect-square max-h-48 flex items-center justify-center p-2">
                     <img
                       src={prod.image}

@@ -18,6 +18,7 @@
   --promo-sky-deep: #c9e4fb;
   --promo-blue: #0b6bcb;
   --promo-navy: #0b1f33;
+  --radius: 0.5rem;
 }
 
 body:has(.promo-theme),
