@@ -16,14 +16,10 @@ const { store, mockFirestore } = vi.hoisted(() => {
         },
         set: async (data: Record<string, any>, options?: { merge?: boolean }) => {
           if (!store[colName]) store[colName] = [];
-          const existingIndex = store[colName].findIndex((d) => d.id === docId);
-          if (existingIndex >= 0 && options?.merge) {
-            Object.assign(store[colName][existingIndex].data, data);
-          } else if (existingIndex >= 0) {
-            store[colName][existingIndex].data = { ...data, id: docId };
-          } else {
-            store[colName].push({ id: docId, data: { ...data, id: docId } });
-          }
+          const idx = store[colName].findIndex((d) => d.id === docId);
+          if (idx >= 0 && options?.merge) Object.assign(store[colName][idx].data, data);
+          else if (idx >= 0) store[colName][idx].data = { ...data, id: docId };
+          else store[colName].push({ id: docId, data: { ...data, id: docId } });
         },
         update: async (patch: Record<string, any>) => {
           const found = (store[colName] ?? []).find((d) => d.id === docId);
@@ -31,24 +27,31 @@ const { store, mockFirestore } = vi.hoisted(() => {
         },
       }),
       where: (field: string, op: string, val: any) => {
-        let filtered = store[colName] ?? [];
-        if (op === "==") filtered = filtered.filter((d) => d.data[field] === val);
-        else if (op === "in" && Array.isArray(val)) filtered = filtered.filter((d) => val.includes(d.data[field]));
-        return {
-          limit: (_n: number) => ({
-            get: async () => ({
-              empty: filtered.length === 0,
-              size: filtered.length,
-              docs: filtered.map((d) => ({ id: d.id, data: () => d.data })),
+        const createQuery = (fList: Array<[string, string, any]>) => {
+          const run = () => {
+            let res = store[colName] ?? [];
+            for (const [f, o, v] of fList) {
+              if (o === "==") res = res.filter((d) => d.data[f] === v);
+              else if (o === "in" && Array.isArray(v)) res = res.filter((d) => v.includes(d.data[f]));
+            }
+            return res;
+          };
+          return {
+            where: (f: string, o: string, v: any) => createQuery([...fList, [f, o, v]]),
+            limit: (_n: number) => ({
+              get: async () => {
+                const docs = run();
+                return { empty: docs.length === 0, size: docs.length, docs: docs.map((d) => ({ id: d.id, data: () => d.data })) };
+              },
             }),
-          }),
-          count: () => ({ get: async () => ({ data: () => ({ count: filtered.length }) }) }),
-          get: async () => ({
-            empty: filtered.length === 0,
-            size: filtered.length,
-            docs: filtered.map((d) => ({ id: d.id, data: () => d.data })),
-          }),
+            count: () => ({ get: async () => ({ data: () => ({ count: run().length }) }) }),
+            get: async () => {
+              const docs = run();
+              return { empty: docs.length === 0, size: docs.length, docs: docs.map((d) => ({ id: d.id, data: () => d.data })) };
+            },
+          };
         };
+        return createQuery([[field, op, val]]);
       },
       orderBy: (_field: string, _dir?: string) => {
         const list = store[colName] ?? [];
@@ -100,6 +103,9 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     store["users"] = [
       { id: "agent-1", data: { id: "agent-1", name: "파트너매니저", role: "agent" } },
     ];
+    store["referralCodes"] = [
+      { id: "CWREF01", data: { id: "CWREF01", code: "CWREF01", enabled: true, branchId: "branch-A" } },
+    ];
     store[OPERATOR_NOTIFICATIONS] = [];
     store[CONSULTATION_ACTIVITIES] = [];
     store["trackingEvents"] = [];
@@ -137,6 +143,9 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(rawDoc?.data?.confirmationToken.length).toBeGreaterThan(10);
     expect(rawDoc?.data?.slaDueAt).toBeDefined();
     expect(rawDoc?.data?.contactPreference).toMatchObject({ mode: "call" });
+    expect(rawDoc?.data?.branchId).toBe("branch-A");
+    expect(rawDoc?.data?.referralCodeRaw).toBe("CWREF01");
+    expect(rawDoc?.data?.referralCodeInvalid).toBe(false);
 
     expect(store[CONSULTATION_ACTIVITIES]?.length).toBeGreaterThanOrEqual(1);
     expect(store[CONSULTATION_ACTIVITIES][0].data.consultationId).toBe(result.id);
@@ -162,5 +171,26 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(lead.utmSource).toBe("partner_campaign");
     expect(lead.utmMedium).toBe("cpc");
     expect(lead.utmCampaign).toBe("recruiting_2026");
+  });
+
+  it("없는 추천인 코드 NOPE99로 신청하면 신청은 성공하고 referralCode는 null, raw는 NOPE99, invalid는 true, branchId는 null이다", async () => {
+    const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    const result = await caller.public.submitConsultation({
+      name: "이순신",
+      phone: "010-1234-5678",
+      preferredTime: "오전 10시~12시",
+      preferredTimeSlot: "오전 11시~12시",
+      preferredContactMethod: "전화",
+      referralCode: "NOPE99",
+      consent: true, marketingConsent: false, nightConsent: false,
+      idempotencyKey: "223e4567-e89b-12d3-a456-426614174001",
+    });
+
+    expect(result.id).toBe("223e4567-e89b-12d3-a456-426614174001");
+    const rawDoc = store[CONSULTATIONS].find((d) => d.id === result.id);
+    expect(rawDoc?.data?.referralCode).toBeNull();
+    expect(rawDoc?.data?.referralCodeRaw).toBe("NOPE99");
+    expect(rawDoc?.data?.referralCodeInvalid).toBe(true);
+    expect(rawDoc?.data?.branchId).toBeNull();
   });
 });

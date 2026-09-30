@@ -27,6 +27,7 @@ import { assertRateLimit } from "./rateLimit.js";
 import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissionTable } from "./db/settingsConfig.js";
 import { ADMIN_PARTNER_LEADS_PATH } from "../shared/collections.js";
 import { captureServerError } from "./_core/monitoring.js";
+import { resolveReferralCode } from "./db/referralLookup.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -84,7 +85,14 @@ export const appRouter = router({
         return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
       }
       const { consent: _consent, ...consultation } = input;
-      const created = await createConsultation(consultation);
+      const ref = await resolveReferralCode(consultation.referralCode);
+      const created = await createConsultation({
+        ...consultation,
+        referralCode: ref.code,
+        branchId: ref.branchId,
+        referralCodeRaw: ref.raw,
+        referralCodeInvalid: ref.invalid,
+      });
       await queueLeadAutomations(created.id);
       await createOperatorNotification({
         targetRoles: ["manager", "admin", "agent"],
@@ -94,7 +102,7 @@ export const appRouter = router({
         actionUrl: ADMIN_PARTNER_LEADS_PATH,
         consultationId: created.id,
       });
-      await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: input.referralCode, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
+      await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: ref.code ?? undefined, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
       return created;
     }),
     completion: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input }) => getConsultationCompletion(input.token)),

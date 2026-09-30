@@ -44,6 +44,8 @@ export interface CreateConsultationCoreInput {
   branchId?: string | null;
   consentVersion?: string | null;
   consentTextHash?: string | null;
+  referralCodeRaw?: string | null;
+  referralCodeInvalid?: boolean;
 }
 
 export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
@@ -108,7 +110,7 @@ export async function createConsultationCore(
     leadStage, priority: input.priority ?? "normal",
     source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
     partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
-    referralCode: input.referralCode ?? null, issuedReferralCode: null,
+    referralCode: input.referralCode ?? null, referralCodeRaw: input.referralCodeRaw ?? null, referralCodeInvalid: input.referralCodeInvalid ?? false, issuedReferralCode: null,
     utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
     assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null,
     noResponseCount: 0, consentAgreedAt: now, consentAt: now,

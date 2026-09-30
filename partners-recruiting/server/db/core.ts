@@ -99,7 +99,7 @@ export async function createConsultation(input: {
   name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡";
   preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null;
   idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null;
-  consentVersion?: string | null;
+  consentVersion?: string | null; branchId?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean;
 }) {
   let consentVersion: string | null = null;
   if (input.consentVersion) {
