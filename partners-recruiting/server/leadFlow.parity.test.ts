@@ -171,6 +171,7 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(lead.utmSource).toBe("partner_campaign");
     expect(lead.utmMedium).toBe("cpc");
     expect(lead.utmCampaign).toBe("recruiting_2026");
+    expect(store["trackingEvents"].find((e) => e.data.eventType === "form_submitted")?.data.referralCode).toBe("CWREF01");
   });
 
   it("없는 추천인 코드 NOPE99로 신청하면 신청은 성공하고 referralCode는 null, raw는 NOPE99, invalid는 true, branchId는 null이다", async () => {
@@ -192,5 +193,6 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(rawDoc?.data?.referralCodeRaw).toBe("NOPE99");
     expect(rawDoc?.data?.referralCodeInvalid).toBe(true);
     expect(rawDoc?.data?.branchId).toBeNull();
+    expect(store["trackingEvents"].find((e) => e.data.eventType === "form_submitted")?.data.referralCode).toBeNull();
   });
 });

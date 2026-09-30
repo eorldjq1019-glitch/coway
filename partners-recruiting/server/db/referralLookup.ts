@@ -18,6 +18,10 @@ export async function resolveReferralCode(
     return { code: null, branchId: null, raw: null, invalid: false };
   }
 
+  if (!/^[A-Z0-9_-]{1,32}$/.test(normalized) || /^__.*__$/.test(normalized)) {
+    return { code: null, branchId: null, raw: trimmed, invalid: true };
+  }
+
   try {
     // 1차: 필드 조회 (where("code", "==", normalized).where("enabled", "==", true))
     const fieldSnap = await firestore

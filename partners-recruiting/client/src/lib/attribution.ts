@@ -10,6 +10,10 @@ type StoredAttribution = Attribution & { savedAt?: number };
 const VISITOR_KEY = "coway-partners-visitor-id";
 const ATTRIBUTION_KEY = "coway-partners-attribution";
 const THIRTY_DAYS_MS = 30 * 24 * 3600 * 1000;
+const REF_RE = /^[A-Z0-9_-]{3,32}$/;
+const UTM_MAX = 120;
+const pickUtm = (v: unknown): string | undefined =>
+  typeof v === "string" && v.trim().length > 0 && v.trim().length <= UTM_MAX ? v.trim() : undefined;
 
 export function getVisitorId() {
   try {
@@ -24,29 +28,57 @@ export function getVisitorId() {
 }
 
 export function getAttribution(): Attribution {
+  if (typeof window === "undefined") return {};
+
   const params = new URLSearchParams(window.location.search);
   const refParam = (params.get("ref")?.trim() || params.get("rc")?.trim()) || undefined;
-  const incomingRef = refParam ? refParam.toUpperCase() : undefined;
+  const candidate = refParam ? refParam.toUpperCase() : undefined;
+  const incomingRef = candidate && REF_RE.test(candidate) ? candidate : undefined;
   const incomingUtm = {
-    utmSource: params.get("utm_source")?.trim() || undefined,
-    utmMedium: params.get("utm_medium")?.trim() || undefined,
-    utmCampaign: params.get("utm_campaign")?.trim() || undefined,
+    utmSource: pickUtm(params.get("utm_source")),
+    utmMedium: pickUtm(params.get("utm_medium")),
+    utmCampaign: pickUtm(params.get("utm_campaign")),
   };
 
   // 저장된 값 읽기 (예외 전부 삼킴)
   let stored: StoredAttribution = {};
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(ATTRIBUTION_KEY);
-    if (raw) stored = JSON.parse(raw) as StoredAttribution;
+    raw = localStorage.getItem(ATTRIBUTION_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        const obj = parsed as Record<string, unknown>;
+        const ref =
+          typeof obj.referralCode === "string" && REF_RE.test(obj.referralCode)
+            ? obj.referralCode
+            : undefined;
+        const utmS = pickUtm(obj.utmSource);
+        const utmM = pickUtm(obj.utmMedium);
+        const utmC = pickUtm(obj.utmCampaign);
+        const saved =
+          typeof obj.savedAt === "number" && Number.isFinite(obj.savedAt)
+            ? obj.savedAt
+            : undefined;
+        stored = {
+          ...(ref ? { referralCode: ref } : {}),
+          ...(utmS ? { utmSource: utmS } : {}),
+          ...(utmM ? { utmMedium: utmM } : {}),
+          ...(utmC ? { utmCampaign: utmC } : {}),
+          ...(saved !== undefined ? { savedAt: saved } : {}),
+        };
+      }
+    }
   } catch { /* ignore */ }
 
   // 30일 만료 검사
   const now = Date.now();
   const isStoredValid =
-    typeof stored.savedAt === "number" && now - stored.savedAt < THIRTY_DAYS_MS;
+    typeof stored.savedAt === "number" &&
+    stored.savedAt <= now &&
+    now - stored.savedAt < THIRTY_DAYS_MS;
   if (!isStoredValid) {
-    // savedAt 없거나 30일 경과 → 폐기
-    if (stored.savedAt !== undefined || Object.keys(stored).length > 0) {
+    if (raw !== null) {
       try { localStorage.removeItem(ATTRIBUTION_KEY); } catch { /* ignore */ }
     }
     stored = {};
