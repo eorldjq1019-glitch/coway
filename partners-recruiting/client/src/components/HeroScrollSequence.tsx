@@ -81,7 +81,7 @@ export function HeroScrollSequence({
   const [currentProgressVal, setCurrentProgressVal] = useState(0);
 
   const supportsDvh = useMemo(() => typeof CSS !== "undefined" && typeof CSS.supports === "function" ? CSS.supports("height", "100dvh") : false, []);
-  const showDiag = useMemo(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("diag") === "1", []), DiagOverlay = useMemo(() => (showDiag ? React.lazy(() => import("./HeroDiagOverlay")) : null), [showDiag]);
+  const showDiag = useMemo(() => import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("diag") === "1", []), DiagOverlay = useMemo(() => (showDiag ? React.lazy(() => import("./HeroDiagOverlay")) : null), [showDiag]);
 
   const measure = useCallback(() => {
     if (typeof window === "undefined") return;

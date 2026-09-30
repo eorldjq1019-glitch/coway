@@ -108,6 +108,9 @@
 .apply-main h1 strong, .complete-main h1 strong { color: var(--color-foreground); }
 .apply-lead { margin: 21px 0 0; color: var(--color-muted-foreground); font-size: 14px; font-weight: 500; line-height: 1.8; }
 .apply-progress { margin-top: 27px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-background); padding: 13px 15px; }
+.apply-progress > div:first-child { display: flex; align-items: center; justify-content: space-between; color: var(--color-muted-foreground); font-size: 12px; }
+.apply-progress-track { margin-top: 10px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--color-border); }
+.apply-progress-track i { display: block; height: 100%; background: var(--color-foreground); transition: width 0.3s ease; }
 .consult-form { margin-top: 36px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-background); padding: 24px; box-shadow: var(--shadow-subtle); }
 @media (max-width: 360px) { .consult-form { padding: 18px 12px; } .consent-accordion { padding: 12px 8px; } }
 .consult-form > label { display: block; margin-top: 19px; }

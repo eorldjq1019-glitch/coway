@@ -46,7 +46,7 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
       role="region"
       aria-label="상담 신청 빠른 실행"
     >
-      <div className="h-14 px-5 bg-card/80 backdrop-blur-md border border-border/60 rounded-[28px] shadow-[var(--shadow-md)] flex items-center justify-between gap-3">
+      <div className="h-14 px-5 bg-card border border-border rounded-[28px] shadow-[var(--shadow-md)] flex items-center justify-between gap-3">
         <div className="text-xs text-foreground font-medium leading-tight">
           <span className="font-bold block">궁금한 점이 있으신가요?</span>
           <span className="text-muted-foreground">부담 없이 상담 신청해 보세요</span>
