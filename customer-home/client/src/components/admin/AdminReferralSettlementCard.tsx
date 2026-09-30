@@ -3,6 +3,7 @@ import { Download, Calendar, DollarSign, Users, AlertCircle, RefreshCw } from "l
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { withFeedback } from "@/lib/adminMutationFeedback";
+import { monthKeyKst } from "@shared/kst";
 import { HqSettlementUpload } from "./HqSettlementUpload";
 
 interface AdminReferralSettlementCardProps {
@@ -11,7 +12,7 @@ interface AdminReferralSettlementCardProps {
 }
 
 export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referrals: _referrals }: AdminReferralSettlementCardProps = {}) {
-  const currentYm = new Date().toISOString().slice(0, 7);
+  const currentYm = monthKeyKst();
   const [yearMonth, setYearMonth] = useState(currentYm);
   const [editingCodes, setEditingCodes] = useState<Record<string, string>>({});
 

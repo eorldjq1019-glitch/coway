@@ -1,20 +1,29 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  computeMetricsFromDocs,
-  getOpsLiveMetrics,
-  clearMetricsCache,
-  METRICS_CACHE_TTL_MS,
-} from "./db/metrics.js";
+import { computeMetricsFromDocs, getOpsLiveMetrics, clearMetricsCache } from "./db/metrics.js";
 import { ymdKst } from "../shared/kst.js";
+import type { BranchScope } from "../shared/branchScope.js";
 
-vi.mock("./_core/firestore.js", () => ({
-  firestore: {
-    collection: vi.fn(() => ({
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    })),
-  },
-}));
+const mockCollection = vi.fn((colName: string) => {
+  let localBranchFilter: string[] | null = null;
+  const queryObj: any = {
+    where: vi.fn((field: string, op: string, val: any) => {
+      if (field === "branchId" && op === "in") localBranchFilter = val;
+      return queryObj;
+    }),
+    limit: vi.fn().mockReturnThis(),
+    get: vi.fn().mockImplementation(async () => {
+      if (colName === "consultationRequests") {
+        if (!localBranchFilter) return { docs: Array(5).fill({ data: () => ({ leadStage: "new" }) }) };
+        const count = localBranchFilter.includes("branch-A") ? 1 : localBranchFilter.includes("branch-B") ? 2 : 0;
+        return { docs: Array(count).fill({ data: () => ({ leadStage: "new" }) }) };
+      }
+      return { docs: [] };
+    }),
+  };
+  return queryObj;
+});
+
+vi.mock("./_core/firestore.js", () => ({ firestore: { collection: (name: string) => mockCollection(name) } }));
 
 describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
   beforeEach(() => {
@@ -22,125 +31,94 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
     vi.clearAllMocks();
   });
 
-  it("1. 오늘 접수된 리드와 진행 중/완료 리드를 정확하게 집계한다", () => {
-    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
-
+  it("1. 오늘 접수된 리드와 진행 중/완료 리드를 정확하게 집계한다 (KST 기준)", () => {
+    const fixedNow = new Date("2026-09-04T15:00:00+09:00");
     const sampleConsultations = [
-      // 오늘 신규 (10분 전 접수 -> 골든타임 이내)
-      {
-        id: "c1",
-        leadStage: "new",
-        createdAt: new Date(fixedNow.getTime() - 10 * 60 * 1000),
-      },
-      // 오늘 상담 중 (배정됨, 3시간 전)
-      {
-        id: "c2",
-        leadStage: "consulting",
-        assigneeId: "agent-1",
-        createdAt: new Date(fixedNow.getTime() - 3 * 3600 * 1000),
-      },
-      // 오늘 계약 완료 (5시간 전)
-      {
-        id: "c3",
-        leadStage: "won",
-        assigneeId: "agent-2",
-        createdAt: new Date(fixedNow.getTime() - 5 * 3600 * 1000),
-      },
-      // 어제 접수된 상담 (30시간 전 -> 오늘 신규에 포함되지 않아야 함)
-      {
-        id: "c4",
-        leadStage: "new",
-        createdAt: new Date(fixedNow.getTime() - 30 * 3600 * 1000),
-      },
+      { id: "c1", leadStage: "new", createdAt: new Date(fixedNow.getTime() - 10 * 60 * 1000) },
+      { id: "c2", leadStage: "consulting", assigneeId: "agent-1", createdAt: new Date(fixedNow.getTime() - 3 * 3600 * 1000) },
+      { id: "c3", leadStage: "won", assigneeId: "agent-2", createdAt: new Date(fixedNow.getTime() - 5 * 3600 * 1000) },
+      { id: "c4", leadStage: "new", createdAt: new Date(fixedNow.getTime() - 30 * 3600 * 1000) },
     ];
-
-    const todayStr = ymdKst(fixedNow);
     const sampleAttendances = [
-      { date: todayStr, status: "on", agentId: "agent-1" },
-      { date: todayStr, status: "off", agentId: "agent-2" },
+      { date: ymdKst(fixedNow), status: "on", agentId: "agent-1" },
+      { date: ymdKst(fixedNow), status: "off", agentId: "agent-2" },
     ];
-
     const metrics = computeMetricsFromDocs(sampleConsultations, sampleAttendances, fixedNow);
-
     expect(metrics.totalToday).toBe(3);
     expect(metrics.todayNewLeads).toBe(1);
     expect(metrics.inProgress).toBe(1);
     expect(metrics.todayAssigned).toBe(2);
-    expect(metrics.completionRate).toBe(33); // 1 won / 3 today = 33%
+    expect(metrics.completionRate).toBe(33);
     expect(metrics.onDutyAgents).toBe(1);
   });
 
   it("2. 골든타임(30분 초과) 미처리 상담을 엄격히 판정한다", () => {
-    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
-
-    const sampleConsultations = [
-      // 10분 전 생성 -> 안전 (골든타임 위반 아님)
-      {
-        id: "safe-1",
-        leadStage: "new",
-        createdAt: new Date(fixedNow.getTime() - 10 * 60 * 1000),
-      },
-      // 40분 전 생성된 new 상태 -> 골든타임 위반 1
-      {
-        id: "delayed-1",
-        leadStage: "new",
-        createdAt: new Date(fixedNow.getTime() - 40 * 60 * 1000),
-      },
-      // 2시간 전 생성된 미배정 상태 -> 골든타임 위반 2
-      {
-        id: "delayed-2",
-        leadStage: "lead_received",
-        assigneeId: null,
-        createdAt: new Date(fixedNow.getTime() - 120 * 60 * 1000),
-      },
-      // 50분 전 생성되었으나 이미 won 완료됨 -> 위반 아님
-      {
-        id: "completed-1",
-        leadStage: "won",
-        createdAt: new Date(fixedNow.getTime() - 50 * 60 * 1000),
-      },
+    const fixedNow = new Date("2026-09-04T15:00:00+09:00");
+    const sample = [
+      { id: "safe-1", leadStage: "new", createdAt: new Date(fixedNow.getTime() - 10 * 60 * 1000) },
+      { id: "delayed-1", leadStage: "new", createdAt: new Date(fixedNow.getTime() - 40 * 60 * 1000) },
+      { id: "delayed-2", leadStage: "lead_received", assigneeId: null, createdAt: new Date(fixedNow.getTime() - 120 * 60 * 1000) },
+      { id: "completed-1", leadStage: "won", createdAt: new Date(fixedNow.getTime() - 50 * 60 * 1000) },
     ];
-
-    const metrics = computeMetricsFromDocs(sampleConsultations, [], fixedNow);
+    const metrics = computeMetricsFromDocs(sample, [], fixedNow);
     expect(metrics.goldenTimeViolations).toBe(2);
   });
 
   it("3. 오늘 예정된 재통화 및 첫 응답 시간 산출 검증", () => {
-    const fixedNow = new Date(2026, 8, 4, 15, 0, 0);
-
-    const sampleConsultations = [
-      {
-        id: "cb-1",
-        leadStage: "consulting",
-        createdAt: new Date(fixedNow.getTime() - 2 * 3600 * 1000),
-        callbackAt: new Date(fixedNow.getTime() + 10 * 60 * 1000), // 오늘 10분 후
-        firstContactAt: new Date(fixedNow.getTime() - 110 * 60 * 1000), // 10분 소요
-      },
-      {
-        id: "cb-2",
-        leadStage: "consulting",
-        createdAt: new Date(fixedNow.getTime() - 3 * 3600 * 1000),
-        callbackAt: new Date(fixedNow.getTime() + 30 * 3600 * 1000), // 내일 재통화
-        firstContactAt: new Date(fixedNow.getTime() - 160 * 60 * 1000), // 20분 소요
-      },
+    const fixedNow = new Date("2026-09-04T15:00:00+09:00");
+    const sample = [
+      { id: "cb-1", leadStage: "consulting", createdAt: new Date(fixedNow.getTime() - 2 * 3600 * 1000), callbackAt: new Date(fixedNow.getTime() + 10 * 60 * 1000), firstContactAt: new Date(fixedNow.getTime() - 110 * 60 * 1000) },
+      { id: "cb-2", leadStage: "consulting", createdAt: new Date(fixedNow.getTime() - 3 * 3600 * 1000), callbackAt: new Date(fixedNow.getTime() + 30 * 3600 * 1000), firstContactAt: new Date(fixedNow.getTime() - 160 * 60 * 1000) },
     ];
-
-    const metrics = computeMetricsFromDocs(sampleConsultations, [], fixedNow);
+    const metrics = computeMetricsFromDocs(sample, [], fixedNow);
     expect(metrics.callbackDueToday).toBe(1);
-    expect(metrics.avgResponseTimeMinutes).toBe(15); // (10 + 20) / 2 = 15분
+    expect(metrics.avgResponseTimeMinutes).toBe(15);
   });
 
-  it("4. 30초 인메모리 캐시 TTL 및 캐시 초기화 동작을 보장한다", async () => {
-    clearMetricsCache();
-    const metrics1 = await getOpsLiveMetrics();
-    const metrics2 = await getOpsLiveMetrics();
+  it("4. KST 자정 경계 오늘 판정 검증", () => {
+    const now = new Date("2026-09-29T15:30:00Z");
+    const docs = [
+      { id: "today-1", createdAt: "2026-09-29T15:10:00Z", leadStage: "new" },
+      { id: "yesterday-1", createdAt: "2026-09-29T14:50:00Z", leadStage: "new" },
+    ];
+    const metrics = computeMetricsFromDocs(docs, [], now);
+    expect(metrics.totalToday).toBe(1);
+    expect(metrics.todayNewLeads).toBe(1);
+  });
 
-    // 동일한 캐시 객체 참조 반환
-    expect(metrics1.cachedAt).toBe(metrics2.cachedAt);
+  it("5. 캐시 교차 방지 및 all/branch:* 캐시 격리 검증", async () => {
+    const scopeA: BranchScope = { kind: "only", ids: ["branch-A"] };
+    const scopeB: BranchScope = { kind: "only", ids: ["branch-B"] };
+    const resA = await getOpsLiveMetrics(false, scopeA);
+    const resB = await getOpsLiveMetrics(false, scopeB);
+    const resAll = await getOpsLiveMetrics(false, { kind: "all" });
 
-    // 강제 새로고침 시 캐시 무효화
-    clearMetricsCache();
-    const metrics3 = await getOpsLiveMetrics(true);
-    expect(metrics3).toBeDefined();
+    expect(resA.todayNewLeads).toBe(1);
+    expect(resB.todayNewLeads).toBe(2);
+    expect(resAll.todayNewLeads).toBe(5);
+    expect(resA.todayNewLeads).not.toBe(resB.todayNewLeads);
+  });
+
+  it("6. 빈 scope({kind:'only', ids:[]})는 Firestore 조회 없이 0 지표 반환", async () => {
+    const emptyScope: BranchScope = { kind: "only", ids: [] };
+    const res = await getOpsLiveMetrics(false, emptyScope);
+    expect(res.totalToday).toBe(0);
+    expect(mockCollection).not.toHaveBeenCalled();
+  });
+
+  it("7. 응답 데이터 부재 시 avgResponseTimeMinutes는 null", () => {
+    const metrics = computeMetricsFromDocs([], []);
+    expect(metrics.avgResponseTimeMinutes).toBeNull();
+  });
+
+  it("8. onDutyAgents는 오늘 날짜 출근자만 집계한다", () => {
+    const now = new Date("2026-09-30T10:00:00+09:00");
+    const attendances = [
+      { date: "2026-09-30", status: "on_duty" },
+      { date: "2026-09-29", status: "on_duty" },
+      { date: "2026-09-30", status: "off" },
+    ];
+    const res = computeMetricsFromDocs([], attendances, now);
+    expect(res.onDutyAgents).toBe(1);
   });
 });

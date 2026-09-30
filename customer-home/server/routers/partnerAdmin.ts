@@ -147,10 +147,12 @@ export const partnerAdminRouter = router({
     if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
     return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
   }),
-  exportSettlementCsv: presidentProcedure.input(z.object({ year: z.number().int().default(new Date().getFullYear()), month: z.number().int().default(new Date().getMonth() + 1), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {
+  exportSettlementCsv: presidentProcedure.input(z.object({ year: z.number().int().optional(), month: z.number().int().optional(), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {
     try {
+      const [dy, dm] = monthKeyKst().split("-").map(Number);
+      const year = input.year ?? dy, month = input.month ?? dm;
       const { exportPartnerSettlementCsv } = await import("../db/partnerSettlementExport.js");
-      return await exportPartnerSettlementCsv({ year: input.year, month: input.month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
+      return await exportPartnerSettlementCsv({ year, month, actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, branchId: input.branchId });
     } catch (err: any) {
       if (err?.isCommissionUnset || err?.code === "COMMISSION_NOT_CONFIGURED" || err?.message?.includes("commission_tiers") || err?.message?.includes("수수료")) {
         throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.", cause: err });

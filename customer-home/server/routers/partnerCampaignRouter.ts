@@ -6,6 +6,7 @@ import { getInactivePartners } from "../db/partnerAnalytics.js";
 import { listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 import { firestore } from "../_core/firestore.js";
+import { monthKeyKst } from "../../shared/kst.js";
 
 export const partnerCampaignRouter = router({
   list: managerProcedure.query(async ({ ctx }) => {
@@ -76,8 +77,7 @@ export const partnerCampaignRouter = router({
 
   leaderboard: managerProcedure.query(async ({ ctx }) => {
     const scope = resolveBranchScope(ctx.user);
-    const now = new Date();
-    const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const currentYearMonth = monthKeyKst();
     const branchId = scope.kind === "only" ? scope.branchId : undefined;
     const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth, branchId);
 

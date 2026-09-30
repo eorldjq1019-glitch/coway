@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { agentProcedure, router } from "../_core/trpc.js";
 import { getOpsLiveMetrics } from "../db/metrics.js";
+import { resolveBranchScope } from "../../shared/branchScope.js";
 
 export const adminOpsMetricsRouter = router({
   getLiveMetrics: agentProcedure
@@ -11,8 +12,9 @@ export const adminOpsMetricsRouter = router({
         })
         .optional()
     )
-    .query(async ({ input }) => {
-      const metrics = await getOpsLiveMetrics(input?.forceRefresh);
+    .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
+      const metrics = await getOpsLiveMetrics(input?.forceRefresh, scope);
       return metrics;
     }),
 });

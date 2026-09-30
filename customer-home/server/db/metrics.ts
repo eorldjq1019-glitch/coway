@@ -1,5 +1,6 @@
 import { firestore } from "../_core/firestore.js";
-import { ymdKst } from "../../shared/kst.js";
+import { ymdKst, startOfDayKst } from "../../shared/kst.js";
+import type { BranchScope } from "../../shared/branchScope.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -10,15 +11,38 @@ export interface OpsLiveMetrics {
   todayAssigned: number;
   totalToday: number;
   callbackDueToday: number;
-  avgResponseTimeMinutes: number;
+  avgResponseTimeMinutes: number | null;
   cachedAt: string;
 }
 
-let metricsCache: { timestamp: number; data: OpsLiveMetrics } | null = null;
+const metricsCache = new Map<string, { timestamp: number; data: OpsLiveMetrics }>();
 export const METRICS_CACHE_TTL_MS = 30_000;
 
 export function clearMetricsCache() {
-  metricsCache = null;
+  metricsCache.clear();
+}
+
+function getScopeCacheKey(scope: BranchScope): string {
+  if (scope.kind === "all") return "all";
+  return "branch:" + [...scope.ids].sort().join(",");
+}
+
+async function fetchCollectionByBranch(
+  collectionName: string,
+  ids: string[],
+  limitCount: number
+): Promise<any[]> {
+  if (ids.length === 0) return [];
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 10) {
+    chunks.push(ids.slice(i, i + 10));
+  }
+  const snaps = await Promise.all(
+    chunks.map((chunk) =>
+      firestore.collection(collectionName).where("branchId", "in", chunk).limit(limitCount).get()
+    )
+  );
+  return snaps.flatMap((s) => s.docs);
 }
 
 export function computeMetricsFromDocs(
@@ -26,8 +50,8 @@ export function computeMetricsFromDocs(
   attendances: any[],
   now: Date = new Date()
 ): OpsLiveMetrics {
-  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-  const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+  const startOfDay = startOfDayKst(now);
+  const endOfDay = new Date(startOfDay.getTime() + 24 * 3600 * 1000 - 1);
   const thirtyMinAgo = new Date(now.getTime() - 30 * 60 * 1000);
 
   let todayNewLeads = 0;
@@ -90,7 +114,7 @@ export function computeMetricsFromDocs(
   }
 
   const completionRate = totalToday > 0 ? Math.round((todayCompleted / totalToday) * 100) : 0;
-  const avgResponseTimeMinutes = responseCount > 0 ? Math.round(totalResponseMs / responseCount / 60000) : 12;
+  const avgResponseTimeMinutes = responseCount > 0 ? Math.round(totalResponseMs / responseCount / 60000) : null;
 
   // 출근 인원 계산
   let onDutyAgents = 0;
@@ -107,13 +131,7 @@ export function computeMetricsFromDocs(
     todayNewLeads,
     inProgress,
     goldenTimeViolations,
-    onDutyAgents: Math.max(
-      onDutyAgents,
-      attendances.filter((a: any) => {
-        const s = a.workStatus || a.status || a.data?.()?.workStatus || a.data?.()?.status;
-        return s === "on_duty" || s === "on";
-      }).length
-    ),
+    onDutyAgents,
     completionRate,
     todayAssigned,
     totalToday,
@@ -123,20 +141,40 @@ export function computeMetricsFromDocs(
   };
 }
 
-export async function getOpsLiveMetrics(forceRefresh = false): Promise<OpsLiveMetrics> {
+export async function getOpsLiveMetrics(
+  forceRefresh = false,
+  scope: BranchScope = { kind: "all" }
+): Promise<OpsLiveMetrics> {
   const now = new Date();
-  if (!forceRefresh && metricsCache && Date.now() - metricsCache.timestamp < METRICS_CACHE_TTL_MS) {
-    return metricsCache.data;
+  if (scope.kind === "only" && scope.ids.length === 0) {
+    return computeMetricsFromDocs([], [], now);
+  }
+
+  const cacheKey = getScopeCacheKey(scope);
+  const cached = metricsCache.get(cacheKey);
+  if (!forceRefresh && cached && Date.now() - cached.timestamp < METRICS_CACHE_TTL_MS) {
+    return cached.data;
   }
 
   try {
-    const [leadsSnap, attSnap] = await Promise.all([
-      firestore.collection("consultationRequests").limit(300).get(),
-      firestore.collection("agentAttendances").limit(100).get(),
-    ]);
+    let leadsDocs: any[];
+    let attDocs: any[];
+    if (scope.kind === "only") {
+      [leadsDocs, attDocs] = await Promise.all([
+        fetchCollectionByBranch("consultationRequests", scope.ids, 300),
+        fetchCollectionByBranch("agentAttendances", scope.ids, 100),
+      ]);
+    } else {
+      const [leadsSnap, attSnap] = await Promise.all([
+        firestore.collection("consultationRequests").limit(300).get(),
+        firestore.collection("agentAttendances").limit(100).get(),
+      ]);
+      leadsDocs = leadsSnap.docs;
+      attDocs = attSnap.docs;
+    }
 
-    const result = computeMetricsFromDocs(leadsSnap.docs, attSnap.docs, now);
-    metricsCache = { timestamp: Date.now(), data: result };
+    const result = computeMetricsFromDocs(leadsDocs, attDocs, now);
+    metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
     return result;
   } catch {
     const fallback = computeMetricsFromDocs([], [], now);

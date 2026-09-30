@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import { formatKoreanWon } from "@/lib/money";
+import { monthKeyKst } from "@shared/kst";
 
 const CATEGORIES = [
   "정수기", "공기청정기", "비데", "연수기", "매트리스",
@@ -15,7 +16,7 @@ export function AdminPartnerCommissionTab() {
   const settings = trpc.partnerAdmin.settings.useQuery();
   const utils = trpc.useUtils();
   const [commissionPerUnit, setCommissionPerUnit] = useState("");
-  const [commissionAsOf, setCommissionAsOf] = useState(new Date().toISOString().slice(0, 7));
+  const [commissionAsOf, setCommissionAsOf] = useState(monthKeyKst());
   const [byCategory, setByCategory] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function AdminPartnerCommissionTab() {
       const d = settings.data as any;
       if (d.commission) {
         setCommissionPerUnit(d.commission.perUnitKrw != null ? String(d.commission.perUnitKrw) : "");
-        setCommissionAsOf(d.commission.asOf || new Date().toISOString().slice(0, 7));
+        setCommissionAsOf(d.commission.asOf || monthKeyKst());
         const m: Record<string, string> = {};
         for (const [k, v] of Object.entries(d.commission.byCategory || {})) {
           m[k] = String(v);
@@ -52,7 +53,7 @@ export function AdminPartnerCommissionTab() {
         catMap[cat] = defaultUnit;
       }
     }
-    const asOf = commissionAsOf || new Date().toISOString().slice(0, 7);
+    const asOf = commissionAsOf || monthKeyKst();
     save.mutate({
       perUnitKrw: commissionPerUnit ? Math.max(0, parseInt(commissionPerUnit, 10)) : null,
       byCategory: catMap as any,
