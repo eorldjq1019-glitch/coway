@@ -6,6 +6,7 @@
 dist/
 build/
 *.dist
+server-dist/
 
 # Environment variables
 .env

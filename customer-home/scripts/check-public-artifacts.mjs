@@ -6,19 +6,24 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
+const serverDistDir = path.join(rootDir, "server-dist");
 
-const forbiddenArtifacts = [
-  { rel: "index.js", desc: "Server bundle in public dist root (dist/index.js)" },
-  { rel: "__manus__", desc: "Manus internal directory (dist/__manus__)" },
-  { rel: "prd-3d-showroom-x7k9m2v4.html", desc: "PRD showroom html (dist/prd-3d-showroom-x7k9m2v4.html)" },
+const forbiddenPaths = [
+  { p: path.join(distDir, "index.js"), desc: "dist/index.js" },
+  { p: path.join(distDir, "server"), desc: "dist/server" },
+  { p: path.join(distDir, "__manus__"), desc: "dist/__manus__" },
+  { p: path.join(distDir, "public", "__manus__"), desc: "dist/public/__manus__" },
+  { p: path.join(distDir, "public", "index.js"), desc: "dist/public/index.js" },
+  { p: path.join(distDir, "public", "server"), desc: "dist/public/server" },
+  { p: path.join(distDir, "prd-3d-showroom-x7k9m2v4.html"), desc: "dist/prd-3d-showroom-x7k9m2v4.html" },
 ];
 
-const requiredArtifacts = [
-  { rel: path.join("server", "index.js"), desc: "Server bundle (dist/server/index.js)" },
-  { rel: "index.html", desc: "Client HTML entry (dist/index.html)" },
-  { rel: "robots.txt", desc: "robots.txt (dist/robots.txt)" },
-  { rel: "manifest.webmanifest", desc: "manifest.webmanifest (dist/manifest.webmanifest)" },
-  { rel: "favicon.svg", desc: "favicon.svg (dist/favicon.svg)" },
+const requiredPaths = [
+  { p: path.join(serverDistDir, "server", "index.js"), desc: "server-dist/server/index.js" },
+  { p: path.join(distDir, "index.html"), desc: "dist/index.html" },
+  { p: path.join(distDir, "robots.txt"), desc: "dist/robots.txt" },
+  { p: path.join(distDir, "manifest.webmanifest"), desc: "dist/manifest.webmanifest" },
+  { p: path.join(distDir, "favicon.svg"), desc: "dist/favicon.svg" },
 ];
 
 const forbiddenContentChecks = [
@@ -33,16 +38,14 @@ if (!fs.existsSync(distDir)) {
   process.exit(1);
 }
 
-for (const item of forbiddenArtifacts) {
-  const fullPath = path.join(distDir, item.rel);
-  if (fs.existsSync(fullPath)) {
+for (const item of forbiddenPaths) {
+  if (fs.existsSync(item.p)) {
     errors.push(`[FORBIDDEN] ${item.desc} exists`);
   }
 }
 
-for (const item of requiredArtifacts) {
-  const fullPath = path.join(distDir, item.rel);
-  if (!fs.existsSync(fullPath)) {
+for (const item of requiredPaths) {
+  if (!fs.existsSync(item.p)) {
     errors.push(`[MISSING] ${item.desc} does not exist`);
   }
 }
