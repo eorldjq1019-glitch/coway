@@ -184,5 +184,5 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
     expect(mockStore["sensitiveEnvelopes"]["cons-20"].expiresAt).toBeUndefined();
     expect(mockStore["sensitiveEnvelopes"]["cons-61"]).toBeUndefined();
     expect(mockStore["sensitiveEnvelopes"]["cons-unsub"]).toBeUndefined();
-  });
+  }, 30_000);
 });

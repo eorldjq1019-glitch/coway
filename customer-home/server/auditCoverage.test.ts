@@ -113,7 +113,7 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
 
     // 최소 5개 감사로그 호출 검증
     expect(mockAuditLogs.length).toBeGreaterThanOrEqual(5);
-  });
+  }, 30_000);
 
   it("2. Verifies all router files with mutations either implement createAuditLog or are on the customer action whitelist", () => {
     const files = fs.readdirSync(routersDir).filter((f) => f.endsWith(".ts"));

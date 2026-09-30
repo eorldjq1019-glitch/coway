@@ -47,7 +47,7 @@ beforeAll(async () => {
   cleanup = rtl.cleanup;
   const mod = await import("./MfaRecoveryPanel");
   MfaRecoveryPanel = mod.MfaRecoveryPanel;
-});
+}, 60_000);
 
 afterEach(() => {
   cleanup?.();

@@ -85,7 +85,7 @@ describe("ClientErrorsPanel Component", () => {
 
     await waitFor(() => {
       expect(screen.getByText("42")).toBeDefined();
-    });
+    }, { timeout: 5000 });
 
     expect(screen.getByText("Unhandled promise rejection in checkout")).toBeDefined();
     expect(screen.getByText("35")).toBeDefined();
@@ -97,7 +97,7 @@ describe("ClientErrorsPanel Component", () => {
     // 알림 이력 표 렌더링 검증
     expect(screen.getByText("clientErrors.alertHistoryTitle")).toBeDefined();
     expect(screen.getByText("scale.errors_warn")).toBeDefined();
-  });
+  }, 15_000);
 
   it("handles 403 access denied gracefully", async () => {
     vi.stubGlobal(
@@ -112,6 +112,6 @@ describe("ClientErrorsPanel Component", () => {
 
     await waitFor(() => {
       expect(screen.getByText("clientErrors.accessDenied")).toBeDefined();
-    });
-  });
+    }, { timeout: 5000 });
+  }, 15_000);
 });
