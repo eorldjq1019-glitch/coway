@@ -17,6 +17,7 @@ import { CSP_DIRECTIVES, isCspEnforced } from "../../shared/csp.js";
 import { saveCspReport } from "../db/cspReports.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { jsonErrorHandler } from "./errorHandler.js";
+import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 
 interface HelmetCspOptions {
   contentSecurityPolicy?: {
@@ -187,7 +188,7 @@ export function createApp(opts?: {
         return { headers: { "cache-control": canCache ? "public, s-maxage=60, stale-while-revalidate=300" : "no-store" } };
       },
       onError({ error, path }) {
-        if (error.code !== "INTERNAL_SERVER_ERROR") return;
+        if (!shouldCaptureTrpcError(error)) return;
         captureServerError(error, { path });
       },
     })

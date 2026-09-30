@@ -8,6 +8,7 @@ import { appRouter } from "../routers.js";
 import { createContext } from "./context.js";
 import { serveStatic, setupVite } from "./vite.js";
 import { captureServerError } from "./monitoring.js";
+import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -50,7 +51,7 @@ async function startServer() {
       router: appRouter,
       createContext,
       onError({ error, path, type }) {
-        if (error.code !== "INTERNAL_SERVER_ERROR") return;
+        if (!shouldCaptureTrpcError(error)) return;
         captureServerError(error, { path, type });
       },
     })

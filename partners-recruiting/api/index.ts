@@ -3,6 +3,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "../server/routers.js";
 import { createContext } from "../server/_core/context.js";
 import { captureServerError } from "../server/_core/monitoring.js";
+import { shouldCaptureTrpcError } from "../server/_core/trpcErrorPolicy.js";
 import { registerCspReport } from "../server/_core/app.js";
 import { validateCoreEnv } from "../server/_core/env.js";
 import { handlePartnersTrack } from "../server/track.js";
@@ -29,7 +30,7 @@ app.use(
     router: appRouter,
     createContext,
     onError({ error, path, type }) {
-      if (error.code !== "INTERNAL_SERVER_ERROR") return;
+      if (!shouldCaptureTrpcError(error)) return;
       captureServerError(error, { path, type });
     },
   })

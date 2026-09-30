@@ -54,7 +54,7 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
 
   it("(b) fails open when assertRateLimit throws a non-TOO_MANY_REQUESTS error", async () => {
     const ip = "192.168.10.2";
-    vi.spyOn(rateLimitModule, "assertRateLimit").mockRejectedValueOnce(
+    const spy = vi.spyOn(rateLimitModule, "assertRateLimit").mockRejectedValueOnce(
       new Error("Redis connection failure")
     );
 
@@ -62,6 +62,7 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
     const res = createMockRes();
     await handlePartnersTrack(req, res);
 
+    expect(spy).toHaveBeenCalled();
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ success: true, count: 1 });
   });

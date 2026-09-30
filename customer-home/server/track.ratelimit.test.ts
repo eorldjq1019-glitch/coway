@@ -109,6 +109,7 @@ describe("handleTrackRequest rate limiting", () => {
     const res = createMockRes();
     await handleTrackRequest(req, res);
 
+    expect(spy).toHaveBeenCalled();
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ success: true, count: 1, storage: "firestore" });
     spy.mockRestore();
