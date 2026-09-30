@@ -27,7 +27,7 @@ export const trackingEventSchema = z.object({
   eventType: z.enum(["page_view", "cta_click", "form_started", "form_submitted", "kakao_click", "referral_visit", "share_click"]).transform((val) => val as TrackingEventType),
   path: z.string().trim().max(255),
   visitorId: z.string().trim().min(8).max(80),
-  referralCode: z.string().trim().max(32).optional(),
+  referralCode: z.string().trim().max(32).optional().transform((v) => (v && /^[A-Za-z0-9_-]{3,32}$/.test(v) ? v.toUpperCase() : undefined)),
   utmSource: z.string().trim().max(120).optional(),
   utmMedium: z.string().trim().max(120).optional(),
   utmCampaign: z.string().trim().max(120).optional(),
