@@ -21,6 +21,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
           else if (idx >= 0) store[colName][idx].data = { ...data, id: docId };
           else store[colName].push({ id: docId, data: { ...data, id: docId } });
         },
+        create: async (data: Record<string, any>) => { if ((store[colName] ?? []).some((d) => d.id === docId)) throw Object.assign(new Error("6 ALREADY_EXISTS"), { code: 6 }); (store[colName] ??= []).push({ id: docId, data: { ...data, id: docId } }); },
         update: async (patch: Record<string, any>) => {
           const found = (store[colName] ?? []).find((d) => d.id === docId);
           if (found) Object.assign(found.data, patch);

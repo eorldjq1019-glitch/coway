@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  createOperatorNotification,
   createConsultation,
   getCampaign,
   getConsultationCompletion,
@@ -25,7 +24,7 @@ import { leadTokenSchema } from "./leadToken.js";
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 import { assertRateLimit } from "./rateLimit.js";
 import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissionTable } from "./db/settingsConfig.js";
-import { ADMIN_PARTNER_LEADS_PATH } from "../shared/collections.js";
+import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
 
@@ -94,15 +93,14 @@ export const appRouter = router({
         referralCodeInvalid: ref.invalid,
       });
       await queueLeadAutomations(created.id);
-      await createOperatorNotification({
-        targetRoles: ["manager", "admin", "agent"],
-        type: "lead_new",
-        title: "새 공식대리점 상담 신청",
-        body: `${input.name}님이 상담을 신청했습니다.`,
-        actionUrl: ADMIN_PARTNER_LEADS_PATH,
+      await createLeadNewNotification({
         consultationId: created.id,
+        name: input.name,
+        branchId: ref.branchId,
       });
-      await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: ref.code ?? undefined, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
+      if (!(created as any).isExisting) {
+        await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: ref.code ?? undefined, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
+      }
       return created;
     }),
     completion: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input }) => getConsultationCompletion(input.token)),

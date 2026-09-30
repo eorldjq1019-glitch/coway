@@ -31,6 +31,7 @@ vi.mock("./_core/firestore.js", () => {
                 data: () => found?.data,
               };
             },
+            create: async (data: Record<string, unknown>) => { if ((collections[colName] ?? []).some((d) => d.id === docId)) throw Object.assign(new Error("6 ALREADY_EXISTS"), { code: 6 }); (collections[colName] ??= []).push({ id: docId, data: { ...data, id: docId } }); },
             set: async (data: Record<string, unknown>) => {
               if (!collections[colName]) collections[colName] = [];
               const idx = collections[colName].findIndex((d) => d.id === docId);

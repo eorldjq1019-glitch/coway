@@ -64,7 +64,7 @@ export async function createConsultationCore(
 ) {
   if (input.website && input.website.trim().length > 0) {
     return {
-      id: input.idempotencyKey || "consultation-ok", portalToken: "ok",
+      id: input.idempotencyKey || "consultation-ok", portalToken: "ok", completionToken: "ok", customerToken: "ok",
       portalExpiresAt: new Date(Date.now() + 3600000), confirmationToken: "ok",
       slaDueAt: new Date(Date.now() + 4 * 3600000),
       contactPreference: { mode: "call", channels: ["phone"] } as ContactPreference,
@@ -153,18 +153,26 @@ export async function createConsultationCore(
   }
   const docRef = db.collection(CONSULTATIONS).doc(id);
   const existingDoc = await docRef.get();
+  const existingResult = (d: Record<string, any>) => ({
+    id, portalToken: d.portalToken ?? "", portalExpiresAt: d.portalExpiresAt ?? null,
+    confirmationToken: d.confirmationToken ?? "", slaDueAt: d.slaDueAt ?? null,
+    contactPreference: d.contactPreference ?? null, completionToken: d.completionToken ?? null,
+    customerToken: d.customerToken ?? null, assignedToUserId: d.assignedToUserId ?? null,
+    createdAt: d.createdAt ?? now, isExisting: true,
+  });
   if (existingDoc.exists) {
-    const d = existingDoc.data() ?? {};
-    return {
-      id, portalToken: d.portalToken ?? "", portalExpiresAt: d.portalExpiresAt ?? null,
-      confirmationToken: d.confirmationToken ?? "", slaDueAt: d.slaDueAt ?? null,
-      contactPreference: d.contactPreference ?? null, completionToken: d.completionToken ?? null,
-      customerToken: d.customerToken ?? null, assignedToUserId: d.assignedToUserId ?? null,
-      createdAt: d.createdAt ?? now, isExisting: true,
-    };
+    return existingResult(existingDoc.data() ?? {});
   }
 
-  await docRef.set(stripUndefined(docData));
+  try {
+    await docRef.create(stripUndefined(docData));
+  } catch (err: any) {
+    const alreadyExists = err?.code === 6 || (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
+    if (!alreadyExists) throw err;
+    const raced = await docRef.get();
+    if (!raced.exists) throw err;
+    return existingResult(raced.data() ?? {});
+  }
 
   try {
     await db.collection(CONSULTATION_ACTIVITIES).add({
