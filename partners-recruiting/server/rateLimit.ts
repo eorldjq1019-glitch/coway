@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
@@ -115,7 +116,7 @@ export async function assertRateLimit(
     const limiter = getRedisLimiter(redis, maxRequests, windowMs);
     const { success } = await limiter.limit(key);
     if (!success) {
-      throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+      throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
     }
     return;
   }
@@ -134,7 +135,7 @@ export async function assertRateLimit(
     return;
   }
   if (current.count >= maxRequests) {
-    throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
   }
   current.count += 1;
 }

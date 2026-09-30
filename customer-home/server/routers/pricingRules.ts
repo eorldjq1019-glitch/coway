@@ -15,6 +15,7 @@ import { captureServerError } from "../_core/monitoring.js";
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
 import { applyScheduledPricing } from "../db/pricingSchedule.js";
 import { getSpecialCodeStats } from "../db/specialCodeStats.js";
+import { assertPublicIpLimit } from "../publicIpLimit.js";
 
 export const pricingRulesRouter = router({
   get: publicProcedure.query(async () => {
@@ -91,7 +92,8 @@ export const pricingRulesRouter = router({
 
   validateSpecialCode: publicProcedure
     .input(z.object({ code: z.string().min(1).max(64) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertPublicIpLimit(ctx, "special-code", 60, 15 * 60 * 1000);
       if (!input.code) return null;
       try {
         const doc = await firestore.collection("special_codes").doc(input.code).get();

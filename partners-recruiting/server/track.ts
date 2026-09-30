@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
+import { TRPCError } from "@trpc/server";
+import { assertRateLimit } from "./rateLimit.js";
 
 const MAX_BYTES = 32 * 1024;
 const PII_KEYS = ["phone", "tel", "email", "name", "customername", "ssn", "password"];
@@ -23,6 +25,18 @@ export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" 
 }
 
 export async function handlePartnersTrack(req: Request, res: Response): Promise<void> {
+  const xff = req.headers["x-forwarded-for"];
+  const rawIp = typeof xff === "string" ? xff.split(",")[0].trim() : (Array.isArray(xff) ? xff[0].split(",")[0].trim() : req.socket.remoteAddress);
+  const ip = rawIp || "127.0.0.1";
+  try {
+    await assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60_000 });
+  } catch (err: any) {
+    if ((err instanceof TRPCError && err.code === "TOO_MANY_REQUESTS") || err?.code === "TOO_MANY_REQUESTS") {
+      res.status(429).json({ error: "TOO_MANY_REQUESTS" });
+      return;
+    }
+  }
+
   try {
     const raw = JSON.stringify(req.body || {});
     if (Buffer.byteLength(raw, "utf8") > MAX_BYTES) {
@@ -75,7 +89,7 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
     }
 
     res.status(200).json({ success: true, count: records.length });
-  } catch (err: any) {
-    res.status(500).json({ error: "Analytics error", message: err?.message || String(err) });
+  } catch (_err: any) {
+    res.status(500).json({ error: "Analytics error" });
   }
 }

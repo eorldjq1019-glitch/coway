@@ -168,7 +168,8 @@ export function createApp(opts?: {
     } catch {
       return res.status(401).send("Unauthorized: signature check failed");
     }
-    const ics = await generateIcsFeed(assigneeId);
+    let ics: string;
+    try { ics = await generateIcsFeed(assigneeId); } catch { return res.status(500).send("Calendar feed unavailable"); }
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
     res.send(ics);
@@ -186,6 +187,7 @@ export function createApp(opts?: {
         return { headers: { "cache-control": canCache ? "public, s-maxage=60, stale-while-revalidate=300" : "no-store" } };
       },
       onError({ error, path }) {
+        if (error.code !== "INTERNAL_SERVER_ERROR") return;
         captureServerError(error, { path });
       },
     })

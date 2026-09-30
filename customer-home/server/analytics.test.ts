@@ -23,6 +23,8 @@ vi.mock("./_core/env.js", () => ({
     SUPABASE_URL: "",
     SUPABASE_SERVICE_ROLE_KEY: "",
   },
+  getProcessEnv: () => ({ NODE_ENV: "test" } as NodeJS.ProcessEnv),
+  isTest: () => true,
 }));
 
 import { saveAnalyticsBatch } from "./db/analyticsEvents.js";

@@ -29,6 +29,7 @@ app.use(
     router: appRouter,
     createContext,
     onError({ error, path, type }) {
+      if (error.code !== "INTERNAL_SERVER_ERROR") return;
       captureServerError(error, { path, type });
     },
   })

@@ -5,6 +5,8 @@ import { ymdKst } from "../../shared/kst.js";
 export { ymdKst };
 import { saveAnalyticsBatch } from "../db/analyticsEvents.js";
 import { ENV } from "./env.js";
+import { TRPCError } from "@trpc/server";
+import { assertRateLimit } from "../rateLimit.js";
 
 const MAX_BODY_BYTES = 32 * 1024; // 32KB
 
@@ -28,6 +30,18 @@ export function hashIp(ip: string | undefined, date?: Date): string {
 }
 
 export async function handleTrackRequest(req: Request, res: Response): Promise<void> {
+  const xff = req.headers["x-forwarded-for"];
+  const rawIp = typeof xff === "string" ? xff.split(",")[0].trim() : (Array.isArray(xff) ? xff[0].split(",")[0].trim() : req.socket.remoteAddress);
+  const ip = rawIp || "127.0.0.1";
+  try {
+    await assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60_000 });
+  } catch (err: any) {
+    if ((err instanceof TRPCError && err.code === "TOO_MANY_REQUESTS") || err?.code === "TOO_MANY_REQUESTS") {
+      res.status(429).json({ error: "TOO_MANY_REQUESTS" });
+      return;
+    }
+  }
+
   try {
     // 1. Check body size limit (32KB)
     const rawBody = JSON.stringify(req.body || {});

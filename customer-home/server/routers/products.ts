@@ -14,6 +14,7 @@ import { firestore } from "../_core/firestore.js";
 import { deduplicatePublishedProducts, resolveCategoryAlias } from "../../shared/categoryLabels.js";
 import { SIZE_SCALE_MIN, SIZE_SCALE_MAX } from "../../shared/sceneAnchorTypes.js";
 import { maskName } from "../../shared/pii.js";
+import { assertPublicIpLimit } from "../publicIpLimit.js";
 
 export function maskPartnerName(name: string): string {
   const t = name?.trim();
@@ -163,7 +164,8 @@ export const productsRouter = router({
       });
       return res;
     }),
-  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1).max(64) })).query(async ({ input }) => {
+  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1).max(64) })).query(async ({ input, ctx }) => {
+    await assertPublicIpLimit(ctx, "referral-code", 60, 15 * 60 * 1000);
     const trimmed = input.code.trim().toUpperCase();
     const snap = await firestore.collection("referralCodes").where("code", "==", trimmed).limit(1).get();
     if (snap.empty) return { valid: false, reason: "not_found" as const };
