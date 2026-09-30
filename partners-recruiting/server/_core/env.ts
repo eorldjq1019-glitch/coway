@@ -12,6 +12,9 @@ export const ENV = {
 };
 
 export function validateCoreEnv() {
+  if (!ENV.sensitiveEnvelopeKey || ENV.sensitiveEnvelopeKey.length < 32) {
+    console.warn("[CONFIG WARN] SENSITIVE_ENVELOPE_KEY 가 없거나 32자 미만입니다. 두 앱(partners·customer-home)이 같은 값을 쓰는지 확인하세요.");
+  }
   if (ENV.isProduction) {
     if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
       throw new Error("[CONFIG] FIREBASE_SERVICE_ACCOUNT_JSON is required in production.");

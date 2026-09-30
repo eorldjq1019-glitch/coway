@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { MESSAGE_TEMPLATES, CONSULTATIONS, MESSAGE_JOBS, CONSULTATION_EVENTS } from "../../shared/collections.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export type MessageChannel = "sms" | "kakao";
 export type MessageJobStatus = "draft" | "scheduled" | "ready" | "sent" | "failed" | "cancelled";
@@ -61,9 +62,7 @@ export async function ensureMessageTemplates(): Promise<MessageTemplate[]> {
   for (const template of defaultTemplates) {
     const snap = await collectionRef.where("templateKey", "==", template.templateKey).limit(1).get();
     const doc = snap.docs[0];
-    if (doc) {
-      await doc.ref.update({ name: template.name, body: template.body, updatedAt: Timestamp.fromDate(now) });
-    } else {
+    if (!doc) {
       await collectionRef.add(toFirestoreDoc({
         templateKey: template.templateKey, name: template.name, channel: template.channel,
         body: template.body, enabled: true, createdAt: now, updatedAt: now,
@@ -111,22 +110,37 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
   }>(leadDoc);
   if (!lead) return;
 
+  const name = decryptLeadField(lead.name);
+  const phone = decryptLeadField(lead.phone);
+
   const templates = await ensureMessageTemplates();
   const now = new Date();
   const allowedTemplates = new Set(["thank_you", "reminder", "no_response"]);
+  let createdCount = 0;
+
   for (const template of templates.filter((item) => item.enabled && allowedTemplates.has(item.templateKey))) {
     const scheduledAt = getAutomationSchedule(template.templateKey, now);
-    await firestore.collection(MESSAGE_JOBS).add(toFirestoreDoc({
+    const jobRef = firestore.collection(MESSAGE_JOBS).doc(`${leadId}_${template.templateKey}`);
+    const jobData = toFirestoreDoc({
       consultationId: leadId, templateKey: template.templateKey,
       channel: lead.preferredContactMethod === "카카오톡" ? "kakao" : template.channel,
-      recipient: lead.phone, body: renderMessageTemplate(template.body, lead),
+      recipient: phone, body: renderMessageTemplate(template.body, { ...lead, name }),
       scheduledAt, status: "scheduled", attemptCount: 0, lastError: null, sentAt: null, createdAt: now,
+    });
+    const created = await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(jobRef);
+      if (snap.exists) return false;
+      tx.create(jobRef, jobData);
+      return true;
+    });
+    if (created) createdCount++;
+  }
+  if (createdCount > 0) {
+    await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({
+      consultationId: leadId, eventType: "automations_queued",
+      detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.", createdAt: now,
     }));
   }
-  await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({
-    consultationId: leadId, eventType: "automations_queued",
-    detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.", createdAt: now,
-  }));
 }
 
 export async function listMessageQueue(limit = 250) {

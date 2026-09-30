@@ -93,4 +93,38 @@ describe("partners-recruiting server env validation", () => {
     const { validateCoreEnv } = await import("./env.js");
     expect(() => validateCoreEnv()).not.toThrow();
   });
+
+  it("운영 환경 필수 변수를 다 채우고 SENSITIVE_ENVELOPE_KEY가 32자 미만이면 throw하지 않고 console.warn이 호출된다", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({ project_id: "test" });
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
+    process.env.UPSTASH_REDIS_REST_URL = "https://upstash.example.com";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+    process.env.SENSITIVE_ENVELOPE_KEY = "short";
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { validateCoreEnv } = await import("./env.js");
+    expect(() => validateCoreEnv()).not.toThrow();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("SENSITIVE_ENVELOPE_KEY"));
+    warnSpy.mockRestore();
+  });
+
+  it("운영 환경 필수 변수를 다 채우고 SENSITIVE_ENVELOPE_KEY가 32자 이상이면 경고가 호출되지 않는다", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({ project_id: "test" });
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
+    process.env.UPSTASH_REDIS_REST_URL = "https://upstash.example.com";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+    process.env.SENSITIVE_ENVELOPE_KEY = "12345678901234567890123456789012";
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { validateCoreEnv } = await import("./env.js");
+    expect(() => validateCoreEnv()).not.toThrow();
+    const keyWarns = warnSpy.mock.calls.filter((args) => args.some((arg) => typeof arg === "string" && arg.includes("SENSITIVE_ENVELOPE_KEY")));
+    expect(keyWarns.length).toBe(0);
+    warnSpy.mockRestore();
+  });
 });
+

@@ -24,9 +24,7 @@ export async function ensureMessageTemplates(): Promise<MessageTemplate[]> {
   for (const template of defaultTemplates) {
     const snap = await collectionRef.where("templateKey", "==", template.templateKey).limit(1).get();
     const doc = snap.docs[0];
-    if (doc) {
-      await doc.ref.update({ name: template.name, body: template.body, updatedAt: Timestamp.fromDate(now) });
-    } else {
+    if (!doc) {
       await collectionRef.add(
         toFirestoreDoc({
           templateKey: template.templateKey,

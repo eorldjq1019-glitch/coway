@@ -81,6 +81,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
 
   const mockFirestore = {
     collection: (colName: string) => createCollectionMock(colName),
+    runTransaction: async (fn: (tx: any) => Promise<any>) => fn({ get: async (ref: any) => ref.get(), create: (ref: any, data: Record<string, any>) => { void ref.create(data); } }),
     getAll: async (...refs: Array<{ id: string }>) => {
       return refs.map((ref) => {
         const found = (store["users"] ?? []).find((u) => u.id === ref.id);

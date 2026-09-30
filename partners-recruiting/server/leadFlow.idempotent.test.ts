@@ -83,6 +83,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
 
   const mockFirestore = {
     collection: (colName: string) => createCollectionMock(colName),
+    runTransaction: async (fn: (tx: any) => Promise<any>) => fn({ get: async (ref: any) => ref.get(), create: (ref: any, data: Record<string, any>) => { void ref.create(data); } }),
     getAll: async (...refs: Array<{ id: string }>) => {
       return refs.map((ref) => {
         const found = (store["users"] ?? []).find((u) => u.id === ref.id);
@@ -144,6 +145,15 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     expect(notif?.data.branchId).toBe("branch-A");
     expect(notif?.data.type).toBe("lead_new");
     expect(notif?.data.targetRoles).toEqual(["manager", "admin", "agent"]);
+
+    const jobs = store["messageJobs"] ?? [];
+    expect(jobs.length).toBe(3);
+    const expectedJobIds = [`${result.id}_thank_you`, `${result.id}_reminder`, `${result.id}_no_response`].sort();
+    expect(jobs.map((j) => j.id).sort()).toEqual(expectedJobIds);
+    for (const j of jobs) {
+      expect(j.data.recipient).toBe(leadInput.phone);
+      expect(j.data.body).not.toContain("enc:v1:");
+    }
   });
 
   it("(b) 같은 idempotencyKey로 submitConsultation 두 번 호출 시 CONSULTATIONS 1건, OPERATOR_NOTIFICATIONS 1건, trackingEvents form_submitted 1건, 토큰 일치", async () => {
@@ -159,5 +169,9 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     expect(res2.id).toBe(res1.id);
     expect(res2.completionToken).toBe(res1.completionToken);
     expect(res2.customerToken).toBe(res1.customerToken);
+
+    expect(store["messageJobs"]?.length).toBe(3);
+    const queuedEvents = (store["consultationEvents"] ?? []).filter((e) => e.data.eventType === "automations_queued");
+    expect(queuedEvents.length).toBe(1);
   });
 });
