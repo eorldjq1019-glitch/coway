@@ -121,4 +121,34 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
     const res = computeMetricsFromDocs([], attendances, now);
     expect(res.onDutyAgents).toBe(1);
   });
+
+  it("9. 30초 캐시 TTL: 같은 스코프 재호출은 캐시 재사용, 강제 새로고침은 재조회", async () => {
+    const { METRICS_CACHE_TTL_MS } = await import("./db/metrics.js");
+    vi.useFakeTimers();
+    try {
+      clearMetricsCache();
+      const baseTime = new Date("2026-09-30T10:00:00.000Z");
+      vi.setSystemTime(baseTime);
+
+      const calls0 = mockCollection.mock.calls.length;
+      const first = await getOpsLiveMetrics(false, { kind: "all" });
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 2);
+
+      // 같은 스코프 재호출: 캐시 재사용 검증 (cachedAt 동일, Firestore 추가 조회 없음)
+      const second = await getOpsLiveMetrics(false, { kind: "all" });
+      expect(second.cachedAt).toBe(first.cachedAt);
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 2);
+
+      // 강제 새로고침(forceRefresh: true): Firestore 재조회
+      const refreshed = await getOpsLiveMetrics(true, { kind: "all" });
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 4);
+
+      // 30초(METRICS_CACHE_TTL_MS) 경과 후 같은 호출: 캐시 만료로 재조회
+      vi.advanceTimersByTime(METRICS_CACHE_TTL_MS + 1000);
+      const afterTtl = await getOpsLiveMetrics(false, { kind: "all" });
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 6);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
