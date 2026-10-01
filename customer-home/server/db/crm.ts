@@ -55,6 +55,7 @@ export async function createConsultationRequest(input: InsertConsultationRequest
       ...input,
       name: encryptLeadField(input.name),
       phone: encryptLeadField(input.phone),
+      ...(input.email ? { email: encryptLeadField(String(input.email).trim().toLowerCase()) } : {}),
       ...(phoneHash ? { phoneHash } : {}),
       idempotencyKey: docId,
       createdAt: input.createdAt ?? new Date(),

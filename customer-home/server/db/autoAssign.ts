@@ -59,7 +59,7 @@ export async function createConsultationAtomic(input: any): Promise<{
 
     const initialStatus = input.status === "agent_pending_confirmation" ? "agent_pending_confirmation" : (input.status === "remote-request" ? "remote-request" : "new");
     const docData: Record<string, any> = {
-      name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash, email: input.email ? input.email.trim().toLowerCase() : null,
+      name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash, email: input.email ? encryptLeadField(input.email.trim().toLowerCase()) : null,
       preferredAt, preferredTime: input.preferredTime ?? null, preferredTimeSlot: input.preferredTimeSlot ?? null,
       preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
       preferredChannel: finalChannel, contactPreference, portalToken, portalExpiresAt, confirmationToken, completionToken, customerToken,

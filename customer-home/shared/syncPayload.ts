@@ -1,3 +1,5 @@
+import { maskEmail } from "./pii.js";
+
 export interface SyncPayloadOk { ok: true; payload: Record<string, unknown>; }
 export interface SyncPayloadFail { ok: false; reason: string; }
 
@@ -12,13 +14,16 @@ export function buildConsultationSyncPayload(
     return { ok: false, reason: "missing_required_field" };
   }
 
+  const rawEmail = typeof consult.email === "string" ? consult.email : null;
+  const syncEmail = !rawEmail || rawEmail.startsWith("enc:v1:") ? null : maskEmail(rawEmail);
+
   return {
     ok: true,
     payload: {
       id: String(consultationId),
       name: consult.name,
       phone: consult.phone,
-      email: consult.email ?? null,
+      email: syncEmail,
       preferred_at: consult.preferredAt?.toDate
         ? consult.preferredAt.toDate().toISOString()
         : new Date().toISOString(),

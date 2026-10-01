@@ -13,7 +13,7 @@ import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { getLegalDoc } from "../db/legalDocs.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
-import { maskPhoneNumber } from "../../shared/pii.js";
+import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -134,7 +134,7 @@ export async function createConsultationCore(input: any) {
   if (isSupabaseConfigured()) {
     try {
       const sb = getSupabaseClient();
-      await sb.from("consultation_leads").insert({ id: String(id), name: maskDisplayName(input.name), phone: maskPhoneNumber(input.phone), email: input.email ?? null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson?.monthlyTotal || 0, term: input.planJson?.term ?? "5년", product_count: input.planJson?.productIds?.length || 0, channel: input.preferredChannel || "phone", created_at: now.toISOString() });
+      await sb.from("consultation_leads").insert({ id: String(id), name: maskDisplayName(input.name), phone: maskPhoneNumber(input.phone), email: input.email ? maskEmail(input.email) : null, preferred_at: preferredAt.toISOString(), monthly_total: input.planJson?.monthlyTotal || 0, term: input.planJson?.term ?? "5년", product_count: input.planJson?.productIds?.length || 0, channel: input.preferredChannel || "phone", created_at: now.toISOString() });
     } catch (e) { await handleFailure("supabaseSync", id, e); }
   }
 

@@ -48,15 +48,19 @@ export function computePhoneHash(normalizedPhone: string): string {
   return crypto.createHmac("sha256", getHashKey()).update(normalizedPhone).digest("hex");
 }
 
-export function decryptLeadContact<T extends { [key: string]: any; name?: unknown; phone?: unknown }>(
+export function decryptLeadContact<T extends { [key: string]: any; name?: unknown; phone?: unknown; email?: unknown }>(
   doc: T,
   throwOnFail = true
 ): T {
-  return {
+  const result: any = {
     ...doc,
     name: decryptLeadField(doc.name, throwOnFail),
     phone: decryptLeadField(doc.phone, throwOnFail),
   };
+  if (typeof doc.email === "string") {
+    result.email = decryptLeadField(doc.email, throwOnFail);
+  }
+  return result;
 }
 
 export function maskDisplayName(name: string): string {

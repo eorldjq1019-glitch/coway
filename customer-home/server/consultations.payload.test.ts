@@ -31,6 +31,7 @@ vi.mock("./_core/firestore.js", () => ({
 }));
 
 import { createConsultationAtomic } from "./db/autoAssign.js";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 function findUndefinedPaths(obj: any, prefix = ""): string[] {
   const undefs: string[] = [];
@@ -109,7 +110,8 @@ describe("COWAY-FIX-A2-5: consultations.payload.test.ts", () => {
     expect(undefinedPaths).toEqual([]);
     expect(typeof consultPayload.phoneHash).toBe("string");
     expect(consultPayload.phoneHash).toHaveLength(64);
-    expect(consultPayload.email).toBe("test@example.com");
+    expect(consultPayload.email).toMatch(/^enc:v1:/);
+    expect(decryptLeadField(consultPayload.email)).toBe("test@example.com");
   });
 
   it("변형 4: 마케팅 동의 true / 야간 false — marketingConsentAt 존재, nightConsentAt null", async () => {

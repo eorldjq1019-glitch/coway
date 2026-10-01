@@ -136,7 +136,7 @@ export function toLeadListItem(docOrObj: any): Record<string, any> {
   const rawPhone = data.phone ?? data.customerPhone ?? "";
   const decryptedPhone = decryptLeadField(rawPhone, false);
   const phone = decryptedPhone ? maskPhoneNumber(String(decryptedPhone)) : "";
-  const rawEmail = data.email ?? "";
+  const rawEmail = data.email ? decryptLeadField(data.email, false) : "";
   const email = rawEmail ? maskEmail(String(rawEmail)) : "";
 
   const toIso = (val: any) => {
