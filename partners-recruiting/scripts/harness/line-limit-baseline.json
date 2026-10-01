@@ -1,8 +1,7 @@
 {
   "generatedAt": "2026-09-30T14:27:00.000Z",
-  "maxOver200Files": 2,
+  "maxOver200Files": 1,
   "files": [
-    { "path": "client/src/components/ui/dialog.tsx", "lines": 209 },
-    { "path": "client/src/pages/Home.tsx", "lines": 407 }
+    { "path": "client/src/components/ui/dialog.tsx", "lines": 209 }
   ]
 }
