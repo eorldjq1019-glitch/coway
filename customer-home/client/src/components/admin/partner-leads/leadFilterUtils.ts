@@ -20,6 +20,7 @@ export type LeadFilterInput = {
   priority: string;
   assigneeName?: string | null;
   referralCode?: string | null;
+  issuedReferralCode?: string | null;
 };
 
 export function filterLeads<T extends LeadFilterInput>(
@@ -32,7 +33,7 @@ export function filterLeads<T extends LeadFilterInput>(
   return leads.filter((lead) => {
     const matchesQuery =
       !normalizedQuery ||
-      [lead.name, lead.phone, lead.assigneeName, lead.referralCode]
+      [lead.name, lead.phone, lead.assigneeName, lead.referralCode, lead.issuedReferralCode]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()

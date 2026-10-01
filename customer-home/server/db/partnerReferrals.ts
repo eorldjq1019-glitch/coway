@@ -5,6 +5,7 @@ import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
 import { getCommissionTiers } from "./partnerSettings.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
+import { migrateIssuedReferralCode } from "./partnerIssuedCodeMigration.js";
 
 export type { ReferralCode };
 
@@ -33,8 +34,8 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
   const rawOwnerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
   const decryptedName = decryptLeadField(rawOwnerName, false);
   const ownerName = decryptedName ? maskDisplayName(decryptedName) : "";
-  if (consultData.partnerApprovalStatus === "approved" && (consultData.referralCode || consultData.issuedReferralCode)) {
-    const existingCode = String(consultData.referralCode || consultData.issuedReferralCode);
+  if (consultData.partnerApprovalStatus === "approved" && (consultData.issuedReferralCode || consultData.referralCode)) {
+    const existingCode = String(consultData.issuedReferralCode || consultData.referralCode);
     return { success: true, referralCode: existingCode, code: existingCode, branchId: (consultData.branchId as string) || "main", partnerName: ownerName || "파트너" };
   }
 
@@ -53,7 +54,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
     const curSnap = await tx.get(consultRef);
     if (!curSnap.exists) throw new Error("존재하지 않는 상담 신청입니다.");
     const curData = curSnap.data() ?? {};
-    if (curData.partnerApprovalStatus === "approved" && (curData.referralCode || curData.issuedReferralCode)) return;
+    if (curData.partnerApprovalStatus === "approved" && (curData.issuedReferralCode || curData.referralCode)) return;
     const codeSnap = await tx.get(codeRef);
     if (codeSnap.exists) throw new Error("이미 존재하는 추천인 코드입니다.");
 
@@ -63,7 +64,7 @@ export async function approveConsultationAsPartner(consultationId: string): Prom
       partnerName: ownerName || "파트너스", commissionRate, ownerConsultationId: consultationId,
       enabled: true, createdAt: now, branchId,
     }));
-    tx.update(consultRef, { partnerApprovalStatus: "approved", referralCode: code, issuedReferralCode: code, updatedAt: Timestamp.fromDate(now) });
+    tx.update(consultRef, { partnerApprovalStatus: "approved", issuedReferralCode: code, updatedAt: Timestamp.fromDate(now) });
   });
 
   await firestore.collection("consultationEvents").add(toFirestoreDoc({ consultationId, eventType: "partner_approved", detail: `파트너스 승인 완료 (추천인 코드: ${code})`, createdAt: now }));
@@ -148,6 +149,7 @@ export async function changeReferralCode(oldCode: string, newCode: string): Prom
   const batch = firestore.batch();
   for (const doc of usagesSnap.docs) batch.update(doc.ref, { referralCode: trimmedNew });
   for (const doc of consultsSnap.docs) batch.update(doc.ref, { referralCode: trimmedNew });
+  await migrateIssuedReferralCode(batch, trimmedOld, trimmedNew);
 
   if (oldDocRef.id === trimmedOld) {
     batch.set(firestore.collection("referralCodes").doc(trimmedNew), { ...oldDocData, code: trimmedNew });

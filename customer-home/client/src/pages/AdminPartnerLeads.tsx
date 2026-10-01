@@ -178,7 +178,7 @@ function PartnerLeadsContent() {
               initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt}
               onSentChanged={refresh}
               branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
-              code={(detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode || "COWAY-PARTNER"}
+              code={(detail.data as any)?.lead?.issuedReferralCode || (detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode || "COWAY-PARTNER"}
               partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
             />
           </div>
