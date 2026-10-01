@@ -46,6 +46,10 @@ export function isTest(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.NODE_ENV === "test" || Boolean(env.VITEST);
 }
 
+export function isDevServer(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === "development";
+}
+
 export function getProcessEnv(): NodeJS.ProcessEnv {
   return process.env;
 }

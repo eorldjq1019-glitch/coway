@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context.js";
+import { formatTrpcError } from "./errorFormat.js";
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG, COOKIE_NAME } from "../../shared/const.js";
 import type { User } from "../db.js";
 import { ENV, isTest } from "./env.js";
@@ -14,6 +15,7 @@ import { listOrganizationUnits } from "../db/business.org.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
+  errorFormatter: ({ shape, error }) => formatTrpcError(shape, error),
 });
 
 export const router = t.router;
