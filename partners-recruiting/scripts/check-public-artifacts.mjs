@@ -42,6 +42,18 @@ for (const item of requiredPaths) {
   }
 }
 
+// 개발 도구 jsxLocPlugin 이 운영 번들에 섞이면 data-loc="소스경로:줄:칸" 속성이 방문자에게 노출된다(PH12).
+for (const sub of ["assets", path.join("public", "assets")]) {
+  const dir = path.join(distDir, sub);
+  if (!fs.existsSync(dir)) continue;
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".js")) continue;
+    if (fs.readFileSync(path.join(dir, name), "utf8").includes("data-loc")) {
+      errors.push(`[FORBIDDEN] ${path.join("dist", sub, name)} 에 data-loc 소스 위치 속성이 들어 있음(jsxLocPlugin 이 운영 빌드에 포함됨)`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("check-public-artifacts: FAILED");
   for (const err of errors) {
