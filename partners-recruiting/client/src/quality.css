@@ -68,6 +68,21 @@
 .customer-progress li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fafbfc; color: var(--color-foreground); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .customer-assignee-guide { margin-top: 6px; font-size: 11px; color: #797979; line-height: 1.5; }
 .customer-portal-link { display: inline-flex; align-items: center; justify-content: center; width: 100%; margin-top: 14px; border: 1px solid #dedede; border-radius: 14px; background: #e8f1ff; padding: 13px 16px; font-size: 13px; font-weight: 700; color: var(--color-foreground); cursor: pointer; text-decoration: none; }
+.customer-dashboard > header p { margin: 0; color: #797979; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
+.customer-dashboard > header h1 { margin: 8px 0 0; color: var(--color-foreground); font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+.customer-dashboard > header span { display: block; margin-top: 8px; color: #797979; font-size: 13px; line-height: 1.6; }
+.customer-status > span { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; color: var(--color-foreground); }
+.customer-status small { display: block; color: #797979; font-size: 10px; font-weight: 800; }
+.customer-status strong { display: block; margin-top: 4px; color: var(--color-foreground); font-size: 16px; line-height: 1.4; }
+.customer-status p { margin: 4px 0 0; color: #797979; font-size: 12px; line-height: 1.5; }
+.customer-progress > div { display: flex; align-items: center; justify-content: space-between; }
+.customer-progress h2 { margin: 0; color: var(--color-foreground); font-size: 18px; }
+.customer-progress > div > span { color: var(--color-foreground); font-size: 12px; font-weight: 800; }
+.customer-progress li button > span { flex: 0 0 auto; width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid #c9c9c9; border-radius: 999px; }
+.customer-progress li button > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--color-foreground); }
+.customer-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.customer-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-foreground); font-size: 13px; font-weight: 600; text-decoration: none; }
+.customer-actions a:hover { background: #fafbfc; }
 .survey-page { min-height: 100vh; background: #ffffff; color: var(--color-foreground); box-sizing: border-box; }
 .campaign-page { min-height: 100vh; background: #ffffff; color: var(--color-foreground); box-sizing: border-box; }
 .tool-assessment { border-radius: 20px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); }
