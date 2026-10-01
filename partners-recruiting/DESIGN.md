@@ -3,6 +3,7 @@
 > 원본: Portrait Style Reference (사장님 제공 2026-09-04). 대체 폰트·한글 자간 조정은 PE2 플랜 6~7항.
 > 적용 대상: 코웨이 지점 파트너스 리크루팅 사이트 (`partners-recruiting`)
 > 기본 뷰포트: 375px 모바일 우선 반응형, 데스크톱 최대 1200px 컨테이너 캔버스.
+> **2026-10-01 갱신**: 화면 실측(운영 계산 스타일)과 `tokens.portrait.css` 기준으로 카드 반경·그림자 값을 맞췄다. 이전 서술(카드 24px 단일, `rgba(8,48,76, …)` 그림자)은 실제 화면과 달랐다.
 
 ---
 
@@ -45,7 +46,9 @@
   - `Caption / Kicker`: 10px ~ 12px / font-weight 700~800
 
 ### 1.3 Corner Radii (라운드 체계)
-- **Card**: `24px` (`.polaroid`, `.consult-form`, `.tool-grid`, 콘텐츠 카드)
+- **Card**:
+  - 콘텐츠 카드(홈 처리 절차·시작 가이드·FAQ 등 Tailwind `rounded-xl`): **12px** (`--radius-xl`), 테두리 `1px` 검정 약 10% (`oklab(0 0 0 / 0.10)`)
+  - 폼·폴라로이드류: `.consult-form` 및 `.tool-grid`는 실제 `12px` 사용. `.polaroid` 반경은 클래스에 정의 없음(히어로 스크롤 카드는 16px/20px 사용, 토큰 `--radius-cards: 24px`는 실제 미사용 — 확인 필요)
 - **Button / Nav Pill**: `28px` (주요 CTA, 플로팅 헤더, 플로팅 하단 바)
 - **Input / Field**: `16px` (입력창, 선택 드롭다운)
 - **Chip / Badge**: `9999px` (상태 칩, 카테고리 태그)
@@ -109,10 +112,13 @@
 ---
 
 ## 5. Elevation (그림자 및 깊이감)
-- **--shadow-subtle**: `0 1px 2px rgba(8, 48, 76, 0.04), 0 4px 12px rgba(8, 48, 76, 0.03)` (일반 카드, 인풋)
-- **--shadow-md**: `0 2px 4px rgba(8, 48, 76, 0.03), 0 8px 24px rgba(8, 48, 76, 0.06)` (플로팅 내비, 플로팅 바, 모달)
-- **--shadow-subtle-3**: `0 12px 32px rgba(8, 48, 76, 0.07)` (강조 카드)
-- 다층 저투명도(3%~7%) 그림자만 사용하며, 8% 이상의 단일 강한 그림자는 원천 배제합니다.
+- **--shadow-subtle**: `oklab(0 0 0 / 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (일반 카드, 인풋, 폼, 스킵링크)
+- **--shadow-md**: `rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (플로팅 내비, 플로팅 바, 모달/다이얼로그)
+- **--shadow-subtle-2**: `oklab(0 0 0 / 0.04) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (저대비 1px 링 + 다층 그림자)
+- **--shadow-subtle-3**: `oklab(0 0 0 / 0.06) 0px 0px 0px 1px, rgba(0, 0, 0, 0.07) 0px 20px 20px -10px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (강조 카드)
+- **--shadow-subtle-4**: `oklab(0 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.04) 10px 16px 14px 0px` (방향성 오프셋 그림자)
+- **--shadow-subtle-5**: `oklab(0 0 0 / 0.1) 0px 0px 0px 1px` (1px 링 단독 그림자)
+- 1px 외곽 링(oklab 4%~10%)과 검정 다층 저투명도(3%~7%) 그림자 조합을 사용하며, 8% 이상의 단일 강한 그림자는 원천 배제합니다.
 
 ---
 
