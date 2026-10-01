@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import os from "node:os";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,12 +77,19 @@ export async function exportStaticSnapshot(outputPath = snapshotFile) {
     priceRanges: categoryPriceRanges,
   };
 
-  if (outputPath) {
-    const outDir = path.dirname(outputPath);
+  // 에뮬레이터(QA 레인) 시드 값이 공개 정적 셸에 굽히지 않도록, 에뮬레이터 연결 중에는 저장소 파일 대신 임시 경로에 쓴다(PH13).
+  let target = outputPath;
+  if (outputPath && process.env.FIRESTORE_EMULATOR_HOST && path.resolve(outputPath) === snapshotFile) {
+    target = path.join(os.tmpdir(), "coway-staticSnapshot.emulator.json");
+    console.warn(`[export-static-snapshot] 에뮬레이터 연결 중 — 저장소 스냅샷 대신 ${target} 에 씁니다.`);
+  }
+
+  if (target) {
+    const outDir = path.dirname(target);
     if (!fs.existsSync(outDir)) {
       fs.mkdirSync(outDir, { recursive: true });
     }
-    fs.writeFileSync(outputPath, JSON.stringify(snapshotData, null, 2), "utf8");
+    fs.writeFileSync(target, JSON.stringify(snapshotData, null, 2), "utf8");
   }
   return snapshotData;
 }
