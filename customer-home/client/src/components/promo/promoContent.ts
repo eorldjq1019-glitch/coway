@@ -52,6 +52,24 @@ export const PROMO = {
     "promo.why.p2",
     "promo.why.p3",
   ],
+  heroCollage: [
+    {
+      key: "purifier",
+      image: "products/purifier/p-cff6d970/CHP-5700R_c-11e4ce.thumb.webp",
+    },
+    {
+      key: "air",
+      image: "products/air/p-d2da38b9/AP-1522C_c-f0960a.thumb.webp",
+    },
+    {
+      key: "bidet",
+      image: "products/bidet/p-325e1e48/BAS51-A_bg.thumb.webp",
+    },
+    {
+      key: "mattress",
+      image: "products/mattress/p-e82d78c0/CMK-SE01_c-7f1d8c.thumb.webp",
+    },
+  ],
 } as const;
 
 export type PromoCategoryKey = (typeof PROMO.productOrder)[number];

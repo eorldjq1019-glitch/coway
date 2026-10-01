@@ -61,6 +61,16 @@ describe("PROMO content integrity", () => {
   it("has maxPerCategory set to 1", () => {
     expect(PROMO.maxPerCategory).toBe(1);
   });
+  it("has valid heroCollage configuration", () => {
+    expect(PROMO.heroCollage).toHaveLength(4);
+    expect(PROMO.heroCollage.map((c) => c.key)).toEqual(["purifier", "air", "bidet", "mattress"]);
+    const imgs = PROMO.heroCollage.map((c) => c.image);
+    expect(new Set(imgs).size).toBe(4);
+    imgs.forEach((img) => {
+      expect(img.startsWith("products/")).toBe(true);
+      expect(img.endsWith(".thumb.webp")).toBe(true);
+    });
+  });
 });
 
 describe("resolveProductIds", () => {
