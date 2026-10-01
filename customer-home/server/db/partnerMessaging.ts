@@ -4,7 +4,8 @@ import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { ymdKst, hhmmKst } from "../../shared/kst.js";
 import type { MessageChannel, MessageJobStatus } from "../partnerSchemas.js";
-import { decryptLeadContact, decryptLeadField } from "./leadCrypto.js";
+import { decryptLeadContact, decryptLeadField, encryptLeadField } from "./leadCrypto.js";
+import { presentMessageJob } from "./messageJobPresenter.js";
 import {
   type MessageJob, type MessageTemplate, defaultTemplates, fromFirestoreDoc,
   getAutomationSchedule, renderMessageTemplate, toFirestoreDoc,
@@ -106,8 +107,8 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
       consultationId: leadId,
       templateKey: template.templateKey,
       channel: template.channel,
-      recipient: lead.phone,
-      body: renderMessageTemplate(template.body, lead),
+      recipient: encryptLeadField(lead.phone),
+      body: encryptLeadField(renderMessageTemplate(template.body, lead)),
       scheduledAt,
       status: "scheduled",
       attemptCount: 0,
@@ -157,10 +158,9 @@ export async function listMessageQueue(limit = 250) {
   return jobs.map((job) => ({
     id: job.id,
     consultationId: job.consultationId,
-    recipient: job.recipient,
+    ...presentMessageJob({ recipient: job.recipient, body: job.body }),
     templateKey: job.templateKey,
     channel: job.channel,
-    body: job.body,
     scheduledAt: job.scheduledAt ?? null,
     status: job.status,
     attemptCount: job.attemptCount ?? 0,

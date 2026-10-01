@@ -72,7 +72,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
 
 vi.mock("./_core/firestore.js", () => ({ firestore: mockFirestore }));
 
-import { encryptLeadField } from "./db/leadCrypto.js";
+import { encryptLeadField, decryptLeadField } from "./db/leadCrypto.js";
 import { queueLeadAutomations, ensureMessageTemplates } from "./db/messaging.js";
 
 describe("partners messaging queueLeadAutomations & ensureMessageTemplates", () => {
@@ -110,9 +110,11 @@ describe("partners messaging queueLeadAutomations & ensureMessageTemplates", () 
       `${leadId}_thank_you`,
     ].sort());
     for (const j of jobs) {
-      expect(j.data.recipient).toBe(plainPhone);
-      expect(j.data.body).toContain(plainName);
-      expect(j.data.body).not.toContain("enc:v1:");
+      expect(j.data.recipient).toMatch(/^enc:v1:/);
+      expect(j.data.body).toMatch(/^enc:v1:/);
+      expect(decryptLeadField(j.data.recipient)).toBe(plainPhone);
+      expect(decryptLeadField(j.data.body)).toContain(plainName);
+      expect(decryptLeadField(j.data.body)).not.toContain("enc:v1:");
       expect(j.data.status).toBe("scheduled");
     }
     const events = (store[CONSULTATION_EVENTS] ?? []).filter((e) => e.data.eventType === "automations_queued");

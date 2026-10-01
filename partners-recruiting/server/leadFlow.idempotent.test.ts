@@ -100,6 +100,7 @@ vi.mock("../../customer-home/server/_core/firestore.js", () => ({ firestore: moc
 
 import { appRouter } from "./routers.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 describe("partners-recruiting submitConsultation idempotent & notification branch scope", () => {
   beforeEach(() => {
@@ -151,8 +152,8 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     const expectedJobIds = [`${result.id}_thank_you`, `${result.id}_reminder`, `${result.id}_no_response`].sort();
     expect(jobs.map((j) => j.id).sort()).toEqual(expectedJobIds);
     for (const j of jobs) {
-      expect(j.data.recipient).toBe(leadInput.phone);
-      expect(j.data.body).not.toContain("enc:v1:");
+      expect(decryptLeadField(j.data.recipient)).toBe(leadInput.phone);
+      expect(decryptLeadField(j.data.body)).toContain(leadInput.name);
     }
   });
 

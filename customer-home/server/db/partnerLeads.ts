@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus, type Consultation } from "./partnerTypes.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { presentMessageJob } from "./messageJobPresenter.js";
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
@@ -146,7 +147,8 @@ export async function getOperationsLead(id: string | number) {
     .map((d) =>
       fromFirestoreDoc<{ id: string; consultationId: string; templateKey: string; channel: string; recipient: string; body: string; status: string; createdAt: Date }>(d)
     )
-    .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+    .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
+    .map(presentMessageJob);
 
   return { lead, notes, events, jobs };
 }

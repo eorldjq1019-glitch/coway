@@ -1,7 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { MESSAGE_TEMPLATES, CONSULTATIONS, MESSAGE_JOBS, CONSULTATION_EVENTS } from "../../shared/collections.js";
-import { decryptLeadField } from "./leadCrypto.js";
+import { decryptLeadField, encryptLeadField } from "./leadCrypto.js";
 
 export type MessageChannel = "sms" | "kakao";
 export type MessageJobStatus = "draft" | "scheduled" | "ready" | "sent" | "failed" | "cancelled";
@@ -124,7 +124,7 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
     const jobData = toFirestoreDoc({
       consultationId: leadId, templateKey: template.templateKey,
       channel: lead.preferredContactMethod === "카카오톡" ? "kakao" : template.channel,
-      recipient: phone, body: renderMessageTemplate(template.body, { ...lead, name }),
+      recipient: encryptLeadField(phone), body: encryptLeadField(renderMessageTemplate(template.body, { ...lead, name })),
       scheduledAt, status: "scheduled", attemptCount: 0, lastError: null, sentAt: null, createdAt: now,
     });
     const created = await firestore.runTransaction(async (tx) => {

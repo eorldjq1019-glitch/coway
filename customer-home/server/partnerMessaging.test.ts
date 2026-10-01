@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 const templateStore = new Map<string, any>();
 const jobStore = new Map<string, any>();
@@ -17,68 +18,30 @@ vi.mock("./_core/firestore.js", () => ({
     collection: (colName: string) => {
       if (colName === "messageTemplates") {
         return {
-          orderBy: () => ({
-            get: async () => ({
-              docs: Array.from(templateStore.values()).map((t) => ({
-                id: t.id,
-                data: () => t,
-              })),
-            }),
-          }),
+          orderBy: () => ({ get: async () => ({ docs: Array.from(templateStore.values()).map((t) => ({ id: t.id, data: () => t })) }) }),
           where: (_field: string, _op: string, key: string) => ({
             limit: () => ({
               get: async () => {
                 const found = Array.from(templateStore.values()).filter((t) => t.templateKey === key);
-                return {
-                  docs: found.map((f) => ({
-                    ref: {
-                      update: async (patch: any) => {
-                        Object.assign(f, patch);
-                      },
-                    },
-                    data: () => f,
-                  })),
-                };
+                return { docs: found.map((f) => ({ ref: { update: async (patch: any) => { Object.assign(f, patch); } }, data: () => f })) };
               },
             }),
           }),
           add: async (data: any) => {
             const id = `tmpl-${templateStore.size + 1}`;
-            const item = { id, ...data };
-            templateStore.set(id, item);
+            templateStore.set(id, { id, ...data });
             return { id };
           },
         };
       }
       if (colName === "consultationRequests") {
-        return {
-          doc: (id: string) => ({
-            id,
-            get: async () => ({
-              exists: consultationStore.has(id),
-              data: () => consultationStore.get(id),
-            }),
-          }),
-        };
+        return { doc: (id: string) => ({ id, get: async () => ({ exists: consultationStore.has(id), data: () => consultationStore.get(id) }) }) };
       }
       if (colName === "messageJobs") {
-        return {
-          doc: (id: string) => ({
-            id,
-            get: async () => ({
-              exists: jobStore.has(id),
-              data: () => jobStore.get(id),
-            }),
-          }),
-        };
+        return { doc: (id: string) => ({ id, get: async () => ({ exists: jobStore.has(id), data: () => jobStore.get(id) }) }) };
       }
       if (colName === "consultationEvents") {
-        return {
-          add: async (data: any) => {
-            eventStore.push(data);
-            return { id: `evt-${eventStore.length}` };
-          },
-        };
+        return { add: async (data: any) => { eventStore.push(data); return { id: `evt-${eventStore.length}` }; } };
       }
       return {} as any;
     },
@@ -188,5 +151,24 @@ describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
   it("updateMessageJobStatus: 없는 jobId → code: NOT_FOUND throw", async () => {
     await expect(updateMessageJobStatus("non-existent-job", "failed", "error"))
       .rejects.toMatchObject({ code: "NOT_FOUND", message: "메시지 작업을 찾을 수 없습니다." });
+  });
+
+  it("queueLeadAutomations: 저장된 messageJobs의 recipient·body가 enc:v1:로 시작하고 복호화 시 원래 번호·이름 포함", async () => {
+    consultationStore.set("lead-enc-1", {
+      name: "홍길동",
+      phone: "010-1234-5678",
+      preferredTime: "14:00",
+    });
+    await ensureMessageTemplates();
+
+    await queueLeadAutomations("lead-enc-1");
+    const jobs = Array.from(jobStore.values());
+    expect(jobs.length).toBeGreaterThan(0);
+    for (const job of jobs) {
+      expect(job.recipient).toMatch(/^enc:v1:/);
+      expect(job.body).toMatch(/^enc:v1:/);
+      expect(decryptLeadField(job.recipient)).toBe("010-1234-5678");
+      expect(decryptLeadField(job.body)).toContain("홍길동");
+    }
   });
 });
