@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
 import { fileURLToPath } from "url";
+import { checkLineGuard } from "./harness/line-guard.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,33 +22,6 @@ function runCmd(cmd) {
   }
 }
 
-function checkLineGuard() {
-  const bp = path.join(baseDir, "scripts/harness/line-limit-baseline.json");
-  if (!fs.existsSync(bp)) return { pass: false, error: "line-limit-baseline.json 없음" };
-  const baseline = JSON.parse(fs.readFileSync(bp, "utf8"));
-  const maxAllowed = baseline.maxOver200Files ?? baseline.count ?? 0;
-  const overFiles = [];
-  function scan(dir) {
-    if (!fs.existsSync(dir)) return;
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) scan(full);
-      else if (ent.isFile() && (ent.name.endsWith(".ts") || ent.name.endsWith(".tsx"))) {
-        const lines = fs.readFileSync(full, "utf8").replace(/\r?\n$/, "").split("\n").length;
-        if (lines > 200) overFiles.push({ rel: path.relative(baseDir, full).replaceAll("\\", "/"), lines });
-      }
-    }
-  }
-  ["client/src", "server"].forEach((d) => scan(path.join(baseDir, d)));
-  if (overFiles.length > maxAllowed) {
-    return {
-      pass: false,
-      error: `200줄 초과 파일 개수(${overFiles.length}개)가 baseline(${maxAllowed}개)을 초과했습니다: ` +
-        overFiles.map((f) => `${f.rel} (${f.lines}줄)`).join(", ")
-    };
-  }
-  return { pass: true, detail: `200줄 초과 파일 ${overFiles.length}개 / baseline ${maxAllowed}개 이하 준수` };
-}
 
 function checkAudit() {
   const bp = path.join(baseDir, "scripts/harness/audit-baseline.json");
@@ -86,11 +60,11 @@ const GATES = [
   { id: 2, name: "fake-fallback", cmd: "npm run check:fake-fallback", run: () => runCmd("npm run check:fake-fallback") },
   { id: 3, name: "i18n", cmd: "npm run check:i18n", run: () => runCmd("npm run check:i18n") },
   { id: 4, name: "assets", cmd: "npm run check:assets", run: () => runCmd("npm run check:assets") },
-  { id: 5, name: "prebuild-test", cmd: "node scripts/prebuild.test.mjs", run: () => runCmd("node scripts/prebuild.test.mjs") },
+  { id: 5, name: "prebuild-test", cmd: "node scripts/prebuild.test.mjs && node scripts/harness/line-guard.test.mjs", run: () => runCmd("node scripts/prebuild.test.mjs && node scripts/harness/line-guard.test.mjs") },
   { id: 6, name: "build", cmd: "npm run build", run: () => runCmd("npm run build") },
   { id: 7, name: "brand", cmd: "npm run check:brand", run: () => runCmd("npm run check:brand") },
   { id: 8, name: "test", cmd: "vitest run", run: () => runCmd("vitest run") },
-  { id: 9, name: "line-guard", cmd: "client/src·server 200줄 초과 래칫", run: checkLineGuard },
+  { id: 9, name: "line-guard", cmd: "client/src·server 200줄 초과 래칫", run: () => checkLineGuard(baseDir) },
   { id: 10, name: "audit", cmd: "npm audit high+critical 래칫", run: checkAudit }
 ];
 
