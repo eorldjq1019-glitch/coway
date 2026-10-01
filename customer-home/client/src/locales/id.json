@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "Menyiapkan layar...",
   "home.specialCode.applied": "Promosi khusus '{label}' telah diterapkan.",
   "home.specialCode.invalid": "Kode promosi khusus tidak valid atau kedaluwarsa.",
+  "home.specialCode.error": "Kami tidak dapat memverifikasi kode promosi khusus. Silakan coba lagi sebentar lagi.",
   "showroom.sheet.applyShowroom": "Terapkan ke Showroom",
   "showroom.sheet.added": "Ditambahkan",
   "showroom.sheet.add": "Tambah",

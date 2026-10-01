@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "画面を準備しています...",
   "home.specialCode.applied": "特別プラン「{label}」が適用されました。",
   "home.specialCode.invalid": "無効または有効期限切れの特別プランコードです。",
+  "home.specialCode.error": "特別プランコードを確認できませんでした。しばらくしてからもう一度お試しください。",
   "showroom.sheet.applyShowroom": "ショールームに適用",
   "showroom.sheet.added": "追加済み",
   "showroom.sheet.add": "追加",

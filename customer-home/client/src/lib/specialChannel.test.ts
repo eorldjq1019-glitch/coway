@@ -81,4 +81,35 @@ describe("specialChannel lib 단위 테스트", () => {
     expect(invalidCode).toBe("INVALID_CODE");
     expect(getStoredSpecialChannel()).toBeNull();
   });
+
+  it("handleSpecialCodeSearch: 서버 호출이 오류를 던지면 onError 호출, 무효 안내(onInvalid)·세션 초기화는 하지 않는다", async () => {
+    setStoredSpecialChannel({ code: "PREV", label: "기존", active: true });
+    let invalid = false;
+    let errorCode = "";
+    const validateFn = async () => {
+      throw new Error("429");
+    };
+
+    const success = await handleSpecialCodeSearch("?sp=TRY1", validateFn, {
+      onInvalid: () => {
+        invalid = true;
+      },
+      onError: (c) => {
+        errorCode = c;
+      },
+    });
+
+    expect(success).toBe(false);
+    expect(errorCode).toBe("TRY1");
+    expect(invalid).toBe(false);
+    expect(getStoredSpecialChannel()?.code).toBe("PREV");
+  });
+
+  it("handleSpecialCodeSearch: 오류를 던져도 callbacks 없이 호출하면 예외 없이 false", async () => {
+    const validateFn = async () => {
+      throw new Error("500");
+    };
+
+    await expect(handleSpecialCodeSearch("?sp=TRY2", validateFn)).resolves.toBe(false);
+  });
 });

@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "화면을 준비하고 있습니다...",
   "home.specialCode.applied": "{label} 특판이 적용되었습니다.",
   "home.specialCode.invalid": "유효하지 않거나 기간이 만료된 특판 코드입니다.",
+  "home.specialCode.error": "특판 코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   "showroom.sheet.applyShowroom": "쇼룸에 적용",
   "showroom.sheet.added": "담김",
   "showroom.sheet.add": "담기",

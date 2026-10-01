@@ -52,6 +52,9 @@ export default function Home() {
           onInvalid: () => {
             toast.error(t("home.specialCode.invalid") || "유효하지 않거나 기간이 만료된 특판 코드입니다.");
           },
+          onError: () => {
+            toast.error(t("home.specialCode.error") || "특판 코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+          },
         }
       );
     }

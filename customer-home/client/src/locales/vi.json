@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "Đang chuẩn bị màn hình...",
   "home.specialCode.applied": "Đã áp dụng ưu đãi đặc biệt '{label}'.",
   "home.specialCode.invalid": "Mã ưu đãi đặc biệt không hợp lệ hoặc đã hết hạn.",
+  "home.specialCode.error": "Không thể xác minh mã ưu đãi đặc biệt. Vui lòng thử lại sau.",
   "showroom.sheet.applyShowroom": "Áp dụng vào Showroom",
   "showroom.sheet.added": "Đã thêm",
   "showroom.sheet.add": "Thêm",

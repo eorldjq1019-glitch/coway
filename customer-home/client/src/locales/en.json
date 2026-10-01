@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "Preparing screen...",
   "home.specialCode.applied": "Special promotion '{label}' applied.",
   "home.specialCode.invalid": "Invalid or expired special promotion code.",
+  "home.specialCode.error": "We couldn't verify the special promotion code. Please try again shortly.",
   "showroom.sheet.applyShowroom": "Apply to Showroom",
   "showroom.sheet.added": "Added",
   "showroom.sheet.add": "Add",

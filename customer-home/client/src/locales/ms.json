@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "Menyediakan skrin...",
   "home.specialCode.applied": "Promosi khas '{label}' telah digunakan.",
   "home.specialCode.invalid": "Kod promosi khas tidak sah atau tamat tempoh.",
+  "home.specialCode.error": "Kami tidak dapat mengesahkan kod promosi khas. Sila cuba lagi sebentar lagi.",
   "showroom.sheet.applyShowroom": "Gunakan pada Bilik Pameran",
   "showroom.sheet.added": "Ditambah",
   "showroom.sheet.add": "Tambah",

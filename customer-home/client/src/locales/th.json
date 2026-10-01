@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "กำลังเตรียมหน้าจอ...",
   "home.specialCode.applied": "ใช้โปรโมชั่นพิเศษ '{label}' เรียบร้อยแล้ว",
   "home.specialCode.invalid": "รหัสโปรโมชั่นพิเศษไม่ถูกต้องหรือหมดอายุแล้ว",
+  "home.specialCode.error": "ไม่สามารถตรวจสอบรหัสโปรโมชั่นพิเศษได้ กรุณาลองใหม่อีกครั้งในภายหลัง",
   "showroom.sheet.applyShowroom": "นำไปใช้ในโชว์รูม",
   "showroom.sheet.added": "เพิ่มแล้ว",
   "showroom.sheet.add": "เพิ่ม",

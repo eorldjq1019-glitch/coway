@@ -1192,6 +1192,7 @@
   "common.loadingScreen": "正在准备页面...",
   "home.specialCode.applied": "已成功应用特惠专案 '{label}'。",
   "home.specialCode.invalid": "无效或已过期的特惠专案代码。",
+  "home.specialCode.error": "无法确认特惠专案代码，请稍后再试。",
   "showroom.sheet.applyShowroom": "应用到展厅",
   "showroom.sheet.added": "已添加",
   "showroom.sheet.add": "添加",

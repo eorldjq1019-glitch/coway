@@ -84,6 +84,7 @@ export async function handleSpecialCodeSearch(
   callbacks?: {
     onValid?: (info: SpecialChannelInfo) => void;
     onInvalid?: (code: string) => void;
+    onError?: (code: string) => void;
   }
 ): Promise<boolean> {
   const code = parseSpecialCodeFromSearch(search);
@@ -103,8 +104,7 @@ export async function handleSpecialCodeSearch(
       return false;
     }
   } catch {
-    clearSpecialChannel();
-    callbacks?.onInvalid?.(code);
+    callbacks?.onError?.(code);
     return false;
   } finally {
     if (typeof window !== "undefined" && window.history && window.location) {
