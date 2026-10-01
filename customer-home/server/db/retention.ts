@@ -4,6 +4,7 @@ import { expireUnconfirmedAgentIntakes } from "./agentIntake.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { archiveAuditLogsOlderThan, type ArchiveAuditLogsResult } from "./auditLogArchive.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
+import { purgeMessageJobsOlderThan, purgeMessageJobsForLead } from "./messageJobRetention.js";
 export { purgeClientErrors } from "./clientErrors.js";
 export { archiveAuditLogsOlderThan };
 
@@ -126,6 +127,10 @@ export async function runLeadRetentionPurge(
     if (snap.docs.length < 100) break;
   }
 
+  try {
+    await purgeMessageJobsOlderThan(cutoffDate, now);
+  } catch (e) { captureServerError(e, { stage: "retention.messageJobs" }); }
+
   if (hasMore) {
     try {
       await firestore.collection("operatorNotifications").add({
@@ -180,6 +185,9 @@ export async function purgeLeadImmediately(
     isPurged: true, purgedAt: Timestamp.fromDate(now), purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (${reason})`,
     deletedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
   }, { merge: true });
+  try {
+    await purgeMessageJobsForLead(String(consultationId), now);
+  } catch (e) { captureServerError(e, { stage: "retention.messageJobsImmediate" }); }
   await firestore.collection("retention_runs").add({
     runAt: Timestamp.fromDate(now), retentionDays: 0, cutoffDate: Timestamp.fromDate(now),
     processedCount: 1, triggeredBy: `immediate_purge:${reason}`,
