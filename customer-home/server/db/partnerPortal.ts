@@ -18,6 +18,12 @@ function resolvePartnerPortalSecret(): string {
 
 const PORTAL_SECRET = resolvePartnerPortalSecret();
 
+// 파트너 지원자 본인 문서는 고객 리드가 아니다 — 추천 리드 목록·통계에서 제외한다(PH16).
+export function isPartnerApplicantDoc(d: unknown): boolean {
+  const x = (d ?? {}) as { partnerApprovalStatus?: unknown; issuedReferralCode?: unknown; source?: unknown };
+  return x.partnerApprovalStatus != null || Boolean(x.issuedReferralCode) || x.source === "partner_application";
+}
+
 export interface PartnerPortalTokenPayload { jti?: string; partnerId: string; branchId: string; code: string; exp: number; }
 
 export function generatePartnerPortalToken(
@@ -112,9 +118,10 @@ export async function getPartnerPortalSummary(
   }
 
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
-  const leadsCount = snap.size;
+  const leadDocs = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data()));
+  const leadsCount = leadDocs.length;
   let contractsCount = 0;
-  snap.docs.forEach((d) => {
+  leadDocs.forEach((d) => {
     const stage = d.data()?.leadStage;
     if (stage === "won" || stage === "installed") {
       contractsCount++;
@@ -172,7 +179,7 @@ export async function getPartnerPortalInbox(code: string): Promise<PartnerPortal
     throw new Error("비활성화된 추천인 코드입니다.");
   }
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
-  return snap.docs.map((doc) => {
+  return snap.docs.filter((d) => !isPartnerApplicantDoc(d.data())).map((doc) => {
     const data = doc.data();
     const rawName = decryptLeadField(data.name, false) || "고객";
     const maskedName = rawName.length > 2 ? `${rawName[0]}*${rawName.slice(-1)}` : `${rawName[0]}*`;
