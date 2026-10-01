@@ -2,25 +2,39 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSharePayload, share, SHARE_DISCLAIMER } from "./share";
 
 let mockReferralCode: string | undefined = undefined;
+let mockReferralVerified = true;
 
 vi.mock("./attribution", () => ({
   getAttribution: () => ({
     referralCode: mockReferralCode,
   }),
+  isReferralVerified: () => mockReferralVerified,
 }));
 
 describe("share helper", () => {
   beforeEach(() => {
     mockReferralCode = undefined;
+    mockReferralVerified = true;
   });
 
-  it("attaches ref query parameter when referralCode is present", () => {
+  it("attaches ref query parameter when referralCode is present and verified", () => {
     mockReferralCode = "PARTNER99";
+    mockReferralVerified = true;
     const payload = buildSharePayload({ url: "https://coway-partners.co.kr/strength" });
 
     expect(payload.url).toBe("https://coway-partners.co.kr/strength?ref=PARTNER99");
     expect(payload.text).toContain(SHARE_DISCLAIMER);
     expect(payload.text).toContain("추천인에게 수수료");
+  });
+
+  it("does not attach ref query parameter when referralCode is present but unverified", () => {
+    mockReferralCode = "PARTNER99";
+    mockReferralVerified = false;
+    const payload = buildSharePayload({ url: "https://coway-partners.co.kr/strength" });
+
+    expect(payload.url).toBe("https://coway-partners.co.kr/strength");
+    expect(payload.url).not.toContain("ref=");
+    expect(payload.text).toContain(SHARE_DISCLAIMER);
   });
 
   it("does not attach ref query parameter when referralCode is absent", () => {

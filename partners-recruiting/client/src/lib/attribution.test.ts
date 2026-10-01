@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { getAttribution } from "./attribution";
+import { getAttribution, verifyPendingReferral } from "./attribution";
 
 const ATTRIBUTION_KEY = "coway-partners-attribution";
 
@@ -36,23 +36,24 @@ describe("attribution", () => {
     vi.unstubAllGlobals();
   });
 
-  // (a) ?ref=abc -> referralCode: "ABC", localStorage에 savedAt(number) 있고, 반환 객체에는 savedAt 없음
-  it("(a) ?ref=abc는 대문자로 정규화되고 savedAt은 저장값에만 존재한다", () => {
+  // (a) ?ref=abc -> referralCode: "ABC", localStorage에 pendingRef와 savedAt(number) 있고, 반환 객체에는 savedAt 없음
+  it("(a) ?ref=abc는 대문자로 정규화되고 pendingRef로 저장되며 savedAt은 저장값에만 존재한다", () => {
     setLocationSearch("?ref=abc");
     const result = getAttribution();
     expect(result.referralCode).toBe("ABC");
     expect("savedAt" in result).toBe(false);
     const raw = storageMap.get(ATTRIBUTION_KEY);
     expect(raw).toBeDefined();
-    const stored = raw ? (JSON.parse(raw) as { referralCode?: string; savedAt?: number }) : null;
-    expect(stored?.referralCode).toBe("ABC");
+    const stored = raw ? (JSON.parse(raw) as { pendingRef?: string; savedAt?: number }) : null;
+    expect(stored?.pendingRef).toBe("ABC");
     expect(typeof stored?.savedAt).toBe("number");
   });
 
-  // (b) (a) 직후, 29일 뒤 ?ref=xyz로 다시 호출 -> 여전히 "ABC"(first-touch), savedAt 불변
-  it("(b) 29일 뒤 새 ref로 호출해도 first-touch가 유지되고 savedAt은 불변이다", () => {
+  // (b) 검증 후 고정된 상태에서는 29일 뒤 새 ref로 호출해도 first-touch가 유지되고 savedAt은 불변이다
+  it("(b) 29일 뒤 새 ref로 호출해도 first-touch가 유지되고 savedAt은 불변이다", async () => {
     setLocationSearch("?ref=abc");
     getAttribution();
+    await verifyPendingReferral(async () => "valid");
     const initialRaw = storageMap.get(ATTRIBUTION_KEY);
     const initialSavedAt = initialRaw
       ? (JSON.parse(initialRaw) as { savedAt?: number }).savedAt
@@ -80,10 +81,10 @@ describe("attribution", () => {
     const result = getAttribution();
     expect(result.referralCode).toBe("XYZ");
     const stored = JSON.parse(storageMap.get(ATTRIBUTION_KEY) ?? "{}") as {
-      referralCode?: string;
+      pendingRef?: string;
       savedAt?: number;
     };
-    expect(stored.referralCode).toBe("XYZ");
+    expect(stored.pendingRef).toBe("XYZ");
     expect(stored.savedAt).toBe(expectedTime);
   });
 

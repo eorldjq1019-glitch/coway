@@ -27,6 +27,7 @@ vi.mock("@/lib/trpc", () => ({
 vi.mock("@/lib/attribution", () => ({
   getAttribution: () => ({ referralCode: "REF123" }),
   getVisitorId: () => "test-visitor-id",
+  isReferralVerified: () => true,
 }));
 
 vi.mock("@/components/TextSizeControl", () => ({

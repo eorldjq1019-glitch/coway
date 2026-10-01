@@ -151,6 +151,14 @@ export const appRouter = router({
         });
       }
     }),
+    validateReferral: publicProcedure
+      .input(z.object({ code: z.string().trim().min(1).max(32) }))
+      .query(async ({ input, ctx }) => {
+        const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+        await assertRateLimit(`refcheck:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
+        const r = await resolveReferralCode(input.code);
+        return { status: r.code ? "valid" : r.invalid ? "invalid" : "unknown" } as const;
+      }),
   }),
 });
 

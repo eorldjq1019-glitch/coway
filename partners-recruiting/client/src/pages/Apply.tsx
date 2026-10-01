@@ -3,7 +3,7 @@ import { Check, ChevronLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { getAttribution, getVisitorId, isReferralVerified } from "@/lib/attribution";
 import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePhone, type ConsultationFormErrors, type ConsultationFormValues } from "@/lib/consultationForm";
 import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordion";
 import { TextSizeControl } from "@/components/TextSizeControl";
@@ -160,7 +160,7 @@ export default function Apply() {
           <label><span>세부 상담 시간대</span><select id="apply-timeslot-select" value={preferredTimeSlot} onChange={(event) => { setPreferredTimeSlot(event.target.value); setErrors((current) => ({ ...current, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTimeSlot")} disabled={!preferredTime} aria-invalid={Boolean(errors.preferredTimeSlot)} aria-describedby={errors.preferredTimeSlot ? "preferredTimeSlot-error" : undefined} required><option value="" disabled>{preferredTime ? "희망 시간대를 선택해 주세요" : "상담 희망 시간을 먼저 선택해 주세요"}</option>{timeOptions.find((time) => time.label === preferredTime)?.slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{fieldError("preferredTimeSlot")}</label>
           <fieldset className="weekday-field"><legend>상담 가능 요일 <small>(선택)</small></legend><p>가능한 요일을 선택하면 상담 일정 조율에 참고합니다.</p><div>{weekdayOptions.map((day) => <label key={day} className={preferredDays.includes(day) ? "selected" : ""}><input type="checkbox" checked={preferredDays.includes(day)} onChange={() => setPreferredDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day])} />{day}</label>)}</div></fieldset>
           <fieldset className="contact-method-field" aria-describedby={errors.preferredContactMethod ? "preferredContactMethod-error" : undefined}><legend>선호 연락 방법</legend><p>상담 전담자가 안내를 드릴 방법을 선택해 주세요.</p><div className="contact-method-options">{contactMethodOptions.map((method) => <label key={method.value} className={`contact-method-option ${preferredContactMethod === method.value ? "selected" : ""}`}><input type="radio" name="preferredContactMethod" value={method.value} checked={preferredContactMethod === method.value} onChange={() => { setPreferredContactMethod(method.value); setErrors((current) => ({ ...current, preferredContactMethod: undefined })); }} required /><strong>{method.value}</strong><small>{method.caption}</small></label>)}</div>{fieldError("preferredContactMethod")}</fieldset>
-          {attribution.referralCode && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
+          {attribution.referralCode && isReferralVerified() && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
           <div className="mt-5">
             <ConsentAccordion
               items={consentItems}

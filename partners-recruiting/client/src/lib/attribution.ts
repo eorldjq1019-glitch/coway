@@ -1,19 +1,16 @@
-export type Attribution = {
-  referralCode?: string;
-  utmSource?: string;
-  utmMedium?: string;
-  utmCampaign?: string;
-};
+import {
+  VISITOR_KEY,
+  ATTRIBUTION_KEY,
+  THIRTY_DAYS_MS,
+  REF_RE,
+  pickUtm,
+  getInvalidCache,
+  type Attribution,
+  type StoredAttribution,
+} from "./attributionShared";
 
-type StoredAttribution = Attribution & { savedAt?: number };
-
-const VISITOR_KEY = "coway-partners-visitor-id";
-const ATTRIBUTION_KEY = "coway-partners-attribution";
-const THIRTY_DAYS_MS = 30 * 24 * 3600 * 1000;
-const REF_RE = /^[A-Z0-9_-]{3,32}$/;
-const UTM_MAX = 120;
-const pickUtm = (v: unknown): string | undefined =>
-  typeof v === "string" && v.trim().length > 0 && v.trim().length <= UTM_MAX ? v.trim() : undefined;
+export type { Attribution } from "./attributionShared";
+export { isReferralVerified, verifyPendingReferral } from "./attributionVerify";
 
 export function getVisitorId() {
   try {
@@ -53,6 +50,10 @@ export function getAttribution(): Attribution {
           typeof obj.referralCode === "string" && REF_RE.test(obj.referralCode)
             ? obj.referralCode
             : undefined;
+        const pending =
+          typeof obj.pendingRef === "string" && REF_RE.test(obj.pendingRef)
+            ? obj.pendingRef
+            : undefined;
         const utmS = pickUtm(obj.utmSource);
         const utmM = pickUtm(obj.utmMedium);
         const utmC = pickUtm(obj.utmCampaign);
@@ -62,6 +63,7 @@ export function getAttribution(): Attribution {
             : undefined;
         stored = {
           ...(ref ? { referralCode: ref } : {}),
+          ...(pending ? { pendingRef: pending } : {}),
           ...(utmS ? { utmSource: utmS } : {}),
           ...(utmM ? { utmMedium: utmM } : {}),
           ...(utmC ? { utmCampaign: utmC } : {}),
@@ -84,9 +86,25 @@ export function getAttribution(): Attribution {
     stored = {};
   }
 
-  // first-touch: 저장된 유효 코드가 있으면 URL 코드로 덮지 않음
-  const finalRef = stored.referralCode ?? incomingRef;
-  const codeChanged = !stored.referralCode && Boolean(incomingRef);
+  let codeChanged = false;
+  // 1. 저장된 유효 referralCode(고정) 가 있으면 URL 의 코드는 무시, pendingRef 는 지운다
+  if (stored.referralCode) {
+    delete stored.pendingRef;
+  } else {
+    // 2. 고정 코드가 없으면: URL 코드가 음성 캐시에 있으면 제외, 아니면 pendingRef 저장 (기존 후보 덮어씀)
+    if (incomingRef) {
+      const isInvalidCached = getInvalidCache().includes(incomingRef);
+      if (!isInvalidCached) {
+        if (stored.pendingRef !== incomingRef) {
+          codeChanged = true;
+          stored.pendingRef = incomingRef;
+        }
+      }
+    }
+  }
+
+  // 3. 반환값의 referralCode: 고정 코드 ?? pendingRef
+  const finalRef = stored.referralCode ?? stored.pendingRef;
 
   // UTM last-touch 병합: URL에 있는 건 새 값, 없는 건 저장값 유지
   const finalUtm: Pick<StoredAttribution, "utmSource" | "utmMedium" | "utmCampaign"> = {
@@ -97,15 +115,15 @@ export function getAttribution(): Attribution {
 
   const hasAnything = Boolean(finalRef) || Object.values(finalUtm).some(Boolean);
   if (hasAnything) {
-    // savedAt: 코드가 새로 저장될 때 현재 시각, 코드 유지되면 기존 savedAt, 코드 없이 UTM만이면 현재 시각
     const savedAt = codeChanged
       ? now
       : stored.referralCode
         ? (stored.savedAt ?? now)
-        : now;
+        : (stored.savedAt ?? now);
 
     const toStore: StoredAttribution = {
-      ...(finalRef ? { referralCode: finalRef } : {}),
+      ...(stored.referralCode ? { referralCode: stored.referralCode } : {}),
+      ...(stored.pendingRef ? { pendingRef: stored.pendingRef } : {}),
       ...Object.fromEntries(
         Object.entries(finalUtm).filter(([, v]) => v !== undefined)
       ),
@@ -114,7 +132,6 @@ export function getAttribution(): Attribution {
     try { localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(toStore)); } catch { /* ignore */ }
   }
 
-  // 반환값에 savedAt 제외 (Attribution 타입 그대로)
   const result: Attribution = {};
   if (finalRef) result.referralCode = finalRef;
   if (finalUtm.utmSource) result.utmSource = finalUtm.utmSource;

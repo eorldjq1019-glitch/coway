@@ -7,6 +7,7 @@ import { LoadingSkeleton } from "./components/LoadingSkeleton";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { SiteHeader } from "./components/SiteHeader";
 import { ConsultBar } from "./components/ConsultBar";
+import { ReferralVerifier } from "./components/ReferralVerifier";
 
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Home = lazy(() => import("@/pages/Home"));
@@ -56,4 +57,4 @@ function Router() {
     </>
   );
 }
-export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="light" switchable><TooltipProvider><Toaster /><Suspense fallback={<RouteLoading />}><Router /></Suspense></TooltipProvider></ThemeProvider></ErrorBoundary>; }
+export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="light" switchable><TooltipProvider><Toaster /><ReferralVerifier /><Suspense fallback={<RouteLoading />}><Router /></Suspense></TooltipProvider></ThemeProvider></ErrorBoundary>; }
