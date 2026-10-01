@@ -6,6 +6,7 @@ import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTIN
 import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
+import { pickAssigneeIds } from "./assignPool.js";
 
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
@@ -108,7 +109,7 @@ export async function createConsultation(input: {
   }
   const consentTextHash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
   const staffSnap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "president", "developer"]).get();
-  const staffIds = staffSnap.docs.map((d) => d.id).sort();
+  const staffIds = pickAssigneeIds(staffSnap.docs, input.branchId);
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
