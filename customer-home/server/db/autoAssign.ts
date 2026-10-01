@@ -10,6 +10,7 @@ import { canLeadStageTransition } from "../../shared/consultationTransitions.js"
 import { checkPhoneRateGuard } from "./rateGuard.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
+import { isTestAccountEmail } from "../../shared/testAccount.js";
 import { encryptLeadField, computePhoneHash } from "./leadCrypto.js";
 import {
   findLegacyLeadIdOutsideTx,
@@ -91,7 +92,9 @@ export async function autoAssignLead(params: {
   if (!config.enabled) return { assigned: false, assigneeId: null, reason: "auto_assign_disabled" };
 
   const allUsers = await listUsers();
-  let candidateAgents = (Array.isArray(allUsers) ? allUsers : []).filter((u) => u.role === "agent" && ((u as any).status ?? "active") === "active");
+  let candidateAgents = (Array.isArray(allUsers) ? allUsers : []).filter(
+    (u) => u.role === "agent" && ((u as any).status ?? "active") === "active" && !isTestAccountEmail((u as { email?: unknown }).email)
+  );
   if (params.branchId) {
     const branchMatched = candidateAgents.filter((u) => u.branchId === params.branchId);
     if (branchMatched.length > 0) candidateAgents = branchMatched;

@@ -3,9 +3,9 @@ import { pickAssigneeIds } from "./db/assignPool.js";
 import { getRoundRobinAssignee } from "./db/core.js";
 
 describe("pickAssigneeIds", () => {
-  const makeDoc = (id: string, role: string, branchId?: unknown) => ({
+  const makeDoc = (id: string, role: string, branchId?: unknown, email?: unknown) => ({
     id,
-    data: () => ({ role, branchId }),
+    data: () => ({ role, branchId, ...(email !== undefined ? { email } : {}) }),
   });
 
   it("case 1: branchId가 없거나 null이면 전체 id 정렬 반환", () => {
@@ -81,5 +81,38 @@ describe("pickAssigneeIds", () => {
     const candidateIds = pickAssigneeIds(docs, "gangnam");
     const assignee = getRoundRobinAssignee(candidateIds, 3);
     expect(assignee).toBe("staff-3");
+  });
+
+  it("case 8 (PH24 ⒜): 테스트 계정(qa@x.local) president와 실계정 president가 섞여 있을 때 branchId 없음 → 실계정 id만 반환", () => {
+    const docs = [
+      makeDoc("user-qa-pres", "president", null, "qa@x.local"),
+      makeDoc("user-real-pres", "president", null, "president@coway.com"),
+    ];
+    expect(pickAssigneeIds(docs)).toEqual(["user-real-pres"]);
+  });
+
+  it("case 9 (PH24 ⒝): branchId가 'gangnam'이고 같은 지점에 테스트 계정만 있고 본사 계정(실계정 president) 존재 → 실계정만 반환", () => {
+    const docs = [
+      makeDoc("user-test-agent", "agent", "gangnam", "agent-qa@coway-2026.local"),
+      makeDoc("user-real-pres", "president", null, "president@coway.com"),
+    ];
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual(["user-real-pres"]);
+  });
+
+  it("case 10 (PH24 ⒞): 전부 테스트 계정이면 빈 배열 반환", () => {
+    const docs = [
+      makeDoc("user-qa1", "agent", "gangnam", "qa1@test.local"),
+      makeDoc("user-qa2", "president", null, "qa2@test.local"),
+    ];
+    expect(pickAssigneeIds(docs)).toEqual([]);
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual([]);
+  });
+
+  it("case 11 (PH24 ⒟): 이메일 필드가 없는 문서는 테스트 계정이 아님(제외되지 않음)", () => {
+    const docs = [
+      makeDoc("user-no-email", "agent", "gangnam"),
+      makeDoc("user-qa", "agent", "gangnam", "qa@x.local"),
+    ];
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual(["user-no-email"]);
   });
 });
