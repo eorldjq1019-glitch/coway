@@ -3,9 +3,9 @@ import { pickAssigneeIds } from "./db/assignPool.js";
 import { getRoundRobinAssignee } from "./db/core.js";
 
 describe("pickAssigneeIds", () => {
-  const makeDoc = (id: string, role: string, branchId?: unknown, email?: unknown) => ({
+  const makeDoc = (id: string, role: string, branchId?: unknown, email?: unknown, openId?: unknown) => ({
     id,
-    data: () => ({ role, branchId, ...(email !== undefined ? { email } : {}) }),
+    data: () => ({ role, branchId, ...(email !== undefined ? { email } : {}), ...(openId !== undefined ? { openId } : {}) }),
   });
 
   it("case 1: branchId가 없거나 null이면 전체 id 정렬 반환", () => {
@@ -114,5 +114,38 @@ describe("pickAssigneeIds", () => {
       makeDoc("user-qa", "agent", "gangnam", "qa@x.local"),
     ];
     expect(pickAssigneeIds(docs, "gangnam")).toEqual(["user-no-email"]);
+  });
+
+  it("case 12 (PH27a ①): data() 에 openId 가 있는 문서들은 반환 id 가 문서 id 가 아니라 openId(정렬됨)", () => {
+    const docs = [
+      makeDoc("doc-1", "agent", "gangnam", "agent1@coway.com", "openid-charlie"),
+      makeDoc("doc-2", "agent", "gangnam", "agent2@coway.com", "openid-alice"),
+      makeDoc("doc-3", "agent", "gangnam", "agent3@coway.com", "openid-bob"),
+    ];
+    expect(pickAssigneeIds(docs)).toEqual(["openid-alice", "openid-bob", "openid-charlie"]);
+  });
+
+  it("case 13 (PH27a ②): openId 가 없거나 빈 문자열·숫자인 문서는 문서 id 폴백", () => {
+    const docs = [
+      makeDoc("doc-no-openid", "agent", "gangnam", "agent1@coway.com"),
+      makeDoc("doc-empty-openid", "agent", "gangnam", "agent2@coway.com", ""),
+      makeDoc("doc-num-openid", "agent", "gangnam", "agent3@coway.com", 12345),
+      makeDoc("doc-valid-openid", "agent", "gangnam", "agent4@coway.com", "openid-valid"),
+    ];
+    expect(pickAssigneeIds(docs)).toEqual(["doc-empty-openid", "doc-no-openid", "doc-num-openid", "openid-valid"]);
+  });
+
+  it("case 14 (PH27a ③): 지점 우선·본사 폴백·테스트 계정 제외가 openId 기준에서도 그대로 동작", () => {
+    const docs = [
+      makeDoc("doc-gn-1", "agent", "gangnam", "gn1@coway.com", "openid-gn-beta"),
+      makeDoc("doc-gn-2", "agent", "gangnam", "gn2@coway.com", "openid-gn-alpha"),
+      makeDoc("doc-sc-1", "agent", "seocho", "sc1@coway.com", "openid-sc-1"),
+      makeDoc("doc-qa-gn", "agent", "gangnam", "qa@gangnam.local", "openid-qa-gn"),
+      makeDoc("doc-hq", "president", null, "pres@coway.com", "openid-pres"),
+    ];
+    // gangnam 지점 2명 -> 그 둘의 openId 만 반환 (테스트 계정 제외)
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual(["openid-gn-alpha", "openid-gn-beta"]);
+    // busan 지점 없음 -> 본사 계정 openId 반환
+    expect(pickAssigneeIds(docs, "busan")).toEqual(["openid-pres"]);
   });
 });

@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./operationsTypes.js";
-import { LEAD_SURVEYS, CONSULTATIONS, USERS, ONBOARDING_PROGRESS } from "../../shared/collections.js";
+import { LEAD_SURVEYS, CONSULTATIONS, ONBOARDING_PROGRESS } from "../../shared/collections.js";
+import { lookupUserName } from "./userNameLookup.js";
 
 export async function createLeadSurvey(consultationId: string | number) {
   const accessToken = randomUUID();
@@ -53,11 +54,7 @@ export async function getCustomerPortal(customerToken: string) {
     assignedToUserId?: string | number | null;
   }>(snap.docs[0]);
 
-  let assigneeName: string | null = null;
-  if (leadData.assignedToUserId) {
-    const userSnap = await firestore.collection(USERS).doc(String(leadData.assignedToUserId)).get();
-    if (userSnap.exists) assigneeName = (userSnap.data()?.name as string) ?? null;
-  }
+  const assigneeName = await lookupUserName(leadData.assignedToUserId);
 
   const lead = {
     id: leadData.id,

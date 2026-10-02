@@ -7,6 +7,7 @@ import { createConsultationCore } from "../../../customer-home/shared/consultati
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
 import { pickAssigneeIds } from "./assignPool.js";
+import { lookupUserName } from "./userNameLookup.js";
 
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
@@ -156,11 +157,7 @@ export async function getConsultationCompletion(completionToken: string) {
   const doc = snap.docs[0];
   if (!doc) return null;
   const lead = fromFirestoreDoc<Consultation>(doc);
-  let assigneeName: string | null = null;
-  if (lead.assignedToUserId) {
-    const userDoc = await firestore.collection(USERS).doc(String(lead.assignedToUserId)).get();
-    if (userDoc.exists) assigneeName = (userDoc.data()?.name as string | undefined) ?? null;
-  }
+  const assigneeName = await lookupUserName(lead.assignedToUserId);
   return { preferredTime: lead.preferredTime, preferredTimeSlot: lead.preferredTimeSlot ?? null, preferredContactMethod: lead.preferredContactMethod, assigneeName };
 }
 
