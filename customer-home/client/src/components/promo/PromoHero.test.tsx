@@ -44,10 +44,14 @@ describe("PromoHero component", () => {
     fireEvent.click(ctaButton);
     expect(onCta).toHaveBeenCalledTimes(1);
 
-    // ⑤ 첫 이미지만 loading="eager", 나머지 lazy
+    // ⑤ 4장 모두 loading="eager", fetchPriority 는 첫 장만 high
     expect(images[0].getAttribute("loading")).toBe("eager");
-    expect(images[1].getAttribute("loading")).toBe("lazy");
-    expect(images[2].getAttribute("loading")).toBe("lazy");
-    expect(images[3].getAttribute("loading")).toBe("lazy");
+    expect(images[1].getAttribute("loading")).toBe("eager");
+    expect(images[2].getAttribute("loading")).toBe("eager");
+    expect(images[3].getAttribute("loading")).toBe("eager");
+    expect(images[0].getAttribute("fetchpriority")).toBe("high");
+    expect(images[1].getAttribute("fetchpriority")).not.toBe("high");
+    expect(images[2].getAttribute("fetchpriority")).not.toBe("high");
+    expect(images[3].getAttribute("fetchpriority")).not.toBe("high");
   });
 });

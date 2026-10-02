@@ -55,7 +55,7 @@ export async function getCustomerPortal(customerToken: string) {
   }>(snap.docs[0]);
 
   const assigneeName = leadData.assignedToUserId
-    ? ((await buildUserNameMap([String(leadData.assignedToUserId)])).get(String(leadData.assignedToUserId)) ?? null)
+    ? ((await buildUserNameMap([String(leadData.assignedToUserId)], { nameOnly: true })).get(String(leadData.assignedToUserId)) ?? null)
     : null;
 
   const lead = {

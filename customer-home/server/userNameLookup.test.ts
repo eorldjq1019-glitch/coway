@@ -103,4 +103,29 @@ describe("userNameLookup - buildUserNameMap 검증", () => {
     expect(whereSpy).toHaveBeenNthCalledWith(1, "openId", "in", missingIds.slice(0, 30));
     expect(whereSpy).toHaveBeenNthCalledWith(2, "openId", "in", missingIds.slice(30));
   });
+
+  it("nameOnly: true 이고 users 문서에 name 없이 email 만 있으면 맵에 그 id 가 없다 (문서 id 조회)", async () => {
+    const map = await buildUserNameMap(["u-doc-2"], { nameOnly: true });
+    expect(map.has("u-doc-2")).toBe(false);
+    expect(map.get("u-doc-2")).toBeUndefined();
+  });
+
+  it("nameOnly: true 이고 users 문서에 name 없이 email 만 있으면 맵에 그 id 가 없다 (openId 2단계 조회)", async () => {
+    const map = await buildUserNameMap(["openid-2"], { nameOnly: true });
+    expect(map.has("openid-2")).toBe(false);
+    expect(map.get("openid-2")).toBeUndefined();
+  });
+
+  it("nameOnly: true 이고 name 이 있으면 정상 매핑한다", async () => {
+    const map = await buildUserNameMap(["u-doc-1", "openid-4"], { nameOnly: true });
+    expect(map.get("u-doc-1")).toBe("홍길동");
+    expect(map.get("openid-1")).toBe("홍길동");
+    expect(map.get("openid-4")).toBe("이순신");
+  });
+
+  it("options 없이 name 없고 email 만 있으면 기존대로 이메일이 이름으로 매핑된다 (회귀 방지)", async () => {
+    const map = await buildUserNameMap(["u-doc-2"]);
+    expect(map.get("u-doc-2")).toBe("kim@example.com");
+    expect(map.get("openid-2")).toBe("kim@example.com");
+  });
 });

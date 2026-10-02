@@ -46,7 +46,8 @@ export function PromoHero({ onCta }: PromoHeroProps) {
                     alt=""
                     width={160}
                     height={160}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    // 4장 모두 첫 화면 안이라 lazy 이득이 없다 — 전부 eager(우선순위 high 는 첫 장만).
+                    loading="eager"
                     fetchPriority={index === 0 ? "high" : "auto"}
                     decoding="async"
                     className="w-full h-full object-contain"
