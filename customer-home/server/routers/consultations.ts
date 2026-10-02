@@ -12,7 +12,7 @@ import { firestore } from "../_core/firestore.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { getLegalDoc } from "../db/legalDocs.js";
-import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 
 export const QuoteSnapshotSchema = z.object({
@@ -180,7 +180,7 @@ export const consultationsRouter = router({
         const docPhone = snap.data()?.phone;
         const phone = normalizePhoneKr(decryptLeadField(docPhone));
         if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 정보에 유효한 연락처가 없습니다." });
-        try { await assertRateLimit(`resend-sms:${phone}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
+        try { await assertRateLimit(`resend-sms:${computePhoneHash(phone)}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
         try {
           const res = (await queueLeadAutomations(docId)) as any;
           if (res?.createdCount === 0 && (res?.skippedCount ?? 0) > 0) throw new TRPCError({ code: "CONFLICT", message: "모든 메시지 작업이 이미 존재합니다." });

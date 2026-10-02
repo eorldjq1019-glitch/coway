@@ -3,6 +3,8 @@ import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { isSupabaseConfigured, getSupabaseClient } from "../_core/supabase.js";
 import { buildConsultationSyncPayload } from "../../shared/syncPayload.js";
+import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
+import { maskPhoneNumber } from "../../shared/pii.js";
 
 export interface SyncFailureDoc {
   stage: string;
@@ -83,7 +85,13 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
         }
 
         const consult = consultDoc.data() || {};
-        const syncResult = buildConsultationSyncPayload(data.consultationId, consult);
+        const syncInput = {
+          ...consult,
+          name: typeof consult.name === "string" && consult.name ? maskDisplayName(decryptLeadField(consult.name, false)) : consult.name,
+          phone: typeof consult.phone === "string" && consult.phone ? maskPhoneNumber(decryptLeadField(consult.phone, false)) : consult.phone,
+          email: typeof consult.email === "string" ? decryptLeadField(consult.email, false) : consult.email,
+        };
+        const syncResult = buildConsultationSyncPayload(data.consultationId, syncInput);
 
         if (!syncResult.ok) {
           await doc.ref.update({
