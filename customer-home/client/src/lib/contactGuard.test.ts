@@ -54,4 +54,40 @@ describe("M25: 연락 선호 가드 및 시간창 검증 (contactGuard.test.ts)"
     expect(resTue.allowed).toBe(false);
     expect(resTue.reason).toContain("연락 요일 아님");
   });
+
+  it("5. 시간대 무관(TZ-independence): UTC 및 해외(America/Los_Angeles) 환경에서도 한국 시각(KST) 기준으로 정확히 판정된다", () => {
+    const originalTZ = process.env.TZ;
+    const testTimezones = ["UTC", "America/Los_Angeles"];
+
+    try {
+      for (const tz of testTimezones) {
+        process.env.TZ = tz;
+
+        // ① 2026-09-07(월) 13:00 KST: 시간창 12~14시 월/수/금 내부 -> allowed === true
+        const inTime = new Date("2026-09-07T13:00:00+09:00");
+        const resIn = canMakePhoneCall(windowCallPref, { now: inTime });
+        expect(resIn.allowed).toBe(true);
+
+        // ② 2026-09-07(월) 00:30 KST (= 일요일 15:30 UTC):
+        // 요일은 월요일로 통과하지만 시간(00:30)이 12~14시 밖 -> "연락 시간 아님", "연락 요일 아님" 미포함
+        const earlyMondayTime = new Date("2026-09-07T00:30:00+09:00");
+        const resEarlyMon = canMakePhoneCall(windowCallPref, { now: earlyMondayTime });
+        expect(resEarlyMon.allowed).toBe(false);
+        expect(resEarlyMon.reason).toContain("연락 시간 아님");
+        expect(resEarlyMon.reason).not.toContain("연락 요일 아님");
+
+        // ③ 2026-09-06(일) 23:30 KST: 일요일이므로 월/수/금 미포함 -> "연락 요일 아님"
+        const sunTime = new Date("2026-09-06T23:30:00+09:00");
+        const resSun = canMakePhoneCall(windowCallPref, { now: sunTime });
+        expect(resSun.allowed).toBe(false);
+        expect(resSun.reason).toContain("연락 요일 아님");
+      }
+    } finally {
+      if (originalTZ === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTZ;
+      }
+    }
+  });
 });

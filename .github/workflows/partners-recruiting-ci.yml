@@ -22,11 +22,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-          cache-dependency-path: partners-recruiting/package-lock.json
+          cache-dependency-path: |
+            partners-recruiting/package-lock.json
+            customer-home/package-lock.json
 
       - name: Install dependencies
+        run: npm ci
+
+      - name: Install customer-home dependencies (partners 타입체크가 customer-home 소스를 따라간다)
+        working-directory: customer-home
         run: npm ci
 
       - name: Run harness verification

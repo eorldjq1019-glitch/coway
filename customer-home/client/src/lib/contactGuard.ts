@@ -1,3 +1,5 @@
+import { ymdKst, hhmmKst } from "@shared/kst";
+
 export type DayOfWeek = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 export interface ContactWindow {
@@ -46,8 +48,12 @@ export function canMakePhoneCall(
     };
   }
 
+  // 고객 희망 연락 시간은 한국 시각 기준이다 — 실행 환경 시간대(UTC 서버·해외 브라우저)와 무관해야 한다.
   const now = options?.now || new Date();
-  const currentDay = DAY_MAP[now.getDay()] || "mon";
+  const ymd = ymdKst(now);
+  const [year, month, day] = ymd.split("-").map(Number);
+  const dayOfWeek = new Date(Date.UTC(year || 0, (month || 1) - 1, day || 1)).getUTCDay();
+  const currentDay = DAY_MAP[dayOfWeek] || "mon";
 
   if (pref.window && pref.window.days && pref.window.days.length > 0) {
     if (!pref.window.days.includes(currentDay)) {
@@ -59,7 +65,18 @@ export function canMakePhoneCall(
   }
 
   if (pref.window && pref.window.from && pref.window.to) {
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const hhmm = hhmmKst(now);
+    let h = 0;
+    let m = 0;
+    if (hhmm.includes(":")) {
+      const parts = hhmm.split(":").map(Number);
+      h = (parts[0] || 0) % 24;
+      m = parts[1] || 0;
+    } else if (hhmm.length >= 4) {
+      h = parseInt(hhmm.slice(0, 2), 10) % 24;
+      m = parseInt(hhmm.slice(2, 4), 10) || 0;
+    }
+    const currentMinutes = h * 60 + m;
     const [fromH, fromM] = pref.window.from.split(":").map(Number);
     const [toH, toM] = pref.window.to.split(":").map(Number);
 
