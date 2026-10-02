@@ -5,6 +5,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { priorities } from "./leadFilterUtils";
 import { MaskingReasonModal } from "./MaskingReasonModal";
+import { resolveStaffSelectValue } from "./staffSelect";
 
 export type DetailData = {
   lead: {
@@ -17,7 +18,7 @@ export type DetailData = {
   events: Array<{ id: string; eventType: string; detail?: string | null; createdAt: Date | string }>;
 };
 
-type StaffItem = { id: string; name: string; email?: string | null; role: string };
+type StaffItem = { id: string; name: string; email?: string | null; role: string; openId?: string };
 
 type PartnerLeadDetailPanelProps = {
   selectedId: string | null; detailData?: DetailData | null; isLoading: boolean; isError: boolean;
@@ -111,9 +112,9 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
       {/* 상담원 및 우선순위 드롭다운 */}
       <div className="detail-form-grid">
         <label>담당 상담원
-          <select value={lead.assignedToUserId || ""} onChange={(e) => onUpdateLead({ id: selectedId, assignedToUserId: e.target.value || null })}>
+          <select value={resolveStaffSelectValue(lead.assignedToUserId, staffList)} onChange={(e) => onUpdateLead({ id: selectedId, assignedToUserId: e.target.value || null })}>
             <option value="">미배정</option>
-            {staffList.map((s) => (<option key={s.id} value={s.id}>{s.name} ({s.role})</option>))}
+            {staffList.map((s) => (<option key={s.id} value={s.openId ?? s.id}>{s.name} ({s.role})</option>))}
           </select>
         </label>
         <label>우선순위

@@ -3,6 +3,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./partnerTypes.js";
 import { CONSULTATIONS } from "./collections.js";
+import { buildUserNameMap } from "./userNameLookup.js";
 
 export async function createLeadSurvey(consultationId: string | number): Promise<string> {
   const accessToken = randomUUID();
@@ -53,11 +54,9 @@ export async function getCustomerPortal(customerToken: string) {
     assignedToUserId?: string | number | null;
   }>(snap.docs[0]);
 
-  let assigneeName: string | null = null;
-  if (leadData.assignedToUserId) {
-    const userSnap = await firestore.collection("users").doc(String(leadData.assignedToUserId)).get();
-    if (userSnap.exists) assigneeName = (userSnap.data()?.name as string) ?? null;
-  }
+  const assigneeName = leadData.assignedToUserId
+    ? ((await buildUserNameMap([String(leadData.assignedToUserId)])).get(String(leadData.assignedToUserId)) ?? null)
+    : null;
 
   const lead = {
     id: leadData.id,

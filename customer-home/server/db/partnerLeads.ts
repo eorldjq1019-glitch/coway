@@ -4,6 +4,7 @@ import { fromFirestoreDoc, type LeadPriority, type LeadStatus, type Consultation
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
 import { presentMessageJob } from "./messageJobPresenter.js";
+import { buildUserNameMap } from "./userNameLookup.js";
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
@@ -26,19 +27,7 @@ export async function listStaffUsers() {
 async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
   const leads = docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));
   const userIds = Array.from(new Set(leads.map((l) => l.assignedToUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))).map(String);
-  const userNameMap = new Map<string, string>();
-  if (userIds.length > 0) {
-    const refs = userIds.map((uid) => firestore.collection("users").doc(uid));
-    const userSnaps = await firestore.getAll(...refs);
-    for (const us of userSnaps) {
-      if (us.exists) {
-        const data = us.data();
-        const displayName = (data?.name as string) || (data?.email as string) || us.id;
-        userNameMap.set(us.id, displayName);
-        if (typeof data?.openId === "string") userNameMap.set(data.openId, displayName);
-      }
-    }
-  }
+  const userNameMap = await buildUserNameMap(userIds);
   const phoneCounts = new Map<string, number>();
   for (const lead of leads) {
     const rawPhone = typeof lead.phone === "string" ? lead.phone : "";
@@ -116,19 +105,7 @@ export async function getOperationsLead(id: string | number) {
     new Set(rawNotes.map((n) => n.authorUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))
   ).map(String);
 
-  const authorMap = new Map<string, string>();
-  if (authorIds.length > 0) {
-    const refs = authorIds.map((uid) => firestore.collection("users").doc(uid));
-    const userSnaps = await firestore.getAll(...refs);
-    for (const us of userSnaps) {
-      if (us.exists) {
-        const data = us.data();
-        const displayName = (data?.name as string) || (data?.email as string) || us.id;
-        authorMap.set(us.id, displayName);
-        if (typeof data?.openId === "string") authorMap.set(data.openId, displayName);
-      }
-    }
-  }
+  const authorMap = await buildUserNameMap(authorIds);
 
   const notes = rawNotes.map((n) => ({
     id: n.id,
