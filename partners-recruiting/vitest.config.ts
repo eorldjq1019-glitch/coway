@@ -13,9 +13,33 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "node",
-    setupFiles: ["./vitest.setup.ts"],
-    include: ["server/**/*.test.ts", "server/**/*.spec.ts", "client/**/*.test.ts", "client/**/*.spec.ts", "client/**/*.test.tsx", "client/**/*.spec.tsx", "shared/**/*.test.ts", "scripts/check-brand.test.mjs"],
-    environmentMatchGlobs: [["client/**/*.test.tsx", "jsdom"]],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          setupFiles: ["./vitest.setup.ts"],
+          include: [
+            "server/**/*.test.ts",
+            "server/**/*.spec.ts",
+            "client/**/*.test.ts",
+            "client/**/*.spec.ts",
+            "client/**/*.spec.tsx",
+            "shared/**/*.test.ts",
+            "scripts/check-brand.test.mjs",
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          setupFiles: ["./vitest.setup.ts"],
+          include: ["client/**/*.test.tsx"],
+        },
+      },
+    ],
   },
 });
