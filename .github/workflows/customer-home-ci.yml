@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - "customer-home/**"
+      - ".github/workflows/customer-home-ci.yml"
   pull_request:
     paths:
       - "customer-home/**"
+      - ".github/workflows/customer-home-ci.yml"
 
 jobs:
   ci:

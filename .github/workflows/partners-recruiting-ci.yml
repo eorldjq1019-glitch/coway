@@ -4,9 +4,15 @@ on:
   push:
     paths:
       - 'partners-recruiting/**'
+      - '.github/workflows/partners-recruiting-ci.yml'
+      - 'customer-home/shared/**'
+      - 'customer-home/server/_core/**'
   pull_request:
     paths:
       - 'partners-recruiting/**'
+      - '.github/workflows/partners-recruiting-ci.yml'
+      - 'customer-home/shared/**'
+      - 'customer-home/server/_core/**'
 
 jobs:
   ci:
