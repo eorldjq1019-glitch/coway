@@ -91,17 +91,17 @@ describe("partnerReferrals fail-closed error propagation tests", () => {
     auditLogs = [];
   });
 
-  it("1. listReferralUsages 에러 시 catch 삼킴 없이 에러 전파", async () => {
+  it("1. listReferralUsages 에러 시 catch 삼킴 없이 에러 전파", { timeout: 5000 }, async () => {
     shouldRejectUsagesQuery = true;
     await expect(listReferralUsages("CODE_A")).rejects.toThrow("FIRESTORE_USAGES_QUERY_FAILED");
-  }, { timeout: 5000 });
+  });
 
-  it("2. listAttributionDisputes 에러 시 catch 삼킴 없이 에러 전파", async () => {
+  it("2. listAttributionDisputes 에러 시 catch 삼킴 없이 에러 전파", { timeout: 5000 }, async () => {
     shouldRejectDisputesQuery = true;
     await expect(listAttributionDisputes()).rejects.toThrow("FIRESTORE_DISPUTES_QUERY_FAILED");
-  }, { timeout: 5000 });
+  });
 
-  it("3. confirmSettlement 시 usages 조회 reject 되면 confirm 전체 실패 (쓰기 0, 감사 0)", async () => {
+  it("3. confirmSettlement 시 usages 조회 reject 되면 confirm 전체 실패 (쓰기 0, 감사 0)", { timeout: 5000 }, async () => {
     shouldRejectUsagesQuery = true;
     vi.spyOn(partnerSettingsDb, "getCommissionTable").mockResolvedValue([
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
@@ -113,9 +113,9 @@ describe("partnerReferrals fail-closed error propagation tests", () => {
       .rejects.toThrow("FIRESTORE_USAGES_QUERY_FAILED");
     expect(writeCount).toBe(0);
     expect(auditLogs.length).toBe(0);
-  }, { timeout: 5000 });
+  });
 
-  it("4. 분쟁 등록 및 해결 시 WORM/해결 정상 기록", async () => {
+  it("4. 분쟁 등록 및 해결 시 WORM/해결 정상 기록", { timeout: 5000 }, async () => {
     const disputeId = await recordAttributionDispute({ phone: "01012345678", firstCode: "CODE_A", lastCode: "CODE_B" });
     expect(disputeId).toBe("disp-1");
     expect(attributionDisputesStore["disp-1"].status).toBe("open");
@@ -124,5 +124,5 @@ describe("partnerReferrals fail-closed error propagation tests", () => {
     expect(attributionDisputesStore["disp-1"].status).toBe("resolved");
     expect(attributionDisputesStore["disp-1"].resolvedCode).toBe("CODE_B");
     expect(attributionDisputesStore["disp-1"].resolvedBy).toBe("admin-1");
-  }, { timeout: 5000 });
+  });
 });

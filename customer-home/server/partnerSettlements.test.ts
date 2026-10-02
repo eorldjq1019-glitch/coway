@@ -172,7 +172,7 @@ describe("partnerSettlements - Partner-specific confirm and monthly fallback rem
     expect(item?.unmapped).toBe(false);
   });
 
-  it("getPartnerSettlementSnapshots 호출 시 501건 파트너 문서 전건 맵 매핑 (2페이지 커서 startAfter 검증)", async () => {
+  it("getPartnerSettlementSnapshots 호출 시 501건 파트너 문서 전건 맵 매핑 (2페이지 커서 startAfter 검증)", { timeout: 5000 }, async () => {
     startAfterCallCount = 0;
     for (let i = 1; i <= 501; i++) {
       const padId = `p${String(i).padStart(4, "0")}`;
@@ -190,5 +190,5 @@ describe("partnerSettlements - Partner-specific confirm and monthly fallback rem
       const padId = `p${String(i).padStart(4, "0")}`;
       expect(map.has(padId)).toBe(true);
     }
-  }, { timeout: 5000 });
+  });
 });

@@ -196,18 +196,18 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     for (const k of Object.keys(campaignStore)) delete campaignStore[k];
   });
 
-  it("Variant 1: CMS 단가표 미설정 시 SERVICE_UNAVAILABLE 발생 및 금액 미산출", async () => {
+  it("Variant 1: CMS 단가표 미설정 시 SERVICE_UNAVAILABLE 발생 및 금액 미산출", { timeout: 5000 }, async () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockRejectedValue(new CommissionNotConfiguredError("수수료 CMS 미설정"));
     vi.spyOn(partnerSettingsDb, "getCommissionTable").mockRejectedValue(new CommissionNotConfiguredError("수수료 CMS 미설정"));
     await expect(computeCurrentCommission(5)).rejects.toThrow("수수료 CMS 미설정");
     await expect(computeCurrentCommission(5)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 2: 스냅샷 부재 시 CSV 생성 실패 (현재 자료 재계산 금지)", async () => {
+  it("Variant 2: 스냅샷 부재 시 CSV 생성 실패 (현재 자료 재계산 금지)", { timeout: 5000 }, async () => {
     await expect(exportPartnerSettlementCsv({ year: 2026, month: 10, actorId: "admin-1" })).rejects.toThrow("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 3: 상담 조회 reject 시 confirm throw 및 쓰기 0회 단언", async () => {
+  it("Variant 3: 상담 조회 reject 시 confirm throw 및 쓰기 0회 단언", { timeout: 5000 }, async () => {
     shouldRejectConsultationGet = true;
     vi.spyOn(partnerSettingsDb, "getCommissionTable").mockResolvedValue([{ track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" }, { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" }] as any);
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue([{ id: "u1", referralCode: "p1", consultationId: "rej-1", createdAt: new Date("2026-10-01") }] as any);
@@ -215,9 +215,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     await expect(confirmSettlement(ym, "admin-1", undefined, { partnerId: "p1" })).rejects.toThrow("CONSULTATION_LOOKUP_REJECTED");
     expect(writeCount).toBe(0);
     expect(partnerSettlementsStore[`${ym}_p1`]).toBeUndefined();
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 4: 재확정 멱등성 — 같은 키 재시도(동일값·쓰기0·감사0) 및 다른 키(CONFLICT·쓰기0)", async () => {
+  it("Variant 4: 재확정 멱등성 — 같은 키 재시도(동일값·쓰기0·감사0) 및 다른 키(CONFLICT·쓰기0)", { timeout: 5000 }, async () => {
     const existingSnap = { partnerId: "p1", contracts: 2, grossAmount: 360000, bankName: "국민", status: "confirmed" };
     partnerSettlementsStore[`${ym}_p1`] = { partnerId: "p1", yearMonth: ym, status: "confirmed", idempotencyKey: "key-1", snapshot: existingSnap };
     const presidentCtx = makeCtx({ id: "pres-1", openId: "pres-1", role: "president" });
@@ -230,9 +230,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     writeCount = 0;
     await expect(caller.confirm({ yearMonth: ym, partnerId: "p1", idempotencyKey: "key-diff" })).rejects.toMatchObject({ code: "CONFLICT" });
     expect(writeCount).toBe(0);
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 5: 월 요약 성사 판정 — new/lost/없음(0원 3건) 및 같은 상담 A·B코드(1건+attributedElsewhere 1건)", async () => {
+  it("Variant 5: 월 요약 성사 판정 — new/lost/없음(0원 3건) 및 같은 상담 A·B코드(1건+attributedElsewhere 1건)", { timeout: 5000 }, async () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
       { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
@@ -254,9 +254,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(sum2.totalDeals).toBe(1);
     expect(sum2.unresolved).toBe(1);
     expect(sum2.unresolvedItems[0].reason).toBe("attributedElsewhere");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 6: markPaid 페이지네이션 — pageSize 2/confirmed 5(전체 paid) 및 3번째 페이지 reject 격리", async () => {
+  it("Variant 6: markPaid 페이지네이션 — pageSize 2/confirmed 5(전체 paid) 및 3번째 페이지 reject 격리", { timeout: 5000 }, async () => {
     settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
     for (let i = 1; i <= 5; i++) {
       partnerSettlementsStore[`${ym}_p${i}`] = { partnerId: `p${i}`, yearMonth: ym, status: "confirmed", snapshot: { status: "confirmed" } };
@@ -277,9 +277,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(partnerSettlementsStore[`${ym}_p5`].status).toBe("confirmed");
     expect(settlementsStore[ym].paidStatus).toBe("paying");
     expect(settlementsStore[ym].paidError).toContain("PAGE_3_REJECTED");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 7: 지점/소유권 격리 — campaign FORBIDDEN 및 issueToken {partnerId:A, partnerId:B} FORBIDDEN", async () => {
+  it("Variant 7: 지점/소유권 격리 — campaign FORBIDDEN 및 issueToken {partnerId:A, partnerId:B} FORBIDDEN", { timeout: 5000 }, async () => {
     const mgrCtx = makeCtx({ id: "m1", openId: "mgr-1", role: "manager", branchId: "branch-A" });
     const campCaller = partnerCampaignRouter.createCaller(mgrCtx);
     campaignStore["camp-b"] = { slug: "camp-b", branchId: "branch-B" };
@@ -308,9 +308,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
 
     const settleCaller = partnerSettlementRouter.createCaller(mgrCtx);
     await expect(settleCaller.getMonthly({ yearMonth: ym })).rejects.toMatchObject({ code: "FORBIDDEN" });
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 8: markPaid 시 confirmed만 paid 및 snapshot.status 객체 필드 단언 (:162)", async () => {
+  it("Variant 8: markPaid 시 confirmed만 paid 및 snapshot.status 객체 필드 단언 (:162)", { timeout: 5000 }, async () => {
     settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
     partnerSettlementsStore[`${ym}_p1`] = { partnerId: "p1", yearMonth: ym, status: "confirmed", snapshot: { status: "confirmed" } };
     partnerSettlementsStore[`${ym}_p2`] = { partnerId: "p2", yearMonth: ym, status: "closed" };
@@ -318,25 +318,25 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     expect(partnerSettlementsStore[`${ym}_p1`].status).toBe("paid");
     expect(partnerSettlementsStore[`${ym}_p1`].snapshot.status).toBe("paid");
     expect(partnerSettlementsStore[`${ym}_p2`].status).toBe("closed");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 9: snapshot 없는 confirmed 1건 시 throw 및 paidStatus paying, 파트너 쓰기 0회 단언", async () => {
+  it("Variant 9: snapshot 없는 confirmed 1건 시 throw 및 paidStatus paying, 파트너 쓰기 0회 단언", { timeout: 5000 }, async () => {
     settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
     partnerSettlementsStore[`${ym}_nosnap`] = { partnerId: "nosnap", yearMonth: ym, status: "confirmed" };
     await expect(markPaid(ym, "admin-1")).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
     expect(partnerSettlementsStore[`${ym}_nosnap`].status).toBe("confirmed");
     expect(settlementsStore[ym].paidStatus).toBe("paying");
     expect(settlementsStore[ym].paidError).toContain("스냅샷 없는 확정 문서");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 10: getCommissionTable 호출 시 contract 또는 referral 트랙 누락되면 SERVICE_UNAVAILABLE", async () => {
+  it("Variant 10: getCommissionTable 호출 시 contract 또는 referral 트랙 누락되면 SERVICE_UNAVAILABLE", { timeout: 5000 }, async () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValueOnce([
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
     ] as any);
     await expect(partnerSettingsDb.getCommissionTable()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 11: 상담 get reject 시 월 요약 전체 throw", async () => {
+  it("Variant 11: 상담 get reject 시 월 요약 전체 throw", { timeout: 5000 }, async () => {
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
       { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
@@ -347,9 +347,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     ] as any);
     shouldRejectConsultationGet = true;
     await expect(getMonthlySettlementSummary(ym)).rejects.toThrow("CONSULTATION_LOOKUP_REJECTED");
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 12: usages 조회 reject 시 confirm throw 및 쓰기 0회 단언", async () => {
+  it("Variant 12: usages 조회 reject 시 confirm throw 및 쓰기 0회 단언", { timeout: 5000 }, async () => {
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockRejectedValueOnce(new Error("USAGES_LOOKUP_REJECTED"));
     vi.spyOn(partnerSettingsDb, "getCommissionTable").mockResolvedValue([
       { track: "contract", minCount: 0, perUnitKrw: 180000, label: "T1" },
@@ -359,9 +359,9 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
     await expect(confirmSettlement(ym, "admin-1", undefined, { partnerId: "p1" })).rejects.toThrow("USAGES_LOOKUP_REJECTED");
     expect(writeCount).toBe(0);
     expect(auditLogs.length).toBe(0);
-  }, { timeout: 5000 });
+  });
 
-  it("Variant 13: getPartnerPortalSummary 소유권 단일화 — 코드 문서 없음 NOT_FOUND 및 partnerId 불일치/부재/지점불일치 FORBIDDEN", async () => {
+  it("Variant 13: getPartnerPortalSummary 소유권 단일화 — 코드 문서 없음 NOT_FOUND 및 partnerId 불일치/부재/지점불일치 FORBIDDEN", { timeout: 5000 }, async () => {
     await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "non-existent-code")).rejects.toMatchObject({ code: "NOT_FOUND" });
 
     referralCodesStore["code-other-owner"] = { code: "code-other-owner", partnerId: "partner-B", branchId: "branch-A", enabled: true };
@@ -372,5 +372,5 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
 
     referralCodesStore["code-branch-diff"] = { code: "code-branch-diff", partnerId: "partner-A", branchId: "branch-B", enabled: true };
     await expect(partnerPortalDb.getPartnerPortalSummary("partner-A", "code-branch-diff", "branch-A")).rejects.toMatchObject({ code: "FORBIDDEN" });
-  }, { timeout: 5000 });
+  });
 });
