@@ -9,8 +9,9 @@ import { buildUserNameMap } from "./userNameLookup.js";
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
 
+// 자동 배정(partners core.ts) 후보와 같은 4개 역할 — 본사·개발자에게 배정된 리드도 드롭다운에서 담당자로 보이게 한다.
 export async function listStaffUsers() {
-  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager"]).get();
+  const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]).get();
   const list = snap.docs.map((d) => {
     const data = d.data() ?? {};
     return {
@@ -18,7 +19,7 @@ export async function listStaffUsers() {
       openId: typeof data.openId === "string" ? data.openId : d.id,
       name: typeof data.name === "string" ? data.name : "",
       email: typeof data.email === "string" ? data.email : null,
-      role: (data.role ?? "agent") as "agent" | "manager",
+      role: (data.role ?? "agent") as "agent" | "manager" | "president" | "developer",
     };
   });
   return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));

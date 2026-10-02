@@ -5,6 +5,8 @@ const mockUsers: any[] = [
   { id: "u-1", openId: "agent-1", name: "강상담", role: "agent" },
   { id: "u-2", openId: "mgr-1", name: "박지점장", role: "manager" },
   { id: "u-4", openId: "pending-1", name: "나대기", role: "pending" },
+  { id: "u-5", openId: "pres-1", name: "가본사", role: "president" },
+  { id: "u-6", openId: "dev-1", name: "하개발", role: "developer" },
 ];
 
 const mockLeads: any[] = [
@@ -83,12 +85,14 @@ vi.mock("./_core/firestore.js", () => ({
 import { listStaffUsers, listOperationsLeads } from "./db/partnerLeads.js";
 
 describe("partnerLeads 운영 리드 및 스태프 조회 검증", () => {
-  it("listStaffUsers: staff 권한(agent, manager)만 필터링하고 super_admin은 제외하며 이름 가나다순으로 정렬한다", async () => {
+  it("listStaffUsers: agent·manager·president·developer 만 돌려주고 super_admin·pending 은 제외하며 이름 가나다순으로 정렬한다", async () => {
     const staff = await listStaffUsers();
-    expect(staff).toHaveLength(2);
-    expect(staff.map((s) => s.name)).toEqual(["강상담", "박지점장"]);
+    expect(staff).toHaveLength(4);
+    expect(staff.map((s) => s.name)).toEqual(["가본사", "강상담", "박지점장", "하개발"]);
     expect(staff.some((s) => (s as any).role === "pending")).toBe(false);
     expect(staff.some((s) => (s as any).role === "super_admin")).toBe(false);
+    expect(staff.some((s) => s.role === "president")).toBe(true);
+    expect(staff.some((s) => s.role === "developer")).toBe(true);
   });
 
   it("listOperationsLeads: 담당자 이름 매핑 및 전화번호 중복 건수를 정확히 산출한다", async () => {
