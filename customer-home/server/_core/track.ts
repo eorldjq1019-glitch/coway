@@ -30,9 +30,9 @@ export function hashIp(ip: string | undefined, date?: Date): string {
 }
 
 export async function handleTrackRequest(req: Request, res: Response): Promise<void> {
-  const xff = req.headers["x-forwarded-for"];
-  const rawIp = typeof xff === "string" ? xff.split(",")[0].trim() : (Array.isArray(xff) ? xff[0].split(",")[0].trim() : req.socket.remoteAddress);
-  const ip = rawIp || "127.0.0.1";
+  // X-Forwarded-For 맨 왼쪽은 클라이언트가 바꿀 수 있어 매 요청 위조로 한도를 우회한다 —
+  // app.ts 의 trust proxy 1 이 계산한 req.ip(프록시가 붙인 값)를 쓴다.
+  const ip = req.ip || req.socket.remoteAddress || "127.0.0.1";
   try {
     await assertRateLimit(`track:${ip}`, { maxRequests: 60, windowMs: 60_000 });
   } catch (err: any) {
@@ -69,7 +69,7 @@ export async function handleTrackRequest(req: Request, res: Response): Promise<v
 
     // 4. Meta extraction
     const ua = req.headers["user-agent"] as string | undefined;
-    const clientIp = (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress;
+    const clientIp = ip;
     const meta = {
       uaClass: classifyUserAgent(ua),
       ipHash: hashIp(clientIp),

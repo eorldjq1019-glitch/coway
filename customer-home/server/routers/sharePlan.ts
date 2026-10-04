@@ -75,10 +75,10 @@ export const sharePlanRouter = router({
         monthlyTotal: plan.monthlyTotal,
         brandMessage: plan.brandMessage,
         expiresAt: plan.expiresAt,
-        careType: (plan as any).careType,
-        channel: (plan as any).channel,
-        items: (plan as any).items,
-        snapshot: (plan as any).snapshot,
+        careType: plan.careType,
+        channel: plan.channel,
+        items: plan.items,
+        snapshot: plan.snapshot,
       };
     }),
 

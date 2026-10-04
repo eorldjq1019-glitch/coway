@@ -22,6 +22,11 @@ export type SharedRentalPlan = {
   brandMessage: string;
   expiresAt: Date;
   createdAt: Date;
+  // create 가 라우터 입력을 그대로 저장한다(sharePlan.ts create) — 조회 때도 돌려줘야 공유 페이지에서 안 사라진다.
+  careType?: "visit" | "self";
+  channel?: "general" | "special";
+  items?: unknown[];
+  snapshot?: unknown;
 };
 
 export function isSharePlanExpired(expiresAt: Date, now = new Date()) {
@@ -56,5 +61,9 @@ export async function getActiveSharedRentalPlan(token: string): Promise<SharedRe
     brandMessage: (d.brandMessage as string) ?? "",
     expiresAt,
     createdAt: toDate(d.createdAt) ?? new Date(),
+    careType: d.careType === "visit" || d.careType === "self" ? d.careType : undefined,
+    channel: d.channel === "general" || d.channel === "special" ? d.channel : undefined,
+    items: Array.isArray(d.items) ? d.items : undefined,
+    snapshot: d.snapshot ?? undefined,
   };
 }

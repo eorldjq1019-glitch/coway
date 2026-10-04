@@ -99,7 +99,7 @@ export const analyticsRouter = router({
         const utm = e.props?.utm_source;
         if (utm) sourceCounts.utm++;
         else if (ref.includes("coway") || ref.includes("partner")) sourceCounts.referral++;
-        else if (e.props?.shareToken) sourceCounts.share++;
+        else if (e.props?.viaShare || e.props?.shareToken) sourceCounts.share++;
         else sourceCounts.direct++;
 
         // Devices

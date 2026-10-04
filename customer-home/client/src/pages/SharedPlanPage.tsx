@@ -34,7 +34,8 @@ export function SharedPlanPage() {
 
   useEffect(() => {
     if (!token) return;
-    track("step", "plan_share", { token });
+    // 공유 토큰은 열람 권한이라 분석 테이블에 남기지 않는다 — 공유 유입 표시만.
+    track("step", "plan_share", { viaShare: true });
     const localVotes: Record<string, any> = {};
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -79,7 +80,7 @@ export function SharedPlanPage() {
       const voteData = { type, comment };
       localStorage.setItem(`vote:${token}:${productId}`, JSON.stringify(voteData));
       setVotedMap((prev) => ({ ...prev, [productId]: voteData }));
-      track("step", "plan_vote", { token, productId, type });
+      track("step", "plan_vote", { viaShare: true, productId, type });
       toast.success(t("sharedPlan.voteSuccess"));
     } catch (err: any) {
       toast.error(err.message || t("sharedPlan.voteFail"));

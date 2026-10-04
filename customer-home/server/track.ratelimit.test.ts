@@ -48,6 +48,20 @@ function createMockReq(ip: string, body: any = {}) {
   } as any;
 }
 
+describe("handleTrackRequest — X-Forwarded-For 위조로 한도 우회 불가", () => {
+  beforeEach(() => resetRateLimitForTests());
+
+  it("XFF 를 매 요청 바꿔도 같은 접속지(req.ip)면 61번째에 429", async () => {
+    for (let i = 0; i < 60; i++) {
+      const req = { ...createMockReq(`203.0.113.${i}`), ip: "10.9.9.9" } as any;
+      await handleTrackRequest(req, createMockRes());
+    }
+    const res = createMockRes();
+    await handleTrackRequest({ ...createMockReq("198.51.100.77"), ip: "10.9.9.9" } as any, res);
+    expect(res.statusCode).toBe(429);
+  });
+});
+
 describe("handleTrackRequest rate limiting", () => {
   beforeEach(() => {
     resetRateLimitForTests();
