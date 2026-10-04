@@ -30,12 +30,8 @@ export interface SharedPlanVote {
   createdAt: Date;
 }
 
-export const PHONE_REGEX = /01[016789]-?\d{3,4}-?\d{4}/;
-export const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-
-export function containsPii(text: string): boolean {
-  return PHONE_REGEX.test(text) || EMAIL_REGEX.test(text);
-}
+import { containsPii } from "../piiText.js";
+export { PHONE_REGEX, EMAIL_REGEX, containsPii } from "../piiText.js";
 
 function parseDate(val: any): Date | null {
   if (!val) return null;

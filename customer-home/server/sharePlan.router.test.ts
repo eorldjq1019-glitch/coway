@@ -67,4 +67,27 @@ describe("shared rental plan router", () => {
     const caller = appRouter.createCaller(createContext());
     await expect(caller.sharePlan.resolve({ token: "expired01" })).resolves.toBeNull();
   });
+
+  it("공개 페이지에 노출되는 brandMessage 에 전화·이메일이 있으면 거절하고 저장 0회", async () => {
+    const caller = appRouter.createCaller(createContext());
+    for (const brandMessage of ["연락주세요 010-1234-5678", "a.b@example.com 으로"]) {
+      await expect(caller.sharePlan.create({
+        productIds: ["air-purifier"], term: "5년", budget: "2만원대", monthlyTotal: 18900, brandMessage,
+      })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    }
+    expect(createSharedRentalPlan).not.toHaveBeenCalled();
+  });
+
+  it("만료된 공유의 투표 목록은 비어 있다", async () => {
+    getActiveSharedRentalPlan.mockResolvedValue(null);
+    const caller = appRouter.createCaller(createContext());
+    await expect(caller.sharePlan.getVotes({ token: "expired01" })).resolves.toEqual([]);
+  });
+
+  it("vote 의 deviceId·productId 는 64자까지", async () => {
+    const caller = appRouter.createCaller(createContext());
+    await expect(caller.sharePlan.vote({
+      token: "sharedPlan1", deviceId: "d".repeat(65), productId: "p1", type: "like",
+    })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
 });

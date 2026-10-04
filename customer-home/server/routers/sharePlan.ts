@@ -3,6 +3,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc.js";
 import { createSharedRentalPlan, getActiveSharedRentalPlan } from "../db.js";
 import { addSharedPlanVote, listSharedPlanVotes } from "../db/sharedPlans.js";
+import { containsPii } from "../piiText.js";
 import { assertRateLimit } from "../rateLimit.js";
 
 export const sharePlanRouter = router({
@@ -13,7 +14,8 @@ export const sharePlanRouter = router({
         term: z.string().min(1).max(16),
         budget: z.string().min(1).max(24),
         monthlyTotal: z.number().int().nonnegative(),
-        brandMessage: z.string().min(1).max(160),
+        // 공개 공유 페이지에 그대로 노출되므로 vote 코멘트와 같은 PII 검사를 건다.
+        brandMessage: z.string().min(1).max(160).refine((s) => !containsPii(s), "연락처·이메일은 공유 메시지에 넣을 수 없습니다."),
         expiresInDays: z.number().int().min(1).max(30).default(30),
         careType: z.enum(["visit", "self"]).optional(),
         channel: z.enum(["general", "special"]).optional(),
@@ -86,8 +88,8 @@ export const sharePlanRouter = router({
     .input(
       z.object({
         token: z.string().min(6).max(16),
-        deviceId: z.string().min(1),
-        productId: z.string().min(1),
+        deviceId: z.string().min(1).max(64),
+        productId: z.string().min(1).max(64),
         type: z.enum(["like", "dislike"]),
         comment: z.string().max(120).optional(),
       })
@@ -101,6 +103,8 @@ export const sharePlanRouter = router({
   getVotes: publicProcedure
     .input(z.object({ token: z.string().min(6).max(16) }))
     .query(async ({ input }) => {
+      // 만료되거나 없는 공유의 투표는 보여주지 않는다(resolve 와 같은 기준).
+      if (!(await getActiveSharedRentalPlan(input.token))) return [];
       return await listSharedPlanVotes(input.token);
     }),
 });
