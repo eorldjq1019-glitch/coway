@@ -1,7 +1,30 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
+import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { assertRateLimit } from "./rateLimit.js";
+
+const EventSchema = z.object({
+  type: z.enum([
+    "page_view",
+    "step",
+    "scene_view",
+    "portal_open",
+    "cta_click",
+    "section_view",
+    "apply_start",
+    "apply_submit",
+    "dwell",
+  ]),
+  name: z.string().min(1).max(100).default("event"),
+  ts: z.number().int().positive().default(Date.now),
+  props: z.record(z.string(), z.unknown()).optional().default({}),
+});
+
+const BatchSchema = z.object({
+  sid: z.string().min(8).max(128),
+  events: z.array(EventSchema).min(1).max(50),
+});
 
 const MAX_BYTES = 32 * 1024;
 const PII_KEYS = ["phone", "tel", "email", "name", "customername", "ssn", "password"];
@@ -42,11 +65,13 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
       return;
     }
 
-    const { sid, events } = req.body || {};
-    if (!sid || !Array.isArray(events) || events.length === 0 || events.length > 50) {
+    const parsed = BatchSchema.safeParse(req.body);
+    if (!parsed.success) {
       res.status(400).json({ error: "Invalid analytics batch" });
       return;
     }
+
+    const { sid, events } = parsed.data;
 
     for (const e of events) {
       if (hasPii(e.props)) {
@@ -55,17 +80,24 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
       }
     }
 
-    const clientIp = (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || "127.0.0.1";
-    const ipHash = crypto.createHash("sha256").update(clientIp + "_salt_coway").digest("hex");
+    const clientIp = req.ip || req.socket.remoteAddress || "127.0.0.1";
+    const ipHash = crypto
+      .createHmac(
+        "sha256",
+        (process.env.IP_HASH_SECRET || "dev-only-fallback-ip-hash-secret-32-chars") +
+          new Date().toISOString().slice(0, 10)
+      )
+      .update(clientIp)
+      .digest("hex");
     const uaClass = classifyUserAgent(req.headers["user-agent"]);
 
-    const records = events.map((e: any) => ({
+    const records = events.map((e) => ({
       app: "partners",
       sid,
-      ts: e.ts || Date.now(),
-      type: e.type || "page_view",
-      name: e.name || "event",
-      props: e.props || {},
+      ts: e.ts,
+      type: e.type,
+      name: e.name,
+      props: e.props,
       ua_class: uaClass,
       ip_hash: ipHash,
     }));
