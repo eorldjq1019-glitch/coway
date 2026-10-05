@@ -99,7 +99,7 @@ export function AdminPricingRules() {
           <Button size="sm" variant={activeTab === "bulk" ? "default" : "outline"} onClick={() => setActiveTab("bulk")} className="text-xs h-8">가격표 엑셀 일괄</Button>
           <Button size="sm" variant={activeTab === "history" ? "default" : "outline"} onClick={() => setActiveTab("history")} className="text-xs h-8">가격 이력 조회</Button>
           <Button size="sm" variant={activeTab === "stats" ? "default" : "outline"} onClick={() => setActiveTab("stats")} className="text-xs h-8">특판 성과 분석</Button>
-          <Button size="sm" variant={activeTab === "partnerCommission" ? "default" : "outline"} onClick={() => setActiveTab("partnerCommission")} className="text-xs h-8">파트너스 제품 단가</Button>
+          <Button size="sm" variant={activeTab === "partnerCommission" ? "default" : "outline"} onClick={() => setActiveTab("partnerCommission")} className="text-xs h-8">세컨드잡 제품 단가</Button>
         </div>
 
         {activeTab === "bulk" && <AdminPriceTableBulk />}

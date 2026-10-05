@@ -84,7 +84,7 @@ export default function AdminUserApproval() {
     <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
-          <div><span className="admin-section-label">USER ACCESS CONTROL</span><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>
+          <div><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>
           <ShieldCheck size={32} color="var(--admin-accent-text)" />
         </header>
 

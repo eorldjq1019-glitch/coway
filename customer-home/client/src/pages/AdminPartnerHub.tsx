@@ -38,12 +38,11 @@ function PartnerHubContent() {
     : visibleTabs[0]?.id;
 
   return (
-    <AdminShell eyebrow="PARTNERS" title="파트너스 운영 허브">
+    <AdminShell eyebrow="PARTNERS" title="세컨드잡 운영 허브">
       <div className="partner-screen" style={{ padding: "0 0 24px" }}>
         <header className="partner-heading" style={{ marginBottom: "16px" }}>
           <div>
-            <p>OPERATIONAL HUB</p>
-            <h1>파트너스 리크루팅 & 운영 설정 허브</h1>
+            <h1>세컨드잡 리크루팅 & 운영 설정 허브</h1>
             <span>유입 분석부터 랜딩페이지 콘텐츠, 캠페인, 알림 메시지 설정을 한 화면에서 전환 관리합니다.</span>
           </div>
           <Settings2 size={26} color="var(--admin-accent-text)" />

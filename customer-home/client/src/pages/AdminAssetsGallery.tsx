@@ -77,7 +77,6 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
     <div className="admin-assets-page">
       <header className="admin-assets-hero">
         <div>
-          <span className="admin-section-label">MEDIA LIBRARY</span>
           <h1>이미지 자산 보관함</h1>
           <p>개별 이미지의 AI 배경제거 처리 전용 도구입니다. 제품 카탈로그 전체 이미지는 &quot;제품 관리 → R2 전량 동기화&quot;로 별도 관리됩니다.</p>
         </div>

@@ -83,7 +83,6 @@ function DashboardContent() {
       <div className="admin-dashboard-shell">
         <header className="admin-dashboard-header">
           <div>
-            <div className="admin-section-label">LIVE OPERATIONS & SLA CONTROL</div>
             <h1>지점 실시간 총괄 관제탑</h1>
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>

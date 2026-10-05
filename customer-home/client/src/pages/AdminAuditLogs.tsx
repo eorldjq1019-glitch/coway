@@ -72,13 +72,12 @@ function AuditViewer() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>WORM IMMUTABLE AUDIT TRAIL</span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid var(--admin-success-border)", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-success-text)" }}>
                 <Lock size={11} /> 수정·삭제 불가 (불변 로그)
               </span>
             </div>
             <h1 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "var(--admin-text-main)" }}>시스템 보안 감사 로그</h1>
-            <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>권한 변경, 강제 락 해제, 파트너스 승인 등 전사 관리자 이력을 WORM 규격으로 추적합니다.</p>
+            <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>권한 변경, 강제 락 해제, 세컨드잡 승인 등 전사 관리자 이력을 WORM 규격으로 추적합니다.</p>
           </div>
 
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>

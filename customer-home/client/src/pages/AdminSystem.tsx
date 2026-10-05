@@ -123,7 +123,6 @@ export function AdminSystem() {
       <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-slate-100 font-sans">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">OPERATIONS & INFRASTRUCTURE</div>
             <h1 className="text-xl font-extrabold text-slate-100 sm:text-2xl flex items-center gap-2">
               <Sliders className="h-6 w-6 text-cyan-400" /><span>시스템 운영 설정</span>
             </h1>

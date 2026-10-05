@@ -66,7 +66,7 @@ describe("AdminPartnerCommissionTab Component", () => {
   it("초기 렌더 시 commission 정보와 15종 카테고리 입력창이 정상 렌더된다", () => {
     render(<AdminPartnerCommissionTab />);
 
-    expect(screen.getByText(/파트너스 제품군별 수수료 단가 및 정책/)).toBeDefined();
+    expect(screen.getByText(/세컨드잡 제품군별 수수료 단가 및 정책/)).toBeDefined();
     expect(screen.getByDisplayValue("180000")).toBeDefined();
     expect(screen.getByDisplayValue("2026-09")).toBeDefined();
     expect(screen.getByDisplayValue("200000")).toBeDefined();
@@ -76,7 +76,7 @@ describe("AdminPartnerCommissionTab Component", () => {
   it("단가 저장 클릭 시 saveCommission 뮤테이션이 호출되고 updateSettings는 호출되지 않는다", () => {
     render(<AdminPartnerCommissionTab />);
 
-    const saveButton = screen.getByRole("button", { name: /파트너스 단가 저장/ });
+    const saveButton = screen.getByRole("button", { name: /세컨드잡 단가 저장/ });
     fireEvent.click(saveButton);
 
     expect(mockSaveMutate).toHaveBeenCalledTimes(1);

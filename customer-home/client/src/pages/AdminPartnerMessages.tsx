@@ -102,7 +102,6 @@ function MessagesContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <p>MESSAGE CONTROL</p>
           <h1>자동 발송 준비</h1>
           <span>외부 메시지 채널 연결 전, 템플릿·대상·예약 시간·발송 이력을 안전하게 관리합니다.</span>
         </div>

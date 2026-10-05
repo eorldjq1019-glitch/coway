@@ -95,7 +95,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
             onChange={(e) => setTrainingCompleted(e.target.checked)}
             className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
           />
-          <span>코웨이 파트너스 온라인 윤리 및 영업 가이드 교육 이수</span>
+          <span>코웨이 세컨드잡 온라인 윤리 및 영업 가이드 교육 이수</span>
         </label>
       </div>
 
@@ -131,7 +131,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span>파트너스 정식 승인</span>
+          <span>세컨드잡 정식 승인</span>
         </button>
       </div>
     </div>

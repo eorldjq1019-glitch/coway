@@ -107,7 +107,6 @@ function CatalogContent() {
           <>
             <header className="admin-catalog-hero">
               <div>
-                <span className="admin-section-label">CATALOG & PRICING MASTER</span>
                 <h1>제품 마스터 관리</h1>
                 <p>
                   고객 홈투어 쇼룸에 노출되는 전체 제품 카탈로그, 렌탈 요금제, 마커 좌표 및 스펙 데이터를

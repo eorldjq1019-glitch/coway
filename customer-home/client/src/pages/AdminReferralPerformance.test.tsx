@@ -9,7 +9,7 @@ let mockUserRole = "manager";
 const mockPerformanceItems = [
   {
     code: "TEST-CODE-100",
-    label: "우수 파트너스",
+    label: "우수 파트너",
     ownerName: "김철수",
     enabled: true,
     usageCount: 12,

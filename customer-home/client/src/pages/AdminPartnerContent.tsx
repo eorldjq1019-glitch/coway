@@ -163,7 +163,7 @@ export function AdminPartnerContentContent() {
 
 export function AdminPartnerContentPage() {
   return (
-    <AdminShell eyebrow="PARTNERS CONTENT" title="파트너스 콘텐츠 스튜디오">
+    <AdminShell eyebrow="PARTNERS CONTENT" title="세컨드잡 콘텐츠 스튜디오">
       <AdminPartnerContentContent />
     </AdminShell>
   );

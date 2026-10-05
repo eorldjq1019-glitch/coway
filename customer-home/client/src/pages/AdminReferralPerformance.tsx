@@ -35,7 +35,7 @@ function PerformanceContent() {
 
   const copyLink = async (code: string) => {
     await navigator.clipboard.writeText(`${window.location.origin}/?ref=${code}`);
-    toast.success("공정위 고지 포함 파트너스 추천 링크를 복사했습니다.");
+    toast.success("공정위 고지 포함 세컨드잡 추천 링크를 복사했습니다.");
   };
 
   const items = (performance.data ?? []) as PerformanceItem[];

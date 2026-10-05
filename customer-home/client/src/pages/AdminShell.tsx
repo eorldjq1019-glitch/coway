@@ -1,4 +1,4 @@
-import { Bell, Leaf, LogOut, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { Bell, Leaf, LogOut, Menu, Moon, Settings2, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { firebaseAuth } from "@/lib/firebase";
@@ -21,7 +21,7 @@ export default function AdminShell({
 }: {
   children: React.ReactNode;
   title: string;
-  eyebrow: string;
+  eyebrow?: string;
 }) {
   const [location, setLocation] = useLocation();
   // 화이트 → 그린 → 블랙 순으로 도는 3단 테마(사장님 결정 2026-09-08).
@@ -134,12 +134,7 @@ export default function AdminShell({
             <OnboardingChecklist />
           )}
           <div className="admin-breadcrumb">
-            <span>{eyebrow}</span>
-            <b>/</b>
             <strong>{title}</strong>
-            <span className="admin-live-context">
-              <Sparkles size={13} /> 실시간 운영 모드
-            </span>
           </div>
           {children}
         </main>

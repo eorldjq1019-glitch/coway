@@ -64,9 +64,8 @@ export function AdminPartnerSiteSettingsContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <p>CHANNEL SETTINGS</p>
-          <h1>파트너스 사이트 설정</h1>
-          <span>공개 파트너스 페이지의 채널, 히어로 수익 수치 및 수수료 정책을 설정합니다.</span>
+          <h1>세컨드잡 사이트 설정</h1>
+          <span>공개 세컨드잡 페이지의 채널, 히어로 수익 수치 및 수수료 정책을 설정합니다.</span>
         </div>
         <Settings2 size={26} style={{ color: "var(--admin-accent-text)" }} />
       </div>
@@ -111,7 +110,7 @@ export function AdminPartnerSiteSettingsContent() {
             </div>
             <label style={{ fontSize: "0.85rem", display: "block", marginTop: "0.6rem" }}>
               단정 문구 근거 (evidenceNote - 비어있으면 히어로 소득 미노출):
-              <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 파트너스 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
+              <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 세컨드잡 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
             </label>
           </section>
 
@@ -143,7 +142,7 @@ export function AdminPartnerSiteSettingsContent() {
 
 export function AdminPartnerSiteSettingsPage() {
   return (
-    <AdminShell eyebrow="PARTNERS" title="파트너스 사이트 설정">
+    <AdminShell eyebrow="PARTNERS" title="세컨드잡 사이트 설정">
       <AdminPartnerSiteSettingsContent />
     </AdminShell>
   );

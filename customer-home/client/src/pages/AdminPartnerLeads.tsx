@@ -45,7 +45,7 @@ function PartnerLeadsContent() {
   });
 
   const rejectPartner = trpc.partnerAdmin.rejectPartner.useMutation({
-    onSuccess: () => { refresh(); toast.info("파트너스 신청을 거절했습니다."); },
+    onSuccess: () => { refresh(); toast.info("세컨드잡 신청을 거절했습니다."); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -73,9 +73,8 @@ function PartnerLeadsContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <p>PARTNER RECRUITING</p>
-          <h1>파트너스 지원자 관리</h1>
-          <span>지점 파트너스 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
+          <h1>세컨드잡 지원자 관리</h1>
+          <span>지점 세컨드잡 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
         </div>
         <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
       </div>
@@ -132,7 +131,7 @@ function PartnerLeadsContent() {
               )}
             </div>
           ))}
-          {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 파트너스 지원자가 없습니다.</p></div>}
+          {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 세컨드잡 지원자가 없습니다.</p></div>}
         </div>
 
         <PartnerLeadDetailPanel
@@ -149,14 +148,14 @@ function PartnerLeadsContent() {
           onUpdateLead={(params) => update.mutate(params)}
           onApprovePartner={(id) => {
             if (approvePartner.isPending || !isManagerOrAbove) return;
-            if (window.confirm("파트너스 신청을 승인하고 추천인 코드를 발급하시겠습니까?")) {
+            if (window.confirm("세컨드잡 신청을 승인하고 추천인 코드를 발급하시겠습니까?")) {
               approvePartner.mutate({ consultationId: id });
             }
           }}
           isApproving={approvePartner.isPending}
           onRejectPartner={(id) => {
             if (rejectPartner.isPending || !isManagerOrAbove) return;
-            if (window.confirm("파트너스 신청을 정말 거절하시겠습니까?")) {
+            if (window.confirm("세컨드잡 신청을 정말 거절하시겠습니까?")) {
               rejectPartner.mutate({ consultationId: id });
             }
           }}
@@ -189,5 +188,5 @@ function PartnerLeadsContent() {
 }
 
 export default function AdminPartnerLeads() {
-  return <AdminShell eyebrow="PARTNERS" title="파트너스 리드"><PartnerLeadsContent /></AdminShell>;
+  return <AdminShell eyebrow="PARTNERS" title="세컨드잡 리드"><PartnerLeadsContent /></AdminShell>;
 }

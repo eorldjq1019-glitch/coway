@@ -160,7 +160,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
   it("4. AdminPartnerLeads 페이지 정상 마운트 검증", () => {
     mockUserRole = "branch_manager";
     const html = renderToString(<AdminPartnerLeads />);
-    expect(html).toContain("PARTNER RECRUITING");
-    expect(html).toContain("파트너스 지원자 관리");
+    expect(html).toContain("지점 세컨드잡 지원서");
+    expect(html).toContain("세컨드잡 지원자 관리");
   });
 });

@@ -83,7 +83,7 @@ export function AdminPartnerCareerSection() {
 
       <div className="partner-section-header">
         <div>
-          <h2>파트너스 커리어 카드 관리</h2>
+          <h2>세컨드잡 커리어 카드 관리</h2>
           <p>지원자들에게 보여줄 실화 기반 성공 사례와 프로필 카드를 관리합니다.</p>
         </div>
       </div>
@@ -98,14 +98,14 @@ export function AdminPartnerCareerSection() {
           </div>
         </div>
         <div className="form-grid-2">
-          <div className="form-row"><label>대체 텍스트 (Alt)</label><input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="예: 30대 주부 파트너스" /></div>
+          <div className="form-row"><label>대체 텍스트 (Alt)</label><input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="예: 30대 주부 파트너" /></div>
           <div className="form-row"><label>카테고리 태그</label><input type="text" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: 주부 파트너, 투잡, 1인 창업" /></div>
         </div>
         <div className="form-grid-2">
           <div className="form-row"><label>상단 강조 문구</label><input type="text" value={pretext} onChange={(e) => setPretext(e.target.value)} placeholder="예: 육아하며 월 250만원 달성" /></div>
           <div className="form-row"><label>카드 메인 타이틀 *</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 김미영 플래너의 이야기" /></div>
         </div>
-        <div className="form-row"><label>성공 스토리 본문</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="파트너스 활동을 통해 변화된 삶의 이야기를 입력하세요." rows={3} /></div>
+        <div className="form-row"><label>성공 스토리 본문</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="세컨드잡 활동을 통해 변화된 삶의 이야기를 입력하세요." rows={3} /></div>
         <div className="form-actions" style={{ display: "flex", gap: "8px" }}>
           <button type="submit" className="admin-primary" disabled={save.isPending}><Save size={14} /> {editingId ? "수정 저장" : "새 카드 추가"}</button>
           {editingId && <button type="button" className="admin-outline" onClick={resetForm}><X size={14} /> 취소</button>}

@@ -42,8 +42,7 @@ export function AdminCommissionTableCard() {
     <section className="commission-card">
       <header className="commission-card-head">
         <div>
-          <span className="commission-card-eyebrow">PARTNER PAYOUT</span>
-          <h3><Coins size={15} /> 파트너스 건당 단가표</h3>
+          <h3><Coins size={15} /> 세컨드잡 건당 단가표</h3>
         </div>
         <div className="commission-card-actions">
           <Button type="button" variant="outline" size="sm" disabled={!dirty} onClick={() => { setRows(saved.data?.length ? saved.data : DEFAULT_COMMISSION_TABLE); setDirty(false); }}>

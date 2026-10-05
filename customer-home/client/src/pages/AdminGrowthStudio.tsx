@@ -19,7 +19,6 @@ export default function AdminGrowthStudio() {
       <main className="growth-page">
         <header className="growth-hero">
           <div>
-            <span className="admin-section-label">PROMOTION & COMPATIBILITY</span>
             <h1>패키지 프로모션 & 결합 혜택 운영</h1>
             <p>정수기·공기청정기 동시 렌탈 묶음 혜택과 결합 추천 룰을 설정합니다.</p>
           </div>

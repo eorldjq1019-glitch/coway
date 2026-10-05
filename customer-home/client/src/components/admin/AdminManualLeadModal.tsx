@@ -91,7 +91,6 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       <div className="admin-manual-lead-modal" onClick={(e) => e.stopPropagation()}>
         <div className="admin-manual-lead-header">
           <div>
-            <span style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>DIRECT INBOUND ENTRY</span>
             <h3 style={{ fontSize: "15px", fontWeight: 800, color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
               <UserPlus size={16} color="var(--admin-accent-text)" /> 신규 고객 등록
             </h3>

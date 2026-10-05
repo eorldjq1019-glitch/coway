@@ -50,7 +50,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
           <h2 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
-            <DollarSign size={18} style={{ color: "var(--admin-accent-text)" }} /> 파트너스 월별 정산 집계 (3.3% 원천징수)
+            <DollarSign size={18} style={{ color: "var(--admin-accent-text)" }} /> 세컨드잡 월별 정산 집계 (3.3% 원천징수)
           </h2>
           <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>
             소득세 3% + 지방소득세 0.3% 원천징수 후 96.7% 실수령액 자동 계산
@@ -103,7 +103,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           <thead>
             <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>추천인 코드</th>
-              <th style={{ padding: "10px 14px", fontWeight: 600 }}>파트너스명</th>
+              <th style={{ padding: "10px 14px", fontWeight: 600 }}>파트너명</th>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>본사 판매인코드 (전산등록)</th>
               <th style={{ padding: "10px 14px", fontWeight: 600, textAlign: "right" }}>유치 건수</th>
               <th style={{ padding: "10px 14px", fontWeight: 600, textAlign: "right" }}>총 지급액</th>
@@ -116,7 +116,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             {records.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>
-                  선택한 월({yearMonth})에 집계된 파트너스 정산 내역이 없습니다.
+                  선택한 월({yearMonth})에 집계된 세컨드잡 정산 내역이 없습니다.
                 </td>
               </tr>
             ) : (

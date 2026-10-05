@@ -56,7 +56,6 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
     <section className="admin-tags-page">
       <header className="admin-tags-header">
         <div>
-          <span className="admin-section-label">CONTROLLED VOCABULARY</span>
           <h1>제품 운영 태그 사전</h1>
           <p>제품 카탈로그 분류 및 홈투어 마커 필터링에 사용할 태그를 관리합니다.</p>
         </div>

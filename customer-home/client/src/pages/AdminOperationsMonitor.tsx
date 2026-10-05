@@ -33,7 +33,6 @@ export default function AdminOperationsMonitor() {
       <div className="admin-operations-shell">
         <header className="admin-operations-header">
           <div>
-            <div className="admin-section-label">BRANCH AUTOMATION & HANDOVER</div>
             <h1>지점 자동화 & 태그 운영 관제 센터</h1>
             <p>교대 인계 메모, 카탈로그 제품 태그 일괄 부여, 예약 배포 스케줄을 한곳에서 운영합니다.</p>
           </div>

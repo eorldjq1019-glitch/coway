@@ -42,7 +42,7 @@ export function AdminPartnerPicker({ value, onChange }: Props) {
         aria-expanded={expanded}
       >
         <Users size={14} />
-        <span className="partner-picker-title">추천인 파트너스 (소개 건)</span>
+        <span className="partner-picker-title">추천인 파트너 (소개 건)</span>
         {value ? <span className="partner-picker-chip">{value.displayLabel}</span> : <span className="partner-picker-muted">선택 안 함</span>}
         <ChevronDown size={14} className="partner-picker-caret" />
       </button>
@@ -67,7 +67,7 @@ export function AdminPartnerPicker({ value, onChange }: Props) {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="파트너 이름 또는 파트너스 코드"
+              placeholder="파트너 이름 또는 추천인 코드"
               aria-label="추천인 파트너 검색"
             />
           </div>

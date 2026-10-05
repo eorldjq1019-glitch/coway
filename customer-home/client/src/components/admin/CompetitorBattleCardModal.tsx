@@ -1,7 +1,7 @@
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, Zap, Send, Copy } from "lucide-react";
+import { CheckCircle2, XCircle, Send, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 
@@ -36,10 +36,6 @@ export function CompetitorBattleCardModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="consult-dialog" style={{ maxWidth: "600px", maxHeight: "85vh", overflowY: "auto" }}>
         <DialogHeader>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text)" }}>
-            <Zap size={18} />
-            <span style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px" }}>FACT BATTLE CARD</span>
-          </div>
           <DialogTitle style={{ fontSize: "17px", fontWeight: 800, color: "var(--admin-text-main)" }}>
             코웨이 vs 시중 일반 가전 3대 팩트 비교표
           </DialogTitle>

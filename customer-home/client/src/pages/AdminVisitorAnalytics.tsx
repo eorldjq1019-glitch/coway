@@ -42,7 +42,7 @@ export function AdminVisitorAnalytics() {
               onClick={() => setApp("partners")}
               style={{ background: app === "partners" ? "var(--admin-accent-text)" : undefined }}
             >
-              파트너스 모집 (Partners)
+              세컨드잡 모집 (Partners)
             </Button>
           </div>
 
@@ -154,7 +154,7 @@ export function AdminVisitorAnalytics() {
                 <span style={{ color: "#fff" }}>{data?.sources?.utm || 0}건</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--admin-text-muted)" }}>파트너스 / 견적 공유</span>
+                <span style={{ color: "var(--admin-text-muted)" }}>세컨드잡 / 견적 공유</span>
                 <span style={{ color: "#fff" }}>
                   파트너 {(data?.sources?.referral || 0)} / 공유 {(data?.sources?.share || 0)}
                 </span>
