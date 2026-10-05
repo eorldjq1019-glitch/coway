@@ -30,7 +30,7 @@ export const ApplicantKanban: React.FC<ApplicantKanbanProps> = ({
   ];
 
   return (
-    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
+    <div className={`rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] space-y-4 ${className}`}>
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <LayoutGrid className="h-5 w-5 text-[var(--admin-accent-text)]" />

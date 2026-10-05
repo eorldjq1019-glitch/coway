@@ -63,7 +63,7 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4 backdrop-blur-sm">
+    <div className="space-y-3 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--admin-text-muted)]" />
@@ -161,7 +161,7 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
       {/* 필터 저장 모달 */}
       {showSaveModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-2xl">
+          <div className="w-full max-w-sm rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-md">
             <h4 className="text-sm font-semibold text-[var(--admin-text-main)]">{t("leadSearch.saveFilterModalTitle")}</h4>
             <form onSubmit={handleSaveFilter} className="mt-3 space-y-3">
               <input

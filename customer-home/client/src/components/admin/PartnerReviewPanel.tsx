@@ -50,7 +50,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
+    <div className={`rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] space-y-4 ${className}`}>
       {/* 퀘스트 위젯 배선 */}
       <PartnerOnboardingQuestWidget />
 

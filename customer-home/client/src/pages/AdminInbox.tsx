@@ -111,7 +111,7 @@ export const AdminInbox: React.FC = () => {
                     onClick={() => setSelectedLead(lead)}
                     className={`cursor-pointer rounded-xl border p-3.5 sm:p-4 transition-all ${
                       isSelected
-                        ? "border-[var(--admin-accent)] bg-[var(--admin-card)] shadow-lg shadow-[var(--admin-accent-glow)] ring-1 ring-[var(--admin-accent)]"
+                        ? "border-[var(--admin-accent)] bg-[var(--admin-card)] shadow-sm ring-1 ring-[var(--admin-accent)]"
                         : "border-[var(--admin-card-border)] bg-[var(--admin-card)] hover:border-[var(--admin-card-border)] hover:bg-[var(--admin-accent-glow)]"
                     }`}
                   >

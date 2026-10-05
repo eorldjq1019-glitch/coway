@@ -38,7 +38,7 @@ export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ classN
   };
 
   return (
-    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
+    <div className={`rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] space-y-4 ${className}`}>
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-[var(--admin-warning-text)]" />

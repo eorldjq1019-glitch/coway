@@ -34,7 +34,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
   return (
     <div className={`grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs text-[var(--admin-text-main)] ${className}`}>
       {/* 우수 파트너 랭킹 */}
-      <div className="lg:col-span-2 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm space-y-4">
+      <div className="lg:col-span-2 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
           <div className="flex items-center gap-2">
             <Trophy className="h-5 w-5 text-[var(--admin-warning-text)]" />
@@ -91,7 +91,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
       </div>
 
       {/* 30일 이상 무활동 파트너 관리 */}
-      <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm space-y-4">
+      <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
           <div className="flex items-center gap-2">
             <UserX className="h-5 w-5 text-[var(--admin-danger-text)]" />

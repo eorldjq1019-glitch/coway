@@ -1,11 +1,11 @@
 .performance-metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-.performance-metric-card { border: 1px solid var(--admin-card-border, #e1edf2); border-radius: 14px; background: var(--admin-card, #fff); padding: 18px 20px; box-shadow: 0 4px 16px rgba(32,109,141,.04); }
+.performance-metric-card { border: 1px solid var(--admin-card-border, #e1edf2); border-radius: var(--admin-radius-lg); background: var(--admin-card, #fff); padding: 18px 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 .performance-metric-card small { color: var(--admin-text-muted, #64818c); font-size: 12px; font-weight: 700; }
 .performance-metric-card strong { display: block; margin-top: 6px; color: var(--admin-accent-text, #1589b8); font-size: 26px; font-weight: 800; letter-spacing: -1px; }
 
 .performance-table { display: grid; gap: 10px; margin-top: 14px; }
 .performance-row { border: 1px solid var(--admin-card-border, #e2edf1); border-radius: 12px; background: var(--admin-card, #fff); padding: 16px 18px; transition: border-color .18s ease, box-shadow .18s ease; }
-.performance-row:hover { border-color: #bee2f0; box-shadow: 0 4px 20px rgba(25,124,163,.06); }
+.performance-row:hover { border-color: #bee2f0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 .performance-row-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .performance-code-info { display: flex; align-items: center; gap: 12px; }
 .referral-state { border-radius: 20px; padding: 5px 8px; font-size: 11px; font-weight: 800; }

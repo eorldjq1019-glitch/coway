@@ -68,7 +68,7 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] shadow-xl backdrop-blur-sm space-y-4">
+    <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] shadow-sm space-y-4">
       <div className="flex items-center gap-2 border-b border-[var(--admin-card-border)] pb-3">
         <ShieldCheck className="h-5 w-5 text-[var(--admin-accent-text)]" />
         <div>

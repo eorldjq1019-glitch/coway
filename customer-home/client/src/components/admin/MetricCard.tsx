@@ -30,7 +30,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   if (loading) {
     return (
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4 shadow-sm backdrop-blur-sm">
+      <div className="relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="h-4 w-20 animate-pulse rounded bg-[var(--admin-card-border)]" />
           <div className="h-8 w-8 animate-pulse rounded-xl bg-[var(--admin-card-border)]" />
@@ -59,7 +59,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   return (
     <div
       onClick={onClick}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-sm backdrop-blur-sm transition-all duration-200 ${borderClass} ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-4 shadow-sm transition-all duration-200 ${borderClass} ${
         onClick ? "cursor-pointer" : ""
       }`}
     >

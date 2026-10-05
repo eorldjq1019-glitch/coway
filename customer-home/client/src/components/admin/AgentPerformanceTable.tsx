@@ -59,7 +59,7 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
 
   if (loading) {
     return (
-      <div className="space-y-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm">
+      <div className="space-y-3 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5">
         <div className="h-4 w-40 animate-pulse rounded bg-[var(--admin-card-border)]" />
         <div className="space-y-2 pt-2">
           {[1, 2, 3, 4].map((i) => (
@@ -71,7 +71,7 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-sm backdrop-blur-sm">
+    <div className="space-y-4 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-sm">
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <Award className="h-4 w-4 text-[var(--admin-accent-text)]" />

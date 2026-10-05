@@ -117,8 +117,8 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={(e) => e.stopPropagation()}>
-          <div className="max-w-sm w-full rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={(e) => e.stopPropagation()}>
+          <div className="max-w-sm w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-md">
             <h3 className="text-sm font-bold text-[var(--admin-text-main)] mb-2">{t("agent.confirmSmsTitle")}</h3>
             <p className="text-[11px] text-[var(--admin-text-muted)] mb-3">{t("inbox.copyPromptDesc")}</p>
             <textarea readOnly value={smsText} rows={4} className="w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] font-mono mb-4 focus:outline-none" />

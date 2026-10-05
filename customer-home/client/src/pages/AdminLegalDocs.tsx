@@ -159,8 +159,8 @@ export function AdminLegalDocs() {
 
       {/* 버전 증가 확인 모달 */}
       {showConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-xl p-6 max-w-md w-full shadow-md space-y-4">
             <h3 className="text-base font-bold text-[var(--admin-text-main)]">약관 개정 및 버전 증가 확인</h3>
             <p className="text-xs text-[var(--admin-text-muted)] leading-relaxed">
               현재 버전(v{docQuery.data?.version ?? 1})의 내용이 history 서브컬렉션에 영구 보존되며, 새로운 버전(v{(docQuery.data?.version ?? 1) + 1})이 <strong>{effectiveDate}</strong>부로 시행 고지됩니다. 계속하시겠습니까?

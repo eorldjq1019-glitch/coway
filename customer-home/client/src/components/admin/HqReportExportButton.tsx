@@ -75,8 +75,8 @@ export const HqReportExportButton: React.FC = () => {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-md">
             <div className="mb-4 flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
               <div className="flex items-center gap-2">
                 <Lock className="h-5 w-5 text-[var(--admin-warning-text)]" />

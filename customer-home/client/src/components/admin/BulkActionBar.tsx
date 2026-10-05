@@ -58,7 +58,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-5 py-3 shadow-2xl backdrop-blur-md ring-1 ring-[var(--admin-card-border)]">
+    <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-5 py-3 shadow-md ring-1 ring-[var(--admin-card-border)]">
       <div className="flex items-center gap-2 border-r border-[var(--admin-card-border)] pr-3">
         <CheckSquare className="h-4 w-4 text-[var(--admin-accent-text)]" />
         <span className="text-xs font-bold text-[var(--admin-text-main)]">

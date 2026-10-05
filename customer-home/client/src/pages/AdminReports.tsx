@@ -98,7 +98,7 @@ function ReportsContent() {
           <>
             {/* 주간 4대 KPI 요약 카드 */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+          <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
             <div className="flex items-center justify-between text-[var(--admin-text-muted)]">
               <span className="text-xs font-medium">{t("reports.weeklyInbound")}</span>
               <Users className="h-4 w-4 text-[var(--admin-accent-text)]" />
@@ -108,7 +108,7 @@ function ReportsContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+          <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
             <div className="flex items-center justify-between text-[var(--admin-text-muted)]">
               <span className="text-xs font-medium">{t("reports.weeklyContracts")}</span>
               <TrendingUp className="h-4 w-4 text-[var(--admin-success)]" />
@@ -118,7 +118,7 @@ function ReportsContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+          <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
             <div className="flex items-center justify-between text-[var(--admin-text-muted)]">
               <span className="text-xs font-medium">{t("reports.weeklyConversion")}</span>
               <Target className="h-4 w-4 text-[var(--admin-accent-text)]" />
@@ -128,7 +128,7 @@ function ReportsContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+          <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
             <div className="flex items-center justify-between text-[var(--admin-text-muted)]">
               <span className="text-xs font-medium">{t("reports.slaCompliance")}</span>
               <ShieldCheck className="h-4 w-4 text-[var(--admin-warning-text)]" />
@@ -152,7 +152,7 @@ function ReportsContent() {
         />
 
         {/* M25: 고객 진입 경로별 (entry) 성과 분석 */}
-        <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
           <h3 className="text-xs font-bold text-[var(--admin-text-main)] mb-2">고객 진입 경로별 성과 (entry channel)</h3>
           {totalSources === 0 ? (
             <div className="py-4 text-center text-[var(--admin-text-muted)] text-xs">유입 경로 데이터가 없습니다.</div>

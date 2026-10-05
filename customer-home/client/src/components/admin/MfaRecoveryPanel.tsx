@@ -105,8 +105,8 @@ export function MfaRecoveryPanel({
       </Button>
 
       {dialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-2xl space-y-4 text-[var(--admin-text-main)] text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-sm rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-md space-y-4 text-[var(--admin-text-main)] text-xs">
             <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-2">
               <div className="flex items-center gap-2 text-[var(--admin-warning-text)] font-bold text-sm">
                 <ShieldAlert className="h-4 w-4" />

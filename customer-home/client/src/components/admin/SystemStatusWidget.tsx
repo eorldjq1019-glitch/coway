@@ -22,7 +22,7 @@ export const SystemStatusWidget: React.FC = () => {
   const rateLimitBackend = healthChecks?.rateLimitBackend ?? (hasRedis ? "redis" : "memory");
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm">
+    <div className="space-y-4 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5">
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <Server className="h-5 w-5 text-[var(--admin-accent-text)]" />

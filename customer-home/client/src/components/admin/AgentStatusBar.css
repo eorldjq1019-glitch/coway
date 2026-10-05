@@ -4,7 +4,7 @@
   gap: 8px;
   background: #fff;
   padding: 4px 8px;
-  border-radius: 20px;
+  border-radius: var(--admin-radius-pill, 999px);
   border: 1px solid #e7ded5;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
@@ -13,7 +13,7 @@
   height: 8px;
   border-radius: 50%;
 }
-.status-on_duty { background: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+.status-on_duty { background: #10b981; box-shadow: none; }
 .status-break { background: #f59e0b; }
 .status-meeting { background: #3b82f6; }
 .status-off_duty { background: #9ca3af; }

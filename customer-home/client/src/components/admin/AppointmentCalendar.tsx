@@ -53,7 +53,7 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-5 backdrop-blur-sm">
+    <div className="space-y-4 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <Calendar className="h-5 w-5 text-[var(--admin-accent-text)]" />

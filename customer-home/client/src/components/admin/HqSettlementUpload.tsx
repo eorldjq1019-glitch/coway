@@ -65,7 +65,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col p-5 overflow-hidden text-[var(--admin-text-main)]">
+          <div className="bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-xl shadow-md w-full max-w-2xl max-h-[90vh] flex flex-col p-5 overflow-hidden text-[var(--admin-text-main)]">
             <div className="flex justify-between items-center pb-3 border-b border-[var(--admin-card-border)]">
               <h3 className="font-bold text-[var(--admin-text-main)] text-base flex items-center gap-2">
                 <Upload size={16} className="text-[var(--admin-warning-text)]" />

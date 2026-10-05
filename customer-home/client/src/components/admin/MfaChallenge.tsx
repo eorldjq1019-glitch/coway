@@ -75,7 +75,7 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
 
   if (lowBackupCount !== null) {
     return (
-      <div className="rounded-2xl border border-[var(--admin-warning-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
+      <div className="rounded-xl border border-[var(--admin-warning-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-sm space-y-4 max-w-sm mx-auto">
         <div className="flex items-center gap-2 border-b border-[var(--admin-card-border)] pb-3 text-[var(--admin-warning-text)]">
           <AlertTriangle className="h-5 w-5 shrink-0" />
           <h4 className="text-sm font-bold">
@@ -131,7 +131,7 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
+    <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-sm space-y-4 max-w-sm mx-auto">
       <div className="flex items-center gap-2.5 border-b border-[var(--admin-card-border)] pb-3">
         <ShieldAlert className="h-5 w-5 text-[var(--admin-warning-text)]" />
         <div>

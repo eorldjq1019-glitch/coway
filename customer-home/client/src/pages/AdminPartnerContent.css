@@ -1,7 +1,7 @@
 .partner-content-page { display: grid; gap: 16px; }
 .content-type-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
 .content-type-tabs button {
-  border: 1px solid var(--admin-card-border); border-radius: 18px;
+  border: 1px solid var(--admin-card-border); border-radius: var(--admin-radius-lg);
   background: var(--admin-card); padding: 7px 14px; color: var(--admin-text-muted);
   font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
 }
