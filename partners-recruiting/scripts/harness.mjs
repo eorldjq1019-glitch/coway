@@ -65,7 +65,8 @@ const GATES = [
   { id: 7, name: "brand", cmd: "npm run check:brand", run: () => runCmd("npm run check:brand") },
   { id: 8, name: "test", cmd: "vitest run", run: () => runCmd("vitest run") },
   { id: 9, name: "line-guard", cmd: "client/src·server 200줄 초과 래칫", run: () => checkLineGuard(baseDir) },
-  { id: 10, name: "audit", cmd: "npm audit high+critical 래칫", run: checkAudit }
+  { id: 10, name: "audit", cmd: "npm audit high+critical 래칫", run: checkAudit },
+  { id: 11, name: "node-engines", cmd: "node ../customer-home/scripts/check-node-engines.mjs .", run: () => runCmd("node ../customer-home/scripts/check-node-engines.mjs .") }
 ];
 
 async function main() {
