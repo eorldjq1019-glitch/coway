@@ -3,6 +3,7 @@ import { usePageEntrance, useTabPageTransition } from "@/components/PageTransiti
 import { HeroScrollSequence } from "@/components/HeroScrollSequence";
 import { SiteFooter } from "@/components/SiteFooter";
 import { IncomeSimulator } from "@/components/IncomeSimulator";
+import { ProductLifeStrip } from "@/components/ProductLifeStrip";
 import { AssuranceBadges } from "@/components/AssuranceBadges";
 import { TestimonialCards } from "@/components/TestimonialCards";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -108,6 +109,9 @@ export default function Home() {
 
         <ErrorBoundary>
           <IncomeSimulator onNetChange={(net) => { setSimulatedAmount(net); setAmountSource("simulator"); }} />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <ProductLifeStrip />
         </ErrorBoundary>
         <ErrorBoundary>
           <AssuranceBadges onBadgeClick={(targetFaqId) => { faq.setFaqCategory("전체"); faq.setOpenFaq(targetFaqId); setTimeout(() => { document.getElementById(targetFaqId)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }} />

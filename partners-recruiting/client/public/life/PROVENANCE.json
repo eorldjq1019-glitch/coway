@@ -1,0 +1,78 @@
+{
+ "approved_by_owner": "2026-10-05 사장님 '공식 사이트 사진 가져다 써도 돼'",
+ "downloaded": "2026-10-05",
+ "origin": "www.coway.com 메인 테마 이미지(mall.cowaystatic.com)",
+ "note": "판촉 문구·배지가 없는 생활 컷만 선별. 실제 설치 사진·후기가 아님(코웨이 공식 연출 이미지)",
+ "files": [
+  {
+   "file": "life-bedroom-cream.webp",
+   "product": "맞춤침실 패키지",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/181_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 28126
+  },
+  {
+   "file": "life-icepurifier-cafe.webp",
+   "product": "카페 얼음정수기",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/187_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 24764
+  },
+  {
+   "file": "life-purifier-kitchen.webp",
+   "product": "엘리트 정수기",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/155_2ndattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 6674
+  },
+  {
+   "file": "life-softener-bath.webp",
+   "product": "스킨플러스 연수기",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/149_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 14914
+  },
+  {
+   "file": "life-air-livingroom.webp",
+   "product": "노블 공기청정기2",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/144_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 46152
+  },
+  {
+   "file": "life-clothes-care.webp",
+   "product": "의류청정기 더블케어",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/145_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 15822
+  },
+  {
+   "file": "life-bedroom-sunlight.webp",
+   "product": "신혼부부 패키지(침대·공기청정기·안마의자)",
+   "source": "https://mall.cowaystatic.com/static/upload/themes/185_basicattimg_org.jpg",
+   "size": [
+    670,
+    480
+   ],
+   "bytes": 22030
+  }
+ ]
+}

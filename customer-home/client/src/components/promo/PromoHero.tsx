@@ -1,6 +1,5 @@
 import React from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { imageUrl } from "@/lib/productImageUrl";
 import { PROMO } from "./promoContent";
 
 interface PromoHeroProps {
@@ -38,23 +37,16 @@ export function PromoHero({ onCta }: PromoHeroProps) {
             </div>
           </div>
           <div className="flex items-center justify-center">
-            <div className="grid grid-cols-2 gap-3 w-full max-w-[18rem] sm:max-w-sm" aria-hidden="true">
-              {PROMO.heroCollage.map((item, index) => (
-                <div key={item.key} className="aspect-square rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 flex items-center justify-center">
-                  <img
-                    src={imageUrl(item.image, "thumb")}
-                    alt=""
-                    width={160}
-                    height={160}
-                    // 4장 모두 첫 화면 안이라 lazy 이득이 없다 — 전부 eager(우선순위 high 는 첫 장만).
-                    loading="eager"
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    decoding="async"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              ))}
-            </div>
+            <img
+              src={PROMO.heroImage}
+              alt={t("promo.hero.imageAlt")}
+              width={670}
+              height={480}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="w-full max-w-md h-auto rounded-lg border border-[var(--border)] object-cover"
+            />
           </div>
         </div>
       </div>

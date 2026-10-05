@@ -9,6 +9,7 @@ import { usePromoSubmit } from "@/components/promo/usePromoSubmit";
 import { PromoHero } from "@/components/promo/PromoHero";
 import { PromoBenefits } from "@/components/promo/PromoBenefits";
 import { PromoProducts } from "@/components/promo/PromoProducts";
+import { PromoLifestyle } from "@/components/promo/PromoLifestyle";
 import { PromoWhy } from "@/components/promo/PromoWhy";
 import { PromoSteps } from "@/components/promo/PromoSteps";
 import { PromoCta } from "@/components/promo/PromoCta";
@@ -90,6 +91,7 @@ export default function Promo() {
           onSelectProduct={handleSelectProduct}
           onCta={handleCta}
         />
+        <PromoLifestyle />
         <PromoWhy />
         <PromoSteps />
         <PromoCta onCta={handleCta} />

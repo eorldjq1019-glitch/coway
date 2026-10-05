@@ -17,41 +17,34 @@ describe("PromoHero component", () => {
     cleanup();
   });
 
-  it("renders 4 collage images with correct attributes", () => {
+  it("renders single hero image with correct attributes", () => {
     const onCta = vi.fn();
     const { container } = render(<PromoHero onCta={onCta} />);
 
-    // ① img 가 정확히 4개이고 모두 alt=""
+    // ① img 가 정확히 1개다
     const images = container.querySelectorAll("img");
-    expect(images.length).toBe(4);
-    images.forEach((img) => {
-      expect(img.getAttribute("alt")).toBe("");
-    });
+    expect(images.length).toBe(1);
+    const img = images[0];
 
-    // ② 각 src 에 thumb.webp 가 들어 있음
-    images.forEach((img) => {
-      const src = img.getAttribute("src") ?? "";
-      expect(src.includes("thumb.webp")).toBe(true);
-    });
+    // ② src 가 life-purifier-kitchen.webp 로 끝난다
+    const src = img.getAttribute("src") ?? "";
+    expect(src.endsWith("life-purifier-kitchen.webp")).toBe(true);
 
-    // ③ 콜라주 래퍼가 aria-hidden="true"
-    const collageWrapper = container.querySelector('[aria-hidden="true"]');
-    expect(collageWrapper).not.toBeNull();
-    expect(collageWrapper?.getAttribute("aria-hidden")).toBe("true");
+    // ③ alt 가 비어 있지 않다
+    const alt = img.getAttribute("alt");
+    expect(alt).toBeTruthy();
+    expect(alt?.trim().length).toBeGreaterThan(0);
 
-    // ④ CTA 버튼 클릭 시 onCta 호출
+    // ④ loading="eager" 이다
+    expect(img.getAttribute("loading")).toBe("eager");
+
+    // ⑤ width 670·height 480 이다
+    expect(img.getAttribute("width")).toBe("670");
+    expect(img.getAttribute("height")).toBe("480");
+
+    // CTA 버튼 클릭 시 onCta 호출
     const ctaButton = screen.getByRole("button", { name: "promo.hero.cta" });
     fireEvent.click(ctaButton);
     expect(onCta).toHaveBeenCalledTimes(1);
-
-    // ⑤ 4장 모두 loading="eager", fetchPriority 는 첫 장만 high
-    expect(images[0].getAttribute("loading")).toBe("eager");
-    expect(images[1].getAttribute("loading")).toBe("eager");
-    expect(images[2].getAttribute("loading")).toBe("eager");
-    expect(images[3].getAttribute("loading")).toBe("eager");
-    expect(images[0].getAttribute("fetchpriority")).toBe("high");
-    expect(images[1].getAttribute("fetchpriority")).not.toBe("high");
-    expect(images[2].getAttribute("fetchpriority")).not.toBe("high");
-    expect(images[3].getAttribute("fetchpriority")).not.toBe("high");
   });
 });
