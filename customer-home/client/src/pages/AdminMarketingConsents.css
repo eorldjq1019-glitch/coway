@@ -5,8 +5,8 @@
 }
 
 .amc-notice-box {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--admin-success-soft);
+  border: 1px solid var(--admin-success-border);
   border-radius: 8px;
   padding: 12px 16px;
   margin-bottom: 20px;
@@ -14,7 +14,7 @@
   align-items: center;
   gap: 12px;
   font-size: 13px;
-  color: #166534;
+  color: var(--admin-success-text);
   line-height: 1.5;
 }
 
@@ -29,7 +29,7 @@
 .amc-filter-group {
   display: flex;
   gap: 4px;
-  background: #f1f5f9;
+  background: var(--admin-bg);
   padding: 3px;
   border-radius: 6px;
 }
@@ -40,16 +40,15 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 500;
-  /* #475569 on #f1f5f9 = 6.13:1 (WCAG AA ✓) */
-  color: #475569;
+  color: var(--admin-text-muted);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .amc-filter-chip.active {
-  background: #fff;
-  color: #0f172a;
+  background: var(--admin-card);
+  color: var(--admin-text-main);
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
@@ -61,8 +60,8 @@
 }
 
 .amc-table-wrapper {
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
   border-radius: 8px;
   overflow-x: auto;
 }
@@ -76,12 +75,12 @@
 
 .amc-table th, .amc-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--admin-card-border);
 }
 
 .amc-table th {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
   font-weight: 600;
   font-size: 12px;
 }
@@ -95,20 +94,19 @@
 }
 
 .amc-badge-renewal {
-  background: #fef2f2;
-  /* #b91c1c on #fef2f2 = 5.22:1 (WCAG AA ✓) */
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: var(--admin-danger-soft);
+  color: var(--admin-danger-text);
+  border: 1px solid var(--admin-danger-border);
 }
 
 .amc-badge-customer {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--admin-accent-glow);
+  color: var(--admin-accent-text);
 }
 
 .amc-badge-partner {
-  background: #fdf4ff;
-  color: #9333ea;
+  background: var(--admin-accent-glow);
+  color: var(--admin-accent-text);
 }
 
 .amc-modal-overlay {
@@ -122,7 +120,7 @@
 }
 
 .amc-modal {
-  background: #fff;
+  background: var(--admin-card);
   border-radius: 12px;
   padding: 24px;
   width: 100%;

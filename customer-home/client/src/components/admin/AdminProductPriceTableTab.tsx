@@ -72,7 +72,7 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
             <span className="font-bold text-primary">{currentMinFee.toLocaleString()}원</span>
           </p>
           {priceTable.effectiveFrom && (
-            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-600 rounded border border-amber-500/30">
+            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] rounded border border-[var(--admin-warning-border)]">
               예약된 변경: {priceTable.effectiveFrom}부터
             </span>
           )}

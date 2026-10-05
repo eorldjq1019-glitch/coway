@@ -88,12 +88,12 @@ function DashboardContent() {
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
-            <Button size="sm" style={{ background: "var(--admin-accent-text)", color: "#fff", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
+            <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
               + 신규 고객 등록
             </Button>
-            <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-300">
-              <span className="text-[11px] text-slate-400">30초 자동 폴링</span>
-              <button onClick={() => setAutoPolling(!autoPolling)} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${autoPolling ? "bg-cyan-500/20 text-cyan-300" : "bg-slate-800 text-slate-500"}`}>
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)]">
+              <span className="text-[11px] text-[var(--admin-text-muted)]">30초 자동 폴링</span>
+              <button onClick={() => setAutoPolling(!autoPolling)} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${autoPolling ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : "bg-[var(--admin-bg)] text-[var(--admin-text-muted)]"}`}>
                 {autoPolling ? "ON" : "OFF"}
               </button>
             </div>
@@ -104,7 +104,7 @@ function DashboardContent() {
               <PhoneCall size={14} className="mr-1" /> 상담원 인박스
             </Button>
             {userRole === "president" && (
-              <Button size="sm" style={{ background: "var(--admin-accent-text)", color: "#fff" }} onClick={() => (window.location.href = "/admin/approvals")}>
+              <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)" }} onClick={() => (window.location.href = "/admin/approvals")}>
                 <ShieldCheck size={14} className="mr-1" /> 승인 센터
               </Button>
             )}

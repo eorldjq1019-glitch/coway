@@ -149,7 +149,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       </div>
 
       {warnings.length > 0 && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-md text-xs text-amber-800 space-y-1">
+        <div className="p-3 bg-[var(--admin-warning-soft)] border border-[var(--admin-warning-border)] rounded-md text-xs text-[var(--admin-warning-text)] space-y-1">
           <div className="font-semibold flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> 설정 주의사항 ({warnings.length}건)</div>
           {warnings.map((w, idx) => <div key={idx} className="text-[11px]">• {w.message}</div>)}
         </div>

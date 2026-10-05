@@ -150,8 +150,8 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
             onClick={() => setStudioOpen(true)}
             style={{
               display: "flex", alignItems: "center", gap: "6px",
-              background: "linear-gradient(135deg, #059669 0%, var(--admin-success) 100%)",
-              color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px",
+              background: "var(--admin-success)",
+              color: "var(--admin-on-accent)", border: "none", padding: "6px 12px", borderRadius: "6px",
               fontSize: "11px", fontWeight: 800, cursor: "pointer",
             }}
           >

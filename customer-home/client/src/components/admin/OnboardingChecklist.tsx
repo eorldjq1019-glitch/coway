@@ -46,12 +46,12 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
   return (
     <aside
       style={{
-        background: "linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(4, 21, 15, 0.95))",
-        border: "1px solid #10b981",
+        background: "var(--admin-card)",
+        border: "1px solid var(--admin-card-border)",
         borderRadius: "10px",
         padding: "16px 20px",
         marginBottom: "16px",
-        color: "#fff",
+        color: "var(--admin-text-main)",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
@@ -59,48 +59,48 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
           <Sparkles size={18} color="var(--admin-success)" />
           <strong style={{ fontSize: "14px" }}>신규 운영자 온보딩 체크리스트 ({completedCount}/4)</strong>
         </div>
-        <span style={{ fontSize: "12px", color: "var(--admin-success-soft)" }}>
+        <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
           설정을 완료해야 정상 운영 업무를 시작할 수 있습니다.
         </span>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", marginBottom: "14px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "var(--admin-bg)", padding: "8px 12px", borderRadius: "6px" }}>
           {step1 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Circle size={16} color="var(--admin-text-muted)" />}
           <span style={{ fontSize: "12px" }}>프로필 등록 ({meQuery.data?.name || "미등록"})</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             {step2 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Bell size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>브라우저 알림</span>
           </div>
           {!step2 && (
-            <button type="button" onClick={handleRequestNotif} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={handleRequestNotif} style={{ background: "var(--admin-success)", border: "none", color: "var(--admin-on-accent)", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               허용
             </button>
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             {step3 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <Volume2 size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>신규 리드 알림음</span>
           </div>
           {!step3 && (
-            <button type="button" onClick={() => setSoundEnabled(true)} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setSoundEnabled(true)} style={{ background: "var(--admin-success)", border: "none", color: "var(--admin-on-accent)", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               활성
             </button>
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(0,0,0,0.2)", padding: "8px 12px", borderRadius: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "8px 12px", borderRadius: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             {step4 ? <CheckCircle2 size={16} color="var(--admin-success)" /> : <UserCheck size={16} color="var(--admin-warning)" />}
             <span style={{ fontSize: "12px" }}>출근 상태 등록</span>
           </div>
           {!step4 && (
-            <button type="button" onClick={() => setDutySet(true)} style={{ background: "var(--admin-success)", border: "none", color: "#fff", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setDutySet(true)} style={{ background: "var(--admin-success)", border: "none", color: "var(--admin-on-accent)", fontSize: "10px", padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>
               출근확인
             </button>
           )}
@@ -112,7 +112,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
           size="sm"
           disabled={!allDone || doneMutation.isPending}
           onClick={() => doneMutation.mutate()}
-          style={{ background: allDone ? "#10b981" : "#4b5563", color: "#fff", fontWeight: 700 }}
+          style={{ background: allDone ? "var(--admin-success)" : "var(--admin-card-border)", color: allDone ? "var(--admin-on-accent)" : "var(--admin-text-muted)", fontWeight: 700 }}
         >
           <ShieldCheck size={14} className="mr-1" /> 온보딩 완료하고 업무 시작
         </Button>

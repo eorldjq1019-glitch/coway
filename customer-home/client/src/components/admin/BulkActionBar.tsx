@@ -58,21 +58,21 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-950/95 px-5 py-3 shadow-2xl backdrop-blur-md ring-1 ring-cyan-500/30">
-      <div className="flex items-center gap-2 border-r border-slate-800 pr-3">
-        <CheckSquare className="h-4 w-4 text-cyan-400" />
-        <span className="text-xs font-bold text-slate-100">
+    <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-5 py-3 shadow-2xl backdrop-blur-md ring-1 ring-[var(--admin-card-border)]">
+      <div className="flex items-center gap-2 border-r border-[var(--admin-card-border)] pr-3">
+        <CheckSquare className="h-4 w-4 text-[var(--admin-accent-text)]" />
+        <span className="text-xs font-bold text-[var(--admin-text-main)]">
           {selectedIds.length}{t("bulk.selectedCount")}
         </span>
       </div>
 
       {/* 상담원 일괄 배정 */}
       <div className="flex items-center gap-1.5">
-        <UserPlus className="h-3.5 w-3.5 text-slate-400" />
+        <UserPlus className="h-3.5 w-3.5 text-[var(--admin-text-muted)]" />
         <select
           value={targetAssignee}
           onChange={(e) => setTargetAssignee(e.target.value)}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 focus:border-cyan-500 focus:outline-none"
+          className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-bg)] px-2.5 py-1 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
         >
           <option value="">{t("bulk.assigneePlaceholder")}</option>
           {(assigneesQuery.data || []).map((u) => (
@@ -83,11 +83,11 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
 
       {/* 상태 일괄 변경 */}
       <div className="flex items-center gap-1.5">
-        <RefreshCw className="h-3.5 w-3.5 text-slate-400" />
+        <RefreshCw className="h-3.5 w-3.5 text-[var(--admin-text-muted)]" />
         <select
           value={targetStatus}
           onChange={(e) => setTargetStatus(e.target.value)}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 focus:border-cyan-500 focus:outline-none"
+          className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-bg)] px-2.5 py-1 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
         >
           <option value="">{t("bulk.statusPlaceholder")}</option>
           <option value="consulting">{t("bulk.statusConsulting")}</option>
@@ -99,28 +99,28 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
 
       {/* 태그 일괄 추가 */}
       <div className="flex items-center gap-1.5">
-        <Tag className="h-3.5 w-3.5 text-slate-400" />
+        <Tag className="h-3.5 w-3.5 text-[var(--admin-text-muted)]" />
         <input
           type="text"
           value={newTag}
           onChange={(e) => setNewTag(e.target.value)}
           placeholder={t("bulk.tagPlaceholder")}
-          className="w-24 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          className="w-24 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-bg)] px-2.5 py-1 text-xs text-[var(--admin-text-main)] placeholder:text-[var(--admin-text-muted)] focus:border-[var(--admin-accent)] focus:outline-none"
         />
       </div>
 
-      <div className="flex items-center gap-2 border-l border-slate-800 pl-3">
+      <div className="flex items-center gap-2 border-l border-[var(--admin-card-border)] pl-3">
         <button
           onClick={handleApply}
           disabled={bulkUpdateMut.isPending}
-          className="flex items-center gap-1 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-cyan-500 disabled:opacity-50"
+          className="flex items-center gap-1 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {bulkUpdateMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           <span>{t("bulk.applyBtn")}</span>
         </button>
         <button
           onClick={onClearSelection}
-          className="rounded-xl border border-slate-800 p-1.5 text-slate-400 hover:text-white"
+          className="rounded-xl border border-[var(--admin-card-border)] p-1.5 text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
         >
           <X className="h-4 w-4" />
         </button>

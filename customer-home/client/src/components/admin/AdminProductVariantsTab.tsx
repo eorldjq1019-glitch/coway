@@ -98,10 +98,10 @@ export function AdminProductVariantsTab({ productId, variants, onChange }: Props
                   <span
                     className={`w-3 h-3 rounded-full ${
                       v.status === "soldout"
-                        ? "bg-amber-500"
+                        ? "bg-[var(--admin-warning)]"
                         : v.status === "discontinued"
                         ? "bg-muted-foreground"
-                        : "bg-emerald-500"
+                        : "bg-[var(--admin-success)]"
                     }`}
                   />
                   <span className="truncate">{v.colorName || "이름 미정"}</span>
@@ -112,7 +112,7 @@ export function AdminProductVariantsTab({ productId, variants, onChange }: Props
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  {v.status === "soldout" && <span className="text-[10px] text-amber-600">품절</span>}
+                  {v.status === "soldout" && <span className="text-[10px] text-[var(--admin-warning-text)]">품절</span>}
                   {v.status === "discontinued" && <span className="text-[10px] text-muted-foreground">단종</span>}
                 </div>
               </div>

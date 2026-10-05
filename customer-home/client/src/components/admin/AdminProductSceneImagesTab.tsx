@@ -129,8 +129,8 @@ export function AdminProductSceneImagesTab({ productId, variants, sceneImages, c
       </div>
 
       {unmatched.length > 0 && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-md">
-          <div className="text-xs font-semibold text-amber-700 flex items-center gap-1">
+        <div className="p-3 bg-[var(--admin-warning-soft)] border border-[var(--admin-warning-border)] rounded-md">
+          <div className="text-xs font-semibold text-[var(--admin-warning-text)] flex items-center gap-1">
             <AlertCircle className="w-3.5 h-3.5" /> {selectedUnmatched ? `[Selected: ${selectedUnmatched.name}] Click table cell below` : `Unassigned (${unmatched.length}) - click then select cell`}
           </div>
           <div className="flex flex-wrap gap-2 mt-2">

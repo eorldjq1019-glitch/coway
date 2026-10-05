@@ -4,8 +4,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at 50% 20%, #063d2e 0%, #04150f 70%, #020a07 100%);
-  color: #f0fdf4;
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
 }
 
@@ -124,19 +124,19 @@
 }
 
 .admin-auth-error {
-  border-left: 3px solid var(--admin-danger, #ef4444);
+  border-left: 1px solid var(--admin-danger);
   padding: 10px 12px;
-  background: var(--admin-danger-soft, rgba(239, 68, 68, 0.15));
-  color: var(--admin-danger-text, #fca5a5);
+  background: var(--admin-danger-soft);
+  color: var(--admin-danger-text);
   font-size: 12px;
   border-radius: 6px;
 }
 
 .admin-auth-status {
-  border-left: 3px solid var(--admin-success, #10b981);
+  border-left: 1px solid var(--admin-success);
   padding: 10px 12px;
-  background: var(--admin-success-soft, rgba(16, 185, 129, 0.15));
-  color: var(--admin-success-text, #6ee7b7);
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
   font-size: 12px;
   border-radius: 6px;
   line-height: 1.5;

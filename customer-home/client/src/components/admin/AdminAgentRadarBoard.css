@@ -1,6 +1,6 @@
 .admin-radar-container {
-  background: #ffffff;
-  border: 1px solid #ebdcd0;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 20px;
@@ -13,13 +13,13 @@
   align-items: center;
   margin-bottom: 14px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f3ece4;
+  border-bottom: 1px solid var(--admin-card-border);
 }
 
 .admin-radar-title {
   font-size: 14px;
   font-weight: 700;
-  color: #2c2017;
+  color: var(--admin-text-main);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -29,16 +29,16 @@
   display: flex;
   gap: 12px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--admin-text-muted);
 }
 
 .admin-radar-metric-pill {
-  background: #fdfaf6;
-  border: 1px solid #eadbc8;
+  background: var(--admin-accent-glow);
+  border: 1px solid var(--admin-card-border);
   padding: 4px 8px;
   border-radius: 6px;
   font-weight: 600;
-  color: #a25530;
+  color: var(--admin-accent-text);
 }
 
 .admin-radar-grid {
@@ -48,8 +48,8 @@
 }
 
 .admin-radar-card {
-  background: #faf7f2;
-  border: 1px solid #ebdcd0;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
   border-radius: 8px;
   padding: 12px;
   display: flex;
@@ -60,7 +60,7 @@
 
 .admin-radar-card:hover {
   transform: translateY(-2px);
-  border-color: #a25530;
+  border-color: var(--admin-accent);
 }
 
 .admin-radar-card-top {
@@ -72,7 +72,7 @@
 .admin-radar-agent-name {
   font-size: 13px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--admin-text-main);
 }
 
 .admin-radar-status-badge {
@@ -82,14 +82,14 @@
   font-weight: 700;
 }
 
-.admin-radar-status-badge.on_duty { background: #dcfce7; color: #166534; }
-.admin-radar-status-badge.break { background: #fef9c3; color: #854d0e; }
-.admin-radar-status-badge.meeting { background: #dbeafe; color: #1e40af; }
-.admin-radar-status-badge.off_duty { background: #f3f4f6; color: #6b7280; }
+.admin-radar-status-badge.on_duty { background: var(--admin-success-soft); color: var(--admin-success-text); }
+.admin-radar-status-badge.break { background: var(--admin-warning-soft); color: var(--admin-warning-text); }
+.admin-radar-status-badge.meeting { background: var(--admin-accent-glow); color: var(--admin-accent-text); }
+.admin-radar-status-badge.off_duty { background: var(--admin-bg); color: var(--admin-text-muted); }
 
 .admin-radar-progress-wrap {
   width: 100%;
-  background: #e5e7eb;
+  background: var(--admin-card-border);
   border-radius: 4px;
   height: 6px;
   overflow: hidden;
@@ -97,7 +97,7 @@
 
 .admin-radar-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #a25530, #d97706);
+  background: var(--admin-warning);
   border-radius: 4px;
   transition: width 0.3s;
 }

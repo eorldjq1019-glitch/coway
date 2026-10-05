@@ -38,42 +38,42 @@ export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ classN
   };
 
   return (
-    <div className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-xs text-slate-200 backdrop-blur-sm space-y-4 ${className}`}>
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-amber-400" />
+          <AlertTriangle className="h-5 w-5 text-[var(--admin-warning-text)]" />
           <div>
-            <h4 className="text-sm font-bold text-white">{t("dispute.title")}</h4>
-            <p className="text-[11px] text-slate-400">{t("dispute.subtitle")}</p>
+            <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("dispute.title")}</h4>
+            <p className="text-[11px] text-[var(--admin-text-muted)]">{t("dispute.subtitle")}</p>
           </div>
         </div>
-        <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-500/30">
+        <span className="rounded-full bg-[var(--admin-warning-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--admin-warning-text)] ring-1 ring-[var(--admin-warning-border)]">
           {disputes.filter((d) => d.status === "open").length} {t("dispute.activeCount")}
         </span>
       </div>
 
       <div className="space-y-2.5">
         {disputes.length === 0 ? (
-          <div className="py-6 text-center text-slate-500">
-            <CheckCircle className="mx-auto h-6 w-6 text-emerald-400 mb-1" />
+          <div className="py-6 text-center text-[var(--admin-text-muted)]">
+            <CheckCircle className="mx-auto h-6 w-6 text-[var(--admin-success-text)] mb-1" />
             <p>{t("dispute.noDisputes")}</p>
           </div>
         ) : (
           disputes.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 gap-3"
+              className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-bg)] p-3.5 gap-3"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-white font-bold">{item.phone}</span>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+                  <span className="font-mono text-[var(--admin-text-main)] font-bold">{item.phone}</span>
+                  <span className="rounded bg-[var(--admin-card)] px-2 py-0.5 text-[10px] text-[var(--admin-text-muted)]">
                     기본 정책: {item.rule === "first" ? "최초 유입(First Touch)" : "최종 유입(Last Touch)"}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400 flex items-center gap-3">
-                  <span>최초 추천인: <strong className="text-cyan-300">{item.firstCode}</strong></span>
-                  <span>최종 추천인: <strong className="text-amber-300">{item.lastCode}</strong></span>
+                <div className="text-[11px] text-[var(--admin-text-muted)] flex items-center gap-3">
+                  <span>최초 추천인: <strong className="text-[var(--admin-accent-text)]">{item.firstCode}</strong></span>
+                  <span>최종 추천인: <strong className="text-[var(--admin-warning-text)]">{item.lastCode}</strong></span>
                 </div>
               </div>
 
@@ -84,7 +84,7 @@ export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ classN
                       type="button"
                       onClick={() => handleResolve(item.id, item.firstCode)}
                       disabled={resolveMutation.isPending}
-                      className="rounded-lg bg-cyan-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-600 disabled:opacity-50"
+                      className="rounded-lg bg-[var(--admin-accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
                     >
                       최초 코드({item.firstCode}) 귀속
                     </button>
@@ -92,13 +92,13 @@ export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ classN
                       type="button"
                       onClick={() => handleResolve(item.id, item.lastCode)}
                       disabled={resolveMutation.isPending}
-                      className="rounded-lg bg-amber-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600 disabled:opacity-50"
+                      className="rounded-lg bg-[var(--admin-warning)] px-2.5 py-1 text-[11px] font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
                     >
                       최종 코드({item.lastCode}) 귀속
                     </button>
                   </>
                 ) : (
-                  <span className="flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
+                  <span className="flex items-center gap-1 text-[var(--admin-success-text)] font-bold text-[11px]">
                     <UserCheck className="h-4 w-4" />
                     {item.resolvedCode} 귀속 확정됨
                   </span>

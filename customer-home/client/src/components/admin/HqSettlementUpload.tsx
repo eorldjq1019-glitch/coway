@@ -65,28 +65,28 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col p-5 overflow-hidden">
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
-                <Upload size={16} className="text-amber-600" />
+          <div className="bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col p-5 overflow-hidden text-[var(--admin-text-main)]">
+            <div className="flex justify-between items-center pb-3 border-b border-[var(--admin-card-border)]">
+              <h3 className="font-bold text-[var(--admin-text-main)] text-base flex items-center gap-2">
+                <Upload size={16} className="text-[var(--admin-warning-text)]" />
                 본사 실적표 대조 및 업로드 ({yearMonth})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-sm font-semibold"
+                className="text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)] text-sm font-semibold"
               >
                 닫기
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4 space-y-4 text-sm text-gray-700">
+            <div className="flex-1 overflow-y-auto py-4 space-y-4 text-sm text-[var(--admin-text-main)]">
               <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                <label className="block text-xs font-semibold text-[var(--admin-text-muted)] mb-1">
                   실적표 CSV 붙여넣기 (헤더: 판매인코드, 접수일, 정산액, 모델명, 상태)
                 </label>
                 <textarea
-                  className="w-full h-28 border border-gray-300 rounded-md p-2 text-xs font-mono focus:ring-1 focus:ring-amber-500"
+                  className="w-full h-28 border border-[var(--admin-card-border)] bg-[var(--admin-bg)] rounded-md p-2 text-xs font-mono text-[var(--admin-text-main)] focus:ring-1 focus:ring-[var(--admin-accent)]"
                   placeholder="sellerCode,orderDate,settlementAmount,modelName,status&#10;CW1001,2026-08-10,50000,아이콘2,설치완료"
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
@@ -98,15 +98,15 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                   size="sm"
                   onClick={handleParseAndUpload}
                   disabled={matchHqMutation.isPending || !csvText.trim()}
-                  className="bg-amber-600 hover:bg-amber-700 text-white"
+                  className="bg-[var(--admin-warning)] hover:opacity-90 text-[var(--admin-on-accent)]"
                 >
                   {matchHqMutation.isPending ? "대조 중..." : "실적 대조 실행"}
                 </Button>
               </div>
 
               {matchResult && (
-                <div className="border border-gray-200 rounded-lg p-3 bg-gray-50 space-y-3">
-                  <div className="flex gap-2 border-b border-gray-200 pb-2">
+                <div className="border border-[var(--admin-card-border)] rounded-lg p-3 bg-[var(--admin-bg)] space-y-3">
+                  <div className="flex gap-2 border-b border-[var(--admin-card-border)] pb-2">
                     {(
                       [
                         { key: "matched", label: "매칭 성공", count: matchResult.matched?.length ?? 0, icon: CheckCircle },
@@ -120,7 +120,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                         type="button"
                         onClick={() => setActiveTab(key)}
                         className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1 ${
-                          activeTab === key ? "bg-amber-600 text-white" : "bg-white text-gray-600 border"
+                          activeTab === key ? "bg-[var(--admin-warning)] text-[var(--admin-on-accent)]" : "bg-[var(--admin-card)] text-[var(--admin-text-muted)] border border-[var(--admin-card-border)]"
                         }`}
                       >
                         <Icon size={12} /> {label} ({count})
@@ -128,13 +128,13 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                     ))}
                   </div>
 
-                  <div className="max-h-48 overflow-y-auto text-xs bg-white rounded border border-gray-200 p-2">
+                  <div className="max-h-48 overflow-y-auto text-xs bg-[var(--admin-card)] rounded border border-[var(--admin-card-border)] p-2">
                     {activeTab === "matched" && (
                       <div className="space-y-1">
                         {matchResult.matched?.map((m: any, idx: number) => (
-                          <div key={idx} className="flex justify-between py-1 border-b border-gray-100 last:border-none">
+                          <div key={idx} className="flex justify-between py-1 border-b border-[var(--admin-card-border)] last:border-none">
                             <span>{m.hq.sellerCode} ({m.hq.orderDate})</span>
-                            <span className="text-gray-500 font-mono">
+                            <span className="text-[var(--admin-text-muted)] font-mono">
                               오차 {m.diffDays}일 | 본사 {m.hq.settlementAmount.toLocaleString()}원
                             </span>
                           </div>
@@ -144,7 +144,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                     {activeTab === "onlyHq" && (
                       <div className="space-y-1">
                         {matchResult.onlyHq?.map((h: any, idx: number) => (
-                          <div key={idx} className="flex justify-between py-1 border-b border-gray-100 last:border-none text-amber-700">
+                          <div key={idx} className="flex justify-between py-1 border-b border-[var(--admin-card-border)] last:border-none text-[var(--admin-warning-text)]">
                             <span>{h.sellerCode} ({h.orderDate})</span>
                             <span className="font-mono">{h.settlementAmount.toLocaleString()}원</span>
                           </div>
@@ -154,7 +154,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                     {activeTab === "onlyOurs" && (
                       <div className="space-y-1">
                         {matchResult.onlyOurs?.map((o: any, idx: number) => (
-                          <div key={idx} className="flex justify-between py-1 border-b border-gray-100 last:border-none text-blue-700">
+                          <div key={idx} className="flex justify-between py-1 border-b border-[var(--admin-card-border)] last:border-none text-[var(--admin-accent-text)]">
                             <span>{o.sellerCode} ({o.orderDate})</span>
                             <span className="font-mono">{o.customerName}</span>
                           </div>
@@ -164,11 +164,11 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                     {activeTab === "unmapped" && (
                       <div className="space-y-1">
                         {matchResult.unmapped?.map((u: any, idx: number) => (
-                          <div key={idx} className="flex justify-between items-center py-1 border-b border-gray-100 last:border-none text-red-600">
+                          <div key={idx} className="flex justify-between items-center py-1 border-b border-[var(--admin-card-border)] last:border-none text-[var(--admin-danger-text)]">
                             <span>{u.sellerCode} ({u.orderDate})</span>
                             <a
                               href={`/admin/partner-hub?registerCode=${encodeURIComponent(u.sellerCode)}`}
-                              className="text-xs text-blue-600 underline font-medium hover:text-blue-800"
+                              className="text-xs text-[var(--admin-accent-text)] underline font-medium hover:opacity-80"
                               target="_blank"
                               rel="noreferrer"
                             >

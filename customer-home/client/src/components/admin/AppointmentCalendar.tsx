@@ -53,13 +53,13 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-cyan-400" />
+          <Calendar className="h-5 w-5 text-[var(--admin-accent-text)]" />
           <div>
-            <h4 className="text-sm font-bold text-slate-100">{t("appointment.calendarTitle")}</h4>
-            <p className="text-[11px] text-slate-400">{t("appointment.calendarSubtitle")}</p>
+            <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("appointment.calendarTitle")}</h4>
+            <p className="text-[11px] text-[var(--admin-text-muted)]">{t("appointment.calendarSubtitle")}</p>
           </div>
         </div>
 
@@ -67,9 +67,9 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
           <button
             type="button"
             onClick={handleCopyIcsUrl}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-white"
+            className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-medium text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-text-main)]"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 text-cyan-400" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[var(--admin-success-text)]" /> : <Copy className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />}
             <span>{copied ? t("appointment.copied") : t("appointment.copyIcs")}</span>
           </button>
         </div>
@@ -86,13 +86,13 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
         ) : (
           appointments.map((item) => {
             const isInstall = item.type === "installation";
-            const badgeBg = isInstall ? "bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/30" : "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30";
+            const badgeBg = isInstall ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)] ring-1 ring-[var(--admin-card-border)]" : "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)] ring-1 ring-[var(--admin-success-border)]";
             const startDate = new Date(item.startAt);
 
             return (
               <div
                 key={item.id}
-                className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/50 p-3 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold ${badgeBg}`}>
@@ -100,16 +100,16 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
                     {isInstall ? t("appointment.typeInstallation") : t("appointment.typeVisit")}
                   </span>
                   <div>
-                    <div className="font-semibold text-slate-200">
+                    <div className="font-semibold text-[var(--admin-text-main)]">
                       {item.customerName} 고객님 ({item.phone})
                     </div>
-                    {item.address && <div className="text-[11px] text-slate-400">{item.address}</div>}
+                    {item.address && <div className="text-[11px] text-[var(--admin-text-muted)]">{item.address}</div>}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 text-right">
-                  <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                    <Clock className="h-3 w-3 text-cyan-400" />
+                  <div className="flex items-center gap-1 text-[11px] text-[var(--admin-text-muted)]">
+                    <Clock className="h-3 w-3 text-[var(--admin-accent-text)]" />
                     <span>
                       {fmtKst(startDate, { month: "numeric", day: "numeric" })}{" "}
                       {fmtKst(startDate, { hour: "2-digit", minute: "2-digit" })}

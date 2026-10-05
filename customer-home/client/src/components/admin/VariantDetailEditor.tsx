@@ -32,7 +32,7 @@ export function VariantDetailEditor({
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold">{kindLabel} 편집</span>
           {cur.isDefault ? (
-            <span className="text-xs text-emerald-600 flex items-center gap-1">
+            <span className="text-xs text-[var(--admin-success-text)] flex items-center gap-1">
               <CheckCircle className="w-3.5 h-3.5" /> 대표(기본) {kindLabel}
             </span>
           ) : (

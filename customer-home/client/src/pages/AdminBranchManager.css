@@ -122,17 +122,11 @@
   transition: border-color 0.15s;
 }
 
-.branch-tree-node.depth-0 {
-  border-left: 4px solid var(--admin-accent);
-}
-
 .branch-tree-node.depth-1 {
-  border-left: 4px solid var(--admin-accent-text);
   margin-left: 16px;
 }
 
 .branch-tree-node.depth-2 {
-  border-left: 4px solid var(--admin-text-muted);
   margin-left: 32px;
 }
 

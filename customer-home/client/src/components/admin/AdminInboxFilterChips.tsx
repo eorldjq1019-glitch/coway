@@ -46,8 +46,8 @@ export const AdminInboxFilterChips: React.FC<AdminInboxFilterChipsProps> = ({
           onClick={() => onToggleMarketing(false)}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             !marketingOnly
-              ? "bg-slate-700 text-white"
-              : "bg-slate-800 text-slate-400 hover:bg-slate-700/60 hover:text-slate-200"
+              ? "bg-[var(--admin-card-border)] text-[var(--admin-text-main)]"
+              : "bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:bg-[var(--admin-card-border)] hover:text-[var(--admin-text-main)]"
           }`}
           aria-pressed={!marketingOnly}
         >
@@ -60,22 +60,22 @@ export const AdminInboxFilterChips: React.FC<AdminInboxFilterChipsProps> = ({
           onClick={() => onToggleMarketing(true)}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             marketingOnly
-              ? "bg-cyan-600 text-white shadow-xs"
-              : "border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300"
+              ? "bg-[var(--admin-accent)] text-[var(--admin-on-accent)] shadow-xs"
+              : "border border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-accent-text)]"
           }`}
           aria-pressed={marketingOnly}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           <span>{t("admin.filter.marketing")}</span>
           {count !== undefined && (
-            <span className="ml-1 rounded-full bg-cyan-900/60 px-1.5 py-0.5 text-[11px] text-cyan-200">
+            <span className="ml-1 rounded-full bg-[var(--admin-accent-glow)] px-1.5 py-0.5 text-[11px] text-[var(--admin-accent-text)]">
               {count}
             </span>
           )}
         </button>
       </div>
 
-      <div className="h-4 w-px bg-slate-800" />
+      <div className="h-4 w-px bg-[var(--admin-card-border)]" />
 
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="출처 필터">
         {SOURCE_OPTIONS.map((opt) => {
@@ -88,8 +88,8 @@ export const AdminInboxFilterChips: React.FC<AdminInboxFilterChipsProps> = ({
               onClick={() => handleSourceClick(opt)}
               className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                 isSelected
-                  ? "bg-cyan-600 text-white shadow-xs"
-                  : "border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300"
+                  ? "bg-[var(--admin-accent)] text-[var(--admin-on-accent)] shadow-xs"
+                  : "border border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-accent-text)]"
               }`}
               aria-pressed={isSelected}
             >

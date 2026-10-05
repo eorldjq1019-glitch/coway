@@ -36,12 +36,12 @@ export function AdminRetentionCard({ isPresident }: AdminRetentionCardProps) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-3">
+    <div className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4 sm:p-6 space-y-3">
       <div className="flex items-center gap-2">
-        <Shield className="h-5 w-5 text-amber-400" />
-        <h3 className="text-sm font-bold text-slate-200">{t("systemConfig.sensitiveRetentionTitle")}</h3>
+        <Shield className="h-5 w-5 text-[var(--admin-warning-text)]" />
+        <h3 className="text-sm font-bold text-[var(--admin-text-main)]">{t("systemConfig.sensitiveRetentionTitle")}</h3>
       </div>
-      <p className="text-xs text-slate-400">{t("systemConfig.sensitiveRetentionDesc")}</p>
+      <p className="text-xs text-[var(--admin-text-muted)]">{t("systemConfig.sensitiveRetentionDesc")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <input
@@ -51,23 +51,22 @@ export function AdminRetentionCard({ isPresident }: AdminRetentionCardProps) {
             value={days}
             disabled={!isPresident || saving}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="w-24 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-100 disabled:opacity-50"
+            className="w-24 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-sm text-[var(--admin-text-main)] disabled:opacity-50"
           />
-          <span className="text-xs text-slate-300">{t("systemConfig.retentionDaysUnit")}</span>
+          <span className="text-xs text-[var(--admin-text-muted)]">{t("systemConfig.retentionDaysUnit")}</span>
         </div>
         {isPresident && (
           <button
             type="button"
             onClick={handleSave}
             disabled={saving || days < 30 || days > 90}
-            className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
-            style={{ backgroundColor: "var(--admin-warning-text)", color: "#ffffff" }}
+            className="rounded-lg bg-[var(--admin-warning)] hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] disabled:opacity-50 transition-colors"
           >
             {saving ? t("systemConfig.retentionSaving") : t("systemConfig.retentionSave")}
           </button>
         )}
       </div>
-      {!isPresident && <p className="text-[11px] text-slate-500">{t("systemConfig.retentionPresidentOnly")}</p>}
+      {!isPresident && <p className="text-[11px] text-[var(--admin-text-muted)]">{t("systemConfig.retentionPresidentOnly")}</p>}
     </div>
   );
 }

@@ -116,7 +116,7 @@ export function LeadQuoteSimulator({ lead }: Props) {
             수동 할인 적용 (타사보상 / 재렌탈)
           </label>
           {isOverMax && (
-            <span className="text-amber-600 flex items-center gap-1 text-[10px]">
+            <span className="text-[var(--admin-warning-text)] flex items-center gap-1 text-[10px]">
               <AlertTriangle className="w-3 h-3" /> 팀장 승인 필요 (월 {maxDiscountAllowed.toLocaleString()}원 초과)
             </span>
           )}

@@ -66,7 +66,7 @@ export default function AdminMarketingConsents() {
     <AdminShell eyebrow="MARKETING CONSENTS" title="마케팅 수신 동의자 관리">
       <div className="admin-marketing-consents">
         <div className="amc-notice-box">
-          <ShieldAlert size={20} className="shrink-0 text-green-700" />
+          <ShieldAlert size={20} className="shrink-0 text-[var(--admin-success-text)]" />
           <span>
             {t("admin.marketing.notice", {
               defaultValue: "광고성 정보 전송 시 전송자 표기 및 수신거부 방법을 지켜야 합니다. 동의 후 2년마다 재확인이 필요합니다.",
@@ -87,7 +87,7 @@ export default function AdminMarketingConsents() {
 
         <div className="amc-actions">
           <div>
-            <span className="text-xs text-slate-500">{selectedIds.length}건 선택됨 (총 {items.length >= 100 ? "100+" : items.length}명)</span>
+            <span className="text-xs text-[var(--admin-text-muted)]">{selectedIds.length}건 선택됨 (총 {items.length >= 100 ? "100+" : items.length}명)</span>
             <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "2px" }}>
               이 목록은 마케팅 수신에 동의한 고객만 표시됩니다.
             </div>
@@ -95,8 +95,7 @@ export default function AdminMarketingConsents() {
           {isPresident && (
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded text-xs font-medium hover:bg-slate-700"
-              style={{ backgroundColor: "var(--admin-text-main)", color: "#ffffff" }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded text-xs font-medium hover:opacity-90"
               onClick={() => setExportModal(true)}
             >
               <Download size={13} /> 선택 CSV 내보내기
@@ -130,15 +129,15 @@ export default function AdminMarketingConsents() {
                 {items.map((row) => (
                   <tr key={row.id}>
                     <td><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelect(row.id)} /></td>
-                    <td className="font-medium text-slate-800">{row.name}</td>
-                    <td className="font-mono text-slate-600">{row.phone}</td>
+                    <td className="font-medium text-[var(--admin-text-main)]">{row.name}</td>
+                    <td className="font-mono text-[var(--admin-text-muted)]">{row.phone}</td>
                     <td><span className={`amc-badge ${row.source === "partner" ? "amc-badge-partner" : "amc-badge-customer"}`}>{row.source === "partner" ? "파트너" : "고객"}</span></td>
-                    <td className="text-slate-500">{row.marketingConsentAt}</td>
-                    <td><span className="text-green-600 font-semibold">동의</span></td>
-                    <td>{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-green-600 text-xs">유효</span>}</td>
-                    <td className="text-slate-500">{row.lastContactedAt}</td>
+                    <td className="text-[var(--admin-text-muted)]">{row.marketingConsentAt}</td>
+                    <td><span className="text-[var(--admin-success-text)] font-semibold">동의</span></td>
+                    <td>{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-[var(--admin-success-text)] text-xs">유효</span>}</td>
+                    <td className="text-[var(--admin-text-muted)]">{row.lastContactedAt}</td>
                     <td>
-                      <button type="button" className="text-xs text-red-600 hover:underline flex items-center gap-1" onClick={() => setOptOutTarget({ id: row.id, name: row.name })}>
+                      <button type="button" className="text-xs text-[var(--admin-danger-text)] hover:underline flex items-center gap-1" onClick={() => setOptOutTarget({ id: row.id, name: row.name })}>
                         <UserX size={12} /> 철회
                       </button>
                     </td>
@@ -157,12 +156,12 @@ export default function AdminMarketingConsents() {
         {exportModal && (
           <div className="amc-modal-overlay">
             <div className="amc-modal">
-              <h3 className="text-base font-bold text-slate-800 mb-2">CSV 내보내기 사유 입력</h3>
-              <p className="text-xs text-slate-500 mb-4">개인정보보호법에 따라 사유를 감사 로그에 기록합니다.</p>
-              <input type="text" className="w-full border rounded p-2 text-sm mb-4" placeholder="내보내기 사유 (예: 9월 프로모션 문자 발송)" value={exportReason} onChange={(e) => setExportReason(e.target.value)} />
+              <h3 className="text-base font-bold text-[var(--admin-text-main)] mb-2">CSV 내보내기 사유 입력</h3>
+              <p className="text-xs text-[var(--admin-text-muted)] mb-4">개인정보보호법에 따라 사유를 감사 로그에 기록합니다.</p>
+              <input type="text" className="w-full border border-[var(--admin-card-border)] bg-[var(--admin-bg)] text-[var(--admin-text-main)] rounded p-2 text-sm mb-4" placeholder="내보내기 사유 (예: 9월 프로모션 문자 발송)" value={exportReason} onChange={(e) => setExportReason(e.target.value)} />
               <div className="flex justify-end gap-2">
-                <button type="button" className="px-3 py-1.5 text-xs text-slate-600" onClick={() => setExportModal(false)}>취소</button>
-                <button type="button" className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
+                <button type="button" className="px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]" onClick={() => setExportModal(false)}>취소</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
               </div>
             </div>
           </div>
@@ -171,12 +170,12 @@ export default function AdminMarketingConsents() {
         {optOutTarget && (
           <div className="amc-modal-overlay">
             <div className="amc-modal">
-              <h3 className="text-base font-bold text-slate-800 mb-2">마케팅 수신거부 처리</h3>
-              <p className="text-xs text-slate-500 mb-4">{optOutTarget.name}님의 동의를 철회 처리합니다.</p>
-              <input type="text" className="w-full border rounded p-2 text-sm mb-4" placeholder="철회 사유 (예: 유선 요청)" value={optOutReason} onChange={(e) => setOptOutReason(e.target.value)} />
+              <h3 className="text-base font-bold text-[var(--admin-text-main)] mb-2">마케팅 수신거부 처리</h3>
+              <p className="text-xs text-[var(--admin-text-muted)] mb-4">{optOutTarget.name}님의 동의를 철회 처리합니다.</p>
+              <input type="text" className="w-full border border-[var(--admin-card-border)] bg-[var(--admin-bg)] text-[var(--admin-text-main)] rounded p-2 text-sm mb-4" placeholder="철회 사유 (예: 유선 요청)" value={optOutReason} onChange={(e) => setOptOutReason(e.target.value)} />
               <div className="flex justify-end gap-2">
-                <button type="button" className="px-3 py-1.5 text-xs text-slate-600" onClick={() => setOptOutTarget(null)}>취소</button>
-                <button type="button" className="px-3 py-1.5 text-xs bg-red-600 text-white rounded disabled:opacity-50" disabled={optOutReason.trim().length < 2 || optOutMutation.isPending} onClick={() => optOutMutation.mutate({ id: optOutTarget.id, reason: optOutReason.trim() })}>수신거부 확정</button>
+                <button type="button" className="px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]" onClick={() => setOptOutTarget(null)}>취소</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-danger)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={optOutReason.trim().length < 2 || optOutMutation.isPending} onClick={() => optOutMutation.mutate({ id: optOutTarget.id, reason: optOutReason.trim() })}>수신거부 확정</button>
               </div>
             </div>
           </div>

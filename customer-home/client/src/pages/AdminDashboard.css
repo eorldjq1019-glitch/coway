@@ -83,7 +83,7 @@
 }
 
 .admin-stat-primary {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.10) 0%, var(--admin-card, #ffffff) 100%);
+  background: var(--admin-card);
   border-color: rgba(5, 150, 105, 0.35);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .admin-shell-dark .admin-stat-primary {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.3) 0%, rgba(7, 31, 24, 0.9) 100%);
+  background: var(--admin-card);
   border-color: rgba(52, 211, 153, 0.4);
 }
 

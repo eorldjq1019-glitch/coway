@@ -17,9 +17,9 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
 
   const getDeviceIcon = (ua: string) => {
     const l = ua.toLowerCase();
-    if (l.includes("mobile") || l.includes("android") || l.includes("iphone")) return <Smartphone size={16} className="text-blue-500" />;
-    if (l.includes("mac") || l.includes("windows") || l.includes("linux")) return <Laptop size={16} className="text-indigo-500" />;
-    return <Globe size={16} className="text-gray-500" />;
+    if (l.includes("mobile") || l.includes("android") || l.includes("iphone")) return <Smartphone size={16} className="text-[var(--admin-accent-text)]" />;
+    if (l.includes("mac") || l.includes("windows") || l.includes("linux")) return <Laptop size={16} className="text-[var(--admin-accent-text)]" />;
+    return <Globe size={16} className="text-[var(--admin-text-muted)]" />;
   };
 
   const formatDate = (d: string | Date) => {
