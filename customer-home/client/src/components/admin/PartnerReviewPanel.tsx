@@ -50,32 +50,32 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs text-slate-200 backdrop-blur-sm space-y-4 ${className}`}>
+    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
       {/* 퀘스트 위젯 배선 */}
       <PartnerOnboardingQuestWidget />
 
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-cyan-400" />
+          <ShieldCheck className="h-5 w-5 text-[var(--admin-accent-text)]" />
           <div>
-            <h4 className="text-sm font-bold text-white">{t("partnerReview.panelTitle")}</h4>
-            <p className="text-[11px] text-slate-400">{t("partnerReview.panelSubtitle")}</p>
+            <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("partnerReview.panelTitle")}</h4>
+            <p className="text-[11px] text-[var(--admin-text-muted)]">{t("partnerReview.panelSubtitle")}</p>
           </div>
         </div>
-        <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] text-slate-300 font-mono">
+        <span className="rounded-full bg-[var(--admin-card)] border border-[var(--admin-card-border)] px-2.5 py-0.5 text-[10px] text-[var(--admin-text-muted)] font-mono">
           ID: {partnerId}
         </span>
       </div>
 
       {/* 심사 체크리스트 */}
-      <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-        <span className="font-semibold text-white block mb-1">필수 심사 체크리스트</span>
+      <div className="space-y-2 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5">
+        <span className="font-semibold text-[var(--admin-text-main)] block mb-1">필수 심사 체크리스트</span>
         <label className="flex items-center gap-2.5 cursor-pointer">
           <input
             type="checkbox"
             checked={idVerified}
             onChange={(e) => setIdVerified(e.target.checked)}
-            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+            className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent-text)] focus:ring-0"
           />
           <span>신분증 사본 일치 확인 (실명 및 주민번호 앞자리 대조)</span>
         </label>
@@ -84,7 +84,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
             type="checkbox"
             checked={bankAccountVerified}
             onChange={(e) => setBankAccountVerified(e.target.checked)}
-            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+            className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent-text)] focus:ring-0"
           />
           <span>정산용 본인 명의 계좌 사본 확인 (수수료 입금 계좌)</span>
         </label>
@@ -93,7 +93,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
             type="checkbox"
             checked={trainingCompleted}
             onChange={(e) => setTrainingCompleted(e.target.checked)}
-            className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+            className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent-text)] focus:ring-0"
           />
           <span>코웨이 세컨드잡 온라인 윤리 및 영업 가이드 교육 이수</span>
         </label>
@@ -101,15 +101,15 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
 
       {/* 심사 사유 입력 */}
       <div className="space-y-1.5">
-        <label className="text-[11px] font-semibold text-slate-300">
-          심사 사유 및 전달 메모 <strong className="text-rose-400">*필수</strong>
+        <label className="text-[11px] font-semibold text-[var(--admin-text-muted)]">
+          심사 사유 및 전달 메모 <strong className="text-[var(--admin-danger-text)]">*필수</strong>
         </label>
         <textarea
           rows={3}
           value={reviewNotes}
           onChange={(e) => setReviewNotes(e.target.value)}
           placeholder="승인 또는 거절/보류 시 파트너 인박스로 전달될 사유를 입력하세요."
-          className="w-full rounded-xl border border-slate-800 bg-slate-950 p-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+          className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] placeholder-[var(--admin-text-muted)] focus:outline-none focus:border-[var(--admin-accent)]"
         />
       </div>
 
@@ -119,7 +119,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           type="button"
           onClick={() => handleSubmit("rejected")}
           disabled={submitMutation.isPending}
-          className="flex items-center gap-1.5 rounded-xl border border-rose-800/80 bg-rose-950/40 px-3 py-2 text-rose-300 hover:bg-rose-900/60 font-semibold"
+          className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-danger-border)] bg-[var(--admin-danger-soft)] px-3 py-2 text-[var(--admin-danger-text)] hover:opacity-90 font-semibold"
         >
           <XCircle className="h-4 w-4" />
           <span>심사 거절 / 보류</span>
@@ -128,7 +128,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           type="button"
           onClick={() => handleSubmit("approved")}
           disabled={submitMutation.isPending || !idVerified || !bankAccountVerified}
-          className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-2 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
         >
           <CheckCircle2 className="h-4 w-4" />
           <span>세컨드잡 정식 승인</span>

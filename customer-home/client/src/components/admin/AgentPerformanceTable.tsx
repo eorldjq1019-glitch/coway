@@ -59,11 +59,11 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
 
   if (loading) {
     return (
-      <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-        <div className="h-4 w-40 animate-pulse rounded bg-slate-800" />
+      <div className="space-y-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm">
+        <div className="h-4 w-40 animate-pulse rounded bg-[var(--admin-card-border)]" />
         <div className="space-y-2 pt-2">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-10 w-full animate-pulse rounded-xl bg-slate-800/60" />
+            <div key={i} className="h-10 w-full animate-pulse rounded-xl bg-[var(--admin-card)]" />
           ))}
         </div>
       </div>
@@ -71,25 +71,25 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-sm backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-sm backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <Award className="h-4 w-4 text-cyan-400" />
-          <h3 className="text-sm font-bold text-slate-100">{t("reports.agentRankTitle")}</h3>
+          <Award className="h-4 w-4 text-[var(--admin-accent-text)]" />
+          <h3 className="text-sm font-bold text-[var(--admin-text-main)]">{t("reports.agentRankTitle")}</h3>
         </div>
         <button
           onClick={handleExportCsv}
           disabled={data.length === 0}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-700 hover:text-white disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)] disabled:opacity-50"
         >
-          <Download className="h-3.5 w-3.5 text-cyan-400" />
+          <Download className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />
           <span>{t("reports.exportCsv")}</span>
         </button>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-300">
-          <thead className="border-b border-slate-800 bg-slate-950/40 text-[11px] font-semibold text-slate-400">
+        <table className="w-full text-left text-xs text-[var(--admin-text-main)]">
+          <thead className="border-b border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[11px] font-semibold text-[var(--admin-text-muted)]">
             <tr>
               <th className="py-2.5 pl-3 pr-2">{t("reports.rank")}</th>
               <th className="py-2.5 px-3">{t("reports.agentName")}</th>
@@ -100,10 +100,10 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
               <th className="py-2.5 pr-3 pl-2">{t("reports.slaCompliance")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-[var(--admin-card-border)]">
             {data.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-6 text-center text-slate-500">
+                <td colSpan={7} className="py-6 text-center text-[var(--admin-text-muted)]">
                   {t("reports.noAgentData")}
                 </td>
               </tr>
@@ -112,31 +112,31 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
                 const rankBadge =
                   idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`;
                 return (
-                  <tr key={agent.agentId} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 pl-3 pr-2 font-bold text-slate-300">{rankBadge}</td>
-                    <td className="py-2.5 px-3 font-semibold text-slate-100">{agent.agentName}</td>
-                    <td className="py-2.5 px-3 text-slate-300">{agent.assignedCount}건</td>
-                    <td className="py-2.5 px-3 font-bold text-cyan-300">{agent.wonCount}건</td>
+                  <tr key={agent.agentId} className="hover:bg-[var(--admin-accent-glow)]">
+                    <td className="py-2.5 pl-3 pr-2 font-bold text-[var(--admin-text-muted)]">{rankBadge}</td>
+                    <td className="py-2.5 px-3 font-semibold text-[var(--admin-text-main)]">{agent.agentName}</td>
+                    <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{agent.assignedCount}건</td>
+                    <td className="py-2.5 px-3 font-bold text-[var(--admin-accent-text)]">{agent.wonCount}건</td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-800">
+                        <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[var(--admin-card-border)]">
                           <div
-                            className="h-full bg-cyan-400"
+                            className="h-full bg-[var(--admin-accent)]"
                             style={{ width: `${Math.min(100, agent.conversionRate)}%` }}
                           />
                         </div>
-                        <span className="font-semibold text-cyan-400">{agent.conversionRate}%</span>
+                        <span className="font-semibold text-[var(--admin-accent-text)]">{agent.conversionRate}%</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-300">{agent.avgResponseMinutes}분</td>
+                    <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{agent.avgResponseMinutes}분</td>
                     <td className="py-2.5 pr-3 pl-2">
                       <span
                         className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
                           agent.slaComplianceRate >= 90
-                            ? "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30"
+                            ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)] ring-1 ring-[var(--admin-success-border)]"
                             : agent.slaComplianceRate >= 70
-                            ? "bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/30"
-                            : "bg-rose-500/10 text-rose-400 ring-1 ring-rose-500/30"
+                            ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] ring-1 ring-[var(--admin-warning-border)]"
+                            : "bg-[var(--admin-danger-soft)] text-[var(--admin-danger-text)] ring-1 ring-[var(--admin-danger-border)]"
                         }`}
                       >
                         {agent.slaComplianceRate}%

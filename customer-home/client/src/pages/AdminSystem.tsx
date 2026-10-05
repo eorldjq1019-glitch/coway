@@ -49,46 +49,46 @@ function SystemOperationsForm() {
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <form onSubmit={handleSave} className="space-y-4 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4 sm:p-6">
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-100">
-            <Sliders className="h-4 w-4 text-cyan-400" /><span>{t("systemConfig.title")}</span>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--admin-text-main)]">
+            <Sliders className="h-4 w-4 text-[var(--admin-accent-text)]" /><span>{t("systemConfig.title")}</span>
           </h3>
-          <p className="text-xs text-slate-400">{t("systemConfig.subtitle")}</p>
+          <p className="text-xs text-[var(--admin-text-muted)]">{t("systemConfig.subtitle")}</p>
         </div>
-        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50" style={{ backgroundColor: "var(--admin-accent-text)" }}>
-          {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : null}
+        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
+          {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-[var(--admin-success)]" /> : null}
           <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.emergencySlaLabel")}</label>
-          <input type="number" value={emergencySla} onChange={(e) => setEmergencySla(Number(e.target.value))} min={5} max={120} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("systemConfig.emergencySlaLabel")}</label>
+          <input type="number" value={emergencySla} onChange={(e) => setEmergencySla(Number(e.target.value))} min={5} max={120} className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.normalSlaLabel")}</label>
-          <input type="number" value={normalSla} onChange={(e) => setNormalSla(Number(e.target.value))} min={30} max={1440} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("systemConfig.normalSlaLabel")}</label>
+          <input type="number" value={normalSla} onChange={(e) => setNormalSla(Number(e.target.value))} min={30} max={1440} className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none" />
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-800/80 pt-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[var(--admin-card-border)] pt-3">
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.workStartLabel")}</label>
-          <input type="time" value={workStart} onChange={(e) => setWorkStart(e.target.value)} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("systemConfig.workStartLabel")}</label>
+          <input type="time" value={workStart} onChange={(e) => setWorkStart(e.target.value)} className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("systemConfig.workEndLabel")}</label>
-          <input type="time" value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none" />
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("systemConfig.workEndLabel")}</label>
+          <input type="time" value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none" />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-4 border-t border-slate-800/80 pt-3">
-        <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-          <input type="checkbox" checked={autoAssignEnabled} onChange={(e) => setAutoAssignEnabled(e.target.checked)} className="rounded border-slate-700 bg-slate-900 text-cyan-500" />
+      <div className="flex flex-wrap items-center gap-4 border-t border-[var(--admin-card-border)] pt-3">
+        <label className="flex items-center gap-1.5 text-xs text-[var(--admin-text-muted)] cursor-pointer">
+          <input type="checkbox" checked={autoAssignEnabled} onChange={(e) => setAutoAssignEnabled(e.target.checked)} className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent)]" />
           <span>{t("systemConfig.autoAssignToggle")}</span>
         </label>
-        <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-          <input type="checkbox" checked={onlyOnDuty} onChange={(e) => setOnlyOnDuty(e.target.checked)} className="rounded border-slate-700 bg-slate-900 text-cyan-500" />
+        <label className="flex items-center gap-1.5 text-xs text-[var(--admin-text-muted)] cursor-pointer">
+          <input type="checkbox" checked={onlyOnDuty} onChange={(e) => setOnlyOnDuty(e.target.checked)} className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent)]" />
           <span>{t("systemConfig.onlyOnDutyToggle")}</span>
         </label>
       </div>
@@ -120,42 +120,42 @@ export function AdminSystem() {
 
   return (
     <AdminShell eyebrow="SYSTEM CONFIG" title="시스템 설정">
-      <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-slate-100 font-sans">
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-[var(--admin-text-main)] font-sans">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--admin-card-border)] pb-4">
           <div>
-            <h1 className="text-xl font-extrabold text-slate-100 sm:text-2xl flex items-center gap-2">
-              <Sliders className="h-6 w-6 text-cyan-400" /><span>시스템 운영 설정</span>
+            <h1 className="text-xl font-extrabold text-[var(--admin-text-main)] sm:text-2xl flex items-center gap-2">
+              <Sliders className="h-6 w-6 text-[var(--admin-accent-text)]" /><span>시스템 운영 설정</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1">상담 SLA 기준, 자동 배정 정책, 리마인드 주기 및 SEO 정적 셸 설정을 관리합니다.</p>
+            <p className="text-xs text-[var(--admin-text-muted)] mt-1">상담 SLA 기준, 자동 배정 정책, 리마인드 주기 및 SEO 정적 셸 설정을 관리합니다.</p>
           </div>
         </header>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 space-y-2">
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4 sm:p-6 space-y-2">
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-cyan-400" />
-            <h3 className="text-sm font-bold text-slate-200">외부 API · 연동 키 관리 안내</h3>
+            <Lock className="h-5 w-5 text-[var(--admin-accent-text)]" />
+            <h3 className="text-sm font-bold text-[var(--admin-text-main)]">외부 API · 연동 키 관리 안내</h3>
           </div>
-          <p className="text-xs text-slate-400">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
+          <p className="text-xs text-[var(--admin-text-muted)]">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
           {isPresident ? (
-            <a href="/admin/developer-console" className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline pt-1">
+            <a href="/admin/developer-console" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline pt-1">
               개발자 기능 제어 센터 바로가기 &rarr;
             </a>
           ) : (
-            <p className="text-[11px] text-slate-500">(접근 권한이 있는 관리자만 설정할 수 있습니다)</p>
+            <p className="text-[11px] text-[var(--admin-text-muted)]">(접근 권한이 있는 관리자만 설정할 수 있습니다)</p>
           )}
         </div>
 
         {hasRetentionProcedure && <AdminRetentionCard isPresident={isPresident} />}
         <ScaleThresholdsCard isPresident={isPresident} />
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-200 flex items-center gap-1.5">
-              <Layers className="h-4 w-4 text-cyan-400" /><span>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</span>
+            <h3 className="text-sm font-bold text-[var(--admin-text-main)] flex items-center gap-1.5">
+              <Layers className="h-4 w-4 text-[var(--admin-accent-text)]" /><span>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
+            <p className="text-xs text-[var(--admin-text-muted)] mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
           </div>
-          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors" style={{ backgroundColor: "var(--admin-accent-text)" }}>
+          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-accent)] hover:opacity-90 px-3.5 py-2 text-xs font-semibold text-[var(--admin-on-accent)] disabled:opacity-50 transition-colors">
             <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
             <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
           </button>

@@ -75,8 +75,8 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
 
   if (lowBackupCount !== null) {
     return (
-      <div className="rounded-2xl border border-amber-500/30 bg-slate-900/95 p-6 text-xs text-slate-200 shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-3 text-amber-400">
+      <div className="rounded-2xl border border-[var(--admin-warning-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
+        <div className="flex items-center gap-2 border-b border-[var(--admin-card-border)] pb-3 text-[var(--admin-warning-text)]">
           <AlertTriangle className="h-5 w-5 shrink-0" />
           <h4 className="text-sm font-bold">
             {t("mfa.recoveryLowWarning", { count: lowBackupCount }) || `백업코드가 ${lowBackupCount}개 남았습니다. 재발급하세요.`}
@@ -85,7 +85,7 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
 
         {!newBackupCodes ? (
           <form onSubmit={handleRegenSubmit} className="space-y-3">
-            <p className="text-slate-300">
+            <p className="text-[var(--admin-text-muted)]">
               인증 앱에서 현재 6자리 번호를 입력하여 백업코드 8개를 즉시 재발급받을 수 있습니다.
             </p>
             <input
@@ -94,34 +94,34 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
               value={regenTotp}
               onChange={(e) => setRegenTotp(e.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-center font-mono text-lg font-bold tracking-widest text-cyan-300 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-2 text-center font-mono text-lg font-bold tracking-widest text-[var(--admin-accent-text)] focus:border-[var(--admin-accent)] focus:outline-none"
               autoFocus
             />
             <div className="flex gap-2 pt-1">
-              <Button type="button" variant="ghost" onClick={() => onSuccess?.()} className="flex-1 rounded-xl text-slate-400">
+              <Button type="button" variant="ghost" onClick={() => onSuccess?.()} className="flex-1 rounded-xl text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]">
                 나중에 하기
               </Button>
-              <Button type="submit" disabled={regenTotp.length !== 6 || regenMutation.isPending} className="flex-1 rounded-xl bg-amber-600 font-bold text-white hover:bg-amber-500 disabled:opacity-50">
+              <Button type="submit" disabled={regenTotp.length !== 6 || regenMutation.isPending} className="flex-1 rounded-xl bg-[var(--admin-warning)] font-bold text-white hover:opacity-90 disabled:opacity-50">
                 {regenMutation.isPending ? "재발급 중..." : (t("mfa.recoveryRegenBtn") || "재발급")}
               </Button>
             </div>
           </form>
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-2.5 font-mono text-[11px] text-amber-300">
-              {newBackupCodes.map((c) => <div key={c} className="rounded bg-slate-900 px-2 py-1 text-center select-all">{c}</div>)}
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 font-mono text-[11px] text-[var(--admin-warning-text)]">
+              {newBackupCodes.map((c) => <div key={c} className="rounded bg-[var(--admin-card)] px-2 py-1 text-center select-all border border-[var(--admin-card-border)]">{c}</div>)}
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={copyNewCodes} className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-800 py-1.5 font-bold text-slate-200">
-                {copiedNewCodes ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+              <button type="button" onClick={copyNewCodes} className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] py-1.5 font-bold text-[var(--admin-text-main)] hover:bg-[var(--admin-accent-glow)]">
+                {copiedNewCodes ? <Check className="h-3 w-3 text-[var(--admin-success-text)]" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedNewCodes ? t("mfa.copied") : t("mfa.copyCodes")}</span>
               </button>
-              <button type="button" onClick={downloadNewCodes} className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-800 py-1.5 font-bold text-slate-200">
+              <button type="button" onClick={downloadNewCodes} className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] py-1.5 font-bold text-[var(--admin-text-main)] hover:bg-[var(--admin-accent-glow)]">
                 <Download className="h-3 w-3" />
                 <span>{t("mfa.recoveryDownloadTxt") || "다운로드"}</span>
               </button>
             </div>
-            <Button type="button" onClick={() => onSuccess?.()} className="w-full rounded-xl bg-emerald-600 font-bold text-white hover:bg-emerald-500">
+            <Button type="button" onClick={() => onSuccess?.()} className="w-full rounded-xl bg-[var(--admin-success)] font-bold text-white hover:opacity-90">
               {t("mfa.completeBtn") || "완료하고 로그인"}
             </Button>
           </div>
@@ -131,17 +131,17 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 text-xs text-slate-200 shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
-      <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3">
-        <ShieldAlert className="h-5 w-5 text-amber-400" />
+    <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-6 text-xs text-[var(--admin-text-main)] shadow-2xl backdrop-blur-md space-y-4 max-w-sm mx-auto">
+      <div className="flex items-center gap-2.5 border-b border-[var(--admin-card-border)] pb-3">
+        <ShieldAlert className="h-5 w-5 text-[var(--admin-warning-text)]" />
         <div>
-          <h4 className="text-sm font-bold text-white">{t("mfa.title")}</h4>
-          <p className="text-[11px] text-slate-400">{t("mfa.subtitle")}</p>
+          <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("mfa.title")}</h4>
+          <p className="text-[11px] text-[var(--admin-text-muted)]">{t("mfa.subtitle")}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
-        <p className="text-slate-300 leading-relaxed">
+        <p className="text-[var(--admin-text-muted)] leading-relaxed">
           {isBackupMode ? t("mfa.backupDesc") : t("mfa.setupInstructions")}
         </p>
         <div>
@@ -151,28 +151,28 @@ export function MfaChallenge({ onSuccess, onLogout }: MfaChallengeProps) {
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder={isBackupMode ? "4B2A-91C0" : "000000"}
             maxLength={isBackupMode ? 11 : 6}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-center font-mono text-lg font-bold tracking-widest text-cyan-300 focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-2.5 text-center font-mono text-lg font-bold tracking-widest text-[var(--admin-accent-text)] focus:border-[var(--admin-accent)] focus:outline-none"
             autoFocus
           />
         </div>
-        <Button type="submit" disabled={verifyMutation.isPending || code.length < 6} className="w-full rounded-xl bg-cyan-600 py-2.5 font-bold text-white hover:bg-cyan-500 disabled:opacity-50">
+        <Button type="submit" disabled={verifyMutation.isPending || code.length < 6} className="w-full rounded-xl bg-[var(--admin-accent)] py-2.5 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
           {verifyMutation.isPending ? t("mfa.verifying") : t("mfa.verifyBtn")}
           <ArrowRight className="ml-1.5 h-4 w-4" />
         </Button>
       </form>
 
-      <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+      <div className="flex items-center justify-between pt-2 border-t border-[var(--admin-card-border)] text-[11px]">
         <button
           type="button"
           onClick={() => { setIsBackupMode(!isBackupMode); setCode(""); }}
-          className="text-cyan-400 hover:underline flex items-center gap-1 text-left"
+          className="text-[var(--admin-accent-text)] hover:underline flex items-center gap-1 text-left"
         >
           <KeyRound className="h-3 w-3 shrink-0" />
           <span>{isBackupMode ? (t("mfa.recoveryTotpLink") || "인증 앱 번호로 로그인") : (t("mfa.recoveryLoginLink") || "인증 앱을 쓸 수 없나요? 백업코드로 로그인")}</span>
         </button>
 
         {onLogout && (
-          <button type="button" onClick={onLogout} className="text-slate-400 hover:text-slate-200 shrink-0 ml-2">
+          <button type="button" onClick={onLogout} className="text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)] shrink-0 ml-2">
             {t("mfa.logout")}
           </button>
         )}

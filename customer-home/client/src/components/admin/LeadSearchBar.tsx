@@ -63,17 +63,17 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div className="space-y-3 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4 backdrop-blur-sm">
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--admin-text-muted)]" />
           <input
             type="text"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
             placeholder={t("leadSearch.placeholder")}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950/70 py-2 pl-9 pr-3 text-xs text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] py-2 pl-9 pr-3 text-xs text-[var(--admin-text-main)] placeholder-[var(--admin-text-muted)] focus:border-[var(--admin-accent)] focus:outline-none"
           />
         </div>
 
@@ -82,9 +82,9 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
             type="button"
             onClick={() => setShowSaveModal(true)}
             title={t("leadSearch.saveFilter")}
-            className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs font-medium text-slate-300 hover:border-slate-700"
+            className="flex items-center gap-1 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-2 text-xs font-medium text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
           >
-            <BookmarkPlus className="h-3.5 w-3.5 text-cyan-400" />
+            <BookmarkPlus className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />
             <span className="hidden sm:inline">{t("leadSearch.saveFilter")}</span>
           </button>
 
@@ -92,7 +92,7 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="rounded-xl border border-slate-800 bg-slate-950/60 p-2 text-slate-400 hover:text-white"
+              className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -103,19 +103,19 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
       {/* 저장된 필터 칩 목록 (삭제 버튼 포함) */}
       {(filtersQuery.data || []).length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="mr-1 flex items-center gap-1 text-[11px] font-medium text-slate-500">
-            <Bookmark className="h-3 w-3 text-cyan-400" />
+          <span className="mr-1 flex items-center gap-1 text-[11px] font-medium text-[var(--admin-text-muted)]">
+            <Bookmark className="h-3 w-3 text-[var(--admin-accent-text)]" />
             {t("leadSearch.savedFilters")}:
           </span>
           {(filtersQuery.data || []).map((f) => (
             <div
               key={f.id}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-0.5 text-[11px] text-slate-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2 py-0.5 text-[11px] text-[var(--admin-text-main)]"
             >
               <button
                 type="button"
                 onClick={() => handleApplyFilter(f)}
-                className="hover:text-cyan-300"
+                className="hover:text-[var(--admin-accent-text)]"
               >
                 {f.name}
               </button>
@@ -127,7 +127,7 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
                   await deleteFilterMut.mutateAsync({ filterId: f.id });
                   filtersQuery.refetch();
                 }}
-                className="ml-0.5 text-slate-500 hover:text-red-400"
+                className="ml-0.5 text-[var(--admin-text-muted)] hover:text-[var(--admin-danger-text)]"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -138,7 +138,7 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
 
       {/* 상태 필터 칩 */}
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        <span className="mr-1 text-[11px] font-medium text-slate-500">{t("leadSearch.statusFilter")}:</span>
+        <span className="mr-1 text-[11px] font-medium text-[var(--admin-text-muted)]">{t("leadSearch.statusFilter")}:</span>
         {stageOptions.map((opt) => {
           const isSelected = status.includes(opt.key);
           return (
@@ -148,8 +148,8 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
               onClick={() => handleToggleStatus(opt.key)}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
                 isSelected
-                  ? "bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40"
-                  : "bg-slate-950/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                  ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)] ring-1 ring-[var(--admin-card-border)]"
+                  : "bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
               }`}
             >
               {opt.label}
@@ -161,8 +161,8 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
       {/* 필터 저장 모달 */}
       {showSaveModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-950 p-5 shadow-2xl">
-            <h4 className="text-sm font-semibold text-slate-100">{t("leadSearch.saveFilterModalTitle")}</h4>
+          <div className="w-full max-w-sm rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 shadow-2xl">
+            <h4 className="text-sm font-semibold text-[var(--admin-text-main)]">{t("leadSearch.saveFilterModalTitle")}</h4>
             <form onSubmit={handleSaveFilter} className="mt-3 space-y-3">
               <input
                 type="text"
@@ -170,20 +170,20 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
                 onChange={(e) => setFilterName(e.target.value)}
                 placeholder={t("leadSearch.filterNamePlaceholder")}
                 required
-                className="w-full rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowSaveModal(false)}
-                  className="rounded-lg px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                  className="rounded-lg px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
                 >
                   {t("leadSearch.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={saveFilterMut.isPending || !filterName.trim()}
-                  className="rounded-lg bg-cyan-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+                  className="rounded-lg bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
                 >
                   {t("leadSearch.confirm")}
                 </button>

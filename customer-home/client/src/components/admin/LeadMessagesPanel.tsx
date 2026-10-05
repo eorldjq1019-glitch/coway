@@ -88,15 +88,15 @@ export function LeadMessagesPanel({
   return (
     <div className="space-y-3 text-xs">
       {reissueQuery.data?.hasReissueRequest && (
-        <div className="flex items-center justify-between gap-2 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-lg">
-          <div className="flex items-center gap-1.5 font-medium text-amber-900 dark:text-amber-200">
-            <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[11px] font-bold">재발급 요청</span>
+        <div className="flex items-center justify-between gap-2 p-2.5 bg-[var(--admin-warning-soft)] border border-[var(--admin-warning-border)] rounded-lg">
+          <div className="flex items-center gap-1.5 font-medium text-[var(--admin-warning-text)]">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--admin-warning-border)] text-[var(--admin-warning-text)] text-[11px] font-bold">재발급 요청</span>
             <span>고객 포털 링크 재발급 대기 중</span>
           </div>
           <Button
             size="sm"
             variant="outline"
-            className="h-6 text-[11px] px-2 border-amber-400 text-amber-900 hover:bg-amber-100"
+            className="h-6 text-[11px] px-2 border-[var(--admin-warning-border)] text-[var(--admin-warning-text)] hover:bg-[var(--admin-warning-soft)]"
             disabled={confirmReissueMut.isPending}
             onClick={() => confirmReissueMut.mutate({ consultationId })}
           >
@@ -106,9 +106,9 @@ export function LeadMessagesPanel({
       )}
 
       {/* 메시지 히스토리 */}
-      <div className="h-44 overflow-y-auto space-y-2 p-2.5 bg-slate-900/40 border border-slate-800 rounded-xl">
+      <div className="h-44 overflow-y-auto space-y-2 p-2.5 bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-xl">
         {messages.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-slate-500">
+          <div className="h-full flex items-center justify-center text-[var(--admin-text-muted)]">
             고객과 주고받은 포털 메시지가 없습니다.
           </div>
         ) : (
@@ -116,11 +116,11 @@ export function LeadMessagesPanel({
             const isAgent = m.sender === "agent";
             return (
               <div key={m.id} className={`flex flex-col ${isAgent ? "items-end" : "items-start"}`}>
-                <div className="text-[10px] text-slate-400 mb-0.5">
+                <div className="text-[10px] text-[var(--admin-text-muted)] mb-0.5">
                   {isAgent ? "담당 플래너 (나)" : `${customerName} 고객`} • {fmtKst(m.createdAt, { hour: "2-digit", minute: "2-digit" })}
                 </div>
                 <div className={`max-w-[85%] rounded-xl px-3 py-1.5 leading-relaxed whitespace-pre-wrap ${
-                  isAgent ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-200 border border-slate-700"
+                  isAgent ? "bg-[var(--admin-accent)] text-[var(--admin-on-accent)]" : "bg-[var(--admin-card)] text-[var(--admin-text-main)] border border-[var(--admin-card-border)]"
                 }`}>
                   {m.text}
                 </div>
@@ -132,14 +132,14 @@ export function LeadMessagesPanel({
 
       {/* 템플릿 답변 빠른 선택 */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        <Sparkles size={13} className="text-amber-400 flex-shrink-0" />
-        <span className="text-[10px] text-slate-400 flex-shrink-0">템플릿:</span>
+        <Sparkles size={13} className="text-[var(--admin-warning-text)] flex-shrink-0" />
+        <span className="text-[10px] text-[var(--admin-text-muted)] flex-shrink-0">템플릿:</span>
         {DEFAULT_TEMPLATES.map((tmpl, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => setReplyText(tmpl)}
-            className="text-[10px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-slate-300 whitespace-nowrap"
+            className="text-[10px] px-2 py-0.5 bg-[var(--admin-card)] hover:bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] rounded text-[var(--admin-text-muted)] whitespace-nowrap"
           >
             {tmpl.slice(0, 16)}...
           </button>
@@ -155,19 +155,19 @@ export function LeadMessagesPanel({
             onChange={(e) => setReplyText(e.target.value)}
             maxLength={1000}
             placeholder="포털에 등록할 답변을 작성하세요..."
-            className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+            className="flex-1 bg-[var(--admin-card)] border border-[var(--admin-card-border)] rounded-lg p-2 text-xs text-[var(--admin-text-main)] focus:outline-none focus:border-[var(--admin-accent)]"
           />
-          <Button type="submit" disabled={!replyText.trim() || sendMut.isPending} className="h-auto px-4 bg-cyan-600 hover:bg-cyan-500 text-xs">
+          <Button type="submit" disabled={!replyText.trim() || sendMut.isPending} className="h-auto px-4 bg-[var(--admin-accent)] hover:opacity-90 text-[var(--admin-on-accent)] text-xs">
             <Send size={13} className="mr-1" /> 등록
           </Button>
         </div>
       </form>
 
       {/* 문자 알림 직접 발송 지원 박스 */}
-      <div className="flex items-center justify-between p-2.5 bg-cyan-950/30 border border-cyan-800/40 rounded-lg text-[11px] text-cyan-300">
+      <div className="flex items-center justify-between p-2.5 bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] rounded-lg text-[11px] text-[var(--admin-accent-text)]">
         <span>고객 안내 문자 문구:</span>
-        <Button size="sm" variant="outline" onClick={handleCopySmsNotice} className="h-6 text-[10px] px-2 border-cyan-700 text-cyan-300 hover:bg-cyan-900/50">
-          {copiedSms ? <Check size={11} className="mr-1 text-emerald-400" /> : <Copy size={11} className="mr-1" />} 문구 복사
+        <Button size="sm" variant="outline" onClick={handleCopySmsNotice} className="h-6 text-[10px] px-2 border-[var(--admin-card-border)] text-[var(--admin-accent-text)] hover:bg-[var(--admin-accent-glow)]">
+          {copiedSms ? <Check size={11} className="mr-1 text-[var(--admin-success-text)]" /> : <Copy size={11} className="mr-1" />} 문구 복사
         </Button>
       </div>
     </div>

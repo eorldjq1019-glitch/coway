@@ -81,20 +81,20 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
 
   if (query?.isLoading) {
     return (
-      <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-slate-400 ${className}`}>
+      <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-8 text-center text-[var(--admin-text-muted)] ${className}`}>
         정산 내역을 불러오는 중입니다...
       </div>
     );
   }
 
   return (
-    <div className={`rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs text-slate-200 backdrop-blur-sm space-y-4 ${className}`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <div className={`rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] backdrop-blur-sm space-y-4 ${className}`}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <DollarSign className="h-5 w-5 text-emerald-400" />
+          <DollarSign className="h-5 w-5 text-[var(--admin-success-text)]" />
           <div>
-            <h4 className="text-sm font-bold text-white">{t("settlement.boardTitle")}</h4>
-            <p className="text-[11px] text-slate-400">{t("settlement.boardSubtitle")}</p>
+            <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("settlement.boardTitle")}</h4>
+            <p className="text-[11px] text-[var(--admin-text-muted)]">{t("settlement.boardSubtitle")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -102,12 +102,12 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
             type="month"
             value={yearMonth}
             onChange={(e) => setYearMonth(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200 font-mono"
+            className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)] font-mono"
           />
           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-            status === "paid" ? "bg-emerald-500/20 text-emerald-300" :
-            status === "confirmed" ? "bg-cyan-500/20 text-cyan-300" :
-            status === "closed" ? "bg-amber-500/20 text-amber-300" : "bg-slate-700/60 text-slate-300"
+            status === "paid" ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" :
+            status === "confirmed" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" :
+            status === "closed" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]" : "bg-[var(--admin-card)] text-[var(--admin-text-muted)]"
           }`}>
             {settlementStatusLabel(status)}
           </span>
@@ -116,41 +116,41 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {[
-          { label: t("settlement.totalContracts"), val: `${summary.contracts}건 (${summary.partners}명)`, color: "text-white" },
-          { label: t("settlement.grossAmount"), val: `${summary.gross.toLocaleString()}원`, color: "text-white" },
-          { label: `${t("settlement.withholdingTax")} (3.3%)`, val: `-${summary.tax.toLocaleString()}원`, color: "text-rose-400" },
-          { label: t("settlement.netAmount"), val: `${summary.net.toLocaleString()}원`, color: "text-emerald-400 font-bold" },
+          { label: t("settlement.totalContracts"), val: `${summary.contracts}건 (${summary.partners}명)`, color: "text-[var(--admin-text-main)]" },
+          { label: t("settlement.grossAmount"), val: `${summary.gross.toLocaleString()}원`, color: "text-[var(--admin-text-main)]" },
+          { label: `${t("settlement.withholdingTax")} (3.3%)`, val: `-${summary.tax.toLocaleString()}원`, color: "text-[var(--admin-danger-text)]" },
+          { label: t("settlement.netAmount"), val: `${summary.net.toLocaleString()}원`, color: "text-[var(--admin-success-text)] font-bold" },
         ].map((item, i) => (
-          <div key={i} className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-2.5">
-            <span className="text-[11px] text-slate-400 block">{item.label}</span>
+          <div key={i} className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5">
+            <span className="text-[11px] text-[var(--admin-text-muted)] block">{item.label}</span>
             <span className={`text-sm font-mono mt-0.5 block ${item.color}`}>{item.val}</span>
           </div>
         ))}
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-3">
-        <h5 className="text-[11px] font-semibold text-slate-300 mb-2">파트너별 개별 정산 내역</h5>
+      <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3">
+        <h5 className="text-[11px] font-semibold text-[var(--admin-text-muted)] mb-2">파트너별 개별 정산 내역</h5>
         {partners.length === 0 ? (
-          <div className="py-6 text-center text-slate-400 text-xs">정산 대상 파트너가 없습니다.</div>
+          <div className="py-6 text-center text-[var(--admin-text-muted)] text-xs">정산 대상 파트너가 없습니다.</div>
         ) : (
           <div className="space-y-1.5">
           {partners.map((p) => {
             const isConfirmed = Boolean(p.confirmedAt) || status === "confirmed" || status === "paid";
             return (
-              <div key={p.partnerId} className="flex items-center justify-between p-2 rounded bg-slate-900/60 text-xs">
+              <div key={p.partnerId} className="flex items-center justify-between p-2 rounded bg-[var(--admin-card)] text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-white">{p.name}</span>
-                  <span className="text-[11px] font-mono text-slate-400">({p.code})</span>
-                  {p.unmapped && <span className="text-[11px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">미매핑</span>}
+                  <span className="font-semibold text-[var(--admin-text-main)]">{p.name}</span>
+                  <span className="text-[11px] font-mono text-[var(--admin-text-muted)]">({p.code})</span>
+                  {p.unmapped && <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--admin-danger-soft)] text-[var(--admin-danger-text)] font-bold">미매핑</span>}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-slate-300">{p.contracts}건</span>
-                  <span className="font-mono text-emerald-400 font-bold">{p.net.toLocaleString()}원</span>
+                  <span className="text-[var(--admin-text-muted)]">{p.contracts}건</span>
+                  <span className="font-mono text-[var(--admin-success-text)] font-bold">{p.net.toLocaleString()}원</span>
                   <button
                     type="button"
                     onClick={() => confirmMutation.mutate({ yearMonth, partnerId: p.partnerId })}
                     disabled={p.unmapped || isConfirmed || confirmMutation.isPending || confirmProgress !== null}
-                    className="rounded-lg bg-cyan-600/80 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-500 disabled:opacity-40"
+                    className="rounded-lg bg-[var(--admin-accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-40"
                   >
                     {isConfirmed ? "확정됨" : "확정"}
                   </button>
@@ -163,24 +163,24 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
-          <ShieldCheck className="h-4 w-4 text-cyan-400" />
+        <div className="flex items-center gap-1.5 text-[var(--admin-text-muted)] text-[11px]">
+          <ShieldCheck className="h-4 w-4 text-[var(--admin-accent-text)]" />
           <span>마감(팀장) → 확정(지점장) → 지급완료(대표) 승인 절차가 적용됩니다.</span>
         </div>
         <div className="flex items-center gap-2">
           {status === "open" && (
-            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-500">{t("settlement.closeMonthBtn")}</button>
+            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-[var(--admin-warning)] px-3 py-1.5 font-bold text-white hover:opacity-90">{t("settlement.closeMonthBtn")}</button>
           )}
           {canConfirmAll(status) && (
-            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending || confirmProgress !== null} className="rounded-xl bg-cyan-600 px-3 py-1.5 font-bold text-white hover:bg-cyan-500 disabled:opacity-40">
+            <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending || confirmProgress !== null} className="rounded-xl bg-[var(--admin-accent)] px-3 py-1.5 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-40">
               {confirmProgress ? `확정 중 (${confirmProgress.done}/${confirmProgress.total})` : "전체 확정"}
             </button>
           )}
           {canMarkPaid(status) && (
-            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500">{t("settlement.markPaidBtn")}</button>
+            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-[var(--admin-success)] px-3 py-1.5 font-bold text-white hover:opacity-90">{t("settlement.markPaidBtn")}</button>
           )}
           {status === "paid" && (
-            <span className="flex items-center gap-1 text-emerald-400 font-bold"><CheckCircle2 className="h-4 w-4" /> {t("settlement.paidComplete")}</span>
+            <span className="flex items-center gap-1 text-[var(--admin-success-text)] font-bold"><CheckCircle2 className="h-4 w-4" /> {t("settlement.paidComplete")}</span>
           )}
         </div>
       </div>

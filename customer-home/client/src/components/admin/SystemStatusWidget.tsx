@@ -22,11 +22,11 @@ export const SystemStatusWidget: React.FC = () => {
   const rateLimitBackend = healthChecks?.rateLimitBackend ?? (hasRedis ? "redis" : "memory");
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <Server className="h-5 w-5 text-cyan-400" />
-          <h3 className="text-sm font-bold text-slate-100">{t("systemStatus.title")}</h3>
+          <Server className="h-5 w-5 text-[var(--admin-accent-text)]" />
+          <h3 className="text-sm font-bold text-[var(--admin-text-main)]">{t("systemStatus.title")}</h3>
         </div>
         <button
           onClick={() => {
@@ -34,7 +34,7 @@ export const SystemStatusWidget: React.FC = () => {
             healthQuery.refetch();
           }}
           disabled={statusQuery.isFetching || healthQuery.isFetching}
-          className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+          className="flex items-center gap-1 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
         >
           <RefreshCw className={`h-3 w-3 ${statusQuery.isFetching || healthQuery.isFetching ? "animate-spin" : ""}`} />
           <span>{t("systemStatus.refresh")}</span>
@@ -43,22 +43,22 @@ export const SystemStatusWidget: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* 1. Firestore 백업 상태 */}
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">{t("systemStatus.backupTitle")}</span>
-            <Database className="h-4 w-4 text-cyan-400" />
+            <span className="text-xs text-[var(--admin-text-muted)]">{t("systemStatus.backupTitle")}</span>
+            <Database className="h-4 w-4 text-[var(--admin-accent-text)]" />
           </div>
           <div className="my-2">
-            <div className="text-sm font-semibold text-slate-200">
+            <div className="text-sm font-semibold text-[var(--admin-text-main)]">
               {data?.lastBackupAt ? fmtKst(data.lastBackupAt) : t("systemStatus.noBackupRecord")}
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
                 !data?.backupStatus
-                  ? "bg-slate-800/60 text-slate-400"
+                  ? "bg-[var(--admin-card)] text-[var(--admin-text-muted)]"
                   : data.backupStatus === "success" || data.backupStatus === "healthy"
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-amber-500/10 text-amber-400"
+                    ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]"
+                    : "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]"
               }`}
             >
               {data?.backupStatus ? data.backupStatus.toUpperCase() : t("systemStatus.noRecord")}
@@ -67,46 +67,46 @@ export const SystemStatusWidget: React.FC = () => {
         </div>
 
         {/* 2. 동기화 실패(sync_failures) 건수 */}
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">{t("systemStatus.syncFailuresTitle")}</span>
-            <AlertOctagon className="h-4 w-4 text-amber-400" />
+            <span className="text-xs text-[var(--admin-text-muted)]">{t("systemStatus.syncFailuresTitle")}</span>
+            <AlertOctagon className="h-4 w-4 text-[var(--admin-warning-text)]" />
           </div>
           <div className="my-2">
-            <div className="text-2xl font-bold text-slate-100">
+            <div className="text-2xl font-bold text-[var(--admin-text-main)]">
               {data?.syncFailuresCount ?? 0}
-              <span className="text-xs font-normal text-slate-400 ml-1">{t("systemStatus.cases")}</span>
+              <span className="text-xs font-normal text-[var(--admin-text-muted)] ml-1">{t("systemStatus.cases")}</span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[var(--admin-text-muted)]">
               {(data?.syncFailuresCount ?? 0) === 0 ? t("systemStatus.allSynced") : t("systemStatus.hasFailures")}
             </p>
           </div>
         </div>
 
         {/* 3. 인프라 상태 (R2, Redis) */}
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5">
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">{t("systemStatus.infraTitle")}</span>
-            <Server className="h-4 w-4 text-cyan-400" />
+            <span className="text-xs text-[var(--admin-text-muted)]">{t("systemStatus.infraTitle")}</span>
+            <Server className="h-4 w-4 text-[var(--admin-accent-text)]" />
           </div>
           <div className="my-2 space-y-1 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Cloudflare R2:</span>
-              <span className="flex items-center gap-1 font-medium text-slate-300">
-                {hasR2 ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
+              <span className="text-[var(--admin-text-muted)]">Cloudflare R2:</span>
+              <span className="flex items-center gap-1 font-medium text-[var(--admin-text-main)]">
+                {hasR2 ? <CheckCircle2 className="h-3 w-3 text-[var(--admin-success-text)]" /> : <XCircle className="h-3 w-3 text-[var(--admin-text-muted)]" />}
                 {hasR2 ? "Active" : "Local Mock"}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Upstash Redis:</span>
-              <span className="flex items-center gap-1 font-medium text-slate-300">
-                {hasRedis ? <CheckCircle2 className="h-3 w-3 text-emerald-400" /> : <XCircle className="h-3 w-3 text-slate-500" />}
+              <span className="text-[var(--admin-text-muted)]">Upstash Redis:</span>
+              <span className="flex items-center gap-1 font-medium text-[var(--admin-text-main)]">
+                {hasRedis ? <CheckCircle2 className="h-3 w-3 text-[var(--admin-success-text)]" /> : <XCircle className="h-3 w-3 text-[var(--admin-text-muted)]" />}
                 {hasRedis ? "Distributed" : "In-Memory"}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-800/60 pt-1 mt-1 text-[11px]">
-              <span className="text-slate-400">보안 가드 (CSP / 본문):</span>
-              <span className="font-mono text-cyan-300">
+            <div className="flex items-center justify-between border-t border-[var(--admin-card-border)] pt-1 mt-1 text-[11px]">
+              <span className="text-[var(--admin-text-muted)]">보안 가드 (CSP / 본문):</span>
+              <span className="font-mono text-[var(--admin-accent-text)]">
                 csp: report-only ({healthChecks?.cspViolationsCount ?? 0}건) · limit: 1mb · {rateLimitBackend}
               </span>
             </div>
@@ -116,13 +116,13 @@ export const SystemStatusWidget: React.FC = () => {
 
       {/* 최근 실패 목록 5건 */}
       {(data?.recentSyncFailures || []).length > 0 && (
-        <div className="mt-3 rounded-xl border border-rose-950/40 bg-rose-950/10 p-3">
-          <div className="mb-2 text-xs font-semibold text-rose-300">{t("systemStatus.recentFailuresList")}</div>
+        <div className="mt-3 rounded-xl border border-[var(--admin-danger-border)] bg-[var(--admin-danger-soft)] p-3">
+          <div className="mb-2 text-xs font-semibold text-[var(--admin-danger-text)]">{t("systemStatus.recentFailuresList")}</div>
           <div className="space-y-1">
             {(data?.recentSyncFailures || []).map((fail: any) => (
-              <div key={fail.id} className="flex items-center justify-between text-[11px] text-slate-400">
+              <div key={fail.id} className="flex items-center justify-between text-[11px] text-[var(--admin-text-muted)]">
                 <span>{fail.channel || "Sync Job"}: {fail.error || "Unknown Error"}</span>
-                <span className="text-slate-500">{fail.failedAt ? fmtKst(fail.failedAt, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""}</span>
+                <span className="text-[var(--admin-text-muted)]">{fail.failedAt ? fmtKst(fail.failedAt, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""}</span>
               </div>
             ))}
           </div>

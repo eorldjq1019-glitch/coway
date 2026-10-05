@@ -68,42 +68,42 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 text-xs text-slate-200 shadow-xl backdrop-blur-sm space-y-4">
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-        <ShieldCheck className="h-5 w-5 text-cyan-400" />
+    <div className="rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] shadow-xl backdrop-blur-sm space-y-4">
+      <div className="flex items-center gap-2 border-b border-[var(--admin-card-border)] pb-3">
+        <ShieldCheck className="h-5 w-5 text-[var(--admin-accent-text)]" />
         <div>
-          <h4 className="text-sm font-bold text-white">{t("mfa.title")}</h4>
-          <p className="text-[11px] text-slate-400">{t("mfa.subtitle")}</p>
+          <h4 className="text-sm font-bold text-[var(--admin-text-main)]">{t("mfa.title")}</h4>
+          <p className="text-[11px] text-[var(--admin-text-muted)]">{t("mfa.subtitle")}</p>
         </div>
       </div>
 
       {step === "loading" && (
-        <div className="py-8 text-center text-slate-400 space-y-2">
-          <KeyRound className="h-6 w-6 animate-pulse mx-auto text-cyan-400" />
+        <div className="py-8 text-center text-[var(--admin-text-muted)] space-y-2">
+          <KeyRound className="h-6 w-6 animate-pulse mx-auto text-[var(--admin-accent-text)]" />
           <p>{t("mfa.generating")}</p>
         </div>
       )}
 
       {step === "setup" && secretData && (
         <div className="space-y-3">
-          <p className="text-slate-300 leading-relaxed text-center">{t("mfa.setupInstructions")}</p>
+          <p className="text-[var(--admin-text-muted)] leading-relaxed text-center">{t("mfa.setupInstructions")}</p>
           {secretData.qrSvg && (
             <div className="space-y-1 text-center">
-              <div className="font-semibold text-slate-200">{t("mfa.qrTitle")}</div>
-              <p className="text-[11px] text-slate-400">{t("mfa.qrDesc")}</p>
+              <div className="font-semibold text-[var(--admin-text-main)]">{t("mfa.qrTitle")}</div>
+              <p className="text-[11px] text-[var(--admin-text-muted)]">{t("mfa.qrDesc")}</p>
               <div className="flex justify-center p-2">
                 <img src={`data:image/svg+xml;utf8,${encodeURIComponent(secretData.qrSvg)}`} alt={t("mfa.qrAlt") || "OTP QR Code"} className="w-40 h-40 rounded-xl bg-white p-2 shadow-md" />
               </div>
             </div>
           )}
-          <details className="rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-[11px]">
-            <summary className="cursor-pointer font-medium text-cyan-400 hover:text-cyan-300 select-none">
+          <details className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-[11px]">
+            <summary className="cursor-pointer font-medium text-[var(--admin-accent-text)] hover:underline select-none">
               {t("mfa.qrManualToggle") || "QR을 못 찍으면 키 직접 입력"}
             </summary>
-            <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
-              <span className="font-mono text-cyan-300 font-bold select-all break-all">{secretData.secret}</span>
-              <button type="button" onClick={copySecret} className="flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:text-white shrink-0">
-                {copiedSecret ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--admin-card-border)] pt-2">
+              <span className="font-mono text-[var(--admin-accent-text)] font-bold select-all break-all">{secretData.secret}</span>
+              <button type="button" onClick={copySecret} className="flex items-center gap-1 rounded bg-[var(--admin-card-border)] px-2 py-1 text-[11px] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)] shrink-0">
+                {copiedSecret ? <Check className="h-3 w-3 text-[var(--admin-success)]" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedSecret ? t("mfa.copied") : t("mfa.copyKey")}</span>
               </button>
             </div>
@@ -116,9 +116,9 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-center font-mono text-base font-bold tracking-widest text-cyan-300 focus:border-cyan-500 focus:outline-none"
+              className="flex-1 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-2 text-center font-mono text-base font-bold tracking-widest text-[var(--admin-accent-text)] focus:border-[var(--admin-accent)] focus:outline-none"
             />
-            <Button type="submit" disabled={tokenInput.length !== 6 || confirmMutation.isPending} className="rounded-xl bg-cyan-600 px-4 py-2 font-bold text-white hover:bg-cyan-500 disabled:opacity-50">
+            <Button type="submit" disabled={tokenInput.length !== 6 || confirmMutation.isPending} className="rounded-xl bg-[var(--admin-accent)] px-4 py-2 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
               {confirmMutation.isPending ? t("mfa.verifying") : t("mfa.verifyBtn")}
             </Button>
           </form>
@@ -127,31 +127,31 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
 
       {step === "backup" && secretData && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-amber-400">
+          <div className="flex items-center gap-2 text-[var(--admin-warning-text)]">
             <AlertTriangle className="h-4 w-4" />
             <span className="font-bold">{t("mfa.backupTitle")}</span>
           </div>
-          <p className="text-slate-400">{t("mfa.backupDesc")}</p>
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-[11px] text-amber-300">
+          <p className="text-[var(--admin-text-muted)]">{t("mfa.backupDesc")}</p>
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3 font-mono text-[11px] text-[var(--admin-warning-text)]">
             {secretData.backupCodes.map((code) => (
-              <div key={code} className="rounded bg-slate-900 px-2 py-1 text-center select-all">{code}</div>
+              <div key={code} className="rounded bg-[var(--admin-card-border)] px-2 py-1 text-center select-all">{code}</div>
             ))}
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={copyBackupCodes} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-200 hover:bg-slate-700">
-              {copiedBackup ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+            <button type="button" onClick={copyBackupCodes} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] py-2 font-bold text-[var(--admin-text-main)] hover:bg-[var(--admin-accent-glow)]">
+              {copiedBackup ? <Check className="h-4 w-4 text-[var(--admin-success)]" /> : <Copy className="h-4 w-4" />}
               <span>{copiedBackup ? t("mfa.copied") : t("mfa.copyCodes")}</span>
             </button>
-            <button type="button" onClick={downloadBackupCodes} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-200 hover:bg-slate-700">
+            <button type="button" onClick={downloadBackupCodes} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] py-2 font-bold text-[var(--admin-text-main)] hover:bg-[var(--admin-accent-glow)]">
               <Download className="h-4 w-4" />
               <span>{t("mfa.recoveryDownloadTxt") || "다운로드 (.txt)"}</span>
             </button>
           </div>
-          <label className="flex items-center gap-2 cursor-pointer text-slate-300 py-1 select-none">
-            <input type="checkbox" checked={backupSaved} onChange={(e) => setBackupSaved(e.target.checked)} className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-400" />
+          <label className="flex items-center gap-2 cursor-pointer text-[var(--admin-text-muted)] py-1 select-none">
+            <input type="checkbox" checked={backupSaved} onChange={(e) => setBackupSaved(e.target.checked)} className="h-4 w-4 rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent)] focus:ring-[var(--admin-accent)]" />
             <span className="text-[11px]">{t("mfa.recoverySavedConfirm") || "백업 코드를 안전한 곳에 저장했습니다."}</span>
           </label>
-          <Button type="button" disabled={!backupSaved} onClick={() => { setStep("done"); onComplete?.(); }} className="w-full rounded-xl bg-emerald-600 py-2 font-bold text-white hover:bg-emerald-500 disabled:opacity-40">
+          <Button type="button" disabled={!backupSaved} onClick={() => { setStep("done"); onComplete?.(); }} className="w-full rounded-xl bg-[var(--admin-success)] py-2 font-bold text-white hover:opacity-90 disabled:opacity-40">
             {t("mfa.completeBtn")}
           </Button>
         </div>
@@ -159,9 +159,9 @@ export const MfaSetup: React.FC<MfaSetupProps> = ({ onComplete }) => {
 
       {step === "done" && (
         <div className="py-4 text-center space-y-2">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400"><ShieldCheck className="h-6 w-6" /></div>
-          <h5 className="font-bold text-white text-sm">{t("mfa.activatedTitle")}</h5>
-          <p className="text-slate-400 text-[11px]">{t("mfa.activatedDesc")}</p>
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]"><ShieldCheck className="h-6 w-6" /></div>
+          <h5 className="font-bold text-[var(--admin-text-main)] text-sm">{t("mfa.activatedTitle")}</h5>
+          <p className="text-[var(--admin-text-muted)] text-[11px]">{t("mfa.activatedDesc")}</p>
         </div>
       )}
     </div>

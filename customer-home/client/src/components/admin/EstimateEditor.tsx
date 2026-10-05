@@ -71,17 +71,17 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-cyan-400" />
-          <h4 className="text-xs font-bold text-slate-200">{t("estimate.editorTitle")}</h4>
+          <FileText className="h-4 w-4 text-[var(--admin-accent-text)]" />
+          <h4 className="text-xs font-bold text-[var(--admin-text-main)]">{t("estimate.editorTitle")}</h4>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+            className="flex items-center gap-1 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
           >
             <Download className="h-3 w-3" />
             <span>{t("estimate.downloadPdf")}</span>
@@ -89,9 +89,9 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
           <button
             type="submit"
             disabled={saveMut.isPending}
-            className="flex items-center gap-1 rounded-lg bg-cyan-600 px-3 py-1 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="flex items-center gap-1 rounded-lg bg-[var(--admin-accent)] px-3 py-1 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
           >
-            {saveMut.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isSaved ? <Check className="h-3 w-3 text-emerald-300" /> : <Save className="h-3 w-3" />}
+            {saveMut.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isSaved ? <Check className="h-3 w-3 text-[var(--admin-success-text)]" /> : <Save className="h-3 w-3" />}
             <span>{isSaved ? t("estimate.saved") : t("estimate.saveBtn")}</span>
           </button>
         </div>
@@ -99,22 +99,22 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("estimate.baseMonthly")}</label>
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.baseMonthly")}</label>
           <input
             type="number"
             value={monthlyTotal}
             onChange={(e) => setMonthlyTotal(Number(e.target.value))}
             min={0}
             step={100}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("estimate.term")}</label>
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.term")}</label>
           <select
             value={term}
             onChange={(e) => setTerm(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
           >
             <option value={36}>36개월 (3년)</option>
             <option value={60}>60개월 (5년)</option>
@@ -125,32 +125,32 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("estimate.discountAmount")}</label>
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.discountAmount")}</label>
           <input
             type="number"
             value={discountAmount}
             onChange={(e) => setDiscountAmount(Number(e.target.value))}
             min={0}
             step={500}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs text-slate-400">{t("estimate.finalMonthly")}</label>
-          <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-2 text-xs font-bold text-cyan-300">
+          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.finalMonthly")}</label>
+          <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-accent-glow)] p-2 text-xs font-bold text-[var(--admin-accent-text)]">
             {finalMonthly.toLocaleString()}원/월
           </div>
         </div>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs text-slate-400">{t("estimate.notes")}</label>
+        <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.notes")}</label>
         <input
           type="text"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t("estimate.notesPlaceholder")}
-          className="w-full rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+          className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
         />
       </div>
     </form>
