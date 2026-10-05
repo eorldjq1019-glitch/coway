@@ -10,9 +10,9 @@ import { sdk } from "../_core/sdk.js";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { canResetMfa, ROLE_RANK, normalizeRole } from "../_core/roles.js";
 import { getUserByOpenId } from "../db/admin.users.js";
+import { MFA_REQUIRED_ROLES } from "../../shared/roles.js";
 
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
-const ADMIN_ROLES = ["manager", "branch_manager", "president", "super_admin"];
 
 export type MfaAuditLogger = typeof logMfaAudit;
 let mfaAuditLogger: MfaAuditLogger = logMfaAudit;
@@ -25,7 +25,7 @@ export function setUserLookupForTests(fn: typeof getUserByOpenId) {
 }
 export function resetUserLookupForTests() { userLookupFn = getUserByOpenId; }
 
-function getClientIp(req: any): string {
+export function getClientIp(req: any): string {
   const fwd = req?.headers?.["x-forwarded-for"];
   return (typeof fwd === "string" ? fwd.split(",")[0]?.trim() : null) || req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
 }
@@ -36,7 +36,9 @@ export const securityMfaRouter = router({
       .input(z.object({ currentToken: z.string().optional() }).optional())
       .mutation(async ({ ctx, input }) => {
         const role = ctx.user?.role;
-        if (!role || !ADMIN_ROLES.includes(role)) throw new TRPCError({ code: "FORBIDDEN", message: "관리자만 MFA를 등록할 수 있습니다." });
+        if (!role || !(MFA_REQUIRED_ROLES as readonly string[]).includes(role)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "직원 계정만 2단계 인증을 등록할 수 있습니다." });
+        }
         const ip = getClientIp(ctx.req);
         await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });

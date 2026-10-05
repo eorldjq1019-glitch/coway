@@ -11,7 +11,7 @@ import { checkPhoneRateGuard } from "./rateGuard.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
 import { isTestAccountEmail } from "../../shared/testAccount.js";
-import { encryptLeadField, computePhoneHash } from "./leadCrypto.js";
+import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypto.js";
 import {
   findLegacyLeadIdOutsideTx,
   findDuplicateInTx,
@@ -110,7 +110,7 @@ export async function autoAssignLead(params: {
   }
 
   if (candidateAgents.length === 0) {
-    try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `현재 출근 중인 상담원이 없어 ${params.customerName} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
+    try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `현재 출근 중인 상담원이 없어 ${maskDisplayName(params.customerName)} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
     return { assigned: false, assigneeId: null, reason: "no_agent_available" };
   }
 
@@ -144,14 +144,14 @@ export async function autoAssignLead(params: {
   if (assignFailedReason) {
     if (assignFailedReason === "branch_mismatch") {
       try {
-        await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `지점 상담원 배정 실패(${assignFailedReason})로 ${params.customerName} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "president"], branchId: params.branchId ?? null });
+        await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `지점 상담원 배정 실패(${assignFailedReason})로 ${maskDisplayName(params.customerName)} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "president"], branchId: params.branchId ?? null });
       } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
     }
     return { assigned: false, assigneeId: null, reason: assignFailedReason };
   }
   try {
     await createAuditLog({ actorId: "system-auto-assign", action: "lead.auto_assigned", entityType: "consultation", entityId: params.consultationId, afterJson: { assigneeId: bestAgent.openId, agentName: bestAgent.name } });
-    await createNotification({ type: "lead_claim", title: "신규 상담 배정", message: `${params.customerName} 고객님의 상담이 자동 배정되었습니다.`, recipientId: bestAgent.openId, targetRoles: ["agent"], branchId: params.branchId ?? null });
+    await createNotification({ type: "lead_claim", title: "신규 상담 배정", message: `${maskDisplayName(params.customerName)} 고객님의 상담이 자동 배정되었습니다.`, recipientId: bestAgent.openId, targetRoles: ["agent"], branchId: params.branchId ?? null });
   } catch (e) { captureServerError(e, { stage: "autoAssign.postAssign" }); }
   return { assigned: true, assigneeId: bestAgent.openId };
 }

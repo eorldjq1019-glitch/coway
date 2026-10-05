@@ -10,6 +10,7 @@ import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "./sdk.js";
 import { resolveFirebaseUser } from "./firebaseAuth.js";
 import { normalizeRole as sanitizeRole } from "./roles.js";
+import { isMfaRequiredRole } from "../../shared/roles.js";
 import { resolveBranchScope } from "../../shared/branchScope.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 
@@ -55,7 +56,7 @@ const requireFirebaseUser = t.middleware(async opts => {
   const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
   let mfaVerified = false;
   if (mfaEnforced) {
-    const isManagerPlus = ["manager", "branch_manager", "president", "super_admin"].includes(user.role);
+    const mfaRoleRequired = isMfaRequiredRole(user.role);
     const mfaEnabled = Boolean((user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
 
     const cookieHeader = opts.ctx.req?.headers?.cookie;
@@ -78,13 +79,13 @@ const requireFirebaseUser = t.middleware(async opts => {
 
     const path = opts.path || "";
     const isMfaBypass = (path.startsWith("securityMfa") && path !== "securityMfa.disable") || path === "auth.me" || path === "admin.me" || path === "auth.logout" || path === "system.health";
-    if (isManagerPlus && !mfaEnabled) mfaSetupRequired = true;
+    if (mfaRoleRequired && !mfaEnabled) mfaSetupRequired = true;
 
     if (!isMfaBypass) {
       if (mfaEnabled && !mfaVerified) {
         throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
       }
-      if (isManagerPlus && !mfaEnabled && path !== "securityMfa.disable") {
+      if (mfaRoleRequired && !mfaEnabled && path !== "securityMfa.disable") {
         const grace = ENV.mfaSetupGraceUntil;
         if (!grace || ymdKst() > grace) {
           throw new TRPCError({ code: "FORBIDDEN", message: "MFA_SETUP_REQUIRED: 2단계 인증(MFA) 등록이 필수입니다." });

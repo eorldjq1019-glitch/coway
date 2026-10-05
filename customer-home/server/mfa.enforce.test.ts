@@ -136,15 +136,13 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
     await expect(callerOther.statusCheck()).rejects.toThrow(/2단계 인증\(MFA\)이 필요합니다/);
   });
 
-  it("(5) agent 역할은 MFA 미등록이어도 일반 프로시저를 정상 호출할 수 있다", async () => {
+  it("(5) agent 역할도 MFA 미등록이면(유예일 지남) 일반 프로시저가 MFA_SETUP_REQUIRED 로 거부된다", async () => {
     const caller = testRouter.createCaller({
       user: { openId: "agt-001", role: "agent", mfaEnabled: false },
       req: { headers: { "x-test-enforce-mfa": "true" } },
     } as any);
 
-    const res = await caller.statusCheck();
-    expect(res.role).toBe("agent");
-    expect(res.mfaSetupRequired).toBe(false);
+    await expect(caller.statusCheck()).rejects.toThrow(/MFA_SETUP_REQUIRED/);
   });
 
   it("(6) grace 유효 날짜 전에는 미등록 manager여도 차단 없이 mfaSetupRequired=true 로 통과한다", async () => {

@@ -8,6 +8,7 @@ import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfa
 import { saveEstimate, getLatestEstimate } from "../db/estimates.js";
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { getClientIp } from "./securityMfa.js";
 import { assertLeadAccessById, resolveBranchScope } from "../leadAccessHelpers.js";
 import { getUserByOpenId } from "../db/admin.users.js";
 
@@ -138,7 +139,8 @@ export const appointmentsRouter = router({
 
   getLatestEstimate: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:appointments.getLatestEstimate:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
@@ -179,7 +181,8 @@ export const appointmentsRouter = router({
 
   getSatisfaction: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:appointments.getSatisfaction:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });

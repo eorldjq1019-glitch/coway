@@ -6,6 +6,7 @@ import { createAuditLog, getSystemConfig } from "./admin.js";
 import { listOnDutyAgents } from "./attendance.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
+import { maskDisplayName } from "./leadCrypto.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
@@ -172,7 +173,7 @@ export async function dispatchLeadPostCreation(params: {
       ops.map((op) =>
         createOperatorNotification({
           recipientId: op.openId, type: "new_consultation", title: "새 상담 신청",
-          message: `${params.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: params.id,
+          message: `${maskDisplayName(params.name)}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: params.id,
         }).catch((e) => { captureServerError(e, { stage: "crmDispatcher.notifyOp", opId: op.openId }); })
       )
     );

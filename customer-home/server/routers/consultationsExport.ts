@@ -7,6 +7,7 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
 
@@ -104,8 +105,11 @@ export const consultationsExportRouter = router({
 
       const rows = docs.map((doc) => {
         const createdAt = doc.createdAt ? ymdKst(doc.createdAt) : "";
-        const name = doc.name || doc.customerName || "";
-        const phone = input.includeContact ? (doc.phone || "") : maskPhoneNumber(doc.phone || "");
+        const rawName = doc.name || doc.customerName || "";
+        const name = (typeof rawName === "string" && rawName.startsWith("enc:v1:")) ? (decryptLeadField(rawName) || "") : rawName;
+        const rawPhone = doc.phone || "";
+        const decPhone = (typeof rawPhone === "string" && rawPhone.startsWith("enc:v1:")) ? (decryptLeadField(rawPhone) || "") : rawPhone;
+        const phone = input.includeContact ? (decPhone || "") : maskPhoneNumber(decPhone || "");
         const region = doc.region || doc.city || "";
         const status = doc.leadStage || doc.status || "";
         const assignee = doc.assigneeName || doc.assignedToName || doc.agentName || "";

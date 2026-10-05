@@ -9,7 +9,7 @@ import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
 import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { decryptLeadField } from "./leadCrypto.js";
+import { decryptLeadField, encryptLeadField } from "./leadCrypto.js";
 
 export interface IntakePacket {
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
@@ -48,7 +48,6 @@ export async function saveIntakeSchema(
   return updatedSchema;
 }
 
-/** 항목5: 병합 후 저장될 객체의 모든 문자열 값을 재귀적으로 검사 (배열 포함) */
 export function assertNoSensitivePatterns(obj: Record<string, any>, _path = ""): void {
   const rrnPattern = /\d{6}[-–. ]?[1-8]?\d{6,7}/;
   for (const [k, v] of Object.entries(obj)) {
@@ -65,7 +64,7 @@ export function assertNoSensitivePatterns(obj: Record<string, any>, _path = ""):
       } else { assertNoSensitivePatterns(v as Record<string, any>, `${_path}${k}.`); }
       continue;
     }
-    if (typeof v !== "string" || !v.trim()) continue;
+    if (typeof v !== "string" || !v.trim() || v.startsWith("enc:v1:")) continue;
     const str = v.trim(), norm = normalizePhoneKr(str);
     const isMobile = (s: string) => /^01[016789]\d{7,8}$/.test(s);
     const isLandline = (s: string) => /^0[2-6][1-5]?\d{6,8}$/.test(s);
@@ -77,8 +76,7 @@ export function assertNoSensitivePatterns(obj: Record<string, any>, _path = ""):
     if (digitRuns) {
       for (const run of digitRuns) {
         const normRun = normalizePhoneKr(run);
-        const isMob = isMobile(run) || isMobile(normRun);
-        const isLand = isLandline(run) || isLandline(normRun);
+        const isMob = isMobile(run) || isMobile(normRun), isLand = isLandline(run) || isLandline(normRun);
         if ((k === "phone" || k === "emergencyPhone") && (isMob || isLand)) continue;
         if (run.length >= 12 || (!isMob && !isLand)) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "민감정보 패턴(계좌번호)이 감지되었습니다. 민감정보는 보안 입력란에만 입력해 주세요." });
@@ -87,8 +85,6 @@ export function assertNoSensitivePatterns(obj: Record<string, any>, _path = ""):
     }
   }
 }
-
-// 하위 호환 alias
 const validateNoSensitiveData = (values: Record<string, any>): void => assertNoSensitivePatterns(values);
 
 export async function buildOrUpdateIntakePacket(
@@ -103,14 +99,18 @@ export async function buildOrUpdateIntakePacket(
   const leadRef = firestore.collection("consultationRequests").doc(consultationId);
   const packetRef = firestore.collection("intakePackets").doc(consultationId);
   const now = new Date();
-  let packetData!: any;
+  let packetData!: any, combinedValues: Record<string, any> = {};
 
   await firestore.runTransaction(async (tx) => {
     const [leadDoc, packetDoc] = await Promise.all([tx.get(leadRef), tx.get(packetRef)]);
     const leadData = (leadDoc.exists ? leadDoc.data() : {}) as any;
-    const existingValues = packetDoc.exists ? (packetDoc.data()?.values || {}) : {};
+    const rawExisting = packetDoc.exists ? (packetDoc.data()?.values || {}) : {};
+    const existingValues: Record<string, any> = {};
+    for (const [k, v] of Object.entries(rawExisting)) {
+      existingValues[k] = (typeof v === "string" && v.startsWith("enc:v1:")) ? (decryptLeadField(v) ?? "(복호화 실패)") : v;
+    }
 
-    const combinedValues: Record<string, any> = {
+    combinedValues = {
       ...existingValues, ...newValues,
       installAddress: newValues.installAddress || existingValues.installAddress || leadData.installAddress || leadData.remoteRequest?.installAddress || "",
       preferredDate1: newValues.preferredDate1 || existingValues.preferredDate1 || leadData.preferredDate1 || leadData.remoteRequest?.preferredDate1 || "",
@@ -119,33 +119,37 @@ export async function buildOrUpdateIntakePacket(
       phone: decryptLeadField(leadData.phone) || existingValues.phone || newValues.phone || "",
     };
 
-    // 항목5: 병합 후 저장될 전체 객체 재귀 검사 (저장 직전 1회)
     assertNoSensitivePatterns(combinedValues);
-
     const evalResult = evaluateIntakePacket(schema, contractorType, combinedValues);
+    const encryptedValues: Record<string, any> = {};
+    for (const [k, v] of Object.entries(combinedValues)) {
+      encryptedValues[k] = (typeof v === "string") ? (v.startsWith("enc:v1:") ? v : encryptLeadField(v)) : v;
+    }
+
     packetData = {
       consultationId, contractorType, schemaVersion: schema.version, isReady: evalResult.isReady,
-      missingKeys: evalResult.missingFields.map((f) => f.key), values: combinedValues,
+      missingKeys: evalResult.missingFields.map((f) => f.key), values: encryptedValues,
       hqOrderedFields: evalResult.hqOrderedFields, updatedAt: Timestamp.fromDate(now),
     };
     tx.set(packetRef, packetData);
   });
-
-  return { ...packetData, updatedAt: now };
+  return { ...packetData, values: combinedValues, updatedAt: now };
 }
 
 export async function getIntakePacket(consultationId: string): Promise<IntakePacket | null> {
   const snap = await firestore.collection("intakePackets").doc(consultationId).get();
   if (!snap.exists) return null;
-  const data = snap.data() as any;
-  const values = { ...(data.values || {}) };
+  const data = snap.data() as any, rawValues = data.values || {}, values: Record<string, any> = {};
+  for (const [k, v] of Object.entries(rawValues)) {
+    values[k] = (typeof v === "string" && v.startsWith("enc:v1:")) ? (decryptLeadField(v) ?? "(복호화 실패)") : v;
+  }
   try {
     const leadSnap = await firestore.collection("consultationRequests").doc(consultationId).get();
     if (leadSnap.exists) {
       const lead = leadSnap.data() as any;
-      if (!values.installAddress) values.installAddress = lead.installAddress || lead.remoteRequest?.installAddress || "";
+      if (!values.installAddress) values.installAddress = decryptLeadField(lead.installAddress || lead.remoteRequest?.installAddress) || "";
       if (!values.preferredDate1) values.preferredDate1 = lead.preferredDate1 || lead.remoteRequest?.preferredDate1 || "";
-      if (!values.birthOrRegNo) values.birthOrRegNo = lead.birthOrRegNo || lead.birthDate || "";
+      if (!values.birthOrRegNo) values.birthOrRegNo = decryptLeadField(lead.birthOrRegNo || lead.birthDate) || "";
       if (!values.contractorName) values.contractorName = decryptLeadField(lead.customerName || lead.name) || "";
       if (!values.phone) values.phone = decryptLeadField(lead.phone) || "";
     }
@@ -164,9 +168,7 @@ export async function submitIntakeToHq(
   });
   await clearEnvelopeExpiresAt(consultationId);
   try {
-    await firestore.collection("consultationActivities").add({
-      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 접수 준비 완료(수동 이관 대기)", createdAt: now,
-    });
+    await firestore.collection("consultationActivities").add({ consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 접수 준비 완료(수동 이관 대기)", createdAt: now });
   } catch (e) { captureServerError(e, { stage: "intakePackets.submitToHqActivity" }); }
   return { success: true, schemaVersion: packet.schemaVersion };
 }
@@ -180,9 +182,7 @@ export async function confirmHqTransferred(
   });
   await clearEnvelopeExpiresAt(consultationId);
   try {
-    await firestore.collection("consultationActivities").add({
-      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 이관 완료 확인 (주민번호는 야간 배치에서 자동 파기)", createdAt: now,
-    });
+    await firestore.collection("consultationActivities").add({ consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: "본사 이관 완료 확인 (주민번호는 야간 배치에서 자동 파기)", createdAt: now });
   } catch (e) { captureServerError(e, { stage: "intakePackets.confirmHqActivity" }); }
   return { success: true };
 }
@@ -193,8 +193,6 @@ export async function updateLeadHqStage(
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({ leadStage: stage, updatedAt: now });
   try {
-    await firestore.collection("consultationActivities").add({
-      consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: `진행 단계 변경: ${stage}`, createdAt: now,
-    });
+    await firestore.collection("consultationActivities").add({ consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: `진행 단계 변경: ${stage}`, createdAt: now });
   } catch (e) { captureServerError(e, { stage: "intakePackets.updateStageActivity" }); }
 }

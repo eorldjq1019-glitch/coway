@@ -6,6 +6,8 @@ import { createAuditLog } from "../db.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
 import { checkLeadAccess, assertLeadAccessById } from "../leadAccessHelpers.js";
+import { assertRateLimit } from "../rateLimit.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 
 const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
@@ -13,22 +15,14 @@ function kstDateTime(val: unknown): string {
   if (!val) return "";
   const d = toKstDate(val);
   if (isNaN(d.getTime())) return "";
-  const time = d.toLocaleTimeString("ko-KR", {
-    timeZone: "Asia/Seoul",
-    hour12: false,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+  const time = d.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
   return `${ymdKst(d)} ${time}`;
 }
 
 function escapeCsv(val: unknown): string {
   if (val === null || val === undefined) return '""';
   let str = String(val);
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
   return `"${str.replace(/"/g, '""')}"`;
 }
 
@@ -106,6 +100,7 @@ export const marketingConsentsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+      await assertRateLimit(`export:marketing:${ctx.user?.openId ?? actorId}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const snap = await firestore
         .collection(CONSULTATIONS)
         .where("marketingConsentAt", "!=", null)
@@ -130,17 +125,26 @@ export const marketingConsentsRouter = router({
         }
       }
 
-      const header = "\uFEFF이름,전화번호,출처,마케팅동의일,마케팅동의여부,재동의필요";
-      const rows = items.map((doc) => [
-        escapeCsv(doc.name || doc.customerName || "고객"),
-        escapeCsv(doc.phone || ""),
-        escapeCsv(doc.source === "partner" ? "파트너" : "고객"),
-        escapeCsv(kstDateTime(doc.marketingConsentAt)),
-        escapeCsv(doc.marketingConsentAt ? "동의" : "미동의"),
-        escapeCsv(isOlderThanTwoYears(doc.marketingConsentAt) ? "Y" : "N"),
-      ].join(","));
+      const exporter = ctx.user?.email || ctx.user?.openId || actorId;
+      const exportTime = kstDateTime(new Date()).slice(0, 16);
+      const topRow = `내보낸 사람: ${exporter}, 내보낸 시각: ${exportTime}`;
+      const header = "이름,전화번호,출처,마케팅동의일,마케팅동의여부,재동의필요";
+      const rows = items.map((doc) => {
+        const rawName = doc.name || doc.customerName || "고객";
+        const name = (typeof rawName === "string" && rawName.startsWith("enc:v1:")) ? (decryptLeadField(rawName) || "") : rawName;
+        const rawPhone = doc.phone || "";
+        const phone = (typeof rawPhone === "string" && rawPhone.startsWith("enc:v1:")) ? (decryptLeadField(rawPhone) || "") : rawPhone;
+        return [
+          escapeCsv(name),
+          escapeCsv(phone),
+          escapeCsv(doc.source === "partner" ? "파트너" : "고객"),
+          escapeCsv(kstDateTime(doc.marketingConsentAt)),
+          escapeCsv(doc.marketingConsentAt ? "동의" : "미동의"),
+          escapeCsv(isOlderThanTwoYears(doc.marketingConsentAt) ? "Y" : "N"),
+        ].join(",");
+      });
 
-      const csv = [header, ...rows].join("\n");
+      const csv = [`\uFEFF${topRow}`, header, ...rows].join("\n");
       const fileName = `마케팅수신동의자_${ymdKst()}.csv`;
 
       await createAuditLog({

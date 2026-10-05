@@ -123,7 +123,7 @@ function RoleGate({
   const mfaVerified = Boolean((meQuery.data as any)?.mfaVerified);
   const mfaEnforced = (meQuery.data as any)?.mfaEnforced !== false;
 
-  if (userRank >= 2 && mfaEnforced) {
+  if (userRank >= ROLE_RANK.agent && mfaEnforced) {
     if (!mfaEnabled || mfaSetupRequired) {
       return (
         <main className="admin-auth-page">

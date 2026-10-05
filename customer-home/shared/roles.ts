@@ -38,3 +38,10 @@ export function normalizeRole(role?: string | null): UserRole {
   if (role === "developer") return "super_admin"; // normalizeRole alias
   return (role as UserRole) || "pending";
 }
+
+export const MFA_REQUIRED_ROLES = ["agent", "manager", "branch_manager", "president", "super_admin"] as const;
+
+export function isMfaRequiredRole(role: unknown): boolean {
+  if (typeof role !== "string") return false;
+  return (MFA_REQUIRED_ROLES as readonly string[]).includes(role);
+}

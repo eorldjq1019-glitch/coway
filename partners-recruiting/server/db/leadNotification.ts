@@ -2,6 +2,11 @@ import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc } from "./core.js";
 import { OPERATOR_NOTIFICATIONS, ADMIN_PARTNER_LEADS_PATH } from "../../shared/collections.js";
 
+export function maskDisplayName(name: string): string {
+  if (!name) return name;
+  return name.length <= 1 ? name : `${name[0]}${"*".repeat(name.length - 1)}`;
+}
+
 export async function createLeadNewNotification(input: {
   consultationId: string;
   name: string;
@@ -13,7 +18,7 @@ export async function createLeadNewNotification(input: {
     await firestore.collection(OPERATOR_NOTIFICATIONS).doc(id).create(toFirestoreDoc({
       type: "lead_new",
       title: "새 공식대리점 상담 신청",
-      message: `${input.name}님이 상담을 신청했습니다.`,
+      message: `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`,
       recipientId: null,
       targetRoles: ["manager", "admin", "agent"],
       branchId: input.branchId ?? null,

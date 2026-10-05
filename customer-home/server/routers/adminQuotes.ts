@@ -5,6 +5,8 @@ import { saveAdminQuote, listAdminQuotes } from "../db/adminQuotes.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
 import { getConsultationRequestByPortalToken, getConsultationRequestById } from "../db/crm.js";
+import { assertRateLimit } from "../rateLimit.js";
+import { getClientIp } from "./securityMfa.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
 
@@ -65,7 +67,8 @@ export const adminQuotesRouter = router({
 
   getLatest: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:adminQuotes.getLatest:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });

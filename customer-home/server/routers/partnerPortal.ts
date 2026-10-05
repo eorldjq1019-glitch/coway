@@ -11,16 +11,15 @@ import { storagePut } from "../storage.js";
 import { validateUploadFile } from "../../shared/fileSignature.js";
 import { checkRateGuardLimit } from "../db/rateGuard.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
+import { assertRateLimit } from "../rateLimit.js";
+import { getClientIp } from "./securityMfa.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const partnerPortalRouter = router({
   myProfile: firebaseAuthedProcedure.query(async ({ ctx }) => ({
-    openId: ctx.user.openId,
-    referralCode: (ctx.user as any).referralCode || ctx.user.openId,
-    status: (ctx.user as any).status || "active",
-    role: ctx.user.role,
-    branchId: ctx.user.branchId || "main",
+    openId: ctx.user.openId, referralCode: (ctx.user as any).referralCode || ctx.user.openId,
+    status: (ctx.user as any).status || "active", role: ctx.user.role, branchId: ctx.user.branchId || "main",
   })),
 
   myReferralCode: firebaseAuthedProcedure.query(async ({ ctx }) => {
@@ -28,10 +27,7 @@ export const partnerPortalRouter = router({
     const cfg = await getSystemConfig("site_url").catch(() => null);
     const base = (typeof cfg?.valueJson === "string" ? cfg.valueJson : (cfg?.valueJson as any)?.url) || ctx.req?.get?.("origin") || ctx.req?.headers?.origin || "";
     const cleanBase = typeof base === "string" ? base.trim().replace(/\/$/, "") : "";
-    return {
-      code,
-      shareUrl: cleanBase ? `${cleanBase}/?rc=${encodeURIComponent(code)}` : "",
-    };
+    return { code, shareUrl: cleanBase ? `${cleanBase}/?rc=${encodeURIComponent(code)}` : "" };
   }),
 
   issueToken: branchScopedProcedure
@@ -76,7 +72,8 @@ export const partnerPortalRouter = router({
 
   summary: publicProcedure
     .input(z.object({ token: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:partnerPortal.summary:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
       const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
@@ -91,7 +88,8 @@ export const partnerPortalRouter = router({
 
   inbox: publicProcedure
     .input(z.object({ token: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:partnerPortal.inbox:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
       const payload = await verifyPartnerPortalToken(input.token);
       if (!payload) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
@@ -149,13 +147,15 @@ export const partnerPortalRouter = router({
       return { docId, success: true, fileUrl: upload.url, fileName: validated.safeFileName };
     }),
 
-  docs: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input }) => {
+  docs: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {
+    await assertRateLimit(`token:partnerPortal.docs:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
     const payload = await verifyPartnerPortalToken(input.token);
     if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
     return getPartnerDocs(payload.partnerId);
   }),
 
-  getBankAccount: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input }) => {
+  getBankAccount: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {
+    await assertRateLimit(`token:partnerPortal.getBankAccount:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
     const payload = await verifyPartnerPortalToken(input.token);
     if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
     return getPartnerBankAccountMasked(payload.partnerId);

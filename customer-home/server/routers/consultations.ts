@@ -121,7 +121,7 @@ export async function createConsultationCore(input: any) {
   try {
     const users = await listUsers();
     const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-    await Promise.all(ops.map((op) => Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${input.name}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))));
+    await Promise.all(ops.map((op) => Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))));
   } catch (e) { await handleFailure("operatorNotify", id, e); }
 
   if (input.referralCode) {

@@ -40,7 +40,7 @@ describe("createLeadNewNotification", () => {
     expect(doc?.id).toBe("lead_new_c123");
     expect(doc?.data.type).toBe("lead_new");
     expect(doc?.data.title).toBe("새 공식대리점 상담 신청");
-    expect(doc?.data.message).toBe("홍길동님이 상담을 신청했습니다.");
+    expect(doc?.data.message).toBe("홍**님이 상담을 신청했습니다.");
     expect(doc?.data.recipientId).toBeNull();
     expect(doc?.data.targetRoles).toEqual(["manager", "admin", "agent"]);
     expect(doc?.data.branchId).toBe("branch-gangnam");

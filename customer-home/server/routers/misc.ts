@@ -1,4 +1,5 @@
 import { COOKIE_NAME, UNAUTHED_ERR_MSG } from "../../shared/const.js";
+import { isMfaRequiredRole } from "../../shared/roles.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
 import { publicProcedure, router } from "../_core/trpc.js";
 import { TRPCError } from "@trpc/server";
@@ -23,7 +24,7 @@ export const authRouter = router({
 
     const mfaRecord = await getUserMfa(user.openId);
     const mfaEnabled = Boolean(mfaRecord?.enabled ?? (user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
-    const isManagerPlus = ["manager", "president", "super_admin"].includes(user.role);
+    const isManagerPlus = isMfaRequiredRole(user.role);
     const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
     const mfaSetupRequired = isManagerPlus && !mfaEnabled;
     const backupCodesRemaining = mfaRecord?.backupCodeHashes

@@ -7,10 +7,13 @@ import { lookupUserName } from "./userNameLookup.js";
 
 export async function createLeadSurvey(consultationId: string | number) {
   const accessToken = randomUUID();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   await firestore.collection(LEAD_SURVEYS).add({
     consultationId: String(consultationId),
     accessToken,
-    createdAt: Timestamp.fromDate(new Date()),
+    createdAt: Timestamp.fromDate(now),
+    expiresAt: Timestamp.fromDate(expiresAt),
   });
   return accessToken;
 }
@@ -18,7 +21,7 @@ export async function createLeadSurvey(consultationId: string | number) {
 export async function getLeadSurvey(accessToken: string) {
   const snap = await firestore.collection(LEAD_SURVEYS).where("accessToken", "==", accessToken).limit(1).get();
   if (snap.empty) return null;
-  return fromFirestoreDoc<{
+  const survey = fromFirestoreDoc<{
     id: string;
     consultationId: string;
     accessToken: string;
@@ -26,7 +29,12 @@ export async function getLeadSurvey(accessToken: string) {
     feedback?: string | null;
     submittedAt?: Date | null;
     createdAt: Date;
+    expiresAt?: Date | null;
   }>(snap.docs[0]);
+  if (survey.expiresAt && new Date(survey.expiresAt).getTime() < Date.now()) {
+    return null;
+  }
+  return survey;
 }
 
 export async function submitLeadSurvey(accessToken: string, score: number, feedback?: string) {
@@ -52,7 +60,12 @@ export async function getCustomerPortal(customerToken: string) {
     nextFollowUpAt?: Date | null;
     createdAt?: Date;
     assignedToUserId?: string | number | null;
+    expiresAt?: Date | null;
   }>(snap.docs[0]);
+
+  if (leadData.expiresAt && new Date(leadData.expiresAt).getTime() < Date.now()) {
+    return null;
+  }
 
   const assigneeName = await lookupUserName(leadData.assignedToUserId);
 

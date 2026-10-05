@@ -1,6 +1,7 @@
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { normalizeRole } from "../_core/roles.js";
+import { maskDisplayName } from "./leadCrypto.js";
 import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 
 export interface OperatorNotificationDoc {
@@ -123,7 +124,7 @@ export async function createSlaAlertNotification(
   return createNotification({
     type: "sla_alert",
     title: "SLA 긴급 경보 (4시간 초과)",
-    message: `${customerName} 고객님의 상담 요청이 4시간 동안 응대되지 않았습니다. 즉시 확인 바랍니다.`,
+    message: `${maskDisplayName(customerName)} 고객님의 상담 요청이 4시간 동안 응대되지 않았습니다. 즉시 확인 바랍니다.`,
     targetRoles: ["manager", "president", "super_admin"],
     branchId: branchId ?? null,
     consultationId,

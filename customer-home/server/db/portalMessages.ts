@@ -2,6 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { createOperatorNotification } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { maskDisplayName } from "./leadCrypto.js";
 
 export interface PortalMessage {
   id: string;
@@ -60,7 +61,7 @@ export async function sendPortalMessage(
     await createOperatorNotification({
       recipientId: assigneeId,
       type: "new_consultation",
-      title: `[포털 질문] ${leadData.customerName || "고객"}님의 새 문의`,
+      title: `[포털 질문] ${maskDisplayName(leadData.customerName || "고객")}님의 새 문의`,
       message: trimmed.slice(0, 80),
       entityType: "consultation",
       entityId: consultationId,

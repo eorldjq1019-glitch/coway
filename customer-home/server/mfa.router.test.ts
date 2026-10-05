@@ -60,9 +60,11 @@ describe("Security MFA Router (M47b)", () => {
     } as any);
   }
 
-  it("(1) agent 역할은 securityMfa.enroll.start 호출 시 접근 거부(FORBIDDEN)된다", async () => {
+  it("(1) agent 역할도 securityMfa.enroll.start 를 호출할 수 있다", async () => {
     const caller = createCaller(agentUser);
-    await expect(caller.securityMfa.enroll.start()).rejects.toThrow(/관리자만 MFA를 등록할 수 있습니다/);
+    const res = await caller.securityMfa.enroll.start();
+    expect(res.secret).toBeDefined();
+    expect(res.backupCodes).toHaveLength(8);
   });
 
   it("(2) enroll.start 성공 시 secret, otpauthUrl, 8개 backupCodes, qrSvg(<svg)를 반환하며 감사로그 및 콘솔에 시크릿/qrSvg가 노출되지 않는다", async () => {
