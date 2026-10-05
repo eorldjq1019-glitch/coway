@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
@@ -114,9 +115,9 @@ function DashboardContent() {
           <div style={{ marginBottom: "16px" }}>
             <ExperienceState
               kind="error"
-              title="조회 실패"
-              description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
-              actionLabel="다시 시도"
+              title={ADMIN_STATE_TEXT.loadFailTitle}
+              description={ADMIN_STATE_TEXT.loadFailDesc}
+              actionLabel={ADMIN_STATE_TEXT.retry}
               onAction={() => {
                 metricsQuery.refetch();
                 requestsQuery.refetch();

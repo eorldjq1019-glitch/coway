@@ -3,6 +3,7 @@ import { Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 export function AdminSmsIntegrationPanel() {
   const { t } = useI18n();
@@ -67,7 +68,7 @@ export function AdminSmsIntegrationPanel() {
           disabled={saveMutation.isPending || configsQuery.isLoading}
           style={{ display: "flex", alignItems: "center", gap: "5px", background: "var(--admin-accent)", color: "var(--admin-on-accent)", border: "none", padding: "6px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: (saveMutation.isPending || configsQuery.isLoading) ? "not-allowed" : "pointer", opacity: configsQuery.isLoading ? 0.6 : 1 }}
         >
-          <Save size={13} /> {saveMutation.isPending ? t("admin.sms.savingBtn", { defaultValue: "저장 중..." }) : t("admin.sms.saveBtn", { defaultValue: "API 키 저장" })}
+          <Save size={13} /> {saveMutation.isPending ? t("admin.sms.savingBtn", { defaultValue: ADMIN_STATE_TEXT.saving }) : t("admin.sms.saveBtn", { defaultValue: "API 키 저장" })}
         </button>
       </div>
       <p style={{ fontSize: "12px", color: "var(--admin-text-muted, #5b6b60)", margin: "0 0 14px 0", lineHeight: 1.4 }}>

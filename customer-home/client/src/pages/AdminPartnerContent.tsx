@@ -3,6 +3,7 @@ import { BookOpenCheck, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import "./AdminPartnerContent.css";
 
@@ -134,7 +135,7 @@ function ContentScreen() {
             {list.isLoading ? (
               <ExperienceState kind="loading" title="콘텐츠를 불러오고 있어요." description="등록된 공개 자료를 확인하는 중입니다." className="admin-state-inline" />
             ) : list.isError ? (
-              <ExperienceState kind="error" title="콘텐츠를 불러오지 못했어요." description="다시 시도해 주세요." actionLabel="다시 시도" onAction={() => list.refetch()} className="admin-state-inline" />
+              <ExperienceState kind="error" title="콘텐츠를 불러오지 못했어요." description="다시 시도해 주세요." actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => list.refetch()} className="admin-state-inline" />
             ) : list.data && list.data.length > 0 ? (
               list.data.map((item: any) => (
                 <article key={item.id} onClick={() => handleSelect(item)} style={{ cursor: "pointer", border: selectedId === item.id ? "1.5px solid var(--admin-accent)" : undefined }}>

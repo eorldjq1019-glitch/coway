@@ -9,6 +9,7 @@ import { HqReportExportButton } from "../components/admin/HqReportExportButton";
 import { AdminInboxFilterChips } from "../components/admin/AdminInboxFilterChips";
 import { useAdminInboxQueries, type AdminInboxTabType } from "./adminInboxQueries";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
 const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
@@ -95,7 +96,7 @@ export const AdminInbox: React.FC = () => {
         {isLoading ? (
           <ExperienceState kind="loading" title="리드 인박스 조회 중" description="배정된 상담 목록을 불러오고 있습니다..." />
         ) : isError ? (
-          <ExperienceState kind="error" title="조회 실패" description={errorMessage} actionLabel="다시 시도" onAction={refetchAll} />
+          <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={errorMessage} actionLabel={ADMIN_STATE_TEXT.retry} onAction={refetchAll} />
         ) : leads.length === 0 ? (
           <ExperienceState kind="empty" title="인박스가 비어 있습니다" description={t("inbox.empty", { defaultValue: "배정된 상담 리드가 없습니다." })} />
         ) : (

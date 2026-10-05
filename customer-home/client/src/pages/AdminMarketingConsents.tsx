@@ -3,6 +3,7 @@ import AdminShell from "./AdminShell";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { ShieldAlert, Download, UserX } from "lucide-react";
 import "./AdminMarketingConsents.css";
@@ -106,7 +107,7 @@ export default function AdminMarketingConsents() {
         {listQuery.isLoading ? (
           <ExperienceState kind="loading" title="마케팅 동의자 불러오는 중" description="마케팅 수신 동의자 목록을 불러오고 있습니다..." />
         ) : listQuery.isError ? (
-          <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => listQuery.refetch()} />
+          <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={ADMIN_STATE_TEXT.loadFailDesc} actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => listQuery.refetch()} />
         ) : items.length === 0 ? (
           <ExperienceState kind="empty" title="마케팅 동의자가 없습니다" description="마케팅 동의자가 없습니다." />
         ) : (

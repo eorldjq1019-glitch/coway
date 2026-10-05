@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { calculateNextStep } from "@/lib/partnerOnboardingQuestCalc";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 interface QuestConfig {
   q1Reward: string;
@@ -134,7 +135,7 @@ export function PartnerOnboardingQuestWidget() {
               }}
               style={{ background: "var(--admin-warning-text)", color: "#fff", fontWeight: 700 }}
             >
-              <Check size={13} className="mr-1" /> {saving ? "저장 중..." : "보상 정책 저장"}
+              <Check size={13} className="mr-1" /> {saving ? ADMIN_STATE_TEXT.saving : "보상 정책 저장"}
             </Button>
           </div>
         </DialogContent>

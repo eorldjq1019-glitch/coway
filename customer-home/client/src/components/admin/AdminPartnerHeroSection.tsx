@@ -3,6 +3,7 @@ import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import type { PartnerHeroSlide } from "../../../../server/db/partnerFrontendContent";
 import "../../pages/AdminPartnerFrontend.css";
 
@@ -130,7 +131,7 @@ export function AdminPartnerHeroSection() {
         </div>
 
         <button type="button" disabled={!imageUrl.trim() || !headline.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
-          <Save size={15} /> {save.isPending ? "저장 중..." : editingId ? "수정 완료" : "슬라이드 등록"}
+          <Save size={15} /> {save.isPending ? ADMIN_STATE_TEXT.saving : editingId ? "수정 완료" : "슬라이드 등록"}
         </button>
       </section>
 

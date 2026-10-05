@@ -3,6 +3,7 @@ import { BarChart3, Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import { CampaignCreateSection } from "./adminPartner/CampaignCreateSection";
 import { CampaignFunnelSection } from "./adminPartner/CampaignFunnelSection";
@@ -77,7 +78,7 @@ function CampaignsScreen() {
           kind="error"
           title="캠페인 성과를 불러오지 못했어요."
           description="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-          actionLabel="다시 시도"
+          actionLabel={ADMIN_STATE_TEXT.retry}
           onAction={retryAll}
           className="admin-state-card"
         />

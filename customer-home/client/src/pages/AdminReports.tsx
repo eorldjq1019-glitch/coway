@@ -8,6 +8,7 @@ import { AgentPerformanceTable } from "@/components/admin/AgentPerformanceTable"
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
 import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { TrendingUp, Users, Target, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -88,7 +89,7 @@ function ReportsContent() {
             kind="error"
             title="리포트 조회 실패"
             description={reportsQuery.error.message || "리포트 데이터를 불러오지 못했습니다."}
-            actionLabel="다시 시도"
+            actionLabel={ADMIN_STATE_TEXT.retry}
             onAction={() => { reportsQuery.refetch(); trendQuery.refetch(); }}
           />
         ) : !reportsData?.funnel?.length && !trend ? (

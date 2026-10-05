@@ -5,6 +5,7 @@ import { fmtKst } from "@/lib/adminDate";
 import { Calendar, Copy, Check, Clock, Wrench, Home } from "lucide-react";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 
 export interface AppointmentCalendarProps {
@@ -79,7 +80,7 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
         {appointmentsQuery.isLoading ? (
           <ExperienceState kind="loading" title="예약 일정을 불러오는 중입니다..." description="방문 실측 및 설치 일정을 조회하고 있습니다." className="py-6" />
         ) : appointmentsQuery.isError ? (
-          <ExperienceState kind="error" title="예약 일정을 불러오지 못했습니다." description={appointmentsQuery.error?.message || "일정 조회 중 오류가 발생했습니다."} actionLabel="다시 시도" onAction={() => appointmentsQuery.refetch()} className="py-6" />
+          <ExperienceState kind="error" title="예약 일정을 불러오지 못했습니다." description={appointmentsQuery.error?.message || "일정 조회 중 오류가 발생했습니다."} actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => appointmentsQuery.refetch()} className="py-6" />
         ) : appointments.length === 0 ? (
           <ExperienceState kind="empty" title="이 달 예약이 없습니다" description="새로운 방문 실측 또는 설치 일정을 등록해 보세요." className="py-6" />
         ) : (

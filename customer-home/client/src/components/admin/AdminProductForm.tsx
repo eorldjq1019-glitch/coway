@@ -3,6 +3,7 @@ import { Save, RotateCcw, AlertTriangle, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { DEFAULT_FORM, type ProductFormData } from "./AdminProductFormTypes";
 import { clampSizeScale } from "@shared/sceneAnchorTypes";
 import { AdminProductFormBasic } from "./AdminProductFormBasic";
@@ -142,7 +143,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           <AdminProductImagePicker category={formData.category} onSelect={(key) => update("image", key)} />
           <Button type="button" variant="outline" size="sm" onClick={onCancel}><RotateCcw size={14} /> 취소</Button>
           <Button type="submit" size="sm" disabled={upsertMutation.isPending || isUploading}>
-            <Save size={14} /> {(upsertMutation.isPending || isUploading) ? "저장 중..." : "저장"}
+            <Save size={14} /> {(upsertMutation.isPending || isUploading) ? ADMIN_STATE_TEXT.saving : "저장"}
           </Button>
         </div>
       </div>

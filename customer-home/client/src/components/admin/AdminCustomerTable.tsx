@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
@@ -99,7 +100,7 @@ export function AdminCustomerTable({
       {query.isLoading ? (
         <ExperienceState kind="loading" title="상담 리드 불러오는 중" description="상담 리드 목록을 불러오고 있습니다..." />
       ) : query.isError ? (
-        <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => query.refetch()} />
+        <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={ADMIN_STATE_TEXT.loadFailDesc} actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => query.refetch()} />
       ) : filtered.length === 0 ? (
         <ExperienceState kind="empty" title="상담 리드가 없습니다" description="검색 조건과 일치하는 상담 리드가 없습니다." />
       ) : (

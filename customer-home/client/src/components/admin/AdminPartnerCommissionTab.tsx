@@ -3,6 +3,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { formatKoreanWon } from "@/lib/money";
 import { monthKeyKst } from "@shared/kst";
 
@@ -67,7 +68,7 @@ export function AdminPartnerCommissionTab() {
   }
 
   if (settings.isError) {
-    return <ExperienceState kind="error" title="수수료 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel="다시 시도" onAction={() => settings.refetch()} />;
+    return <ExperienceState kind="error" title="수수료 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => settings.refetch()} />;
   }
 
   return (
@@ -141,7 +142,7 @@ export function AdminPartnerCommissionTab() {
             disabled={save.isPending}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" /> {save.isPending ? "저장 중..." : "세컨드잡 단가 저장"}
+            <Save className="w-4 h-4" /> {save.isPending ? ADMIN_STATE_TEXT.saving : "세컨드잡 단가 저장"}
           </button>
         </div>
       </div>

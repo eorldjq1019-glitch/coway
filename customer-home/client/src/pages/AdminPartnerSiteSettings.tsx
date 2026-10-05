@@ -3,6 +3,7 @@ import { ExternalLink, Save, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import "./AdminPartnerStyles.css";
 
@@ -73,7 +74,7 @@ export function AdminPartnerSiteSettingsContent() {
       {settings.isLoading && !settings.data ? (
         <ExperienceState kind="loading" title="운영 설정을 불러오고 있어요." description="설정 정보를 확인하는 중입니다." />
       ) : settings.isError ? (
-        <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel="다시 시도" onAction={() => settings.refetch()} />
+        <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => settings.refetch()} />
       ) : (
         <>
           <section className="partner-section">
@@ -126,7 +127,7 @@ export function AdminPartnerSiteSettingsContent() {
 
           <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
             <button type="button" className="partner-btn-outline" style={{ background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "0.6rem 1.2rem", fontWeight: 600, borderRadius: "6px" }} onClick={handleSave} disabled={save.isPending}>
-              <Save size={16} /> {save.isPending ? "저장 중..." : "전체 설정 저장"}
+              <Save size={16} /> {save.isPending ? ADMIN_STATE_TEXT.saving : "전체 설정 저장"}
             </button>
             {kakaoChannelUrl && (
               <a href={kakaoChannelUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.85rem", color: "var(--admin-accent-text)" }}>

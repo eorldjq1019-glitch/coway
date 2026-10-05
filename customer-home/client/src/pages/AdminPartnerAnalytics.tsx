@@ -2,6 +2,7 @@ import { BarChart3, BellRing, ClipboardCheck, MousePointerClick, Send, Users } f
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { PartnerLeaderboard } from "@/components/admin/PartnerLeaderboard";
 import AdminShell from "./AdminShell";
 import { fmtKst } from "@/lib/adminDate";
@@ -52,7 +53,7 @@ function AnalyticsContent() {
           kind="error"
           title="운영 지표를 불러오지 못했어요."
           description="잠시 후 다시 시도하거나 네트워크 상태를 확인해 주세요."
-          actionLabel="다시 시도"
+          actionLabel={ADMIN_STATE_TEXT.retry}
           onAction={() => analytics.refetch()}
         />
       ) : (

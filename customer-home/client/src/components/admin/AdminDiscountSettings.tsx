@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Check, Percent, CreditCard, Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 export function AdminDiscountSettings() {
   const configsQuery = trpc.systemConfigs.list.useQuery();
@@ -71,7 +72,7 @@ export function AdminDiscountSettings() {
           disabled={saveMutation.isPending}
           style={{ display: "flex", alignItems: "center", gap: "6px", background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
         >
-          <Save size={15} /> {saveMutation.isPending ? "저장 중..." : "설정 저장"}
+          <Save size={15} /> {saveMutation.isPending ? ADMIN_STATE_TEXT.saving : "설정 저장"}
         </button>
       </div>
 

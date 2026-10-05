@@ -2,6 +2,7 @@ import { FileText, RefreshCw, SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import { MessageTemplateCard } from "./adminPartner/MessageTemplateCard";
 import { MessageJobCard } from "./adminPartner/MessageJobCard";
@@ -44,7 +45,7 @@ function MessagesContent() {
       kind="error"
       title="메시지 템플릿을 불러오지 못했어요."
       description="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-      actionLabel="다시 시도"
+      actionLabel={ADMIN_STATE_TEXT.retry}
       onAction={retryAll}
     />
   ) : templates.data?.length ? (
@@ -76,7 +77,7 @@ function MessagesContent() {
       kind="error"
       title="발송 준비 큐를 불러오지 못했어요."
       description="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-      actionLabel="다시 시도"
+      actionLabel={ADMIN_STATE_TEXT.retry}
       onAction={() => queue.refetch()}
     />
   ) : queue.data?.length ? (

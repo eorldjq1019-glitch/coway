@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Save, Plus, Trash2, Tag, ShieldCheck } from "lucide-react";
 import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 import AdminShell from "./AdminShell";
 import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEditor";
@@ -88,7 +89,7 @@ export function AdminPricingRules() {
           </div>
           {activeTab === "rules" && (
             <Button onClick={handleSaveRules} className="gap-1.5" disabled={!rules || saveMutation.isPending}>
-              <Save className="w-4 h-4" /> {saveMutation.isPending ? "저장 중..." : "규칙 저장"}
+              <Save className="w-4 h-4" /> {saveMutation.isPending ? ADMIN_STATE_TEXT.saving : "규칙 저장"}
             </Button>
           )}
         </div>

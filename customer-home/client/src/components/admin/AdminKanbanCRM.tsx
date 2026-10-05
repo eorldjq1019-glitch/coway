@@ -10,6 +10,7 @@ import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
 import { ExperienceState } from "@/components/ExperienceState";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 const STAGES = [
   { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "var(--admin-success)" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
@@ -72,7 +73,7 @@ export function AdminKanbanCRM() {
       {leadInbox.isLoading ? (
         <ExperienceState kind="loading" title="상담 파이프라인 로딩 중" description="상담 목록을 불러오고 있습니다..." className="my-6" />
       ) : leadInbox.isError ? (
-        <ExperienceState kind="error" title="조회 실패" description={leadInbox.error?.message || "파이프라인 조회 오류"} actionLabel="다시 시도" onAction={() => leadInbox.refetch()} className="my-6" />
+        <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={leadInbox.error?.message || "파이프라인 조회 오류"} actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => leadInbox.refetch()} className="my-6" />
       ) : (
         <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
