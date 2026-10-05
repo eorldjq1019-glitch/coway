@@ -1,1 +1,0 @@
-Read _prod_batches/HOTFIX17A_LEAD_INTEGRITY_PLAN.md in this directory and implement it completely. Follow every rule exactly. No reinterpretation. Only touch files listed in owns. One commit with the exact title, git add only owns paths. Do not push. No interactive commands. verify must exit 0. Write _prod_batches/HOTFIX17-A/REPORT.md with raw output.

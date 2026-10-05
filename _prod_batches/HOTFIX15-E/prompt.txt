@@ -1,1 +1,0 @@
-Read _prod_batches/HOTFIX15E_PLAN.md in this directory and implement it completely. Follow every rule exactly. Only touch files listed in owns. One commit with the exact title. Do not push. No interactive commands. verify must exit 0. Write _prod_batches/HOTFIX15-E/REPORT.md with raw output including the 403 response.

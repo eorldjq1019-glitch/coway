@@ -1,1 +1,0 @@
-Read _prod_batches/C4-A2/PLAN.md in this directory and implement it completely (items 1-4). Only owns files. Do not modify images. Run verification synchronously in the foreground with real screenshots via check_realscene_layout.py (vite preview + Playwright chrome). One commit with the exact title. Do not push. Write _prod_batches/C4-A2/REPORT.md with raw gate output.

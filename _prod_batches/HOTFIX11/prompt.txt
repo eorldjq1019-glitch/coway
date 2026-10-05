@@ -1,1 +1,0 @@
-Read _prod_batches/HOTFIX11_FIRESTORE_TIMESTAMP_PLAN.md in this directory and implement it completely. Follow every rule exactly. No reinterpretation. One commit with the exact title. Do not push. No interactive commands. verify must exit 0. Attach the revert-FAIL output for the instanceof test. Write _prod_batches/HOTFIX11/REPORT.md with raw output. /1

@@ -1,1 +1,0 @@
-Read _prod_batches/HOTFIX12_LEAD_DRAWER_PLAN.md in this directory and implement it completely. Follow every rule exactly. No reinterpretation. One commit with the exact title. Do not push. No interactive commands. verify must exit 0. Write _prod_batches/HOTFIX12/REPORT.md with raw output and the screenshots. /1

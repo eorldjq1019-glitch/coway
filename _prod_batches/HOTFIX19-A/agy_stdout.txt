@@ -1,3 +1,0 @@
-I have launched the full test suite (`npx vitest run`) in the background to verify all test suites pass. I will wait for the test run to finish.
-I have started the full vitest suite (`npx vitest run`) in the background to ensure all tests pass cleanly. I will wait for it to complete.
-I have started the full harness verification (`npm run harness`) in the background. I will wait for it to finish.

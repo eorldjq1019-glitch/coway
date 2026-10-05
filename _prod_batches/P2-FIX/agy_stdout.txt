@@ -1,7 +1,0 @@
-I have launched `python ../_prod_batches/P2-FIX/check_card_path.py` and will await its execution results.
-I will wait for `check_card_path.py` (task-116) to finish taking the 30 real screenshots and evaluating all pixel gates.
-I have launched `check_card_path.py` (task-146) to take the 30 screenshots across 3 viewports and evaluate all gates.
-I will wait for the execution of `check_card_path.py` to complete.
-I have launched `check_card_path.py` (task-174) and will wait for it to finish.
-I will wait for `check_card_path.py` (task-174) to complete.
-I have launched the visual pixel verification script (`check_card_path.py`) across all 3 viewports and 10 scroll progress points. Waiting for task completion.

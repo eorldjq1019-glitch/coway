@@ -1,7 +1,0 @@
-I have started running `npm test` in the background and will continue as soon as it finishes.
-I have started running `python _prod_batches/HOTFIX16-C/check_layout.py` to verify the layout and capture screenshots. Waiting for the execution to finish.
-I have re-run `python _prod_batches/HOTFIX16-C/check_layout.py` with the updated coordinates and assertions. Waiting for execution.
-I have launched `check_layout.py` to verify the updated layout. Waiting for completion.
-I have launched the full verify pipeline (`node ../customer-home/scripts/check-artifacts.mjs HOTFIX16-C && npm test && npm run build && python ../_prod_batches/HOTFIX16-C/check_layout.py`). Waiting for completion.
-검증 파이프라인(`check-artifacts HOTFIX16-C` → `npm test` → `npm run build` → `check_layout.py`)을 백그라운드에서 실행 중입니다. 완료 알림을 받는 즉시 결과를 확인하겠습니다.
-검증 스크립트 실행이 진행 중이며, 완료되는 대로 최종 결과를 확인하고 커밋 절차를 진행하겠습니다.

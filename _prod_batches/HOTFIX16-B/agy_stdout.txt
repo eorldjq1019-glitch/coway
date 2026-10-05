@@ -1,7 +1,0 @@
-Subagent task-40 is executing. I will wait for it to finish and report the test results.
-Waiting for background test suite execution to complete.
-Waiting for background test suite execution to complete.
-Waiting for test execution to complete.
-Waiting for the official contract verify command to complete.
-Waiting for build step in verify command to finish.
-Waiting for final verify command notification.

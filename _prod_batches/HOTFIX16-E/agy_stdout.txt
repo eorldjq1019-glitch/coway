@@ -1,8 +1,0 @@
-하네스 점검 결과 종합: FAIL (디스패치 원장 FAIL 80%, 미확인 FAIL 1건)
-기존 `partners-recruiting` 테스트 상태를 점검 중입니다. 완료 알림을 기다립니다.
-`_prod_batches/HOTFIX16-E/check_layout.py`를 실행하여 실측 레이아웃 점검 및 스크린샷 3종(`m375-p0.35.png`, `m375-p0.95.png`, `d1280-p0.35.png`) 캡처를 진행하고 있습니다.
-`_prod_batches/HOTFIX16-E/check_layout.py`를 재실행 중입니다. 완료 결과를 대기합니다.
-전체 검증 파이프라인(`check-artifacts HOTFIX16-E` → `npm test` → `npm run build` → `customer-home npx vitest run shared/` → `customer-home npm run build`)을 실행 중입니다. 완료 알림을 대기합니다.
-`partners-recruiting`의 `npm test`를 단독 실행 중입니다. 완료 결과를 대기합니다.
-`Home.test.tsx` 단독 실행 결과를 대기합니다.
-`partners-recruiting` 전체 테스트 재실행 결과를 대기합니다.
