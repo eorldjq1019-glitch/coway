@@ -121,9 +121,38 @@ export const adminOpsRouter = router({
   runDuePublications: firebaseAdminProcedure.mutation(async () => runDuePublications()),
   scheduledPublications: firebaseAdminProcedure.query(({ ctx }) => listScheduledPublications(ctx.user?.openId)),
   cancelScheduledPublication: firebaseAdminProcedure.input(z.object({ taskUid: z.string().max(65) })).mutation(async ({ input, ctx }) => { const publication = await getScheduledPublicationByTaskUid(input.taskUid); if (!publication || publication.status !== "scheduled") throw new Error("취소할 수 없는 예약 작업입니다."); await updateScheduledPublicationStatus(input.taskUid, "cancelled"); await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "publication.cancel", entityType: "scene", entityId: publication.sceneId, beforeJson: publication, afterJson: { status: "cancelled" } }); return { success: true }; }),
-  operationNotes: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128) })).query(({ input }) => listOperationNotes(input.entityType, input.entityId)),
-  addOperationNote: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128), body: z.string().min(1).max(2000) })).mutation(async ({ input, ctx }) => { const authorId = ctx.user?.openId ?? "firebase-admin"; await createOperationNote({ ...input, authorId }); await createAuditLog({ actorId: authorId, actorEmail: ctx.user?.email ?? null, action: "operation_note.create", entityType: input.entityType, entityId: input.entityId, afterJson: { bodyLength: input.body.length } }); return { success: true }; }),
-  acknowledgeOperationNote: firebaseAdminProcedure.input(z.object({ noteId: z.string().min(1) })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const { firestore } = await import("../_core/firestore.js"); await firestore.collection("operationNotes").doc(input.noteId).set({ acknowledgedBy: actorId, acknowledgedAt: new Date() }, { merge: true }); return { success: true }; }),
+  operationNotes: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128) })).query(({ input, ctx }) => {
+    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
+    if (input.entityType === "branch" && !isMaster && (!ctx.user?.branchId || input.entityId !== ctx.user.branchId)) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 조회할 수 없습니다." });
+    }
+    return listOperationNotes(input.entityType, input.entityId);
+  }),
+  addOperationNote: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128), body: z.string().min(1).max(2000) })).mutation(async ({ input, ctx }) => {
+    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
+    if (input.entityType === "branch" && !isMaster && (!ctx.user?.branchId || input.entityId !== ctx.user.branchId)) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 작성할 수 없습니다." });
+    }
+    const authorId = ctx.user?.openId ?? "firebase-admin";
+    await createOperationNote({ ...input, authorId });
+    await createAuditLog({ actorId: authorId, actorEmail: ctx.user?.email ?? null, action: "operation_note.create", entityType: input.entityType, entityId: input.entityId, afterJson: { bodyLength: input.body.length } });
+    return { success: true };
+  }),
+  acknowledgeOperationNote: firebaseAdminProcedure.input(z.object({ noteId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+    const { firestore } = await import("../_core/firestore.js");
+    const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
+    if (!isMaster) {
+      const snap = await firestore.collection("operationNotes").doc(input.noteId).get();
+      if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메모를 찾을 수 없습니다." });
+      const data = snap.data();
+      if (data?.entityType === "branch" && (!ctx.user?.branchId || data.entityId !== ctx.user.branchId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 확인할 수 없습니다." });
+      }
+    }
+    await firestore.collection("operationNotes").doc(input.noteId).set({ acknowledgedBy: actorId, acknowledgedAt: new Date() }, { merge: true });
+    return { success: true };
+  }),
   tags: firebaseAdminProcedure.query(() => listCatalogTags()),
   createTag: firebaseAdminProcedure.input(z.object({ slug: z.string().min(1).max(96), label: z.string().min(1).max(96) })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const tag = await createCatalogTag({ ...input, createdBy: actorId, active: 1 }); await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "tag.create", entityType: "tag", entityId: input.slug, afterJson: input }); return tag; }),
   updateTag: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), label: z.string().min(1).max(96).optional(), active: z.number().int().min(0).max(1).optional() })).mutation(async ({ input, ctx }) => { const actorId = ctx.user?.openId ?? "firebase-admin"; const { id, ...patch } = input; await updateCatalogTag(id, patch); await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "tag.update", entityType: "tag", entityId: String(id), afterJson: patch }); return { success: true }; }),

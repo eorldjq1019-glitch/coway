@@ -25,7 +25,7 @@ export function assertMergeAllowed(
   if (keepRank === callerRank && keepUser.openId !== caller?.openId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "동급 타인 계정으로는 병합할 수 없습니다." });
   }
-  if (callerRole !== "super_admin" && !caller?.branchId) {
+  if (callerRole !== "super_admin" && callerRole !== "president" && !caller?.branchId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 없는 계정은 병합할 수 없습니다." });
   }
   const callerBranch = caller?.branchId;

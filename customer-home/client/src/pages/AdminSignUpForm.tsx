@@ -17,8 +17,27 @@ export function AdminSignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState(false);
 
   const registerProfile = trpc.admin.registerProfile.useMutation();
+
+  const handleRegisterProfile = async (n: string, p: string, r: "agent" | "manager") => {
+    setLoading(true);
+    try {
+      await registerProfile.mutateAsync({ name: n, phone: p, requestedRole: r });
+      setProfileError(false);
+      setError(null);
+      setStatus("계정 신청이 완료되었습니다. 승인 대기 화면으로 전환합니다...");
+      return true;
+    } catch {
+      setProfileError(true);
+      setError("프로필 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      setStatus(null);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/[^0-9]/g, "");
@@ -66,15 +85,8 @@ export function AdminSignUpForm() {
       if (userCredential.user) {
         await updateProfile(userCredential.user, { displayName: trimmedName });
         await userCredential.user.getIdToken(true);
-        try {
-          await registerProfile.mutateAsync({
-            name: trimmedName,
-            phone: cleanPhone,
-            requestedRole,
-          });
-        } catch {
-          // 백엔드 upsert fallback 유지
-        }
+        const ok = await handleRegisterProfile(trimmedName, cleanPhone, requestedRole);
+        if (!ok) return;
       }
       setStatus("계정 신청이 완료되었습니다. 승인 대기 화면으로 전환합니다...");
     } catch (reason) {
@@ -167,6 +179,11 @@ export function AdminSignUpForm() {
       </label>
       {status && <div className="admin-auth-status" role="status">{status}</div>}
       {error && <div className="admin-auth-error" role="alert">{error}</div>}
+      {profileError && (
+        <Button type="button" variant="outline" disabled={loading} className="admin-auth-submit" style={{ marginTop: "4px" }} onClick={() => handleRegisterProfile(name.trim(), phone.trim(), requestedRole)}>
+          프로필 저장 재시도
+        </Button>
+      )}
       <Button type="submit" disabled={loading} className="admin-auth-submit">
         <UserPlus size={16} />
         {loading ? "신청 처리 중..." : "관리자 계정 신청하기"}

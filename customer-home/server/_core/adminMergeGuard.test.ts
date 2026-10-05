@@ -69,9 +69,9 @@ describe("adminMergeGuard — assertMergeAllowed", () => {
     expect(() => assertMergeAllowed({ openId: "pA-1", role: "president", branchId: "branch_A" }, presidentUserA, agentUserA)).not.toThrow();
   });
 
-  it("9. branchId 없는 president -> FORBIDDEN '소속 지점이 없는 계정은 병합할 수 없습니다.'", () => {
-    const noBranchCaller = { openId: "pA-1", role: "president", branchId: null };
-    expect(() => assertMergeAllowed(noBranchCaller, presidentUserA, agentUserA)).toThrowError(
+  it("9. branchId 없는 branch_manager -> FORBIDDEN '소속 지점이 없는 계정은 병합할 수 없습니다.'", () => {
+    const noBranchCaller = { openId: "bmA-1", role: "branch_manager", branchId: null };
+    expect(() => assertMergeAllowed(noBranchCaller, agentUserA, agentUserA)).toThrowError(
       expect.objectContaining({ code: "FORBIDDEN", message: "소속 지점이 없는 계정은 병합할 수 없습니다." })
     );
   });
@@ -79,5 +79,10 @@ describe("adminMergeGuard — assertMergeAllowed", () => {
   it("10. super_admin 은 branchId 없어도 통과", () => {
     const noBranchSuperAdmin = { openId: "sa-1", role: "super_admin", branchId: null };
     expect(() => assertMergeAllowed(noBranchSuperAdmin, agentUserA, agentUserB)).not.toThrow();
+  });
+
+  it("11. branchId 없는 president -> 통과", () => {
+    const noBranchPresident = { openId: "pA-1", role: "president", branchId: null };
+    expect(() => assertMergeAllowed(noBranchPresident, presidentUserA, agentUserA)).not.toThrow();
   });
 });

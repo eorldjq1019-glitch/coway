@@ -85,4 +85,36 @@ describe("decidePurgeMode 계정 파기 정책 검증", () => {
     });
     expect(result.mode).toBe("blocked");
   });
+
+  it("동급 삭제 차단: 대표가 다른 대표 삭제 시 blocked (targetRole: president, actorRole: president)", () => {
+    const result = decidePurgeMode({
+      targetRole: "president",
+      actorRole: "president",
+      isSelf: false,
+      hasActivity: false,
+    });
+    expect(result.mode).toBe("blocked");
+    expect(result.reason).toContain("자신과 동급이거나 상위 등급");
+  });
+
+  it("옛 developer 역할 대상 삭제 차단: 정규화되어 super_admin으로 보호된다", () => {
+    const result = decidePurgeMode({
+      targetRole: "developer",
+      actorRole: "president",
+      isSelf: false,
+      hasActivity: false,
+    });
+    expect(result.mode).toBe("blocked");
+    expect(result.reason).toContain("개발자");
+  });
+
+  it("하위 등급 삭제 허용: 대표가 상담원 삭제 시 hard_delete 허용", () => {
+    const result = decidePurgeMode({
+      targetRole: "agent",
+      actorRole: "president",
+      isSelf: false,
+      hasActivity: false,
+    });
+    expect(result.mode).toBe("hard_delete");
+  });
 });

@@ -9,6 +9,17 @@ import { decidePurgeMode } from "../../shared/userPurge.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { getAuth } from "firebase-admin/auth";
+
+export const auth = () => getAuth();
+
+async function disableAuthUser(uid: string, actorId: string, actorEmail: string | null) {
+  try {
+    await auth().updateUser(uid, { disabled: true });
+  } catch (err: any) {
+    await createAuditLog({ actorId, actorEmail, action: "user.auth_disable_failed", entityType: "user", entityId: uid, afterJson: { error: err?.message || String(err) } });
+  }
+}
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
   const callerRole = normalizeRole(ctx.user?.role);
@@ -19,7 +30,7 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
   if (ctx.user?.openId === input.openId) throw new TRPCError({ code: "FORBIDDEN", message: "자기 자신의 권한은 변경할 수 없습니다." });
   const callerRank = ROLE_RANK[callerRole] ?? 0, targetCurrentRank = ROLE_RANK[normalizeRole(existing.role)] ?? 0;
   if (targetCurrentRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 권한은 변경할 수 없습니다." });
-  if (callerRole === "president" && !["agent", "manager", "branch_manager", "rejected"].includes(input.role)) {
+  if (callerRole === "president" && !["agent", "manager", "branch_manager", "rejected", "revoked", "resigned"].includes(input.role)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "대표(사장)는 상담원, 팀장, 지점장, 거절 권한만 지정할 수 있습니다." });
   }
   if ((ROLE_RANK[normalizeRole(input.role)] ?? 0) >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급 이상의 권한은 부여할 수 없습니다." });
@@ -85,12 +96,15 @@ export const adminRouter = router({
       if (role !== "manager" && role !== "president" && role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "직원 이름 수정 권한이 없습니다." });
       const existing = await getUserByOpenId(input.openId);
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+      if (ctx.user?.openId !== input.openId) {
+        const callerRole = normalizeRole(role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(existing.role)] ?? 0;
+        if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 이름은 변경할 수 없습니다." });
+        if (callerRank < (ROLE_RANK.president ?? 4) && (!ctx.user?.branchId || existing.branchId !== ctx.user.branchId)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 이름은 변경할 수 없습니다." });
+        }
+      }
       await upsertUser({ openId: input.openId, name: input.name.trim() });
-      await createAuditLog({
-        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
-        action: "user.name_change", entityType: "user", entityId: input.openId,
-        beforeJson: { name: existing.name }, afterJson: { name: input.name.trim() },
-      });
+      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.name_change", entityType: "user", entityId: input.openId, beforeJson: { name: existing.name }, afterJson: { name: input.name.trim() } });
       return { success: true, name: input.name.trim() };
     }),
   setUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
@@ -101,18 +115,14 @@ export const adminRouter = router({
     .mutation(async ({ input, ctx }) => {
       const target = await getUserByOpenId(input.openId);
       if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+      const callerRole = normalizeRole(ctx.user?.role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(target.role)] ?? 0;
+      if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 지점은 변경할 수 없습니다." });
       if (input.branchId !== null) {
         const orgs = await listOrganizationUnits();
-        if (!orgs.some((o) => o.id === input.branchId)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
-        }
+        if (!orgs.some((o) => o.id === input.branchId)) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
       }
       await upsertUser({ openId: input.openId, branchId: input.branchId });
-      await createAuditLog({
-        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
-        action: "user.set_branch", entityType: "user", entityId: input.openId,
-        beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId },
-      });
+      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_branch", entityType: "user", entityId: input.openId, beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId } });
       return { success: true };
     }),
   forceLogout: presidentProcedure.input(z.object({ userId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
@@ -126,44 +136,32 @@ export const adminRouter = router({
     const target = await getUserByOpenId(input.openId);
     if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
     const activityCount = await countUserActivity(input.openId);
-    const decision = decidePurgeMode({ targetRole: target.role, actorRole: ctx.user.role, isSelf: ctx.user.openId === input.openId, hasActivity: activityCount > 0 });
+    const decision = decidePurgeMode({ targetRole: normalizeRole(target.role), actorRole: normalizeRole(ctx.user.role), isSelf: ctx.user.openId === input.openId, hasActivity: activityCount > 0 });
     return { mode: decision.mode, reason: decision.reason, activityCount };
   }),
   purgeUser: presidentProcedure.input(z.object({ openId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const target = await getUserByOpenId(input.openId);
     if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
     const count = await countUserActivity(input.openId);
-    const decision = decidePurgeMode({ targetRole: target.role, actorRole: ctx.user.role, isSelf: ctx.user.openId === input.openId, hasActivity: count > 0 });
+    const decision = decidePurgeMode({ targetRole: normalizeRole(target.role), actorRole: normalizeRole(ctx.user.role), isSelf: ctx.user.openId === input.openId, hasActivity: count > 0 });
     if (decision.mode === "blocked") throw new TRPCError({ code: "FORBIDDEN", message: decision.reason });
     await purgeUser(input.openId, decision.mode);
-    await createAuditLog({
-      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.purge", entityType: "user", entityId: input.openId,
-      beforeJson: { role: target.role, email: target.email }, afterJson: { mode: decision.mode, reason: decision.reason },
-    });
+    if (decision.mode === "hard_delete") await disableAuthUser(input.openId, ctx.user.openId, ctx.user.email ?? null);
+    await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.purge", entityType: "user", entityId: input.openId, beforeJson: { role: target.role, email: target.email }, afterJson: { mode: decision.mode, reason: decision.reason } });
     return { success: true, mode: decision.mode, reason: decision.reason };
   }),
   mergeDuplicateUsers: presidentProcedure.input(z.object({ keepOpenId: z.string().min(1), dropOpenId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     if (input.keepOpenId === input.dropOpenId) throw new TRPCError({ code: "BAD_REQUEST", message: "동일한 계정은 병합할 수 없습니다." });
     const [keepUser, dropUser] = await Promise.all([getUserByOpenId(input.keepOpenId), getUserByOpenId(input.dropOpenId)]);
     assertMergeAllowed(ctx.user, keepUser, dropUser);
-    try {
-      await mergeDuplicateUsers(input.keepOpenId, input.dropOpenId);
-    } catch (e: any) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: e?.message || "병합에 실패했습니다." });
-    }
-    await createAuditLog({
-      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.merge", entityType: "user", entityId: input.keepOpenId,
-      beforeJson: { dropOpenId: input.dropOpenId }, afterJson: { keepOpenId: input.keepOpenId, dropOpenId: input.dropOpenId },
-    });
+    try { await mergeDuplicateUsers(input.keepOpenId, input.dropOpenId); } catch (e: any) { throw new TRPCError({ code: "BAD_REQUEST", message: e?.message || "병합에 실패했습니다." }); }
+    await disableAuthUser(input.dropOpenId, ctx.user.openId, ctx.user.email ?? null);
+    await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.merge", entityType: "user", entityId: input.keepOpenId, beforeJson: { dropOpenId: input.dropOpenId }, afterJson: { keepOpenId: input.keepOpenId, dropOpenId: input.dropOpenId } });
     return { success: true };
   }),
   purgeLeadPii: presidentProcedure.input(z.object({ consultationId: z.string().min(1), reason: z.string().min(2).max(200) })).mutation(async ({ input, ctx }) => {
     const purgeResult = await purgeLeadImmediately(input.consultationId, { reason: input.reason, actorId: ctx.user.openId });
-    await createAuditLog({
-      actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
-      action: "lead.purge_pii", entityType: "consultation", entityId: input.consultationId,
-      entityLabel: purgeResult?.maskedName, afterJson: { reason: input.reason },
-    });
+    await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "lead.purge_pii", entityType: "consultation", entityId: input.consultationId, entityLabel: purgeResult?.maskedName, afterJson: { reason: input.reason } });
     return { success: true };
   }),
   resendApproval: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
