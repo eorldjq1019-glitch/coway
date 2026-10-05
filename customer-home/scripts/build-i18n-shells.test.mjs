@@ -1,4 +1,9 @@
-import { test, expect } from "vitest";
+import * as nodeTest from "node:test";
+import * as nodeAssert from "node:assert/strict";
+const { test, expect } = process.env.VITEST ? await import("vitest") : {
+  test: nodeTest.default || nodeTest.test,
+  expect: (actual) => ({ toBe: (expected) => nodeAssert.strictEqual(actual, expected), toBeTruthy: () => nodeAssert.ok(actual) }),
+};
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -168,5 +173,23 @@ test("(e) schema.org UnitPriceSpecification for registrationFee and installFee",
   expect(/"registrationFee":/.test(koHtml)).toBe(false);
   expect(/"installFee":/.test(koHtml)).toBe(false);
 
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("(f) /promo shell has promo metadata and does not alter root index.html title", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-test-promo-"));
+  const distDir = path.join(tmpDir, "dist");
+  fs.mkdirSync(distDir, { recursive: true });
+  fs.writeFileSync(path.join(distDir, "index.html"),
+    '<!DOCTYPE html><html lang="ko"><head><title>Original Home</title><meta property="og:title" content="Original Home" /><link rel="canonical" href="https://coway.com/" /></head><body><div id="root"></div></body></html>', "utf8");
+  await buildI18nShells({ rootDir: tmpDir, snapshot: null });
+  const promoHtml = fs.readFileSync(path.join(distDir, "promo", "index.html"), "utf8");
+  const rootHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const koDict = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "client", "src", "locales", "ko.json"), "utf8"));
+  expect(promoHtml.includes(`<title>${koDict["promo.docTitle"]}</title>`)).toBe(true);
+  expect(promoHtml.includes(`content="${koDict["promo.docTitle"]}"`)).toBe(true);
+  expect(/<link rel="canonical" href="[^"]*\/promo"/.test(promoHtml)).toBe(true);
+  expect(rootHtml.includes("<title>Original Home</title>") || rootHtml.includes("<title>우리집 렌탈 가이드")).toBe(true);
+  expect(rootHtml.includes(`<title>${koDict["promo.docTitle"]}</title>`)).toBe(false);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });

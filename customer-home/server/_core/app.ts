@@ -20,10 +20,7 @@ import { jsonErrorHandler } from "./errorHandler.js";
 import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 
 interface HelmetCspOptions {
-  contentSecurityPolicy?: {
-    reportOnly?: boolean;
-    directives?: Record<string, string[]>;
-  };
+  contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> };
 }
 
 export function helmet(options?: HelmetCspOptions) {
@@ -45,9 +42,7 @@ export function helmet(options?: HelmetCspOptions) {
   };
 }
 
-export function createApp(opts?: {
-  env?: NodeJS.ProcessEnv;
-}): { app: Express; configError: string | null } {
+export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; configError: string | null } {
   const env = opts?.env ?? getProcessEnv();
   let configError: string | null = null;
   try {
@@ -161,11 +156,8 @@ export function createApp(opts?: {
     }
     const expectedSig = crypto.createHmac("sha256", secret).update(`${assigneeId}:${expiresAtStr}`).digest("hex");
     try {
-      const a = Buffer.from(sig, "hex");
-      const b = Buffer.from(expectedSig, "hex");
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-        return res.status(401).send("Unauthorized: token signature mismatch");
-      }
+      const a = Buffer.from(sig, "hex"), b = Buffer.from(expectedSig, "hex");
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).send("Unauthorized: token signature mismatch");
     } catch {
       return res.status(401).send("Unauthorized: signature check failed");
     }
@@ -185,7 +177,10 @@ export function createApp(opts?: {
       createContext,
       responseMeta({ paths, type, errors }) {
         const canCache = errors.length === 0 && type === "query" && paths && paths.every((p) => PUBLIC_CACHEABLE.has(p));
-        return { headers: { "cache-control": canCache ? "public, s-maxage=60, stale-while-revalidate=300" : "no-store" } };
+        if (!canCache) return { headers: { "cache-control": "no-store" } };
+        const shortCache = paths.includes("products.published");
+        const cacheControl = shortCache ? "public, s-maxage=5, stale-while-revalidate=10" : "public, s-maxage=60, stale-while-revalidate=300";
+        return { headers: { "cache-control": cacheControl } };
       },
       onError({ error, path }) {
         if (!shouldCaptureTrpcError(error)) return;

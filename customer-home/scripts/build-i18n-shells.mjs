@@ -53,14 +53,7 @@ function buildStaticShellHtml(lang, meta, dict, snapshot) {
   const s2 = escapeHtml(dict["howItWorks.step2Desc"] || "");
   const s3 = escapeHtml(dict["howItWorks.step3Desc"] || "");
   const notice = escapeHtml(dict["hqStatus.nextBusinessDay"] || "");
-  const cats = [
-    dict["product.category.waterPurifier"],
-    dict["product.category.airPurifier"],
-    dict["product.category.bidet"],
-    dict["product.category.waterSoftener"],
-    dict["product.category.mattress"],
-    dict["product.category.massageChair"],
-  ].filter(Boolean).map(c => escapeHtml(c));
+  const cats = [dict["product.category.waterPurifier"], dict["product.category.airPurifier"], dict["product.category.bidet"], dict["product.category.waterSoftener"], dict["product.category.mattress"], dict["product.category.massageChair"]].filter(Boolean).map(c => escapeHtml(c));
 
   const orgName = snapshot?.organization?.name ? escapeHtml(snapshot.organization.name) : "";
   const orgPhone = snapshot?.organization?.phone ? escapeHtml(snapshot.organization.phone) : "";
@@ -109,20 +102,10 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
       "@graph": snapshot.priceRanges.map(pr => {
         const priceSpecification = [];
         if (pr.registrationFee !== undefined && pr.registrationFee !== null) {
-          priceSpecification.push({
-            "@type": "UnitPriceSpecification",
-            name: "등록비",
-            price: pr.registrationFee,
-            priceCurrency: "KRW",
-          });
+          priceSpecification.push({ "@type": "UnitPriceSpecification", name: "등록비", price: pr.registrationFee, priceCurrency: "KRW" });
         }
         if (pr.installFee !== undefined && pr.installFee !== null) {
-          priceSpecification.push({
-            "@type": "UnitPriceSpecification",
-            name: "설치비",
-            price: pr.installFee,
-            priceCurrency: "KRW",
-          });
+          priceSpecification.push({ "@type": "UnitPriceSpecification", name: "설치비", price: pr.installFee, priceCurrency: "KRW" });
         }
         return {
           "@type": "Product",
@@ -184,6 +167,27 @@ export async function buildI18nShells(options = {}) {
         fs.writeFileSync(path.join(distDir, "index.html"), html, "utf8");
       }
     }
+
+    const koDict = loadLocaleDict("ko");
+    const promoTitle = koDict["promo.docTitle"] || "";
+    const heroRaw = koDict["promo.hero.title"] || "";
+    const promoDesc = heroRaw ? `${heroRaw.replace(/\n/g, " ")} — 코웨이 공식대리점 상담 신청` : "";
+    const cleanSite = (siteUrl || "https://coway.com").replace(/\/+$/, "");
+    const promoUrl = `${cleanSite}/promo`;
+
+    let promoHtml = baseHtml;
+    if (promoTitle) {
+      promoHtml = promoHtml.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(promoTitle)}</title>`).replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapeHtml(promoTitle)}" />`).replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${escapeHtml(promoTitle)}" />`);
+    }
+    if (promoDesc) {
+      promoHtml = promoHtml.replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeHtml(promoDesc)}" />`).replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapeHtml(promoDesc)}" />`).replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${escapeHtml(promoDesc)}" />`);
+    }
+    promoHtml = promoHtml.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${escapeHtml(promoUrl)}" />`);
+    promoHtml = promoHtml.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapeHtml(promoUrl)}" />`);
+
+    const promoDir = path.join(distDir, "promo");
+    if (!fs.existsSync(promoDir)) fs.mkdirSync(promoDir, { recursive: true });
+    fs.writeFileSync(path.join(promoDir, "index.html"), promoHtml, "utf8");
   }
 }
 

@@ -11,6 +11,7 @@ import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
 import { CHUNK_RELOAD_KEY, isChunkLoadError } from "./lib/lazyWithReload";
+import { initTrack } from "./lib/track";
 import "./index.css";
 
 try {
@@ -143,6 +144,8 @@ const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("Root element '#root' was not found in document");
 }
+
+initTrack("customer");
 
 createRoot(rootElement).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>

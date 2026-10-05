@@ -64,6 +64,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/promo",
+      "destination": "/promo/index.html"
+    },
+    {
+      "source": "/promo/",
+      "destination": "/promo/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

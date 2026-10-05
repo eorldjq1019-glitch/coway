@@ -4,13 +4,13 @@ import type { CatalogProductWithVersion } from "./catalogTypes.js";
 
 /**
  * 📦 Catalog Server-Side Dual-Layer Cache
- * Layer 1: In-memory process cache (TTL 60s)
+ * Layer 1: In-memory process cache (TTL 5s)
  * Layer 2: Upstash Redis distributed cache (TTL 300s, key: "catalog:v1")
  * 200-Line Single Responsibility Principle Compliant.
  */
 
 export const CATALOG_CACHE_KEY = "catalog:v1";
-const MEMORY_CACHE_TTL_MS = 60_000;
+const MEMORY_CACHE_TTL_MS = 5_000;
 const REDIS_CACHE_TTL_SEC = 300;
 
 let memoryCache: { data: CatalogProductWithVersion[]; timestamp: number } | null = null;

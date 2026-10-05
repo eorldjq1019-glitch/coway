@@ -46,8 +46,8 @@ describe("tRPC responseMeta Cache-Control Headers", () => {
 
     const cacheHeader = res.headers.get("cache-control");
     expect(cacheHeader).toBeDefined();
-    expect(cacheHeader).toContain("s-maxage=60");
-    expect(cacheHeader).toContain("stale-while-revalidate=300");
+    expect(cacheHeader).toContain("s-maxage=5");
+    expect(cacheHeader).toContain("stale-while-revalidate=10");
     expect(cacheHeader).toContain("public");
   });
 
@@ -68,5 +68,16 @@ describe("tRPC responseMeta Cache-Control Headers", () => {
     const cacheHeader = res.headers.get("cache-control");
     expect(cacheHeader).toBeDefined();
     expect(cacheHeader).toContain("no-store");
+  });
+
+  it("4. 혼합 배치 쿼리(products.published + featureFlags.publicFlags)는 s-maxage=5 반환", async () => {
+    const res = await fetch(`${baseUrl}/api/trpc/products.published,featureFlags.publicFlags?batch=1`);
+    expect(res.status).toBe(200);
+
+    const cacheHeader = res.headers.get("cache-control");
+    expect(cacheHeader).toBeDefined();
+    expect(cacheHeader).toContain("s-maxage=5");
+    expect(cacheHeader).toContain("stale-while-revalidate=10");
+    expect(cacheHeader).toContain("public");
   });
 });

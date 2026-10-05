@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { lazyWithReload as lazy } from "./lib/lazyWithReload";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch, Redirect } from "wouter";
+import { Route, Switch, Redirect, useLocation } from "wouter";
+import { track } from "./lib/track";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -131,6 +132,13 @@ import { useReferralAttribution } from "./hooks/useReferralAttribution";
 
 function App() {
   useReferralAttribution();
+  const [location] = useLocation();
+
+  useEffect(() => {
+    if (!location.startsWith("/admin")) {
+      track("page_view", location);
+    }
+  }, [location]);
 
   return (
     <ErrorBoundary>

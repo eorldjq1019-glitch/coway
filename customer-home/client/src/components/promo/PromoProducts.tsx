@@ -115,6 +115,7 @@ export function PromoProducts({
             })}
           </div>
         )}
+        <p className="mt-4 text-xs text-muted-foreground">{t("promo.priceNote")}</p>
       </div>
     </section>
   );
