@@ -8,6 +8,8 @@ import { getConsultationProgress, validateConsultationForm, formatKoreanMobilePh
 import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordion";
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
+import { track as trackEvent } from "@/lib/track";
+import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 
 const timeOptions = [
   { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
@@ -23,6 +25,7 @@ const weekdayOptions = ["월", "화", "수", "목", "금", "토", "일"] as cons
 const draftKey = "coway-partners-apply-preferences";
 type ContactMethod = (typeof contactMethodOptions)[number]["value"];
 type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
+const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
 
 const consentItems: ConsentItem[] = [
   {
@@ -71,6 +74,7 @@ export default function Apply() {
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
+      trackEvent("apply_submit", "apply");
       try {
         window?.localStorage?.removeItem?.(draftKey);
         window?.sessionStorage?.removeItem?.(draftKey);
@@ -79,7 +83,15 @@ export default function Apply() {
       const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
       setLocation(`/apply/complete?${query.toString()}`);
     },
-    onError: (error) => toast.error(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요."),
+    onError: (error) => {
+      const serverErrors = fieldErrorsFromServer((error.data as { invalidFields?: unknown } | undefined)?.invalidFields, FORM_FIELD_NAMES);
+      if (Object.keys(serverErrors).length > 0) {
+        setErrors(serverErrors);
+        focusFirstError(serverErrors);
+      } else {
+        toast.error(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+    },
   });
 
   useEffect(() => {
@@ -96,8 +108,7 @@ export default function Apply() {
   };
 
   const focusFirstError = (validationErrors: ConsultationFormErrors) => {
-    const order: Array<keyof ConsultationFormValues> = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
-    const firstField = order.find((f) => Boolean(validationErrors[f]));
+    const firstField = FORM_FIELD_NAMES.find((f) => Boolean(validationErrors[f]));
     if (!firstField) return;
     const targetMap: Record<string, string> = { name: "apply-name-input", phone: "apply-phone-input", preferredTime: "apply-time-select", preferredTimeSlot: "apply-timeslot-select" };
     const el = targetMap[firstField] ? document.getElementById(targetMap[firstField]) : firstField === "preferredContactMethod" ? document.querySelector<HTMLElement>(".contact-method-options input") : document.querySelector<HTMLElement>(".consent-accordion input");
@@ -132,6 +143,7 @@ export default function Apply() {
     if (hasTrackedFormStart) return;
     setHasTrackedFormStart(true);
     track({ eventType: "form_started", path: "/apply", visitorId, ...attribution });
+    trackEvent("apply_start", "apply");
   };
 
   const fieldError = (field: keyof ConsultationFormErrors) => errors[field] ? <small className="field-error" id={`${field}-error`} role="alert">{errors[field]}</small> : null;

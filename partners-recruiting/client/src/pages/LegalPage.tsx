@@ -25,7 +25,7 @@ export default function LegalPage() {
           </a>
         </div>
 
-        <section className="rounded-[24px] border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
+        <section className="rounded-xl border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mb-2">
             {isTerms ? <FileText size={16} /> : <ShieldCheck size={16} />}
             <span>COWAY SECOND JOB 공식 고지 문서</span>
@@ -45,7 +45,7 @@ export default function LegalPage() {
             <div className="flex flex-col gap-4 border-t border-border pt-6 mb-6 text-left">
               <h2 className="text-sm font-bold text-foreground mb-1">공식대리점 상담 신청 개인정보 처리 기준</h2>
               {privacyConsentSections.map((sec) => (
-                <div key={sec.title} className="p-3.5 rounded-[16px] bg-muted border border-border">
+                <div key={sec.title} className="p-3.5 rounded-xl bg-muted border border-border">
                   <strong className="block text-xs font-bold text-foreground mb-1">{sec.title}</strong>
                   <p className="text-xs text-muted-foreground leading-relaxed m-0">{sec.content}</p>
                 </div>

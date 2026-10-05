@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { assertRateLimit } from "./rateLimit.js";
+import { firestore } from "./_core/firestore.js";
 
 const EventSchema = z.object({
   type: z.enum([
@@ -104,18 +105,43 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
 
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    let savedToSupabase = false;
 
     if (supabaseUrl && supabaseKey) {
-      await fetch(`${supabaseUrl}/rest/v1/analytics_events`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify(records),
-      }).catch(() => {});
+      try {
+        const resp = await fetch(`${supabaseUrl}/rest/v1/analytics_events`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify(records),
+        });
+        if (resp.ok) {
+          savedToSupabase = true;
+        }
+      } catch {
+        // Fallback to Firestore
+      }
+    }
+
+    if (!savedToSupabase) {
+      try {
+        const batchWriter = firestore.batch();
+        const colRef = firestore.collection("analytics_events");
+        for (const r of records) {
+          const doc = colRef.doc();
+          batchWriter.set(doc, {
+            ...r,
+            createdAt: new Date(),
+          });
+        }
+        await batchWriter.commit();
+      } catch {
+        console.error("[track] save failed");
+      }
     }
 
     res.status(200).json({ success: true, count: records.length });

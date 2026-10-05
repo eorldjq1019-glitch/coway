@@ -1,3 +1,5 @@
+> `status:` 폐기 — 2026-10-05 클로드·코덱스·안티 합의로 현행 Pretendard Variable + Plus Jakarta Sans 유지(사장님이 준 Portrait DESIGN.md 규격, 50~60대 모바일 가독성, 추가 비용 0). 이 계획은 Portrait 규격 이전에 작성됐다.
+
 # 파트너스 앱 전체 폰트를 COBIL-ONE의 ChosunGu로 교체
 
 ## 배경

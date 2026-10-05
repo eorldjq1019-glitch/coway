@@ -13,6 +13,7 @@ import { KakaoChannelSection, CustomerSiteSection } from "@/components/home/Cont
 import { resolveCareerScenarios } from "@/data/careerScenarios";
 import { useFaqFilter } from "@/hooks/useFaqFilter";
 import { trpc } from "@/lib/trpc";
+import { track as trackEvent } from "@/lib/track";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { share } from "@/lib/share";
 import type { HeroProductCardItem } from "@/lib/randomProductImage";
@@ -43,6 +44,7 @@ export default function Home() {
 
   useEffect(() => {
     track({ eventType: "page_view", path: "/", visitorId, ...attribution });
+    trackEvent("page_view", "/");
   }, [attribution, track, visitorId]);
 
   const evidenceNote = config.data?.recruitingClaims?.evidenceNote?.trim();

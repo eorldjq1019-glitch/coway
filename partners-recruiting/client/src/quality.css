@@ -12,7 +12,7 @@
 .tool-content-skeleton .loading-skeleton i:nth-child(2) { width: 88%; height: 42px; }
 .tool-content-skeleton .loading-skeleton i:nth-child(3) { width: 78%; }
 .tool-state-card { min-height: 135px; margin-top: 19px; }
-.customer-action-highlight { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 12px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 16px; background: #fff; padding: 15px; }
+.customer-action-highlight { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 12px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fff; padding: 15px; }
 .customer-action-highlight small { display: block; color: #797979; font-size: 10px; font-weight: 800; }
 .customer-action-highlight strong { display: block; margin-top: 5px; color: var(--color-foreground); font-size: 13px; line-height: 1.5; }
 .customer-action-highlight p { margin: 6px 0 0; color: #797979; font-size: 11px; line-height: 1.55; }
@@ -45,7 +45,7 @@
 .admin-state-inline { min-height: 130px; margin-top: 16px; }
 @keyframes skeleton-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .loading-skeleton i { animation: none; } }
-.experience-state { display: grid; min-height: 170px; place-content: center; justify-items: center; gap: 8px; border: 1px dashed oklab(0 0 0 / 0.12); border-radius: 16px; background: #fafbfc; padding: 24px; color: #797979; text-align: center; }
+.experience-state { display: grid; min-height: 170px; place-content: center; justify-items: center; gap: 8px; border: 1px dashed oklab(0 0 0 / 0.12); border-radius: 12px; background: #fafbfc; padding: 24px; color: #797979; text-align: center; }
 .experience-state svg { color: var(--color-foreground); }
 .experience-state-error svg { color: #da7558; }
 .experience-skeleton { width: min(240px, 100%); margin-bottom: 4px; }
@@ -60,9 +60,9 @@
 
 /* Public Pages (21 classes) */
 .customer-page { display: flex; flex-direction: column; align-items: center; min-height: 100vh; background: #ffffff; color: var(--color-foreground); padding: 24px 16px 80px; box-sizing: border-box; }
-.customer-card { width: 100%; max-width: 560px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 20px; background: #ffffff; color: var(--color-foreground); padding: 24px; box-shadow: var(--shadow-subtle); box-sizing: border-box; }
+.customer-card { width: 100%; max-width: 560px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #ffffff; color: var(--color-foreground); padding: 24px; box-shadow: var(--shadow-subtle); box-sizing: border-box; }
 .customer-dashboard { display: flex; flex-direction: column; gap: 16px; }
-.customer-status { display: flex; align-items: flex-start; gap: 12px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 16px; background: #fafbfc; padding: 16px; }
+.customer-status { display: flex; align-items: flex-start; gap: 12px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fafbfc; padding: 16px; }
 .customer-progress { margin-top: 16px; border-top: 1px solid oklab(0 0 0 / 0.06); padding-top: 16px; }
 .customer-progress ol { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .customer-progress li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fafbfc; color: var(--color-foreground); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
@@ -85,27 +85,27 @@
 .customer-actions a:hover { background: #fafbfc; }
 .survey-page { min-height: 100vh; background: #ffffff; color: var(--color-foreground); box-sizing: border-box; }
 .campaign-page { min-height: 100vh; background: #ffffff; color: var(--color-foreground); box-sizing: border-box; }
-.tool-assessment { border-radius: 20px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); }
-.tool-calculator { border-radius: 20px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); display: flex; flex-direction: column; gap: 16px; }
-.tool-onboarding { border-radius: 20px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); }
+.tool-assessment { border-radius: 12px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); }
+.tool-calculator { border-radius: 12px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); display: flex; flex-direction: column; gap: 16px; }
+.tool-onboarding { border-radius: 12px; background: #ffffff; color: var(--color-foreground); border: 1px solid oklab(0 0 0 / 0.06); padding: 24px; box-shadow: var(--shadow-subtle); }
 .tool-onboarding ol { list-style: none; padding-left: 0; margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
 .tool-onboarding li { list-style-type: none; }
 .tool-onboarding li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fafbfc; color: var(--color-foreground); font-size: 13px; font-weight: 600; text-align: left; }
 .tool-onboarding li button span { display: inline-grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #e8f1ff; color: var(--color-foreground); font-size: 11px; font-weight: 800; flex-shrink: 0; }
 .assessment-list { list-style: none; padding: 0; margin: 12px 0 16px; display: flex; flex-direction: column; gap: 10px; }
-.assessment-result { margin-top: 16px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 16px; background: #fafbfc; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.assessment-result { margin-top: 16px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #fafbfc; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .assessment-result strong { font-size: 15px; font-weight: 800; color: var(--color-foreground); }
 .assessment-result p { margin: 0; font-size: 12px; color: #797979; line-height: 1.5; }
 .tool-range { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-foreground); }
 .tool-range strong { font-size: 15px; font-weight: 800; color: var(--color-foreground); }
 .tool-range input[type="range"] { width: 100%; accent-color: var(--color-foreground); }
-.calculator-total { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: #e8f1ff; color: var(--color-foreground); margin-top: 8px; }
+.calculator-total { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: #e8f1ff; color: var(--color-foreground); margin-top: 8px; }
 .calculator-total span { font-size: 12px; font-weight: 700; color: var(--color-foreground); }
 .calculator-total strong { font-size: 18px; font-weight: 800; color: var(--color-foreground); }
 .tool-content-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 .tools-brand { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; color: var(--color-foreground); text-decoration: none; }
 .locale-toggle { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #dedede; border-radius: 14px; background: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: 700; color: var(--color-foreground); cursor: pointer; }
-.completion-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 16px; background: #ffffff; padding: 14px; }
+.completion-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; border: 1px solid oklab(0 0 0 / 0.06); border-radius: 12px; background: #ffffff; padding: 14px; }
 .apply-home { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--color-foreground); text-decoration: none; background: transparent; border: none; cursor: pointer; }
 
 /* LAND5: 푸터 */

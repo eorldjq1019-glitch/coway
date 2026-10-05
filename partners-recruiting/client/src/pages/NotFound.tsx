@@ -7,7 +7,7 @@ export default function NotFound() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md rounded-[24px] border border-border bg-card p-8 text-center shadow-[var(--shadow-subtle)]">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-[var(--shadow-subtle)]">
         <div className="flex justify-center mb-6">
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center text-foreground">
             <AlertCircle className="h-8 w-8" />

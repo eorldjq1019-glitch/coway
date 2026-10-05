@@ -70,7 +70,7 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   if (!rates || (rates.perUnitKrw == null && (!rates.byCategory || Object.keys(rates.byCategory).length === 0))) {
     return (
       <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
-        <div className="rounded-[24px] bg-background border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
+        <div className="rounded-xl bg-background border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
           <h2 className="text-xl font-bold text-foreground mb-2">예상 활동 수익 (평균)</h2>
           <p className="text-sm text-muted-foreground m-0">수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.</p>
         </div>
@@ -103,8 +103,8 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
 
   return (
     <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
-      <div className="rounded-[24px] bg-background border border-border p-6 sm:p-8 shadow-[var(--shadow-subtle)]">
-        <div className="mb-6 p-4 rounded-[16px] bg-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="rounded-xl bg-background border border-border p-6 sm:p-8 shadow-[var(--shadow-subtle)]">
+        <div className="mb-6 p-4 rounded-xl bg-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <span className="text-xs font-bold text-foreground block">이번 달 예상 수입 (평균 기준 · 상세 계산기)</span>
             <span className="text-xs text-muted-foreground">실수령액 기준 (3.3% 사업소득세 반영)</span>

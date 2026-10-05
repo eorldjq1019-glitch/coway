@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { usePageEntrance, useTabPageTransition } from "@/components/PageTransition";
 import { SiteFooter } from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
+import { track as trackEvent } from "@/lib/track";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 
 const features = [
@@ -66,6 +67,7 @@ export default function Strength() {
 
   useEffect(() => {
     track({ eventType: "page_view", path: "/strength", visitorId, ...attribution });
+    trackEvent("page_view", "/strength");
   }, [attribution, track, visitorId]);
 
   return (
@@ -98,7 +100,7 @@ export default function Strength() {
             return (
               <section
                 key={feature.number}
-                className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-[24px] bg-card border border-border p-6 sm:p-10 shadow-[var(--shadow-subtle)]"
+                className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-xl bg-card border border-border p-6 sm:p-10 shadow-[var(--shadow-subtle)]"
               >
                 <div className="order-2 lg:order-1">
                   <span className="text-xs font-bold text-muted-foreground block mb-1">{feature.number}</span>
@@ -126,7 +128,7 @@ export default function Strength() {
                 </div>
 
                 <figure
-                  className="polaroid order-1 lg:order-2 rounded-[24px] overflow-hidden bg-card border border-border p-3 shadow-[var(--shadow-md)] mx-auto max-w-[480px] w-full"
+                  className="polaroid order-1 lg:order-2 rounded-xl overflow-hidden bg-card border border-border p-3 shadow-[var(--shadow-md)] mx-auto max-w-[480px] w-full"
                   style={{ transform: `rotate(${rotation}deg)` }}
                 >
                   <img

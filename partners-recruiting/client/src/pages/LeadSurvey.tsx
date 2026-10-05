@@ -23,7 +23,7 @@ export default function LeadSurvey() {
   if (survey.data?.submittedAt) {
     return (
       <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
-        <section className="rounded-[24px] bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
+        <section className="rounded-xl bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
           <div className="w-14 h-14 rounded-full bg-muted text-foreground flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 size={28} />
           </div>
@@ -36,7 +36,7 @@ export default function LeadSurvey() {
 
   return (
     <main className="survey-page py-16 px-4 max-w-[560px] mx-auto">
-      <section className="rounded-[24px] bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
+      <section className="rounded-xl bg-card border border-border p-8 sm:p-10 shadow-[var(--shadow-subtle)] text-center">
         <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold mb-3">
           COWAY SECOND JOB
         </span>

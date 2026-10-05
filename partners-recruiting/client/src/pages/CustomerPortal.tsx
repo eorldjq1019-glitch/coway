@@ -24,7 +24,7 @@ export default function CustomerPortal() {
               상담 신청 현황과 맞춤 활동 가이드를 확인하실 수 있습니다.
             </span>
           </header>
-          <div className="customer-status flex items-center gap-3 p-4 rounded-[16px] bg-muted border border-border mb-6">
+          <div className="customer-status flex items-center gap-3 p-4 rounded-xl bg-muted border border-border mb-6">
             <span className="w-10 h-10 rounded-[12px] bg-background text-foreground flex items-center justify-center flex-shrink-0">
               <MessageCircle size={20} />
             </span>

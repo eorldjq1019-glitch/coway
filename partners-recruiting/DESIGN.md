@@ -48,7 +48,7 @@
 ### 1.3 Corner Radii (라운드 체계)
 - **Card**:
   - 콘텐츠 카드(홈 처리 절차·시작 가이드·FAQ 등 Tailwind `rounded-xl`): **12px** (`--radius-xl`), 테두리 `1px` 검정 약 10% (`oklab(0 0 0 / 0.10)`)
-  - 폼·폴라로이드류: `.consult-form` 및 `.tool-grid`는 실제 `12px` 사용. `.polaroid` 반경은 클래스에 정의 없음(히어로 스크롤 카드는 16px/20px 사용, 토큰 `--radius-cards: 24px`는 실제 미사용 — 확인 필요)
+  - 폼·폴라로이드류: `.consult-form` 및 `.tool-grid`는 실제 `12px` 사용. `.polaroid` 반경은 클래스에 정의 없음(히어로 스크롤 카드는 16px/20px 사용, `--radius-cards` 는 12px 로 통일(2026-10-05), 콘텐츠 카드는 rounded-xl)
 - **Button / Nav Pill**: `28px` (주요 CTA, 플로팅 헤더, 플로팅 하단 바)
 - **Input / Field**: `16px` (입력창, 선택 드롭다운)
 - **Chip / Badge**: `9999px` (상태 칩, 카테고리 태그)

@@ -19,7 +19,7 @@ export function TestimonialCards() {
             함께 활동하는 세컨드잡 회원들의 생생한 후기
           </h2>
         </div>
-        <div className="rounded-[24px] bg-card border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
+        <div className="rounded-xl bg-card border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
           <p className="text-sm text-muted-foreground m-0">
             공식대리점 활동 후기가 등록되면 이곳에서 생생한 이야기를 확인하실 수 있습니다.
           </p>
@@ -42,7 +42,7 @@ export function TestimonialCards() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {testimonials.map((item) => (
           <article
-            className="rounded-[24px] bg-card border border-border p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between"
+            className="rounded-xl bg-card border border-border p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between"
             key={item.id}
           >
             <div>

@@ -6,8 +6,10 @@ import superjson from "superjson";
 import App from "./App";
 import "./index.css";
 import { initClientMonitoring } from "@/lib/monitoring";
+import { initTrack } from "./lib/track";
 
 initClientMonitoring();
+initTrack();
 
 const queryClient = new QueryClient();
 

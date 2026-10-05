@@ -57,7 +57,7 @@ export function ConsentAccordion({
   const hasUncheckedRequired = Boolean(firstUncheckedRequiredKey);
 
   return (
-    <div className={`consent-accordion rounded-[20px] border border-border bg-card p-4 ${className}`}>
+    <div className={`consent-accordion rounded-xl border border-border bg-card p-4 ${className}`}>
       <div
         className="flex items-center justify-between min-h-[44px] pb-3 border-b border-border cursor-pointer select-none"
         onClick={() => setListOpen((prev) => !prev)}
