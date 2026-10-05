@@ -19,5 +19,6 @@ export const ONBOARDING_PROGRESS = "onboardingProgress" as const;
 export const REFERRAL_CODES = "referralCodes" as const;
 export const REFERRAL_USAGES = "referralUsages" as const;
 export const REFERRALS = "referrals" as const;
+export const ANALYTICS_EVENTS = "analytics_events" as const;
 
 export const ADMIN_PARTNER_LEADS_PATH = "/admin/partner-leads" as const;

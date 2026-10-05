@@ -3,6 +3,18 @@ import { handlePartnersTrack } from "./track.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
 import * as rateLimitModule from "./rateLimit.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    batch: () => ({
+      set: vi.fn(),
+      commit: vi.fn().mockResolvedValue(undefined),
+    }),
+    collection: () => ({
+      doc: vi.fn(() => ({})),
+    }),
+  },
+}));
+
 function createMockRes() {
   const res: any = {
     statusCode: 200,

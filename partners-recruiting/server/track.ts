@@ -4,6 +4,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { assertRateLimit } from "./rateLimit.js";
 import { firestore } from "./_core/firestore.js";
+import { ANALYTICS_EVENTS } from "../shared/collections.js";
 
 const EventSchema = z.object({
   type: z.enum([
@@ -130,7 +131,7 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
     if (!savedToSupabase) {
       try {
         const batchWriter = firestore.batch();
-        const colRef = firestore.collection("analytics_events");
+        const colRef = firestore.collection(ANALYTICS_EVENTS);
         for (const r of records) {
           const doc = colRef.doc();
           batchWriter.set(doc, {
