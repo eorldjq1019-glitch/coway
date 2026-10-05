@@ -4,6 +4,11 @@ import { firestore } from "./_core/firestore.js";
 import { OPERATOR_NOTIFICATIONS } from "../shared/collections.js";
 import { sendPortalMessage } from "./db/portalMessages.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: { collection: vi.fn(), runTransaction: vi.fn(), batch: vi.fn(), doc: vi.fn() },
+  hasCredentials: false,
+}));
+
 describe("SEC1: Notification Masking Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();

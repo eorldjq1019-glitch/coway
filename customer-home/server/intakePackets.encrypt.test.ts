@@ -3,6 +3,11 @@ import { buildOrUpdateIntakePacket, getIntakePacket } from "./db/intakePackets.j
 import { firestore } from "./_core/firestore.js";
 import { encryptLeadField } from "./db/leadCrypto.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: { collection: vi.fn(), runTransaction: vi.fn(), batch: vi.fn(), doc: vi.fn() },
+  hasCredentials: false,
+}));
+
 describe("SEC1: intakePackets encryption tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
