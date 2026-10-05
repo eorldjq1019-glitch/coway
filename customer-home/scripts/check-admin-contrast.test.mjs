@@ -180,4 +180,13 @@ describe("check-admin-contrast 게이트 단위 테스트", () => {
     );
     expect(lightSuppressed.length).toBe(0);
   });
+
+  it(":root 토큰 파싱 및 .admin-shell 덮어쓰기 검증", () => {
+    const sampleCss = `:root{--admin-bg:#111111;--admin-text-main:#eeeeee;} .admin-shell{--admin-bg:#222222;} .admin-shell.admin-shell-dark{--admin-bg:#000000;}`;
+    const themes = parseThemeVars(sampleCss);
+    expect(themes.light["--admin-bg"]).toBe("#222222");
+    expect(themes.light["--admin-text-main"]).toBe("#eeeeee");
+    expect(themes.dark["--admin-bg"]).toBe("#000000");
+    expect(themes.dark["--admin-text-main"]).toBe("#eeeeee");
+  });
 });

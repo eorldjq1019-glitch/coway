@@ -11,6 +11,7 @@ import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import "./adminTokens.css";
 import "./AdminShell.css";
 import "./AdminButtons.css";
 

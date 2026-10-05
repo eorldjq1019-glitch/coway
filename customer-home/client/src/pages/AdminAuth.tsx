@@ -11,6 +11,7 @@ import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice"
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import "./adminTokens.css";
 import "./AdminAuth.css";
 
 export function AdminLoginPage() {

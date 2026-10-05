@@ -1,20 +1,5 @@
 /* [COWAY ADMIN SHELL] 프리미엄 듀얼 테마 (Light 기본, Dark 전환) */
 .admin-shell {
-  --admin-bg: #f6f7f5; --admin-card: #ffffff; --admin-card-border: #e3e6e2;
-  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.2);
-  --admin-text-main: #1c2a22; --admin-text-muted: #5b6b60;
-  /* 라이트 테마: 텍스트용 accent — #047857 는 white bg에서 7.0:1, #f6f7f5에서 6.6:1 (WCAG AA ✓) */
-  --admin-accent-text: #047857;
-  /* accent 배경 위 고대비 텍스트 (6.80:1 on #10b981) */
-  --admin-on-accent: #071f18;
-  /* 상태색. 이 토큰이 없어서 화면마다 인라인 hex를 박았고 위험색이 3종으로 갈렸다.
-     danger/warning/success 는 "칠하는 색"과 "글씨색"을 나눠 둔다(어두운 테마에서 뒤집어야 하므로). */
-  --admin-danger: #dc2626; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fecaca;
-  --admin-warning: #d97706; --admin-warning-text: #92400e; --admin-warning-soft: #fffbeb; --admin-warning-border: #fde68a;
-  --admin-success: #059669; --admin-success-text: #047857; --admin-success-soft: #ecfdf5; --admin-success-border: #a7f3d0;
-  /* 크기 스케일. 최소 폰트는 11px(minFontGuard 게이트 기준). */
-  --admin-fs-xs: 11px; --admin-fs-sm: 12px; --admin-fs-md: 13px; --admin-fs-lg: 15px; --admin-fs-xl: 20px;
-  --admin-radius-sm: 4px; --admin-radius: 8px; --admin-radius-lg: 12px; --admin-radius-pill: 999px;
   min-height: 100vh; display: flex; background: var(--admin-bg, #f6f7f5);
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);

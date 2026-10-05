@@ -24,10 +24,13 @@ export function parseThemeVars(cssContent) {
     while ((match = regex.exec(block)) !== null) vars[match[1]] = match[2].trim();
     return vars;
   };
+  const rootMatch = cleanCss.match(/(?:^|\})\s*:root\s*\{([^}]+)\}/);
   const lightMatch = cleanCss.match(/(?:^|\})\s*\.admin-shell\s*\{([^}]+)\}/);
   const darkMatch = cleanCss.match(/\.admin-shell\.admin-shell-dark\s*\{([^}]+)\}/);
   const greenMatch = cleanCss.match(/\.admin-shell\.admin-shell-green\s*\{([^}]+)\}/);
-  const lightVars = parseBlock(lightMatch ? lightMatch[1] : "");
+  const rootVars = parseBlock(rootMatch ? rootMatch[1] : "");
+  const shellVars = parseBlock(lightMatch ? lightMatch[1] : "");
+  const lightVars = Object.assign({}, rootVars, shellVars);
   const darkVars = Object.assign({}, lightVars, parseBlock(darkMatch ? darkMatch[1] : ""));
   const greenVars = Object.assign({}, darkVars, parseBlock(greenMatch ? greenMatch[1] : ""));
   return { light: lightVars, dark: darkVars, green: greenVars };
@@ -105,7 +108,13 @@ export function checkAdminContrast(baseDir = defaultBaseDir, options = {}) {
     return { name: "관리자 색 대비 검사 (check-admin-contrast)", pass: false, error: `AdminShell.css 미존재: ${cssPath}` };
   }
 
-  const cssContent = fs.readFileSync(cssPath, "utf-8");
+  let cssContent = fs.readFileSync(cssPath, "utf-8");
+  if (!options.cssPath) {
+    const tokensPath = path.join(path.dirname(cssPath), "adminTokens.css");
+    if (fs.existsSync(tokensPath)) {
+      cssContent = `${fs.readFileSync(tokensPath, "utf-8")}\n${cssContent}`;
+    }
+  }
   const themes = parseThemeVars(cssContent);
   let baselineViolations = [];
   let deferredViolations = [];
