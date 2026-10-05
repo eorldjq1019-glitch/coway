@@ -2,6 +2,7 @@ import { useState } from "react";
 import AdminShell from "./AdminShell";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ExperienceState } from "@/components/ExperienceState";
 import { toast } from "sonner";
 import { ShieldAlert, Download, UserX } from "lucide-react";
 import "./AdminMarketingConsents.css";
@@ -102,26 +103,30 @@ export default function AdminMarketingConsents() {
           )}
         </div>
 
-        <div className="amc-table-wrapper">
-          <table className="amc-table">
-            <thead>
-              <tr>
-                <th style={{ width: 40 }}><input type="checkbox" checked={items.length > 0 && selectedIds.length === items.length} onChange={toggleSelectAll} /></th>
-                <th>이름</th>
-                <th>연락처(마스킹)</th>
-                <th>출처</th>
-                <th>동의일시</th>
-                <th>마케팅 수신 동의</th>
-                <th>상태</th>
-                <th>최근 연락</th>
-                <th style={{ width: 90 }}>작업</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.length === 0 ? (
-                <tr><td colSpan={9} className="text-center py-8 text-slate-400">마케팅 동의자가 없습니다.</td></tr>
-              ) : (
-                items.map((row) => (
+        {listQuery.isLoading ? (
+          <ExperienceState kind="loading" title="마케팅 동의자 불러오는 중" description="마케팅 수신 동의자 목록을 불러오고 있습니다..." />
+        ) : listQuery.isError ? (
+          <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => listQuery.refetch()} />
+        ) : items.length === 0 ? (
+          <ExperienceState kind="empty" title="마케팅 동의자가 없습니다" description="마케팅 동의자가 없습니다." />
+        ) : (
+          <div className="amc-table-wrapper">
+            <table className="amc-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 40 }}><input type="checkbox" checked={items.length > 0 && selectedIds.length === items.length} onChange={toggleSelectAll} /></th>
+                  <th>이름</th>
+                  <th>연락처(마스킹)</th>
+                  <th>출처</th>
+                  <th>동의일시</th>
+                  <th>마케팅 수신 동의</th>
+                  <th>상태</th>
+                  <th>최근 연락</th>
+                  <th style={{ width: 90 }}>작업</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((row) => (
                   <tr key={row.id}>
                     <td><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelect(row.id)} /></td>
                     <td className="font-medium text-slate-800">{row.name}</td>
@@ -137,25 +142,16 @@ export default function AdminMarketingConsents() {
                       </button>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          {items.length >= 100 && (
-            <div
-              data-testid="marketing-limit-text"
-              style={{
-                textAlign: "center",
-                padding: "8px 0",
-                fontSize: "12px",
-                color: "var(--admin-text-muted)",
-                borderTop: "1px solid var(--admin-card-border, #334155)",
-              }}
-            >
-              100+
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+            {items.length >= 100 && (
+              <div data-testid="marketing-limit-text" style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border, #334155)" }}>
+                100+
+              </div>
+            )}
+          </div>
+        )}
 
         {exportModal && (
           <div className="amc-modal-overlay">

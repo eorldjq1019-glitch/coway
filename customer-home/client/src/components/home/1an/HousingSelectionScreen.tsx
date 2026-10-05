@@ -105,10 +105,10 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
               <div className="housing-plan-card-imgbox">
                 <img src={item.image} alt={t(`showroom.housing.${item.id}.title`)} />
                 <div className="housing-plan-overlay-chips">
-                  <span className="chip-sqm">📖 {t(`showroom.housing.${item.id}.sqmBadge`)}</span>
+                  <span className="chip-sqm">{t(`showroom.housing.${item.id}.sqmBadge`)}</span>
                   <span className="chip-type-tag">{item.id === "studio" ? t("showroom.housing.chipStudio") : item.id === "tworoom" ? t("showroom.housing.chipTworoom") : t("showroom.housing.chipApt")}</span>
                 </div>
-                {repImg && (
+                {repImg && imageUrl(repImg.thumb) && (
                   <div className="housing-rep-thumb-badge">
                     <img
                       src={imageUrl(repImg.thumb)}
@@ -116,6 +116,7 @@ export function HousingSelectionScreen({ onSelect, selectedId = "apt84" }: Housi
                       width={64}
                       height={64}
                       loading="lazy"
+                      onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }}
                     />
                   </div>
                 )}

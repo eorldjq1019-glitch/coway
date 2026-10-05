@@ -112,6 +112,7 @@
   font-weight: 700;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 .housing-plan-card-content {
   padding: 20px 18px;

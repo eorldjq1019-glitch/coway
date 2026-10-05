@@ -15,6 +15,7 @@ import {
   UserPlus, Layers, CalendarClock, Clock, RefreshCw, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExperienceState } from "@/components/ExperienceState";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
@@ -109,6 +110,21 @@ function DashboardContent() {
             )}
           </div>
         </header>
+
+        {(metricsQuery.isError || requestsQuery.isError) && (
+          <div style={{ marginBottom: "16px" }}>
+            <ExperienceState
+              kind="error"
+              title="조회 실패"
+              description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+              actionLabel="다시 시도"
+              onAction={() => {
+                metricsQuery.refetch();
+                requestsQuery.refetch();
+              }}
+            />
+          </div>
+        )}
 
         {/* 9개 실데이터 메트릭 그리드 */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3">

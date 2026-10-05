@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Download, RefreshCw, ChevronDown, ChevronUp, Lock } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -97,22 +98,26 @@ function AuditViewer() {
 
         <AdminAuditLogFilters from={from} setFrom={setFrom} to={to} setTo={setTo} actorId={actorId} setActorId={setActorId} action={action} setAction={setAction} />
 
-        <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
-            <thead>
-              <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
-                <th style={{ padding: "10px 14px" }}>일시</th>
-                <th style={{ padding: "10px 14px" }}>작업자</th>
-                <th style={{ padding: "10px 14px" }}>액션</th>
-                <th style={{ padding: "10px 14px" }}>대상</th>
-                <th style={{ padding: "10px 14px" }}>상세 (before/after)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.length === 0 ? (
-                <tr><td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "var(--admin-text-muted)" }}>기록된 감사 로그가 없습니다.</td></tr>
-              ) : (
-                logs.map((log) => (
+        {query.isLoading ? (
+          <ExperienceState kind="loading" title="감사 로그 불러오는 중" description="시스템 감사 로그 목록을 불러오고 있습니다..." />
+        ) : query.isError ? (
+          <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => query.refetch()} />
+        ) : logs.length === 0 ? (
+          <ExperienceState kind="empty" title="기록된 감사 로그가 없습니다" description="기록된 감사 로그가 없습니다." />
+        ) : (
+          <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: "640px", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+              <thead>
+                <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
+                  <th style={{ padding: "10px 14px" }}>일시</th>
+                  <th style={{ padding: "10px 14px" }}>작업자</th>
+                  <th style={{ padding: "10px 14px" }}>액션</th>
+                  <th style={{ padding: "10px 14px" }}>대상</th>
+                  <th style={{ padding: "10px 14px" }}>상세 (before/after)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => (
                   <tr key={log.id} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>{fmtKst(log.createdAt)}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
@@ -138,16 +143,16 @@ function AuditViewer() {
                       )}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          {logs.length >= LIMIT && (
-            <div style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border)" }}>
-              <span style={{ fontWeight: 700, color: "var(--admin-text-muted)" }}>100+</span> 조회 결과가 {LIMIT}건 이상입니다. 날짜 범위를 좁혀 검색하세요.
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+            {logs.length >= LIMIT && (
+              <div style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border)" }}>
+                <span style={{ fontWeight: 700, color: "var(--admin-text-muted)" }}>100+</span> 조회 결과가 {LIMIT}건 이상입니다. 날짜 범위를 좁혀 검색하세요.
+              </div>
+            )}
+          </div>
+        )}
       </main>
     </AdminShell>
   );

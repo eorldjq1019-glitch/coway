@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { BarChart } from "@/components/admin/charts/BarChart";
 import { FunnelBars } from "@/components/admin/charts/FunnelBars";
 import { Button } from "@/components/ui/button";
+import { ExperienceState } from "@/components/ExperienceState";
 
 export function AdminVisitorAnalytics() {
   const [app, setApp] = useState<"customer" | "partners">("customer");
@@ -60,8 +61,16 @@ export function AdminVisitorAnalytics() {
           </div>
         </div>
 
-        {/* 핵심 KPI 4종 카드 */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
+        {summaryQuery.isLoading ? (
+          <ExperienceState kind="loading" title="방문자 분석 데이터 불러오는 중" description="방문자 행동 데이터를 분석하고 있습니다..." />
+        ) : summaryQuery.isError ? (
+          <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => summaryQuery.refetch()} />
+        ) : !data || data.totalEvents === 0 ? (
+          <ExperienceState kind="empty" title="체류 기록이 없습니다" description="해당 기간 동안 수집된 방문자 데이터가 없습니다." />
+        ) : (
+          <>
+            {/* 핵심 KPI 4종 카드 */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>총 이벤트 건수</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "#fff", margin: "6px 0 0" }}>
@@ -153,6 +162,8 @@ export function AdminVisitorAnalytics() {
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
     </AdminShell>
   );

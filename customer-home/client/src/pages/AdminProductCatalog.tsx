@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Package, Plus, RefreshCw, FileImage, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExperienceState } from "@/components/ExperienceState";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import AdminShell from "./AdminShell";
@@ -139,14 +140,22 @@ function CatalogContent() {
               </div>
             )}
 
-            <AdminProductList
-              products={products}
-              selectedProductId={selectedProduct?.id ?? null}
-              onSelectProduct={handleSelectProduct}
-              onAddNew={handleAddNew}
-              onDeleteProduct={handleDeleteProduct}
-              isDeleting={deleteMutation.isPending}
-            />
+            {productsQuery.isLoading ? (
+              <ExperienceState kind="loading" title="제품 목록 불러오는 중" description="등록된 제품 카탈로그를 불러오고 있습니다..." />
+            ) : productsQuery.isError ? (
+              <ExperienceState kind="error" title="조회 실패" description="데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => productsQuery.refetch()} />
+            ) : products.length === 0 ? (
+              <ExperienceState kind="empty" title="등록된 제품이 없습니다" description="새 제품 등록 버튼을 눌러 첫 제품을 추가해 보세요." />
+            ) : (
+              <AdminProductList
+                products={products}
+                selectedProductId={selectedProduct?.id ?? null}
+                onSelectProduct={handleSelectProduct}
+                onAddNew={handleAddNew}
+                onDeleteProduct={handleDeleteProduct}
+                isDeleting={deleteMutation.isPending}
+              />
+            )}
           </>
         )}
       </div>

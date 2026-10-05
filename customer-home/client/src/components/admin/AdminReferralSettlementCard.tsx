@@ -98,8 +98,8 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
       </div>
 
       {/* Detail Table */}
-      <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+      <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflowX: "auto" }}>
+        <table style={{ width: "100%", minWidth: "760px", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
             <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
               <th style={{ padding: "10px 14px", fontWeight: 600 }}>추천인 코드</th>
