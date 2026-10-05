@@ -41,6 +41,12 @@ function hasPii(obj: unknown): boolean {
   return false;
 }
 
+export function analyticsExpireAt(base: Date): Date {
+  const d = new Date(base.getTime());
+  d.setMonth(d.getMonth() + 13);
+  return d;
+}
+
 export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" | "bot" {
   if (!ua) return "desktop";
   const lower = ua.toLowerCase();
@@ -134,9 +140,11 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
         const colRef = firestore.collection(ANALYTICS_EVENTS);
         for (const r of records) {
           const doc = colRef.doc();
+          const createdAt = new Date();
           batchWriter.set(doc, {
             ...r,
-            createdAt: new Date(),
+            createdAt,
+            expireAt: analyticsExpireAt(createdAt),
           });
         }
         await batchWriter.commit();

@@ -13,6 +13,12 @@ interface EventRecord {
   ip_hash: string;
 }
 
+export function analyticsExpireAt(base: Date): Date {
+  const d = new Date(base.getTime());
+  d.setMonth(d.getMonth() + 13);
+  return d;
+}
+
 export async function saveAnalyticsBatch(
   batch: AnalyticsBatch,
   meta: { ipHash: string; uaClass: string }
@@ -54,9 +60,11 @@ export async function saveAnalyticsBatch(
   const colRef = firestore.collection("analytics_events");
   for (const r of records) {
     const doc = colRef.doc();
+    const createdAt = new Date(r.ts);
     batchWriter.set(doc, {
       ...r,
-      createdAt: new Date(r.ts),
+      createdAt,
+      expireAt: analyticsExpireAt(createdAt),
     });
   }
   await batchWriter.commit();
