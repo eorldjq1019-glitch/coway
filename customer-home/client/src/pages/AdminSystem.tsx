@@ -6,6 +6,7 @@ import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { adminPath } from "@/lib/adminPath";
 
 function SystemOperationsForm() {
   const { t } = useI18n();
@@ -137,7 +138,7 @@ export function AdminSystem() {
           </div>
           <p className="text-xs text-[var(--admin-text-muted)]">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
           {isPresident ? (
-            <a href="/admin/developer-console" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline pt-1">
+            <a href={adminPath("/developer-console")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline pt-1">
               개발자 기능 제어 센터 바로가기 &rarr;
             </a>
           ) : (

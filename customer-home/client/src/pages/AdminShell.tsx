@@ -11,6 +11,7 @@ import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import { adminPath } from "@/lib/adminPath";
 import "./adminTokens.css";
 import "./AdminShell.css";
 import "./AdminButtons.css";
@@ -46,12 +47,12 @@ export default function AdminShell({
   }, [darkMode, theme]);
 
   const isPiiRoute =
-    location === "/admin/marketing-consents" ||
-    location.startsWith("/admin/marketing-consents") ||
-    location.startsWith("/admin/customers") ||
-    location.startsWith("/admin/inbox") ||
-    location.startsWith("/admin/leads") ||
-    location.startsWith("/admin/partner-leads");
+    location === adminPath("/marketing-consents") ||
+    location.startsWith(adminPath("/marketing-consents")) ||
+    location.startsWith(adminPath("/customers")) ||
+    location.startsWith(adminPath("/inbox")) ||
+    location.startsWith(adminPath("/leads")) ||
+    location.startsWith(adminPath("/partner-leads"));
 
   return (
     <div

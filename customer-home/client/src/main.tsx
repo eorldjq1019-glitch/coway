@@ -12,6 +12,7 @@ import App from "./App";
 import { startLogin } from "./const";
 import { CHUNK_RELOAD_KEY, isChunkLoadError } from "./lib/lazyWithReload";
 import { initTrack } from "./lib/track";
+import { ADMIN_BASE } from "./lib/adminPath";
 import "./index.css";
 
 try {
@@ -70,7 +71,7 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       async headers() {
-        if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+        if (typeof window !== "undefined" && window.location.pathname.startsWith(ADMIN_BASE)) {
           try {
             const { getFirebase } = await import("./lib/firebase");
             const { auth } = await getFirebase();

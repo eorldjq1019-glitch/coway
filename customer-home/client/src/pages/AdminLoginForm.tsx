@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { firebaseAuth } from "@/lib/firebase";
 import { useLocation } from "wouter";
 import { describeFirebaseAuthError } from "./adminAuthUtils";
+import { ADMIN_BASE } from "@/lib/adminPath";
 
 export function AdminLoginForm() {
   const [email, setEmail] = useState("");
@@ -27,7 +28,7 @@ export function AdminLoginForm() {
         new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error("AUTH_TIMEOUT")), 12000)),
       ]);
       setStatus("로그인 성공. 운영 대시보드로 이동합니다...");
-      window.setTimeout(() => setLocation("/admin"), 150);
+      window.setTimeout(() => setLocation(ADMIN_BASE), 150);
     } catch (reason) {
       console.error("[AdminLogin] Firebase sign-in failed", reason);
       if (reason instanceof Error && reason.message === "AUTH_TIMEOUT") {

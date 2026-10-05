@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { adminPath } from "@/lib/adminPath";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
@@ -78,7 +79,7 @@ function DashboardContent() {
       <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
       {activeNewLead && (
         <div style={{ marginBottom: "12px" }}>
-          <NewLeadToast customerName={activeNewLead.name} channel={activeNewLead.channel} consultationId={activeNewLead.id} onOpen={() => { setActiveNewLead(null); window.location.href = "/admin/inbox"; }} />
+          <NewLeadToast customerName={activeNewLead.name} channel={activeNewLead.channel} consultationId={activeNewLead.id} onOpen={() => { setActiveNewLead(null); window.location.href = adminPath("/inbox"); }} />
         </div>
       )}
       <div className="admin-dashboard-shell">
@@ -100,11 +101,11 @@ function DashboardContent() {
             <Button variant="outline" size="sm" onClick={() => { metricsQuery.refetch(); requestsQuery.refetch(); }}>
               <RefreshCw size={14} className={`mr-1 ${metricsQuery.isFetching ? "animate-spin" : ""}`} /> 새로고침
             </Button>
-            <Button variant="outline" size="sm" onClick={() => (window.location.href = "/admin/inbox")}>
+            <Button variant="outline" size="sm" onClick={() => (window.location.href = adminPath("/inbox"))}>
               <PhoneCall size={14} className="mr-1" /> 상담원 인박스
             </Button>
             {userRole === "president" && (
-              <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)" }} onClick={() => (window.location.href = "/admin/approvals")}>
+              <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)" }} onClick={() => (window.location.href = adminPath("/approvals"))}>
                 <ShieldCheck size={14} className="mr-1" /> 승인 센터
               </Button>
             )}
@@ -140,7 +141,7 @@ function DashboardContent() {
               isAlert={c.isAlert}
               isWarning={c.isWarning}
               loading={metricsQuery.isLoading}
-              onClick={() => (window.location.href = "/admin/inbox")}
+              onClick={() => (window.location.href = adminPath("/inbox"))}
             />
           ))}
         </div>
@@ -152,7 +153,7 @@ function DashboardContent() {
 
         {/* 최근 실시간 인입 피드 */}
         <div className="mt-6">
-          <AdminDashboardLiveFeed requests={requests} users={users} onNavigateCustomers={() => (window.location.href = "/admin/customers")} />
+          <AdminDashboardLiveFeed requests={requests} users={users} onNavigateCustomers={() => (window.location.href = adminPath("/customers"))} />
         </div>
       </div>
     </AdminShell>

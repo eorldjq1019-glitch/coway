@@ -11,6 +11,7 @@ import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice"
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import { ADMIN_BASE } from "@/lib/adminPath";
 import "./adminTokens.css";
 import "./AdminAuth.css";
 
@@ -156,7 +157,7 @@ function RoleGate({
         <h1>{t("admin.auth.insufficientTitle")}</h1>
         <p>{t("admin.auth.insufficientDesc", { targetLabel, role })}</p>
         <div style={{ marginTop: "16px" }}>
-          <Button onClick={() => (window.location.href = "/admin")}>{t("admin.auth.backToDashboard")}</Button>
+          <Button onClick={() => (window.location.href = ADMIN_BASE)}>{t("admin.auth.backToDashboard")}</Button>
         </div>
       </section>
     </main>

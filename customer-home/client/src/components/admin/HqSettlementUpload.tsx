@@ -3,6 +3,7 @@ import { Upload, CheckCircle, AlertTriangle, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { withFeedback } from "@/lib/adminMutationFeedback";
+import { adminPath } from "@/lib/adminPath";
 
 interface HqSettlementUploadProps {
   yearMonth: string;
@@ -167,7 +168,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                           <div key={idx} className="flex justify-between items-center py-1 border-b border-[var(--admin-card-border)] last:border-none text-[var(--admin-danger-text)]">
                             <span>{u.sellerCode} ({u.orderDate})</span>
                             <a
-                              href={`/admin/partner-hub?registerCode=${encodeURIComponent(u.sellerCode)}`}
+                              href={adminPath(`/partner-hub?registerCode=${encodeURIComponent(u.sellerCode)}`)}
                               className="text-xs text-[var(--admin-accent-text)] underline font-medium hover:opacity-80"
                               target="_blank"
                               rel="noreferrer"

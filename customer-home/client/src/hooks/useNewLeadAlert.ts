@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "sonner";
+import { adminPath } from "@/lib/adminPath";
 
 export function useNewLeadAlert() {
   const [soundEnabled, setSoundEnabledState] = useState<boolean>(() => {
@@ -56,7 +57,7 @@ export function useNewLeadAlert() {
         action: {
           label: "열기",
           onClick: () => {
-            window.location.href = "/admin/customers";
+            window.location.href = adminPath("/customers");
           },
         },
       });

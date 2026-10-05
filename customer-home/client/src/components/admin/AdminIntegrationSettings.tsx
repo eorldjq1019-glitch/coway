@@ -1,6 +1,7 @@
 import React from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { adminPath } from "@/lib/adminPath";
 
 export function AdminIntegrationSettings() {
   const me = trpc.admin.me.useQuery();
@@ -18,7 +19,7 @@ export function AdminIntegrationSettings() {
       </p>
       {canAccessDev ? (
         <a
-          href="/admin/developer-console"
+          href={adminPath("/developer-console")}
           style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, color: "var(--admin-success)", textDecoration: "underline" }}
         >
           개발자 기능 제어 센터 바로가기 <ArrowRight size={13} />

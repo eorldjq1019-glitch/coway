@@ -1,6 +1,5 @@
 User-agent: GPTBot
 Allow: /
-Disallow: /admin
 Disallow: /api
 Disallow: /my-consultation/
 Disallow: /partner/p/
@@ -9,7 +8,6 @@ Disallow: /confirm/
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /admin
 Disallow: /api
 Disallow: /my-consultation/
 Disallow: /partner/p/
@@ -18,7 +16,6 @@ Disallow: /confirm/
 
 User-agent: Google-Extended
 Allow: /
-Disallow: /admin
 Disallow: /api
 Disallow: /my-consultation/
 Disallow: /partner/p/
@@ -26,7 +23,6 @@ Disallow: /plan/
 Disallow: /confirm/
 
 User-agent: *
-Disallow: /admin
 Disallow: /api
 Disallow: /my-consultation/
 Disallow: /partner/p/
