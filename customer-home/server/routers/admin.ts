@@ -9,13 +9,16 @@ import { decidePurgeMode } from "../../shared/userPurge.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { getAuth } from "firebase-admin/auth";
 
-export const auth = () => getAuth();
+/** firebase-admin/auth 는 Vercel 함수 초기화에서 로드 실패한 적이 있어(2026-10-06 운영 500) 필요할 때만 불러온다. */
+export async function getAuthClient() {
+  const { getAuth } = await import("firebase-admin/auth");
+  return getAuth();
+}
 
 async function disableAuthUser(uid: string, actorId: string, actorEmail: string | null) {
   try {
-    await auth().updateUser(uid, { disabled: true });
+    await (await getAuthClient()).updateUser(uid, { disabled: true });
   } catch (err: any) {
     await createAuditLog({ actorId, actorEmail, action: "user.auth_disable_failed", entityType: "user", entityId: uid, afterJson: { error: err?.message || String(err) } });
   }
