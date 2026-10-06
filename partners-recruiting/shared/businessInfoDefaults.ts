@@ -5,6 +5,6 @@ export const BUSINESS_INFO_DEFAULTS = {
   bizNumber: "164-81-03858",
   address: "부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)",
   csPhone: "",
-  email: "",
+  email: "eorldjq1019@gmail.com",
   mailOrderNumber: "",
 } as const;

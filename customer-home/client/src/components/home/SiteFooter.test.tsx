@@ -43,6 +43,7 @@ describe("customer-home SiteFooter", () => {
     expect(container.textContent).toContain("대표자: 장종호");
     expect(container.textContent).toContain("사업자등록번호: 164-81-03858");
     expect(container.textContent).toContain("부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)");
+    expect(container.textContent).toContain("이메일: eorldjq1019@gmail.com");
 
     // 카피라이트가 "더좋은컴퍼니"를 포함
     expect(container.textContent).toContain("더좋은컴퍼니");
@@ -64,7 +65,7 @@ describe("customer-home SiteFooter", () => {
     expect(container.textContent).toContain("유한회사 더좋은컴퍼니");
   });
 
-  it("(c) csPhone·email 이 빈 문자열이면 고객 상담 / 접수 안내 및 이메일 줄이 없음", () => {
+  it("(c) csPhone 이 비면 고객센터 줄이 없고, email 이 비면 기본 이메일이 보임", () => {
     mockConfigData = [
       {
         key: "business_info",
@@ -77,6 +78,6 @@ describe("customer-home SiteFooter", () => {
     const { container } = render(<SiteFooter />);
 
     expect(container.textContent).not.toContain("고객 상담 / 접수 안내");
-    expect(container.textContent).not.toContain("이메일:");
+    expect(container.textContent).toContain("eorldjq1019@gmail.com");
   });
 });
