@@ -27,18 +27,54 @@ afterEach(() => {
 });
 
 describe("SiteFooter", () => {
-  it("renders without business info when businessInfo is empty/null", () => {
+  it("(a) renders default business info when businessInfo is empty/null (기본값 도입)", () => {
     mockConfigData = { businessInfo: null };
     const { container } = render(<SiteFooter />);
 
     expect(screen.getByText("개인정보처리방침")).toBeTruthy();
     expect(screen.getByText("이용약관")).toBeTruthy();
-    expect(screen.queryByTestId("footer-biz-info")).toBeNull();
+
+    const bizInfo = screen.getByTestId("footer-biz-info");
+    expect(bizInfo).toBeTruthy();
+    expect(bizInfo.textContent).toContain("상호: 유한회사 더좋은컴퍼니");
+    expect(bizInfo.textContent).toContain("대표자: 장종호");
+    expect(bizInfo.textContent).toContain("사업자등록번호: 164-81-03858");
+    expect(bizInfo.textContent).toContain("주소: 부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)");
 
     // Coway Co.Ltd string must be completely absent
     expect(container.textContent).not.toContain("Coway Co");
     expect(container.textContent).not.toContain("Coway Co.Ltd");
-    expect(screen.getByText(/© 코웨이 더좋은 공식대리점 지점 운영/)).toBeTruthy();
+    expect(screen.getByText(/© 유한회사 더좋은컴퍼니/)).toBeTruthy();
+  });
+
+  it("(b) DB 에 bizNumber 가 다른 값이면 DB 값이 이김", () => {
+    mockConfigData = {
+      businessInfo: {
+        bizNumber: "999-88-77777",
+      },
+    };
+    render(<SiteFooter />);
+
+    const bizInfo = screen.getByTestId("footer-biz-info");
+    expect(bizInfo).toBeTruthy();
+    expect(bizInfo.textContent).toContain("사업자등록번호: 999-88-77777");
+    expect(bizInfo.textContent).not.toContain("164-81-03858");
+    expect(bizInfo.textContent).toContain("상호: 유한회사 더좋은컴퍼니");
+  });
+
+  it("(c) csPhone·email 이 빈 문자열이면 고객센터·이메일 글자가 없음", () => {
+    mockConfigData = {
+      businessInfo: {
+        csPhone: "",
+        email: "",
+      },
+    };
+    render(<SiteFooter />);
+
+    const bizInfo = screen.getByTestId("footer-biz-info");
+    expect(bizInfo).toBeTruthy();
+    expect(bizInfo.textContent).not.toContain("고객센터");
+    expect(bizInfo.textContent).not.toContain("이메일");
   });
 
   it("renders business info line when businessInfo has values", () => {

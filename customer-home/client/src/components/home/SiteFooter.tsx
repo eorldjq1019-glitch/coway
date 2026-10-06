@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "../../lib/trpc";
 import { PhoneCall } from "lucide-react";
 import brandAssets from "@shared/brandAssets.json";
+import { BUSINESS_INFO_DEFAULTS } from "@shared/businessInfoDefaults";
 
 interface SiteFooterProps {
   configs?: any[];
@@ -18,12 +19,13 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
 
   const configs = propConfigs || configQuery.data || [];
   const businessInfo = (configs.find((c: any) => c.key === "business_info")?.valueJson || {}) as any;
-  const companyName = businessInfo?.companyName || t("footer.company", { defaultValue: "코웨이 공식대리점" });
-  const ceoName = businessInfo?.ceoName;
-  const bizNumber = businessInfo?.bizNumber;
-  const mailOrderNumber = businessInfo?.mailOrderNumber;
-  const address = businessInfo?.address;
-  const csPhone = businessInfo?.csPhone;
+  const companyName = businessInfo?.companyName?.trim() || BUSINESS_INFO_DEFAULTS.companyName;
+  const ceoName = businessInfo?.ceoName?.trim() || BUSINESS_INFO_DEFAULTS.ceoName;
+  const bizNumber = businessInfo?.bizNumber?.trim() || BUSINESS_INFO_DEFAULTS.bizNumber;
+  const mailOrderNumber = businessInfo?.mailOrderNumber?.trim() || BUSINESS_INFO_DEFAULTS.mailOrderNumber;
+  const address = businessInfo?.address?.trim() || BUSINESS_INFO_DEFAULTS.address;
+  const csPhone = businessInfo?.csPhone?.trim() || BUSINESS_INFO_DEFAULTS.csPhone;
+  const email = businessInfo?.email?.trim() || BUSINESS_INFO_DEFAULTS.email;
 
   return (
     <footer className="w-full border-t border-slate-800/80 bg-slate-950 text-slate-400 font-sans mt-auto">
@@ -51,6 +53,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
                   <span>고객 상담 / 접수 안내: {csPhone}</span>
                 </p>
               )}
+              {email && <p>이메일: {email}</p>}
             </div>
           </div>
 
@@ -73,7 +76,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
 
         {/* 최하단 면책 및 카피라이트 */}
         <div className="mt-8 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-          <p>© {new Date().getFullYear()} Coway. {t("footer.rights", { defaultValue: "모든 권리 보유." })}</p>
+          <p>© {new Date().getFullYear()} {companyName}. {t("footer.rights", { defaultValue: "모든 권리 보유." })}</p>
           <p className="text-center sm:text-right">
             {t("footer.desc", { defaultValue: "본 사이트는 코웨이 공식대리점의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다." })}
           </p>

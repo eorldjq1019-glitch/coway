@@ -1,6 +1,7 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
 import { TextSizeControl } from "./TextSizeControl";
+import { BUSINESS_INFO_DEFAULTS } from "@shared/businessInfoDefaults";
 
 interface SiteFooterProps {
   className?: string;
@@ -10,13 +11,22 @@ export function SiteFooter({ className = "" }: SiteFooterProps) {
   const { data } = trpc.public.config.useQuery();
   const customerSiteUrl = (import.meta.env.VITE_CUSTOMER_SITE_URL || "").replace(/\/$/, "");
   const biz = data?.businessInfo;
-  const companyName = biz?.companyName?.trim();
+  const companyName = (biz?.companyName?.trim() || BUSINESS_INFO_DEFAULTS.companyName).trim();
+  const ceoName = (biz?.ceoName?.trim() || BUSINESS_INFO_DEFAULTS.ceoName).trim();
+  const bizNumber = (biz?.bizNumber?.trim() || BUSINESS_INFO_DEFAULTS.bizNumber).trim();
+  const mailOrderNumber = (biz?.mailOrderNumber?.trim() || BUSINESS_INFO_DEFAULTS.mailOrderNumber).trim();
+  const address = (biz?.address?.trim() || BUSINESS_INFO_DEFAULTS.address).trim();
+  const csPhone = (biz?.csPhone?.trim() || BUSINESS_INFO_DEFAULTS.csPhone).trim();
+  const email = (biz?.email?.trim() || BUSINESS_INFO_DEFAULTS.email).trim();
 
   const bizParts = [
     companyName ? `상호: ${companyName}` : null,
-    biz?.bizNumber?.trim() ? `사업자등록번호: ${biz.bizNumber.trim()}` : null,
-    biz?.address?.trim() ? `주소: ${biz.address.trim()}` : null,
-    biz?.csPhone?.trim() ? `고객센터: ${biz.csPhone.trim()}` : null,
+    ceoName ? `대표자: ${ceoName}` : null,
+    bizNumber ? `사업자등록번호: ${bizNumber}` : null,
+    mailOrderNumber ? `통신판매업신고: ${mailOrderNumber}` : null,
+    address ? `주소: ${address}` : null,
+    csPhone ? `고객센터: ${csPhone}` : null,
+    email ? `이메일: ${email}` : null,
   ].filter(Boolean) as string[];
 
   return (

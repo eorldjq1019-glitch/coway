@@ -110,9 +110,12 @@ export type RecruitingClaims = z.infer<typeof recruitingClaimsSchema>;
 
 export const businessInfoSchema = z.object({
   companyName: z.string().optional(),
+  ceoName: z.string().optional(),
   bizNumber: z.string().optional(),
+  mailOrderNumber: z.string().optional(),
   address: z.string().optional(),
   csPhone: z.string().optional(),
+  email: z.string().optional(),
 });
 export type BusinessInfo = z.infer<typeof businessInfoSchema>;
 
