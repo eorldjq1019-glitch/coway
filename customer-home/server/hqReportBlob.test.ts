@@ -69,13 +69,10 @@ vi.mock("./_core/firestore.js", () => ({
           where: vi.fn((field: string, op: string, val: any) => ({
             limit: vi.fn((lim: number) => ({
               get: vi.fn(async () => {
-                const nowMs = val instanceof Timestamp ? val.toMillis() : new Date(val).getTime();
+                const nowMs = val.toMillis();
                 const matched: any[] = [];
                 for (const [id, item] of blobStore.entries()) {
-                  const expMs =
-                    item.expiresAt instanceof Timestamp
-                      ? item.expiresAt.toMillis()
-                      : new Date(item.expiresAt).getTime();
+                  const expMs = item.expiresAt.toMillis();
                   if (expMs < nowMs) {
                     matched.push({
                       id,

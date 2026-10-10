@@ -3,6 +3,7 @@ import {
   parseArgs,
   isDeletablePrefix,
   shortenSensitiveKey,
+  formatDeleteFailure,
   SENSITIVE_PREFIXES,
   DELETABLE_PREFIXES,
 } from "./r2SensitivePlan.mjs";
@@ -67,5 +68,16 @@ describe("r2SensitivePlan - arguments and deletion policy", () => {
     expect(res.canDelete).toBe(true);
     expect(res.showKeys).toBe(true);
     expect(res.deleteError).toBeNull();
+  });
+
+  it("(g) 삭제 실패 출력 형식: 키 줄임 함수 적용 및 전체 키 미노출 단언", () => {
+    const rawKey = "partner-docs/2026-10-11/secret-id-card-user99999.pdf";
+    const failure = formatDeleteFailure(rawKey, "partner-docs/", new Error("AccessDenied"));
+    expect(failure).toEqual({
+      key: "partner-docs/…/9999.pdf",
+      error: "AccessDenied",
+    });
+    expect(failure.key).not.toContain("secret-id-card");
+    expect(failure.key).toBe(shortenSensitiveKey(rawKey, "partner-docs/"));
   });
 });

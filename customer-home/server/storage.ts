@@ -114,7 +114,7 @@ export async function storageDeleteStale(prefix: string, maxAgeMs: number): Prom
   let count = 0;
   let continuationToken: string | undefined = undefined;
   let page = 0;
-  const maxPages = 10;
+  const maxPages = 10; // ponytail: 1회 최대 1만 개, 넘으면 다음 날 실행에서 앞에서부터 다시 — 1인 사업 규모에선 도달 안 함, 도달하면 커서 저장으로
 
   do {
     const list: any = await r2.client.send(

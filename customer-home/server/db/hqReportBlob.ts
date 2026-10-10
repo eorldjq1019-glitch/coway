@@ -50,18 +50,7 @@ export async function takeHqReportBlob(
     const docData = snap.data();
     if (!docData) return null;
 
-    let isExpired = false;
-    if (docData.expiresAt) {
-      const expDate =
-        typeof docData.expiresAt.toDate === "function"
-          ? docData.expiresAt.toDate()
-          : new Date(docData.expiresAt);
-      if (Date.now() > expDate.getTime()) {
-        isExpired = true;
-      }
-    }
-
-    if (isExpired) {
+    if (docData.expiresAt && Date.now() > docData.expiresAt.toMillis()) {
       tx.delete(docRef);
       return null;
     }

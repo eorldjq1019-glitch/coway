@@ -38,6 +38,18 @@ export function shortenSensitiveKey(key, prefix) {
 export const truncateSensitiveKey = shortenSensitiveKey;
 
 /**
+ * 삭제 실패 에러 항목 포맷: 키 축약 적용 (전체 키 노출 방지)
+ */
+export function formatDeleteFailure(key, prefix, error) {
+  return {
+    key: shortenSensitiveKey(key, prefix),
+    error: typeof error === "string" ? error : error?.message || String(error),
+  };
+}
+
+export const formatDeleteError = formatDeleteFailure;
+
+/**
  * CLI 인자 파싱 및 안전 검증
  */
 export function parseArgs(argv = [], envBucket = "") {

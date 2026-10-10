@@ -3,6 +3,7 @@ import {
   parseArgs,
   isDeletablePrefix,
   shortenSensitiveKey,
+  formatDeleteFailure,
   SENSITIVE_PREFIXES,
 } from "./r2SensitivePlan.mjs";
 
@@ -122,7 +123,9 @@ async function main() {
         } catch (err) {
           summary.deleted.failed++;
           if (summary.deleted.errors.length < 20) {
-            summary.deleted.errors.push({ key: obj.Key, error: err?.message });
+            summary.deleted.errors.push(
+              formatDeleteFailure(obj.Key, prefix, err)
+            );
           }
         }
       }
