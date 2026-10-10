@@ -51,7 +51,7 @@ export function AppointmentCreateForm({ customer, viewerRole }: AppointmentCreat
   const effectiveAgentId = selectedAgentId || customer.assigneeId || me?.openId || "";
 
   const getAgentName = (agentId: string) => {
-    if (agentId === me?.openId || agentId === me?.id) return me?.name || "";
+    if (agentId === me?.openId) return me?.name || "";
     const found = assignees.find((a: any) => a.openId === agentId || a.id === agentId);
     return found?.name || customer.assigneeName || "";
   };

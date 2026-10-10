@@ -18,7 +18,7 @@ export interface AppointmentFormContext {
 }
 
 export interface AppointmentCreateInput {
-  consultationId?: string;
+  consultationId: string;
   customerName: string;
   phone: string;
   address?: string;
@@ -38,7 +38,7 @@ export function buildAppointmentInput(
   form: AppointmentFormFields,
   ctx: AppointmentFormContext
 ): BuildAppointmentResult {
-  if (!ctx.customerName?.trim() || !ctx.phone?.trim()) {
+  if (!ctx.consultationId?.trim() || !ctx.customerName?.trim() || !ctx.phone?.trim()) {
     return { ok: false, error: ADMIN_STATE_TEXT.invalidCustomer };
   }
   if (!form.agentId?.trim()) {
@@ -76,7 +76,7 @@ export function buildAppointmentInput(
   return {
     ok: true,
     input: {
-      consultationId: ctx.consultationId,
+      consultationId: ctx.consultationId.trim(),
       customerName: ctx.customerName.trim(),
       phone: ctx.phone.trim(),
       address: ctx.address?.trim() || undefined,

@@ -86,7 +86,7 @@ describe("buildAppointmentInput", () => {
     expect(res).toEqual({ ok: false, error: ADMIN_STATE_TEXT.invalidDateTime });
   });
 
-  it("rejects empty phone or empty customerName", () => {
+  it("rejects empty phone or empty customerName or empty consultationId", () => {
     const resNoPhone = buildAppointmentInput(
       {
         date: "2026-10-12",
@@ -98,6 +98,18 @@ describe("buildAppointmentInput", () => {
       { ...validCtx, phone: "" }
     );
     expect(resNoPhone).toEqual({ ok: false, error: ADMIN_STATE_TEXT.invalidCustomer });
+
+    const resNoConsultation = buildAppointmentInput(
+      {
+        date: "2026-10-12",
+        startTime: "14:00",
+        durationMin: 60,
+        type: "installation",
+        agentId: "ag_1",
+      },
+      { ...validCtx, consultationId: "" }
+    );
+    expect(resNoConsultation).toEqual({ ok: false, error: ADMIN_STATE_TEXT.invalidCustomer });
   });
 
   it("rejects empty agentId", () => {
