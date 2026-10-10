@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { buildOrUpdateIntakePacket, getIntakePacket } from "./db/intakePackets.js";
+import { buildOrUpdateIntakePacket, getIntakePacket, submitIntakeToHq } from "./db/intakePackets.js";
 import { rebuildHqOrderedFields, buildPacketView } from "./db/intakePacketView.js";
 import { DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket } from "../shared/intakeRules.js";
 import { firestore } from "./_core/firestore.js";
@@ -163,5 +163,111 @@ describe("FX-B1: intakePacketView tests", () => {
     expect(view.consultationId).toBe("c-view-pure");
     expect(view.schemaVersion).toBe(DEFAULT_INTAKE_SCHEMA.version);
     expect(view.hqOrderedFields.some((f: any) => f.value === "LEAK")).toBe(false);
+  });
+
+  it("(d) values 없는 옛 문서 + 저장 isReady:true + 현재 스키마 필수 항목 있음 → isReady false·missingKeys 에 그 항목", async () => {
+    const oldDocWithoutValues = {
+      consultationId: "lead-view-old",
+      contractorType: "individual",
+      schemaVersion: 1,
+      isReady: true,
+      missingKeys: [],
+      updatedAt: new Date(),
+    };
+
+    vi.spyOn(firestore, "collection").mockImplementation((colName: string) => {
+      if (colName === "systemConfigs") {
+        return {
+          doc: () => ({
+            get: async () => ({ exists: true, data: () => DEFAULT_INTAKE_SCHEMA }),
+          }),
+        } as any;
+      }
+      if (colName === "intakePackets") {
+        return {
+          doc: () => ({
+            get: async () => ({ exists: true, data: () => oldDocWithoutValues }),
+          }),
+        } as any;
+      }
+      return {
+        doc: () => ({
+          get: async () => ({ exists: false, data: () => ({}) }),
+        }),
+      } as any;
+    });
+
+    const packet = await getIntakePacket("lead-view-old");
+    expect(packet).not.toBeNull();
+    expect(packet?.isReady).toBe(false);
+    expect(packet?.missingKeys.length).toBeGreaterThan(0);
+    expect(packet?.missingKeys).toContain("contractorName");
+    expect(packet?.missingKeys).toContain("phone");
+  });
+
+  it("(e) 같은 상황에서 submitIntakeToHq 가 거부(문서 쓰기 0회)", async () => {
+    const oldDocWithoutValues = {
+      consultationId: "lead-view-old-submit",
+      contractorType: "individual",
+      schemaVersion: 1,
+      isReady: true,
+      missingKeys: [],
+      updatedAt: new Date(),
+    };
+
+    const mockUpdate = vi.fn();
+    const mockAdd = vi.fn();
+    const mockSet = vi.fn();
+
+    vi.spyOn(firestore, "collection").mockImplementation((colName: string) => {
+      if (colName === "systemConfigs") {
+        return {
+          doc: () => ({
+            get: async () => ({ exists: true, data: () => DEFAULT_INTAKE_SCHEMA }),
+          }),
+        } as any;
+      }
+      if (colName === "intakePackets") {
+        return {
+          doc: () => ({
+            id: "lead-view-old-submit",
+            get: async () => ({ exists: true, data: () => oldDocWithoutValues }),
+            update: mockUpdate,
+            set: mockSet,
+          }),
+        } as any;
+      }
+      if (colName === "consultationRequests") {
+        return {
+          doc: () => ({
+            id: "lead-view-old-submit",
+            get: async () => ({ exists: false, data: () => ({}) }),
+            update: mockUpdate,
+            set: mockSet,
+          }),
+        } as any;
+      }
+      return {
+        doc: () => ({
+          id: "other",
+          get: async () => ({ exists: false, data: () => ({}) }),
+          update: mockUpdate,
+          set: mockSet,
+        }),
+        add: mockAdd,
+      } as any;
+    });
+
+    await expect(
+      submitIntakeToHq("lead-view-old-submit", {
+        id: "agent-1",
+        name: "상담원",
+        role: "agent",
+      })
+    ).rejects.toThrow("접수 필수 항목이 아직 완결되지 않아 본사 접수를 진행할 수 없습니다.");
+
+    expect(mockUpdate).toHaveBeenCalledTimes(0);
+    expect(mockSet).toHaveBeenCalledTimes(0);
+    expect(mockAdd).toHaveBeenCalledTimes(0);
   });
 });

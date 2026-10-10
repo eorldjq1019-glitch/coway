@@ -95,3 +95,44 @@ export function parseBackfillArgs(argv: string[]): BackfillCliArgs {
     page,
   };
 }
+
+export function decideExitCode(
+  summary: {
+    conflicts?: number;
+    errors?: number;
+    remainingAfter?: number | null;
+  },
+  mode: "apply" | "dry-run"
+): number {
+  if (mode === "apply") {
+    const conflicts = summary.conflicts ?? 0;
+    const errors = summary.errors ?? 0;
+    const remainingAfter = summary.remainingAfter ?? 0;
+    if (conflicts > 0 || errors > 0 || remainingAfter > 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+export function shouldStop(
+  counters: {
+    written?: number;
+    conflicts?: number;
+    errors?: number;
+    candidates?: number;
+  },
+  limit: number,
+  mode: "apply" | "dry-run"
+): boolean {
+  if (!Number.isFinite(limit)) {
+    return false;
+  }
+  if (mode === "apply") {
+    const attempts = (counters.written ?? 0) + (counters.conflicts ?? 0) + (counters.errors ?? 0);
+    return attempts >= limit;
+  }
+  const candidates = counters.candidates ?? 0;
+  return candidates >= limit;
+}
+

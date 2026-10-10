@@ -3,6 +3,8 @@ import {
   planIntakePacketBackfill,
   planAppointmentBackfill,
   parseBackfillArgs,
+  decideExitCode,
+  shouldStop,
 } from "./db/piiBackfillPlan.js";
 import { encryptLeadField } from "./db/leadCrypto.js";
 
@@ -132,4 +134,46 @@ describe("FX-B1: piiBackfillPlan tests", () => {
       ).toThrow(/--limit/);
     });
   });
+
+  describe("decideExitCode", () => {
+    it("(1) apply 모드에서 conflicts > 0 이면 exit code 1", () => {
+      const exitCode = decideExitCode({ conflicts: 1, errors: 0, remainingAfter: 0 }, "apply");
+      expect(exitCode).toBe(1);
+    });
+
+    it("(2) apply 모드에서 errors > 0 이거나 remainingAfter > 0 이면 exit code 1", () => {
+      expect(decideExitCode({ conflicts: 0, errors: 2, remainingAfter: 0 }, "apply")).toBe(1);
+      expect(decideExitCode({ conflicts: 0, errors: 0, remainingAfter: 5 }, "apply")).toBe(1);
+    });
+
+    it("(3) apply 모드에서 conflicts=0, errors=0, remainingAfter=0 이면 exit code 0", () => {
+      const exitCode = decideExitCode({ conflicts: 0, errors: 0, remainingAfter: 0 }, "apply");
+      expect(exitCode).toBe(0);
+    });
+
+    it("(4) dry-run 모드에서는 항상 exit code 0", () => {
+      expect(decideExitCode({ conflicts: 1, errors: 1, remainingAfter: 10 }, "dry-run")).toBe(0);
+    });
+  });
+
+  describe("shouldStop", () => {
+    it("(1) apply 모드: 시도 건수(written + conflicts + errors) 가 limit 이상이면 true", () => {
+      const counters = { written: 2, conflicts: 1, errors: 1, candidates: 10 };
+      expect(shouldStop(counters, 4, "apply")).toBe(true);
+      expect(shouldStop(counters, 5, "apply")).toBe(false);
+    });
+
+    it("(2) dry-run 모드: 후보 수(candidates) 가 limit 이상이면 true (시도 건수 무관)", () => {
+      const counters = { written: 0, conflicts: 0, errors: 0, candidates: 5 };
+      expect(shouldStop(counters, 5, "dry-run")).toBe(true);
+      expect(shouldStop(counters, 6, "dry-run")).toBe(false);
+    });
+
+    it("(3) limit 이 무한대이거나 비유효 숫자이면 false", () => {
+      const counters = { written: 100, conflicts: 10, errors: 5, candidates: 200 };
+      expect(shouldStop(counters, Number.POSITIVE_INFINITY, "apply")).toBe(false);
+      expect(shouldStop(counters, Number.POSITIVE_INFINITY, "dry-run")).toBe(false);
+    });
+  });
 });
+

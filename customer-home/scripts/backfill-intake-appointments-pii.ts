@@ -7,6 +7,8 @@ import {
   parseBackfillArgs,
   planIntakePacketBackfill,
   planAppointmentBackfill,
+  decideExitCode,
+  shouldStop,
 } from "../server/db/piiBackfillPlan.js";
 import { decryptLeadField } from "../server/db/leadCrypto.js";
 
@@ -136,7 +138,7 @@ async function main() {
           }
         }
       }
-      if ((args.isApply ? summary.written : summary.candidates) >= args.limit) { hasMore = false; break; }
+      if (shouldStop(summary, args.limit, args.mode)) { hasMore = false; break; }
     }
     if (snap.docs.length < args.page) break;
     lastDoc = snap.docs[snap.docs.length - 1];
@@ -151,6 +153,11 @@ async function main() {
   fs.writeFileSync(reportPath, JSON.stringify(summary, null, 2), "utf8");
   console.log(`[완료] 보고서 파일 저장: ${reportPath}`);
   console.log(JSON.stringify(summary, null, 2));
+
+  const exitCode = decideExitCode(summary, args.mode);
+  if (exitCode !== 0) {
+    process.exit(exitCode);
+  }
 }
 
 main().catch((err: unknown) => {

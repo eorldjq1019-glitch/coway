@@ -17,27 +17,25 @@ export function rebuildHqOrderedFields(
 export function buildPacketView(
   schema: IntakeSchema,
   data: Record<string, any>,
-  values: Record<string, any>
+  values?: Record<string, any>
 ): IntakePacket {
   const contractorType: ContractorType = data.contractorType || "individual";
-  const evalResult = evaluateIntakePacket(schema, contractorType, values);
+  const sourceValues = values !== undefined ? values : data.values;
+  const effectiveValues =
+    sourceValues && typeof sourceValues === "object" && !Array.isArray(sourceValues)
+      ? sourceValues
+      : {};
+  const evalResult = evaluateIntakePacket(schema, contractorType, effectiveValues);
   const { hqOrderedFields: _h, isReady: _r, missingKeys: _m, schemaVersion: _s, ...rest } = data;
-
-  const hasStoredValues = data.values !== undefined;
-  const isReady = hasStoredValues ? evalResult.isReady : (data.isReady ?? evalResult.isReady);
-  const missingKeys = hasStoredValues
-    ? evalResult.missingFields.map((f) => f.key)
-    : (data.missingKeys ?? evalResult.missingFields.map((f) => f.key));
-  const schemaVersion = hasStoredValues ? schema.version : (data.schemaVersion ?? schema.version);
 
   return {
     ...rest,
     consultationId: data.consultationId,
     contractorType,
-    schemaVersion,
-    isReady,
-    missingKeys,
-    values,
+    schemaVersion: schema.version,
+    isReady: evalResult.isReady,
+    missingKeys: evalResult.missingFields.map((f) => f.key),
+    values: effectiveValues,
     hqOrderedFields: evalResult.hqOrderedFields,
     updatedAt: data.updatedAt?.toDate
       ? data.updatedAt.toDate()

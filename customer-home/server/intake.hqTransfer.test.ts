@@ -82,7 +82,20 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
 
   it("(a) confirmHqTransferred와 submitIntakeToHq가 봉투를 수동 삭제하지 않고 expiresAt을 삭제한다", async () => {
     mockStore["consultationRequests"] = { [consultationId]: { id: consultationId, status: "in-progress" } };
-    mockStore["intakePackets"] = { [consultationId]: { consultationId, isReady: true, schemaVersion: 1 } };
+    mockStore["intakePackets"] = {
+      [consultationId]: {
+        consultationId,
+        isReady: true,
+        schemaVersion: 1,
+        values: {
+          contractorName: "홍길동",
+          birthOrRegNo: "900101-1234567",
+          phone: "010-1234-5678",
+          installAddress: "서울시 강남구 테헤란로 123",
+          preferredDate1: "2026-10-20",
+        },
+      },
+    };
     mockStore["sensitiveEnvelopes"] = { [consultationId]: { last4: "1234", expiresAt: new Date() } };
     await submitIntakeToHq(consultationId, actor);
     expect(mockStore["sensitiveEnvelopes"][consultationId].expiresAt).toBeUndefined();

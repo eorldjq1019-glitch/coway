@@ -6,6 +6,7 @@ import {
 } from "./db/intakePackets.js";
 import { firestore } from "./_core/firestore.js";
 import "../shared/intakeRules.test.js";
+import { DEFAULT_INTAKE_SCHEMA } from "../shared/intakeRules.js";
 
 describe("M26: 접수 패킷 라이프사이클 및 본사 접수 전이 테스트 (intakePackets.test.ts)", () => {
   beforeEach(() => {
@@ -67,25 +68,48 @@ describe("M26: 접수 패킷 라이프사이클 및 본사 접수 전이 테스�
   });
 
   it("3. 접수 완료 성공: 완결된 패킷 접수 시 submitted-to-hq 및 schemaVersion 기록", async () => {
+    const mockSchema = {
+      ...DEFAULT_INTAKE_SCHEMA,
+      version: 3,
+    };
     const mockPacket = {
       exists: true,
       data: () => ({
         consultationId: "lead-test-3",
         isReady: true,
         schemaVersion: 3,
+        values: {
+          contractorName: "박완결",
+          birthOrRegNo: "900101-1234567",
+          phone: "010-1234-5678",
+          installAddress: "서울시 강남구 역삼동 123",
+          preferredDate1: "2026-10-25",
+        },
       }),
     };
 
     const mockUpdate = vi.fn().mockResolvedValue(undefined);
     const mockAdd = vi.fn().mockResolvedValue({ id: "act-1" });
-    const spyCol = vi.spyOn(firestore, "collection").mockReturnValue({
-      doc: () => ({
-        get: async () => mockPacket,
-        update: mockUpdate,
-        delete: vi.fn().mockResolvedValue(undefined),
-      }),
-      add: mockAdd,
-    } as any);
+    const spyCol = vi.spyOn(firestore, "collection").mockImplementation((colName: string) => {
+      if (colName === "systemConfigs") {
+        return {
+          doc: () => ({
+            get: async () => ({
+              exists: true,
+              data: () => mockSchema,
+            }),
+          }),
+        } as any;
+      }
+      return {
+        doc: () => ({
+          get: async () => mockPacket,
+          update: mockUpdate,
+          delete: vi.fn().mockResolvedValue(undefined),
+        }),
+        add: mockAdd,
+      } as any;
+    });
 
     const res = await submitIntakeToHq("lead-test-3", {
       id: "agent-2",
