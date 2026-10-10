@@ -42,6 +42,21 @@ describe("tokenLogScrubPlan — planScrub", () => {
       });
       expect(res).toEqual({ change: false });
     });
+
+    it("clientErrors message 및 stack에 토큰 포함 시 마스킹 반환", () => {
+      const res = planScrub("clientErrors", {
+        url: "/promo",
+        message: "Error at /confirm/conf-tok-777",
+        stack: "Error at /r/ref-tok-888\n    at render (/normal/app.js:1:1)",
+      });
+      expect(res).toEqual({
+        change: true,
+        update: {
+          message: "Error at /confirm/:token",
+          stack: "Error at /r/:token\n    at render (/normal/app.js:1:1)",
+        },
+      });
+    });
   });
 
   describe("cspReports", () => {
@@ -84,6 +99,22 @@ describe("tokenLogScrubPlan — planScrub", () => {
         update: {
           "context.path": "/confirm/:token",
           "lastContext.path": "/r/:token",
+        },
+      });
+    });
+
+    it("serverErrors message, stack, lastMessage에 토큰 포함 시 마스킹 반환", () => {
+      const res = planScrub("serverErrors", {
+        message: "Crash on /plan/secret-plan-999",
+        stack: "Error on /my-consultation/mc-token-111",
+        lastMessage: "Crash on /plan/secret-plan-999",
+      });
+      expect(res).toEqual({
+        change: true,
+        update: {
+          message: "Crash on /plan/:token",
+          stack: "Error on /my-consultation/:token",
+          lastMessage: "Crash on /plan/:token",
         },
       });
     });

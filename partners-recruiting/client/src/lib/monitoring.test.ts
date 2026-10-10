@@ -7,6 +7,16 @@ describe("PR client/src/lib/monitoring — scrubSentryEvent", () => {
     const rawQueryTok = "query-tok-888";
 
     const event = {
+      transaction: `/my-consultation/${rawTok}`,
+      extra: {
+        pageUrl: `https://coway.com/plan/${rawTok}`,
+        nested: { inner: `/confirm/${rawTok}` },
+      },
+      contexts: {
+        custom: {
+          path: `/r/${rawTok}`,
+        },
+      },
       request: {
         url: `https://coway.com/my-consultation/${rawTok}?token=${rawQueryTok}`,
         query_string: `token=${rawQueryTok}&other=ok`,
@@ -27,6 +37,7 @@ describe("PR client/src/lib/monitoring — scrubSentryEvent", () => {
       },
       breadcrumbs: [
         {
+          message: `Navigated to /partner/p/${rawTok}`,
           data: {
             url: `https://coway.com/r/${rawTok}`,
             to: `/api/agent/confirm/${rawTok}`,
@@ -38,6 +49,17 @@ describe("PR client/src/lib/monitoring — scrubSentryEvent", () => {
     };
 
     const scrubbed = scrubSentryEvent(event);
+
+    // transaction
+    expect(scrubbed.transaction).toBe("/my-consultation/:token");
+    expect(scrubbed.transaction).not.toContain(rawTok);
+
+    // extra (maskTokenDeep)
+    expect(scrubbed.extra.pageUrl).toBe("https://coway.com/plan/:token");
+    expect(scrubbed.extra.nested.inner).toBe("/confirm/:token");
+
+    // contexts (maskTokenDeep)
+    expect(scrubbed.contexts.custom.path).toBe("/r/:token");
 
     // request
     expect(scrubbed.request.url).toBe("https://coway.com/my-consultation/:token?token=:token");
@@ -55,6 +77,8 @@ describe("PR client/src/lib/monitoring — scrubSentryEvent", () => {
     expect(scrubbed.exception.values[0].stacktrace.frames[1].filename).toBe("/normal/bundle.js");
 
     // breadcrumbs
+    expect(scrubbed.breadcrumbs[0].message).toBe("Navigated to /partner/p/:token");
+    expect(scrubbed.breadcrumbs[0].message).not.toContain(rawTok);
     const bData = scrubbed.breadcrumbs[0].data;
     expect(bData.url).toBe("https://coway.com/r/:token");
     expect(bData.to).toBe("/api/agent/confirm/:token");

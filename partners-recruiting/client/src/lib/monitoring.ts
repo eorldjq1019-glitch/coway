@@ -1,8 +1,20 @@
 import * as Sentry from "@sentry/react";
-import { maskTokenPath } from "../../../server/_core/tokenPath";
+import { maskTokenPath, maskTokenDeep } from "../../../server/_core/tokenPath";
 
 export function scrubSentryEvent(event: any): any {
   if (!event || typeof event !== "object") return event;
+
+  if (typeof event.transaction === "string") {
+    event.transaction = maskTokenPath(event.transaction);
+  }
+
+  if (event.extra && typeof event.extra === "object") {
+    event.extra = maskTokenDeep(event.extra);
+  }
+
+  if (event.contexts && typeof event.contexts === "object") {
+    event.contexts = maskTokenDeep(event.contexts);
+  }
 
   if (event.request) {
     if (typeof event.request.url === "string") {
@@ -34,6 +46,9 @@ export function scrubSentryEvent(event: any): any {
 
   if (event.breadcrumbs && Array.isArray(event.breadcrumbs)) {
     for (const b of event.breadcrumbs) {
+      if (typeof b.message === "string") {
+        b.message = maskTokenPath(b.message);
+      }
       if (b.data && typeof b.data === "object") {
         if (typeof b.data.url === "string") {
           b.data.url = maskTokenPath(b.data.url);

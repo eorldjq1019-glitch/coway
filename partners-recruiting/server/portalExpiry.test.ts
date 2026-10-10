@@ -165,4 +165,31 @@ describe("PR server/portalExpiry.test.ts — 토큰 만료 및 레이트리밋 �
       expect(err.code).toBe("TOO_MANY_REQUESTS");
     }
   });
+
+  it("(e) completion·customerPortal·survey 세 버킷이 서로 독립(한 엔드포인트 60회 소진 후 다른 엔드포인트는 통과)", async () => {
+    const caller = appRouter.createCaller({
+      req: { ip: "203.0.113.88" },
+    } as any);
+
+    mockGet.mockResolvedValue({ empty: true, docs: [] });
+
+    // 1. customerPortal 60회 호출하여 customer 버킷 소진
+    for (let i = 0; i < 60; i++) {
+      await caller.public.customerPortal({ token: validToken });
+    }
+    await expect(caller.public.customerPortal({ token: validToken })).rejects.toThrow(TRPCError);
+
+    // 2. 같은 IP이지만 completion 및 survey 버킷은 독립적이므로 정상 통과해야 함
+    await expect(caller.public.completion({ token: validToken })).resolves.not.toThrow();
+    await expect(caller.public.survey({ token: validToken })).resolves.not.toThrow();
+
+    // 3. completion 59회 추가 호출 (총 60회 소진) 후 61번째는 TOO_MANY_REQUESTS
+    for (let i = 0; i < 59; i++) {
+      await caller.public.completion({ token: validToken });
+    }
+    await expect(caller.public.completion({ token: validToken })).rejects.toThrow(TRPCError);
+
+    // 4. survey는 아직 1회만 호출되었으므로 여전히 정상 통과해야 함
+    await expect(caller.public.survey({ token: validToken })).resolves.not.toThrow();
+  });
 });
