@@ -12,13 +12,14 @@ export interface RelatedPurgeCounts {
   legalHold: boolean; errors: string[];
 }
 
-async function forEachPage(queryBuilder: () => any, fn: (docs: any[]) => Promise<void>): Promise<void> {
+async function forEachPage(queryBuilder: () => any, fn: (docs: any[]) => Promise<void>, onDoc?: (doc: any) => void): Promise<void> {
   let lastDoc: any = null;
   while (true) {
     let q = queryBuilder().orderBy(FieldPath.documentId()).limit(300);
     if (lastDoc) q = q.startAfter(lastDoc);
     const snap = await q.get();
     if (!snap || !snap.docs || snap.docs.length === 0) break;
+    if (onDoc) { for (const doc of snap.docs) onDoc(doc); }
     await fn(snap.docs);
     lastDoc = snap.docs[snap.docs.length - 1];
     if (snap.docs.length < 300) break;
@@ -62,15 +63,21 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     const docRef = firestore.collection("consultationRequests").doc(cId);
     const snap = await docRef.get();
     if (snap.exists) {
-      const uData: Record<string, any> = { name: "***", email: null, region: null };
+      const uData: Record<string, any> = { name: "***", email: null, region: null, retentionLegalHold: opts.legalHold };
       for (const f of LEAD_DOC_DELETE_FIELDS) uData[f] = FieldValue.delete();
+      delete uData.region;
+      uData.region = null;
       await docRef.update(uData);
       const fpArgs: any[] = [];
       for (const fp of LEAD_DOC_DELETE_NESTED) fpArgs.push(fp, FieldValue.delete());
       if (fpArgs.length > 0) await (docRef.update as any)(...fpArgs);
       counts.consultationDoc = 1;
     }
-  } catch { counts.errors.push("consultationDoc"); }
+  } catch (err: any) {
+    if (err?.code !== 5) {
+      counts.errors.push("consultationDoc");
+    }
+  }
 
   // b. intakePackets & sensitiveEnvelopes
   if (!opts.legalHold) {
@@ -150,8 +157,23 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
 
   // k. operatorNotifications
   try {
-    await forEachPage(() => firestore.collection("operatorNotifications").where("entityId", "==", cId),
-      docs => batchUpdateDocs(docs, { message: "***" }, n => counts.operatorNotifications += n));
+    const seen = new Set<string>();
+    await forEachPage(
+      () => firestore.collection("operatorNotifications").where("consultationId", "==", cId),
+      docs => batchUpdateDocs(docs, { message: "***" }, n => { counts.operatorNotifications += n; }),
+      d => seen.add(d.id)
+    );
+    await forEachPage(
+      () => firestore.collection("operatorNotifications").where("entityId", "==", cId),
+      docs => {
+        const filtered = docs.filter(d => {
+          if (seen.has(d.id)) return false;
+          const data = d.data();
+          return data?.entityType === "consultation";
+        });
+        return batchUpdateDocs(filtered, { message: "***" }, n => { counts.operatorNotifications += n; });
+      }
+    );
   } catch { counts.errors.push("operatorNotifications"); }
 
   return counts;

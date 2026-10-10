@@ -59,11 +59,21 @@ vi.mock("./_core/firestore.js", () => {
         exists: data !== undefined,
         id: this.id,
         ref: this,
-        data: () => (data ? JSON.parse(JSON.stringify(data)) : undefined),
+        data: () => (this.parentPath ? getSubColMap(this.parentPath.split("/")[0], this.parentPath.split("/")[1], this.parentPath.split("/")[2]).get(this.id) : getColMap(this.colName).get(this.id)),
       };
     }
 
     async set(data: any, opts?: any) {
+      let map: Map<string, any>;
+      if (this.parentPath) {
+        const parts = this.parentPath.split("/");
+        map = getSubColMap(parts[0], parts[1], parts[2]);
+      } else {
+        map = getColMap(this.colName);
+      }
+      if (!map.has(this.id) || !opts?.merge) {
+        map.set(this.id, {});
+      }
       return this.update(data, opts);
     }
 
@@ -75,9 +85,18 @@ vi.mock("./_core/firestore.js", () => {
       } else {
         map = getColMap(this.colName);
       }
-      const current = map.get(this.id) || {};
+      if (!map.has(this.id)) {
+        const err: any = new Error(`No document to update: ${this.id}`);
+        err.code = 5;
+        throw err;
+      }
+      let current = map.get(this.id);
+      if (!current) {
+        current = {};
+        map.set(this.id, current);
+      }
       
-      if (args.length === 1 && typeof args[0] === "object" && args[0] && !("parts" in args[0])) {
+      if (args.length >= 1 && typeof args[0] === "object" && args[0] && !("parts" in args[0])) {
         const updateObj = args[0];
         for (const key of Object.keys(updateObj)) {
           const val = updateObj[key];
@@ -93,7 +112,13 @@ vi.mock("./_core/firestore.js", () => {
           const val = args[i + 1];
           if (fp && fp.parts) {
             const parts = fp.parts;
-            if (parts.length === 2) {
+            if (parts.length === 1) {
+              if (val && val.isDelete) {
+                delete current[parts[0]];
+              } else {
+                current[parts[0]] = val;
+              }
+            } else if (parts.length === 2) {
               if (val && val.isDelete) {
                 if (current[parts[0]]) {
                   delete current[parts[0]][parts[1]];
@@ -106,7 +131,6 @@ vi.mock("./_core/firestore.js", () => {
           }
         }
       }
-      map.set(this.id, current);
     }
 
     async delete() {
@@ -160,11 +184,17 @@ vi.mock("./_core/firestore.js", () => {
     ) {}
 
     where(field: any, op: string, value: any) {
-      return new MockQuery(this.colRef, [...this.filters, { field, op, value }], this.order);
+      const q = new MockQuery(this.colRef, [...this.filters, { field, op, value }], this.order);
+      q.limitCount = this.limitCount;
+      q.startAfterDoc = this.startAfterDoc;
+      return q;
     }
 
     orderBy(field: any, dir = "asc") {
-      return new MockQuery(this.colRef, this.filters, { field, dir });
+      const q = new MockQuery(this.colRef, this.filters, { field, dir });
+      q.limitCount = this.limitCount;
+      q.startAfterDoc = this.startAfterDoc;
+      return q;
     }
 
     limit(n: number) {
@@ -190,18 +220,21 @@ vi.mock("./_core/firestore.js", () => {
         map = getColMap(this.colRef.colName);
       }
 
-      let docs = Array.from(map.entries()).map(([id, data]) => ({
+      let docs = Array.from(map.entries()).map(([id]) => ({
         id,
         ref: new MockDocRef(id, this.colRef.colName, this.colRef.fullPath ? this.colRef.fullPath.split("/").slice(0, 3).join("/") : undefined),
-        data: () => JSON.parse(JSON.stringify(data)),
+        data: () => (this.colRef.fullPath ? getSubColMap(this.colRef.fullPath.split("/")[0], this.colRef.fullPath.split("/")[1], this.colRef.fullPath.split("/")[2]).get(id) : getColMap(this.colRef.colName).get(id)),
       }));
 
       for (const filter of this.filters) {
+        const isDocId = filter.field && (filter.field.parts?.[0] === "__name__" || filter.field === "__name__");
         const fieldName = filter.field && filter.field.parts ? filter.field.parts.join(".") : String(filter.field);
         docs = docs.filter(d => {
           const data = d.data();
           let val: any = undefined;
-          if (fieldName.includes(".")) {
+          if (isDocId) {
+            val = d.id;
+          } else if (fieldName.includes(".")) {
             const parts = fieldName.split(".");
             val = data[parts[0]]?.[parts[1]];
           } else {
@@ -218,7 +251,8 @@ vi.mock("./_core/firestore.js", () => {
       }
 
       if (this.startAfterDoc) {
-        const idx = docs.findIndex(d => d.id === this.startAfterDoc.id);
+        const startId = typeof this.startAfterDoc === "string" ? this.startAfterDoc : this.startAfterDoc?.id;
+        const idx = docs.findIndex(d => d.id === startId);
         if (idx !== -1) {
           docs = docs.slice(idx + 1);
         }
@@ -248,11 +282,7 @@ vi.mock("./_core/firestore.js", () => {
         },
         set(ref: MockDocRef, data: any, opts?: any) {
           ops.push(async () => {
-            if (opts?.merge) {
-              await ref.update(data);
-            } else {
-              getColMap(ref.colName).set(ref.id, data);
-            }
+            await ref.set(data, opts);
           });
         },
         delete(ref: MockDocRef) {
@@ -270,6 +300,7 @@ vi.mock("./_core/firestore.js", () => {
   };
 });
 
+import { firestore } from "./_core/firestore.js";
 import { purgeLeadRelated } from "./db/retentionScope.js";
 import { runLeadRetentionPurge, purgeLeadImmediately } from "./db/retention.js";
 
@@ -393,5 +424,73 @@ describe("retentionScope", () => {
     const counts = await purgeLeadRelated("c1", { legalHold: false });
     expect(counts.errors).toEqual([]);
     expect(counts.appointments).toBe(0);
+  });
+
+  it("persists retentionLegalHold on first purge and uses it on retry", async () => {
+    getColMap("consultationRequests").set("c1", { name: "Hong", status: "installed" });
+    getColMap("intakePackets").set("c1", { values: "secret" });
+    getColMap("satisfactionSurveys").set("c1", { rating: 5 });
+
+    let failUpdate = true;
+    const origGet = getColMap("satisfactionSurveys").get.bind(getColMap("satisfactionSurveys"));
+    getColMap("satisfactionSurveys").get = (id: string) => {
+      if (failUpdate) throw new Error("Update error");
+      return origGet(id);
+    };
+
+    await purgeLeadImmediately("c1");
+    const snapAfterPurge = await firestore.collection("consultationRequests").doc("c1").get();
+    const docAfterPurge = snapAfterPurge.data();
+    expect(docAfterPurge.retentionLegalHold).toBe(true);
+    expect(docAfterPurge.purgeIncomplete).toBe(true);
+
+    failUpdate = false;
+
+    // Change status to non-contract during retry attempt
+    getColMap("consultationRequests").get("c1").status = "lost";
+
+    failUpdate = false;
+
+    await runLeadRetentionPurge("test", 1826);
+
+    const docAfterRetry = getColMap("consultationRequests").get("c1");
+    expect(docAfterRetry.purgeIncomplete).toBeUndefined();
+    // intakePackets must still exist because legalHold was fixed to true
+    expect(getColMap("intakePackets").has("c1")).toBe(true);
+  });
+
+  it("masks operatorNotifications by consultationId or entityType=='consultation', preserving partner notifications", async () => {
+    getColMap("operatorNotifications").set("n1", { consultationId: "c1", message: "Consultation note" });
+    getColMap("operatorNotifications").set("n2", { entityId: "c1", entityType: "consultation", message: "Entity consultation note" });
+    getColMap("operatorNotifications").set("n3", { entityId: "c1", entityType: "partner", message: "Partner note" });
+
+    await purgeLeadRelated("c1", { legalHold: false });
+
+    expect(getColMap("operatorNotifications").get("n1").message).toBe("***");
+    expect(getColMap("operatorNotifications").get("n2").message).toBe("***");
+    expect(getColMap("operatorNotifications").get("n3").message).toBe("Partner note");
+  });
+
+  it("purges all 250 messageJobs for a lead via pagination", async () => {
+    for (let i = 0; i < 250; i++) {
+      const id = `mj_${String(i).padStart(4, "0")}`;
+      getColMap("messageJobs").set(id, { consultationId: "c1", recipient: "01012345678" });
+    }
+
+    const { purgeMessageJobsForLead } = await import("./db/messageJobRetention.js");
+    const purgedCount = await purgeMessageJobsForLead("c1", new Date());
+
+    expect(purgedCount).toBe(250);
+    for (let i = 0; i < 250; i++) {
+      const id = `mj_${String(i).padStart(4, "0")}`;
+      const mj = getColMap("messageJobs").get(id);
+      expect(mj.isPurged).toBe(true);
+      expect(mj.recipient).toBe("010-****-****");
+    }
+  });
+
+  it("skips non-existent consultation document without adding to errors when update throws NOT_FOUND code 5", async () => {
+    const counts = await purgeLeadRelated("non_existent_c99", { legalHold: false });
+    expect(counts.errors).not.toContain("consultationDoc");
   });
 });

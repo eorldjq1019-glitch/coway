@@ -1,4 +1,4 @@
-import { Timestamp, type Query, type QueryDocumentSnapshot, type DocumentData } from "firebase-admin/firestore";
+import { Timestamp, FieldPath, type Query, type QueryDocumentSnapshot, type DocumentData } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
 const PURGED_RECIPIENT = "010-****-****";
@@ -59,17 +59,23 @@ export async function purgeMessageJobsOlderThan(cutoff: Date, now: Date): Promis
   return totalPurged;
 }
 
-// 고객 요청 즉시 파기 때 그 상담의 문자 작업을 비식별 처리한다(최대 100건씩 반복, 상한 10라운드).
+// 고객 요청 즉시 파기 때 그 상담의 문자 작업을 비식별 처리한다(orderBy documentId & startAfter 페이지 순회로 전건 처리).
 export async function purgeMessageJobsForLead(consultationId: string, now: Date): Promise<number> {
   let totalPurged = 0;
+  let lastDoc: QueryDocumentSnapshot<DocumentData> | null = null;
 
-  for (let round = 0; round < 10; round++) {
-    const snap = await firestore
+  while (true) {
+    let q: Query<DocumentData> = firestore
       .collection("messageJobs")
       .where("consultationId", "==", consultationId)
-      .limit(100)
-      .get();
+      .orderBy(FieldPath.documentId())
+      .limit(100);
 
+    if (lastDoc) {
+      q = q.startAfter(lastDoc);
+    }
+
+    const snap = await q.get();
     if (!snap || !snap.docs || snap.docs.length === 0) break;
 
     const batch = firestore.batch();
@@ -87,11 +93,12 @@ export async function purgeMessageJobsForLead(consultationId: string, now: Date)
       unpurgedInBatch++;
     }
 
-    if (unpurgedInBatch === 0) break;
+    if (unpurgedInBatch > 0) {
+      await batch.commit();
+      totalPurged += unpurgedInBatch;
+    }
 
-    await batch.commit();
-    totalPurged += unpurgedInBatch;
-
+    lastDoc = snap.docs[snap.docs.length - 1] ?? null;
     if (snap.docs.length < 100) break;
   }
 

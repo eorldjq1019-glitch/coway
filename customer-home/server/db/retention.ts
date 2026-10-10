@@ -71,7 +71,9 @@ export async function runLeadRetentionPurge(
     const incompleteSnap = await firestore.collection("consultationRequests").where("purgeIncomplete", "==", true).limit(100).get();
     if (incompleteSnap?.docs) {
       for (const doc of incompleteSnap.docs) {
-        const r = await purgeLeadRelated(doc.id, { legalHold: isContractLead(doc.data()) });
+        const d = doc.data();
+        const legalHold = typeof d?.retentionLegalHold === "boolean" ? d.retentionLegalHold : (isContractLead(d) ?? true);
+        const r = await purgeLeadRelated(doc.id, { legalHold });
         if (r.errors.length === 0) {
           if (doc.ref && typeof doc.ref.update === "function") {
             await doc.ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
@@ -89,7 +91,7 @@ export async function runLeadRetentionPurge(
 
     const batch = firestore.batch();
     let unpurgedInBatch = 0;
-    const purgedDocsInRound: { id: string; data: any; ref: any }[] = [];
+    const purgedDocsInRound: { id: string; data: any; ref: any; legalHold: boolean }[] = [];
 
     for (const doc of snap.docs) {
       const data = doc.data();
@@ -97,18 +99,20 @@ export async function runLeadRetentionPurge(
       const requiredDays = resolveRetentionDays(data, retentionDays);
       if (getRetentionBaseDate(data).getTime() > computeCutoffDate(requiredDays, now).getTime()) continue;
 
+      const legalHold = typeof data?.retentionLegalHold === "boolean" ? data.retentionLegalHold : isContractLead(data);
       batch.set(doc.ref, {
         name: "***", phone: "010-****-****", email: data?.email ? "***@***.***" : null, isPurged: true,
         purgedAt: Timestamp.fromDate(now), purgedReason: `보유기간(${requiredDays}일) 만료에 따른 자동 비식별 파기`,
+        retentionLegalHold: legalHold,
       }, { merge: true });
       unpurgedInBatch++; processedCount++;
-      purgedDocsInRound.push({ id: doc.id, data, ref: doc.ref });
+      purgedDocsInRound.push({ id: doc.id, data, ref: doc.ref, legalHold });
     }
 
     if (unpurgedInBatch > 0) {
       await batch.commit();
       for (const pDoc of purgedDocsInRound) {
-        const r = await purgeLeadRelated(pDoc.id, { legalHold: isContractLead(pDoc.data) });
+        const r = await purgeLeadRelated(pDoc.id, { legalHold: pDoc.legalHold });
         if (pDoc.ref && typeof pDoc.ref.update === "function") {
           if (r.errors.length === 0) await pDoc.ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
           else await pDoc.ref.update({ purgeIncomplete: true });
@@ -156,13 +160,14 @@ export async function purgeLeadImmediately(
   const maskedName = rawName ? maskDisplayName(decryptLeadField(rawName, false)) : undefined;
   const reason = typeof optionsOrRequestedBy === "object" ? optionsOrRequestedBy.reason || "customer_deletion_request" : optionsOrRequestedBy || "customer_deletion_request";
   const now = new Date();
+  const legalHold = typeof data?.retentionLegalHold === "boolean" ? data.retentionLegalHold : isContractLead(data);
   await ref.set({
     name: "***", phone: "010-****-****", email: null, region: null, status: "deleted", leadStage: "lost",
     isPurged: true, purgedAt: Timestamp.fromDate(now), purgedReason: `고객 정보 삭제 요청에 따른 즉시 파기 (${reason})`,
-    deletedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+    deletedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now), retentionLegalHold: legalHold,
   }, { merge: true });
 
-  const r = await purgeLeadRelated(String(consultationId), { legalHold: isContractLead(data) });
+  const r = await purgeLeadRelated(String(consultationId), { legalHold });
   if (ref && typeof ref.update === "function") {
     if (r.errors.length === 0) {
       await ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });

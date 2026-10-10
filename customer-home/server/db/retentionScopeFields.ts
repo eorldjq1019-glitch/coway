@@ -6,6 +6,7 @@ export const LEAD_DOC_DELETE_FIELDS = [
   "installationAddress",
   "installAddress",
   "address",
+  "region",
   "phoneHash",
   "operatorNote",
   "callbackNote",
