@@ -8,6 +8,7 @@ import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/pr
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
 import { pickAssigneeIds } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
+import { PORTAL_TTL_MS } from "./operationsSurveys.js";
 
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
@@ -157,6 +158,9 @@ export async function getConsultationCompletion(completionToken: string) {
   const doc = snap.docs[0];
   if (!doc) return null;
   const lead = fromFirestoreDoc<Consultation>(doc);
+  if (!lead.createdAt) return null;
+  const created = new Date(lead.createdAt).getTime();
+  if (isNaN(created) || created + PORTAL_TTL_MS < Date.now()) return null;
   const assigneeName = await lookupUserName(lead.assignedToUserId);
   return { preferredTime: lead.preferredTime, preferredTimeSlot: lead.preferredTimeSlot ?? null, preferredContactMethod: lead.preferredContactMethod, assigneeName };
 }

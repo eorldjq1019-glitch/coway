@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { maskPii } from "../../shared/pii.js";
+import { maskTokenPath } from "../../shared/tokenPath.js";
 import { firestore } from "./firestore.js";
 
 /**
@@ -37,22 +38,32 @@ function computeServerErrorDocId(
     .digest("hex");
 }
 
+function maskContextStrings(ctx: Record<string, unknown>): Record<string, unknown> {
+  const res: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(ctx)) {
+    res[k] = typeof v === "string" ? maskTokenPath(v) : v;
+  }
+  return res;
+}
+
 export function captureServerError(
   error: unknown,
   context?: Record<string, unknown>
 ): Promise<void> {
-  const safeContext = context ? maskPii(context) : undefined;
+  const safeContext = context ? maskPii(maskContextStrings(context)) : undefined;
   // 항상 console.error는 유지 (기존 동작 보존)
   console.error("[ServerError]", error, safeContext ?? "");
 
   // Firestore 비동기 기록 — 실패해도 원래 흐름을 막지 않음
-  const message =
+  const rawMessage =
     error instanceof Error
       ? error.message
       : typeof error === "string"
         ? error
         : JSON.stringify(error);
-  const stack = error instanceof Error ? error.stack ?? null : null;
+  const message = maskTokenPath(rawMessage);
+  const rawStack = error instanceof Error ? error.stack ?? null : null;
+  const stack = rawStack ? maskTokenPath(rawStack) : null;
   const docId = computeServerErrorDocId(message, stack, safeContext);
 
   // 비동기 작업 실행 및 Promise 반환 (await 시 완료 대기 가능, 실패 시에도 예외 throw 없이 흡수)

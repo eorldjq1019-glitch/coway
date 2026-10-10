@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { maskTokenDeep } from "../../shared/tokenPath.js";
 
 /**
  * CSP Report 수집 및 통계 DB 계층
@@ -40,7 +41,7 @@ export async function saveCspReport(
   const db = customDb ?? firestore;
 
   const docData = {
-    report: params.report,
+    report: maskTokenDeep(params.report) as Record<string, unknown>,
     userAgent: params.userAgent || null,
     ip: params.ip ? maskIp(params.ip) : null,
     createdAt: Timestamp.fromDate(now),

@@ -1,4 +1,5 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
+import { maskTokenPath } from "./tokenPath.js";
 
 export function registerCspReport(app: Express): void {
   // CSP Report Collector: 무인증 POST, 16kb 본문 한도
@@ -12,9 +13,9 @@ export function registerCspReport(app: Express): void {
       try {
         const body = req.body || {};
         const report = (body as any)["csp-report"] || (body as any).report || body;
-        const documentUri = report["document-uri"] || report.documentUri || "";
+        const documentUri = maskTokenPath(String(report["document-uri"] || report.documentUri || ""));
         const violatedDirective = report["violated-directive"] || report.violatedDirective || "";
-        const blockedUri = report["blocked-uri"] || report.blockedUri || "";
+        const blockedUri = maskTokenPath(String(report["blocked-uri"] || report.blockedUri || ""));
 
         console.warn(
           `[CSP] violation: document-uri=${documentUri}, violated-directive=${violatedDirective}, blocked-uri=${blockedUri}`

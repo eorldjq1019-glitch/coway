@@ -1,4 +1,5 @@
 import { maskPhoneNumber } from "@shared/pii";
+import { maskTokenPath } from "@shared/tokenPath";
 
 export interface ClientErrorPayload {
   message: string;
@@ -40,7 +41,7 @@ function getSessionId(): string {
 
 function getSanitizedUrl(): string {
   try {
-    return window.location.pathname || "/";
+    return maskTokenPath(window.location.pathname || "/");
   } catch {
     return "/";
   }

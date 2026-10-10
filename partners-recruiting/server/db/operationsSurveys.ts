@@ -5,6 +5,8 @@ import { fromFirestoreDoc } from "./operationsTypes.js";
 import { LEAD_SURVEYS, CONSULTATIONS, ONBOARDING_PROGRESS } from "../../shared/collections.js";
 import { lookupUserName } from "./userNameLookup.js";
 
+export const PORTAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
 export async function createLeadSurvey(consultationId: string | number) {
   const accessToken = randomUUID();
   const now = new Date();
@@ -60,11 +62,16 @@ export async function getCustomerPortal(customerToken: string) {
     nextFollowUpAt?: Date | null;
     createdAt?: Date;
     assignedToUserId?: string | number | null;
-    expiresAt?: Date | null;
+    portalExpiresAt?: Date | null;
   }>(snap.docs[0]);
 
-  if (leadData.expiresAt && new Date(leadData.expiresAt).getTime() < Date.now()) {
-    return null;
+  if (leadData.portalExpiresAt) {
+    const exp = new Date(leadData.portalExpiresAt).getTime();
+    if (isNaN(exp) || exp < Date.now()) return null;
+  } else {
+    if (!leadData.createdAt) return null;
+    const created = new Date(leadData.createdAt).getTime();
+    if (isNaN(created) || created + PORTAL_TTL_MS < Date.now()) return null;
   }
 
   const assigneeName = await lookupUserName(leadData.assignedToUserId);

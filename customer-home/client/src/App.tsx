@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Redirect, useLocation } from "wouter";
 import { track } from "./lib/track";
+import { maskTokenPath } from "../../shared/tokenPath";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -137,7 +138,7 @@ function App() {
 
   useEffect(() => {
     if (!location.startsWith(ADMIN_BASE)) {
-      track("page_view", location);
+      track("page_view", maskTokenPath(location));
     }
   }, [location]);
 

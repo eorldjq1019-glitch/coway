@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
 import { AnalyticsBatchSchema, hasPiiKeys } from "../../shared/analytics.js";
+import { maskTokenPath } from "../../shared/tokenPath.js";
 import { ymdKst } from "../../shared/kst.js";
 export { ymdKst };
 import { saveAnalyticsBatch } from "../db/analyticsEvents.js";
@@ -68,6 +69,9 @@ export async function handleTrackRequest(req: Request, res: Response): Promise<v
     }
 
     // 4. Meta extraction
+    for (const evt of batch.events) {
+      evt.name = maskTokenPath(evt.name);
+    }
     const ua = req.headers["user-agent"] as string | undefined;
     const clientIp = ip;
     const meta = {

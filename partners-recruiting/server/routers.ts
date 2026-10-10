@@ -103,8 +103,16 @@ export const appRouter = router({
       }
       return created;
     }),
-    completion: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input }) => getConsultationCompletion(input.token)),
-    customerPortal: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input }) => getCustomerPortal(input.token)),
+    completion: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`portal-read:completion:${ip}`, { maxRequests: 60, windowMs: 15 * 60 * 1000 });
+      return getConsultationCompletion(input.token);
+    }),
+    customerPortal: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`portal-read:customer:${ip}`, { maxRequests: 60, windowMs: 15 * 60 * 1000 });
+      return getCustomerPortal(input.token);
+    }),
     onboardingToggle: publicProcedure.input(z.object({ token: leadTokenSchema, taskKey: z.string().min(2).max(48), completed: z.boolean() })).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`onboarding:${ip}`, { maxRequests: 30, windowMs: 15 * 60 * 1000 });
@@ -115,7 +123,11 @@ export const appRouter = router({
     }),
     content: publicProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale, true)),
     campaign: publicProcedure.input(z.object({ slug: z.string().min(3).max(80) })).query(({ input }) => getCampaign(input.slug)),
-    survey: publicProcedure.input(z.object({ token: leadTokenSchema })).query(({ input }) => getLeadSurvey(input.token)),
+    survey: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`portal-read:survey:${ip}`, { maxRequests: 60, windowMs: 15 * 60 * 1000 });
+      return getLeadSurvey(input.token);
+    }),
     submitSurvey: publicProcedure.input(z.object({ token: leadTokenSchema, score: z.number().int().min(1).max(5), feedback: z.string().trim().max(1000).optional() })).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`survey:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });

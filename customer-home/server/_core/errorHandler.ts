@@ -1,7 +1,8 @@
 import { captureServerError } from "./monitoring.js";
+import { maskTokenPath } from "../../shared/tokenPath.js";
 
 export function jsonErrorHandler(err: any, req: any, res: any, next: any) {
-  captureServerError(err, { stage: "express.unhandled", path: req?.originalUrl });
+  captureServerError(err, { stage: "express.unhandled", path: maskTokenPath(req?.originalUrl ?? "") });
   if (res.headersSent) return next(err);
   const status = Number(err?.status || err?.statusCode) || 500;
   res.status(status).json({

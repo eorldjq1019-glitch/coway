@@ -52,7 +52,7 @@ export const partnerAdminRouter = router({
     const portalUrl = `/partner/p/${portalToken}`, { preparePartnerPortalSms } = await import("../../shared/consultationCore.js"), smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
     const { consultationDoc } = await import("../db/collections.js");
     await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
-    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, portalToken, portalUrl, smsText, jti } });
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, jti } });
     return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {

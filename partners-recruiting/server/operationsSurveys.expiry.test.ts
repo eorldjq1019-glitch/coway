@@ -103,7 +103,7 @@ describe("SEC1: Operations Surveys & Customer Token Expiry (30 days)", () => {
           id: "c-expired",
           customerToken: "ct-expired",
           status: "new",
-          expiresAt: Timestamp.fromDate(expiredDate),
+          portalExpiresAt: Timestamp.fromDate(expiredDate),
         }),
       ],
     });
@@ -112,7 +112,7 @@ describe("SEC1: Operations Surveys & Customer Token Expiry (30 days)", () => {
     expect(res).toBeNull();
   });
 
-  it("expiresAt이 없는 구 고객 확인 토큰은 getCustomerPortal 조회 시 정상 반환된다", async () => {
+  it("portalExpiresAt이 없고 30일 이내 생성된 고객 확인 토큰은 getCustomerPortal 조회 시 정상 반환된다", async () => {
     mockGet.mockResolvedValueOnce({
       empty: false,
       docs: [
@@ -120,6 +120,7 @@ describe("SEC1: Operations Surveys & Customer Token Expiry (30 days)", () => {
           id: "c-legacy",
           customerToken: "ct-legacy",
           status: "new",
+          createdAt: Timestamp.fromDate(new Date()),
         }),
       ],
     });
