@@ -25,10 +25,14 @@ export async function consumeToken(token: string): Promise<{ filename: string; b
   const mem = hqReportTokens.get(token);
   if (mem) {
     hqReportTokens.delete(token);
+    let blob: Awaited<ReturnType<typeof takeHqReportBlob>> | undefined;
     try {
-      await takeHqReportBlob(token);
+      blob = await takeHqReportBlob(token);
     } catch (err) {
       console.warn("[hqReportTokens] takeHqReportBlob failed, proceeding with memory buffer", err);
+    }
+    if (blob === null) {
+      return null;
     }
     if (Date.now() > mem.expiresAt) return null;
     return { filename: mem.filename, buffer: mem.buffer, key: mem.key || mem.filename };

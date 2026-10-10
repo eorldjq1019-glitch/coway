@@ -44,7 +44,7 @@ export async function takeHqReportBlob(
   token: string
 ): Promise<{ buffer: Buffer; filename: string } | null> {
   const docRef = firestore.collection("hqReportBlobs").doc(token);
-  const data = await firestore.runTransaction(async (tx) => {
+  return firestore.runTransaction(async (tx) => {
     const snap = await tx.get(docRef);
     if (!snap.exists) return null;
     const docData = snap.data();
@@ -61,23 +61,23 @@ export async function takeHqReportBlob(
       }
     }
 
+    if (isExpired) {
+      tx.delete(docRef);
+      return null;
+    }
+
+    const base64 = decryptSensitiveData({
+      cipherText: docData.cipherText,
+      iv: docData.iv,
+      authTag: docData.authTag,
+    });
+
     tx.delete(docRef);
-    if (isExpired) return null;
-    return docData;
+    return {
+      buffer: Buffer.from(base64, "base64"),
+      filename: docData.filename,
+    };
   });
-
-  if (!data) return null;
-
-  const base64 = decryptSensitiveData({
-    cipherText: data.cipherText,
-    iv: data.iv,
-    authTag: data.authTag,
-  });
-
-  return {
-    buffer: Buffer.from(base64, "base64"),
-    filename: data.filename,
-  };
 }
 
 export async function purgeExpiredHqReportBlobs(
@@ -92,21 +92,11 @@ export async function purgeExpiredHqReportBlobs(
 
   if (snap.empty || !snap.docs || snap.docs.length === 0) return 0;
 
-  if (typeof firestore.batch === "function") {
-    const batch = firestore.batch();
-    for (const doc of snap.docs) {
-      batch.delete(doc.ref);
-    }
-    await batch.commit();
-  } else {
-    await Promise.all(
-      snap.docs.map(
-        (doc) =>
-          doc.ref?.delete?.() ??
-          firestore.collection("hqReportBlobs").doc(doc.id).delete()
-      )
-    );
+  const batch = firestore.batch();
+  for (const doc of snap.docs) {
+    batch.delete(doc.ref);
   }
+  await batch.commit();
 
   return snap.size ?? snap.docs.length;
 }

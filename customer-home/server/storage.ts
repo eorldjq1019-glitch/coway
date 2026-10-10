@@ -110,16 +110,32 @@ export async function storageDelete(relKey: string): Promise<boolean> {
 export async function storageDeleteStale(prefix: string, maxAgeMs: number): Promise<number> {
   const r2 = getR2Client();
   if (!r2) return 0;
-  const list = await r2.client.send(new ListObjectsV2Command({ Bucket: r2.bucket, Prefix: normalizeKey(prefix) }));
-  if (!list.Contents || list.Contents.length === 0) return 0;
   const now = Date.now();
   let count = 0;
-  for (const item of list.Contents) {
-    if (item.Key && item.LastModified && (now - item.LastModified.getTime()) > maxAgeMs) {
-      await r2.client.send(new DeleteObjectCommand({ Bucket: r2.bucket, Key: item.Key }));
-      count++;
+  let continuationToken: string | undefined = undefined;
+  let page = 0;
+  const maxPages = 10;
+
+  do {
+    const list: any = await r2.client.send(
+      new ListObjectsV2Command({
+        Bucket: r2.bucket,
+        Prefix: normalizeKey(prefix),
+        ContinuationToken: continuationToken,
+      })
+    );
+    if (list.Contents && list.Contents.length > 0) {
+      for (const item of list.Contents) {
+        if (item.Key && item.LastModified && (now - item.LastModified.getTime()) > maxAgeMs) {
+          await r2.client.send(new DeleteObjectCommand({ Bucket: r2.bucket, Key: item.Key }));
+          count++;
+        }
+      }
     }
-  }
+    continuationToken = list.NextContinuationToken;
+    page++;
+  } while (continuationToken && page < maxPages);
+
   return count;
 }
 

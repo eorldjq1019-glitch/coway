@@ -13,21 +13,38 @@ const mockDelete = vi.fn(async (docId: string) => {
   blobStore.delete(docId);
 });
 
+const mockTxCommit = vi.fn();
+const mockBatchCommit = vi.fn(async () => {});
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      let hasMutated = false;
       const tx = {
-        get: async (ref: any) => ref.get(),
-        delete: async (ref: any) => ref.delete(),
-        set: async (ref: any, val: any) => ref.set(val),
+        get: async (ref: any) => {
+          if (hasMutated) {
+            throw new Error("Firestore transactions require all reads to be executed before all writes.");
+          }
+          return ref.get();
+        },
+        delete: async (ref: any) => {
+          hasMutated = true;
+          return ref.delete();
+        },
+        set: async (ref: any, val: any) => {
+          hasMutated = true;
+          return ref.set(val);
+        },
       };
-      return cb(tx);
+      const res = await cb(tx);
+      mockTxCommit();
+      return res;
     }),
     batch: vi.fn(() => ({
       delete: vi.fn((ref: any) => {
         ref.delete();
       }),
-      commit: vi.fn(async () => {}),
+      commit: mockBatchCommit,
     })),
     collection: vi.fn((colName: string) => {
       if (colName === "hqReportBlobs") {
@@ -98,12 +115,16 @@ import {
   takeHqReportBlob,
   purgeExpiredHqReportBlobs,
 } from "./db/hqReportBlob.js";
+import { consumeToken, hqReportTokens } from "./routers/hqReportExport.js";
 
 describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   beforeEach(() => {
     blobStore.clear();
     mockSet.mockClear();
     mockDelete.mockClear();
+    mockTxCommit.mockClear();
+    mockBatchCommit.mockClear();
+    hqReportTokens.clear();
   });
 
   it("(a) 저장 문서에 원문 xlsx·base64 평문이 없고 cipherText 만 존재", async () => {
@@ -221,5 +242,60 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
     expect(blobStore.has("exp-1")).toBe(false);
     expect(blobStore.has("exp-2")).toBe(false);
     expect(blobStore.has("valid-1")).toBe(true);
+    expect(mockBatchCommit).toHaveBeenCalled();
+  });
+
+  it("복호화 실패 시 delete 0회 및 예외 전파 (문서 보존)", async () => {
+    const token = "corrupt-blob-token";
+    blobStore.set(token, {
+      cipherText: "corrupted_hex_not_valid",
+      iv: "bad_iv",
+      authTag: "bad_tag",
+      filename: "corrupt.xlsx",
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 600_000)),
+      createdAt: Timestamp.now(),
+    });
+
+    mockDelete.mockClear();
+    mockTxCommit.mockClear();
+    await expect(takeHqReportBlob(token)).rejects.toThrow();
+    expect(mockDelete).toHaveBeenCalledTimes(0);
+    expect(mockTxCommit).not.toHaveBeenCalled();
+    expect(blobStore.has(token)).toBe(true);
+  });
+
+  it("Firestore 사본이 이미 소비된 상태에서 메모리 경로 요청 → null", async () => {
+    const token = "mem-consumed-token";
+    const buffer = Buffer.from("MEM_CONTENT");
+    hqReportTokens.set(token, {
+      filename: "test.xlsx",
+      expiresAt: Date.now() + 600_000,
+      buffer,
+    });
+    expect(blobStore.has(token)).toBe(false);
+
+    const res = await consumeToken(token);
+    expect(res).toBeNull();
+  });
+
+  it("takeHqReportBlob 이 throw 할 때는 메모리 버퍼 반환 (resilience)", async () => {
+    const token = "mem-throw-token";
+    const buffer = Buffer.from("MEM_CONTENT_THROW");
+    hqReportTokens.set(token, {
+      filename: "test.xlsx",
+      expiresAt: Date.now() + 600_000,
+      buffer,
+    });
+    blobStore.set(token, {
+      cipherText: "bad",
+      iv: "bad",
+      authTag: "bad",
+      filename: "test.xlsx",
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 600_000)),
+    });
+
+    const res = await consumeToken(token);
+    expect(res).not.toBeNull();
+    expect(res?.buffer?.toString()).toBe("MEM_CONTENT_THROW");
   });
 });

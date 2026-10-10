@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   parseArgs,
   isDeletablePrefix,
+  shortenSensitiveKey,
   SENSITIVE_PREFIXES,
   DELETABLE_PREFIXES,
 } from "./r2SensitivePlan.mjs";
@@ -43,13 +44,28 @@ describe("r2SensitivePlan - arguments and deletion policy", () => {
     expect(resH.help).toBe(true);
   });
 
+  it("(e) 키 줄임 함수: 접두사/…/<마지막 8자> 형식 축약 (2건 단언)", () => {
+    const shortened1 = shortenSensitiveKey(
+      "partner-docs/2026-10-11/confidential-id-card-user12345.pdf",
+      "partner-docs/"
+    );
+    expect(shortened1).toBe("partner-docs/…/2345.pdf");
+
+    const shortened2 = shortenSensitiveKey(
+      "hq-reports/exports/monthly-settlement-202610.xlsx",
+      "hq-reports/"
+    );
+    expect(shortened2).toBe("hq-reports/…/610.xlsx");
+  });
+
   it("정상 삭제 승인: --delete 및 일치하는 --confirm-bucket 제공 시 canDelete: true", () => {
     const res = parseArgs(
-      ["--delete", "--confirm-bucket", "coway-bucket"],
+      ["--delete", "--confirm-bucket", "coway-bucket", "--show-keys"],
       "coway-bucket"
     );
     expect(res.isDelete).toBe(true);
     expect(res.canDelete).toBe(true);
+    expect(res.showKeys).toBe(true);
     expect(res.deleteError).toBeNull();
   });
 });

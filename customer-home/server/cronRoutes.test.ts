@@ -45,11 +45,36 @@ const mockHqReportBlobQuery = {
   })),
 };
 
+process.env.SENSITIVE_ENVELOPE_KEY =
+  "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+import { encryptSensitiveData } from "./_core/sensitiveEnvelope.js";
+
+const consumedBlobs = new Set<string>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb({
-      get: async () => ({ exists: false }),
-      delete: async () => {},
+      get: async (ref: any) => {
+        if (!consumedBlobs.has(ref.id) && ref.id === "test-token-single-use-12345") {
+          const enc = encryptSensitiveData(Buffer.from("fake-excel-content").toString("base64"));
+          return {
+            exists: true,
+            id: ref.id,
+            data: () => ({
+              cipherText: enc.cipherText,
+              iv: enc.iv,
+              authTag: enc.authTag,
+              filename: "test.xlsx",
+              expiresAt: { toDate: () => new Date(Date.now() + 600000) },
+            }),
+          };
+        }
+        return { exists: false, id: ref.id, data: () => null };
+      },
+      delete: async (ref: any) => {
+        consumedBlobs.add(ref.id);
+      },
     })),
     batch: vi.fn(() => ({
       delete: vi.fn((ref: any) => ref?.delete?.()),
@@ -57,7 +82,12 @@ vi.mock("./_core/firestore.js", () => ({
     })),
     collection: vi.fn(() => ({
       ...mockHqReportBlobQuery,
-      doc: vi.fn(() => ({ set: vi.fn(async () => {}), get: vi.fn(async () => ({ exists: false })), delete: vi.fn(async () => {}) })),
+      doc: vi.fn((docId?: string) => ({
+        id: docId || "unknown",
+        set: vi.fn(async () => {}),
+        get: vi.fn(async () => ({ exists: false })),
+        delete: vi.fn(async () => {}),
+      })),
     })),
   },
 }));
@@ -88,6 +118,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockScaleThresholds.mockResolvedValue({ alertsSent: [] }); mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 }); mockStorageDeleteStale.mockResolvedValue(2);
     hqReportTokens.clear();
+    consumedBlobs.clear();
     callOrder.length = 0;
   });
 
@@ -202,6 +233,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test" });
     const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, { headers: { authorization: "Bearer pres-token" } });
     expect(firstRes.status).toBe(200);
+    expect(firstRes.headers.get("cache-control")).toBe("no-store");
     expect(await firstRes.text()).toBe("fake-excel-content");
     expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8) }));
 

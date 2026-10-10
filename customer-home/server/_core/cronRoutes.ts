@@ -186,6 +186,7 @@ export function registerCronRoutes(app: Express): void {
       entityType: "hq_report", entityId: token.slice(0, 8),
       afterJson: { tokenPrefix: token.slice(0, 8), filename: data.filename },
     }).catch(async (err) => { await captureServerError(err, { stage: "hq_report.download.audit" }); });
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(data.filename)}"`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     if (data.buffer) res.send(data.buffer);

@@ -2,6 +2,7 @@ import { S3Client, ListObjectsV2Command, DeleteObjectCommand } from "@aws-sdk/cl
 import {
   parseArgs,
   isDeletablePrefix,
+  shortenSensitiveKey,
   SENSITIVE_PREFIXES,
 } from "./r2SensitivePlan.mjs";
 
@@ -18,6 +19,7 @@ if (parsed.help) {
   console.log(`사용법: node scripts/r2-list-sensitive-objects.mjs [옵션]
 옵션:
   --help, -h                  사용법 출력 후 종료 (R2 접속 없음)
+  --show-keys                 키 목록 축약 출력 (접두사/…/<마지막 8자>, 최대 50개)
   --delete                    민감 객체 삭제 실행 (auditLogs 제외)
   --confirm-bucket <버킷이름> 삭제 대상 버킷 이름 일치 확인 (필수)
   --bucket <버킷이름>         대상 버킷 이름 지정 (기본값: R2_BUCKET_NAME)`);
@@ -98,13 +100,16 @@ async function main() {
       }
     }
 
-    summary.prefixes[prefix] = {
+    const prefixEntry = {
       count: objects.length,
       totalBytes,
       oldestDate: oldest,
       newestDate: newest,
-      sampleKeys,
     };
+    if (parsed.showKeys) {
+      prefixEntry.sampleKeys = sampleKeys.map((k) => shortenSensitiveKey(k, prefix));
+    }
+    summary.prefixes[prefix] = prefixEntry;
 
     if (parsed.canDelete && isDeletablePrefix(prefix)) {
       for (const obj of objects) {

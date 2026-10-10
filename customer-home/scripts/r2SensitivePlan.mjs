@@ -21,11 +21,29 @@ export function isDeletablePrefix(prefix) {
 }
 
 /**
+ * 민감 객체 키 축약 함수: 접두사/…/<마지막 8자>
+ */
+export function shortenSensitiveKey(key, prefix) {
+  if (!key) return "";
+  const last8 = key.length <= 8 ? key : key.slice(-8);
+  if (prefix) {
+    const cleanPrefix = prefix.replace(/\/+$/, "");
+    return `${cleanPrefix}/…/${last8}`;
+  }
+  const slashIdx = key.indexOf("/");
+  const p = slashIdx >= 0 ? key.slice(0, slashIdx) : "";
+  return p ? `${p}/…/${last8}` : `…/${last8}`;
+}
+
+export const truncateSensitiveKey = shortenSensitiveKey;
+
+/**
  * CLI 인자 파싱 및 안전 검증
  */
 export function parseArgs(argv = [], envBucket = "") {
   let help = false;
   let isDelete = false;
+  let showKeys = false;
   let confirmBucket = "";
   let bucket = envBucket || "";
 
@@ -35,6 +53,8 @@ export function parseArgs(argv = [], envBucket = "") {
       help = true;
     } else if (arg === "--delete") {
       isDelete = true;
+    } else if (arg === "--show-keys") {
+      showKeys = true;
     } else if (arg === "--confirm-bucket") {
       confirmBucket = argv[++i] || "";
     } else if (arg === "--bucket") {
@@ -46,6 +66,7 @@ export function parseArgs(argv = [], envBucket = "") {
     return {
       help: true,
       isDelete: false,
+      showKeys: false,
       canDelete: false,
       bucket,
       confirmBucket,
@@ -69,6 +90,7 @@ export function parseArgs(argv = [], envBucket = "") {
   return {
     help: false,
     isDelete,
+    showKeys,
     canDelete,
     bucket,
     confirmBucket,
