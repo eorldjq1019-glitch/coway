@@ -64,7 +64,10 @@ vi.mock("./_core/firestore.js", () => {
 
   return {
     firestore: {
-      collection: vi.fn(() => queryObj),
+      collection: vi.fn(() => {
+        currentAgentFilter = null;
+        return queryObj;
+      }),
     },
   };
 });
@@ -128,5 +131,22 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
     // Does NOT include other agent's appointment
     expect(text).not.toContain("박철수");
     expect(text).not.toContain("agent-park");
+  });
+
+  it("returns Cache-Control no-store and Referrer-Policy no-referrer headers on successful response", async () => {
+    const validToken = makeToken("agent-kim", Date.now() + 3600 * 1000);
+    const res = await fetch(`${baseUrl}/api/calendar.ics?token=${validToken}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("returns all appointments when requested with 'all' token", async () => {
+    const allToken = makeToken("all", Date.now() + 3600 * 1000);
+    const res = await fetch(`${baseUrl}/api/calendar.ics?token=${allToken}`);
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toContain("홍길동");
+    expect(text).toContain("박철수");
   });
 });
