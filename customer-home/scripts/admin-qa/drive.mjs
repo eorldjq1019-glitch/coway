@@ -6,6 +6,7 @@ import { execSync } from "node:child_process";
 import { login, relogin } from "./auth.mjs";
 import { assertDoc, judge } from "./assert.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
+import { isRateLimited, RETRY_WAIT_MS } from "./retry429.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
@@ -43,13 +44,9 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
   const pageErrors = [];
   const consoleErrors = [];
   const httpErrors = [];
-  page.on("pageerror", (err) => {
-    pageErrors.push(String(err?.message || err).slice(0, 200));
-  });
+  page.on("pageerror", (err) => pageErrors.push(String(err?.message || err).slice(0, 200)));
   page.on("console", (msg) => {
-    if (msg.type() === "error") {
-      consoleErrors.push(msg.text().slice(0, 200));
-    }
+    if (msg.type() === "error") consoleErrors.push(msg.text().slice(0, 200));
   });
   page.on("response", async (res) => {
     try {
@@ -110,60 +107,63 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
 
     for (const item of list) {
       console.log("[drive] ▶ " + item.id);
-      pageErrors.length = 0;
-      consoleErrors.length = 0;
-      httpErrors.length = 0;
-      let uiResult = null;
-      let docResult = null;
-      let pass = true;
-      const mode = item.mode;
-      let errStr = null;
+      let scenData = null;
 
-      if (!mode || (mode !== "ui" && mode !== "api")) {
-        pass = false;
-        errStr = `invalid mode: ${mode}`;
-      }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        pageErrors.length = 0;
+        consoleErrors.length = 0;
+        httpErrors.length = 0;
+        let uiResult = null, docResult = null, pass = true, errStr = null;
+        const mode = item.mode;
 
-      try {
-        const runRes = await item.run({
-          page,
-          adminDb,
-          relogin: () => relogin(page, base),
-          base,
-        });
-        uiResult = runRes?.ui;
-        if (runRes?.doc && adminDb) {
-          docResult = await assertDoc(adminDb, runRes.doc);
-          if (!docResult.pass) pass = false;
+        if (!mode || (mode !== "ui" && mode !== "api")) {
+          pass = false;
+          errStr = `invalid mode: ${mode}`;
         }
-        if (sessionLastSet.has(item.id)) {
-          await relogin(page, base);
-        }
-      } catch (err) {
-        pass = false;
-        errStr = String(err?.message || err).slice(0, 300);
-        uiResult = { pass: false, error: errStr };
+
         try {
-          if (item.page) {
-            await page.goto(base + item.page, { waitUntil: "domcontentloaded", timeout: 15000 });
+          const runRes = await item.run({
+            page,
+            adminDb,
+            relogin: () => relogin(page, base),
+            base,
+          });
+          uiResult = runRes?.ui;
+          if (runRes?.doc && adminDb) {
+            docResult = await assertDoc(adminDb, runRes.doc);
+            if (!docResult.pass) pass = false;
           }
-        } catch {}
+          if (sessionLastSet.has(item.id)) await relogin(page, base);
+        } catch (err) {
+          pass = false;
+          errStr = String(err?.message || err).slice(0, 300);
+          uiResult = { pass: false, error: errStr };
+          try {
+            if (item.page) await page.goto(base + item.page, { waitUntil: "domcontentloaded", timeout: 15000 });
+          } catch {}
+        }
+
+        if (pageErrors.length > 0 || consoleErrors.length > 0) pass = false;
+        scenData = {
+          pass,
+          mode,
+          ui: uiResult,
+          doc: docResult,
+          consoleErrors: consoleErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
+          pageErrors: pageErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
+          httpErrors: httpErrors.slice(0, 5),
+        };
+        if (errStr) scenData.error = errStr;
+        if (attempt > 0) scenData.retried429 = true;
+
+        if (pass || attempt > 0 || !isRateLimited(scenData)) break;
+        console.log(`[drive] ⏳ 429 rate limit hit on ${item.id}, waiting ${RETRY_WAIT_MS}ms before retry...`);
+        await new Promise((r) => setTimeout(r, RETRY_WAIT_MS));
       }
 
-      if (pageErrors.length > 0 || consoleErrors.length > 0) pass = false;
-      const scenData = {
-        pass,
-        mode,
-        ui: uiResult,
-        doc: docResult,
-        consoleErrors: consoleErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
-        pageErrors: pageErrors.slice(0, 5).map((e) => String(e).slice(0, 200)),
-        httpErrors: httpErrors.slice(0, 5),
-      };
-      if (errStr) scenData.error = errStr;
       facts.scenarios[item.id] = scenData;
       facts.summary.scenarios.total++;
-      if (pass) facts.summary.scenarios.pass++;
+      if (scenData.pass) facts.summary.scenarios.pass++;
       else facts.summary.scenarios.fail++;
     }
   }
