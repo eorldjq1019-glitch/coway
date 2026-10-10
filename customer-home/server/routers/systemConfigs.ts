@@ -71,7 +71,7 @@ export const systemConfigsRouter = router({
   portalIntakeSchema: publicProcedure.query(async () => {
     return getEffectiveIntakeSchema();
   }),
-  saveIntakeSchema: firebaseAdminProcedure
+  saveIntakeSchema: presidentProcedure
     .input(
       z.object({
         version: z.number().int().default(1),

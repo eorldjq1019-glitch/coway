@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { monthKeyKst } from "@shared/kst";
 import { HqSettlementUpload } from "./HqSettlementUpload";
+import { ReferralCodeToggleList } from "./ReferralCodeToggleList";
 
 interface AdminReferralSettlementCardProps {
   totalUsages?: number;
@@ -76,6 +77,8 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           </Button>
         </div>
       </div>
+
+      <ReferralCodeToggleList />
 
       {/* Summary KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>

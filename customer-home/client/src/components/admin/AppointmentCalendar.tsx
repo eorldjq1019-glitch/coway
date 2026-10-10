@@ -8,21 +8,31 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { canIssueCalendarToken } from "@/lib/adminUiPerms";
+import { AppointmentCreateForm } from "./AppointmentCreateForm";
 
 export interface AppointmentCalendarProps {
   agentId?: string;
   consultationId?: string;
   viewerRole?: string;
+  customer?: {
+    name: string;
+    phone: string;
+    address?: string;
+    assigneeId?: string;
+    assigneeName?: string;
+  };
 }
 
 export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   agentId,
   consultationId,
   viewerRole,
+  customer,
 }) => {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const utils = trpc.useUtils();
+  const meQuery = trpc.admin.me.useQuery();
 
   const appointmentsQuery = trpc.appointments.list.useQuery({
     agentId,
@@ -40,10 +50,14 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
     })
   );
 
+  const isSuperOrPres = viewerRole === "president" || viewerRole === "super_admin";
+  const targetAssigneeId = agentId || (isSuperOrPres ? "all" : meQuery.data?.openId);
+
   const handleCopyIcsUrl = async () => {
+    if (!targetAssigneeId) return;
     try {
       const res = await issueTokenMut.mutateAsync({
-        assigneeId: agentId || "all",
+        assigneeId: targetAssigneeId,
       });
       const origin = window.location.origin;
       const url = `${origin}${res.url}`;
@@ -71,7 +85,8 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
             <button
               type="button"
               onClick={handleCopyIcsUrl}
-              className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-medium text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-text-main)]"
+              disabled={!agentId && !meQuery.data}
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-medium text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-text-main)] disabled:opacity-50"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-[var(--admin-success-text)]" /> : <Copy className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />}
               <span>{copied ? t("appointment.copied") : t("appointment.copyIcs")}</span>
@@ -79,6 +94,13 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
           </div>
         )}
       </div>
+
+      {consultationId && customer && (
+        <AppointmentCreateForm
+          customer={{ consultationId, ...customer }}
+          viewerRole={viewerRole}
+        />
+      )}
 
       {/* 일정 목록 */}
       <div className="space-y-2.5">

@@ -95,7 +95,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
       <aside className="admin-drawer-panel" onClick={(e) => e.stopPropagation()}>
         <PiiWatermark />
         <header className="admin-drawer-header">
-          <div><div style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>{t("admin.drawer.leadIntelligence")}</div><h3>{consultation.customerName} 고객 상담 관리</h3></div>
+          <div><div style={{ fontSize: "10px", color: "var(--admin-accent-text)", fontWeight: 700 }}>{t("admin.drawer.leadIntelligence")}</div><h3>{(consultation.customerName ?? (consultation as any).name)} 고객 상담 관리</h3></div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기"><X size={18} /></Button>
         </header>
 
@@ -123,7 +123,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             <>
               <section className="admin-drawer-section">
                 <div className="admin-info-grid">
-                  <div><small>고객명</small><strong>{consultation.customerName}</strong></div>
+                  <div><small>고객명</small><strong>{(consultation.customerName ?? (consultation as any).name)}</strong></div>
                   <div data-pii="true"><small>연락처 (PIPA)</small><strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>{unmaskedPhone ? (<a href={`tel:${unmaskedPhone}`} style={{ color: "var(--admin-accent-text)", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>) : (masked)}<button type="button" onClick={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))} disabled={unmaskMutation.isPending} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)" }}>{unmaskedPhone ? <EyeOff size={14} /> : <Eye size={14} />}</button></strong></div>
                   <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
                   <div><small>상담 희망 시간</small><strong>{formatPreferredTime(consultation.preferredTime)}</strong></div>
@@ -181,7 +181,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
           )}
 
-          {activeTab === "appointment" && (<section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} viewerRole={meQuery.data?.role} /></section>)}
+          {activeTab === "appointment" && (<section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} viewerRole={meQuery.data?.role} customer={{ name: (consultation.customerName ?? (consultation as any).name ?? ""), phone: consultation.phone ?? "", address: (consultation as any).installAddress ?? (consultation as any).address, assigneeId: consultation.assigneeId ?? undefined, assigneeName: consultation.assigneeName ?? undefined }} /></section>)}
         </div>
 
         <AdminUserPurgeLeadModal

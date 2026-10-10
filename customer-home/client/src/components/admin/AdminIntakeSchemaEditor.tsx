@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, ShieldCheck, AlertCircle } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { IntakeSchema, IntakeSchemaField, IntakeFieldType } from "@shared/intakeRules";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { validateIntakeSchemaDraft } from "@/lib/intakeSchemaDraft";
 
 export function AdminIntakeSchemaEditor() {
   const utils = trpc.useUtils();
@@ -20,10 +22,10 @@ export function AdminIntakeSchemaEditor() {
     onSuccess: (updated) => {
       setSchema(updated);
       utils.systemConfigs.intakeSchema.invalidate();
-      toast.success(`접수 스키마가 v${updated.version}으로 저장되었습니다.`);
+      toast.success(ADMIN_STATE_TEXT.schemaSaveSuccess);
     },
     onError: (err) => {
-      toast.error(err.message || "스키마 저장 실패");
+      toast.error(err.message || ADMIN_STATE_TEXT.schemaSaveFail);
     },
   });
 
@@ -53,21 +55,44 @@ export function AdminIntakeSchemaEditor() {
     const temp = updated[idx];
     updated[idx] = updated[targetIdx];
     updated[targetIdx] = temp;
-    // hqOrder 재부여
     updated.forEach((f, i) => { f.hqOrder = i + 1; });
     setSchema({ ...schema, fields: updated });
   };
 
   const handleSave = () => {
-    // 카드정보 sensitive 방지 검사
     for (const f of schema.fields) {
       if (f.type === "sensitive" && (f.key.toLowerCase().includes("card") || f.label.includes("카드"))) {
         toast.error("카드정보 보관 규정에 따라 카드번호는 sensitive로 저장할 수 없습니다.");
         return;
       }
     }
+    const valRes = validateIntakeSchemaDraft(schema.fields);
+    if (!valRes.ok) {
+      toast.error(valRes.error || ADMIN_STATE_TEXT.selectOptionsEmptyError);
+      return;
+    }
     saveMutation.mutate(schema);
   };
+
+  const contractorTypes = [
+    { key: "individual", label: ADMIN_STATE_TEXT.contractorIndividual },
+    { key: "soleProprietor", label: ADMIN_STATE_TEXT.contractorSoleProprietor },
+    { key: "corporate", label: ADMIN_STATE_TEXT.contractorCorporate },
+    { key: "nonProfit", label: ADMIN_STATE_TEXT.contractorNonProfit },
+  ] as const;
+
+  const fieldTypes = [
+    { key: "text", label: ADMIN_STATE_TEXT.typeText },
+    { key: "date", label: ADMIN_STATE_TEXT.typeDate },
+    { key: "select", label: ADMIN_STATE_TEXT.typeSelect },
+    { key: "phone", label: ADMIN_STATE_TEXT.typePhone },
+    { key: "address", label: ADMIN_STATE_TEXT.typeAddress },
+    { key: "file", label: ADMIN_STATE_TEXT.typeFile },
+    { key: "checkbox", label: ADMIN_STATE_TEXT.typeCheckbox },
+    { key: "sensitive", label: ADMIN_STATE_TEXT.typeSensitive },
+  ] as const;
+
+  const isValidDraft = validateIntakeSchemaDraft(schema.fields).ok;
 
   return (
     <div style={{ padding: "20px", backgroundColor: "var(--admin-card)", borderRadius: "14px", border: "1px solid #e2e8f0" }}>
@@ -84,7 +109,7 @@ export function AdminIntakeSchemaEditor() {
           <Button size="sm" variant="outline" onClick={handleAddField} style={{ fontSize: "12px" }}>
             <Plus size={14} style={{ marginRight: "4px" }} /> 항목 추가
           </Button>
-          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff", fontWeight: 700, fontSize: "12px" }}>
+          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending || !isValidDraft} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff", fontWeight: 700, fontSize: "12px" }}>
             <Save size={14} style={{ marginRight: "4px" }} /> 저장 (v{schema.version + 1})
           </Button>
         </div>
@@ -92,55 +117,70 @@ export function AdminIntakeSchemaEditor() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "460px", overflowY: "auto" }}>
         {schema.fields.map((field, idx) => (
-          <div key={field.key} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px", borderRadius: "8px", backgroundColor: "var(--admin-bg)", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-accent-text)", width: "24px" }}>#{field.hqOrder}</span>
-            <input
-              type="text"
-              value={field.label}
-              onChange={(e) => {
-                const next = [...schema.fields];
-                next[idx].label = e.target.value;
-                setSchema({ ...schema, fields: next });
-              }}
-              style={{ flex: 1, padding: "4px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-            />
-            <select
-              value={field.type}
-              onChange={(e) => {
-                const next = [...schema.fields];
-                next[idx].type = e.target.value as IntakeFieldType;
-                setSchema({ ...schema, fields: next });
-              }}
-              style={{ padding: "4px 6px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-            >
-              <option value="text">텍스트</option>
-              <option value="date">날짜</option>
-              <option value="phone">전화번호</option>
-              <option value="address">주소</option>
-              <option value="file">파일</option>
-              <option value="sensitive">민감계좌(봉투)</option>
-            </select>
-            <div style={{ display: "flex", gap: "6px", fontSize: "11px", color: "var(--admin-text-muted)" }}>
-              {(["individual", "corporate"] as const).map((t) => (
-                <label key={t} style={{ display: "flex", alignItems: "center", gap: "2px", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={field.required[t] ?? false}
-                    onChange={(e) => {
-                      const next = [...schema.fields];
-                      next[idx].required[t] = e.target.checked;
-                      setSchema({ ...schema, fields: next });
-                    }}
-                  />
-                  {t === "individual" ? "개인" : "법인"}
-                </label>
-              ))}
+          <div key={field.key} style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px", borderRadius: "8px", backgroundColor: "var(--admin-bg)", border: "1px solid #e2e8f0" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-accent-text)", width: "24px" }}>#{field.hqOrder}</span>
+              <input
+                type="text"
+                value={field.label}
+                onChange={(e) => {
+                  const next = [...schema.fields];
+                  next[idx].label = e.target.value;
+                  setSchema({ ...schema, fields: next });
+                }}
+                style={{ flex: 1, padding: "4px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+              />
+              <select
+                value={field.type}
+                onChange={(e) => {
+                  const next = [...schema.fields];
+                  next[idx].type = e.target.value as IntakeFieldType;
+                  setSchema({ ...schema, fields: next });
+                }}
+                style={{ padding: "4px 6px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+              >
+                {fieldTypes.map((ft) => (
+                  <option key={ft.key} value={ft.key}>{ft.label}</option>
+                ))}
+              </select>
+              <div style={{ display: "flex", gap: "6px", fontSize: "11px", color: "var(--admin-text-muted)" }}>
+                {contractorTypes.map((t) => (
+                  <label key={t.key} style={{ display: "flex", alignItems: "center", gap: "2px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={field.required[t.key] ?? false}
+                      onChange={(e) => {
+                        const next = [...schema.fields];
+                        next[idx].required = { ...next[idx].required, [t.key]: e.target.checked };
+                        setSchema({ ...schema, fields: next });
+                      }}
+                    />
+                    {t.label}
+                  </label>
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: "2px" }}>
+                <Button size="sm" variant="ghost" onClick={() => handleMove(idx, -1)} disabled={idx === 0} style={{ padding: "4px" }}><ArrowUp size={13} /></Button>
+                <Button size="sm" variant="ghost" onClick={() => handleMove(idx, 1)} disabled={idx === schema.fields.length - 1} style={{ padding: "4px" }}><ArrowDown size={13} /></Button>
+                <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "var(--admin-danger)" }}><Trash2 size={13} /></Button>
+              </div>
             </div>
-            <div style={{ display: "flex", gap: "2px" }}>
-              <Button size="sm" variant="ghost" onClick={() => handleMove(idx, -1)} disabled={idx === 0} style={{ padding: "4px" }}><ArrowUp size={13} /></Button>
-              <Button size="sm" variant="ghost" onClick={() => handleMove(idx, 1)} disabled={idx === schema.fields.length - 1} style={{ padding: "4px" }}><ArrowDown size={13} /></Button>
-              <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "var(--admin-danger)" }}><Trash2 size={13} /></Button>
-            </div>
+            {field.type === "select" && (
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "34px" }}>
+                <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{ADMIN_STATE_TEXT.optionsLabel}:</span>
+                <input
+                  type="text"
+                  placeholder={ADMIN_STATE_TEXT.optionsLabel}
+                  value={(field.options || []).join(", ")}
+                  onChange={(e) => {
+                    const next = [...schema.fields];
+                    next[idx].options = e.target.value.split(",").map((s) => s.trim());
+                    setSchema({ ...schema, fields: next });
+                  }}
+                  style={{ flex: 1, padding: "2px 6px", borderRadius: "4px", border: "1px solid #cbd5e1", fontSize: "11px" }}
+                />
+              </div>
+            )}
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@ import {
   canForceUnlock,
   canOpenDeveloperConsole,
   canPickLeadBranch,
+  canForceLogout,
 } from "./adminUiPerms";
 
 describe("adminUiPerms", () => {
@@ -163,4 +164,14 @@ describe("adminUiPerms", () => {
       expect(canPickLeadBranch("agent")).toBe(false);
     });
   });
+
+  describe("canForceLogout", () => {
+    it("handles role permissions correctly", () => {
+      expect(canForceLogout("president", "agent")).toBe(true);
+      expect(canForceLogout("president", "super_admin")).toBe(false);
+      expect(canForceLogout("manager", "agent")).toBe(false);
+      expect(canForceLogout("super_admin", "president")).toBe(true);
+    });
+  });
 });
+

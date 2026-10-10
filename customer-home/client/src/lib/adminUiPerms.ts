@@ -82,3 +82,18 @@ export function canPickLeadBranch(role?: string | null): boolean {
   const r = normalizeRole(role);
   return r === "president" || r === "super_admin";
 }
+
+export function canForceLogout(
+  viewerRole?: string | null,
+  targetRole?: string | null,
+): boolean {
+  const viewer = normalizeRole(viewerRole);
+  if (viewer !== "president" && viewer !== "super_admin") {
+    return false;
+  }
+  const target = normalizeRole(targetRole);
+  const viewerRank = ROLE_RANK[viewer] ?? 0;
+  const targetRank = ROLE_RANK[target] ?? 0;
+  return targetRank <= viewerRank;
+}
+

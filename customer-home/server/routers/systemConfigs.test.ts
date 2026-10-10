@@ -371,4 +371,49 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(result).toBeDefined();
     expect(result.find((c) => c.key === "salesCopy")).toBeDefined();
   });
+
+  it("saveIntakeSchema: manager 호출 FORBIDDEN·president 통과", async () => {
+    const managerCtx: any = {
+      user: {
+        id: "manager-1",
+        openId: "manager-open-id",
+        role: "manager",
+        name: "매니저",
+        email: "manager@coway.test",
+      },
+    };
+    const presidentCtx: any = {
+      user: {
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
+      },
+    };
+
+    const schemaInput = {
+      version: 1,
+      contractorTypes: ["individual" as const],
+      fields: [
+        {
+          key: "f1",
+          label: "테스트",
+          type: "text" as const,
+          required: { individual: true, soleProprietor: false, corporate: false, nonProfit: false },
+          hqOrder: 1,
+        },
+      ],
+    };
+
+    const managerCaller = systemConfigsRouter.createCaller(managerCtx);
+    await expect(managerCaller.saveIntakeSchema(schemaInput)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+
+    const presidentCaller = systemConfigsRouter.createCaller(presidentCtx);
+    const res = await presidentCaller.saveIntakeSchema(schemaInput);
+    expect(res).toBeDefined();
+  });
 });
+

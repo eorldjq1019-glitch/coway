@@ -9,7 +9,10 @@ import { AdminUserPurgeRow } from "@/components/admin/AdminUserPurgeRow";
 import { AdminUserPurgeModal } from "@/components/admin/AdminUserPurgeModal";
 import { AdminUserPurgeMergeModal } from "@/components/admin/AdminUserPurgeMergeModal";
 import { AdminUserPurgeConfirmModal } from "@/components/admin/AdminUserPurgeConfirmModal";
-import { AdminUserBranchPicker } from "@/components/admin/AdminUserBranchPicker";
+import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { canForceLogout } from "@/lib/adminUiPerms";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
@@ -27,6 +30,11 @@ export default function AdminUserApproval() {
   const [purgeTarget, setPurgeTarget] = useState<PublicUser | null>(null);
   const [mergeTarget, setMergeTarget] = useState<PublicUser | null>(null);
   const [confirmState, setConfirmState] = useState<{ isOpen: boolean; title: string; description: string; role: string; user?: PublicUser }>({ isOpen: false, title: "", description: "", role: "" });
+
+  const forceLogoutMut = trpc.admin.forceLogout.useMutation({
+    onSuccess: () => toast.success(ADMIN_STATE_TEXT.forceLogoutDone),
+    onError: (err) => toast.error(err.message || ADMIN_STATE_TEXT.forceLogoutFail),
+  });
 
   const setUserRole = trpc.admin.setUserRole.useMutation({
     onSuccess: () => { utils.admin.listUsers.invalidate(); utils.admin.me.invalidate(); toast.success("사용자 권한이 변경되었습니다."); setConfirmState({ ...confirmState, isOpen: false }); },
@@ -70,13 +78,26 @@ export default function AdminUserApproval() {
         onOpenMerge={setMergeTarget}
         onRefresh={() => utils.admin.listUsers.invalidate()}
       />
-      {isAuthorized && (
-        <AdminUserBranchPicker
-          user={u}
-          currentUserRole={meQuery.data?.role}
-          orgUnits={orgUnits}
-          onSuccess={() => utils.admin.listUsers.invalidate()}
-        />
+      {canForceLogout(meQuery.data?.role, u.role) && (
+        <div style={{ marginTop: "6px", display: "flex", justifyContent: "flex-end" }}>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="outline" disabled={forceLogoutMut.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)" }}>
+                {ADMIN_STATE_TEXT.forceLogoutBtn}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)", color: "var(--admin-text-main)" }}>
+              <AlertDialogHeader>
+                <AlertDialogTitle style={{ color: "var(--admin-text-main)" }}>{ADMIN_STATE_TEXT.forceLogoutTitle}</AlertDialogTitle>
+                <AlertDialogDescription style={{ color: "var(--admin-text-muted)", fontSize: "12px" }}>{ADMIN_STATE_TEXT.forceLogoutConfirm}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }}>{ADMIN_STATE_TEXT.cancel}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => forceLogoutMut.mutate({ userId: u.openId || u.id })} style={{ backgroundColor: "var(--admin-danger)", color: "#fff" }}>{ADMIN_STATE_TEXT.confirm}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       )}
     </div>
   );
