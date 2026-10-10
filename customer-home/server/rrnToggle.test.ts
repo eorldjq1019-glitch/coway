@@ -201,4 +201,33 @@ describe("FX-C2 rrn_collection feature flag toggle unit tests", () => {
     const rawSchema = await caller.intakeSchema();
     expect(rawSchema.fields.some((f) => f.type === "sensitive")).toBe(true);
   });
+
+  it("(g) 꺼짐 + 옛 values 에 sensitive 키 값 -> 응답 values 에 그 키 없음", async () => {
+    mockFlagState.isEnabled = false;
+    storeDocMap.set("intakePackets/cons-old-sensitive", {
+      consultationId: "cons-old-sensitive",
+      contractorType: "individual",
+      schemaVersion: 1,
+      values: { contractorName: "홍길동", residentRegistrationNumber: "900101-1234567" },
+    });
+
+    const packet = await getIntakePacket("cons-old-sensitive");
+    expect(packet?.values.residentRegistrationNumber).toBeUndefined();
+    expect(packet?.values.contractorName).toBe("홍길동");
+  });
+
+  it("(h) 켜짐 + 옛 values 에 sensitive 키 값 -> 응답 values 에 그 키 있음", async () => {
+    mockFlagState.isEnabled = true;
+    storeDocMap.set("intakePackets/cons-old-sensitive", {
+      consultationId: "cons-old-sensitive",
+      contractorType: "individual",
+      schemaVersion: 1,
+      values: { contractorName: "홍길동", residentRegistrationNumber: "900101-1234567" },
+    });
+
+    const packet = await getIntakePacket("cons-old-sensitive");
+    expect(packet?.values.residentRegistrationNumber).toBe("900101-1234567");
+    expect(packet?.values.contractorName).toBe("홍길동");
+  });
 });
+

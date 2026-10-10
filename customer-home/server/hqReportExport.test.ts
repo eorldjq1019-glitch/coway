@@ -99,6 +99,19 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
+const mockBatchGetSensitiveEnvelopes = vi.fn();
+
+vi.mock("./db/sensitiveEnvelopes.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/sensitiveEnvelopes.js")>();
+  return {
+    ...actual,
+    batchGetSensitiveEnvelopes: (ids: string[]) => {
+      mockBatchGetSensitiveEnvelopes(ids);
+      return actual.batchGetSensitiveEnvelopes(ids);
+    },
+  };
+});
+
 describe("hqReportExport router", () => {
   beforeEach(() => {
     auditLogStore.length = 0;
@@ -110,9 +123,11 @@ describe("hqReportExport router", () => {
     lastUploadedBuffer = null;
     mockStoragePut.mockClear();
     mockStorageDelete.mockClear();
+    mockBatchGetSensitiveEnvelopes.mockClear();
     rrnFlagEnabled = true;
     process.env.SENSITIVE_ENVELOPE_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
   });
+
 
   it("1. 팀장 호출 시 403 거부", async () => {
     const caller = hqReportExportRouter.createCaller({
@@ -235,8 +250,10 @@ describe("hqReportExport router", () => {
 
     expect(result.success).toBe(true);
     expect(result.count).toBe(2);
+    expect(mockBatchGetSensitiveEnvelopes).not.toHaveBeenCalled();
 
     const consumed = await consumeToken(result.token);
+
     expect(consumed).not.toBeNull();
     const opened = await XlsxPopulate.fromDataAsync(consumed!.buffer!, { password: result.password });
     const sheet = opened.sheet(0);

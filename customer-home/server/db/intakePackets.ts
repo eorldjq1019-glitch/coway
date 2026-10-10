@@ -1,19 +1,17 @@
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
-import {
-  DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, type IntakeSchema,
-  type ContractorType, type IntakeSchemaField, isAllowedSensitiveField,
-} from "../../shared/intakeRules.js";
+import { DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, type IntakeSchema, type ContractorType, type IntakeSchemaField, isAllowedSensitiveField } from "../../shared/intakeRules.js";
 import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
 import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { decryptLeadField, encryptLeadField } from "./leadCrypto.js";
 import { buildPacketView, rebuildHqOrderedFields } from "./intakePacketView.js";
-import { getEffectiveIntakeSchema } from "./intakeSchemaGate.js";
+import { getEffectiveIntakeSchema, isRrnCollectionEnabled, stripSensitiveValues } from "./intakeSchemaGate.js";
 
 export interface IntakePacket {
+
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
   isReady: boolean; missingKeys: string[]; values: Record<string, any>;
   hqOrderedFields: Array<{ field: IntakeSchemaField; value: any }>; updatedAt: Date;
@@ -154,9 +152,11 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
       if (!values.phone) values.phone = decryptLeadField(lead.phone) || "";
     }
   } catch (e) { captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" }); }
-  const schema = await getEffectiveIntakeSchema();
-  return buildPacketView(schema, data, values);
+  const schema = await getEffectiveIntakeSchema(), rawSchema = await getIntakeSchema(), enabled = await isRrnCollectionEnabled();
+  return buildPacketView(schema, data, stripSensitiveValues(values, rawSchema, enabled));
 }
+
+
 
 export async function submitIntakeToHq(
   consultationId: string, actor: { id: string; name: string; role: string }
