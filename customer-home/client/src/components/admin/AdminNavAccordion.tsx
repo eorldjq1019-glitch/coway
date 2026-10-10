@@ -113,7 +113,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
   const filteredGroups = NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
     const visibleItems = group.items
       .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
-      .filter((item) => isNavVisible(item.href, flagRecord ?? {}))
+      .filter((item) => isNavVisible(item.href.slice(ADMIN_BASE.length) || "/", flagRecord ?? {}))
       .filter((item) => !isSearching || item.label.toLowerCase().includes(lowerSearch));
     return { ...group, visibleItems };
   }).filter((g) => g.visibleItems.length > 0);

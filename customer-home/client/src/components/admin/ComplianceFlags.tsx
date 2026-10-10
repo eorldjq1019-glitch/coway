@@ -52,7 +52,9 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
       </div>
 
       <div className="space-y-2.5">
-        {flags.length === 0 ? (
+        {flagsQuery.isError ? (
+          <p className="py-6 text-center text-[var(--admin-danger-text)]">이상 징후를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+        ) : flags.length === 0 ? (
           <p className="py-6 text-center text-[var(--admin-text-muted)]">현재 감지된 이상 징후가 없습니다.</p>
         ) : (
           flags.map((item) => (

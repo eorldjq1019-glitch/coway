@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { MfaRecoveryPanel } from "@/components/admin/MfaRecoveryPanel";
 import { fmtKst } from "@/lib/adminDate";
 import { canEditUserName } from "@/lib/adminUserPerms";
+import { canChangeUserRole } from "@/lib/adminUiPerms";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -17,6 +18,7 @@ interface Props {
   user: PublicUser;
   currentUserRole?: string;
   currentUserId?: string;
+  currentUserBranchId?: string | null;
   isPending: boolean;
   onUpdateName: (openId: string, name: string) => void;
   onSetRole: (openId: string, role: string) => void;
@@ -27,7 +29,7 @@ interface Props {
 }
 
 export function AdminUserPurgeRow({
-  user, currentUserRole, currentUserId, isPending,
+  user, currentUserRole, currentUserId, currentUserBranchId, isPending,
   onUpdateName, onSetRole, onRequestConfirm, onOpenPurge, onOpenMerge, onRefresh,
 }: Props) {
   const uid = user.openId || user.id;
@@ -37,6 +39,14 @@ export function AdminUserPurgeRow({
   const [nameVal, setNameVal] = useState(user.name || "");
   const [chosenRole, setChosenRole] = useState<string>(
     user.role === "pending" ? (user.requestedRole || "agent") : user.role
+  );
+  const canChangeRole = canChangeUserRole(
+    currentUserRole,
+    currentUserId,
+    currentUserBranchId,
+    user.role,
+    uid,
+    user.branchId
   );
 
   return (
@@ -75,7 +85,7 @@ export function AdminUserPurgeRow({
       </div>
 
       <div className="admin-user-actions" style={{ flexWrap: "wrap", gap: "6px" }}>
-        {user.role === "pending" && (
+        {user.role === "pending" && canChangeRole && (
           <>
             <select className="admin-role-select" value={chosenRole} onChange={(e) => setChosenRole(e.target.value)}>
               <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option>{isDev && <option value="president">대표(사장님)</option>}
@@ -87,28 +97,27 @@ export function AdminUserPurgeRow({
 
         {user.role !== "pending" && user.role !== "rejected" && user.role !== "revoked" && user.role !== "resigned" && (
           <>
-            {!isPresidentUser && (
-              <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-                <select className="admin-role-select" value={chosenRole} onChange={(e) => setChosenRole(e.target.value)}>
-                  <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option>{isDev && <option value="president">대표(사장님)</option>}
-                </select>
-                {chosenRole !== user.role && (
-                  <Button size="sm" className="btn-approve-primary" disabled={isPending} onClick={() => onSetRole(uid, chosenRole)} style={{ height: "26px", fontSize: "11px" }}>적용</Button>
-                )}
-              </div>
-            )}
-            {!isPresidentUser ? (
+            {canChangeRole && (
               <>
+                <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+                  <select className="admin-role-select" value={chosenRole} onChange={(e) => setChosenRole(e.target.value)}>
+                    <option value="agent">상담원</option><option value="manager">팀장</option><option value="branch_manager">지점장</option>{isDev && <option value="president">대표(사장님)</option>}
+                  </select>
+                  {chosenRole !== user.role && (
+                    <Button size="sm" className="btn-approve-primary" disabled={isPending} onClick={() => onSetRole(uid, chosenRole)} style={{ height: "26px", fontSize: "11px" }}>적용</Button>
+                  )}
+                </div>
                 <Button size="sm" className="btn-action-danger" disabled={isPending} onClick={() => onRequestConfirm("revoke", user)}>권한 회수</Button>
                 <Button size="sm" className="btn-action-outline" disabled={isPending} onClick={() => onRequestConfirm("resign", user)}>퇴사</Button>
               </>
-            ) : (
+            )}
+            {isPresidentUser && (
               <span style={{ fontSize: "11px", color: "#a21caf", fontWeight: 700, padding: "0 6px" }}>👑 총괄대표</span>
             )}
           </>
         )}
 
-        {(user.role === "rejected" || user.role === "revoked" || user.role === "resigned") && (
+        {(user.role === "rejected" || user.role === "revoked" || user.role === "resigned") && canChangeRole && (
           <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
             <select className="admin-role-select" value={chosenRole} onChange={(e) => setChosenRole(e.target.value)}>
               <option value="agent">상담원으로</option><option value="manager">팀장으로</option><option value="branch_manager">지점장으로</option>{isDev && <option value="president">대표(사장님)으로</option>}

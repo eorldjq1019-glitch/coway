@@ -7,15 +7,18 @@ import { withFeedback } from "@/lib/adminMutationFeedback";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
+import { canIssueCalendarToken } from "@/lib/adminUiPerms";
 
 export interface AppointmentCalendarProps {
   agentId?: string;
   consultationId?: string;
+  viewerRole?: string;
 }
 
 export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
   agentId,
   consultationId,
+  viewerRole,
 }) => {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
@@ -63,16 +66,18 @@ export const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCopyIcsUrl}
-            className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-medium text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-text-main)]"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-[var(--admin-success-text)]" /> : <Copy className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />}
-            <span>{copied ? t("appointment.copied") : t("appointment.copyIcs")}</span>
-          </button>
-        </div>
+        {canIssueCalendarToken(viewerRole) && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyIcsUrl}
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-medium text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] hover:text-[var(--admin-text-main)]"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-[var(--admin-success-text)]" /> : <Copy className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />}
+              <span>{copied ? t("appointment.copied") : t("appointment.copyIcs")}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 일정 목록 */}

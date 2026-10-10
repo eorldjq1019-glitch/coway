@@ -79,7 +79,7 @@ function PartnerLeadsContent() {
         <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
       </div>
 
-      <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>
+      {isManagerOrAbove && <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>}
       <div style={{ marginBottom: "16px" }}><ApplicantKanban applicants={kanbanApplicants} /></div>
 
       {/* 상태별 원클릭 탭 바 */}

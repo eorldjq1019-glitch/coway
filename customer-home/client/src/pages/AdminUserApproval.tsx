@@ -61,6 +61,7 @@ export default function AdminUserApproval() {
         user={u}
         currentUserRole={meQuery.data?.role}
         currentUserId={meQuery.data?.openId}
+        currentUserBranchId={meQuery.data?.branchId}
         isPending={setUserRole.isPending}
         onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })}
         onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })}

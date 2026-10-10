@@ -11,7 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import { canMakePhoneCall, getContactPreferenceBadge } from "@/lib/contactGuard";
-import { useI18n } from "@/lib/i18n/useI18n";
+import { useI18n } from "@/lib/i18n/useI18n"; import { canForceUnlock as canForceUnlockRole } from "@/lib/adminUiPerms";
 import "./AdminLeadDetailDrawer.css";
 
 export function formatPreferredTime(t: unknown): string {
@@ -83,7 +83,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   });
 
   const isLockedByOther = lockInfo.isLocked;
-  const canForceUnlock = meQuery.data?.role === "manager" || meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
+  const canForceUnlock = canForceUnlockRole(meQuery.data?.role);
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const masked = consultation.phone ? consultation.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager");
@@ -181,7 +181,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
             </div>
           )}
 
-          {activeTab === "appointment" && (<section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} /></section>)}
+          {activeTab === "appointment" && (<section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} viewerRole={meQuery.data?.role} /></section>)}
         </div>
 
         <AdminUserPurgeLeadModal

@@ -6,10 +6,10 @@
 
 /** 관리자 메뉴 경로 → 그 메뉴를 끄는 기능 플래그 키 */
 export const NAV_FLAG_MAP: Record<string, string> = {
-  "/admin/callcenter": "ai_callcenter",
-  "/admin/partner-leads": "partner_recruiting",
-  "/admin/partner-referrals": "payout_settlement",
-  "/admin/partner-hub": "partner_recruiting",
+  "/callcenter": "ai_callcenter",
+  "/partner-leads": "partner_recruiting",
+  "/partner-referrals": "payout_settlement",
+  "/partner-hub": "partner_recruiting",
 };
 
 /**

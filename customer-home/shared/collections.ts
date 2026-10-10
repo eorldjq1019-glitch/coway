@@ -1,4 +1,4 @@
-﻿export const CONSULTATIONS = "consultationRequests" as const;
+export const CONSULTATIONS = "consultationRequests" as const;
 export const ACTIVITIES = "activities" as const;
 export const OPERATOR_NOTIFICATIONS = "operatorNotifications" as const;
 export const CONSULTATION_ACTIVITIES = "consultationActivities" as const;
@@ -18,5 +18,3 @@ export const ONBOARDING_PROGRESS = "onboardingProgress" as const;
 export const REFERRAL_CODES = "referralCodes" as const;
 export const REFERRAL_USAGES = "referralUsages" as const;
 export const REFERRALS = "referrals" as const;
-
-export const ADMIN_PARTNER_LEADS_PATH = "/admin/partner-leads" as const;

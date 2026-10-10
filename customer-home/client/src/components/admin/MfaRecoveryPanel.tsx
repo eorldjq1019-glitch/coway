@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { canResetMfa, type UserRole } from "@/../../server/_core/roles";
+import { canResetUserMfa } from "@/lib/adminUiPerms";
 
 export interface MfaRecoveryPanelProps {
   variant?: "banner" | "row";
@@ -69,16 +69,12 @@ export function MfaRecoveryPanel({
     return null;
   }
 
-  const canSee = canResetMfa(currentUserRole as UserRole, (targetUser.role || "agent") as UserRole);
+  const canSee = canResetUserMfa(currentUserRole, currentUserId, targetUser.role, targetUser.openId);
   if (!canSee) {
     return null;
   }
 
-  const isSelf = Boolean(currentUserId && currentUserId === targetUser.openId);
-  const canAct = canResetMfa(
-    { openId: currentUserId, role: currentUserRole as UserRole },
-    { openId: targetUser.openId, role: (targetUser.role || "agent") as UserRole }
-  );
+  const canAct = canSee;
 
   const handleReset = (e: React.FormEvent) => {
     e.preventDefault();

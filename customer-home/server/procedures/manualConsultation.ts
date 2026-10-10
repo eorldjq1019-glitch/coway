@@ -7,6 +7,10 @@ import { encryptLeadField, computePhoneHash, maskDisplayName } from "../db/leadC
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 
+import { normalizeRole } from "../_core/roles.js";
+import { listOrganizationUnits } from "../db/business.org.js";
+import { getUserByOpenId } from "../db/admin.users.js";
+
 export const manualConsultationInput = z.object({
   name: z.string().min(1).max(80),
   phone: z.string().min(8).max(32),
@@ -18,6 +22,7 @@ export const manualConsultationInput = z.object({
   initialNote: z.string().max(2000).optional(),
   assigneeId: z.string().optional(),
   assigneeName: z.string().optional(),
+  branchId: z.string().min(1).max(64).nullable().optional(),
   /**
    * 소개해 준 파트너의 코드. 넣으면 이 건은 소개(referral) 갈래로 잡혀
    * 계약보다 낮은 단가로 정산된다.
@@ -41,9 +46,36 @@ export const createManualConsultation = firebaseAgentProcedure
 
     const actorId = ctx.user?.openId ?? "agent";
     const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
-    const branchId = ctx.user?.branchId;
-    if (!branchId) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 지정되지 않은 계정입니다." });
+    const callerRole = normalizeRole(ctx.user?.role);
+    const isMaster = callerRole === "president" || callerRole === "super_admin";
+    let finalBranchId: string | null = null;
+
+    if (isMaster) {
+      if (typeof input.branchId === "string" && input.branchId.trim().length > 0) {
+        const units = await listOrganizationUnits();
+        const found = units.find(
+          (u) => u.id === input.branchId && u.active === 1 && u.unitType === "branch"
+        );
+        if (!found) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+        }
+        finalBranchId = found.id;
+      } else {
+        finalBranchId = null;
+      }
+
+      if (finalBranchId !== null && input.assigneeId) {
+        const assignee = await getUserByOpenId(input.assigneeId);
+        if (assignee?.branchId !== finalBranchId) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "선택한 지점 소속 상담원이 아닙니다." });
+        }
+      }
+    } else {
+      const userBranch = ctx.user?.branchId;
+      if (!userBranch) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 지정되지 않은 계정입니다." });
+      }
+      finalBranchId = userBranch;
     }
 
     // 없는 코드로 등록하면 정산 때 주인 없는 커미션이 생긴다. 먼저 막는다.
@@ -73,7 +105,7 @@ export const createManualConsultation = firebaseAgentProcedure
       idempotencyKey: docId,
       slaDueAt: Timestamp.fromDate(slaDueAt),
       inboundChannel: input.inboundChannel,
-      branchId,
+      branchId: finalBranchId,
       assigneeId: input.assigneeId || actorId,
       assigneeName: input.assigneeName || actorName,
       preferredAt: input.preferredAt ? new Date(input.preferredAt) : now,
@@ -109,6 +141,7 @@ export const createManualConsultation = firebaseAgentProcedure
         name: maskDisplayName(input.name.trim()),
         phone: maskPhoneNumber(rawPhone),
         channel: input.inboundChannel,
+        branchId: finalBranchId,
         referralCode,
         referralTrack: referralCode ? "referral" : null,
       },

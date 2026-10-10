@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 
 function ReportsContent() {
   const { t } = useI18n();
+  const me = trpc.admin.me.useQuery();
   const [range, setRange] = useState<"7d" | "30d" | "all">("30d");
 
   const fromDate = range === "7d"
@@ -167,7 +168,7 @@ function ReportsContent() {
         </div>
 
         {/* 주간 방문 및 설치 예약 캘린더 */}
-        <AppointmentCalendar />
+        <AppointmentCalendar viewerRole={me.data?.role} />
 
         {/* 맞춤 견적서 시뮬레이터 & 편집기 */}
         <EstimateEditor consultationId="reports-estimate-preview" />

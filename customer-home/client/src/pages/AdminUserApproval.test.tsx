@@ -26,6 +26,9 @@ const mockUsers = [
   },
 ];
 
+let mockMe: any = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+let currentUsersList: any = mockUsers;
+
 vi.mock("./AdminShell", () => ({
   default: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="admin-shell">{children}</div>
@@ -34,14 +37,6 @@ vi.mock("./AdminShell", () => ({
 
 vi.mock("@/components/admin/MfaRecoveryPanel", () => ({
   MfaRecoveryPanel: () => <div data-testid="mfa-recovery" />,
-}));
-
-vi.mock("@/components/admin/AdminUserPurgeRow", () => ({
-  AdminUserPurgeRow: ({ user }: any) => (
-    <div data-testid="user-row">
-      {user?.name} ({user?.id})
-    </div>
-  ),
 }));
 
 vi.mock("@/components/admin/AdminUserBranchPicker", () => ({
@@ -75,13 +70,13 @@ vi.mock("@/lib/trpc", () => ({
     admin: {
       me: {
         useQuery: () => ({
-          data: { role: "president", openId: "pres_openid" },
+          data: mockMe,
           isLoading: false,
         }),
       },
       listUsers: {
         useQuery: () => ({
-          data: mockUsers,
+          data: currentUsersList,
           isLoading: false,
         }),
       },
@@ -106,6 +101,8 @@ vi.mock("@/lib/trpc", () => ({
 describe("AdminUserApproval React Key Parity (Q8)", () => {
   afterEach(() => {
     cleanup();
+    mockMe = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+    currentUsersList = mockUsers;
   });
 
   it("동일 openId를 가진 사용자 2명을 렌더링해도 콘솔에 same key 경고가 발생하지 않는다", () => {
@@ -122,5 +119,47 @@ describe("AdminUserApproval React Key Parity (Q8)", () => {
     expect(screen.getByText(/중복사용자B/)).toBeDefined();
 
     errorSpy.mockRestore();
+  });
+
+  it("president 가 다른 지점 지점장 행에서 역할 버튼이 안 보임", () => {
+    mockMe = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+    currentUsersList = [
+      {
+        id: "u_bm_other",
+        openId: "openid_bm_other",
+        name: "타지점장",
+        role: "branch_manager",
+        branchId: "b_busan",
+        createdAt: new Date(),
+        mfaEnabled: false,
+      },
+    ];
+
+    render(<AdminUserApproval />);
+
+    expect(screen.getByText(/타지점장/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "권한 회수" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "퇴사" })).toBeNull();
+  });
+
+  it("같은 지점·하위 등급이면 보임", () => {
+    mockMe = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+    currentUsersList = [
+      {
+        id: "u_mgr_same",
+        openId: "openid_mgr_same",
+        name: "동일지점팀장",
+        role: "manager",
+        branchId: "b_gangnam",
+        createdAt: new Date(),
+        mfaEnabled: false,
+      },
+    ];
+
+    render(<AdminUserApproval />);
+
+    expect(screen.getByText(/동일지점팀장/)).toBeDefined();
+    expect(screen.getByRole("button", { name: "권한 회수" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "퇴사" })).toBeDefined();
   });
 });

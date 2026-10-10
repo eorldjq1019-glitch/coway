@@ -34,7 +34,7 @@ export async function createNotification(input: {
     title: input.title,
     message: input.message,
     recipientId: input.recipientId ?? null,
-    targetRoles: input.targetRoles ?? ["agent", "manager", "president", "super_admin"],
+    targetRoles: input.targetRoles ?? ["agent", "manager", "branch_manager", "president", "super_admin"],
     branchId: input.branchId ?? null,
     readBy: [],
     consultationId: input.consultationId ?? null,
@@ -61,14 +61,24 @@ export async function listNotificationsForOperator(actor: {
 
   for (const doc of snap.docs) {
     const data = doc.data();
-    if (data.branchId && !isSuper && actor.branchId && data.branchId !== actor.branchId) {
-      continue;
-    }
-    const isDirectRecipient = data.recipientId === actor.openId;
-    const isTargetRole = Array.isArray(data.targetRoles) && data.targetRoles.some((r: string) => normalizeRole(r) === normalizedActorRole);
-    const isUnassignedBroadcast = !data.recipientId && (!data.targetRoles || data.targetRoles.length === 0);
+    let shouldInclude = false;
 
-    if (isDirectRecipient || isTargetRole || isUnassignedBroadcast || isSuper) {
+    if (data.recipientId && data.recipientId === actor.openId) {
+      shouldInclude = true;
+    } else if (isSuper) {
+      shouldInclude = true;
+    } else {
+      if (data.branchId && (!actor.branchId || data.branchId !== actor.branchId)) {
+        continue;
+      }
+      const isTargetRole = Array.isArray(data.targetRoles) && data.targetRoles.some((r: string) => normalizeRole(r) === normalizedActorRole);
+      const isUnassignedBroadcast = !data.recipientId && (!data.targetRoles || data.targetRoles.length === 0);
+      if (isTargetRole || isUnassignedBroadcast) {
+        shouldInclude = true;
+      }
+    }
+
+    if (shouldInclude) {
       results.push({
         id: doc.id,
         type: data.type || "system",
@@ -125,7 +135,7 @@ export async function createSlaAlertNotification(
     type: "sla_alert",
     title: "SLA 긴급 경보 (4시간 초과)",
     message: `${maskDisplayName(customerName)} 고객님의 상담 요청이 4시간 동안 응대되지 않았습니다. 즉시 확인 바랍니다.`,
-    targetRoles: ["manager", "president", "super_admin"],
+    targetRoles: ["manager", "branch_manager", "president", "super_admin"],
     branchId: branchId ?? null,
     consultationId,
   });

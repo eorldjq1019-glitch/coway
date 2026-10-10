@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { adminPath } from "@/lib/adminPath";
+import { canOpenDeveloperConsole } from "@/lib/adminUiPerms";
 
 function SystemOperationsForm() {
   const { t } = useI18n();
@@ -137,7 +138,7 @@ export function AdminSystem() {
             <h3 className="text-sm font-bold text-[var(--admin-text-main)]">외부 API · 연동 키 관리 안내</h3>
           </div>
           <p className="text-xs text-[var(--admin-text-muted)]">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
-          {isPresident ? (
+          {canOpenDeveloperConsole(meQuery.data?.role) ? (
             <a href={adminPath("/developer-console")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline pt-1">
               개발자 기능 제어 센터 바로가기 &rarr;
             </a>

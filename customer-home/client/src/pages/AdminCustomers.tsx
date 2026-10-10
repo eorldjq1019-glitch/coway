@@ -6,6 +6,7 @@ import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
 import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { canBulkUpdate } from "@/lib/adminUiPerms";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import "./AdminCustomers.css";
@@ -126,10 +127,12 @@ export default function AdminCustomers() {
                 setSearchStatus([]);
               }}
             />
-            <BulkActionBar
-              selectedIds={selectedLeadIds}
-              onClearSelection={() => setSelectedLeadIds([])}
-            />
+            {canBulkUpdate(userRole) && (
+              <BulkActionBar
+                selectedIds={selectedLeadIds}
+                onClearSelection={() => setSelectedLeadIds([])}
+              />
+            )}
             <AdminCustomerTable
               query={searchQuery}
               stages={searchStatus}
