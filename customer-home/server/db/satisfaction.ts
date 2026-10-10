@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
 
 export interface SatisfactionRecord {
   id: string;
@@ -24,8 +25,8 @@ export async function submitSatisfaction(params: {
     {
       consultationId: String(params.consultationId),
       rating,
-      comment: params.comment?.trim() || null,
-      customerName: params.customerName || null,
+      comment: params.comment?.trim() ? encryptLeadField(params.comment.trim()) : null,
+      customerName: params.customerName ? encryptLeadField(params.customerName) : null,
       createdAt: Timestamp.fromDate(now),
       updatedAt: Timestamp.fromDate(now),
     },
@@ -42,7 +43,7 @@ export async function submitSatisfaction(params: {
           satisfaction: {
             surveyId: docRef.id,
             rating,
-            comment: params.comment?.trim() || null,
+            comment: params.comment?.trim() ? encryptLeadField(params.comment.trim()) : null,
             submittedAt: Timestamp.fromDate(now),
           },
           updatedAt: Timestamp.fromDate(now),
@@ -72,8 +73,8 @@ export async function getSatisfactionByConsultation(
         id: directDoc.id,
         consultationId: data.consultationId,
         rating: Number(data.rating) || 5,
-        comment: data.comment || undefined,
-        customerName: data.customerName || undefined,
+        comment: data.comment ? decryptLeadField(data.comment, false) : undefined,
+        customerName: data.customerName ? decryptLeadField(data.customerName, false) : undefined,
         createdAt,
       };
     }
@@ -94,8 +95,8 @@ export async function getSatisfactionByConsultation(
       id: doc.id,
       consultationId: data.consultationId,
       rating: Number(data.rating) || 5,
-      comment: data.comment || undefined,
-      customerName: data.customerName || undefined,
+      comment: data.comment ? decryptLeadField(data.comment, false) : undefined,
+      customerName: data.customerName ? decryptLeadField(data.customerName, false) : undefined,
       createdAt,
     };
   } catch {
@@ -119,8 +120,8 @@ export async function listSatisfactions(limit = 50): Promise<SatisfactionRecord[
         id: doc.id,
         consultationId: data.consultationId,
         rating: Number(data.rating) || 5,
-        comment: data.comment || undefined,
-        customerName: data.customerName || undefined,
+        comment: data.comment ? decryptLeadField(data.comment, false) : undefined,
+        customerName: data.customerName ? decryptLeadField(data.customerName, false) : undefined,
         createdAt,
       };
     });

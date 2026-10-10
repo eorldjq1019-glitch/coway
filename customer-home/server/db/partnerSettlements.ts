@@ -6,7 +6,7 @@ import { computeWithholding } from "../../shared/withholding.js";
 import { listReferralUsages } from "./partnerReferrals.js";
 import { getCommissionTable, computeCommission } from "./partnerSettings.js";
 import { monthKeyKst } from "../../shared/kst.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js";
 
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 export interface MonthlySettlementRecord {
@@ -110,7 +110,7 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
       let wonCount = 0; const unresolved: Array<{ consultationId?: string; reason: string }> = [];
       for (const u of myUsages) { const cid = u.consultationId; if (!cid) { unresolved.push({ reason: "missing" }); continue; } if (earliestByCid.get(cid)?.id !== u.id) { unresolved.push({ consultationId: cid, reason: "attributedElsewhere" }); continue; } const consult = consultMap.get(cid); if (!consult) { unresolved.push({ consultationId: cid, reason: "missing" }); continue; } if (isWonLead(consult)) wonCount++; else unresolved.push({ consultationId: cid, reason: "notWon" }); }
       const comm = computeCommission(tiers, { contracts: wonCount, referrals: 0 }); const gross = comm.grossAmount; const tax = computeWithholding(gross).total;
-      const snapshot = { partnerId: pid, code: pid, partnerName: "파트너", bankName: bank?.bankName || "계좌 미등록", accountNumber: bank?.accountNumber || "계좌 미등록", contracts: wonCount, unitPrice: comm.contractPerUnit, grossAmount: gross, incomeTax: Math.floor(gross * 0.03), localIncomeTax: Math.floor(gross * 0.003), netPayout: gross - tax, confirmedAt: now, status: "confirmed", unresolved };
+      const snapshot = { partnerId: pid, code: pid, partnerName: "파트너", bankName: bank?.bankName || "계좌 미등록", accountNumber: (bank?.accountNumber && bank.accountNumber !== "계좌 미등록" ? encryptLeadField(bank.accountNumber) : "계좌 미등록"), contracts: wonCount, unitPrice: comm.contractPerUnit, grossAmount: gross, incomeTax: Math.floor(gross * 0.03), localIncomeTax: Math.floor(gross * 0.003), netPayout: gross - tax, confirmedAt: now, status: "confirmed", unresolved };
       tx.set(pRef, { partnerId: pid, yearMonth: ym, status: "confirmed", confirmedBy, confirmedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now), snapshot, contracts: wonCount, grossAmount: gross, netAmount: gross - tax, estimated: options?.estimated ?? gross, hqAmount: options?.hqAmount ?? (gross - tax), ...(idempotencyKey ? { idempotencyKey } : {}) }, { merge: true });
       ret = { snapshot, isIdempotent: false };
     });

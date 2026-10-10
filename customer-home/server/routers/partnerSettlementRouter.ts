@@ -60,7 +60,9 @@ export const partnerSettlementRouter = router({
           entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", partnerId: input.partnerId },
         });
       }
-      return { success: true, ...(result?.snapshot ? { snapshot: result.snapshot } : {}) };
+      let snap = result?.snapshot;
+      if (snap && "accountNumber" in snap) { const { accountNumber: _a, ...rest } = snap; snap = rest; }
+      return { success: true, ...(snap ? { snapshot: snap } : {}) };
     }),
 
   markPaid: presidentProcedure

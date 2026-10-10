@@ -5,6 +5,7 @@ import { monthKeyKst } from "../../shared/kst.js";
 import { getCommissionTiers, computeCommission } from "./partnerSettings.js";
 import { getMonthlySettlement, getPartnerSettlementSnapshots, isWonLead } from "./partnerSettlements.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export type SettlementRecord = {
   code: string; partnerName: string; bankName: string; accountNumber: string;
@@ -50,7 +51,7 @@ export async function exportPartnerSettlementCsv(params: {
     }
 
     let bankName = snap.bankName || "계좌 미등록";
-    let accountNumber = snap.accountNumber || "계좌 미등록";
+    let accountNumber = snap.accountNumber ? decryptLeadField(snap.accountNumber, false) : "계좌 미등록";
     if (bankName === "계좌 미등록") {
       const bank = await getDecryptedBankAccountForExport(partnerKey);
       if (bank) { bankName = bank.bankName; accountNumber = bank.accountNumber; }

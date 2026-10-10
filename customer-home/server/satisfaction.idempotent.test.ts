@@ -68,6 +68,7 @@ vi.mock("./db/crm.js", () => ({
   },
 }));
 
+import { decryptLeadField } from "./db/leadCrypto.js";
 import { appointmentsRouter } from "./routers/appointments.js";
 
 function createCaller() {
@@ -107,7 +108,7 @@ describe("satisfaction survey idempotency", () => {
 
     expect(Object.keys(surveysDb).length).toBe(1);
     expect(surveysDb[consultationId].rating).toBe(5);
-    expect(surveysDb[consultationId].comment).toBe("상담이 매우 친절했습니다.");
+    expect(decryptLeadField(surveysDb[consultationId].comment, false)).toBe("상담이 매우 친절했습니다.");
 
     // 2차 제출 (평점 및 후기 변경)
     const res2 = await caller.submitSatisfaction({
@@ -121,7 +122,7 @@ describe("satisfaction survey idempotency", () => {
     // 문서 개수는 여전히 1개(멱등성 보장), 내용만 최신으로 갱신
     expect(Object.keys(surveysDb).length).toBe(1);
     expect(surveysDb[consultationId].rating).toBe(4);
-    expect(surveysDb[consultationId].comment).toBe("설치 일정 조율이 조금 늦어졌지만 만족합니다.");
+    expect(decryptLeadField(surveysDb[consultationId].comment, false)).toBe("설치 일정 조율이 조금 늦어졌지만 만족합니다.");
 
     // getSatisfaction 조회 시 갱신된 설문 반환 확인
     const fetched = await caller.getSatisfaction({ portalToken });

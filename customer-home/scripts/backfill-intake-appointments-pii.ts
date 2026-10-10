@@ -7,20 +7,34 @@ import {
   parseBackfillArgs,
   planIntakePacketBackfill,
   planAppointmentBackfill,
+  planSettlementBackfill,
+  planReferralUsageBackfill,
+  planSatisfactionBackfill,
+  planConsultationSatisfactionBackfill,
   decideExitCode,
   shouldStop,
+  type BackfillCollection,
 } from "../server/db/piiBackfillPlan.js";
 import { decryptLeadField } from "../server/db/leadCrypto.js";
 
 dotenv.config();
 dotenv.config({ path: ".env.local" });
 
-const USAGE = `사용법: npx tsx scripts/backfill-intake-appointments-pii.ts --collection <intakePackets|appointments> [--apply --project <프로젝트ID>] [--limit N] [--page N]`;
+const USAGE = `사용법: npx tsx scripts/backfill-intake-appointments-pii.ts --collection <intakePackets|appointments|partnerSettlements|referralUsages|satisfactionSurveys|consultationRequests> [--apply --project <프로젝트ID>] [--limit N] [--page N]`;
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(USAGE);
   process.exit(0);
 }
+
+const PLAN_MAP: Record<BackfillCollection, (data: any) => any> = {
+  intakePackets: planIntakePacketBackfill,
+  appointments: planAppointmentBackfill,
+  partnerSettlements: planSettlementBackfill,
+  referralUsages: planReferralUsageBackfill,
+  satisfactionSurveys: planSatisfactionBackfill,
+  consultationRequests: planConsultationSatisfactionBackfill,
+};
 
 function loadCredentials(): { sa: Record<string, unknown>; projectId: string } {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
@@ -72,7 +86,7 @@ async function verifyCryptoKey(db: any) {
   process.exit(3);
 }
 
-async function countRemaining(db: any, collection: "intakePackets" | "appointments", page: number): Promise<number> {
+async function countRemaining(db: any, collection: BackfillCollection, page: number): Promise<number> {
   let count = 0, lastDoc: DocumentSnapshot | undefined;
   while (true) {
     let q = db.collection(collection).orderBy(FieldPath.documentId()).limit(page);
@@ -80,7 +94,7 @@ async function countRemaining(db: any, collection: "intakePackets" | "appointmen
     const snap = await q.get();
     if (snap.empty) break;
     for (const doc of snap.docs) {
-      const act = collection === "intakePackets" ? planIntakePacketBackfill(doc.data() as any) : planAppointmentBackfill(doc.data() as any);
+      const act = PLAN_MAP[collection](doc.data() as any);
       if (act.kind === "update") count++;
     }
     if (snap.docs.length < page) break;
@@ -121,7 +135,7 @@ async function main() {
 
     for (const doc of snap.docs) {
       summary.scanned++;
-      const action = args.collection === "intakePackets" ? planIntakePacketBackfill(doc.data() as any) : planAppointmentBackfill(doc.data() as any);
+      const action = PLAN_MAP[args.collection](doc.data() as any);
       if (action.kind === "skip") {
         summary.skipped++;
       } else {

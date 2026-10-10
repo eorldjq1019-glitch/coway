@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { encryptLeadField } from "./leadCrypto.js";
 
 export type ReferralUsage = {
   id: string;
@@ -61,7 +62,7 @@ export async function recordReferralUsage(
   const docRef = await firestore.collection("referralUsages").add({
     referralCode: input.referralCode,
     consultationId: String(input.consultationId),
-    customerName: input.customerName,
+    customerName: input.customerName ? encryptLeadField(input.customerName) : input.customerName,
     monthlyTotal: input.monthlyTotal,
     productIds: input.productIds,
     createdAt: Timestamp.fromDate(input.createdAt ?? new Date()),

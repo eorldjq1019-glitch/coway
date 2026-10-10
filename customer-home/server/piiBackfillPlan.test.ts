@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   planIntakePacketBackfill,
   planAppointmentBackfill,
+  planSettlementBackfill,
+  planReferralUsageBackfill,
+  planSatisfactionBackfill,
+  planConsultationSatisfactionBackfill,
   parseBackfillArgs,
   decideExitCode,
   shouldStop,
@@ -97,6 +101,70 @@ describe("FX-B1: piiBackfillPlan tests", () => {
           address: "",
         })
       ).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("planSettlementBackfill", () => {
+    it("update case: 평문 계좌번호가 snapshot에 있으면 update 반환", () => {
+      const res = planSettlementBackfill({
+        snapshot: { accountNumber: "110-123-456789" },
+      });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update["snapshot.accountNumber"]).toMatch(/^enc:v1:/);
+      }
+    });
+
+    it("skip case: 계좌 미등록이거나 enc:v1: 이거나 undefined인 경우", () => {
+      expect(planSettlementBackfill({ snapshot: { accountNumber: "계좌 미등록" } })).toEqual({ kind: "skip", reason: "clean" });
+      expect(planSettlementBackfill({ snapshot: { accountNumber: encryptLeadField("123") } })).toEqual({ kind: "skip", reason: "clean" });
+      expect(planSettlementBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("planReferralUsageBackfill", () => {
+    it("update case: 평문 customerName이 있으면 update 반환", () => {
+      const res = planReferralUsageBackfill({ customerName: "홍길동" });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update.customerName).toMatch(/^enc:v1:/);
+      }
+    });
+
+    it("skip case: 이미 enc:v1: 이거나 undefined인 경우", () => {
+      expect(planReferralUsageBackfill({ customerName: encryptLeadField("홍길동") })).toEqual({ kind: "skip", reason: "clean" });
+      expect(planReferralUsageBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("planSatisfactionBackfill", () => {
+    it("update case: 평문 customerName 또는 comment가 있으면 update 반환", () => {
+      const res = planSatisfactionBackfill({ customerName: "이순신", comment: "만족스럽습니다" });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update.customerName).toMatch(/^enc:v1:/);
+        expect(res.update.comment).toMatch(/^enc:v1:/);
+      }
+    });
+
+    it("skip case: 이미 암호화되었거나 undefined인 경우", () => {
+      expect(planSatisfactionBackfill({ customerName: encryptLeadField("이순신"), comment: encryptLeadField("만족") })).toEqual({ kind: "skip", reason: "clean" });
+      expect(planSatisfactionBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("planConsultationSatisfactionBackfill", () => {
+    it("update case: satisfaction.comment가 평문이면 update 반환", () => {
+      const res = planConsultationSatisfactionBackfill({ satisfaction: { comment: "좋아요" } });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update["satisfaction.comment"]).toMatch(/^enc:v1:/);
+      }
+    });
+
+    it("skip case: 이미 암호화되었거나 comment가 없는 경우", () => {
+      expect(planConsultationSatisfactionBackfill({ satisfaction: { comment: encryptLeadField("좋아요") } })).toEqual({ kind: "skip", reason: "clean" });
+      expect(planConsultationSatisfactionBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
     });
   });
 

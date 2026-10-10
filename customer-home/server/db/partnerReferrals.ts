@@ -84,7 +84,7 @@ export async function listReferralUsages(referralCode?: string): Promise<Referra
   if (referralCode) q = q.where("referralCode", "==", referralCode);
   const snap = await q.get();
   if (snap.empty) return [];
-  return snap.docs.map((doc) => fromFirestoreDoc<ReferralUsage>(doc))
+  return snap.docs.map((doc) => { const u = fromFirestoreDoc<ReferralUsage>(doc); return { ...u, customerName: decryptLeadField(u.customerName, false) }; })
     .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
 }
 

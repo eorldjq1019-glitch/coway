@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { agentProcedure, managerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { ENV } from "../_core/env.js";
 import { createAppointment, listAppointments, getUpcomingAppointmentsForNotification } from "../db/appointments.js";
-import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfaction.js";
+import { submitSatisfaction, getSatisfactionByConsultation } from "../db/satisfaction.js"; import { decryptLeadField } from "../db/leadCrypto.js";
 import { saveEstimate, getLatestEstimate } from "../db/estimates.js";
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
 import { assertRateLimit } from "../rateLimit.js";
@@ -174,7 +174,7 @@ export const appointmentsRouter = router({
         consultationId: String(consultation.id),
         rating: input.rating,
         comment: input.comment,
-        customerName: input.customerName || consultation.name,
+        customerName: input.customerName || decryptLeadField(consultation.name, false),
       });
       return { success: true, surveyId: id };
     }),
