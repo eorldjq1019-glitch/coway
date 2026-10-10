@@ -31,8 +31,22 @@ vi.mock("./_core/firestore.js", () => ({
         return {
           doc: (id: string) => ({
             get: vi.fn().mockImplementation(async () => { const d = mockDocs[id]; return { exists: !!d, id, data: () => d }; }),
-            update: vi.fn().mockImplementation(async (p: any) => { if (mockDocs[id]) Object.assign(mockDocs[id], p); }),
-            set: vi.fn().mockImplementation(async (p: any) => { if (mockDocs[id]) Object.assign(mockDocs[id], p); else mockDocs[id] = { id, ...p }; }),
+            update: vi.fn().mockImplementation(async (p: any) => {
+              if (mockDocs[id]) {
+                for (const k of Object.keys(p)) {
+                  if (p[k] && (p[k].isDelete || p[k].constructor?.name === "DeleteTransform")) delete mockDocs[id][k];
+                  else mockDocs[id][k] = p[k];
+                }
+              }
+            }),
+            set: vi.fn().mockImplementation(async (p: any) => {
+              if (mockDocs[id]) {
+                for (const k of Object.keys(p)) {
+                  if (p[k] && (p[k].isDelete || p[k].constructor?.name === "DeleteTransform")) delete mockDocs[id][k];
+                  else mockDocs[id][k] = p[k];
+                }
+              } else mockDocs[id] = { id, ...p };
+            }),
           }),
           where: (field: string, _op: string, val: any) => ({
             limit: () => ({

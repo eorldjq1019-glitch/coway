@@ -20,6 +20,13 @@ vi.mock("./_core/firestore.js", () => ({
           if (field === "createdAt" && isAuditQuery) {
             filterCutoff = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
           }
+          if (field === "purgeIncomplete") {
+            return {
+              limit: () => ({
+                get: vi.fn().mockResolvedValue({ docs: [] }),
+              }),
+            };
+          }
           return colObj;
         }),
         orderBy: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
