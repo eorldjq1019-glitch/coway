@@ -28,6 +28,7 @@ export const ALLOWED_UNSCOPED = {
   "systemConfigs.health": "인프라 및 서비스 헬스체크",
   "systemConfigs.public": "프론트엔드 공통 설정 마스터",
   "systemConfigs.intakeSchema": "상담 신청 폼 스키마 정의",
+  "systemConfigs.portalIntakeSchema": "손님 포털 접수 양식(주민번호 토글 반영본) — intakeSchema 와 같은 공개 범위",
   "systemConfigs.list": "전사 시스템 환경설정 목록",
   "systemConfigs.listAgentSafe": "상담원 CTI 위젯 전용 세일즈카피 등 전사 공통 비민감 설정(지점 구분 없음)",
   "systemConfigs.getScaleThresholds": "전사 확장 임계치 설정 조회(지점 구분 없음)",

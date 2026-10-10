@@ -60,7 +60,7 @@ export async function issueCalendarTokenPolicy(
     }
   }
 
-  const secret = process.env.CALENDAR_FEED_SECRET || ENV.calendarFeedSecret;
+  const secret = ENV.calendarFeedSecret;
   if (!secret) {
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",

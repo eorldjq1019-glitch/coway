@@ -187,7 +187,7 @@ export function AppointmentCreateForm({ customer, viewerRole }: AppointmentCreat
         type="submit"
         size="sm"
         disabled={createMut.isPending}
-        style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff", fontWeight: 700, marginTop: "4px" }}
+        style={{ backgroundColor: "var(--admin-accent)", color: "var(--admin-on-accent)", fontWeight: 700, marginTop: "4px" }}
       >
         {createMut.isPending ? ADMIN_STATE_TEXT.submitting : ADMIN_STATE_TEXT.submitAppointment}
       </Button>

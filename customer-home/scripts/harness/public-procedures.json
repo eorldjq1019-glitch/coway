@@ -40,5 +40,6 @@
   "sharePlan.resolve",
   "sharePlan.vote",
   "systemConfigs.intakeSchema",
+  "systemConfigs.portalIntakeSchema",
   "systemConfigs.public"
 ]

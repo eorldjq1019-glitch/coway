@@ -16,12 +16,16 @@ vi.mock("./db/appointments.js", () => ({
   }),
 }));
 
+vi.mock("./_core/env.js", () => ({
+  ENV: {
+    calendarFeedSecret: "test-secret-key-for-calendar-feed-123456",
+  },
+}));
+
 import { issueCalendarTokenPolicy, calendarTokenInputSchema } from "./db/calendarTokenPolicy.js";
 
 describe("calendarToken — 캘린더 토큰 정책 및 검증", () => {
-  beforeEach(() => {
-    process.env.CALENDAR_FEED_SECRET = "test-secret-key-for-calendar-feed-123456";
-  });
+  beforeEach(() => {});
 
   it("expiresInHours 상한 (721시간) 및 하한 (0시간) 검증 실패", () => {
     expect(() => calendarTokenInputSchema.parse({ assigneeId: "user-branch1", expiresInHours: 721 })).toThrow();

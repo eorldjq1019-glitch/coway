@@ -86,6 +86,9 @@ vi.mock("@/lib/trpc", () => ({
       updateUserName: {
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
+      forceLogout: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
     },
     adminOps: {
       organizationUnits: {
@@ -161,5 +164,28 @@ describe("AdminUserApproval React Key Parity (Q8)", () => {
     expect(screen.getByText(/동일지점팀장/)).toBeDefined();
     expect(screen.getByRole("button", { name: "권한 회수" })).toBeDefined();
     expect(screen.getByRole("button", { name: "퇴사" })).toBeDefined();
+  });
+
+  it("president 가 하위 등급 사용자 카드에서 강제 로그아웃 버튼이 보이고 manager 로 보면 안 보임", () => {
+    mockMe = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+    currentUsersList = [
+      {
+        id: "u_agent_sub",
+        openId: "openid_agent_sub",
+        name: "하위상담원",
+        role: "agent",
+        branchId: "b_gangnam",
+        createdAt: new Date(),
+        mfaEnabled: false,
+      },
+    ];
+
+    const { rerender } = render(<AdminUserApproval />);
+    expect(screen.getByRole("button", { name: "강제 로그아웃" })).toBeDefined();
+
+    cleanup();
+    mockMe = { role: "manager", openId: "mgr_openid", branchId: "b_gangnam" };
+    render(<AdminUserApproval />);
+    expect(screen.queryByRole("button", { name: "강제 로그아웃" })).toBeNull();
   });
 });
