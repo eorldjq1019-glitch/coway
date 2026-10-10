@@ -7,6 +7,8 @@ import {
 } from "./db/consultations.js";
 import { consultationPortalRouter } from "./routers/consultationPortal.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
+import { sealLeadToken } from "./db/leadTokenSeal.js";
 
 const origRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const origRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -51,11 +53,9 @@ vi.mock("./_core/firestore.js", () => ({
           where: (field: string, _op: string, val: any) => ({
             limit: () => ({
               get: vi.fn().mockImplementation(async () => {
-                const { hashLeadToken } = await import("../shared/tokenHash.js");
                 const matched = Object.entries(mockDocs).filter(([_, v]) => {
                   if (field === "portalTokenHash") {
-                    return (v.portalTokenHash && v.portalTokenHash === val) ||
-                      (v.portalToken && hashLeadToken(v.portalToken) === val);
+                    return v.portalTokenHash && v.portalTokenHash === val;
                   }
                   return v[field] === val;
                 }).map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
@@ -96,12 +96,12 @@ describe("M55-C Consultation Portal Cancellation & Deletion Lifecycle", () => {
   });
 
   it("2. 이미 설치/완료된 상담에 대해 취소 요청 시 409 CONFLICT를 반환한다", async () => {
-    mockDocs["doc_installed"] = { id: "doc_installed", portalToken: "token_installed_123456789012", status: "installed" };
+    mockDocs["doc_installed"] = { id: "doc_installed", portalToken: sealLeadToken("token_installed_123456789012"), portalTokenHash: hashLeadToken("token_installed_123456789012"), status: "installed" };
     await expect(requestConsultationCancel("token_installed_123456789012", "price_burden")).rejects.toThrow("이미 설치/완료된 상담은 취소할 수 없습니다.");
   });
 
   it("3. 정상적인 상담 취소 요청 시 상태가 cancel_requested로 변경되고 감사로그가 기록된다", async () => {
-    mockDocs["doc_normal"] = { id: "doc_normal", portalToken: "token_normal_123456789012345", status: "consulting" };
+    mockDocs["doc_normal"] = { id: "doc_normal", portalToken: sealLeadToken("token_normal_123456789012345"), portalTokenHash: hashLeadToken("token_normal_123456789012345"), status: "consulting" };
     const res = await requestConsultationCancel("token_normal_123456789012345", "simple_change_of_mind", "일정 변경 불가", "127.0.0.1");
     expect(res.success).toBe(true);
     expect(res.status).toBe("cancel_requested");
@@ -112,7 +112,7 @@ describe("M55-C Consultation Portal Cancellation & Deletion Lifecycle", () => {
   });
 
   it("4. 개인정보 삭제 요구 시 deletionRequestedAt과 10일 후 처리기한(deletionDueAt)이 설정된다", async () => {
-    mockDocs["doc_del"] = { id: "doc_del", portalToken: "token_del_123456789012345678", status: "new" };
+    mockDocs["doc_del"] = { id: "doc_del", portalToken: sealLeadToken("token_del_123456789012345678"), portalTokenHash: hashLeadToken("token_del_123456789012345678"), status: "new" };
     const before = Date.now();
     const res = await requestConsultationDeletion("token_del_123456789012345678", "이용 목적 달성", "127.0.0.1");
     expect(res.success).toBe(true);
@@ -172,7 +172,7 @@ describe("M55-C Consultation Portal Cancellation & Deletion Lifecycle", () => {
   });
 
   it("8. requestCancel / requestDeletion 호출 시 20회/h 초과 시 21회째 429 (TOO_MANY_REQUESTS) 에러를 반환한다", async () => {
-    mockDocs["doc_tok"] = { id: "doc_tok", portalToken: "token_test_1234567890123456", status: "new" };
+    mockDocs["doc_tok"] = { id: "doc_tok", portalToken: sealLeadToken("token_test_1234567890123456"), portalTokenHash: hashLeadToken("token_test_1234567890123456"), status: "new" };
     const caller = consultationPortalRouter.createCaller({ req: { ip: "192.168.1.100" } } as any);
     for (let i = 1; i <= 20; i++) {
       const res = await caller.requestCancel({

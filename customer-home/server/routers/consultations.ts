@@ -92,9 +92,11 @@ export async function createConsultationCore(input: any) {
         const normInput = normalizePhoneKr(input.phone);
         const normExisting = normalizePhoneKr(decryptLeadField(existing.phone));
         if (normInput && normInput === normExisting) {
-          const rawPortal = openLeadToken(existing.portalToken), rawConf = openLeadToken((existing as any).confirmationToken);
-          const pOk = !existing.portalTokenHash || hashLeadToken(rawPortal) === existing.portalTokenHash;
-          const cOk = !(existing as any).confirmationTokenHash || hashLeadToken(rawConf) === (existing as any).confirmationTokenHash;
+          let rawPortal = "", rawConf = "";
+          try { rawPortal = openLeadToken(existing.portalToken); } catch {}
+          try { rawConf = openLeadToken((existing as any).confirmationToken); } catch {}
+          const pOk = Boolean(existing.portalTokenHash && hashLeadToken(rawPortal) === existing.portalTokenHash);
+          const cOk = Boolean((existing as any).confirmationTokenHash && hashLeadToken(rawConf) === (existing as any).confirmationTokenHash);
           return { id: existing.id, portalToken: pOk ? rawPortal : "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: cOk ? rawConf : "" };
         }
         throw new TRPCError({ code: "CONFLICT", message: "멱등키 소유자 전화번호와 일치하지 않습니다." });
@@ -147,26 +149,14 @@ export async function createConsultationCore(input: any) {
 }
 
 const LeadInputSchema = z.object({
-  action: z.literal("create").optional(),
-  idempotencyKey: z.string().uuid(),
-  name: z.string().trim().min(1).max(120),
+  action: z.literal("create").optional(), idempotencyKey: z.string().uuid(), name: z.string().trim().min(1).max(120),
   phone: z.string().transform((v, ctx) => normalizePhone(v) || (ctx.addIssue({ code: "custom", message: "invalid phone" }), z.NEVER)),
-  email: z.string().email().max(320).optional(),
-  preferredAt: z.string().datetime(),
-  timezone: z.string().max(64).default("Asia/Seoul"),
+  email: z.string().email().max(320).optional(), preferredAt: z.string().datetime(), timezone: z.string().max(64).default("Asia/Seoul"),
   planJson: z.object({ productIds: z.array(z.string().max(96)).max(30), monthlyTotal: z.number().int().nonnegative(), term: z.string().max(16).optional(), budget: z.string().max(24).optional(), items: z.array(z.object({ productId: z.string(), variantId: z.string().optional(), term: z.number().optional(), careType: z.enum(["visit", "self"]).optional() })).optional(), installCheck: z.record(z.string(), z.unknown()).optional() }),
-  quoteSnapshot: QuoteSnapshotSchema.optional(),
-  specialCode: z.string().trim().max(32).optional(),
-  referralCode: z.string().trim().max(32).optional(),
-  sourceToken: z.string().max(64).optional(),
-  source: z.record(z.string(), z.unknown()).optional(),
-  preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
+  quoteSnapshot: QuoteSnapshotSchema.optional(), specialCode: z.string().trim().max(32).optional(), referralCode: z.string().trim().max(32).optional(),
+  sourceToken: z.string().max(64).optional(), source: z.record(z.string(), z.unknown()).optional(), preferredChannel: z.enum(["kakao", "sms", "email", "phone"]).default("phone"),
   contactPreference: z.object({ mode: z.enum(["call", "no-call"]).default("call"), channels: z.array(z.enum(["sms", "kakao", "email", "portal", "phone"])).default(["sms"]), window: z.object({ days: z.array(z.string()).optional(), from: z.string().optional(), to: z.string().optional() }).optional(), note: z.string().max(120).optional() }).optional(),
-  status: z.enum(["new", "remote-request"]).default("new"),
-  marketingConsent: z.boolean().default(false),
-  nightConsent: z.boolean().default(false),
-  consent: z.literal(true),
-  website: z.string().optional(),
+  status: z.enum(["new", "remote-request"]).default("new"), marketingConsent: z.boolean().default(false), nightConsent: z.boolean().default(false), consent: z.literal(true), website: z.string().optional(),
 });
 
 const ResendInputSchema = z.object({

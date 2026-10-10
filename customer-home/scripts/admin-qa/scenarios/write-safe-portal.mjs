@@ -1,4 +1,25 @@
+import crypto from "node:crypto";
 import { trpcCall } from "../trpc-client.mjs";
+
+function hashLeadToken(raw) {
+  const key = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!key) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const derivedKey = crypto.createHash("sha256").update(`${key}:leadTokenHash`).digest();
+  return crypto.createHmac("sha256", derivedKey).update(raw).digest("hex");
+}
+
+function sealLeadToken(plainText) {
+  if (!plainText || plainText.startsWith("enc:v1:")) return plainText;
+  const rawKey = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!rawKey) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const key = rawKey.length === 64 && /^[0-9a-fA-F]+$/.test(rawKey) ? Buffer.from(rawKey, "hex") : crypto.createHash("sha256").update(rawKey).digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  let encrypted = cipher.update(plainText, "utf8", "hex");
+  encrypted += cipher.final("hex");
+  const authTag = cipher.getAuthTag().toString("hex");
+  return `enc:v1:${iv.toString("hex")}:${authTag}:${encrypted}`;
+}
 
 let cLeadId = "none";
 let cToken = "qa_portal_token_9876543210987654";
@@ -19,6 +40,7 @@ export default [
           name: "QA포털고객",
           phone: "010-1111-2222",
           portalToken: cToken,
+          portalTokenHash: hashLeadToken(cToken),
           portalExpiresAt: new Date(Date.now() + 86400000),
           status: "new",
           leadStage: "new",
@@ -30,6 +52,7 @@ export default [
         cLeadId = snap.docs[0].id;
         await adminDb.collection("consultationRequests").doc(cLeadId).update({
           portalToken: cToken,
+          portalTokenHash: hashLeadToken(cToken),
           portalExpiresAt: new Date(Date.now() + 86400000),
           status: "new",
           branchId: "gangnam",
@@ -49,6 +72,7 @@ export default [
       await adminDb.collection("consultationRequests").doc(cLeadId).update({
         status: "new",
         portalToken: cToken,
+        portalTokenHash: hashLeadToken(cToken),
         portalExpiresAt: new Date(Date.now() + 86400000),
       });
       const preferredAt = new Date(Date.now() + 86400000).toISOString();
@@ -64,6 +88,7 @@ export default [
       await adminDb.collection("consultationRequests").doc(cLeadId).update({
         status: "scheduled",
         portalToken: cToken,
+        portalTokenHash: hashLeadToken(cToken),
         portalExpiresAt: new Date(Date.now() + 86400000),
       });
       await trpcCall(page, "consultationPortal.requestCancel", { token: cToken, reason: "simple_change_of_mind" });
@@ -75,9 +100,9 @@ export default [
     mode: "api",
     page: "/admin/customers",
     run: async ({ page, adminDb }) => {
-      await adminDb.collection("consultationRequests").doc(cLeadId).update({ newPortalToken: cNewToken, reissueRequestedAt: new Date() });
+      await adminDb.collection("consultationRequests").doc(cLeadId).update({ newPortalToken: sealLeadToken(cNewToken), newPortalTokenHash: hashLeadToken(cNewToken), reissueRequestedAt: new Date() });
       await trpcCall(page, "consultationPortal.confirmReissue", { consultationId: cLeadId });
-      return { ui: "재발급 확정", doc: { collection: "consultationRequests", id: cLeadId, field: "portalToken", expected: cNewToken } };
+      return { ui: "재발급 확정", doc: { collection: "consultationRequests", id: cLeadId, field: "portalTokenHash", expected: hashLeadToken(cNewToken) } };
     },
   },
   {
@@ -87,6 +112,7 @@ export default [
     run: async ({ page, adminDb }) => {
       await adminDb.collection("consultationRequests").doc(cLeadId).update({
         portalToken: cToken,
+        portalTokenHash: hashLeadToken(cToken),
         portalExpiresAt: new Date(Date.now() + 86400000),
       });
       const res = await trpcCall(page, "portalMessages.send", { portalToken: cToken, text: "QA 고객 메시지" });

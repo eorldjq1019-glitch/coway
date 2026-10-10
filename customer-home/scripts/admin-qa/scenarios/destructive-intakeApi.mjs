@@ -1,4 +1,12 @@
+import crypto from "node:crypto";
 import { trpcCall } from "../trpc-client.mjs";
+
+function hashLeadToken(raw) {
+  const key = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!key) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const derivedKey = crypto.createHash("sha256").update(`${key}:leadTokenHash`).digest();
+  return crypto.createHmac("sha256", derivedKey).update(raw).digest("hex");
+}
 
 let cToken = "token_intake_qa_12345678901234";
 let cConsultId = "qa-intake-lead-01";
@@ -14,7 +22,7 @@ export default [
       cToken = `token_intake_${Date.now()}_qa123456`;
       await adminDb.collection("consultationRequests").doc(cConsultId).set({
         name: "QA접수고객", phone: "010-8765-4321", status: "new", branchId: "gangnam",
-        portalToken: cToken, createdAt: new Date(), updatedAt: new Date(),
+        portalToken: cToken, portalTokenHash: hashLeadToken(cToken), createdAt: new Date(), updatedAt: new Date(),
       });
       await trpcCall(page, "intake.storeSensitive", { portalToken: cToken, plainText: "123-456-789012" });
       return {
@@ -33,7 +41,7 @@ export default [
         cToken = `token_intake_${Date.now()}_qa123456`;
         await adminDb.collection("consultationRequests").doc(cConsultId).set({
           name: "QA접수고객", phone: "010-8765-4321", status: "new", branchId: "gangnam",
-          portalToken: cToken, createdAt: new Date(), updatedAt: new Date(),
+          portalToken: cToken, portalTokenHash: hashLeadToken(cToken), createdAt: new Date(), updatedAt: new Date(),
         });
         await trpcCall(page, "intake.storeSensitive", { portalToken: cToken, plainText: "123-456-789012" });
       }

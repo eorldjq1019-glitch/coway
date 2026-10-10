@@ -1,4 +1,12 @@
+import crypto from "node:crypto";
 import { trpcCall } from "../trpc-client.mjs";
+
+function hashLeadToken(raw) {
+  const key = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!key) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const derivedKey = crypto.createHash("sha256").update(`${key}:leadTokenHash`).digest();
+  return crypto.createHmac("sha256", derivedKey).update(raw).digest("hex");
+}
 
 let cLeadId = "none";
 let cToken = "qa_portal_token_1122334455667788";
@@ -44,6 +52,7 @@ export default [
     run: async ({ page, adminDb }) => {
       await adminDb.collection("consultationRequests").doc(cLeadId).update({
         portalToken: cToken,
+        portalTokenHash: hashLeadToken(cToken),
         portalExpiresAt: new Date(Date.now() + 86400000),
       });
       await trpcCall(page, "appointments.submitSatisfaction", {

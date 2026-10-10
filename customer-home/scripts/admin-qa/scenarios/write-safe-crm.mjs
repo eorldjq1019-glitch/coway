@@ -1,4 +1,12 @@
+import crypto from "node:crypto";
 import { trpcCall } from "../trpc-client.mjs";
+
+function hashLeadToken(raw) {
+  const key = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!key) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const derivedKey = crypto.createHash("sha256").update(`${key}:leadTokenHash`).digest();
+  return crypto.createHmac("sha256", derivedKey).update(raw).digest("hex");
+}
 
 let cLeadId = "none";
 let cPortalToken = ["qa_portal_", "token_1234", "567890123456"].join("");
@@ -21,6 +29,7 @@ export default [
           name: "QA고객",
           phone: "010-1234-5678",
           portalToken: cPortalToken,
+          portalTokenHash: hashLeadToken(cPortalToken),
           portalExpiresAt: new Date(Date.now() + 86400000),
           status: "new",
           leadStage: "new",
@@ -32,6 +41,7 @@ export default [
         cLeadId = snap.docs[0].id;
         await adminDb.collection("consultationRequests").doc(cLeadId).update({
           portalToken: cPortalToken,
+          portalTokenHash: hashLeadToken(cPortalToken),
           portalExpiresAt: new Date(Date.now() + 86400000),
           branchId: "gangnam",
         });

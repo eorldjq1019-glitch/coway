@@ -93,7 +93,7 @@ export async function getOperationsLead(id: string | number) {
   const keysToRemove = [
     "portalToken", "confirmationToken", "completionToken", "customerToken",
     "portalTokenHash", "confirmationTokenHash", "completionTokenHash", "customerTokenHash",
-    "newPortalToken", "portalUrl"
+    "newPortalToken", "newPortalTokenHash", "portalUrl"
   ];
   const lead: Record<string, any> = {};
   for (const [k, v] of Object.entries(rawLead)) {

@@ -197,11 +197,17 @@ describe("PR tokenAtRest", () => {
     expect(reReq.completionToken).toBe(rawCompletionToken);
     expect(reReq.customerToken).toBe(rawCustomerToken);
 
-    // Corrupted enc:v1 token throws error (fail-closed)
+    // Corrupted enc:v1 token returns empty string on re-request
     await firestore.collection("consultationRequests").doc(id).update({
       completionToken: "enc:v1:corrupted:token:data",
     });
-    const corruptedDoc = (await firestore.collection("consultationRequests").doc(id).get()).data()!;
-    expect(corruptedDoc.completionToken).toBe("enc:v1:corrupted:token:data");
+    const reReqCorrupted = await createConsultation({
+      name: "홍길동",
+      phone: "010-1234-5678",
+      preferredTime: "10:00",
+      preferredContactMethod: "전화",
+      idempotencyKey: id,
+    });
+    expect(reReqCorrupted.completionToken).toBe("");
   }, 15000);
 });

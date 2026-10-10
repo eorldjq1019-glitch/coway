@@ -128,8 +128,9 @@ export const consultationPortalRouter = router({
             const latest = docs[0];
             const rawToken = randomBytes(24).toString("base64url");
             const newPortalToken = sealLeadToken(rawToken);
+            const newPortalTokenHash = hashLeadToken(rawToken);
             // 기존 토큰은 유지하고 새 토큰만 예약 (즉시 무효화 금지)
-            await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, reissueRequestedAt: new Date() });
+            await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, newPortalTokenHash, reissueRequestedAt: new Date() });
             await createConsultationActivity({
               consultationId: latest.id, type: "stage_changed", channel: "internal", actorId: "system",
               body: "고객 포털 링크 재발급 요청 접수 (상담원 수동 전달 대기)",
@@ -143,58 +144,52 @@ export const consultationPortalRouter = router({
       return { ok: true };
     }),
 
-  requestCancel: portalCustomerProcedure
-    .input(z.object({ token: z.string().min(24).max(48), reason: z.custom<string>((val) => z.enum(CANCEL_REASONS).safeParse(val).success, { message: "유효하지 않은 취소 사유입니다." }), reasonDetail: z.string().max(100).optional() }))
-    .mutation(async ({ input, ctx }) => {
-      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+  requestCancel: portalCustomerProcedure.input(z.object({ token: z.string().min(24).max(48), reason: z.custom<string>((val) => z.enum(CANCEL_REASONS).safeParse(val).success, { message: "유효하지 않은 취소 사유입니다." }), reasonDetail: z.string().max(100).optional() })).mutation(async ({ input, ctx }) => {
+    const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+    try { await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." }); }
+    const { requestConsultationCancel } = await import("../db/consultations.js");
+    return await requestConsultationCancel(input.token, input.reason, input.reasonDetail, ip);
+  }),
+
+  requestDeletion: portalCustomerProcedure.input(z.object({ token: z.string().min(24).max(48), reason: z.string().max(100).optional() })).mutation(async ({ input, ctx }) => {
+    const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+    try { await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." }); }
+    const { requestConsultationDeletion } = await import("../db/consultations.js");
+    return await requestConsultationDeletion(input.token, input.reason, ip);
+  }),
+
+  getReissueStatus: agentProcedure.input(z.object({ consultationId: z.string().min(1) })).query(async ({ input, ctx }) => {
+    const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
+    let rawNew: string | null = null;
+    if (data.newPortalToken && typeof data.newPortalToken === "string" && data.newPortalToken.startsWith("enc:v1:")) {
       try {
-        await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 });
-      } catch {
-        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
-      }
-      const { requestConsultationCancel } = await import("../db/consultations.js");
-      return await requestConsultationCancel(input.token, input.reason, input.reasonDetail, ip);
-    }),
+        const raw = openLeadToken(data.newPortalToken);
+        if (data.newPortalTokenHash && hashLeadToken(raw) === data.newPortalTokenHash) rawNew = raw;
+      } catch {}
+    }
+    return {
+      hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt), newPortalToken: rawNew,
+      reissueRequestedAt: data.reissueRequestedAt?.toDate ? data.reissueRequestedAt.toDate() : data.reissueRequestedAt || null,
+    };
+  }),
 
-  requestDeletion: portalCustomerProcedure
-    .input(z.object({ token: z.string().min(24).max(48), reason: z.string().max(100).optional() }))
-    .mutation(async ({ input, ctx }) => {
-      const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
+  confirmReissue: agentProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
+    const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
+    if (!data.newPortalToken) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
+    let raw: string | null = null;
+    if (typeof data.newPortalToken === "string" && data.newPortalToken.startsWith("enc:v1:")) {
       try {
-        await assertRateLimit(`portal-action:${ip}`, { maxRequests: 20, windowMs: 60 * 60 * 1000 });
-      } catch {
-        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
-      }
-      const { requestConsultationDeletion } = await import("../db/consultations.js");
-      return await requestConsultationDeletion(input.token, input.reason, ip);
-    }),
-
-  getReissueStatus: agentProcedure
-    .input(z.object({ consultationId: z.string().min(1) }))
-    .query(async ({ input, ctx }) => {
-      const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
-      return {
-        hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt),
-        newPortalToken: data.newPortalToken ? openLeadToken(data.newPortalToken) : null,
-        reissueRequestedAt: data.reissueRequestedAt?.toDate ? data.reissueRequestedAt.toDate() : data.reissueRequestedAt || null,
-      };
-    }),
-
-  confirmReissue: agentProcedure
-    .input(z.object({ consultationId: z.string().min(1) }))
-    .mutation(async ({ input, ctx }) => {
-      const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
-      if (!data.newPortalToken) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
-      const raw = openLeadToken(data.newPortalToken);
-      const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-      await firestore.collection("consultationRequests").doc(input.consultationId).update({
-        portalToken: sealLeadToken(raw), portalTokenHash: hashLeadToken(raw), portalExpiresAt: newExpiresAt,
-        portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null,
-      });
-      await createConsultationActivity({
-        consultationId: input.consultationId, type: "stage_changed", channel: "internal",
-        actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)",
-      });
-      return { success: true, portalToken: raw };
-    }),
+        const opened = openLeadToken(data.newPortalToken);
+        if (data.newPortalTokenHash && hashLeadToken(opened) === data.newPortalTokenHash) raw = opened;
+      } catch {}
+    }
+    if (!raw) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 요청을 다시 받아 주세요" });
+    const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    await firestore.collection("consultationRequests").doc(input.consultationId).update({
+      portalToken: sealLeadToken(raw), portalTokenHash: hashLeadToken(raw), portalExpiresAt: newExpiresAt,
+      portalReissuedAt: new Date(), newPortalToken: null, newPortalTokenHash: null, reissueRequestedAt: null,
+    });
+    await createConsultationActivity({ consultationId: input.consultationId, type: "stage_changed", channel: "internal", actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)" });
+    return { success: true, portalToken: raw };
+  }),
 });

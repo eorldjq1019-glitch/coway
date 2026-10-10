@@ -1,4 +1,12 @@
+import crypto from "node:crypto";
 import { trpcCall } from "../trpc-client.mjs";
+
+function hashLeadToken(raw) {
+  const key = process.env.SENSITIVE_ENVELOPE_KEY;
+  if (!key) throw new Error("SENSITIVE_ENVELOPE_KEY process.env missing in QA scenario");
+  const derivedKey = crypto.createHash("sha256").update(`${key}:leadTokenHash`).digest();
+  return crypto.createHmac("sha256", derivedKey).update(raw).digest("hex");
+}
 
 export default [
   {
@@ -71,6 +79,7 @@ export default [
         status: "new",
         branchId: "gangnam",
         portalToken: token,
+        portalTokenHash: hashLeadToken(token),
         createdAt: new Date(),
         updatedAt: new Date(),
       });

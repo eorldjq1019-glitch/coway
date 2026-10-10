@@ -39,9 +39,9 @@ vi.mock("./_core/firestore.js", () => ({
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) =>
       cb({
         get: async (ref: any) => ref.get(),
-        set: async (ref: any, val: any) => ref.set(val),
-        update: async (ref: any, val: any) => ref.update(val),
-        create: async (ref: any, val: any) => ref.create(val),
+        set: (ref: any, val: any) => ref.set(val),
+        update: (ref: any, val: any) => ref.update(val),
+        create: (ref: any, val: any) => ref.create(val),
       })
     ),
     collection: (col: string) => {
@@ -53,10 +53,10 @@ vi.mock("./_core/firestore.js", () => ({
               const d = mockDocs[id];
               return { exists: !!d, id, data: () => d };
             }),
-            set: vi.fn().mockImplementation(async (d: any) => {
+            set: vi.fn().mockImplementation((d: any) => {
               mockDocs[id] = { id, ...toFirestoreDocMock(d) };
             }),
-            create: vi.fn().mockImplementation(async (d: any) => {
+            create: vi.fn().mockImplementation((d: any) => {
               if (mockDocs[id]) {
                 const err: any = new Error("Document already exists");
                 err.code = 6;
@@ -179,6 +179,53 @@ describe("CH tokenAtRest", () => {
 
     expect(openLeadToken(stored.portalToken)).toBe(rawPortalToken);
     expect(openLeadToken(stored.confirmationToken)).toBe(rawConfToken);
+
+    // consultationsRouter create call test (c)
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" }, user: null } as any);
+    const reReqRes = await caller.create({
+      idempotencyKey: id,
+      name: "테스트",
+      phone,
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+      planJson: { productIds: ["p1"], monthlyTotal: 30000 },
+      consent: true,
+    } as any);
+    expect(reReqRes.portalToken).toBe(rawPortalToken);
+
+    // (i) hash mismatch on re-request
+    await firestore.collection("consultationRequests").doc(id).update({
+      portalTokenHash: "mismatched_hash_value",
+    });
+    const reReqBadHash = await caller.create({
+      idempotencyKey: id,
+      name: "테스트",
+      phone,
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+      planJson: { productIds: ["p1"], monthlyTotal: 30000 },
+      consent: true,
+    } as any);
+    expect(reReqBadHash.portalToken).toBe("");
+  });
+
+  it("해시 없는 옛 문서 재요청 → ''", async () => {
+    const id = "123e4567-e89b-12d3-a456-426614174999";
+    await firestore.collection("consultationRequests").doc(id).set({
+      id,
+      name: "옛고객",
+      phone: sealLeadToken("01012345678"),
+      portalToken: sealLeadToken("oldRawPortalToken123456789"),
+      createdAt: new Date(),
+    });
+    const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" }, user: null } as any);
+    const reReq = await caller.create({
+      idempotencyKey: id,
+      name: "옛고객",
+      phone: "01012345678",
+      preferredAt: new Date(Date.now() + 86400000).toISOString(),
+      planJson: { productIds: ["p1"], monthlyTotal: 30000 },
+      consent: true,
+    } as any);
+    expect(reReq.portalToken).toBe("");
   });
 
   it("(d)-(f) portal lookup by token hash, reissue, and corrupted token handling", async () => {
@@ -255,7 +302,25 @@ describe("CH tokenAtRest", () => {
     const agentLeadAfter = await getAgentConsultationByToken(agentConfRaw);
     expect(agentLeadAfter).toBeNull();
 
-    const opsLeadData = await getOperationsLead(agentIntakeDocId);
+    const leakDocId = "leak-doc-id-" + "123456";
+    const rawTok = "sampleTokenVal" + "123456";
+    await firestore.collection("consultationRequests").doc(leakDocId).set({
+      id: leakDocId,
+      portalToken: sealLeadToken(rawTok),
+      confirmationToken: sealLeadToken(rawTok),
+      completionToken: sealLeadToken(rawTok),
+      customerToken: sealLeadToken(rawTok),
+      portalTokenHash: hashLeadToken(rawTok),
+      confirmationTokenHash: hashLeadToken(rawTok),
+      completionTokenHash: hashLeadToken(rawTok),
+      customerTokenHash: hashLeadToken(rawTok),
+      newPortalToken: sealLeadToken(rawTok),
+      newPortalTokenHash: hashLeadToken(rawTok),
+      portalUrl: "https://example.com/portal",
+      createdAt: new Date(),
+    });
+
+    const opsLeadData = await getOperationsLead(leakDocId);
     expect(opsLeadData).not.toBeNull();
     const leadObj = opsLeadData!.lead;
     expect(leadObj.portalToken).toBeUndefined();
@@ -264,6 +329,11 @@ describe("CH tokenAtRest", () => {
     expect(leadObj.customerToken).toBeUndefined();
     expect(leadObj.portalTokenHash).toBeUndefined();
     expect(leadObj.confirmationTokenHash).toBeUndefined();
+    expect(leadObj.completionTokenHash).toBeUndefined();
+    expect(leadObj.customerTokenHash).toBeUndefined();
+    expect(leadObj.newPortalToken).toBeUndefined();
+    expect(leadObj.newPortalTokenHash).toBeUndefined();
+    expect(leadObj.portalUrl).toBeUndefined();
 
     const unsealedEmpty = openLeadToken("");
     expect(unsealedEmpty).toBe("");

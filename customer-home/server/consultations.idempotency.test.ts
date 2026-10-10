@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sealLeadToken } from "./db/leadTokenSeal.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
 
 const {
   createConsultationRequest,
@@ -151,7 +153,8 @@ describe("consultations.create idempotency test", () => {
       preferredAt: existingDate,
       timezone: "Asia/Seoul",
       planJson: { productIds: ["prod-1"], monthlyTotal: 29900 },
-      portalToken: "existing-portal-token",
+      portalToken: sealLeadToken("existing-portal-token"),
+      portalTokenHash: hashLeadToken("existing-portal-token"),
       portalExpiresAt: existingDate,
       consentAt: existingDate,
       status: "new",

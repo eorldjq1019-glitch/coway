@@ -9,6 +9,8 @@ import {
 } from "./db/agentIntake.js";
 import { handleAgentConfirmPost, handleAgentConfirmGet } from "./routers/agentIntake.js";
 import { firestore } from "./_core/firestore.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
+import { sealLeadToken } from "./db/leadTokenSeal.js";
 
 const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
@@ -54,11 +56,9 @@ vi.mock("./_core/firestore.js", () => ({
             }),
             limit: () => ({
               get: vi.fn().mockImplementation(async () => {
-                const { hashLeadToken } = await import("../shared/tokenHash.js");
                 const matched = Object.entries(mockDocs).filter(([_, v]) => {
                   if (field === "confirmationTokenHash") {
-                    return (v.confirmationTokenHash && v.confirmationTokenHash === val) ||
-                      (v.confirmationToken && hashLeadToken(v.confirmationToken) === val);
+                    return v.confirmationTokenHash && v.confirmationTokenHash === val;
                   }
                   return v[field] === val;
                 }).map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
@@ -90,7 +90,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   it("(a) 응답 id로 confirm 시 404, confirmationToken으로 confirm 시 200 confirmed", async () => {
     mockDocs["lead-uuid-101"] = {
       id: "lead-uuid-101",
-      confirmationToken: "secret_tok_101",
+      confirmationToken: sealLeadToken("secret_tok_101"),
+      confirmationTokenHash: hashLeadToken("secret_tok_101"),
       status: "agent_pending_confirmation",
       source: "agent",
       phone: "010-9876-5432",
@@ -108,7 +109,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   it("(b) 웹 리드(source: web) 토큰으로 confirm 시 409 거부", async () => {
     mockDocs["lead-web-01"] = {
       id: "lead-web-01",
-      confirmationToken: "web_tok_01",
+      confirmationToken: sealLeadToken("web_tok_01"),
+      confirmationTokenHash: hashLeadToken("web_tok_01"),
       status: "new",
       source: "web",
     };
@@ -120,7 +122,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   it("(c) 73시간 경과 접수 confirm 시 410 반환 및 status expired 전환", async () => {
     mockDocs["lead-stale-01"] = {
       id: "lead-stale-01",
-      confirmationToken: "stale_tok_01",
+      confirmationToken: sealLeadToken("stale_tok_01"),
+      confirmationTokenHash: hashLeadToken("stale_tok_01"),
       status: "agent_pending_confirmation",
       source: "agent",
       createdAt: new Date(Date.now() - 73 * 3600_000),
@@ -134,7 +137,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   it("(d) confirm 2회 연속 호출 시 토큰 소거로 2회째 404 반환", async () => {
     mockDocs["lead-once-01"] = {
       id: "lead-once-01",
-      confirmationToken: "once_tok_01",
+      confirmationToken: sealLeadToken("once_tok_01"),
+      confirmationTokenHash: hashLeadToken("once_tok_01"),
       status: "agent_pending_confirmation",
       source: "agent",
     };
@@ -153,7 +157,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       id: "lead-mask-01",
       name: "홍길동",
       phone: rawPhone,
-      confirmationToken: "mask_tok_01",
+      confirmationToken: sealLeadToken("mask_tok_01"),
+      confirmationTokenHash: hashLeadToken("mask_tok_01"),
       status: "agent_pending_confirmation",
       source: "agent",
       planJson: { productIds: ["icon-water-2"] },
@@ -174,7 +179,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     for (let i = 0; i < 21; i++) {
       mockDocs["lead-rate-01"] = {
         id: "lead-rate-01",
-        confirmationToken: "rate_tok_01",
+        confirmationToken: sealLeadToken("rate_tok_01"),
+        confirmationTokenHash: hashLeadToken("rate_tok_01"),
         status: "agent_pending_confirmation",
         source: "agent",
       };
@@ -200,7 +206,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
 
     mockDocs["lead-rate-01"] = {
       id: "lead-rate-01",
-      confirmationToken: "rate_tok_01",
+      confirmationToken: sealLeadToken("rate_tok_01"),
+      confirmationTokenHash: hashLeadToken("rate_tok_01"),
       status: "agent_pending_confirmation",
       source: "agent",
     };
@@ -217,9 +224,11 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   });
 
   it("(h) IP 가드 runTransaction reject 시 fail-closed 예외를 던지고 확인 처리 0", async () => {
+    const sealedTok = sealLeadToken("failclosed_tok");
     mockDocs["lead-failclosed"] = {
       id: "lead-failclosed",
-      confirmationToken: "failclosed_tok",
+      confirmationToken: sealedTok,
+      confirmationTokenHash: hashLeadToken("failclosed_tok"),
       status: "agent_pending_confirmation",
       source: "agent",
       phone: "010-9999-8888",
@@ -227,14 +236,15 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     (firestore as any).runTransaction.mockRejectedValueOnce(new Error("boom"));
     const call = mockReqRes({ token: "failclosed_tok" });
     await expect(handleAgentConfirmPost(call.req, call.res)).rejects.toThrow();
-    expect(mockDocs["lead-failclosed"].confirmationToken).toBe("failclosed_tok");
+    expect(mockDocs["lead-failclosed"].confirmationToken).toBe(sealedTok);
     expect(mockDocs["lead-failclosed"].status).toBe("agent_pending_confirmation");
   });
 
   it("(i) 73시간 경과 웹 리드(source: web) 토큰으로 confirm 시 409 거부 및 phone·status 불변", async () => {
     mockDocs["lead-web-stale"] = {
       id: "lead-web-stale",
-      confirmationToken: "web_stale_tok",
+      confirmationToken: sealLeadToken("web_stale_tok"),
+      confirmationTokenHash: hashLeadToken("web_stale_tok"),
       status: "new",
       source: "web",
       phone: "010-1234-5678",

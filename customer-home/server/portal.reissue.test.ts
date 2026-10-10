@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { computePhoneHash } from "./db/leadCrypto.js";
-import { openLeadToken } from "./db/leadTokenSeal.js";
+import { openLeadToken, sealLeadToken } from "./db/leadTokenSeal.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
 
 // In-memory store for consultation requests
 let mockDb: Record<string, any> = {};
@@ -72,7 +73,7 @@ vi.mock("./db.js", () => ({
     const { hashLeadToken } = await import("../shared/tokenHash.js");
     const { openLeadToken } = await import("./db/leadTokenSeal.js");
     const hash = hashLeadToken(token);
-    const found = Object.entries(mockDb).find(([, v]) => v.portalTokenHash === hash || v.portalToken === token);
+    const found = Object.entries(mockDb).find(([, v]) => v.portalTokenHash === hash);
     if (!found) return null;
     const item = found[1];
     if (item.portalTokenHash && hashLeadToken(openLeadToken(item.portalToken)) !== item.portalTokenHash) {
@@ -135,7 +136,8 @@ describe("consultationPortal reissue lifecycle", () => {
         name: "홍길동",
         phone: "01012345678",
         phoneHash: computePhoneHash("01012345678"),
-        portalToken: oldToken,
+        portalToken: sealLeadToken(oldToken),
+        portalTokenHash: hashLeadToken(oldToken),
         portalExpiresAt: new Date(Date.now() + 30 * 24 * 3600 * 1000),
         leadStage: "consulting",
         status: "scheduled",
@@ -159,11 +161,11 @@ describe("consultationPortal reissue lifecycle", () => {
     const stored = mockDb[consultationId];
     expect(stored.newPortalToken).toBeDefined();
     expect(typeof stored.newPortalToken).toBe("string");
-    expect(stored.newPortalToken.length).toBeGreaterThanOrEqual(32);
+    expect(stored.newPortalToken.startsWith("enc:v1:")).toBe(true);
+    expect(stored.newPortalTokenHash).toBeDefined();
     expect(stored.reissueRequestedAt).toBeDefined();
 
     // 3. 기존 토큰은 여전히 유효해야 함 (즉시 무효화 금지)
-    expect(stored.portalToken).toBe(oldToken);
     const getOldRes = await caller.get({ token: oldToken });
     expect(getOldRes.name).toBe("홍길동");
   });
@@ -184,7 +186,9 @@ describe("consultationPortal reissue lifecycle", () => {
 
     // 3. DB 확인: portalToken이 rawNewToken의 암호화 값으로 교체되고 newPortalToken 초기화
     expect(openLeadToken(mockDb[consultationId].portalToken)).toBe(rawNewToken);
+    expect(mockDb[consultationId].portalTokenHash).toBe(hashLeadToken(rawNewToken));
     expect(mockDb[consultationId].newPortalToken).toBeNull();
+    expect(mockDb[consultationId].newPortalTokenHash).toBeNull();
     expect(mockDb[consultationId].reissueRequestedAt).toBeNull();
 
     // 4. 이전 토큰은 이제 무효화(조회 불가)
@@ -193,5 +197,31 @@ describe("consultationPortal reissue lifecycle", () => {
     // 5. 새 토큰으로 정상 조회 가능
     const getNewRes = await caller.get({ token: rawNewToken });
     expect(getNewRes.name).toBe("홍길동");
+  });
+
+  it("해시 없는 옛 평문 토큰은 조회되지 않음", async () => {
+    const caller = createCaller(false);
+    const oldPlainDocId = "old-plain-reissue-doc";
+    mockDb[oldPlainDocId] = {
+      id: oldPlainDocId,
+      name: "옛평문고객",
+      portalToken: "old_plain_token_1234567890",
+      createdAt: new Date(),
+    };
+    await expect(caller.get({ token: "old_plain_token_1234567890" })).rejects.toThrow();
+  });
+
+  it("평문 대기값으로 confirm → BAD_REQUEST 1건", async () => {
+    const agentCaller = createCaller(true);
+    const badDocId = "bad-plain-reissue-doc";
+    mockDb[badDocId] = {
+      id: badDocId,
+      name: "평문대기고객",
+      newPortalToken: "plain_new_token_123456789",
+      reissueRequestedAt: new Date(),
+      branchId: "gangnam",
+      assigneeId: "agent-1",
+    };
+    await expect(agentCaller.confirmReissue({ consultationId: badDocId })).rejects.toThrow();
   });
 });

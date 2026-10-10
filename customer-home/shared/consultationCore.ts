@@ -141,9 +141,10 @@ export async function createConsultationCore(
   const openDocTokens = (d: Record<string, any>, open: (v: unknown) => string, hashLeadToken: (v: string) => string) => {
     const check = (token: unknown, hashVal: unknown) => {
       if (!token) return token ?? null;
+      if (!hashVal) return "";
       try {
         const raw = open(token);
-        return (!hashVal || hashLeadToken(raw) === hashVal) ? raw : "";
+        return (typeof hashVal === "string" && hashLeadToken(raw) === hashVal) ? raw : "";
       } catch { return ""; }
     };
     return {
