@@ -147,7 +147,6 @@ export function PromoBarForm({
           <label className="inline-flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
-              id="promo-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
               className="rounded border-white/40 text-primary focus:ring-primary"
@@ -170,7 +169,6 @@ export function PromoBarForm({
           <label className="inline-flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
-              id="promo-marketing"
               checked={marketing}
               onChange={(e) => setMarketing(e.target.checked)}
               className="rounded border-white/40 text-primary focus:ring-primary"

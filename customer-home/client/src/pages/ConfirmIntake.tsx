@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
+
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CheckCircle2, AlertCircle, Shield, Clock, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function ConfirmIntake() {
   const { t } = useI18n();
+  const [, setLocation] = useLocation();
   const [, params] = useRoute("/confirm/:token");
   const token = params?.token || new URLSearchParams(window.location.search).get("token") || "";
 
@@ -84,25 +86,44 @@ export function ConfirmIntake() {
             <span className="text-sm">{t("confirmIntake.loading")}</span>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
-            <AlertCircle className="w-6 h-6 text-red-400 mx-auto mb-2" />
-            <p className="text-sm text-red-300 font-medium">{error}</p>
+          <div className="space-y-4">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
+              <AlertCircle className="w-6 h-6 text-red-400 mx-auto mb-2" />
+              <p className="text-sm text-red-300 font-medium">{error}</p>
+              <p className="text-xs text-slate-400 mt-2">
+                {t("confirmIntake.contactHint")}
+              </p>
+            </div>
+            <Button
+              onClick={() => setLocation("/")}
+              className="w-full h-11 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+            >
+              <span>{t("confirmIntake.goHome")}</span>
+            </Button>
           </div>
         ) : confirmed ? (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
-            <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
-            <h2 className="text-base font-bold text-emerald-300 mb-1">
-              {t("confirmIntake.successTitle")}
-            </h2>
-            <p className="text-xs text-emerald-400/90 mb-4">
-              {t("confirmIntake.successMessage")}
-            </p>
-            {data?.name && (
-              <div className="text-xs text-slate-400 border-t border-emerald-500/20 pt-3">
-                <span className="text-slate-300 font-medium">{data.name}</span>
-                {t("confirmIntake.confirmedSuffix")}
-              </div>
-            )}
+          <div className="space-y-4">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
+              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+              <h2 className="text-base font-bold text-emerald-300 mb-1">
+                {t("confirmIntake.successTitle")}
+              </h2>
+              <p className="text-xs text-emerald-400/90 mb-4">
+                {t("confirmIntake.successMessage")}
+              </p>
+              {data?.name && (
+                <div className="text-xs text-slate-400 border-t border-emerald-500/20 pt-3">
+                  <span className="text-slate-300 font-medium">{data.name}</span>
+                  {t("confirmIntake.confirmedSuffix")}
+                </div>
+              )}
+            </div>
+            <Button
+              onClick={() => setLocation("/")}
+              className="w-full h-11 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+            >
+              <span>{t("confirmIntake.goHome")}</span>
+            </Button>
           </div>
         ) : (
           <div className="space-y-4">

@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "翻译功能仅限开发者权限使用",
   "leadSearch.deleteFilter": "删除筛选条件",
   "leadSearch.deleteFilterConfirm": "确定要删除此保存的筛选条件吗？",
-  "leadSearch.savedFilters": "已存筛选条件"
+  "leadSearch.savedFilters": "已存筛选条件",
+  "confirmIntake.goHome": "返回首页",
+  "confirmIntake.contactHint": "如需帮助，请联系您的专属顾问。"
 }

@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "Ciri terjemahan hanya tersedia untuk kebenaran pembangun",
   "leadSearch.deleteFilter": "Padam penapis",
   "leadSearch.deleteFilterConfirm": "Adakah anda pasti mahu memadamkan penapis yang disimpan ini?",
-  "leadSearch.savedFilters": "Penapis Disimpan"
+  "leadSearch.savedFilters": "Penapis Disimpan",
+  "confirmIntake.goHome": "Laman Utama",
+  "confirmIntake.contactHint": "Jika anda memerlukan bantuan, sila hubungi perunding anda."
 }

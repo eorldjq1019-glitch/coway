@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "Tính năng dịch chỉ khả dụng với quyền nhà phát triển",
   "leadSearch.deleteFilter": "Xóa bộ lọc",
   "leadSearch.deleteFilterConfirm": "Bạn có chắc chắn muốn xóa bộ lọc đã lưu này không?",
-  "leadSearch.savedFilters": "Bộ lọc đã lưu"
+  "leadSearch.savedFilters": "Bộ lọc đã lưu",
+  "confirmIntake.goHome": "Trang chủ",
+  "confirmIntake.contactHint": "Nếu cần hỗ trợ, vui lòng liên hệ với chuyên viên tư vấn của bạn."
 }

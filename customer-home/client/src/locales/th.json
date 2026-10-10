@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "ฟีเจอร์แปลภาษาใช้ได้เฉพาะสิทธิ์นักพัฒนาเท่านั้น",
   "leadSearch.deleteFilter": "ลบตัวกรอง",
   "leadSearch.deleteFilterConfirm": "คุณแน่ใจหรือไม่ว่าต้องการลบตัวกรองที่บันทึกไว้นี้?",
-  "leadSearch.savedFilters": "ตัวกรองที่บันทึก"
+  "leadSearch.savedFilters": "ตัวกรองที่บันทึก",
+  "confirmIntake.goHome": "หน้าแรก",
+  "confirmIntake.contactHint": "หากต้องการความช่วยเหลือ กรุณาติดต่อเจ้าหน้าที่ปรึกษาของคุณ"
 }

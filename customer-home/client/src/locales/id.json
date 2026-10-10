@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "Fitur terjemahan hanya tersedia untuk izin pengembang",
   "leadSearch.deleteFilter": "Hapus filter",
   "leadSearch.deleteFilterConfirm": "Apakah Anda yakin ingin menghapus filter tersimpan ini?",
-  "leadSearch.savedFilters": "Filter Tersimpan"
+  "leadSearch.savedFilters": "Filter Tersimpan",
+  "confirmIntake.goHome": "Beranda",
+  "confirmIntake.contactHint": "Jika Anda membutuhkan bantuan, silakan hubungi konsultan Anda."
 }

@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "翻訳機能は開発者権限でのみ利用可能です",
   "leadSearch.deleteFilter": "フィルター削除",
   "leadSearch.deleteFilterConfirm": "保存済みフィルターを削除しますか？",
-  "leadSearch.savedFilters": "保存済みフィルター"
+  "leadSearch.savedFilters": "保存済みフィルター",
+  "confirmIntake.goHome": "ホームへ",
+  "confirmIntake.contactHint": "お問い合わせが必要な場合は、担当の相談員にご連絡ください。"
 }

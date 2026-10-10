@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "Translation feature is only available for developer permissions",
   "leadSearch.deleteFilter": "Delete filter",
   "leadSearch.deleteFilterConfirm": "Are you sure you want to delete this saved filter?",
-  "leadSearch.savedFilters": "Saved filters"
+  "leadSearch.savedFilters": "Saved filters",
+  "confirmIntake.goHome": "Go to Home",
+  "confirmIntake.contactHint": "If you need assistance, please contact your assigned advisor."
 }

@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { Bell, CheckCheck, Volume2, VolumeX, AlertTriangle, PhoneCall, Info } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
+import { toast } from "sonner";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { fmtKst } from "@/lib/adminDate";
 
 export function NotificationBell() {
@@ -16,10 +18,12 @@ export function NotificationBell() {
 
   const readMutation = trpc.leadInbox.readNotification.useMutation({
     onSuccess: () => utils.leadInbox.notifications.invalidate(),
+    onError: () => toast.error(ADMIN_STATE_TEXT.notifReadFail),
   });
 
   const readAllMutation = trpc.leadInbox.readAllNotifications.useMutation({
     onSuccess: () => utils.leadInbox.notifications.invalidate(),
+    onError: () => toast.error(ADMIN_STATE_TEXT.notifReadFail),
   });
 
   const notifications = notificationsQuery.data ?? [];

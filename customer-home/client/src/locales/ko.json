@@ -1601,5 +1601,7 @@
   "productForm.i18n.developerOnly": "번역 기능은 개발자 권한에서만 사용 가능합니다",
   "leadSearch.deleteFilter": "필터 삭제",
   "leadSearch.deleteFilterConfirm": "저장된 필터를 삭제하시겠습니까?",
-  "leadSearch.savedFilters": "저장된 필터"
+  "leadSearch.savedFilters": "저장된 필터",
+  "confirmIntake.goHome": "홈으로",
+  "confirmIntake.contactHint": "문의가 필요하면 담당 상담원에게 연락해 주세요."
 }

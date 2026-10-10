@@ -3,6 +3,7 @@
   min-height: 100vh; display: flex; background: var(--admin-bg, #f6f7f5);
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
+  overflow-x: clip;
 }
 /* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다.
    그린 테마도 이 클래스를 함께 달아 기존 다크 대응 규칙 184개를 그대로 쓰고,

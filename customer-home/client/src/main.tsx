@@ -1,5 +1,4 @@
-import { z } from "zod";
-z.config({ jitless: true });
+import "./zodJitless";
 
 import { initClientMonitoring as initMonitoring } from "@/lib/monitoring";
 import { trpc } from "@/lib/trpc";

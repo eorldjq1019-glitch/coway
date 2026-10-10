@@ -6,4 +6,5 @@ export const ADMIN_STATE_TEXT = {
   saving: "저장 중...",
   branchLabel: "등록 지점",
   branchHq: "본사(지점 없음)",
+  notifReadFail: "알림 읽음 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.",
 } as const;

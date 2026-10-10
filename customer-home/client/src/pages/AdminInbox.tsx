@@ -10,6 +10,7 @@ import { AdminInboxFilterChips } from "../components/admin/AdminInboxFilterChips
 import { useAdminInboxQueries, type AdminInboxTabType } from "./adminInboxQueries";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { isSlaUrgent } from "@/lib/slaUrgency";
 import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
 
 const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
@@ -103,7 +104,7 @@ export const AdminInbox: React.FC = () => {
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {leads.map((lead) => {
-                const isUrgent = new Date(lead.slaDueAt).getTime() - Date.now() < 3600000;
+                const isUrgent = isSlaUrgent(lead.slaDueAt);
                 const isSelected = selectedLead?.id === lead.id;
                 return (
                   <div
