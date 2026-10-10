@@ -3,6 +3,7 @@ import { ShieldAlert, AlertTriangle, CheckCircle, Shield, UserX } from "lucide-r
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 export interface ComplianceFlagItem {
   id: string;
@@ -53,7 +54,7 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
 
       <div className="space-y-2.5">
         {flagsQuery.isError ? (
-          <p className="py-6 text-center text-[var(--admin-danger-text)]">이상 징후를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+          <p className="py-6 text-center text-[var(--admin-danger-text)]">{ADMIN_STATE_TEXT.loadFailDesc}</p>
         ) : flags.length === 0 ? (
           <p className="py-6 text-center text-[var(--admin-text-muted)]">현재 감지된 이상 징후가 없습니다.</p>
         ) : (

@@ -86,7 +86,7 @@ describe("M4: autoAssignLead Unit Tests", () => {
     const result = await autoAssignLead({ consultationId: "consult-102", customerName: "박고객" });
     expect(result.assigned).toBe(false);
     expect(result.reason).toBe("no_agent_available");
-    expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "system", title: "상담 자동 배정 대기", targetRoles: ["manager", "president"] }));
+    expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "system", title: "상담 자동 배정 대기", targetRoles: ["manager", "branch_manager", "president"] }));
   });
 
   it("4. agent status === 'revoked' 인 경우 배정 실패 (assigned: false)", async () => {

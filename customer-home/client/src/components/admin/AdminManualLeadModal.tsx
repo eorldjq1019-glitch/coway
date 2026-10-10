@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { formatWon } from "@/lib/formatMoney";
 import { formatPhoneInput } from "@/lib/phone";
 import { canPickLeadBranch } from "@/lib/adminUiPerms";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { AdminPartnerPicker, type PickedPartner } from "./AdminPartnerPicker";
 import "./AdminManualLeadModal.css";
@@ -143,9 +144,9 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
             </div>
             {canPick && (
               <div className="admin-form-group">
-                <label>등록 지점</label>
+                <label>{ADMIN_STATE_TEXT.branchLabel}</label>
                 <select className="admin-form-select" value={selectedBranchId} onChange={(e) => handleBranchChange(e.target.value)}>
-                  <option value="">본사(지점 없음)</option>
+                  <option value="">{ADMIN_STATE_TEXT.branchHq}</option>
                   {branches.map((b: any) => (<option key={b.id} value={b.id}>{b.name}</option>))}
                 </select>
               </div>
