@@ -165,20 +165,23 @@ export function loadCredentials(project?: string, env = process.env) {
       }
     }
   }
-  const saProjectId =
-    (typeof sa?.project_id === "string" ? sa.project_id : "") ||
-    env.VITE_FIREBASE_PROJECT_ID ||
-    env.FIREBASE_PROJECT_ID ||
-    "";
+  if (
+    !sa ||
+    typeof sa.project_id !== "string" ||
+    !sa.project_id ||
+    typeof sa.client_email !== "string" ||
+    !sa.client_email ||
+    typeof sa.private_key !== "string" ||
+    !sa.private_key
+  ) {
+    console.error("[오류] 서비스 계정 JSON에 project_id, client_email, private_key가 올바르게 존재해야 합니다.");
+    process.exit(2);
+  }
 
-  if (project && saProjectId && project !== saProjectId) {
-    console.error(`[오류] --project (${project}) 값이 서비스 계정 project_id (${saProjectId})와 일치하지 않습니다.`);
+  if (project && project !== sa.project_id) {
+    console.error(`[오류] --project (${project}) 값이 서비스 계정 project_id (${sa.project_id})와 일치하지 않습니다.`);
     process.exit(2);
   }
-  const projectId = project || saProjectId;
-  if (!projectId) {
-    console.error("자격증명 없음: project_id 확인 불가");
-    process.exit(2);
-  }
-  return { sa, projectId };
+
+  return { sa, projectId: sa.project_id };
 }

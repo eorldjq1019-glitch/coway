@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { maskPii } from "../../shared/pii.js";
 import { maskTokenPath, maskTokenDeep } from "../../shared/tokenPath.js";
-import { maskErrorPii } from "../db/clientErrors.js";
+import { maskErrorPii } from "../db/errorPii.js";
 import { firestore } from "./firestore.js";
 
 /**

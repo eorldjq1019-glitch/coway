@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { planScrub } from "./tokenLogScrubPlan.js";
+import { describe, it, expect, vi } from "vitest";
+import { planScrub, loadCredentials } from "./tokenLogScrubPlan.js";
 
 describe("tokenLogScrubPlan — planScrub", () => {
   describe("analytics_events", () => {
@@ -177,6 +177,66 @@ describe("tokenLogScrubPlan — planScrub", () => {
         afterJson: { rejected: true },
       });
       expect(resOtherAction).toEqual({ change: false });
+    });
+  });
+
+  describe("loadCredentials", () => {
+    it("유효한 서비스 계정 JSON이 주어지면 sa와 projectId를 정상 반환", () => {
+      const validSa = {
+        project_id: "test-coway-proj",
+        client_email: "test@test-coway-proj.iam.gserviceaccount.com",
+        private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASC...\n-----END PRIVATE KEY-----\n",
+      };
+      const res = loadCredentials("test-coway-proj", {
+        FIREBASE_SERVICE_ACCOUNT_JSON: JSON.stringify(validSa),
+      });
+      expect(res.projectId).toBe("test-coway-proj");
+      expect(res.sa).toEqual(validSa);
+    });
+
+    it("서비스 계정에 project_id/client_email/private_key 누락 시 exit 2", () => {
+      const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {}) as any);
+      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      // project_id 누락
+      loadCredentials(undefined, {
+        FIREBASE_SERVICE_ACCOUNT_JSON: JSON.stringify({
+          client_email: "test@example.com",
+          private_key: "key",
+        }),
+      });
+      expect(exitSpy).toHaveBeenCalledWith(2);
+
+      // 환경변수 VITE_FIREBASE_PROJECT_ID가 있어도 서비스 계정에 없으면 exit 2 (우회 불가)
+      exitSpy.mockClear();
+      loadCredentials(undefined, {
+        FIREBASE_SERVICE_ACCOUNT_JSON: JSON.stringify({
+          client_email: "test@example.com",
+          private_key: "key",
+        }),
+        VITE_FIREBASE_PROJECT_ID: "coway-2026",
+      });
+      expect(exitSpy).toHaveBeenCalledWith(2);
+
+      exitSpy.mockRestore();
+      consoleSpy.mockRestore();
+    });
+
+    it("--project와 sa.project_id가 불일치하면 exit 2", () => {
+      const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {}) as any);
+      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      loadCredentials("different-project", {
+        FIREBASE_SERVICE_ACCOUNT_JSON: JSON.stringify({
+          project_id: "actual-project",
+          client_email: "test@example.com",
+          private_key: "key",
+        }),
+      });
+      expect(exitSpy).toHaveBeenCalledWith(2);
+
+      exitSpy.mockRestore();
+      consoleSpy.mockRestore();
     });
   });
 });

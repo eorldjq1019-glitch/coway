@@ -154,16 +154,15 @@ describe("PR server/portalExpiry.test.ts — 토큰 만료 및 레이트리밋 �
     }
 
     // 61번째 호출 시 레이트리밋 오류 발생 확인
-    await expect(
-      caller.public.customerPortal({ token: validToken })
-    ).rejects.toThrow(TRPCError);
-
+    let errD: any;
     try {
       await caller.public.customerPortal({ token: validToken });
+      expect.fail("should throw");
     } catch (err: any) {
-      expect(err).toBeInstanceOf(TRPCError);
-      expect(err.code).toBe("TOO_MANY_REQUESTS");
+      errD = err;
     }
+    expect(errD).toBeInstanceOf(TRPCError);
+    expect(errD.code).toBe("TOO_MANY_REQUESTS");
   });
 
   it("(e) completion·customerPortal·survey 세 버킷이 서로 독립(한 엔드포인트 60회 소진 후 다른 엔드포인트는 통과)", async () => {
@@ -177,7 +176,15 @@ describe("PR server/portalExpiry.test.ts — 토큰 만료 및 레이트리밋 �
     for (let i = 0; i < 60; i++) {
       await caller.public.customerPortal({ token: validToken });
     }
-    await expect(caller.public.customerPortal({ token: validToken })).rejects.toThrow(TRPCError);
+    let errE1: any;
+    try {
+      await caller.public.customerPortal({ token: validToken });
+      expect.fail("should throw");
+    } catch (err: any) {
+      errE1 = err;
+    }
+    expect(errE1).toBeInstanceOf(TRPCError);
+    expect(errE1.code).toBe("TOO_MANY_REQUESTS");
 
     // 2. 같은 IP이지만 completion 및 survey 버킷은 독립적이므로 정상 통과해야 함
     await expect(caller.public.completion({ token: validToken })).resolves.not.toThrow();
@@ -187,7 +194,15 @@ describe("PR server/portalExpiry.test.ts — 토큰 만료 및 레이트리밋 �
     for (let i = 0; i < 59; i++) {
       await caller.public.completion({ token: validToken });
     }
-    await expect(caller.public.completion({ token: validToken })).rejects.toThrow(TRPCError);
+    let errE2: any;
+    try {
+      await caller.public.completion({ token: validToken });
+      expect.fail("should throw");
+    } catch (err: any) {
+      errE2 = err;
+    }
+    expect(errE2).toBeInstanceOf(TRPCError);
+    expect(errE2.code).toBe("TOO_MANY_REQUESTS");
 
     // 4. survey는 아직 1회만 호출되었으므로 여전히 정상 통과해야 함
     await expect(caller.public.survey({ token: validToken })).resolves.not.toThrow();
