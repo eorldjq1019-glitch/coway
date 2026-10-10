@@ -8,6 +8,7 @@ import {
   type Appointment,
 } from "./db/appointments.js";
 import { listUsers } from "./db/admin.users.js";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 const store = new Map<string, any>();
 const mockAdd = vi.fn().mockResolvedValue({ id: "appt-new-123" });
@@ -173,11 +174,12 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
     expect(id).toBe("appt-new-123");
     expect(mockAdd).toHaveBeenCalledWith(
       expect.objectContaining({
-        customerName: "이몽룡",
+        customerName: expect.stringMatching(/^enc:v1:/),
         type: "home_visit",
         status: "scheduled",
       })
     );
+    expect(decryptLeadField(mockAdd.mock.calls[0][0].customerName)).toBe("이몽룡");
   });
 
   it("3. 전날 알림 대상 판정: 20시간~48시간 이내 도래하는 일정만 추출", () => {

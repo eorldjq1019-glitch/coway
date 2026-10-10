@@ -2,14 +2,15 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import {
-  DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, IntakeSchema,
-  ContractorType, IntakeSchemaField, isAllowedSensitiveField,
+  DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, type IntakeSchema,
+  type ContractorType, type IntakeSchemaField, isAllowedSensitiveField,
 } from "../../shared/intakeRules.js";
 import { validateSensitiveFieldType } from "../_core/sensitiveEnvelope.js";
 import { clearEnvelopeExpiresAt } from "./sensitiveEnvelopes.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { decryptLeadField, encryptLeadField } from "./leadCrypto.js";
+import { buildPacketView, rebuildHqOrderedFields } from "./intakePacketView.js";
 
 export interface IntakePacket {
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
@@ -85,15 +86,13 @@ export function assertNoSensitivePatterns(obj: Record<string, any>, _path = ""):
     }
   }
 }
-const validateNoSensitiveData = (values: Record<string, any>): void => assertNoSensitivePatterns(values);
-
 export async function buildOrUpdateIntakePacket(
   consultationId: string,
   newValues: Record<string, any> = {},
   contractorType: ContractorType = "individual"
 ): Promise<IntakePacket> {
   // 새 값 먼저 검사
-  validateNoSensitiveData(newValues);
+  assertNoSensitivePatterns(newValues);
 
   const schema = await getIntakeSchema();
   const leadRef = firestore.collection("consultationRequests").doc(consultationId);
@@ -129,11 +128,11 @@ export async function buildOrUpdateIntakePacket(
     packetData = {
       consultationId, contractorType, schemaVersion: schema.version, isReady: evalResult.isReady,
       missingKeys: evalResult.missingFields.map((f) => f.key), values: encryptedValues,
-      hqOrderedFields: evalResult.hqOrderedFields, updatedAt: Timestamp.fromDate(now),
+      updatedAt: Timestamp.fromDate(now),
     };
     tx.set(packetRef, packetData);
   });
-  return { ...packetData, values: combinedValues, updatedAt: now };
+  return { ...packetData, values: combinedValues, hqOrderedFields: rebuildHqOrderedFields(schema, contractorType, combinedValues), updatedAt: now };
 }
 
 export async function getIntakePacket(consultationId: string): Promise<IntakePacket | null> {
@@ -154,7 +153,8 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
       if (!values.phone) values.phone = decryptLeadField(lead.phone) || "";
     }
   } catch (e) { captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" }); }
-  return { ...data, values, updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date() };
+  const schema = await getIntakeSchema();
+  return buildPacketView(schema, data, values);
 }
 
 export async function submitIntakeToHq(

@@ -6,6 +6,8 @@ import { startOfDayKst } from "../../shared/kst.js";
 import { maskPhoneNumber } from "./crmActivities.js";
 import { listUsers } from "./admin.users.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
+import { encryptAppointmentPii, decryptAppointmentPii } from "./appointmentCrypto.js";
+import { decryptLeadField } from "./leadCrypto.js";
 
 export interface Appointment {
   id: string; consultationId: string; branchId?: string; customerName: string;
@@ -17,12 +19,8 @@ export interface Appointment {
 export const MAX_APPOINTMENT_MS = 24 * 60 * 60 * 1000;
 const toDateSafe = (v: any): Date => (v?.toDate ? v.toDate() : new Date(v));
 
-/** bodyHash = sha256(agentId|startAt|endAt|phoneNorm) */
-function computeBodyHash(agentId: string, startAt: Date, endAt: Date, phoneNorm: string): string {
-  return createHash("sha256")
-    .update(`${agentId}|${startAt.toISOString()}|${endAt.toISOString()}|${phoneNorm}`)
-    .digest("hex");
-}
+const computeBodyHash = (agentId: string, startAt: Date, endAt: Date, phoneNorm: string): string =>
+  createHash("sha256").update(`${agentId}|${startAt.toISOString()}|${endAt.toISOString()}|${phoneNorm}`).digest("hex");
 
 export async function checkAppointmentOverlap(
   agentId: string, startAt: Date, endAt: Date, excludeId?: string
@@ -91,16 +89,17 @@ export async function createAppointment(params: {
     const cur = await tx.get(docRef);
     if (cur.exists) {
       const existing = cur.data();
+      const existingPhone = existing?.phone ? decryptLeadField(existing.phone, false) : "";
       const match = existing?.bodyHash
         ? existing.bodyHash === bodyHash
-        : (existing?.agentId && existing?.startAt && existing?.endAt && existing?.phone
-            ? computeBodyHash(existing.agentId, toDateSafe(existing.startAt), toDateSafe(existing.endAt), normalizePhoneKr(existing.phone) || existing.phone) === bodyHash
+        : (existing?.agentId && existing?.startAt && existing?.endAt && existingPhone
+            ? computeBodyHash(existing.agentId, toDateSafe(existing.startAt), toDateSafe(existing.endAt), normalizePhoneKr(existingPhone) || existingPhone) === bodyHash
             : false);
       if (match) return docRef.id;
       throw new TRPCError({ code: "CONFLICT", message: "CONFLICT: requestId 재시도의 본문 내용(agentId, startAt, endAt, phone)이 기존 예약과 일치하지 않습니다." });
     }
 
-    tx.create(docRef, payload);
+    tx.create(docRef, encryptAppointmentPii(payload));
     return docRef.id;
   });
 }
@@ -141,14 +140,15 @@ export async function listAppointments(params: {
 
   const items = docs.map((doc) => {
     const d = doc.data();
+    const p = decryptAppointmentPii(d);
     return {
       id: doc.id, consultationId: d.consultationId, branchId: d.branchId || undefined,
-      customerName: d.customerName || "고객", phone: d.phone ? maskPhoneNumber(d.phone) : "",
-      address: d.address || undefined, type: d.type || "installation",
+      customerName: p.customerName || "고객", phone: p.phone ? maskPhoneNumber(p.phone) : "",
+      address: p.address || undefined, type: d.type || "installation",
       startAt: d.startAt?.toDate ? d.startAt.toDate() : new Date(d.startAt),
       endAt: d.endAt?.toDate ? d.endAt.toDate() : new Date(d.endAt),
       agentId: d.agentId || "unassigned", agentName: d.agentName || undefined,
-      status: d.status || "scheduled", notes: d.notes || undefined,
+      status: d.status || "scheduled", notes: p.notes || undefined,
       createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt),
     };
   }).filter((app) => {

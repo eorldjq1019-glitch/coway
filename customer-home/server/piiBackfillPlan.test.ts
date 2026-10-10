@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import {
+  planIntakePacketBackfill,
+  planAppointmentBackfill,
+  parseBackfillArgs,
+} from "./db/piiBackfillPlan.js";
+import { encryptLeadField } from "./db/leadCrypto.js";
+
+describe("FX-B1: piiBackfillPlan tests", () => {
+  describe("planIntakePacketBackfill", () => {
+    it("update case 1: hqOrderedFields 배열이 있으면 __DELETE__ update 반환", () => {
+      const res = planIntakePacketBackfill({
+        consultationId: "c-1",
+        hqOrderedFields: [{ field: "name", value: "홍길동" }],
+      });
+      expect(res).toEqual({
+        kind: "update",
+        update: { hqOrderedFields: "__DELETE__" },
+      });
+    });
+
+    it("update case 2: hqOrderedFields 가 빈 배열이어도 키가 있으면 __DELETE__ update 반환", () => {
+      const res = planIntakePacketBackfill({
+        consultationId: "c-2",
+        hqOrderedFields: [],
+      });
+      expect(res).toEqual({
+        kind: "update",
+        update: { hqOrderedFields: "__DELETE__" },
+      });
+    });
+
+    it("skip case 1: hqOrderedFields 키가 아예 없는 정상 문서", () => {
+      const res = planIntakePacketBackfill({
+        consultationId: "c-3",
+        values: { phone: "enc:v1:test" },
+      });
+      expect(res).toEqual({ kind: "skip", reason: "clean" });
+    });
+
+    it("skip case 2: data 가 undefined 이거나 빈 객체", () => {
+      expect(planIntakePacketBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
+      expect(planIntakePacketBackfill({})).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("planAppointmentBackfill", () => {
+    it("update case 1: 평문 customerName과 phone이 있으면 암호화 update 반환", () => {
+      const res = planAppointmentBackfill({
+        customerName: "홍길동",
+        phone: "010-1234-5678",
+        agentId: "ag-1",
+      });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update.customerName).toMatch(/^enc:v1:/);
+        expect(res.update.phone).toMatch(/^enc:v1:/);
+        expect(res.update.address).toBeUndefined();
+        expect(res.update.notes).toBeUndefined();
+      }
+    });
+
+    it("update case 2: address와 notes만 평문인 경우 해당 필드만 update 반환", () => {
+      const res = planAppointmentBackfill({
+        customerName: encryptLeadField("김철수"),
+        phone: encryptLeadField("010-9999-8888"),
+        address: "서울시 강남구",
+        notes: "방문 희망",
+      });
+      expect(res.kind).toBe("update");
+      if (res.kind === "update") {
+        expect(res.update.customerName).toBeUndefined();
+        expect(res.update.phone).toBeUndefined();
+        expect(res.update.address).toMatch(/^enc:v1:/);
+        expect(res.update.notes).toMatch(/^enc:v1:/);
+      }
+    });
+
+    it("skip case 1: 모든 PII 필드가 이미 enc:v1: 로 암호화되어 있는 경우", () => {
+      const res = planAppointmentBackfill({
+        customerName: encryptLeadField("홍길동"),
+        phone: encryptLeadField("010-1234-5678"),
+        address: encryptLeadField("서울시 강남구"),
+        notes: encryptLeadField("메모"),
+      });
+      expect(res).toEqual({ kind: "skip", reason: "clean" });
+    });
+
+    it("skip case 2: data 가 undefined 이거나 PII 필드가 비어있는 경우", () => {
+      expect(planAppointmentBackfill(undefined)).toEqual({ kind: "skip", reason: "clean" });
+      expect(
+        planAppointmentBackfill({
+          customerName: null as any,
+          phone: undefined as any,
+          address: "",
+        })
+      ).toEqual({ kind: "skip", reason: "clean" });
+    });
+  });
+
+  describe("parseBackfillArgs", () => {
+    it("(a) 인자 없음 = dry-run", () => {
+      const res1 = parseBackfillArgs([]);
+      expect(res1.isApply).toBe(false);
+      expect(res1.mode).toBe("dry-run");
+
+      const res2 = parseBackfillArgs(["--collection", "intakePackets"]);
+      expect(res2.isApply).toBe(false);
+      expect(res2.mode).toBe("dry-run");
+      expect(res2.collection).toBe("intakePackets");
+    });
+
+    it("(b) --apply 단독 = 오류", () => {
+      expect(() => parseBackfillArgs(["--collection", "intakePackets", "--apply"])).toThrow(
+        /--project/
+      );
+    });
+
+    it("(c) --collection 누락 = 오류", () => {
+      expect(() => parseBackfillArgs(["--apply", "--project", "coway-2026"])).toThrow(
+        /--collection/
+      );
+      expect(() => parseBackfillArgs(["--limit", "50"])).toThrow(/--collection/);
+    });
+
+    it("(d) --limit 0 = 오류", () => {
+      expect(() =>
+        parseBackfillArgs(["--collection", "appointments", "--limit", "0"])
+      ).toThrow(/--limit/);
+      expect(() =>
+        parseBackfillArgs(["--collection", "appointments", "--limit", "-5"])
+      ).toThrow(/--limit/);
+    });
+  });
+});

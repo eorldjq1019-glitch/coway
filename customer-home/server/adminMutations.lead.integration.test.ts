@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { TRPCError } from "@trpc/server";
 import type { Firestore } from "firebase-admin/firestore";
 import { getTestDb, callerAs, TEST_USERS } from "./integration.setup.js";
+import { decryptLeadField } from "./db/leadCrypto.js";
 
 async function setupLead(db: Firestore, id: string, name: string) {
   await db.collection("consultationRequests").doc(id).set({
@@ -127,7 +128,9 @@ describe("appointments.create", () => {
 
     const apptSnap = await db.collection("appointments").doc(res.appointmentId).get();
     expect(apptSnap.exists).toBe(true);
-    expect(apptSnap.data()?.customerName).toBe("방문예약고객");
+    const rawCustomerName = apptSnap.data()?.customerName;
+    expect(rawCustomerName).toMatch(/^enc:v1:/);
+    expect(decryptLeadField(rawCustomerName)).toBe("방문예약고객");
   });
 
   it("선택 필드를 생략해도 일정 등록이 정상 완료되고 저장 객체의 선택 필드는 null로 저장된다", async () => {
