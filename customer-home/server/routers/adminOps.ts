@@ -16,9 +16,12 @@ import {
 import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
+import { adminOpsLeadProcedures } from "./adminOpsLead.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
+  ...adminOpsLeadProcedures,
   consultationRequests: firebaseAgentProcedure
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())
     .query(async ({ input, ctx }) => {
@@ -28,18 +31,42 @@ export const adminOpsRouter = router({
       const actorOpenId = actor?.openId ?? "";
       const actorBranchId = actor?.branchId ?? null;
       const isMaster = actorRole === "president" || actorRole === "super_admin";
-      if (isMaster && input?.branchId) return list.filter((r: any) => r.branchId === input.branchId);
-      if (isMaster) return list;
-      // fail-closed: canAccessLead로 전건 필터링
-      return list.filter((r: any) =>
-        canAccessLead({
-          actorRole,
-          actorOpenId,
-          actorBranchId,
-          leadBranchId: r.branchId ?? null,
-          leadAssigneeId: leadAssigneeOf(r),
-        }).allowed
-      );
+      let filtered = list;
+      if (isMaster && input?.branchId) filtered = list.filter((r: any) => r.branchId === input.branchId);
+      else if (!isMaster) {
+        filtered = list.filter((r: any) =>
+          canAccessLead({
+            actorRole,
+            actorOpenId,
+            actorBranchId,
+            leadBranchId: r.branchId ?? null,
+            leadAssigneeId: leadAssigneeOf(r),
+          }).allowed
+        );
+      }
+      return filtered.map((r: any) => {
+        const rawName = r.name ?? "";
+        const rawPhone = r.phone ?? "";
+        const rawEmail = r.email ?? "";
+        const sanitized = { ...r };
+        for (const key of Object.keys(sanitized)) {
+          if (
+            key === "portalUrl" ||
+            key === "phoneHash" ||
+            key.endsWith("Token") ||
+            key.endsWith("TokenHash")
+          ) {
+            delete sanitized[key];
+          }
+        }
+        return {
+          ...sanitized,
+          name: rawName,
+          customerName: rawName,
+          phone: maskPhoneNumber(rawPhone),
+          email: maskEmail(rawEmail),
+        };
+      });
     }),
   unmaskConsultationPhone: firebaseAgentProcedure
     .input(z.object({ consultationId: z.string().min(1), reason: z.string().max(255).default("상담 및 안내 전화 발신") }))

@@ -118,9 +118,9 @@ describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
       q: "01012345678",
     });
 
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe("lead-1");
-    expect(results[0].name).toBe("홍길동");
+    expect(results.items.length).toBe(1);
+    expect(results.items[0].id).toBe("lead-1");
+    expect(results.items[0].name).toBe("홍길동");
   });
 
   it("2. 지점 스코프 격리: 지점 매니저는 본인 지점(branch-A) 리드만 검색 가능", async () => {
@@ -138,8 +138,8 @@ describe("M6: Lead Search, Branch Scope & Bulk Update Security Tests", () => {
       status: ["consulting"],
     });
 
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe("lead-A1");
+    expect(results.items.length).toBe(1);
+    expect(results.items[0].id).toBe("lead-A1");
   });
 
   it("3. 매니저 일괄 수정(bulkUpdate) 시 대상 리드 갱신 및 WORM 감사로그 전건 발행 검증", async () => {

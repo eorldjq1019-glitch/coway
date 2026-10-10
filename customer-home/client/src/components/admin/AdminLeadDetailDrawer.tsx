@@ -34,6 +34,8 @@ interface LeadDetailDrawerProps {
 
 export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawerProps) {
   const { t } = useI18n();
+  const detailQuery = trpc.adminOps?.leadDetail?.useQuery ? trpc.adminOps.leadDetail.useQuery({ consultationId: consultation.id }) : { data: null };
+  const lead = { ...consultation, ...(detailQuery.data ?? {}) };
   const [activeTab, setActiveTab] = useState<"intake" | "estimate" | "appointment">("intake"), [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [note, setNote] = useState(""), [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false), [callSeconds, setCallSeconds] = useState(0), [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
@@ -85,10 +87,10 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const isLockedByOther = lockInfo.isLocked;
   const canForceUnlock = canForceUnlockRole(meQuery.data?.role);
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
-  const masked = consultation.phone ? consultation.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
+  const masked = lead.phone ? lead.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
   const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager");
-  const callGuard = canMakePhoneCall((consultation as any).contactPreference, { isManagerOverride: canForceUnlock });
-  const contactBadge = getContactPreferenceBadge((consultation as any).contactPreference);
+  const callGuard = canMakePhoneCall((lead as any).contactPreference, { isManagerOverride: canForceUnlock });
+  const contactBadge = getContactPreferenceBadge((lead as any).contactPreference);
 
   return (
     <div className="admin-drawer-overlay" onClick={onClose}>

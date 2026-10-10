@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "Padam penapis",
   "leadSearch.deleteFilterConfirm": "Adakah anda pasti mahu memadamkan penapis yang disimpan ini?",
   "leadSearch.savedFilters": "Penapis Disimpan",
+  "leadSearch.stageQualified": "Layak",
+  "leadSearch.stageInstallReview": "Semakan Pemasangan",
+  "leadSearch.stageLost": "Tamat",
+  "leadSearch.stageOnHold": "Ditangguh/Hubungi Semula",
+  "admin.customers.searchTruncated": "Keputusan carian melebihi 600 item. Hanya memaparkan 600 keputusan terkini. Sila cari dengan nombor telefon yang tepat.",
   "confirmIntake.goHome": "Laman Utama",
   "confirmIntake.contactHint": "Jika anda memerlukan bantuan, sila hubungi perunding anda."
 }

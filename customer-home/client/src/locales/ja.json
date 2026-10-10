@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "フィルター削除",
   "leadSearch.deleteFilterConfirm": "保存済みフィルターを削除しますか？",
   "leadSearch.savedFilters": "保存済みフィルター",
+  "leadSearch.stageQualified": "適格確認",
+  "leadSearch.stageInstallReview": "設置事前診断",
+  "leadSearch.stageLost": "相談終了",
+  "leadSearch.stageOnHold": "保留/再連絡",
+  "admin.customers.searchTruncated": "検索結果が600件を超えているため、直近600件のみ表示されます。正確な電話番号で検索してください。",
   "confirmIntake.goHome": "ホームへ",
   "confirmIntake.contactHint": "お問い合わせが必要な場合は、担当の相談員にご連絡ください。"
 }

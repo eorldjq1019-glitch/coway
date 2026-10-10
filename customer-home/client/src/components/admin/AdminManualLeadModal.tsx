@@ -35,7 +35,22 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const orgUnitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: canPick, retry: false });
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
   const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false });
+
+  const [debouncedPhone, setDebouncedPhone] = useState("");
+  const cleanPhone = phone.replace(/[^0-9]/g, "");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedPhone(cleanPhone), 300);
+    return () => clearTimeout(timer);
+  }, [cleanPhone]);
+
+  const findByPhoneQuery = trpc.adminOps?.findByPhone?.useQuery
+    ? trpc.adminOps.findByPhone.useQuery(
+        { phone: debouncedPhone },
+        { enabled: debouncedPhone.length >= 10 && debouncedPhone.length <= 11 }
+      )
+    : { data: null };
+  const duplicateLead = findByPhoneQuery.data;
 
   const branches = useMemo(() => {
     return (orgUnitsQuery.data ?? []).filter((u: any) => u.active === 1 && u.unitType === "branch");
@@ -45,11 +60,8 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
     if (!canPick || orgUnitsQuery.isLoading || branchLoaded) return;
     try {
       const saved = localStorage.getItem("coway.manualLead.branchId");
-      if (saved && branches.some((b: any) => b.id === saved)) {
-        setSelectedBranchId(saved);
-      } else {
-        setSelectedBranchId("");
-      }
+      if (saved && branches.some((b: any) => b.id === saved)) setSelectedBranchId(saved);
+      else setSelectedBranchId("");
     } catch {}
     setBranchLoaded(true);
   }, [canPick, orgUnitsQuery.isLoading, branches, branchLoaded]);
@@ -75,12 +87,6 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
     },
     onError: (err) => toast.error(err.message || "고객 등록에 실패했습니다."),
   });
-
-  const duplicateLead = useMemo(() => {
-    const clean = phone.replace(/[^0-9]/g, "");
-    if (clean.length < 8) return null;
-    return (requestsQuery.data ?? []).find((r) => r.phone && r.phone.replace(/[^0-9]/g, "") === clean);
-  }, [phone, requestsQuery.data]);
 
   if (!open) return null;
 
@@ -126,7 +132,11 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
             {duplicateLead && (
               <div style={{ background: "var(--admin-warning-soft)", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--admin-warning-text)" }}>
                 <AlertTriangle size={15} color="var(--admin-warning)" />
-                <span><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
+                {duplicateLead.name ? (
+                  <span><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
+                ) : (
+                  <span><strong>타 지점에 이미 등록된 고객입니다</strong></span>
+                )}
               </div>
             )}
             <div className="admin-form-row">

@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "필터 삭제",
   "leadSearch.deleteFilterConfirm": "저장된 필터를 삭제하시겠습니까?",
   "leadSearch.savedFilters": "저장된 필터",
+  "leadSearch.stageQualified": "적격 확인",
+  "leadSearch.stageInstallReview": "설치 사전진단",
+  "leadSearch.stageLost": "상담 종결",
+  "leadSearch.stageOnHold": "보류/재연락",
+  "admin.customers.searchTruncated": "검색 결과가 600건을 초과하여 최근 600건 중 일부만 표시됩니다. 정확한 전화번호로 검색해 주세요.",
   "confirmIntake.goHome": "홈으로",
   "confirmIntake.contactHint": "문의가 필요하면 담당 상담원에게 연락해 주세요."
 }

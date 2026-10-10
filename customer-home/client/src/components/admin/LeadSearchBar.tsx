@@ -30,10 +30,13 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
 
   const stageOptions = [
     { key: "new", label: t("leadSearch.stageNew") },
+    { key: "qualified", label: t("leadSearch.stageQualified") },
     { key: "consulting", label: t("leadSearch.stageConsulting") },
     { key: "quote_sent", label: t("leadSearch.stageQuote") },
+    { key: "installation_review", label: t("leadSearch.stageInstallReview") },
     { key: "won", label: t("leadSearch.stageWon") },
-    { key: "cancelled", label: t("leadSearch.stageCancelled") },
+    { key: "lost", label: t("leadSearch.stageLost") },
+    { key: "on_hold", label: t("leadSearch.stageOnHold") },
   ];
 
   const handleToggleStatus = (st: string) => {
@@ -173,20 +176,8 @@ export const LeadSearchBar: React.FC<LeadSearchBarProps> = ({
                 className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none"
               />
               <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSaveModal(false)}
-                  className="rounded-lg px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
-                >
-                  {t("leadSearch.cancel")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={saveFilterMut.isPending || !filterName.trim()}
-                  className="rounded-lg bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
-                >
-                  {t("leadSearch.confirm")}
-                </button>
+                <button type="button" onClick={() => setShowSaveModal(false)} className="rounded-lg px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]">{t("leadSearch.cancel")}</button>
+                <button type="submit" disabled={saveFilterMut.isPending || !filterName.trim()} className="rounded-lg bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">{t("leadSearch.confirm")}</button>
               </div>
             </form>
           </div>

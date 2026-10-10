@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "删除筛选条件",
   "leadSearch.deleteFilterConfirm": "确定要删除此保存的筛选条件吗？",
   "leadSearch.savedFilters": "已存筛选条件",
+  "leadSearch.stageQualified": "资质确认",
+  "leadSearch.stageInstallReview": "安装预诊断",
+  "leadSearch.stageLost": "咨询结束",
+  "leadSearch.stageOnHold": "暂缓/待联系",
+  "admin.customers.searchTruncated": "搜索结果超过 600 条，仅显示最近 600 条。请使用准确的电话号码搜索。",
   "confirmIntake.goHome": "返回首页",
   "confirmIntake.contactHint": "如需帮助，请联系您的专属顾问。"
 }

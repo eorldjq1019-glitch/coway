@@ -120,7 +120,8 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     await expect(callerFor(noMg).leadSearch.searchLeads({})).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
   it("3-2. leadSearch.searchLeads: president -> 통과", async () => {
-    expect(Array.isArray(await callerFor(pres).leadSearch.searchLeads({}))).toBe(true);
+    const res = await callerFor(pres).leadSearch.searchLeads({});
+    expect(Array.isArray(res.items)).toBe(true);
   });
   it("4-1. leadSearch.bulkUpdate: 2개 중 1개 타지점 시 FORBIDDEN & batch.commit 0회", async () => {
     await expect(callerFor(gnMg).leadSearch.bulkUpdate({ ids: ["lead-gn", "lead-bd"], status: "contacted" })).rejects.toMatchObject({ code: "FORBIDDEN" });

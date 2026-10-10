@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "Hapus filter",
   "leadSearch.deleteFilterConfirm": "Apakah Anda yakin ingin menghapus filter tersimpan ini?",
   "leadSearch.savedFilters": "Filter Tersimpan",
+  "leadSearch.stageQualified": "Memenuhi Syarat",
+  "leadSearch.stageInstallReview": "Tinjauan Instalasi",
+  "leadSearch.stageLost": "Konsultasi Selesai",
+  "leadSearch.stageOnHold": "Ditahan/Hubungi Lagi",
+  "admin.customers.searchTruncated": "Hasil pencarian melebihi 600 item. Hanya menampilkan 600 hasil terbaru. Silakan cari dengan nomor telepon yang tepat.",
   "confirmIntake.goHome": "Beranda",
   "confirmIntake.contactHint": "Jika Anda membutuhkan bantuan, silakan hubungi konsultan Anda."
 }

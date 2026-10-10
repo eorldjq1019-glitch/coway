@@ -6,6 +6,7 @@ import { firestore } from "../_core/firestore.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
 import { decryptLeadField } from "../db/leadCrypto.js";
+import { maskPhoneNumber } from "../../shared/pii.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
@@ -123,7 +124,7 @@ export const leadTimelineRouter = router({
         return {
           id: d.id,
           name: decryptLeadField(data.name, false) || "익명",
-          phone: decryptLeadField(data.phone, false) || "",
+          phone: maskPhoneNumber(decryptLeadField(data.phone, false)) || "",
           leadStage: data.leadStage || "new",
           assigneeId: leadAssigneeOf(data),
           assigneeName: data.assigneeName || null,

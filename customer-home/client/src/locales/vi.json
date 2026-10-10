@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "Xóa bộ lọc",
   "leadSearch.deleteFilterConfirm": "Bạn có chắc chắn muốn xóa bộ lọc đã lưu này không?",
   "leadSearch.savedFilters": "Bộ lọc đã lưu",
+  "leadSearch.stageQualified": "Đủ điều kiện",
+  "leadSearch.stageInstallReview": "Đánh giá lắp đặt",
+  "leadSearch.stageLost": "Đã đóng",
+  "leadSearch.stageOnHold": "Tạm dừng/Liên hệ lại",
+  "admin.customers.searchTruncated": "Kết quả tìm kiếm vượt quá 600 mục. Chỉ hiển thị 600 kết quả gần nhất. Vui lòng tìm bằng số điện thoại chính xác.",
   "confirmIntake.goHome": "Trang chủ",
   "confirmIntake.contactHint": "Nếu cần hỗ trợ, vui lòng liên hệ với chuyên viên tư vấn của bạn."
 }

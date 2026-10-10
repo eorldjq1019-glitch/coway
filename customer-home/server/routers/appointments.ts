@@ -12,6 +12,7 @@ import { getClientIp } from "./securityMfa.js";
 import { assertLeadAccessById, resolveBranchScope } from "../leadAccessHelpers.js";
 import { getUserByOpenId } from "../db/admin.users.js";
 import { calendarTokenInputSchema, issueCalendarTokenPolicy } from "../db/calendarTokenPolicy.js";
+import { resolveAppointmentContact } from "../db/appointmentContact.js";
 
 export const appointmentsRouter = router({
   create: agentProcedure
@@ -22,6 +23,7 @@ export const appointmentsRouter = router({
       agentId: z.string(), agentName: z.string().optional(), notes: z.string().optional(),
     }).refine((v) => { const s = new Date(v.startAt).getTime(), e = new Date(v.endAt).getTime(); return !isNaN(s) && !isNaN(e) && e > s && e - s <= 24 * 60 * 60 * 1000; }, { message: "예약 종료가 시작보다 뒤여야 하고 24시간을 넘을 수 없습니다." }))
     .mutation(async ({ input, ctx }) => {
+      input = await resolveAppointmentContact(input, ctx.user);
       const lead = await assertLeadAccessById(input.consultationId, ctx.user);
       const callerOpenId = ctx.user?.openId ?? "";
       const callerRole = ctx.user?.role ?? "agent";

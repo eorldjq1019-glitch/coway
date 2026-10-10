@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "Delete filter",
   "leadSearch.deleteFilterConfirm": "Are you sure you want to delete this saved filter?",
   "leadSearch.savedFilters": "Saved filters",
+  "leadSearch.stageQualified": "Qualified",
+  "leadSearch.stageInstallReview": "Installation Review",
+  "leadSearch.stageLost": "Lost",
+  "leadSearch.stageOnHold": "On Hold",
+  "admin.customers.searchTruncated": "Search results exceed 600 items. Displaying top 600 recent matches. Please search with exact phone number.",
   "confirmIntake.goHome": "Go to Home",
   "confirmIntake.contactHint": "If you need assistance, please contact your assigned advisor."
 }

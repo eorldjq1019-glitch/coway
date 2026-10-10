@@ -1602,6 +1602,11 @@
   "leadSearch.deleteFilter": "ลบตัวกรอง",
   "leadSearch.deleteFilterConfirm": "คุณแน่ใจหรือไม่ว่าต้องการลบตัวกรองที่บันทึกไว้นี้?",
   "leadSearch.savedFilters": "ตัวกรองที่บันทึก",
+  "leadSearch.stageQualified": "ตรวจสอบคุณสมบัติ",
+  "leadSearch.stageInstallReview": "ประเมินก่อนติดตั้ง",
+  "leadSearch.stageLost": "ยุติการปรึกษา",
+  "leadSearch.stageOnHold": "พักการดำเนินการ/รอติดต่อกลับ",
+  "admin.customers.searchTruncated": "ผลการค้นหาเกิน 600 รายการ แสดงเฉพาะ 600 รายการล่าสุด กรุณาค้นหาด้วยเบอร์โทรศัพท์ที่ถูกต้อง",
   "confirmIntake.goHome": "หน้าแรก",
   "confirmIntake.contactHint": "หากต้องการความช่วยเหลือ กรุณาติดต่อเจ้าหน้าที่ปรึกษาของคุณ"
 }
