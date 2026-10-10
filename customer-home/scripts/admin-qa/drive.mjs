@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execSync } from "node:child_process";
 import { login, relogin } from "./auth.mjs";
 import { assertDoc, judge } from "./assert.mjs";
+import { wrapPageGoto } from "./adminBase.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
@@ -36,6 +37,7 @@ export async function runScenarios({ base = "http://localhost:3002", scenarios =
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  wrapPageGoto(page);
   page.on("dialog", (d) => d.accept().catch(() => {}));
 
   const pageErrors = [];

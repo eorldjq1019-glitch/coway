@@ -7,10 +7,18 @@ export default [
     page: "/admin/approvals",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const editBtn = page.locator(SEL["/admin/approvals"].nameEditBtn).first();
+      const targetCards = page.locator(".admin-user-card-wrapper").filter({
+        has: page.locator(".admin-role-badge.role-agent, .role-manager"),
+      });
+      await targetCards.first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+      if ((await targetCards.count()) === 0) {
+        throw new Error("No agent or manager user card found on /admin/approvals");
+      }
+      const card = targetCards.first();
+      const editBtn = card.locator(SEL["/admin/approvals"].nameEditBtn).first();
       await editBtn.waitFor({ state: "visible", timeout: 10000 });
       await editBtn.click();
-      const input = page.locator(SEL["/admin/approvals"].nameInput).first();
+      const input = card.locator(SEL["/admin/approvals"].nameInput).first();
       await input.waitFor({ state: "visible", timeout: 5000 });
       await input.fill("QA_관리자명");
       const [res] = await Promise.all([
@@ -18,7 +26,7 @@ export default [
           (r) => r.url().includes("/api/trpc/admin.updateUserName") && r.status() === 200,
           { timeout: 15000 }
         ),
-        page.locator(SEL["/admin/approvals"].nameSaveBtn).first().click(),
+        card.locator(SEL["/admin/approvals"].nameSaveBtn).first().click(),
       ]);
       await page.waitForTimeout(500);
       const snap = await adminDb.collection("users").where("name", "==", "QA_관리자명").limit(1).get();
@@ -35,7 +43,15 @@ export default [
     page: "/admin/approvals",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const sel = page.locator(SEL["/admin/approvals"].branchSelect).first();
+      const targetCards = page.locator(".admin-user-card-wrapper").filter({
+        has: page.locator(".admin-role-badge.role-agent, .role-manager"),
+      });
+      await targetCards.first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+      if ((await targetCards.count()) === 0) {
+        throw new Error("No agent or manager user card found on /admin/approvals");
+      }
+      const card = targetCards.first();
+      const sel = card.locator(SEL["/admin/approvals"].branchSelect).first();
       await sel.waitFor({ state: "visible", timeout: 10000 });
       const options = await sel.locator("option").all();
       let targetVal = "gangnam";
@@ -48,7 +64,7 @@ export default [
           (r) => r.url().includes("/api/trpc/admin.setUserBranch") && r.status() === 200,
           { timeout: 15000 }
         ),
-        page.locator(SEL["/admin/approvals"].branchApplyBtn).first().click(),
+        card.locator(SEL["/admin/approvals"].branchApplyBtn).first().click(),
       ]);
       await page.waitForTimeout(500);
       const snap = await adminDb.collection("users").where("branchId", "==", targetVal).limit(1).get();

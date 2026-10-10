@@ -18,6 +18,12 @@ export async function assertDoc(adminDb, { collection, id, field, expected }) {
   const data = snap.data() || {};
   const rawActual = field.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), data);
   const actual = rawActual === undefined ? null : rawActual;
+
+  if (expected && typeof expected === "object" && typeof expected.__encryptedNot === "string") {
+    const pass = typeof actual === "string" && actual.startsWith("enc:v1:") && !actual.includes(expected.__encryptedNot);
+    return { pass, actual, expected };
+  }
+
   const pass = JSON.stringify(actual) === JSON.stringify(expected);
   return { pass, actual, expected };
 }

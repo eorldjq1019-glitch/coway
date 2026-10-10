@@ -3,6 +3,7 @@ import { Building2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { canSetUserBranch } from "@/lib/adminUserPerms";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 export interface BranchUnitItem {
@@ -28,6 +29,7 @@ export function AdminUserBranchPicker({
 }: Props) {
   const isMaster = currentUserRole === "president" || currentUserRole === "super_admin";
   if (!isMaster) return null;
+  if (!canSetUserBranch(currentUserRole, user.role)) return null;
 
   const utils = trpc.useUtils();
   const currentBranchId = user.branchId ?? "";

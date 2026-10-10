@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { login } from "./auth.mjs";
+import { wrapPageGoto } from "./adminBase.mjs";
 import { trpcCall } from "./trpc-client.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -82,6 +83,7 @@ export async function runProdA1() {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  wrapPageGoto(page);
   page.on("dialog", (d) => d.accept().catch(() => {}));
 
   console.log("[prod-a1] Logging in with GO_LIVE_CHECK_UID...");

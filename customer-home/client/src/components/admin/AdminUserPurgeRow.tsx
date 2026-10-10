@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MfaRecoveryPanel } from "@/components/admin/MfaRecoveryPanel";
 import { fmtKst } from "@/lib/adminDate";
+import { canEditUserName } from "@/lib/adminUserPerms";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -54,7 +55,9 @@ export function AdminUserPurgeRow({
           ) : (
             <div className="admin-user-name">
               <span>{user.name || user.email || "미입력"}</span>
-              <button type="button" onClick={() => { setEditing(true); setNameVal(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)", padding: "2px" }} title="이름 수정"><Edit2 size={13} /></button>
+              {canEditUserName(currentUserRole, currentUserId, user.role, uid) && (
+                <button type="button" onClick={() => { setEditing(true); setNameVal(user.name || ""); }} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)", padding: "2px" }} title="이름 수정"><Edit2 size={13} /></button>
+              )}
             </div>
           )}
           <span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span>

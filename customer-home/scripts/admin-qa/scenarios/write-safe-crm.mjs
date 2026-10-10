@@ -44,7 +44,7 @@ export default [
         email: "", note: "QA 패킷 메모",
       };
       await trpcCall(page, "intake.updatePacket", { portalToken: cPortalToken, values: validValues });
-      return { ui: "패킷 갱신", doc: { collection: "intakePackets", id: cLeadId, field: "values.note", expected: "QA 패킷 메모" } };
+      return { ui: "패킷 갱신", doc: { collection: "intakePackets", id: cLeadId, field: "values.note", expected: { __encryptedNot: "QA 패킷 메모" } } };
     },
   },
   {
