@@ -11,6 +11,7 @@ import { assertRateLimit } from "../rateLimit.js";
 import { getClientIp } from "./securityMfa.js";
 import { assertLeadAccessById, resolveBranchScope } from "../leadAccessHelpers.js";
 import { getUserByOpenId } from "../db/admin.users.js";
+import { calendarTokenInputSchema, issueCalendarTokenPolicy } from "../db/calendarTokenPolicy.js";
 
 export const appointmentsRouter = router({
   create: agentProcedure
@@ -101,16 +102,9 @@ export const appointmentsRouter = router({
   }),
 
   issueCalendarToken: managerProcedure
-    .input(z.object({ assigneeId: z.string().min(1), expiresInHours: z.number().default(168) }))
-    .mutation(async ({ input }) => {
-      const secret = ENV.calendarFeedSecret;
-      if (!secret) {
-        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "CALENDAR_FEED_SECRET is not configured." });
-      }
-      const expiresAt = Date.now() + (input.expiresInHours || 168) * 3600 * 1000;
-      const sig = crypto.createHmac("sha256", secret).update(`${input.assigneeId}:${expiresAt}`).digest("hex");
-      const token = `${input.assigneeId}.${expiresAt}.${sig}`;
-      return { token, url: `/api/calendar.ics?token=${encodeURIComponent(token)}` };
+    .input(calendarTokenInputSchema)
+    .mutation(async ({ input, ctx }) => {
+      return issueCalendarTokenPolicy(ctx.user, input);
     }),
 
   // 견적 재생성 및 서브컬렉션 저장

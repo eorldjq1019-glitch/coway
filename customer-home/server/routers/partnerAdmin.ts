@@ -51,7 +51,7 @@ export const partnerAdminRouter = router({
     await recordPortalToken(jti, { partnerId: input.consultationId, branchId: bId, code: partnerCode, exp });
     const portalUrl = `/partner/p/${portalToken}`, { preparePartnerPortalSms } = await import("../../shared/consultationCore.js"), smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
     const { consultationDoc } = await import("../db/collections.js");
-    await consultationDoc(input.consultationId).set({ portalToken, portalUrl, portalLinkSentAt: null }, { merge: true });
+    await consultationDoc(input.consultationId).set({ partnerPortalJti: jti, portalLinkSentAt: null }, { merge: true });
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, jti } });
     return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
   }),

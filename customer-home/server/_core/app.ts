@@ -162,9 +162,11 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
       return res.status(401).send("Unauthorized: signature check failed");
     }
     let ics: string;
-    try { ics = await generateIcsFeed(assigneeId); } catch { return res.status(500).send("Calendar feed unavailable"); }
+    try { ics = await generateIcsFeed(assigneeId === "all" ? "" : assigneeId); } catch { return res.status(500).send("Calendar feed unavailable"); }
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
+    res.setHeader("Cache-Control", "no-store, private");
+    res.setHeader("Referrer-Policy", "no-referrer");
     res.send(ics);
   });
 
