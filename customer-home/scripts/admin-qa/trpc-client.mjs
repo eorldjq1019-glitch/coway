@@ -1,4 +1,6 @@
 import superjson from "superjson";
+import { relogin } from "./auth.mjs";
+import { isUnauthed } from "./authRetry.mjs";
 
 export async function getAuthToken(page) {
   return page.evaluate(async () => {
@@ -15,10 +17,9 @@ export async function getAuthToken(page) {
   });
 }
 
-export async function trpcCall(page, ep, body) {
+async function fetchFromPage(page, ep, payload) {
   const t = await getAuthToken(page);
-  const payload = body !== undefined ? superjson.serialize(body) : undefined;
-  const result = await page.evaluate(
+  return page.evaluate(
     async ({ ep, payload, t }) => {
       const r = await fetch(`/api/trpc/${ep}`, {
         method: "POST",
@@ -29,15 +30,34 @@ export async function trpcCall(page, ep, body) {
         body: payload !== undefined ? JSON.stringify(payload) : undefined,
       });
       let json;
+      let text = "";
       try {
-        json = await r.json();
+        text = await r.text();
+        json = JSON.parse(text);
       } catch (err) {
-        json = { error: { message: "Invalid JSON response" } };
+        json = { error: { message: text || "Invalid JSON response" } };
       }
-      return { ok: r.ok, status: r.status, json };
+      return { ok: r.ok, status: r.status, json, text };
     },
     { ep, payload, t }
   );
+}
+
+export async function trpcCall(page, ep, body) {
+  const payload = body !== undefined ? superjson.serialize(body) : undefined;
+  let result = await fetchFromPage(page, ep, payload);
+
+  const bodyText = JSON.stringify(result.json || "") + " " + (result.text || "");
+  if (isUnauthed(result.status, bodyText)) {
+    let base = "http://localhost:3002";
+    try {
+      if (page && page.url() && page.url() !== "about:blank") {
+        base = new URL(page.url()).origin;
+      }
+    } catch {}
+    await relogin(page, base);
+    result = await fetchFromPage(page, ep, payload);
+  }
 
   if (!result.ok || result.json?.error) {
     const errorObj = result.json?.error;

@@ -24,17 +24,11 @@ export default [
     run: async ({ page, adminDb, base }) => {
       await seedLaneAgent(adminDb);
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await page.reload({ waitUntil: "domcontentloaded" });
-      const targetCards = page.locator(".admin-user-card-wrapper").filter({
-        has: page.locator(".admin-role-badge.role-agent, .role-manager"),
-      });
-      await targetCards.first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
-      if ((await targetCards.count()) === 0) {
-        throw new Error("No agent or manager user card found on /admin/approvals");
-      }
-      const qaCard = targetCards.filter({ hasText: "QA상담원" });
-      await qaCard.first().waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-      const card = (await qaCard.count()) > 0 ? qaCard.first() : targetCards.first();
+      const searchInput = page.locator("input[placeholder*='이름 또는 이메일 검색']").first();
+      await searchInput.waitFor({ state: "visible", timeout: 10000 });
+      await searchInput.fill("QA상담원");
+      const card = page.locator(".admin-user-card-wrapper").filter({ hasText: "qa-lane-agent" }).first();
+      await card.waitFor({ state: "visible", timeout: 10000 });
       const editBtn = card.locator(SEL["/admin/approvals"].nameEditBtn).first();
       await editBtn.waitFor({ state: "visible", timeout: 10000 });
       await editBtn.click();
@@ -64,17 +58,11 @@ export default [
     run: async ({ page, adminDb, base }) => {
       await seedLaneAgent(adminDb);
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await page.reload({ waitUntil: "domcontentloaded" });
-      const targetCards = page.locator(".admin-user-card-wrapper").filter({
-        has: page.locator(".admin-role-badge.role-agent, .role-manager"),
-      });
-      await targetCards.first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
-      if ((await targetCards.count()) === 0) {
-        throw new Error("No agent or manager user card found on /admin/approvals");
-      }
-      const qaCard = targetCards.filter({ hasText: "QA상담원" });
-      await qaCard.first().waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-      const card = (await qaCard.count()) > 0 ? qaCard.first() : targetCards.first();
+      const searchInput = page.locator("input[placeholder*='이름 또는 이메일 검색']").first();
+      await searchInput.waitFor({ state: "visible", timeout: 10000 });
+      await searchInput.fill("QA상담원");
+      const card = page.locator(".admin-user-card-wrapper").filter({ hasText: "qa-lane-agent" }).first();
+      await card.waitFor({ state: "visible", timeout: 10000 });
       const sel = card.locator(SEL["/admin/approvals"].branchSelect).first();
       await sel.waitFor({ state: "visible", timeout: 10000 });
       const options = await sel.locator("option").all();

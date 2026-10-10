@@ -2,12 +2,12 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "b14f419c-9352-437a-a851-f1ea7cfcc98f",
-    "startedAt": "2026-09-29T22:08:04.320Z"
+    "nonce": "8915f756-0171-4fb8-8a52-7167402a994b",
+    "startedAt": "2026-10-10T19:40:26.518Z"
   },
   "routes": {
     "/admin/login": {
-      "heading": "REDIRECT:http://localhost:3002/admin/login",
+      "heading": "REDIRECT:http://localhost:3002/ops-f4zbc3ay/login",
       "expectHeading": "관리자 로그인",
       "pageErrors": [],
       "consoleErrors": [],
@@ -47,7 +47,7 @@
       "pass": true
     },
     "/admin/audit": {
-      "heading": "REDIRECT:http://localhost:3002/admin/audit-logs",
+      "heading": "REDIRECT:http://localhost:3002/ops-f4zbc3ay/audit-logs",
       "expectHeading": "시스템 보안 감사 로그",
       "pageErrors": [],
       "consoleErrors": [],
@@ -145,8 +145,8 @@
       "pass": true
     },
     "/admin/partner-leads": {
-      "heading": "파트너스 지원자 관리",
-      "expectHeading": "파트너스 지원자 관리",
+      "heading": "세컨드잡 리드",
+      "expectHeading": "세컨드잡 리드",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-leads.png",
@@ -161,24 +161,24 @@
       "pass": true
     },
     "/admin/partner-hub": {
-      "heading": "파트너스 리크루팅 & 운영 설정 허브",
-      "expectHeading": "파트너스 리크루팅 & 운영 설정 허브",
+      "heading": "세컨드잡 운영 허브",
+      "expectHeading": "세컨드잡 운영 허브",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-hub.png",
       "pass": true
     },
     "/admin/partner-content": {
-      "heading": "파트너스 콘텐츠 스튜디오",
-      "expectHeading": "파트너스 콘텐츠 스튜디오",
+      "heading": "세컨드잡 콘텐츠 스튜디오",
+      "expectHeading": "세컨드잡 콘텐츠 스튜디오",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-content.png",
       "pass": true
     },
     "/admin/partner-frontend": {
-      "heading": "파트너스 프론트엔드 콘텐츠 관리자",
-      "expectHeading": "파트너스 프론트엔드 콘텐츠 관리자",
+      "heading": "세컨드잡 프론트엔드 콘텐츠 관리자",
+      "expectHeading": "세컨드잡 프론트엔드 콘텐츠 관리자",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-frontend.png",
@@ -201,16 +201,16 @@
       "pass": true
     },
     "/admin/partner-analytics": {
-      "heading": "파트너스 운영 분석",
-      "expectHeading": "파트너스 운영 분석",
+      "heading": "세컨드잡 운영 분석",
+      "expectHeading": "세컨드잡 운영 분석",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-analytics.png",
       "pass": true
     },
     "/admin/partner-settings": {
-      "heading": "파트너스 사이트 설정",
-      "expectHeading": "파트너스 사이트 설정",
+      "heading": "세컨드잡 사이트 설정",
+      "expectHeading": "세컨드잡 사이트 설정",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-settings.png",
@@ -459,8 +459,10 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "QA 패킷 메모",
-        "expected": "QA 패킷 메모"
+        "actual": "enc:v1:eab7bdb7239994b68f2928b9:bd50f8d205e47ac2e11e754f6686eb0b:fa6944d3967db5ed91c8da34c5fdbdd1",
+        "expected": {
+          "__encryptedNot": "QA 패킷 메모"
+        }
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -832,12 +834,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1790719620,
-          "_nanoseconds": 643000000
+          "_seconds": 1791661166,
+          "_nanoseconds": 125000000
         },
         "expected": {
-          "_seconds": 1790719620,
-          "_nanoseconds": 643000000
+          "_seconds": 1791661166,
+          "_nanoseconds": 125000000
         }
       },
       "consoleErrors": [],
@@ -1682,8 +1684,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1790719680112",
-        "expected": "qa_cfg_1790719680112"
+        "actual": "qa_cfg_1791661223496",
+        "expected": "qa_cfg_1791661223496"
       },
       "consoleErrors": [],
       "pageErrors": [],

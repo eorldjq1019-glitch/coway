@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
+import { RELOGIN_SETTLE_MS } from "./authRetry.mjs";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
 
@@ -73,61 +75,71 @@ export async function login(page, base = "http://localhost:3002") {
   const authApp = existingApps.find((a) => a.name === "qa-auth") ||
     initializeApp({ credential: cert(JSON.parse(saJson)) }, "qa-auth");
 
-  const customToken = await getAuth(authApp).createCustomToken(uid);
-  const restRes = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: customToken, returnSecureToken: true }),
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await new Promise((r) => setTimeout(r, RELOGIN_SETTLE_MS));
+    const customToken = await getAuth(authApp).createCustomToken(uid);
+    const restRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: customToken, returnSecureToken: true }),
+      }
+    );
+    const rest = await restRes.json();
+    if (!rest.idToken) {
+      throw new Error(`[auth] Custom token sign-in failed: ${rest.error?.message || "unknown"}`);
     }
-  );
-  const rest = await restRes.json();
-  if (!rest.idToken) {
-    throw new Error(`[auth] Custom token sign-in failed: ${rest.error?.message || "unknown"}`);
+
+    const meRes = await fetch(`${base}/api/trpc/admin.me`, {
+      headers: { Authorization: `Bearer ${rest.idToken}` },
+    });
+
+    if (meRes.status === 200) {
+      await page.goto(`${base}/admin/login`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await page.waitForTimeout(500);
+      await page.evaluate(
+        async ({ apiKey, uid, email, idToken, refreshToken }) => {
+          const record = {
+            fbase_key: `firebase:authUser:${apiKey}:[DEFAULT]`,
+            value: {
+              uid,
+              email,
+              emailVerified: true,
+              displayName: "QA 점검",
+              isAnonymous: false,
+              photoURL: null,
+              providerData: [],
+              stsTokenManager: {
+                refreshToken,
+                accessToken: idToken,
+                expirationTime: Date.now() + 3600000,
+              },
+              createdAt: String(Date.now()),
+              lastLoginAt: String(Date.now()),
+              apiKey,
+              appName: "[DEFAULT]",
+            },
+          };
+          await new Promise((res, rej) => {
+            const req = indexedDB.open("firebaseLocalStorageDb");
+            req.onsuccess = () => {
+              const db = req.result;
+              const tx = db.transaction("firebaseLocalStorage", "readwrite");
+              tx.objectStore("firebaseLocalStorage").put(record);
+              tx.oncomplete = () => res(true);
+              tx.onerror = () => rej(tx.error);
+            };
+            req.onerror = () => rej(req.error);
+          });
+        },
+        { apiKey, uid, email, idToken: rest.idToken, refreshToken: rest.refreshToken }
+      );
+      return { uid, email };
+    }
   }
 
-  await page.goto(`${base}/admin/login`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.waitForTimeout(1000);
-  await page.evaluate(
-    async ({ apiKey, uid, email, idToken, refreshToken }) => {
-      const record = {
-        fbase_key: `firebase:authUser:${apiKey}:[DEFAULT]`,
-        value: {
-          uid,
-          email,
-          emailVerified: true,
-          displayName: "QA 점검",
-          isAnonymous: false,
-          photoURL: null,
-          providerData: [],
-          stsTokenManager: {
-            refreshToken,
-            accessToken: idToken,
-            expirationTime: Date.now() + 3600000,
-          },
-          createdAt: String(Date.now()),
-          lastLoginAt: String(Date.now()),
-          apiKey,
-          appName: "[DEFAULT]",
-        },
-      };
-      await new Promise((res, rej) => {
-        const req = indexedDB.open("firebaseLocalStorageDb");
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction("firebaseLocalStorage", "readwrite");
-          tx.objectStore("firebaseLocalStorage").put(record);
-          tx.oncomplete = () => res(true);
-          tx.onerror = () => rej(tx.error);
-        };
-        req.onerror = () => rej(req.error);
-      });
-    },
-    { apiKey, uid, email, idToken: rest.idToken, refreshToken: rest.refreshToken }
-  );
-
-  return { uid, email };
+  throw new Error("[auth] 재로그인 후에도 401 — PC 시계와 구글 시계 차이 의심");
 }
 
 export async function relogin(page, base = "http://localhost:3002") {
