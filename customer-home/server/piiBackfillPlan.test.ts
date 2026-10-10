@@ -178,6 +178,11 @@ describe("FX-B1: piiBackfillPlan tests", () => {
       expect(res2.isApply).toBe(false);
       expect(res2.mode).toBe("dry-run");
       expect(res2.collection).toBe("intakePackets");
+
+      expect(parseBackfillArgs(["--collection", "partnerSettlements"]).collection).toBe("partnerSettlements");
+      expect(parseBackfillArgs(["--collection", "referralUsages"]).collection).toBe("referralUsages");
+      expect(parseBackfillArgs(["--collection", "satisfactionSurveys"]).collection).toBe("satisfactionSurveys");
+      expect(parseBackfillArgs(["--collection", "consultationRequests"]).collection).toBe("consultationRequests");
     });
 
     it("(b) --apply 단독 = 오류", () => {

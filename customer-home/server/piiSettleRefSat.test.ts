@@ -68,6 +68,17 @@ vi.mock("./_core/firestore.js", () => {
           }),
         };
       },
+      batch: () => {
+        const ops: Array<() => Promise<void>> = [];
+        return {
+          set: (ref: any, data: any, opt?: any) => {
+            ops.push(async () => { await ref.set(data, opt); });
+          },
+          commit: async () => {
+            for (const op of ops) await op();
+          },
+        };
+      },
       runTransaction: async (cb: any) => {
         const tx = {
           get: async (ref: any) => ref.get(),
@@ -102,17 +113,6 @@ vi.mock("./db/partnerReferrals.js", async (importOriginal) => {
   const actual: any = await importOriginal();
   return {
     ...actual,
-    listReferralUsages: async (code?: string) => {
-      const usages = Object.entries(store["referralUsages"] || {}).map(([id, d]) => ({
-        id,
-        ...d,
-      }));
-      const filtered = code ? usages.filter((u: any) => u.referralCode === code) : usages;
-      return filtered.map((u: any) => ({
-        ...u,
-        customerName: decryptLeadField(u.customerName, false),
-      }));
-    },
     listReferralCodes: async () => Object.entries(store["referralCodes"] || {}).map(([id, d]) => ({ id, ...d })),
   };
 });
@@ -163,6 +163,8 @@ describe("FX-B2: 정산 계좌·추천 손님 이름·만족도 이름/의견 �
     expect(res.snapshot).toBeDefined();
     expect(res.snapshot.accountNumber).toMatch(/^enc:v1:/);
     expect(decryptLeadField(res.snapshot.accountNumber, false)).toBe("110-123-456789");
+    const rawSettlement = store["partnerSettlements"]["2026-10_p1"];
+    expect(rawSettlement.snapshot.accountNumber).toMatch(/^enc:v1:/);
   });
 
   it("(b) CSV 출력에 원 계좌 평문, 옛 평문 snapshot 도 그대로 출력", async () => {
@@ -247,6 +249,24 @@ describe("FX-B2: 정산 계좌·추천 손님 이름·만족도 이름/의견 �
     expect(fetched).not.toBeNull();
     expect(fetched?.comment).toBe("매우 만족합니다");
     expect(fetched?.customerName).toBe("을지문덕");
+
+    // batch 커밋 실패 시 둘 다 저장 안 됨
+    const firestoreModule = await import("./_core/firestore.js");
+    const batchSpy = vi.spyOn(firestoreModule.firestore, "batch").mockReturnValueOnce({
+      set: () => {},
+      commit: async () => { throw new Error("Batch failed"); },
+    } as any);
+    await expect(submitSatisfaction({ consultationId: "c-fail", rating: 5, comment: "test" })).rejects.toThrow("Batch failed");
+    expect(store["satisfactionSurveys"]["c-fail"]).toBeUndefined();
+    expect(store["consultationRequests"]["c-fail"]).toBeUndefined();
+    batchSpy.mockRestore();
+
+    // consultation.name 복호화 실패 시 customerName 이 null 로 저장
+    store["consultationRequests"]["c-bad"] = { id: "c-bad", name: "enc:v1:corrupted:data:bad", portalToken: "token-bad-12345678901234567890" };
+    const callerBad = appointmentsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
+    await callerBad.submitSatisfaction({ portalToken: "token-bad-12345678901234567890", rating: 4 });
+    const rawBadSat = store["satisfactionSurveys"]["c-bad"];
+    expect(rawBadSat.customerName).toBeNull();
   });
 
   it("(f) consultation.name 이 enc:v1 일 때 만족도 customerName 이 원 이름(암호문의 재암호화 아님)", async () => {

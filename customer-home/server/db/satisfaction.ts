@@ -20,12 +20,16 @@ export async function submitSatisfaction(params: {
   const rating = Math.min(5, Math.max(1, Math.round(params.rating)));
   const now = new Date();
   const docRef = firestore.collection("satisfactionSurveys").doc(String(params.consultationId));
+  const consultRef = firestore.collection("consultationRequests").doc(String(params.consultationId));
+  const encComment = params.comment?.trim() ? encryptLeadField(params.comment.trim()) : null;
 
-  await docRef.set(
+  const batch = firestore.batch();
+  batch.set(
+    docRef,
     {
       consultationId: String(params.consultationId),
       rating,
-      comment: params.comment?.trim() ? encryptLeadField(params.comment.trim()) : null,
+      comment: encComment,
       customerName: params.customerName ? encryptLeadField(params.customerName) : null,
       createdAt: Timestamp.fromDate(now),
       updatedAt: Timestamp.fromDate(now),
@@ -33,27 +37,21 @@ export async function submitSatisfaction(params: {
     { merge: true }
   );
 
-  // Also update consultation document with satisfaction survey info
-  try {
-    await firestore
-      .collection("consultationRequests")
-      .doc(String(params.consultationId))
-      .set(
-        {
-          satisfaction: {
-            surveyId: docRef.id,
-            rating,
-            comment: params.comment?.trim() ? encryptLeadField(params.comment.trim()) : null,
-            submittedAt: Timestamp.fromDate(now),
-          },
-          updatedAt: Timestamp.fromDate(now),
-        },
-        { merge: true }
-      );
-  } catch {
-    // ignore
-  }
+  batch.set(
+    consultRef,
+    {
+      satisfaction: {
+        surveyId: docRef.id,
+        rating,
+        comment: encComment,
+        submittedAt: Timestamp.fromDate(now),
+      },
+      updatedAt: Timestamp.fromDate(now),
+    },
+    { merge: true }
+  );
 
+  await batch.commit();
   return docRef.id;
 }
 

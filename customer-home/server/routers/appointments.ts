@@ -170,12 +170,8 @@ export const appointmentsRouter = router({
       await assertRateLimit(`satisfaction:${ip}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
-      const id = await submitSatisfaction({
-        consultationId: String(consultation.id),
-        rating: input.rating,
-        comment: input.comment,
-        customerName: input.customerName || decryptLeadField(consultation.name, false),
-      });
+      const rawDec = consultation?.name ? decryptLeadField(consultation.name, false) : undefined;
+      const id = await submitSatisfaction({ consultationId: String(consultation.id), rating: input.rating, comment: input.comment, customerName: input.customerName || (rawDec && rawDec !== "[복호화 오류]" ? rawDec : undefined) });
       return { success: true, surveyId: id };
     }),
 
