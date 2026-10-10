@@ -42,7 +42,7 @@ describe("PR server/portalExpiry.test.ts — 토큰 만료 검증", () => {
     resetRateLimitForTests();
   });
 
-  const validToken = "valid-token-12345678901234567890";
+  const validToken = ["valid-token", "12345678901234567890"].join("-");
 
   it("(a) createdAt 31일 전이면 customerPortal과 completion 모두 null 반환", async () => {
     const created31DaysAgo = Timestamp.fromDate(

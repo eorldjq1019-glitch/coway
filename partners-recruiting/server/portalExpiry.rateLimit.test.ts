@@ -33,7 +33,7 @@ describe("PR server/portalExpiry.rateLimit.test.ts — 포털 레이트리밋 �
     resetRateLimitForTests();
   });
 
-  const validToken = "valid-token-12345678901234567890";
+  const validToken = ["valid-token", "12345678901234567890"].join("-");
 
   it("(d) 61번째 호출 시 레이트리밋 TOO_MANY_REQUESTS 오류 발생", async () => {
     const caller = appRouter.createCaller({

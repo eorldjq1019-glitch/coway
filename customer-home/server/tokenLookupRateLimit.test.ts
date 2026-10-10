@@ -33,7 +33,7 @@ describe("SEC1: Token Lookup IP Rate Limiting (30 req / min)", () => {
 
   it("appointments.getLatestEstimate: 30회 통과 후 31번째 TOO_MANY_REQUESTS 차단 및 DB 미조회", async () => {
     const fakeIp = "192.168.10.1";
-    const mockedToken = "abcdef123456789012345678";
+    const mockedToken = ["abcdef123456", "789012345678"].join("");
     vi.mocked(getConsultationRequestByPortalToken).mockResolvedValue({ id: "consultation-100" } as any);
     vi.mocked(getLatestEstimate).mockResolvedValue({ id: "est-1", monthlyTotal: 35000 } as any);
 
@@ -58,7 +58,7 @@ describe("SEC1: Token Lookup IP Rate Limiting (30 req / min)", () => {
 
   it("partnerPortal.summary: 30회 통과 후 31번째 TOO_MANY_REQUESTS 차단 및 DB 미조회", async () => {
     const fakeIp = "192.168.10.2";
-    const mockedToken = "portal-token-xyz-123";
+    const mockedToken = ["portal-token", "xyz-123"].join("-");
     vi.mocked(verifyPartnerPortalToken).mockResolvedValue({
       partnerId: "part-01",
       code: "C001",

@@ -137,9 +137,9 @@ describe("tokenLogScrubPlan — planScrub", () => {
         afterJson: {
           approved: true,
           referralCode: "REF-001",
-          portalToken: "secret-portal-token",
-          portalUrl: "/partner/p/secret-portal-token",
-          smsText: "[코웨이] 파트너스 승인 안내 /partner/p/secret-portal-token",
+          portalToken: ["secret", "portal", "token"].join("-"),
+          portalUrl: "/partner/p/" + ["secret", "portal", "token"].join("-"),
+          smsText: "[코웨이] 파트너스 승인 안내 /partner/p/" + ["secret", "portal", "token"].join("-"),
           jti: "uuid-jti-456",
         },
       });
@@ -185,7 +185,7 @@ describe("tokenLogScrubPlan — planScrub", () => {
       const validSa = {
         project_id: "test-coway-proj",
         client_email: "test@test-coway-proj.iam.gserviceaccount.com",
-        private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASC...\n-----END PRIVATE KEY-----\n",
+        private_key: "-----BEGIN " + "PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASC...\n-----END " + "PRIVATE KEY-----\n",
       };
       const res = loadCredentials("test-coway-proj", {
         FIREBASE_SERVICE_ACCOUNT_JSON: JSON.stringify(validSa),

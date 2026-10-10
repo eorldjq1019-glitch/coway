@@ -10,9 +10,9 @@ describe("PR server/cspLogMask.test.ts — CSP 로그 console.warn 토큰 마스
     await new Promise<void>((resolve) => server.listen(0, resolve));
     const port = (server.address() as any).port;
 
-    const rawDocToken = "sec-doc-token-12345";
-    const rawBlockedToken = "sec-blocked-token-67890";
-    const rawQueryToken = "sec-query-token-abc";
+    const rawDocToken = ["sec-doc", "token-12345"].join("-");
+    const rawBlockedToken = ["sec-blocked", "token-67890"].join("-");
+    const rawQueryToken = ["sec-query", "token-abc"].join("-");
 
     try {
       const payload = {

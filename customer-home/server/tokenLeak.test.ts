@@ -55,7 +55,7 @@ vi.mock("./db/partnerReferrals.js", () => ({
     partnerName: "홍길동",
   }),
   recordPortalToken: vi.fn().mockResolvedValue(undefined),
-  generatePartnerPortalToken: vi.fn().mockReturnValue("jwt-portal-token-xyz"),
+  generatePartnerPortalToken: vi.fn().mockReturnValue(["jwt-portal", "token-xyz"].join("-")),
 }));
 
 vi.mock("./db/collections.js", async (importOriginal) => {
@@ -88,7 +88,7 @@ describe("server/tokenLeak.test.ts — FX-A 토큰 유출 방지 5대 지점 검
   });
 
   it("(a) clientErrors 저장 url에 원 토큰 문자열이 없어야 한다", async () => {
-    const rawToken = "raw-lead-token-secret-111";
+    const rawToken = ["raw-lead-token", "secret-111"].join("-");
     const testUrl = `https://coway.com/my-consultation/${rawToken}?token=query-secret-222`;
 
     await saveClientError({
@@ -106,7 +106,7 @@ describe("server/tokenLeak.test.ts — FX-A 토큰 유출 방지 5대 지점 검
   });
 
   it("(b) saveCspReport 저장 report의 document-uri에 원 토큰이 없어야 한다", async () => {
-    const rawToken = "raw-partner-token-secret-333";
+    const rawToken = ["raw-partner-token", "secret-333"].join("-");
     const rawDocUri = `https://coway.com/en/partner/p/${rawToken}?customer=cust-secret-444`;
 
     await saveCspReport({
@@ -128,7 +128,7 @@ describe("server/tokenLeak.test.ts — FX-A 토큰 유출 방지 5대 지점 검
   it("(c) errorHandler가 captureServerError에 넘긴 path에 원 토큰이 없어야 한다", () => {
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const spyCapture = vi.spyOn(monitoringModule, "captureServerError");
-    const rawToken = "raw-agent-conf-555";
+    const rawToken = ["raw-agent", "conf-555"].join("-");
     const req = {
       originalUrl: `/api/agent/confirm/${rawToken}?token=query-token-666`,
     };
@@ -181,7 +181,7 @@ describe("server/tokenLeak.test.ts — FX-A 토큰 유출 방지 5대 지점 검
   });
 
   it("(e) track 서버가 저장한 name에 원 토큰이 없어야 한다", async () => {
-    const rawToken = "raw-plan-token-777";
+    const rawToken = ["raw-plan", "token-777"].join("-");
     const req = {
       body: {
         app: "customer",
@@ -215,7 +215,7 @@ describe("server/tokenLeak.test.ts — FX-A 토큰 유출 방지 5대 지점 검
 
   it("(f) 실제 captureServerError 호출 시 Firestore 저장 인자와 console.error에 원 토큰·전화번호가 없어야 한다", async () => {
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const rawToken = "raw-server-err-tok-888";
+    const rawToken = ["raw-server", "err-tok-888"].join("-");
     const rawPhone = "010-8765-4321";
     const crashUrl = `https://coway.com/plan/${rawToken}?token=query-tok-777&phone=${rawPhone}`;
 

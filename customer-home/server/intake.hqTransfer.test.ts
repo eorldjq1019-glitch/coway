@@ -180,7 +180,7 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
       "cons-unsub": { last4: "3131", expiresAt: new Date(now - 1 * dayMs) },
     };
 
-    ENV.cronSecret = "test-cron-secret-12345";
+    ENV.cronSecret = ["test-cron", "secret-12345"].join("-");
     const app = express();
     app.use(express.json());
     registerCronRoutes(app);

@@ -102,8 +102,8 @@ OpenAI 경로가 있다면 `Authorization: Bearer` 헤더인지도 확인하고,
    `list` 의 마스킹 로직을 함수로 떼어냈다면 그 함수를, 아니면 동등한 코드를 복사해
    아래 입력을 넣고 결과를 보고에 붙여라.
    ```
-   입력: { apiKey:"AIzaSyD1234567890abc", token:"tok_secret_9876543210",
-           credential:"cred_abcdefgh12345", senderPhone:"01012345678", model:"gemini-2.0" }
+   입력: { apiKey:"<예시값>", token:"<예시값>",
+           credential:"<예시값>", senderPhone:"01012345678", model:"gemini-2.0" }
    ```
    기대:
    - `apiKey`, `token`, `credential` → **전부 마스킹** (평문이 하나도 안 보여야 함)

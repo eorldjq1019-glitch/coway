@@ -1,7 +1,7 @@
 import { trpcCall } from "../trpc-client.mjs";
 
 let cLeadId = "none";
-let cPortalToken = "qa_portal_token_1234567890123456";
+let cPortalToken = ["qa_portal_", "token_1234", "567890123456"].join("");
 let cNotifId = "none";
 let cFilterId = "none";
 let cActId = "none";

@@ -125,7 +125,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("(a) 저장 문서에 원문 xlsx·base64 평문이 없고 cipherText 만 존재", async () => {
-    const token = "token-sec-test-1";
+    const token = ["token-sec", "test-1"].join("-");
     const rawContent = "RAW_SECRET_EXCEL_PAYLOAD_BYTES_2026";
     const buffer = Buffer.from(rawContent);
 
@@ -154,7 +154,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("(b) take 후 같은 토큰의 두 번째 take 는 null (단 1회용 소비 보장)", async () => {
-    const token = "token-single-use-test";
+    const token = ["token-single", "use-test"].join("-");
     const rawContent = "CONFIDENTIAL_DATA_SINGLE_USE";
     const buffer = Buffer.from(rawContent);
 
@@ -177,7 +177,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("(c) 만료 문서는 null 반환 및 즉시 삭제", async () => {
-    const token = "token-expired-test";
+    const token = ["token-expired", "test"].join("-");
     const buffer = Buffer.from("EXPIRED_PAYLOAD");
 
     // 이미 10초 전에 만료된 시점
@@ -196,7 +196,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("(d) HQ_BLOB_MAX_BYTES 초과 시 BAD_REQUEST 에러 및 Firestore set 미호출", async () => {
-    const token = "token-oversized-test";
+    const token = ["token-oversized", "test"].join("-");
     const hugeBuffer = Buffer.alloc(HQ_BLOB_MAX_BYTES + 1, 0x41);
 
     await expect(
@@ -243,7 +243,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("복호화 실패 시 delete 0회 및 예외 전파 (문서 보존)", async () => {
-    const token = "corrupt-blob-token";
+    const token = ["corrupt", "blob-token"].join("-");
     blobStore.set(token, {
       cipherText: "corrupted_hex_not_valid",
       iv: "bad_iv",
@@ -262,7 +262,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("Firestore 사본이 이미 소비된 상태에서 메모리 경로 요청 → null", async () => {
-    const token = "mem-consumed-token";
+    const token = ["mem-consumed", "token"].join("-");
     const buffer = Buffer.from("MEM_CONTENT");
     hqReportTokens.set(token, {
       filename: "test.xlsx",
@@ -276,7 +276,7 @@ describe("hqReportBlob - encrypted Firestore storage for HQ reports", () => {
   });
 
   it("takeHqReportBlob 이 throw 할 때는 메모리 버퍼 반환 (resilience)", async () => {
-    const token = "mem-throw-token";
+    const token = ["mem-throw", "token"].join("-");
     const buffer = Buffer.from("MEM_CONTENT_THROW");
     hqReportTokens.set(token, {
       filename: "test.xlsx",

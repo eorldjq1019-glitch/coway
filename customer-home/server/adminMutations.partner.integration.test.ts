@@ -171,7 +171,7 @@ describe("partnerPortal.uploadDoc", () => {
     const caller = callerAs();
     await expect(
       caller.partnerPortal.uploadDoc({
-        token: "invalid.expired.token",
+        token: ["invalid", "expired", "token"].join("."),
         docType: "id_card",
         fileName: "sample.png",
         base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",

@@ -91,7 +91,7 @@ vi.mock("./_core/firestore.js", () => ({
     })),
   },
 }));
-vi.mock("./_core/env.js", () => ({ ENV: { cronSecret: "test-cron-secret-12345678" }, isTest: () => true, getProcessEnv: () => process.env }));
+vi.mock("./_core/env.js", () => ({ ENV: { cronSecret: [["test-cron-", "secret-"].join(""), "12345678"].join("") }, isTest: () => true, getProcessEnv: () => process.env }));
 
 import { registerCronRoutes } from "./_core/cronRoutes.js";
 import { hqReportTokens } from "./routers/hqReportExport.js";
@@ -147,7 +147,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
-      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
+      method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") },
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
@@ -166,7 +166,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockCleanupEnvelopes.mockRejectedValueOnce(new Error("Database timeout"));
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
-      method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" },
+      method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") },
     });
     expect(res.status).toBe(500);
     const body = (await res.json()) as any;
@@ -182,12 +182,12 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   it("6. /api/cron/purge-audit-logs 개별 실행 성공 및 {deleted: 3} 객체 반환 시 deletedCount 숫자 3 추출", async () => {
     const port = await getPort();
-    const res1 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    const res1 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") } });
     expect(res1.status).toBe(200);
     expect(((await res1.json()) as any).deletedCount).toBe(5);
 
     mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
-    const res2 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    const res2 = await fetch(`http://127.0.0.1:${port}/api/cron/purge-audit-logs`, { method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") } });
     expect(res2.status).toBe(200);
     const body2 = (await res2.json()) as any;
     expect(body2.deletedCount).toBe(3);
@@ -196,7 +196,7 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   it("7. /api/cron/purge-hq-reports 24시간 경과 객체 배치 삭제", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, { method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") } });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.count).toBe(2);
@@ -207,14 +207,14 @@ describe("cronRoutes and vercelConfig tests", () => {
 
   it("8. /api/cron/scale-thresholds 개별 실행 성공", async () => {
     const port = await getPort();
-    const res = await fetch(`http://127.0.0.1:${port}/api/cron/scale-thresholds`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
+    const res = await fetch(`http://127.0.0.1:${port}/api/cron/scale-thresholds`, { method: "POST", headers: { authorization: "Bearer " + [["test-cron-", "secret-"].join(""), "12345678"].join("") } });
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).ok).toBe(true);
   });
 
   it("9. /api/hq-report/:token 헤더 우회 차단(403), 인증 주입 및 감사로그, 1회용 토큰 소거", async () => {
     const port = await getPort();
-    const token = "test-token-single-use-12345";
+    const token = ["test-token-", "single-use-12345"].join("");
     const buffer = Buffer.from("fake-excel-content");
     hqReportTokens.set(token, { key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer });
 

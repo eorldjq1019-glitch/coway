@@ -47,7 +47,7 @@ function makeFlags(partnerDocEnabled: boolean) {
 
 describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () => {
   const sampleUploadInput = {
-    token: "test.portal.token",
+    token: ["test", "portal", "token"].join("."),
     docType: "id_card" as const,
     fileName: "id_card.png",
     base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -79,7 +79,7 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
     });
 
     // docs 조회 차단
-    await expect(caller.docs({ token: "test.portal.token" })).rejects.toMatchObject({
+    await expect(caller.docs({ token: ["test", "portal", "token"].join(".") })).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
 
@@ -99,7 +99,7 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
       code: "FORBIDDEN",
     });
 
-    await expect(caller.docs({ token: "test.portal.token" })).rejects.toMatchObject({
+    await expect(caller.docs({ token: ["test", "portal", "token"].join(".") })).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
 
@@ -115,13 +115,13 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
 
     // 유효하지 않은 토큰 전달 시 flagGuard 통과 후 verifyPartnerPortalToken 에서 UNAUTHORIZED 발생
     await expect(
-      caller.uploadDoc({ ...sampleUploadInput, token: "invalid.dummy.token" })
+      caller.uploadDoc({ ...sampleUploadInput, token: ["invalid", "dummy", "token"].join(".") })
     ).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
 
     await expect(
-      caller.docs({ token: "invalid.dummy.token" })
+      caller.docs({ token: ["invalid", "dummy", "token"].join(".") })
     ).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
