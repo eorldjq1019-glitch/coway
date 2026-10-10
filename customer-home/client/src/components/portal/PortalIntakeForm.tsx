@@ -16,7 +16,7 @@ export function PortalIntakeForm({ consultationId, portalToken }: PortalIntakeFo
   const { t } = useI18n();
   const utils = trpc.useUtils();
 
-  const { data: schema } = trpc.systemConfigs.intakeSchema.useQuery();
+  const { data: schema } = trpc.systemConfigs.portalIntakeSchema.useQuery();
   const { data: packet, isLoading } = trpc.intake.getPacket.useQuery({ portalToken });
 
   const [formValues, setFormValues] = useState<Record<string, string>>({});

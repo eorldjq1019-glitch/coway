@@ -16,6 +16,23 @@ const mockStoragePut = vi.fn(async (key: string, data: Buffer) => {
 });
 const mockStorageDelete = vi.fn(async () => true);
 
+let rrnFlagEnabled = true;
+
+vi.mock("./db/featureFlags.js", () => ({
+  listFeatureFlags: vi.fn(async () => [
+    {
+      key: "rrn_collection",
+      name: "주민등록번호 수집",
+      category: "SYSTEM",
+      isEnabled: rrnFlagEnabled,
+      disabledMessage: "꺼짐",
+      targetScope: "ADMIN_ONLY",
+      updatedBy: "system",
+      updatedAt: new Date(),
+    },
+  ]),
+}));
+
 vi.mock("./storage.js", () => ({
   storagePut: (...args: any[]) => mockStoragePut(...args),
   storageDelete: (k: string) => mockStorageDelete(k),
@@ -93,6 +110,7 @@ describe("hqReportExport router", () => {
     lastUploadedBuffer = null;
     mockStoragePut.mockClear();
     mockStorageDelete.mockClear();
+    rrnFlagEnabled = true;
     process.env.SENSITIVE_ENVELOPE_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
   });
 
@@ -200,5 +218,36 @@ describe("hqReportExport router", () => {
     expect(sheet.cell("C2").value()).toBe("'+821012345678");
     expect(sheet.cell("F2").value()).toBe("'@malicious");
     expect(sheet.cell("G2").value()).toBe("'-discount");
+  }, 30_000);
+
+  it("6. rrn_collection 꺼짐 시: 8열 헤더, 주민등록번호 열 없음, 봉투 없는 후보도 행에 포함", async () => {
+    rrnFlagEnabled = false;
+    const now = Date.now();
+    const tenDaysAgo = new Date(now - 10 * 86400000);
+
+    consultationStore.push(
+      { id: "lead-1", name: "홍길동", phone: "010-1234-5678", status: "submitted-to-hq", submittedToHqAt: tenDaysAgo, productName: "아이콘", contractNumber: "CW-1", address: "서울시 강남구" },
+      { id: "lead-no-env", name: "이몽룡", phone: "010-9876-5432", status: "submitted-to-hq", submittedToHqAt: tenDaysAgo }
+    );
+
+    const caller = hqReportExportRouter.createCaller({ user: { id: "pres-1", role: "president", name: "대표" } } as any);
+    const result = await caller.create({ from: "2026-08-01", to: "2026-09-07", reason: "본사 보고 데이터 추출 (꺼짐)" });
+
+    expect(result.success).toBe(true);
+    expect(result.count).toBe(2);
+
+    const consumed = await consumeToken(result.token);
+    expect(consumed).not.toBeNull();
+    const opened = await XlsxPopulate.fromDataAsync(consumed!.buffer!, { password: result.password });
+    const sheet = opened.sheet(0);
+    expect(sheet.cell("A1").value()).toBe("접수일");
+    expect(sheet.cell("B1").value()).toBe("고객명");
+    expect(sheet.cell("C1").value()).toBe("연락처");
+    expect(sheet.cell("D1").value()).toBe("생년월일");
+    expect(sheet.cell("E1").value()).toBe("설치 주소");
+    expect(sheet.cell("F1").value()).toBe("상품");
+    expect(sheet.cell("G1").value()).toBe("계약번호");
+    expect(sheet.cell("H1").value()).toBe("담당");
+    expect(sheet.cell("I1").value()).toBeUndefined();
   }, 30_000);
 });

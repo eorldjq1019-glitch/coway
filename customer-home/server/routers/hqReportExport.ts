@@ -7,6 +7,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "../db/collections.js";
 import { ymdKst } from "../../shared/kst.js";
 import { batchGetSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
+import { isRrnCollectionEnabled } from "../db/intakeSchemaGate.js";
 import { saveHqReportBlob, takeHqReportBlob } from "../db/hqReportBlob.js";
 import type { createAuditLog } from "../db.js";
 // @ts-expect-error xlsx-populate untyped
@@ -96,24 +97,36 @@ export const hqReportExportRouter = router({
       const truncated = rawDocs.length > 1000;
       const candidates = truncated ? rawDocs.slice(0, 1000) : rawDocs;
 
-      const candidateIds = candidates.map((c: any) => c.id);
-      const { envelopes: envelopeMap, failedIds } = await batchGetSensitiveEnvelopes(candidateIds);
+      const rrnOn = await isRrnCollectionEnabled();
+      let envelopeMap = new Map<string, any>();
+      let failedIds: string[] = [];
+      let eligible = candidates;
 
-      const eligible = candidates.filter((c: any) => envelopeMap.has(c.id));
+      if (rrnOn) {
+        const candidateIds = candidates.map((c: any) => c.id);
+        const res = await batchGetSensitiveEnvelopes(candidateIds);
+        envelopeMap = res.envelopes;
+        failedIds = res.failedIds;
+        eligible = candidates.filter((c: any) => envelopeMap.has(c.id));
+      }
+
       const consultationIds = eligible.map((c: any) => c.id);
 
       const rows: string[][] = eligible.map((doc: any) => {
-        const env = envelopeMap.get(doc.id);
+        const env = rrnOn ? envelopeMap.get(doc.id) : undefined;
         const plainRrn = env?.plainText || "";
         const hqDate = ymdKst(doc.submittedToHqAt || doc.hqTransferredAt || doc.createdAt);
         const name = String(doc.name || doc.customerName || "");
         const phone = String(doc.phone || doc.phoneNumber || "");
-        const birthDate = String(doc.birthDate || (plainRrn.length >= 6 ? plainRrn.slice(0, 6) : ""));
+        const birthDate = String(doc.birthDate || (rrnOn && plainRrn.length >= 6 ? plainRrn.slice(0, 6) : ""));
         const address = String(doc.installationAddress || doc.address || doc.installAddress || doc.region || "");
         const product = String(doc.productName || doc.product || "");
         const contractNumber = String(doc.contractNumber || "");
         const assignee = String(doc.assigneeName || doc.assignedToName || doc.agentName || doc.managerName || "");
-        return [hqDate, name, phone, birthDate, plainRrn, address, product, contractNumber, assignee].map(escapeXlsxCell);
+        return (rrnOn
+          ? [hqDate, name, phone, birthDate, plainRrn, address, product, contractNumber, assignee]
+          : [hqDate, name, phone, birthDate, address, product, contractNumber, assignee]
+        ).map(escapeXlsxCell);
       });
 
       const password = generatePassword(16);
@@ -121,7 +134,9 @@ export const hqReportExportRouter = router({
       const sheet = workbook.sheet(0);
       sheet.name("본사보고");
 
-      const headers = ["접수일", "고객명", "연락처", "생년월일", "주민등록번호", "설치 주소", "상품", "계약번호", "담당"];
+      const headers = rrnOn
+        ? ["접수일", "고객명", "연락처", "생년월일", "주민등록번호", "설치 주소", "상품", "계약번호", "담당"]
+        : ["접수일", "고객명", "연락처", "생년월일", "설치 주소", "상품", "계약번호", "담당"];
       headers.forEach((h: string, colIdx: number) => sheet.cell(1, colIdx + 1).value(h));
       rows.forEach((row: string[], rowIdx: number) => {
         row.forEach((val: string, colIdx: number) => sheet.cell(rowIdx + 2, colIdx + 1).value(val));

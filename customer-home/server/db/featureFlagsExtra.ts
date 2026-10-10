@@ -13,4 +13,16 @@ export const EXTRA_FLAGS: FeatureFlag[] = [
     updatedBy: "system",
     updatedAt: new Date(),
   },
+  {
+    key: "rrn_collection",
+    name: "주민등록번호 수집 (외국인등록번호 포함)",
+    description:
+      "켜면 손님 접수 양식에 주민등록번호 칸이 나오고 본사 보고 엑셀에 주민등록번호 열이 포함된다. 끄면 칸·저장·열람·엑셀 열이 모두 막힌다. (외국인등록번호 포함)",
+    category: "SYSTEM",
+    isEnabled: false,
+    disabledMessage: "주민등록번호 수집이 꺼져 있습니다.",
+    targetScope: "ADMIN_ONLY",
+    updatedBy: "system",
+    updatedAt: new Date(),
+  },
 ];

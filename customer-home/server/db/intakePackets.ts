@@ -11,6 +11,7 @@ import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { decryptLeadField, encryptLeadField } from "./leadCrypto.js";
 import { buildPacketView, rebuildHqOrderedFields } from "./intakePacketView.js";
+import { getEffectiveIntakeSchema } from "./intakeSchemaGate.js";
 
 export interface IntakePacket {
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
@@ -94,7 +95,7 @@ export async function buildOrUpdateIntakePacket(
   // 새 값 먼저 검사
   assertNoSensitivePatterns(newValues);
 
-  const schema = await getIntakeSchema();
+  const schema = await getEffectiveIntakeSchema();
   const leadRef = firestore.collection("consultationRequests").doc(consultationId);
   const packetRef = firestore.collection("intakePackets").doc(consultationId);
   const now = new Date();
@@ -153,7 +154,7 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
       if (!values.phone) values.phone = decryptLeadField(lead.phone) || "";
     }
   } catch (e) { captureServerError(e, { stage: "intakePackets.getIntakePacketFallback" }); }
-  const schema = await getIntakeSchema();
+  const schema = await getEffectiveIntakeSchema();
   return buildPacketView(schema, data, values);
 }
 

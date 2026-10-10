@@ -4,6 +4,7 @@ import { ENV } from "../_core/env.js";
 import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystemConfigs, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
+import { getEffectiveIntakeSchema } from "../db/intakeSchemaGate.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
 
 export function maskSecretString(str: string | undefined | null): string {
@@ -66,6 +67,9 @@ export const systemConfigsRouter = router({
   }),
   intakeSchema: publicProcedure.query(async () => {
     return getIntakeSchema();
+  }),
+  portalIntakeSchema: publicProcedure.query(async () => {
+    return getEffectiveIntakeSchema();
   }),
   saveIntakeSchema: firebaseAdminProcedure
     .input(

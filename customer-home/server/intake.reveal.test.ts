@@ -3,6 +3,21 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockStore: Record<string, Record<string, any>> = {};
 const mockAuditLogs: any[] = [];
 
+vi.mock("./db/featureFlags.js", () => ({
+  listFeatureFlags: vi.fn(async () => [
+    {
+      key: "rrn_collection",
+      name: "주민등록번호 수집",
+      category: "SYSTEM",
+      isEnabled: true,
+      disabledMessage: "꺼짐",
+      targetScope: "ADMIN_ONLY",
+      updatedBy: "system",
+      updatedAt: new Date(),
+    },
+  ]),
+}));
+
 vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {

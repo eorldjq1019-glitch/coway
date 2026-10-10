@@ -8,6 +8,7 @@ import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { assertRateLimit } from "../rateLimit.js";
+import { flagGuard } from "../_core/flagGuard.js";
 
 const contractorTypeSchema = z.enum(["individual", "soleProprietor", "corporate", "nonProfit"]);
 const hqStageSchema = z.enum(["submitted-to-hq", "hq-review", "contract-sent", "install-scheduled", "installed"]);
@@ -91,6 +92,7 @@ export const intakeRouter = router({
     }),
 
   storeSensitive: publicProcedure
+    .use(flagGuard("rrn_collection"))
     .input(z.object({ portalToken: z.string().min(24).max(48), plainText: z.string().min(1).max(100) }))
     .mutation(async ({ input, ctx }) => {
       const ip = (ctx.req.ip || "unknown").split(",")[0].trim();
@@ -101,6 +103,7 @@ export const intakeRouter = router({
     }),
 
   revealSensitive: firebaseAgentProcedure
+    .use(flagGuard("rrn_collection"))
     .input(z.object({ consultationId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent", actorRole = ctx.user?.role ?? "agent", actorName = ctx.user?.name ?? "상담원";
