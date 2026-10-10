@@ -14,6 +14,8 @@ import { CANCEL_REASONS } from "../../shared/cancelReasons.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
 import { computePhoneHash, decryptLeadField } from "../db/leadCrypto.js";
+import { sealLeadToken, openLeadToken } from "../db/leadTokenSeal.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 const portalCustomerProcedure = publicProcedure;
 
@@ -124,7 +126,8 @@ export const consultationPortalRouter = router({
             });
           if (docs.length > 0) {
             const latest = docs[0];
-            const newPortalToken = randomBytes(24).toString("base64url");
+            const rawToken = randomBytes(24).toString("base64url");
+            const newPortalToken = sealLeadToken(rawToken);
             // 기존 토큰은 유지하고 새 토큰만 예약 (즉시 무효화 금지)
             await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, reissueRequestedAt: new Date() });
             await createConsultationActivity({
@@ -172,7 +175,7 @@ export const consultationPortalRouter = router({
       const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
       return {
         hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt),
-        newPortalToken: data.newPortalToken || null,
+        newPortalToken: data.newPortalToken ? openLeadToken(data.newPortalToken) : null,
         reissueRequestedAt: data.reissueRequestedAt?.toDate ? data.reissueRequestedAt.toDate() : data.reissueRequestedAt || null,
       };
     }),
@@ -182,15 +185,16 @@ export const consultationPortalRouter = router({
     .mutation(async ({ input, ctx }) => {
       const data = (await assertLeadAccessById(input.consultationId, ctx.user)) as any;
       if (!data.newPortalToken) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 대기 중인 새 토큰이 없습니다." });
-      const newToken = data.newPortalToken;
+      const raw = openLeadToken(data.newPortalToken);
       const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
       await firestore.collection("consultationRequests").doc(input.consultationId).update({
-        portalToken: newToken, portalExpiresAt: newExpiresAt, portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null,
+        portalToken: sealLeadToken(raw), portalTokenHash: hashLeadToken(raw), portalExpiresAt: newExpiresAt,
+        portalReissuedAt: new Date(), newPortalToken: null, reissueRequestedAt: null,
       });
       await createConsultationActivity({
         consultationId: input.consultationId, type: "stage_changed", channel: "internal",
         actorId: ctx.user?.openId ?? "agent", body: "상담원이 새 포털 링크를 확인 및 복사했습니다. (이전 링크 무효화 완료)",
       });
-      return { success: true, portalToken: newToken };
+      return { success: true, portalToken: raw };
     }),
 });

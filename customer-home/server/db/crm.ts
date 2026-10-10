@@ -4,6 +4,7 @@ import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { appendStatusHistory } from "./statusHistory.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { encryptLeadField, computePhoneHash, decryptLeadContact } from "./leadCrypto.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
@@ -70,7 +71,9 @@ export async function getConsultationRequestById(id: string): Promise<Consultati
   return doc.exists ? fromFirestoreDoc<ConsultationRequest>(doc) : null;
 }
 export async function getConsultationRequestByPortalToken(portalToken: string): Promise<ConsultationRequest | null> {
-  const snap = await firestore.collection(CONSULTATIONS).where("portalToken", "==", portalToken).limit(1).get();
+  if (!portalToken) return null;
+  const hash = hashLeadToken(portalToken);
+  const snap = await firestore.collection(CONSULTATIONS).where("portalTokenHash", "==", hash).limit(1).get();
   if (snap.empty) return null;
   const request = fromFirestoreDoc<ConsultationRequest>(snap.docs[0]);
   if (request.portalExpiresAt && request.portalExpiresAt.getTime() <= Date.now()) return null;

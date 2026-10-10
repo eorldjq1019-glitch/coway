@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 export function hashIp(ip: string): string {
   const secret = (ENV.ipHashSecret || ENV.cookieSecret || "coway_default_ip_hash_salt_secret_32b").trim();
@@ -60,7 +61,8 @@ export async function recordAgentIntakeConfirmed(params: {
 
 export async function getAgentConsultationByToken(token: string): Promise<any> {
   if (!token) return null;
-  const snap = await firestore.collection("consultationRequests").where("confirmationToken", "==", token).limit(1).get();
+  const hash = hashLeadToken(token);
+  const snap = await firestore.collection("consultationRequests").where("confirmationTokenHash", "==", hash).limit(1).get();
   if (!snap.empty) {
     const doc = snap.docs[0];
     return { id: doc.id, ...doc.data() };
@@ -100,6 +102,7 @@ export async function confirmAgentConsultation(token: string): Promise<{ id: str
       leadStage: "expired",
       phone: "010-****-****",
       confirmationToken: null,
+      confirmationTokenHash: null,
       expiredAt: Timestamp.fromDate(now),
       expiredReason: "72시간 고객 미확인에 따른 자동 파기",
       updatedAt: Timestamp.fromDate(now),
@@ -115,6 +118,7 @@ export async function confirmAgentConsultation(token: string): Promise<{ id: str
     leadStage: "confirmed",
     consentConfirmedAt: Timestamp.fromDate(now),
     confirmationToken: null,
+    confirmationTokenHash: null,
     updatedAt: Timestamp.fromDate(now),
   });
   await recordAgentIntakeConfirmed({ consultationId: record.id, confirmedAt: now });
@@ -147,6 +151,7 @@ export async function expireUnconfirmedAgentIntakes(): Promise<{ expiredCount: n
         expiredAt: Timestamp.fromDate(now),
         expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
         confirmationToken: null,
+        confirmationTokenHash: null,
       });
       batchCount++;
     }

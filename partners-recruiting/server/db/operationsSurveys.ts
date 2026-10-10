@@ -4,6 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./operationsTypes.js";
 import { LEAD_SURVEYS, CONSULTATIONS, ONBOARDING_PROGRESS } from "../../shared/collections.js";
 import { lookupUserName } from "./userNameLookup.js";
+import { hashLeadToken } from "../../../customer-home/shared/tokenHash.js";
 
 export const PORTAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -50,7 +51,9 @@ export async function submitLeadSurvey(accessToken: string, score: number, feedb
 }
 
 export async function getCustomerPortal(customerToken: string) {
-  const snap = await firestore.collection(CONSULTATIONS).where("customerToken", "==", customerToken).limit(1).get();
+  if (!customerToken) return null;
+  const hash = hashLeadToken(customerToken);
+  const snap = await firestore.collection(CONSULTATIONS).where("customerTokenHash", "==", hash).limit(1).get();
   if (snap.empty) return null;
   const leadData = fromFirestoreDoc<{
     id: string;

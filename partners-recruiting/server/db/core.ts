@@ -6,6 +6,7 @@ import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTIN
 import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
+import { hashLeadToken } from "../../../customer-home/shared/tokenHash.js";
 import { pickAssigneeIds } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
 import { PORTAL_TTL_MS } from "./operationsSurveys.js";
@@ -15,15 +16,7 @@ export type User = { id: string; openId: string; name?: string | null; email?: s
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
 
 export type Consultation = {
-  id: string; name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null;
-  preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null;
-  status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent";
-  partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null;
-  source?: string; leadStage?: string; resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null;
-  lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null;
-  utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date;
-  marketingConsentAt?: Date | null; nightConsentAt?: Date | null; consentVersion?: string | null; consentTextHash?: string | null;
-  idempotencyKey?: string | null;
+  id: string; name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null; status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent"; partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null; source?: string; leadStage?: string; resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null; lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date; marketingConsentAt?: Date | null; nightConsentAt?: Date | null; consentVersion?: string | null; consentTextHash?: string | null; idempotencyKey?: string | null;
 };
 
 export * from "./referrals.js";
@@ -33,21 +26,21 @@ export type TrackingEvent = { id: string; eventType: TrackingEventType; path: st
 
 export function toFirestoreDoc<T extends Record<string, unknown>>(data: T): Record<string, unknown> {
   const doc: Record<string, unknown> = {};
-  for (const [key, val] of Object.entries(data)) {
-    if (val === undefined) continue;
-    doc[key] = val instanceof Date ? Timestamp.fromDate(val) : val;
-  }
+  for (const [key, val] of Object.entries(data)) { if (val !== undefined) doc[key] = val instanceof Date ? Timestamp.fromDate(val) : val; }
   return doc;
 }
 export function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data() ?? {};
   const convert = (val: unknown): unknown => {
     if (!val) return val;
-    if (val instanceof Timestamp) return val.toDate();
+    if (val instanceof Timestamp || typeof (val as any)?.toDate === "function") return (val as any).toDate();
     if (Array.isArray(val)) return val.map(convert);
+    if (val instanceof Date) return val;
     if (typeof val === "object") {
+      const entries = Object.entries(val as Record<string, unknown>);
+      if (entries.length === 0) return val;
       const res: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(val as Record<string, unknown>)) res[k] = convert(v);
+      for (const [k, v] of entries) res[k] = convert(v);
       return res;
     }
     return val;
@@ -120,7 +113,17 @@ export async function createConsultation(input: {
     name: encryptLeadField(input.name),
     phone: encryptLeadField(input.phone),
     consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
-  }, { firestore });
+  }, {
+    firestore,
+    sealToken: encryptLeadField,
+    openToken: (v: unknown) => {
+      if (typeof v !== "string") return typeof v === "string" ? v : "";
+      if (!v.startsWith("enc:v1:")) return v;
+      const res = decryptLeadField(v);
+      if (res === v) throw new Error("Decryption failed");
+      return res;
+    },
+  });
 
   const id = coreResult.id;
   const createdAt = coreResult.createdAt ?? new Date();
@@ -154,38 +157,30 @@ export async function createOperatorNotification(input: {
 }
 
 export async function getConsultationCompletion(completionToken: string) {
-  const snap = await firestore.collection(CONSULTATIONS).where("completionToken", "==", completionToken).limit(1).get();
+  if (!completionToken) return null;
+  const hash = hashLeadToken(completionToken);
+  const snap = await firestore.collection(CONSULTATIONS).where("completionTokenHash", "==", hash).limit(1).get();
   const doc = snap.docs[0];
   if (!doc) return null;
   const lead = fromFirestoreDoc<Consultation>(doc);
-  if (!lead.createdAt) return null;
-  const created = new Date(lead.createdAt).getTime();
+  const rawCreated = (lead as any).createdAt ?? (doc.data() as any)?.createdAt;
+  if (!rawCreated) return null;
+  const created = rawCreated instanceof Date ? rawCreated.getTime() : typeof rawCreated?.toDate === "function" ? rawCreated.toDate().getTime() : typeof rawCreated === "number" || typeof rawCreated === "string" ? new Date(rawCreated).getTime() : typeof rawCreated?._seconds === "number" ? rawCreated._seconds * 1000 : NaN;
   if (isNaN(created) || created + PORTAL_TTL_MS < Date.now()) return null;
   const assigneeName = await lookupUserName(lead.assignedToUserId);
   return { preferredTime: lead.preferredTime, preferredTimeSlot: lead.preferredTimeSlot ?? null, preferredContactMethod: lead.preferredContactMethod, assigneeName };
 }
 
-export async function recordTrackingEvent(input: {
-  eventType: TrackingEventType; path: string; visitorId: string; referralCode?: string; utmSource?: string; utmMedium?: string; utmCampaign?: string;
-}): Promise<void> {
-  await firestore.collection(TRACKING_EVENTS).add(toFirestoreDoc({
-    eventType: input.eventType, path: input.path, visitorId: input.visitorId, referralCode: input.referralCode ?? null,
-    utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null, createdAt: new Date(),
-  }));
+export async function recordTrackingEvent(input: { eventType: TrackingEventType; path: string; visitorId: string; referralCode?: string; utmSource?: string; utmMedium?: string; utmCampaign?: string; }): Promise<void> {
+  await firestore.collection(TRACKING_EVENTS).add(toFirestoreDoc({ eventType: input.eventType, path: input.path, visitorId: input.visitorId, referralCode: input.referralCode ?? null, utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null, createdAt: new Date() }));
 }
-
 export async function listConsultations(limit = 100): Promise<Consultation[]> {
   const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
-  return snap.docs.map((doc) => {
-    const item = fromFirestoreDoc<Consultation>(doc);
-    return { ...item, name: decryptLeadField(item.name), phone: decryptLeadField(item.phone) };
-  });
+  return snap.docs.map((doc) => { const item = fromFirestoreDoc<Consultation>(doc); return { ...item, name: decryptLeadField(item.name), phone: decryptLeadField(item.phone) }; });
 }
-
 export async function updateConsultationStatus(id: string | number, status: "new" | "contacted" | "qualified" | "closed" | "archived"): Promise<void> {
   await firestore.collection(CONSULTATIONS).doc(String(id)).update({ status });
 }
-
 export async function getSetting(settingKey: string): Promise<string> {
   const doc = await firestore.collection(SITE_SETTINGS).doc(settingKey).get();
   if (doc.exists) return (doc.data()?.settingValue as string | undefined) ?? "";

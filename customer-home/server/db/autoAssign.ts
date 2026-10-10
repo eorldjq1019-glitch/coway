@@ -12,6 +12,7 @@ import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
 import { isTestAccountEmail } from "../../shared/testAccount.js";
 import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypto.js";
+import { sealTokenFields } from "./leadTokenSeal.js";
 import {
   findLegacyLeadIdOutsideTx,
   findDuplicateInTx,
@@ -59,7 +60,7 @@ export async function createConsultationAtomic(input: any): Promise<{
     if (contactPreference.mode === "no-call") finalChannel = (contactPreference.channels?.find((c: any) => c !== "phone") || "sms") as any;
 
     const initialStatus = input.status === "agent_pending_confirmation" ? "agent_pending_confirmation" : (input.status === "remote-request" ? "remote-request" : "new");
-    const docData: Record<string, any> = {
+    const docData: Record<string, any> = sealTokenFields({
       name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash, email: input.email ? encryptLeadField(input.email.trim().toLowerCase()) : null,
       preferredAt, preferredTime: input.preferredTime ?? null, preferredTimeSlot: input.preferredTimeSlot ?? null,
       preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
@@ -75,7 +76,7 @@ export async function createConsultationAtomic(input: any): Promise<{
       planJson: input.planJson || { productIds: [], monthlyTotal: 0 }, sourceToken: input.sourceToken ?? null, agent: input.agent ?? null,
       origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"), contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
       reapplyCount: 1, idempotencyKey: consultationId, createdAt: now, updatedAt: now, branchId: input.branchId ?? null,
-    };
+    });
     if (input.quoteSnapshot != null) docData.quoteSnapshot = input.quoteSnapshot;
     if (input.specialCode != null && input.specialCode.trim().length > 0) docData.specialCode = input.specialCode.trim();
 

@@ -51,8 +51,14 @@ vi.mock("./_core/firestore.js", () => ({
           where: (field: string, _op: string, val: any) => ({
             limit: () => ({
               get: vi.fn().mockImplementation(async () => {
-                const matched = Object.entries(mockDocs).filter(([_, v]) => v[field] === val)
-                  .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
+                const { hashLeadToken } = await import("../shared/tokenHash.js");
+                const matched = Object.entries(mockDocs).filter(([_, v]) => {
+                  if (field === "portalTokenHash") {
+                    return (v.portalTokenHash && v.portalTokenHash === val) ||
+                      (v.portalToken && hashLeadToken(v.portalToken) === val);
+                  }
+                  return v[field] === val;
+                }).map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
                 return { empty: matched.length === 0, docs: matched };
               }),
             }),

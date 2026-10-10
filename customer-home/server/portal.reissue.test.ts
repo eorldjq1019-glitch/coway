@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { computePhoneHash } from "./db/leadCrypto.js";
+import { openLeadToken } from "./db/leadTokenSeal.js";
 
 // In-memory store for consultation requests
 let mockDb: Record<string, any> = {};
@@ -68,9 +69,16 @@ vi.mock("./_core/firestore.js", () => ({
 
 vi.mock("./db.js", () => ({
   getConsultationRequestByPortalToken: async (token: string) => {
-    const found = Object.entries(mockDb).find(([, v]) => v.portalToken === token);
+    const { hashLeadToken } = await import("../shared/tokenHash.js");
+    const { openLeadToken } = await import("./db/leadTokenSeal.js");
+    const hash = hashLeadToken(token);
+    const found = Object.entries(mockDb).find(([, v]) => v.portalTokenHash === hash || v.portalToken === token);
     if (!found) return null;
-    return { id: found[0], ...found[1] };
+    const item = found[1];
+    if (item.portalTokenHash && hashLeadToken(openLeadToken(item.portalToken)) !== item.portalTokenHash) {
+      return null;
+    }
+    return { id: found[0], ...item };
   },
   getUserByOpenId: async (openId: string) => {
     if (openId === "agent-1") {
@@ -166,16 +174,16 @@ describe("consultationPortal reissue lifecycle", () => {
 
     // 1. 재발급 요청
     await caller.reissueLink({ phone: "010-1234-5678" });
-    const newToken = mockDb[consultationId].newPortalToken;
-    expect(newToken).toBeTruthy();
+    const rawNewToken = openLeadToken(mockDb[consultationId].newPortalToken);
+    expect(rawNewToken).toBeTruthy();
 
     // 2. 상담원이 새 링크 확인 및 복사 확정
     const confirmRes = await agentCaller.confirmReissue({ consultationId });
     expect(confirmRes.success).toBe(true);
-    expect(confirmRes.portalToken).toBe(newToken);
+    expect(confirmRes.portalToken).toBe(rawNewToken);
 
-    // 3. DB 확인: portalToken이 newToken으로 교체되고 newPortalToken 초기화
-    expect(mockDb[consultationId].portalToken).toBe(newToken);
+    // 3. DB 확인: portalToken이 rawNewToken의 암호화 값으로 교체되고 newPortalToken 초기화
+    expect(openLeadToken(mockDb[consultationId].portalToken)).toBe(rawNewToken);
     expect(mockDb[consultationId].newPortalToken).toBeNull();
     expect(mockDb[consultationId].reissueRequestedAt).toBeNull();
 
@@ -183,7 +191,7 @@ describe("consultationPortal reissue lifecycle", () => {
     await expect(caller.get({ token: oldToken })).rejects.toThrow();
 
     // 5. 새 토큰으로 정상 조회 가능
-    const getNewRes = await caller.get({ token: newToken });
+    const getNewRes = await caller.get({ token: rawNewToken });
     expect(getNewRes.name).toBe("홍길동");
   });
 });

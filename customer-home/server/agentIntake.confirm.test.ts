@@ -54,8 +54,14 @@ vi.mock("./_core/firestore.js", () => ({
             }),
             limit: () => ({
               get: vi.fn().mockImplementation(async () => {
-                const matched = Object.entries(mockDocs).filter(([_, v]) => v[field] === val)
-                  .map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
+                const { hashLeadToken } = await import("../shared/tokenHash.js");
+                const matched = Object.entries(mockDocs).filter(([_, v]) => {
+                  if (field === "confirmationTokenHash") {
+                    return (v.confirmationTokenHash && v.confirmationTokenHash === val) ||
+                      (v.confirmationToken && hashLeadToken(v.confirmationToken) === val);
+                  }
+                  return v[field] === val;
+                }).map(([k, v]) => ({ id: k, ref: { update: (p: any) => Object.assign(v, p) }, data: () => v }));
                 return { empty: matched.length === 0, docs: matched };
               }),
             }),

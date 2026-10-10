@@ -4,12 +4,14 @@ import { TRPCError } from "@trpc/server";
 import { getConsultationRequestByPortalToken, createConsultationActivity } from "./crm.js";
 import { createAuditLog } from "./admin.js";
 import { decryptLeadContact } from "./leadCrypto.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 export async function getConsultationByConfirmationToken(token: string) {
   if (!token) return null;
+  const hash = hashLeadToken(token);
   const snap = await firestore
     .collection("consultationRequests")
-    .where("confirmationToken", "==", token)
+    .where("confirmationTokenHash", "==", hash)
     .limit(1)
     .get();
   if (!snap.empty) {

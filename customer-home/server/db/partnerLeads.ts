@@ -89,7 +89,18 @@ export async function getOperationsLead(id: string | number) {
   const leadId = String(id);
   const leadSnap = await consultationDoc(leadId).get();
   if (!leadSnap.exists) return null;
-  const lead = fromFirestoreDoc<Consultation>(leadSnap);
+  const rawLead = fromFirestoreDoc<Consultation>(leadSnap) as Record<string, any>;
+  const keysToRemove = [
+    "portalToken", "confirmationToken", "completionToken", "customerToken",
+    "portalTokenHash", "confirmationTokenHash", "completionTokenHash", "customerTokenHash",
+    "newPortalToken", "portalUrl"
+  ];
+  const lead: Record<string, any> = {};
+  for (const [k, v] of Object.entries(rawLead)) {
+    if (!keysToRemove.includes(k)) {
+      lead[k] = v;
+    }
+  }
 
   const [notesSnap, eventsSnap, jobsSnap] = await Promise.all([
     firestore.collection("consultationNotes").where("consultationId", "==", leadId).get(),

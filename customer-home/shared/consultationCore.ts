@@ -10,42 +10,15 @@ export interface ContactPreference {
 }
 
 export interface CreateConsultationCoreInput {
-  idempotencyKey: string;
-  name: string;
-  phone: string;
-  email?: string | null;
-  preferredAt?: Date | string | null;
-  preferredTime?: string | null;
-  preferredTimeSlot?: string | null;
-  preferredContactMethod?: "전화" | "문자 메시지" | "카카오톡" | string;
-  preferredChannel?: "phone" | "sms" | "kakao" | "email";
-  preferredDays?: string | null;
-  contactPreference?: ContactPreference;
-  confirmationToken?: string;
-  source?: string | null;
-  sourceToken?: string | null;
-  referralCode?: string | null;
-  utmSource?: string | null;
-  utmMedium?: string | null;
-  utmCampaign?: string | null;
-  status?: string;
-  leadStage?: string;
-  partnerApprovalStatus?: "pending" | "approved" | "rejected";
-  priority?: "low" | "normal" | "high" | "urgent";
-  planJson?: any;
-  quoteSnapshot?: any;
-  specialCode?: string;
-  marketingConsent?: boolean;
-  website?: string | null;
-  agent?: any;
-  origin?: string;
-  assignedToUserId?: string | null;
-  timezone?: string;
-  branchId?: string | null;
-  consentVersion?: string | null;
-  consentTextHash?: string | null;
-  referralCodeRaw?: string | null;
-  referralCodeInvalid?: boolean;
+  idempotencyKey: string; name: string; phone: string; email?: string | null; preferredAt?: Date | string | null;
+  preferredTime?: string | null; preferredTimeSlot?: string | null; preferredContactMethod?: "전화" | "문자 메시지" | "카카오톡" | string;
+  preferredChannel?: "phone" | "sms" | "kakao" | "email"; preferredDays?: string | null; contactPreference?: ContactPreference;
+  confirmationToken?: string; source?: string | null; sourceToken?: string | null; referralCode?: string | null;
+  utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; status?: string; leadStage?: string;
+  partnerApprovalStatus?: "pending" | "approved" | "rejected"; priority?: "low" | "normal" | "high" | "urgent";
+  planJson?: any; quoteSnapshot?: any; specialCode?: string; marketingConsent?: boolean; website?: string | null;
+  agent?: any; origin?: string; assignedToUserId?: string | null; timezone?: string; branchId?: string | null;
+  consentVersion?: string | null; consentTextHash?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean;
 }
 
 export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
@@ -56,6 +29,8 @@ export interface CreateConsultationCoreOptions {
   firestore?: any;
   createConsultationRequest?: (input: any) => Promise<string>;
   createConsultationActivity?: (input: any) => Promise<any>;
+  sealToken?: (raw: string) => string;
+  openToken?: (stored: unknown) => string;
 }
 
 export async function createConsultationCore(
@@ -101,12 +76,17 @@ export async function createConsultationCore(
     ? "agent_pending_confirmation" : input.status === "remote-request" ? "remote-request" : "new";
   const leadStage = input.leadStage || initialStatus;
 
+  const storedPortalToken = options?.sealToken ? options.sealToken(portalToken) : portalToken;
+  const storedConfirmationToken = options?.sealToken ? options.sealToken(confirmationToken) : confirmationToken;
+  const storedCompletionToken = options?.sealToken ? options.sealToken(completionToken) : completionToken;
+  const storedCustomerToken = options?.sealToken ? options.sealToken(customerToken) : customerToken;
+
   const docData: Record<string, any> = {
     name: input.name, phone: input.phone, email: input.email ? input.email.trim().toLowerCase() : null,
     preferredAt, preferredTime: input.preferredTime ?? null, preferredTimeSlot: input.preferredTimeSlot ?? null,
     preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
-    preferredChannel: finalChannel, contactPreference, portalToken, portalExpiresAt,
-    confirmationToken, completionToken, customerToken, slaDueAt, status: initialStatus,
+    preferredChannel: finalChannel, contactPreference, portalToken: storedPortalToken, portalExpiresAt,
+    confirmationToken: storedConfirmationToken, completionToken: storedCompletionToken, customerToken: storedCustomerToken, slaDueAt, status: initialStatus,
     leadStage, priority: input.priority ?? "normal",
     source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
     partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
@@ -124,6 +104,11 @@ export async function createConsultationCore(
     reapplyCount: 1, idempotencyKey: id, createdAt: now, updatedAt: now,
     branchId: input.branchId ?? null,
   };
+
+  if (options?.sealToken) {
+    const { hashLeadToken } = await import("./tokenHash.js");
+    Object.assign(docData, { portalTokenHash: hashLeadToken(portalToken), confirmationTokenHash: hashLeadToken(confirmationToken), completionTokenHash: hashLeadToken(completionToken), customerTokenHash: hashLeadToken(customerToken) });
+  }
 
   if (options?.createConsultationRequest) {
     const resId = await options.createConsultationRequest(stripUndefined(docData));
@@ -153,15 +138,38 @@ export async function createConsultationCore(
   }
   const docRef = db.collection(CONSULTATIONS).doc(id);
   const existingDoc = await docRef.get();
-  const existingResult = (d: Record<string, any>) => ({
-    id, portalToken: d.portalToken ?? "", portalExpiresAt: d.portalExpiresAt ?? null,
-    confirmationToken: d.confirmationToken ?? "", slaDueAt: d.slaDueAt ?? null,
-    contactPreference: d.contactPreference ?? null, completionToken: d.completionToken ?? null,
-    customerToken: d.customerToken ?? null, assignedToUserId: d.assignedToUserId ?? null,
-    createdAt: d.createdAt ?? now, isExisting: true,
-  });
+  const openDocTokens = (d: Record<string, any>, open: (v: unknown) => string, hashLeadToken: (v: string) => string) => {
+    const check = (token: unknown, hashVal: unknown) => {
+      if (!token) return token ?? null;
+      try {
+        const raw = open(token);
+        return (!hashVal || hashLeadToken(raw) === hashVal) ? raw : "";
+      } catch { return ""; }
+    };
+    return {
+      pToken: check(d.portalToken, d.portalTokenHash) ?? "",
+      confToken: check(d.confirmationToken, d.confirmationTokenHash) ?? "",
+      compToken: check(d.completionToken, d.completionTokenHash),
+      custToken: check(d.customerToken, d.customerTokenHash),
+    };
+  };
+
+  const existingResult = async (d: Record<string, any>) => {
+    let pToken = d.portalToken ?? "", confToken = d.confirmationToken ?? "", compToken = d.completionToken ?? null, custToken = d.customerToken ?? null;
+    if (options?.openToken) {
+      const { hashLeadToken } = await import("./tokenHash.js");
+      const res = openDocTokens(d, options.openToken, hashLeadToken);
+      pToken = res.pToken; confToken = res.confToken; compToken = res.compToken; custToken = res.custToken;
+    }
+    return {
+      id, portalToken: pToken, portalExpiresAt: d.portalExpiresAt ?? null, confirmationToken: confToken, slaDueAt: d.slaDueAt ?? null,
+      contactPreference: d.contactPreference ?? null, completionToken: compToken, customerToken: custToken, assignedToUserId: d.assignedToUserId ?? null,
+      createdAt: d.createdAt ?? now, isExisting: true,
+    };
+  };
+
   if (existingDoc.exists) {
-    return existingResult(existingDoc.data() ?? {});
+    return await existingResult(existingDoc.data() ?? {});
   }
 
   try {
@@ -171,19 +179,12 @@ export async function createConsultationCore(
     if (!alreadyExists) throw err;
     const raced = await docRef.get();
     if (!raced.exists) throw err;
-    return existingResult(raced.data() ?? {});
+    return await existingResult(raced.data() ?? {});
   }
 
   try {
-    await db.collection(CONSULTATION_ACTIVITIES).add({
-      consultationId: id, type: "created", channel: "internal",
-      body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : input.source === "partner_application" ? "파트너스 지원 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.",
-      metadataJson: { preferredChannel: finalChannel, marketingConsent: Boolean(input.marketingConsent), source: input.source || "home_tour" },
-      createdAt: now,
-    });
-  } catch (err) {
-    console.warn("[consultationCore.createActivity error]", err);
-  }
+    await db.collection(CONSULTATION_ACTIVITIES).add({ consultationId: id, type: "created", channel: "internal", body: input.source === "agent" ? "AI 에이전트에서 상담 신청이 접수되었습니다." : input.source === "partner_application" ? "파트너스 지원 상담 신청이 접수되었습니다." : "홈 투어에서 상담 신청이 접수되었습니다.", metadataJson: { preferredChannel: finalChannel, marketingConsent: Boolean(input.marketingConsent), source: input.source || "home_tour" }, createdAt: now });
+  } catch (err) { console.warn("[consultationCore.createActivity error]", err); }
 
   return {
     id, portalToken, portalExpiresAt, confirmationToken, completionToken,

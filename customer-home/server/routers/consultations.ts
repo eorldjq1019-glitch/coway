@@ -13,6 +13,8 @@ import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { getLegalDoc } from "../db/legalDocs.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { openLeadToken } from "../db/leadTokenSeal.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 
 export const QuoteSnapshotSchema = z.object({
@@ -90,7 +92,10 @@ export async function createConsultationCore(input: any) {
         const normInput = normalizePhoneKr(input.phone);
         const normExisting = normalizePhoneKr(decryptLeadField(existing.phone));
         if (normInput && normInput === normExisting) {
-          return { id: existing.id, portalToken: existing.portalToken ?? "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: (existing as any).confirmationToken || "" };
+          const rawPortal = openLeadToken(existing.portalToken), rawConf = openLeadToken((existing as any).confirmationToken);
+          const pOk = !existing.portalTokenHash || hashLeadToken(rawPortal) === existing.portalTokenHash;
+          const cOk = !(existing as any).confirmationTokenHash || hashLeadToken(rawConf) === (existing as any).confirmationTokenHash;
+          return { id: existing.id, portalToken: pOk ? rawPortal : "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: cOk ? rawConf : "" };
         }
         throw new TRPCError({ code: "CONFLICT", message: "멱등키 소유자 전화번호와 일치하지 않습니다." });
       }
@@ -184,10 +189,7 @@ export const consultationsRouter = router({
         try {
           const res = (await queueLeadAutomations(docId)) as any;
           if (res?.createdCount === 0 && (res?.skippedCount ?? 0) > 0) throw new TRPCError({ code: "CONFLICT", message: "모든 메시지 작업이 이미 존재합니다." });
-        } catch (e: any) {
-          if (e?.code === "CONFLICT" || e?.message?.includes("CONFLICT")) throw e;
-          captureServerError(e, { stage: "consultations.resendSms", docId });
-        }
+        } catch (e: any) { if (e?.code === "CONFLICT" || e?.message?.includes("CONFLICT")) throw e; captureServerError(e, { stage: "consultations.resendSms", docId }); }
         try { await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" }); } catch (e) { captureServerError(e, { stage: "consultations.resendSms.activity", docId }); }
         return { id: docId, isDuplicate: true, success: true };
       }
