@@ -87,7 +87,11 @@ export function registerCronRoutes(app: Express): void {
     await runStep("scale-thresholds", async () => (await import("../db/scaleThresholds.js")).runScaleThresholdChecks());
     await runStep("run-publications", () => runDuePublications());
     await runStep("retry-sync", () => retrySyncFailures(50));
-    await runStep("purge-hq-reports", async () => (await import("../storage.js")).storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000));
+    await runStep("purge-hq-reports", async () => {
+      const c = await (await import("../storage.js")).storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
+      await (await import("../db/hqReportBlob.js")).purgeExpiredHqReportBlobs(new Date());
+      return c;
+    });
 
     const hasFailure = steps.some((s) => !s.ok);
     if (hasFailure) {
@@ -112,7 +116,10 @@ export function registerCronRoutes(app: Express): void {
     if (!verifyCronAuth(req, res)) return;
     try {
       const { storageDeleteStale } = await import("../storage.js");
-      res.json({ ok: true, count: await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000) });
+      const { purgeExpiredHqReportBlobs } = await import("../db/hqReportBlob.js");
+      const count = await storageDeleteStale("hq-reports/", 24 * 60 * 60 * 1000);
+      const blobsDeleted = await purgeExpiredHqReportBlobs(new Date());
+      res.json({ ok: true, count, blobsDeleted });
     } catch (e) {
       await captureServerError(e, { stage: "cron.purge-hq-reports" });
       res.status(500).json({ error: "INTERNAL_ERROR" });

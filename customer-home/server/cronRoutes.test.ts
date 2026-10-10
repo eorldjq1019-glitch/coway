@@ -31,8 +31,35 @@ vi.mock("./db/agentIntake.js", () => ({ expireUnconfirmedAgentIntakes: () => moc
 vi.mock("./_core/firebaseAuth.js", () => ({ resolveFirebaseUser: (req: any) => mockResolveFirebaseUser(req) }));
 vi.mock("./db/admin.users.js", () => ({ createAuditLog: (data: any) => mockCreateAuditLog(data) }));
 vi.mock("./storage.js", () => ({ storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args), storageDelete: vi.fn(async () => true), storageGetObject: vi.fn(async () => null) }));
+const mockHqReportBlobDelete = vi.fn(async () => {});
+const mockHqReportBlobQuery = {
+  where: vi.fn(() => mockHqReportBlobQuery),
+  limit: vi.fn(() => mockHqReportBlobQuery),
+  get: vi.fn(async () => ({
+    empty: false,
+    size: 2,
+    docs: [
+      { id: "b1", ref: { delete: mockHqReportBlobDelete } },
+      { id: "b2", ref: { delete: mockHqReportBlobDelete } },
+    ],
+  })),
+};
+
 vi.mock("./_core/firestore.js", () => ({
-  firestore: { collection: vi.fn(() => ({ doc: vi.fn(() => ({ set: vi.fn(async () => {}), get: vi.fn(async () => ({ exists: false })), delete: vi.fn(async () => {}) })) })) },
+  firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb({
+      get: async () => ({ exists: false }),
+      delete: async () => {},
+    })),
+    batch: vi.fn(() => ({
+      delete: vi.fn((ref: any) => ref?.delete?.()),
+      commit: vi.fn(async () => {}),
+    })),
+    collection: vi.fn(() => ({
+      ...mockHqReportBlobQuery,
+      doc: vi.fn(() => ({ set: vi.fn(async () => {}), get: vi.fn(async () => ({ exists: false })), delete: vi.fn(async () => {}) })),
+    })),
+  },
 }));
 vi.mock("./_core/env.js", () => ({ ENV: { cronSecret: "test-cron-secret-12345678" }, isTest: () => true, getProcessEnv: () => process.env }));
 
@@ -101,6 +128,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     ]);
     expect(body.steps.find((s: any) => s.step === "purge-audit-logs")?.count).toBe(3);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
+    expect(mockHqReportBlobQuery.where).toHaveBeenCalledWith("expiresAt", "<", expect.anything());
   });
 
   it("4. 한 단계 throw 시에도 다음 단계 계속 실행 (resilience)", async () => {
@@ -139,8 +167,11 @@ describe("cronRoutes and vercelConfig tests", () => {
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/purge-hq-reports`, { method: "POST", headers: { authorization: "Bearer test-cron-secret-12345678" } });
     expect(res.status).toBe(200);
-    expect(((await res.json()) as any).count).toBe(2);
+    const body = (await res.json()) as any;
+    expect(body.count).toBe(2);
+    expect(body.blobsDeleted).toBe(2);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
+    expect(mockHqReportBlobQuery.where).toHaveBeenCalledWith("expiresAt", "<", expect.anything());
   });
 
   it("8. /api/cron/scale-thresholds 개별 실행 성공", async () => {

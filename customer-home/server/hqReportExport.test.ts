@@ -8,20 +8,30 @@ const auditLogStore: any[] = [];
 const consultationStore: any[] = [];
 const envelopeStore: Map<string, any> = new Map();
 const tokenStore: Map<string, any> = new Map();
+const blobStore: Map<string, any> = new Map();
 let lastUploadedBuffer: Buffer | null = null;
+const mockStoragePut = vi.fn(async (key: string, data: Buffer) => {
+  lastUploadedBuffer = data;
+  return { key, url: `/assets/${key}` };
+});
 const mockStorageDelete = vi.fn(async () => true);
 
 vi.mock("./storage.js", () => ({
-  storagePut: vi.fn(async (key: string, data: Buffer) => {
-    lastUploadedBuffer = data;
-    return { key, url: `/assets/${key}` };
-  }),
+  storagePut: (...args: any[]) => mockStoragePut(...args),
   storageDelete: (k: string) => mockStorageDelete(k),
   storageGetObject: vi.fn(async () => null),
 }));
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: async (ref: any) => ref.get(),
+        delete: async (ref: any) => ref.delete(),
+        set: async (ref: any, val: any) => ref.set(val),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((col: string) => {
       if (col === "auditLogs") {
         return {
@@ -50,6 +60,16 @@ vi.mock("./_core/firestore.js", () => ({
           })),
         };
       }
+      if (col === "hqReportBlobs") {
+        return {
+          doc: vi.fn((id: string) => ({
+            id,
+            set: vi.fn(async (d: any) => { blobStore.set(id, d); }),
+            get: vi.fn(async () => ({ exists: blobStore.has(id), id, data: () => blobStore.get(id) })),
+            delete: vi.fn(async () => { blobStore.delete(id); }),
+          })),
+        };
+      }
       const q: any = {
         where: vi.fn(() => q),
         limit: vi.fn(() => q),
@@ -68,8 +88,10 @@ describe("hqReportExport router", () => {
     consultationStore.length = 0;
     envelopeStore.clear();
     tokenStore.clear();
+    blobStore.clear();
     hqReportTokens.clear();
     lastUploadedBuffer = null;
+    mockStoragePut.mockClear();
     mockStorageDelete.mockClear();
     process.env.SENSITIVE_ENVELOPE_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
   });
@@ -114,16 +136,21 @@ describe("hqReportExport router", () => {
     expect(auditLogStore[0].consultationIds).toEqual(["lead-active"]);
     expect(auditLogStore[0].failedIds).toContain("lead-corrupt");
 
-    // 엑셀 암호화 확인
-    const opened = await XlsxPopulate.fromDataAsync(lastUploadedBuffer!, { password: result.password });
-    expect(opened.sheet(0).cell("B2").value()).toBe("홍길동");
+    // storagePut 호출 0회 및 hqReportBlobs 저장 확인
+    expect(mockStoragePut).toHaveBeenCalledTimes(0);
+    expect(blobStore.has(result.token)).toBe(true);
 
-    // 1회용 토큰 및 R2 deleteObject 즉시 호출 확인
+    // 1회용 토큰 및 hqReportBlobs 소거 확인
     const token = result.token;
     const consumed = await consumeToken(token);
     expect(consumed).not.toBeNull();
     expect(consumed?.filename).toBe(result.filename);
-    expect(mockStorageDelete).toHaveBeenCalledWith(expect.stringContaining("hq-reports/"));
+    expect(blobStore.has(token)).toBe(false);
+    expect(mockStorageDelete).toHaveBeenCalledTimes(0);
+
+    // 엑셀 암호화 확인
+    const opened = await XlsxPopulate.fromDataAsync(consumed!.buffer!, { password: result.password });
+    expect(opened.sheet(0).cell("B2").value()).toBe("홍길동");
 
     // 2회째 다운로드 404 (토큰 소거 확인)
     const consumedAgain = await consumeToken(token);
@@ -164,7 +191,9 @@ describe("hqReportExport router", () => {
     expect(escapeXlsxCell("\rcmd")).toBe("'\rcmd");
     expect(escapeXlsxCell("일반문자열")).toBe("일반문자열");
 
-    const opened = await XlsxPopulate.fromDataAsync(lastUploadedBuffer!, { password: result.password });
+    const consumed = await consumeToken(result.token);
+    expect(consumed).not.toBeNull();
+    const opened = await XlsxPopulate.fromDataAsync(consumed!.buffer!, { password: result.password });
     const sheet = opened.sheet(0);
     // B2 = name, C2 = phone, F2 = address, G2 = product
     expect(sheet.cell("B2").value()).toBe("'=1+1");

@@ -139,8 +139,13 @@ describe("partnerPortal.uploadDoc", () => {
   const partnerId = "partner-upload-doc-test";
   let token = "";
 
-  beforeEach(() => {
+  beforeEach(async () => {
     token = generatePartnerPortalToken({ partnerId, branchId: "gangnam", code: "P-DOC" });
+    await db.collection("system_feature_flags").doc("partner_doc_upload").set({
+      key: "partner_doc_upload",
+      isEnabled: true,
+      updatedAt: new Date(),
+    });
   });
 
   it("유효한 포털 토큰으로 신분증 서류를 정상 업로드하고 partnerDocs 컬렉션에 저장된다", async () => {

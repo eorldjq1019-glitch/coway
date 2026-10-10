@@ -14,6 +14,7 @@ const t = initTRPC.context<TrpcContext>().create();
 export const FAIL_CLOSED_FLAGS = [
   "excel_data_export",
   "payout_settlement",
+  "partner_doc_upload",
 ] as const;
 
 export type FailClosedFlagKey = (typeof FAIL_CLOSED_FLAGS)[number];

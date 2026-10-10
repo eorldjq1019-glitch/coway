@@ -3,6 +3,7 @@
  * 개발자 최상위 권한 기능 온오프 및 긴급 킬스위치 제어
  */
 import { firestore } from "../_core/firestore.js";
+import { EXTRA_FLAGS } from "./featureFlagsExtra.js";
 
 export interface FeatureFlag {
   key: string;
@@ -116,6 +117,7 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
     updatedBy: "system",
     updatedAt: new Date(),
   },
+  ...EXTRA_FLAGS,
 ];
 
 // 메모리 캐시 (30초 TTL)

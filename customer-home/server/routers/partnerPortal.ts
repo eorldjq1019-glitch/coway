@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, publicProcedure, branchScopedProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
+import { flagGuard } from "../_core/flagGuard.js";
 import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox, referralCodeOwner } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
 import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
@@ -103,6 +104,7 @@ export const partnerPortalRouter = router({
     }),
 
   uploadDoc: publicProcedure
+    .use(flagGuard("partner_doc_upload"))
     .input(
       z.object({
         token: z.string(),
@@ -147,7 +149,7 @@ export const partnerPortalRouter = router({
       return { docId, success: true, fileUrl: upload.url, fileName: validated.safeFileName };
     }),
 
-  docs: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {
+  docs: publicProcedure.use(flagGuard("partner_doc_upload")).input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {
     await assertRateLimit(`token:partnerPortal.docs:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
     const payload = await verifyPartnerPortalToken(input.token);
     if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });

@@ -7,42 +7,38 @@ import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "../db/collections.js";
 import { ymdKst } from "../../shared/kst.js";
 import { batchGetSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
-import { storagePut, storageDelete, storageGetObject } from "../storage.js";
+import { saveHqReportBlob, takeHqReportBlob } from "../db/hqReportBlob.js";
 import type { createAuditLog } from "../db.js";
 // @ts-expect-error xlsx-populate untyped
 import XlsxPopulate from "xlsx-populate";
 
 export interface HqReportTokenEntry {
-  key: string;
   filename: string;
   expiresAt: number;
   buffer?: Buffer;
+  key?: string;
 }
 
 export const hqReportTokens = new Map<string, HqReportTokenEntry>();
 
-export async function deleteObject(key: string): Promise<boolean> {
-  return await storageDelete(key);
-}
-
-export async function consumeToken(token: string): Promise<{ key: string; filename: string; buffer?: Buffer; stream?: any } | null> {
+export async function consumeToken(token: string): Promise<{ filename: string; buffer?: Buffer; stream?: any; key?: string } | null> {
   const mem = hqReportTokens.get(token);
   if (mem) {
     hqReportTokens.delete(token);
-    await firestore.collection("hqReportTokens").doc(token).delete().catch((err) => { console.warn("[hqReportTokens] delete failed", err); });
+    try {
+      await takeHqReportBlob(token);
+    } catch (err) {
+      console.warn("[hqReportTokens] takeHqReportBlob failed, proceeding with memory buffer", err);
+    }
     if (Date.now() > mem.expiresAt) return null;
-    const streamData = await storageGetObject(mem.key).catch(() => null);
-    await deleteObject(mem.key).catch((err) => { console.warn("[deleteObject] failed", err); });
-    return { key: mem.key, filename: mem.filename, buffer: mem.buffer, stream: streamData?.stream };
+    return { filename: mem.filename, buffer: mem.buffer, key: mem.key || mem.filename };
   }
-  const snap = await firestore.collection("hqReportTokens").doc(token).get().catch(() => null);
-  if (!snap || !snap.exists) return null;
-  const data = snap.data() as any;
-  await firestore.collection("hqReportTokens").doc(token).delete().catch((err) => { console.warn("[hqReportTokens] delete failed", err); });
-  if (data.consumed || (data.expiresAt && Date.now() > data.expiresAt)) return null;
-  const streamData = await storageGetObject(data.key).catch(() => null);
-  await deleteObject(data.key).catch((err) => { console.warn("[deleteObject] failed", err); });
-  return { key: data.key, filename: data.filename, stream: streamData?.stream };
+  const blob = await takeHqReportBlob(token).catch((err) => {
+    console.warn("[consumeToken] takeHqReportBlob failed", err);
+    return null;
+  });
+  if (!blob) return null;
+  return { filename: blob.filename, buffer: blob.buffer, key: blob.filename };
 }
 
 function generatePassword(length = 16): string {
@@ -130,20 +126,10 @@ export const hqReportExportRouter = router({
       const buffer: Buffer = await workbook.outputAsync({ password });
       const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
       const filename = `hq_report_${ymdKst()}_${crypto.randomUUID().slice(0, 8)}.xlsx`;
-      const r2Key = `hq-reports/${filename}`;
-
-      await storagePut(r2Key, buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-
       const token = crypto.randomBytes(32).toString("hex");
       const expiresAt = Date.now() + 10 * 60 * 1000;
-      hqReportTokens.set(token, { key: r2Key, filename, expiresAt, buffer });
-      await firestore.collection("hqReportTokens").doc(token).set({
-        key: r2Key,
-        filename,
-        expiresAt,
-        createdAt: Timestamp.now(),
-        consumed: false,
-      }).catch((err) => { console.warn("[hqReportTokens] set failed", err); });
+      await saveHqReportBlob(token, buffer, { filename, expiresAt });
+      hqReportTokens.set(token, { key: filename, filename, expiresAt, buffer });
 
       const url = `/api/hq-report/${token}`;
       const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
