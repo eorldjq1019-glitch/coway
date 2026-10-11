@@ -99,63 +99,18 @@ describe("partners messaging queueLeadAutomations & ensureMessageTemplates", () 
     store[CONSULTATION_EVENTS] = [];
   });
 
-  it("(a) 첫 호출: 작업 3건 평문 수신번호/이름, enc:v1: 부재, scheduled 상태, automations_queued 이벤트 1건", async () => {
+  it("(a) (자동 3종 중단) 호출 시 messageJobs 및 이벤트 0건 생성", async () => {
     await queueLeadAutomations(leadId);
     const jobs = store[MESSAGE_JOBS] ?? [];
-    expect(jobs.length).toBe(3);
-    const jobIds = jobs.map((j) => j.id).sort();
-    expect(jobIds).toEqual([
-      `${leadId}_no_response`,
-      `${leadId}_reminder`,
-      `${leadId}_thank_you`,
-    ].sort());
-    for (const j of jobs) {
-      expect(j.data.recipient).toMatch(/^enc:v1:/);
-      expect(j.data.body).toMatch(/^enc:v1:/);
-      expect(decryptLeadField(j.data.recipient)).toBe(plainPhone);
-      expect(decryptLeadField(j.data.body)).toContain(plainName);
-      expect(decryptLeadField(j.data.body)).not.toContain("enc:v1:");
-      expect(j.data.status).toBe("scheduled");
-    }
-    const events = (store[CONSULTATION_EVENTS] ?? []).filter((e) => e.data.eventType === "automations_queued");
-    expect(events.length).toBe(1);
+    expect(jobs.length).toBe(0);
+    const events = store[CONSULTATION_EVENTS] ?? [];
+    expect(events.length).toBe(0);
   });
 
-  it("(b) 두 번째 호출: 작업은 여전히 3건이고 automations_queued 이벤트는 늘지 않는다(1건 유지)", async () => {
+  it("(b) (자동 3종 중단) 재호출 시에도 0건 유지", async () => {
     await queueLeadAutomations(leadId);
     await queueLeadAutomations(leadId);
-    expect(store[MESSAGE_JOBS]?.length).toBe(3);
-    const events = (store[CONSULTATION_EVENTS] ?? []).filter((e) => e.data.eventType === "automations_queued");
-    expect(events.length).toBe(1);
-  });
-
-  it("(c) 첫 호출 뒤 thank_you 상태 sent 및 attemptCount 1 변경 후 재호출해도 상태 보존", async () => {
-    await queueLeadAutomations(leadId);
-    const thankYou = (store[MESSAGE_JOBS] ?? []).find((j) => j.id === `${leadId}_thank_you`);
-    expect(thankYou).toBeDefined();
-    if (thankYou) {
-      thankYou.data.status = "sent";
-      thankYou.data.attemptCount = 1;
-    }
-    await queueLeadAutomations(leadId);
-    const after = (store[MESSAGE_JOBS] ?? []).find((j) => j.id === `${leadId}_thank_you`);
-    expect(after?.data.status).toBe("sent");
-    expect(after?.data.attemptCount).toBe(1);
-  });
-
-  it("(d) 작업 하나 삭제 후 호출 시 해당 작업만 재생성되고 이벤트 1건 증가", async () => {
-    await queueLeadAutomations(leadId);
-    const idx = (store[MESSAGE_JOBS] ?? []).findIndex((j) => j.id === `${leadId}_reminder`);
-    expect(idx).toBeGreaterThanOrEqual(0);
-    store[MESSAGE_JOBS].splice(idx, 1);
-    expect(store[MESSAGE_JOBS].length).toBe(2);
-
-    await queueLeadAutomations(leadId);
-    expect(store[MESSAGE_JOBS].length).toBe(3);
-    const recreated = (store[MESSAGE_JOBS] ?? []).find((j) => j.id === `${leadId}_reminder`);
-    expect(recreated).toBeDefined();
-    const events = (store[CONSULTATION_EVENTS] ?? []).filter((e) => e.data.eventType === "automations_queued");
-    expect(events.length).toBe(2);
+    expect(store[MESSAGE_JOBS]?.length ?? 0).toBe(0);
   });
 
   it("(e) ensureMessageTemplates: 관리자가 수정한 본문 보존 및 누락 템플릿만 생성", async () => {

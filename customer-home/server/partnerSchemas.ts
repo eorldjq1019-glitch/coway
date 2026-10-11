@@ -8,9 +8,11 @@ export const messageJobStatuses = [
   "draft",
   "scheduled",
   "ready",
+  "sending",
   "sent",
   "failed",
   "cancelled",
+  "unknown",
 ] as const;
 export const messageJobStatusSchema = z.enum(messageJobStatuses);
 export type MessageJobStatus = (typeof messageJobStatuses)[number];

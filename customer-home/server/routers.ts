@@ -40,8 +40,10 @@ import { consultationsExportRouter } from "./routers/consultationsExport.js";
 import { hqReportExportRouter } from "./routers/hqReportExport.js";
 import { marketingConsentsRouter } from "./routers/marketingConsents.js";
 import { operationsRouter } from "./routers/operations.js";
+import { smsSendRouter } from "./routers/smsSend.js";
 
 export const appRouter = router({
+  smsSend: smsSendRouter,
   marketingConsents: marketingConsentsRouter,
   hqReportExport: hqReportExportRouter,
   consultationsExport: consultationsExportRouter,

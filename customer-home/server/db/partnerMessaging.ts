@@ -77,64 +77,8 @@ export async function upsertMessageTemplate(input: {
 }
 
 export async function queueLeadAutomations(consultationId: string | number): Promise<{ createdCount: number; skippedCount: number }> {
-  const leadId = String(consultationId);
-  const leadDoc = await consultationDoc(leadId).get();
-  if (!leadDoc.exists) return { createdCount: 0, skippedCount: 0 };
-  const rawLead = fromFirestoreDoc<{
-    name: string;
-    phone: string;
-    preferredTime: string;
-    preferredTimeSlot?: string | null;
-    preferredContactMethod?: string;
-  }>(leadDoc);
-  if (!rawLead) return { createdCount: 0, skippedCount: 0 };
-  const lead = decryptLeadContact(rawLead, true);
-
-  const templates = await ensureMessageTemplates();
-  const now = new Date();
-  let createdCount = 0;
-  let skippedCount = 0;
-
-  for (const template of templates) {
-    if (!template.enabled) continue;
-    const scheduledAt = getAutomationSchedule(template.templateKey, now);
-    const ymd = ymdKst(now).replace(/-/g, "");
-    const hhmm = hhmmKst(now);
-    const jobId = `${leadId}_${template.templateKey}_${ymd}${hhmm}`;
-    const jobRef = firestore.collection("messageJobs").doc(jobId);
-
-    const jobData = toFirestoreDoc({
-      consultationId: leadId,
-      templateKey: template.templateKey,
-      channel: template.channel,
-      recipient: encryptLeadField(lead.phone),
-      body: encryptLeadField(renderMessageTemplate(template.body, lead)),
-      scheduledAt,
-      status: "scheduled",
-      attemptCount: 0,
-      lastError: null,
-      sentAt: null,
-      createdAt: now,
-    });
-
-    const created = await firestore.runTransaction(async (tx) => {
-      const jobSnap = await tx.get(jobRef);
-      if (jobSnap?.exists) return false;
-      tx.create(jobRef, jobData);
-      return true;
-    });
-    if (created) createdCount++;
-    else skippedCount++;
-  }
-  await firestore.collection("consultationEvents").add(
-    toFirestoreDoc({
-      consultationId: leadId,
-      eventType: "automations_queued",
-      detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.",
-      createdAt: now,
-    })
-  );
-  return { createdCount, skippedCount };
+  // 10-11 사장님 결정: 자동 3종 생성 중단 — 문자는 상담원이 smsSend 로 직접
+  return { createdCount: 0, skippedCount: 0 };
 }
 
 export async function listMessageQueue(limit = 250) {
@@ -162,7 +106,7 @@ export async function listMessageQueue(limit = 250) {
     templateKey: job.templateKey,
     channel: job.channel,
     scheduledAt: job.scheduledAt ?? null,
-    status: job.status,
+    status: (["sending", "unknown"].includes(job.status) ? "failed" : job.status) as any,
     attemptCount: job.attemptCount ?? 0,
     lastError: job.lastError ?? null,
     leadName: leadNameMap.get(job.consultationId) ?? null,

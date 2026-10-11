@@ -102,45 +102,8 @@ export function getAutomationSchedule(templateKey: string, now: Date): Date {
 }
 
 export async function queueLeadAutomations(consultationId: string | number): Promise<void> {
-  const leadId = String(consultationId);
-  const leadDoc = await firestore.collection(CONSULTATIONS).doc(leadId).get();
-  if (!leadDoc.exists) return;
-  const lead = fromFirestoreDoc<{
-    name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod?: string;
-  }>(leadDoc);
-  if (!lead) return;
-
-  const name = decryptLeadField(lead.name);
-  const phone = decryptLeadField(lead.phone);
-
-  const templates = await ensureMessageTemplates();
-  const now = new Date();
-  const allowedTemplates = new Set(["thank_you", "reminder", "no_response"]);
-  let createdCount = 0;
-
-  for (const template of templates.filter((item) => item.enabled && allowedTemplates.has(item.templateKey))) {
-    const scheduledAt = getAutomationSchedule(template.templateKey, now);
-    const jobRef = firestore.collection(MESSAGE_JOBS).doc(`${leadId}_${template.templateKey}`);
-    const jobData = toFirestoreDoc({
-      consultationId: leadId, templateKey: template.templateKey,
-      channel: lead.preferredContactMethod === "카카오톡" ? "kakao" : template.channel,
-      recipient: encryptLeadField(phone), body: encryptLeadField(renderMessageTemplate(template.body, { ...lead, name })),
-      scheduledAt, status: "scheduled", attemptCount: 0, lastError: null, sentAt: null, createdAt: now,
-    });
-    const created = await firestore.runTransaction(async (tx) => {
-      const snap = await tx.get(jobRef);
-      if (snap.exists) return false;
-      tx.create(jobRef, jobData);
-      return true;
-    });
-    if (created) createdCount++;
-  }
-  if (createdCount > 0) {
-    await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({
-      consultationId: leadId, eventType: "automations_queued",
-      detail: "감사·리마인드·부재중 후속 발송이 준비되었습니다.", createdAt: now,
-    }));
-  }
+  // 10-11 사장님 결정: 자동 3종 생성 중단 — 문자는 상담원이 smsSend 로 직접
+  return;
 }
 
 export async function listMessageQueue(limit = 250) {

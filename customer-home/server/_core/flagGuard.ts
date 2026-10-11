@@ -16,6 +16,7 @@ export const FAIL_CLOSED_FLAGS = [
   "payout_settlement",
   "partner_doc_upload",
   "rrn_collection",
+  "sms_send",
 ] as const;
 
 export type FailClosedFlagKey = (typeof FAIL_CLOSED_FLAGS)[number];

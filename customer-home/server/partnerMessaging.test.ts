@@ -104,7 +104,7 @@ describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
     expect(all.some((t) => t.templateKey === "custom_promo")).toBe(true);
   });
 
-  it("queueLeadAutomations: 일부 작업이 이미 존재하는 경우 해당 작업만 건너뛰고 새 작업 생성 및 events 기록", async () => {
+  it("queueLeadAutomations (자동 3종 중단): 문서를 생성하지 않고 createdCount 0을 반환한다", async () => {
     consultationStore.set("lead-101", {
       name: "홍길동",
       phone: "010-1234-5678",
@@ -112,26 +112,13 @@ describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
     });
     await ensureMessageTemplates();
 
-    // First call: creates all enabled templates
     const firstRes = await queueLeadAutomations("lead-101");
-    expect(firstRes.createdCount).toBeGreaterThan(0);
+    expect(firstRes.createdCount).toBe(0);
     expect(firstRes.skippedCount).toBe(0);
-    expect(eventStore.length).toBe(1);
-    expect(eventStore[0].eventType).toBe("automations_queued");
-
-    // Remove one job to simulate partial existence
-    const jobKeys = Array.from(jobStore.keys());
-    const removedKey = jobKeys[0];
-    jobStore.delete(removedKey);
-
-    // Second call: only the missing job is created, existing ones are skipped without throwing
-    const secondRes = await queueLeadAutomations("lead-101");
-    expect(secondRes.createdCount).toBe(1);
-    expect(secondRes.skippedCount).toBe(jobKeys.length - 1);
-    expect(eventStore.length).toBe(2);
+    expect(eventStore.length).toBe(0);
   });
 
-  it("queueLeadAutomations: 모든 작업이 이미 존재하는 경우 전건 건너뜀 (createdCount: 0, skippedCount > 0)", async () => {
+  it("queueLeadAutomations (자동 3종 중단): 재호출 시에도 0건 반환", async () => {
     consultationStore.set("lead-102", {
       name: "이몽룡",
       phone: "010-9876-5432",
@@ -139,36 +126,13 @@ describe("partnerMessaging 템플릿 렌더링 및 스케줄링 검증", () => {
     });
     await ensureMessageTemplates();
 
-    const firstRes = await queueLeadAutomations("lead-102");
-    expect(firstRes.createdCount).toBeGreaterThan(0);
-
-    // Call again with all jobs still existing
     const secondRes = await queueLeadAutomations("lead-102");
     expect(secondRes.createdCount).toBe(0);
-    expect(secondRes.skippedCount).toBe(firstRes.createdCount);
+    expect(secondRes.skippedCount).toBe(0);
   });
 
   it("updateMessageJobStatus: 없는 jobId → code: NOT_FOUND throw", async () => {
     await expect(updateMessageJobStatus("non-existent-job", "failed", "error"))
       .rejects.toMatchObject({ code: "NOT_FOUND", message: "메시지 작업을 찾을 수 없습니다." });
-  });
-
-  it("queueLeadAutomations: 저장된 messageJobs의 recipient·body가 enc:v1:로 시작하고 복호화 시 원래 번호·이름 포함", async () => {
-    consultationStore.set("lead-enc-1", {
-      name: "홍길동",
-      phone: "010-1234-5678",
-      preferredTime: "14:00",
-    });
-    await ensureMessageTemplates();
-
-    await queueLeadAutomations("lead-enc-1");
-    const jobs = Array.from(jobStore.values());
-    expect(jobs.length).toBeGreaterThan(0);
-    for (const job of jobs) {
-      expect(job.recipient).toMatch(/^enc:v1:/);
-      expect(job.body).toMatch(/^enc:v1:/);
-      expect(decryptLeadField(job.recipient)).toBe("010-1234-5678");
-      expect(decryptLeadField(job.body)).toContain("홍길동");
-    }
   });
 });

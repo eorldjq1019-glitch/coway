@@ -25,4 +25,15 @@ export const EXTRA_FLAGS: FeatureFlag[] = [
     updatedBy: "system",
     updatedAt: new Date(),
   },
+  {
+    key: "sms_send",
+    name: "상담원 문자 발송",
+    description: "상담원이 손님 1명에게 문자 1건을 직접 발송하는 서버 기능",
+    category: "SYSTEM",
+    isEnabled: false,
+    disabledMessage: "문자 발송은 아직 개발 전입니다.",
+    targetScope: "ADMIN_ONLY",
+    updatedBy: "system",
+    updatedAt: new Date(),
+  },
 ];
