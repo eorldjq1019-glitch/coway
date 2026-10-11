@@ -1,6 +1,8 @@
 import superjson from "superjson";
-import { relogin } from "./auth.mjs";
-import { isUnauthed } from "./authRetry.mjs";
+import * as authModule from "./auth.mjs";
+import { isUnauthed, RELOGIN_SETTLE_MS as DEFAULT_SETTLE_MS } from "./authRetry.mjs";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function getAuthToken(page) {
   return page.evaluate(async () => {
@@ -47,16 +49,24 @@ export async function trpcCall(page, ep, body) {
   const payload = body !== undefined ? superjson.serialize(body) : undefined;
   let result = await fetchFromPage(page, ep, payload);
 
-  const bodyText = JSON.stringify(result.json || "") + " " + (result.text || "");
-  if (isUnauthed(result.status, bodyText)) {
+  let bodyText = JSON.stringify(result.json || "") + " " + (result.text || "");
+  let retryCount = 0;
+  while (isUnauthed(result.status, bodyText) && retryCount < 2) {
+    retryCount++;
     let base = "http://localhost:3002";
     try {
-      if (page && page.url() && page.url() !== "about:blank") {
+      if (page && page.url && page.url() && page.url() !== "about:blank") {
         base = new URL(page.url()).origin;
       }
     } catch {}
-    await relogin(page, base);
+    const reloginFn = authModule.relogin;
+    const settleMs = authModule.RELOGIN_SETTLE_MS ?? DEFAULT_SETTLE_MS ?? 2000;
+    await reloginFn(page, base);
+    if (settleMs > 0) {
+      await sleep(settleMs);
+    }
     result = await fetchFromPage(page, ep, payload);
+    bodyText = JSON.stringify(result.json || "") + " " + (result.text || "");
   }
 
   if (!result.ok || result.json?.error) {

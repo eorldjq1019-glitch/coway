@@ -90,6 +90,7 @@ export async function runLane() {
   const scenarios = getOpt("--scenarios", "routes-all");
   const out = getOpt("--out", "");
   const hasIntegration = args.includes("--integration");
+  const hasUx = args.includes("--ux");
 
   const runInsidePath = path.resolve(__dirname, "run-inside.mjs");
   const isAttach = await isEmulatorRunning(host);
@@ -101,6 +102,7 @@ export async function runLane() {
     const childArgs = [runInsidePath, "--emulator", host, "--seed", seed, "--scenarios", scenarios];
     if (out) childArgs.push("--out", out);
     if (hasIntegration) childArgs.push("--integration");
+    if (hasUx) childArgs.push("--ux");
 
     child = spawn("node", childArgs, {
       cwd: APP_DIR,
@@ -111,7 +113,7 @@ export async function runLane() {
     console.log(`[lane] Starting emulator exec for ${host}...`);
     const normRunInside = runInsidePath.replace(/\\/g, "/");
     const normOut = out ? out.replace(/\\/g, "/") : "";
-    const innerCmd = `"node ${normRunInside} --emulator ${host} --seed ${seed} --scenarios ${scenarios}${normOut ? ` --out ${normOut}` : ""}${hasIntegration ? " --integration" : ""}"`;
+    const innerCmd = `"node ${normRunInside} --emulator ${host} --seed ${seed} --scenarios ${scenarios}${normOut ? ` --out ${normOut}` : ""}${hasIntegration ? " --integration" : ""}${hasUx ? " --ux" : ""}"`;
     const fbArgs = ["emulators:exec", "--only", "firestore", "--project", "coway-2026"];
     if (seed !== "none") {
       const absSeed = (path.isAbsolute(seed) ? seed : path.resolve(APP_DIR, seed)).replace(/\\/g, "/");

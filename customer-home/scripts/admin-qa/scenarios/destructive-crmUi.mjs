@@ -25,7 +25,12 @@ export default [
       await drawer.waitFor({ state: "visible", timeout: 10000 });
 
       // 거부 경로 검증: 언마스킹 전에는 감사로그 부존재 (부수효과 0회)
-      const preAudit = await adminDb.collection("auditLogs").where("entityId", "==", docId).limit(1).get();
+      const preAudit = await adminDb
+        .collection("auditLogs")
+        .where("entityId", "==", docId)
+        .where("action", "==", "consultation.unmask_phone")
+        .limit(1)
+        .get();
       if (!preAudit.empty) throw new Error("사전 감사로그 존재 (부수효과 검증 실패)");
 
       const eyeBtn = drawer.locator("[data-pii='true'] button, button:has(svg.lucide-eye)").first();
@@ -37,7 +42,12 @@ export default [
       ]);
 
       await page.waitForTimeout(500);
-      const postAudit = await adminDb.collection("auditLogs").where("entityId", "==", docId).limit(1).get();
+      const postAudit = await adminDb
+        .collection("auditLogs")
+        .where("entityId", "==", docId)
+        .where("action", "==", "consultation.unmask_phone")
+        .limit(1)
+        .get();
       const auditDocId = postAudit.empty ? "none" : postAudit.docs[0].id;
 
       return {
