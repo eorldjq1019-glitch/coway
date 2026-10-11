@@ -29,7 +29,7 @@
 .admin-user-info { display: grid; gap: 5px; }
 .admin-user-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .admin-user-name { font-size: 14px; font-weight: 700; color: var(--admin-text-main, #2b231d); display: flex; align-items: center; gap: 6px; }
-.admin-user-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+.admin-user-actions { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .admin-user-actions > * { min-width: 0; }
 .admin-role-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1; }
 .role-super_admin, .role-developer { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }

@@ -137,5 +137,15 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const content = fs.readFileSync(file, "utf-8");
     expect(content).toContain(".month-tab.active .count-pill");
   });
+
+  it("AdminUserApproval.css .admin-user-actions contains max-width: 100% and no flex-shrink: 0", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminUserApproval.css");
+    const content = fs.readFileSync(file, "utf-8");
+    const actionRuleMatch = content.match(/\.admin-user-actions\s*\{[^}]*\}/);
+    expect(actionRuleMatch).not.toBeNull();
+    const actionRule = actionRuleMatch ? actionRuleMatch[0] : "";
+    expect(actionRule).toContain("max-width: 100%");
+    expect(actionRule).not.toContain("flex-shrink: 0");
+  });
 });
 
