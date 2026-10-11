@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "8915f756-0171-4fb8-8a52-7167402a994b",
-    "startedAt": "2026-10-10T19:40:26.518Z"
+    "nonce": "19d7605f-ba3f-4a58-8133-a491de768d84",
+    "startedAt": "2026-10-11T23:01:58.027Z"
   },
   "routes": {
     "/admin/login": {
@@ -459,7 +459,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:eab7bdb7239994b68f2928b9:bd50f8d205e47ac2e11e754f6686eb0b:fa6944d3967db5ed91c8da34c5fdbdd1",
+        "actual": "enc:v1:7c82da67c20775aeaed06b72:bee3c3edcc85d7313fe6482aebf6e3e2:a08f143312c1c9a7f12fbe270ed4c6b2",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -834,12 +834,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1791661166,
-          "_nanoseconds": 125000000
+          "_seconds": 1791759652,
+          "_nanoseconds": 707000000
         },
         "expected": {
-          "_seconds": 1791661166,
-          "_nanoseconds": 125000000
+          "_seconds": 1791759652,
+          "_nanoseconds": 707000000
         }
       },
       "consoleErrors": [],
@@ -995,8 +995,8 @@
       "ui": "재발급 확정",
       "doc": {
         "pass": true,
-        "actual": "qa_new_token_9876543210987654321",
-        "expected": "qa_new_token_9876543210987654321"
+        "actual": "aecb1423158d1567c6a4e3a5bceb382375648cd8c6d6bb5948bead02316f384b",
+        "expected": "aecb1423158d1567c6a4e3a5bceb382375648cd8c6d6bb5948bead02316f384b"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1684,8 +1684,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1791661223496",
-        "expected": "qa_cfg_1791661223496"
+        "actual": "qa_cfg_1791759714333",
+        "expected": "qa_cfg_1791759714333"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1953,5 +1953,15 @@
     "pass": 18,
     "fail": 0,
     "skipped": 0
+  },
+  "ux": {
+    "total": 186,
+    "contrast": 0,
+    "clip": 0,
+    "consoleErrors": 0,
+    "timeOnly": 0,
+    "english": 0,
+    "navFail": 0,
+    "items": []
   }
 }
