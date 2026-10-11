@@ -95,6 +95,7 @@
 .admin-theme-toggle:hover { background: rgba(16, 185, 129, 0.1); color: var(--admin-accent, #10b981); }
 .admin-shell-mobile-brand { display: none; }
 .admin-shell-content {
+  min-width: 0;
   max-width: 1440px; width: 100%; margin: 0 auto;
   padding: 24px clamp(16px, 3vw, 40px) 40px; box-sizing: border-box;
 }
@@ -127,6 +128,17 @@
   .admin-shell-sidebar.is-open { transform: translateX(0); }
   .admin-shell-topbar { gap: 10px; padding: 0 14px; }
   .admin-shell-content { padding: 16px 12px 36px; }
+}
+.admin-shell-topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .admin-shell-topbar { padding: 0 12px; gap: 8px; }
+  .admin-shell-topbar-actions { gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
 }
 @media (max-width: 768px) {
   /* 375에서 상단 바 요소(출퇴근·지점·배지·알림·테마)가 화면 밖으로 밀려 글자가 잘렸다.

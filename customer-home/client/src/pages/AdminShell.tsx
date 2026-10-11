@@ -114,7 +114,7 @@ export default function AdminShell({
             <ShieldCheck size={16} /> 코웨이
           </div>
 
-          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px" }}>
+          <div className="admin-shell-topbar-actions">
             <AgentStatusBar />
             <AdminBranchSelector userRole={userRole} />
             <NotificationBell />

@@ -127,7 +127,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
             <span className="lead-intake-status-title">{packet.isReady ? "본사 접수 가능 (완결됨)" : `보완 필요 (${packet.missingKeys.length}건)`}</span>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "6px" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           <Button size="sm" onClick={handleCopyHqFormatted} variant="secondary" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
             <Copy size={14} /><span>홈페이지 양식용 복사</span>
           </Button>
