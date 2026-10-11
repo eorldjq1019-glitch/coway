@@ -78,7 +78,8 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
       const sDate = typeof existingData.sentAt.toDate === "function" ? existingData.sentAt.toDate() : new Date(existingData.sentAt);
       if (!isNaN(sDate.getTime())) formattedSentAt = sDate.toISOString();
     }
-    return { status, jobId, last4, kind: template.kind, cost: estimateCost(existingData.renderedBody || template.body), sentAt: formattedSentAt, lastError };
+    const testMode = existingData.testMode === true;
+    return { status, jobId, last4, kind: template.kind, cost: estimateCost(existingData.renderedBody || template.body), sentAt: formattedSentAt, lastError, testMode };
   }
 
   const decryptedLead = decryptLeadContact(lead, true);
@@ -120,10 +121,11 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
 
   const cost = estimateCost(body, cfg.provider);
   const last4 = cleanPhone.slice(-4);
+  const isTestMode = cfg.testMode === true;
 
   const jobData = {
     consultationId: String(input.consultationId), source: "manual", templateKey: template.key, templateVersion: template.version,
-    kind: template.kind, channel: "sms", provider: cfg.provider, recipient: encryptLeadField(cleanPhone), body: encryptLeadField(body), renderedBody: body,
+    kind: template.kind, channel: "sms", provider: cfg.provider, testMode: isTestMode, recipient: encryptLeadField(cleanPhone), body: encryptLeadField(body), renderedBody: body,
     consentSnapshot: { marketingConsentAt: decryptedLead.marketingConsentAt || null, marketingOptOutAt: (decryptedLead as any).marketingOptOutAt || null },
     actorId: input.actor.id, actorName: input.actor.name, branchId: lead.branchId || null, createdAt: Timestamp.fromDate(now),
     status: "sending", attemptCount: 1, lastError: null, sentAt: null,
@@ -147,10 +149,10 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
       const sDate = typeof data.sentAt.toDate === "function" ? data.sentAt.toDate() : new Date(data.sentAt);
       if (!isNaN(sDate.getTime())) formattedSentAt = sDate.toISOString();
     }
-    return { status: data.status, jobId, last4, kind: template.kind, cost, sentAt: formattedSentAt, lastError: data.lastError || null };
+    return { status: data.status, jobId, last4, kind: template.kind, cost, sentAt: formattedSentAt, lastError: data.lastError || null, testMode: data.testMode === true };
   }
 
-  const sendResult = await sendViaProvider(cfg, { to: cleanPhone, text: body }, deps);
+  const sendResult = await sendViaProvider(cfg, { to: cleanPhone, text: body, testMode: isTestMode }, deps);
 
   let finalStatus: string;
   let finalLastError: string | null = null;
@@ -166,5 +168,5 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
     await jobRef.update({ status: "failed", lastError: finalLastError });
   }
 
-  return { status: finalStatus, jobId, last4, kind: template.kind, cost, sentAt: sentAtDate ? sentAtDate.toISOString() : null, lastError: finalLastError };
+  return { status: finalStatus, jobId, last4, kind: template.kind, cost, sentAt: sentAtDate ? sentAtDate.toISOString() : null, lastError: finalLastError, testMode: isTestMode };
 }

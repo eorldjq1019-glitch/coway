@@ -87,6 +87,9 @@ export const ADMIN_STATE_TEXT = {
   smsProviderAligoLabel: "알리고(Aligo)",
   smsProviderSavedToast: "문자 발송 업체가 변경되었습니다.",
   smsProviderSaveFailToast: "문자 발송 업체 변경 실패",
+  aligoTestModeLabel: "시험 모드",
+  aligoTestModeNotice: "시험 모드: 실제 문자·요금 없이 연결만 확인합니다",
+  smsSentTestModeToast: "시험 모드로 보냈습니다. 실제 문자는 나가지 않았습니다.",
 } as const;
 
 

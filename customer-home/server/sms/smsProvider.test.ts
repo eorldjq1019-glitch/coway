@@ -88,5 +88,68 @@ describe("smsProvider loadSmsProviderConfig", () => {
     const cfg = await loadSmsProviderConfig();
     expect(cfg.provider).toBe("solapi");
     expect(cfg.ready).toBe(false);
+    expect(cfg.testMode).toBe(false);
+  });
+
+  it("sets testMode: true when aligo_sms has testMode: true", async () => {
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") return { valueJson: { provider: "aligo" } };
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            userId: "aligo_user",
+            senderPhone: "010-3333-4444",
+            optOutNumber: "080-111-2222",
+            testMode: true,
+          },
+        };
+      }
+      return null;
+    });
+
+    const cfg = await loadSmsProviderConfig();
+    expect(cfg.provider).toBe("aligo");
+    expect(cfg.testMode).toBe(true);
+  });
+
+  it("sets testMode: false when aligo_sms lacks testMode", async () => {
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") return { valueJson: { provider: "aligo" } };
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            userId: "aligo_user",
+            senderPhone: "010-3333-4444",
+          },
+        };
+      }
+      return null;
+    });
+
+    const cfg = await loadSmsProviderConfig();
+    expect(cfg.provider).toBe("aligo");
+    expect(cfg.testMode).toBe(false);
+  });
+
+  it("sets testMode: false for solapi even if solapi_sms has testMode true", async () => {
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "solapi_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            apiSecret: "s_".concat("b".repeat(32)),
+            senderPhone: "010-1111-2222",
+            testMode: true,
+          },
+        };
+      }
+      return null;
+    });
+
+    const cfg = await loadSmsProviderConfig();
+    expect(cfg.provider).toBe("solapi");
+    expect(cfg.testMode).toBe(false);
   });
 });

@@ -643,4 +643,131 @@ describe("smsSend Service & Router Logic (Strict Mocks)", () => {
 
     expect(fetchCount).toBe(0);
   });
+
+  it("aligo testMode true sends testmode_yn=Y, stores testMode true, returns testMode true", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") {
+        return { valueJson: { provider: "aligo" } };
+      }
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            userId: "aligo_user_test",
+            senderPhone: "010-8888-7777",
+            optOutNumber: "080-123-4567",
+            testMode: true,
+          },
+        };
+      }
+      if (key === "business_info") {
+        return { valueJson: { companyName: "더좋은컴퍼니" } };
+      }
+      return null;
+    });
+
+    let sentBody = "";
+    const aligoFetch = (async (_url: any, options: any) => {
+      sentBody = String(options?.body || "");
+      return {
+        ok: true,
+        json: async () => ({
+          result_code: 1,
+          message: "success",
+          msg_id: 888124,
+          success_cnt: 1,
+          error_cnt: 0,
+        }),
+      } as any;
+    }) as typeof fetch;
+
+    const key = makeUuid();
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: aligoFetch }
+    );
+
+    expect(sentBody).toContain("testmode_yn=Y");
+    expect(res.status).toBe("sent");
+    expect(res.testMode).toBe(true);
+
+    const savedDoc = jobsStore.get(`manual_${key}`);
+    expect(savedDoc).toBeDefined();
+    expect(savedDoc.testMode).toBe(true);
+
+    // Idempotent retry returns testMode true
+    const retryRes = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: aligoFetch }
+    );
+    expect(retryRes.testMode).toBe(true);
+  });
+
+  it("aligo testMode false does not send testmode_yn in fetch body", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") {
+        return { valueJson: { provider: "aligo" } };
+      }
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            userId: "aligo_user_test",
+            senderPhone: "010-8888-7777",
+            optOutNumber: "080-123-4567",
+            testMode: false,
+          },
+        };
+      }
+      if (key === "business_info") {
+        return { valueJson: { companyName: "더좋은컴퍼니" } };
+      }
+      return null;
+    });
+
+    let sentBody = "";
+    const aligoFetch = (async (_url: any, options: any) => {
+      sentBody = String(options?.body || "");
+      return {
+        ok: true,
+        json: async () => ({
+          result_code: 1,
+          message: "success",
+          msg_id: 888125,
+          success_cnt: 1,
+          error_cnt: 0,
+        }),
+      } as any;
+    }) as typeof fetch;
+
+    const key = makeUuid();
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: aligoFetch }
+    );
+
+    expect(sentBody).not.toContain("testmode_yn");
+    expect(res.status).toBe("sent");
+    expect(res.testMode).toBe(false);
+
+    const savedDoc = jobsStore.get(`manual_${key}`);
+    expect(savedDoc.testMode).toBe(false);
+  });
 });

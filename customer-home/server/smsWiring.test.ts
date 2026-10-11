@@ -56,4 +56,14 @@ describe("FX-SMS2 Wiring Integrity Verification", () => {
     const hasKorean = /[가-힣]/.test(content);
     expect(hasKorean).toBe(false);
   });
+
+  it("AdminAligoPanel and LeadSmsPanel wire testMode", () => {
+    const aligoPanelPath = path.resolve(__dirname, "../client/src/components/admin/AdminAligoPanel.tsx");
+    const aligoContent = fs.readFileSync(aligoPanelPath, "utf-8");
+    expect(aligoContent).toContain("testMode");
+
+    const leadPanelPath = path.resolve(__dirname, "../client/src/components/admin/LeadSmsPanel.tsx");
+    const leadContent = fs.readFileSync(leadPanelPath, "utf-8");
+    expect(leadContent).toContain("testMode");
+  });
 });

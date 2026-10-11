@@ -23,8 +23,13 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
     onSuccess: (res) => {
       const action = nextKeyAfter({ kind: "result", status: res.status });
       if (action === "clear") keyRef.current = null;
-      if (res.status === "sent") toast.success(ADMIN_STATE_TEXT.smsSentToast);
-      else if (res.status === "failed") toast.error(ADMIN_STATE_TEXT.smsFailedToast);
+      if (res.status === "sent") {
+        if (res.testMode) {
+          toast.success(ADMIN_STATE_TEXT.smsSentTestModeToast);
+        } else {
+          toast.success(ADMIN_STATE_TEXT.smsSentToast);
+        }
+      } else if (res.status === "failed") toast.error(ADMIN_STATE_TEXT.smsFailedToast);
       else if (res.status === "sending") toast.info(ADMIN_STATE_TEXT.smsSendingToast);
       else if (res.status === "unknown") toast.warning(ADMIN_STATE_TEXT.smsUnknownToast);
     },

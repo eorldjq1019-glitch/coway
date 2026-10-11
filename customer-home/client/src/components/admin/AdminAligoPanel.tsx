@@ -3,6 +3,7 @@ import { Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { Switch } from "@/components/ui/switch";
 
 export function AdminAligoPanel() {
   const configsQuery = trpc.systemConfigs.list.useQuery();
@@ -27,6 +28,7 @@ export function AdminAligoPanel() {
   const [userId, setUserId] = useState("");
   const [senderPhone, setSenderPhone] = useState("");
   const [optOutNumber, setOptOutNumber] = useState("");
+  const [testMode, setTestMode] = useState(false);
   const [maskedApiKey, setMaskedApiKey] = useState<string | null>(null);
   const [provider, setProvider] = useState<"solapi" | "aligo">("solapi");
 
@@ -38,6 +40,7 @@ export function AdminAligoPanel() {
       if (aligoCfg.userId) setUserId(String(aligoCfg.userId));
       if (aligoCfg.senderPhone) setSenderPhone(String(aligoCfg.senderPhone));
       if (aligoCfg.optOutNumber) setOptOutNumber(String(aligoCfg.optOutNumber));
+      setTestMode(aligoCfg.testMode === true);
     }
     const provCfg = configsQuery.data.find((c) => c.key === "sms_provider")?.valueJson as any;
     if (provCfg && (provCfg.provider === "aligo" || provCfg.provider === "solapi")) {
@@ -54,6 +57,7 @@ export function AdminAligoPanel() {
         userId: userId.trim(),
         senderPhone: senderPhone.trim(),
         optOutNumber: optOutNumber.trim(),
+        testMode,
       },
       isSecret: 1,
     });
@@ -132,6 +136,16 @@ export function AdminAligoPanel() {
         <div>
           <label style={labelStyle}>{ADMIN_STATE_TEXT.smsOptOutLabel}</label>
           <input type="text" placeholder={ADMIN_STATE_TEXT.smsOptOutPlaceholder} value={optOutNumber} onChange={(e) => setOptOutNumber(e.target.value)} style={inputStyle} />
+        </div>
+      </div>
+
+      <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid var(--admin-card-border)", display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <span style={{ fontSize: "12px", fontWeight: 600 }}>{ADMIN_STATE_TEXT.aligoTestModeLabel}</span>
+            <span style={{ display: "block", fontSize: "11px", color: "var(--admin-text-muted)" }}>{ADMIN_STATE_TEXT.aligoTestModeNotice}</span>
+          </div>
+          <Switch checked={testMode} onCheckedChange={setTestMode} />
         </div>
       </div>
     </div>

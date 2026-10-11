@@ -18,6 +18,7 @@ export interface SmsProviderConfig {
   senderPhone?: string;
   optOutNumber?: string;
   ready: boolean;
+  testMode?: boolean;
   creds: SmsProviderCreds;
 }
 
@@ -45,9 +46,12 @@ export async function loadSmsProviderConfig(): Promise<SmsProviderConfig> {
 
   if (provider === "aligo") {
     let creds: SmsProviderCreds = {};
+    let isTestMode = false;
     try {
       const aligoConfig = await getSystemConfig("aligo_sms");
-      creds = (aligoConfig?.valueJson || {}) as SmsProviderCreds;
+      const valJson = (aligoConfig?.valueJson || {}) as any;
+      creds = valJson as SmsProviderCreds;
+      isTestMode = valJson.testMode === true;
     } catch {
       creds = {};
     }
@@ -63,6 +67,7 @@ export async function loadSmsProviderConfig(): Promise<SmsProviderConfig> {
       senderPhone: creds.senderPhone?.trim(),
       optOutNumber: creds.optOutNumber?.trim(),
       ready,
+      testMode: isTestMode,
       creds,
     };
   }
@@ -86,6 +91,7 @@ export async function loadSmsProviderConfig(): Promise<SmsProviderConfig> {
     senderPhone: creds.senderPhone?.trim(),
     optOutNumber: creds.optOutNumber?.trim(),
     ready,
+    testMode: false,
     creds,
   };
 }
@@ -96,6 +102,7 @@ export async function sendViaProvider(
   deps: SmsSendDeps = {}
 ): Promise<ProviderSendResult> {
   const from = cfg.senderPhone || "";
+  const effectiveTestMode = params.testMode !== undefined ? params.testMode : cfg.testMode;
   if (cfg.provider === "aligo") {
     const cost = estimateCost(params.text, "aligo");
     return sendAligo(
@@ -106,7 +113,7 @@ export async function sendViaProvider(
         to: params.to,
         text: params.text,
         msgType: cost.type,
-        testMode: params.testMode,
+        testMode: effectiveTestMode,
       },
       deps
     );
