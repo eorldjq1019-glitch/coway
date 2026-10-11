@@ -86,13 +86,13 @@ export function AdminVisitorAnalytics() {
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>재방문율 (Revisit)</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-success)", margin: "6px 0 0" }}>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-success-text)", margin: "6px 0 0" }}>
               {data?.revisitRate || 0}%
             </p>
           </div>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>최종 전환율</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-warning)", margin: "6px 0 0" }}>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-warning-text)", margin: "6px 0 0" }}>
               {data?.funnel?.[data.funnel.length - 1]?.conversionRate || 0}%
             </p>
           </div>

@@ -110,7 +110,7 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => setSoundEnabled(!soundEnabled)}
                 title={soundEnabled ? "알림음 끄기" : "알림음 켜기"}
-                style={{ background: "none", border: "none", color: "var(--admin-success)", cursor: "pointer", padding: 0 }}
+                style={{ background: "none", border: "none", color: "var(--admin-success-text)", cursor: "pointer", padding: 0 }}
               >
                 {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} color="var(--admin-text-muted)" />}
               </button>
@@ -124,7 +124,7 @@ export function NotificationBell() {
                     gap: "4px",
                     background: "none",
                     border: "none",
-                    color: "var(--admin-success)",
+                    color: "var(--admin-success-text)",
                     fontSize: "11px",
                     cursor: "pointer",
                   }}

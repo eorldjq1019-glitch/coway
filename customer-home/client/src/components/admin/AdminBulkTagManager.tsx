@@ -90,7 +90,7 @@ export function AdminBulkTagManager({ tags }: Props) {
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
           <Button size="sm" variant="ghost" onClick={() => setSelectedIds(filteredProducts.map((p) => p.id))} style={{ fontSize: "11px", height: "26px" }}>전체 선택</Button>
           <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])} style={{ fontSize: "11px", height: "26px" }}>선택 해제</Button>
-          <span style={{ fontSize: "11px", color: "var(--admin-card-border)" }}>|</span>
+          <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }} aria-hidden="true">|</span>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}

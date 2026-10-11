@@ -34,9 +34,15 @@ describe("check-admin-color-tokens 게이트 검사 단위 테스트", () => {
       `const buttonVariants = cva("", { variants: { variant: { default: "bg-[#a5561e] text-white", outline: "border border-[#d6c7b8] bg-white" } } });`
     );
 
+    // 위반 파일 4: 채움용 색을 글자색에 사용 (rule ④)
+    fs.writeFileSync(
+      path.join(adminCompDir, "FillColorTextComp.tsx"),
+      `export function FillColorTextComp() { return <p style={{ color: "var(--admin-accent)" }}>채움색글자</p>; }`
+    );
+
     const result = checkAdminColorTokens(tmpDir);
     expect(result.pass).toBe(false);
-    expect(result.count).toBeGreaterThanOrEqual(3);
+    expect(result.count).toBeGreaterThanOrEqual(4);
 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
@@ -68,6 +74,12 @@ describe("check-admin-color-tokens 게이트 검사 단위 테스트", () => {
     fs.writeFileSync(
       path.join(uiDir, "button.tsx"),
       `const buttonVariants = cva("", { variants: { variant: { default: "bg-[color:var(--btn-default-bg,#a5561e)] text-white", outline: "border border-[color:var(--btn-outline-border,#d6c7b8)] bg-[color:var(--btn-outline-bg,#ffffff)]" } } });`
+    );
+
+    // 정상 파일 4: 글자용 토큰 사용 (var(--admin-accent-text))
+    fs.writeFileSync(
+      path.join(adminCompDir, "NormalTextComp.tsx"),
+      `export function NormalTextComp() { return <p style={{ color: "var(--admin-accent-text)", backgroundColor: "var(--admin-accent)" }}>정상</p>; }`
     );
 
     const result = checkAdminColorTokens(tmpDir);

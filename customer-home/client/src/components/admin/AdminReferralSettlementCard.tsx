@@ -96,7 +96,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success)", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success-text)", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
         </div>
       </div>
 
@@ -156,8 +156,8 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
                     </td>
                     <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: "var(--admin-accent-text)" }}>{r.usageCount}건</td>
                     <td style={{ padding: "10px 14px", textAlign: "right", color: "var(--admin-text-main)" }}>{r.grossAmount.toLocaleString()}원</td>
-                    <td style={{ padding: "10px 14px", textAlign: "right", color: "var(--admin-danger)" }}>{(r.incomeTax + r.localIncomeTax).toLocaleString()}원</td>
-                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "var(--admin-success)" }}>{r.netPayout.toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", color: "var(--admin-danger-text)" }}>{(r.incomeTax + r.localIncomeTax).toLocaleString()}원</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "var(--admin-success-text)" }}>{r.netPayout.toLocaleString()}원</td>
                     <td style={{ padding: "10px 14px", textAlign: "center" }}>
                       <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 600, background: "var(--admin-warning-soft)", color: "var(--admin-warning-text)" }}>
                         지급예정

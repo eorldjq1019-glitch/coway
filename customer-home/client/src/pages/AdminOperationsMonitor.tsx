@@ -92,7 +92,7 @@ export default function AdminOperationsMonitor() {
 
                   <div style={{ display: "flex", gap: "6px" }}>
                     {job.status === "scheduled" && (
-                      <Button size="sm" variant="ghost" onClick={() => cancelScheduled.mutate({ taskUid: job.taskUid })} disabled={cancelScheduled.isPending} style={{ color: "var(--admin-danger)" }}>
+                      <Button size="sm" variant="ghost" onClick={() => cancelScheduled.mutate({ taskUid: job.taskUid })} disabled={cancelScheduled.isPending} style={{ color: "var(--admin-danger-text)" }}>
                         <XCircle size={13} className="mr-1" /> 예약 취소
                       </Button>
                     )}

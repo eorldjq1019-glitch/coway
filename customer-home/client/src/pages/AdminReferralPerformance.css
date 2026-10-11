@@ -26,12 +26,13 @@
 .performance-usage-item time { color: var(--admin-text-muted, #94a3a9); font-size: 11px; }
 
 @media (max-width: 720px) {
-  .performance-metric-grid { grid-template-columns: 1fr; }
+  .performance-metric-grid { grid-template-columns: minmax(0, 1fr); }
   .performance-stats { width: 100%; justify-content: space-between; gap: 12px; }
   .performance-stat-item { text-align: left; }
 }
 
 @media (max-width: 700px) {
+  .performance-metric-grid { grid-template-columns: minmax(0, 1fr); }
   .performance-usage-item { flex-wrap: wrap; }
 }
 

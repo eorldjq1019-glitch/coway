@@ -13,7 +13,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 const STAGES = [
-  { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "var(--admin-success)" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
+  { id: "new", label: "신규 접수", color: "var(--admin-accent-text)" }, { id: "remote-request", label: "비대면 요청", color: "var(--admin-success-text)" }, { id: "consulting", label: "통화 상담 중", color: "var(--admin-warning-text)" }, { id: "installation_review", label: "실측/방문 예약", color: "var(--admin-accent-text)" }, { id: "won", label: "계약 체결", color: "var(--admin-success-text)" }, { id: "lost", label: "보류/취소", color: "var(--admin-text-muted)" },
 ] as const;
 
 export function AdminKanbanCRM() {
@@ -137,7 +137,7 @@ export function AdminKanbanCRM() {
                               </span>
                             )}
                           </div>
-                          <small style={{ fontSize: "10px", color: "var(--admin-success)" }}>{fmtKst(item.preferredAt, { month: "numeric", day: "numeric" })}</small>
+                          <small style={{ fontSize: "10px", color: "var(--admin-success-text)" }}>{fmtKst(item.preferredAt, { month: "numeric", day: "numeric" })}</small>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
                           <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-text-muted)" }}>{item.phone}</p>
@@ -148,17 +148,17 @@ export function AdminKanbanCRM() {
                               </span>
                             )}
                             {(item as any).source && (
-                              <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "var(--admin-success)", padding: "1px 4px", borderRadius: "3px" }}>
+                              <span style={{ fontSize: "9px", background: "rgba(52, 211, 153, 0.15)", color: "var(--admin-success-text)", padding: "1px 4px", borderRadius: "3px" }}>
                                 {(item as any).source.utm_source || (item as any).source.cta || "web"}
                               </span>
                             )}
                           </div>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <span style={{ fontSize: "10px", color: "var(--admin-success)" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
+                          <span style={{ fontSize: "10px", color: "var(--admin-success-text)" }}>{item.planJson?.monthlyTotal ? `${item.planJson.monthlyTotal.toLocaleString()}원/월` : "-"}</span>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <ClaimLeadButton consultationId={item.id} assigneeId={item.assigneeId} currentUserId={meQuery.data?.openId} />
-                            <Eye size={12} color="var(--admin-success)" />
+                            <Eye size={12} color="var(--admin-success-text)" />
                           </div>
                         </div>
                       </div>

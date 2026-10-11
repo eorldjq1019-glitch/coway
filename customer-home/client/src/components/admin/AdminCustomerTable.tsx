@@ -11,10 +11,10 @@ import { useI18n } from "@/lib/i18n/useI18n";
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
   new: { label: "신규 접수", color: "var(--admin-accent-text)" },
   qualified: { label: "적격 확인", color: "#6366f1" },
-  consulting: { label: "상담 진행", color: "var(--admin-warning)" },
+  consulting: { label: "상담 진행", color: "var(--admin-warning-text)" },
   quote_sent: { label: "견적 발송", color: "var(--admin-accent-text)" },
   installation_review: { label: "설치 사전진단", color: "#ec4899" },
-  won: { label: "계약 완료", color: "var(--admin-success)" },
+  won: { label: "계약 완료", color: "var(--admin-success-text)" },
   lost: { label: "상담 종결", color: "var(--admin-text-muted)" },
   on_hold: { label: "보류/재연락", color: "var(--admin-warning-text)" },
 };

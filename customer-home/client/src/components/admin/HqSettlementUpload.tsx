@@ -61,7 +61,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
         onClick={() => setShowModal(true)}
         className="flex items-center gap-1.5"
       >
-        <Upload size={13} /> 본사 실적표 업로드
+        <Upload size={13} /> HQ CSV
       </Button>
 
       {showModal && (
@@ -136,7 +136,7 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                           <div key={idx} className="flex justify-between py-1 border-b border-[var(--admin-card-border)] last:border-none">
                             <span>{m.hq.sellerCode} ({m.hq.orderDate})</span>
                             <span className="text-[var(--admin-text-muted)] font-mono">
-                              오차 {m.diffDays}일 | 본사 {m.hq.settlementAmount.toLocaleString()}원
+                              오차 {m.diffDays}일 <span style={{ color: "var(--admin-text-muted)" }} aria-hidden="true">|</span> 본사 {m.hq.settlementAmount.toLocaleString()}원
                             </span>
                           </div>
                         ))}

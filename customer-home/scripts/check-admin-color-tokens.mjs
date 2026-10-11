@@ -59,6 +59,34 @@ export function checkAdminColorTokens(baseDir = defaultBaseDir) {
           detail: `하드코딩된 흰색 글자 사용: ${hexWhiteMatch[0]}`,
         });
       }
+
+      // ④ color: "var(--admin-(accent|success|danger|warning))" (글자색으로 채움색 사용)
+      const fillAsTextMatch = line.match(/(?<![a-zA-Z-])color:\s*["']var\(--admin-(accent|success|danger|warning)\)["']/i);
+      if (fillAsTextMatch) {
+        const isDefaultProject = path.resolve(baseDir) === path.resolve(defaultBaseDir);
+        const ux3TargetFiles = new Set([
+          "client/src/components/admin/AdminKanbanCRM.tsx",
+          "client/src/components/admin/AdminReferralSettlementCard.tsx",
+          "client/src/pages/AdminVisitorAnalytics.tsx",
+          "client/src/components/admin/NotificationBell.tsx",
+          "client/src/components/admin/AdminUserPurgeRow.tsx",
+          "client/src/components/admin/AdminProductList.tsx",
+          "client/src/components/admin/AdminCustomerTable.tsx",
+          "client/src/components/admin/AdminBentoKpiGrid.tsx",
+          "client/src/pages/adminPartner/MessageJobCard.tsx",
+          "client/src/pages/AdminUserApproval.tsx",
+          "client/src/pages/AdminReferralPerformance.tsx",
+          "client/src/pages/AdminOperationsMonitor.tsx",
+        ]);
+        if (!isDefaultProject || ux3TargetFiles.has(relPath)) {
+          violations.push({
+            file: relPath,
+            line: lineNum,
+            rule: "fill-color-as-text",
+            detail: `채움용 색 토큰을 글자색에 사용: ${fillAsTextMatch[0]}`,
+          });
+        }
+      }
     });
   }
 

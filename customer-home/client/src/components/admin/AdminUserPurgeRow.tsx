@@ -78,7 +78,7 @@ export function AdminUserPurgeRow({
         <div className="admin-user-meta">
           <span>이메일: {user.email || "미제공"}</span>
           {user.phone && <span>연락처: {user.phone}</span>}
-          {user.duplicateEmail && <span style={{ color: "var(--admin-danger)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}
+          {user.duplicateEmail && <span style={{ color: "var(--admin-danger-text)", fontWeight: 700 }}>⚠️ 중복 이메일</span>}
           <span>가입일: {fmtKst(user.createdAt, { year: "numeric", month: "2-digit", day: "2-digit" })}</span>
           {user.lastSignedIn && <span>최근접속: {fmtKst(user.lastSignedIn, { year: "numeric", month: "2-digit", day: "2-digit" })}</span>}
         </div>
@@ -132,7 +132,7 @@ export function AdminUserPurgeRow({
           </Button>
         )}
 
-        <Button size="sm" variant="ghost" style={{ height: "26px", fontSize: "11px", color: "var(--admin-danger)" }} disabled={isPending} onClick={() => onOpenPurge(user)}>
+        <Button size="sm" variant="ghost" style={{ height: "26px", fontSize: "11px", color: "var(--admin-danger-text)" }} disabled={isPending} onClick={() => onOpenPurge(user)}>
           <Trash2 size={12} className="mr-1" /> 삭제
         </Button>
 

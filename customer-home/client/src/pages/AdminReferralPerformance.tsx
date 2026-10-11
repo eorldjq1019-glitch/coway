@@ -169,7 +169,7 @@ function PerformanceContent() {
               </>
             ) : (
               <div>
-                <p style={{ margin: "0 0 20px", fontSize: "14px", color: "var(--admin-danger)", fontWeight: 600, lineHeight: 1.5 }}>
+                <p style={{ margin: "0 0 20px", fontSize: "14px", color: "var(--admin-danger-text)", fontWeight: 600, lineHeight: 1.5 }}>
                   {`추천인 코드를 변경하면 과거 실적 ${targetItem.usageCount}건이 새 코드로 이전됩니다. 계속하시겠습니까?`}
                 </p>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>

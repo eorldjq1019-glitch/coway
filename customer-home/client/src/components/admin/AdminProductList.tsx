@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 import { AdminProductListPager } from "./AdminProductListPager";
+import { categoryLabel } from "@/lib/adminCategoryLabels";
 
 const PAGE_SIZE = 20;
 
@@ -18,11 +19,7 @@ interface Props {
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
-  "water-purifier": Droplets, purifier: Droplets, "정수기": Droplets, "air-purifier": Wind, air: Wind, "공기청정기": Wind,
-  bidet: Bath, "비데": Bath, mattress: BedDouble, "매트리스": BedDouble, "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair,
-  softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble, style: Shirt, "의류청정기": Shirt,
-  "food-waste": Recycle, "음식물처리기": Recycle, induction: CookingPot, "인덕션": CookingPot, humidifier: Waves, "가습기": Waves,
-  dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake, "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
+  "water-purifier": Droplets, purifier: Droplets, "정수기": Droplets, "air-purifier": Wind, air: Wind, "공기청정기": Wind, bidet: Bath, "비데": Bath, mattress: BedDouble, "매트리스": BedDouble, "massage-chair": Armchair, massage: Armchair, "안마의자": Armchair, softener: Droplet, "연수기": Droplet, onebody: BedDouble, "원바디 매트리스": BedDouble, style: Shirt, "의류청정기": Shirt, "food-waste": Recycle, "음식물처리기": Recycle, induction: CookingPot, "인덕션": CookingPot, humidifier: Waves, "가습기": Waves, dehumidifier: CloudRain, "제습기": CloudRain, aircon: Snowflake, "에어컨": Snowflake, "bed-frame": BedSingle, "침대프레임": BedSingle, "massage-bed": Bed, "안마베드": Bed,
 };
 
 export function AdminProductList({ products, selectedProductId, onSelectProduct, onAddNew, onDeleteProduct, isDeleting }: Props) {
@@ -68,7 +65,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
   return (
     <section className="admin-product-list-card">
       {brokenImageIds.size > 0 && (
-        <div style={{ padding: "6px 12px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger)", borderRadius: "6px", fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
+        <div style={{ padding: "6px 12px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger-text)", borderRadius: "6px", fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
           ⚠️ 이미지 깨짐 {brokenImageIds.size}건 발견: 제품 수정에서 유효한 이미지 URL로 교체해주세요.
         </div>
       )}
@@ -82,7 +79,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
           return (
             <button key={cat} type="button" className={`product-category-tab ${categoryFilter === cat ? "is-active" : ""}`} onClick={() => setCategoryFilter(cat)}>
               <Icon size={14} />
-              <span>{cat} ({categoryCounts[cat] ?? 0})</span>
+              <span>{categoryLabel(cat)} ({categoryCounts[cat] ?? 0})</span>
             </button>
           );
         })}
@@ -144,7 +141,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                       <strong className="product-name">{product.name}</strong>
                       <span className="product-id-tag">{product.id}</span>
                       {isBroken && (
-                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger)", fontWeight: 700 }}>
+                        <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger-text)", fontWeight: 700 }}>
                           imageBroken (이미지 깨짐)
                         </span>
                       )}
@@ -156,7 +153,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                   </td>
                   <td>
                     <span className="scene-tag">{sceneMap.get(product.sceneId) || product.sceneId}</span>
-                    <span className="category-tag">{product.category}</span>
+                    <span className="category-tag">{categoryLabel(product.category)}</span>
                   </td>
                   <td>
                     <div className="price-tag">

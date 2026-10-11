@@ -37,7 +37,7 @@ export function MessageJobCard({
             : "예약 없음"}
         </small>
         {job.lastError ? (
-          <small style={{ display: "block", color: "var(--admin-danger)" }}>최근 오류: {job.lastError}</small>
+          <small style={{ display: "block", color: "var(--admin-danger-text)" }}>최근 오류: {job.lastError}</small>
         ) : null}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>

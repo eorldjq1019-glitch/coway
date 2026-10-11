@@ -86,7 +86,7 @@ export default function AdminUserApproval() {
         <div style={{ marginTop: "6px", display: "flex", justifyContent: "flex-end" }}>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button size="sm" variant="outline" disabled={forceLogoutMut.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)" }}>
+              <Button size="sm" variant="outline" disabled={forceLogoutMut.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)" }}>
                 {ADMIN_STATE_TEXT.forceLogoutBtn}
               </Button>
             </AlertDialogTrigger>
@@ -97,7 +97,7 @@ export default function AdminUserApproval() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }}>{ADMIN_STATE_TEXT.cancel}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => forceLogoutMut.mutate({ userId: u.openId || u.id })} style={{ background: "var(--admin-card)", border: "1px solid var(--admin-danger)", color: "var(--admin-danger)" }}>{ADMIN_STATE_TEXT.confirm}</AlertDialogAction>
+                <AlertDialogAction onClick={() => forceLogoutMut.mutate({ userId: u.openId || u.id })} style={{ background: "var(--admin-card)", border: "1px solid var(--admin-danger)", color: "var(--admin-danger-text)" }}>{ADMIN_STATE_TEXT.confirm}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

@@ -4,6 +4,10 @@
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
   overflow-x: clip;
+  --admin-accent-text: #047857;
+  --admin-danger-text: #b91c1c;
+  --admin-warning-text: #92400e;
+  --admin-success-text: #047857;
   --btn-default-bg: var(--admin-accent);
   --btn-default-fg: var(--admin-on-accent);
   --btn-default-hover: var(--admin-accent);
