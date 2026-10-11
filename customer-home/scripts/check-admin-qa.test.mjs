@@ -55,6 +55,16 @@ function buildValidMockFacts(exp) {
       fail: 0,
       skipped: 0,
     },
+    ux: {
+      total: 186,
+      contrast: 0,
+      clip: 0,
+      consoleErrors: 0,
+      timeOnly: 0,
+      english: 0,
+      navFail: 0,
+      items: [],
+    },
   };
 }
 
@@ -96,5 +106,51 @@ describe("check-admin-qa gate", () => {
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(false);
     expect(res.errors.some((e) => e.includes("integration 결과 불일치"))).toBe(true);
+  });
+
+  it("ux 없음 → 실패", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    delete facts.ux;
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("화면 품질 점검(--ux) 결과 없음"))).toBe(true);
+  });
+
+  it("ux 전부 0·total 186 → 통과", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    facts.ux = {
+      total: 186,
+      contrast: 0,
+      clip: 0,
+      consoleErrors: 0,
+      timeOnly: 0,
+      english: 0,
+      navFail: 0,
+      items: [],
+    };
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(true);
+    expect(res.errors).toHaveLength(0);
+  });
+
+  it("contrast 2 → 실패(메시지에 '대비 2')", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    facts.ux.contrast = 2;
+    facts.ux.items = [{ key: "pc:dark:/products", contrast: 2 }];
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("대비 2"))).toBe(true);
+  });
+
+  it("total 50 → 실패", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    facts.ux.total = 50;
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("화면수 50<180"))).toBe(true);
   });
 });

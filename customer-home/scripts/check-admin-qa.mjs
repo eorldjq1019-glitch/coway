@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultBaseDir = path.resolve(__dirname, "..");
 const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 const EXPECTED_REL = "_prod_batches/ADMIN_FULL_QA_20260918/expected.json";
-const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
+const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = null) {
@@ -43,6 +43,36 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
   } else if (![expInt, 18, 19].includes(int.total) || int.pass !== int.total || int.fail !== 0 || int.skipped !== 0) {
     errors.push(`integration 결과 불일치: total=${int.total}, pass=${int.pass}, fail=${int.fail}, skipped=${int.skipped}`);
   }
+
+  if (!facts.ux) {
+    errors.push("화면 품질 점검(--ux) 결과 없음");
+  } else {
+    const ux = facts.ux;
+    const total = ux.total ?? 0;
+    const contrast = ux.contrast ?? 0;
+    const clip = ux.clip ?? 0;
+    const consoleErrors = ux.consoleErrors ?? 0;
+    const timeOnly = ux.timeOnly ?? 0;
+    const english = ux.english ?? 0;
+    const navFail = ux.navFail ?? 0;
+
+    const badCount = contrast + clip + consoleErrors + timeOnly + english + navFail;
+    if (total < 180 || badCount !== 0) {
+      const parts = [];
+      if (total < 180) parts.push(`화면수 ${total}<180`);
+      if (contrast > 0) parts.push(`대비 ${contrast}`);
+      if (clip > 0) parts.push(`잘림 ${clip}`);
+      if (consoleErrors > 0) parts.push(`콘솔오류 ${consoleErrors}`);
+      if (timeOnly > 0) parts.push(`날짜없는시각 ${timeOnly}`);
+      if (english > 0) parts.push(`영어문구 ${english}`);
+      if (navFail > 0) parts.push(`이동실패 ${navFail}`);
+
+      const first3 = (ux.items || []).slice(0, 3).map((it) => it.key).filter(Boolean);
+      const keysMsg = first3.length > 0 ? ` (첫 3개 화면: ${first3.join(", ")})` : "";
+      errors.push(`화면 품질 점검(--ux) 실패: ${parts.join(", ")}${keysMsg}`);
+    }
+  }
+
   return { pass: errors.length === 0, errors };
 }
 
@@ -63,7 +93,7 @@ export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false 
     const seedPath = path.resolve(baseDir, "scripts/admin-qa/seed/export");
     const laneProc = spawnSync("node", [
       laneScript, "--emulator", "127.0.0.1:8080", "--seed", seedPath,
-      "--scenarios", "routes-all,write-safe,destructive,external", "--integration", "--out", factsPath,
+      "--scenarios", "routes-all,write-safe,destructive,external", "--integration", "--ux", "--out", factsPath,
     ], { cwd: baseDir, env: process.env, stdio: "inherit", shell: process.platform === "win32" });
     if (laneProc.status !== 0) console.error(`[check-admin-qa] lane.mjs 종료 코드: ${laneProc.status}`);
   }
@@ -108,6 +138,7 @@ export function createValidMockFacts(expected) {
     routes, scenarios,
     summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total, fail: 0, skipped: 0 } },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
+    ux: { total: 186, contrast: 0, clip: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: [] },
   };
 }
 

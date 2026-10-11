@@ -9,7 +9,7 @@
 전 그룹(라우트 31 + write-safe + destructive + external + integration)을 에뮬레이터 레인에서 실주행하고 facts를 갱신합니다:
 
 ```bash
-node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
+node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
 ```
 
 > **주의**: 레인 실행 시 `routes-all`이 반드시 포함되어야 합니다 (`judge` 판정기가 routes 31건을 상시 요구함).
@@ -101,3 +101,27 @@ node scripts/admin-qa/firestore-dump.mjs --dump --out scripts/admin-qa/seed/dump
 | **전체 합계** | **176건** | **총 57분 상한** | **약 7분 45초 (p95)** |
 
 > 과거 5분 단일 예산 가정을 폐기하고, 단계별 독립 타임아웃 가드를 적용하여 안전하게 관리합니다.
+ 
+---
+
+## 8. 화면 품질 점검 (`--ux`)
+
+`--ux` 플래그는 관리자 전 화면의 렌더링 품질과 사용성을 종합 점검하여 결함을 사전에 차단합니다.
+
+### ① 측정 항목
+1. **렌더 글자 대비 (Contrast)**: `contrast-audit.browser.js` 기반 WCAG 2.x 상대휘도 검사 (본문 4.5:1, 큰 글씨 3:1 미만 시 위반). 조상 반투명 색상까지 누적 합성 판정.
+2. **화면 밖 잘림 (Clip)**: 가로 스크롤 컨테이너 밖으로 넘친 요소 검출 (뷰포트 초과, `fixed` 및 워터마크 제외).
+3. **콘솔 오류 (Console Errors)**: 런타임 콘솔 에러 전수 수집.
+4. **날짜 없는 시각 (Time-only)**: "오후 6:34" 등 날짜 맥락 없는 시각 단독 노출 검출 (`fmtRelativeKst` 미적용 건).
+5. **영어 잔여 문구 (English)**: 관리자 화면 내 한글화 누락된 11자 이상 영어 텍스트 검출 (COWAY, API, CSV 등 공용 약어 제외).
+6. **열린 상태 점검**: 기본 페이지뿐 아니라 대시보드 알림 창, 고객 신규 등록 모달, 고객 상세 3개 탭(인테이크/견적/예약)까지 열어서 측정.
+7. **테마 & 뷰포트 교차**: 3개 테마(light, green, dark) × 2개 뷰포트(PC 1280×900, 모바일 375×812) 전수 검사 (180+ 상태).
+
+### ② 실행 명령
+```bash
+# 전체 레인과 함께 실주행
+node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
+```
+
+### ③ 통과 기준
+- **0건이 기준**: `contrast`, `clip`, `consoleErrors`, `timeOnly`, `english`, `navFail` 항목이 모두 **0건**이어야 하며, 측정 화면 수 `total >= 180`이어야 하네스 게이트(`checkAdminQaGate`)를 통과합니다.

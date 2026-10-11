@@ -1,0 +1,269 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
+
+export const TIME_ONLY_REGEXES = [
+  /^(오전|오후)\s?\d{1,2}:\d{2}$/,
+  /^\d{1,2}:\d{2}$/,
+];
+
+export const ENGLISH_REGEX = /^[A-Za-z][A-Za-z ,.'!?-]{11,}$/;
+export const ENGLISH_EXCLUDE_PREFIX = /^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/;
+
+export function isTimeOnly(text) {
+  if (typeof text !== "string") return false;
+  const s = text.trim();
+  return TIME_ONLY_REGEXES.some((re) => re.test(s));
+}
+
+export function isSuspiciousEnglish(text) {
+  if (typeof text !== "string") return false;
+  const s = text.trim();
+  if (!ENGLISH_REGEX.test(s)) return false;
+  return !ENGLISH_EXCLUDE_PREFIX.test(s);
+}
+
+export function summarizeUxSweep(results) {
+  let total = 0;
+  let contrast = 0;
+  let clip = 0;
+  let consoleErrors = 0;
+  let timeOnly = 0;
+  let english = 0;
+  let navFail = 0;
+  const items = [];
+
+  for (const [key, v] of Object.entries(results || {})) {
+    total++;
+    if (v.error) {
+      navFail++;
+      items.push({
+        key,
+        error: v.error,
+        contrast: 0,
+        low: [],
+        clip: [],
+        timeOnly: [],
+        english: [],
+        consoleErrors: [],
+      });
+      continue;
+    }
+
+    const c = Math.max(v.contrast || 0, 0);
+    const low = v.low || [];
+    const cl = v.clip || [];
+    const to = v.timeOnly || [];
+    const en = v.eng || v.english || [];
+    const ce = v.consoleErrors || [];
+
+    contrast += c;
+    clip += cl.length;
+    consoleErrors += ce.length;
+    timeOnly += to.length;
+    english += en.length;
+
+    const hasIssue = c > 0 || cl.length > 0 || ce.length > 0 || to.length > 0 || en.length > 0;
+    if (hasIssue) {
+      items.push({
+        key,
+        contrast: c,
+        low,
+        clip: cl,
+        timeOnly: to,
+        english: en,
+        consoleErrors: ce,
+      });
+    }
+  }
+
+  return {
+    total,
+    contrast,
+    clip,
+    consoleErrors,
+    timeOnly,
+    english,
+    navFail,
+    items,
+  };
+}
+
+export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
+  const host = emulatorHost.replace(/^https?:\/\//, "");
+  const emuUrl = `http://${host}/v1/projects/coway-2026/databases/(default)/documents`;
+  const day = 86400000;
+  const now = Date.now();
+  const list = [
+    [1, 3600000, "새 공식대리점 상담 신청"],
+    [2, day + 3600000, "상담 자동 배정 대기"],
+    [3, 7 * day, "새 상담 신청"],
+  ];
+
+  for (const [i, ago, title] of list) {
+    const ts = new Date(now - ago).toISOString();
+    try {
+      await fetch(`${emuUrl}/operatorNotifications?documentId=ux-sweep-${i}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer owner",
+        },
+        body: JSON.stringify({
+          fields: {
+            type: { stringValue: i === 1 ? "lead_new" : "system" },
+            title: { stringValue: title },
+            message: { stringValue: "점검용 알림 본문입니다. 글자가 잘 보이는지 확인합니다." },
+            isRead: { booleanValue: false },
+            targetRoles: {
+              arrayValue: {
+                values: [
+                  { stringValue: "president" },
+                  { stringValue: "manager" },
+                  { stringValue: "agent" },
+                ],
+              },
+            },
+            branchId: { nullValue: null },
+            createdAt: { timestampValue: ts },
+          },
+        }),
+      });
+    } catch {}
+  }
+}
+
+const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!important}";
+
+const EXTRA = `(() => {
+  const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [];
+  const inScroller = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "auto" || s.overflowX === "scroll") return true; } return false; };
+  for (const el of document.querySelectorAll("body *")) {
+    const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    if (cs.position !== "fixed" && r.right > W + 1 && !inScroller(el) && !(el.parentElement && el.parentElement.getBoundingClientRect().right > W + 1) && !String(el.className).includes("watermark")) clip.push(el.tagName.toLowerCase() + "." + String(el.className).slice(0, 50) + " right=" + Math.round(r.right));
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
+    if (!own) continue;
+    if (/^(오전|오후)\\s?\\d{1,2}:\\d{2}$/.test(own) || /^\\d{1,2}:\\d{2}$/.test(own)) timeOnly.push(own);
+    if (/^[A-Za-z][A-Za-z ,.'!?-]{11,}$/.test(own) && !/^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/.test(own)) eng.push(own.slice(0, 40));
+  }
+  return { clip: clip.slice(0, 8), timeOnly: [...new Set(timeOnly)].slice(0, 8), eng: [...new Set(eng)].slice(0, 8) };
+})()`;
+
+export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, seedNotifications: doSeed, outDir }) {
+  if (doSeed) {
+    await doSeed();
+  }
+
+  let auditCode = "";
+  try {
+    auditCode = fs.readFileSync(AUDIT_PATH, "utf8").replace(/^\s*\/\/.*$/gm, "").trim().replace(/;\s*$/, "");
+  } catch (err) {
+    console.error(`[ux-sweep] Failed to read ${AUDIT_PATH}: ${err.message}`);
+  }
+
+  const pageRoutes = (routes || []).filter((x) => x.kind === "page");
+  const rawResults = {};
+
+  for (const [vp, size] of [["pc", { width: 1280, height: 900 }], ["m375", { width: 375, height: 812 }]]) {
+    const ctx = await browser.newContext({ viewport: size, isMobile: vp === "m375" });
+    const pg = wrapPageGoto ? wrapPageGoto(await ctx.newPage()) : await ctx.newPage();
+    let errs = [];
+    pg.on("console", (m) => {
+      if (m.type() === "error") errs.push(m.text().slice(0, 140));
+    });
+
+    if (login) {
+      await login(pg, base);
+    }
+
+    const measure = async (key) => {
+      await pg.addStyleTag({ content: NOTRANS }).catch(() => {});
+      await pg.waitForTimeout(500);
+      const c = auditCode
+        ? await pg.evaluate(`(${auditCode})(${JSON.stringify(key)})`).catch((e) => ({ n: -1, out: [String(e).slice(0, 80)] }))
+        : { n: 0, out: [] };
+      const x = await pg.evaluate(EXTRA).catch(() => ({ clip: [], timeOnly: [], eng: [] }));
+      rawResults[key] = {
+        contrast: c.n,
+        low: (c.out || []).slice(0, 5),
+        clip: x.clip,
+        timeOnly: x.timeOnly,
+        english: x.eng,
+        consoleErrors: errs.slice(0, 4),
+      };
+      errs = [];
+    };
+
+    for (const theme of ["light", "green", "dark"]) {
+      await pg.goto(`${base}/admin`, { waitUntil: "domcontentloaded" }).catch(() => {});
+      await pg.evaluate((t) => localStorage.setItem("admin-theme", t), theme).catch(() => {});
+
+      for (const r of pageRoutes) {
+        const name = r.path.replace("/admin", "") || "/";
+        const routeKey = `${vp}:${theme}:${name}`;
+        try {
+          await pg.goto(`${base}${r.path}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+          await pg.waitForTimeout(1800);
+        } catch {
+          rawResults[routeKey] = { error: "이동 실패" };
+          continue;
+        }
+
+        await measure(routeKey);
+
+        if (r.path === "/admin") {
+          const bell = pg.locator("button[aria-label*='알림'], button:has(svg.lucide-bell)").first();
+          if (await bell.count()) {
+            await bell.click().catch(() => {});
+            await pg.waitForTimeout(1200);
+            await measure(`${vp}:${theme}:[알림창]`);
+            if (outDir) await pg.screenshot({ path: path.join(outDir, `${vp}_${theme}_bell.png`) }).catch(() => {});
+            await pg.keyboard.press("Escape").catch(() => {});
+          }
+        }
+
+        if (r.path === "/admin/customers") {
+          const add = pg.locator("button:has-text('신규 고객 등록')").first();
+          if (await add.count()) {
+            await add.click().catch(() => {});
+            await pg.waitForTimeout(1200);
+            await measure(`${vp}:${theme}:[신규등록창]`);
+            if (outDir) await pg.screenshot({ path: path.join(outDir, `${vp}_${theme}_newlead.png`) }).catch(() => {});
+            await pg.keyboard.press("Escape").catch(() => {});
+            await pg.waitForTimeout(500);
+          }
+
+          const tab = pg.locator("button:has-text('고객 목록')").first();
+          if (await tab.count()) {
+            await tab.click().catch(() => {});
+            await pg.waitForTimeout(900);
+          }
+
+          const row = pg.locator("table tbody tr").first();
+          if (await row.count()) {
+            await row.click().catch(() => {});
+            await pg.waitForTimeout(1800);
+            for (const t of ["인테이크", "견적", "예약"]) {
+              const tb = pg.locator(`button:has-text('${t}')`).first();
+              if (await tb.count()) {
+                await tb.click().catch(() => {});
+                await pg.waitForTimeout(1000);
+              }
+              await measure(`${vp}:${theme}:[상세-${t}]`);
+              if (outDir) await pg.screenshot({ path: path.join(outDir, `${vp}_${theme}_drawer_${t}.png`) }).catch(() => {});
+            }
+            await pg.keyboard.press("Escape").catch(() => {});
+          }
+        }
+      }
+    }
+
+    await ctx.close().catch(() => {});
+  }
+
+  return summarizeUxSweep(rawResults);
+}
