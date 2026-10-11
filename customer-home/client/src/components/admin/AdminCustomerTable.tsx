@@ -8,7 +8,7 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { useI18n } from "@/lib/i18n/useI18n";
 
-const STAGE_LABELS: Record<string, { label: string; color: string }> = {
+export const STAGE_LABELS: Record<string, { label: string; color: string }> = {
   new: { label: "신규 접수", color: "var(--admin-accent-text)" },
   qualified: { label: "적격 확인", color: "#6366f1" },
   consulting: { label: "상담 진행", color: "var(--admin-warning-text)" },

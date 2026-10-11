@@ -92,6 +92,7 @@ export const ADMIN_STATE_TEXT = {
   smsSentTestModeToast: "시험 모드로 보냈습니다. 실제 문자는 나가지 않았습니다.",
   insufficientPermissions: "접근 권한이 없습니다",
   utmTracking: "유입 추적(UTM)",
+  commissionNotConfiguredNotice: "수수료 정책이 설정되지 않았습니다. 파트너 설정에서 수수료 단계를 먼저 입력하세요.",
 } as const;
 
 

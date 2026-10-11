@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { monthKeyKst } from "@shared/kst";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { HqSettlementUpload } from "./HqSettlementUpload";
 import { ReferralCodeToggleList } from "./ReferralCodeToggleList";
 
@@ -24,7 +25,8 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
 
   const codeMap = new Map((codesQuery.data ?? []).map((c: any) => [c.code, c]));
   const data = query.data;
-  const records = data?.records ?? [];
+  const isUnconfigured = data && "configured" in data && data.configured === false;
+  const records = !isUnconfigured && data && "records" in data ? data.records ?? [] : [];
 
   const handleDownloadCsv = () => {
     const [year, month] = yearMonth.split("-").map(Number);
@@ -80,23 +82,30 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
 
       <ReferralCodeToggleList />
 
+      {isUnconfigured && (
+        <div style={{ background: "var(--admin-warning-soft)", border: "1px solid var(--admin-warning-border, #fde68a)", borderRadius: "8px", padding: "12px 16px", display: "flex", alignItems: "center", gap: "8px", color: "var(--admin-warning-text)" }}>
+          <AlertCircle size={16} />
+          <span style={{ fontSize: "13px", fontWeight: 600 }}>{ADMIN_STATE_TEXT.commissionNotConfiguredNotice}</span>
+        </div>
+      )}
+
       {/* Summary KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #f2e1d7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>총 실적 건수</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{data?.totalDeals ?? 0}건</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalDeals' in data ? data.totalDeals : 0)}건</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 지급액 (세전)</span>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(data?.totalGrossAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalGrossAmount' in data ? data.totalGrossAmount : 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-danger-soft)", border: "1px solid var(--admin-danger-soft)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-danger-text)", fontWeight: 600 }}>원천징수세액 (3.3%)</span>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(data?.totalTaxAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalTaxAmount' in data ? data.totalTaxAmount : 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success-text)", marginTop: "2px" }}>{(data?.totalNetAmount ?? 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalNetAmount' in data ? data.totalNetAmount : 0).toLocaleString()}원</div>
         </div>
       </div>
 

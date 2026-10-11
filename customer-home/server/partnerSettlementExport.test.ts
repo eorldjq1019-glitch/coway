@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { exportPartnerSettlementCsv } from "./db/partnerSettlementExport.js";
+import { exportPartnerSettlementCsv, getMonthlySettlementSummary } from "./db/partnerSettlementExport.js";
 import * as partnerReferralsDb from "./db/partnerReferrals.js";
 import * as partnerBankAccountsDb from "./db/partnerBankAccounts.js";
 import * as adminDb from "./db/admin.js";
@@ -225,5 +225,32 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
       actorId: "test-admin",
     });
     expect(result.csvContent).toContain("250000");
+  });
+
+  it("returns configured: false without throwing when commission tiers are unconfigured", async () => {
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue([]);
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue([]);
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockRejectedValue(
+      new partnerSettingsDb.CommissionNotConfiguredError("수수료 CMS 미설정")
+    );
+
+    const summary = await getMonthlySettlementSummary("2026-09");
+    expect(summary).toEqual({ configured: false });
+  });
+
+  it("returns summary data when commission tiers are configured", async () => {
+    const mockCodes = [
+      { id: "c1", code: "CW_TEST", ownerId: "p_test", ownerName: "테스트파트너", enabled: true },
+    ];
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue([]);
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
+      { name: "DefaultTier", rate: 0.1, minLeads: 0, perUnitKrw: 100000, track: "contract" } as any,
+      { track: "referral", minCount: 0, perUnitKrw: 30000, label: "R1" } as any,
+    ]);
+
+    const summary = await getMonthlySettlementSummary("2026-09");
+    expect(summary).toHaveProperty("totalDeals", 0);
+    expect(summary).toHaveProperty("records");
   });
 });

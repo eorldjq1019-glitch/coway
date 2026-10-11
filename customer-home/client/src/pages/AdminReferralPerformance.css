@@ -9,31 +9,37 @@
 .performance-row-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .performance-code-info { display: flex; align-items: center; gap: 12px; }
 .referral-state { border-radius: 20px; padding: 5px 8px; font-size: 11px; font-weight: 800; }
-.referral-state.on { background: #e9f8f0; color: #258c61; }
+.referral-state.on { background: #e9f8f0; color: #047857; }
 .referral-state.off { background: var(--admin-card-border, #e3e6e2); color: var(--admin-text-muted, #5b6b60); }
 
-.performance-stats { display: flex; align-items: center; gap: 24px; }
-.performance-stat-item { text-align: right; }
+.performance-stats { display: flex; align-items: center; gap: 24px; min-width: 0; }
+.performance-stat-item { text-align: right; min-width: 0; }
 .performance-stat-item small { display: block; color: var(--admin-text-muted, #85979e); font-size: 11px; font-weight: 700; }
 .performance-stat-item strong { color: var(--admin-text-main, #213c47); font-size: 15px; font-weight: 800; }
 .performance-stat-item strong.highlight { color: var(--admin-accent-text, #1396c9); }
 
 .performance-usages-preview { margin-top: 14px; border-top: 1px solid var(--admin-card-border, #f0f5f7); padding-top: 12px; }
 .performance-usages-preview p { margin: 0 0 8px; color: var(--admin-text-muted, #6f858e); font-size: 11px; font-weight: 800; }
-.performance-usage-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 6px; background: var(--admin-bg, #f7fafb); padding: 7px 10px; margin-top: 4px; font-size: 11px; }
+.performance-usage-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 6px; background: var(--admin-bg, #f7fafb); padding: 7px 10px; margin-top: 4px; font-size: 11px; min-width: 0; }
 .performance-usage-item span { color: var(--admin-text-main, #3b5762); font-weight: 700; }
 .performance-usage-item strong { color: var(--admin-accent-text, #178ebf); }
 .performance-usage-item time { color: var(--admin-text-muted, #94a3a9); font-size: 11px; }
 
 @media (max-width: 720px) {
   .performance-metric-grid { grid-template-columns: minmax(0, 1fr); }
-  .performance-stats { width: 100%; justify-content: space-between; gap: 12px; }
+  .performance-stats { width: 100%; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .performance-stat-item { text-align: left; }
 }
 
 @media (max-width: 700px) {
   .performance-metric-grid { grid-template-columns: minmax(0, 1fr); }
   .performance-usage-item { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .performance-row-main { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .performance-code-info { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .performance-stats { width: 100%; justify-content: space-between; flex-wrap: wrap; }
 }
 
 .performance-metric-card, .performance-row { color: var(--admin-text-main); }

@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { toast } from "sonner";
 import { fmtKst, kstDayRangeIso } from "@/lib/adminDate";
 import { AdminAuditLogFilters } from "@/components/admin/AdminAuditLogFilters";
+import { auditActionLabel } from "@/lib/adminAuditActionLabels";
 
 const LIMIT = 100;
 
@@ -122,8 +123,11 @@ function AuditViewer() {
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>{fmtKst(log.createdAt)}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
                     <td style={{ padding: "10px 14px" }}>
-                      <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid var(--admin-card-border)" }}>
-                        {log.action}
+                      <span
+                        title={log.action}
+                        style={{ display: "inline-block", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "var(--admin-bg)", color: "var(--admin-accent-text)", border: "1px solid var(--admin-card-border)" }}
+                      >
+                        {auditActionLabel(log.action)}
                       </span>
                     </td>
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{log.entityType}{log.entityLabel ? ` · ${log.entityLabel}` : ""}{log.entityId ? ` (${log.entityId.slice(0, 8)})` : ""}</td>

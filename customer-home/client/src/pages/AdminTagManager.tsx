@@ -79,14 +79,14 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
           tags.data.map((tag) => {
             const count = tagCounts[tag.slug] || tagCounts[tag.label] || 0;
             return (
-              <div className="admin-tag-row" key={tag.id}>
+              <div className="admin-tag-row" key={tag.id} data-user-content="true">
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span className="admin-tag-chip">{tag.label}</span>
+                  <span className="admin-tag-chip" data-user-content="true">{tag.label}</span>
                   <span style={{ fontSize: "11px", fontWeight: 700, color: count > 0 ? "var(--admin-accent-text)" : "var(--admin-text-muted)", background: "var(--admin-card)", padding: "2px 8px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
                     적용 제품 {count}개
                   </span>
                 </div>
-                <code>{tag.slug}</code>
+                <code data-user-content="true">{tag.slug}</code>
                 <span className="admin-tag-state">{tag.active ? "활성" : "비활성"}</span>
                 <Button variant="outline" size="sm" onClick={() => update.mutate({ id: tag.id, active: tag.active ? 0 : 1 })}>
                   {tag.active ? "비활성화" : "활성화"}

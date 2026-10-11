@@ -110,7 +110,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
       <div className="admin-live-card">
         <div className="admin-live-head">
           <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Users size={16} color="#2563eb" /> 실시간 출근 & 상담 가동 현황
+            <Users size={16} color="var(--admin-info-text, #1e40af)" /> 실시간 출근 & 상담 가동 현황
           </h3>
           <span style={{ fontSize: "12px", color: "var(--admin-accent-text, #047857)", fontWeight: 700 }}>
             실출근 {onDutyCount}명 / 총 {agents.length}명
@@ -128,7 +128,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
                 <span>누적 완료: <b style={{ color: "var(--admin-accent-text, #047857)" }}>{agent.completed}건</b></span>
               </div>
               <div>
-                <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "var(--admin-danger)" : "#2563eb", background: "var(--admin-bg)", padding: "4px 10px", borderRadius: "12px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "var(--admin-danger)" : "var(--admin-info-text, #1e40af)", background: "var(--admin-bg)", padding: "4px 10px", borderRadius: "12px" }}>
                   진행 중 {agent.inProgress}건
                 </span>
               </div>

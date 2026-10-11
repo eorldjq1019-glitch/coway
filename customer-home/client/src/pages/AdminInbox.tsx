@@ -12,6 +12,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { isSlaUrgent } from "@/lib/slaUrgency";
 import { Inbox, Clock, Calendar, Phone, RefreshCw } from "lucide-react";
+import { STAGE_LABELS } from "../components/admin/AdminCustomerTable";
 
 const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3"));
 
@@ -125,7 +126,7 @@ export const AdminInbox: React.FC = () => {
                           </span>
                         )}
                         <span className="rounded bg-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-text-muted)]">
-                          {lead.leadStage || "신규"}
+                          {(STAGE_LABELS[lead.leadStage]?.label || lead.leadStage || "신규")}
                         </span>
                       </div>
                     </div>

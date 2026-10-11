@@ -138,7 +138,7 @@ export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
 
 const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!important}";
 
-const EXTRA = `(() => {
+export const EXTRA = `(() => {
   const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [];
   const inScroller = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "auto" || s.overflowX === "scroll") return true; } return false; };
   for (const el of document.querySelectorAll("body *")) {
@@ -148,7 +148,8 @@ const EXTRA = `(() => {
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
     if (!own) continue;
     if (/^(오전|오후)\\s?\\d{1,2}:\\d{2}$/.test(own) || /^\\d{1,2}:\\d{2}$/.test(own)) timeOnly.push(own);
-    if (/^[A-Za-z][A-Za-z ,.'!?-]{11,}$/.test(own) && !/^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/.test(own)) eng.push(own.slice(0, 40));
+    const isUserContent = Boolean(el.closest && el.closest("[data-user-content]"));
+    if (!isUserContent && /^[A-Za-z][A-Za-z ,.'!?-]{11,}$/.test(own) && !/^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/.test(own)) eng.push(own.slice(0, 40));
   }
   return { clip: clip.slice(0, 8), timeOnly: [...new Set(timeOnly)].slice(0, 8), eng: [...new Set(eng)].slice(0, 8) };
 })()`;

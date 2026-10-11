@@ -106,7 +106,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
               <img src={asset.url} alt={asset.fileName} />
             </div>
             <div className="admin-asset-meta">
-              <strong className="admin-asset-name" title={asset.fileName}>{asset.fileName}</strong>
+              <strong className="admin-asset-name" title={asset.fileName} data-user-content="true">{asset.fileName}</strong>
               <span className="admin-asset-sub">{asset.assetType === "product" ? "제품 이미지" : "장면 배경"} · {formatBytes(asset.byteSize)}</span>
               <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>ID: {asset.entityId}</span>
             </div>

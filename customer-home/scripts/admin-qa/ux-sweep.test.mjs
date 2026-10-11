@@ -3,6 +3,7 @@ import {
   isTimeOnly,
   isSuspiciousEnglish,
   summarizeUxSweep,
+  EXTRA,
 } from "./ux-sweep.mjs";
 
 describe("ux-sweep pure logic", () => {
@@ -104,6 +105,34 @@ describe("ux-sweep pure logic", () => {
       expect(res.items).toHaveLength(2);
       expect(res.items[0].key).toBe("pc:dark:/products");
       expect(res.items[1].key).toBe("m375:light:/fail");
+    });
+  });
+
+  describe("EXTRA browser script - data-user-content exception", () => {
+    it("data-user-content 안의 영어는 제외, 밖은 걸림", () => {
+      // Simulate DOM matching EXTRA logic
+      const simulateExtraScan = (elements) => {
+        const eng = [];
+        for (const el of elements) {
+          const isUserContent = Boolean(el.closest && el.closest("[data-user-content]"));
+          const own = el.textContent.trim();
+          if (!isUserContent && /^[A-Za-z][A-Za-z ,.'!?-]{11,}$/.test(own) && !/^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/.test(own)) {
+            eng.push(own.slice(0, 40));
+          }
+        }
+        return eng;
+      };
+
+      const userContentParent = { closest: (sel) => sel === "[data-user-content]" };
+      const normalParent = { closest: () => null };
+
+      const elInside = { textContent: "qa-bulk-tag-test", closest: userContentParent.closest };
+      const elOutside = { textContent: "untranslated English content", closest: normalParent.closest };
+
+      const result = simulateExtraScan([elInside, elOutside]);
+      expect(result).not.toContain("qa-bulk-tag-test");
+      expect(result).toContain("untranslated English content");
+      expect(EXTRA).toContain("data-user-content");
     });
   });
 });

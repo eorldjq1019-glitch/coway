@@ -70,4 +70,23 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const fillViolations = (result.violations || []).filter((v: any) => v.rule === "fill-color-as-text");
     expect(fillViolations).toEqual([]);
   });
+
+  it("AdminInbox.tsx contains 0 occurrences of {lead.leadStage ||", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminInbox.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain("{lead.leadStage ||");
+  });
+
+  it("AdminAuditLogs.tsx uses auditActionLabel(", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminAuditLogs.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("auditActionLabel(");
+  });
+
+  it("AdminTagManager.tsx contains data-user-content", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminTagManager.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("data-user-content");
+  });
 });
+

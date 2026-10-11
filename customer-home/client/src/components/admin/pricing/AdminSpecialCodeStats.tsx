@@ -102,7 +102,7 @@ export function AdminSpecialCodeStats() {
             )}
             {stats?.map((row) => (
               <tr key={row.code} className="hover:bg-muted/10">
-                <td className="p-2.5 font-bold text-primary font-mono">{row.code}</td>
+                <td className="p-2.5 font-bold text-primary font-mono" data-user-content="true">{row.code}</td>
                 <td className="p-2.5 font-sans font-medium text-foreground">{row.label}</td>
                 <td className="p-2.5 text-right text-muted-foreground">{row.inflowCount.toLocaleString()}건</td>
                 <td className="p-2.5 text-right font-medium text-foreground">{row.consultationCount.toLocaleString()}건</td>

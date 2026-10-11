@@ -88,8 +88,28 @@ export async function exportPartnerSettlementCsv(params: {
   };
 }
 
-export async function getMonthlySettlementSummary(yearMonth: string) {
-  const [codes, usages, tiers] = await Promise.all([listReferralCodes(), listReferralUsages(), getCommissionTiers()]);
+export async function getMonthlySettlementSummary(yearMonth: string): Promise<
+  | { configured: false }
+  | {
+      yearMonth: string;
+      totalDeals: number;
+      totalGrossAmount: number;
+      totalTaxAmount: number;
+      totalNetAmount: number;
+      records: SettlementRecord[];
+      unresolved: number;
+      unresolvedItems: Array<{ consultationId?: string; reason: string; code: string }>;
+    }
+> {
+  let codes, usages, tiers;
+  try {
+    [codes, usages, tiers] = await Promise.all([listReferralCodes(), listReferralUsages(), getCommissionTiers()]);
+  } catch (err: any) {
+    if (err?.isCommissionUnset || err?.name === "CommissionNotConfiguredError" || err?.code === "SERVICE_UNAVAILABLE" || err?.message?.includes("수수료 CMS 미설정")) {
+      return { configured: false };
+    }
+    throw err;
+  }
   const monthUsages = usages.filter((u) => u.createdAt && monthKeyKst(u.createdAt) === yearMonth);
 
   const earliestUsageByCid = new Map<string, typeof usages[0]>();
