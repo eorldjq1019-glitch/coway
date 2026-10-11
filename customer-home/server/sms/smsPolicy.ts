@@ -1,13 +1,15 @@
-export function isOlderThanTwoYears(date: Date, now = new Date()): boolean {
-  const twoYearsAgo = new Date(now);
-  twoYearsAgo.setFullYear(now.getFullYear() - 2);
-  return date.getTime() < twoYearsAgo.getTime();
+import { toKstDate } from "../../shared/kst.js";
+
+export const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
+
+export function isOlderThanTwoYears(val: unknown, now: Date = new Date()): boolean {
+  if (!val) return false;
+  const d = toKstDate(val);
+  return !isNaN(d.getTime()) && now.getTime() - d.getTime() >= TWO_YEARS_MS;
 }
 
-export function kstHour(now: Date): number {
-  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  const kst = new Date(utc + 9 * 3600000);
-  return kst.getHours();
+export function kstHour(now: Date = new Date()): number {
+  return new Date(now.getTime() + 9 * 3600 * 1000).getUTCHours();
 }
 
 export interface LeadForAdCheck {
@@ -29,12 +31,7 @@ export function checkAdAllowed(lead: LeadForAdCheck, now = new Date()): AdCheckR
     return { ok: false, reason: "opted_out" };
   }
 
-  const consentDate =
-    typeof lead.marketingConsentAt === "string"
-      ? new Date(lead.marketingConsentAt)
-      : lead.marketingConsentAt;
-
-  if (isOlderThanTwoYears(consentDate, now)) {
+  if (isOlderThanTwoYears(lead.marketingConsentAt, now)) {
     return { ok: false, reason: "consent_expired" };
   }
 

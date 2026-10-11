@@ -4,6 +4,8 @@ import {
   checkAdAllowed,
   decorateAd,
   estimateCost,
+  isOlderThanTwoYears,
+  TWO_YEARS_MS,
 } from "./smsPolicy.js";
 
 describe("smsPolicy", () => {
@@ -54,13 +56,11 @@ describe("smsPolicy", () => {
   it("checkAdAllowed - consent status (no consent, opt-out, consent expired)", () => {
     const now = new Date("2026-10-11T02:00:00Z"); // KST 11:00
 
-    // No consent
     expect(checkAdAllowed({}, now)).toEqual({
       ok: false,
       reason: "no_consent",
     });
 
-    // Opted out
     expect(
       checkAdAllowed(
         {
@@ -71,7 +71,6 @@ describe("smsPolicy", () => {
       )
     ).toEqual({ ok: false, reason: "opted_out" });
 
-    // 2 years expired
     expect(
       checkAdAllowed(
         {
@@ -80,6 +79,22 @@ describe("smsPolicy", () => {
         now
       )
     ).toEqual({ ok: false, reason: "consent_expired" });
+  });
+
+  it("checkAdAllowed - exact TWO_YEARS_MS boundary", () => {
+    const now = new Date("2026-10-11T02:00:00Z");
+    const exactConsentDate = new Date(now.getTime() - TWO_YEARS_MS);
+
+    expect(isOlderThanTwoYears(exactConsentDate, now)).toBe(true);
+    expect(
+      checkAdAllowed({ marketingConsentAt: exactConsentDate }, now)
+    ).toEqual({ ok: false, reason: "consent_expired" });
+
+    const freshConsentDate = new Date(now.getTime() - TWO_YEARS_MS + 1000);
+    expect(isOlderThanTwoYears(freshConsentDate, now)).toBe(false);
+    expect(
+      checkAdAllowed({ marketingConsentAt: freshConsentDate }, now)
+    ).toEqual({ ok: true });
   });
 
   it("decorateAd - formatting and missing optOutNumber error", () => {
@@ -97,11 +112,9 @@ describe("smsPolicy", () => {
   });
 
   it("estimateCost - SMS (<=90 bytes) vs LMS (>90 bytes)", () => {
-    // 45 Korean chars = 90 bytes -> SMS
     const chars45 = "가".repeat(45);
     expect(estimateCost(chars45)).toEqual({ type: "SMS", won: 18 });
 
-    // 46 Korean chars = 92 bytes -> LMS
     const chars46 = "가".repeat(46);
     expect(estimateCost(chars46)).toEqual({ type: "LMS", won: 45 });
   });

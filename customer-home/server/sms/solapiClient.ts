@@ -20,6 +20,18 @@ export interface SolapiResult {
   error?: string;
 }
 
+export function sanitizeError(errStr: string, params: SolapiSendParams): string {
+  let sanitized = errStr || "";
+  if (params.apiKey) {
+    sanitized = sanitized.replaceAll(params.apiKey, "***");
+  }
+  if (params.apiSecret) {
+    sanitized = sanitized.replaceAll(params.apiSecret, "***");
+  }
+  sanitized = sanitized.replace(/\d{10,11}/g, "***");
+  return sanitized;
+}
+
 export function generateSolapiAuthHeader(
   apiKey: string,
   apiSecret: string,
@@ -87,36 +99,52 @@ export async function sendSolapi(
         resBody?.statusMessage || response.statusText || "HTTP_ERROR";
       return {
         ok: false,
-        error: `[${statusCode}] ${statusMessage}`,
+        error: sanitizeError(`[${statusCode}] ${statusMessage}`, params),
       };
     }
 
-    const regFailed = resBody?.groupInfo?.count?.registeredFailed ?? 0;
-    const failedList = resBody?.failedMessageList ?? [];
+    const regFailed = resBody?.groupInfo?.count?.registeredFailed;
+    const failedList = resBody?.failedMessageList;
+    const messageId = resBody?.messageList?.[0]?.messageId;
 
-    if (regFailed > 0 || failedList.length > 0) {
+    if (
+      typeof regFailed === "number" &&
+      regFailed === 0 &&
+      Array.isArray(failedList) &&
+      failedList.length === 0 &&
+      typeof messageId === "string" &&
+      messageId.trim() !== ""
+    ) {
+      return {
+        ok: true,
+        messageId: messageId.trim(),
+      };
+    }
+
+    if (Array.isArray(failedList) && failedList.length > 0) {
       const firstFail = failedList[0];
       const code = firstFail?.statusCode || firstFail?.errorCode || "SEND_FAILED";
       const msg = firstFail?.statusMessage || firstFail?.errorMessage || "발송 실패";
       return {
         ok: false,
-        error: `[${code}] ${msg}`,
+        error: sanitizeError(`[${code}] ${msg}`, params),
       };
     }
 
-    const messageId =
-      resBody?.messageList?.[0]?.messageId ||
-      resBody?.groupInfo?.groupId ||
-      "SUCCESS";
-
     return {
-      ok: true,
-      messageId,
+      ok: false,
+      error: sanitizeError(
+        "[UNEXPECTED_RESPONSE] 발송 결과를 확인할 수 없습니다",
+        params
+      ),
     };
   } catch (err: any) {
     return {
       ok: false,
-      error: `[NETWORK_ERROR] ${err?.message || "네트워크 오류"}`,
+      error: sanitizeError(
+        `[NETWORK_ERROR] ${err?.message || "네트워크 오류"}`,
+        params
+      ),
     };
   }
 }

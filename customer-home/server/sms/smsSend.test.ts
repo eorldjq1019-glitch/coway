@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TRPCError } from "@trpc/server";
 import { encryptLeadField } from "../db/leadCrypto.js";
 
-// Mock dependencies
 const mockListFeatureFlags = vi.fn();
 const mockAssertLeadAccessById = vi.fn();
 const mockGetSystemConfig = vi.fn();
@@ -24,7 +23,6 @@ vi.mock("../db/auditLogs.js", () => ({
   createAuditLog: (...args: any[]) => mockCreateAuditLog(...args),
 }));
 
-// In-memory Firestore mock for messageJobs collection
 const jobsStore = new Map<string, any>();
 
 vi.mock("../_core/firestore.js", () => ({
@@ -33,6 +31,8 @@ vi.mock("../_core/firestore.js", () => ({
       if (collName === "messageJobs") {
         return {
           doc: (docId: string) => ({
+            id: docId,
+            path: `messageJobs/${docId}`,
             get: async () => ({
               exists: jobsStore.has(docId),
               data: () => jobsStore.get(docId),
@@ -44,13 +44,34 @@ vi.mock("../_core/firestore.js", () => ({
           }),
         };
       }
+      if (collName === "appointments") {
+        return {
+          where: (field: string, op: string, val: any) => ({
+            get: async () => ({
+              empty: true,
+              docs: [],
+            }),
+          }),
+        };
+      }
       return {};
     },
     runTransaction: async (cb: any) => {
       return cb({
         get: async (ref: any) => ref.get(),
         create: (ref: any, data: any) => {
-          // Mock create
+          const docId = ref.id || (ref.path ? ref.path.split("/").pop() : "");
+          if (jobsStore.has(docId)) {
+            const err: any = new Error("Document already exists");
+            err.code = 6;
+            throw err;
+          }
+          jobsStore.set(docId, data);
+        },
+        update: (ref: any, data: any) => {
+          const docId = ref.id || (ref.path ? ref.path.split("/").pop() : "");
+          const curr = jobsStore.get(docId) || {};
+          jobsStore.set(docId, { ...curr, ...data });
         },
       });
     },
@@ -58,14 +79,65 @@ vi.mock("../_core/firestore.js", () => ({
 }));
 
 import { sendLeadSms } from "./smsSendService.js";
+import { smsSendRouter } from "../routers/smsSend.js";
+import { TWO_YEARS_MS } from "./smsPolicy.js";
 
-describe("smsSend Service & Router Logic", () => {
+describe("smsSend Service & Router Logic (Strict Mocks)", () => {
+  let fetchCount = 0;
+  let mockFetch: typeof fetch;
+
+  const validApiKey = "k_".concat("123456789");
+  const validApiSecret = "s_".concat("987654321_abcdef");
+  const validSenderPhone = "010-9999-8888";
+  const validOptOutNumber = "080-123-4567";
+
+  let uuidCounter = 1;
+  const makeUuid = () => "uuid_".concat("1111-2222-3333-", String(uuidCounter++).padStart(4, "0"));
+
   beforeEach(() => {
     vi.clearAllMocks();
     jobsStore.clear();
+    fetchCount = 0;
+
+    mockFetch = (async () => {
+      fetchCount++;
+      return {
+        ok: true,
+        json: async () => ({
+          groupInfo: { groupId: "G123", count: { registeredFailed: 0 } },
+          messageList: [{ messageId: "M_12345" }],
+          failedMessageList: [],
+        }),
+      } as any;
+    }) as typeof fetch;
+
+    mockListFeatureFlags.mockResolvedValue([
+      { key: "sms_send", isEnabled: true },
+    ]);
+
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "solapi_sms") {
+        return {
+          valueJson: {
+            apiKey: validApiKey,
+            apiSecret: validApiSecret,
+            senderPhone: validSenderPhone,
+            optOutNumber: validOptOutNumber,
+          },
+        };
+      }
+      if (key === "business_info") {
+        return {
+          valueJson: {
+            companyName: "더좋은컴퍼니",
+          },
+        };
+      }
+      return null;
+    });
   });
 
-  const actor = { id: "agent1", name: "홍길동", role: "AGENT", branchId: "b1" };
+  const actor = { id: "agent1", name: "홍길동", role: "agent", branchId: "b1" };
   const validLead = {
     id: "lead100",
     name: encryptLeadField("김손님"),
@@ -75,24 +147,23 @@ describe("smsSend Service & Router Logic", () => {
     marketingOptOutAt: null,
   };
 
-  it("(a) Toggle off -> throws FORBIDDEN via flagGuard middleware logic", async () => {
+  it("(a) Toggle off -> throws FORBIDDEN via actual router caller", async () => {
     mockListFeatureFlags.mockResolvedValue([
-      { key: "sms_send", isEnabled: false, disabledMessage: "문자 발송은 아직 개발 전입니다." },
+      { key: "sms_send", isEnabled: false, disabledMessage: "문자 발송 개발 전" },
     ]);
-    const { listFeatureFlags } = await import("../db/featureFlags.js");
-    const flags = await listFeatureFlags();
-    const smsFlag = flags.find((f: any) => f.key === "sms_send");
 
-    let error: any = null;
-    if (smsFlag && !smsFlag.isEnabled) {
-      error = new TRPCError({
-        code: "FORBIDDEN",
-        message: smsFlag.disabledMessage || "일시 비활성화",
-      });
-    }
+    const caller = smsSendRouter.createCaller({ user: actor });
 
-    expect(error).toBeInstanceOf(TRPCError);
-    expect(error.code).toBe("FORBIDDEN");
+    await expect(
+      caller.send({
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: makeUuid(),
+      })
+    ).rejects.toThrow("문자 발송 개발 전");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
   });
 
   it("(b) Ad template without marketing consent -> FORBIDDEN", async () => {
@@ -100,13 +171,19 @@ describe("smsSend Service & Router Logic", () => {
     mockAssertLeadAccessById.mockResolvedValue(leadNoConsent);
 
     await expect(
-      sendLeadSms({
-        consultationId: "lead100",
-        templateKey: "promo_general",
-        idempotencyKey: "11111111-2222-3333-4444-555555555555",
-        actor,
-      })
+      sendLeadSms(
+        {
+          consultationId: "lead100",
+          templateKey: "promo_general",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch }
+      )
     ).rejects.toThrow("마케팅 동의가 없는 고객입니다.");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
   });
 
   it("(c) Ad template at KST 22:00 -> FORBIDDEN", async () => {
@@ -118,26 +195,143 @@ describe("smsSend Service & Router Logic", () => {
         {
           consultationId: "lead100",
           templateKey: "promo_general",
-          idempotencyKey: "11111111-2222-3333-4444-555555555555",
+          idempotencyKey: makeUuid(),
           actor,
         },
-        { now: () => nightTime }
+        { fetch: mockFetch, now: () => nightTime }
       )
     ).rejects.toThrow("야간 시간대(21:00~08:00)에는 광고 문자를 발송할 수 없습니다.");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
+  });
+
+  it("(d) Same idempotencyKey twice -> fetch 1 time, responses deepEqual", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const key = makeUuid();
+
+    const res1 = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: mockFetch, now: () => new Date("2026-10-11T02:00:00Z") }
+    );
+
+    const res2 = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: mockFetch, now: () => new Date("2026-10-11T02:01:00Z") }
+    );
+
+    expect(fetchCount).toBe(1);
+    expect(res1).toEqual(res2);
+  });
+
+  it("(e) Vendor 500 error -> status failed, fetch 1 time, no retry", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const failFetch = (async () => {
+      fetchCount++;
+      return {
+        ok: false,
+        status: 500,
+        statusText: "Internal Server Error",
+        json: async () => ({ statusCode: 500, statusMessage: "Server Error" }),
+      } as any;
+    }) as typeof fetch;
+
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: makeUuid(),
+        actor,
+      },
+      { fetch: failFetch }
+    );
+
+    expect(fetchCount).toBe(1);
+    expect(res.status).toBe("failed");
+    expect(res.lastError).toBe("[500] Server Error");
+  });
+
+  it("(f) Saved document recipient & body start with enc:v1:", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const key = makeUuid();
+
+    await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: mockFetch }
+    );
+
+    const savedDoc = jobsStore.get(`manual_${key}`);
+    expect(savedDoc).toBeDefined();
+    expect(savedDoc.recipient.startsWith("enc:v1:")).toBe(true);
+    expect(savedDoc.body.startsWith("enc:v1:")).toBe(true);
+  });
+
+  it("(g) Info template body has no (광고), Ad template body has (광고)", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+
+    const keyInfo = makeUuid();
+    await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: keyInfo,
+        actor,
+      },
+      { fetch: mockFetch, now: () => new Date("2026-10-11T02:00:00Z") }
+    );
+    const docInfo = jobsStore.get(`manual_${keyInfo}`);
+    expect(docInfo.renderedBody).not.toContain("(광고)");
+
+    const keyAd = makeUuid();
+    await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "promo_general",
+        idempotencyKey: keyAd,
+        actor,
+      },
+      { fetch: mockFetch, now: () => new Date("2026-10-11T02:00:00Z") }
+    );
+    const docAd = jobsStore.get(`manual_${keyAd}`);
+    expect(docAd.renderedBody).toContain("(광고)");
   });
 
   it("(h) Unconfigured settings -> PRECONDITION_FAILED", async () => {
     mockAssertLeadAccessById.mockResolvedValue(validLead);
-    mockGetSystemConfig.mockResolvedValue(null);
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "solapi_sms") return null;
+      return null;
+    });
 
     await expect(
-      sendLeadSms({
-        consultationId: "lead100",
-        templateKey: "consult_followup",
-        idempotencyKey: "11111111-2222-3333-4444-555555555555",
-        actor,
-      })
+      sendLeadSms(
+        {
+          consultationId: "lead100",
+          templateKey: "consult_followup",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch }
+      )
     ).rejects.toThrow("문자 발송 설정이 완료되지 않았습니다.");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
   });
 
   it("(i) Other branch lead -> assertLeadAccessById rejects", async () => {
@@ -146,12 +340,188 @@ describe("smsSend Service & Router Logic", () => {
     );
 
     await expect(
-      sendLeadSms({
-        consultationId: "lead999",
-        templateKey: "consult_followup",
-        idempotencyKey: "11111111-2222-3333-4444-555555555555",
-        actor,
-      })
+      sendLeadSms(
+        {
+          consultationId: "lead999",
+          templateKey: "consult_followup",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch }
+      )
     ).rejects.toThrow("다른 지점의 상담건에 접근할 수 없습니다.");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
+  });
+
+  it("(j) Audit log afterJson has no full phone or body string", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+
+    await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: makeUuid(),
+        actor,
+      },
+      { fetch: mockFetch }
+    );
+
+    expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+    const callArg = mockCreateAuditLog.mock.calls[0][0];
+    expect(callArg.action).toBe("sms.send");
+    expect(callArg.afterJson).not.toContain("010-1234-5678");
+    expect(callArg.afterJson).not.toContain("01012345678");
+    expect(callArg.afterJson).not.toContain("안녕하세요");
+  });
+
+  it("Add 1: 2xx response with registeredFailed 1 -> status failed", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const failedFetch = (async () => {
+      fetchCount++;
+      return {
+        ok: true,
+        json: async () => ({
+          groupInfo: { count: { registeredFailed: 1 } },
+          failedMessageList: [{ statusCode: "FAIL", statusMessage: "발송오류" }],
+        }),
+      } as any;
+    }) as typeof fetch;
+
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: makeUuid(),
+        actor,
+      },
+      { fetch: failedFetch }
+    );
+
+    expect(res.status).toBe("failed");
+    expect(res.lastError).toBe("[FAIL] 발송오류");
+  });
+
+  it("Add 2: Response missing fields -> status failed, no SUCCESS string", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const emptyFetch = (async () => {
+      fetchCount++;
+      return { ok: true, json: async () => ({}) } as any;
+    }) as typeof fetch;
+
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: makeUuid(),
+        actor,
+      },
+      { fetch: emptyFetch }
+    );
+
+    expect(res.status).toBe("failed");
+    expect(res.lastError).toContain("[UNEXPECTED_RESPONSE]");
+  });
+
+  it("Add 3: Recall sending job after 2 min -> status unknown, 0 extra fetch calls", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const key = makeUuid();
+    const jobId = `manual_${key}`;
+
+    jobsStore.set(jobId, {
+      consultationId: "lead100",
+      status: "sending",
+      createdAt: new Date("2026-10-11T02:00:00Z"),
+    });
+
+    const res = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: mockFetch, now: () => new Date("2026-10-11T02:03:00Z") }
+    );
+
+    expect(fetchCount).toBe(0);
+    expect(res.status).toBe("unknown");
+    expect(res.lastError).toBe("발송 결과 확인 불가(2분 경과)");
+  });
+
+  it("Add 4: Same key with different consultationId -> BAD_REQUEST", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    const key = makeUuid();
+
+    await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: mockFetch }
+    );
+
+    await expect(
+      sendLeadSms(
+        {
+          consultationId: "lead999_different",
+          templateKey: "consult_followup",
+          idempotencyKey: key,
+          actor,
+        },
+        { fetch: mockFetch }
+      )
+    ).rejects.toThrow("동일 idempotencyKey에 다른 상담 ID");
+  });
+
+  it("Extra 1: Decryption error in name or phone -> PRECONDITION_FAILED, fetch 0", async () => {
+    const corruptLead = {
+      ...validLead,
+      name: "[복호화 오류] corrupt",
+      phone: "010-1234-5678",
+    };
+    mockAssertLeadAccessById.mockResolvedValue(corruptLead);
+
+    await expect(
+      sendLeadSms(
+        {
+          consultationId: "lead100",
+          templateKey: "consult_followup",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch }
+      )
+    ).rejects.toThrow("손님 연락처를 확인할 수 없습니다");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
+  });
+
+  it("Extra 2: Exactly TWO_YEARS_MS elapsed -> consent_expired -> FORBIDDEN", async () => {
+    const now = new Date("2026-10-11T02:00:00Z");
+    const expiredConsentLead = {
+      ...validLead,
+      marketingConsentAt: new Date(now.getTime() - TWO_YEARS_MS),
+    };
+    mockAssertLeadAccessById.mockResolvedValue(expiredConsentLead);
+
+    await expect(
+      sendLeadSms(
+        {
+          consultationId: "lead100",
+          templateKey: "promo_general",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch, now: () => now }
+      )
+    ).rejects.toThrow("마케팅 동의가 2년 경과하여 만료되었습니다.");
+
+    expect(fetchCount).toBe(0);
+    expect(jobsStore.size).toBe(0);
   });
 });

@@ -8,7 +8,7 @@ import { getSystemConfig } from "../db/admin.systemConfig.js";
 import { decryptLeadContact } from "../db/leadCrypto.js";
 import { SMS_TEMPLATES, renderTemplate } from "../sms/smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "../sms/smsPolicy.js";
-import { sendLeadSms, type SolapiSmsConfig } from "../sms/smsSendService.js";
+import { sendLeadSms, getNextAppointmentDate, type SolapiSmsConfig } from "../sms/smsSendService.js";
 
 const smsGuard = flagGuard("sms_send");
 
@@ -48,14 +48,22 @@ export const smsSendRouter = router({
       const sysConfig = await getSystemConfig("solapi_sms");
       const config = (sysConfig?.valueJson || {}) as SolapiSmsConfig;
 
+      const bizConfig = await getSystemConfig("business_info");
+      const bizValue = (bizConfig?.valueJson || {}) as { companyName?: string };
+      const companyName = bizValue.companyName || BUSINESS_INFO_DEFAULTS.companyName;
+
+      const apptDateStr = await getNextAppointmentDate(input.consultationId, new Date());
+
       if (!config.apiKey || !config.apiSecret || !config.senderPhone) {
         let dummyBody = renderTemplate(template, {
           name: decryptedLead.name || "고객",
+          date: apptDateStr,
           agent: ctx.user.name,
+          company: companyName,
           phone: "01000000000",
         });
         if (template.kind === "ad") {
-          dummyBody = `(광고)[${BUSINESS_INFO_DEFAULTS.companyName}] ${dummyBody}\n무료수신거부 (미설정)`;
+          dummyBody = `(광고)[${companyName}] ${dummyBody}\n무료수신거부 (미설정)`;
         }
         return {
           text: dummyBody,
@@ -91,13 +99,15 @@ export const smsSendRouter = router({
 
       let body = renderTemplate(template, {
         name: decryptedLead.name || "고객",
+        date: apptDateStr,
         agent: ctx.user.name,
+        company: companyName,
         phone: config.senderPhone,
       });
 
       if (template.kind === "ad") {
         body = decorateAd(body, {
-          company: BUSINESS_INFO_DEFAULTS.companyName,
+          company: companyName,
           optOutNumber: config.optOutNumber || "(미설정)",
         });
       }
