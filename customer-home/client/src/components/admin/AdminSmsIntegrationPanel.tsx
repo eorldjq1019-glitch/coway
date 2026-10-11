@@ -179,11 +179,11 @@ export function AdminSmsIntegrationPanel() {
         </div>
         <div>
           <label style={{ display: "block", fontSize: "11px", fontWeight: 600, marginBottom: "4px", color: "var(--admin-text-muted)" }}>
-            {t("admin.sms.optOutNumberLabel", { defaultValue: "080 무료수신거부 번호" })}
+            {t("admin.sms.optOutNumberLabel", { defaultValue: ADMIN_STATE_TEXT.smsOptOutLabel })}
           </label>
           <input
             type="text"
-            placeholder={t("admin.sms.optOutNumberPlaceholder", { defaultValue: "080 수신거부 번호 입력 (예: 080-123-4567)" })}
+            placeholder={t("admin.sms.optOutNumberPlaceholder", { defaultValue: ADMIN_STATE_TEXT.smsOptOutPlaceholder })}
             value={optOutNumber}
             onChange={(e) => setOptOutNumber(e.target.value)}
             style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "12px", fontFamily: "monospace", background: "var(--admin-card)", color: "var(--admin-text-main, #1c2a22)" }}

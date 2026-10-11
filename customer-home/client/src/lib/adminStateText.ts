@@ -68,6 +68,8 @@ export const ADMIN_STATE_TEXT = {
   smsSendingToast: "발송 처리 중입니다. 잠시 뒤 다시 눌러 결과를 확인하세요.",
   smsUnknownToast: "발송 결과를 확인할 수 없습니다. 솔라피 발송 내역에서 확인 후 필요하면 다시 보내세요.",
   smsFailedToast: "문자 발송 실패",
+  smsOptOutLabel: "080 무료수신거부 번호",
+  smsOptOutPlaceholder: "080 수신거부 번호 입력 (예: 080-123-4567)",
 } as const;
 
 

@@ -81,6 +81,11 @@ vi.mock("@/lib/trpc", () => ({
       confirmHqTransferred: { useMutation: () => ({ mutate: vi.fn() }) },
       updateHqStage: { useMutation: () => ({ mutate: vi.fn() }) },
     },
+    smsSend: {
+      templates: { useQuery: () => ({ data: undefined, error: null, isLoading: false }) },
+      preview: { useQuery: () => ({ data: undefined }) },
+      send: { useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }) },
+    },
     catalog: {
       list: { useQuery: () => ({ data: [] }) },
     },
