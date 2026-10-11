@@ -91,7 +91,7 @@ describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 
       { id: "lead-unassigned", name: "미배정고객", phone: "01055556666", branchId: "gangnam", status: "new", leadStage: "new", createdAt: new Date() },
     ];
     const results = await callerFor(gnAgent1).leadSearch.searchLeads({});
-    const ids = results.map((r: any) => r.id);
+    const ids = results.items.map((r: any) => r.id);
     expect(ids).toContain("lead-mine-assigned-to-user-id");
     expect(ids).toContain("lead-unassigned");
     expect(ids).not.toContain("lead-other-agent");
@@ -103,7 +103,7 @@ describe("COWAY-FIX-A1-8 routers4: 검색 합집합 assignedToUserId 및 예약 
       { id: "lead-other-agent", name: "타인고객", phone: "01033334444", branchId: "gangnam", assignedToUserId: "ag-gn-2", leadStage: "new", createdAt: new Date() },
     ];
     const results = await callerFor(gnMgr1).leadSearch.searchLeads({ assigneeId: "ag-gn-1" });
-    const ids = results.map((r: any) => r.id);
+    const ids = results.items.map((r: any) => r.id);
     expect(ids).toContain("lead-assigned-to-user");
     expect(ids).not.toContain("lead-other-agent");
   });
