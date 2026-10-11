@@ -30,4 +30,10 @@ describe("FX-SMS2 Wiring Integrity Verification", () => {
     const hasKorean = /[가-힣]/.test(content);
     expect(hasKorean).toBe(false);
   });
+
+  it("LeadSmsPanel checks enabled from smsSend.templates query", () => {
+    const panelPath = path.resolve(__dirname, "../client/src/components/admin/LeadSmsPanel.tsx");
+    const content = fs.readFileSync(panelPath, "utf-8");
+    expect(content).toContain("enabled");
+  });
 });

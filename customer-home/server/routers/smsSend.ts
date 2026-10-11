@@ -11,17 +11,32 @@ import { SMS_TEMPLATES, renderTemplate } from "../sms/smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "../sms/smsPolicy.js";
 import { sendLeadSms, getNextAppointmentDate, type SolapiSmsConfig } from "../sms/smsSendService.js";
 
+import { listFeatureFlags } from "../db/featureFlags.js";
+
 const smsGuard = flagGuard("sms_send");
 
 export const smsSendRouter = router({
   templates: agentProcedure
-    .use(smsGuard)
     .query(async () => {
-      return SMS_TEMPLATES.map((t) => ({
-        key: t.key,
-        kind: t.kind,
-        label: t.label,
-      }));
+      let flags;
+      try {
+        flags = await listFeatureFlags();
+      } catch {
+        return { enabled: false, message: "시스템 플래그 조회 실패", templates: [] };
+      }
+      const emergency = flags.find((f) => f.key === "emergency_killswitch");
+      if (emergency?.isEnabled) {
+        return { enabled: false, message: emergency.disabledMessage || "현재 긴급 서버 점검이 진행 중입니다.", templates: [] };
+      }
+      const smsFlag = flags.find((f) => f.key === "sms_send");
+      if (!smsFlag || !smsFlag.isEnabled) {
+        return { enabled: false, message: smsFlag?.disabledMessage || "해당 기능이 일시 비활성화되었습니다.", templates: [] };
+      }
+      return {
+        enabled: true,
+        message: null,
+        templates: SMS_TEMPLATES.map((t) => ({ key: t.key, kind: t.kind, label: t.label })),
+      };
     }),
 
   preview: agentProcedure

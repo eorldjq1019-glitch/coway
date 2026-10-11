@@ -148,12 +148,24 @@ describe("smsSend Service & Router Logic (Strict Mocks)", () => {
     marketingOptOutAt: null,
   };
 
-  it("(a) Toggle off -> throws FORBIDDEN via actual router caller", async () => {
+  it("(a) Toggle off -> templates returns enabled:false & empty templates, preview and send throw FORBIDDEN", async () => {
     mockListFeatureFlags.mockResolvedValue([
       { key: "sms_send", isEnabled: false, disabledMessage: "문자 발송 개발 전" },
     ]);
 
     const caller = smsSendRouter.createCaller({ user: actor });
+
+    const tmplRes = await caller.templates();
+    expect(tmplRes.enabled).toBe(false);
+    expect(tmplRes.templates).toEqual([]);
+    expect(tmplRes.message).toBe("문자 발송 개발 전");
+
+    await expect(
+      caller.preview({
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+      })
+    ).rejects.toThrow("문자 발송 개발 전");
 
     await expect(
       caller.send({

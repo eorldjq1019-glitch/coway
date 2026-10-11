@@ -27,9 +27,22 @@ export default [
     mode: "api",
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
+      const agentOpenId = "qa-lane-agent";
+      await adminDb.collection("users").doc(agentOpenId).set(
+        {
+          openId: agentOpenId,
+          name: "QA상담원",
+          email: "qa-lane-agent@coway-2026.local",
+          role: "agent",
+          branchId: null,
+          workStatus: "active",
+          createdAt: new Date(),
+        },
+        { merge: true }
+      );
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
       const res = await trpcCall(page, "appointments.issueCalendarToken", {
-        assigneeId: "qa-agent-01", expiresInHours: 72,
+        assigneeId: agentOpenId, expiresInHours: 72,
       });
       const data = res.result?.data ?? res.data;
       const url = data?.url || "";

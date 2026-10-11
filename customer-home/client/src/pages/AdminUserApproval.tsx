@@ -10,6 +10,7 @@ import { AdminUserPurgeModal } from "@/components/admin/AdminUserPurgeModal";
 import { AdminUserPurgeMergeModal } from "@/components/admin/AdminUserPurgeMergeModal";
 import { AdminUserPurgeConfirmModal } from "@/components/admin/AdminUserPurgeConfirmModal";
 import { Button } from "@/components/ui/button";
+import { AdminUserBranchPicker } from "@/components/admin/AdminUserBranchPicker";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { canForceLogout } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
@@ -78,6 +79,9 @@ export default function AdminUserApproval() {
         onOpenMerge={setMergeTarget}
         onRefresh={() => utils.admin.listUsers.invalidate()}
       />
+      {isAuthorized && (
+        <AdminUserBranchPicker user={u} currentUserRole={meQuery.data?.role} orgUnits={orgUnits} onSuccess={() => utils.admin.listUsers.invalidate()} />
+      )}
       {canForceLogout(meQuery.data?.role, u.role) && (
         <div style={{ marginTop: "6px", display: "flex", justifyContent: "flex-end" }}>
           <AlertDialog>

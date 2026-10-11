@@ -39,10 +39,6 @@ vi.mock("@/components/admin/MfaRecoveryPanel", () => ({
   MfaRecoveryPanel: () => <div data-testid="mfa-recovery" />,
 }));
 
-vi.mock("@/components/admin/AdminUserBranchPicker", () => ({
-  AdminUserBranchPicker: () => <div data-testid="branch-picker" />,
-}));
-
 vi.mock("@/components/admin/AdminUserPurgeModal", () => ({
   AdminUserPurgeModal: () => null,
 }));
@@ -87,6 +83,9 @@ vi.mock("@/lib/trpc", () => ({
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
       forceLogout: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+      setUserBranch: {
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
     },
@@ -187,5 +186,24 @@ describe("AdminUserApproval React Key Parity (Q8)", () => {
     mockMe = { role: "manager", openId: "mgr_openid", branchId: "b_gangnam" };
     render(<AdminUserApproval />);
     expect(screen.queryByRole("button", { name: "강제 로그아웃" })).toBeNull();
+  });
+
+  it("president 가 보면 직원 카드에 지점 선택(select.admin-branch-select-input)이 있다", () => {
+    mockMe = { role: "president", openId: "pres_openid", branchId: "b_gangnam" };
+    currentUsersList = [
+      {
+        id: "u_agent_target",
+        openId: "openid_agent_target",
+        name: "지점배정상담원",
+        role: "agent",
+        branchId: "b_gangnam",
+        createdAt: new Date(),
+        mfaEnabled: false,
+      },
+    ];
+
+    const { container } = render(<AdminUserApproval />);
+    const selectEl = container.querySelector("select.admin-branch-select-input");
+    expect(selectEl).not.toBeNull();
   });
 });

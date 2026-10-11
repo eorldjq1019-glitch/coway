@@ -13,7 +13,11 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
   const keyRef = useRef<string | null>(null);
 
   const templatesQuery = trpc.smsSend.templates.useQuery(undefined, { retry: false });
-  const previewQuery = trpc.smsSend.preview.useQuery({ consultationId, templateKey: selectedTemplateKey }, { enabled: !!selectedTemplateKey, retry: false });
+  const isEnabled = templatesQuery.data?.enabled !== false;
+  const previewQuery = trpc.smsSend.preview.useQuery(
+    { consultationId, templateKey: selectedTemplateKey },
+    { enabled: isEnabled && !!selectedTemplateKey, retry: false }
+  );
 
   const sendMutation = trpc.smsSend.send.useMutation({
     onSuccess: (res) => {
@@ -31,8 +35,10 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
     },
   });
 
-  if (templatesQuery.isError) {
-    const errMsg = templatesQuery.error.message;
+  if (templatesQuery.isError || templatesQuery.data?.enabled === false) {
+    const errMsg = templatesQuery.isError
+      ? templatesQuery.error.message
+      : (templatesQuery.data?.message || "");
     return (
       <div style={{ margin: "12px 0" }}>
         <button disabled style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, background: "var(--admin-card-border, #e5e7eb)", color: "var(--admin-text-muted, #6b7280)", border: "1px solid var(--admin-card-border, #e5e7eb)", opacity: 0.7, cursor: "not-allowed" }}>
@@ -56,7 +62,7 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
       <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main, #1c2a22)", marginBottom: "8px" }}>{ADMIN_STATE_TEXT.smsPanelTitle}</h4>
       <select value={selectedTemplateKey} onChange={(e) => setSelectedTemplateKey(e.target.value)} style={{ width: "100%", padding: "6px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border, #e5e7eb)", fontSize: "12px", background: "var(--admin-card, #ffffff)", color: "var(--admin-text-main, #1c2a22)", marginBottom: "8px" }}>
         <option value="">{ADMIN_STATE_TEXT.smsSelectPlaceholder}</option>
-        {templatesQuery.data?.map((tpl) => (<option key={tpl.key} value={tpl.key}>{tpl.label}{tpl.kind === "ad" ? ADMIN_STATE_TEXT.smsAdTag : ""}</option>))}
+        {templatesQuery.data?.templates?.map((tpl) => (<option key={tpl.key} value={tpl.key}>{tpl.label}{tpl.kind === "ad" ? ADMIN_STATE_TEXT.smsAdTag : ""}</option>))}
       </select>
 
       {preview && (

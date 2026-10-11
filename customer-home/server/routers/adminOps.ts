@@ -45,7 +45,10 @@ export const adminOpsRouter = router({
         );
       }
       return filtered.map((r: any) => {
-        const rawName = r.name ?? "";
+        let rawName = r.name ?? "";
+        if (!rawName && r.customerName) {
+          rawName = decryptLeadField(r.customerName, false);
+        }
         const rawPhone = r.phone ?? "";
         const rawEmail = r.email ?? "";
         const sanitized = { ...r };

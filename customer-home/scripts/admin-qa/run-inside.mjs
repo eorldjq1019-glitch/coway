@@ -64,6 +64,24 @@ export async function main() {
     if (match && match[1]) ownerOpenId = match[1].trim();
   } catch {}
 
+  if (!process.env.SENSITIVE_ENVELOPE_KEY) {
+    let keyFound = false;
+    for (const envFileName of [".env.local", ".env"]) {
+      try {
+        const envContent = fs.readFileSync(path.join(APP_DIR, envFileName), "utf8");
+        const match = envContent.match(/^SENSITIVE_ENVELOPE_KEY=(.+)$/m);
+        if (match && match[1]) {
+          process.env.SENSITIVE_ENVELOPE_KEY = match[1].trim();
+          keyFound = true;
+          break;
+        }
+      } catch {}
+    }
+    if (!keyFound) {
+      console.log("SENSITIVE_ENVELOPE_KEY 를 찾지 못했습니다");
+    }
+  }
+
   const selectedPort = await findPort([3002, 3012]);
   const base = `http://localhost:${selectedPort}`;
   const healthToken = "qa-lane-" + crypto.randomUUID();
