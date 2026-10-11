@@ -36,4 +36,24 @@ describe("FX-SMS2 Wiring Integrity Verification", () => {
     const content = fs.readFileSync(panelPath, "utf-8");
     expect(content).toContain("enabled");
   });
+
+  it("AdminDeveloperConsole includes AdminAligoPanel component", () => {
+    const consolePath = path.resolve(__dirname, "../client/src/pages/AdminDeveloperConsole.tsx");
+    const content = fs.readFileSync(consolePath, "utf-8");
+    expect(content).toContain("<AdminAligoPanel");
+  });
+
+  it("AdminAligoPanel includes aligo_sms and sms_provider", () => {
+    const panelPath = path.resolve(__dirname, "../client/src/components/admin/AdminAligoPanel.tsx");
+    const content = fs.readFileSync(panelPath, "utf-8");
+    expect(content).toContain("aligo_sms");
+    expect(content).toContain("sms_provider");
+  });
+
+  it("AdminAligoPanel has 0 Korean literal characters", () => {
+    const panelPath = path.resolve(__dirname, "../client/src/components/admin/AdminAligoPanel.tsx");
+    const content = fs.readFileSync(panelPath, "utf-8");
+    const hasKorean = /[가-힣]/.test(content);
+    expect(hasKorean).toBe(false);
+  });
 });

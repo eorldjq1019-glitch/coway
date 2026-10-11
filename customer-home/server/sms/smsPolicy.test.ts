@@ -117,5 +117,8 @@ describe("smsPolicy", () => {
 
     const chars46 = "가".repeat(46);
     expect(estimateCost(chars46)).toEqual({ type: "LMS", won: 45 });
+
+    expect(estimateCost(chars45, "aligo")).toEqual({ type: "SMS", won: 8.4 });
+    expect(estimateCost(chars46, "aligo")).toEqual({ type: "LMS", won: 25.9 });
   });
 });

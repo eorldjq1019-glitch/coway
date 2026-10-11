@@ -15,7 +15,7 @@ export function maskSecretString(str: string | undefined | null): string {
 }
 
 export const NON_SECRET_FIELDS = new Set([
-  "senderPhone", "kakaoPfId", "optOutNumber", "endpoint", "region", "model", "baseUrl", "provider",
+  "senderPhone", "kakaoPfId", "optOutNumber", "endpoint", "region", "model", "baseUrl", "provider", "userId",
 ]);
 
 export function sanitizeSecretRecord(record: Record<string, unknown>): Record<string, unknown> {

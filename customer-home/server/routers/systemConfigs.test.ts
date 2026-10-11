@@ -452,6 +452,43 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     expect(val.apiSecret).toBeUndefined();
     expect(val.apiSecretMasked).toBeDefined();
   });
+
+  it("aligo_sms 목록 조회에서 userId·senderPhone 은 그대로, apiKey 는 가림", async () => {
+    mockConfigStore.set("aligo_sms", {
+      key: "aligo_sms",
+      valueJson: {
+        apiKey: "SECRET_ALIGO_KEY_12345",
+        userId: "aligo_admin_user",
+        senderPhone: "010-9999-8888",
+        optOutNumber: "080-888-9999",
+      },
+      isSecret: 1,
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+
+    const presidentCtx: any = {
+      user: {
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
+      },
+    };
+
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
+    const configs = await caller.list();
+    const aligoCfg = configs.find((c) => c.key === "aligo_sms");
+
+    expect(aligoCfg).toBeDefined();
+    const val = aligoCfg?.valueJson as any;
+    expect(val.userId).toBe("aligo_admin_user");
+    expect(val.senderPhone).toBe("010-9999-8888");
+    expect(val.optOutNumber).toBe("080-888-9999");
+    expect(val.apiKey).toBeUndefined();
+    expect(val.apiKeyMasked).toBeDefined();
+  });
 });
 
 

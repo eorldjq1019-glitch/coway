@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import AdminShell from "./AdminShell";
 import { AdminApiKeyPanel } from "@/components/admin/AdminApiKeyPanel";
 import { AdminSmsIntegrationPanel } from "@/components/admin/AdminSmsIntegrationPanel";
+import { AdminAligoPanel } from "@/components/admin/AdminAligoPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import "./AdminDeveloperConsole.css";
 
@@ -43,6 +44,7 @@ export default function AdminDeveloperConsole() {
 
         <AdminApiKeyPanel />
         <AdminSmsIntegrationPanel />
+        <AdminAligoPanel />
         <AdminLlmUsagePanel />
 
         <div className="dev-grid-header">

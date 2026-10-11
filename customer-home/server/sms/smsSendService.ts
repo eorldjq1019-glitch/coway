@@ -7,11 +7,11 @@ import { getSystemConfig } from "../db/admin.systemConfig.js";
 import { decryptLeadContact, encryptLeadField } from "../db/leadCrypto.js";
 import { SMS_TEMPLATES, renderTemplate } from "./smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "./smsPolicy.js";
-import { sendSolapi, type SolapiSendDeps } from "./solapiClient.js";
+import { loadSmsProviderConfig, sendViaProvider, type SmsSendDeps } from "./smsProvider.js";
 
 export interface SendLeadSmsActor { id: string; name: string; role: string; openId?: string; branchId?: string | null; }
 export interface SendLeadSmsInput { consultationId: string; templateKey: string; idempotencyKey: string; actor: SendLeadSmsActor; }
-export interface SendLeadSmsDeps extends SolapiSendDeps { now?: () => Date; }
+export interface SendLeadSmsDeps extends SmsSendDeps { now?: () => Date; }
 export interface SolapiSmsConfig { apiKey?: string; apiSecret?: string; senderPhone?: string; optOutNumber?: string; }
 
 export async function getNextAppointmentDate(consultationId: string, now: Date): Promise<string | null> {
@@ -101,9 +101,8 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
     }
   }
 
-  const sysConfig = await getSystemConfig("solapi_sms");
-  const config = (sysConfig?.valueJson || {}) as SolapiSmsConfig;
-  if (!config.apiKey || !config.apiSecret || !config.senderPhone || (template.kind === "ad" && !config.optOutNumber)) {
+  const cfg = await loadSmsProviderConfig();
+  if (!cfg.ready || (template.kind === "ad" && !cfg.optOutNumber)) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "문자 발송 설정이 완료되지 않았습니다." });
   }
 
@@ -113,18 +112,18 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
   const apptDateStr = await getNextAppointmentDate(input.consultationId, now);
 
   let body = renderTemplate(template, {
-    name: decryptedLead.name || "고객", date: apptDateStr, agent: input.actor.name, company: companyName, phone: config.senderPhone,
+    name: decryptedLead.name || "고객", date: apptDateStr, agent: input.actor.name, company: companyName, phone: cfg.senderPhone || "",
   });
   if (template.kind === "ad") {
-    body = decorateAd(body, { company: companyName, optOutNumber: config.optOutNumber! });
+    body = decorateAd(body, { company: companyName, optOutNumber: cfg.optOutNumber! });
   }
 
-  const cost = estimateCost(body);
+  const cost = estimateCost(body, cfg.provider);
   const last4 = cleanPhone.slice(-4);
 
   const jobData = {
     consultationId: String(input.consultationId), source: "manual", templateKey: template.key, templateVersion: template.version,
-    kind: template.kind, channel: "sms", recipient: encryptLeadField(cleanPhone), body: encryptLeadField(body), renderedBody: body,
+    kind: template.kind, channel: "sms", provider: cfg.provider, recipient: encryptLeadField(cleanPhone), body: encryptLeadField(body), renderedBody: body,
     consentSnapshot: { marketingConsentAt: decryptedLead.marketingConsentAt || null, marketingOptOutAt: (decryptedLead as any).marketingOptOutAt || null },
     actorId: input.actor.id, actorName: input.actor.name, branchId: lead.branchId || null, createdAt: Timestamp.fromDate(now),
     status: "sending", attemptCount: 1, lastError: null, sentAt: null,
@@ -151,7 +150,7 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
     return { status: data.status, jobId, last4, kind: template.kind, cost, sentAt: formattedSentAt, lastError: data.lastError || null };
   }
 
-  const sendResult = await sendSolapi({ apiKey: config.apiKey, apiSecret: config.apiSecret, from: config.senderPhone, to: cleanPhone, text: body }, deps);
+  const sendResult = await sendViaProvider(cfg, { to: cleanPhone, text: body }, deps);
 
   let finalStatus: string;
   let finalLastError: string | null = null;

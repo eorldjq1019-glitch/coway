@@ -9,7 +9,8 @@ import { decryptLeadContact } from "../db/leadCrypto.js";
 import { createAuditLog } from "../db/auditLogs.js";
 import { SMS_TEMPLATES, renderTemplate } from "../sms/smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "../sms/smsPolicy.js";
-import { sendLeadSms, getNextAppointmentDate, type SolapiSmsConfig } from "../sms/smsSendService.js";
+import { loadSmsProviderConfig } from "../sms/smsProvider.js";
+import { sendLeadSms, getNextAppointmentDate } from "../sms/smsSendService.js";
 
 import { listFeatureFlags } from "../db/featureFlags.js";
 
@@ -61,8 +62,7 @@ export const smsSendRouter = router({
       const cleanPhone = decryptedLead.phone.replace(/\D/g, "");
       const last4 = cleanPhone.slice(-4);
 
-      const sysConfig = await getSystemConfig("solapi_sms");
-      const config = (sysConfig?.valueJson || {}) as SolapiSmsConfig;
+      const cfg = await loadSmsProviderConfig();
 
       const bizConfig = await getSystemConfig("business_info");
       const bizValue = (bizConfig?.valueJson || {}) as { companyName?: string };
@@ -70,7 +70,7 @@ export const smsSendRouter = router({
 
       const apptDateStr = await getNextAppointmentDate(input.consultationId, new Date());
 
-      if (!config.apiKey || !config.apiSecret || !config.senderPhone) {
+      if (!cfg.ready) {
         let dummyBody = renderTemplate(template, {
           name: decryptedLead.name || "고객",
           date: apptDateStr,
@@ -84,7 +84,7 @@ export const smsSendRouter = router({
         return {
           text: dummyBody,
           last4,
-          cost: estimateCost(dummyBody),
+          cost: estimateCost(dummyBody, cfg.provider),
           kind: template.kind,
           allowed: false,
           reason: "문자 발송 설정이 완료되지 않았습니다.",
@@ -95,7 +95,7 @@ export const smsSendRouter = router({
       let reason: string | undefined = undefined;
 
       if (template.kind === "ad") {
-        if (!config.optOutNumber) {
+        if (!cfg.optOutNumber) {
           allowed = false;
           reason = "문자 발송 설정이 완료되지 않았습니다.";
         } else {
@@ -118,20 +118,20 @@ export const smsSendRouter = router({
         date: apptDateStr,
         agent: ctx.user.name,
         company: companyName,
-        phone: config.senderPhone,
+        phone: cfg.senderPhone || "",
       });
 
       if (template.kind === "ad") {
         body = decorateAd(body, {
           company: companyName,
-          optOutNumber: config.optOutNumber || "(미설정)",
+          optOutNumber: cfg.optOutNumber || "(미설정)",
         });
       }
 
       return {
         text: body,
         last4,
-        cost: estimateCost(body),
+        cost: estimateCost(body, cfg.provider),
         kind: template.kind,
         allowed,
         reason,

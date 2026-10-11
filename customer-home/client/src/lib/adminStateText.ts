@@ -70,6 +70,23 @@ export const ADMIN_STATE_TEXT = {
   smsFailedToast: "문자 발송 실패",
   smsOptOutLabel: "080 무료수신거부 번호",
   smsOptOutPlaceholder: "080 수신거부 번호 입력 (예: 080-123-4567)",
+  aligoPanelTitle: "알리고(Aligo) SMS API 연동 관리",
+  aligoPanelNotice: "알리고 공식 API(SMS 8.4원 / LMS 25.9원, VAT 별도) 연동 설정입니다.",
+  aligoApiKeyLabel: "알리고 API Key",
+  aligoSecretPlaceholder: "변경 시에만 입력",
+  aligoUserIdLabel: "알리고 사용자 ID (user_id)",
+  aligoUserIdPlaceholder: "알리고 계정 ID 입력",
+  aligoSenderPhoneLabel: "발신번호",
+  aligoSenderPhonePlaceholder: "사전 등록된 발신번호 입력 (예: 02-1234-5678)",
+  aligoSenderPhoneHelp: "발신번호는 알리고에 사전 등록되어 있어야 합니다",
+  aligoSaveSuccessToast: "알리고 연동 설정을 저장했습니다.",
+  aligoSaveFailToast: "알리고 연동 설정 저장 실패",
+  aligoSaveBtn: "알리고 설정 저장",
+  smsProviderSectionTitle: "문자 발송 업체 선택",
+  smsProviderSolapiLabel: "솔라피(Solapi) - 기본",
+  smsProviderAligoLabel: "알리고(Aligo)",
+  smsProviderSavedToast: "문자 발송 업체가 변경되었습니다.",
+  smsProviderSaveFailToast: "문자 발송 업체 변경 실패",
 } as const;
 
 

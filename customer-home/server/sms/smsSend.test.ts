@@ -539,4 +539,108 @@ describe("smsSend Service & Router Logic (Strict Mocks)", () => {
     expect(fetchCount).toBe(0);
     expect(jobsStore.size).toBe(0);
   });
+
+  it("provider aligo: fetch goes to apis.aligo.in 1 time, saved document provider is 'aligo', duplicate key fetch 0", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") {
+        return { valueJson: { provider: "aligo" } };
+      }
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            userId: "aligo_user_test",
+            senderPhone: "010-8888-7777",
+            optOutNumber: "080-123-4567",
+          },
+        };
+      }
+      if (key === "business_info") {
+        return { valueJson: { companyName: "더좋은컴퍼니" } };
+      }
+      return null;
+    });
+
+    let aligoFetchUrl = "";
+    const aligoFetch = (async (url: any) => {
+      fetchCount++;
+      aligoFetchUrl = String(url);
+      return {
+        ok: true,
+        json: async () => ({
+          result_code: 1,
+          message: "success",
+          msg_id: 888123,
+          success_cnt: 1,
+          error_cnt: 0,
+        }),
+      } as any;
+    }) as typeof fetch;
+
+    const key = makeUuid();
+    const res1 = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: aligoFetch }
+    );
+
+    expect(fetchCount).toBe(1);
+    expect(aligoFetchUrl).toContain("apis.aligo.in");
+    expect(res1.status).toBe("sent");
+
+    const savedDoc = jobsStore.get(`manual_${key}`);
+    expect(savedDoc).toBeDefined();
+    expect(savedDoc.provider).toBe("aligo");
+
+    // Same key retry
+    const res2 = await sendLeadSms(
+      {
+        consultationId: "lead100",
+        templateKey: "consult_followup",
+        idempotencyKey: key,
+        actor,
+      },
+      { fetch: aligoFetch }
+    );
+
+    expect(fetchCount).toBe(1); // fetch not called again
+    expect(res2.status).toBe("sent");
+  });
+
+  it("provider aligo with incomplete aligo_sms throws PRECONDITION_FAILED, fetch 0", async () => {
+    mockAssertLeadAccessById.mockResolvedValue(validLead);
+    mockGetSystemConfig.mockImplementation(async (key: string) => {
+      if (key === "sms_provider") {
+        return { valueJson: { provider: "aligo" } };
+      }
+      if (key === "aligo_sms") {
+        return {
+          valueJson: {
+            apiKey: "k_".concat("a".repeat(32)),
+            // missing userId and senderPhone
+          },
+        };
+      }
+      return null;
+    });
+
+    await expect(
+      sendLeadSms(
+        {
+          consultationId: "lead100",
+          templateKey: "consult_followup",
+          idempotencyKey: makeUuid(),
+          actor,
+        },
+        { fetch: mockFetch }
+      )
+    ).rejects.toThrow("문자 발송 설정이 완료되지 않았습니다.");
+
+    expect(fetchCount).toBe(0);
+  });
 });

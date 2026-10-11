@@ -53,7 +53,10 @@ export function decorateAd(
   return `(광고)[${company}] ${body}\n무료수신거부 ${optOutNumber.trim()}`;
 }
 
-export function estimateCost(text: string): { type: "SMS" | "LMS"; won: number } {
+export function estimateCost(
+  text: string,
+  provider: "solapi" | "aligo" = "solapi"
+): { type: "SMS" | "LMS"; won: number } {
   let bytes = 0;
   for (let i = 0; i < text.length; i++) {
     const code = text.charCodeAt(i);
@@ -63,8 +66,9 @@ export function estimateCost(text: string): { type: "SMS" | "LMS"; won: number }
       bytes += 1;
     }
   }
-  if (bytes <= 90) {
-    return { type: "SMS", won: 18 };
+  const isSms = bytes <= 90;
+  if (provider === "aligo") {
+    return { type: isSms ? "SMS" : "LMS", won: isSms ? 8.4 : 25.9 };
   }
-  return { type: "LMS", won: 45 };
+  return { type: isSms ? "SMS" : "LMS", won: isSms ? 18 : 45 };
 }
