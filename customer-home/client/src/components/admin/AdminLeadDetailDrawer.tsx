@@ -3,7 +3,7 @@ import { X, Eye, EyeOff, UserCheck, PhoneCall, Lock, Unlock, FileText, Calendar,
 import { Button } from "@/components/ui/button";
 import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline"; import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator"; import { EstimateEditor } from "@/components/admin/EstimateEditor";
-import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel";
+import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel"; import { LeadSmsPanel } from "@/components/admin/LeadSmsPanel";
 import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
@@ -171,6 +171,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <section className="admin-drawer-section">
                 <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "8px" }}>💬 포털 비동기 메시지</h4>
                 <LeadMessagesPanel consultationId={consultation.id} customerName={consultation.customerName} customerPhone={consultation.phone} />
+                <LeadSmsPanel consultationId={consultation.id} />
               </section>
               <section className="admin-drawer-section"><h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "8px" }}>상담 타임라인</h4><AdminLeadTimeline consultationId={consultation.id} /></section>
             </>

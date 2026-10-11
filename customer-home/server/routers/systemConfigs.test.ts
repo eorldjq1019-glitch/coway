@@ -415,5 +415,43 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
     const res = await presidentCaller.saveIntakeSchema(schemaInput);
     expect(res).toBeDefined();
   });
+
+  it("solapi_sms 목록 조회에서 optOutNumber 는 가리지 않고 apiSecret 은 가림", async () => {
+    mockConfigStore.set("solapi_sms", {
+      key: "solapi_sms",
+      valueJson: {
+        apiKey: "SECRET_API_KEY_12345",
+        apiSecret: "SECRET_API_SECRET_67890",
+        senderPhone: "02-1234-5678",
+        kakaoPfId: "@coway",
+        optOutNumber: "080-123-4567",
+      },
+      isSecret: 1,
+      updatedAt: new Date(),
+      updatedBy: "system",
+    });
+
+    const presidentCtx: any = {
+      user: {
+        id: "president-1",
+        openId: "president-open-id",
+        role: "president",
+        name: "대표",
+        email: "president@coway.test",
+      },
+    };
+
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
+    const configs = await caller.list();
+    const smsCfg = configs.find((c) => c.key === "solapi_sms");
+
+    expect(smsCfg).toBeDefined();
+    const val = smsCfg?.valueJson as any;
+    expect(val.optOutNumber).toBe("080-123-4567");
+    expect(val.senderPhone).toBe("02-1234-5678");
+    expect(val.apiSecret).toBeUndefined();
+    expect(val.apiSecretMasked).toBeDefined();
+  });
 });
+
 

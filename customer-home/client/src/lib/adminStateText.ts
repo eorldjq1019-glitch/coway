@@ -55,5 +55,19 @@ export const ADMIN_STATE_TEXT = {
   schemaSaveFail: "양식 저장에 실패했습니다.",
   calendarTokenBtn: "팀장 캘린더 연동 링크 발급",
   calendarTokenDone: "캘린더 연동 링크가 발급되었습니다.",
+  smsPanelTitle: "💬 상담원 문자 발송",
+  smsSelectPlaceholder: "템플릿 선택",
+  smsAdTag: " (광고)",
+  smsRecipientLast4Prefix: "받는 번호 끝 4자리: ",
+  smsEstCostPrefix: "예상 비용: ",
+  smsVatExtra: "원(VAT 별도)",
+  smsSendBtn: "문자 발송",
+  smsConfirmTitle: "문자 발송 확인",
+  smsConfirmBody: "아래 내용으로 문자를 발송하시겠습니까?",
+  smsSentToast: "문자가 발송되었습니다.",
+  smsSendingToast: "발송 처리 중입니다. 잠시 뒤 다시 눌러 결과를 확인하세요.",
+  smsUnknownToast: "발송 결과를 확인할 수 없습니다. 솔라피 발송 내역에서 확인 후 필요하면 다시 보내세요.",
+  smsFailedToast: "문자 발송 실패",
 } as const;
+
 
