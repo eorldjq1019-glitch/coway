@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import type { AnalyticsBatch } from "../../shared/analytics.js";
@@ -105,4 +106,22 @@ export async function getAnalyticsEvents(params: {
     .get();
 
   return snap.docs.map((d) => d.data() as EventRecord);
+}
+
+export async function purgeExpiredAnalyticsEvents(now = new Date()): Promise<number> {
+  let totalDeleted = 0;
+  for (let round = 0; round < 20; round++) {
+    const snap = await firestore
+      .collection("analytics_events")
+      .where("expireAt", "<", Timestamp.fromDate(now))
+      .limit(500)
+      .get();
+    if (!snap || !snap.docs || snap.docs.length === 0) break;
+    const batch = firestore.batch();
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+    totalDeleted += snap.docs.length;
+    if (snap.docs.length < 500) break;
+  }
+  return totalDeleted;
 }

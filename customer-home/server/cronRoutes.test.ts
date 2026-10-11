@@ -11,6 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const mockRetentionPurge = vi.fn(), mockPurgeAuditLogs = vi.fn(), mockRunPublications = vi.fn();
 const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregation = vi.fn();
 const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn(), mockPurgeClientErrors = vi.fn();
+const mockPurgeAnalyticsEvents = vi.fn();
 const mockScaleThresholds = vi.fn(), mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
 const callOrder: string[] = [];
 const mockCaptureServerError = vi.fn(async (..._args: any[]) => {
@@ -22,6 +23,7 @@ const mockCaptureServerError = vi.fn(async (..._args: any[]) => {
 vi.mock("./_core/monitoring.js", () => ({ captureServerError: (...args: any[]) => mockCaptureServerError(...args) }));
 vi.mock("./db/retention.js", () => ({ runLeadRetentionPurge: () => mockRetentionPurge(), purgeAuditLogs: () => mockPurgeAuditLogs() }));
 vi.mock("./db/clientErrors.js", () => ({ purgeClientErrors: () => mockPurgeClientErrors() }));
+vi.mock("./db/analyticsEvents.js", () => ({ purgeExpiredAnalyticsEvents: () => mockPurgeAnalyticsEvents() }));
 vi.mock("./db/scaleThresholds.js", () => ({ runScaleThresholdChecks: (m?: string) => mockScaleThresholds(m) }));
 vi.mock("./_core/scheduledTick.js", () => ({ runDuePublications: () => mockRunPublications() }));
 vi.mock("./db/sensitiveEnvelopes.js", () => ({ cleanupStaleSensitiveEnvelopes: () => mockCleanupEnvelopes() }));
@@ -113,7 +115,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockCreateAuditLog.mockClear();
     mockRetentionPurge.mockResolvedValue({ processedCount: 2, cutoffDate: new Date() });
     mockCleanupEnvelopes.mockResolvedValue(3); mockPurgeAuditLogs.mockResolvedValue(5);
-    mockPurgeClientErrors.mockResolvedValue(0); mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
+    mockPurgeClientErrors.mockResolvedValue(0); mockPurgeAnalyticsEvents.mockResolvedValue(0); mockExpireAgentPending.mockResolvedValue({ expiredCount: 4 });
     mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
     mockScaleThresholds.mockResolvedValue({ alertsSent: [] }); mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 }); mockStorageDeleteStale.mockResolvedValue(2);
@@ -143,7 +145,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     })).status).toBe(401);
   });
 
-  it("3. nightly 10단계 순서 및 scale-thresholds 포함 확인", async () => {
+  it("3. nightly 11단계 순서 및 scale-thresholds 포함 확인", async () => {
     mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
@@ -152,9 +154,9 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.ok).toBe(true);
-    expect(body.steps).toHaveLength(10);
+    expect(body.steps).toHaveLength(11);
     expect(body.steps.map((s: any) => s.step)).toEqual([
-      "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors", "expire-agent-pending",
+      "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors", "purge-analytics-events", "expire-agent-pending",
       "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports",
     ]);
     expect(body.steps.find((s: any) => s.step === "purge-audit-logs")?.count).toBe(3);
@@ -170,7 +172,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     });
     expect(res.status).toBe(500);
     const body = (await res.json()) as any;
-    expect(body.steps).toHaveLength(10);
+    expect(body.steps).toHaveLength(11);
     expect(body.steps.find((s: any) => s.step === "purge-envelopes")?.ok).toBe(false);
     expect(body.steps.find((s: any) => s.step === "purge-hq-reports")?.ok).toBe(true);
   });

@@ -77,11 +77,12 @@ export function registerCronRoutes(app: Express): void {
       }
     };
 
-    // 순서: retention-purge -> purge-envelopes -> purge-audit-logs -> purge-client-errors -> expire-agent-pending -> aggregate-daily -> scale-thresholds -> run-publications -> retry-sync -> purge-hq-reports
+    // retention-purge -> purge-envelopes -> purge-audit-logs -> purge-client-errors -> purge-analytics-events -> expire-agent-pending -> aggregate-daily -> scale-thresholds -> run-publications -> retry-sync -> purge-hq-reports
     await runStep("retention-purge", () => runLeadRetentionPurge());
     await runStep("purge-envelopes", () => cleanupStaleSensitiveEnvelopes());
     await runStep("purge-audit-logs", () => purgeAuditLogs());
     await runStep("purge-client-errors", async () => (await import("../db/clientErrors.js")).purgeClientErrors());
+    await runStep("purge-analytics-events", async () => (await import("../db/analyticsEvents.js")).purgeExpiredAnalyticsEvents());
     await runStep("expire-agent-pending", async () => (await import("../db/agentIntake.js")).expireUnconfirmedAgentIntakes());
     await runStep("aggregate-daily", () => runDailyAggregation());
     await runStep("scale-thresholds", async () => (await import("../db/scaleThresholds.js")).runScaleThresholdChecks());
