@@ -41,4 +41,12 @@ describe("FX-D3 static checks", () => {
     const matches = content.match(/overflow-x:\s*hidden/g);
     expect(matches).toBeNull();
   });
+
+  it("AdminCustomers.css has grid-template-columns: minmax(0, 1fr) in .admin-customers-page rule", () => {
+    const cssPath = resolve(__dirname, "../client/src/pages/AdminCustomers.css");
+    const content = readFileSync(cssPath, "utf-8");
+    const match = content.match(/\.admin-customers-page\s*\{([^}]+)\}/);
+    expect(match).not.toBeNull();
+    expect(match![1]).toContain("grid-template-columns: minmax(0, 1fr)");
+  });
 });

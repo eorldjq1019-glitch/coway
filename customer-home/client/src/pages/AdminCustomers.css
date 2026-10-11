@@ -1,4 +1,4 @@
-.admin-customers-page { display: grid; gap: 16px; }
+.admin-customers-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .admin-customers-hero {
   display: flex; align-items: flex-start; justify-content: space-between;
   padding: 22px; background: var(--admin-card); border: 1px solid var(--admin-card-border);
