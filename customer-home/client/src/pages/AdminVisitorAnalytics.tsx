@@ -74,7 +74,7 @@ export function AdminVisitorAnalytics() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>총 이벤트 건수</span>
-            <p style={{ fontSize: "24px", fontWeight: 800, color: "#fff", margin: "6px 0 0" }}>
+            <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-text-main)", margin: "6px 0 0" }}>
               {(data?.totalEvents || 0).toLocaleString()}건
             </p>
           </div>
@@ -101,14 +101,14 @@ export function AdminVisitorAnalytics() {
         {/* 차트 2열 (방문 트렌드 & 전환 퍼널) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
+            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
               <BarChart3 size={16} color="var(--admin-accent-text)" /> 일별 순 방문자 트렌드
             </h3>
             <BarChart data={dailyBarData} height={200} barColor="var(--admin-accent-text)" />
           </div>
 
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
+            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
               <Filter size={16} color="var(--admin-success)" /> 고객 여정 전환 퍼널
             </h3>
             <FunnelBars data={data?.funnel || []} />
@@ -118,7 +118,7 @@ export function AdminVisitorAnalytics() {
         {/* 씬/섹션 체류 상위 10 & 기기/유입 요약 */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px" }}>
+            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px" }}>
               인기 씬/섹션 체류 상위
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -136,27 +136,27 @@ export function AdminVisitorAnalytics() {
           </div>
 
           <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "14px" }}>
+            <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px" }}>
               유입 및 기기 통계
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--admin-text-muted)" }}>모바일 / 데스크톱</span>
-                <span style={{ color: "#fff" }}>
+                <span style={{ color: "var(--admin-text-main)" }}>
                   모바일 {data?.devices?.mobile || 0} / PC {data?.devices?.desktop || 0}
                 </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--admin-text-muted)" }}>직접 유입</span>
-                <span style={{ color: "#fff" }}>{data?.sources?.direct || 0}건</span>
+                <span style={{ color: "var(--admin-text-main)" }}>{data?.sources?.direct || 0}건</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--admin-text-muted)" }}>UTM 마케팅 캠페인</span>
-                <span style={{ color: "#fff" }}>{data?.sources?.utm || 0}건</span>
+                <span style={{ color: "var(--admin-text-main)" }}>{data?.sources?.utm || 0}건</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--admin-text-muted)" }}>세컨드잡 / 견적 공유</span>
-                <span style={{ color: "#fff" }}>
+                <span style={{ color: "var(--admin-text-main)" }}>
                   파트너 {(data?.sources?.referral || 0)} / 공유 {(data?.sources?.share || 0)}
                 </span>
               </div>

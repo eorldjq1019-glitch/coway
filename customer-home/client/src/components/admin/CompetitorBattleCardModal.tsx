@@ -116,7 +116,7 @@ export function CompetitorBattleCardModal({
               toast.success("고객 문자 전송 큐에 등록되었습니다.");
               onOpenChange(false);
             }}
-            style={{ background: "var(--admin-accent-text)", color: "#ffffff", fontWeight: 700 }}
+            style={{ fontWeight: 700 }}
           >
             <Send size={13} className="mr-1" /> 1-Click 문자로 발송
           </Button>

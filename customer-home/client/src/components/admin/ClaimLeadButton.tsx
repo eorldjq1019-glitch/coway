@@ -70,7 +70,7 @@ export function ClaimLeadButton({
         gap: "4px",
         fontSize: "11px",
         fontWeight: 700,
-        color: "#fff",
+        color: "var(--admin-on-accent)",
         background: "var(--admin-success)",
         border: "none",
         padding: "3px 8px",

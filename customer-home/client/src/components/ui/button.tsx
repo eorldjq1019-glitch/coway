@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // 흰 글자 대비 4.5:1을 만족하는 앰버(#a5561e). 기존 #d46f3a는 3.42:1로 WCAG AA 미달이었다.
-        default: "bg-[#a5561e] text-white hover:bg-[#8c4718] shadow-xs",
+        default:
+          "bg-[color:var(--btn-default-bg,#a5561e)] text-[color:var(--btn-default-fg,#ffffff)] hover:bg-[color:var(--btn-default-hover,#8c4718)] shadow-xs",
         destructive:
           "bg-[#dc2626] text-white hover:bg-[#b91c1c] border border-[#b91c1c] shadow-xs",
         outline:
-          "border border-[#d6c7b8] bg-white text-[#3e322a] hover:bg-[#f7ede3] hover:text-[#2a201a] shadow-xs",
+          "border border-[color:var(--btn-outline-border,#d6c7b8)] bg-[color:var(--btn-outline-bg,#ffffff)] text-[color:var(--btn-outline-fg,#3e322a)] hover:bg-[color:var(--btn-outline-hover,#f7ede3)] hover:text-[#2a201a] shadow-xs",
         secondary:
-          "bg-[#e8ebfa] text-[#3f55ab] hover:bg-[#d8e0f7] border border-[#c9d2f2]",
+          "bg-[color:var(--btn-secondary-bg,#e8ebfa)] text-[color:var(--btn-secondary-fg,#3f55ab)] hover:bg-[color:var(--btn-secondary-hover,#d8e0f7)] border border-[color:var(--btn-secondary-border,#c9d2f2)]",
         ghost:
           // 다크 관리자 셸에서 #4a382c는 1.55:1로 읽히지 않는다. 테마 변수를 따르게 한다.
           "text-[color:var(--admin-text-main,#4a382c)] hover:bg-[#f3e9df] hover:text-[#4a382c]",

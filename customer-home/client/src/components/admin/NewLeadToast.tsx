@@ -25,17 +25,14 @@ export function NewLeadToast({
 
   return (
     <div
-      className="new-lead-toast"
+      className="new-lead-toast admin-new-lead-toast"
       style={{
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         gap: "12px",
         padding: "10px 14px",
-        background: "#04150f",
-        border: "1px solid var(--admin-success)",
         borderRadius: "8px",
-        color: "#fff",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -44,7 +41,7 @@ export function NewLeadToast({
           <strong style={{ fontSize: "13px", display: "block" }}>
             {maskedName} 고객님 신규 접수
           </strong>
-          <small style={{ fontSize: "11px", color: "var(--admin-success-soft)" }}>
+          <small style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>
             유입 채널: {channel}
           </small>
         </div>

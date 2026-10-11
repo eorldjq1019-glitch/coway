@@ -148,7 +148,7 @@ export function AdminCustomerTable({
                       </td>
                       <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{displayName(lead)}</td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(displayPhone(lead))}</td>
-                      <td style={{ padding: "10px 14px" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "#fff", backgroundColor: stage.color }}>{stage.label}</span></td>
+                      <td style={{ padding: "10px 14px" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "var(--admin-on-accent)", backgroundColor: stage.color }}>{stage.label}</span></td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><UserCheck size={12} style={{ color: lead.assigneeName ? "var(--admin-accent-text)" : "var(--admin-text-muted)" }} />{lead.assigneeName || "미배정"}</span></td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}>{lead.region || "전국"} · {lead.preferredTime || "상시"}</td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><Calendar size={12} /> {formatDate(lead.createdAt)}</span></td>

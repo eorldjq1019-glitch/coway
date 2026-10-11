@@ -131,14 +131,16 @@ export function AdminApiKeyPanel() {
                 <button
                   onClick={() => handleSave(p.id, p.configKey)}
                   disabled={saveMutation.isPending}
-                  style={{ background: "var(--admin-text-main)", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                  className="admin-chip-accent"
+                  style={{ border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
                 >
                   <Save size={13} /> 저장
                 </button>
                 <button
                   onClick={() => handleTestConnection(p.id)}
                   disabled={testState?.isPending}
-                  style={{ background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                  className="admin-chip-accent"
+                  style={{ border: "none", padding: "7px 14px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
                 >
                   <Activity size={13} /> {testState?.isPending ? "테스트 중..." : "연결 테스트"}
                 </button>

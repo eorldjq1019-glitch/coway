@@ -109,7 +109,7 @@ export function AdminIntakeSchemaEditor() {
           <Button size="sm" variant="outline" onClick={handleAddField} style={{ fontSize: "12px" }}>
             <Plus size={14} style={{ marginRight: "4px" }} /> 항목 추가
           </Button>
-          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending || !isValidDraft} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff", fontWeight: 700, fontSize: "12px" }}>
+          <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending || !isValidDraft} style={{ fontWeight: 700, fontSize: "12px" }}>
             <Save size={14} style={{ marginRight: "4px" }} /> 저장 (v{schema.version + 1})
           </Button>
         </div>

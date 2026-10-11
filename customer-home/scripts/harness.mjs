@@ -26,6 +26,7 @@ import { checkFontsGate } from "./check-fonts.mjs";
 import { checkHomeContrastGate } from "./check-home-contrast.mjs";
 import { checkAdminQaGate } from "./check-admin-qa.mjs";
 import { checkNodeEngines } from "./check-node-engines.mjs";
+import { checkAdminColorTokensGate } from "./check-admin-color-tokens.mjs";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -121,7 +122,8 @@ async function main() {
   const homeContrastGate = checkHomeContrastGate(baseDir);
   const adminQaGate = await checkAdminQaGate(baseDir);
   const nodeEnginesGate = await checkNodeEngines(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, nodeEnginesGate);
+  const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, nodeEnginesGate, adminColorTokensGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

@@ -53,7 +53,7 @@ export function FunnelBars({ data }: FunnelBarsProps) {
                 {idx + 1}. {label}
               </span>
               <span style={{ color: "var(--admin-text-muted)" }}>
-                <strong style={{ color: "#fff" }}>{item.count.toLocaleString()}명</strong> ({item.conversionRate}%)
+                <strong style={{ color: "var(--admin-text-main)" }}>{item.count.toLocaleString()}명</strong> ({item.conversionRate}%)
               </span>
             </div>
             <div

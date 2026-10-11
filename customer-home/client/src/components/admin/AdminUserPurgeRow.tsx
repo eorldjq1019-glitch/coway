@@ -112,7 +112,7 @@ export function AdminUserPurgeRow({
               </>
             )}
             {isPresidentUser && (
-              <span style={{ fontSize: "11px", color: "#a21caf", fontWeight: 700, padding: "0 6px" }}>👑 총괄대표</span>
+              <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 700, padding: "0 6px" }}>👑 총괄대표</span>
             )}
           </>
         )}

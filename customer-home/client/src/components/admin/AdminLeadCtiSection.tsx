@@ -70,7 +70,7 @@ export function AdminLeadCtiSection({
               setIsCalling(false);
               setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`);
             }}
-            style={{ height: "26px", fontSize: "11px", background: "var(--admin-danger)", color: "#ffffff", fontWeight: 700 }}
+            style={{ height: "26px", fontSize: "11px", fontWeight: 700 }}
           >
             <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
           </Button>

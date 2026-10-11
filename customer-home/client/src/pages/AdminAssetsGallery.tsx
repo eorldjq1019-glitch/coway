@@ -93,7 +93,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
           <option value="product">제품 투명 이미지</option>
           <option value="scene">장면 배경 이미지</option>
         </select>
-        <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", background: "var(--admin-accent-text)", color: "#fff", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
+        <label className="admin-chip-accent" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
           <UploadCloud size={14} /> {uploadMutation.isPending ? "업로드 중..." : "새 이미지 추가"}
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadFile} disabled={uploadMutation.isPending} style={{ display: "none" }} />
         </label>

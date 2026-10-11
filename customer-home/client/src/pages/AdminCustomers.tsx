@@ -50,14 +50,13 @@ export default function AdminCustomers() {
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
               type="button"
+              className="admin-chip-accent"
               onClick={() => setManualModalOpen(true)}
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 14px",
-                background: "var(--admin-accent-text)",
-                color: "#fff",
                 border: "none",
                 borderRadius: "8px",
                 fontSize: "13px",

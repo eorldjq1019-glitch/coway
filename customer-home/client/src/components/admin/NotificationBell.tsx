@@ -4,7 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
 import { toast } from "sonner";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
-import { fmtKst } from "@/lib/adminDate";
+import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,19 +55,18 @@ export function NotificationBell() {
           borderRadius: "8px",
           border: "1px solid rgba(52, 211, 153, 0.2)",
           background: "rgba(4, 21, 15, 0.7)",
-          color: "#fff",
+          color: "var(--admin-on-accent)",
           cursor: "pointer",
         }}
       >
         <Bell size={16} />
         {unreadCount > 0 && (
           <span
+            className="admin-chip-danger"
             style={{
               position: "absolute",
               top: "-4px",
               right: "-4px",
-              background: "var(--admin-danger)",
-              color: "#fff",
               fontSize: "10px",
               fontWeight: 800,
               padding: "1px 5px",
@@ -105,7 +104,7 @@ export function NotificationBell() {
               background: "rgba(4, 21, 15, 0.9)",
             }}
           >
-            <strong style={{ fontSize: "13px", color: "#fff" }}>운영 알림</strong>
+            <strong style={{ fontSize: "13px", color: "var(--admin-text-main)" }}>운영 알림</strong>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <button
                 type="button"
@@ -165,14 +164,14 @@ export function NotificationBell() {
                     )}
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "12px", fontWeight: item.isRead ? 500 : 700, color: "#fff" }}>
+                        <span style={{ fontSize: "12px", fontWeight: item.isRead ? 500 : 700, color: "var(--admin-text-main)" }}>
                           {item.title}
                         </span>
                         <small style={{ fontSize: "10px", color: "var(--admin-text-muted)" }}>
-                          {fmtKst(item.createdAt, { hour: "2-digit", minute: "2-digit" })}
+                          {fmtRelativeKst(item.createdAt)}
                         </small>
                       </div>
-                      <p style={{ margin: "3px 0 0", fontSize: "11px", color: "var(--admin-success-soft)", lineHeight: 1.4 }}>
+                      <p style={{ margin: "3px 0 0", fontSize: "11px", color: "var(--admin-text-muted)", lineHeight: 1.4 }}>
                         {item.message}
                       </p>
                     </div>

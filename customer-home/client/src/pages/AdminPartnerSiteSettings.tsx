@@ -126,7 +126,7 @@ export function AdminPartnerSiteSettingsContent() {
           </section>
 
           <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-            <button type="button" className="partner-btn-outline" style={{ background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "0.6rem 1.2rem", fontWeight: 600, borderRadius: "6px" }} onClick={handleSave} disabled={save.isPending}>
+            <button type="button" className="partner-btn-outline admin-chip-accent" style={{ border: "none", padding: "0.6rem 1.2rem", fontWeight: 600, borderRadius: "6px" }} onClick={handleSave} disabled={save.isPending}>
               <Save size={16} /> {save.isPending ? ADMIN_STATE_TEXT.saving : "전체 설정 저장"}
             </button>
             {kakaoChannelUrl && (

@@ -4,6 +4,17 @@
   color: var(--admin-text-main, #1c2a22);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
   overflow-x: clip;
+  --btn-default-bg: var(--admin-accent);
+  --btn-default-fg: var(--admin-on-accent);
+  --btn-default-hover: var(--admin-accent);
+  --btn-outline-bg: var(--admin-card);
+  --btn-outline-border: var(--admin-card-border);
+  --btn-outline-fg: var(--admin-text-main);
+  --btn-outline-hover: var(--admin-card-border);
+  --btn-secondary-bg: var(--admin-card);
+  --btn-secondary-border: var(--admin-accent);
+  --btn-secondary-fg: var(--admin-accent-text);
+  --btn-secondary-hover: var(--admin-card-border);
 }
 /* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다.
    그린 테마도 이 클래스를 함께 달아 기존 다크 대응 규칙 184개를 그대로 쓰고,
@@ -20,6 +31,17 @@
   --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
   --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
+  --btn-default-bg: var(--admin-accent);
+  --btn-default-fg: var(--admin-on-accent);
+  --btn-default-hover: var(--admin-accent);
+  --btn-outline-bg: var(--admin-card);
+  --btn-outline-border: var(--admin-card-border);
+  --btn-outline-fg: var(--admin-text-main);
+  --btn-outline-hover: var(--admin-card-border);
+  --btn-secondary-bg: var(--admin-card);
+  --btn-secondary-border: var(--admin-accent);
+  --btn-secondary-fg: var(--admin-accent-text);
+  --btn-secondary-hover: var(--admin-card-border);
 }
 /* 그린: 짙은 초록 톤(예전 "다크"가 사실 이 색이었다). 브랜드 색을 살린 어두운 화면. */
 .admin-shell.admin-shell-green {
@@ -34,6 +56,17 @@
   --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
   --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
+  --btn-default-bg: var(--admin-accent);
+  --btn-default-fg: var(--admin-on-accent);
+  --btn-default-hover: var(--admin-accent);
+  --btn-outline-bg: var(--admin-card);
+  --btn-outline-border: var(--admin-card-border);
+  --btn-outline-fg: var(--admin-text-main);
+  --btn-outline-hover: var(--admin-card-border);
+  --btn-secondary-bg: var(--admin-card);
+  --btn-secondary-border: var(--admin-accent);
+  --btn-secondary-fg: var(--admin-accent-text);
+  --btn-secondary-hover: var(--admin-card-border);
 }
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
@@ -167,6 +200,23 @@
 .admin-chip-accent {
   background: var(--admin-accent);
   color: var(--admin-on-accent);
+}
+.admin-chip-danger {
+  background: var(--admin-danger-soft, #fef2f2);
+  color: var(--admin-danger-text, #b91c1c);
+}
+.admin-chip-warning {
+  background: var(--admin-warning-soft, #fffbeb);
+  color: var(--admin-warning-text, #92400e);
+}
+.admin-chip-success {
+  background: var(--admin-success-soft, #ecfdf5);
+  color: var(--admin-success-text, #047857);
+}
+.admin-new-lead-toast {
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-success);
 }
 
 .product-category-tabs {

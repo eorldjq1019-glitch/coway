@@ -70,7 +70,8 @@ export function AdminDiscountSettings() {
         <button
           onClick={handleSave}
           disabled={saveMutation.isPending}
-          style={{ display: "flex", alignItems: "center", gap: "6px", background: "var(--admin-accent-text)", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+          className="admin-chip-accent"
+          style={{ display: "flex", alignItems: "center", gap: "6px", border: "none", padding: "8px 16px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
         >
           <Save size={15} /> {saveMutation.isPending ? ADMIN_STATE_TEXT.saving : "설정 저장"}
         </button>

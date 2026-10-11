@@ -78,10 +78,10 @@ export function AdminKanbanCRM() {
         <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
             <div>
-              <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "#fff" }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "var(--admin-text-main)" }}>
                 📋 {selectedYear}년 {selectedMonth === "ALL" ? "전체" : `${selectedMonth}월`} 상담 파이프라인 ({totalLeads}건)
               </h3>
-              <p style={{ fontSize: "12px", color: "var(--admin-success-soft)", margin: "4px 0 0" }}>
+              <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0" }}>
                 카드를 클릭하면 상세 고객 정보와 상담 타임라인 드로어가 열립니다.
               </p>
             </div>
@@ -92,7 +92,7 @@ export function AdminKanbanCRM() {
                 onClick={handleExportCsv}
                 style={{
                   display: "flex", alignItems: "center", gap: "6px", background: isExcelExportEnabled ? "var(--admin-success)" : "var(--admin-text-main)",
-                  color: "#fff", border: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700,
+                  color: "var(--admin-on-accent)", border: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700,
                   cursor: isExcelExportEnabled ? "pointer" : "not-allowed", boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
                 }}
               >
@@ -111,7 +111,7 @@ export function AdminKanbanCRM() {
                   <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
                       <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
-                      <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-soft)" }}>{stageItems.length}</span>
+                      <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-text-muted)" }}>{stageItems.length}</span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
                       {stageItems.map((item) => {
@@ -125,14 +125,14 @@ export function AdminKanbanCRM() {
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                            <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "#fff" }}>{item.name}</strong>
+                            <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "var(--admin-text-main)" }}>{item.name}</strong>
                             {Boolean((item as any).quoteOutdated) && (
-                              <span style={{ fontSize: "9px", background: "var(--admin-danger)", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                              <span className="admin-chip-danger" style={{ fontSize: "9px", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
                                 견적가 변경됨
                               </span>
                             )}
                             {Number((item as any).reapplyCount || 0) > 1 && (
-                              <span style={{ fontSize: "9px", background: "var(--admin-warning)", color: "#fff", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
+                              <span className="admin-chip-warning" style={{ fontSize: "9px", padding: "1px 5px", borderRadius: "4px", fontWeight: 600 }}>
                                 재신청 {(item as any).reapplyCount}회
                               </span>
                             )}
@@ -140,7 +140,7 @@ export function AdminKanbanCRM() {
                           <small style={{ fontSize: "10px", color: "var(--admin-success)" }}>{fmtKst(item.preferredAt, { month: "numeric", day: "numeric" })}</small>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
-                          <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-success-soft)" }}>{item.phone}</p>
+                          <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-text-muted)" }}>{item.phone}</p>
                           <div style={{ display: "flex", gap: "4px" }}>
                             {((item as any).referralCode || (item as any).source?.rc) && (
                               <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "var(--admin-accent-text)", padding: "1px 4px", borderRadius: "3px" }}>

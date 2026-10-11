@@ -1,7 +1,7 @@
 import React from "react";
 import { trpc } from "../../lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { fmtKst } from "@/lib/adminDate";
+import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
 import { Database, AlertOctagon, Server, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 
 export const SystemStatusWidget: React.FC = () => {
@@ -122,7 +122,7 @@ export const SystemStatusWidget: React.FC = () => {
             {(data?.recentSyncFailures || []).map((fail: any) => (
               <div key={fail.id} className="flex items-center justify-between text-[11px] text-[var(--admin-text-muted)]">
                 <span>{fail.channel || "Sync Job"}: {fail.error || "Unknown Error"}</span>
-                <span className="text-[var(--admin-text-muted)]">{fail.failedAt ? fmtKst(fail.failedAt, { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""}</span>
+                <span className="text-[var(--admin-text-muted)]">{fail.failedAt ? fmtRelativeKst(fail.failedAt) : ""}</span>
               </div>
             ))}
           </div>

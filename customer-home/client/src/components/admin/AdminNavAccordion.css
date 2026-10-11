@@ -152,7 +152,6 @@
   text-overflow: ellipsis;
 }
 
-/* LIVE 뱃지 (에메랄드 네온 캡슐) — #a7f3d0 on #071f18: ~10.5:1 (WCAG AA ✓) */
 .nav-live-badge {
   display: inline-flex;
   align-items: center;
@@ -162,9 +161,9 @@
   font-style: normal;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(5, 150, 105, 0.35);
-  border: 1px solid rgba(52, 211, 153, 0.6);
-  color: #a7f3d0;
+  background: var(--admin-accent);
+  border: 1px solid var(--admin-accent);
+  color: var(--admin-on-accent);
   letter-spacing: 0.05em;
   margin-left: auto;
   flex-shrink: 0;

@@ -82,7 +82,7 @@ export function PendingApprovalNotice({ role, email, onLogout }: PendingApproval
               type="button"
               disabled={resendMutation.isPending || isCooldown}
               onClick={() => resendMutation.mutate()}
-              style={{ background: "var(--admin-success)", color: "#fff", fontWeight: 700 }}
+              style={{ background: "var(--admin-success)", color: "var(--admin-on-accent)", fontWeight: 700 }}
             >
               <Send size={14} className="mr-1" />
               {isCooldown ? "승인 요청 전송됨 (10분 쿨다운)" : resendMutation.isPending ? "전송 중..." : "승인 요청 다시 보내기"}

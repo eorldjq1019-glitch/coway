@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { fmtKst } from "@/lib/adminDate";
+import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
 import AdminShell from "./AdminShell";
 import { AdminLeadDetailDrawer } from "../components/admin/AdminLeadDetailDrawer";
 import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
@@ -139,7 +139,7 @@ export const AdminInbox: React.FC = () => {
                       </div>
                       <div className={`flex items-center gap-1.5 ${isUrgent ? "font-semibold text-[var(--admin-danger)]" : ""}`}>
                         <Clock className="h-3 w-3" />
-                        <span>SLA: {fmtKst(lead.slaDueAt, { hour: "2-digit", minute: "2-digit" })}</span>
+                        <span>SLA: {fmtRelativeKst(lead.slaDueAt)}</span>
                       </div>
                       {lead.callbackAt && (
                         <div className="flex items-center gap-1.5 text-[var(--admin-warning-text)]">

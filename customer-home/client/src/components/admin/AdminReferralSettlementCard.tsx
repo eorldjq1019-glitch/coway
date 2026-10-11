@@ -72,7 +72,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
           </Button>
           <HqSettlementUpload yearMonth={yearMonth} onMatchSuccess={() => query.refetch()} />
-          <Button size="sm" onClick={handleDownloadCsv} disabled={exportCsv.isPending} style={{ backgroundColor: "var(--admin-accent-text)", color: "#fff" }}>
+          <Button size="sm" onClick={handleDownloadCsv} disabled={exportCsv.isPending}>
             <Download size={13} className="mr-1" /> 국세청 양식 CSV 다운로드
           </Button>
         </div>

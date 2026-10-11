@@ -158,11 +158,12 @@ function PerformanceContent() {
                   <button type="button" onClick={() => setTargetItem(null)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>취소</button>
                   <button
                     type="button" disabled={!newCode.trim() || newCode.trim() === targetItem.code || changeMutation.isPending}
+                    className="admin-chip-accent"
                     onClick={() => {
                       if (!/^[A-Z0-9-]{4,32}$/.test(newCode.trim())) return toast.error("코드 형식: 4~32자 영문·숫자·하이픈");
                       setConfirmStep(true);
                     }}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#2563eb", color: "#fff" }}
+                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px" }}
                   >다음</button>
                 </div>
               </>
@@ -175,8 +176,9 @@ function PerformanceContent() {
                   <button type="button" disabled={changeMutation.isPending} onClick={() => setConfirmStep(false)} style={{ padding: "6px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>이전</button>
                   <button
                     type="button" disabled={changeMutation.isPending}
+                    className="admin-btn-danger"
                     onClick={() => changeMutation.mutate({ oldCode: targetItem.code, newCode: newCode.trim() })}
-                    style={{ padding: "6px 12px", border: "none", borderRadius: "6px", background: "#dc2626", color: "#fff" }}
+                    style={{ padding: "6px 12px", borderRadius: "6px" }}
                   >{changeMutation.isPending ? "변경 중..." : "확인 및 변경"}</button>
                 </div>
               </div>

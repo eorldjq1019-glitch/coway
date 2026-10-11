@@ -118,7 +118,7 @@ function ContentScreen() {
                   const currentTitle = form.title.trim() || (type === "faq" ? form.question.trim() : `${form.name.trim()} 후기`) || "콘텐츠";
                   save.mutate({ id: selectedId, contentType: type, title: currentTitle, published: false });
                 }}
-                style={{ background: "var(--admin-danger)", color: "#fff" }}
+                className="admin-btn-danger"
               >
                 <Trash2 size={15} /> 비공개 처리
               </button>
