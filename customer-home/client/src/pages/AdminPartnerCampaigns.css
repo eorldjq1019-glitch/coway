@@ -7,6 +7,8 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .admin-outline {
@@ -144,6 +146,21 @@
   color: var(--admin-accent-text, #168fc3);
 }
 
+@media (max-width: 900px) {
+  .ops-two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops-two-columns > * {
+    min-width: 0;
+  }
+  section.admin-section.funnel-section {
+    min-width: 0;
+  }
+  .funnel-grid {
+    overflow-x: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .metric-strip {
     grid-template-columns: repeat(2, 1fr);
@@ -155,4 +172,5 @@
   .campaign-list article { flex-direction: column; align-items: flex-start; gap: 8px; }
   .campaign-list button { align-self: flex-start; min-height: 44px; }
 }
+
 

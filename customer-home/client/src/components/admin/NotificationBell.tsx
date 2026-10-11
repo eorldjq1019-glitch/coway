@@ -53,9 +53,9 @@ export function NotificationBell() {
           width: "32px",
           height: "32px",
           borderRadius: "8px",
-          border: "1px solid rgba(52, 211, 153, 0.2)",
-          background: "rgba(4, 21, 15, 0.7)",
-          color: "var(--admin-on-accent)",
+          border: "1px solid var(--admin-card-border)",
+          background: "var(--admin-card)",
+          color: "var(--admin-text-main)",
           cursor: "pointer",
         }}
       >
@@ -86,8 +86,8 @@ export function NotificationBell() {
             right: 0,
             top: "40px",
             width: "320px",
-            background: "#071f18",
-            border: "1px solid rgba(52, 211, 153, 0.3)",
+            background: "var(--admin-card)",
+            border: "1px solid var(--admin-card-border)",
             borderRadius: "10px",
             boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
             zIndex: 100,
@@ -100,8 +100,8 @@ export function NotificationBell() {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "10px 14px",
-              borderBottom: "1px solid rgba(52, 211, 153, 0.15)",
-              background: "rgba(4, 21, 15, 0.9)",
+              borderBottom: "1px solid var(--admin-card-border)",
+              background: "var(--admin-bg)",
             }}
           >
             <strong style={{ fontSize: "13px", color: "var(--admin-text-main)" }}>운영 알림</strong>
@@ -149,8 +149,8 @@ export function NotificationBell() {
                   }}
                   style={{
                     padding: "10px 14px",
-                    borderBottom: "1px solid rgba(52, 211, 153, 0.08)",
-                    background: item.isRead ? "transparent" : "rgba(16, 185, 129, 0.08)",
+                    borderBottom: "1px solid var(--admin-card-border)",
+                    background: item.isRead ? "transparent" : "var(--admin-accent-glow)",
                     cursor: "pointer",
                   }}
                 >

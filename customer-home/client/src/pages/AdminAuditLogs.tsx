@@ -86,11 +86,11 @@ function AuditViewer() {
               <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
             </Button>
             {isSuperAdmin && (
-              <Button size="sm" onClick={handleServerExportCsv} disabled={!exportCsvMutation || exportCsvMutation.isPending} className="text-white" style={{ backgroundColor: "var(--admin-accent-text)" }}>
+              <Button size="sm" onClick={handleServerExportCsv} disabled={!exportCsvMutation || exportCsvMutation.isPending} style={{ backgroundColor: "var(--admin-accent)", color: "var(--admin-on-accent)" }}>
                 <Download size={13} className="mr-1" /> {t("admin.auditLogs.exportCsv")}
               </Button>
             )}
-            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} className="text-white" style={{ backgroundColor: "var(--admin-accent-text)" }}>
+            <Button size="sm" onClick={handleExportCsv} disabled={!logs.length} style={{ backgroundColor: "var(--admin-accent)", color: "var(--admin-on-accent)" }}>
               <Download size={13} className="mr-1" /> 법적 소명용 CSV 다운로드
             </Button>
           </div>

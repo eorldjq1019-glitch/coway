@@ -14,7 +14,7 @@ const buttonVariants = cva(
         destructive:
           "bg-[#dc2626] text-white hover:bg-[#b91c1c] border border-[#b91c1c] shadow-xs",
         outline:
-          "border border-[color:var(--btn-outline-border,#d6c7b8)] bg-[color:var(--btn-outline-bg,#ffffff)] text-[color:var(--btn-outline-fg,#3e322a)] hover:bg-[color:var(--btn-outline-hover,#f7ede3)] hover:text-[#2a201a] shadow-xs",
+          "border border-[color:var(--btn-outline-border,#d6c7b8)] bg-[color:var(--btn-outline-bg,#ffffff)] text-[color:var(--btn-outline-fg,#3e322a)] hover:bg-[color:var(--btn-outline-hover,#f7ede3)] hover:text-[color:var(--btn-outline-hover-fg,#2a201a)] shadow-xs",
         secondary:
           "bg-[color:var(--btn-secondary-bg,#e8ebfa)] text-[color:var(--btn-secondary-fg,#3f55ab)] hover:bg-[color:var(--btn-secondary-hover,#d8e0f7)] border border-[color:var(--btn-secondary-border,#c9d2f2)]",
         ghost:

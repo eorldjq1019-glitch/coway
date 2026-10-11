@@ -101,7 +101,7 @@ export function AdminLegalDocs() {
       <div className="flex flex-wrap items-center gap-4 bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-3.5 rounded-xl border border-[var(--admin-card-border)] text-xs">
         <div>
           <span className="text-[var(--admin-text-muted)] mr-2">현재 버전:</span>
-          <span className="font-mono bg-[var(--admin-card-border)] px-2 py-0.5 rounded text-[var(--admin-accent-text)]">v{docQuery.data?.version ?? 1}</span>
+          <span className="font-mono bg-[var(--admin-card-border)] px-2 py-0.5 rounded text-[var(--admin-text-main)]">v{docQuery.data?.version ?? 1}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[var(--admin-text-muted)]">시행일자:</span>

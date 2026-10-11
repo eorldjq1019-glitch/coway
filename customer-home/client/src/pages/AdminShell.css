@@ -11,6 +11,7 @@
   --btn-outline-border: var(--admin-card-border);
   --btn-outline-fg: var(--admin-text-main);
   --btn-outline-hover: var(--admin-card-border);
+  --btn-outline-hover-fg: var(--admin-text-main);
   --btn-secondary-bg: var(--admin-card);
   --btn-secondary-border: var(--admin-accent);
   --btn-secondary-fg: var(--admin-accent-text);
@@ -38,6 +39,7 @@
   --btn-outline-border: var(--admin-card-border);
   --btn-outline-fg: var(--admin-text-main);
   --btn-outline-hover: var(--admin-card-border);
+  --btn-outline-hover-fg: var(--admin-text-main);
   --btn-secondary-bg: var(--admin-card);
   --btn-secondary-border: var(--admin-accent);
   --btn-secondary-fg: var(--admin-accent-text);
@@ -63,6 +65,7 @@
   --btn-outline-border: var(--admin-card-border);
   --btn-outline-fg: var(--admin-text-main);
   --btn-outline-hover: var(--admin-card-border);
+  --btn-outline-hover-fg: var(--admin-text-main);
   --btn-secondary-bg: var(--admin-card);
   --btn-secondary-border: var(--admin-accent);
   --btn-secondary-fg: var(--admin-accent-text);

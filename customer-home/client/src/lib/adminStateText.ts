@@ -90,6 +90,8 @@ export const ADMIN_STATE_TEXT = {
   aligoTestModeLabel: "시험 모드",
   aligoTestModeNotice: "시험 모드: 실제 문자·요금 없이 연결만 확인합니다",
   smsSentTestModeToast: "시험 모드로 보냈습니다. 실제 문자는 나가지 않았습니다.",
+  insufficientPermissions: "접근 권한이 없습니다",
+  utmTracking: "유입 추적(UTM)",
 } as const;
 
 

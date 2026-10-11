@@ -148,7 +148,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                           imageBroken (이미지 깨짐)
                         </span>
                       )}
-                      <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: dims?.widthMm ? "rgba(59,130,246,0.15)" : "rgba(245,158,11,0.15)", color: dims?.widthMm ? "#60a5fa" : "#fbbf24" }}>
+                      <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: dims?.widthMm ? "rgba(59,130,246,0.15)" : "var(--admin-warning-soft)", color: dims?.widthMm ? "#60a5fa" : "var(--admin-warning-text)" }}>
                         {dims?.widthMm ? `${dims.widthMm}×${dims.depthMm}×${dims.heightMm}` : "치수 없음"}
                       </span>
                     </div>
@@ -162,7 +162,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                     <div className="price-tag">
                       <span className="price-num">{basePrice ? basePrice.toLocaleString() + "원" : "-"}</span>
                       {basePrice > 0 && (
-                        <div style={{ fontSize: "11px", color: "var(--admin-success)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px", marginTop: "2px" }}>
                           <CreditCard size={11} /> 제휴카드 시 {cardPrice.toLocaleString()}원
                         </div>
                       )}

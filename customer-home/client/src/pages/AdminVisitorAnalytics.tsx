@@ -33,7 +33,7 @@ export function AdminVisitorAnalytics() {
               size="sm"
               variant={app === "customer" ? "default" : "outline"}
               onClick={() => setApp("customer")}
-              style={{ background: app === "customer" ? "var(--admin-accent-text)" : undefined }}
+              style={app === "customer" ? { background: "var(--admin-accent)", color: "var(--admin-on-accent)" } : undefined}
             >
               고객용 쇼룸 (Customer)
             </Button>
@@ -41,7 +41,7 @@ export function AdminVisitorAnalytics() {
               size="sm"
               variant={app === "partners" ? "default" : "outline"}
               onClick={() => setApp("partners")}
-              style={{ background: app === "partners" ? "var(--admin-accent-text)" : undefined }}
+              style={app === "partners" ? { background: "var(--admin-accent)", color: "var(--admin-on-accent)" } : undefined}
             >
               세컨드잡 모집 (Partners)
             </Button>

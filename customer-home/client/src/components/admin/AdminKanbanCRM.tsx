@@ -75,7 +75,7 @@ export function AdminKanbanCRM() {
       ) : leadInbox.isError ? (
         <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={leadInbox.error?.message || "파이프라인 조회 오류"} actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => leadInbox.refetch()} className="my-6" />
       ) : (
-        <div style={{ background: "rgba(7, 31, 24, 0.85)", padding: "20px", borderRadius: "14px", border: "1px solid rgba(52, 211, 153, 0.2)", backdropFilter: "blur(16px)" }}>
+        <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "14px", border: "1px solid var(--admin-card-border)", backdropFilter: "blur(16px)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
             <div>
               <h3 style={{ fontSize: "16px", fontWeight: 800, margin: 0, color: "var(--admin-text-main)" }}>
@@ -108,8 +108,8 @@ export function AdminKanbanCRM() {
               {STAGES.map((stage) => {
                 const stageItems = filteredRequests.filter((r) => (r.leadStage ?? "new") === stage.id);
                 return (
-                  <div key={stage.id} style={{ background: "rgba(4, 21, 15, 0.7)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid rgba(52, 211, 153, 0.1)" }}>
+                  <div key={stage.id} style={{ background: "var(--admin-bg)", borderRadius: "10px", padding: "12px", border: "1px solid var(--admin-card-border)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid var(--admin-card-border)" }}>
                       <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
                       <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-text-muted)" }}>{stageItems.length}</span>
                     </div>
@@ -121,7 +121,7 @@ export function AdminKanbanCRM() {
                         key={item.id}
                         onClick={() => setSelectedLead(item)}
                         title={isDelayed ? "골든타임(30분) 초과 미응대 상담" : undefined}
-                        style={{ background: "rgba(7, 31, 24, 0.9)", border: isDelayed ? "1px solid var(--admin-danger)" : "1px solid rgba(52, 211, 153, 0.2)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
+                        style={{ background: "var(--admin-card)", border: isDelayed ? "1px solid var(--admin-danger)" : "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

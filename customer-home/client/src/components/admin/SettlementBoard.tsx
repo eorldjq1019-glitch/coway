@@ -169,7 +169,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
         </div>
         <div className="flex items-center gap-2">
           {status === "open" && (
-            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-[var(--admin-warning)] px-3 py-1.5 font-bold text-white hover:opacity-90">{t("settlement.closeMonthBtn")}</button>
+            <button type="button" onClick={() => closeMutation.mutate({ yearMonth })} disabled={closeMutation.isPending} className="rounded-xl bg-[var(--admin-warning)] px-3 py-1.5 font-bold text-[var(--admin-on-accent)] hover:opacity-90">{t("settlement.closeMonthBtn")}</button>
           )}
           {canConfirmAll(status) && (
             <button type="button" onClick={handleConfirmAll} disabled={confirmMutation.isPending || confirmProgress !== null} className="rounded-xl bg-[var(--admin-accent)] px-3 py-1.5 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-40">
@@ -177,7 +177,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
             </button>
           )}
           {canMarkPaid(status) && (
-            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-[var(--admin-success)] px-3 py-1.5 font-bold text-white hover:opacity-90">{t("settlement.markPaidBtn")}</button>
+            <button type="button" onClick={() => markPaidMutation.mutate({ yearMonth })} disabled={markPaidMutation.isPending} className="rounded-xl bg-[var(--admin-success)] px-3 py-1.5 font-bold text-[var(--admin-on-accent)] hover:opacity-90">{t("settlement.markPaidBtn")}</button>
           )}
           {status === "paid" && (
             <span className="flex items-center gap-1 text-[var(--admin-success-text)] font-bold"><CheckCircle2 className="h-4 w-4" /> {t("settlement.paidComplete")}</span>

@@ -91,7 +91,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(data?.totalGrossAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-danger-soft)", border: "1px solid var(--admin-danger-soft)", borderRadius: "8px", padding: "12px 16px" }}>
-          <span style={{ fontSize: "11px", color: "var(--admin-danger)", fontWeight: 600 }}>원천징수세액 (3.3%)</span>
+          <span style={{ fontSize: "11px", color: "var(--admin-danger-text)", fontWeight: 600 }}>원천징수세액 (3.3%)</span>
           <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(data?.totalTaxAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>

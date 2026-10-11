@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { QrCode, Copy, Check, ExternalLink, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 export interface LinkQrGeneratorProps {
   partnerCode?: string;
@@ -50,7 +51,7 @@ export const LinkQrGenerator: React.FC<LinkQrGeneratorProps> = ({
           </div>
         </div>
         <span className="rounded-full bg-[var(--admin-accent-glow)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--admin-accent-text)] ring-1 ring-[var(--admin-card-border)]">
-          UTM Tracking
+          {ADMIN_STATE_TEXT.utmTracking}
         </span>
       </div>
 

@@ -12,6 +12,7 @@ import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
 import { ADMIN_BASE } from "@/lib/adminPath";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import "./adminTokens.css";
 import "./AdminAuth.css";
 
@@ -153,7 +154,7 @@ function RoleGate({
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
-        <div className="admin-auth-kicker"><LockKeyhole size={16} /> INSUFFICIENT PERMISSIONS</div>
+        <div className="admin-auth-kicker"><LockKeyhole size={16} /> {ADMIN_STATE_TEXT.insufficientPermissions}</div>
         <h1>{t("admin.auth.insufficientTitle")}</h1>
         <p>{t("admin.auth.insufficientDesc", { targetLabel, role })}</p>
         <div style={{ marginTop: "16px" }}>
