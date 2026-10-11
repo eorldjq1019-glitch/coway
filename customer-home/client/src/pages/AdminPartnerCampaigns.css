@@ -181,6 +181,12 @@
 @media (max-width: 480px) {
   .partner-campaigns-page { grid-template-columns: minmax(0, 1fr); }
   .partner-campaigns-page * { min-width: 0; }
+  .flex-1.min-w-0 { min-width: 0; }
+}
+
+.partner-campaigns-page .flex.items-center:has(> .flex-1.min-w-0),
+.partner-campaigns-page div:has(> .flex-1.min-w-0) {
+  flex-wrap: wrap;
 }
 
 

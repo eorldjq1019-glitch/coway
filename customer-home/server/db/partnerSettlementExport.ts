@@ -20,8 +20,7 @@ export function computeReferralPayout(usageCount: number, commissionPerUnit: num
   const grossAmount = usageCount * commissionPerUnit;
   const incomeTax = Math.floor(grossAmount * 0.03); // 사업소득세 3%
   const localIncomeTax = Math.floor(grossAmount * 0.003); // 지방소득세 0.3%
-  const netPayout = grossAmount - incomeTax - localIncomeTax; // 실수령 96.7%
-  return { grossAmount, incomeTax, localIncomeTax, netPayout };
+  return { grossAmount, incomeTax, localIncomeTax, netPayout: grossAmount - incomeTax - localIncomeTax };
 }
 
 export async function exportPartnerSettlementCsv(params: {
@@ -169,7 +168,15 @@ export async function getMonthlySettlementSummary(yearMonth: string): Promise<
     }
 
     // referral 트랙 데이터 원천 없음 — 사장님 결정 대기(REPORT 후속)
-    const commission = computeCommission(tiers, { contracts: wonCount, referrals: 0 });
+    let commission;
+    try {
+      commission = computeCommission(tiers, { contracts: wonCount, referrals: 0 });
+    } catch (err: any) {
+      if (err?.isCommissionUnset || err?.name === "CommissionNotConfiguredError" || err?.code === "SERVICE_UNAVAILABLE" || err?.message?.includes("수수료 CMS 미설정")) {
+        return { configured: false };
+      }
+      throw err;
+    }
     const { grossAmount, incomeTax, localIncomeTax, netPayout } = computeReferralPayout(wonCount, commission.contractPerUnit);
 
     records.push({

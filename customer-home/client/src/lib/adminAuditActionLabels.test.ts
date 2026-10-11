@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { auditActionLabel } from "./adminAuditActionLabels";
+import { auditActionLabel, auditEntityLabel } from "./adminAuditActionLabels";
 
 describe("auditActionLabel", () => {
   it("translates known audit action codes into Korean labels", () => {
@@ -60,5 +60,29 @@ describe("auditActionLabel", () => {
       expect(label).toBeTruthy();
       expect(label).not.toBe(code);
     }
+  });
+});
+
+describe("auditEntityLabel", () => {
+  it("translates known entity types into Korean labels", () => {
+    expect(auditEntityLabel("consultation")).toBe("상담");
+    expect(auditEntityLabel("user")).toBe("직원");
+    expect(auditEntityLabel("product")).toBe("제품");
+    expect(auditEntityLabel("partner")).toBe("파트너");
+    expect(auditEntityLabel("settlement")).toBe("정산");
+    expect(auditEntityLabel("pricing_rules")).toBe("가격 규칙");
+    expect(auditEntityLabel("special_code")).toBe("특판 코드");
+    expect(auditEntityLabel("sceneAnchor")).toBe("실사 앵커");
+    expect(auditEntityLabel("sceneCategory")).toBe("실사 카테고리");
+    expect(auditEntityLabel("system_configuration")).toBe("시스템 구성");
+  });
+
+  it("returns original type for unknown entities", () => {
+    expect(auditEntityLabel("unknown_entity")).toBe("unknown_entity");
+    expect(auditEntityLabel("foo_bar")).toBe("foo_bar");
+  });
+
+  it("handles falsy types gracefully", () => {
+    expect(auditEntityLabel("")).toBe("");
   });
 });

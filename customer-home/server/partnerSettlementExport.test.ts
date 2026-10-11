@@ -238,6 +238,22 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     expect(summary).toEqual({ configured: false });
   });
 
+  it("returns configured: false when commission tiers are unconfigured even with referral usages", async () => {
+    const mockCodes = [
+      { id: "c1", code: "CW_TEST", ownerId: "p_test", ownerName: "테스트파트너", enabled: true },
+    ];
+    const mockUsages = [
+      { id: "u1", referralCode: "CW_TEST", consultationId: "cid1", createdAt: new Date("2026-09-02T10:00:00Z") },
+    ];
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
+    vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
+    // getCommissionTiers returns an empty array or invalid structure which passes Promise.all but fails in computeCommission
+    vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([] as any);
+
+    const summary = await getMonthlySettlementSummary("2026-09");
+    expect(summary).toEqual({ configured: false });
+  });
+
   it("returns summary data when commission tiers are configured", async () => {
     const mockCodes = [
       { id: "c1", code: "CW_TEST", ownerId: "p_test", ownerName: "테스트파트너", enabled: true },

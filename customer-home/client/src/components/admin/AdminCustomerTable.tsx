@@ -8,16 +8,37 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { useI18n } from "@/lib/i18n/useI18n";
 
-export const STAGE_LABELS: Record<string, { label: string; color: string }> = {
-  new: { label: "신규 접수", color: "var(--admin-accent-text)" },
-  qualified: { label: "적격 확인", color: "#6366f1" },
-  consulting: { label: "상담 진행", color: "var(--admin-warning-text)" },
-  quote_sent: { label: "견적 발송", color: "var(--admin-accent-text)" },
-  installation_review: { label: "설치 사전진단", color: "#ec4899" },
-  won: { label: "계약 완료", color: "var(--admin-success-text)" },
-  lost: { label: "상담 종결", color: "var(--admin-text-muted)" },
-  on_hold: { label: "보류/재연락", color: "var(--admin-warning-text)" },
+import { STAGE_LABEL_MAP } from "@/lib/adminCategoryLabels";
+
+const STAGE_COLORS: Record<string, string> = {
+  new: "var(--admin-accent-text)",
+  lead_received: "var(--admin-accent-text)",
+  qualified: "#6366f1",
+  consulting: "var(--admin-warning-text)",
+  quote_sent: "var(--admin-accent-text)",
+  installation_review: "#ec4899",
+  won: "var(--admin-success-text)",
+  lost: "var(--admin-text-muted)",
+  on_hold: "var(--admin-warning-text)",
+  "submitted-to-hq": "var(--admin-info-text)",
+  "hq-review": "#6366f1",
+  "contract-sent": "var(--admin-accent-text)",
+  "install-scheduled": "#ec4899",
+  installed: "var(--admin-success-text)",
+  confirmed: "var(--admin-success-text)",
+  expired: "var(--admin-text-muted)",
+  contacted: "var(--admin-info-text)",
+  scheduled: "var(--admin-warning-text)",
+  completed: "var(--admin-success-text)",
+  cancelled: "var(--admin-text-muted)",
+  agent_pending_confirmation: "var(--admin-warning-text)",
+  "remote-request": "var(--admin-info-text)",
+  deleted: "var(--admin-danger-text)",
 };
+
+export const STAGE_LABELS: Record<string, { label: string; color: string }> = Object.fromEntries(
+  Object.entries(STAGE_LABEL_MAP).map(([k, label]) => [k, { label, color: STAGE_COLORS[k] || "var(--admin-text-muted)" }])
+);
 
 export interface AdminCustomerTableProps {
   query?: string;

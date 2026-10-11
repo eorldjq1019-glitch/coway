@@ -140,8 +140,9 @@
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.15);
-  color: var(--admin-warning, #d97706);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-bg);
+  color: var(--admin-warning-text);
 }
 
 .cat-saved-dot {

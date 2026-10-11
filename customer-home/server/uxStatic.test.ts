@@ -88,5 +88,30 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const content = fs.readFileSync(file, "utf-8");
     expect(content).toContain("data-user-content");
   });
+
+  it("AdminShell.css contains --foreground: var(--admin-text-main) in all three theme blocks (3 times)", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminShell.css");
+    const content = fs.readFileSync(file, "utf-8");
+    const matches = content.match(/--foreground:\s*var\(--admin-text-main\)/g) || [];
+    expect(matches.length).toBe(3);
+  });
+
+  it("AdminButtons.css contains 0 occurrences of color: #ffffff", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminButtons.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain("color: #ffffff");
+  });
+
+  it("AdminTagManager.css contains 0 occurrences of #2b2420", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminTagManager.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain("#2b2420");
+  });
+
+  it("AdminDashboardLiveFeed.tsx contains 0 occurrences of label: req.leadStage", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminDashboardLiveFeed.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain("label: req.leadStage");
+  });
 });
 

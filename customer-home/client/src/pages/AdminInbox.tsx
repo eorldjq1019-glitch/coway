@@ -71,7 +71,7 @@ export const AdminInbox: React.FC = () => {
 
         {/* 상단 상태 탭 바 (전체 / 대리접수 대기 / 미배정 / 진행중) */}
         <div className="flex flex-wrap items-center gap-2 border-b border-[var(--admin-card-border)] pb-3">
-          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-card)] text-[var(--admin-accent-text)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             전체
           </button>
           <button onClick={() => setStatusTab("agent_pending_confirmation")} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "agent_pending_confirmation" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] border border-[var(--admin-warning-border)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
@@ -125,7 +125,7 @@ export const AdminInbox: React.FC = () => {
                             {t("inbox.reissueRequested") || "재발급 요청"}
                           </span>
                         )}
-                        <span className="rounded bg-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-text-muted)]">
+                        <span className="rounded bg-[var(--admin-bg)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-text-muted)]">
                           {(STAGE_LABELS[lead.leadStage]?.label || lead.leadStage || "신규")}
                         </span>
                       </div>

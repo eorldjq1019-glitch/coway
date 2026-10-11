@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, UserCheck, ShieldAlert, Activity, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { STAGE_LABELS } from "./AdminCustomerTable";
 import "./AdminDashboardLiveFeed.css";
 
 interface Props {
@@ -8,12 +9,13 @@ interface Props {
   onNavigateCustomers: () => void;
 }
 
-const STAGE_NAMES: Record<string, { label: string; cls: string }> = {
-  lead_received: { label: "접수 대기", cls: "stage-received" },
-  consulting: { label: "상담 진행 중", cls: "stage-consulting" },
-  installation_review: { label: "설치 심사", cls: "stage-review" },
-  won: { label: "계약 완료", cls: "stage-won" },
-  lost: { label: "상담 종료", cls: "stage-lost" },
+const STAGE_CLS_MAP: Record<string, string> = {
+  lead_received: "stage-received",
+  new: "stage-received",
+  consulting: "stage-consulting",
+  installation_review: "stage-review",
+  won: "stage-won",
+  lost: "stage-lost",
 };
 
 const WORK_STATUS_MAP: Record<string, { label: string; dotCls: string }> = {
@@ -76,7 +78,8 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
         </div>
         <div className="admin-feed-list">
           {latestRequests.map((req) => {
-            const stage = STAGE_NAMES[req.leadStage] || { label: req.leadStage, cls: "stage-received" };
+            const stageLabel = STAGE_LABELS[req.leadStage]?.label || req.leadStage;
+            const stageCls = STAGE_CLS_MAP[req.leadStage] || "stage-received";
             return (
               <div className="admin-feed-item" key={req.id}>
                 <div className="admin-feed-left">
@@ -88,7 +91,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span className={`admin-stage-pill ${stage.cls}`}>{stage.label}</span>
+                  <span className={`admin-stage-pill ${stageCls}`}>{stageLabel}</span>
                   {!req.assigneeId && (
                     <Button size="sm" variant="outline" style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)" }} onClick={onNavigateCustomers}>
                       배정

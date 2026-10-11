@@ -119,8 +119,50 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   phone_unmasked: "전화번호 원문 열람",
 };
 
+export const AUDIT_ENTITY_MAP: Record<string, string> = {
+  consultation: "상담",
+  consultation_request: "상담 신청",
+  user: "직원",
+  product: "제품",
+  partner: "파트너",
+  settlement: "정산",
+  pricing_rules: "가격 규칙",
+  pricing_schedule: "가격 예약",
+  special_code: "특판 코드",
+  sceneAnchor: "실사 앵커",
+  sceneCategory: "실사 카테고리",
+  scene: "실사 장면",
+  systemConfig: "시스템 설정",
+  system_configuration: "시스템 구성",
+  system_feature_flag: "기능 플래그",
+  site_settings: "사이트 설정",
+  commission_tiers: "수수료 단계",
+  partner_token: "파트너 토큰",
+  price_tables: "가격표",
+  referral_code: "추천인 코드",
+  hero_slide: "히어로 슬라이드",
+  career_card: "채용 카드",
+  hq_report: "본사 보고서",
+  marketing_consent: "마케팅 동의",
+  tag: "운영 태그",
+  branch: "지점",
+  organization_unit: "조직 단위",
+  saved_filter: "저장된 필터",
+  scale_alert: "스케일 알림",
+  audit_log: "감사 로그",
+  client_error: "클라이언트 오류",
+  attribution_dispute: "귀속 분쟁",
+  llm_provider: "AI 제공자",
+  product_translation: "제품 번역",
+};
+
 export function auditActionLabel(code: string): string {
   if (!code) return "";
   if (code.startsWith("product.bulk_tag_")) return "제품 태그 일괄 변경";
   return AUDIT_ACTION_MAP[code] || code;
+}
+
+export function auditEntityLabel(type: string): string {
+  if (!type) return "";
+  return AUDIT_ENTITY_MAP[type] || type;
 }

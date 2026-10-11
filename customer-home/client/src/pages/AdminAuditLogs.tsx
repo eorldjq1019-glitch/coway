@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { toast } from "sonner";
 import { fmtKst, kstDayRangeIso } from "@/lib/adminDate";
 import { AdminAuditLogFilters } from "@/components/admin/AdminAuditLogFilters";
-import { auditActionLabel } from "@/lib/adminAuditActionLabels";
+import { auditActionLabel, auditEntityLabel } from "@/lib/adminAuditActionLabels";
 
 const LIMIT = 100;
 
@@ -121,7 +121,7 @@ function AuditViewer() {
                 {logs.map((log) => (
                   <tr key={log.id} style={{ borderBottom: "1px solid var(--admin-bg)" }}>
                     <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>{fmtKst(log.createdAt)}</td>
-                    <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
+                    <td data-user-content style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{log.actorEmail || log.actorId}</td>
                     <td style={{ padding: "10px 14px" }}>
                       <span
                         title={log.action}
@@ -130,7 +130,11 @@ function AuditViewer() {
                         {auditActionLabel(log.action)}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{log.entityType}{log.entityLabel ? ` · ${log.entityLabel}` : ""}{log.entityId ? ` (${log.entityId.slice(0, 8)})` : ""}</td>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>
+                      <span>{auditEntityLabel(log.entityType)}</span>
+                      {log.entityLabel ? <span data-user-content>{` · ${log.entityLabel}`}</span> : null}
+                      {log.entityId ? <span data-user-content>{` (${log.entityId.slice(0, 8)})`}</span> : null}
+                    </td>
                     <td style={{ padding: "10px 14px" }}>
                       <button
                         type="button"

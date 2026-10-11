@@ -37,16 +37,17 @@
 .btn-approve,
 .btn-approve-primary,
 .btn-partner-approve {
-  background: var(--admin-success, #059669);
-  border-color: var(--admin-success, #059669);
-  color: #ffffff;
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-on-accent);
 }
 .admin-shell-dark .admin-btn-approve,
 .admin-shell-dark .btn-approve,
 .admin-shell-dark .btn-approve-primary,
 .admin-shell-dark .btn-partner-approve {
-  background: var(--admin-success);
-  color: var(--admin-on-accent, #0b0d0c);
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-on-accent);
 }
 .admin-btn-approve:hover:not(:disabled),
 .btn-approve:hover:not(:disabled),
