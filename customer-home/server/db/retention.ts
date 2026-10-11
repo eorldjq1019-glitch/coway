@@ -133,10 +133,10 @@ export async function runLeadRetentionPurge(
         targetRole: "manager", title: "데이터 보존 처리 2,000건 상한 도달",
         message: "보존 기간 만료 데이터가 1회 상한(2,000건)에 도달하여 추가 처리가 필요합니다.", isRead: false, createdAt: Timestamp.fromDate(now),
       });
-    } catch {}
+    } catch (e) { captureServerError(e, { stage: "retention.operatorNotification" }); }
   }
 
-  try { const { expiredCount } = await expireUnconfirmedAgentIntakes(); processedCount += expiredCount; } catch {}
+  try { const { expiredCount } = await expireUnconfirmedAgentIntakes(); processedCount += expiredCount; } catch (e) { captureServerError(e, { stage: "retention.expireUnconfirmedAgentIntakes" }); }
 
   await firestore.collection("retention_runs").add({
     runAt: Timestamp.fromDate(now), retentionDays, cutoffDate: Timestamp.fromDate(cutoffDate), processedCount, hasMore, triggeredBy,

@@ -93,8 +93,8 @@ export async function createConsultationCore(input: any) {
         const normExisting = normalizePhoneKr(decryptLeadField(existing.phone));
         if (normInput && normInput === normExisting) {
           let rawPortal = "", rawConf = "";
-          try { rawPortal = openLeadToken(existing.portalToken); } catch {}
-          try { rawConf = openLeadToken((existing as any).confirmationToken); } catch {}
+          try { rawPortal = openLeadToken(existing.portalToken); } catch (e) { captureServerError(e, { stage: "consultations.openPortalToken" }); }
+          try { rawConf = openLeadToken((existing as any).confirmationToken); } catch (e) { captureServerError(e, { stage: "consultations.openConfirmationToken" }); }
           const pOk = Boolean(existing.portalTokenHash && hashLeadToken(rawPortal) === existing.portalTokenHash);
           const cOk = Boolean((existing as any).confirmationTokenHash && hashLeadToken(rawConf) === (existing as any).confirmationTokenHash);
           return { id: existing.id, portalToken: pOk ? rawPortal : "", portalExpiresAt: existing.portalExpiresAt ?? null, confirmationToken: cOk ? rawConf : "" };

@@ -17,7 +17,7 @@ import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
-import { adminOpsLeadProcedures } from "./adminOpsLead.js";
+import { adminOpsLeadProcedures } from "../procedures/adminOpsLead.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,

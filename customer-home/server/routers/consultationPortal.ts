@@ -16,6 +16,7 @@ import { canStatusTransition } from "../../shared/consultationTransitions.js";
 import { computePhoneHash, decryptLeadField } from "../db/leadCrypto.js";
 import { sealLeadToken, openLeadToken } from "../db/leadTokenSeal.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 const portalCustomerProcedure = publicProcedure;
 
@@ -165,7 +166,7 @@ export const consultationPortalRouter = router({
       try {
         const raw = openLeadToken(data.newPortalToken);
         if (data.newPortalTokenHash && hashLeadToken(raw) === data.newPortalTokenHash) rawNew = raw;
-      } catch {}
+      } catch (e) { captureServerError(e, { stage: "consultationPortal.getReissueStatus" }); }
     }
     return {
       hasReissueRequest: Boolean(data.newPortalToken && data.reissueRequestedAt), newPortalToken: rawNew,
@@ -181,7 +182,7 @@ export const consultationPortalRouter = router({
       try {
         const opened = openLeadToken(data.newPortalToken);
         if (data.newPortalTokenHash && hashLeadToken(opened) === data.newPortalTokenHash) raw = opened;
-      } catch {}
+      } catch (e) { captureServerError(e, { stage: "consultationPortal.confirmReissue" }); }
     }
     if (!raw) throw new TRPCError({ code: "BAD_REQUEST", message: "재발급 요청을 다시 받아 주세요" });
     const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
