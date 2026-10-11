@@ -54,6 +54,8 @@ export const ALLOWED_UNSCOPED = {
   "pricingRules.specialCodeStats": "프로모션 코드 전사 통계",
 
   // D2 owns 범위 외 라우터 (레거시 baseline: CL-D3 이후 단계적 이관)
+  "smsSend.preview": "손님 1명 문자 미리보기 — assertLeadAccessById 로 지점·담당 권한 확인",
+  "smsSend.templates": "서버 고정 문자 템플릿 목록(손님 데이터 없음)",
   "adminOps.leadDetail": "손님 1명 상세 — assertLeadAccessById 로 지점·담당 권한 확인 후 반환",
   "adminOps.findByPhone": "중복 손님 확인 — canAccessLead 로 걸러 접근 불가 손님은 존재 여부만",
   "adminOps.consultationActivities": "D2 레거시 단건", "adminOps.customerNotificationJobs": "D2 레거시 단건",

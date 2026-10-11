@@ -6,6 +6,7 @@ import { BUSINESS_INFO_DEFAULTS } from "../../shared/businessInfoDefaults.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { getSystemConfig } from "../db/admin.systemConfig.js";
 import { decryptLeadContact } from "../db/leadCrypto.js";
+import { createAuditLog } from "../db/auditLogs.js";
 import { SMS_TEMPLATES, renderTemplate } from "../sms/smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "../sms/smsPolicy.js";
 import { sendLeadSms, getNextAppointmentDate, type SolapiSmsConfig } from "../sms/smsSendService.js";
@@ -132,17 +133,33 @@ export const smsSendRouter = router({
       })
     )
     .mutation(async ({ ctx, input }: { ctx: any; input: { consultationId: string; templateKey: string; idempotencyKey: string } }) => {
-      return sendLeadSms({
+      const actor = {
+        id: ctx.user.id || ctx.user.openId || "unknown",
+        name: ctx.user.name || "상담원",
+        role: ctx.user.role || "agent",
+        openId: ctx.user.openId,
+        branchId: ctx.user.branchId,
+      };
+      const result = await sendLeadSms({
         consultationId: input.consultationId,
         templateKey: input.templateKey,
         idempotencyKey: input.idempotencyKey,
-        actor: {
-          id: ctx.user.id || ctx.user.openId || "unknown",
-          name: ctx.user.name || "상담원",
-          role: ctx.user.role || "agent",
-          openId: ctx.user.openId,
-          branchId: ctx.user.branchId,
-        },
+        actor,
       });
+
+      await createAuditLog({
+        actorId: actor.id,
+        action: "sms.send",
+        entityType: "consultation",
+        entityId: String(input.consultationId),
+        afterJson: JSON.stringify({
+          templateKey: input.templateKey,
+          kind: result.kind,
+          status: result.status,
+          last4: result.last4,
+        }),
+      });
+
+      return result;
     }),
 });

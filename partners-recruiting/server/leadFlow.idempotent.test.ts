@@ -136,7 +136,7 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     idempotencyKey: "323e4567-e89b-12d3-a456-426614174002",
   };
 
-  it("(a) 한 번 신청하면 OPERATOR_NOTIFICATIONS에 정확히 1건, id=lead_new_${id}, branchId=branch-A, type=lead_new, targetRoles=['manager','admin','agent']", async () => {
+  it("(a) 한 번 신청하면 OPERATOR_NOTIFICATIONS에 정확히 1건, id=lead_new_${id}, branchId=branch-A, type=lead_new, targetRoles=['manager','admin','agent'] (자동 3종 중단)", async () => {
     const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     const result = await caller.public.submitConsultation(leadInput);
     const notifs = store[OPERATOR_NOTIFICATIONS] ?? [];
@@ -148,13 +148,7 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     expect(notif?.data.targetRoles).toEqual(["manager", "admin", "agent"]);
 
     const jobs = store["messageJobs"] ?? [];
-    expect(jobs.length).toBe(3);
-    const expectedJobIds = [`${result.id}_thank_you`, `${result.id}_reminder`, `${result.id}_no_response`].sort();
-    expect(jobs.map((j) => j.id).sort()).toEqual(expectedJobIds);
-    for (const j of jobs) {
-      expect(decryptLeadField(j.data.recipient)).toBe(leadInput.phone);
-      expect(decryptLeadField(j.data.body)).toContain(leadInput.name);
-    }
+    expect(jobs.length).toBe(0);
   });
 
   it("(b) 같은 idempotencyKey로 submitConsultation 두 번 호출 시 CONSULTATIONS 1건, OPERATOR_NOTIFICATIONS 1건, trackingEvents form_submitted 1건, 토큰 일치", async () => {
@@ -171,8 +165,6 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     expect(res2.completionToken).toBe(res1.completionToken);
     expect(res2.customerToken).toBe(res1.customerToken);
 
-    expect(store["messageJobs"]?.length).toBe(3);
-    const queuedEvents = (store["consultationEvents"] ?? []).filter((e) => e.data.eventType === "automations_queued");
-    expect(queuedEvents.length).toBe(1);
+    expect(store["messageJobs"]?.length ?? 0).toBe(0);
   });
 });

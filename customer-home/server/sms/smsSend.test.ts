@@ -92,7 +92,8 @@ describe("smsSend Service & Router Logic (Strict Mocks)", () => {
   const validOptOutNumber = "080-123-4567";
 
   let uuidCounter = 1;
-  const makeUuid = () => "uuid_".concat("1111-2222-3333-", String(uuidCounter++).padStart(4, "0"));
+  const makeUuid = () =>
+    `11111111-2222-4333-8444-${String(uuidCounter++).padStart(12, "0")}`;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -357,23 +358,25 @@ describe("smsSend Service & Router Logic (Strict Mocks)", () => {
 
   it("(j) Audit log afterJson has no full phone or body string", async () => {
     mockAssertLeadAccessById.mockResolvedValue(validLead);
-
-    await sendLeadSms(
-      {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = mockFetch;
+    try {
+      const caller = smsSendRouter.createCaller({ user: actor });
+      await caller.send({
         consultationId: "lead100",
         templateKey: "consult_followup",
         idempotencyKey: makeUuid(),
-        actor,
-      },
-      { fetch: mockFetch }
-    );
+      });
 
-    expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
-    const callArg = mockCreateAuditLog.mock.calls[0][0];
-    expect(callArg.action).toBe("sms.send");
-    expect(callArg.afterJson).not.toContain("010-1234-5678");
-    expect(callArg.afterJson).not.toContain("01012345678");
-    expect(callArg.afterJson).not.toContain("안녕하세요");
+      expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+      const callArg = mockCreateAuditLog.mock.calls[0][0];
+      expect(callArg.action).toBe("sms.send");
+      expect(callArg.afterJson).not.toContain("010-1234-5678");
+      expect(callArg.afterJson).not.toContain("01012345678");
+      expect(callArg.afterJson).not.toContain("안녕하세요");
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 
   it("Add 1: 2xx response with registeredFailed 1 -> status failed", async () => {

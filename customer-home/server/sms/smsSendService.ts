@@ -5,7 +5,6 @@ import { BUSINESS_INFO_DEFAULTS } from "../../shared/businessInfoDefaults.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { getSystemConfig } from "../db/admin.systemConfig.js";
 import { decryptLeadContact, encryptLeadField } from "../db/leadCrypto.js";
-import { createAuditLog } from "../db/auditLogs.js";
 import { SMS_TEMPLATES, renderTemplate } from "./smsTemplates.js";
 import { checkAdAllowed, decorateAd, estimateCost } from "./smsPolicy.js";
 import { sendSolapi, type SolapiSendDeps } from "./solapiClient.js";
@@ -17,7 +16,7 @@ export interface SolapiSmsConfig { apiKey?: string; apiSecret?: string; senderPh
 
 export async function getNextAppointmentDate(consultationId: string, now: Date): Promise<string | null> {
   try {
-    const snap = await firestore.collection("appointments").where("consultationId", "==", String(consultationId)).get();
+    const snap = await firestore.collection("appointments").where("consultationId", "==", String(consultationId)).limit(50).get();
     if (snap.empty) return null;
     const futureDates: Date[] = [];
     for (const doc of snap.docs) {
@@ -167,11 +166,6 @@ export async function sendLeadSms(input: SendLeadSmsInput, deps: SendLeadSmsDeps
     finalLastError = sendResult.error || "발송 실패";
     await jobRef.update({ status: "failed", lastError: finalLastError });
   }
-
-  await createAuditLog({
-    actorId: input.actor.id, action: "sms.send", entityType: "consultation", entityId: String(input.consultationId),
-    afterJson: JSON.stringify({ templateKey: template.key, kind: template.kind, status: finalStatus, last4 }),
-  });
 
   return { status: finalStatus, jobId, last4, kind: template.kind, cost, sentAt: sentAtDate ? sentAtDate.toISOString() : null, lastError: finalLastError };
 }
