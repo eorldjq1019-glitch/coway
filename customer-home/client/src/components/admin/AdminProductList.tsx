@@ -139,7 +139,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                   <td>
                     <div className="product-title-row">
                       <strong className="product-name">{product.name}</strong>
-                      <span className="product-id-tag">{product.id}</span>
+                      <span className="product-id-tag" data-user-content="true">{product.id}</span>
                       {isBroken && (
                         <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger-text)", fontWeight: 700 }}>
                           imageBroken (이미지 깨짐)

@@ -113,5 +113,29 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const content = fs.readFileSync(file, "utf-8");
     expect(content).not.toContain("label: req.leadStage");
   });
+
+  it("AdminProductList.tsx contains data-user-content for product identifier display", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminProductList.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("data-user-content");
+  });
+
+  it("AdminReferralSettlementCard.tsx contains overflowX for table container", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminReferralSettlementCard.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("overflowX");
+  });
+
+  it("LinkQrGenerator.tsx contains anywhere for link wrap", () => {
+    const file = path.join(rootDir, "client/src/components/admin/LinkQrGenerator.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("anywhere");
+  });
+
+  it("AdminYearMonthArchiveBar.css contains .month-tab.active .count-pill rule", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminYearMonthArchiveBar.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain(".month-tab.active .count-pill");
+  });
 });
 

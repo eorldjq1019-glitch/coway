@@ -116,7 +116,7 @@ export function AdminSceneCategoryList({
                     {!cat.active && <span className="cat-inactive-badge">비활성</span>}
                     {!hasBg && <span className="cat-no-bg-badge" title="배경 없음"><AlertTriangle size={12} /> 배경없음</span>}
                   </div>
-                  <div className="category-row-slug"><code>{cat.slug}</code>{isSaved && <span className="cat-saved-dot" title="저장된 앵커 있음" />}</div>
+                  <div className="category-row-slug"><code data-user-content="true">{cat.slug}</code>{isSaved && <span className="cat-saved-dot" title="저장된 앵커 있음" />}</div>
                 </div>
                 <div className="category-row-actions">
                   <button type="button" onClick={(e) => openEditModal(cat, e)} title="수정" aria-label="수정"><Edit2 size={13} /></button>

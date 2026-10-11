@@ -36,3 +36,4 @@
   font-size: 11px; background: var(--admin-card-border); color: var(--admin-text-main);
   padding: 1px 5px; border-radius: 8px;
 }
+.month-tab.active .count-pill { background: transparent; color: inherit; }

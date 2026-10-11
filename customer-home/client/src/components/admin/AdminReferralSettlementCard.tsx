@@ -60,7 +60,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <Calendar size={14} style={{ color: "var(--admin-text-muted)" }} />
             <input
@@ -110,7 +110,8 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
       </div>
 
       {/* Detail Table */}
-      <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflowX: "auto" }}>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+        <div style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", overflowX: "auto", maxWidth: "100%" }}>
         <table style={{ width: "100%", minWidth: "760px", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
           <thead>
             <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
@@ -178,6 +179,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

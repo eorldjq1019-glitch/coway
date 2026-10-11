@@ -1,14 +1,16 @@
 /* 승인·거절·취소 버튼 스타일은 AdminButtons.css 한 곳으로 옮겼다(화면마다 색이 달랐다). */
-.admin-approval-page { display: grid; gap: 20px; padding-bottom: 40px; color: var(--admin-text-main, #1c2a22); }
+.admin-approval-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 40px; color: var(--admin-text-main, #1c2a22); }
 .admin-approval-hero {
   display: flex; align-items: flex-start; justify-content: space-between; padding: 24px;
   background: var(--admin-card, #fffaf4); border: 1px solid var(--admin-card-border, #e3d6c9); border-radius: 8px; color: var(--admin-text-main, #1c2a22);
+  min-width: 0; max-width: 100%;
 }
 .admin-approval-hero h1 { margin: 6px 0 4px; font: 600 24px var(--font-sans, sans-serif); color: var(--admin-text-main, #3e322a); }
 .admin-approval-hero p { max-width: 620px; margin: 0; color: var(--admin-text-muted, #887669); font-size: 13px; line-height: 1.5; }
 .admin-approval-section {
   padding: 20px; background: var(--admin-card, #fffaf4); border: 1px solid var(--admin-card-border, #e1d5c8);
   border-radius: 8px; display: grid; gap: 14px; color: var(--admin-text-main, #1c2a22);
+  min-width: 0; max-width: 100%;
 }
 .admin-approval-accordion-head {
   width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
@@ -22,6 +24,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px;
   border: 1px solid var(--admin-card-border, #e8ded4); background: var(--admin-card, #ffffff);
   border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); color: var(--admin-text-main, #1c2a22);
+  min-width: 0; max-width: 100%; flex-wrap: wrap;
 }
 .admin-user-info { display: grid; gap: 5px; }
 .admin-user-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

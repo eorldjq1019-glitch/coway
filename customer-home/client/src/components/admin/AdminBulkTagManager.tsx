@@ -119,7 +119,7 @@ export function AdminBulkTagManager({ tags }: Props) {
                 <span className="admin-bulk-name">{p.name}</span>
                 <div className="admin-bulk-tags">
                   {(p.tags ?? []).map((t) => (
-                    <span key={t} className="admin-bulk-tag-pill">{t}</span>
+                    <span key={t} className="admin-bulk-tag-pill" data-user-content="true">{t}</span>
                   ))}
                   {!(p.tags?.length) && <span style={{ fontSize: "10px", color: "var(--admin-text-muted)" }}>태그 없음</span>}
                 </div>

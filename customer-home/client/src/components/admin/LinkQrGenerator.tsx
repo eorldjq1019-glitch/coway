@@ -99,10 +99,10 @@ export const LinkQrGenerator: React.FC<LinkQrGeneratorProps> = ({
       </div>
 
       {/* 생성된 링크 및 QR 코드 SVG */}
-      <div className="flex flex-col sm:flex-row items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5 gap-3">
-        <div className="flex-1 min-w-0">
+      <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5 gap-3">
+        <div className="flex-1 min-w-0" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>
           <div className="text-[11px] text-[var(--admin-text-muted)] mb-0.5">추천인 코드: <strong className="text-[var(--admin-accent-text)] font-mono">{partnerCode}</strong></div>
-          <div className="font-mono text-xs text-[var(--admin-text-main)] truncate">{generatedUrl}</div>
+          <div className="font-mono text-xs text-[var(--admin-text-main)]" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>{generatedUrl}</div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

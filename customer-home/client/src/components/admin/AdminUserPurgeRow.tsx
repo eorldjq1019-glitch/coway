@@ -50,8 +50,8 @@ export function AdminUserPurgeRow({
   );
 
   return (
-    <div className="admin-user-card" key={uid}>
-      <div className="admin-user-info">
+    <div className="admin-user-card" key={uid} style={{ flexWrap: "wrap", minWidth: 0, maxWidth: "100%" }}>
+      <div className="admin-user-info" style={{ minWidth: 0, maxWidth: "100%" }}>
         <div className="admin-user-main">
           {editing ? (
             <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>

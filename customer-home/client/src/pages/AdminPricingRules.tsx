@@ -132,7 +132,7 @@ export function AdminPricingRules() {
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {(specialCodesData || []).map((sc: SpecialCode) => (
                   <div key={sc.code} className="flex items-center justify-between p-2 border rounded text-xs">
-                    <div><span className="font-mono font-bold text-primary mr-2">{sc.code}</span><span>{sc.label}</span></div>
+                    <div><span className="font-mono font-bold mr-2" style={{ color: "var(--admin-accent-text)" }}>{sc.code}</span><span>{sc.label}</span></div>
                     <Button size="sm" variant="ghost" className="text-destructive h-6 w-6 p-0" onClick={() => handleDeleteCode(sc.code)} disabled={deleteCodeMutation.isPending}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
