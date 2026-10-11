@@ -82,7 +82,7 @@ export function AdminSmsIntegrationPanel() {
             {t("admin.sms.writeOnlyBadge", { defaultValue: "Write-Only" })}
           </span>
           <span className="card-status-badge locked">
-            {t("admin.sms.notLinkedBadge", { defaultValue: "발송 미연동" })}
+            {t("admin.sms.notLinkedBadge", { defaultValue: "토글로 켜기" })}
           </span>
         </div>
         <button

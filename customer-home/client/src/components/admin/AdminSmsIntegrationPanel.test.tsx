@@ -126,10 +126,10 @@ describe("AdminSmsIntegrationPanel Component", () => {
     expect(mockMutate).not.toHaveBeenCalled();
   });
 
-  it("4. 발송 미연동 배지와 상시 안내문이 올바르게 렌더링됨", () => {
+  it("4. 토글 안내 배지와 상시 안내문이 올바르게 렌더링됨", () => {
     render(<AdminSmsIntegrationPanel />);
 
-    const notLinkedBadge = screen.getByText("발송 미연동");
+    const notLinkedBadge = screen.getByText("토글로 켜기");
     expect(notLinkedBadge).toBeDefined();
     expect(notLinkedBadge.className).toContain("card-status-badge");
     expect(notLinkedBadge.className).toContain("locked");
@@ -137,7 +137,9 @@ describe("AdminSmsIntegrationPanel Component", () => {
     const writeOnlyBadge = screen.getByText("Write-Only");
     expect(writeOnlyBadge).toBeDefined();
 
-    const notice = screen.getByText("저장은 되지만 발송기가 아직 연결되지 않아 실제 전송은 되지 않습니다.");
+    const notice = screen.getByText(
+      "문자 발송은 개발자 콘솔의 '상담원 문자 발송' 토글이 켜져야 동작합니다. 광고 문자는 080 수신거부 번호가 있어야 보낼 수 있습니다."
+    );
     expect(notice).toBeDefined();
   });
 });
