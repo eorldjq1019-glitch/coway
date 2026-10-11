@@ -58,7 +58,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
                   <PhoneCall size={11} color="var(--admin-accent-text)" /> 당일 콜: <strong>{callCount} / 10</strong>
                 </span>
                 {callCount >= 10 && (
-                  <span style={{ color: "var(--admin-warning)", fontWeight: 700, display: "flex", alignItems: "center", gap: "2px" }}>
+                  <span style={{ color: "var(--admin-warning-text)", fontWeight: 700, display: "flex", alignItems: "center", gap: "2px" }}>
                     <Award size={12} /> 달성
                   </span>
                 )}

@@ -93,7 +93,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
               "{current.script}"
             </p>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px dashed var(--admin-warning-soft)", paddingTop: "5px" }}>
-              <span style={{ fontSize: "9px", color: "var(--admin-success)", fontWeight: 700 }}>🎯 {current.point}</span>
+              <span style={{ fontSize: "9px", color: "var(--admin-success-text)", fontWeight: 700 }}>🎯 {current.point}</span>
               <button
                 type="button"
                 onClick={handleCopyScript}

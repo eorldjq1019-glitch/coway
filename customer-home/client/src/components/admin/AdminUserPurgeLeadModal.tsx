@@ -19,7 +19,7 @@ export function AdminUserPurgeLeadModal({ consultationId: _id, customerName, isO
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }} onClick={onClose}>
       <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", maxWidth: "420px", width: "100%", padding: "20px", color: "var(--admin-text-main)" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: "var(--admin-danger)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: "var(--admin-danger-text)" }}>
           <ShieldAlert size={20} />
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>고객 개인정보 즉시 파기</h3>
         </div>

@@ -167,7 +167,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
         <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--admin-accent)" : "var(--admin-bg)", color: "var(--admin-on-accent)", fontWeight: 700 }}>
           <Send size={15} style={{ marginRight: "6px" }} />코웨이 본사 접수 완료
         </Button>
-        <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--admin-danger)", color: "var(--admin-danger)", fontWeight: 700 }}>
+        <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)", fontWeight: 700 }}>
           <Lock size={14} style={{ marginRight: "6px" }} />{t("admin.intake.confirmTransfer")}
         </Button>
         <div className="lead-intake-caption">{t("admin.intake.confirmTransferCaption", { days: sensitiveDays })}</div>

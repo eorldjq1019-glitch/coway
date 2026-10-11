@@ -41,7 +41,7 @@ export function ClaimLeadButton({
           gap: "4px",
           fontSize: "11px",
           fontWeight: 700,
-          color: "var(--admin-success)",
+          color: "var(--admin-success-text)",
           background: "rgba(16, 185, 129, 0.15)",
           padding: "2px 8px",
           borderRadius: "4px",

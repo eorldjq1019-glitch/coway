@@ -75,7 +75,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
 
         {/* 주거 형태 타겟팅 체크박스 */}
         <div style={{ background: "rgba(5, 150, 105, 0.1)", border: "1px solid rgba(52, 211, 153, 0.3)", borderRadius: "8px", padding: "10px 14px", marginTop: "10px" }}>
-          <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success)", display: "flex", alignItems: "center", gap: "5px", marginBottom: "8px" }}>
+          <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-text)", display: "flex", alignItems: "center", gap: "5px", marginBottom: "8px" }}>
             <Home size={13} /> 추천 주거 형태 타겟팅 (체크박스 선택)
           </span>
           <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-bg)" }}>

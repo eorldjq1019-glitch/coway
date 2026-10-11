@@ -108,9 +108,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
         )}
 
         {isLockedByOther && (
-          <div style={{ background: "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))", borderBottom: "1px solid color-mix(in srgb, var(--admin-danger) 30%, transparent)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "var(--admin-danger)" }}>
+          <div style={{ background: "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))", borderBottom: "1px solid color-mix(in srgb, var(--admin-danger) 30%, transparent)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "var(--admin-danger-text)" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 }}><Lock size={14} /> {lockInfo.lockedBy?.name || "다른 상담원"}이(가) 상담 진행 중입니다</span>
-            {canForceUnlock && (<Button size="sm" variant="outline" disabled={forceUnlockMut.isPending} onClick={() => { if (window.confirm("상담원이 진행 중인 상담 잠금을 강제로 해제하시겠습니까?")) forceUnlockMut.mutate({ consultationId: consultation.id }); }} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)" }}><Unlock size={12} className="mr-1" /> 팀장 해제</Button>)}
+            {canForceUnlock && (<Button size="sm" variant="outline" disabled={forceUnlockMut.isPending} onClick={() => { if (window.confirm("상담원이 진행 중인 상담 잠금을 강제로 해제하시겠습니까?")) forceUnlockMut.mutate({ consultationId: consultation.id }); }} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)" }}><Unlock size={12} className="mr-1" /> 팀장 해제</Button>)}
           </div>
         )}
 
@@ -138,7 +138,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                   <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))" : "color-mix(in srgb, var(--admin-accent-text) 15%, var(--admin-card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--admin-text-main)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
                 </div>
                 <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  {isPresident && (<Button size="sm" variant="outline" disabled={purgeLeadPii.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger)", fontWeight: 700 }} onClick={() => setShowPurgeModal(true)}><Trash2 size={12} className="mr-1" /> 개인정보 즉시 파기</Button>)}
+                  {isPresident && (<Button size="sm" variant="outline" disabled={purgeLeadPii.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)", fontWeight: 700 }} onClick={() => setShowPurgeModal(true)}><Trash2 size={12} className="mr-1" /> 개인정보 즉시 파기</Button>)}
                   <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)", fontWeight: 700 }} onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
                 </div>
               </section>

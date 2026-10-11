@@ -50,7 +50,7 @@ export function NewLeadToast({
         size="sm"
         variant="outline"
         onClick={() => onOpen?.(consultationId)}
-        style={{ fontSize: "12px", height: "28px", borderColor: "var(--admin-success)", color: "var(--admin-success)" }}
+        style={{ fontSize: "12px", height: "28px", borderColor: "var(--admin-success)", color: "var(--admin-success-text)" }}
       >
         열기 <ExternalLink size={12} style={{ marginLeft: "4px" }} />
       </Button>

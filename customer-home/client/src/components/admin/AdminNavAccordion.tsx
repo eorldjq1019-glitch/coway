@@ -137,7 +137,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
       </div>
 
       {hasEmail && (
-        <div style={{ padding: "6px 8px", fontSize: "11px", color: "var(--admin-warning)", background: "rgba(245, 158, 11, 0.1)", borderRadius: "4px", margin: "6px 0" }}>
+        <div style={{ padding: "6px 8px", fontSize: "11px", color: "var(--admin-warning-text)", background: "rgba(245, 158, 11, 0.1)", borderRadius: "4px", margin: "6px 0" }}>
           이메일 형식 감지: 메뉴 필터가 비활성화되었습니다.
         </div>
       )}

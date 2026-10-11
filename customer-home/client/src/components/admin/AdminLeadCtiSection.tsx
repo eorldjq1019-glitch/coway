@@ -58,7 +58,7 @@ export function AdminLeadCtiSection({
               toast.info("CTI 통화 시작");
             }}
             disabled={isLockedByOther}
-            style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success)", background: "var(--admin-card)", fontWeight: 700 }}
+            style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success-text)", background: "var(--admin-card)", fontWeight: 700 }}
           >
             <Play size={11} className="mr-1" /> 통화 시작
           </Button>

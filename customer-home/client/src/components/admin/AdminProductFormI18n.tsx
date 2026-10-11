@@ -130,7 +130,7 @@ export function AdminProductFormI18n({ formData, update }: Props) {
       )}
 
       {isDeveloper && !hasKey && !isKeyLoading && (
-        <p style={{ fontSize: "11px", color: "var(--admin-warning)", marginTop: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
+        <p style={{ fontSize: "11px", color: "var(--admin-warning-text)", marginTop: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
           <AlertCircle size={12} /> 개발자 콘솔에서 API 키를 먼저 등록하세요 (AI 번역 비활성화됨)
         </p>
       )}

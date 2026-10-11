@@ -162,7 +162,7 @@ export function AdminIntakeSchemaEditor() {
               <div style={{ display: "flex", gap: "2px" }}>
                 <Button size="sm" variant="ghost" onClick={() => handleMove(idx, -1)} disabled={idx === 0} style={{ padding: "4px" }}><ArrowUp size={13} /></Button>
                 <Button size="sm" variant="ghost" onClick={() => handleMove(idx, 1)} disabled={idx === schema.fields.length - 1} style={{ padding: "4px" }}><ArrowDown size={13} /></Button>
-                <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "var(--admin-danger)" }}><Trash2 size={13} /></Button>
+                <Button size="sm" variant="ghost" onClick={() => handleRemoveField(idx)} style={{ padding: "4px", color: "var(--admin-danger-text)" }}><Trash2 size={13} /></Button>
               </div>
             </div>
             {field.type === "select" && (

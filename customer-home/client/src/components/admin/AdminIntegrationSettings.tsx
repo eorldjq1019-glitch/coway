@@ -20,7 +20,7 @@ export function AdminIntegrationSettings() {
       {canAccessDev ? (
         <a
           href={adminPath("/developer-console")}
-          style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, color: "var(--admin-success)", textDecoration: "underline" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, color: "var(--admin-success-text)", textDecoration: "underline" }}
         >
           개발자 기능 제어 센터 바로가기 <ArrowRight size={13} />
         </a>

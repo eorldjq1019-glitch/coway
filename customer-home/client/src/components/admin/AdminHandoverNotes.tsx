@@ -119,7 +119,7 @@ export function AdminHandoverNotes({ branchId }: Props) {
               </div>
 
               {!item.acknowledgedBy && (
-                <Button size="sm" variant="outline" onClick={() => ackNote.mutate({ noteId: item.id })} disabled={ackNote.isPending} style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success)" }}>
+                <Button size="sm" variant="outline" onClick={() => ackNote.mutate({ noteId: item.id })} disabled={ackNote.isPending} style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success-text)" }}>
                   <CheckCircle size={12} className="mr-1" /> 확인
                 </Button>
               )}

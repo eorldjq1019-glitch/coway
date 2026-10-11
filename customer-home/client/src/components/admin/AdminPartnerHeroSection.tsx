@@ -168,7 +168,7 @@ export function AdminPartnerHeroSection() {
                     }
                   }}
                   disabled={remove.isPending}
-                  style={{ padding: "4px 8px", color: "var(--admin-danger)" }}
+                  style={{ padding: "4px 8px", color: "var(--admin-danger-text)" }}
                 >
                   <Trash2 size={14} />
                 </button>

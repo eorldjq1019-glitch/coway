@@ -67,7 +67,7 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
                     {s.revoked ? (
                       <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", padding: "3px 6px", backgroundColor: "var(--admin-bg)", borderRadius: "4px" }}>종료됨</span>
                     ) : (
-                      <Button variant="outline" size="sm" style={{ color: "var(--admin-danger)", borderColor: "var(--admin-danger-border)", height: "28px", fontSize: "12px" }} disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate({ sid: s.id })}>
+                      <Button variant="outline" size="sm" style={{ color: "var(--admin-danger-text)", borderColor: "var(--admin-danger-border)", height: "28px", fontSize: "12px" }} disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate({ sid: s.id })}>
                         <LogOut size={12} className="mr-1" /> 종료
                       </Button>
                     )}
