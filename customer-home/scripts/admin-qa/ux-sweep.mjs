@@ -298,17 +298,14 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
             await pg.waitForTimeout(500);
           }
 
-          const tab = pg.locator("button:has-text('고객 목록')").first();
-          if (await tab.count()) {
-            await tab.click().catch(() => {});
-          }
-
           let opened = false;
           let drawer = null;
+
+          // 1) 칸반 카드 먼저 시도 (기본 탭이 칸반)
           try {
-            const firstRow = pg.locator("table tbody tr").first();
-            await firstRow.waitFor({ state: "visible", timeout: 10000 });
-            await pg.locator("table tbody tr >> td:nth-child(2)").first().click().catch(() => {});
+            const firstCard = pg.locator("[data-lead-card]").first();
+            await firstCard.waitFor({ state: "visible", timeout: 10000 });
+            await firstCard.click({ position: { x: 12, y: 12 } }).catch(() => {});
             const title = pg.getByText(/고객 상담 관리$/).first();
             await title.waitFor({ state: "visible", timeout: 5000 });
             drawer = pg.locator(".admin-drawer-panel").first();
@@ -316,17 +313,16 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
             opened = true;
           } catch {}
 
+          // 2) 실패하면 표 경로 시도
           if (!opened) {
-            // 표에서 못 열면 칸반 탭으로 돌아가 첫 카드 눌러 한 번 더 시도
-            const kanbanTab = pg.locator("button:has-text('칸반')").first();
-            if (await kanbanTab.count()) {
-              await kanbanTab.click().catch(() => {});
-              await pg.waitForTimeout(1000);
+            const tab = pg.locator("button:has-text('고객 목록')").first();
+            if (await tab.count()) {
+              await tab.click().catch(() => {});
             }
             try {
-              const firstCard = pg.locator("[data-stage-column] [data-lead-card], div[cursor*='pointer'], div[style*='cursor: pointer']").first();
-              await firstCard.waitFor({ state: "visible", timeout: 5000 });
-              await firstCard.click().catch(() => {});
+              const firstRow = pg.locator("table tbody tr").first();
+              await firstRow.waitFor({ state: "visible", timeout: 10000 });
+              await pg.locator("table tbody tr >> td:nth-child(2)").first().click().catch(() => {});
               const title = pg.getByText(/고객 상담 관리$/).first();
               await title.waitFor({ state: "visible", timeout: 5000 });
               drawer = pg.locator(".admin-drawer-panel").first();

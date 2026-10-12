@@ -88,6 +88,7 @@ export function AdminKanbanCRM() {
                         return (
                       <div
                         key={item.id}
+                        data-lead-card=""
                         onClick={() => setSelectedLead(item)}
                         title={isDelayed ? "골든타임(30분) 초과 미응대 상담" : undefined}
                         style={{ background: "var(--admin-card)", border: isDelayed ? "1px solid var(--admin-danger)" : "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "10px", cursor: "pointer" }}
