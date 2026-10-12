@@ -71,11 +71,11 @@ export function AdminLeadCallControls({
         const res = await onUnmaskPhone();
         targetPhone = res.phone;
       }
-      const rawNumber = (targetPhone || lead?.phone || "").replace(/\D/g, "");
-      if (!rawNumber) {
-        toast.error("전화번호를 찾을 수 없습니다.");
+      if (!targetPhone || targetPhone.includes("*") || targetPhone.replace(/\D/g, "").length < 9) {
+        toast.error("전화번호를 표시할 수 없어 전화를 걸 수 없습니다");
         return;
       }
+      const rawNumber = targetPhone.replace(/\D/g, "");
 
       window.location.href = `tel:${rawNumber}`;
       setCallSeconds(0);

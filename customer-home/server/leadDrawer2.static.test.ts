@@ -113,4 +113,13 @@ describe("FX-DRW2 정적 검사 및 순수 함수 검증 (server/leadDrawer2.sta
     expect(content).toContain("referralCode");
     expect(content).toContain("data-user-content");
   });
+
+  it("⑥ AdminLeadCallControls.tsx 에 lead?.phone 이 없고 * 검사(includes('*') 또는 /*/)가 있음", () => {
+    const pControls = path.join(rootDir, "client/src/components/admin/AdminLeadCallControls.tsx");
+    const cControls = fs.readFileSync(pControls, "utf-8");
+    expect(cControls).not.toContain("lead?.phone");
+    expect(cControls.includes('*') || /\*/.test(cControls)).toBe(true);
+    expect(cControls).toMatch(/includes\("\*"\)|\/\*\//);
+  });
 });
+
