@@ -47,9 +47,11 @@ export function summarizeUxSweep(results) {
   let english = 0;
   let navFail = 0;
   const items = [];
+  const measuredKeys = [];
 
   for (const [key, v] of Object.entries(results || {})) {
     total++;
+    measuredKeys.push(key);
     if (v.error) {
       navFail++;
       items.push({
@@ -106,6 +108,7 @@ export function summarizeUxSweep(results) {
     english,
     navFail,
     items,
+    measuredKeys,
   };
 }
 

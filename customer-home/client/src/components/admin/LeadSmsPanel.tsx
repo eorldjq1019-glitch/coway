@@ -45,11 +45,9 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
       ? templatesQuery.error.message
       : (templatesQuery.data?.message || "");
     return (
-      <div style={{ margin: "12px 0" }}>
-        <button disabled style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, background: "var(--admin-card-border, #e5e7eb)", color: "var(--admin-text-muted, #6b7280)", border: "1px solid var(--admin-card-border, #e5e7eb)", opacity: 0.7, cursor: "not-allowed" }}>
-          {errMsg}
-        </button>
-      </div>
+      <p style={{ margin: "12px 0", fontSize: "12px", color: "var(--admin-text-muted)" }}>
+        {errMsg}
+      </p>
     );
   }
 

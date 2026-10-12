@@ -73,7 +73,7 @@ export function LeadQuoteSimulator({ lead }: Props) {
     <div className="space-y-4 text-xs p-4 bg-background border rounded-lg">
       <div className="flex items-center justify-between border-b pb-2">
         <h4 className="font-bold text-sm flex items-center gap-1.5">
-          <Calculator className="w-4 h-4 text-primary" /> 간이 견적 계산기 (시뮬레이터)
+          <Calculator className="w-4 h-4 text-[var(--admin-accent-text)]" /> 간이 견적 계산기 (시뮬레이터)
         </h4>
         <div className="flex gap-1.5">
           <Button size="sm" variant="outline" onClick={handleDownloadPng} className="h-7 text-xs gap-1">
@@ -150,11 +150,11 @@ export function LeadQuoteSimulator({ lead }: Props) {
       <div className="p-3 bg-primary/10 rounded-md border border-primary/20 flex justify-between items-center">
         <div>
           <span className="text-muted-foreground block text-[11px]">재계산 월 렌탈료</span>
-          <span className="text-base font-bold font-mono text-foreground">{formatWon(quote?.monthlyFee)}</span>
+          <span className="text-base font-bold tabular-nums text-foreground">{formatWon(quote?.monthlyFee)}</span>
         </div>
         <div className="text-right">
           <span className="text-muted-foreground block text-[11px]">제휴카드 할인 적용 후</span>
-          <span className="text-base font-bold font-mono text-primary">{formatWon(quote?.monthlyAfterCard)}</span>
+          <span className="text-base font-bold tabular-nums text-[var(--admin-accent-text)]">{formatWon(quote?.monthlyAfterCard)}</span>
         </div>
       </div>
     </div>

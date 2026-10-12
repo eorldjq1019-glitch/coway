@@ -164,7 +164,7 @@ export function LeadMessagesPanel({
       </form>
 
       {/* 문자 알림 직접 발송 지원 박스 */}
-      <div className="flex items-center justify-between p-2.5 bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] rounded-lg text-[11px] text-[var(--admin-accent-text)]">
+      <div className="flex items-center justify-between p-2.5 bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] rounded-lg text-[11px] text-[var(--admin-text-main)]">
         <span>고객 안내 문자 문구:</span>
         <Button size="sm" variant="outline" onClick={handleCopySmsNotice} className="h-6 text-[10px] px-2 border-[var(--admin-card-border)] text-[var(--admin-accent-text)] hover:bg-[var(--admin-accent-glow)]">
           {copiedSms ? <Check size={11} className="mr-1 text-[var(--admin-success-text)]" /> : <Copy size={11} className="mr-1" />} 문구 복사

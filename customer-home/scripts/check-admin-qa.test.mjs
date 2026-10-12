@@ -80,6 +80,13 @@ function buildValidMockFacts(exp) {
           )
         )),
       ],
+      measuredKeys: [
+        ...(["pc", "m375"].flatMap((vp) =>
+          ["light", "green", "dark"].flatMap((th) =>
+            ["인테이크", "견적", "예약"].map((tab) => `${vp}:${th}:[상세-${tab}]`)
+          )
+        )),
+      ],
     },
   };
 }
@@ -185,6 +192,9 @@ describe("check-admin-qa gate", () => {
       const now = Date.now();
       const facts = buildValidMockFacts(expected);
       facts.ux.items = facts.ux.items.filter((it) => it.key !== "pc:light:[상세-견적]");
+      if (facts.ux.measuredKeys) {
+        facts.ux.measuredKeys = facts.ux.measuredKeys.filter((k) => k !== "pc:light:[상세-견적]");
+      }
       const res = judgeGate(facts, now, expected);
       expect(res.pass).toBe(false);
       expect(res.errors.some((e) => e.includes("상세 창 측정 누락 1건"))).toBe(true);
@@ -195,6 +205,29 @@ describe("check-admin-qa gate", () => {
       expect(uxSweepSource).toContain("waitFor");
       expect(uxSweepSource).toContain("td:nth-child(2)");
       expect(uxSweepSource).toContain("드로어 열기 실패");
+    });
+  });
+
+  describe("FX-UX11 — measuredKeys 기반 측정 누락 판정", () => {
+    it("items 엔 상세 키가 없고 measuredKeys 에 18키 다 있으면 통과", () => {
+      const now = Date.now();
+      const facts = buildValidMockFacts(expected);
+      // items에 상세 키가 전혀 없더라도 measuredKeys에 18키가 있으면 통과
+      facts.ux.items = facts.ux.items.filter((it) => !it.key.includes("[상세-"));
+      expect(facts.ux.items.length).toBe(0);
+      const res = judgeGate(facts, now, expected);
+      expect(res.pass).toBe(true);
+      expect(res.errors).toHaveLength(0);
+    });
+
+    it("measuredKeys 에서 1개 빠지면 상세 창 측정 누락 1건", () => {
+      const now = Date.now();
+      const facts = buildValidMockFacts(expected);
+      facts.ux.items = [];
+      facts.ux.measuredKeys = facts.ux.measuredKeys.filter((k) => k !== "m375:dark:[상세-인테이크]");
+      const res = judgeGate(facts, now, expected);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("상세 창 측정 누락 1건"))).toBe(true);
     });
   });
 });

@@ -218,5 +218,19 @@ describe("ux-sweep pure logic", () => {
       expect(modalCode).toContain("removeEventListener");
     });
   });
+
+  describe("FX-UX11 summarizeUxSweep measuredKeys 검증", () => {
+    it("summarizeUxSweep 결과에 문제 없는 키도 measuredKeys 에 들어감", () => {
+      const mockRaw = {
+        "pc:light:/clean": { contrast: 0, low: [], clip: [], timeOnly: [], eng: [], consoleErrors: [] },
+        "pc:dark:/has-issue": { contrast: 1, low: [{ ratio: 2.1, t: "제목" }], clip: [], timeOnly: [], eng: [], consoleErrors: [] },
+      };
+      const res = summarizeUxSweep(mockRaw);
+      expect(res.total).toBe(2);
+      expect(res.items).toHaveLength(1);
+      expect(res.items[0].key).toBe("pc:dark:/has-issue");
+      expect(res.measuredKeys).toEqual(["pc:light:/clean", "pc:dark:/has-issue"]);
+    });
+  });
 });
 

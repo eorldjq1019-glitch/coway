@@ -69,8 +69,12 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
         }
       }
     }
-    const itemKeySet = new Set((ux.items || []).map((it) => it.key).filter(Boolean));
-    const missingDetailCount = detailKeys.filter((k) => !itemKeySet.has(k)).length;
+    const measuredKeySet = new Set(
+      Array.isArray(ux.measuredKeys)
+        ? ux.measuredKeys
+        : (ux.items || []).map((it) => it.key).filter(Boolean)
+    );
+    const missingDetailCount = detailKeys.filter((k) => !measuredKeySet.has(k)).length;
 
     if (total < 180 || badCount !== 0 || overlapMissing || missingDetailCount > 0) {
       const parts = [];
@@ -185,7 +189,18 @@ export function createValidMockFacts(expected) {
     routes, scenarios,
     summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount } },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
-    ux: { total: 186, contrast: 0, clip: 0, overlap: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: detailItems },
+    ux: {
+      total: 186,
+      contrast: 0,
+      clip: 0,
+      overlap: 0,
+      consoleErrors: 0,
+      timeOnly: 0,
+      english: 0,
+      navFail: 0,
+      items: detailItems,
+      measuredKeys: detailItems.map((it) => it.key),
+    },
   };
 }
 

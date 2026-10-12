@@ -96,8 +96,7 @@ export async function listUsers(includeHiddenDev = false, skipCache = false): Pr
       .where("role", "in", ["agent", "manager", "branch_manager", "president", "super_admin", "pending", "rejected", "revoked", "resigned"]).limit(200).get();
     users = snapshot.docs.map((doc) => toPublicUser(doc));
   } catch {
-    const snapshot = await firestore.collection("users").limit(200).get();
-    users = snapshot.docs.map((doc) => toPublicUser(doc));
+    users = (await firestore.collection("users").limit(200).get()).docs.map((doc) => toPublicUser(doc));
   }
   const emailCounts = new Map<string, number>();
   for (const u of users) {
@@ -117,13 +116,16 @@ listUsers.clearCache = clearCache;
 
 export async function listAssignees(): Promise<Assignee[]> {
   const users = await listUsers(false);
-  return users
-    .filter((u) => u.role !== "pending" && u.role !== "rejected")
-    .map((u) => ({
-      id: u.openId || u.id, openId: u.openId || u.id,
-      name: u.name || u.email || "상담원", role: u.role,
-      status: u.workStatus || "active", branchId: u.branchId ?? null,
-    }));
+  const byOpenId = new Map<string, typeof users[0]>();
+  for (const u of users) {
+    if (u.role === "pending" || u.role === "rejected") continue;
+    const key = u.openId || u.id;
+    if (!byOpenId.has(key) || u.id === key) byOpenId.set(key, u);
+  }
+  return Array.from(byOpenId.values()).map((u) => ({
+    id: u.openId || u.id, openId: u.openId || u.id, name: u.name || u.email || "상담원",
+    role: u.role, status: u.workStatus || "active", branchId: u.branchId ?? null,
+  }));
 }
 
 export async function updateUserRole(openId: string, role: UserRole): Promise<void> {
@@ -138,10 +140,9 @@ export async function updateUserRole(openId: string, role: UserRole): Promise<vo
   }
   if (refs.some((r) => r.data?.role === "super_admin")) throw new Error("개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다.");
   const updatedAt = Timestamp.fromDate(new Date());
-  for (const r of refs) { await r.ref.update({ role, updatedAt }); }
+  for (const r of refs) await r.ref.update({ role, updatedAt });
   clearCache();
 }
-
 export async function countUserActivity(openId: string): Promise<number> {
   const [cSnap, aSnap] = await Promise.all([
     firestore.collection("consultationRequests").where("assigneeId", "==", openId).limit(1).get(),
