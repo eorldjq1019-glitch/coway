@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { assertEmulatorLane } from "./lane-guard.mjs";
 import { runScenarios } from "./drive.mjs";
 import { runUxSweep, seedNotifications } from "./ux-sweep.mjs";
+import { runPublicUxSweep } from "./ux-sweep-public.mjs";
 import { login } from "./auth.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
@@ -227,6 +228,28 @@ export async function main() {
           fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
         }
         console.log(`[run-inside] 화면 품질 점검(--ux) 완료: total=${uxResult.total}, contrast=${uxResult.contrast}, clip=${uxResult.clip}, consoleErrors=${uxResult.consoleErrors}, timeOnly=${uxResult.timeOnly}, english=${uxResult.english}, navFail=${uxResult.navFail}`);
+
+        try {
+          console.log("[run-inside] 고객 사이트 점검 시작...");
+          const publicOutDir = outPath ? path.join(path.dirname(outPath), "shots-ux-public") : null;
+          if (publicOutDir) fs.mkdirSync(publicOutDir, { recursive: true });
+          const uxPublicResult = await runPublicUxSweep({
+            browser: uxBrowser,
+            base,
+            outDir: publicOutDir,
+          });
+          driveRes.facts.uxPublic = uxPublicResult;
+          if (outPath) {
+            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          }
+          console.log(`[run-inside] 고객 사이트 점검 완료: total=${uxPublicResult.total}, contrast=${uxPublicResult.contrast}, clip=${uxPublicResult.clip}, overlap=${uxPublicResult.overlap}, consoleErrors=${uxPublicResult.consoleErrors}, timeOnly=${uxPublicResult.timeOnly}, english=${uxPublicResult.english}, navFail=${uxPublicResult.navFail}`);
+        } catch (pubErr) {
+          driveRes.facts.uxPublic = { error: pubErr.message };
+          if (outPath) {
+            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          }
+          console.error(`[run-inside] 고객 사이트 점검 실패: ${pubErr.message}`);
+        }
       } catch (err) {
         console.error(`[run-inside] 화면 품질 점검(--ux) 실패: ${err.message}`);
       } finally {
