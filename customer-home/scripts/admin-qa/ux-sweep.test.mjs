@@ -311,6 +311,23 @@ describe("ux-sweep pure logic", () => {
       expect(sweepCode).toMatch(/if\s*\(diag\.inline\)\s*\{\s*const targetUrl = diag\.path === "\*"/);
     });
   });
+
+  describe("FX-UXG13 — 500 응답 URL 기록 및 스크롤 연출 카드 오탐 제외 검증", () => {
+    it("EXTRA 문자열에 hero-scroll-card- 가 포함되어 있음", () => {
+      expect(EXTRA).toContain("hero-scroll-card-");
+    });
+
+    it("세 점검 파일 모두 page.on('response' 와 status() >= 500 이 있음", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      const publicCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep-public.mjs"), "utf8");
+      const rolesCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep-roles.mjs"), "utf8");
+
+      for (const code of [sweepCode, publicCode, rolesCode]) {
+        expect(code).toMatch(/(\.on\("response"|page\.on\("response"\))/);
+        expect(code).toContain("status() >= 500");
+      }
+    });
+  });
 });
 
 

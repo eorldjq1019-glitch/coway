@@ -165,7 +165,8 @@ export const EXTRA = `(() => {
   for (const el of document.querySelectorAll("body *")) {
     const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
     const r = el.getBoundingClientRect(); if (!r.width) continue;
-    if (cs.position !== "fixed" && r.right > W + 1 && !inScroller(el) && !(el.parentElement && el.parentElement.getBoundingClientRect().right > W + 1) && !String(el.className).includes("watermark")) clip.push(el.tagName.toLowerCase() + "." + String(el.className).slice(0, 50) + " right=" + Math.round(r.right));
+    const isHeroScrollCard = Boolean(el.closest && el.closest('[data-testid^="hero-scroll-card-"]'));
+    if (cs.position !== "fixed" && r.right > W + 1 && !inScroller(el) && !isHeroScrollCard && !(el.parentElement && el.parentElement.getBoundingClientRect().right > W + 1) && !String(el.className).includes("watermark")) clip.push(el.tagName.toLowerCase() + "." + String(el.className).slice(0, 50) + " right=" + Math.round(r.right));
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
     if (!own) continue;
     if (/^(오전|오후)\\s?\\d{1,2}:\\d{2}$/.test(own) || /^\\d{1,2}:\\d{2}$/.test(own)) timeOnly.push(own);
@@ -243,6 +244,16 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
     });
     page.on("pageerror", (err) => {
       errs.push(String(err?.message || err).slice(0, 140));
+    });
+    page.on("response", (r) => {
+      if (r.status() >= 500) {
+        try {
+          const pathOnly = new URL(r.url()).pathname;
+          errs.push(`HTTP ${r.status()} ${pathOnly}`.slice(0, 80));
+        } catch {
+          errs.push(`HTTP ${r.status()} ${r.url().split("?")[0]}`.slice(0, 80));
+        }
+      }
     });
     page.on("dialog", (d) => d.dismiss().catch(() => {}));
 

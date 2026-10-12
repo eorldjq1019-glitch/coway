@@ -135,6 +135,16 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
         pg.on("pageerror", (err) => {
           errs.push(String(err?.message || err).slice(0, 140));
         });
+        pg.on("response", (r) => {
+          if (r.status() >= 500) {
+            try {
+              const pathOnly = new URL(r.url()).pathname;
+              errs.push(`HTTP ${r.status()} ${pathOnly}`.slice(0, 80));
+            } catch {
+              errs.push(`HTTP ${r.status()} ${r.url().split("?")[0]}`.slice(0, 80));
+            }
+          }
+        });
         pg.on("dialog", (d) => d.dismiss().catch(() => {}));
 
         if (login) {
