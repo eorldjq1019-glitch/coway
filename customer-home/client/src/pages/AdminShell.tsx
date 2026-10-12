@@ -11,6 +11,7 @@ import { MySessionsPanel } from "@/components/admin/MySessionsPanel";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import { AdminHelpButton } from "@/components/admin/AdminHelpButton";
 import { adminPath } from "@/lib/adminPath";
 import "./adminTokens.css";
 import "./AdminShell.css";
@@ -135,8 +136,9 @@ export default function AdminShell({
           {meQuery.data && !(meQuery.data as any).onboardingDone && userRole === "agent" && (
             <OnboardingChecklist />
           )}
-          <div className="admin-breadcrumb">
+          <div className="admin-breadcrumb flex items-center gap-2">
             <strong>{title}</strong>
+            <AdminHelpButton />
           </div>
           {children}
         </main>
