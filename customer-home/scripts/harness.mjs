@@ -26,6 +26,7 @@ import { checkFontsGate } from "./check-fonts.mjs";
 import { checkHomeContrastGate } from "./check-home-contrast.mjs";
 import { checkAdminQaGate } from "./check-admin-qa.mjs";
 import { checkPublicUxGate } from "./check-public-ux.mjs";
+import { checkRoleUxGate } from "./check-role-ux.mjs";
 import { checkNodeEngines } from "./check-node-engines.mjs";
 import { checkAdminColorTokensGate } from "./check-admin-color-tokens.mjs";
 
@@ -123,9 +124,10 @@ async function main() {
   const homeContrastGate = checkHomeContrastGate(baseDir);
   const adminQaGate = await checkAdminQaGate(baseDir);
   const publicUxGate = await checkPublicUxGate(baseDir);
+  const roleUxGate = await checkRoleUxGate(baseDir);
   const nodeEnginesGate = await checkNodeEngines(baseDir);
   const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, nodeEnginesGate, adminColorTokensGate);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 

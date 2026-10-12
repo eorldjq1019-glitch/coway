@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { assertEmulatorLane } from "./lane-guard.mjs";
 import { runScenarios } from "./drive.mjs";
 import { runUxSweep, seedNotifications } from "./ux-sweep.mjs";
+import { runRoleUxSweep } from "./ux-sweep-roles.mjs";
 import { runPublicUxSweep } from "./ux-sweep-public.mjs";
 import { login } from "./auth.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
@@ -228,6 +229,34 @@ export async function main() {
           fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
         }
         console.log(`[run-inside] 화면 품질 점검(--ux) 완료: total=${uxResult.total}, contrast=${uxResult.contrast}, clip=${uxResult.clip}, consoleErrors=${uxResult.consoleErrors}, timeOnly=${uxResult.timeOnly}, english=${uxResult.english}, navFail=${uxResult.navFail}`);
+
+        try {
+          console.log("[run-inside] 역할별 점검 시작...");
+          const qaUid = process.env.GO_LIVE_CHECK_UID;
+          const roleOutDir = outPath ? path.join(path.dirname(outPath), "shots-ux-roles") : null;
+          if (roleOutDir) fs.mkdirSync(roleOutDir, { recursive: true });
+          const uxRolesResult = await runRoleUxSweep({
+            browser: uxBrowser,
+            base,
+            login,
+            wrapPageGoto,
+            routes: ROUTES,
+            db,
+            qaUid,
+            outDir: roleOutDir,
+          });
+          driveRes.facts.uxRoles = uxRolesResult;
+          if (outPath) {
+            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          }
+          console.log(`[run-inside] 역할별 점검 완료: total=${uxRolesResult.total}, contrast=${uxRolesResult.contrast}, clip=${uxRolesResult.clip}, consoleErrors=${uxRolesResult.consoleErrors}, timeOnly=${uxRolesResult.timeOnly}, english=${uxRolesResult.english}, navFail=${uxRolesResult.navFail}`);
+        } catch (roleErr) {
+          driveRes.facts.uxRoles = { error: roleErr.message };
+          if (outPath) {
+            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          }
+          console.error(`[run-inside] 역할별 점검 실패: ${roleErr.message}`);
+        }
 
         try {
           console.log("[run-inside] 고객 사이트 점검 시작...");
