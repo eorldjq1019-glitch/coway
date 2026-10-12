@@ -1,6 +1,9 @@
 // @ts-ignore
 import { JSDOM } from "jsdom";
 const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "http://localhost" });
+for (const key of Object.getOwnPropertyNames(dom.window)) {
+  if (!(key in globalThis)) (globalThis as any)[key] = (dom.window as any)[key];
+}
 (globalThis as any).window = dom.window;
 (globalThis as any).document = dom.window.document;
 (globalThis as any).HTMLElement = dom.window.HTMLElement;
@@ -17,12 +20,22 @@ import React from "react";
 (globalThis as any).React = React;
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, within, cleanup } from "@testing-library/react";
+
+vi.mock("@radix-ui/react-alert-dialog", async () => {
+  const actual = await vi.importActual<any>("@radix-ui/react-alert-dialog");
+  return {
+    ...actual,
+    Portal: ({ children }: any) => <div data-testid="alert-dialog-portal">{children}</div>,
+  };
+});
+
 import { SettlementBoard } from "./SettlementBoard";
 
 const screen = {
   getByText: (text: string | RegExp) => within(document.body).getByText(text),
   getAllByRole: (role: any, options?: any) => within(document.body).getAllByRole(role, options),
   getByRole: (role: any, options?: any) => within(document.body).getByRole(role, options),
+  getByTestId: (id: string) => within(document.body).getByTestId(id),
 };
 
 const mockConfirmMutate = vi.fn();
@@ -93,6 +106,7 @@ describe("SettlementBoard Component - Partner-Level Confirmation", () => {
     const firstBtn = buttons[0];
     expect(firstBtn).toBeDefined();
     if (firstBtn) fireEvent.click(firstBtn);
+    fireEvent.click(screen.getByTestId("confirm-action-ok"));
 
     expect(mockConfirmMutate).toHaveBeenCalledWith({
       yearMonth: "2026-08",

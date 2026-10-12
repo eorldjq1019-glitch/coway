@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Power, AlertOctagon, Lock, Unlock, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -6,12 +7,20 @@ import { AdminApiKeyPanel } from "@/components/admin/AdminApiKeyPanel";
 import { AdminSmsIntegrationPanel } from "@/components/admin/AdminSmsIntegrationPanel";
 import { AdminAligoPanel } from "@/components/admin/AdminAligoPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminDeveloperConsole.css";
 
+interface PendingToggle {
+  key: string;
+  currentVal: boolean;
+}
 
 export default function AdminDeveloperConsole() {
   const utils = trpc.useUtils();
   const listQuery = trpc.featureFlags.listAll.useQuery();
+  const [pendingToggle, setPendingToggle] = useState<PendingToggle | null>(null);
+
   const toggleMutation = trpc.featureFlags.toggle.useMutation({
     onSuccess: (data) => {
       utils.featureFlags.invalidate();
@@ -25,8 +34,26 @@ export default function AdminDeveloperConsole() {
   const isEmergencyActive = emergencyFlag?.isEnabled ?? false;
 
   const handleToggle = (key: string, currentVal: boolean) => {
-    toggleMutation.mutate({ key, isEnabled: !currentVal });
+    setPendingToggle({ key, currentVal });
   };
+
+  const handleConfirmToggle = () => {
+    if (!pendingToggle) return;
+    toggleMutation.mutate({ key: pendingToggle.key, isEnabled: !pendingToggle.currentVal });
+    setPendingToggle(null);
+  };
+
+  const isEmergencyKey = pendingToggle?.key === "emergency_killswitch";
+  const turningOn = pendingToggle ? !pendingToggle.currentVal : false;
+  const dialogProps = pendingToggle
+    ? isEmergencyKey
+      ? turningOn
+        ? { ...CONFIRM_TEXT.devEmergencyOn, danger: true }
+        : { ...CONFIRM_TEXT.devEmergencyOff, danger: false }
+      : turningOn
+      ? { ...CONFIRM_TEXT.devFlagOn, danger: false }
+      : { ...CONFIRM_TEXT.devFlagOff, danger: false }
+    : null;
 
   return (
     <AdminShell title="개발자 기능 제어 센터" eyebrow="DEVELOPER KILL-SWITCH CONSOLE">
@@ -100,6 +127,20 @@ export default function AdminDeveloperConsole() {
           })}
         </div>
       </div>
+
+      {dialogProps && (
+        <ConfirmActionDialog
+          open={Boolean(pendingToggle)}
+          onOpenChange={(open) => { if (!open) setPendingToggle(null); }}
+          title={dialogProps.title}
+          description={dialogProps.description}
+          confirmLabel={dialogProps.confirmLabel}
+          cancelLabel={CONFIRM_TEXT.cancel}
+          danger={dialogProps.danger}
+          pending={toggleMutation.isPending}
+          onConfirm={handleConfirmToggle}
+        />
+      )}
     </AdminShell>
   );
 }

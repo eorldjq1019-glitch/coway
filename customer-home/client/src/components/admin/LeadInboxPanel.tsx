@@ -4,6 +4,8 @@ import { Bot, Copy, Check, MessageSquare, ExternalLink, XCircle, Trash2, Megapho
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 export interface LeadInboxPanelProps {
   lead: {
@@ -22,6 +24,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"cancel" | "destroy" | null>(null);
   const utils = trpc.useUtils();
 
   const cancelMut = trpc.leadInbox.processCancel.useMutation({
@@ -62,20 +65,35 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleConfirmAction = () => {
+    if (pendingAction === "cancel") {
+      (cancelMut as any).mutate({ id: lead.id });
+    } else if (pendingAction === "destroy") {
+      (deletionMut as any).mutate({ id: lead.id });
+    }
+    setPendingAction(null);
+  };
+
+  const dialogProps = pendingAction === "cancel"
+    ? { ...CONFIRM_TEXT.inboxCancel, danger: false }
+    : pendingAction === "destroy"
+    ? { ...CONFIRM_TEXT.inboxDestroy, danger: true }
+    : null;
+
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-3 text-xs">
-      <div className="flex items-center justify-between">
+    <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3 text-xs space-y-2 relative">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isAgent && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--admin-accent-text)]">
-              <Bot className="w-3 h-3" />
-              <span>{t("agent.badge")}</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] px-2 py-0.5 text-[11px] font-bold text-[var(--admin-accent-text)]">
+              <Bot className="w-3 h-3" />{t("agent.badge")}
             </span>
           )}
           {landing && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--admin-accent-text)]">
-              <Megaphone className="w-3 h-3" />
-              <span>{t("inbox.landingBadge")} · {landing.landing ?? "/promo"}{landing.utm_source ? ` · ${landing.utm_source}` : ""}</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-card)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-text-main)]">
+              <Megaphone className="w-3 h-3 text-[var(--admin-warning-text)]" />{t("inbox.landingBadge")}
+              {landing.landing && <span className="font-mono text-[10px] text-[var(--admin-text-muted)] truncate max-w-[120px]">{landing.landing}</span>}
+              {landing.utm_source && <span className="font-mono text-[10px] text-[var(--admin-accent-text)] font-semibold">[{landing.utm_source}]</span>}
             </span>
           )}
           {isPending && <span className="rounded-md bg-[var(--admin-warning-soft)] border border-[var(--admin-warning-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-warning-text)]">{t("agent.pendingConfirmation")}</span>}
@@ -90,7 +108,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
       {isCancelRequested && (
         <div className="flex items-center justify-between gap-2 border-t border-[var(--admin-card-border)] pt-2">
           <span className="text-[11px] text-[var(--admin-text-muted)] truncate">{t("inbox.reasonPrefix")} {lead.cancelReason || t("inbox.reasonSimpleChange")} {lead.cancelReasonDetail ? `(${lead.cancelReasonDetail})` : ""}</span>
-          <Button size="sm" variant="outline" disabled={(cancelMut as any).isPending} onClick={(e) => { e.stopPropagation(); (cancelMut as any).mutate({ id: lead.id }); }} className="h-6 text-[11px] border-[var(--admin-danger-border)] text-[var(--admin-danger-text)] hover:bg-[var(--admin-danger-soft)] shrink-0">
+          <Button size="sm" variant="outline" disabled={(cancelMut as any).isPending} onClick={(e) => { e.stopPropagation(); setPendingAction("cancel"); }} className="h-6 text-[11px] border-[var(--admin-danger-border)] text-[var(--admin-danger-text)] hover:bg-[var(--admin-danger-soft)] shrink-0">
             <XCircle className="w-3 h-3 mr-1" />{t("inbox.confirmCancel")}
           </Button>
         </div>
@@ -99,7 +117,7 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
       {isDeletionRequested && (
         <div className="flex items-center justify-between gap-2 border-t border-[var(--admin-card-border)] pt-2">
           <span className="text-[11px] text-[var(--admin-warning-text)] truncate">{t("inbox.deletionNotice")}</span>
-          <Button size="sm" variant="outline" disabled={(deletionMut as any).isPending} onClick={(e) => { e.stopPropagation(); (deletionMut as any).mutate({ id: lead.id }); }} className="h-6 text-[11px] border-[var(--admin-danger-border)] text-[var(--admin-danger-text)] hover:bg-[var(--admin-danger-soft)] shrink-0">
+          <Button size="sm" variant="outline" disabled={(deletionMut as any).isPending} onClick={(e) => { e.stopPropagation(); setPendingAction("destroy"); }} className="h-6 text-[11px] border-[var(--admin-danger-border)] text-[var(--admin-danger-text)] hover:bg-[var(--admin-danger-soft)] shrink-0">
             <Trash2 className="w-3 h-3 mr-1" />{t("inbox.destroyMask")}
           </Button>
         </div>
@@ -130,6 +148,20 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
             </div>
           </div>
         </div>
+      )}
+
+      {dialogProps && (
+        <ConfirmActionDialog
+          open={Boolean(pendingAction)}
+          onOpenChange={(open) => { if (!open) setPendingAction(null); }}
+          title={dialogProps.title}
+          description={dialogProps.description}
+          confirmLabel={dialogProps.confirmLabel}
+          cancelLabel={CONFIRM_TEXT.cancel}
+          danger={dialogProps.danger}
+          pending={(cancelMut as any).isPending || (deletionMut as any).isPending}
+          onConfirm={handleConfirmAction}
+        />
       )}
     </div>
   );

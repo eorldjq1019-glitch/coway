@@ -1,0 +1,104 @@
+export const CONFIRM_TEXT = {
+  settlementClose: {
+    title: "이번 달 정산을 마감할까요?",
+    description: "마감하면 이 달의 건수·금액 합계가 기록됩니다. 화면에서 되돌릴 수 없습니다.",
+    confirmLabel: "마감",
+  },
+  settlementConfirmOne: {
+    title: "이 파트너의 정산을 확정할까요?",
+    description: "건수·단가·세금·계좌가 지금 값으로 고정됩니다. 화면에서 되돌릴 수 없습니다.",
+    confirmLabel: "확정",
+  },
+  settlementMarkPaid: {
+    title: "지급 완료로 표시할까요?",
+    description: "장부에 지급했다고 표시만 합니다. 실제 송금은 하지 않습니다. 화면에서 되돌릴 수 없습니다.",
+    confirmLabel: "지급 완료로 표시",
+  },
+  settlementFlow: "마감 → 확정 → 지급 완료 표시(송금 아님) — 모두 대표 이상만 할 수 있습니다.",
+  settlementMonthConfirmed: "월 정산이 확정되었습니다. 이제 지급 완료로 표시할 수 있습니다.",
+  inboxCancel: {
+    title: "취소를 확정할까요?",
+    description: "고객의 취소 요청을 받아들여 이 상담을 취소 상태로 바꿉니다.",
+    confirmLabel: "취소 확정",
+  },
+  inboxDestroy: {
+    title: "개인정보를 파기할까요?",
+    description: "고객의 삭제 요청에 따라 이름·연락처를 가린 값으로 바꿉니다. 되돌릴 수 없습니다.",
+    confirmLabel: "파기",
+  },
+  devEmergencyOn: {
+    title: "비상 스위치를 켤까요?",
+    description: "켜면 관리자 메뉴 일부와 데이터 내보내기가 즉시 막힙니다.",
+    confirmLabel: "켜기",
+  },
+  devEmergencyOff: {
+    title: "비상 스위치를 끌까요?",
+    description: "막혔던 메뉴와 내보내기가 다시 열립니다.",
+    confirmLabel: "끄기",
+  },
+  devFlagOn: {
+    title: "이 기능을 켤까요?",
+    description: "바로 모든 사용자에게 적용됩니다.",
+    confirmLabel: "켜기",
+  },
+  devFlagOff: {
+    title: "이 기능을 끌까요?",
+    description: "바로 모든 사용자에게 적용됩니다.",
+    confirmLabel: "끄기",
+  },
+  cancel: "취소",
+  unmappedLeft: (n: number) => `판매인코드 미등록 파트너 ${n}명이 남아 있어 월 확정을 할 수 없습니다`,
+} as const;
+
+export interface PartnerSettlementRow {
+  partnerId: string; name: string; code: string; contracts: number;
+  gross: number; net: number; unmapped?: boolean;
+  confirmedAt?: string | Date | null;
+}
+
+export type PendingSettlementAction =
+  | null
+  | { kind: "close" }
+  | { kind: "confirmOne"; partnerId: string }
+  | { kind: "markPaid" };
+
+export function calculateSettlementSummary(partners: PartnerSettlementRow[]) {
+  const contracts = partners.reduce((s, p) => s + p.contracts, 0);
+  const gross = partners.reduce((s, p) => s + p.gross, 0);
+  return {
+    partners: partners.length,
+    contracts,
+    gross,
+    tax: Math.floor(gross * 0.033),
+    net: partners.reduce((s, p) => s + p.net, 0),
+  };
+}
+
+export function getSettlementSummaryCards(t: (k: string) => string, s: ReturnType<typeof calculateSettlementSummary>) {
+  return [
+    { label: t("settlement.totalContracts"), val: `${s.contracts}건 (${s.partners}명)`, color: "text-[var(--admin-text-main)]" },
+    { label: t("settlement.grossAmount"), val: `${s.gross.toLocaleString()}원`, color: "text-[var(--admin-text-main)]" },
+    { label: `${t("settlement.withholdingTax")} (3.3%)`, val: `-${s.tax.toLocaleString()}원`, color: "text-[var(--admin-danger-text)]" },
+    { label: t("settlement.netAmount"), val: `${s.net.toLocaleString()}원`, color: "text-[var(--admin-success-text)] font-bold" },
+  ];
+}
+
+export function getSettlementDialogProps(action: PendingSettlementAction) {
+  if (!action) return null;
+  if (action.kind === "close") return { ...CONFIRM_TEXT.settlementClose, danger: true };
+  if (action.kind === "confirmOne") return { ...CONFIRM_TEXT.settlementConfirmOne, danger: false };
+  return { ...CONFIRM_TEXT.settlementMarkPaid, danger: true };
+}
+
+export function normalizePartners(rawData: any[]): PartnerSettlementRow[] {
+  return rawData.map((p: any) => ({
+    partnerId: p.partnerId || p.id || "",
+    name: p.name || "파트너",
+    code: p.cowaySellerCode || p.code || "CW0000",
+    contracts: p.contracts ?? 0,
+    gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0,
+    net: p.net ?? p.netAmount ?? p.hqAmount ?? 0,
+    unmapped: p.unmapped ?? false,
+    confirmedAt: p.confirmedAt ?? null,
+  }));
+}

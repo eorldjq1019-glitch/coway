@@ -62,10 +62,10 @@ export function validatePricingRules(r: GlobalPricingRules): string[] {
   }
 
   if (r.prepay) {
-    for (const [k, v] of Object.entries(r.prepay)) checkIntKrw(`선납 할인 (${k}개월)`, v, errors);
+    for (const [k, v] of Object.entries(r.prepay)) checkRate(`선납 할인율 (${k}개월)`, v, errors);
   }
   if (r.business) {
-    for (const [k, v] of Object.entries(r.business)) checkIntKrw(`법인/사업자 할인 (${k}개월)`, v, errors);
+    for (const [k, v] of Object.entries(r.business)) checkRate(`사업자 할인율 (${k}개월)`, v, errors);
   }
   if (r.totalTermMap) {
     for (const [k, v] of Object.entries(r.totalTermMap)) checkRangeInt(`총 계약기간 매핑 (${k}개월)`, v, 1, 120, errors);
@@ -107,6 +107,24 @@ export function diffPricingRules(prev: GlobalPricingRules | null, next: GlobalPr
   compare("동시구매 재렌탈 결합할인율", formatRate(prev?.bundle?.simultaneousRerentRate), formatRate(next.bundle?.simultaneousRerentRate), prev?.bundle?.simultaneousRerentRate !== next.bundle?.simultaneousRerentRate);
   compare("정수기군 위약금율", formatRate(prev?.penalty?.purifierGroupRate), formatRate(next.penalty?.purifierGroupRate), prev?.penalty?.purifierGroupRate !== next.penalty?.purifierGroupRate);
   compare("매트리스군 위약금율", formatRate(prev?.penalty?.mattressGroupRate), formatRate(next.penalty?.mattressGroupRate), prev?.penalty?.mattressGroupRate !== next.penalty?.mattressGroupRate);
+
+  if (prev?.prepay || next.prepay) {
+    const keys = Array.from(new Set([...Object.keys(prev?.prepay ?? {}), ...Object.keys(next.prepay ?? {})]));
+    for (const k of keys) {
+      const pVal = prev?.prepay?.[k as unknown as keyof typeof prev.prepay];
+      const nVal = next.prepay?.[k as unknown as keyof typeof next.prepay];
+      compare(`선납 할인율 (${k}개월)`, formatRate(pVal), formatRate(nVal), pVal !== nVal);
+    }
+  }
+
+  if (prev?.business || next.business) {
+    const keys = Array.from(new Set([...Object.keys(prev?.business ?? {}), ...Object.keys(next.business ?? {})]));
+    for (const k of keys) {
+      const pVal = prev?.business?.[k as unknown as keyof typeof prev.business];
+      const nVal = next.business?.[k as unknown as keyof typeof next.business];
+      compare(`사업자 할인율 (${k}개월)`, formatRate(pVal), formatRate(nVal), pVal !== nVal);
+    }
+  }
 
   const prevCardsJson = JSON.stringify(prev?.cards ?? []);
   const nextCardsJson = JSON.stringify(next.cards ?? []);
