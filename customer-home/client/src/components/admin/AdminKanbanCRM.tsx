@@ -111,9 +111,9 @@ export function AdminKanbanCRM() {
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "2px 0 6px" }}>
                           <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-text-muted)" }}>{item.phone}</p>
                           <div style={{ display: "flex", gap: "4px" }}>
-                            {((item as any).referralCode || (item as any).source?.rc) && (
-                              <span style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "var(--admin-accent-text)", padding: "1px 4px", borderRadius: "3px" }}>
-                                🤝 {String((item as any).referralCode || (item as any).source?.rc)}
+                            {Boolean((item as any).referralCode ?? (item as any).source?.partnerCode) && (
+                              <span data-user-content style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "var(--admin-accent-text)", padding: "1px 4px", borderRadius: "3px" }}>
+                                🤝 {String((item as any).referralCode ?? (item as any).source?.partnerCode)}
                               </span>
                             )}
                             {(item as any).source && (

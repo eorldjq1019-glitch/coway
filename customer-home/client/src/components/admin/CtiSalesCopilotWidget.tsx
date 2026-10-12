@@ -53,10 +53,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
         <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-warning-text)", display: "flex", alignItems: "center", gap: "4px" }}>
-          <Sparkles size={13} color="var(--admin-warning-text)" /> AI 실시간 반론 극복 코파일럿
-        </span>
-        <span style={{ fontSize: "9px", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", padding: "1px 6px", borderRadius: "10px", fontWeight: 700 }}>
-          0.3초 치트시트
+          <Sparkles size={13} color="var(--admin-warning-text)" /> 상담 화법
         </span>
       </div>
 
@@ -87,7 +84,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
         {current ? (
           <>
             <div style={{ color: "var(--admin-warning-text)", fontWeight: 700, marginBottom: "3px", display: "flex", alignItems: "center", gap: "4px" }}>
-              <MessageSquare size={11} /> 킬러 스크립트:
+              <MessageSquare size={11} /> 추천 멘트:
             </div>
             <p style={{ color: "var(--admin-text-main)", margin: "0 0 6px", lineHeight: 1.4, fontWeight: 500 }}>
               "{current.script}"
@@ -115,7 +112,7 @@ export function CtiSalesCopilotWidget({ onInsertNote }: CtiSalesCopilotWidgetPro
           </>
         ) : (
           <div style={{ color: "var(--admin-text-muted)", textAlign: "center", padding: "6px 0", fontSize: "10px" }}>
-            설정된 세일즈 화법 문안이 없습니다. (시스템 설정에서 등록)
+            설정된 세일즈 화법 문안이 없습니다. (시스템 설정 &gt; 세일즈 문안 관리에서 등록)
           </div>
         )}
       </div>

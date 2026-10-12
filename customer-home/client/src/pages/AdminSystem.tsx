@@ -4,6 +4,7 @@ import AdminShell from "./AdminShell";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { AdminIntakeSchemaEditor } from "@/components/admin/AdminIntakeSchemaEditor";
+import { AdminSalesCopyEditor } from "@/components/admin/AdminSalesCopyEditor";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -134,6 +135,7 @@ export function AdminSystem() {
         {hasRetentionProcedure && <AdminRetentionCard isPresident={isPresident} />}
         <ScaleThresholdsCard isPresident={isPresident} />
         {isPresident && <AdminIntakeSchemaEditor />}
+        {isPresident && <AdminSalesCopyEditor isPresident={isPresident} />}
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
           <div>

@@ -1,20 +1,24 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Send, StopCircle, Zap } from "lucide-react";
-import { toast } from "sonner";
+import { Send, Zap } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
 import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
+import { AdminLeadCallControls, CallResultType } from "./AdminLeadCallControls";
 
 interface AdminLeadCtiSectionProps {
   consultation: { id: string; customerName: string; phone: string };
+  lead?: any;
+  unmaskedPhone?: string | null;
+  onUnmaskPhone?: () => Promise<{ phone: string }>;
+  isManagerOverride?: boolean;
   isLockedByOther: boolean;
   isCalling: boolean;
   setIsCalling: (calling: boolean) => void;
   callSeconds: number;
-  setCallSeconds: (seconds: number) => void;
-  callResult: string;
+  setCallSeconds: React.Dispatch<React.SetStateAction<number>>;
+  callResult?: string;
   note: string;
   setNote: (note: string | ((prev: string) => string)) => void;
   onSendSms: (templateType: "quote_schedule" | "missed_call" | "showroom_link") => void;
@@ -25,12 +29,16 @@ interface AdminLeadCtiSectionProps {
 
 export function AdminLeadCtiSection({
   consultation,
+  lead,
+  unmaskedPhone,
+  onUnmaskPhone,
+  isManagerOverride,
   isLockedByOther,
   isCalling,
   setIsCalling,
   callSeconds,
   setCallSeconds,
-  callResult,
+  callResult: propCallResult,
   note,
   setNote,
   onSendSms,
@@ -40,41 +48,28 @@ export function AdminLeadCtiSection({
 }: AdminLeadCtiSectionProps) {
   const { t } = useI18n();
   const [isBattleCardOpen, setIsBattleCardOpen] = useState(false);
-
-  const formatTimer = (sec: number) =>
-    `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  const [callResult, setCallResult] = useState<CallResultType>(
+    (propCallResult as CallResultType) || "completed"
+  );
 
   return (
     <section className="admin-drawer-section">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)" }}>CTI 통화 & 세일즈 코파일럿</h4>
-        {!isCalling ? (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setIsCalling(true);
-              setCallSeconds(0);
-              toast.info("CTI 통화 시작");
-            }}
-            disabled={isLockedByOther}
-            style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-success)", color: "var(--admin-success-text)", background: "var(--admin-card)", fontWeight: 700 }}
-          >
-            <Play size={11} className="mr-1" /> 통화 시작
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => {
-              setIsCalling(false);
-              setNote((p) => `[통화시간 ${formatTimer(callSeconds)}] ${p}`);
-            }}
-            style={{ height: "26px", fontSize: "11px", fontWeight: 700 }}
-          >
-            <StopCircle size={11} className="mr-1" /> 통화 종료 ({formatTimer(callSeconds)})
-          </Button>
-        )}
+        <h4 style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)" }}>통화·문자</h4>
+        <AdminLeadCallControls
+          lead={lead}
+          unmaskedPhone={unmaskedPhone}
+          onUnmaskPhone={onUnmaskPhone}
+          isManagerOverride={isManagerOverride}
+          isLockedByOther={isLockedByOther}
+          isCalling={isCalling}
+          setIsCalling={setIsCalling}
+          callSeconds={callSeconds}
+          setCallSeconds={setCallSeconds}
+          setNote={setNote}
+          callResult={callResult}
+          setCallResult={setCallResult}
+        />
       </div>
 
       <div style={{ display: "flex", gap: "5px", marginBottom: "8px", flexWrap: "wrap", alignItems: "center" }}>
@@ -121,10 +116,8 @@ export function AdminLeadCtiSection({
         </Button>
       </div>
 
-      {/* AI 실시간 반론 극복 코파일럿 치트시트 */}
       <CtiSalesCopilotWidget onInsertNote={(text) => setNote((p) => `${text}${p}`)} />
 
-      {/* 타사 팩트 비교 배틀카드 모달 (공정위 준수) */}
       <CompetitorBattleCardModal
         open={isBattleCardOpen}
         onOpenChange={setIsBattleCardOpen}

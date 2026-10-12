@@ -138,7 +138,7 @@ export function AdminLeadSummaryCard({
         <div><small>상담 희망 시간</small><strong>{formatPreferredTime(lead.preferredTime)}</strong></div>
         {lead.quoteSnapshot && (
           <div style={{ gridColumn: "span 2", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}>
-            <small style={{ color: "var(--admin-text-muted)" }}>견적 스냅샷 ({lead.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {lead.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong>
+            <small style={{ color: "var(--admin-text-muted)" }}>접수 당시 견적 ({lead.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {lead.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong>
           </div>
         )}
         {lead.planJson?.installCheck && (

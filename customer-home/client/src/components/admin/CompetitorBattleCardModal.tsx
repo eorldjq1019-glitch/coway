@@ -40,13 +40,13 @@ export function CompetitorBattleCardModal({
             코웨이 vs 시중 일반 가전 3대 팩트 비교표
           </DialogTitle>
           <DialogDescription style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
-            공인 시험 성적서 기반 객관적 스펙 비교로 고객의 고민을 해소합니다. (공정위 기준 준수)
+            등록된 비교 자료를 바탕으로 고객 안내를 진행합니다.
           </DialogDescription>
         </DialogHeader>
 
         {comparisonData.length === 0 ? (
           <div style={{ textAlign: "center", color: "var(--admin-text-muted)", padding: "2.5rem 0", fontSize: "12px" }}>
-            등록된 비교 데이터가 없습니다. (시스템 설정 &gt; 영업 문안에서 등록해 주세요)
+            등록된 비교 데이터가 없습니다. (시스템 설정 &gt; 세일즈 문안 관리에서 등록해 주세요)
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "10px" }}>
