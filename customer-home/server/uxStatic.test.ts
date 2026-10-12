@@ -241,6 +241,12 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const content = fs.readFileSync(file, "utf-8");
     expect(content).toMatch(/\.product-upload-hint\s*\{[^}]*var\(--admin-text-muted\)/);
   });
+
+  it("OnboardingChecklist.tsx disabled button text does not use --admin-text-muted", () => {
+    const file = path.join(rootDir, "client/src/components/admin/OnboardingChecklist.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toMatch(/color:\s*allDone\s*\?[^:]*:\s*["']var\(--admin-text-muted\)["']/);
+  });
 });
 
 

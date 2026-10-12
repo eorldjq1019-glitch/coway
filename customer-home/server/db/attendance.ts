@@ -103,7 +103,13 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
     query = query.where("branchId", "==", branchId);
   }
   const snap = await query.get();
-  return snap.docs.map((doc) => {
+  const byOpenId = new Map<string, typeof snap.docs[0]>();
+  for (const doc of snap.docs) {
+    const data = doc.data();
+    const key = data.openId || doc.id;
+    if (!byOpenId.has(key) || doc.id === key) byOpenId.set(key, doc);
+  }
+  return Array.from(byOpenId.values()).map((doc) => {
     const data = doc.data();
     const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
     return {
@@ -113,7 +119,7 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
       activeLeads: data.activeLeads || 0,
       todayCallCount: data.todayCallCount || data.dailyCallsCompleted || 0,
       monthlyRevenueWon: data.monthlyRevenueWon || 0,
-      lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null,
+      lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
     };
   });
 }

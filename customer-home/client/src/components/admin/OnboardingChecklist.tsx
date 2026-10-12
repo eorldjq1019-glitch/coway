@@ -112,7 +112,7 @@ export function OnboardingChecklist({ onCompleted }: OnboardingChecklistProps) {
           size="sm"
           disabled={!allDone || doneMutation.isPending}
           onClick={() => doneMutation.mutate()}
-          style={{ background: allDone ? "var(--admin-success)" : "var(--admin-card-border)", color: allDone ? "var(--admin-on-accent)" : "var(--admin-text-muted)", fontWeight: 700 }}
+          style={{ background: allDone ? "var(--admin-success)" : "var(--admin-card-border)", color: allDone ? "var(--admin-on-accent)" : "var(--admin-text-main)", fontWeight: 700 }}
         >
           <ShieldCheck size={14} className="mr-1" /> 온보딩 완료하고 업무 시작
         </Button>
