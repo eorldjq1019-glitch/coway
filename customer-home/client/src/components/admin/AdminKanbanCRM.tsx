@@ -112,7 +112,7 @@ export function AdminKanbanCRM() {
                           <p style={{ margin: 0, fontSize: "11px", color: "var(--admin-text-muted)" }}>{item.phone}</p>
                           <div style={{ display: "flex", gap: "4px" }}>
                             {Boolean((item as any).referralCode ?? (item as any).source?.partnerCode) && (
-                              <span data-user-content style={{ fontSize: "9px", background: "rgba(59, 130, 246, 0.2)", color: "var(--admin-accent-text)", padding: "1px 4px", borderRadius: "3px" }}>
+                              <span data-user-content style={{ fontSize: "9px", background: "color-mix(in srgb, var(--admin-info-text) 14%, var(--admin-card))", color: "var(--admin-info-text)", padding: "1px 4px", borderRadius: "3px" }}>
                                 🤝 {String((item as any).referralCode ?? (item as any).source?.partnerCode)}
                               </span>
                             )}

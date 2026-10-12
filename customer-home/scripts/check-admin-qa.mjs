@@ -60,7 +60,19 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
     const overlapCount = overlap ?? 0;
     const badCount = contrast + clip + overlapCount + consoleErrors + timeOnly + english + navFail;
     const overlapMissing = overlap === undefined || overlap === null;
-    if (total < 180 || badCount !== 0 || overlapMissing) {
+
+    const detailKeys = [];
+    for (const vp of ["pc", "m375"]) {
+      for (const th of ["light", "green", "dark"]) {
+        for (const tab of ["인테이크", "견적", "예약"]) {
+          detailKeys.push(`${vp}:${th}:[상세-${tab}]`);
+        }
+      }
+    }
+    const itemKeySet = new Set((ux.items || []).map((it) => it.key).filter(Boolean));
+    const missingDetailCount = detailKeys.filter((k) => !itemKeySet.has(k)).length;
+
+    if (total < 180 || badCount !== 0 || overlapMissing || missingDetailCount > 0) {
       const parts = [];
       if (total < 180) parts.push(`화면수 ${total}<180`);
       if (contrast > 0) parts.push(`대비 ${contrast}`);
@@ -71,6 +83,7 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
       if (timeOnly > 0) parts.push(`날짜없는시각 ${timeOnly}`);
       if (english > 0) parts.push(`영어문구 ${english}`);
       if (navFail > 0) parts.push(`이동실패 ${navFail}`);
+      if (missingDetailCount > 0) parts.push(`상세 창 측정 누락 ${missingDetailCount}건`);
 
       const first3 = (ux.items || []).slice(0, 3).map((it) => it.key).filter(Boolean);
       const keysMsg = first3.length > 0 ? ` (첫 3개 화면: ${first3.join(", ")})` : "";
@@ -150,12 +163,29 @@ export function createValidMockFacts(expected) {
   }
   const total = Object.keys(scenarios).length, intCount = expected?.groups?.integration?.length || 18;
   const skippedCount = Object.values(scenarios).filter((s) => s.skipped).length;
+  const detailItems = [];
+  for (const vp of ["pc", "m375"]) {
+    for (const th of ["light", "green", "dark"]) {
+      for (const tab of ["인테이크", "견적", "예약"]) {
+        detailItems.push({
+          key: `${vp}:${th}:[상세-${tab}]`,
+          contrast: 0,
+          low: [],
+          clip: [],
+          overlap: [],
+          timeOnly: [],
+          english: [],
+          consoleErrors: [],
+        });
+      }
+    }
+  }
   return {
     lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString() },
     routes, scenarios,
     summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount } },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
-    ux: { total: 186, contrast: 0, clip: 0, overlap: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: [] },
+    ux: { total: 186, contrast: 0, clip: 0, overlap: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: detailItems },
   };
 }
 

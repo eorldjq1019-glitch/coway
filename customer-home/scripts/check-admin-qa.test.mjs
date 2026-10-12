@@ -64,7 +64,22 @@ function buildValidMockFacts(exp) {
       timeOnly: 0,
       english: 0,
       navFail: 0,
-      items: [],
+      items: [
+        ...(["pc", "m375"].flatMap((vp) =>
+          ["light", "green", "dark"].flatMap((th) =>
+            ["인테이크", "견적", "예약"].map((tab) => ({
+              key: `${vp}:${th}:[상세-${tab}]`,
+              contrast: 0,
+              low: [],
+              clip: [],
+              overlap: [],
+              timeOnly: [],
+              english: [],
+              consoleErrors: [],
+            }))
+          )
+        )),
+      ],
     },
   };
 }
@@ -121,6 +136,7 @@ describe("check-admin-qa gate", () => {
   it("ux 전부 0·total 186 → 통과", () => {
     const now = Date.now();
     const facts = buildValidMockFacts(expected);
+    const validItems = facts.ux.items;
     facts.ux = {
       total: 186,
       contrast: 0,
@@ -130,7 +146,7 @@ describe("check-admin-qa gate", () => {
       timeOnly: 0,
       english: 0,
       navFail: 0,
-      items: [],
+      items: validItems,
     };
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(true);
@@ -155,4 +171,31 @@ describe("check-admin-qa gate", () => {
     expect(res.pass).toBe(false);
     expect(res.errors.some((e) => e.includes("화면수 50<180"))).toBe(true);
   });
+
+  describe("FX-UXG3 — 상담 관리 창 측정 검증", () => {
+    it("① 18키 다 있음 → 통과", () => {
+      const now = Date.now();
+      const facts = buildValidMockFacts(expected);
+      const res = judgeGate(facts, now, expected);
+      expect(res.pass).toBe(true);
+      expect(res.errors).toHaveLength(0);
+    });
+
+    it("② [상세-견적] 한 조합 빠짐 → 실패·상세 창 측정 누락 1건", () => {
+      const now = Date.now();
+      const facts = buildValidMockFacts(expected);
+      facts.ux.items = facts.ux.items.filter((it) => it.key !== "pc:light:[상세-견적]");
+      const res = judgeGate(facts, now, expected);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("상세 창 측정 누락 1건"))).toBe(true);
+    });
+
+    it("③ ux-sweep.mjs 에 waitFor 와 td:nth-child(2) 와 드로어 열기 실패 문자열", () => {
+      const uxSweepSource = fs.readFileSync(path.resolve(__dirname, "admin-qa/ux-sweep.mjs"), "utf8");
+      expect(uxSweepSource).toContain("waitFor");
+      expect(uxSweepSource).toContain("td:nth-child(2)");
+      expect(uxSweepSource).toContain("드로어 열기 실패");
+    });
+  });
 });
+

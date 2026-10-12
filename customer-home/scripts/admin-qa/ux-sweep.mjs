@@ -301,15 +301,44 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
           const tab = pg.locator("button:has-text('고객 목록')").first();
           if (await tab.count()) {
             await tab.click().catch(() => {});
-            await pg.waitForTimeout(900);
           }
 
-          const row = pg.locator("table tbody tr").first();
-          if (await row.count()) {
-            await row.click().catch(() => {});
-            await pg.waitForTimeout(1800);
+          let opened = false;
+          let drawer = null;
+          try {
+            const firstRow = pg.locator("table tbody tr").first();
+            await firstRow.waitFor({ state: "visible", timeout: 10000 });
+            await pg.locator("table tbody tr >> td:nth-child(2)").first().click().catch(() => {});
+            const title = pg.getByText(/고객 상담 관리$/).first();
+            await title.waitFor({ state: "visible", timeout: 5000 });
+            drawer = pg.locator(".admin-drawer-panel").first();
+            await drawer.locator("button:has-text('견적')").first().waitFor({ state: "visible", timeout: 5000 });
+            opened = true;
+          } catch {}
+
+          if (!opened) {
+            // 표에서 못 열면 칸반 탭으로 돌아가 첫 카드 눌러 한 번 더 시도
+            const kanbanTab = pg.locator("button:has-text('칸반')").first();
+            if (await kanbanTab.count()) {
+              await kanbanTab.click().catch(() => {});
+              await pg.waitForTimeout(1000);
+            }
+            try {
+              const firstCard = pg.locator("[data-stage-column] [data-lead-card], div[cursor*='pointer'], div[style*='cursor: pointer']").first();
+              await firstCard.waitFor({ state: "visible", timeout: 5000 });
+              await firstCard.click().catch(() => {});
+              const title = pg.getByText(/고객 상담 관리$/).first();
+              await title.waitFor({ state: "visible", timeout: 5000 });
+              drawer = pg.locator(".admin-drawer-panel").first();
+              await drawer.locator("button:has-text('견적')").first().waitFor({ state: "visible", timeout: 5000 });
+              opened = true;
+            } catch {}
+          }
+
+          if (opened && drawer) {
+            await pg.waitForTimeout(800);
             for (const t of ["인테이크", "견적", "예약"]) {
-              const tb = pg.locator(`button:has-text('${t}')`).first();
+              const tb = drawer.locator(`button:has-text('${t}')`).first();
               if (await tb.count()) {
                 await tb.click().catch(() => {});
                 await pg.waitForTimeout(1000);
@@ -318,6 +347,8 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
               if (outDir) await pg.screenshot({ path: path.join(outDir, `${vp}_${theme}_drawer_${t}.png`) }).catch(() => {});
             }
             await pg.keyboard.press("Escape").catch(() => {});
+          } else {
+            rawResults[`${vp}:${theme}:[상세] 드로어 열기 실패`] = { error: "드로어 열기 실패" };
           }
         }
       }
