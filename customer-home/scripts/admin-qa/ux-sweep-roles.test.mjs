@@ -8,6 +8,7 @@ import {
   setEmulatorUserRole,
   getEmulatorUserRole,
   judgeDenyPage,
+  roleMismatch,
 } from "./ux-sweep-roles.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
 
@@ -116,7 +117,18 @@ describe("ux-sweep-roles pure logic & tests", () => {
       const mockPage = {
         on: vi.fn(),
         goto: vi.fn(async () => {}),
-        evaluate: vi.fn(async () => ({ clip: [], timeOnly: [], eng: [] })),
+        evaluate: vi.fn(async (fn, args) => {
+          if (!args) {
+            return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+          }
+          if (args && args.ep === "auth.me") {
+            return { ok: true, status: 200, json: { result: { data: { role: db._getCurrentRole() } } } };
+          }
+          if (args && args.ep === "admin.me") {
+            return { ok: true, status: 200, json: { result: { data: { role: db._getCurrentRole() } } } };
+          }
+          return { clip: [], timeOnly: [], eng: [] };
+        }),
         addStyleTag: vi.fn(async () => {}),
         waitForTimeout: vi.fn(async () => {}),
         screenshot: vi.fn(async () => {}),
@@ -200,6 +212,57 @@ describe("ux-sweep-roles pure logic & tests", () => {
       expect(res.reason).toBeDefined();
       expect(res.reason).toContain("거부 화면 없음");
       expect(res.reason).toContain("TypeError: Cannot read properties of undefined");
+    });
+
+    it("카드 있음+문구 → ok", () => {
+      const res = judgeDenyPage({
+        hasCard: true,
+        cardText: "상위 관리자 전용 메뉴입니다. 접근 권한이 없습니다.",
+        fallbackText: "상위 관리자 전용 메뉴입니다.",
+      }, []);
+      expect(res.ok).toBe(true);
+      expect(res.reason).toBeUndefined();
+    });
+
+    it("카드 없음(본문에 '권한 회수' 글자만) → not ok", () => {
+      const res = judgeDenyPage({
+        hasCard: false,
+        cardText: "",
+        fallbackText: "사용자 목록 권한 회수 처리 완료 대시보드",
+      }, []);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toBeDefined();
+      expect(res.reason).toContain("거부 화면 없음");
+      expect(res.reason).toContain("권한 회수");
+    });
+
+    it("카드 있음+오류 1 → not ok", () => {
+      const res = judgeDenyPage({
+        hasCard: true,
+        cardText: "접근 권한이 없습니다.",
+        fallbackText: "접근 권한이 없습니다.",
+      }, ["500 Internal Server Error"]);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toBeDefined();
+      expect(res.reason).toContain("거부 화면 없음");
+      expect(res.reason).toContain("500 Internal Server Error");
+    });
+  });
+
+  describe("roleMismatch (서버 역할 불일치 판정 순수 함수 3경우)", () => {
+    it("둘 다 일치 → false (불일치 없음)", () => {
+      expect(roleMismatch("manager", "manager", "manager")).toBe(false);
+      expect(roleMismatch("agent", "agent", "agent")).toBe(false);
+    });
+
+    it("authMe 불일치 → true", () => {
+      expect(roleMismatch("manager", "president", "manager")).toBe(true);
+      expect(roleMismatch("agent", null, "agent")).toBe(true);
+    });
+
+    it("adminMe 불일치 또는 둘 다 불일치 → true", () => {
+      expect(roleMismatch("manager", "manager", "president")).toBe(true);
+      expect(roleMismatch("agent", "manager", "president")).toBe(true);
     });
   });
 });

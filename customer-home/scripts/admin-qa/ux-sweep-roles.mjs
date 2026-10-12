@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXTRA, summarizeUxSweep, seedNotifications } from "./ux-sweep.mjs";
 import { ROLE_RANK } from "./scenarios/routes-all.mjs";
+import { trpcCall } from "./trpc-client.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -52,17 +53,36 @@ export async function getEmulatorUserRole(db, qaUid) {
   return null;
 }
 
-export function judgeDenyPage(text, errors = []) {
-  const pageText = typeof text === "string" ? text : "";
+export function roleMismatch(set, authMe, adminMe) {
+  return authMe !== set || adminMe !== set;
+}
+
+export function judgeDenyPage(cardInfo, errors = []) {
   const errList = Array.isArray(errors) ? errors : [];
-  const hasPermissionWord = pageText.includes("권한");
   const hasPageErrors = errList.length > 0;
 
-  if (hasPermissionWord && !hasPageErrors) {
+  let hasCard = false;
+  let cardText = "";
+  let fallbackText = "";
+
+  if (typeof cardInfo === "string") {
+    // 하위 호환: 문자열만 전달된 경우
+    hasCard = cardInfo.includes("접근 권한이 없습니다");
+    cardText = cardInfo;
+    fallbackText = cardInfo;
+  } else if (cardInfo && typeof cardInfo === "object") {
+    hasCard = Boolean(cardInfo.hasCard);
+    cardText = typeof cardInfo.cardText === "string" ? cardInfo.cardText : "";
+    fallbackText = typeof cardInfo.fallbackText === "string" ? cardInfo.fallbackText : "";
+  }
+
+  const hasDenyPhrase = cardText.includes("접근 권한이 없습니다");
+
+  if (hasCard && hasDenyPhrase && !hasPageErrors) {
     return { ok: true };
   }
 
-  const cleanBody = pageText.replace(/\s+/g, " ").trim().slice(0, 80);
+  const cleanBody = (fallbackText || cardText).replace(/\s+/g, " ").trim().slice(0, 80);
   const errSummary = errList.slice(0, 2).map((e) => String(e).slice(0, 60)).join(", ");
   const reason = `거부 화면 없음 | 글자: ${cleanBody} | 오류: ${errSummary}`;
   return { ok: false, reason };
@@ -78,12 +98,15 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
 
   const pageRoutes = (routes || []).filter((r) => r.kind === "page");
   const rawResults = {};
+  const diag = {};
 
   const originalRole = (await getEmulatorUserRole(db, qaUid)) || "president";
 
   try {
     for (const role of TARGET_ROLES) {
       await setEmulatorUserRole(db, qaUid, role);
+
+      let roleDiagRecorded = false;
 
       for (const [vp, size] of VIEWPORTS) {
         const ctx = await browser.newContext({ viewport: size, isMobile: vp === "m375" });
@@ -101,6 +124,33 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
 
         if (login) {
           await login(pg, base);
+        }
+
+        if (!roleDiagRecorded) {
+          roleDiagRecorded = true;
+          let authMeRole = null;
+          let adminMeRole = null;
+          try {
+            const authRes = await trpcCall(pg, "auth.me");
+            authMeRole = authRes?.result?.data?.role ?? null;
+          } catch (e) {
+            authMeRole = `error:${e.message}`;
+          }
+          try {
+            const adminRes = await trpcCall(pg, "admin.me");
+            adminMeRole = adminRes?.result?.data?.role ?? null;
+          } catch (e) {
+            adminMeRole = `error:${e.message}`;
+          }
+
+          diag[role] = { set: role, authMe: authMeRole, adminMe: adminMeRole };
+
+          if (roleMismatch(role, authMeRole, adminMeRole)) {
+            const mismatchKey = `role:${role}:server_role_mismatch`;
+            rawResults[mismatchKey] = {
+              error: `role:${role} 서버 역할 불일치 authMe=${authMeRole} adminMe=${adminMeRole}`,
+            };
+          }
         }
 
         const measure = async (key) => {
@@ -140,18 +190,34 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
           if (allowed) {
             await measure(key);
           } else {
-            let lastText = "";
-            let hasPermissionWord = false;
+            let cardInfo = { hasCard: false, cardText: "", fallbackText: "" };
             for (let elapsed = 0; elapsed < 5000; elapsed += 250) {
-              lastText = await pg.evaluate(() => document.body.innerText || "").catch(() => "");
-              if (lastText.includes("권한")) {
-                hasPermissionWord = true;
+              cardInfo = await pg.evaluate(() => {
+                const card = document.querySelector("main.admin-auth-page .admin-auth-card");
+                const hasCard = Boolean(card && (card.offsetWidth > 0 || card.offsetHeight > 0 || card.getClientRects().length > 0));
+                const cardText = card ? (card.innerText || card.textContent || "") : "";
+                let fallback = "";
+                const mainEl = document.querySelector("main");
+                if (mainEl) {
+                  fallback = mainEl.innerText || mainEl.textContent || "";
+                } else {
+                  const heading = document.querySelector("h1, h2");
+                  if (heading) {
+                    fallback = heading.innerText || heading.textContent || "";
+                  } else {
+                    fallback = document.body.innerText || document.body.textContent || "";
+                  }
+                }
+                return { hasCard, cardText, fallbackText: fallback };
+              }).catch(() => ({ hasCard: false, cardText: "", fallbackText: "" }));
+
+              if (cardInfo.hasCard && cardInfo.cardText.includes("접근 권한이 없습니다")) {
                 break;
               }
               await pg.waitForTimeout(250);
             }
 
-            const verdict = judgeDenyPage(lastText, errs);
+            const verdict = judgeDenyPage(cardInfo, errs);
             if (!verdict.ok) {
               rawResults[key] = {
                 error: `role:${role}:${vp}:${r.path} ${verdict.reason}`,
@@ -183,5 +249,7 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
     }
   }
 
-  return summarizeUxSweep(rawResults);
+  const summary = summarizeUxSweep(rawResults);
+  summary.diag = diag;
+  return summary;
 }

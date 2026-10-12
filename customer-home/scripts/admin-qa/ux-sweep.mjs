@@ -341,33 +341,39 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
               }
             }
           }
-          await pg.keyboard.press("Escape").catch(() => {});
-          let closed = false;
-          try {
-            await openBtn.page().waitForFunction(
-              (sel) => {
-                const el = document.querySelector(sel);
-                if (!el) return true;
-                const rect = el.getBoundingClientRect();
-                return rect.width === 0 && rect.height === 0;
-              },
-              "[role=dialog], .category-modal-backdrop, .admin-catalog-form-container, .admin-drawer-overlay",
-              { timeout: 3000 }
-            );
-            closed = true;
-          } catch {
-            // try checking if any visible dialog-like elements remain
-            const anyModal = pg.locator("[role=dialog], .category-modal-backdrop, .admin-catalog-form-container").first();
-            if (await anyModal.count() && await anyModal.isVisible().catch(() => false)) {
-              closed = false;
-            } else {
+          if (diag.inline) {
+            const targetUrl = diag.path === "*" ? `${base}${r.path}` : `${base}${diag.path}`;
+            await pg.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => {});
+            await pg.waitForTimeout(600);
+          } else {
+            await pg.keyboard.press("Escape").catch(() => {});
+            let closed = false;
+            try {
+              await openBtn.page().waitForFunction(
+                (sel) => {
+                  const el = document.querySelector(sel);
+                  if (!el) return true;
+                  const rect = el.getBoundingClientRect();
+                  return rect.width === 0 && rect.height === 0;
+                },
+                "[role=dialog], .category-modal-backdrop, .admin-catalog-form-container, .admin-drawer-overlay",
+                { timeout: 3000 }
+              );
               closed = true;
+            } catch {
+              // try checking if any visible dialog-like elements remain
+              const anyModal = pg.locator("[role=dialog], .category-modal-backdrop, .admin-catalog-form-container").first();
+              if (await anyModal.count() && await anyModal.isVisible().catch(() => false)) {
+                closed = false;
+              } else {
+                closed = true;
+              }
             }
+            if (!closed) {
+              rawResults[`${vp}:${theme}:[${diag.key}] 닫기 실패`] = { error: `${diag.key} 닫기 실패` };
+            }
+            await pg.waitForTimeout(400);
           }
-          if (!closed) {
-            rawResults[`${vp}:${theme}:[${diag.key}] 닫기 실패`] = { error: `${diag.key} 닫기 실패` };
-          }
-          await pg.waitForTimeout(400);
         }
 
         if (r.path === "/admin") {

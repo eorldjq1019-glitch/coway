@@ -296,6 +296,21 @@ describe("ux-sweep pure logic", () => {
       expect(sweepCode).toMatch(/if\s*\(diag\.path\s*!==\s*"\*"\)\s*\{\s*try\s*\{\s*await\s+pg\.goto\(`\$\{base\}\$\{diag\.path\}`/);
     });
   });
+
+  describe("FX-UXG10 — 인라인 폼 닫기 및 inline 분기 검증", () => {
+    it("DIALOG_TARGETS 새제품 항목이 inline: true 임", async () => {
+      const { DIALOG_TARGETS } = await import("./uxTabTargets.mjs");
+      const prodTarget = DIALOG_TARGETS.find((d) => d.key === "새제품");
+      expect(prodTarget).toBeDefined();
+      expect(prodTarget.inline).toBe(true);
+    });
+
+    it("ux-sweep.mjs 에 diag.inline 분기가 있음", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      expect(sweepCode).toContain("if (diag.inline)");
+      expect(sweepCode).toMatch(/if\s*\(diag\.inline\)\s*\{\s*const targetUrl = diag\.path === "\*"/);
+    });
+  });
 });
 
 
