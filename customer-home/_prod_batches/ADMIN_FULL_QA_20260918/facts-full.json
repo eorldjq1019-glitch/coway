@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "313f7df1-3d4d-4fd7-b04a-b143e1fde230",
-    "startedAt": "2026-10-12T15:32:07.796Z"
+    "nonce": "f4b939c4-f0ae-4a29-92be-254c1f21e825",
+    "startedAt": "2026-10-12T16:52:08.578Z"
   },
   "routes": {
     "/admin/login": {
@@ -459,7 +459,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:589c8acdce1d65d1aca2f230:e58e7a1a6b6a0c79300bbfe746d351e3:d82cf61e60a9855f40d5c093d5a282af",
+        "actual": "enc:v1:821d6be276e8bfd7d144391b:6111a6f2a9943416b3fbc9786dd69d86:fa40ebacb9fe3aef14bf22c82b7d8828",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -834,12 +834,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1791819062,
-          "_nanoseconds": 576000000
+          "_seconds": 1791823857,
+          "_nanoseconds": 649000000
         },
         "expected": {
-          "_seconds": 1791819062,
-          "_nanoseconds": 576000000
+          "_seconds": 1791823857,
+          "_nanoseconds": 649000000
         }
       },
       "consoleErrors": [],
@@ -1684,8 +1684,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1791819124644",
-        "expected": "qa_cfg_1791819124644"
+        "actual": "qa_cfg_1791823919958",
+        "expected": "qa_cfg_1791823919958"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2719,6 +2719,51 @@
       "public:m375:dark:/promo",
       "public:m375:dark:/confirm",
       "public:m375:dark:/404"
+    ]
+  },
+  "uxPartners": {
+    "total": 32,
+    "contrast": 0,
+    "clip": 0,
+    "overlap": 0,
+    "consoleErrors": 0,
+    "timeOnly": 0,
+    "english": 0,
+    "navFail": 0,
+    "items": [],
+    "measuredKeys": [
+      "partners:pc:light:/",
+      "partners:pc:light:/strength",
+      "partners:pc:light:/tools",
+      "partners:pc:light:/apply",
+      "partners:pc:light:/survey",
+      "partners:pc:light:/privacy",
+      "partners:pc:light:/terms",
+      "partners:pc:light:/404",
+      "partners:pc:dark:/",
+      "partners:pc:dark:/strength",
+      "partners:pc:dark:/tools",
+      "partners:pc:dark:/apply",
+      "partners:pc:dark:/survey",
+      "partners:pc:dark:/privacy",
+      "partners:pc:dark:/terms",
+      "partners:pc:dark:/404",
+      "partners:m375:light:/",
+      "partners:m375:light:/strength",
+      "partners:m375:light:/tools",
+      "partners:m375:light:/apply",
+      "partners:m375:light:/survey",
+      "partners:m375:light:/privacy",
+      "partners:m375:light:/terms",
+      "partners:m375:light:/404",
+      "partners:m375:dark:/",
+      "partners:m375:dark:/strength",
+      "partners:m375:dark:/tools",
+      "partners:m375:dark:/apply",
+      "partners:m375:dark:/survey",
+      "partners:m375:dark:/privacy",
+      "partners:m375:dark:/terms",
+      "partners:m375:dark:/404"
     ]
   }
 }
