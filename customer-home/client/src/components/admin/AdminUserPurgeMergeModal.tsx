@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { GitMerge, AlertCircle, ArrowRight } from "lucide-react";
+import { GitMerge, ArrowRight } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { fmtKst } from "@/lib/adminDate";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 interface Props {
@@ -17,9 +18,14 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
   const normEmail = user.email?.trim().toLowerCase();
   const duplicates = allUsers.filter((u) => u.email?.trim().toLowerCase() === normEmail);
 
-  const [keepId, setKeepId] = useState<string>(user.openId || user.id);
-  const dropCandidates = duplicates.filter((u) => (u.openId || u.id) !== keepId);
-  const [dropId, setDropId] = useState<string>(dropCandidates[0]?.openId || dropCandidates[0]?.id || "");
+  const defaultKeep = duplicates.find((u) => u.id === u.openId) || duplicates.find((u) => u.id === user.id) || duplicates[0];
+  const [keepDocId, setKeepDocId] = useState<string>(defaultKeep?.id || user.id);
+
+  const getDropCandidates = (kId: string) => duplicates.filter((u) => u.id !== kId && u.id !== u.openId);
+  const initialCandidates = getDropCandidates(keepDocId);
+  const fallbackCandidates = duplicates.filter((u) => u.id !== keepDocId);
+  const activeCandidates = initialCandidates.length > 0 ? initialCandidates : fallbackCandidates;
+  const [dropDocId, setDropDocId] = useState<string>(activeCandidates[0]?.id || "");
 
   const mergeMut = trpc.admin.mergeDuplicateUsers.useMutation({
     onSuccess: () => {
@@ -32,8 +38,29 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
 
   if (!isOpen) return null;
 
-  const keepUser = duplicates.find((u) => (u.openId || u.id) === keepId);
-  const dropUser = duplicates.find((u) => (u.openId || u.id) === dropId);
+  const keepUser = duplicates.find((u) => u.id === keepDocId);
+  const dropUser = duplicates.find((u) => u.id === dropDocId);
+  const isSameAccount = Boolean(keepUser && dropUser && keepUser.openId === dropUser.openId);
+
+  const formatOption = (u: PublicUser) =>
+    `${u.name || "이름없음"} | ${u.role} | ${u.id.slice(0, 10)} | ${fmtKst(u.createdAt, { year: "numeric", month: "2-digit", day: "2-digit" })}`;
+
+  const handleKeepChange = (newKeepId: string) => {
+    setKeepDocId(newKeepId);
+    const cands = getDropCandidates(newKeepId);
+    const fallbacks = duplicates.filter((u) => u.id !== newKeepId);
+    const nextCands = cands.length > 0 ? cands : fallbacks;
+    if (nextCands.length > 0) setDropDocId(nextCands[0].id);
+  };
+
+  const handleConfirm = () => {
+    if (!keepUser || !dropUser) return;
+    if (isSameAccount) {
+      mergeMut.mutate({ keepOpenId: keepUser.openId, dropOpenId: dropUser.openId, dropDocId: dropUser.id });
+    } else {
+      mergeMut.mutate({ keepOpenId: keepUser.openId, dropOpenId: dropUser.openId });
+    }
+  };
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }} onClick={onClose}>
@@ -55,17 +82,12 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
             </label>
             <select
               style={{ width: "100%", padding: "6px 8px", borderRadius: "6px", border: "1px solid var(--admin-border, #334155)", background: "var(--admin-card-inner, #0f172a)", color: "var(--admin-text-main, #f8fafc)", fontSize: "12px" }}
-              value={keepId}
-              onChange={(e) => {
-                const newKeep = e.target.value;
-                setKeepId(newKeep);
-                const remaining = duplicates.filter((u) => (u.openId || u.id) !== newKeep);
-                if (remaining.length > 0) setDropId(remaining[0].openId || remaining[0].id);
-              }}
+              value={keepDocId}
+              onChange={(e) => handleKeepChange(e.target.value)}
             >
               {duplicates.map((u) => (
-                <option key={u.openId || u.id} value={u.openId || u.id}>
-                  {u.name || "이름없음"} | 권한: {u.role} | ID: {(u.openId || u.id).slice(0, 15)}...
+                <option key={u.id} value={u.id}>
+                  {formatOption(u)}
                 </option>
               ))}
             </select>
@@ -77,21 +99,23 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
             </label>
             <select
               style={{ width: "100%", padding: "6px 8px", borderRadius: "6px", border: "1px solid var(--admin-border, #334155)", background: "var(--admin-card-inner, #0f172a)", color: "var(--admin-text-main, #f8fafc)", fontSize: "12px" }}
-              value={dropId}
-              onChange={(e) => setDropId(e.target.value)}
+              value={dropDocId}
+              onChange={(e) => setDropDocId(e.target.value)}
             >
-              {duplicates
-                .filter((u) => (u.openId || u.id) !== keepId)
-                .map((u) => (
-                  <option key={u.openId || u.id} value={u.openId || u.id}>
-                    {u.name || "이름없음"} | 권한: {u.role} | ID: {(u.openId || u.id).slice(0, 15)}...
-                  </option>
-                ))}
+              {activeCandidates.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {formatOption(u)}
+                </option>
+              ))}
             </select>
           </div>
         </div>
 
-        {keepUser && dropUser && (
+        {isSameAccount ? (
+          <div style={{ background: "rgba(56, 189, 248, 0.1)", border: "1px solid rgba(56, 189, 248, 0.3)", padding: "10px", borderRadius: "6px", fontSize: "11px", marginBottom: "16px", lineHeight: 1.4, color: "var(--admin-accent-text, #38bdf8)" }}>
+            같은 로그인 계정의 중복 문서입니다. 로그인·상담 배정은 그대로 두고 중복 문서 1개만 지웁니다.
+          </div>
+        ) : keepUser && dropUser ? (
           <div style={{ background: "rgba(0,0,0,0.25)", padding: "10px", borderRadius: "6px", fontSize: "11px", marginBottom: "16px", lineHeight: 1.4 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text, #38bdf8)" }}>
               <span>{dropUser.name || "삭제계정"}</span>
@@ -102,15 +126,15 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
               상담 배정 이관 및 프로필 병합 후 <strong>[{dropUser.openId || dropUser.id}]</strong> 문서는 영구 삭제됩니다.
             </p>
           </div>
-        )}
+        ) : null}
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
           <Button variant="ghost" size="sm" onClick={onClose} disabled={mergeMut.isPending}>취소</Button>
           <Button
             size="sm"
             className="btn-approve-primary"
-            disabled={!keepId || !dropId || keepId === dropId || mergeMut.isPending}
-            onClick={() => mergeMut.mutate({ keepOpenId: keepId, dropOpenId: dropId })}
+            disabled={!keepDocId || !dropDocId || keepDocId === dropDocId || mergeMut.isPending}
+            onClick={handleConfirm}
           >
             {mergeMut.isPending ? "병합 처리 중..." : "계정 병합 확정"}
           </Button>

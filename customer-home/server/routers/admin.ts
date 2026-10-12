@@ -9,6 +9,7 @@ import { decidePurgeMode } from "../../shared/userPurge.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
 
 /** firebase-admin/auth 는 Vercel 함수 초기화에서 로드 실패한 적이 있어(2026-10-06 운영 500) 필요할 때만 불러온다. */
 export async function getAuthClient() {
@@ -153,8 +154,8 @@ export const adminRouter = router({
     await createAuditLog({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "user.purge", entityType: "user", entityId: input.openId, beforeJson: { role: target.role, email: target.email }, afterJson: { mode: decision.mode, reason: decision.reason } });
     return { success: true, mode: decision.mode, reason: decision.reason };
   }),
-  mergeDuplicateUsers: presidentProcedure.input(z.object({ keepOpenId: z.string().min(1), dropOpenId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
-    if (input.keepOpenId === input.dropOpenId) throw new TRPCError({ code: "BAD_REQUEST", message: "동일한 계정은 병합할 수 없습니다." });
+  mergeDuplicateUsers: presidentProcedure.input(z.object({ keepOpenId: z.string().min(1), dropOpenId: z.string().min(1), dropDocId: z.string().min(1).optional() })).mutation(async ({ input, ctx }) => {
+    if (input.keepOpenId === input.dropOpenId) return handleSameAccountDedupe(input, ctx);
     const [keepUser, dropUser] = await Promise.all([getUserByOpenId(input.keepOpenId), getUserByOpenId(input.dropOpenId)]);
     assertMergeAllowed(ctx.user, keepUser, dropUser);
     try { await mergeDuplicateUsers(input.keepOpenId, input.dropOpenId); } catch (e: any) { throw new TRPCError({ code: "BAD_REQUEST", message: e?.message || "병합에 실패했습니다." }); }

@@ -82,7 +82,7 @@ function toPublicUser(docOrUser: any): PublicUser {
 }
 
 let userCache: { users: PublicUser[]; cachedAt: number } | null = null;
-function clearCache(): void { userCache = null; }
+export function clearCache(): void { userCache = null; }
 
 export async function listUsers(includeHiddenDev = false, skipCache = false): Promise<PublicUser[]> {
   const now = Date.now();
