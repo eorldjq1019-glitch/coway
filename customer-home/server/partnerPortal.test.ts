@@ -9,8 +9,8 @@ const initialConsultations = [
 ];
 
 const initialSettlements = [
-  { id: "2026-08_partner_a", partnerId: "partner_a", yearMonth: "2026-08", contractsCount: 1, estimated: 180000, hqAmount: 174060, withholdingTax: 5940, status: "confirmed", confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") }, paidAt: null },
-  { id: "2026-08_partner_b", partnerId: "partner_b", yearMonth: "2026-08", contractsCount: 5, estimated: 900000, hqAmount: 870300, withholdingTax: 29700, status: "paid", confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") }, paidAt: { toDate: () => new Date("2026-09-05T00:00:00Z") } },
+  { id: "2026-08_CODE_A", partnerId: "CODE_A", yearMonth: "2026-08", contractsCount: 1, estimated: 180000, hqAmount: 174060, withholdingTax: 5940, status: "confirmed", confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") }, paidAt: null },
+  { id: "2026-08_CODE_B", partnerId: "CODE_B", yearMonth: "2026-08", contractsCount: 5, estimated: 900000, hqAmount: 870300, withholdingTax: 29700, status: "paid", confirmedAt: { toDate: () => new Date("2026-08-31T00:00:00Z") }, paidAt: { toDate: () => new Date("2026-09-05T00:00:00Z") } },
 ];
 
 let mockConsultationDocs: any[] = [];
@@ -155,8 +155,8 @@ describe("M11: Partner Portal Token & Security Tests (Restored from 78b4482^)", 
     const now = new Date();
     const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     const confirmedIso = "2026-09-01T10:00:00.000Z";
-    await firestore.collection("partnerSettlements").doc(`${currentYm}_partner-test-conf`).set({
-      confirmedAt: confirmedIso, partnerId: "partner-test-conf", status: "confirmed",
+    await firestore.collection("partnerSettlements").doc(`${currentYm}_CODE-CONF`).set({
+      confirmedAt: confirmedIso, partnerId: "CODE-CONF", status: "confirmed",
     });
     const summary = await getPartnerPortalSummary("partner-test-conf", "CODE-CONF");
     expect(summary.stats.confirmedAt).toBe(confirmedIso);
