@@ -56,10 +56,10 @@ export const AdminInbox: React.FC = () => {
             <AdminInboxExportButton />
             <HqReportExportButton />
             <div className="flex rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-1">
-              <button onClick={() => setScope("my")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "my" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+              <button onClick={() => setScope("my")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "my" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
                 {t("inbox.myLeads", { defaultValue: "내 배정 상담" })}
               </button>
-              <button onClick={() => setScope("branch")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "branch" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+              <button onClick={() => setScope("branch")} className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${scope === "branch" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
                 {t("inbox.branchLeads", { defaultValue: "지점 전체 상담" })}
               </button>
             </div>
@@ -71,17 +71,17 @@ export const AdminInbox: React.FC = () => {
 
         {/* 상단 상태 탭 바 (전체 / 대리접수 대기 / 미배정 / 진행중) */}
         <div className="flex flex-wrap items-center gap-2 border-b border-[var(--admin-card-border)] pb-3">
-          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-card)] text-[var(--admin-accent-text)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-card)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             전체
           </button>
           <button onClick={() => setStatusTab("agent_pending_confirmation")} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "agent_pending_confirmation" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] border border-[var(--admin-warning-border)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             <span>대리접수 대기</span>
             {agentPendingCount > 0 && <span className="rounded-full bg-[var(--admin-warning-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--admin-warning-text)]">{agentPendingCount}</span>}
           </button>
-          <button onClick={() => setStatusTab("unassigned")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "unassigned" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+          <button onClick={() => setStatusTab("unassigned")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "unassigned" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             미배정
           </button>
-          <button onClick={() => setStatusTab("in_progress")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "in_progress" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
+          <button onClick={() => setStatusTab("in_progress")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "in_progress" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             진행중
           </button>
         </div>

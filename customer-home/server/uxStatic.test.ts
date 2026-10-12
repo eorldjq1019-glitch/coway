@@ -175,6 +175,36 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
       expect(passwordMatches.length).toBe(autoMatches.length);
     }
   });
+
+  it("AdminCustomerTable.tsx badge uses color-mix and does not contain #6366f1 or #ec4899", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminCustomerTable.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("color-mix");
+    expect(content).not.toContain("#6366f1");
+    expect(content).not.toContain("#ec4899");
+  });
+
+  it("adminCategoryLabels.ts contains 'hq-transferred' key", () => {
+    const file = path.join(rootDir, "client/src/lib/adminCategoryLabels.ts");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain('"hq-transferred"');
+  });
+
+  it("AdminInbox.tsx selected tabs do not use text-[var(--admin-accent-text)]", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminInbox.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    const tabMatch = content.match(/setStatusTab\("all"\)[\s\S]*?setStatusTab\("in_progress"\)[^>]*>/);
+    expect(tabMatch).not.toBeNull();
+    const tabContent = tabMatch ? tabMatch[0] : "";
+    expect(tabContent).not.toContain("text-[var(--admin-accent-text)]");
+  });
+
+  it("AdminPricingRules.tsx tab container contains flex-wrap", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminPricingRules.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toMatch(/className="[^"]*flex\s+flex-wrap[^"]*"/);
+  });
 });
+
 
 

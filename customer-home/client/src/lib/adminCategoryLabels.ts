@@ -37,6 +37,8 @@ export const STAGE_LABEL_MAP: Record<string, string> = {
   on_hold: "보류/재연락",
   "submitted-to-hq": "본사 접수",
   "hq-review": "본사 검토중",
+  "hq-transferred": "본사 이관 완료",
+  hq_transferred: "본사 이관 완료",
   "contract-sent": "계약서 발송",
   "install-scheduled": "설치 예약됨",
   installed: "설치 완료",

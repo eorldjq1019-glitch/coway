@@ -103,9 +103,16 @@ export default [
 
       // 거부 경로: 자리표시자({{...}}) 포함 시 저장 버튼 비활성화 확인 (부수효과 0회)
       await textarea.fill("# 개인정보처리방침\n{{COMPANY_NAME}} 개인정보 방침");
-      await page.waitForTimeout(200);
       const saveBtn = page.locator("button:has-text('개정 저장')").first();
-      const placeholderDisabled = await saveBtn.isDisabled();
+      let placeholderDisabled = false;
+      const startCheck = Date.now();
+      while (Date.now() - startCheck < 3000) {
+        if (await saveBtn.isDisabled()) {
+          placeholderDisabled = true;
+          break;
+        }
+        await page.waitForTimeout(100);
+      }
       if (!placeholderDisabled) throw new Error("자리표시자 포함 시 개정 저장 활성화 (거부 경로 실패)");
 
       // 정상 내용 입력

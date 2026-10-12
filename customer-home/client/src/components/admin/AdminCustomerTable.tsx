@@ -13,17 +13,17 @@ import { STAGE_LABEL_MAP } from "@/lib/adminCategoryLabels";
 const STAGE_COLORS: Record<string, string> = {
   new: "var(--admin-accent-text)",
   lead_received: "var(--admin-accent-text)",
-  qualified: "#6366f1",
+  qualified: "var(--admin-info-text)",
   consulting: "var(--admin-warning-text)",
   quote_sent: "var(--admin-accent-text)",
-  installation_review: "#ec4899",
+  installation_review: "var(--admin-warning-text)",
   won: "var(--admin-success-text)",
   lost: "var(--admin-text-muted)",
   on_hold: "var(--admin-warning-text)",
   "submitted-to-hq": "var(--admin-info-text)",
-  "hq-review": "#6366f1",
+  "hq-review": "var(--admin-info-text)",
   "contract-sent": "var(--admin-accent-text)",
-  "install-scheduled": "#ec4899",
+  "install-scheduled": "var(--admin-warning-text)",
   installed: "var(--admin-success-text)",
   confirmed: "var(--admin-success-text)",
   expired: "var(--admin-text-muted)",
@@ -169,7 +169,7 @@ export function AdminCustomerTable({
                       </td>
                       <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{displayName(lead)}</td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(displayPhone(lead))}</td>
-                      <td style={{ padding: "10px 14px" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "var(--admin-on-accent)", backgroundColor: stage.color }}>{stage.label}</span></td>
+                      <td style={{ padding: "10px 14px" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: stage.color, backgroundColor: `color-mix(in srgb, ${stage.color} 14%, var(--admin-card))`, border: `1px solid color-mix(in srgb, ${stage.color} 35%, var(--admin-card))` }}>{stage.label}</span></td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><UserCheck size={12} style={{ color: lead.assigneeName ? "var(--admin-accent-text)" : "var(--admin-text-muted)" }} />{lead.assigneeName || "미배정"}</span></td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}>{lead.region || "전국"} · {lead.preferredTime || "상시"}</td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-muted)", fontSize: "12px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><Calendar size={12} /> {formatDate(lead.createdAt)}</span></td>
