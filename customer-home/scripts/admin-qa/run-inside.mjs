@@ -232,24 +232,31 @@ export async function main() {
 
         try {
           console.log("[run-inside] 역할별 점검 시작...");
-          const qaUid = process.env.GO_LIVE_CHECK_UID;
-          const roleOutDir = outPath ? path.join(path.dirname(outPath), "shots-ux-roles") : null;
-          if (roleOutDir) fs.mkdirSync(roleOutDir, { recursive: true });
-          const uxRolesResult = await runRoleUxSweep({
-            browser: uxBrowser,
-            base,
-            login,
-            wrapPageGoto,
-            routes: ROUTES,
-            db,
-            qaUid,
-            outDir: roleOutDir,
-          });
-          driveRes.facts.uxRoles = uxRolesResult;
-          if (outPath) {
-            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          const qaUid = ownerOpenId || process.env.GO_LIVE_CHECK_UID;
+          if (!qaUid) {
+            driveRes.facts.uxRoles = { error: "점검 계정 ID 없음" };
+            if (outPath) {
+              fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+            }
+          } else {
+            const roleOutDir = outPath ? path.join(path.dirname(outPath), "shots-ux-roles") : null;
+            if (roleOutDir) fs.mkdirSync(roleOutDir, { recursive: true });
+            const uxRolesResult = await runRoleUxSweep({
+              browser: uxBrowser,
+              base,
+              login,
+              wrapPageGoto,
+              routes: ROUTES,
+              db,
+              qaUid,
+              outDir: roleOutDir,
+            });
+            driveRes.facts.uxRoles = uxRolesResult;
+            if (outPath) {
+              fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+            }
+            console.log(`[run-inside] 역할별 점검 완료: total=${uxRolesResult.total}, contrast=${uxRolesResult.contrast}, clip=${uxRolesResult.clip}, consoleErrors=${uxRolesResult.consoleErrors}, timeOnly=${uxRolesResult.timeOnly}, english=${uxRolesResult.english}, navFail=${uxRolesResult.navFail}`);
           }
-          console.log(`[run-inside] 역할별 점검 완료: total=${uxRolesResult.total}, contrast=${uxRolesResult.contrast}, clip=${uxRolesResult.clip}, consoleErrors=${uxRolesResult.consoleErrors}, timeOnly=${uxRolesResult.timeOnly}, english=${uxRolesResult.english}, navFail=${uxRolesResult.navFail}`);
         } catch (roleErr) {
           driveRes.facts.uxRoles = { error: roleErr.message };
           if (outPath) {

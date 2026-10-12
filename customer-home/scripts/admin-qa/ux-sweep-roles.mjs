@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXTRA, summarizeUxSweep, seedNotifications } from "./ux-sweep.mjs";
 import { ROLE_RANK } from "./scenarios/routes-all.mjs";
-import { trpcCall } from "./trpc-client.mjs";
+import { getAuthToken } from "./trpc-client.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -23,23 +23,35 @@ export function canSee(role, minRole) {
 }
 
 export async function setEmulatorUserRole(db, qaUid, role) {
-  if (!db || !qaUid) return;
+  if (!qaUid) throw new Error("점검 계정 ID 없음");
+  if (!db) return;
   const usersRef = db.collection("users");
   const docRef = usersRef.doc(qaUid);
   const snap = await docRef.get();
+  let updatedCount = 0;
   if (snap.exists) {
     await docRef.update({ role });
+    updatedCount++;
   }
   const qSnap = await usersRef.where("openId", "==", qaUid).get();
   for (const doc of qSnap.docs) {
     if (doc.id !== qaUid) {
       await doc.ref.update({ role });
+      updatedCount++;
     }
+  }
+  if (updatedCount === 0) {
+    throw new Error(`점검 계정 users 문서 없음: ${qaUid}`);
+  }
+  const verifiedRole = await getEmulatorUserRole(db, qaUid);
+  if (verifiedRole !== role) {
+    throw new Error(`[ux-sweep-roles] 역할 설정 검증 실패: expected=${role}, actual=${verifiedRole}`);
   }
 }
 
 export async function getEmulatorUserRole(db, qaUid) {
-  if (!db || !qaUid) return null;
+  if (!qaUid) throw new Error("점검 계정 ID 없음");
+  if (!db) return null;
   const usersRef = db.collection("users");
   const docRef = usersRef.doc(qaUid);
   const snap = await docRef.get();
@@ -100,7 +112,10 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
   const rawResults = {};
   const diag = {};
 
-  const originalRole = (await getEmulatorUserRole(db, qaUid)) || "president";
+  const originalRole = await getEmulatorUserRole(db, qaUid);
+  if (!originalRole) {
+    throw new Error(`[ux-sweep-roles] 원래 역할을 읽을 수 없음: qaUid=${qaUid}`);
+  }
 
   try {
     for (const role of TARGET_ROLES) {
@@ -130,15 +145,26 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
           roleDiagRecorded = true;
           let authMeRole = null;
           let adminMeRole = null;
+          const token = await getAuthToken(pg).catch(() => null);
           try {
-            const authRes = await trpcCall(pg, "auth.me");
-            authMeRole = authRes?.result?.data?.role ?? null;
+            authMeRole = await pg.evaluate(async (t) => {
+              const r = await fetch("/api/trpc/auth.me", {
+                headers: t ? { Authorization: "Bearer " + t } : {},
+              });
+              const j = await r.json();
+              return j?.result?.data?.json?.role ?? j?.result?.data?.role ?? null;
+            }, token);
           } catch (e) {
             authMeRole = `error:${e.message}`;
           }
           try {
-            const adminRes = await trpcCall(pg, "admin.me");
-            adminMeRole = adminRes?.result?.data?.role ?? null;
+            adminMeRole = await pg.evaluate(async (t) => {
+              const r = await fetch("/api/trpc/admin.me", {
+                headers: t ? { Authorization: "Bearer " + t } : {},
+              });
+              const j = await r.json();
+              return j?.result?.data?.json?.role ?? j?.result?.data?.role ?? null;
+            }, token);
           } catch (e) {
             adminMeRole = `error:${e.message}`;
           }

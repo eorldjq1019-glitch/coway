@@ -118,6 +118,9 @@ describe("ux-sweep-roles pure logic & tests", () => {
         on: vi.fn(),
         goto: vi.fn(async () => {}),
         evaluate: vi.fn(async (fn, args) => {
+          if (typeof args === "string") {
+            return db._getCurrentRole();
+          }
           if (!args) {
             return { token: "mock-token", expirationTime: Date.now() + 3600000 };
           }
@@ -188,6 +191,106 @@ describe("ux-sweep-roles pure logic & tests", () => {
       // manager 로 바꾼 직후 에러 발생 -> finally 에서 president 복원 호출
       expect(calls).toContain("president");
       expect(calls[calls.length - 1]).toBe("president");
+    });
+
+    it("qaUid 빈 문자열 → setEmulatorUserRole throw", async () => {
+      const { db } = createMockDb("president");
+      await expect(setEmulatorUserRole(db, "", "manager")).rejects.toThrow("점검 계정 ID 없음");
+    });
+
+    it("문서 0개 → setEmulatorUserRole throw", async () => {
+      const emptyDb = {
+        collection: vi.fn(() => ({
+          doc: vi.fn(() => ({
+            get: vi.fn(async () => ({ exists: false })),
+            update: vi.fn(async () => {}),
+          })),
+          where: vi.fn(() => ({
+            get: vi.fn(async () => ({ docs: [] })),
+            limit: vi.fn(() => ({
+              get: vi.fn(async () => ({ empty: true, docs: [] })),
+            })),
+          })),
+        })),
+      };
+      await expect(setEmulatorUserRole(emptyDb, "mock-uid", "manager")).rejects.toThrow("점검 계정 users 문서 없음");
+    });
+
+    it("바꾼 뒤 읽은 값이 다르면 throw", async () => {
+      let roleInDb = "president";
+      const mismatchedDb = {
+        collection: vi.fn(() => ({
+          doc: vi.fn(() => ({
+            get: vi.fn(async () => ({
+              exists: true,
+              data: () => ({ role: roleInDb }),
+            })),
+            update: vi.fn(async ({ role }) => {
+              // 업데이트를 시도해도 실제 DB 값은 바뀌지 않았거나 다른 값
+              roleInDb = "agent";
+            }),
+          })),
+          where: vi.fn(() => ({
+            get: vi.fn(async () => ({ docs: [] })),
+            limit: vi.fn(() => ({
+              get: vi.fn(async () => ({
+                empty: false,
+                docs: [{ id: "mock-uid", data: () => ({ role: roleInDb }) }],
+              })),
+            })),
+          })),
+        })),
+      };
+      await expect(setEmulatorUserRole(mismatchedDb, "mock-uid", "manager")).rejects.toThrow("역할 설정 검증 실패");
+    });
+
+    it("정상 → 문서 2개(doc ID 문서 + openId 쿼리 문서) 모두 update", async () => {
+      let docRole = "president";
+      let openIdDocRole = "president";
+      const updatedDocs = [];
+
+      const docRefMock = {
+        get: vi.fn(async () => ({
+          exists: true,
+          data: () => ({ role: docRole }),
+        })),
+        update: vi.fn(async ({ role }) => {
+          docRole = role;
+          updatedDocs.push("docId:" + role);
+        }),
+      };
+
+      const openIdDocRefMock = {
+        update: vi.fn(async ({ role }) => {
+          openIdDocRole = role;
+          updatedDocs.push("openId:" + role);
+        }),
+      };
+
+      const twoDocsDb = {
+        collection: vi.fn(() => ({
+          doc: vi.fn(() => docRefMock),
+          where: vi.fn(() => ({
+            get: vi.fn(async () => ({
+              docs: [
+                { id: "mock-uid", ref: docRefMock },
+                { id: "other-doc-id", ref: openIdDocRefMock },
+              ],
+            })),
+            limit: vi.fn(() => ({
+              get: vi.fn(async () => ({
+                empty: false,
+                docs: [{ id: "mock-uid", data: () => ({ role: docRole }) }],
+              })),
+            })),
+          })),
+        })),
+      };
+
+      await setEmulatorUserRole(twoDocsDb, "mock-uid", "manager");
+      expect(updatedDocs).toEqual(["docId:manager", "openId:manager"]);
+      expect(docRole).toBe("manager");
+      expect(openIdDocRole).toBe("manager");
     });
   });
 
