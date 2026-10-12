@@ -43,8 +43,8 @@ export function AdminPricingHistory() {
   return (
     <div className="space-y-4">
       {/* 탭 전환 및 내보내기 */}
-      <div className="flex items-center justify-between border-b pb-2">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 items-center justify-between border-b pb-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
             variant={activeTab === "rules" ? "default" : "outline"}

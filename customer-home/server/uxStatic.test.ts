@@ -204,6 +204,16 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const content = fs.readFileSync(file, "utf-8");
     expect(content).toMatch(/className="[^"]*flex\s+flex-wrap[^"]*"/);
   });
+
+  it("AdminPricingHistory.tsx and AdminSpecialCodeStats.tsx headers contain flex-wrap", () => {
+    const historyFile = path.join(rootDir, "client/src/components/admin/pricing/AdminPricingHistory.tsx");
+    const historyContent = fs.readFileSync(historyFile, "utf-8");
+    expect(historyContent).toMatch(/className="[^"]*justify-between\s+border-b[^"]*flex-wrap[^"]*"|className="[^"]*flex-wrap[^"]*justify-between\s+border-b[^"]*"/);
+
+    const statsFile = path.join(rootDir, "client/src/components/admin/pricing/AdminSpecialCodeStats.tsx");
+    const statsContent = fs.readFileSync(statsFile, "utf-8");
+    expect(statsContent).toMatch(/className="[^"]*justify-between\s+border-b[^"]*flex-wrap[^"]*"|className="[^"]*flex-wrap[^"]*justify-between\s+border-b[^"]*"/);
+  });
 });
 
 

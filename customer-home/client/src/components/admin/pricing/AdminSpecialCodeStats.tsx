@@ -46,12 +46,12 @@ export function AdminSpecialCodeStats() {
   return (
     <div className="space-y-4">
       {/* 필터 및 다운로드 바 */}
-      <div className="flex items-center justify-between border-b pb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap gap-2 items-center justify-between border-b pb-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
             <Calendar size={13} /> 집계 기간:
           </span>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {(["7d", "30d", "all"] as const).map((p) => (
               <Button
                 key={p}
