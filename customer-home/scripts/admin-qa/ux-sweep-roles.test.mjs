@@ -368,4 +368,16 @@ describe("ux-sweep-roles pure logic & tests", () => {
       expect(roleMismatch("agent", "manager", "president")).toBe(true);
     });
   });
+
+  describe("FX-UXG14 — ux-sweep-roles 겹침 저장 검증", () => {
+    it("ux-sweep-roles.mjs 파일이 toMeasureRecord( 를 호출함", async () => {
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const { fileURLToPath } = await import("node:url");
+      const dirname = path.dirname(fileURLToPath(import.meta.url));
+      const rolesCode = fs.readFileSync(path.resolve(dirname, "ux-sweep-roles.mjs"), "utf8");
+      expect(rolesCode).toContain("toMeasureRecord(");
+      expect(rolesCode).toContain("overlap: []");
+    });
+  });
 });

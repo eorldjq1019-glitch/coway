@@ -8,6 +8,7 @@ import {
   summarizeUxSweep,
   rectsOverlap,
   EXTRA,
+  toMeasureRecord,
 } from "./ux-sweep.mjs";
 import { judgeGate, createValidMockFacts } from "../check-admin-qa.mjs";
 
@@ -326,6 +327,42 @@ describe("ux-sweep pure logic", () => {
         expect(code).toMatch(/(\.on\("response"|page\.on\("response"\))/);
         expect(code).toContain("status() >= 500");
       }
+    });
+  });
+
+  describe("FX-UXG14 — 관리자·역할별 점검의 겹침 저장 검증", () => {
+    it("extraResult 에 overlap 2개 → 레코드 overlap 길이 2", () => {
+      const extra = {
+        clip: [],
+        timeOnly: [],
+        eng: [],
+        overlap: ["div.a『1』×div.b『2』", "div.c『3』×div.d『4』"],
+      };
+      const rec = toMeasureRecord({ n: 0, out: [] }, extra, []);
+      expect(rec.overlap).toHaveLength(2);
+      expect(rec.overlap).toEqual(["div.a『1』×div.b『2』", "div.c『3』×div.d『4』"]);
+    });
+
+    it("summarizeUxSweep 에 그 레코드를 넣으면 overlap 합계 2", () => {
+      const extra = {
+        clip: [],
+        timeOnly: [],
+        eng: [],
+        overlap: ["div.a『1』×div.b『2』", "div.c『3』×div.d『4』"],
+      };
+      const rec = toMeasureRecord({ n: 0, out: [] }, extra, []);
+      const summary = summarizeUxSweep({ "pc:light:/test": rec });
+      expect(summary.overlap).toBe(2);
+      expect(summary.items).toHaveLength(1);
+      expect(summary.items[0].overlap).toEqual(["div.a『1』×div.b『2』", "div.c『3』×div.d『4』"]);
+    });
+
+    it("ux-sweep.mjs·ux-sweep-roles.mjs 두 파일 모두 toMeasureRecord( 를 호출한다는 정적 단언", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      const rolesCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep-roles.mjs"), "utf8");
+
+      expect(sweepCode).toContain("toMeasureRecord(");
+      expect(rolesCode).toContain("toMeasureRecord(");
     });
   });
 });

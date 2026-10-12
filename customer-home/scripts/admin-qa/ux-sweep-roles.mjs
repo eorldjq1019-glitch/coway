@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EXTRA, summarizeUxSweep, seedNotifications } from "./ux-sweep.mjs";
+import { EXTRA, summarizeUxSweep, seedNotifications, toMeasureRecord } from "./ux-sweep.mjs";
 import { ROLE_RANK } from "./scenarios/routes-all.mjs";
 import { getAuthToken } from "./trpc-client.mjs";
 
@@ -195,15 +195,8 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
           const c = auditCode
             ? await pg.evaluate(`(${auditCode})(${JSON.stringify(key)})`).catch((e) => ({ n: -1, out: [String(e).slice(0, 80)] }))
             : { n: 0, out: [] };
-          const x = await pg.evaluate(EXTRA).catch(() => ({ clip: [], timeOnly: [], eng: [] }));
-          rawResults[key] = {
-            contrast: c.n,
-            low: (c.out || []).slice(0, 5),
-            clip: x.clip || [],
-            timeOnly: x.timeOnly || [],
-            english: x.eng || [],
-            consoleErrors: errs.slice(0, 4),
-          };
+          const x = await pg.evaluate(EXTRA).catch(() => ({ clip: [], timeOnly: [], eng: [], overlap: [] }));
+          rawResults[key] = toMeasureRecord(c, x, errs);
           errs = [];
         };
 

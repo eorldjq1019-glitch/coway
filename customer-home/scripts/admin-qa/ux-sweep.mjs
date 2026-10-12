@@ -38,6 +38,21 @@ export function isSuspiciousEnglish(text) {
   return !ENGLISH_EXCLUDE_PREFIX.test(s);
 }
 
+export function toMeasureRecord(contrastResult, extraResult, consoleErrors) {
+  const c = contrastResult || { n: 0, out: [] };
+  const x = extraResult || { clip: [], timeOnly: [], eng: [], overlap: [] };
+  const errs = consoleErrors || [];
+  return {
+    contrast: c.n,
+    low: (c.out || []).slice(0, 5),
+    clip: x.clip || [],
+    timeOnly: x.timeOnly || [],
+    english: x.eng || [],
+    overlap: x.overlap || [],
+    consoleErrors: errs.slice(0, 4),
+  };
+}
+
 export function summarizeUxSweep(results) {
   let total = 0;
   let contrast = 0;
@@ -267,15 +282,8 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
       const c = auditCode
         ? await pg.evaluate(`(${auditCode})(${JSON.stringify(key)})`).catch((e) => ({ n: -1, out: [String(e).slice(0, 80)] }))
         : { n: 0, out: [] };
-      const x = await pg.evaluate(EXTRA).catch(() => ({ clip: [], timeOnly: [], eng: [] }));
-      rawResults[key] = {
-        contrast: c.n,
-        low: (c.out || []).slice(0, 5),
-        clip: x.clip,
-        timeOnly: x.timeOnly,
-        english: x.eng,
-        consoleErrors: errs.slice(0, 4),
-      };
+      const x = await pg.evaluate(EXTRA).catch(() => ({ clip: [], timeOnly: [], eng: [], overlap: [] }));
+      rawResults[key] = toMeasureRecord(c, x, errs);
       errs = [];
     };
 
