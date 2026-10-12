@@ -69,6 +69,12 @@ export function isRealOverlap(a, b) {
   return true;
 }
 
+export function sameLayer(a, b) {
+  const la = a?.layerId ?? null;
+  const lb = b?.layerId ?? null;
+  return la === lb;
+}
+
 
 export function isTimeOnly(text) {
   if (typeof text !== "string") return false;
@@ -222,6 +228,7 @@ const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!i
 export const EXTRA = `(() => {
   const visibleRect = ${visibleRect.toString()};
   const isRealOverlap = ${isRealOverlap.toString()};
+  const sameLayer = ${sameLayer.toString()};
   const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [], overlap = [];
   const inScroller = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "auto" || s.overflowX === "scroll") return true; } return false; };
   for (const el of document.querySelectorAll("body *")) {
@@ -240,6 +247,7 @@ export const EXTRA = `(() => {
   const actEls = [];
   const viewportW = window.innerWidth || document.documentElement.clientWidth;
   const viewportH = window.innerHeight || document.documentElement.clientHeight;
+  const layerMap = new Map();
 
   for (const el of document.querySelectorAll(actSelector)) {
     const cs = getComputedStyle(el);
@@ -265,17 +273,24 @@ export const EXTRA = `(() => {
       hitSelfOrOther = Boolean(topEl && (topEl === el || el.contains(topEl)));
     }
 
-    const isFloating = (() => {
-      if (Boolean(el.closest && el.closest("[role=dialog], [data-radix-popper-content-wrapper], [aria-modal=true]"))) return true;
+    const layerRoot = (() => {
       for (let cur = el; cur; cur = cur.parentElement) {
         const s = getComputedStyle(cur);
-        if (s.position === "fixed" || s.position === "sticky") return true;
+        if (s.position === "fixed" || s.position === "sticky") return cur;
+        if (cur.matches && (cur.matches("[role=dialog], [data-radix-popper-content-wrapper]") || cur.matches("[aria-modal=true]"))) return cur;
       }
-      return false;
+      return null;
     })();
+    let layerId = null;
+    if (layerRoot) {
+      if (!layerMap.has(layerRoot)) {
+        layerMap.set(layerRoot, layerMap.size);
+      }
+      layerId = layerMap.get(layerRoot);
+    }
     const firstCls = (typeof el.className === "string" ? el.className.trim().split(/\\s+/)[0] : "") || "";
     const text20 = (el.innerText || el.textContent || el.value || el.placeholder || "").replace(/\\s+/g, " ").trim().slice(0, 20);
-    actEls.push({ el, r, vis, hitSelfOrOther, isFloating, tag: el.tagName.toLowerCase(), firstCls, text20 });
+    actEls.push({ el, r, vis, hitSelfOrOther, layerId, tag: el.tagName.toLowerCase(), firstCls, text20 });
   }
 
   const seenOverlap = new Set();
@@ -283,7 +298,7 @@ export const EXTRA = `(() => {
     for (let j = i + 1; j < actEls.length; j++) {
       const a = actEls[i], b = actEls[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      if (a.isFloating !== b.isFloating) continue;
+      if (!sameLayer(a, b)) continue;
 
       let aHit = a.hitSelfOrOther;
       if (aHit === false && a.vis) {

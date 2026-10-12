@@ -9,6 +9,7 @@ import {
   rectsOverlap,
   visibleRect,
   isRealOverlap,
+  sameLayer,
   EXTRA,
   toMeasureRecord,
 } from "./ux-sweep.mjs";
@@ -428,6 +429,26 @@ describe("ux-sweep pure logic", () => {
       expect(EXTRA).toContain("isRealOverlap");
       expect(EXTRA).toContain("visibleRect");
       expect(EXTRA).toContain("elementFromPoint");
+    });
+  });
+
+  describe("FX-UXG16 — 겹침 비교를 같은 층끼리로", () => {
+    it("① 다른 층: sameLayer({layerId:0},{layerId:1}) → false. 층 하나 null·하나 0 → false.", () => {
+      expect(sameLayer({ layerId: 0 }, { layerId: 1 })).toBe(false);
+      expect(sameLayer({ layerId: null }, { layerId: 0 })).toBe(false);
+      expect(sameLayer({ layerId: 0 }, { layerId: null })).toBe(false);
+    });
+
+    it("② 같은 층: {layerId:2}×{layerId:2} → true, null×null → true.", () => {
+      expect(sameLayer({ layerId: 2 }, { layerId: 2 })).toBe(true);
+      expect(sameLayer({ layerId: null }, { layerId: null })).toBe(true);
+      expect(sameLayer({}, {})).toBe(true);
+    });
+
+    it("③ 정적 단언: EXTRA 에 sameLayer 와 layerId 가 있고 a.isFloating !== b.isFloating 문자열은 없다.", () => {
+      expect(EXTRA).toContain("sameLayer");
+      expect(EXTRA).toContain("layerId");
+      expect(EXTRA).not.toContain("a.isFloating !== b.isFloating");
     });
   });
 });
