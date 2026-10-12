@@ -5,10 +5,10 @@ import { createAuditLog } from "../db.js";
 import {
   DEFAULT_PRICING_RULES,
   GlobalPricingRules,
-  GlobalPricingRulesSchema,
   SpecialCodeSchema,
   SpecialCode,
 } from "../../shared/pricing.js";
+import { GlobalPricingRulesSaveSchema } from "../../shared/pricingRulesGuard.js";
 import { savePricingRulesHistory } from "../db/pricingHistory.js";
 import { captureServerError } from "../_core/monitoring.js";
 
@@ -31,7 +31,7 @@ export const pricingRulesRouter = router({
   }),
 
   save: presidentProcedure
-    .input(z.object({ rules: GlobalPricingRulesSchema, note: z.string().optional() }))
+    .input(z.object({ rules: GlobalPricingRulesSaveSchema, note: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const curDoc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
       const prevData = curDoc.exists ? (curDoc.data() as Partial<GlobalPricingRules>) : null;

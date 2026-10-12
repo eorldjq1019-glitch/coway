@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Save, Plus, Trash2, Tag, ShieldCheck } from "lucide-react";
+import { Save, Trash2, Tag, ShieldCheck } from "lucide-react";
 import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { validatePricingRules, diffPricingRules, RuleDiffItem, PRICING_DIALOG_TEXT } from "../../../shared/pricingRulesGuard";
+import { PricingSaveConfirm } from "@/components/admin/PricingSaveConfirm";
 
 import AdminShell from "./AdminShell";
 import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEditor";
@@ -18,15 +20,17 @@ import { AdminPartnerCommissionTab } from "@/components/admin/AdminPartnerCommis
 
 export function AdminPricingRules() {
   const utils = trpc.useUtils();
-  const { data: serverRules, isLoading, refetch } = trpc.pricingRules.get.useQuery();
+  const { data: serverRules } = trpc.pricingRules.get.useQuery();
   const saveMutation = trpc.pricingRules.save.useMutation();
-  const { data: specialCodesData, refetch: refetchCodes } = trpc.pricingRules.specialCodes.list.useQuery();
+  const { data: specialCodesData } = trpc.pricingRules.specialCodes.list.useQuery();
   const createCodeMutation = trpc.pricingRules.specialCodes.create.useMutation();
   const deleteCodeMutation = trpc.pricingRules.specialCodes.delete.useMutation();
 
   const [activeTab, setActiveTab] = useState<"rules" | "bulk" | "history" | "stats" | "partnerCommission">("rules");
   const [rules, setRules] = useState<GlobalPricingRules | null>(null);
   const [newCode, setNewCode] = useState({ code: "", label: "" });
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [diffChanges, setDiffChanges] = useState<RuleDiffItem[]>([]);
 
   useEffect(() => {
     if (serverRules) setRules(serverRules);
@@ -34,11 +38,28 @@ export function AdminPricingRules() {
 
   const handleSaveRules = () => {
     if (!rules || saveMutation.isPending) return;
+    const errors = validatePricingRules(rules);
+    if (errors.length > 0) {
+      toast.error(errors[0]);
+      return;
+    }
+    const changes = diffPricingRules(serverRules ?? null, rules);
+    if (changes.length === 0) {
+      toast.info(PRICING_DIALOG_TEXT.noChanges);
+      return;
+    }
+    setDiffChanges(changes);
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmSave = () => {
+    if (!rules || saveMutation.isPending) return;
     saveMutation.mutate(
       { rules },
       withFeedback(utils, {
-        success: "전역 가격 규칙 및 제휴카드 설정이 저장되었습니다.",
+        success: PRICING_DIALOG_TEXT.savedSuccess,
         invalidate: [() => utils.pricingRules.invalidate()],
+        onSuccess: () => setConfirmOpen(false),
       })
     );
   };
@@ -94,7 +115,6 @@ export function AdminPricingRules() {
           )}
         </div>
 
-        {/* 탭 네비게이션 */}
         <div className="flex flex-wrap gap-2 border-b pb-2">
           <Button size="sm" variant={activeTab === "rules" ? "default" : "outline"} onClick={() => setActiveTab("rules")} className="text-xs h-8">전역 정책 & 특판코드</Button>
           <Button size="sm" variant={activeTab === "bulk" ? "default" : "outline"} onClick={() => setActiveTab("bulk")} className="text-xs h-8">가격표 엑셀 일괄</Button>
@@ -113,10 +133,22 @@ export function AdminPricingRules() {
             <div className="p-5 border rounded-lg space-y-4" style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)" }}>
               <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: "var(--admin-text-main)" }}><ShieldCheck className="w-4 h-4 text-primary" /> 공통 렌탈 정책</h2>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div><Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>자동이체 할인 (원/월)</Label><Input type="number" value={rules.autoDebitDiscount} onChange={(e) => setRules({ ...rules, autoDebitDiscount: parseInt(e.target.value, 10) || 0 })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} /></div>
-                <div><Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>등록비 (원)</Label><Input type="number" value={rules.registrationFee} onChange={(e) => setRules({ ...rules, registrationFee: parseInt(e.target.value, 10) || 0 })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} /></div>
-                <div><Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>동시구매 결합할인율 (%)</Label><Input type="number" value={rules.bundle.simultaneousRate} onChange={(e) => setRules({ ...rules, bundle: { ...rules.bundle, simultaneousRate: parseInt(e.target.value, 10) || 0 } })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} /></div>
-                <div><Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>정수기군 위약금율 (%)</Label><Input type="number" value={rules.penalty.purifierGroupRate} onChange={(e) => setRules({ ...rules, penalty: { ...rules.penalty, purifierGroupRate: parseInt(e.target.value, 10) || 0 } })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} /></div>
+                <div>
+                  <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>자동이체 할인 (원/월)</Label>
+                  <Input type="number" value={Number.isNaN(rules.autoDebitDiscount) ? "" : rules.autoDebitDiscount} onChange={(e) => setRules({ ...rules, autoDebitDiscount: e.target.value === "" ? NaN : parseInt(e.target.value, 10) })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                </div>
+                <div>
+                  <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>등록비 (원)</Label>
+                  <Input type="number" value={Number.isNaN(rules.registrationFee) ? "" : rules.registrationFee} onChange={(e) => setRules({ ...rules, registrationFee: e.target.value === "" ? NaN : parseInt(e.target.value, 10) })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                </div>
+                <div>
+                  <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>동시구매 결합할인율 (%)</Label>
+                  <Input type="number" value={Number.isNaN(rules.bundle.simultaneousRate) ? "" : rules.bundle.simultaneousRate} onChange={(e) => setRules({ ...rules, bundle: { ...rules.bundle, simultaneousRate: e.target.value === "" ? NaN : parseInt(e.target.value, 10) } })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                </div>
+                <div>
+                  <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>정수기군 위약금율 (%)</Label>
+                  <Input type="number" value={Number.isNaN(rules.penalty.purifierGroupRate) ? "" : rules.penalty.purifierGroupRate} onChange={(e) => setRules({ ...rules, penalty: { ...rules.penalty, purifierGroupRate: e.target.value === "" ? NaN : parseInt(e.target.value, 10) } })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                </div>
               </div>
             </div>
 
@@ -149,6 +181,14 @@ export function AdminPricingRules() {
             </div>
           </div>
         )}
+
+        <PricingSaveConfirm
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          changes={diffChanges}
+          onConfirm={handleConfirmSave}
+          pending={saveMutation.isPending}
+        />
       </div>
     </AdminShell>
   );
