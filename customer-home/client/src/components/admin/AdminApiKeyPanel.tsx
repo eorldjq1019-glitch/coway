@@ -123,6 +123,8 @@ export function AdminApiKeyPanel() {
               <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                 <input
                   type="password"
+                  name="integration-api-key"
+                  autoComplete="new-password"
                   placeholder={p.placeholder}
                   value={inputKeys[p.id] || ""}
                   onChange={(e) => setInputKeys({ ...inputKeys, [p.id]: e.target.value })}

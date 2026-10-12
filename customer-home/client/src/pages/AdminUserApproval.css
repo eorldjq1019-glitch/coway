@@ -111,3 +111,6 @@
 .admin-shell-dark .admin-user-branch-unassigned {
   background: rgba(185, 28, 28, 0.25); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);
 }
+
+.admin-user-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; line-height: 1.6; color: var(--admin-text-muted); }
+.admin-user-meta > span { min-width: 0; overflow-wrap: anywhere; }

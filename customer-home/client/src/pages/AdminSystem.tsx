@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sliders, RefreshCw, Layers, Lock, Check, Loader2 } from "lucide-react";
+import { Sliders, RefreshCw, Layers, Check, Loader2 } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
@@ -7,8 +7,6 @@ import { AdminIntakeSchemaEditor } from "@/components/admin/AdminIntakeSchemaEdi
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { adminPath } from "@/lib/adminPath";
-import { canOpenDeveloperConsole } from "@/lib/adminUiPerms";
 
 function SystemOperationsForm() {
   const { t } = useI18n();
@@ -132,21 +130,6 @@ export function AdminSystem() {
             <p className="text-xs text-[var(--admin-text-muted)] mt-1">상담 SLA 기준, 자동 배정 정책, 리마인드 주기 및 SEO 정적 셸 설정을 관리합니다.</p>
           </div>
         </header>
-
-        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-[var(--admin-accent-text)]" />
-            <h3 className="text-sm font-bold text-[var(--admin-text-main)]">외부 API · 연동 키 관리 안내</h3>
-          </div>
-          <p className="text-xs text-[var(--admin-text-muted)]">외부 API·연동 키는 개발자 기능 제어 센터에서 관리합니다.</p>
-          {canOpenDeveloperConsole(meQuery.data?.role) ? (
-            <a href={adminPath("/developer-console")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline pt-1">
-              개발자 기능 제어 센터 바로가기 &rarr;
-            </a>
-          ) : (
-            <p className="text-[11px] text-[var(--admin-text-muted)]">(접근 권한이 있는 관리자만 설정할 수 있습니다)</p>
-          )}
-        </div>
 
         {hasRetentionProcedure && <AdminRetentionCard isPresident={isPresident} />}
         <ScaleThresholdsCard isPresident={isPresident} />

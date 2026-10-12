@@ -147,5 +147,34 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     expect(actionRule).toContain("max-width: 100%");
     expect(actionRule).not.toContain("flex-shrink: 0");
   });
+
+  it("AdminSystem.tsx does not contain '연동 키 관리 안내'", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminSystem.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain("연동 키 관리 안내");
+  });
+
+  it("AdminUserApproval.css contains .admin-user-meta with flex-wrap: wrap", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminUserApproval.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain(".admin-user-meta");
+    expect(content).toContain("flex-wrap: wrap");
+  });
+
+  it("Developer console panels have equal counts of type='password' and autoComplete='new-password'", () => {
+    const panels = [
+      "client/src/components/admin/AdminAligoPanel.tsx",
+      "client/src/components/admin/AdminApiKeyPanel.tsx",
+      "client/src/components/admin/AdminSmsIntegrationPanel.tsx",
+    ];
+    for (const relPath of panels) {
+      const content = fs.readFileSync(path.join(rootDir, relPath), "utf-8");
+      const passwordMatches = content.match(/type=["']password["']/g) || [];
+      const autoMatches = content.match(/autoComplete=["']new-password["']/g) || [];
+      expect(passwordMatches.length).toBeGreaterThan(0);
+      expect(passwordMatches.length).toBe(autoMatches.length);
+    }
+  });
 });
+
 

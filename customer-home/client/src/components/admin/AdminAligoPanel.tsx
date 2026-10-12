@@ -122,7 +122,15 @@ export function AdminAligoPanel() {
             {ADMIN_STATE_TEXT.aligoApiKeyLabel}{" "}
             {maskedApiKey && <span style={{ fontFamily: "monospace", fontSize: "10px", background: "var(--admin-bg)", padding: "1px 4px", borderRadius: "3px" }}>({maskedApiKey})</span>}
           </label>
-          <input type="password" placeholder={ADMIN_STATE_TEXT.aligoSecretPlaceholder} value={apiKey} onChange={(e) => setApiKey(e.target.value)} style={inputStyle} />
+          <input
+            type="password"
+            name="aligo-api-key"
+            autoComplete="new-password"
+            placeholder={ADMIN_STATE_TEXT.aligoSecretPlaceholder}
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            style={inputStyle}
+          />
         </div>
         <div>
           <label style={labelStyle}>{ADMIN_STATE_TEXT.aligoUserIdLabel}</label>

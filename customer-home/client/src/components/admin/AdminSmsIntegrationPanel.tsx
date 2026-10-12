@@ -127,6 +127,8 @@ export function AdminSmsIntegrationPanel() {
           </label>
           <input
             type="password"
+            name="sms-api-key"
+            autoComplete="new-password"
             placeholder={t("admin.sms.secretPlaceholder", { defaultValue: "변경 시에만 입력" })}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
@@ -144,6 +146,8 @@ export function AdminSmsIntegrationPanel() {
           </label>
           <input
             type="password"
+            name="sms-api-secret"
+            autoComplete="new-password"
             placeholder={t("admin.sms.secretPlaceholder", { defaultValue: "변경 시에만 입력" })}
             value={apiSecret}
             onChange={(e) => setApiSecret(e.target.value)}
