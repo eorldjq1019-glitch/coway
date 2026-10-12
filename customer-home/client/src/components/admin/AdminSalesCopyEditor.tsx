@@ -66,7 +66,7 @@ export function AdminSalesCopyEditor({ isPresident }: { isPresident: boolean }) 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[var(--admin-text-main)]">반론 극복 화법 (4종)</span>
-          <span className="text-[10px] text-[var(--admin-text-muted)]">멘트 안 {'{monthlyFee}'}·{'{dailyFee}'} 는 실제 요금으로 바뀝니다.</span>
+          <span className="text-[11px] text-[var(--admin-text-muted)]">멘트 안 {'{monthlyFee}'}·{'{dailyFee}'} 는 실제 요금으로 바뀝니다.</span>
         </div>
         <div className="flex gap-1.5">
           {(["price", "term", "family", "care"] as const).map((tab) => (

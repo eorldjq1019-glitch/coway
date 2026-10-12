@@ -106,6 +106,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "timeline.callback_scheduled": "재통화 일정 예약",
   "user.auth_disable_failed": "인증 비활성화 실패",
   "user.force_logout": "강제 로그아웃",
+  "user.doc_dedupe": "중복 계정 문서 정리",
   "user.merge": "중복 계정 병합",
   "user.name_change": "사용자 이름 변경",
   "user.purge": "사용자 계정 완전 파기",

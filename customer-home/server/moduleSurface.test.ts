@@ -98,7 +98,7 @@ describe("M32: db.ts 모듈 서피스 무결성 검증 (moduleSurface.test.ts)",
     const aMod = await import("./db/admin.js");
     const actualKeys = Object.keys(aMod).sort();
     const expectedKeys = [
-      "addScheduledPublicationRun", "bumpSessionVersion", "countUserActivity", "createAuditLog", "createOperationNote",
+      "addScheduledPublicationRun", "bumpSessionVersion", "clearCache", "countUserActivity", "createAuditLog", "createOperationNote",
       "createOperatorNotification", "createPublicationVersion", "createScheduledPublication", "getScheduledPublicationByTaskUid",
       "getSystemConfig", "getUserByOpenId", "isServerSecretKey", "listAllSystemConfigs", "listAgentSafeSystemConfigs", "listAssignees", "listAuditLogs", "listOperationNotes",
       "listOperatorNotifications", "listPublicSystemConfigs", "listPublicationVersions", "listScheduledPublicationRuns",
