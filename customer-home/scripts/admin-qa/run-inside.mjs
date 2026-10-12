@@ -11,6 +11,7 @@ import { runScenarios } from "./drive.mjs";
 import { runUxSweep, seedNotifications } from "./ux-sweep.mjs";
 import { runRoleUxSweep } from "./ux-sweep-roles.mjs";
 import { runPublicUxSweep } from "./ux-sweep-public.mjs";
+import { startPartnersServer } from "./partnersServer.mjs";
 import { login } from "./auth.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
@@ -285,6 +286,41 @@ export async function main() {
             fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
           }
           console.error(`[run-inside] 고객 사이트 점검 실패: ${pubErr.message}`);
+        }
+
+        try {
+          console.log("[run-inside] 파트너스 사이트 점검 시작...");
+          const partnersAppDir = path.resolve(APP_DIR, "..", "partners-recruiting");
+          const partnersInstance = await startPartnersServer({
+            appDir: partnersAppDir,
+            emulatorHost: host,
+            port: 3021,
+          });
+
+          try {
+            const partnersOutDir = outPath ? path.join(path.dirname(outPath), "shots-ux-partners") : null;
+            if (partnersOutDir) fs.mkdirSync(partnersOutDir, { recursive: true });
+            const uxPartnersResult = await runPublicUxSweep({
+              browser: uxBrowser,
+              base: partnersInstance.base,
+              outDir: partnersOutDir,
+              routes: ["/", "/strength", "/tools", "/apply", "/survey", "/privacy", "/terms", "/404"],
+              keyPrefix: "partners",
+            });
+            driveRes.facts.uxPartners = uxPartnersResult;
+            if (outPath) {
+              fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+            }
+            console.log(`[run-inside] 파트너스 사이트 점검 완료: total=${uxPartnersResult.total}, contrast=${uxPartnersResult.contrast}, clip=${uxPartnersResult.clip}, overlap=${uxPartnersResult.overlap}, consoleErrors=${uxPartnersResult.consoleErrors}, timeOnly=${uxPartnersResult.timeOnly}, english=${uxPartnersResult.english}, navFail=${uxPartnersResult.navFail}`);
+          } finally {
+            partnersInstance.stop();
+          }
+        } catch (partErr) {
+          driveRes.facts.uxPartners = { error: partErr.message };
+          if (outPath) {
+            fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
+          }
+          console.error(`[run-inside] 파트너스 사이트 점검 실패: ${partErr.message}`);
         }
       } catch (err) {
         console.error(`[run-inside] 화면 품질 점검(--ux) 실패: ${err.message}`);

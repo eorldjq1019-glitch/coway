@@ -15,7 +15,13 @@ export const VIEWPORTS = [
 
 export const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!important}";
 
-export async function runPublicUxSweep({ browser, base, outDir }) {
+export async function runPublicUxSweep({
+  browser,
+  base,
+  outDir,
+  routes = PUBLIC_ROUTES,
+  keyPrefix = "public",
+}) {
   let auditCode = "";
   try {
     auditCode = fs.readFileSync(AUDIT_PATH, "utf8").replace(/^\s*\/\/.*$/gm, "").trim().replace(/;\s*$/, "");
@@ -57,8 +63,8 @@ export async function runPublicUxSweep({ browser, base, outDir }) {
     };
 
     for (const theme of THEMES) {
-      for (const routePath of PUBLIC_ROUTES) {
-        const key = `public:${vp}:${theme}:${routePath}`;
+      for (const routePath of routes) {
+        const key = `${keyPrefix}:${vp}:${theme}:${routePath}`;
         try {
           await pg.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 20000 });
           await pg.evaluate((t) => localStorage.setItem("theme", t), theme).catch(() => {});
@@ -75,7 +81,7 @@ export async function runPublicUxSweep({ browser, base, outDir }) {
         await measure(key);
         if (outDir) {
           const safeName = routePath === "/" ? "root" : routePath.replace(/^\//, "").replace(/\//g, "_");
-          await pg.screenshot({ path: path.join(outDir, `public_${vp}_${theme}_${safeName}.png`) }).catch(() => {});
+          await pg.screenshot({ path: path.join(outDir, `${keyPrefix}_${vp}_${theme}_${safeName}.png`) }).catch(() => {});
         }
       }
     }
