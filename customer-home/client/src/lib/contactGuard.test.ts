@@ -31,7 +31,7 @@ describe("M25: 연락 선호 가드 및 시간창 검증 (contactGuard.test.ts)"
   it("2. 팀장 강제 해제: no-call 모드라도 팀장 권한(isManagerOverride)이면 통화가 허용된다", () => {
     const res = canMakePhoneCall(noCallPref, { isManagerOverride: true });
     expect(res.allowed).toBe(true);
-    expect(res.reason).toContain("팀장 권한 강제 허용");
+    expect(res.reason).toContain("팀장 이상은 고객 선호와 관계없이 통화 가능");
   });
 
   it("3. 시간창(window): 희망 시간대(12~14시) 내부이면 허용, 외부이면 차단된다", () => {

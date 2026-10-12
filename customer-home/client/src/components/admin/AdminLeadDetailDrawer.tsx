@@ -1,29 +1,19 @@
 import React, { useState, useEffect } from "react";
-import { X, Eye, EyeOff, UserCheck, PhoneCall, Lock, Unlock, FileText, Calendar, User, Trash2 } from "lucide-react";
+import { X, UserCheck, Lock, Unlock, FileText, Calendar, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline"; import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator"; import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel"; import { LeadSmsPanel } from "@/components/admin/LeadSmsPanel";
 import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal";
+import { AdminLeadSummaryCard, formatPreferredTime } from "@/components/admin/AdminLeadSummaryCard";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
-import { canMakePhoneCall, getContactPreferenceBadge } from "@/lib/contactGuard";
 import { useI18n } from "@/lib/i18n/useI18n"; import { canForceUnlock as canForceUnlockRole } from "@/lib/adminUiPerms";
 import "./AdminLeadDetailDrawer.css";
 
-export function formatPreferredTime(t: unknown): string {
-  if (!t) return "상시 가능";
-  if (typeof t === "string") return t.trim() || "상시 가능";
-  if (typeof t === "object") {
-    const o = t as Record<string, unknown>, c = o.slot ?? o.preferredTimeSlot ?? o.time ?? o.label ?? o.text ?? o.value ?? o.formatted;
-    if (typeof c === "string" && c.trim()) return c.trim();
-    for (const v of Object.values(o)) { if (typeof v === "string" && v.trim()) return v.trim(); if (typeof v === "number") return String(v); }
-  }
-  return "상시 가능";
-}
+export { formatPreferredTime };
 
 interface LeadDetailDrawerProps {
   consultation: {
@@ -40,6 +30,12 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [note, setNote] = useState(""), [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false), [callSeconds, setCallSeconds] = useState(0), [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
   const [showPurgeModal, setShowPurgeModal] = useState(false);
+
+  useEffect(() => {
+    if (lead.assigneeId !== undefined) {
+      setSelectedAssignee(lead.assigneeId || "");
+    }
+  }, [lead.assigneeId]);
 
   usePiiVisibilityGuard({ onHidden: () => setUnmaskedPhone(null) });
 
@@ -88,9 +84,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const canForceUnlock = canForceUnlockRole(meQuery.data?.role);
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const masked = lead.phone ? lead.phone.replace(/(\d{3})\d{4}(\d{4})/, "$1-****-$2") : "연락처 없음";
-  const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager");
-  const callGuard = canMakePhoneCall((lead as any).contactPreference, { isManagerOverride: canForceUnlock });
-  const contactBadge = getContactPreferenceBadge((lead as any).contactPreference);
+  const activeAgents = (usersQuery.data ?? []).filter((u) => u.role === "agent" || u.role === "manager" || u.role === "branch_manager" || u.role === "president" || u.role === "super_admin");
+  const isCurrentAssigneeInList = !selectedAssignee || activeAgents.some((a) => (a.openId || a.id) === selectedAssignee);
 
   return (
     <div className="admin-drawer-overlay" onClick={onClose}>
@@ -123,25 +118,17 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
         <div className="admin-drawer-body" style={{ overflowY: "auto" }}>
           {activeTab === "intake" && (
             <>
-              <section className="admin-drawer-section">
-                <div className="admin-info-grid">
-                  <div><small>고객명</small><strong>{(consultation.customerName ?? (consultation as any).name)}</strong></div>
-                  <div data-pii="true"><small>연락처 (PIPA)</small><strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>{unmaskedPhone ? (<a href={`tel:${unmaskedPhone}`} style={{ color: "var(--admin-accent-text)", textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px" }}><PhoneCall size={12} /> {unmaskedPhone}</a>) : (masked)}<button type="button" onClick={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))} disabled={unmaskMutation.isPending} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--admin-accent-text)" }}>{unmaskedPhone ? <EyeOff size={14} /> : <Eye size={14} />}</button></strong></div>
-                  <div><small>희망 지역</small><strong>{consultation.region || "전국"}</strong></div>
-                  <div><small>상담 희망 시간</small><strong>{formatPreferredTime(consultation.preferredTime)}</strong></div>
-                  {consultation.quoteSnapshot && (<div style={{ gridColumn: "span 2", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><small style={{ color: "var(--admin-text-muted)" }}>견적 스냅샷 ({consultation.quoteSnapshot.channel === "special" ? "특판" : "일반"}):</small> <strong>월 {consultation.quoteSnapshot.monthlyFee?.toLocaleString() ?? 0}원</strong></div>)}
-                  {(consultation as any).planJson?.installCheck && (<div style={{ gridColumn: "span 2", background: "color-mix(in srgb, var(--admin-accent-text) 15%, var(--admin-card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--admin-text-main)" }}><small style={{ color: "var(--admin-accent-text)" }}>설치 환경 진단 (installCheck):</small> <strong>{(consultation as any).planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong></div>)}
-                  {(() => {
-                    const mAt = (consultation as any).marketingConsentAt ? new Date((consultation as any).marketingConsentAt) : null, isM = Boolean(mAt && !isNaN(mAt.getTime())), isN = Boolean((consultation as any).nightConsentAt), isRe = isM && mAt && (Date.now() - mAt.getTime() > 2 * 365 * 24 * 60 * 60 * 1000), dtStr = isM && mAt ? `${mAt.getFullYear()}.${String(mAt.getMonth() + 1).padStart(2, "0")}.${String(mAt.getDate()).padStart(2, "0")}` : "";
-                    return (<div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}><div><small style={{ color: "var(--admin-text-muted)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small><strong>{isM ? `○ (${dtStr})` : "×"} · {t("admin.drawer.consentNight")} {isN ? "○" : "×"}</strong></div>{isRe && (<span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-danger-text)", background: "var(--admin-danger-soft)", padding: "1px 6px", borderRadius: "4px" }}>⚠️ {t("admin.drawer.reconsentNeeded")}</span>)}</div>);
-                  })()}
-                  <div style={{ gridColumn: "span 2", background: contactBadge.isNoCall ? "color-mix(in srgb, var(--admin-danger) 15%, var(--admin-card))" : "color-mix(in srgb, var(--admin-accent-text) 15%, var(--admin-card))", padding: "4px 8px", borderRadius: "6px", fontSize: "11px", color: "var(--admin-text-main)" }}><small>연락 가드 (contactGuard): {callGuard.reason}</small> <strong>{contactBadge.text}</strong></div>
-                </div>
-                <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  {isPresident && (<Button size="sm" variant="outline" disabled={purgeLeadPii.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)", fontWeight: 700 }} onClick={() => setShowPurgeModal(true)}><Trash2 size={12} className="mr-1" /> 개인정보 즉시 파기</Button>)}
-                  <Button size="sm" variant="outline" style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)", fontWeight: 700 }} onClick={() => openEstimatePdfWindow({ selectedProducts: [], term: "5", totalMonthlyFee: 0, formattedTotalMonthlyFee: "상담 시 확정", customerName: consultation.customerName, customerPhone: unmaskedPhone || consultation.phone })}>📄 맞춤 견적서</Button>
-                </div>
-              </section>
+              <AdminLeadSummaryCard
+                lead={lead}
+                unmaskedPhone={unmaskedPhone}
+                maskedPhone={masked}
+                isPresident={isPresident}
+                canForceUnlock={canForceUnlock}
+                isPurgePending={purgeLeadPii.isPending}
+                isUnmaskPending={unmaskMutation.isPending}
+                onToggleUnmask={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))}
+                onRequestPurge={() => setShowPurgeModal(true)}
+              />
 
               <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} /></section>
 
@@ -156,6 +143,9 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                       updateLead.mutate({ id: consultation.id, assigneeId: val || undefined, assigneeName: target?.name || "미배정" });
                     }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600, background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                       <option value="">미배정 (선택)</option>
+                      {!isCurrentAssigneeInList && selectedAssignee && (
+                        <option value={selectedAssignee}>{lead.assigneeName || selectedAssignee} (현재 담당·목록 밖)</option>
+                      )}
                       {activeAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>))}
                     </select>
                   </div>

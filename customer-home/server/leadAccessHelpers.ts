@@ -190,6 +190,7 @@ export function toLeadListItem(docOrObj: any): Record<string, any> {
     reissueRequestedAt: toIso(data.reissueRequestedAt),
     cancelReason: data.cancelReason,
     cancelReasonDetail: data.cancelReasonDetail,
+    referralCode: typeof data.referralCode === "string" && data.referralCode.trim() ? data.referralCode.trim() : null,
     agent,
     lockedBy,
   };

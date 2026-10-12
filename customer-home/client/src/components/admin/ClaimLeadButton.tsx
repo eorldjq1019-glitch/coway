@@ -22,6 +22,7 @@ export function ClaimLeadButton({
       toast.success("상담을 성공적으로 배정받았습니다.");
       utils.adminOps.consultationRequests.invalidate();
       utils.leadInbox.consultationRequestsSince.invalidate();
+      utils.leadInbox.list.invalidate();
       onClaimed?.();
     },
     onError: (err) => {

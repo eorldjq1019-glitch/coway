@@ -82,10 +82,10 @@ export function LeadQuoteSimulator({ lead }: Props) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="min-w-0">
           <Label className="text-[11px]">약정 기간</Label>
-          <div className="flex gap-1 mt-1">
+          <div className="flex flex-wrap gap-1 mt-1">
             {[36, 60, 72, 84].map((t) => (
               <Button
                 key={t}
@@ -100,9 +100,9 @@ export function LeadQuoteSimulator({ lead }: Props) {
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <Label className="text-[11px]">관리 방식</Label>
-          <div className="flex gap-1 mt-1">
+          <div className="flex flex-wrap gap-1 mt-1">
             <Button size="sm" variant={careType === "visit" ? "default" : "outline"} onClick={() => setCareType("visit")} className="h-7 text-[11px]">방문관리</Button>
             <Button size="sm" variant={careType === "self" ? "default" : "outline"} onClick={() => setCareType("self")} className="h-7 text-[11px]">셀프관리</Button>
           </div>

@@ -34,7 +34,7 @@ export function canMakePhoneCall(
   options?: { now?: Date; isManagerOverride?: boolean }
 ): { allowed: boolean; reason: string } {
   if (options?.isManagerOverride) {
-    return { allowed: true, reason: "팀장 권한 강제 허용 (감사로그 기록)" };
+    return { allowed: true, reason: "팀장 이상은 고객 선호와 관계없이 통화 가능" };
   }
 
   if (!pref) {
