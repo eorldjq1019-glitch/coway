@@ -11,6 +11,7 @@ export interface HelpLine {
 }
 
 export interface ScreenHelp {
+  /** ADMIN_BASE 를 뺀 뒷부분 ("/" 또는 "/products" 등) */
   route: string;
   summary: string;
   tasks: HelpLine[];
@@ -22,6 +23,7 @@ export interface ScreenHelp {
 
 export interface ActionHelp {
   id: string;
+  /** ADMIN_BASE 를 뺀 뒷부분 ("/" 또는 "/products" 등) */
   route: string;
   title: string;
   result: string;

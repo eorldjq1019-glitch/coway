@@ -5,14 +5,15 @@ import type { HelpLine } from "./types";
 describe("helpLogic", () => {
   describe("normalizeAdminPath", () => {
     it("handles query params, hash and trailing slashes", () => {
-      expect(normalizeAdminPath("/admin/customers?x=1#a")).toBe(
-        "/admin/customers"
+      expect(normalizeAdminPath("/ops-f4zbc3ay/customers?x=1#a")).toBe(
+        "/customers"
       );
-      expect(normalizeAdminPath("/admin/")).toBe("/admin");
-      expect(normalizeAdminPath("/admin")).toBe("/admin");
-      expect(normalizeAdminPath("/admin/products/")).toBe("/admin/products");
-      expect(normalizeAdminPath("")).toBe("/admin");
-      expect(normalizeAdminPath(null)).toBe("/admin");
+      expect(normalizeAdminPath("/ops-f4zbc3ay")).toBe("/");
+      expect(normalizeAdminPath("/ops-f4zbc3ay/")).toBe("/");
+      expect(normalizeAdminPath("/ops-f4zbc3ay/products/")).toBe("/products");
+      expect(normalizeAdminPath("/admin/customers")).toBe(null);
+      expect(normalizeAdminPath("")).toBe(null);
+      expect(normalizeAdminPath(null)).toBe(null);
     });
   });
 

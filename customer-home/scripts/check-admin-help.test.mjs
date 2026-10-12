@@ -1,12 +1,19 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { judgeAdminHelp } from "./check-admin-help.mjs";
+import { extractNavRoutesFromAccordion, judgeAdminHelp } from "./check-admin-help.mjs";
 import { computeFilesHash } from "./admin-help-hash.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const baseDir = path.resolve(__dirname, "..");
 
 describe("judgeAdminHelp", () => {
   const mockNavRoutes = [
-    "/admin",
-    "/admin/products",
-    "/admin/scenes",
+    "/",
+    "/products",
+    "/scenes",
   ];
 
   it("빈 원장 통과", () => {
@@ -26,8 +33,8 @@ describe("judgeAdminHelp", () => {
   it("존재하지 않는 경로 키 실패", () => {
     const res = judgeAdminHelp({
       screens: {
-        "/admin/non-existent": {
-          route: "/admin/non-existent",
+        "/non-existent": {
+          route: "/non-existent",
           summary: "테스트 요약",
           tasks: [{ text: "할 일" }],
           sourceFiles: ["f1.ts"],
@@ -68,8 +75,8 @@ describe("judgeAdminHelp", () => {
 
     const res = judgeAdminHelp({
       screens: {
-        "/admin": {
-          route: "/admin",
+        "/": {
+          route: "/",
           summary: "대시보드",
           tasks: [{ text: "현황 확인" }],
           sourceFiles: ["file1.ts"],
@@ -85,7 +92,7 @@ describe("judgeAdminHelp", () => {
     });
 
     expect(res.pass).toBe(false);
-    expect(res.errors.some((e) => e.includes("도움말 낡음: /admin"))).toBe(true);
+    expect(res.errors.some((e) => e.includes("도움말 낡음: /"))).toBe(true);
   });
 
   it("영문 12자 실패", () => {
@@ -96,8 +103,8 @@ describe("judgeAdminHelp", () => {
 
     const res = judgeAdminHelp({
       screens: {
-        "/admin": {
-          route: "/admin",
+        "/": {
+          route: "/",
           summary: "대시보드 internationalization 안내", // 20 chars English
           tasks: [{ text: "현황 확인" }],
           sourceFiles: ["file1.ts"],
@@ -129,7 +136,7 @@ describe("judgeAdminHelp", () => {
       actions: {
         action1: {
           id: "action1",
-          route: "/admin",
+          route: "/",
           title: "버튼 제목",
           result: "저장 완료",
           reversible: true,
@@ -158,5 +165,15 @@ describe("judgeAdminHelp", () => {
 
     expect(res2.pass).toBe(false);
     expect(res2.errors.some((e) => e.includes("TSX에서 사용된 helpId가 ACTION_HELP에 없음: unknownAction"))).toBe(true);
+  });
+
+  it("실제 AdminNavAccordion.tsx 파일에서 추출한 메뉴 경로 29개이고 / 와 /developer-console 포함", () => {
+    const navFile = path.resolve(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const content = fs.readFileSync(navFile, "utf-8");
+    const routes = extractNavRoutesFromAccordion(content);
+
+    expect(routes).toHaveLength(29);
+    expect(routes).toContain("/");
+    expect(routes).toContain("/developer-console");
   });
 });

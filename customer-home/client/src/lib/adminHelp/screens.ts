@@ -1,5 +1,10 @@
 import type { ScreenHelp } from "./types";
+import { ADMIN_BASE } from "../adminPath";
 
+/**
+ * 화면별 도움말 원장.
+ * 키는 ADMIN_BASE 를 뺀 뒷부분 ("/" 또는 "/products" 등 메뉴 경로 인자 그대로).
+ */
 export const SCREEN_HELP: Record<string, ScreenHelp> = {};
 
 export const HELP_COMPLETE = false;

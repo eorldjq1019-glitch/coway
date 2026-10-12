@@ -1,14 +1,21 @@
 import { ROLE_RANK } from "../../../../shared/roles";
+import { ADMIN_BASE } from "../adminPath";
 import { SCREEN_HELP } from "./screens";
 import type { HelpLine, Role, ScreenHelp } from "./types";
 
-export function normalizeAdminPath(pathname?: string | null): string {
-  if (!pathname) return "/admin";
+export function normalizeAdminPath(pathname?: string | null): string | null {
+  if (!pathname) return null;
   const withoutHash = pathname.split("#")[0] ?? "";
   const cleanPath = withoutHash.split("?")[0] ?? "";
   const trimmed = cleanPath.trim().replace(/\/+$/, "");
-  if (!trimmed || trimmed === "/admin") return "/admin";
-  return trimmed;
+  if (!trimmed.startsWith(ADMIN_BASE)) {
+    return null;
+  }
+  const rest = trimmed.slice(ADMIN_BASE.length);
+  if (!rest || rest === "/") {
+    return "/";
+  }
+  return rest.startsWith("/") ? rest : `/${rest}`;
 }
 
 export function filterByRole(
@@ -29,6 +36,7 @@ export function filterByRole(
 
 export function getScreenHelp(pathname?: string | null): ScreenHelp | undefined {
   const norm = normalizeAdminPath(pathname);
+  if (!norm) return undefined;
   return SCREEN_HELP[norm];
 }
 

@@ -13,16 +13,20 @@ export function extractNavRoutesFromAccordion(content) {
   const routes = [];
   const lines = content.split("\n");
   for (const line of lines) {
-    if (line.includes("ADMIN_BASE") && line.includes("href:")) {
-      routes.push("/admin");
+    if (line.includes("href:") && line.includes("ADMIN_BASE")) {
+      routes.push("/");
     } else {
       const match = line.match(/href:\s*adminPath\(\s*["']([^"']*)["']\s*\)/);
       if (match) {
-        routes.push(`/admin${match[1]}`);
+        routes.push(match[1]);
       }
     }
   }
-  return [...new Set(routes)];
+  const uniqueRoutes = [...new Set(routes)];
+  if (uniqueRoutes.length !== 29) {
+    throw new Error(`메뉴 경로 추출 실패: ${uniqueRoutes.length}개`);
+  }
+  return uniqueRoutes;
 }
 
 export function scanTsxHelpIds(dirPath) {
