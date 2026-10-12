@@ -1,10 +1,19 @@
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   isTimeOnly,
   isSuspiciousEnglish,
   summarizeUxSweep,
+  rectsOverlap,
   EXTRA,
 } from "./ux-sweep.mjs";
+import { judgeGate, createValidMockFacts } from "../check-admin-qa.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const expectedPath = path.resolve(__dirname, "../../_prod_batches/ADMIN_FULL_QA_20260918/expected.json");
+const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
 
 describe("ux-sweep pure logic", () => {
   describe("isTimeOnly (날짜 없는 시각 정규식)", () => {
@@ -133,6 +142,56 @@ describe("ux-sweep pure logic", () => {
       expect(result).not.toContain("qa-bulk-tag-test");
       expect(result).toContain("untranslated English content");
       expect(EXTRA).toContain("data-user-content");
+    });
+  });
+
+  describe("FX-UXG2 - overlap detection & judgeGate integration", () => {
+    it("① EXTRA 문자열에 overlap 과 조작 요소 선택자가 있음", () => {
+      expect(EXTRA).toContain("overlap");
+      expect(EXTRA).toContain("button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab]");
+      expect(EXTRA).toContain('s.position === "fixed"');
+      expect(EXTRA).toContain("[role=dialog], [data-radix-popper-content-wrapper]");
+    });
+
+    it("② judgeGate 에 ux.overlap=2 → 실패·문구에 '겹침 2'", () => {
+      const facts = createValidMockFacts(expected);
+      facts.ux.overlap = 2;
+      facts.ux.items = [{ key: "pc:light:/admin/customers", overlap: ["button.btn『84개월』×button.btn『방문관리』"] }];
+      const res = judgeGate(facts, Date.now(), expected);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("겹침 2"))).toBe(true);
+    });
+
+    it("③ ux.overlap 없음 → 실패·문구에 '겹침 측정 없음'", () => {
+      const facts = createValidMockFacts(expected);
+      delete facts.ux.overlap;
+      const res = judgeGate(facts, Date.now(), expected);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("겹침 측정 없음"))).toBe(true);
+    });
+
+    it("④ 모든 항목 0·overlap 0·total 186 → 통과", () => {
+      const facts = createValidMockFacts(expected);
+      expect(facts.ux.overlap).toBe(0);
+      const res = judgeGate(facts, Date.now(), expected);
+      expect(res.pass).toBe(true);
+      expect(res.errors).toHaveLength(0);
+    });
+
+    it("⑤ rectsOverlap 순수 함수 경계값 단언 (3px=겹침 아님, 4px=겹침, 붙어 있음=아님)", () => {
+      const base = { left: 0, top: 0, right: 100, bottom: 100 };
+
+      // 붙어 있음 (경계 접촉, 교차 0px) -> 아님
+      const adjacent = { left: 100, top: 0, right: 200, bottom: 100 };
+      expect(rectsOverlap(base, adjacent, 3)).toBe(false);
+
+      // 교차 너비 3px, 교차 높이 10px -> min=3 초과가 아니므로 겹침 아님 (교차 3px = false)
+      const overlap3px = { left: 97, top: 0, right: 150, bottom: 100 };
+      expect(rectsOverlap(base, overlap3px, 3)).toBe(false);
+
+      // 교차 너비 4px, 교차 높이 10px -> min=3 초과 (4 > 3 && 100 > 3) -> 겹침 (교차 4px = true)
+      const overlap4px = { left: 96, top: 0, right: 150, bottom: 100 };
+      expect(rectsOverlap(base, overlap4px, 3)).toBe(true);
     });
   });
 });

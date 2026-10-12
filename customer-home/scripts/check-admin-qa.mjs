@@ -51,17 +51,22 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
     const total = ux.total ?? 0;
     const contrast = ux.contrast ?? 0;
     const clip = ux.clip ?? 0;
+    const overlap = ux.overlap;
     const consoleErrors = ux.consoleErrors ?? 0;
     const timeOnly = ux.timeOnly ?? 0;
     const english = ux.english ?? 0;
     const navFail = ux.navFail ?? 0;
 
-    const badCount = contrast + clip + consoleErrors + timeOnly + english + navFail;
-    if (total < 180 || badCount !== 0) {
+    const overlapCount = overlap ?? 0;
+    const badCount = contrast + clip + overlapCount + consoleErrors + timeOnly + english + navFail;
+    const overlapMissing = overlap === undefined || overlap === null;
+    if (total < 180 || badCount !== 0 || overlapMissing) {
       const parts = [];
       if (total < 180) parts.push(`화면수 ${total}<180`);
       if (contrast > 0) parts.push(`대비 ${contrast}`);
       if (clip > 0) parts.push(`잘림 ${clip}`);
+      if (overlapMissing) parts.push("겹침 측정 없음(점검 재실행 필요)");
+      else if (overlap > 0) parts.push(`겹침 ${overlap}`);
       if (consoleErrors > 0) parts.push(`콘솔오류 ${consoleErrors}`);
       if (timeOnly > 0) parts.push(`날짜없는시각 ${timeOnly}`);
       if (english > 0) parts.push(`영어문구 ${english}`);
@@ -127,18 +132,30 @@ export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false 
 
 export function createValidMockFacts(expected) {
   const routes = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }]));
-  const uiReq = new Set(expected?.uiRequired || []);
+  const uiReq = new Set([
+    ...(expected?.uiRequired || []),
+    ...(expected?.uiRequiredDestructive || []),
+  ]);
+  const allowedSkips = new Set(expected?.allowedSkips || []);
   const scenarios = {};
   for (const g of ["write-safe", "destructive", "external"]) {
-    for (const id of expected?.groups?.[g] || []) scenarios[id] = { pass: true, mode: uiReq.has(id) ? "ui" : "api" };
+    for (const id of expected?.groups?.[g] || []) {
+      const isSkip = allowedSkips.has(id);
+      scenarios[id] = {
+        pass: true,
+        mode: uiReq.has(id) ? "ui" : "api",
+        ...(isSkip ? { skipped: true } : {}),
+      };
+    }
   }
   const total = Object.keys(scenarios).length, intCount = expected?.groups?.integration?.length || 18;
+  const skippedCount = Object.values(scenarios).filter((s) => s.skipped).length;
   return {
     lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString() },
     routes, scenarios,
-    summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total, fail: 0, skipped: 0 } },
+    summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount } },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
-    ux: { total: 186, contrast: 0, clip: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: [] },
+    ux: { total: 186, contrast: 0, clip: 0, overlap: 0, consoleErrors: 0, timeOnly: 0, english: 0, navFail: 0, items: [] },
   };
 }
 

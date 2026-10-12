@@ -13,6 +13,17 @@ export const TIME_ONLY_REGEXES = [
 export const ENGLISH_REGEX = /^[A-Za-z][A-Za-z ,.'!?-]{11,}$/;
 export const ENGLISH_EXCLUDE_PREFIX = /^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/;
 
+export const OVERLAP_INTERSECT_MIN = 3;
+
+export function rectsOverlap(a, b, min = OVERLAP_INTERSECT_MIN) {
+  if (!a || !b) return false;
+  const left = Math.max(a.left, b.left);
+  const right = Math.min(a.right, b.right);
+  const top = Math.max(a.top, b.top);
+  const bottom = Math.min(a.bottom, b.bottom);
+  return (right - left > min) && (bottom - top > min);
+}
+
 export function isTimeOnly(text) {
   if (typeof text !== "string") return false;
   const s = text.trim();
@@ -30,6 +41,7 @@ export function summarizeUxSweep(results) {
   let total = 0;
   let contrast = 0;
   let clip = 0;
+  let overlap = 0;
   let consoleErrors = 0;
   let timeOnly = 0;
   let english = 0;
@@ -46,6 +58,7 @@ export function summarizeUxSweep(results) {
         contrast: 0,
         low: [],
         clip: [],
+        overlap: [],
         timeOnly: [],
         english: [],
         consoleErrors: [],
@@ -56,23 +69,26 @@ export function summarizeUxSweep(results) {
     const c = Math.max(v.contrast || 0, 0);
     const low = v.low || [];
     const cl = v.clip || [];
+    const ov = v.overlap || [];
     const to = v.timeOnly || [];
     const en = v.eng || v.english || [];
     const ce = v.consoleErrors || [];
 
     contrast += c;
     clip += cl.length;
+    overlap += ov.length;
     consoleErrors += ce.length;
     timeOnly += to.length;
     english += en.length;
 
-    const hasIssue = c > 0 || cl.length > 0 || ce.length > 0 || to.length > 0 || en.length > 0;
+    const hasIssue = c > 0 || cl.length > 0 || ov.length > 0 || ce.length > 0 || to.length > 0 || en.length > 0;
     if (hasIssue) {
       items.push({
         key,
         contrast: c,
         low,
         clip: cl,
+        overlap: ov,
         timeOnly: to,
         english: en,
         consoleErrors: ce,
@@ -84,6 +100,7 @@ export function summarizeUxSweep(results) {
     total,
     contrast,
     clip,
+    overlap,
     consoleErrors,
     timeOnly,
     english,
@@ -139,7 +156,7 @@ export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
 const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!important}";
 
 export const EXTRA = `(() => {
-  const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [];
+  const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [], overlap = [];
   const inScroller = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "auto" || s.overflowX === "scroll") return true; } return false; };
   for (const el of document.querySelectorAll("body *")) {
     const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
@@ -151,7 +168,50 @@ export const EXTRA = `(() => {
     const isUserContent = Boolean(el.closest && el.closest("[data-user-content]"));
     if (!isUserContent && /^[A-Za-z][A-Za-z ,.'!?-]{11,}$/.test(own) && !/^(Coway|COWAY|LIVE|SMS|LMS|API|ICS|CSV|PDF|URL|OTP|ID)/.test(own)) eng.push(own.slice(0, 40));
   }
-  return { clip: clip.slice(0, 8), timeOnly: [...new Set(timeOnly)].slice(0, 8), eng: [...new Set(eng)].slice(0, 8) };
+
+  const actSelector = "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab]";
+  const actEls = [];
+  for (const el of document.querySelectorAll(actSelector)) {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity || "1") <= 0) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const isFloating = (() => {
+      if (Boolean(el.closest && el.closest("[role=dialog], [data-radix-popper-content-wrapper], [aria-modal=true]"))) return true;
+      for (let cur = el; cur; cur = cur.parentElement) {
+        const s = getComputedStyle(cur);
+        if (s.position === "fixed" || s.position === "sticky") return true;
+      }
+      return false;
+    })();
+    const firstCls = (typeof el.className === "string" ? el.className.trim().split(/\\s+/)[0] : "") || "";
+    const text20 = (el.innerText || el.textContent || el.value || el.placeholder || "").replace(/\\s+/g, " ").trim().slice(0, 20);
+    actEls.push({ el, r, isFloating, tag: el.tagName.toLowerCase(), firstCls, text20 });
+  }
+
+  const seenOverlap = new Set();
+  for (let i = 0; i < actEls.length; i++) {
+    for (let j = i + 1; j < actEls.length; j++) {
+      const a = actEls[i], b = actEls[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (a.isFloating !== b.isFloating) continue;
+      const left = Math.max(a.r.left, b.r.left);
+      const right = Math.min(a.r.right, b.r.right);
+      const top = Math.max(a.r.top, b.r.top);
+      const bottom = Math.min(a.r.bottom, b.r.bottom);
+      if (right - left > 3 && bottom - top > 3) {
+        const descA = a.tag + (a.firstCls ? "." + a.firstCls : "") + "『" + a.text20 + "』";
+        const descB = b.tag + (b.firstCls ? "." + b.firstCls : "") + "『" + b.text20 + "』";
+        const pairKey = [descA, descB].sort().join("×");
+        if (!seenOverlap.has(pairKey)) {
+          seenOverlap.add(pairKey);
+          overlap.push(descA + "×" + descB);
+        }
+      }
+    }
+  }
+
+  return { clip: clip.slice(0, 8), timeOnly: [...new Set(timeOnly)].slice(0, 8), eng: [...new Set(eng)].slice(0, 8), overlap: overlap.slice(0, 8) };
 })()`;
 
 export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, seedNotifications: doSeed, outDir }) {
