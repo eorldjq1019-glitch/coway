@@ -1,0 +1,25 @@
+.admin-loading-screen {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--admin-text-muted);
+}
+
+.admin-loading-screen > * {
+  opacity: 0;
+  animation: admin-loading-in 0.2s ease 0.35s forwards;
+}
+
+@keyframes admin-loading-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-loading-screen > * {
+    animation-duration: 0s;
+  }
+}

@@ -9,6 +9,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
+import { AdminLoadingScreen } from "./components/admin/AdminLoadingScreen";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
@@ -52,6 +53,12 @@ const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ def
 
 function PageLoading() {
   const { t } = useI18n();
+  const [location] = useLocation();
+
+  if (location.startsWith(ADMIN_BASE)) {
+    return <AdminLoadingScreen />;
+  }
+
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-[#f7f2ea] text-sm text-[#7a6452]">
       {t("common.loadingScreen")}

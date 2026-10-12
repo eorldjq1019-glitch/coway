@@ -13,6 +13,8 @@ import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
 import { ADMIN_BASE } from "@/lib/adminPath";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { AdminLoadingScreen } from "@/components/admin/AdminLoadingScreen";
+import { preloadAdminPages } from "@/lib/adminPreload";
 import "./adminTokens.css";
 import "./AdminAuth.css";
 
@@ -78,8 +80,12 @@ function RoleGate({
     refetchOnWindowFocus: true,
   });
 
+  useEffect(() => {
+    preloadAdminPages();
+  }, []);
+
   if (meQuery.isLoading) {
-    return <main className="admin-auth-page"><div className="admin-auth-loading">{t("admin.auth.checkingPermission")}</div></main>;
+    return <AdminLoadingScreen />;
   }
 
   if (meQuery.isError) {
@@ -165,6 +171,8 @@ function RoleGate({
   );
 }
 
+let lastAuthUser: User | null | undefined = undefined;
+
 export function AdminProtected({
   minRole = "agent",
   children,
@@ -172,24 +180,19 @@ export function AdminProtected({
   minRole?: "agent" | "manager" | "president" | "super_admin";
   children: React.ReactNode;
 }) {
-  const { t } = useI18n();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(lastAuthUser ?? null);
+  const [loading, setLoading] = useState(lastAuthUser === undefined);
 
   useEffect(() => {
     return onAuthStateChanged(firebaseAuth, (currentUser) => {
+      lastAuthUser = currentUser;
       setUser(currentUser);
       setLoading(false);
     });
   }, []);
 
-  if (loading) {
-    return <main className="admin-auth-page"><div className="admin-auth-loading">{t("admin.auth.checkingLogin")}</div></main>;
-  }
-
-  if (!user) {
-    return <AdminLoginPage />;
-  }
+  if (loading) return <AdminLoadingScreen />;
+  if (!user) return <AdminLoginPage />;
 
   return <RoleGate user={user} minRole={minRole}>{children}</RoleGate>;
 }
