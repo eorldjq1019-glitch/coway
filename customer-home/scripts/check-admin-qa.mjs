@@ -4,6 +4,7 @@ import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { judge } from "./admin-qa/assert.mjs";
+import { TAB_TARGETS, DIALOG_TARGETS } from "./admin-qa/uxTabTargets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultBaseDir = path.resolve(__dirname, "..");
@@ -69,14 +70,34 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
         }
       }
     }
+    const tabDialogKeys = [];
+    for (const vp of ["pc", "m375"]) {
+      for (const th of ["light", "green", "dark"]) {
+        for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
+          const name = rPath.replace("/admin", "") || "/";
+          for (const tab of tabs) {
+            tabDialogKeys.push(`${vp}:${th}:${name}#${tab}`);
+          }
+        }
+        for (const diag of DIALOG_TARGETS) {
+          tabDialogKeys.push(`${vp}:${th}:[${diag.key}]`);
+          if (diag.tabs) {
+            for (const tab of diag.tabs) {
+              tabDialogKeys.push(`${vp}:${th}:[${diag.key}#${tab}]`);
+            }
+          }
+        }
+      }
+    }
     const measuredKeySet = new Set(
       Array.isArray(ux.measuredKeys)
         ? ux.measuredKeys
         : (ux.items || []).map((it) => it.key).filter(Boolean)
     );
     const missingDetailCount = detailKeys.filter((k) => !measuredKeySet.has(k)).length;
+    const missingTabDialogCount = tabDialogKeys.filter((k) => !measuredKeySet.has(k)).length;
 
-    if (total < 180 || badCount !== 0 || overlapMissing || missingDetailCount > 0) {
+    if (total < 180 || badCount !== 0 || overlapMissing || missingDetailCount > 0 || missingTabDialogCount > 0) {
       const parts = [];
       if (total < 180) parts.push(`화면수 ${total}<180`);
       if (contrast > 0) parts.push(`대비 ${contrast}`);
@@ -88,6 +109,7 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
       if (english > 0) parts.push(`영어문구 ${english}`);
       if (navFail > 0) parts.push(`이동실패 ${navFail}`);
       if (missingDetailCount > 0) parts.push(`상세 창 측정 누락 ${missingDetailCount}건`);
+      if (missingTabDialogCount > 0) parts.push(`탭·팝업 측정 누락 ${missingTabDialogCount}건`);
 
       const first3 = (ux.items || []).slice(0, 3).map((it) => it.key).filter(Boolean);
       const keysMsg = first3.length > 0 ? ` (첫 3개 화면: ${first3.join(", ")})` : "";
@@ -184,6 +206,25 @@ export function createValidMockFacts(expected) {
       }
     }
   }
+  const allMeasuredKeys = detailItems.map((it) => it.key);
+  for (const vp of ["pc", "m375"]) {
+    for (const th of ["light", "green", "dark"]) {
+      for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
+        const name = rPath.replace("/admin", "") || "/";
+        for (const tab of tabs) {
+          allMeasuredKeys.push(`${vp}:${th}:${name}#${tab}`);
+        }
+      }
+      for (const diag of DIALOG_TARGETS) {
+        allMeasuredKeys.push(`${vp}:${th}:[${diag.key}]`);
+        if (diag.tabs) {
+          for (const tab of diag.tabs) {
+            allMeasuredKeys.push(`${vp}:${th}:[${diag.key}#${tab}]`);
+          }
+        }
+      }
+    }
+  }
   return {
     lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString() },
     routes, scenarios,
@@ -199,7 +240,7 @@ export function createValidMockFacts(expected) {
       english: 0,
       navFail: 0,
       items: detailItems,
-      measuredKeys: detailItems.map((it) => it.key),
+      measuredKeys: allMeasuredKeys,
     },
   };
 }

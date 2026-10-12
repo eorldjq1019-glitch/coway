@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Plus, AlertTriangle, Trash2, Edit2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +48,15 @@ export function AdminSceneCategoryList({
     },
     onError: (e) => toast.error(e.message || "카테고리 저장에 실패했습니다."),
   });
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saveMutation.isPending) setModalOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [modalOpen, saveMutation.isPending]);
 
   const deleteMutation = trpc.sceneAnchors.deleteCategory.useMutation({
     onSuccess: async (res) => {

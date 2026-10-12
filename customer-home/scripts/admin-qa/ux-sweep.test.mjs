@@ -232,5 +232,62 @@ describe("ux-sweep pure logic", () => {
       expect(res.measuredKeys).toEqual(["pc:light:/clean", "pc:dark:/has-issue"]);
     });
   });
+
+  describe("FX-UXG6 — 탭·팝업 대상 및 Esc 닫기 검증", () => {
+    it("TAB_TARGETS 에 15화면 경로가 모두 있고 각 2개 이상", async () => {
+      const { TAB_TARGETS } = await import("./uxTabTargets.mjs");
+      const expectedPaths = [
+        "/admin/products",
+        "/admin/scenes",
+        "/admin/inbox",
+        "/admin/customers",
+        "/admin/marketing-consents",
+        "/admin/growth",
+        "/admin/partner-leads",
+        "/admin/partner-hub",
+        "/admin/partner-content",
+        "/admin/partner-frontend",
+        "/admin/visitors",
+        "/admin/reports",
+        "/admin/pricing-rules",
+        "/admin/legal",
+        "/admin/system",
+      ];
+      expect(Object.keys(TAB_TARGETS)).toHaveLength(15);
+      for (const p of expectedPaths) {
+        expect(TAB_TARGETS[p]).toBeDefined();
+        expect(TAB_TARGETS[p].length).toBeGreaterThanOrEqual(2);
+      }
+    });
+
+    it("DIALOG_TARGETS 4개 정의 확인", async () => {
+      const { DIALOG_TARGETS } = await import("./uxTabTargets.mjs");
+      expect(DIALOG_TARGETS).toHaveLength(4);
+      const keys = DIALOG_TARGETS.map((d) => d.key);
+      expect(keys).toEqual(["알림창", "내세션", "카테고리추가", "새제품"]);
+    });
+
+    it("ux-sweep.mjs 에 pageerror 와 page.on(\"dialog\" 가 있음", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      expect(sweepCode).toContain("pageerror");
+      expect(sweepCode).toContain('page.on("dialog"');
+    });
+
+    it("세 컴포넌트 파일에 Escape 와 removeEventListener 가 있음", () => {
+      const bellCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/NotificationBell.tsx"), "utf8");
+      const sessionsCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/MySessionsPanel.tsx"), "utf8");
+      const categoryCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/AdminSceneCategoryList.tsx"), "utf8");
+
+      expect(bellCode).toContain("Escape");
+      expect(bellCode).toContain("removeEventListener");
+
+      expect(sessionsCode).toContain("Escape");
+      expect(sessionsCode).toContain("removeEventListener");
+
+      expect(categoryCode).toContain("Escape");
+      expect(categoryCode).toContain("removeEventListener");
+    });
+  });
 });
+
 

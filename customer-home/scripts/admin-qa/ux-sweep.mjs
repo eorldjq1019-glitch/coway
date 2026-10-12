@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TAB_TARGETS, DIALOG_TARGETS } from "./uxTabTargets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -234,14 +235,19 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
 
   for (const [vp, size] of [["pc", { width: 1280, height: 900 }], ["m375", { width: 375, height: 812 }]]) {
     const ctx = await browser.newContext({ viewport: size, isMobile: vp === "m375" });
-    const pg = wrapPageGoto ? wrapPageGoto(await ctx.newPage()) : await ctx.newPage();
+    const page = wrapPageGoto ? wrapPageGoto(await ctx.newPage()) : await ctx.newPage();
+    const pg = page;
     let errs = [];
-    pg.on("console", (m) => {
+    page.on("console", (m) => {
       if (m.type() === "error") errs.push(m.text().slice(0, 140));
     });
+    page.on("pageerror", (err) => {
+      errs.push(String(err?.message || err).slice(0, 140));
+    });
+    page.on("dialog", (d) => d.dismiss().catch(() => {}));
 
     if (login) {
-      await login(pg, base);
+      await login(page, base);
     }
 
     const measure = async (key) => {
@@ -278,6 +284,72 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
         }
 
         await measure(routeKey);
+
+        const tabList = TAB_TARGETS[r.path];
+        if (tabList && tabList.length > 0) {
+          const mainArea = pg.locator("main, [role=main]").first();
+          const targetRoot = (await mainArea.count()) ? mainArea : pg;
+          for (const tabLabel of tabList) {
+            const tabKey = `${vp}:${theme}:${name}#${tabLabel}`;
+            const btn = targetRoot.locator(`button:has-text('${tabLabel}')`).first();
+            if (await btn.count()) {
+              await btn.click().catch(() => {});
+              await pg.waitForTimeout(600);
+              await measure(tabKey);
+            } else {
+              rawResults[tabKey] = { error: `${tabKey} 탭 없음` };
+            }
+          }
+        }
+
+        const dialogList = DIALOG_TARGETS.filter((d) => d.path === "*" ? r.path === "/admin" : d.path === r.path);
+        for (const diag of dialogList) {
+          const openBtn = pg.locator(diag.open).first();
+          if (await openBtn.count()) {
+            await openBtn.click().catch(() => {});
+            await pg.waitForTimeout(1000);
+            await measure(`${vp}:${theme}:[${diag.key}]`);
+            if (diag.tabs && diag.tabs.length > 0) {
+              for (const tabLabel of diag.tabs) {
+                const subTabBtn = pg.locator(`button:has-text('${tabLabel}')`).first();
+                if (await subTabBtn.count()) {
+                  await subTabBtn.click().catch(() => {});
+                  await pg.waitForTimeout(600);
+                  await measure(`${vp}:${theme}:[${diag.key}#${tabLabel}]`);
+                } else {
+                  rawResults[`${vp}:${theme}:[${diag.key}#${tabLabel}]`] = { error: `${diag.key}#${tabLabel} 탭 없음` };
+                }
+              }
+            }
+            await pg.keyboard.press("Escape").catch(() => {});
+            let closed = false;
+            try {
+              await openBtn.page().waitForFunction(
+                (sel) => {
+                  const el = document.querySelector(sel);
+                  if (!el) return true;
+                  const rect = el.getBoundingClientRect();
+                  return rect.width === 0 && rect.height === 0;
+                },
+                "[role=dialog], .category-modal-backdrop, .admin-catalog-form-container, .admin-drawer-overlay",
+                { timeout: 3000 }
+              );
+              closed = true;
+            } catch {
+              // try checking if any visible dialog-like elements remain
+              const anyModal = pg.locator("[role=dialog], .category-modal-backdrop, .admin-catalog-form-container").first();
+              if (await anyModal.count() && await anyModal.isVisible().catch(() => false)) {
+                closed = false;
+              } else {
+                closed = true;
+              }
+            }
+            if (!closed) {
+              rawResults[`${vp}:${theme}:[${diag.key}] 닫기 실패`] = { error: `${diag.key} 닫기 실패` };
+            }
+            await pg.waitForTimeout(400);
+          }
+        }
 
         if (r.path === "/admin") {
           const bell = pg.locator("button[aria-label*='알림'], button:has(svg.lucide-bell)").first();

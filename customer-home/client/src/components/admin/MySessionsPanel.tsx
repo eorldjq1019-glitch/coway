@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Laptop, Smartphone, Globe, LogOut, X, Shield, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -11,6 +12,15 @@ export function MySessionsPanel({ open, onClose }: { open: boolean; onClose: () 
     onSuccess: () => { toast.success("기기 세션을 정상 종료했습니다."); utils.admin.mySessions.invalidate(); },
     onError: (err) => toast.error(err.message || "세션 종료 실패."),
   });
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
 
   if (!open) return null;
   const sessions = sessionsQuery.data ?? [];

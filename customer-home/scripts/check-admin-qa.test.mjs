@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { judgeGate } from "./check-admin-qa.mjs";
+import { TAB_TARGETS, DIALOG_TARGETS } from "./admin-qa/uxTabTargets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const expectedPath = path.resolve(__dirname, "../_prod_batches/ADMIN_FULL_QA_20260918/expected.json");
@@ -31,6 +32,25 @@ function buildValidMockFacts(exp) {
   const total = Object.keys(scenarios).length;
   const skippedCount = Object.values(scenarios).filter((s) => s.skipped).length;
   const intCount = exp?.groups?.integration?.length || 18;
+  const tabDialogKeys = [];
+  for (const vp of ["pc", "m375"]) {
+    for (const th of ["light", "green", "dark"]) {
+      for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
+        const name = rPath.replace("/admin", "") || "/";
+        for (const tab of tabs) {
+          tabDialogKeys.push(`${vp}:${th}:${name}#${tab}`);
+        }
+      }
+      for (const diag of DIALOG_TARGETS) {
+        tabDialogKeys.push(`${vp}:${th}:[${diag.key}]`);
+        if (diag.tabs) {
+          for (const tab of diag.tabs) {
+            tabDialogKeys.push(`${vp}:${th}:[${diag.key}#${tab}]`);
+          }
+        }
+      }
+    }
+  }
   return {
     lane: {
       emulator: "127.0.0.1:8080",
@@ -86,6 +106,7 @@ function buildValidMockFacts(exp) {
             ["인테이크", "견적", "예약"].map((tab) => `${vp}:${th}:[상세-${tab}]`)
           )
         )),
+        ...tabDialogKeys,
       ],
     },
   };
@@ -144,6 +165,7 @@ describe("check-admin-qa gate", () => {
     const now = Date.now();
     const facts = buildValidMockFacts(expected);
     const validItems = facts.ux.items;
+    const validMeasuredKeys = facts.ux.measuredKeys;
     facts.ux = {
       total: 186,
       contrast: 0,
@@ -154,6 +176,7 @@ describe("check-admin-qa gate", () => {
       english: 0,
       navFail: 0,
       items: validItems,
+      measuredKeys: validMeasuredKeys,
     };
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(true);
@@ -228,6 +251,18 @@ describe("check-admin-qa gate", () => {
       const res = judgeGate(facts, now, expected);
       expect(res.pass).toBe(false);
       expect(res.errors.some((e) => e.includes("상세 창 측정 누락 1건"))).toBe(true);
+    });
+  });
+
+  describe("FX-UXG6 — 탭·팝업 측정 누락 판정", () => {
+    it("measuredKeys 에서 탭 키 1개 빼면 탭·팝업 측정 누락 1건", () => {
+      const now = Date.now();
+      const facts = buildValidMockFacts(expected);
+      const targetTabKey = "pc:light:/products#제품 목록";
+      facts.ux.measuredKeys = facts.ux.measuredKeys.filter((k) => k !== targetTabKey);
+      const res = judgeGate(facts, now, expected);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("탭·팝업 측정 누락 1건"))).toBe(true);
     });
   });
 });
