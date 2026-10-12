@@ -7,6 +7,8 @@ import {
   isSuspiciousEnglish,
   summarizeUxSweep,
   rectsOverlap,
+  visibleRect,
+  isRealOverlap,
   EXTRA,
   toMeasureRecord,
 } from "./ux-sweep.mjs";
@@ -365,6 +367,70 @@ describe("ux-sweep pure logic", () => {
       expect(rolesCode).toContain("toMeasureRecord(");
     });
   });
+
+  describe("FX-UXG15 — 겹침 측정에서 스크롤 잘림·덮인 층 착시 제거", () => {
+    it("① 스크롤 착시: 상자 {0,0,200,100}, 줄 버튼 {150,120,180,140}(상자 아래로 잘림), 바깥 카테고리 추가 {0,110,200,140} → visibleRect(줄)=null, isRealOverlap=false", () => {
+      const scrollBox = { left: 0, top: 0, right: 200, bottom: 100 };
+      const rowBtn = { left: 150, top: 120, right: 180, bottom: 140 };
+      const addBtn = { left: 0, top: 110, right: 200, bottom: 140 };
+
+      const visRow = visibleRect(rowBtn, [scrollBox]);
+      expect(visRow).toBeNull();
+
+      const visAdd = visibleRect(addBtn, []);
+      expect(visAdd).toEqual(addBtn);
+
+      const overlap = isRealOverlap({ vis: visRow, hitSelfOrOther: true }, { vis: visAdd, hitSelfOrOther: true });
+      expect(overlap).toBe(false);
+    });
+
+    it("② 덮인 층 착시: 테마 버튼 hitSelfOrOther=false, 서랍 닫기 버튼 hitSelfOrOther=true, 사각형이 20px 겹침 → false", () => {
+      // 20px 겹침
+      const visTheme = { left: 100, top: 0, right: 150, bottom: 50 };
+      const visDrawerClose = { left: 130, top: 0, right: 180, bottom: 50 };
+
+      const overlap = isRealOverlap(
+        { vis: visTheme, hitSelfOrOther: false },
+        { vis: visDrawerClose, hitSelfOrOther: true }
+      );
+      expect(overlap).toBe(false);
+    });
+
+    it("③ 진짜 겹침: 두 버튼 모두 잘림 없음·hitSelfOrOther=true, 20px 겹침 → true. hitSelfOrOther 가 둘 다 null(화면 밖) → true", () => {
+      const visA = { left: 100, top: 0, right: 150, bottom: 50 };
+      const visB = { left: 130, top: 0, right: 180, bottom: 50 };
+
+      const overlapBothTrue = isRealOverlap(
+        { vis: visA, hitSelfOrOther: true },
+        { vis: visB, hitSelfOrOther: true }
+      );
+      expect(overlapBothTrue).toBe(true);
+
+      const overlapBothNull = isRealOverlap(
+        { vis: visA, hitSelfOrOther: null },
+        { vis: visB, hitSelfOrOther: null }
+      );
+      expect(overlapBothNull).toBe(true);
+    });
+
+    it("④ 3px 이하 교집합 → false", () => {
+      const visA = { left: 0, top: 0, right: 100, bottom: 100 };
+      // 가로 교집합 3px, 세로 교집합 10px -> false
+      const visB = { left: 97, top: 0, right: 150, bottom: 10 };
+      expect(isRealOverlap({ vis: visA, hitSelfOrOther: true }, { vis: visB, hitSelfOrOther: true })).toBe(false);
+
+      // 교집합 없음 (접촉 0px) -> false
+      const visC = { left: 100, top: 0, right: 200, bottom: 100 };
+      expect(isRealOverlap({ vis: visA, hitSelfOrOther: true }, { vis: visC, hitSelfOrOther: true })).toBe(false);
+    });
+
+    it("⑤ 정적 단언: EXTRA 문자열에 isRealOverlap 과 visibleRect 와 elementFromPoint 가 들어 있다", () => {
+      expect(EXTRA).toContain("isRealOverlap");
+      expect(EXTRA).toContain("visibleRect");
+      expect(EXTRA).toContain("elementFromPoint");
+    });
+  });
 });
+
 
 

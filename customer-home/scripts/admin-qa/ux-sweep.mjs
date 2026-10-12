@@ -25,6 +25,51 @@ export function rectsOverlap(a, b, min = OVERLAP_INTERSECT_MIN) {
   return (right - left > min) && (bottom - top > min);
 }
 
+export function visibleRect(rect, clipRects) {
+  if (!rect) return null;
+  let left = rect.left;
+  let top = rect.top;
+  let right = rect.right;
+  let bottom = rect.bottom;
+
+  if (Array.isArray(clipRects)) {
+    for (const c of clipRects) {
+      if (!c) continue;
+      left = Math.max(left, c.left);
+      top = Math.max(top, c.top);
+      right = Math.min(right, c.right);
+      bottom = Math.min(bottom, c.bottom);
+      if (right <= left || bottom <= top) {
+        return null;
+      }
+    }
+  }
+
+  if (right <= left || bottom <= top) {
+    return null;
+  }
+  return { left, top, right, bottom };
+}
+
+export function isRealOverlap(a, b) {
+  if (!a || !b || !a.vis || !b.vis) return false;
+  const left = Math.max(a.vis.left, b.vis.left);
+  const right = Math.min(a.vis.right, b.vis.right);
+  const top = Math.max(a.vis.top, b.vis.top);
+  const bottom = Math.min(a.vis.bottom, b.vis.bottom);
+
+  if (right - left <= 3 || bottom - top <= 3) {
+    return false;
+  }
+
+  if (a.hitSelfOrOther === false || b.hitSelfOrOther === false) {
+    return false;
+  }
+
+  return true;
+}
+
+
 export function isTimeOnly(text) {
   if (typeof text !== "string") return false;
   const s = text.trim();
@@ -175,6 +220,8 @@ export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
 const NOTRANS = "*,*::before,*::after{transition:none!important;animation:none!important}";
 
 export const EXTRA = `(() => {
+  const visibleRect = ${visibleRect.toString()};
+  const isRealOverlap = ${isRealOverlap.toString()};
   const W = document.documentElement.clientWidth, clip = [], timeOnly = [], eng = [], overlap = [];
   const inScroller = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "auto" || s.overflowX === "scroll") return true; } return false; };
   for (const el of document.querySelectorAll("body *")) {
@@ -191,11 +238,33 @@ export const EXTRA = `(() => {
 
   const actSelector = "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab]";
   const actEls = [];
+  const viewportW = window.innerWidth || document.documentElement.clientWidth;
+  const viewportH = window.innerHeight || document.documentElement.clientHeight;
+
   for (const el of document.querySelectorAll(actSelector)) {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity || "1") <= 0) continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
+
+    const clipRects = [];
+    for (let cur = el.parentElement; cur; cur = cur.parentElement) {
+      const s = getComputedStyle(cur);
+      if (s.overflowX !== "visible" || s.overflowY !== "visible") {
+        clipRects.push(cur.getBoundingClientRect());
+      }
+    }
+    const vis = visibleRect(r, clipRects);
+    if (!vis) continue;
+
+    const midX = (vis.left + vis.right) / 2;
+    const midY = (vis.top + vis.bottom) / 2;
+    let hitSelfOrOther = null;
+    if (midX >= 0 && midX <= viewportW && midY >= 0 && midY <= viewportH) {
+      const topEl = document.elementFromPoint(midX, midY);
+      hitSelfOrOther = Boolean(topEl && (topEl === el || el.contains(topEl)));
+    }
+
     const isFloating = (() => {
       if (Boolean(el.closest && el.closest("[role=dialog], [data-radix-popper-content-wrapper], [aria-modal=true]"))) return true;
       for (let cur = el; cur; cur = cur.parentElement) {
@@ -206,7 +275,7 @@ export const EXTRA = `(() => {
     })();
     const firstCls = (typeof el.className === "string" ? el.className.trim().split(/\\s+/)[0] : "") || "";
     const text20 = (el.innerText || el.textContent || el.value || el.placeholder || "").replace(/\\s+/g, " ").trim().slice(0, 20);
-    actEls.push({ el, r, isFloating, tag: el.tagName.toLowerCase(), firstCls, text20 });
+    actEls.push({ el, r, vis, hitSelfOrOther, isFloating, tag: el.tagName.toLowerCase(), firstCls, text20 });
   }
 
   const seenOverlap = new Set();
@@ -215,11 +284,31 @@ export const EXTRA = `(() => {
       const a = actEls[i], b = actEls[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
       if (a.isFloating !== b.isFloating) continue;
-      const left = Math.max(a.r.left, b.r.left);
-      const right = Math.min(a.r.right, b.r.right);
-      const top = Math.max(a.r.top, b.r.top);
-      const bottom = Math.min(a.r.bottom, b.r.bottom);
-      if (right - left > 3 && bottom - top > 3) {
+
+      let aHit = a.hitSelfOrOther;
+      if (aHit === false && a.vis) {
+        const midX = (a.vis.left + a.vis.right) / 2;
+        const midY = (a.vis.top + a.vis.bottom) / 2;
+        if (midX >= 0 && midX <= viewportW && midY >= 0 && midY <= viewportH) {
+          const topEl = document.elementFromPoint(midX, midY);
+          if (topEl && (topEl === b.el || b.el.contains(topEl))) {
+            aHit = true;
+          }
+        }
+      }
+      let bHit = b.hitSelfOrOther;
+      if (bHit === false && b.vis) {
+        const midX = (b.vis.left + b.vis.right) / 2;
+        const midY = (b.vis.top + b.vis.bottom) / 2;
+        if (midX >= 0 && midX <= viewportW && midY >= 0 && midY <= viewportH) {
+          const topEl = document.elementFromPoint(midX, midY);
+          if (topEl && (topEl === a.el || a.el.contains(topEl))) {
+            bHit = true;
+          }
+        }
+      }
+
+      if (isRealOverlap({ vis: a.vis, hitSelfOrOther: aHit }, { vis: b.vis, hitSelfOrOther: bHit })) {
         const descA = a.tag + (a.firstCls ? "." + a.firstCls : "") + "『" + a.text20 + "』";
         const descB = b.tag + (b.firstCls ? "." + b.firstCls : "") + "『" + b.text20 + "』";
         const pairKey = [descA, descB].sort().join("×");
