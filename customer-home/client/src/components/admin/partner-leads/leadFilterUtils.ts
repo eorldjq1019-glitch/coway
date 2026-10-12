@@ -18,6 +18,7 @@ export type LeadFilterInput = {
   phone: string;
   status: string;
   priority: string;
+  partnerApprovalStatus?: string | null;
   assigneeName?: string | null;
   referralCode?: string | null;
   issuedReferralCode?: string | null;
@@ -38,9 +39,14 @@ export function filterLeads<T extends LeadFilterInput>(
         .join(" ")
         .toLowerCase()
         .includes(normalizedQuery);
+    const matchesStatus =
+      status === "all" ||
+      (status === "approved" || status === "rejected"
+        ? lead.partnerApprovalStatus === status
+        : lead.status === status);
     return (
       matchesQuery &&
-      (status === "all" || lead.status === status) &&
+      matchesStatus &&
       (priority === "all" || lead.priority === priority)
     );
   });

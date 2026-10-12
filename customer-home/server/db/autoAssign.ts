@@ -26,6 +26,27 @@ export interface AutoAssignConfig { enabled: boolean; mode: "roundRobin" | "leas
 
 export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
   try {
+    const sysSnap = await firestore.collection("systemConfigurations").doc("autoAssign").get();
+    if (sysSnap?.exists) {
+      const d = sysSnap.data();
+      const vj = d?.valueJson;
+      if (vj && (typeof vj.enabled === "boolean" || typeof vj.onlyOnDuty === "boolean")) {
+        const mode = vj.mode === "roundRobin" || vj.mode === "leastAssigned" ? vj.mode : "roundRobin";
+        return {
+          enabled: typeof vj.enabled === "boolean" ? vj.enabled : true,
+          mode,
+          onlyOnDuty: typeof vj.onlyOnDuty === "boolean" ? vj.onlyOnDuty : true,
+        };
+      }
+      if (typeof d?.enabled === "boolean" || typeof d?.onlyOnDuty === "boolean") {
+        const mode = d.mode === "roundRobin" || d.mode === "leastAssigned" ? d.mode : "roundRobin";
+        return {
+          enabled: typeof d.enabled === "boolean" ? d.enabled : true,
+          mode,
+          onlyOnDuty: typeof d.onlyOnDuty === "boolean" ? d.onlyOnDuty : true,
+        };
+      }
+    }
     const snap = await firestore.collection("systemConfigs").doc("autoAssign").get();
     if (snap?.exists) { const d = snap.data(); return { enabled: d?.enabled ?? true, mode: d?.mode ?? "roundRobin", onlyOnDuty: d?.onlyOnDuty ?? true }; }
   } catch (e) { captureServerError(e, { stage: "autoAssign.getConfig" }); }

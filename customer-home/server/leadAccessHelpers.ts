@@ -4,6 +4,7 @@ import { maskPhoneNumber, maskEmail } from "../shared/pii.js";
 import { getConsultationRequestById } from "./db/crm.js";
 import type { ConsultationRequest } from "./db/crmTypes.js";
 import { decryptLeadField } from "./db/leadCrypto.js";
+import { partnerLeadFields } from "./leadSourceMatch.js";
 
 export type ActorLike = {
   role?: string | null; openId?: string | null; branchId?: string | null;
@@ -165,6 +166,7 @@ export function toLeadListItem(docOrObj: any): Record<string, any> {
   }
 
   return {
+    ...partnerLeadFields(data),
     id,
     name,
     phone,

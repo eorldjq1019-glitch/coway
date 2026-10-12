@@ -9,6 +9,7 @@ import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { sourceMatches } from "../leadSourceMatch.js";
 
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
@@ -38,9 +39,7 @@ export const leadInboxRouter = router({
         ]);
         const seen = new Set<string>();
         rawDocs = [];
-        for (const d of [...snap1.docs, ...snap2.docs]) {
-          if (!seen.has(d.id)) { seen.add(d.id); rawDocs.push(d); }
-        }
+        for (const d of [...snap1.docs, ...snap2.docs]) if (!seen.has(d.id)) { seen.add(d.id); rawDocs.push(d); }
         rawDocs.sort((a, b) => {
           const parseT = (d: any) => d.data()?.updatedAt?.toMillis ? d.data().updatedAt.toMillis() : (d.data()?.updatedAt ? new Date(d.data().updatedAt).getTime() : 0);
           return parseT(b) - parseT(a);
@@ -69,7 +68,7 @@ export const leadInboxRouter = router({
         });
       }
       if (input?.source) {
-        rawDocs = rawDocs.filter((d: any) => leadSourceChannel(d.data()?.source) === input.source);
+        rawDocs = rawDocs.filter((d: any) => sourceMatches(leadSourceChannel(d.data()?.source), input.source));
       }
       if (input?.marketingConsent) {
         rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);

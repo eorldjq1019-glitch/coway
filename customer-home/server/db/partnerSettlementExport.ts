@@ -6,6 +6,7 @@ import { getCommissionTiers, computeCommission } from "./partnerSettings.js";
 import { getMonthlySettlement, getPartnerSettlementSnapshots, isWonLead } from "./partnerSettlements.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { getPartnerRealName, csvCell } from "./partnerExportName.js";
 
 export type SettlementRecord = {
   code: string; partnerName: string; bankName: string; accountNumber: string;
@@ -57,8 +58,9 @@ export async function exportPartnerSettlementCsv(params: {
     }
 
     const payoutStatus = snap.status === "paid" || monthly?.status === "paid" ? "지급완료" : (snap.payoutStatus || defaultPayoutStatus);
+    const resolvedPartnerName = (await getPartnerRealName(c.ownerConsultationId ?? null)) ?? snap.partnerName ?? c.ownerName ?? c.label ?? "파트너";
     records.push({
-      code: snap.code || c.code, partnerName: snap.partnerName || c.ownerName || c.label || "파트너",
+      code: snap.code || c.code, partnerName: resolvedPartnerName,
       bankName, accountNumber,
       usageCount: snap.usageCount ?? snap.contracts ?? 0, grossAmount: snap.grossAmount,
       incomeTax: snap.incomeTax ?? 0, localIncomeTax: snap.localIncomeTax ?? 0, netPayout: snap.netPayout,
@@ -69,7 +71,7 @@ export async function exportPartnerSettlementCsv(params: {
 
   const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,유치건수,총지급액(원),사업소득세(3%),지방소득세(0.3%),실수령액(96.7%),지급상태\n";
   const rows = records.map((r) =>
-    `"${ym}","${r.code}","${r.partnerName}","${r.bankName} ${r.accountNumber}",${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},"${r.payoutStatus || defaultPayoutStatus}"`
+    `${csvCell(ym)},${csvCell(r.code)},${csvCell(r.partnerName)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},${csvCell(r.payoutStatus || defaultPayoutStatus)}`
   );
 
   const csvContent = header + rows.join("\n");
