@@ -214,6 +214,33 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     const statsContent = fs.readFileSync(statsFile, "utf-8");
     expect(statsContent).toMatch(/className="[^"]*justify-between\s+border-b[^"]*flex-wrap[^"]*"|className="[^"]*flex-wrap[^"]*justify-between\s+border-b[^"]*"/);
   });
+
+  it("AdminShell.css contains .admin-shell .text-primary rule with var(--admin-accent-text)", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminShell.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toMatch(/\.admin-shell\s+\.text-primary\s*\{[^}]*color:\s*var\(--admin-accent-text\);/);
+  });
+
+  it("AdminProductFormBasic.tsx contains no color: 'var(--admin-bg)', widthMm), or rgba(0,0,0,0.2)", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminProductFormBasic.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).not.toContain('color: "var(--admin-bg)"');
+    expect(content).not.toContain("widthMm)");
+    expect(content).not.toContain("rgba(0,0,0,0.2)");
+  });
+
+  it("AdminProductForm.tsx contains flex-wrap for header buttons and tabs", () => {
+    const file = path.join(rootDir, "client/src/components/admin/AdminProductForm.tsx");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toContain("flex flex-wrap gap-2");
+    expect(content).toContain("flex flex-wrap border-b text-sm gap-4 gap-y-1");
+  });
+
+  it("AdminProductCatalog.css .product-upload-hint block contains --admin-text-muted", () => {
+    const file = path.join(rootDir, "client/src/pages/AdminProductCatalog.css");
+    const content = fs.readFileSync(file, "utf-8");
+    expect(content).toMatch(/\.product-upload-hint\s*\{[^}]*var\(--admin-text-muted\)/);
+  });
 });
 
 

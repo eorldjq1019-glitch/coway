@@ -129,7 +129,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           <h3 className="text-base font-bold">{isEditing ? `제품 수정: ${formData.name}` : "새 제품 등록"}</h3>
           <p className="text-xs text-muted-foreground">{formData.id || "ID 미지정"}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
@@ -155,7 +155,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
         </div>
       )}
 
-      <div className="flex border-b text-sm gap-4">
+      <div className="flex flex-wrap border-b text-sm gap-4 gap-y-1">
         {[
           { id: "basic", label: "기본 정보" }, { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
           { id: "sceneImages", label: "쇼룸 씬 이미지" }, { id: "priceTable", label: "가격표" },

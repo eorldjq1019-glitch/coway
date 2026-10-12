@@ -135,6 +135,10 @@
   --btn-secondary-fg: var(--admin-accent-text);
   --btn-secondary-hover: var(--admin-card-border);
 }
+/* FX-UX13: 관리자 셸 내부 text-primary 는 채움색(--primary) 대신 텍스트용 진한 강조색을 사용하여 대비 확보 */
+.admin-shell .text-primary {
+  color: var(--admin-accent-text);
+}
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
   background: #071f18; border-right: 1px solid rgba(52, 211, 153, 0.12);

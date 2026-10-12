@@ -78,7 +78,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-text)", display: "flex", alignItems: "center", gap: "5px", marginBottom: "8px" }}>
             <Home size={13} /> 추천 주거 형태 타겟팅 (체크박스 선택)
           </span>
-          <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-bg)" }}>
+          <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-text-main)" }}>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
               <input type="checkbox" checked={hasStudio} onChange={() => toggleHousingTag("원룸", hasStudio)} />
               <span>원룸 (35m²)</span>
@@ -114,26 +114,26 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         </div>
 
         {/* 제품 치수 입력 3칸 */}
-        <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", background: "rgba(0,0,0,0.2)" }}>
+        <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "8px", background: "var(--admin-bg)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-bg)" }}>제품 크기 (mm)</span>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-main)" }}>제품 크기 (mm)</span>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>치수를 넣으면 고객이 실제 크기로 볼 수 있습니다</span>
           </div>
           <div className="form-row-3">
             <label>
-              <span>가로 (widthMm)</span>
+              <span>가로</span>
               <Input type="number" value={(formData as any).dimensions?.widthMm ?? ""}
                 onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, widthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
                 placeholder="예: 180" />
             </label>
             <label>
-              <span>깊이 (depthMm)</span>
+              <span>깊이</span>
               <Input type="number" value={(formData as any).dimensions?.depthMm ?? ""}
                 onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, depthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
                 placeholder="예: 340" />
             </label>
             <label>
-              <span>높이 (heightMm)</span>
+              <span>높이</span>
               <Input type="number" value={(formData as any).dimensions?.heightMm ?? ""}
                 onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, heightMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
                 placeholder="예: 385" />

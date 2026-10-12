@@ -235,7 +235,7 @@
 
 .product-upload-hint {
   font-size: 11px;
-  color: #9d897b;
+  color: var(--admin-text-muted);
 }
 
 .admin-product-list-card {
