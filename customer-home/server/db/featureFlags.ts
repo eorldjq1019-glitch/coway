@@ -98,7 +98,7 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "excel_data_export",
     name: "고객 데이터 연도/월별 엑셀 다운로드",
-    description: "지점장/개발자 전용 PIPA 마스킹 연도별/월별 대용량 CSV 추출 파이프라인",
+    description: "대표·개발자 전용 — 상담함·고객 관리 상단 '고객 데이터 엑셀 받기' 버튼. 연락처는 기본 가림, 내보내기 사유 입력 필수, 시간당 10회 제한",
     category: "SYSTEM",
     isEnabled: true,
     disabledMessage: "보안 점검을 위해 고객 데이터 엑셀 다운로드 기능이 일시 잠금되었습니다.",

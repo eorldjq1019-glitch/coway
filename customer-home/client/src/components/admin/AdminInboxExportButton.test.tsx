@@ -70,7 +70,7 @@ describe("AdminInboxExportButton (HOTFIX13-B)", () => {
     currentRole = "president";
     const { getByTestId, getByText } = render(<AdminInboxExportButton />);
     expect(getByTestId("admin-inbox-export-btn")).toBeDefined();
-    expect(getByText("CSV 내보내기")).toBeDefined();
+    expect(getByText("고객 데이터 엑셀 받기")).toBeDefined();
   });
 
   it("최고관리자(super_admin) 계정에서도 CSV 내보내기 버튼이 정상 렌더링된다", () => {

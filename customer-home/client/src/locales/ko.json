@@ -1337,7 +1337,7 @@
   "admin.intake.dialogCancel": "취소",
   "admin.intake.dialogConfirm": "이관 완료 확인",
   "admin.intake.transferredToast": "본사 이관이 완료되었습니다. 주민등록번호는 {days}일 보관(월간 보고용) 후 야간 배치에서 자동 파기되며, 상담 기록·계약 정보는 5년 보존 후 자동 파기됩니다.",
-  "admin.inbox.exportCsv": "CSV 내보내기",
+  "admin.inbox.exportCsv": "고객 데이터 엑셀 받기",
   "admin.inbox.exportModalTitle": "상담 기록 CSV 내보내기",
   "admin.inbox.exportModalDesc": "전자상거래법 5년 보존 규정에 따른 상담 기록을 다운로드합니다. 주민등록번호는 제외됩니다.",
   "admin.inbox.exportFrom": "시작일",

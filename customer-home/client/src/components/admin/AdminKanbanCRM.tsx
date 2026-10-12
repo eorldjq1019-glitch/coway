@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from "react";
-import { Download, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
-import { toast } from "sonner";
-import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
+import { AdminInboxExportButton } from "./AdminInboxExportButton";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
@@ -22,7 +21,6 @@ export function AdminKanbanCRM() {
   const [selectedMonth, setSelectedMonth] = useState<number | "ALL">(new Date().getMonth() + 1);
   const meQuery = trpc.admin.me.useQuery();
   const leadInbox = useLeadInbox();
-  const isExcelExportEnabled = useFeatureFlags().isEnabled("excel_data_export");
 
   const allRequests = (leadInbox.items ?? []) as any[];
 
@@ -48,23 +46,6 @@ export function AdminKanbanCRM() {
   const contactingLeads = filteredRequests.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
   const closedLeads = filteredRequests.filter((r) => r.leadStage === "won").length;
 
-  const role = meQuery.data?.role;
-  const canExport = role === "president" || role === "manager" || role === "super_admin";
-
-  const handleExportCsv = () => {
-    if (!canExport) return toast.error("엑셀 다운로드 권한이 없습니다.");
-    if (!isExcelExportEnabled) return toast.error("현재 엑셀 다운로드가 잠금(OFF)되어 있습니다.");
-    if (!filteredRequests.length) return toast.error("내보낼 상담 데이터가 없습니다.");
-    const headers = ["접수번호", "고객명", "연락처", "이메일", "상담희망시간", "약정기간", "월합산요금", "진행단계", "상담원", "접수일시"];
-    const rows = filteredRequests.map((r) => [r.id, r.name, r.phone, r.email ?? "", fmtKst(r.preferredAt), r.planJson?.term ?? "", r.planJson?.monthlyTotal ? `${r.planJson.monthlyTotal}원` : "", r.leadStage, r.assigneeName ?? "미배정", fmtKst(r.createdAt)]);
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))].join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
-    link.download = `COWAY_${selectedMonth === "ALL" ? `${selectedYear}년전체` : `${selectedYear}년${selectedMonth}월`}_고객상담대장.csv`;
-    link.click();
-    toast.success("상담 대장이 성공적으로 다운로드되었습니다.");
-  };
-
   return (
     <div style={{ marginBottom: "24px" }}>
       <AdminYearMonthArchiveBar selectedYear={selectedYear} selectedMonth={selectedMonth} onYearChange={setSelectedYear} onMonthChange={setSelectedMonth} leadCountByMonth={leadCountByMonth} />
@@ -86,19 +67,7 @@ export function AdminKanbanCRM() {
               </p>
             </div>
 
-            {canExport && (
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                style={{
-                  display: "flex", alignItems: "center", gap: "6px", background: isExcelExportEnabled ? "var(--admin-success)" : "var(--admin-text-main)",
-                  color: "var(--admin-on-accent)", border: "none", padding: "8px 14px", borderRadius: "8px", fontSize: "12px", fontWeight: 700,
-                  cursor: isExcelExportEnabled ? "pointer" : "not-allowed", boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-                }}
-              >
-                <Download size={14} /> {selectedMonth === "ALL" ? `${selectedYear}년 전체 엑셀` : `${selectedMonth}월 대장 엑셀`}
-              </button>
-            )}
+            <AdminInboxExportButton />
           </div>
 
           {filteredRequests.length === 0 ? (
