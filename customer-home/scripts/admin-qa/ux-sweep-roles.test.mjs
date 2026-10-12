@@ -7,6 +7,7 @@ import {
   runRoleUxSweep,
   setEmulatorUserRole,
   getEmulatorUserRole,
+  judgeDenyPage,
 } from "./ux-sweep-roles.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
 
@@ -175,6 +176,30 @@ describe("ux-sweep-roles pure logic & tests", () => {
       // manager 로 바꾼 직후 에러 발생 -> finally 에서 president 복원 호출
       expect(calls).toContain("president");
       expect(calls[calls.length - 1]).toBe("president");
+    });
+  });
+
+  describe("judgeDenyPage (거부 화면 판정 순수 함수)", () => {
+    it('"접근 권한이 없습니다" + 오류 0 → ok', () => {
+      const res = judgeDenyPage("상위 관리자 전용 메뉴입니다. 접근 권한이 없습니다.", []);
+      expect(res.ok).toBe(true);
+      expect(res.reason).toBeUndefined();
+    });
+
+    it('글자 없음 → not ok·reason 에 글자 앞부분', () => {
+      const res = judgeDenyPage("환영합니다. 대시보드 화면 내용입니다.", []);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toBeDefined();
+      expect(res.reason).toContain("거부 화면 없음");
+      expect(res.reason).toContain("환영합니다. 대시보드 화면 내용입니다.");
+    });
+
+    it('오류 1 → not ok', () => {
+      const res = judgeDenyPage("접근 권한이 없습니다.", ["TypeError: Cannot read properties of undefined"]);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toBeDefined();
+      expect(res.reason).toContain("거부 화면 없음");
+      expect(res.reason).toContain("TypeError: Cannot read properties of undefined");
     });
   });
 });

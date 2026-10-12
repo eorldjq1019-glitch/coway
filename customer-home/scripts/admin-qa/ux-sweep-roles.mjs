@@ -52,6 +52,22 @@ export async function getEmulatorUserRole(db, qaUid) {
   return null;
 }
 
+export function judgeDenyPage(text, errors = []) {
+  const pageText = typeof text === "string" ? text : "";
+  const errList = Array.isArray(errors) ? errors : [];
+  const hasPermissionWord = pageText.includes("권한");
+  const hasPageErrors = errList.length > 0;
+
+  if (hasPermissionWord && !hasPageErrors) {
+    return { ok: true };
+  }
+
+  const cleanBody = pageText.replace(/\s+/g, " ").trim().slice(0, 80);
+  const errSummary = errList.slice(0, 2).map((e) => String(e).slice(0, 60)).join(", ");
+  const reason = `거부 화면 없음 | 글자: ${cleanBody} | 오류: ${errSummary}`;
+  return { ok: false, reason };
+}
+
 export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, routes, db, qaUid, outDir }) {
   let auditCode = "";
   try {
@@ -111,6 +127,7 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
         for (const r of pageRoutes) {
           const key = `role:${role}:${vp}:${r.path}`;
           const allowed = canSee(role, r.minRole);
+          errs.length = 0;
 
           try {
             await pg.goto(`${base}${r.path}`, { waitUntil: "domcontentloaded", timeout: 20000 });
@@ -123,13 +140,21 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
           if (allowed) {
             await measure(key);
           } else {
-            const pageText = await pg.evaluate(() => document.body.innerText || "").catch(() => "");
-            const hasPermissionWord = pageText.includes("권한");
-            const hasPageErrors = errs.length > 0;
+            let lastText = "";
+            let hasPermissionWord = false;
+            for (let elapsed = 0; elapsed < 5000; elapsed += 250) {
+              lastText = await pg.evaluate(() => document.body.innerText || "").catch(() => "");
+              if (lastText.includes("권한")) {
+                hasPermissionWord = true;
+                break;
+              }
+              await pg.waitForTimeout(250);
+            }
 
-            if (!hasPermissionWord || hasPageErrors) {
+            const verdict = judgeDenyPage(lastText, errs);
+            if (!verdict.ok) {
               rawResults[key] = {
-                error: `role:${role}:${vp}:${r.path} 거부 화면 없음`,
+                error: `role:${role}:${vp}:${r.path} ${verdict.reason}`,
                 consoleErrors: errs.slice(0, 4),
               };
               errs = [];

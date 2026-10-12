@@ -304,51 +304,70 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
 
         const dialogList = DIALOG_TARGETS.filter((d) => d.path === "*" ? r.path === "/admin" : d.path === r.path);
         for (const diag of dialogList) {
-          const openBtn = pg.locator(diag.open).first();
-          if (await openBtn.count()) {
-            await openBtn.click().catch(() => {});
-            await pg.waitForTimeout(1000);
-            await measure(`${vp}:${theme}:[${diag.key}]`);
-            if (diag.tabs && diag.tabs.length > 0) {
-              for (const tabLabel of diag.tabs) {
-                const subTabBtn = pg.locator(`button:has-text('${tabLabel}')`).first();
-                if (await subTabBtn.count()) {
-                  await subTabBtn.click().catch(() => {});
-                  await pg.waitForTimeout(600);
-                  await measure(`${vp}:${theme}:[${diag.key}#${tabLabel}]`);
-                } else {
-                  rawResults[`${vp}:${theme}:[${diag.key}#${tabLabel}]`] = { error: `${diag.key}#${tabLabel} 탭 없음` };
-                }
-              }
-            }
-            await pg.keyboard.press("Escape").catch(() => {});
-            let closed = false;
+          if (diag.path !== "*") {
             try {
-              await openBtn.page().waitForFunction(
-                (sel) => {
-                  const el = document.querySelector(sel);
-                  if (!el) return true;
-                  const rect = el.getBoundingClientRect();
-                  return rect.width === 0 && rect.height === 0;
-                },
-                "[role=dialog], .category-modal-backdrop, .admin-catalog-form-container, .admin-drawer-overlay",
-                { timeout: 3000 }
-              );
-              closed = true;
-            } catch {
-              // try checking if any visible dialog-like elements remain
-              const anyModal = pg.locator("[role=dialog], .category-modal-backdrop, .admin-catalog-form-container").first();
-              if (await anyModal.count() && await anyModal.isVisible().catch(() => false)) {
-                closed = false;
+              await pg.goto(`${base}${diag.path}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+              await pg.waitForTimeout(1000);
+            } catch {}
+          }
+          const openBtn = pg.locator(diag.open).first();
+          let btnVisible = false;
+          try {
+            await openBtn.waitFor({ state: "visible", timeout: 5000 });
+            btnVisible = true;
+          } catch {
+            btnVisible = false;
+          }
+
+          if (!btnVisible) {
+            rawResults[`${vp}:${theme}:[${diag.key}]`] = {
+              error: `${vp}:${theme}:[${diag.key}] 여는 버튼 없음`,
+            };
+            continue;
+          }
+
+          await openBtn.click().catch(() => {});
+          await pg.waitForTimeout(1000);
+          await measure(`${vp}:${theme}:[${diag.key}]`);
+          if (diag.tabs && diag.tabs.length > 0) {
+            for (const tabLabel of diag.tabs) {
+              const subTabBtn = pg.locator(`button:has-text('${tabLabel}')`).first();
+              if (await subTabBtn.count()) {
+                await subTabBtn.click().catch(() => {});
+                await pg.waitForTimeout(600);
+                await measure(`${vp}:${theme}:[${diag.key}#${tabLabel}]`);
               } else {
-                closed = true;
+                rawResults[`${vp}:${theme}:[${diag.key}#${tabLabel}]`] = { error: `${diag.key}#${tabLabel} 탭 없음` };
               }
             }
-            if (!closed) {
-              rawResults[`${vp}:${theme}:[${diag.key}] 닫기 실패`] = { error: `${diag.key} 닫기 실패` };
-            }
-            await pg.waitForTimeout(400);
           }
+          await pg.keyboard.press("Escape").catch(() => {});
+          let closed = false;
+          try {
+            await openBtn.page().waitForFunction(
+              (sel) => {
+                const el = document.querySelector(sel);
+                if (!el) return true;
+                const rect = el.getBoundingClientRect();
+                return rect.width === 0 && rect.height === 0;
+              },
+              "[role=dialog], .category-modal-backdrop, .admin-catalog-form-container, .admin-drawer-overlay",
+              { timeout: 3000 }
+            );
+            closed = true;
+          } catch {
+            // try checking if any visible dialog-like elements remain
+            const anyModal = pg.locator("[role=dialog], .category-modal-backdrop, .admin-catalog-form-container").first();
+            if (await anyModal.count() && await anyModal.isVisible().catch(() => false)) {
+              closed = false;
+            } else {
+              closed = true;
+            }
+          }
+          if (!closed) {
+            rawResults[`${vp}:${theme}:[${diag.key}] 닫기 실패`] = { error: `${diag.key} 닫기 실패` };
+          }
+          await pg.waitForTimeout(400);
         }
 
         if (r.path === "/admin") {

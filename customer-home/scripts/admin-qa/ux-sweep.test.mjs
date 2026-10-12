@@ -288,6 +288,14 @@ describe("ux-sweep pure logic", () => {
       expect(categoryCode).toContain("removeEventListener");
     });
   });
+
+  describe("FX-UXG9 — 팝업 열기 전 초기화 및 여는 버튼 검증", () => {
+    it("ux-sweep.mjs 에 '여는 버튼 없음' 문자열과 팝업 열기 전 goto 가 있음", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      expect(sweepCode).toContain("여는 버튼 없음");
+      expect(sweepCode).toMatch(/if\s*\(diag\.path\s*!==\s*"\*"\)\s*\{\s*try\s*\{\s*await\s+pg\.goto\(`\$\{base\}\$\{diag\.path\}`/);
+    });
+  });
 });
 
 
