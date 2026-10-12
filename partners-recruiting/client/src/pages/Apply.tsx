@@ -156,7 +156,7 @@ export default function Apply() {
         <TextSizeControl />
       </header>
       <main className="apply-main">
-        <p className="apply-eyebrow">SECOND JOB CONSULTATION</p>
+        <p className="apply-eyebrow">세컨드잡 상담 신청</p>
         <h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1>
         <p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 공식대리점 활동 흐름을 안내해 드립니다.</p>
         <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}>

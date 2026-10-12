@@ -24,7 +24,7 @@ export default function ApplyComplete() {
       <main className="complete-main" aria-live="polite">
         <span className="complete-icon"><CheckCircle2 size={42} /></span>
         <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold my-3">접수 완료</span>
-        <p className="apply-eyebrow">CONSULTATION RECEIVED</p>
+        <p className="apply-eyebrow">상담 접수 완료</p>
         {content}
         <button type="button" className="apply-home text-sm font-semibold text-foreground hover:opacity-75 bg-transparent border-0 cursor-pointer mt-6 inline-flex items-center gap-1.5" onClick={() => setLocation("/")}>
           <Home size={17} /> 소개 페이지로 돌아가기

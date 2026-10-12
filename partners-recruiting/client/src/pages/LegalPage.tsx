@@ -28,7 +28,7 @@ export default function LegalPage() {
         <section className="rounded-xl border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mb-2">
             {isTerms ? <FileText size={16} /> : <ShieldCheck size={16} />}
-            <span>COWAY SECOND JOB 공식 고지 문서</span>
+            <span>코웨이 세컨드잡 공식 고지 문서</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-3">

@@ -42,7 +42,7 @@ export default function CampaignLanding() {
     <>
       <main className="campaign-page py-8 px-4 max-w-[1200px] mx-auto">
         <HeroCollage
-          eyebrow="SECOND JOB INVITATION"
+          eyebrow="세컨드잡 초대"
           headline={item.headline}
           statLine={item.subheadline || "내 생활에 맞는 시간으로 새로운 활동 기회를 만들어 보세요."}
           ctaHref={`/apply?${query.toString()}`}

@@ -10,7 +10,7 @@ type ContentType = "education" | "resource" | "notice" | "event" | "region" | "p
 
 const toolCopy = {
   ko: {
-    eyebrow: "PARTNER STARTER KIT", title: <>내 방식으로 준비하는<br /><em>공식대리점 활동 도구</em></>, description: "시작 전 확인부터 교육 자료, 일정과 제품 정보까지 한 번에 확인하세요.", language: "EN", skip: "본문으로 바로가기",
+    eyebrow: "파트너 시작 도구", title: <>내 방식으로 준비하는<br /><em>공식대리점 활동 도구</em></>, description: "시작 전 확인부터 교육 자료, 일정과 제품 정보까지 한 번에 확인하세요.", language: "EN", skip: "본문으로 바로가기",
     assessmentTitle: "활동 자격 자가진단", assessmentDescription: "네 가지 질문으로 현재 준비 상태를 점검해 보세요.", questions: ["일주일에 최소 1~2시간 정도를 활동에 활용할 수 있나요?", "주변 지인에게 필요한 제품 정보를 소개할 의향이 있나요?", "간단한 온라인 교육과 앱 사용을 완료할 수 있나요?", "부수입 또는 생활비 절감이라는 활동 목표가 있나요?"],
     assessmentMessages: ["부담 없이 상담에서 궁금한 점부터 확인해 보세요.", "상담을 통해 활동 방식과 교육 과정을 확인해 보세요.", "바로 상담을 신청하고 활동 안내를 받아보세요."], apply: "상담 신청하기", calculatorTitle: "예상 활동 수익 계산기", calculatorDescription: "목표 활동 횟수와 참고 단가를 입력해 보세요.", shareGoal: "월 목표 활동 횟수", referenceReward: "건당 참고 금액", count: "건", won: "원", monthlyEstimate: "월 참고 예상액", disclaimer: "실제 수익은 계약·상품·프로모션·활동 조건에 따라 달라질 수 있는 참고 계산입니다.",
     onboardingTitle: "활동 시작 체크리스트", onboardingDescription: "첫 활동 전 필요한 과정을 체크해 보세요.", steps: ["기본 활동 정보 확인", "필수 온라인 교육 수강", "공식대리점 전용 앱 설치", "첫 추천 링크 공유"], onboardingLink: "나에게 맞는 시작 안내 받기", loading: "정보를 불러오고 있어요.", empty: "운영자가 콘텐츠를 준비하고 있어요. 새로운 자료가 등록되면 이곳에서 바로 확인할 수 있습니다.", open: "열기",

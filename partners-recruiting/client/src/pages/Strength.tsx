@@ -75,7 +75,7 @@ export default function Strength() {
       <main id="strength-top" className="max-w-[1168px] mx-auto px-4 py-8">
         <section className="text-center py-12 sm:py-16">
           <span className="inline-block px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold mb-3">
-            COWAY SECOND JOB
+            코웨이 세컨드잡
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground leading-tight mb-4">
             내 일상에 더하는<br />네 가지 특장점
@@ -141,7 +141,7 @@ export default function Strength() {
                     className="w-full aspect-[4/3] object-cover rounded-[16px]"
                   />
                   <figcaption className="text-[11px] text-muted-foreground text-center pt-2 font-mono">
-                    COWAY SECOND JOB / {feature.number}
+                    코웨이 세컨드잡 / {feature.number}
                   </figcaption>
                 </figure>
               </section>
@@ -150,7 +150,7 @@ export default function Strength() {
         </div>
 
         <section className="text-center py-16 mt-12">
-          <span className="text-xs font-bold text-muted-foreground block mb-2">FIND YOUR WAY</span>
+          <span className="text-xs font-bold text-muted-foreground block mb-2">나에게 맞는 길 찾기</span>
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
             지금 내게 맞는<br />활동 방식을 알아보세요.
           </h2>
