@@ -81,6 +81,5 @@ describe("FX-PR1 quality static checks", () => {
     const content = fs.readFileSync(filePath, "utf-8");
 
     expect(content).toContain("invisible");
-    expect(content).toContain("aria-hidden={!listOpen}");
   });
 });

@@ -104,7 +104,6 @@ export function ConsentAccordion({
 
       <ul
         id="consent-items-list"
-        aria-hidden={!listOpen}
         className={`space-y-2.5 overflow-hidden transition-[max-height,opacity] duration-200 motion-reduce:duration-0 ${
           listOpen ? "max-h-[1200px] pt-3 opacity-100" : "max-h-0 pt-0 opacity-0 pointer-events-none invisible"
         }`}
