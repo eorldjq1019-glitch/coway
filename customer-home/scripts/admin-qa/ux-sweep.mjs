@@ -295,7 +295,29 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
             await measure(`${vp}:${theme}:[신규등록창]`);
             if (outDir) await pg.screenshot({ path: path.join(outDir, `${vp}_${theme}_newlead.png`) }).catch(() => {});
             await pg.keyboard.press("Escape").catch(() => {});
+            try {
+              await pg.locator(".admin-manual-lead-overlay").first().waitFor({ state: "hidden", timeout: 3000 });
+            } catch {
+              const closeBtn = pg.locator("button[aria-label='닫기']").first();
+              if (await closeBtn.count()) {
+                await closeBtn.click().catch(() => {});
+              }
+              try {
+                await pg.locator(".admin-manual-lead-overlay").first().waitFor({ state: "hidden", timeout: 3000 });
+              } catch {
+                rawResults[`${vp}:${theme}:[신규등록창] 닫기 실패`] = { error: "신규등록창 닫기 실패" };
+              }
+            }
             await pg.waitForTimeout(500);
+          }
+
+          // 상세 창 열기 전 열려 있는 덮개 확인 및 닫기
+          for (const overlaySel of [".admin-manual-lead-overlay", ".admin-drawer-overlay"]) {
+            const overlay = pg.locator(overlaySel).first();
+            if (await overlay.count() && await overlay.isVisible().catch(() => false)) {
+              await pg.keyboard.press("Escape").catch(() => {});
+              await overlay.waitFor({ state: "hidden", timeout: 3000 }).catch(() => {});
+            }
           }
 
           let opened = false;

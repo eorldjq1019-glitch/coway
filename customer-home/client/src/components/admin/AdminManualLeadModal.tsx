@@ -88,6 +88,15 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
     onError: (err) => toast.error(err.message || "고객 등록에 실패했습니다."),
   });
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !createMutation.isPending) onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [open, onClose, createMutation.isPending]);
+
   if (!open) return null;
 
   const products = productsQuery.data ?? [];

@@ -206,5 +206,17 @@ describe("ux-sweep pure logic", () => {
       expect(kanbanCode).toContain("data-lead-card");
     });
   });
+
+  describe("FX-UXG5 신규 고객 등록 창 Esc 닫기 및 점검 검증", () => {
+    it("ux-sweep.mjs 에 admin-manual-lead-overlay 와 state: \"hidden\" 이 있고, AdminManualLeadModal.tsx 에 Escape 와 removeEventListener 가 있음", () => {
+      const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
+      const modalCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/AdminManualLeadModal.tsx"), "utf8");
+
+      expect(sweepCode).toContain("admin-manual-lead-overlay");
+      expect(sweepCode).toContain('state: "hidden"');
+      expect(modalCode).toContain("Escape");
+      expect(modalCode).toContain("removeEventListener");
+    });
+  });
 });
 
