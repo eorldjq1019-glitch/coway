@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystemConfigs, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 import { getEffectiveIntakeSchema } from "../db/intakeSchemaGate.js";
@@ -112,7 +112,7 @@ export const systemConfigsRouter = router({
       return cfg;
     });
   }),
-  save: firebaseAdminProcedure
+  save: presidentProcedure
     .input(
       z.object({
         key: z.string().min(1).max(64),
