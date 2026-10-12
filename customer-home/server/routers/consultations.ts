@@ -1,20 +1,16 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc.js";
-import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
-import { captureServerError } from "../_core/monitoring.js";
+import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js"; import { captureServerError } from "../_core/monitoring.js";
 import { recordSyncFailure } from "../db/syncFailures.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createHash } from "node:crypto";
 import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
-import { assertRateLimit } from "../rateLimit.js";
-import { firestore } from "../_core/firestore.js";
+import { assertRateLimit } from "../rateLimit.js"; import { firestore } from "../_core/firestore.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
-import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { getLegalDoc } from "../db/legalDocs.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getLegalDoc } from "../db/legalDocs.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
-import { openLeadToken } from "../db/leadTokenSeal.js";
-import { hashLeadToken } from "../../shared/tokenHash.js";
+import { openLeadToken } from "../db/leadTokenSeal.js"; import { hashLeadToken } from "../../shared/tokenHash.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 
 export const QuoteSnapshotSchema = z.object({
@@ -69,9 +65,22 @@ export async function createConsultationCore(input: any) {
     if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
   } catch (e) { console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e); }
 
+  let effectiveReferralCode = input.referralCode;
+  let isReferralValid = false;
+  if (input.referralCode) {
+    try {
+      const v = await validateReferralCode(input.referralCode);
+      if (v?.valid) {
+        isReferralValid = true;
+        if (v.code) effectiveReferralCode = v.code;
+      }
+    } catch (e) { await handleFailure("referralValidate", input.idempotencyKey, e); }
+  }
+
   try {
     const atomicResult = await createConsultationAtomic({
       ...input,
+      ...(effectiveReferralCode !== undefined ? { referralCode: effectiveReferralCode } : {}),
       preferredAt,
       quoteSnapshot: finalSnapshot,
       specialCode: finalSpecialCode,
@@ -131,10 +140,9 @@ export async function createConsultationCore(input: any) {
     await Promise.all(ops.map((op) => Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))));
   } catch (e) { await handleFailure("operatorNotify", id, e); }
 
-  if (input.referralCode) {
+  if (effectiveReferralCode && isReferralValid) {
     try {
-      const v = await validateReferralCode(input.referralCode);
-      if (v?.valid) await recordReferralUsage({ referralCode: input.referralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson?.monthlyTotal || 0, productIds: input.planJson?.productIds || [] });
+      await recordReferralUsage({ referralCode: effectiveReferralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson?.monthlyTotal || 0, productIds: input.planJson?.productIds || [] });
     } catch (e) { await handleFailure("referral", id, e); }
   }
 

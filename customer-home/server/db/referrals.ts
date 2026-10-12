@@ -23,33 +23,44 @@ export type InsertReferralUsage = {
 
 export async function validateReferralCode(
   code: string
-): Promise<{ valid: boolean; ownerName?: string }> {
+): Promise<{ valid: boolean; code?: string; ownerName?: string }> {
   const trimmed = code.trim();
   if (!trimmed) {
     return { valid: false };
   }
 
-  // 1. Query by code field
-  const snap = await firestore
-    .collection("referralCodes")
-    .where("code", "==", trimmed)
-    .where("enabled", "==", true)
-    .limit(1)
-    .get();
-
-  if (!snap.empty) {
-    const data = snap.docs[0].data();
-    const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
-    return { valid: true, ...(ownerName ? { ownerName } : {}) };
+  const candidates = [trimmed];
+  const upper = trimmed.toUpperCase();
+  if (upper !== trimmed) {
+    candidates.push(upper);
   }
 
-  // 2. Check by doc ID
-  const docSnap = await firestore.collection("referralCodes").doc(trimmed).get();
-  if (docSnap.exists) {
-    const data = docSnap.data();
-    if (data?.enabled === true) {
+  for (const c of candidates) {
+    // 1. Query by code field
+    const snap = await firestore
+      .collection("referralCodes")
+      .where("code", "==", c)
+      .where("enabled", "==", true)
+      .limit(1)
+      .get();
+
+    if (!snap.empty) {
+      const doc = snap.docs[0];
+      const data = doc.data();
+      const officialCode = (data?.code || doc.id) as string;
       const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
-      return { valid: true, ...(ownerName ? { ownerName } : {}) };
+      return { valid: true, code: officialCode, ...(ownerName ? { ownerName } : {}) };
+    }
+
+    // 2. Check by doc ID
+    const docSnap = await firestore.collection("referralCodes").doc(c).get();
+    if (docSnap.exists) {
+      const data = docSnap.data();
+      if (data?.enabled === true) {
+        const officialCode = (data?.code || docSnap.id) as string;
+        const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
+        return { valid: true, code: officialCode, ...(ownerName ? { ownerName } : {}) };
+      }
     }
   }
 

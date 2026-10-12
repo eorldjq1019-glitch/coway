@@ -1,12 +1,9 @@
 import { Timestamp, FieldPath, type DocumentSnapshot } from "firebase-admin/firestore";
-import { TRPCError } from "@trpc/server";
-import { captureServerError } from "../_core/monitoring.js";
-import { firestore } from "../_core/firestore.js";
-import { computeWithholding } from "../../shared/withholding.js";
-import { listReferralUsages } from "./partnerReferrals.js";
-import { getCommissionTable, computeCommission } from "./partnerSettings.js";
+import { TRPCError } from "@trpc/server"; import { captureServerError } from "../_core/monitoring.js";
+import { firestore } from "../_core/firestore.js"; import { computeWithholding } from "../../shared/withholding.js";
+import { listReferralUsages } from "./partnerReferrals.js"; import { getCommissionTable, computeCommission } from "./partnerSettings.js";
 import { monthKeyKst } from "../../shared/kst.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js"; import { resolvePartnerOwnerByCode } from "./partnerOwner.js";
 
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 export interface MonthlySettlementRecord {
@@ -97,6 +94,8 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
   const now = new Date();
   if (options?.partnerId) {
     const pid = options.partnerId, pRef = firestore.collection("partnerSettlements").doc(`${ym}_${pid}`); let ret: { snapshot?: any; isIdempotent?: boolean } = {};
+    const ownerConsultationId = await resolvePartnerOwnerByCode(pid);
+    const bank = await getDecryptedBankAccountForExport(ownerConsultationId ?? pid);
     await firestore.runTransaction(async (tx) => {
       const existingDoc = await tx.get(pRef) as DocumentSnapshot;
       if (existingDoc?.exists) {
@@ -106,7 +105,7 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
           throw new TRPCError({ code: "CONFLICT", message: "이미 확정된 정산 내역입니다. (멱등키 불일치)" });
         }
       }
-      const [bank, tiers, usages] = await Promise.all([getDecryptedBankAccountForExport(pid), getCommissionTable(), listReferralUsages()]); const monthUsages = usages.filter((u) => u.createdAt && monthKeyKst(u.createdAt) === ym); const earliestByCid = getEarliestUsagesByCid(monthUsages); const myUsages = monthUsages.filter((u) => ((u as any).partnerId === pid || u.referralCode === pid)); const consultMap = await loadConsultMap(myUsages.map((u) => u.consultationId));
+      const [tiers, usages] = await Promise.all([getCommissionTable(), listReferralUsages()]); const monthUsages = usages.filter((u) => u.createdAt && monthKeyKst(u.createdAt) === ym); const earliestByCid = getEarliestUsagesByCid(monthUsages); const myUsages = monthUsages.filter((u) => ((u as any).partnerId === pid || u.referralCode === pid)); const consultMap = await loadConsultMap(myUsages.map((u) => u.consultationId));
       let wonCount = 0; const unresolved: Array<{ consultationId?: string; reason: string }> = [];
       for (const u of myUsages) { const cid = u.consultationId; if (!cid) { unresolved.push({ reason: "missing" }); continue; } if (earliestByCid.get(cid)?.id !== u.id) { unresolved.push({ consultationId: cid, reason: "attributedElsewhere" }); continue; } const consult = consultMap.get(cid); if (!consult) { unresolved.push({ consultationId: cid, reason: "missing" }); continue; } if (isWonLead(consult)) wonCount++; else unresolved.push({ consultationId: cid, reason: "notWon" }); }
       const comm = computeCommission(tiers, { contracts: wonCount, referrals: 0 }); const gross = comm.grossAmount; const tax = computeWithholding(gross).total;

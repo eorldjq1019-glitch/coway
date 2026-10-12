@@ -93,7 +93,9 @@ export interface PartnerPortalSummary {
   }>;
 }
 
-export function referralCodeOwner(cd: any): string | null { return cd?.partnerId ?? null; }
+import { partnerOwnerOf } from "./partnerOwner.js";
+
+export function referralCodeOwner(cd: any): string | null { return partnerOwnerOf(cd); }
 
 export async function getPartnerPortalSummary(
   partnerId: string,
@@ -133,7 +135,7 @@ export async function getPartnerPortalSummary(
   try {
     const psSnap = await firestore
       .collection("partnerSettlements")
-      .where("partnerId", "==", partnerId)
+      .where("partnerId", "==", code)
       .orderBy("yearMonth", "desc")
       .limit(12)
       .get();
