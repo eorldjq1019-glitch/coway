@@ -1,6 +1,30 @@
 import { describe, it, expect, vi } from "vitest";
 import * as authModule from "./auth.mjs";
-import { trpcCall } from "./trpc-client.mjs";
+import { trpcCall, isTokenExpiring } from "./trpc-client.mjs";
+
+describe("isTokenExpiring", () => {
+  it("만료 10분 남음 → false", () => {
+    const now = 10000000;
+    const expirationTime = now + 10 * 60 * 1000;
+    expect(isTokenExpiring(expirationTime, now)).toBe(false);
+  });
+
+  it("4분 남음 → true", () => {
+    const now = 10000000;
+    const expirationTime = now + 4 * 60 * 1000;
+    expect(isTokenExpiring(expirationTime, now)).toBe(true);
+  });
+
+  it("이미 지남 → true", () => {
+    const now = 10000000;
+    const expirationTime = now - 1000;
+    expect(isTokenExpiring(expirationTime, now)).toBe(true);
+  });
+
+  it("undefined → true", () => {
+    expect(isTokenExpiring(undefined)).toBe(true);
+  });
+});
 
 describe("trpcCall retry behavior", () => {
   it("401 → 재로그인 → 200 이면 성공", async () => {

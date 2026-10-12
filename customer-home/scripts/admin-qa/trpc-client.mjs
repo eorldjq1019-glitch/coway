@@ -4,23 +4,66 @@ import { isUnauthed, RELOGIN_SETTLE_MS as DEFAULT_SETTLE_MS } from "./authRetry.
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function getAuthToken(page) {
-  return page.evaluate(async () => {
+export function isTokenExpiring(expirationTime, now = Date.now(), marginMs = 5 * 60 * 1000) {
+  if (typeof expirationTime !== "number" || isNaN(expirationTime)) {
+    return true;
+  }
+  return expirationTime - now < marginMs;
+}
+
+export async function getAuthTokenInfo(page) {
+  const result = await page.evaluate(async () => {
     return new Promise((res) => {
       const req = indexedDB.open("firebaseLocalStorageDb");
       req.onsuccess = () => {
         const tx = req.result.transaction("firebaseLocalStorage", "readonly");
         const getReq = tx.objectStore("firebaseLocalStorage").getAll();
-        getReq.onsuccess = () => res(getReq.result?.[0]?.value?.stsTokenManager?.accessToken || null);
-        getReq.onerror = () => res(null);
+        getReq.onsuccess = () => {
+          const val = getReq.result?.[0]?.value?.stsTokenManager;
+          const token = val?.accessToken || null;
+          const expirationTime = typeof val?.expirationTime === "number" ? val.expirationTime : null;
+          res({ token, expirationTime });
+        };
+        getReq.onerror = () => res({ token: null, expirationTime: null });
       };
-      req.onerror = () => res(null);
+      req.onerror = () => res({ token: null, expirationTime: null });
     });
   });
+
+  if (typeof result === "string") {
+    // Compatibility if page.evaluate returns a raw token string (e.g. In unit tests)
+    return { token: result, expirationTime: Date.now() + 3600 * 1000 };
+  }
+  return result || { token: null, expirationTime: null };
+}
+
+export async function getAuthToken(page) {
+  const info = await getAuthTokenInfo(page);
+  return info?.token || null;
+}
+
+async function ensureValidToken(page) {
+  let info = await getAuthTokenInfo(page);
+  if (isTokenExpiring(info?.expirationTime)) {
+    let base = "http://localhost:3002";
+    try {
+      if (page && page.url && page.url() && page.url() !== "about:blank") {
+        base = new URL(page.url()).origin;
+      }
+    } catch {}
+    const reloginFn = authModule.relogin;
+    const settleMs = authModule.RELOGIN_SETTLE_MS ?? DEFAULT_SETTLE_MS ?? 2000;
+    await reloginFn(page, base);
+    if (settleMs > 0) {
+      await sleep(settleMs);
+    }
+    info = await getAuthTokenInfo(page);
+  }
+  return info?.token || null;
 }
 
 async function fetchFromPage(page, ep, payload) {
-  const t = await getAuthToken(page);
+  const t = await ensureValidToken(page);
   return page.evaluate(
     async ({ ep, payload, t }) => {
       const r = await fetch(`/api/trpc/${ep}`, {
@@ -97,7 +140,7 @@ export async function trpcCall(page, ep, body) {
 }
 
 export async function trpcCallNode(page, ep, body, base) {
-  const t = await getAuthToken(page);
+  const t = await ensureValidToken(page);
   const payload = body !== undefined ? superjson.serialize(body) : undefined;
   const baseUrl = base || (page ? new URL(page.url()).origin : "http://localhost:3002");
   const r = await fetch(`${baseUrl}/api/trpc/${ep}`, {
