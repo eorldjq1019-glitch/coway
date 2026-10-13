@@ -7,7 +7,7 @@ import { ROLE_RANK } from "@shared/roles";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
-import { filterLeads, statuses, priorities } from "@/components/admin/partner-leads/leadFilterUtils";
+import { filterLeads, statuses, priorities, sortByAppliedDesc } from "@/components/admin/partner-leads/leadFilterUtils";
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
@@ -51,7 +51,7 @@ function PartnerLeadsContent() {
   });
 
   const partnerCode = (detail.data as any)?.lead?.issuedReferralCode || (detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode;
-  const items = (leadInbox.leads ?? []) as unknown as PartnerLeadItem[];
+  const items = sortByAppliedDesc((leadInbox.leads ?? []) as unknown as PartnerLeadItem[]);
   const counts = useMemo(() => ({
     all: items.length, new: items.filter((i) => i.status === "new").length,
     approved: items.filter((i) => i.partnerApprovalStatus === "approved").length, rejected: items.filter((i) => i.partnerApprovalStatus === "rejected").length,

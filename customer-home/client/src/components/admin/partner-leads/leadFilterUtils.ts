@@ -51,3 +51,13 @@ export function filterLeads<T extends LeadFilterInput>(
     );
   });
 }
+
+export function sortByAppliedDesc<T extends { createdAt?: unknown }>(leads: T[]): T[] {
+  const toTime = (v: unknown): number => {
+    if (v == null || v === "") return 0;
+    const t = new Date(v as any).getTime();
+    return Number.isNaN(t) ? 0 : t;
+  };
+  return [...leads].sort((a, b) => toTime(b.createdAt) - toTime(a.createdAt));
+}
+
