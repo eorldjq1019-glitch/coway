@@ -812,7 +812,7 @@
   "reports.avgResponse": "평균 첫 응답",
   "reports.noAgentData": "상담원 실적 데이터가 없습니다.",
   "estimate.editorTitle": "맞춤 견적서 조정 및 발행",
-  "estimate.downloadPdf": "견적서 다운로드",
+  "estimate.downloadPdf": "견적 내용 텍스트로 받기",
   "estimate.saveBtn": "견적서 저장 및 포털 게시",
   "estimate.saved": "게시 완료!",
   "estimate.baseMonthly": "기본 월 렌탈료 (원)",

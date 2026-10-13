@@ -171,7 +171,7 @@ function ReportsContent() {
         <AppointmentCalendar viewerRole={me.data?.role} />
 
         {/* 맞춤 견적서 시뮬레이터 & 편집기 */}
-        <EstimateEditor consultationId="reports-estimate-preview" />
+        <EstimateEditor consultationId="reports-estimate-preview" previewOnly />
         </>
         )}
       </div>

@@ -10,13 +10,15 @@ export interface EstimateEditorProps {
   initialMonthlyTotal?: number;
   initialTerm?: number;
   onSaved?: () => void;
+  previewOnly?: boolean;
 }
 
 export const EstimateEditor: React.FC<EstimateEditorProps> = ({
   consultationId,
-  initialMonthlyTotal = 39900,
+  initialMonthlyTotal = 0,
   initialTerm = 36,
   onSaved,
+  previewOnly,
 }) => {
   const { t } = useI18n();
   const [monthlyTotal, setMonthlyTotal] = useState(initialMonthlyTotal);
@@ -52,6 +54,8 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
         originalMonthly: monthlyTotal,
         discountAmount,
         finalMonthly,
+        monthlyTotal: finalMonthly,
+        termMonths: term,
         notes: notes.trim() || undefined,
         updatedAt: new Date().toISOString(),
       },
@@ -86,14 +90,14 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
             <Download className="h-3 w-3" />
             <span>{t("estimate.downloadPdf")}</span>
           </button>
-          <button
+          {!previewOnly && (<button
             type="submit"
             disabled={saveMut.isPending}
             className="flex items-center gap-1 rounded-lg bg-[var(--admin-accent)] px-3 py-1 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
           >
             {saveMut.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isSaved ? <Check className="h-3 w-3 text-[var(--admin-success-text)]" /> : <Save className="h-3 w-3" />}
             <span>{isSaved ? t("estimate.saved") : t("estimate.saveBtn")}</span>
-          </button>
+          </button>)}
         </div>
       </div>
 

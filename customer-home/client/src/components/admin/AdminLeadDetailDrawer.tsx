@@ -5,7 +5,7 @@ import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline"; import
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator"; import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel"; import { LeadSmsPanel } from "@/components/admin/LeadSmsPanel";
 import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { LeadStageControl } from "@/components/admin/LeadStageControl"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
-import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal";
+import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal"; import { estimateInitFrom } from "@/components/admin/estimateInit";
 import { AdminLeadSummaryCard, formatPreferredTime } from "@/components/admin/AdminLeadSummaryCard";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
@@ -174,7 +174,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           {activeTab === "estimate" && (
             <div className="space-y-4">
               <section className="admin-drawer-section"><LeadQuoteSimulator lead={consultation} onQuoteSaved={() => utils.consultations.invalidate()} /></section>
-              <section className="admin-drawer-section"><EstimateEditor consultationId={consultation.id} onSaved={() => utils.consultations.invalidate()} /></section>
+              <section className="admin-drawer-section"><EstimateEditor consultationId={consultation.id} initialMonthlyTotal={estimateInitFrom(consultation).monthly} initialTerm={estimateInitFrom(consultation).term} onSaved={() => utils.consultations.invalidate()} /></section>
             </div>
           )}
 
