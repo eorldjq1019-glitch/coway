@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "45f3e4ba-138b-44a0-a350-cd605cc14ef6",
-    "startedAt": "2026-10-13T18:20:02.545Z"
+    "nonce": "501a70da-76d9-44d0-9e09-1aa684254ca9",
+    "startedAt": "2026-10-13T19:07:07.761Z"
   },
   "routes": {
     "/admin/login": {
@@ -459,7 +459,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:a0d80f30cca5342dec0b24b8:9988a8f8d2267cae460435cd11fa99c5:42b329a6f7125d048aa64386ddfb6abb",
+        "actual": "enc:v1:4160d08847ca20e24bae3f95:1677d87b49f9bd11ca7553c81745f986:3c0081a954ed12c5fde569e2af4ccf58",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -834,12 +834,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1791915531,
-          "_nanoseconds": 938000000
+          "_seconds": 1791918356,
+          "_nanoseconds": 460000000
         },
         "expected": {
-          "_seconds": 1791915531,
-          "_nanoseconds": 938000000
+          "_seconds": 1791918356,
+          "_nanoseconds": 460000000
         }
       },
       "consoleErrors": [],
@@ -1684,8 +1684,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1791915599388",
-        "expected": "qa_cfg_1791915599388"
+        "actual": "qa_cfg_1791918424596",
+        "expected": "qa_cfg_1791918424596"
       },
       "consoleErrors": [],
       "pageErrors": [],
