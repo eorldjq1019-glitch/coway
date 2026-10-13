@@ -7,6 +7,8 @@ import { ShieldCheck, FileText, Save, History, Eye, Edit3, AlertTriangle } from 
 import { Button } from "@/components/ui/button";
 import AdminShell from "./AdminShell";
 import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
+import { ymdKst } from "@shared/kst";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 export { hasLegalDocPlaceholders };
 
 type DocType = "privacy_policy" | "terms_of_service";
@@ -149,6 +151,11 @@ export function AdminLegalDocs() {
             <div key={h.version} className="flex items-center justify-between p-2 rounded bg-[var(--admin-card)] text-[var(--admin-text-muted)]">
               <span className="font-mono text-[var(--admin-text-main)]">v{h.version} (시행: {h.effectiveDate})</span>
               <span className="text-[11px] text-[var(--admin-text-muted)]">보관일: {fmtKst(h.archivedAt, { year: "numeric", month: "2-digit", day: "2-digit" })} by {h.updatedBy}</span>
+              {h.contentMd && (
+                <button type="button" onClick={() => { setContentMd(h.contentMd); toast.success(ADMIN_STATE_TEXT.legalLoadedHint); }} className="text-[11px] px-2 py-0.5 rounded border border-[var(--admin-card-border)] text-[var(--admin-accent-text)]">
+                  {ADMIN_STATE_TEXT.legalLoadVersion}
+                </button>
+              )}
             </div>
           ))}
           {(!historyQuery.data || historyQuery.data.length === 0) && (
@@ -165,6 +172,9 @@ export function AdminLegalDocs() {
             <p className="text-xs text-[var(--admin-text-muted)] leading-relaxed">
               현재 버전(v{docQuery.data?.version ?? 1})의 내용이 history 서브컬렉션에 영구 보존되며, 새로운 버전(v{(docQuery.data?.version ?? 1) + 1})이 <strong>{effectiveDate}</strong>부로 시행 고지됩니다. 계속하시겠습니까?
             </p>
+            {effectiveDate > ymdKst() && (
+              <p className="text-[11px] text-[var(--admin-warning-text)]">{ADMIN_STATE_TEXT.legalFutureWarn}</p>
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="ghost" size="sm" onClick={() => setShowConfirm(false)} className="text-xs text-[var(--admin-text-muted)]">
                 취소

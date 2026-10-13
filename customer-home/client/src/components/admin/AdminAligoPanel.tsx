@@ -64,12 +64,16 @@ export function AdminAligoPanel() {
   };
 
   const handleSelectProvider = (newProvider: "solapi" | "aligo") => {
+    const credKey = newProvider === "aligo" ? "aligo_sms" : "solapi_sms";
+    const cred = configsQuery.data?.find((c) => c.key === credKey)?.valueJson as any;
+    if (!cred?.apiKeyMasked) return void toast.error(ADMIN_STATE_TEXT.smsProviderNoKey);
+    const prev = provider;
     setProvider(newProvider);
     saveProviderMutation.mutate({
       key: "sms_provider",
       valueJson: { provider: newProvider },
       isSecret: 0,
-    });
+    }, { onError: () => setProvider(prev) });
   };
 
   const inputStyle: React.CSSProperties = {
@@ -155,6 +159,7 @@ export function AdminAligoPanel() {
           </div>
           <Switch checked={testMode} onCheckedChange={setTestMode} />
         </div>
+        <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{ADMIN_STATE_TEXT.smsTestModeHint}</span>
       </div>
     </div>
   );

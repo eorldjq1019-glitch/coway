@@ -17,7 +17,7 @@ export interface FeatureFlag {
   updatedAt: Date;
 }
 
-const DEFAULT_FLAGS: FeatureFlag[] = [
+export const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "showroom_3d",
     name: "3D 홈투어 쇼룸",
@@ -158,6 +158,8 @@ export async function listFeatureFlags(): Promise<FeatureFlag[]> {
     lastFetchedAt = now;
     return cachedFlags;
   } catch (err) {
+    console.warn("[featureFlags] list failed:", (err as any)?.message ?? err);
+    lastFetchedAt = now - 25000;
     return cachedFlags;
   }
 }

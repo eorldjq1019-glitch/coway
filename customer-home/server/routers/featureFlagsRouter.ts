@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { router, publicProcedure, developerProcedure } from "../_core/trpc.js";
-import { listFeatureFlags, setFeatureFlag } from "../db/featureFlags.js";
+import { listFeatureFlags, setFeatureFlag, DEFAULT_FLAGS } from "../db/featureFlags.js";
 import { createAuditLog } from "../db/admin.js";
 
 export const featureFlagsRouter = router({
   // 1. 공개 플래그 상태 조회 (고객용/상담사용 화면 분기용)
   publicFlags: publicProcedure.query(async () => {
-    const all = await listFeatureFlags();
+    const all = await listFeatureFlags().catch(() => DEFAULT_FLAGS);
     const isEmergency = all.find(f => f.key === "emergency_killswitch")?.isEnabled ?? false;
     return {
       isEmergency,
