@@ -31,6 +31,7 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
   const existing = await getUserByOpenId(input.openId);
   if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
   if (normalizeRole(existing.role) === "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "개발자(시스템 총괄) 계정의 권한은 변경할 수 없습니다." });
+  if ((existing as any).isPurged) throw new TRPCError({ code: "FORBIDDEN", message: "개인정보가 파기된 계정은 복구할 수 없습니다." });
   if (ctx.user?.openId === input.openId) throw new TRPCError({ code: "FORBIDDEN", message: "자기 자신의 권한은 변경할 수 없습니다." });
   const callerRank = ROLE_RANK[callerRole] ?? 0, targetCurrentRank = ROLE_RANK[normalizeRole(existing.role)] ?? 0;
   if (targetCurrentRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 권한은 변경할 수 없습니다." });

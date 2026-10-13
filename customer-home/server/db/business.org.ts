@@ -63,6 +63,10 @@ export async function deleteOrganizationUnit(id: string): Promise<void> {
   if (!usersSnap.empty) {
     throw new Error(`이 지점에 소속된 직원이 ${usersSnap.size}명 있습니다. 먼저 다른 지점으로 옮기세요.`);
   }
+  const consultSnap = await firestore.collection("consultationRequests").where("branchId", "==", id).limit(1).get();
+  if (!consultSnap.empty) {
+    throw new Error("이 지점에 연결된 상담이 있어 삭제할 수 없습니다. 상담을 다른 지점으로 옮기거나 지점을 비활성화하세요.");
+  }
   await firestore.collection("organizationUnits").doc(id).delete();
 }
 

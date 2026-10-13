@@ -10,7 +10,7 @@ export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent"
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
 export type Assignee = { id: string; openId: string; name: string; role: UserRole; status: string; branchId?: string | null };
-export type PublicUser = { id: string; openId: string; email?: string | null; name?: string | null; role: UserRole; phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null; mfaEnabled: boolean; workStatus?: string | null; requestedRole?: string | null; lastSignedIn?: Date | string | null; duplicateEmail?: boolean; };
+export type PublicUser = { id: string; openId: string; email?: string | null; name?: string | null; role: UserRole; phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null; mfaEnabled: boolean; workStatus?: string | null; requestedRole?: string | null; lastSignedIn?: Date | string | null; duplicateEmail?: boolean; isPurged?: boolean; };
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) throw new Error("User openId is required for upsert");
@@ -79,6 +79,7 @@ function toPublicUser(docOrUser: any): PublicUser {
     workStatus: d.workStatus ?? null, requestedRole: d.requestedRole ?? null,
     lastSignedIn: d.lastSignedIn?.toDate ? d.lastSignedIn.toDate() : (d.lastSignedIn ? new Date(d.lastSignedIn) : null),
     duplicateEmail: Boolean(d.duplicateEmail),
+    isPurged: Boolean(d.isPurged),
   };
 }
 

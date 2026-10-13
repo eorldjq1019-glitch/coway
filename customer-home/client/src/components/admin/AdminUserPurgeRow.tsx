@@ -117,7 +117,7 @@ export function AdminUserPurgeRow({
           </>
         )}
 
-        {(user.role === "rejected" || user.role === "revoked" || user.role === "resigned") && canChangeRole && (
+        {(user.role === "rejected" || user.role === "revoked" || user.role === "resigned") && canChangeRole && !user.isPurged && (
           <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
             <select className="admin-role-select" value={chosenRole} onChange={(e) => setChosenRole(e.target.value)}>
               <option value="agent">상담원으로</option><option value="manager">팀장으로</option><option value="branch_manager">지점장으로</option>{isDev && <option value="president">대표(사장님)으로</option>}

@@ -33,6 +33,8 @@ vi.mock("./_core/firestore.js", () => {
   };
 });
 
+vi.mock("./db/admin.users.js", async (orig) => ({ ...(await orig<any>()), bumpSessionVersion: vi.fn(async () => {}) }));
+
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
     clearMemoryMfaStore();

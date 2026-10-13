@@ -9,7 +9,7 @@ import { getSessionCookieOptions } from "../_core/cookies.js";
 import { sdk } from "../_core/sdk.js";
 import { COOKIE_NAME } from "../../shared/const.js";
 import { canResetMfa, ROLE_RANK, normalizeRole } from "../_core/roles.js";
-import { getUserByOpenId } from "../db/admin.users.js";
+import { getUserByOpenId, bumpSessionVersion } from "../db/admin.users.js";
 import { MFA_REQUIRED_ROLES } from "../../shared/roles.js";
 
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
@@ -159,10 +159,12 @@ export const securityMfaRouter = router({
         throw new TRPCError({ code: "FORBIDDEN", message: "2단계 인증(MFA)이 필요합니다." });
       }
       await disableUserMfa(input.targetOpenId);
+      await bumpSessionVersion(input.targetOpenId);
       await mfaAuditLogger({
         actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null,
         action: "mfa_reset", entityType: "user", entityId: input.targetOpenId,
         beforeJson: { reason: input.reason, actorRole: ctx.user.role },
+        afterJson: { sessionRevoked: true },
       });
       return { success: true };
     }),

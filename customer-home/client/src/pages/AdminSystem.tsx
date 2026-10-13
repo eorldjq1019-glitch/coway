@@ -8,6 +8,7 @@ import { AdminSalesCopyEditor } from "@/components/admin/AdminSalesCopyEditor";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
 function SystemOperationsForm() {
   const { t } = useI18n();
@@ -40,6 +41,7 @@ function SystemOperationsForm() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (configsQuery.isLoading || configsQuery.isError) return;
     try {
       await saveMut.mutateAsync({ key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 });
       await saveMut.mutateAsync({ key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 });
@@ -59,11 +61,17 @@ function SystemOperationsForm() {
           </h3>
           <p className="text-xs text-[var(--admin-text-muted)]">{t("systemConfig.subtitle")}</p>
         </div>
-        <button type="submit" disabled={saveMut.isPending} className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
+        <button type="submit" disabled={saveMut.isPending || configsQuery.isLoading || configsQuery.isError} className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
           {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-[var(--admin-success)]" /> : null}
           <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
         </button>
       </div>
+      {configsQuery.isError && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--admin-card-border)] p-3 text-xs text-[var(--admin-text-muted)]">
+          <span>{ADMIN_STATE_TEXT.loadFailDesc}</span>
+          <button type="button" onClick={() => configsQuery.refetch()} className="rounded-xl border border-[var(--admin-card-border)] px-3 py-1 text-xs font-bold text-[var(--admin-text-main)]">{ADMIN_STATE_TEXT.retry}</button>
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("systemConfig.emergencySlaLabel")}</label>
