@@ -167,7 +167,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
       </div>
 
       <div className="lead-intake-actions">
-        <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--admin-accent)" : "var(--admin-bg)", color: "var(--admin-on-accent)", fontWeight: 700 }}>
+        <Button onClick={() => submitHqMutation.mutate({ consultationId })} disabled={!packet.isReady || submitHqMutation.isPending} style={{ width: "100%", backgroundColor: packet.isReady ? "var(--admin-accent)" : "var(--admin-bg)", color: packet.isReady ? "var(--admin-on-accent)" : "var(--admin-text-muted)", fontWeight: 700 }}>
           <Send size={15} style={{ marginRight: "6px" }} />코웨이 본사 접수 완료
         </Button>
         <Button onClick={() => setConfirmDialogOpen(true)} disabled={confirmHqTransferredMutation.isPending} variant="outline" style={{ width: "100%", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)", fontWeight: 700 }}>

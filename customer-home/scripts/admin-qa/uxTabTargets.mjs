@@ -6,7 +6,7 @@ export const TAB_TARGETS = {
   "/admin/marketing-consents": ["전체 출처", "고객 상담", "파트너 지원"],
   "/admin/growth": ["묶음 프로모션", "결합 추천 룰"],
   "/admin/partner-leads": ["전체", "신규 대기", "승인 완료", "거절됨"],
-  "/admin/partner-hub": ["유입 분석", "콘텐츠 관리", "프론트 편집", "캠페인", "자동 발송", "채널 설정"],
+  "/admin/partner-hub": ["운영 분석", "콘텐츠 스튜디오", "세컨드잡 홈 화면", "추천 캠페인", "발송 준비 목록", "사이트 설정"],
   "/admin/partner-content": ["교육", "자료", "공지", "일정", "지역", "제품", "비교", "FAQ", "후기"],
   "/admin/partner-frontend": ["히어로 슬라이드", "커리어 카드"],
   "/admin/visitors": ["고객용 쇼룸", "세컨드잡 모집"],

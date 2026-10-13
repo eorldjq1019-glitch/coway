@@ -16,8 +16,11 @@ export interface SecurityAlertsProps {
 }
 
 export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({ className = "" }) => {
+  const me = trpc.admin.me.useQuery(undefined, { retry: false });
+  const canView = me.data?.role === "president" || me.data?.role === "super_admin";
   const { data, isLoading, error } = trpc.auditLogs.securityAlerts.useQuery(undefined, {
     retry: false,
+    enabled: canView,
   });
 
   return (
@@ -33,9 +36,15 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({ className = "" }
         </div>
       </div>
 
-      {isLoading && (
+      {(me.isLoading || (canView && isLoading)) && (
         <div className="py-4 text-center text-[11px] text-[var(--admin-text-muted)]">
           {OPS_MONITOR_TEXT.securityLoading}
+        </div>
+      )}
+
+      {me.data && !canView && (
+        <div className="py-4 text-center text-[11px] text-[var(--admin-danger-text)]">
+          {OPS_MONITOR_TEXT.securityPresidentOnly}
         </div>
       )}
 
