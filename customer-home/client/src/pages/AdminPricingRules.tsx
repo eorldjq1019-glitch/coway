@@ -15,6 +15,7 @@ import AdminShell from "./AdminShell";
 import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEditor";
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
 import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHistory";
+import { AdminPricingRulesExtra } from "@/components/admin/pricing/AdminPricingRulesExtra";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
 import { AdminPartnerCommissionTab } from "@/components/admin/AdminPartnerCommissionTab";
 
@@ -173,6 +174,7 @@ export function AdminPricingRules() {
               </div>
             </div>
 
+              <AdminPricingRulesExtra rules={rules} onChange={setRules} />
             <div className="md:col-span-2">
               <AdminCardDiscountEditor
                 cards={rules.cards}

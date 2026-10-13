@@ -67,6 +67,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   partner_settings_updated: "파트너 사이트 설정 변경",
   "pricing_rules.apply_scheduled": "예약된 가격 정책 적용",
   "pricing_rules.import_csv": "가격표 CSV 일괄 적용",
+  "pricing.product_restore": "제품 가격표 되돌리기",
   "legal_doc.update": "약관 개정",
   "partner_campaign.toggle": "캠페인 중지/재개",
   "pricing_rules.save": "가격 규칙 저장",

@@ -1,17 +1,23 @@
 import React, { useState } from "react";
-import { History, Download, ArrowRight, ShieldCheck, ChevronRight } from "lucide-react";
+import { Download, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { toast } from "sonner";
 import { ymdKst } from "@shared/kst";
 import { fmtKst } from "@/lib/adminDate";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
+import { PRICING_RULES_TEXT } from "@/lib/pricingRulesText";
 
 export function AdminPricingHistory() {
   const [activeTab, setActiveTab] = useState<"rules" | "product">("rules");
   const [selectedProductId, setSelectedProductId] = useState<string>("");
 
   const { products } = useHomeProducts();
+  const utils = trpc.useUtils();
+  const [restoreTargetVersion, setRestoreTargetVersion] = useState<number | null>(null);
+  const restoreMutation = trpc.pricingRollback.restoreProductPrice.useMutation();
   const rulesHistoryQuery = trpc.pricingRules.history.rules.useQuery();
   const productHistoryQuery = trpc.pricingRules.history.product.useQuery(
     { productId: selectedProductId },
@@ -31,14 +37,28 @@ export function AdminPricingHistory() {
       it.createdAt ? fmtKst(it.createdAt) : "-",
     ]);
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `coway_${title}_history_${ymdKst()}.csv`;
+    const a = Object.assign(document.createElement("a"), {
+      href: URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" })),
+      download: `coway_${title}_history_${ymdKst()}.csv`,
+    });
     a.click();
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(a.href);
     toast.success("이력 CSV를 다운로드했습니다.");
+  };
+
+  const handleRestoreConfirm = async () => {
+    if (restoreTargetVersion === null || !selectedProductId) return;
+    try {
+      const res = await restoreMutation.mutateAsync({
+        productId: selectedProductId,
+        version: restoreTargetVersion,
+      });
+      toast.success(PRICING_RULES_TEXT.restored(res.newVersion));
+      setRestoreTargetVersion(null);
+      void utils.pricingRules.history.product.invalidate({ productId: selectedProductId });
+    } catch (e: any) {
+      toast.error(e.message || PRICING_RULES_TEXT.restoreError);
+    }
   };
 
   return (
@@ -46,34 +66,19 @@ export function AdminPricingHistory() {
       {/* 탭 전환 및 내보내기 */}
       <div className="flex flex-wrap gap-2 items-center justify-between border-b pb-2">
         <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant={activeTab === "rules" ? "default" : "outline"}
-            onClick={() => setActiveTab("rules")}
-            className="text-xs h-8"
-          >
+          <Button size="sm" variant={activeTab === "rules" ? "default" : "outline"} onClick={() => setActiveTab("rules")} className="text-xs h-8">
             전역 가격 규칙 이력
           </Button>
-          <Button
-            size="sm"
-            variant={activeTab === "product" ? "default" : "outline"}
-            onClick={() => setActiveTab("product")}
-            className="text-xs h-8"
-          >
+          <Button size="sm" variant={activeTab === "product" ? "default" : "outline"} onClick={() => setActiveTab("product")} className="text-xs h-8">
             제품별 가격표 이력
           </Button>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="text-xs h-8 gap-1"
-          onClick={() =>
-            handleExportHistoryCsv(
-              activeTab === "rules" ? rulesHistoryQuery.data || [] : productHistoryQuery.data || [],
-              activeTab === "rules" ? "global_rules" : `product_${selectedProductId}`
-            )
-          }
-        >
+        <Button size="sm" variant="outline" className="text-xs h-8 gap-1" onClick={() =>
+          handleExportHistoryCsv(
+            activeTab === "rules" ? rulesHistoryQuery.data || [] : productHistoryQuery.data || [],
+            activeTab === "rules" ? "global_rules" : `product_${selectedProductId}`
+          )
+        }>
           <Download size={13} />
           이력 CSV 추출
         </Button>
@@ -132,16 +137,28 @@ export function AdminPricingHistory() {
           )}
 
           {selectedProductId &&
-            productHistoryQuery.data?.map((item: any) => (
+            productHistoryQuery.data?.map((item: any, idx: number) => (
               <div key={item.version} className="p-3 bg-muted/20 border rounded-lg space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-foreground font-mono">v{item.version}</span>
                     <span className="text-muted-foreground">수정자: {item.actor}</span>
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
-                    {item.createdAt ? fmtKst(item.createdAt) : ""}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-muted-foreground">
+                      {item.createdAt ? fmtKst(item.createdAt) : ""}
+                    </span>
+                    {idx > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-6 px-2 text-[11px]"
+                        onClick={() => setRestoreTargetVersion(item.version)}
+                      >
+                        {PRICING_RULES_TEXT.restoreBtn}
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 {item.priceTable?.cells && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 pt-1 border-t text-[11px] font-mono">
@@ -156,6 +173,18 @@ export function AdminPricingHistory() {
             ))}
         </div>
       )}
+      <ConfirmActionDialog
+        open={restoreTargetVersion !== null}
+        onOpenChange={(open) => {
+          if (!open) setRestoreTargetVersion(null);
+        }}
+        {...(restoreTargetVersion !== null
+          ? CONFIRM_TEXT.priceRestore(restoreTargetVersion)
+          : { title: "", description: "", confirmLabel: "" })}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={restoreMutation.isPending}
+        onConfirm={handleRestoreConfirm}
+      />
     </div>
   );
 }

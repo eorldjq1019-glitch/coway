@@ -29,6 +29,7 @@ import { partnerSettlementRouter } from "./routers/partnerSettlementRouter.js";
 import { partnerCampaignRouter } from "./routers/partnerCampaignRouter.js";
 import { partnerReviewRouter } from "./routers/partnerReviewRouter.js";
 import { pricingRulesRouter } from "./routers/pricingRules.js";
+import { pricingRollbackRouter } from "./routers/pricingRollback.js";
 import { adminQuotesRouter } from "./routers/adminQuotes.js";
 import { portalMessagesRouter } from "./routers/portalMessages.js";
 import { intakeRouter } from "./routers/intake.js";
@@ -80,6 +81,7 @@ export const appRouter = router({
   partnerCampaign: partnerCampaignRouter,
   partnerReview: partnerReviewRouter,
   pricingRules: pricingRulesRouter,
+  pricingRollback: pricingRollbackRouter,
   adminQuotes: adminQuotesRouter,
   portalMessages: portalMessagesRouter,
   intake: intakeRouter,
