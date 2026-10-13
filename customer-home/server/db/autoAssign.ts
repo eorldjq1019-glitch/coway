@@ -113,7 +113,7 @@ export async function createConsultationAtomic(input: any): Promise<{
 }
 
 export async function autoAssignLead(params: {
-  consultationId: string; customerName: string; branchId?: string | null; currentStatus?: string;
+  consultationId: string; customerName: string; branchId?: string | null; currentStatus?: string; notifyWhenNoAgent?: boolean;
 }): Promise<{ assigned: boolean; assigneeId: string | null; reason?: string }> {
   const config = await getAutoAssignConfig();
   if (!config.enabled) return { assigned: false, assigneeId: null, reason: "auto_assign_disabled" };
@@ -144,7 +144,9 @@ export async function autoAssignLead(params: {
   }
 
   if (candidateAgents.length === 0) {
-    try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `현재 출근 중인 상담원이 없어 ${maskDisplayName(params.customerName)} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "branch_manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
+    if (params.notifyWhenNoAgent !== false) {
+      try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `현재 출근 중인 상담원이 없어 ${maskDisplayName(params.customerName)} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "branch_manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
+    }
     return { assigned: false, assigneeId: null, reason: "no_agent_available" };
   }
 

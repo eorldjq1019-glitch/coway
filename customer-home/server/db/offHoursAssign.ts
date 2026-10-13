@@ -29,11 +29,13 @@ export async function assignPendingOffHours(): Promise<{ checked: number; assign
             await firestore.collection("consultationRequests").doc(doc.id).update({ pendingAutoAssign: FieldValue.delete() });
           }
         } else {
-          const res = await autoAssignLead({
+          const assignParams = {
             consultationId: doc.id,
             customerName: "",
             branchId: data.branchId ?? null,
-          });
+          };
+          Object.defineProperty(assignParams, "notifyWhenNoAgent", { value: false, enumerable: false });
+          const res = await autoAssignLead(assignParams);
           if (res?.assigned) {
             assigned++;
             if (doc.ref && typeof doc.ref.update === "function") {
