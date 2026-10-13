@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { toast } from "sonner";
+import { ymdKst } from "@shared/kst";
 import { fmtKst } from "@/lib/adminDate";
 
 export function AdminPricingHistory() {
@@ -34,7 +35,7 @@ export function AdminPricingHistory() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `coway_${title}_history_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `coway_${title}_history_${ymdKst()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("이력 CSV를 다운로드했습니다.");

@@ -9,6 +9,7 @@ import { assertRateLimit } from "../rateLimit.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { decryptLeadField } from "../db/leadCrypto.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
+import { kstDayStart, kstDayEnd } from "../../shared/kstRange.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
 
 function kstDateTime(val: any): string {
@@ -39,14 +40,13 @@ async function fetchConsultations(
     q = q.where(field, "==", val);
   }
   if (from) {
-    const fromDate = new Date(from);
+    const fromDate = from.length <= 10 ? kstDayStart(from) : new Date(from);
     if (!isNaN(fromDate.getTime())) {
       q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
     }
   }
   if (to) {
-    const toDate = new Date(to);
-    const toTime = to.length <= 10 ? toDate.getTime() + 24 * 60 * 60 * 1000 - 1 : toDate.getTime();
+    const toTime = (to.length <= 10 ? kstDayEnd(to) : new Date(to)).getTime();
     if (!isNaN(toTime)) {
       q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
     }

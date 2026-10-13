@@ -3,6 +3,7 @@ import { Download, Upload, CheckCircle2, AlertTriangle, FileSpreadsheet } from "
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ymdKst } from "@shared/kst";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 export function AdminPriceTableBulk() {
@@ -25,7 +26,7 @@ export function AdminPriceTableBulk() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `coway_pricing_tables_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `coway_pricing_tables_${ymdKst()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success("전체 제품 가격표 CSV를 다운로드했습니다.");

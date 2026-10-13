@@ -3,6 +3,7 @@ import { BarChart3, Download, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ymdKst } from "@shared/kst";
 
 export function AdminSpecialCodeStats() {
   const [period, setPeriod] = useState<"7d" | "30d" | "all">("30d");
@@ -37,7 +38,7 @@ export function AdminSpecialCodeStats() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `coway_special_code_stats_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `coway_special_code_stats_${ymdKst()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("특판 성과 CSV를 다운로드했습니다.");

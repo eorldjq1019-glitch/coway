@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import "./LeadIntakePanel.css";
 import { HQ_STAGE_LABELS } from "./leadIntakeStageLabels.js";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 interface LeadIntakePanelProps { consultationId: string; onStatusChanged?: () => void; }
 
@@ -26,6 +28,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
   const [isHolding, setIsHolding] = useState(false);
   const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [rawCopyOpen, setRawCopyOpen] = useState(false);
 
   const isHoldingRef = useRef(false);
   const cacheRef = useRef<{ text: string; expiresAt: number } | null>(null);
@@ -128,7 +131,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Button size="sm" onClick={handleCopyHqFormatted} variant="secondary" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
+          <Button size="sm" onClick={() => setRawCopyOpen(true)} variant="secondary" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
             <Copy size={14} /><span>홈페이지 양식용 복사</span>
           </Button>
           <Button size="sm" onClick={handleCopyAll} variant="outline" style={{ display: "flex", gap: "4px", fontSize: "12px" }}>
@@ -186,6 +189,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
         </AlertDialogContent>
       </AlertDialog>
 
+      <ConfirmActionDialog open={rawCopyOpen} onOpenChange={setRawCopyOpen} {...CONFIRM_TEXT.hqCopyRaw} cancelLabel={CONFIRM_TEXT.cancel} onConfirm={() => { setRawCopyOpen(false); handleCopyHqFormatted(); }} />
       <div className="lead-intake-stages">
         {(["hq-review", "contract-sent", "install-scheduled", "installed"] as const).map((st) => (
           <Button key={st} size="sm" variant="outline" onClick={() => updateStageMutation.mutate({ consultationId, stage: st })} disabled={updateStageMutation.isPending} style={{ fontSize: "11px", height: "28px" }}>{HQ_STAGE_LABELS[st] || st}</Button>

@@ -19,6 +19,18 @@ vi.mock("@/lib/i18n/useI18n", () => ({
     t: (key: string, opts?: any) => opts?.defaultValue || key,
   }),
 }));
+vi.mock("@radix-ui/react-alert-dialog", async () => {
+  const R = await import("react");
+  const Ctx = R.createContext(false);
+  const el = (tag: string) => ({ children, asChild, forceMount, ...p }: any) => R.createElement(tag, p, children);
+  return {
+    Root: ({ open, children }: any) => <Ctx.Provider value={!!open}>{children}</Ctx.Provider>,
+    Portal: ({ children }: any) => <>{children}</>,
+    Overlay: () => null,
+    Content: ({ children }: any) => (R.useContext(Ctx) ? <div role="alertdialog">{children}</div> : null),
+    Title: el("h2"), Description: el("p"), Cancel: el("button"), Action: el("button"),
+  };
+});
 
 const mockPacket = {
   consultationId: "cons-test-1",
@@ -135,6 +147,7 @@ describe("LeadIntakePanel Hold-to-reveal (HOTFIX14)", () => {
     await act(async () => {
       fireEvent.click(copyHqBtn);
     });
+    await act(async () => { fireEvent.click(document.querySelector('[data-testid="confirm-action-ok"]') as HTMLElement); });
 
     expect(logCopyMutateMock).toHaveBeenCalledWith({ consultationId: "cons-test-1" });
   });

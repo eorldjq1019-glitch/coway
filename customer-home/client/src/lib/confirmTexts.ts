@@ -57,6 +57,21 @@ export const CONFIRM_TEXT = {
     description: "파트너 실명과 전체 계좌번호가 들어 있습니다. 내려받은 기록은 감사 로그에 남습니다.",
     confirmLabel: "내려받기",
   },
+  inboxContactCsv: {
+    title: "연락처 원문이 담긴 파일을 내려받을까요?",
+    description: "고객 전화번호 전체가 들어 있습니다. 내려받은 기록은 감사 로그에 남습니다. 파일을 다른 곳에 올리거나 전달하지 마세요.",
+    confirmLabel: "내려받기",
+  },
+  bulkApply: (n: number) => ({
+    title: `${n}건의 상담을 한꺼번에 바꿀까요?`,
+    description: "담당자·상태가 바로 바뀌고 되돌리려면 다시 하나씩 바꿔야 합니다.",
+    confirmLabel: "적용",
+  }),
+  hqCopyRaw: {
+    title: "주민번호 원문까지 복사할까요?",
+    description: "클립보드에 주민번호 전체가 들어갑니다. 붙여넣은 뒤 바로 지우세요. 복사한 기록은 남습니다.",
+    confirmLabel: "원문 복사",
+  },
   marketingCsvAll: "조건에 맞는 전체 CSV 내보내기",
   marketingCsvSelected: (n: number) => `선택한 ${n}명 CSV 내보내기`,
   cancel: "취소",

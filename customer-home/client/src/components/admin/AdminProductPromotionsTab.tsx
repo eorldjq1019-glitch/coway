@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ymdKst } from "@shared/kst";
 import { Plus, Trash2, Tag, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +22,8 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
       terms: [36, 60, 72, 84],
       channels: ["general"],
       amount: 2000,
-      from: now.toISOString().slice(0, 10),
-      to: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+      from: ymdKst(now),
+      to: ymdKst(new Date(Date.now() + 30 * 86400000)),
     };
     onChange([...promotions, newPromo]);
   };

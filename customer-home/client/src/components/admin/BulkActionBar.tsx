@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { trpc } from "../../lib/trpc";
 import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import { CheckSquare, UserPlus, Tag, RefreshCw, X, Loader2 } from "lucide-react";
 
 export interface BulkActionBarProps {
@@ -21,6 +23,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   const [targetAssignee, setTargetAssignee] = useState<string>("");
   const [targetStatus, setTargetStatus] = useState<string>("");
   const [newTag, setNewTag] = useState<string>("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const assigneesQuery = trpc.admin.listAssignees.useQuery();
   const bulkUpdateMut = trpc.leadSearch.bulkUpdate.useMutation();
@@ -32,7 +35,10 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
       toast.error(t("bulk.selectActionError"));
       return;
     }
+    setConfirmOpen(true);
+  };
 
+  const runApply = () => {
     bulkUpdateMut.mutate(
       {
         ids: selectedIds,
@@ -125,6 +131,14 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
           <X className="h-4 w-4" />
         </button>
       </div>
+      <ConfirmActionDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        {...CONFIRM_TEXT.bulkApply(selectedIds.length)}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={bulkUpdateMut.isPending}
+        onConfirm={() => { setConfirmOpen(false); runApply(); }}
+      />
     </div>
   );
 };

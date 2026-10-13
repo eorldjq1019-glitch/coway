@@ -96,7 +96,7 @@ export const marketingConsentsRouter = router({
         ids: z.array(z.string()).optional(),
         source: z.enum(["all", "customer", "partner"]).optional().default("all"),
         needsRenewal: z.boolean().optional(),
-        reason: z.string().min(2, "사유를 2자 이상 입력해주세요"),
+        reason: z.string().min(5, "사유를 5자 이상 입력해주세요"),
       })
     )
     .mutation(async ({ input, ctx }) => {

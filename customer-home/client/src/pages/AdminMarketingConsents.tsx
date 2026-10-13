@@ -162,7 +162,7 @@ export default function AdminMarketingConsents() {
               <input type="text" className="w-full border border-[var(--admin-card-border)] bg-[var(--admin-bg)] text-[var(--admin-text-main)] rounded p-2 text-sm mb-4" placeholder="내보내기 사유 (예: 9월 프로모션 문자 발송)" value={exportReason} onChange={(e) => setExportReason(e.target.value)} />
               <div className="flex justify-end gap-2">
                 <button type="button" className="px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]" onClick={() => setExportModal(false)}>취소</button>
-                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={exportReason.trim().length < 2 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={exportReason.trim().length < 5 || exportMutation.isPending} onClick={() => exportMutation.mutate({ ids: selectedIds.length > 0 ? selectedIds : undefined, source, needsRenewal: renewalOnly ? true : undefined, reason: exportReason.trim() })}>내보내기</button>
               </div>
             </div>
           </div>

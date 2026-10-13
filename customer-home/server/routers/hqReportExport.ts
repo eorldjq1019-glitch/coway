@@ -6,6 +6,7 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "../db/collections.js";
 import { ymdKst } from "../../shared/kst.js";
+import { kstDayStart, kstDayEnd } from "../../shared/kstRange.js";
 import { batchGetSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
 import { isRrnCollectionEnabled } from "../db/intakeSchemaGate.js";
 import { saveHqReportBlob, takeHqReportBlob } from "../db/hqReportBlob.js";
@@ -72,8 +73,11 @@ export const hqReportExportRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const fromDate = new Date(input.from);
-      const toDate = input.to.length <= 10 ? new Date(input.to + "T23:59:59.999Z") : new Date(input.to);
+      let fromDate: Date, toDate: Date;
+      try {
+        fromDate = input.from.length <= 10 ? kstDayStart(input.from) : new Date(input.from);
+        toDate = input.to.length <= 10 ? kstDayEnd(input.to) : new Date(input.to);
+      } catch { throw new TRPCError({ code: "BAD_REQUEST", message: "올바른 날짜 형식이 아닙니다." }); }
       if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "올바른 날짜 형식이 아닙니다." });
       }

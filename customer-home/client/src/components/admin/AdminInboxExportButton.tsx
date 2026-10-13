@@ -3,6 +3,8 @@ import { Download, X, AlertCircle, FileSpreadsheet, Loader2 } from "lucide-react
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { toast } from "sonner";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 export const AdminInboxExportButton: React.FC = () => {
   const { t } = useI18n();
@@ -15,6 +17,7 @@ export const AdminInboxExportButton: React.FC = () => {
   const [reason, setReason] = useState("");
   const [includeContact, setIncludeContact] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const exportMutation = trpc.consultationsExport?.exportCsv?.useMutation
     ? trpc.consultationsExport.exportCsv.useMutation({
@@ -42,6 +45,10 @@ export const AdminInboxExportButton: React.FC = () => {
       setError(t("admin.inbox.exportReasonRequired"));
       return;
     }
+    if (includeContact) { setConfirmOpen(true); return; }
+    runExport();
+  };
+  const runExport = () => {
     exportMutation.mutate({
       from: from || undefined,
       to: to || undefined,
@@ -184,6 +191,8 @@ export const AdminInboxExportButton: React.FC = () => {
           </div>
         </div>
       )}
+      <ConfirmActionDialog open={confirmOpen} onOpenChange={setConfirmOpen} {...CONFIRM_TEXT.inboxContactCsv} cancelLabel={CONFIRM_TEXT.cancel} pending={exportMutation.isPending}
+        onConfirm={() => { setConfirmOpen(false); runExport(); }} />
     </>
   );
 };

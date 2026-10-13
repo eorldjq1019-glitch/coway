@@ -1,4 +1,5 @@
 import React from "react";
+import { ymdKst } from "@shared/kst";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Award, Download, Users, Clock } from "lucide-react";
 
@@ -51,7 +52,7 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `coway_agent_performance_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `coway_agent_performance_${ymdKst()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
