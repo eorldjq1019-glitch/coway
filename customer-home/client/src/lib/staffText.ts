@@ -4,4 +4,5 @@ export const STAFF_TEXT = {
   loading: "불러오는 중…",
   weeklyFixed: "기간 선택과 무관하게 최근 7일",
   revisitLabel: "재방문율 (2일 이상 방문)",
+  purged: "개인정보 파기됨",
 } as const;

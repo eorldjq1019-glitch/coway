@@ -6,6 +6,7 @@ import { MfaRecoveryPanel } from "@/components/admin/MfaRecoveryPanel";
 import { fmtKst } from "@/lib/adminDate";
 import { canEditUserName } from "@/lib/adminUserPerms";
 import { canChangeUserRole } from "@/lib/adminUiPerms";
+import { STAFF_TEXT } from "@/lib/staffText";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -71,6 +72,7 @@ export function AdminUserPurgeRow({
             </div>
           )}
           <span className={`admin-role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span>
+          {user.isPurged && <span className="admin-role-badge role-purged">{STAFF_TEXT.purged}</span>}
           {user.requestedRole && user.role === "pending" && (
             <span className="admin-requested-role-badge">희망: {ROLE_LABELS[user.requestedRole] || user.requestedRole}</span>
           )}
@@ -132,9 +134,11 @@ export function AdminUserPurgeRow({
           </Button>
         )}
 
-        <Button size="sm" variant="ghost" style={{ height: "26px", fontSize: "11px", color: "var(--admin-danger-text)" }} disabled={isPending} onClick={() => onOpenPurge(user)}>
-          <Trash2 size={12} className="mr-1" /> 삭제
-        </Button>
+        {!user.isPurged && (
+          <Button size="sm" variant="ghost" style={{ height: "26px", fontSize: "11px", color: "var(--admin-danger-text)" }} disabled={isPending} onClick={() => onOpenPurge(user)}>
+            <Trash2 size={12} className="mr-1" /> 삭제
+          </Button>
+        )}
 
         <MfaRecoveryPanel variant="row" currentUserRole={currentUserRole} currentUserId={currentUserId} targetUser={user} onResetSuccess={onRefresh} />
       </div>

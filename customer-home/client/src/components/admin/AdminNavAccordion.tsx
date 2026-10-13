@@ -30,7 +30,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "showroom", title: "홈쇼룸 & 카탈로그", icon: Boxes, minRole: "agent",
     items: [
-      { href: ADMIN_BASE, label: "운영 대시보드", icon: LayoutDashboard, minRole: "agent", live: true },
+      { href: ADMIN_BASE, label: "지점 총괄 관제", icon: LayoutDashboard, minRole: "agent", live: true },
       { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
       { href: adminPath("/scenes"), label: "장면·제품 편집", icon: Boxes, minRole: "manager" },
       { href: adminPath("/assets"), label: "이미지 자산 라이브러리", icon: Boxes, minRole: "manager" },
@@ -41,13 +41,13 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "crm", title: "고객 상담 & 리드 CRM", icon: UserRound, minRole: "agent",
     items: [
       { href: adminPath("/inbox"), label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
-      { href: adminPath("/customers"), label: "상담 고객 DB", icon: UserRound, minRole: "agent" },
+      { href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
       { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
-      { href: adminPath("/reports"), label: "견적·예약", icon: ClipboardList, minRole: "manager" },
+      { href: adminPath("/reports"), label: "성과 리포트", icon: ClipboardList, minRole: "manager" },
       { href: adminPath("/callcenter"), label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" },
       { href: adminPath("/visitors"), label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
-      { href: adminPath("/operations"), label: "예약·태그 운영", icon: Timer, minRole: "manager" },
-      { href: adminPath("/growth"), label: "성장 운영", icon: Sparkles, minRole: "manager" },
+      { href: adminPath("/operations"), label: "운영 관제·자동화", icon: Timer, minRole: "manager" },
+      { href: adminPath("/growth"), label: "성장 운영(프로모션·결합)", icon: Sparkles, minRole: "manager" },
     ],
   },
   {
@@ -57,9 +57,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
       { href: adminPath("/partner-hub"), label: "세컨드잡 운영 허브", icon: Sliders, minRole: "manager" },
       { href: adminPath("/partner-content"), label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "manager" },
-      { href: adminPath("/partner-frontend"), label: "홈 화면 관리", icon: LayoutDashboard, minRole: "president" },
-      { href: adminPath("/partner-campaigns"), label: "캠페인 관리", icon: Megaphone, minRole: "manager" },
-      { href: adminPath("/partner-messages"), label: "메시지 발송", icon: MessageSquare, minRole: "manager" },
+      { href: adminPath("/partner-frontend"), label: "세컨드잡 홈 화면", icon: LayoutDashboard, minRole: "president" },
+      { href: adminPath("/partner-campaigns"), label: "추천 캠페인", icon: Megaphone, minRole: "manager" },
+      { href: adminPath("/partner-messages"), label: "발송 준비 목록", icon: MessageSquare, minRole: "manager" },
       { href: adminPath("/partner-analytics"), label: "운영 분석", icon: BarChart3, minRole: "manager" },
       { href: adminPath("/partner-settings"), label: "사이트 설정", icon: Sliders, minRole: "president" },
     ],
@@ -69,7 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: adminPath("/system"), label: "시스템 설정", icon: Sliders, minRole: "president", live: true },
       { href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
-      { href: adminPath("/approvals"), label: "직원 권한·OTP 관리", icon: ShieldCheck, minRole: "president" },
+      { href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
       { href: adminPath("/pricing-rules"), label: "가격 규칙", icon: Sliders, minRole: "president" },
       { href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
       { href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
