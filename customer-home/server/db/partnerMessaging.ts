@@ -10,6 +10,7 @@ import {
   type MessageJob, type MessageTemplate, defaultTemplates, fromFirestoreDoc,
   getAutomationSchedule, renderMessageTemplate, toFirestoreDoc,
 } from "./partnerMessagingTypes.js";
+import { withIndexFallback } from "./indexFallback.js";
 
 export type { MessageChannel, MessageJobStatus, MessageJob, MessageTemplate };
 export { defaultTemplates, renderMessageTemplate, getAutomationSchedule };
@@ -81,9 +82,55 @@ export async function queueLeadAutomations(consultationId: string | number): Pro
   return { createdCount: 0, skippedCount: 0 };
 }
 
+function queryActiveMessageJobs(limit: number) {
+  return firestore
+    .collection("messageJobs")
+    .where("status", "in", ["draft", "scheduled", "ready", "sending", "failed"])
+    .orderBy("scheduledAt", "asc")
+    .limit(limit)
+    .get();
+}
+
+function queryFinishedMessageJobs() {
+  return firestore
+    .collection("messageJobs")
+    .where("status", "in", ["sent", "cancelled"])
+    .orderBy("scheduledAt", "desc")
+    .limit(20)
+    .get();
+}
+
+function queryLegacyMessageJobs(limit: number) {
+  return firestore
+    .collection("messageJobs")
+    .orderBy("scheduledAt", "asc")
+    .limit(limit)
+    .get();
+}
+
 export async function listMessageQueue(limit = 250) {
-  const snap = await firestore.collection("messageJobs").orderBy("scheduledAt", "asc").limit(limit).get();
-  const jobs = snap.docs.map((doc) => fromFirestoreDoc<MessageJob>(doc));
+  const docs = await withIndexFallback(
+    async () => {
+      const [activeSnap, finishedSnap] = await Promise.all([
+        queryActiveMessageJobs(limit),
+        queryFinishedMessageJobs(),
+      ]);
+      return [...activeSnap.docs, ...finishedSnap.docs];
+    },
+    async () => {
+      const snap = await queryLegacyMessageJobs(limit);
+      return snap.docs;
+    },
+    "partnerMessaging.queue"
+  );
+  const seenIds = new Set<string>();
+  const jobs: MessageJob[] = [];
+  for (const doc of docs || []) {
+    if (!seenIds.has(doc.id)) {
+      seenIds.add(doc.id);
+      jobs.push(fromFirestoreDoc<MessageJob>(doc));
+    }
+  }
   if (!jobs.length) return [];
 
   const consultationIds = Array.from(new Set(jobs.map((j) => j.consultationId).filter(Boolean)));

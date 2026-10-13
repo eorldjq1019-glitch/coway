@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import type { AnalyticsBatch } from "../../shared/analytics.js";
+import { withIndexFallback } from "./indexFallback.js";
 
 interface EventRecord {
   app: string;
@@ -72,6 +73,27 @@ export async function saveAnalyticsBatch(
   return { count: records.length, storage: "firestore" };
 }
 
+function queryEventsNewest(app: string, fromTs: number, toTs: number) {
+  return firestore
+    .collection("analytics_events")
+    .where("app", "==", app)
+    .where("ts", ">=", fromTs)
+    .where("ts", "<=", toTs)
+    .orderBy("ts", "desc")
+    .limit(1000)
+    .get();
+}
+
+function queryEventsLegacy(app: string, fromTs: number, toTs: number) {
+  return firestore
+    .collection("analytics_events")
+    .where("app", "==", app)
+    .where("ts", ">=", fromTs)
+    .where("ts", "<=", toTs)
+    .limit(1000)
+    .get();
+}
+
 export async function getAnalyticsEvents(params: {
   app: "customer" | "partners";
   fromTs: number;
@@ -97,15 +119,13 @@ export async function getAnalyticsEvents(params: {
   }
 
   // 2. Fallback Firestore
-  const snap = await firestore
-    .collection("analytics_events")
-    .where("app", "==", params.app)
-    .where("ts", ">=", params.fromTs)
-    .where("ts", "<=", params.toTs)
-    .limit(1000)
-    .get();
+  const snap = await withIndexFallback(
+    () => queryEventsNewest(params.app, params.fromTs, params.toTs),
+    () => queryEventsLegacy(params.app, params.fromTs, params.toTs),
+    "analyticsEvents.list"
+  );
 
-  return snap.docs.map((d) => d.data() as EventRecord);
+  return (snap?.docs || []).map((d) => d.data() as EventRecord);
 }
 
 export async function purgeExpiredAnalyticsEvents(now = new Date()): Promise<number> {
