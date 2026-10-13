@@ -98,12 +98,15 @@ export default [
       const delBtn = targetRow.locator(".table-actions button").nth(1);
       await delBtn.waitFor({ state: "visible", timeout: 5000 });
 
+      await delBtn.click();
+      const ok = page.locator(SEL.common.confirmOk).first();
+      await ok.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse(
           (r) => r.url().includes("products.delete") && r.status() === 200,
           { timeout: 15000 }
         ),
-        delBtn.click(),
+        ok.click(),
       ]);
       await page.waitForTimeout(500);
       return {

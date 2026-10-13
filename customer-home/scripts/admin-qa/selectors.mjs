@@ -9,6 +9,9 @@ export const SEL = {
     heading: "h1, h2, .admin-breadcrumb strong",
     breadcrumb: ".admin-breadcrumb strong",
     logoutButton: "button:has-text('로그아웃')",
+    confirmOk: "[data-testid='confirm-action-ok']",
+    pricingSaveConfirm: "[role='alertdialog'] button:has-text('저장하고 고객 견적에 반영')",
+    unmaskReasonCall: "[role='alertdialog'] button:text-is('통화')",
   },
   "/admin": {
     heading: "h1",

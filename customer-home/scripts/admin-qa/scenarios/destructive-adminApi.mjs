@@ -32,7 +32,7 @@ export default [
           collection: "scheduledPublications",
           id: taskUid,
           field: "status",
-          expected: "running",
+          expected: "completed",
         },
       };
     },

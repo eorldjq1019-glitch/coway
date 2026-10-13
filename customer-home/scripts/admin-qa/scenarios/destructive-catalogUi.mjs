@@ -1,3 +1,5 @@
+import { SEL } from "../selectors.mjs";
+
 export default [
   {
     id: "products.bulkUpdateTags",
@@ -37,12 +39,15 @@ export default [
       await item.waitFor({ state: "visible", timeout: 8000 });
       await item.click();
 
+      await applyBtn.click();
+      const ok = page.locator(SEL.common.confirmOk).first();
+      await ok.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse(
           (r) => r.url().includes("/api/trpc/products.bulkUpdateTags") && r.status() === 200,
           { timeout: 15000 }
         ),
-        applyBtn.click(),
+        ok.click(),
       ]);
 
       await page.waitForTimeout(500);
@@ -67,12 +72,15 @@ export default [
       const saveBtn = page.locator("button:has-text('규칙 저장')").first();
       await saveBtn.waitFor({ state: "visible", timeout: 10000 });
 
+      await saveBtn.click();
+      const ok = page.locator(SEL.common.pricingSaveConfirm).first();
+      await ok.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse(
           (r) => r.url().includes("/api/trpc/pricingRules.save") && r.status() === 200,
           { timeout: 15000 }
         ),
-        saveBtn.click(),
+        ok.click(),
       ]);
 
       await page.waitForTimeout(500);

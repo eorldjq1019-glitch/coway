@@ -1,3 +1,5 @@
+import { SEL } from "../selectors.mjs";
+
 export default [
   {
     id: "adminOps.unmaskConsultationPhone",
@@ -36,9 +38,12 @@ export default [
       const eyeBtn = drawer.locator("[data-pii='true'] button, button:has(svg.lucide-eye)").first();
       await eyeBtn.waitFor({ state: "visible", timeout: 8000 });
 
+      await eyeBtn.click();
+      const ok = page.locator(SEL.common.unmaskReasonCall).first();
+      await ok.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/trpc/adminOps.unmaskConsultationPhone") && r.status() === 200, { timeout: 15000 }),
-        eyeBtn.click(),
+        ok.click(),
       ]);
 
       await page.waitForTimeout(500);
@@ -134,9 +139,12 @@ export default [
       const destroyBtn = card.locator("button:has-text('파기/마스킹')").first();
       await destroyBtn.waitFor({ state: "visible", timeout: 8000 });
 
+      await destroyBtn.click();
+      const ok = page.locator(SEL.common.confirmOk).first();
+      await ok.waitFor({ state: "visible", timeout: 5000 });
       const [res] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/trpc/leadInbox.processDeletion") && r.status() === 200, { timeout: 15000 }),
-        destroyBtn.click(),
+        ok.click(),
       ]);
 
       await page.waitForTimeout(500);
@@ -166,7 +174,7 @@ export default [
       await page.goto(`${base}/admin/marketing-consents`, { waitUntil: "domcontentloaded", timeout: 20000 });
       await page.waitForTimeout(500);
 
-      const row = page.locator("table.amc-table tbody tr").filter({ hasText: "QA_동의철회고객" }).first();
+      const row = page.locator("table.amc-table tbody tr").filter({ hasText: "010-****-4444" }).first();
       await row.waitFor({ state: "visible", timeout: 10000 });
 
       const optOutBtn = row.locator("button:has-text('철회')").first();
