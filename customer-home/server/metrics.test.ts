@@ -10,6 +10,7 @@ const mockCollection = vi.fn((colName: string) => {
       if (field === "branchId" && op === "in") localBranchFilter = val;
       return queryObj;
     }),
+    orderBy: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     get: vi.fn().mockImplementation(async () => {
       if (colName === "consultationRequests") {

@@ -28,6 +28,7 @@ describe("FX-DASH1: 담당 필드 두 개 모두 인식 + 조회 오류 노출",
     mockCollection.mockImplementation(() => {
       const q: any = {
         where: vi.fn(() => q),
+        orderBy: vi.fn(() => q),
         limit: vi.fn(() => q),
         get: vi.fn().mockRejectedValue(new Error("boom")),
       };

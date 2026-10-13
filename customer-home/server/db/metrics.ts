@@ -31,7 +31,8 @@ function getScopeCacheKey(scope: BranchScope): string {
 async function fetchCollectionByBranch(
   collectionName: string,
   ids: string[],
-  limitCount: number
+  limitCount: number,
+  orderDescBy?: string
 ): Promise<any[]> {
   if (ids.length === 0) return [];
   const chunks: string[][] = [];
@@ -39,9 +40,11 @@ async function fetchCollectionByBranch(
     chunks.push(ids.slice(i, i + 10));
   }
   const snaps = await Promise.all(
-    chunks.map((chunk) =>
-      firestore.collection(collectionName).where("branchId", "in", chunk).limit(limitCount).get()
-    )
+    chunks.map((chunk) => {
+      let q: FirebaseFirestore.Query = firestore.collection(collectionName).where("branchId", "in", chunk);
+      if (orderDescBy) q = q.orderBy(orderDescBy, "desc");
+      return q.limit(limitCount).get();
+    })
   );
   return snaps.flatMap((s) => s.docs);
 }
@@ -162,12 +165,12 @@ export async function getOpsLiveMetrics(
     let attDocs: any[];
     if (scope.kind === "only") {
       [leadsDocs, attDocs] = await Promise.all([
-        fetchCollectionByBranch("consultationRequests", scope.ids, 300),
+        fetchCollectionByBranch("consultationRequests", scope.ids, 300, "createdAt"),
         fetchCollectionByBranch("agentAttendances", scope.ids, 100),
       ]);
     } else {
       const [leadsSnap, attSnap] = await Promise.all([
-        firestore.collection("consultationRequests").limit(300).get(),
+        firestore.collection("consultationRequests").orderBy("createdAt", "desc").limit(300).get(),
         firestore.collection("agentAttendances").limit(100).get(),
       ]);
       leadsDocs = leadsSnap.docs;

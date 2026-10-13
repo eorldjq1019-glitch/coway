@@ -13,6 +13,7 @@ import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { sourceMatches } from "../leadSourceMatch.js";
 import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 import { listMyLeadDocs } from "../db/leadInbox.js";
+import { applyPartnerSourceQuery } from "../db/leadSourceQuery.js";
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
@@ -52,7 +53,7 @@ export const leadInboxRouter = router({
       } else {
         let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
         if (scope.kind === "only") query = query.where("branchId", "==", scope.branchId);
-        const snap = await applyLeadFilters(query, input).orderBy("updatedAt", "desc").limit(300).get();
+        const snap = await applyPartnerSourceQuery(applyLeadFilters(query, input), input).orderBy("updatedAt", "desc").limit(300).get();
         rawDocs = snap.docs;
       }
       rawDocs = rawDocs.filter((d: any) => d.data()?.isPurged !== true);
