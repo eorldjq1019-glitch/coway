@@ -5,9 +5,10 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
-import { checkLeadAccess, assertLeadAccessById } from "../leadAccessHelpers.js";
+import { checkLeadAccess, assertLeadAccessById, leadSourceChannel } from "../leadAccessHelpers.js";
 import { assertRateLimit } from "../rateLimit.js";
-import { decryptLeadField } from "../db/leadCrypto.js";
+import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { sourceMatches } from "../leadSourceMatch.js";
 
 const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
@@ -76,9 +77,9 @@ export const marketingConsentsRouter = router({
 
       const paginated = items.slice(0, input.limit).map((doc) => ({
         id: doc.id,
-        name: doc.name || doc.customerName || "고객",
-        phone: maskPhoneNumber(doc.phone || ""),
-        source: doc.source === "partner" ? "partner" : "customer",
+        name: maskDisplayName(decryptLeadField(doc.name || doc.customerName || "고객", false)),
+        phone: maskPhoneNumber(decryptLeadField(doc.phone || "", false)),
+        source: sourceMatches(leadSourceChannel(doc.source), "partner") ? "partner" : "customer",
         marketingConsentAt: kstDateTime(doc.marketingConsentAt),
         rawMarketingConsentAt: String(doc.marketingConsentAt),
         marketingConsent: Boolean(doc.marketingConsentAt),

@@ -188,11 +188,12 @@ export async function markPartnerAppNotificationRead(id: string | number): Promi
 export async function getInactivePartners(days = 30) {
   const threshold = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   try {
+    const usages = await firestore.collection("referralUsages").where("createdAt", ">=", threshold).limit(5000).get();
+    const active = new Set(usages.docs.map(u => u.data().referralCode));
     const snap = await firestore.collection("referralCodes").where("enabled", "==", true).limit(500).get();
-    return snap.docs
-      .map(d => ({ id: d.id, ...d.data(), inactiveDays: days }))
-      .filter((p: any) => !p.lastActiveAt || (p.lastActiveAt.toDate && p.lastActiveAt.toDate() < threshold));
-  } catch {
-    return [];
-  }
+    return snap.docs.flatMap(d => {
+      const x = d.data(), c = x.createdAt?.toDate ? x.createdAt.toDate() : x.createdAt ? new Date(x.createdAt) : null;
+      return active.has(x.code) || active.has(d.id) || !c || !(c < threshold) ? [] : [{ id: d.id, label: x.label, code: x.code, inactiveDays: days }];
+    });
+  } catch { return []; }
 }
