@@ -109,7 +109,7 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "emergency_killswitch",
     name: "🚨 전사 비상 셧다운 킬스위치",
-    description: "시스템 긴급 장애 시 외부 고객 유입 전면 차단 및 비상 안내 모드",
+    description: "켜면 관리자 메뉴 일부와 데이터 내보내기·정산 등 서버 보호 기능이 즉시 막힙니다. 고객 상담 접수는 막지 않습니다.",
     category: "SYSTEM",
     isEnabled: false,
     disabledMessage: "현재 긴급 서버 점검이 진행 중입니다. 잠시 후 다시 접속해 주세요.",

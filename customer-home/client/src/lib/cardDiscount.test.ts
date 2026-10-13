@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getCardDiscount } from "./cardDiscount";
+import { getCardDiscount, minEntryCardDiscount } from "./cardDiscount";
 
 describe("C9: getCardDiscount single source of truth", () => {
   const mockRules = {
@@ -50,5 +50,26 @@ describe("C9: getCardDiscount single source of truth", () => {
     expect(getCardDiscount(mockRules, { minSpend: 300000 })).toBe(15000);
     expect(getCardDiscount(mockRules, { cardIssuer: "신한", minSpend: 300000 })).toBe(13000);
     expect(getCardDiscount(mockRules, { minSpend: 100000 })).toBe(0);
+  });
+});
+
+describe("minEntryCardDiscount", () => {
+  it("기본값 3장 → 13000", () => {
+    expect(
+      minEntryCardDiscount([
+        { tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 30000 }] },
+        { tiers: [{ minSpend: 300000, discount: 15000 }] },
+        { tiers: [{ minSpend: 300000, discount: 13000 }] },
+      ]),
+    ).toBe(13000);
+  });
+  it("구간 순서가 뒤섞여도 minSpend 최소 구간 기준", () => {
+    expect(
+      minEntryCardDiscount([{ tiers: [{ minSpend: 700000, discount: 30000 }, { minSpend: 300000, discount: 15000 }] }]),
+    ).toBe(15000);
+  });
+  it("빈 배열·undefined → null", () => {
+    expect(minEntryCardDiscount([])).toBeNull();
+    expect(minEntryCardDiscount(undefined)).toBeNull();
   });
 });

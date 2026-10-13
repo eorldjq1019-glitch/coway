@@ -44,3 +44,18 @@ export function getCardDiscount(
 
  return Math.max(...discounts);
 }
+
+export function minEntryCardDiscount(
+  cards: Array<{ tiers: Array<{ minSpend: number; discount: number }> }> | undefined,
+): number | null {
+  if (!cards) return null;
+  const entries: number[] = [];
+  for (const card of cards) {
+    if (card.tiers.length === 0) continue;
+    const first = card.tiers.reduce((a, b) => (b.minSpend < a.minSpend ? b : a));
+    entries.push(first.discount);
+  }
+  return entries.length === 0 ? null : Math.min(...entries);
+}
+
+export const CARD_PRICE_LABEL = (price: string) => `제휴카드 기본 구간 할인 시 ${price}원`;

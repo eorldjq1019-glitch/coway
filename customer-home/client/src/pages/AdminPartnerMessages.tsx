@@ -95,7 +95,7 @@ function MessagesContent() {
     <ExperienceState
       kind="empty"
       title="생성된 발송 준비 항목이 없습니다."
-      description="새 상담 신청이 접수되면 감사·리마인드·후속 안내가 이곳에 준비됩니다."
+      description="새 상담이 와도 자동으로 만들어지지 않습니다. 문자는 상담 화면에서 상담원이 직접 보냅니다."
     />
   );
 
@@ -103,7 +103,7 @@ function MessagesContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <h1>자동 발송 준비</h1>
+          <h1>발송 준비 목록 (자동 발송 없음)</h1>
           <span>외부 메시지 채널 연결 전, 템플릿·대상·예약 시간·발송 이력을 안전하게 관리합니다.</span>
         </div>
         <button className="partner-btn-outline" type="button" onClick={retryAll}>
@@ -142,7 +142,7 @@ export function AdminPartnerMessagesContent() {
 
 export function AdminPartnerMessagesPage() {
   return (
-    <AdminShell eyebrow="PARTNERS" title="자동 발송 준비">
+    <AdminShell eyebrow="PARTNERS" title="발송 준비 목록 (자동 발송 없음)">
       <AdminPartnerMessagesContent />
     </AdminShell>
   );

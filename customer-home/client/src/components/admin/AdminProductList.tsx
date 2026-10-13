@@ -6,6 +6,8 @@ import { SCENE_OPTIONS } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 import { AdminProductListPager } from "./AdminProductListPager";
 import { categoryLabel } from "@/lib/adminCategoryLabels";
+import { trpc } from "@/lib/trpc";
+import { CARD_PRICE_LABEL, minEntryCardDiscount } from "@/lib/cardDiscount";
 
 const PAGE_SIZE = 20;
 
@@ -23,6 +25,8 @@ const CATEGORY_ICONS: Record<string, any> = {
 };
 
 export function AdminProductList({ products, selectedProductId, onSelectProduct, onAddNew, onDeleteProduct, isDeleting }: Props) {
+  const { data: rules } = trpc.pricingRules.get.useQuery();
+  const cardDiscount = minEntryCardDiscount(rules?.cards);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [sceneFilter, setSceneFilter] = useState("all");
@@ -123,7 +127,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
           <tbody>
             {paginated.map((product) => {
               const basePrice = product.monthlyFee || 0;
-              const cardPrice = Math.max(0, basePrice - 13000);
+              const cardPrice = Math.max(0, basePrice - (cardDiscount ?? 0));
               const dims = (product as any).dimensions;
               const isBroken = brokenImageIds.has(product.id);
               return (
@@ -158,9 +162,9 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                   <td>
                     <div className="price-tag">
                       <span className="price-num">{basePrice ? basePrice.toLocaleString() + "원" : "-"}</span>
-                      {basePrice > 0 && (
+                      {basePrice > 0 && cardDiscount !== null && (
                         <div style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px", marginTop: "2px" }}>
-                          <CreditCard size={11} /> 제휴카드 시 {cardPrice.toLocaleString()}원
+                          <CreditCard size={11} /> {CARD_PRICE_LABEL(cardPrice.toLocaleString())}
                         </div>
                       )}
                     </div>

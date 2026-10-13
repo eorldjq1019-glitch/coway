@@ -10,6 +10,13 @@ import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminDeveloperConsole.css";
+import { FLAG_WIRING_LABEL, flagWiringOf, type FlagWiring } from "../../../shared/featureFlagWiring";
+
+const WIRING_COLOR: Record<FlagWiring, string> = {
+  server: "var(--admin-success-text)",
+  menu: "var(--admin-warning-text)",
+  none: "var(--admin-text-muted)",
+};
 
 interface PendingToggle {
   key: string;
@@ -92,22 +99,17 @@ export default function AdminDeveloperConsole() {
                 <div className="card-top-row">
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <span className="card-category-badge">{flag.category}</span>
-                    {flag.key === "filter_autodelivery" && (
-                      <span
-                        className="card-status-badge unimplemented"
-                        style={{
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          color: "#d97706",
-                          background: "rgba(217, 119, 6, 0.12)",
-                          border: "1px solid rgba(217, 119, 6, 0.35)",
-                          padding: "2px 6px",
-                          borderRadius: "4px",
-                        }}
-                      >
-                        미구현
-                      </span>
-                    )}
+                    <span
+                      className="card-status-badge"
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        color: WIRING_COLOR[flagWiringOf(flag.key)],
+                        padding: "2px 6px",
+                      }}
+                    >
+                      {FLAG_WIRING_LABEL[flagWiringOf(flag.key)]}
+                    </span>
                   </div>
                   <span className={`card-status-badge ${isEffectiveOn ? "live" : "locked"}`}>
                     {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />} {isEffectiveOn ? "LIVE" : "LOCKED"}
