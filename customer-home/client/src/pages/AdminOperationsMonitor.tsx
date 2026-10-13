@@ -8,6 +8,7 @@ import { AdminBulkTagManager } from "@/components/admin/AdminBulkTagManager";
 import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
 import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
 import { ClientErrorsPanel } from "@/components/admin/ClientErrorsPanel";
+import { SchedulePublicationForm } from "@/components/admin/SchedulePublicationForm";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import "./AdminOperationsMonitor.css";
@@ -57,6 +58,7 @@ export default function AdminOperationsMonitor() {
         <AdminBulkTagManager tags={tags} />
 
         {/* 3. 자동화 예약 게시 스케줄 타임라인 */}
+        <SchedulePublicationForm />
         <section className="admin-operations-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
             <div>

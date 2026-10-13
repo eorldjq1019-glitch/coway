@@ -79,6 +79,7 @@ export async function runDuePublications(now = new Date()): Promise<{
     for (const item of dueItems) {
       const taskUid = item.taskUid || item.id;
       // Transaction CAS when supported
+      let claimed: boolean | null = null;
       if (typeof firestore.runTransaction === "function") {
         try {
           const col = firestore.collection("scheduledPublications");
@@ -89,6 +90,9 @@ export async function runDuePublications(now = new Date()): Promise<{
                 const docSnap = await tx.get(snap.docs[0].ref);
                 if (docSnap.exists && docSnap.data()?.status === "scheduled") {
                   tx.update(snap.docs[0].ref, { status: "running" });
+                  claimed = true;
+                } else {
+                  claimed = false;
                 }
               });
             }
@@ -99,11 +103,14 @@ export async function runDuePublications(now = new Date()): Promise<{
       }
 
       // Concurrency lock: verify item is still "scheduled" before proceeding
-      const current = await getScheduledPublicationByTaskUid(taskUid);
-      if (!current || current.status !== "scheduled") {
-        continue;
+      if (claimed === false) continue;
+      if (claimed === null) {
+        const current = await getScheduledPublicationByTaskUid(taskUid);
+        if (!current || current.status !== "scheduled") {
+          continue;
+        }
+        await updateScheduledPublicationStatus(taskUid, "running" as any);
       }
-      await updateScheduledPublicationStatus(taskUid, "running" as any);
 
       try {
         await executeScenePublication({

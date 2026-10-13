@@ -5,7 +5,7 @@ import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, rou
 import { canAccessLead } from "../../shared/leadAccess.js";
 import { assertLeadAccessById, leadAssigneeOf } from "../leadAccessHelpers.js";
 import {
-  createAuditLog, createCatalogTag, createConsultationActivity,
+  createAuditLog, createCatalogTag, createScheduledPublication, createConsultationActivity,
   createOperationNote, createOrganizationUnit, createProductCompatibilityRule, createPromotionRule,
   deleteOrganizationUnit, getConversionFunnelStats, getScheduledPublicationByTaskUid,
   listCatalogTags, listConsultationRequests, listOperationNotes,
@@ -151,6 +151,17 @@ export const adminOpsRouter = router({
   runDuePublications: firebaseAdminProcedure.mutation(async () => runDuePublications()),
   scheduledPublications: firebaseAdminProcedure.query(({ ctx }) => listScheduledPublications(ctx.user?.openId)),
   cancelScheduledPublication: firebaseAdminProcedure.input(z.object({ taskUid: z.string().max(65) })).mutation(async ({ input, ctx }) => { const publication = await getScheduledPublicationByTaskUid(input.taskUid); if (!publication || publication.status !== "scheduled") throw new Error("취소할 수 없는 예약 작업입니다."); await updateScheduledPublicationStatus(input.taskUid, "cancelled"); await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "publication.cancel", entityType: "scene", entityId: publication.sceneId, beforeJson: publication, afterJson: { status: "cancelled" } }); return { success: true }; }),
+  createScheduledPublication: firebaseAdminProcedure
+    .input(z.object({ sceneId: z.string().min(1).max(96), productIds: z.array(z.string().min(1).max(96)).min(1).max(60), publishAt: z.string().datetime() }))
+    .mutation(async ({ input, ctx }) => {
+      const publishAt = new Date(input.publishAt);
+      if (publishAt.getTime() <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "공개 시각은 현재보다 미래여야 합니다." });
+      const taskUid = crypto.randomUUID();
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await createScheduledPublication({ taskUid, sceneId: input.sceneId, productIds: input.productIds, publishAt, timezone: "Asia/Seoul", status: "scheduled", createdBy: actorId });
+      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "scene_publication.schedule", entityType: "scene_publication", entityId: taskUid, afterJson: { sceneId: input.sceneId, productIds: input.productIds, publishAt: input.publishAt } });
+      return { taskUid };
+    }),
   operationNotes: firebaseAdminProcedure.input(z.object({ entityType: z.string().max(64), entityId: z.string().max(128) })).query(({ input, ctx }) => {
     const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
     if (input.entityType === "branch" && !isMaster && (!ctx.user?.branchId || input.entityId !== ctx.user.branchId)) {
