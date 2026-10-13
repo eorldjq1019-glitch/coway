@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 import { Input } from "@/components/ui/input";
 import { Wand2, Home } from "lucide-react";
 import { AdminProductImageUpload } from "./AdminProductImageUpload";
@@ -109,7 +110,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           </label>
           <label className="checkbox-label">
             <input type="checkbox" checked={formData.visible} onChange={(e) => update("visible", e.target.checked)} />
-            <span>고객 쇼룸에 즉시 공개</span>
+            <span>{PRODUCT_FORM_TEXT.visibleLabel}</span>
           </label>
         </div>
 

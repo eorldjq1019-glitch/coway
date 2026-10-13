@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Save, RotateCcw, AlertTriangle, Wand2 } from "lucide-react";
+import { Save, RotateCcw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -16,18 +16,21 @@ import { AdminProductPriceTableTab } from "./AdminProductPriceTableTab";
 import { AdminProductPromotionsTab } from "./AdminProductPromotionsTab";
 import { AdminProductImagePicker } from "./AdminProductImagePicker";
 import { productPricingWarnings } from "@/lib/productPricingWarnings";
-import { minMonthlyFee } from "../../../../shared/rentalQuote";
+import { resolveMonthlyFee } from "@/lib/productFormFee";
+import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
+import { ProductAutoMatchButton } from "./ProductAutoMatchButton";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
 interface Props {
   initialProduct: DbCatalogProduct | null;
   onSuccess: () => void;
   onCancel: () => void;
+  canR2?: boolean;
 }
 
 type FormTab = "basic" | "variants" | "sceneImages" | "priceTable" | "promotions";
 
-export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props) {
+export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = false }: Props) {
   const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
   const [isUploading, setIsUploading] = useState(false);
@@ -69,18 +72,14 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       utils.products.adminList.invalidate();
       onSuccess();
     },
-    onError: (err) => toast.error(err.message || "제품 저장에 실패했습니다."),
-  });
-
-  const autoMatchMutation = trpc.products.autoMatchImages.useMutation({
-    onSuccess: (res) => {
-      toast.success(`자동 매칭 결과: 일치 ${res.matched.length}건, 모호 ${res.ambiguous.length}건, 불일치 ${res.unmatched.length}건`);
-      if (res.matched.length > 0) {
-        const myMatch = res.matched.find((m) => m.productId === formData.id);
-        if (myMatch && !formData.image) update("image", myMatch.imageKey);
+    onError: (err) => {
+      if (err.data?.code === "CONFLICT") {
+        utils.products.adminList.invalidate();
+        toast.error(PRODUCT_FORM_TEXT.conflict);
+      } else {
+        toast.error(err.message || "제품 저장에 실패했습니다.");
       }
     },
-    onError: (err) => toast.error(err.message || "자동 매칭 실패"),
   });
 
   const warnings = productPricingWarnings({
@@ -101,9 +100,10 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
       ? formData.variants
       : [{ id: "default", colorName: "기본", isDefault: true, productImage: formData.image, status: "active" as const }];
 
-    const calcFee = formData.priceTable ? minMonthlyFee(formData.priceTable) : Number(formData.monthlyFee);
+    const calcFee = resolveMonthlyFee(formData.priceTable, formData.monthlyFee);
 
     upsertMutation.mutate({
+      expectedVersion: isEditing ? (((initialProduct as any)?.version as number | undefined) ?? 0) : undefined,
       id: formData.id.trim(), sceneId: formData.sceneId, name: formData.name.trim(), category: formData.category.trim(),
       model: formData.model.trim(), manufacturerModelNumber: formData.manufacturerModelNumber.trim() || undefined,
       powerConsumption: formData.powerConsumption.trim() || undefined, powerValue: formData.powerValue === "" ? undefined : Number(formData.powerValue),
@@ -130,16 +130,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel }: Props)
           <p className="text-xs text-muted-foreground">{formData.id || "ID 미지정"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={autoMatchMutation.isPending}
-            onClick={() => autoMatchMutation.mutate({ apply: false })}
-            className="gap-1 text-xs"
-          >
-            <Wand2 size={13} /> {autoMatchMutation.isPending ? "검사 중..." : "R2 자동 매칭"}
-          </Button>
+          {canR2 && <ProductAutoMatchButton productId={formData.id} hasImage={Boolean(formData.image)} onMatched={(k) => update("image", k)} />}
           <AdminProductImagePicker category={formData.category} onSelect={(key) => update("image", key)} />
           <Button type="button" variant="outline" size="sm" onClick={onCancel}><RotateCcw size={14} /> 취소</Button>
           <Button type="submit" size="sm" disabled={upsertMutation.isPending || isUploading}>

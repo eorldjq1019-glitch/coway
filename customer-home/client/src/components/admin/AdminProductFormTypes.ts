@@ -98,7 +98,7 @@ export const DEFAULT_FORM: ProductFormData = {
   size: "clamp(130px, 17vw, 260px)",
   sizeScale: 1,
   tags: "",
-  visible: true,
+  visible: false,
   sortOrder: 0,
   desktopLeft: 50,
   desktopTop: 50,

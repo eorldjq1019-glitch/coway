@@ -120,7 +120,7 @@ function CatalogContent() {
                 </p>
               </div>
               <div className="admin-catalog-hero-actions">
-                <CatalogSeedButton onComplete={() => productsQuery.refetch()} />
+                {canDelete && <CatalogSeedButton onComplete={() => productsQuery.refetch()} />}
                 <Button
                   variant="outline"
                   size="sm"
@@ -141,6 +141,7 @@ function CatalogContent() {
                   initialProduct={selectedProduct}
                   onSuccess={handleFormSuccess}
                   onCancel={handleFormCancel}
+                  canR2={canDelete}
                 />
               </div>
             )}

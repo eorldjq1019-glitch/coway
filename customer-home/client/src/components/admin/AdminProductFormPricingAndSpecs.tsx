@@ -1,5 +1,7 @@
 import { Input } from "@/components/ui/input";
 import type { ProductFormData } from "./AdminProductFormTypes";
+import { hasPriceCells } from "@/lib/productFormFee";
+import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 
 interface Props {
   formData: ProductFormData;
@@ -7,6 +9,7 @@ interface Props {
 }
 
 export function AdminProductFormPricingAndSpecs({ formData, update }: Props) {
+  const priced = hasPriceCells(formData.priceTable);
   return (
     <>
       <section className="form-section">
@@ -14,12 +17,14 @@ export function AdminProductFormPricingAndSpecs({ formData, update }: Props) {
         <div className="form-row-2">
           <label>
             <span>기본 월 렌탈료 *</span>
+            {priced && <span className="text-[11px] text-[var(--admin-text-muted)]">{PRODUCT_FORM_TEXT.feeFromTable}</span>}
             <Input
               type="number"
               value={formData.monthlyFee}
               onChange={(e) => update("monthlyFee", e.target.value === "" ? "" : Number(e.target.value))}
               placeholder="31900"
-              required
+              disabled={priced}
+              required={!priced}
             />
           </label>
           <label>
