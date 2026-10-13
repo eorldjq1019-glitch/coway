@@ -22,7 +22,7 @@ function CampaignsScreen() {
   const analytics = trpc.partnerAdmin.advancedAnalytics.useQuery();
   const leads = trpc.partnerAdmin.leads.useQuery();
 
-  const campaignStats = analytics.data?.campaigns ?? [];
+  const campaignStats = [...(analytics.data?.campaigns ?? [])].sort((a, b) => b.leads - a.leads);
   const total = useMemo(() => campaignStats.reduce((sum, item) => sum + item.leads, 0), [campaignStats]);
   const totalCompleted = useMemo(() => campaignStats.reduce((sum, item) => sum + item.completed, 0), [campaignStats]);
   const totalSpend = useMemo(() => campaignStats.reduce((sum, item) => sum + Number(item.spendKrw), 0), [campaignStats]);

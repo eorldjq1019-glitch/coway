@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { sortByDateDesc } from "@/lib/listSort";
 
 export type AdminInboxTabType = "all" | "agent_pending_confirmation" | "unassigned" | "in_progress";
 
@@ -47,11 +48,12 @@ export function useAdminInboxQueries({
     : (leadsQuery.data?.items ?? []);
 
   const seenIds = new Set<string>();
-  const leads = (rawList as any[]).filter((item) => {
+  const deduplicated = (rawList as any[]).filter((item) => {
     if (!item?.id || seenIds.has(item.id)) return false;
     seenIds.add(item.id);
     return true;
   });
+  const leads = sortByDateDesc(deduplicated, (i) => i.updatedAt ?? i.createdAt);
 
   const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
   const isLoading = leadsQuery.isLoading || (shouldFetchUnassignedScope && unassignedScopeQuery.isLoading);

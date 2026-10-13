@@ -15,6 +15,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { canForceLogout } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { STAFF_TEXT } from "@/lib/staffText";
+import { sortByDateDesc, sortByNameKo } from "@/lib/listSort";
+import { LIST_SORT_TEXT } from "@/lib/listSortText";
 import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
@@ -51,8 +53,8 @@ export default function AdminUserApproval() {
   const users = usersQuery.data ?? [];
   const q = search.trim().toLowerCase();
   const filtered = users.filter((u) => !q || (u.name ?? "").toLowerCase().includes(q) || (u.email ?? "").toLowerCase().includes(q));
-  const pendingUsers = filtered.filter((u) => u.role === "pending");
-  const activeAdmins = filtered.filter((u) => ["agent", "manager", "branch_manager", "president"].includes(u.role));
+  const pendingUsers = sortByDateDesc(filtered.filter((u) => u.role === "pending"), (u) => u.createdAt);
+  const activeAdmins = sortByNameKo(filtered.filter((u) => ["agent", "manager", "branch_manager", "president"].includes(u.role)), (u) => u.name);
   const rejectedUsers = filtered.filter((u) => ["rejected", "revoked", "resigned"].includes(u.role));
 
   if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
@@ -127,7 +129,7 @@ export default function AdminUserApproval() {
 
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenPending(!openPending)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="var(--admin-warning)" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="var(--admin-warning)" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2><span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.newestJoined}</span>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
             <span>{openPending ? "▲" : "▼"}</span>
           </button>
           {openPending && (
@@ -140,7 +142,7 @@ export default function AdminUserApproval() {
 
         <section className="admin-approval-section">
           <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenActive(!openActive)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="var(--admin-success)" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2></div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="var(--admin-success)" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2><span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.byName}</span></div>
             <span>{openActive ? "▲" : "▼"}</span>
           </button>
           {openActive && (

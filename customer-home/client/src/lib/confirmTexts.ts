@@ -163,7 +163,7 @@ export function getSettlementDialogProps(action: PendingSettlementAction) {
 }
 
 export function normalizePartners(rawData: any[]): PartnerSettlementRow[] {
-  return rawData.map((p: any) => ({
+  const mapped = rawData.map((p: any) => ({
     partnerId: p.partnerId || p.id || "",
     name: p.name || "파트너",
     code: p.cowaySellerCode || p.code || "CW0000",
@@ -173,4 +173,11 @@ export function normalizePartners(rawData: any[]): PartnerSettlementRow[] {
     unmapped: p.unmapped ?? false,
     confirmedAt: p.confirmedAt ?? null,
   }));
+  return mapped.sort((a, b) => {
+    if (a.unmapped !== b.unmapped) return a.unmapped ? -1 : 1;
+    const unconfA = !a.confirmedAt;
+    const unconfB = !b.confirmedAt;
+    if (unconfA !== unconfB) return unconfA ? -1 : 1;
+    return (a.name || "").localeCompare(b.name || "", "ko");
+  });
 }

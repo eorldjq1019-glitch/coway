@@ -11,6 +11,8 @@ import { ClientErrorsPanel } from "@/components/admin/ClientErrorsPanel";
 import { SchedulePublicationForm } from "@/components/admin/SchedulePublicationForm";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
+import { sortUpcomingFirst } from "@/lib/listSort";
+import { LIST_SORT_TEXT } from "@/lib/listSortText";
 import "./AdminOperationsMonitor.css";
 
 export default function AdminOperationsMonitor() {
@@ -26,7 +28,7 @@ export default function AdminOperationsMonitor() {
     onError: (err) => toast.error(err.message || "작업 취소 실패."),
   });
 
-  const scheduled = scheduledQuery.data ?? [];
+  const scheduled = sortUpcomingFirst(scheduledQuery.data ?? [], (s) => s.publishAt);
   const tags = tagsQuery.data ?? [];
 
   return (
@@ -67,7 +69,10 @@ export default function AdminOperationsMonitor() {
               </strong>
               <small style={{ color: "var(--admin-text-muted)" }}>지정된 시간에 맞춰 쇼룸 장면 및 제품 카탈로그가 자동 게시됩니다.</small>
             </div>
-            <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {scheduled.length}건 예약됨</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.upcomingFirst}</span>
+              <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {scheduled.length}건 예약됨</span>
+            </div>
           </div>
 
           <div className="admin-scheduled-list">

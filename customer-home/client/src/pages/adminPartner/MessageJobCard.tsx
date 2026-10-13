@@ -1,4 +1,5 @@
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { fmtKst } from "@/lib/adminDate";
 
 export type MessageJobItem = {
   id: string;
@@ -33,7 +34,7 @@ export function MessageJobCard({
         <p style={{ margin: "0.3rem 0", fontSize: "0.85rem", color: "var(--admin-text-main)" }}>{job.body}</p>
         <small style={{ color: "var(--admin-text-muted)" }}>
           {job.scheduledAt
-            ? new Date(job.scheduledAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })
+            ? fmtKst(job.scheduledAt, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
             : "예약 없음"}
         </small>
         {job.lastError ? (

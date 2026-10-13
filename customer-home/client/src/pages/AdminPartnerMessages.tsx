@@ -6,6 +6,8 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import { MessageTemplateCard } from "./adminPartner/MessageTemplateCard";
 import { MessageJobCard } from "./adminPartner/MessageJobCard";
+import { sortMessageJobs } from "@/lib/listSort";
+import { LIST_SORT_TEXT } from "@/lib/listSortText";
 import "./AdminPartnerStyles.css";
 
 function MessagesContent() {
@@ -82,7 +84,7 @@ function MessagesContent() {
     />
   ) : queue.data?.length ? (
     <div className="message-queue-list">
-      {queue.data.map((job) => (
+      {sortMessageJobs(queue.data).map((job) => (
         <MessageJobCard
           key={job.id}
           job={job}
@@ -125,7 +127,10 @@ function MessagesContent() {
           <div className="partner-section-heading">
             <SendHorizontal size={18} />
             <div>
-              <h2>발송 준비 큐</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <h2>발송 준비 큐</h2>
+                <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.activeFirst}</span>
+              </div>
               <p>채널 연결 전에는 전송되지 않으며 상태만 준비됩니다.</p>
             </div>
           </div>

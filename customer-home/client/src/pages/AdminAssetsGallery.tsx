@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
+import { sortByDateDesc } from "@/lib/listSort";
+import { LIST_SORT_TEXT } from "@/lib/listSortText";
 import "./AdminAssetsGallery.css";
 import { ASSET_UPLOAD_TEXT, UPLOAD_MAX_BYTES } from "@/lib/assetUploadText";
 
@@ -66,7 +68,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
     event.target.value = "";
   };
 
-  const assets = assetsQuery.data ?? [];
+  const assets = sortByDateDesc(assetsQuery.data ?? [], (a) => a.createdAt);
   const filtered = useMemo(() => {
     return assets.filter((a) => {
       const matchType = typeFilter === "all" || a.assetType === typeFilter;
@@ -114,6 +116,8 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
         </label>
       </section>
 
+      <div style={{ marginBottom: "8px", fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.newestUploaded}</div>
+
       <div className="admin-assets-grid">
         {filtered.map((asset) => (
           <div className="admin-asset-card" key={asset.id}>
@@ -127,11 +131,19 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
             </div>
           </div>
         ))}
-        {!filtered.length && (
+        {assetsQuery.isLoading ? (
+          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--admin-text-muted)", background: "var(--admin-card)", borderRadius: "8px", border: "1px dashed var(--admin-card-border)" }}>
+            {LIST_SORT_TEXT.loading}
+          </div>
+        ) : assetsQuery.isError ? (
+          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--admin-danger-text)", background: "var(--admin-card)", borderRadius: "8px", border: "1px dashed var(--admin-card-border)" }}>
+            {LIST_SORT_TEXT.loadFail}
+          </div>
+        ) : !filtered.length ? (
           <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--admin-text-muted)", background: "var(--admin-card)", borderRadius: "8px", border: "1px dashed var(--admin-card-border)" }}>
             등록된 이미지 자산이 없습니다. (제품 카탈로그 이미지는 여기 표시되지 않습니다 — 제품 관리 화면에서 확인하세요.)
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
