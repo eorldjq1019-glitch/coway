@@ -9,6 +9,7 @@ import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { assertLeadAccessById, checkLeadAccess, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
+import { assertTransition, LEAD_STAGES } from "../../shared/leadStage.js";
 import { decryptLeadContact, computePhoneHash } from "../db/leadCrypto.js";
 
 export const leadSearchRouter = router({
@@ -61,34 +62,57 @@ export const leadSearchRouter = router({
         if (!assignee) throw new TRPCError({ code: "BAD_REQUEST", message: "담당자를 찾을 수 없습니다" });
         updateData.assigneeId = input.assigneeId; updateData.assigneeName = assignee.name ?? null; updateData.assignedToUserId = input.assigneeId;
       }
-      if (input.status) updateData.status = input.status;
+      const isStage = (LEAD_STAGES as readonly string[]).includes(input.status ?? "");
+      if (input.status && !isStage) updateData.status = input.status;
       await Promise.all(input.ids.map((id) => assertLeadAccessById(id, ctx.user)));
       const actorId = ctx.user?.openId ?? "manager";
-      const updatedIds = await firestore.runTransaction(async (tx) => {
+      const actorEmail = ctx.user?.email ?? null;
+      const { validIds, stageChanges } = await firestore.runTransaction(async (tx) => {
         const docRefs = input.ids.map((id) => firestore.collection("consultationRequests").doc(id));
         const snapshots = await tx.getAll(...docRefs);
         if (input.status) {
           for (const snap of snapshots) {
             if (!snap.exists) continue;
-            const currentStatus = snap.data()?.status || "new";
-            if (!canStatusTransition(currentStatus, input.status)) throw new TRPCError({ code: "CONFLICT", message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.` });
+            if (isStage) {
+              const currentStage = snap.data()?.leadStage || "new";
+              try {
+                assertTransition(currentStage, input.status);
+              } catch {
+                throw new TRPCError({ code: "CONFLICT", message: `'${currentStage}'에서 '${input.status}'(으)로 바꿀 수 없는 상담이 있습니다` });
+              }
+            } else {
+              const currentStatus = snap.data()?.status || "new";
+              if (!canStatusTransition(currentStatus, input.status)) throw new TRPCError({ code: "CONFLICT", message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.` });
+            }
           }
         }
         const validIds: string[] = [];
+        const stageChanges: Array<{ id: string; prevStage: string }> = [];
         for (let i = 0; i < snapshots.length; i++) {
           const snap = snapshots[i];
           if (!snap.exists) continue;
           const patch: Record<string, unknown> = { ...updateData };
+          if (input.status && isStage) {
+            patch.leadStage = input.status;
+            patch.lastActivityAt = now;
+            if (input.status === "won") patch.wonAt = now;
+          }
           if (input.tags && input.tags.length > 0) {
             const currentTags = Array.isArray(snap.data()?.tags) ? snap.data()!.tags : [];
             patch.tags = Array.from(new Set([...currentTags, ...input.tags]));
           }
-          tx.update(docRefs[i], patch); validIds.push(snap.id || input.ids[i]);
+          const docId = snap.id || input.ids[i];
+          tx.update(docRefs[i], patch);
+          validIds.push(docId);
+          if (input.status && isStage) stageChanges.push({ id: docId, prevStage: snap.data()?.leadStage || "new" });
         }
-        return validIds;
+        return { validIds, stageChanges };
       });
-      await Promise.all(updatedIds.map((id) => createAuditLog({ actorId, action: "consultation.bulk_update", entityType: "consultation", entityId: id, afterJson: { assigneeId: input.assigneeId, status: input.status, tags: input.tags, updatedAt: now.toISOString() } }).catch((e) => captureServerError(e, { stage: "leadSearch.bulkUpdateAudit" }))));
-      return { success: true, updatedCount: updatedIds.length };
+      await Promise.all(validIds.map((id) => createAuditLog({ actorId, action: "consultation.bulk_update", entityType: "consultation", entityId: id, afterJson: { assigneeId: input.assigneeId, status: input.status, tags: input.tags, updatedAt: now.toISOString() } }).catch((e) => captureServerError(e, { stage: "leadSearch.bulkUpdateAudit" }))));
+      if (input.status && isStage) {
+        await Promise.all(stageChanges.map(({ id, prevStage }) => createAuditLog({ action: "lead.stage_change", entityType: "consultation", entityId: id, beforeJson: { stage: prevStage }, afterJson: { stage: input.status, bulk: true }, actorId, actorEmail }).catch((e) => captureServerError(e, { stage: "leadSearch.bulkUpdateStageAudit" }))));
+      }
+      return { success: true, updatedCount: validIds.length };
     }),
 
   saveFilter: agentProcedure
