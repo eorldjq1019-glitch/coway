@@ -41,7 +41,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
   const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 60000, refetchIntervalInBackground: false }) : { data: null };
-  const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res) });
+  const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res), onError: (err) => { if ((err as any)?.data?.code === "CONFLICT") setLockInfo({ isLocked: true, lockedBy: { name: (err.message.match(/\(([^)]+)\)/)?.[1]) } }); else toast.error(err.message); } });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();
   const forceUnlockMut = trpc.consultationLocks.forceUnlockConsultation.useMutation({
@@ -141,7 +141,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                     <select value={selectedAssignee} onChange={(e) => {
                       const val = e.target.value; setSelectedAssignee(val);
                       const target = (usersQuery.data ?? []).find((u) => u.openId === val || u.id === val);
-                      updateLead.mutate({ id: consultation.id, assigneeId: val || undefined, assigneeName: target?.name || "미배정" });
+                      updateLead.mutate({ id: consultation.id, assigneeId: val ? val : null, assigneeName: val ? (target?.name ?? null) : null });
                     }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600, background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                       <option value="">미배정 (선택)</option>
                       {!isCurrentAssigneeInList && selectedAssignee && (

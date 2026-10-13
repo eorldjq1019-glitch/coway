@@ -8,6 +8,7 @@ import { AdminInboxExportButton } from "./AdminInboxExportButton";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { AdminYearMonthArchiveBar } from "./AdminYearMonthArchiveBar";
 import { ClaimLeadButton } from "./ClaimLeadButton";
+import { kanbanColumnOf } from "./kanbanColumn";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
@@ -75,7 +76,7 @@ export function AdminKanbanCRM() {
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "flex-start" }}>
               {STAGES.map((stage) => {
-                const stageItems = filteredRequests.filter((r) => (r.leadStage ?? "new") === stage.id);
+                const stageItems = filteredRequests.filter((r) => kanbanColumnOf(r.leadStage) === stage.id);
                 return (
                   <div key={stage.id} style={{ background: "var(--admin-bg)", borderRadius: "10px", padding: "12px", border: "1px solid var(--admin-card-border)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", paddingBottom: "6px", borderBottom: "1px solid var(--admin-card-border)" }}>
