@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
 import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
 import { AdminLeadCallControls, CallResultType } from "./AdminLeadCallControls";
+import { CallbackScheduler } from "./CallbackScheduler";
 
 interface AdminLeadCtiSectionProps {
   consultation: { id: string; customerName: string; phone: string };
@@ -123,6 +124,8 @@ export function AdminLeadCtiSection({
         onOpenChange={setIsBattleCardOpen}
         customerName={consultation.customerName}
       />
+
+      <CallbackScheduler consultationId={consultation.id} />
 
       <form
         onSubmit={(e) => {

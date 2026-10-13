@@ -46,6 +46,7 @@ vi.mock("@/lib/trpc", () => ({
     leadTimeline: {
       getTimeline: { useQuery: () => ({ data: [] }) },
       inboxLeads: { useQuery: () => ({ data: [] }) },
+      scheduleCallback: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     leadInbox: {
       updateStage: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
