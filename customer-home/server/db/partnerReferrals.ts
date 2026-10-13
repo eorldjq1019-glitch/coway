@@ -174,7 +174,7 @@ export async function updatePartnerCowaySellerCode(code: string, cowaySellerCode
 
 export interface AttributionDispute {
   id: string; phone: string; firstCode: string; lastCode: string; rule: "first" | "last";
-  status: "open" | "resolved"; resolvedCode?: string; resolvedBy?: string; resolvedAt?: Date; createdAt: Date;
+  status: "open" | "resolved"; resolvedCode?: string; resolvedBy?: string; resolvedAt?: Date; createdAt: Date; existingId?: string; samePhone: boolean;
 }
 
 export async function listAttributionDisputes(): Promise<AttributionDispute[]> {
@@ -183,14 +183,14 @@ export async function listAttributionDisputes(): Promise<AttributionDispute[]> {
     const data = d.data();
     return {
       id: d.id, phone: data.phone || "", firstCode: data.firstCode || "", lastCode: data.lastCode || "", rule: data.rule || "first",
-      status: data.status || "open", resolvedCode: data.resolvedCode, resolvedBy: data.resolvedBy,
+      status: data.status || "open", resolvedCode: data.resolvedCode, resolvedBy: data.resolvedBy, existingId: data.existingId || undefined, samePhone: Boolean(data.phoneHash),
       resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : undefined, createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
     };
   });
 }
 
-export async function recordAttributionDispute(params: { phone: string; firstCode: string; lastCode: string; rule?: "first" | "last" }): Promise<string> {
-  const docRef = await firestore.collection("attributionDisputes").add({ phone: params.phone, firstCode: params.firstCode, lastCode: params.lastCode, rule: params.rule || "first", status: "open", createdAt: Timestamp.fromDate(new Date()) });
+export async function recordAttributionDispute(params: { phone: string; firstCode: string; lastCode: string; rule?: "first" | "last"; existingId?: string; phoneHash?: string | null }): Promise<string> {
+  const docRef = await firestore.collection("attributionDisputes").add({ phone: params.phone, firstCode: params.firstCode, lastCode: params.lastCode, rule: params.rule || "first", status: "open", createdAt: Timestamp.fromDate(new Date()), existingId: params.existingId ?? null, phoneHash: params.phoneHash ?? null });
   return docRef.id;
 }
 

@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle, Clock, ShieldCheck, UserCheck } from "lucid
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { PARTNER_OPS_TEXT } from "@/lib/partnerOpsText";
 
 export interface AttributionDisputeItem {
   id: string;
@@ -13,6 +14,8 @@ export interface AttributionDisputeItem {
   status: "open" | "resolved";
   resolvedCode?: string;
   createdAt: string;
+  existingId?: string;
+  samePhone?: boolean;
 }
 
 export interface AttributionDisputesProps {
@@ -65,11 +68,21 @@ export const AttributionDisputes: React.FC<AttributionDisputesProps> = ({ classN
               className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-bg)] p-3.5 gap-3"
             >
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-mono text-[var(--admin-text-main)] font-bold">{item.phone}</span>
                   <span className="rounded bg-[var(--admin-card)] px-2 py-0.5 text-[10px] text-[var(--admin-text-muted)]">
                     기본 정책: {item.rule === "first" ? "최초 유입(First Touch)" : "최종 유입(Last Touch)"}
                   </span>
+                  {item.samePhone && (
+                    <span className="text-[11px] text-[var(--admin-success-text)] font-medium">
+                      {PARTNER_OPS_TEXT.disputeSamePhone}
+                    </span>
+                  )}
+                  {item.existingId && (
+                    <span className="text-[11px] text-[var(--admin-text-muted)]">
+                      {PARTNER_OPS_TEXT.disputeLeadId(item.existingId)}
+                    </span>
+                  )}
                 </div>
                 <div className="text-[11px] text-[var(--admin-text-muted)] flex items-center gap-3">
                   <span>최초 추천인: <strong className="text-[var(--admin-accent-text)]">{item.firstCode}</strong></span>

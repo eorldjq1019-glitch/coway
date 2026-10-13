@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import { ENV, isTest, getProcessEnv } from "../_core/env.js";
+import { computePhoneHashWithKey } from "../../shared/phoneHash.js";
 
 const PREFIX = "enc:v1:";
 
@@ -36,16 +37,16 @@ export function decryptLeadField(value: unknown, throwOnFail = true): string {
   }
 }
 
-function getHashKey(): Buffer {
+function getHashKeyBase(): string {
   const base =
     (isTest() ? getProcessEnv().SENSITIVE_ENVELOPE_KEY : undefined) ||
     ENV.sensitiveEnvelopeKey;
   if (!base) throw new Error("SENSITIVE_ENVELOPE_KEY 미설정 — phoneHash 계산 불가");
-  return crypto.createHash("sha256").update(`${base}:phoneHash`).digest();
+  return base;
 }
 
 export function computePhoneHash(normalizedPhone: string): string {
-  return crypto.createHmac("sha256", getHashKey()).update(normalizedPhone).digest("hex");
+  return computePhoneHashWithKey(normalizedPhone, getHashKeyBase());
 }
 
 export function decryptLeadContact<T extends { [key: string]: any; name?: unknown; phone?: unknown; email?: unknown }>(

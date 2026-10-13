@@ -18,7 +18,7 @@ export interface CreateConsultationCoreInput {
   partnerApprovalStatus?: "pending" | "approved" | "rejected"; priority?: "low" | "normal" | "high" | "urgent";
   planJson?: any; quoteSnapshot?: any; specialCode?: string; marketingConsent?: boolean; website?: string | null;
   agent?: any; origin?: string; assignedToUserId?: string | null; timezone?: string; branchId?: string | null;
-  consentVersion?: string | null; consentTextHash?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean;
+  consentVersion?: string | null; consentTextHash?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean; phoneHash?: string | null;
 }
 
 export function preparePartnerPortalSms(partnerName: string, portalUrl: string): string {
@@ -102,7 +102,7 @@ export async function createConsultationCore(
     origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"),
     contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
     reapplyCount: 1, idempotencyKey: id, createdAt: now, updatedAt: now,
-    branchId: input.branchId ?? null,
+    branchId: input.branchId ?? null, ...(input.phoneHash ? { phoneHash: input.phoneHash } : {}),
   };
 
   if (options?.sealToken) {

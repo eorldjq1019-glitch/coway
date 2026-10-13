@@ -7,6 +7,7 @@ import { createConsultationCore } from "../../../customer-home/shared/consultati
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
 import { hashLeadToken } from "../../../customer-home/shared/tokenHash.js";
+import { tryComputePhoneHash } from "../../../customer-home/shared/phoneHash.js";
 import { pickAssigneeIds } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
 import { PORTAL_TTL_MS } from "./operationsSurveys.js";
@@ -112,6 +113,7 @@ export async function createConsultation(input: {
     ...input,
     name: encryptLeadField(input.name),
     phone: encryptLeadField(input.phone),
+    phoneHash: tryComputePhoneHash(input.phone),
     consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
   }, {
     firestore,

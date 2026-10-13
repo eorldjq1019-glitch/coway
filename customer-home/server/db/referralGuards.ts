@@ -23,6 +23,7 @@ export async function onDuplicateConsultation(p: { existingId: string; newCode: 
     const firstCode = existing?.referralCode;
     if (!firstCode || firstCode === p.newCode) return;
     await recordAttributionDispute({
+      existingId: p.existingId, phoneHash: existing?.phoneHash ?? null,
       phone: maskPhoneNumber(decryptLeadField(existing.phone, false)),
       firstCode,
       lastCode: p.newCode,
