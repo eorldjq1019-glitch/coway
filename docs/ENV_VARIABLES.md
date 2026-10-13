@@ -86,4 +86,5 @@
 | `VITE_FIREBASE_PROJECT_ID` | 공통 | 선택 | Firebase 프로젝트 식별자 (클라이언트 SDK 초기화) | 클라이언트 SDK 초기화 실패 | customer-home/server/_core/env.ts:10 |
 | `VITE_FIREBASE_STORAGE_BUCKET` | customer | 선택 | Firebase Storage 기본 버킷 URL | 스토리지 기능 비활성 | customer-home/client/src/lib/firebase.ts:9 |
 | `VITE_R2_PUBLIC_URL` | customer | 선택 | 클라이언트 측 R2 CDN 퍼블릭 서빙 도메인 URL | 내부 스토리지 프록시 폴백 | customer-home/client/src/lib/productImageUrl.ts:40 |
+| `VITE_PARTNERS_SITE_URL` | customer | 선택 | 파트너스(세컨드잡) 사이트 주소 — 관리자 캠페인 링크에 사용 | https://good.cowaygoodlife.kr | customer-home/client/src/lib/campaignText.ts:1 |
 | `VITE_SUPABASE_ANON_KEY` | customer | 선택 | Supabase 프론트엔드 공개 익명 키 | 클라이언트 직접 Supabase 접근 비활성 | customer-home/server/_core/env.ts:29 |
