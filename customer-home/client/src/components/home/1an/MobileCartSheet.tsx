@@ -7,6 +7,8 @@ import { CartProductList } from "./CartProductList";
 import { CartBenefitCalculator } from "./CartBenefitCalculator";
 import { parseLegacyTerm } from "@/lib/rentalTerm";
 import { computeCartTotals } from "@/lib/cartQuote";
+import { trpc } from "@/lib/trpc";
+import { DEFAULT_PRICING_RULES } from "../../../../../shared/pricing";
 import { openEstimatePdfWindow, downloadEstimateImage } from "@/lib/pdfEstimateUtils";
 import "./MobileCartSheet.css";
 
@@ -35,10 +37,11 @@ export function MobileCartSheet({
   onOpenShareDialog,
 }: MobileCartSheetProps) {
   const { t } = useI18n();
+  const { data: pricingRules = DEFAULT_PRICING_RULES } = trpc.pricingRules.get.useQuery(undefined, { staleTime: 60_000 });
   if (!isOpen) return null;
 
   // 화면 표시와 견적서가 같은 계산을 쓴다. p.price 문자열 파싱은 약정이 반영되지 않아 제거했다.
-  const totals = computeCartTotals(selectedProducts, parseLegacyTerm(term));
+  const totals = computeCartTotals(selectedProducts, parseLegacyTerm(term), pricingRules);
 
   const estimateOptions = {
     selectedProducts,

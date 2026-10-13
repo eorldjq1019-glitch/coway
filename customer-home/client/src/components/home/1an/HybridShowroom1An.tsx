@@ -9,6 +9,7 @@ import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
 import { MobileCartSheet } from "./MobileCartSheet";
 import { ShowroomHeader } from "./ShowroomHeader";
 import { RentalTerm, termToYears } from "@/lib/rentalTerm";
+import { track } from "@/lib/track";
 import "./HybridShowroom1An.css";
 
 interface HybridShowroom1AnProps {
@@ -73,6 +74,7 @@ export function HybridShowroom1An({
   }, [viewMode, currentAppliance.id]);
 
   const handleSelectAppliance = (item: ApplianceItem) => {
+    track("cta_click", "marker_click", { applianceId: item.id, housing: housingTypeId });
     setCurrentAppliance(item);
     setModelIndex(0);
     setViewMode("realscene");

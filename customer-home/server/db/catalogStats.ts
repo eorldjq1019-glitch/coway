@@ -46,8 +46,9 @@ export async function getConversionFunnelStats(
   from.setDate(from.getDate() - (period === "week" ? 7 : 30));
   const fromTs = Timestamp.fromDate(from);
 
-  const [markerSnap, plansSnap, consultationsSnap, wonSnap] = await Promise.all([
+  const [markerSnap, eventSnap, plansSnap, consultationsSnap, wonSnap] = await Promise.all([
     firestore.collection("markerClickEvents").where("createdAt", ">=", fromTs).count().get(),
+    firestore.collection("analytics_events").where("ts", ">=", from.getTime()).limit(20000).get(),
     firestore.collection("sharedRentalPlans").where("createdAt", ">=", fromTs).count().get(),
     firestore.collection("consultationRequests").where("createdAt", ">=", fromTs).count().get(),
     firestore
@@ -59,7 +60,8 @@ export async function getConversionFunnelStats(
   ]);
 
   return {
-    markerClicks: markerSnap.data().count,
+    markerClicks:
+      markerSnap.data().count + eventSnap.docs.filter((d) => d.data().name === "marker_click").length,
     savedPlans: plansSnap.data().count,
     consultations: consultationsSnap.data().count,
     won: wonSnap.data().count,
