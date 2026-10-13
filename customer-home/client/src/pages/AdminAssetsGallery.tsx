@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import "./AdminAssetsGallery.css";
+import { ASSET_UPLOAD_TEXT, UPLOAD_MAX_BYTES } from "@/lib/assetUploadText";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -18,13 +19,17 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "product" | "scene">("all");
   const [assetType, setAssetType] = useState<"product" | "scene">("product");
-  const [entityId, setEntityId] = useState("water-purifier");
+  const [entityId, setEntityId] = useState("");
   const [removeBackground, setRemoveBackground] = useState(true);
 
   const assetsQuery = trpc.adminAssets.list.useQuery({}, { retry: false });
   const uploadMutation = trpc.adminAssets.upload.useMutation({
-    onSuccess: () => {
+    onSuccess: (res) => {
       assetsQuery.refetch();
+      if (res?.processingError) {
+        toast.warning(ASSET_UPLOAD_TEXT.partial(res.processingError));
+        return;
+      }
       toast.success("이미지가 성공적으로 등록되었습니다.");
     },
     onError: (err) => {
@@ -39,8 +44,8 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
       toast.error("JPG, PNG, WEBP 이미지만 업로드할 수 있습니다.");
       return;
     }
-    if (file.size > 8_000_000) {
-      toast.error("이미지 크기는 8MB 이하로 제한됩니다.");
+    if (file.size > UPLOAD_MAX_BYTES) {
+      toast.error(ASSET_UPLOAD_TEXT.tooLarge);
       return;
     }
     const base64 = await new Promise<string>((resolve, reject) => {
@@ -93,9 +98,19 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
           <option value="product">제품 투명 이미지</option>
           <option value="scene">장면 배경 이미지</option>
         </select>
+        <select aria-label={ASSET_UPLOAD_TEXT.typeLabel} value={assetType} onChange={(e) => setAssetType(e.target.value as "product" | "scene")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", fontSize: "12px" }}>
+          <option value="product">{ASSET_UPLOAD_TEXT.typeProduct}</option>
+          <option value="scene">{ASSET_UPLOAD_TEXT.typeScene}</option>
+        </select>
+        <Input value={entityId} onChange={(e) => setEntityId(e.target.value)} placeholder={ASSET_UPLOAD_TEXT.entityPlaceholder} aria-label={ASSET_UPLOAD_TEXT.entityLabel} style={{ width: "200px" }} />
+        {assetType === "product" && (
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
+            <input type="checkbox" checked={removeBackground} onChange={(e) => setRemoveBackground(e.target.checked)} /> {ASSET_UPLOAD_TEXT.removeBg}
+          </label>
+        )}
         <label className="admin-chip-accent" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", padding: "8px 14px", borderRadius: "6px", fontSize: "12px", fontWeight: 600 }}>
           <UploadCloud size={14} /> {uploadMutation.isPending ? "업로드 중..." : "새 이미지 추가"}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadFile} disabled={uploadMutation.isPending} style={{ display: "none" }} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadFile} disabled={uploadMutation.isPending || !entityId.trim()} style={{ display: "none" }} />
         </label>
       </section>
 

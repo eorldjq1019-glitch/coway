@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { ASSET_UPLOAD_TEXT, UPLOAD_MAX_BYTES } from "@/lib/assetUploadText";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import type { PartnerHeroSlide } from "../../../../server/db/partnerFrontendContent";
@@ -50,6 +51,10 @@ export function AdminPartnerHeroSection() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > UPLOAD_MAX_BYTES) {
+      toast.error(ASSET_UPLOAD_TEXT.tooLarge);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async () => {
       const base64 = typeof reader.result === "string" ? reader.result.split(",")[1] : "";
