@@ -35,7 +35,7 @@ export function registerCronRoutes(app: Express): void {
 
   app.all("/api/cron/run-publications", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
-    try { res.json({ ok: true, result: await runDuePublications(), pricing: await (await import("../db/pricingSchedule.js")).applyScheduledPricing().catch(() => ({ error: true })) }); }
+    try { res.json({ ok: true, result: await runDuePublications(), pricing: await (await import("../db/pricingSchedule.js")).applyScheduledPricing().catch(() => ({ error: true })), offHours: await (await import("../db/offHoursAssign.js")).assignPendingOffHours().catch(() => ({ error: true })) }); }
     catch (e) { await captureServerError(e, { stage: "cron.run-publications" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
   });
 

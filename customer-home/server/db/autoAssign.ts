@@ -4,7 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { createAuditLog, listUsers } from "../db.js";
 import { createNotification } from "./notifications.js";
-import { ymdKst, startOfDayKst } from "../../shared/kst.js";
+import { ymdKst, startOfDayKst, hhmmKst } from "../../shared/kst.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { canLeadStageTransition } from "../../shared/consultationTransitions.js";
 import { checkPhoneRateGuard } from "./rateGuard.js";
@@ -14,6 +14,7 @@ import { isTestAccountEmail } from "../../shared/testAccount.js";
 import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypto.js";
 import { sealTokenFields } from "./leadTokenSeal.js";
 import { getSlaMinutes } from "./slaConfig.js";
+import { isWithinWorkHours } from "./workHours.js";
 import {
   findLegacyLeadIdOutsideTx,
   findDuplicateInTx,
@@ -23,7 +24,7 @@ import {
 
 export { checkDuplicateLead, recordLeadGuard };
 
-export interface AutoAssignConfig { enabled: boolean; mode: "roundRobin" | "leastAssigned"; onlyOnDuty: boolean; }
+export interface AutoAssignConfig { enabled: boolean; mode: "roundRobin" | "leastAssigned"; onlyOnDuty: boolean; workStart?: string; workEnd?: string; }
 
 export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
   try {
@@ -37,6 +38,8 @@ export async function getAutoAssignConfig(): Promise<AutoAssignConfig> {
           enabled: typeof vj.enabled === "boolean" ? vj.enabled : true,
           mode,
           onlyOnDuty: typeof vj.onlyOnDuty === "boolean" ? vj.onlyOnDuty : true,
+          workStart: typeof vj.workStart === "string" ? vj.workStart : undefined,
+          workEnd: typeof vj.workEnd === "string" ? vj.workEnd : undefined,
         };
       }
       if (typeof d?.enabled === "boolean" || typeof d?.onlyOnDuty === "boolean") {
@@ -114,6 +117,13 @@ export async function autoAssignLead(params: {
 }): Promise<{ assigned: boolean; assigneeId: string | null; reason?: string }> {
   const config = await getAutoAssignConfig();
   if (!config.enabled) return { assigned: false, assigneeId: null, reason: "auto_assign_disabled" };
+
+  if (!isWithinWorkHours(hhmmKst(), config.workStart, config.workEnd)) {
+    try {
+      await firestore.collection("consultationRequests").doc(params.consultationId).set({ pendingAutoAssign: true, pendingAutoAssignAt: new Date() }, { merge: true });
+    } catch (e) { captureServerError(e, { stage: "autoAssign.markPendingOutsideWorkHours" }); }
+    return { assigned: false, assigneeId: null, reason: "outside_work_hours" };
+  }
 
   const allUsers = await listUsers();
   let candidateAgents = (Array.isArray(allUsers) ? allUsers : []).filter(
