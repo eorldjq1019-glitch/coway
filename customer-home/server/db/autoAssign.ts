@@ -13,6 +13,7 @@ import { stripUndefined } from "../../shared/stripUndefined.js";
 import { isTestAccountEmail } from "../../shared/testAccount.js";
 import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypto.js";
 import { sealTokenFields } from "./leadTokenSeal.js";
+import { getSlaMinutes } from "./slaConfig.js";
 import {
   findLegacyLeadIdOutsideTx,
   findDuplicateInTx,
@@ -63,6 +64,7 @@ export async function createConsultationAtomic(input: any): Promise<{
   const consultationId = input.idempotencyKey || crypto.randomUUID(), consultRef = firestore.collection("consultationRequests").doc(consultationId);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo);
 
+  const slaMinutes = await getSlaMinutes(input.priority);
   return await firestore.runTransaction(async (tx) => {
     const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
@@ -71,7 +73,7 @@ export async function createConsultationAtomic(input: any): Promise<{
     if (!rateRes.allowed) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요." });
 
     const portalToken = crypto.randomBytes(24).toString("base64url"), portalExpiresAt = new Date(now.getTime() + 30 * 86400000), confirmationToken = input.confirmationToken || crypto.randomBytes(16).toString("base64url");
-    const completionToken = crypto.randomBytes(24).toString("base64url"), customerToken = crypto.randomBytes(24).toString("base64url"), slaDueAt = new Date(now.getTime() + 4 * 3600000);
+    const completionToken = crypto.randomBytes(24).toString("base64url"), customerToken = crypto.randomBytes(24).toString("base64url"), slaDueAt = new Date(now.getTime() + slaMinutes * 60000);
     const preferredAt = input.preferredAt instanceof Date ? input.preferredAt : input.preferredAt ? new Date(input.preferredAt) : new Date(now.getTime() + 24 * 3600000);
 
     let finalChannel = input.preferredChannel || "phone";

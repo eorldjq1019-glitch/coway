@@ -10,6 +10,7 @@ import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { normalizeRole } from "../_core/roles.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { getUserByOpenId } from "../db/admin.users.js";
+import { getSlaMinutes } from "../db/slaConfig.js";
 
 export const manualConsultationInput = z.object({
   name: z.string().min(1).max(80),
@@ -41,7 +42,7 @@ export const createManualConsultation = firebaseAgentProcedure
   .mutation(async ({ input, ctx }) => {
     const { Timestamp } = await import("firebase-admin/firestore");
     const now = new Date();
-    const slaDueAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+    const slaDueAt = new Date(now.getTime() + (await getSlaMinutes((input as any).priority)) * 60000);
     const docId = `manual-${crypto.randomUUID()}`;
 
     const actorId = ctx.user?.openId ?? "agent";
