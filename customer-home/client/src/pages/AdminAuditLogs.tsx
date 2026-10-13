@@ -9,8 +9,11 @@ import { AdminProtected } from "./AdminAuth";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { toast } from "sonner";
 import { fmtKst, kstDayRangeIso } from "@/lib/adminDate";
-import { AdminAuditLogFilters } from "@/components/admin/AdminAuditLogFilters";
+import { AdminAuditLogFilters, useAuditLogPaging } from "@/components/admin/AdminAuditLogFilters";
 import { auditActionLabel, auditEntityLabel } from "@/lib/adminAuditActionLabels";
+import { AUDIT_LOG_TEXT } from "@/lib/auditLogText";
+import { escapeCsv } from "@shared/csvEscape";
+import { ymdKst } from "@shared/kst";
 
 const LIMIT = 100;
 
@@ -23,12 +26,18 @@ function AuditViewer() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
   const kstRange = kstDayRangeIso(from, to);
-  const query = trpc.auditLogs.list.useQuery(
-    { actorId: actorId || undefined, action: action === "all" ? undefined : action, from: kstRange.from, to: kstRange.to, limit: LIMIT },
-    { retry: false }
-  );
+  const actorTerm = actorId.trim();
+  const baseInput = {
+    actorId: actorTerm && !actorTerm.includes("@") ? actorTerm : undefined,
+    actorEmail: actorTerm.includes("@") ? actorTerm : undefined,
+    action: action === "all" ? undefined : action,
+    from: kstRange.from,
+    to: kstRange.to,
+    limit: LIMIT,
+  };
+  const { query, logs, hasMore, loadMore, loadingMore } = useAuditLogPaging(baseInput, LIMIT);
+  const logExport = trpc.auditLogs.logViewerExport.useMutation();
 
-  const logs = query.data ?? [];
   const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
   const isSuperAdmin = meQuery.data?.role === "super_admin";
 
@@ -51,19 +60,22 @@ function AuditViewer() {
     exportCsvMutation?.mutate({ from: kstRange.from, to: kstRange.to, action: action === "all" ? undefined : action });
   };
 
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
+    try {
+      await logExport.mutateAsync({ rowCount: logs.length, filters: { actorId: actorId || undefined, action, from, to } });
+    } catch {
+      toast.error(AUDIT_LOG_TEXT.exportLogFail);
+      return;
+    }
     const csvHeader = "\uFEFF일시,작업자ID,이메일,액션,대상종류,대상ID,변경전데이터,변경후데이터\n";
-    const rows = logs.map((l) => {
-      const time = fmtKst(l.createdAt);
-      const before = JSON.stringify(l.beforeJson ?? "").replace(/"/g, '""');
-      const after = JSON.stringify(l.afterJson ?? "").replace(/"/g, '""');
-      return `"${time}","${l.actorId}","${l.actorEmail ?? ""}","${l.action}","${l.entityType}","${l.entityId ?? ""}","${before}","${after}"`;
-    });
+    const rows = logs.map((l) =>
+      [fmtKst(l.createdAt), l.actorId, l.actorEmail, l.action, l.entityType, l.entityId, l.beforeJson ?? "", l.afterJson ?? ""].map(escapeCsv).join(",")
+    );
     const blob = new Blob([csvHeader + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `coway-audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `coway-audit-log-${ymdKst()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -75,11 +87,11 @@ function AuditViewer() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid var(--admin-success-border)", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-success-text)" }}>
-                <Lock size={11} /> 수정·삭제 불가 (불변 로그)
+                <Lock size={11} /> {AUDIT_LOG_TEXT.retentionBadge}
               </span>
             </div>
             <h1 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "var(--admin-text-main)" }}>시스템 보안 감사 로그</h1>
-            <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>권한 변경, 강제 락 해제, 세컨드잡 승인 등 전사 관리자 이력을 WORM 규격으로 추적합니다.</p>
+            <p style={{ fontSize: "13px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>{AUDIT_LOG_TEXT.retentionDesc}</p>
           </div>
 
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -154,9 +166,9 @@ function AuditViewer() {
                 ))}
               </tbody>
             </table>
-            {logs.length >= LIMIT && (
-              <div style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border)" }}>
-                <span style={{ fontWeight: 700, color: "var(--admin-text-muted)" }}>100+</span> 조회 결과가 {LIMIT}건 이상입니다. 날짜 범위를 좁혀 검색하세요.
+            {hasMore && (
+              <div style={{ textAlign: "center", padding: "8px 0", borderTop: "1px solid var(--admin-card-border)" }}>
+                <Button variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>{AUDIT_LOG_TEXT.loadMore}</Button>
               </div>
             )}
           </div>

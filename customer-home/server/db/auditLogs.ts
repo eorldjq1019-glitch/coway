@@ -24,13 +24,23 @@ export async function createAuditLog(input: InsertAuditLog): Promise<void> {
   await firestore.collection("auditLogs").add(toFirestoreDoc(docData));
 }
 
-export async function listAuditLogs(filters: { actorId?: string; action?: string; entityType?: string; from?: Date; to?: Date; limit?: number } = {}): Promise<AuditLog[]> {
+export async function listAuditLogs(filters: { actorId?: string; actorEmail?: string; action?: string; entityType?: string; from?: Date; to?: Date; before?: Date; limit?: number } = {}): Promise<AuditLog[]> {
+  let actorId = filters.actorId;
+  if (filters.actorEmail) {
+    // 새 색인 없이: 이메일 → users 에서 openId 를 찾아 actorId 조건으로 질의
+    const found = await firestore.collection("users").where("email", "==", filters.actorEmail.trim().toLowerCase()).limit(1).get();
+    const userDoc = found.docs[0];
+    if (!userDoc) return [];
+    actorId = (userDoc.data()?.openId as string | undefined) ?? userDoc.id;
+  }
   let query: FirebaseFirestore.Query = firestore.collection("auditLogs");
-  if (filters.actorId) query = query.where("actorId", "==", filters.actorId);
+  if (actorId) query = query.where("actorId", "==", actorId);
   if (filters.action) query = query.where("action", "==", filters.action);
   if (filters.entityType) query = query.where("entityType", "==", filters.entityType);
   if (filters.from) query = query.where("createdAt", ">=", Timestamp.fromDate(filters.from));
   if (filters.to) query = query.where("createdAt", "<=", Timestamp.fromDate(filters.to));
-  const snapshot = await query.orderBy("createdAt", "desc").limit(filters.limit ?? 100).get();
+  query = query.orderBy("createdAt", "desc");
+  if (filters.before) query = query.startAfter(Timestamp.fromDate(filters.before));
+  const snapshot = await query.limit(filters.limit ?? 100).get();
   return snapshot.docs.map((doc) => fromFirestoreDoc<AuditLog>(doc));
 }

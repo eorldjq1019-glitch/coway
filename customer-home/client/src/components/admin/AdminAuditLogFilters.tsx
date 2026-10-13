@@ -1,17 +1,52 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Search } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { trpc } from "@/lib/trpc";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+
+type ListInput = { actorId?: string; actorEmail?: string; action?: string; from?: string; to?: string; limit: number };
+
+/** 첫 쪽 + "더 보기" 누적(같은 id 제거). 필터가 바뀌면 누적 초기화. */
+export function useAuditLogPaging(baseInput: ListInput, limit: number) {
+  const query = trpc.auditLogs.list.useQuery(baseInput, { retry: false });
+  const utils = trpc.useUtils();
+  const filterKey = JSON.stringify(baseInput);
+  const [extra, setExtra] = useState<NonNullable<typeof query.data>>([]);
+  const [lastPageFull, setLastPageFull] = useState<boolean | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  useEffect(() => { setExtra([]); setLastPageFull(null); }, [filterKey]);
+  const first = query.data ?? [];
+  const seen = new Set<string>();
+  const logs = [...first, ...extra].filter((l) => (seen.has(l.id) ? false : (seen.add(l.id), true)));
+  const hasMore = lastPageFull ?? first.length >= limit;
+  const loadMore = async () => {
+    const last = logs[logs.length - 1];
+    if (!last) return;
+    setLoadingMore(true);
+    try {
+      const page = await utils.auditLogs.list.fetch({ ...baseInput, before: new Date(last.createdAt).toISOString() });
+      setExtra((prev) => [...prev, ...page]);
+      setLastPageFull(page.length >= limit);
+    } catch {
+      toast.error(ADMIN_STATE_TEXT.loadFailTitle);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+  return { query, logs, hasMore, loadMore, loadingMore };
+}
 
 export const ACTION_OPTIONS = [
   { value: "all", label: "전체 액션" },
-  { value: "phone_unmasked", label: "번호 마스킹 해제 (phone_unmasked)" },
-  { value: "role.update", label: "역할 권한 변경 (role.update)" },
-  { value: "lead.delete", label: "리드/고객 삭제 (lead.delete)" },
-  { value: "auth.login", label: "로그인 (auth.login)" },
-  { value: "auth.logout", label: "로그아웃 (auth.logout)" },
+  { value: "consultation.unmask_phone", label: "번호 마스킹 해제 (consultation.unmask_phone)" },
+  { value: "user.role_change", label: "역할 권한 변경 (user.role_change)" },
+  { value: "lead.purge_pii", label: "리드/고객 삭제 (lead.purge_pii)" },
+  { value: "mfa_auth_success", label: "로그인 (mfa_auth_success)" },
+  { value: "user.force_logout", label: "로그아웃 (user.force_logout)" },
   { value: "partner.approve", label: "파트너 승인 (partner.approve)" },
   { value: "partner.reject", label: "파트너 거절 (partner.reject)" },
-  { value: "lock.steal", label: "락 강제 해제 (lock.steal)" },
+  { value: "consultation.force_unlock", label: "락 강제 해제 (consultation.force_unlock)" },
   { value: "product.upsert", label: "제품 등록/수정 (product.upsert)" },
 ];
 

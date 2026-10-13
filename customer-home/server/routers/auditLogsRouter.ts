@@ -11,23 +11,41 @@ export const auditLogsRouter = router({
     .input(
       z.object({
         actorId: z.string().optional(),
+        actorEmail: z.string().email().optional(),
         action: z.string().optional(),
         entityType: z.string().optional(),
         from: z.string().optional(),
         to: z.string().optional(),
+        before: z.string().optional(),
         limit: z.number().min(1).max(1000).default(50),
       })
     )
     .query(async ({ input }) => {
       const logs = await listAuditLogs({
         actorId: input.actorId || undefined,
+        actorEmail: input.actorEmail || undefined,
         action: input.action || undefined,
         entityType: input.entityType || undefined,
         from: input.from ? new Date(input.from) : undefined,
         to: input.to ? new Date(input.to) : undefined,
+        before: input.before ? new Date(input.before) : undefined,
         limit: input.limit,
       });
       return logs;
+    }),
+
+  logViewerExport: presidentProcedure
+    .input(z.object({ rowCount: z.number().int().min(0).max(100000), filters: z.record(z.string(), z.unknown()).optional() }))
+    .mutation(async ({ input, ctx }) => {
+      await createAuditLog({
+        actorId: ctx.user?.openId ?? ctx.user?.id ?? "president",
+        actorEmail: ctx.user?.email ?? null,
+        action: "auditLogs.export_csv",
+        entityType: "audit_log",
+        entityId: "viewer",
+        afterJson: { rowCount: input.rowCount, filters: input.filters, source: "viewer" },
+      });
+      return { ok: true as const };
     }),
 
   exportCsv: superAdminProcedure
