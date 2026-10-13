@@ -11,6 +11,7 @@ import { partnerGetSetting, partnerUpsertSetting, savePartnerCommission } from "
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
 import { analyticsDaysInputSchema, commissionSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
+import { assertSiteSettingsInput } from "../partnerSettingsGuard.js";
 import { storagePut } from "../storage.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
@@ -119,8 +120,8 @@ export const partnerAdminRouter = router({
     return { ...base, questRewards };
   }),
   updateSettings: presidentProcedure.input(z.record(z.string(), z.any())).mutation(async ({ input, ctx }) => {
-    if (input.questRewards) await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
-    await updatePartnerSiteSettings(input as any).catch((err) => { console.warn("[updatePartnerSiteSettings error]", err); });
+    assertSiteSettingsInput(input); if (input.questRewards) await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
+    await updatePartnerSiteSettings(input as any);
     await createAuditLog({ action: "partner_settings_updated", actorId: ctx.user?.openId ?? ctx.user?.id ?? "president", actorEmail: ctx.user?.email ?? null, entityType: "site_settings", entityId: "partnerSiteSettings", afterJson: input });
     return { success: true };
   }),

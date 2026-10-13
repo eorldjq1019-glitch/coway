@@ -46,8 +46,8 @@ export function AdminAiCallCenterBoard() {
       <header className="callcenter-header">
         <div>
           <span className="callcenter-kicker"><Sparkles size={13} /> COWAY UNIVERSAL VOICE AI</span>
-          <h1>지능형 AI 콜센터 & CTI 실시간 관제</h1>
-          <p>Web Speech AI 실시간 음성 통화 시뮬레이터 및 VOC 리드 자동 인입 파이프라인</p>
+          <h1>AI 응대 연습 (시뮬레이터)</h1>
+          <p>브라우저 음성 인식으로 응대 문장을 연습합니다. 실제 전화 연결·상담 접수·문자 발송은 하지 않습니다.</p>
         </div>
         <div className="callcenter-top-actions">
           <Button

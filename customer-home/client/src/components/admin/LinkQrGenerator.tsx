@@ -1,37 +1,48 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import QRCode from "qrcode";
 import { QrCode, Copy, Check, ExternalLink, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { trpc } from "@/lib/trpc";
+import { buildReferralUrl } from "./linkQrUrl";
 
 export interface LinkQrGeneratorProps {
-  partnerCode?: string;
   defaultCampaign?: string;
   className?: string;
 }
 
 export const LinkQrGenerator: React.FC<LinkQrGeneratorProps> = ({
-  partnerCode = "CW_MAIN_01",
-  defaultCampaign = "spring-2026",
+  defaultCampaign = "",
   className = "",
 }) => {
   const { t } = useI18n();
+  const codesQuery = trpc.partnerAdmin.referralCodes.useQuery();
+  const activeCodes = useMemo(() => (codesQuery.data ?? []).filter((c) => c.enabled !== false), [codesQuery.data]);
+  const [selectedCode, setSelectedCode] = useState("");
+  const partnerCode = selectedCode || activeCodes[0]?.code || "";
   const [source, setSource] = useState("instagram");
   const [medium, setMedium] = useState("cpc");
   const [campaign, setCampaign] = useState(defaultCampaign);
   const [copied, setCopied] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
 
   // UTM 자동 부여 URL 생성
   const generatedUrl = useMemo(() => {
+    if (!partnerCode) return "";
     const origin = typeof window !== "undefined" ? window.location.origin : "https://coway.live";
-    const params = new URLSearchParams({
-      rc: partnerCode,
-      utm_source: source,
-      utm_medium: medium,
-      utm_campaign: campaign,
-    });
-    return `${origin}/?${params.toString()}`;
+    return buildReferralUrl(origin, { code: partnerCode, source, medium, campaign });
   }, [partnerCode, source, medium, campaign]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!generatedUrl) { setQrDataUrl(""); return; }
+    QRCode.toDataURL(generatedUrl, { margin: 1, width: 160 })
+      .then((d) => { if (alive) setQrDataUrl(d); })
+      .catch(() => { if (alive) setQrDataUrl(""); });
+    return () => { alive = false; };
+  }, [generatedUrl]);
+
 
   const handleCopy = () => {
     navigator.clipboard.writeText(generatedUrl);
@@ -101,14 +112,32 @@ export const LinkQrGenerator: React.FC<LinkQrGeneratorProps> = ({
       {/* 생성된 링크 및 QR 코드 SVG */}
       <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3.5 gap-3">
         <div className="flex-1 min-w-0" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>
-          <div className="text-[11px] text-[var(--admin-text-muted)] mb-0.5">추천인 코드: <strong className="text-[var(--admin-accent-text)] font-mono">{partnerCode}</strong></div>
-          <div className="font-mono text-xs text-[var(--admin-text-main)]" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>{generatedUrl}</div>
+          {activeCodes.length === 0 ? (
+            <div className="text-[11px] text-[var(--admin-text-muted)]">등록된 추천인 코드가 없습니다.</div>
+          ) : (
+            <>
+              <div className="text-[11px] text-[var(--admin-text-muted)] mb-0.5">추천인 코드:{" "}
+                <select
+                  value={partnerCode}
+                  onChange={(e) => setSelectedCode(e.target.value)}
+                  className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2 py-1 text-[11px] font-mono text-[var(--admin-accent-text)]"
+                >
+                  {activeCodes.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+                </select>
+              </div>
+              <div className="font-mono text-xs text-[var(--admin-text-main)]" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>{generatedUrl}</div>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* 간이 QR SVG 시각화 (QR 예외: 흰색 배경 유지) */}
-          <div className="h-9 w-9 rounded-lg bg-white p-1 flex items-center justify-center shadow-sm">
-            <QrCode className="h-7 w-7 text-black" />
+          {/* QR 예외: 흰색 배경 유지 */}
+          <div className="h-16 w-16 rounded-lg bg-white p-1 flex items-center justify-center shadow-sm">
+            {qrDataUrl ? (
+              <a href={qrDataUrl} download="referral-qr.png"><img src={qrDataUrl} alt="QR" className="h-14 w-14" /></a>
+            ) : (
+              <QrCode className="h-7 w-7 text-black" />
+            )}
           </div>
 
           <button
