@@ -5,6 +5,8 @@ import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
 import { consultationDoc } from "../db/collections.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { captureServerError } from "../_core/monitoring.js";
+import { markFirstContact } from "../db/firstContact.js";
 
 /**
  * [W1 논문 기반 상담 락 및 CRM 활동 라우터]
@@ -45,6 +47,14 @@ export const crmActivitiesRouter = router({
         await consultationDoc(input.consultationId).update({
           lockedBy: { ...(lead as any).lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
         });
+      }
+
+      if (input.type === "call" || input.type === "visit" || input.type === "quote_sent" || input.type === "note") {
+        try {
+          await markFirstContact(input.consultationId);
+        } catch (e) {
+          captureServerError(e, { stage: "crmActivities.markFirstContact" });
+        }
       }
 
       return { success: true, id };

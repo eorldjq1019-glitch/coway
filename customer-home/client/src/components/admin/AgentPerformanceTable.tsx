@@ -8,8 +8,8 @@ export interface AgentPerformance {
   assignedCount: number;
   wonCount: number;
   conversionRate: number;
-  avgResponseMinutes: number;
-  slaComplianceRate: number;
+  avgResponseMinutes: number | null;
+  slaComplianceRate: number | null;
 }
 
 export interface AgentPerformanceTableProps {
@@ -42,8 +42,8 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
         d.assignedCount,
         d.wonCount,
         `${d.conversionRate}%`,
-        `${d.avgResponseMinutes}분`,
-        `${d.slaComplianceRate}%`,
+        d.avgResponseMinutes == null ? "—" : `${d.avgResponseMinutes}분`,
+        d.slaComplianceRate == null ? "—" : `${d.slaComplianceRate}%`,
       ].join(",")
     );
 
@@ -128,18 +128,18 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
                         <span className="font-semibold text-[var(--admin-accent-text)]">{agent.conversionRate}%</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{agent.avgResponseMinutes}분</td>
+                    <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{agent.avgResponseMinutes == null ? "—" : `${agent.avgResponseMinutes}분`}</td>
                     <td className="py-2.5 pr-3 pl-2">
                       <span
                         className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
-                          agent.slaComplianceRate >= 90
+                          agent.slaComplianceRate == null ? "text-[var(--admin-text-muted)]" : agent.slaComplianceRate >= 90
                             ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)] ring-1 ring-[var(--admin-success-border)]"
                             : agent.slaComplianceRate >= 70
                             ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] ring-1 ring-[var(--admin-warning-border)]"
                             : "bg-[var(--admin-danger-soft)] text-[var(--admin-danger-text)] ring-1 ring-[var(--admin-danger-border)]"
                         }`}
                       >
-                        {agent.slaComplianceRate}%
+                        {agent.slaComplianceRate == null ? "—" : `${agent.slaComplianceRate}%`}
                       </span>
                     </td>
                   </tr>

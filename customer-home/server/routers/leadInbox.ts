@@ -4,6 +4,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
+import { markFirstContact } from "../db/firstContact.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
@@ -112,6 +113,7 @@ export const leadInboxRouter = router({
       assertTransition(prevStage, input.stage);
       const now = new Date();
       await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
+      try { await markFirstContact(input.id, now); } catch (e) { console.error("leadInbox.markFirstContact", e); }
       try {
         await createAuditLog({
           actorId: ctx.user?.openId ?? "agent", actorEmail: ctx.user?.email ?? null,

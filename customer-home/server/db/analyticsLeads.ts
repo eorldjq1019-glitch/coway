@@ -14,8 +14,8 @@ export interface AgentPerformance {
   assignedCount: number;
   wonCount: number;
   conversionRate: number; // 계약 전환율 (%)
-  avgResponseMinutes: number; // 평균 첫 응답 (분)
-  slaComplianceRate: number;  // 30분 SLA 준수율 (%)
+  avgResponseMinutes: number | null; // 평균 첫 응답 (분)
+  slaComplianceRate: number | null;  // 30분 SLA 준수율 (%)
 }
 
 export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
@@ -138,8 +138,8 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
   return Array.from(agentMap.entries())
     .map(([id, s]) => {
       const conversionRate = s.assigned > 0 ? Math.round((s.won / s.assigned) * 100) : 0;
-      const avgResponseMinutes = s.responseCount > 0 ? Math.round(s.totalResponseMs / s.responseCount / 60000) : 15;
-      const slaComplianceRate = s.responseCount > 0 ? Math.round((s.slaOnTime / s.responseCount) * 100) : 100;
+      const avgResponseMinutes = s.responseCount > 0 ? Math.round(s.totalResponseMs / s.responseCount / 60000) : null;
+      const slaComplianceRate = s.responseCount > 0 ? Math.round((s.slaOnTime / s.responseCount) * 100) : null;
       return {
         agentId: id,
         agentName: s.name,

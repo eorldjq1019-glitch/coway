@@ -44,6 +44,7 @@ export const leadReportsRouter = router({
     let weeklyNew = 0;
     let weeklyWon = 0;
     let slaViolations = 0;
+    let weeklyMeasured = 0;
 
     for (const d of snap.docs) {
       const data = d.data();
@@ -57,15 +58,19 @@ export const leadReportsRouter = router({
         }
         if (data.firstContactAt) {
           const firstContact = data.firstContactAt?.toDate ? data.firstContactAt.toDate() : new Date(data.firstContactAt);
+          weeklyMeasured++;
           if (firstContact.getTime() - createdAt.getTime() > 30 * 60 * 1000) {
             slaViolations++;
           }
+        } else if (Date.now() - createdAt.getTime() > 30 * 60 * 1000) {
+          weeklyMeasured++;
+          slaViolations++;
         }
       }
     }
 
     const weeklyConversionRate = weeklyNew > 0 ? Math.round((weeklyWon / weeklyNew) * 100) : 0;
-    const weeklySlaRate = weeklyNew > 0 ? Math.max(0, Math.round(((weeklyNew - slaViolations) / weeklyNew) * 100)) : 100;
+    const weeklySlaRate = weeklyMeasured > 0 ? Math.max(0, Math.round(((weeklyMeasured - slaViolations) / weeklyMeasured) * 100)) : null;
 
     return {
       weeklyNew,
