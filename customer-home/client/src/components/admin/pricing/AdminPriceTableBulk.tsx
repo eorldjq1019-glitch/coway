@@ -5,12 +5,15 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { ymdKst } from "@shared/kst";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 export function AdminPriceTableBulk() {
   const { t } = useI18n();
   const [csvContent, setCsvContent] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
   const [previewResult, setPreviewResult] = useState<any | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const exportQuery = trpc.pricingRules.exportPriceTables.useQuery(undefined, { enabled: false });
   const importMutation = trpc.pricingRules.importPriceTables.useMutation();
@@ -151,7 +154,7 @@ export function AdminPriceTableBulk() {
             {previewResult.invalidRows.length === 0 && (
               <div className="flex justify-end pt-2">
                 <Button
-                  onClick={handleApplyImport}
+                  onClick={() => setConfirmOpen(true)}
                   disabled={importMutation.isPending}
                   size="sm"
                   className="gap-1.5"
@@ -164,6 +167,14 @@ export function AdminPriceTableBulk() {
           </div>
         )}
       </div>
+      <ConfirmActionDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        {...CONFIRM_TEXT.priceBulkApply(previewResult?.newCellsCount ?? 0, previewResult?.changedCellsCount ?? 0, previewResult?.affectedProducts?.length ?? 0)}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={importMutation.isPending}
+        onConfirm={() => { setConfirmOpen(false); void handleApplyImport(); }}
+      />
     </div>
   );
 }

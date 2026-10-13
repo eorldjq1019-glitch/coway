@@ -98,6 +98,7 @@ export const ADMIN_STATE_TEXT = {
   insufficientPermissions: "접근 권한이 없습니다",
   utmTracking: "유입 추적(UTM)",
   commissionNotConfiguredNotice: "수수료 정책이 설정되지 않았습니다. 파트너 설정에서 수수료 단계를 먼저 입력하세요.",
+  commissionEmptyBlocked: "기본 단가가 비어 있어 빈 제품군이 0원으로 저장됩니다. 기본 단가를 입력하거나 모든 제품군 단가를 채워 주세요.",
 } as const;
 
 

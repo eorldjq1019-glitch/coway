@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { GlobalPricingRules, PriceTable } from "../../shared/pricing.js";
+import { checkOutdatedLeads } from "./quoteOutdated.js";
 
 export async function savePricingRulesHistory(
   rules: GlobalPricingRules,
@@ -46,6 +47,7 @@ export async function savePricingRulesHistory(
     timestamp: Timestamp.fromDate(now),
   });
 
+  await checkOutdatedLeads().catch(() => undefined);
   return newVersion;
 }
 

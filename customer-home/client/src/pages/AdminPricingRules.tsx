@@ -105,7 +105,7 @@ export function AdminPricingRules() {
           <div>
             <h1 className="text-xl font-bold" style={{ color: "var(--admin-text-main)" }}>전역 가격 규칙 및 특판 코드 관리</h1>
             <p className="text-xs mt-1" style={{ color: "var(--admin-text-muted)" }}>
-              제휴카드 할인 구간, 자동이체, 등록비 분납, 결합/선납 할인 및 특판 코드를 통합 관리합니다. (v{rules?.version || 1})
+              자동이체 할인, 등록비, 동시구매 결합할인, 정수기 위약금율, 제휴카드 할인 구간과 특판 코드를 관리합니다. (v{rules?.version || 1})
             </p>
           </div>
           {activeTab === "rules" && (

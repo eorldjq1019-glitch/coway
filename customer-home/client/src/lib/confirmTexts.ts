@@ -67,6 +67,11 @@ export const CONFIRM_TEXT = {
     description: "담당자·상태가 바로 바뀌고 되돌리려면 다시 하나씩 바꿔야 합니다.",
     confirmLabel: "적용",
   }),
+  priceBulkApply: (newCells: number, changedCells: number, products: number) => ({
+    title: `가격표 ${products}개 제품에 바로 반영할까요?`,
+    description: `신규 ${newCells}칸·수정 ${changedCells}칸이 고객 견적에 즉시 적용됩니다. 한 번에 되돌리는 기능이 없으니, 반영 전에 위의 'CSV 다운로드'로 지금 가격표를 받아 두세요.`,
+    confirmLabel: "반영",
+  }),
   hqCopyRaw: {
     title: "주민번호 원문까지 복사할까요?",
     description: "클립보드에 주민번호 전체가 들어갑니다. 붙여넣은 뒤 바로 지우세요. 복사한 기록은 남습니다.",

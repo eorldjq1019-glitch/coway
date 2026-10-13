@@ -44,6 +44,10 @@ export function AdminPartnerCommissionTab() {
   });
 
   const handleSave = () => {
+    if (!commissionPerUnit?.trim() && CATEGORIES.some((cat) => !byCategory[cat]?.trim())) {
+      toast.error(ADMIN_STATE_TEXT.commissionEmptyBlocked);
+      return;
+    }
     const defaultUnit = commissionPerUnit ? Math.max(0, parseInt(commissionPerUnit, 10)) : 0;
     const catMap: Record<string, number> = {};
     for (const cat of CATEGORIES) {
