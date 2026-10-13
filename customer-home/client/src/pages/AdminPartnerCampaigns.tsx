@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BarChart3, Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -11,9 +11,12 @@ import { LinkQrGenerator } from "@/components/admin/LinkQrGenerator";
 import { PromoLinkGenerator } from "@/components/admin/PromoLinkGenerator";
 import { downloadCsv } from "./adminPartner/campaignUtils";
 import { fmtKst } from "@/lib/adminDate";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminPartnerCampaigns.css";
 
 function CampaignsScreen() {
+  const [showConfirm, setShowConfirm] = useState(false);
   const campaigns = trpc.partnerAdmin.campaigns.useQuery();
   const analytics = trpc.partnerAdmin.advancedAnalytics.useQuery();
   const leads = trpc.partnerAdmin.leads.useQuery();
@@ -60,11 +63,24 @@ function CampaignsScreen() {
           className="admin-outline"
           type="button"
           disabled={!leads.data || leads.data.length === 0}
-          onClick={handleExportCsv}
+          onClick={() => setShowConfirm(true)}
         >
-          <Download size={15} /> 신청 CSV 다운로드
+          <Download size={15} /> {CONFIRM_TEXT.campaignCsvButton}
         </button>
       </div>
+
+      <ConfirmActionDialog
+        open={showConfirm}
+        onOpenChange={setShowConfirm}
+        title={CONFIRM_TEXT.campaignCsv.title}
+        description={CONFIRM_TEXT.campaignCsv.description}
+        confirmLabel={CONFIRM_TEXT.campaignCsv.confirmLabel}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        onConfirm={() => {
+          setShowConfirm(false);
+          handleExportCsv();
+        }}
+      />
 
       {analytics.isLoading || campaigns.isLoading ? (
         <ExperienceState

@@ -7,6 +7,7 @@ import { LeadInboxPanel } from "../components/admin/LeadInboxPanel";
 import { AdminInboxExportButton } from "../components/admin/AdminInboxExportButton";
 import { HqReportExportButton } from "../components/admin/HqReportExportButton";
 import { AdminInboxFilterChips } from "../components/admin/AdminInboxFilterChips";
+import { trpc } from "@/lib/trpc";
 import { useAdminInboxQueries, type AdminInboxTabType } from "./adminInboxQueries";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
@@ -25,13 +26,25 @@ export const AdminInbox: React.FC = () => {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [realtimeMode, setRealtimeMode] = useState(false);
 
+  const me = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: { role: "president" } } as any);
+  const role = me.data?.role ?? "president";
+  const canViewUnassignedScope = role === "president" || role === "super_admin";
+
   const {
     leads, leadsQuery, unassignedScopeQuery, agentPendingCount,
     isLoading, isError, errorMessage, refetchAll,
-  } = useAdminInboxQueries({ scope, statusTab, marketingOnly, source, realtimeMode });
+  } = useAdminInboxQueries({
+    scope,
+    statusTab,
+    marketingOnly,
+    source,
+    realtimeMode,
+    canViewUnassignedScope,
+  });
 
-  const isFetching = leadsQuery.isFetching || (statusTab === "unassigned" && unassignedScopeQuery.isFetching);
-  const totalCount = (leadsQuery.data?.items?.length ?? 0) + (statusTab === "unassigned" ? (unassignedScopeQuery.data?.items?.length ?? 0) : 0);
+  const shouldQueryUnassigned = statusTab === "unassigned" && canViewUnassignedScope;
+  const isFetching = leadsQuery.isFetching || (shouldQueryUnassigned && unassignedScopeQuery.isFetching);
+  const totalCount = (leadsQuery.data?.items?.length ?? 0) + (shouldQueryUnassigned ? (unassignedScopeQuery.data?.items?.length ?? 0) : 0);
   const isLimitReached = leads.length >= 300 || totalCount >= 300;
 
   return (

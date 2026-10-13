@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Calendar, DollarSign, Users, AlertCircle, RefreshCw } from "lucide-react";
+import { Download, Calendar, DollarSign, AlertCircle, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { withFeedback } from "@/lib/adminMutationFeedback";
@@ -7,6 +7,8 @@ import { monthKeyKst } from "@shared/kst";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { HqSettlementUpload } from "./HqSettlementUpload";
 import { ReferralCodeToggleList } from "./ReferralCodeToggleList";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 interface AdminReferralSettlementCardProps {
   totalUsages?: number;
@@ -17,6 +19,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
   const currentYm = monthKeyKst();
   const [yearMonth, setYearMonth] = useState(currentYm);
   const [editingCodes, setEditingCodes] = useState<Record<string, string>>({});
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const query = trpc.partnerAdmin.settlementSummary.useQuery({ yearMonth });
   const codesQuery = trpc.partnerAdmin.referralCodes.useQuery();
@@ -38,9 +41,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
         onSuccess: (res: any) => {
           const blob = new Blob([res.csvContent], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = res.fileName;
+          const a = Object.assign(document.createElement("a"), { href: url, download: res.fileName });
           a.click();
           URL.revokeObjectURL(url);
         },
@@ -74,11 +75,22 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             <RefreshCw size={13} className={query.isFetching ? "animate-spin mr-1" : "mr-1"} /> 새로고침
           </Button>
           <HqSettlementUpload yearMonth={yearMonth} onMatchSuccess={() => query.refetch()} />
-          <Button size="sm" onClick={handleDownloadCsv} disabled={exportCsv.isPending}>
+          <Button size="sm" onClick={() => setShowConfirm(true)} disabled={exportCsv.isPending}>
             <Download size={13} className="mr-1" /> 국세청 양식 CSV 다운로드
           </Button>
         </div>
       </div>
+
+      <ConfirmActionDialog
+        open={showConfirm}
+        onOpenChange={setShowConfirm}
+        title={CONFIRM_TEXT.taxSettlementCsv.title}
+        description={CONFIRM_TEXT.taxSettlementCsv.description}
+        confirmLabel={CONFIRM_TEXT.taxSettlementCsv.confirmLabel}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={exportCsv.isPending}
+        onConfirm={() => { setShowConfirm(false); handleDownloadCsv(); }}
+      />
 
       <ReferralCodeToggleList />
 

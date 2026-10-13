@@ -6,6 +6,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { ShieldAlert, Download, UserX } from "lucide-react";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminMarketingConsents.css";
 
 export default function AdminMarketingConsents() {
@@ -98,7 +99,7 @@ export default function AdminMarketingConsents() {
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded text-xs font-medium hover:opacity-90"
               onClick={() => setExportModal(true)}
             >
-              <Download size={13} /> 선택 CSV 내보내기
+              <Download size={13} /> {selectedIds.length === 0 ? CONFIRM_TEXT.marketingCsvAll : CONFIRM_TEXT.marketingCsvSelected(selectedIds.length)}
             </button>
           )}
         </div>

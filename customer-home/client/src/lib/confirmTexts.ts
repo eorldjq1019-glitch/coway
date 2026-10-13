@@ -46,6 +46,19 @@ export const CONFIRM_TEXT = {
     description: "바로 모든 사용자에게 적용됩니다.",
     confirmLabel: "끄기",
   },
+  campaignCsvButton: "지원자 목록 CSV (연락처 포함)",
+  campaignCsv: {
+    title: "지원자 연락처가 담긴 파일을 내려받을까요?",
+    description: "최근 지원자 최대 250명의 이름·전화번호 원문이 들어 있습니다. 파일을 다른 곳에 올리거나 전달하지 마세요.",
+    confirmLabel: "내려받기",
+  },
+  taxSettlementCsv: {
+    title: "원천징수 명세 CSV를 내려받을까요?",
+    description: "파트너 실명과 전체 계좌번호가 들어 있습니다. 내려받은 기록은 감사 로그에 남습니다.",
+    confirmLabel: "내려받기",
+  },
+  marketingCsvAll: "조건에 맞는 전체 CSV 내보내기",
+  marketingCsvSelected: (n: number) => `선택한 ${n}명 CSV 내보내기`,
   cancel: "취소",
   unmappedLeft: (n: number) => `판매인코드 미등록 파트너 ${n}명이 남아 있어 월 확정을 할 수 없습니다`,
 } as const;

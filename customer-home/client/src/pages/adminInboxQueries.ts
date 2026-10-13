@@ -8,6 +8,7 @@ export interface UseAdminInboxQueriesParams {
   marketingOnly: boolean;
   source?: string;
   realtimeMode: boolean;
+  canViewUnassignedScope?: boolean;
 }
 
 export function useAdminInboxQueries({
@@ -16,8 +17,10 @@ export function useAdminInboxQueries({
   marketingOnly,
   source,
   realtimeMode,
+  canViewUnassignedScope = false,
 }: UseAdminInboxQueriesParams) {
   const isUnassigned = statusTab === "unassigned";
+  const shouldFetchUnassignedScope = isUnassigned && canViewUnassignedScope;
   const filterParams: { marketingConsent?: boolean; source?: string } = {};
   if (marketingOnly) filterParams.marketingConsent = true;
   if (source) filterParams.source = source;
@@ -36,10 +39,10 @@ export function useAdminInboxQueries({
   const leadsQuery = trpc.leadInbox.list.useQuery(mainInput, queryOpts);
   const unassignedScopeQuery = trpc.leadInbox.list.useQuery(
     { scope: "unassigned" as const, ...filterParams },
-    { ...queryOpts, enabled: isUnassigned }
+    { ...queryOpts, enabled: shouldFetchUnassignedScope }
   );
 
-  const rawList = isUnassigned
+  const rawList = shouldFetchUnassignedScope
     ? [...(leadsQuery.data?.items ?? []), ...(unassignedScopeQuery.data?.items ?? [])]
     : (leadsQuery.data?.items ?? []);
 
@@ -51,16 +54,16 @@ export function useAdminInboxQueries({
   });
 
   const agentPendingCount = leadsQuery.data?.agentPendingCount ?? 0;
-  const isLoading = leadsQuery.isLoading || (isUnassigned && unassignedScopeQuery.isLoading);
-  const isError = leadsQuery.isError || (isUnassigned && unassignedScopeQuery.isError);
+  const isLoading = leadsQuery.isLoading || (shouldFetchUnassignedScope && unassignedScopeQuery.isLoading);
+  const isError = leadsQuery.isError || (shouldFetchUnassignedScope && unassignedScopeQuery.isError);
   const errorMessage =
     leadsQuery.error?.message ||
-    (isUnassigned ? unassignedScopeQuery.error?.message : undefined) ||
+    (shouldFetchUnassignedScope ? unassignedScopeQuery.error?.message : undefined) ||
     "리드 목록을 불러오지 못했습니다.";
 
   const refetchAll = () => {
     leadsQuery.refetch();
-    if (isUnassigned) unassignedScopeQuery.refetch();
+    if (shouldFetchUnassignedScope) unassignedScopeQuery.refetch();
   };
 
   return {

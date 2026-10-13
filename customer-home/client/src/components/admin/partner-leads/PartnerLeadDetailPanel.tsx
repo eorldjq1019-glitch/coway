@@ -6,6 +6,7 @@ import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { priorities } from "./leadFilterUtils";
 import { MaskingReasonModal } from "./MaskingReasonModal";
 import { resolveStaffSelectValue } from "./staffSelect";
+import { trpc } from "@/lib/trpc";
 
 export type DetailData = {
   lead: {
@@ -36,6 +37,15 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
 
   const [isUnmasked, setIsUnmasked] = useState(false);
   const [isMaskingModalOpen, setIsMaskingModalOpen] = useState(false);
+
+  const unmaskMut = trpc.adminOps.unmaskConsultationPhone.useMutation({
+    onSuccess: () => {
+      setIsUnmasked(true);
+    },
+    onError: (err) => {
+      toast.error(err.message || "연락처 마스킹 해제에 실패했습니다.");
+    },
+  });
 
   if (!selectedId) return <div className="partner-detail-empty"><ExperienceState kind="empty" title="지원자를 선택하세요" description="목록에서 지원자를 클릭하면 상세 상담 내역과 파트너 승인을 진행할 수 있습니다." /></div>;
   if (isLoading) return <div className="partner-detail-loading"><LoadingSkeleton lines={4} /></div>;
@@ -89,8 +99,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         onOpenChange={setIsMaskingModalOpen}
         customerName={lead.name}
         onConfirm={(reason) => {
-          setIsUnmasked(true);
-          onUpdateLead({ id: selectedId });
+          unmaskMut.mutate({ consultationId: selectedId, reason });
         }}
       />
 

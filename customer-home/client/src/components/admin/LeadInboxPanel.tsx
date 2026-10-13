@@ -81,19 +81,19 @@ export const LeadInboxPanel: React.FC<LeadInboxPanelProps> = ({ lead, onRefresh 
     : null;
 
   return (
-    <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-3 text-xs space-y-2 relative">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-col gap-2 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-3 text-xs">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isAgent && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] px-2 py-0.5 text-[11px] font-bold text-[var(--admin-accent-text)]">
-              <Bot className="w-3 h-3" />{t("agent.badge")}
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--admin-accent-text)]">
+              <Bot className="w-3 h-3" />
+              <span>{t("agent.badge")}</span>
             </span>
           )}
           {landing && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-card)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-text-main)]">
-              <Megaphone className="w-3 h-3 text-[var(--admin-warning-text)]" />{t("inbox.landingBadge")}
-              {landing.landing && <span className="font-mono text-[10px] text-[var(--admin-text-muted)] truncate max-w-[120px]">{landing.landing}</span>}
-              {landing.utm_source && <span className="font-mono text-[10px] text-[var(--admin-accent-text)] font-semibold">[{landing.utm_source}]</span>}
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--admin-accent-glow)] border border-[var(--admin-card-border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--admin-accent-text)]">
+              <Megaphone className="w-3 h-3" />
+              <span>{t("inbox.landingBadge")} · {landing.landing ?? "/promo"}{landing.utm_source ? ` · ${landing.utm_source}` : ""}</span>
             </span>
           )}
           {isPending && <span className="rounded-md bg-[var(--admin-warning-soft)] border border-[var(--admin-warning-border)] px-2 py-0.5 text-[11px] font-medium text-[var(--admin-warning-text)]">{t("agent.pendingConfirmation")}</span>}
