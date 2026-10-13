@@ -13,12 +13,12 @@ import { AdminPartnerSiteSettingsContent } from "./AdminPartnerSiteSettings";
 import "./AdminPartnerStyles.css";
 
 const TABS = [
-  { id: "analytics", label: "유입 분석", icon: BarChart3, minRole: "manager" },
-  { id: "content", label: "콘텐츠 관리", icon: BookOpen, minRole: "manager" },
-  { id: "frontend", label: "프론트 편집", icon: LayoutTemplate, minRole: "president" },
-  { id: "campaigns", label: "캠페인", icon: Megaphone, minRole: "manager" },
-  { id: "messages", label: "자동 발송", icon: MessageSquare, minRole: "manager" },
-  { id: "settings", label: "채널 설정", icon: Sliders, minRole: "president" },
+  { id: "analytics", label: "운영 분석", icon: BarChart3, minRole: "manager" },
+  { id: "content", label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "manager" },
+  { id: "frontend", label: "세컨드잡 홈 화면", icon: LayoutTemplate, minRole: "president" },
+  { id: "campaigns", label: "추천 캠페인", icon: Megaphone, minRole: "manager" },
+  { id: "messages", label: "발송 준비 목록", icon: MessageSquare, minRole: "manager" },
+  { id: "settings", label: "사이트 설정", icon: Sliders, minRole: "president" },
 ] as const;
 
 type TabId = typeof TABS[number]["id"];
@@ -32,7 +32,11 @@ function PartnerHubContent() {
     return TABS.filter((tab) => userRank >= (ROLE_RANK[tab.minRole] ?? 0));
   }, [userRank]);
 
-  const [selectedTab, setSelectedTab] = useState<TabId | null>(null);
+  const [selectedTab, setSelectedTab] = useState<TabId | null>(() => {
+    if (typeof window === "undefined") return null;
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return TABS.some((x) => x.id === t) ? (t as TabId) : null;
+  });
   const activeTab = (selectedTab && visibleTabs.some((t) => t.id === selectedTab))
     ? selectedTab
     : visibleTabs[0]?.id;

@@ -142,18 +142,18 @@ describe("AdminPartnerHub Shell Mount Test", () => {
   it("4. M4: manager 등급은 대표 전용 탭(frontend, settings) 미표시, president는 전 탭 표시", () => {
     mockRole = "manager";
     const managerHtml = renderToString(<AdminPartnerHub />);
-    expect(managerHtml).toContain("유입 분석");
-    expect(managerHtml).toContain("콘텐츠 관리");
-    expect(managerHtml).toContain("캠페인");
-    expect(managerHtml).toContain("자동 발송");
-    expect(managerHtml).not.toContain("프론트 편집");
-    expect(managerHtml).not.toContain("채널 설정");
+    expect(managerHtml).toContain("운영 분석");
+    expect(managerHtml).toContain("콘텐츠 스튜디오");
+    expect(managerHtml).toContain("추천 캠페인");
+    expect(managerHtml).toContain("발송 준비 목록");
+    expect(managerHtml).not.toContain("세컨드잡 홈 화면");
+    expect(managerHtml).not.toContain("사이트 설정");
 
     mockRole = "president";
     const presidentHtml = renderToString(<AdminPartnerHub />);
-    expect(presidentHtml).toContain("유입 분석");
-    expect(presidentHtml).toContain("프론트 편집");
-    expect(presidentHtml).toContain("채널 설정");
+    expect(presidentHtml).toContain("운영 분석");
+    expect(presidentHtml).toContain("세컨드잡 홈 화면");
+    expect(presidentHtml).toContain("사이트 설정");
   });
 
   it("5. M4 폴백: 접근 가능한 탭이 없는 경우 빈 화면이 아닌 안내 문구 표시", () => {
