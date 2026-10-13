@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AdminLeadTimeline } from "@/components/admin/AdminLeadTimeline"; import { AdminLeadCtiSection } from "@/components/admin/AdminLeadCtiSection";
 import { LeadQuoteSimulator } from "@/components/admin/LeadQuoteSimulator"; import { EstimateEditor } from "@/components/admin/EstimateEditor";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; import { LeadMessagesPanel } from "@/components/admin/LeadMessagesPanel"; import { LeadSmsPanel } from "@/components/admin/LeadSmsPanel";
-import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
+import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { LeadStageControl } from "@/components/admin/LeadStageControl"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal";
 import { AdminLeadSummaryCard, formatPreferredTime } from "@/components/admin/AdminLeadSummaryCard";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
@@ -130,6 +130,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                 onRequestPurge={() => setShowPurgeModal(true)}
               />
 
+              <section className="admin-drawer-section"><LeadStageControl consultationId={consultation.id} currentStage={(consultation as any).leadStage} /></section>
               <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} /></section>
 
               <section className="admin-drawer-section">

@@ -61,6 +61,24 @@ export const CONFIRM_TEXT = {
   marketingCsvSelected: (n: number) => `선택한 ${n}명 CSV 내보내기`,
   cancel: "취소",
   unmappedLeft: (n: number) => `판매인코드 미등록 파트너 ${n}명이 남아 있어 월 확정을 할 수 없습니다`,
+  stageTitle: "진행 단계",
+  stageCurrent: "현재",
+  stageChanged: "진행 단계를 바꿨습니다.",
+  stageWon: {
+    title: "계약 완료로 바꿀까요?",
+    description: "계약 완료 건수·전환율과 세컨드잡 정산(추천 건) 집계에 바로 들어갑니다.",
+    confirmLabel: "계약 완료로 변경",
+  },
+  stageLost: {
+    title: "상담 종결로 바꿀까요?",
+    description: "진행 중 목록에서 빠집니다. 나중에 '신규 접수'나 '상담 진행'으로 되돌릴 수 있습니다.",
+    confirmLabel: "상담 종결",
+  },
+  stageInstalled: {
+    title: "설치 완료로 바꿀까요?",
+    description: "설치 완료 건으로 집계됩니다.",
+    confirmLabel: "설치 완료로 변경",
+  },
 } as const;
 
 export interface PartnerSettlementRow {
