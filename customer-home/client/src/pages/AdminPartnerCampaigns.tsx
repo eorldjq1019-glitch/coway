@@ -13,6 +13,7 @@ import { downloadCsv } from "./adminPartner/campaignUtils";
 import { fmtKst } from "@/lib/adminDate";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
+import { PARTNERS_SITE_ORIGIN } from "@/lib/campaignText"; import { CampaignToggle } from "./adminPartner/CampaignToggle";
 import "./AdminPartnerCampaigns.css";
 
 function CampaignsScreen() {
@@ -146,12 +147,12 @@ function CampaignsScreen() {
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard?.writeText(`${window.location.origin}/campaign/${item.slug}`);
+                            navigator.clipboard?.writeText(`${PARTNERS_SITE_ORIGIN}/campaign/${item.slug}`);
                             toast.success("캠페인 링크를 복사했습니다.");
                           }}
                         >
                           <Copy size={14} /> 링크
-                        </button>
+                        </button><CampaignToggle id={item.id} enabled={item.enabled !== false} />
                       </article>
                     );
                   })

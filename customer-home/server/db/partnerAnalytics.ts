@@ -142,7 +142,7 @@ export async function getPartnerAdvancedAnalytics() {
           }
         }
       }
-      return { id, name: cData.name ?? "", slug: cData.slug ?? "", spendKrw: cData.spendKrw ?? 0, utmCampaign, referralCode, leads, completed };
+      return { id, name: cData.name ?? "", slug: cData.slug ?? "", spendKrw: cData.spendKrw ?? 0, utmCampaign, referralCode, leads, completed, enabled: cData.enabled !== false };
     });
 
     const funnelMap = new Map<string, { key: string; visits: number; ctaClicks: number; formStarts: number; submitted: number }>();

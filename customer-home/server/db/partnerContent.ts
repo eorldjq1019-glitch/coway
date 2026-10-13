@@ -151,3 +151,7 @@ export async function upsertCampaign(input: {
   );
   return docRef.id;
 }
+
+export async function setCampaignEnabled(id: string, enabled: boolean): Promise<void> {
+  await firestore.collection("campaigns").doc(id).update({ enabled, updatedAt: Timestamp.fromDate(new Date()) });
+}
