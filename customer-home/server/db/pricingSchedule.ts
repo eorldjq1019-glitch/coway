@@ -3,6 +3,8 @@ import { firestore } from "../_core/firestore.js";
 import { GlobalPricingRules, PriceTable } from "../../shared/pricing.js";
 import { savePricingRulesHistory, saveProductPriceHistory } from "./pricingHistory.js";
 import { checkOutdatedLeads } from "./quoteOutdated.js";
+import { ymdKst } from "../../shared/kst.js";
+import { invalidateCatalogCache } from "./catalogCache.js";
 
 export interface ScheduledPriceTable {
   productId: string;
@@ -17,6 +19,13 @@ export interface ScheduledPricingRules {
   effectiveFrom: string;
   scheduledBy: string;
   createdAt: Date;
+}
+
+function isDue(effectiveFrom: string, currentDate: Date): boolean {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom)) {
+    return effectiveFrom <= ymdKst(currentDate);
+  }
+  return new Date(effectiveFrom) <= currentDate;
 }
 
 export async function scheduleProductPricing(
@@ -82,8 +91,7 @@ export async function applyScheduledPricing(
   const rulesDoc = await firestore.collection("systemConfigs").doc("pending_pricing_rules").get();
   if (rulesDoc.exists) {
     const data = rulesDoc.data() as ScheduledPricingRules;
-    const effectiveDate = new Date(data.effectiveFrom);
-    if (effectiveDate <= currentDate) {
+    if (isDue(data.effectiveFrom, currentDate)) {
       await savePricingRulesHistory(data.rules, data.scheduledBy, `예약 적용 (${data.effectiveFrom})`);
       await firestore.collection("systemConfigs").doc("pending_pricing_rules").delete();
       appliedRules = true;
@@ -97,11 +105,13 @@ export async function applyScheduledPricing(
       const batch = firestore.batch();
       for (const doc of pendingSnap.docs) {
         const pData = doc.data() as ScheduledPriceTable;
-        if (new Date(pData.effectiveFrom) <= currentDate) {
+        if (isDue(pData.effectiveFrom, currentDate)) {
           const productRef = doc.ref.parent.parent;
           if (!productRef) continue;
-          const newVer = await saveProductPriceHistory(productRef.id, pData.priceTable, pData.scheduledBy);
-          batch.set(productRef, { priceTable: { ...pData.priceTable, version: newVer } }, { merge: true });
+          const prodDoc = await productRef.get();
+          const currentVersion = (prodDoc?.data?.()?.priceTable?.version as number | undefined) ?? 1;
+          const newVer = await saveProductPriceHistory(productRef.id, { ...pData.priceTable, version: currentVersion }, pData.scheduledBy);
+          batch.update(productRef, { priceTable: { ...pData.priceTable, version: newVer } });
           batch.delete(doc.ref);
           appliedTables++;
         }
@@ -111,12 +121,16 @@ export async function applyScheduledPricing(
   } else {
     const prodSnap = await firestore.collection("products").get();
     for (const prodDoc of prodSnap.docs) {
-      const pDoc = await prodDoc.ref.collection("pendingPricing").doc("pricing").get();
+      let pDoc = await prodDoc.ref.collection("pendingPricing").doc("latest").get();
+      if (!pDoc.exists) {
+        pDoc = await prodDoc.ref.collection("pendingPricing").doc("pricing").get();
+      }
       if (pDoc.exists) {
         const pData = pDoc.data() as ScheduledPriceTable;
-        if (new Date(pData.effectiveFrom) <= currentDate) {
-          const newVer = await saveProductPriceHistory(prodDoc.id, pData.priceTable, pData.scheduledBy);
-          await prodDoc.ref.set({ priceTable: { ...pData.priceTable, version: newVer } }, { merge: true });
+        if (isDue(pData.effectiveFrom, currentDate)) {
+          const currentVersion = (prodDoc?.data?.()?.priceTable?.version as number | undefined) ?? 1;
+          const newVer = await saveProductPriceHistory(prodDoc.id, { ...pData.priceTable, version: currentVersion }, pData.scheduledBy);
+          await prodDoc.ref.update({ priceTable: { ...pData.priceTable, version: newVer } });
           await pDoc.ref.delete();
           appliedTables++;
         }
@@ -125,6 +139,7 @@ export async function applyScheduledPricing(
   }
 
   if (appliedRules || appliedTables > 0) {
+    await invalidateCatalogCache();
     await checkOutdatedLeads();
   }
 

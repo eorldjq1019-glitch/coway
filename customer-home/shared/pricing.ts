@@ -33,6 +33,7 @@ export const PriceTableSchema = z.object({
   cells: z.record(z.string(), PriceTableCellSchema),
   autoDebitIncluded: z.boolean().default(false),
   version: z.number().default(1),
+  effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   updatedAt: z.string().optional(),
   updatedBy: z.string().optional(),
 });
