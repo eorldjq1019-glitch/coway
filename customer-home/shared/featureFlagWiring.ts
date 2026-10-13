@@ -10,7 +10,7 @@ export const FLAG_WIRING: Record<string, FlagWiring> = {
   partner_recruiting: "menu",
   showroom_3d: "none",
   online_quote: "none",
-  consultation_lock: "none",
+  consultation_lock: "server",
   filter_autodelivery: "none",
 };
 

@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { dispatchNextAvailableAgent, prepareSmsTemplate, type SmsTemplateType } from "../db/crmDispatcher.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 
 const prepareSmsProcedure = firebaseAgentProcedure
   .input(
@@ -46,7 +47,7 @@ export const crmDispatcherRouter = router({
       }
 
       const existingLock = (lead as any).lockedBy;
-      if (existingLock) {
+      if (existingLock && (await isConsultationLockEnabled())) {
         const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
         if ((Date.now() - lockedTime) / (1000 * 60) < 15) {
           throw new TRPCError({ code: "CONFLICT", message: "현재 다른 상담원이 선점 중인 상담입니다." });

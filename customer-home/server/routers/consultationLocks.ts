@@ -7,6 +7,7 @@ import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
+import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 
 export const consultationLocksRouter = router({
   lockConsultation: firebaseAgentProcedure
@@ -17,6 +18,7 @@ export const consultationLocksRouter = router({
       const now = Date.now();
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
+      if (!(await isConsultationLockEnabled())) return { isLocked: false, lockedBy: undefined };
 
       return await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
@@ -51,6 +53,7 @@ export const consultationLocksRouter = router({
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
       const now = Date.now();
+      if (!(await isConsultationLockEnabled())) return { success: true };
 
       return await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);

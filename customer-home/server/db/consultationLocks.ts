@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { createAuditLog } from "./admin.js";
+import { isConsultationLockEnabled } from "./consultationLockFlag.js";
 
 export interface ConsultationLockInfo {
   openId: string;
@@ -35,6 +36,7 @@ export async function acquireConsultationLock(
 ): Promise<{ isLocked: boolean; lockedBy: ConsultationLockInfo }> {
   const docRef = consultationDoc(consultationId);
   const now = Date.now();
+  const lockOn = await isConsultationLockEnabled();
 
   return await firestore.runTransaction(async (tx) => {
     const snap = await tx.get(docRef);
@@ -44,7 +46,7 @@ export async function acquireConsultationLock(
 
     const data = snap.data();
     const existingLock = data?.lockedBy as ConsultationLockInfo | undefined;
-    if (existingLock && existingLock.openId !== actorId) {
+    if (existingLock && existingLock.openId !== actorId && lockOn) {
       const lockedTime = parseLockedAtToMillis(existingLock.lockedAt);
       // lockedTime이 없거나 NaN(파싱 실패)인 경우 안전을 위해 락이 유효한 것으로 간주하여 CONFLICT 처리
       const isLockActive = lockedTime === null || (now - lockedTime) / (1000 * 60) < 15;

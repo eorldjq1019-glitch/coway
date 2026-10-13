@@ -11,7 +11,7 @@ import { listNotificationsForOperator, markNotificationRead, markAllNotification
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { sourceMatches } from "../leadSourceMatch.js";
-
+import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
@@ -162,7 +162,7 @@ export const leadInboxRouter = router({
       if (lead.status === "cancelled" || lead.status === "completed") {
         throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
       }
-      const docRef = consultationDoc(input.id), now = Date.now();
+      const docRef = consultationDoc(input.id), now = Date.now(), lockOn = await isConsultationLockEnabled();
       const result = await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
@@ -171,7 +171,7 @@ export const leadInboxRouter = router({
           throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
         }
         const existingLock = data?.lockedBy;
-        if (existingLock && existingLock.openId !== actorId) {
+        if (existingLock && existingLock.openId !== actorId && lockOn) {
           const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
           if ((now - lockedTime) / (1000 * 60) < 15) {
             throw new TRPCError({ code: "CONFLICT", message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.` });
