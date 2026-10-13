@@ -18,7 +18,7 @@ import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId }
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { maskName } from "../../shared/pii.js";
 import { listOrganizationUnits } from "../db/business.org.js";
-import { generateReferralCode } from "../db/referralCodeGenerator.js";
+import { generateReferralCode } from "../db/referralCodeGenerator.js"; import { flagGuard } from "../_core/flagGuard.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -149,7 +149,7 @@ export const partnerAdminRouter = router({
     if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
     return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
   }),
-  exportSettlementCsv: presidentProcedure.input(z.object({ year: z.number().int().optional(), month: z.number().int().optional(), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {
+  exportSettlementCsv: presidentProcedure.use(flagGuard("payout_settlement")).input(z.object({ year: z.number().int().optional(), month: z.number().int().optional(), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {
     try {
       const [dy, dm] = monthKeyKst().split("-").map(Number);
       const year = input.year ?? dy, month = input.month ?? dm;

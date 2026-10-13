@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
+import { flagGuard } from "../_core/flagGuard.js";
 import { closeMonth, confirmSettlement, markPaid, getMonthlySettlement, listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
 import { listAttributionDisputes, resolveAttributionDispute, listReferralUsages, listReferralCodes, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
@@ -10,6 +11,8 @@ import { matchHqSettlement, saveHqSettlementRows, listHqSettlementRows, type Our
 import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { ymdKst } from "../../shared/kst.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
+
+const payoutGuard = flagGuard("payout_settlement");
 
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
@@ -39,6 +42,7 @@ export const partnerSettlementRouter = router({
     }),
 
   close: presidentProcedure
+    .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonth(input.yearMonth, ctx.user.openId, undefined, input.idempotencyKey);
@@ -51,6 +55,7 @@ export const partnerSettlementRouter = router({
     }),
 
   confirm: presidentProcedure
+    .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const result = await confirmSettlement(input.yearMonth, ctx.user.openId, input.idempotencyKey, { partnerId: input.partnerId });
@@ -66,6 +71,7 @@ export const partnerSettlementRouter = router({
     }),
 
   markPaid: presidentProcedure
+    .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       await markPaid(input.yearMonth, ctx.user.openId, input.idempotencyKey);
