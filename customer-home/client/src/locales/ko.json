@@ -735,7 +735,7 @@
   "dashboard.metrics.urgentSla": "30분 이상 지연 경보",
   "dashboard.metrics.activeAgents": "현재 실시간 근무 중",
   "dashboard.metrics.wonRatio": "당일 완료 대비율",
-  "dashboard.metrics.autoAssignedToday": "라운드로빈 배정",
+  "dashboard.metrics.autoAssignedToday": "통화가 가장 적은 출근자 우선 배정",
   "dashboard.metrics.inboundTotal": "전체 인입 누적",
   "dashboard.metrics.reservationCount": "예약 알림 대기",
   "dashboard.metrics.speedKpi": "접수 후 초동 조치 속도",

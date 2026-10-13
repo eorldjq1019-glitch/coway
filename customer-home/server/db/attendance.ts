@@ -112,8 +112,8 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
   }
   const openIds = Array.from(byOpenId.values()).map((doc) => doc.data().openId || doc.id);
   const [calls, revenue] = await Promise.all([
-    getTodayCallCounts(openIds).catch(() => new Map<string, number>()),
-    getMonthlyWonRevenue().catch(() => new Map<string, number>()),
+    getTodayCallCounts(openIds).catch((e) => { captureServerError(e, { stage: "attendance.todayCalls" }); return new Map<string, number>(); }),
+    getMonthlyWonRevenue().catch((e) => { captureServerError(e, { stage: "attendance.monthlyRevenue" }); return new Map<string, number>(); }),
   ]);
   return Array.from(byOpenId.values()).map((doc) => {
     const data = doc.data();

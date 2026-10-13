@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
 import type { BranchScope } from "../../shared/branchScope.js";
 
@@ -75,7 +76,7 @@ export function computeMetricsFromDocs(
       if (data.leadStage === "new" || !data.leadStage) {
         todayNewLeads++;
       }
-      if (data.assigneeId) {
+      if (data.assigneeId || data.assignedToUserId) {
         todayAssigned++;
       }
       if (data.leadStage === "won") {
@@ -88,7 +89,7 @@ export function computeMetricsFromDocs(
     }
 
     // 골든타임 30분 판정: 생성 후 30분이 지났는데 아직 new 단계이거나 미접촉 상태
-    const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!data.assigneeId && data.leadStage !== "won" && data.leadStage !== "lost");
+    const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!(data.assigneeId || data.assignedToUserId) && data.leadStage !== "won" && data.leadStage !== "lost");
     if (isNewOrUnassigned && createdAt < thirtyMinAgo) {
       goldenTimeViolations++;
     }
@@ -176,8 +177,8 @@ export async function getOpsLiveMetrics(
     const result = computeMetricsFromDocs(leadsDocs, attDocs, now);
     metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
     return result;
-  } catch {
-    const fallback = computeMetricsFromDocs([], [], now);
-    return fallback;
+  } catch (e) {
+    captureServerError(e, { stage: "metrics.getOpsLiveMetrics" });
+    throw e;
   }
 }

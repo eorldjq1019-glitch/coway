@@ -44,7 +44,7 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   const docRef = consultationDoc(consultationId);
   const now = new Date();
   const patch = {
-    assignedToUserId: chosen.openId,
+    assignedToUserId: chosen.openId, assigneeId: chosen.openId,
     assigneeName: chosen.name || "상담원",
     branchId,
     updatedAt: Timestamp.fromDate(now),

@@ -1,5 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { Users, PhoneCall, Award, Clock } from "lucide-react";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import "./AdminAgentRadarBoard.css";
 
 interface Props {
@@ -18,8 +19,8 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
   const branchId = propBranchId || meQuery.data?.branchId;
 
   const agentsQuery = trpc.attendance.listAgentsWithStatus.useQuery(
-    { branchId: branchId ?? "" },
-    { enabled: Boolean(branchId), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false }
+    branchId ? { branchId } : undefined,
+    { enabled: meQuery.isSuccess, retry: false, refetchInterval: 60000, refetchIntervalInBackground: false }
   );
 
   // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드가 죽지 않도록 방어한다.
@@ -78,7 +79,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
 
         {!agents.length && (
           <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "20px", color: "var(--admin-text-muted)", fontSize: "12px" }}>
-            해당 지점에 등록된 상담원 활동 기록이 없습니다.
+            {agentsQuery.isError ? ADMIN_STATE_TEXT.loadFailDesc : "해당 지점에 등록된 상담원 활동 기록이 없습니다."}
           </div>
         )}
       </div>
