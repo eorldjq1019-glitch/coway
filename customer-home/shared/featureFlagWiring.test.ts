@@ -3,12 +3,12 @@ import { FLAG_WIRING_LABEL, flagWiringOf } from "./featureFlagWiring";
 
 describe("featureFlagWiring", () => {
   it("분류", () => {
-    expect(flagWiringOf("showroom_3d")).toBe("none");
+    expect(flagWiringOf("showroom_3d")).toBe("client");
     expect(flagWiringOf("excel_data_export")).toBe("server");
     expect(flagWiringOf("ai_callcenter")).toBe("menu");
     expect(flagWiringOf("unknown_key")).toBe("none");
   });
   it("라벨 3종", () => {
-    for (const k of ["server", "menu", "none"] as const) expect(FLAG_WIRING_LABEL[k].length).toBeGreaterThan(0);
+    for (const k of ["server", "menu", "client", "none"] as const) expect(FLAG_WIRING_LABEL[k].length).toBeGreaterThan(0);
   });
 });

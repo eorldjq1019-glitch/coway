@@ -96,8 +96,8 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     const res = await caller.publicFlags();
 
     expect(res.isEmergency).toBe(true);
-    expect(res.flags.find((f) => f.key === "showroom_3d")?.isEnabled).toBe(false);
-    expect(res.flags.find((f) => f.key === "online_quote")?.isEnabled).toBe(false);
+    expect(res.flags.find((f) => f.key === "showroom_3d")?.isEnabled).toBe(true);
+    expect(res.flags.find((f) => f.key === "online_quote")?.isEnabled).toBe(true);
     expect(res.flags.find((f) => f.key === "ai_callcenter")?.isEnabled).toBe(false);
     expect(res.flags.find((f) => f.key === "emergency_killswitch")?.isEnabled).toBe(true);
   });

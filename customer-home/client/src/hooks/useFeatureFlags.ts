@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { isEmergencyExempt } from "@shared/featureFlagWiring";
 
 interface FlagItem {
   key: string;
@@ -18,7 +19,7 @@ export function useFeatureFlags() {
   const flags: FlagItem[] = query.data?.flags ?? [];
 
   const isEnabled = (key: string): boolean => {
-    if (isEmergency && key !== "emergency_killswitch") return false;
+    if (isEmergency && !isEmergencyExempt(key)) return false;
     const found = flags.find((f: FlagItem) => f.key === key);
     return found ? found.isEnabled : true;
   };
@@ -31,7 +32,7 @@ export function useFeatureFlags() {
   const flagRecord = useMemo<Record<string, boolean>>(() => {
     const rec: Record<string, boolean> = {};
     for (const f of flags) {
-      rec[f.key] = isEmergency && f.key !== "emergency_killswitch" ? false : f.isEnabled;
+      rec[f.key] = isEmergency && !isEmergencyExempt(f.key) ? false : f.isEnabled;
     }
     return rec;
   }, [flags, isEmergency]);

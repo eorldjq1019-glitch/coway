@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Check, Eye, Plus, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useFlag } from "@/contexts/FlagContext";
+import { visibleCareTypes, defaultCareType } from "@/lib/careTypeVisibility";
 import { MobileProductModelSheetDetail } from "./MobileProductModelSheetDetail";
 import { EmptyCatalogNotice } from "./EmptyCatalogNotice";
 import { isApplianceMatch } from "@/lib/applianceCategoryMap";
@@ -58,6 +60,16 @@ export function MobileProductModelSheet({
       setSelectedVariantId(prod?.variants?.[0]?.id || "default");
     }
   }, [isOpen, selectedModelId, categoryKey, models.length]);
+
+  const selfOn = useFlag("filter_autodelivery");
+  useEffect(() => {
+    const list = activeProduct?.priceTable?.careTypes?.length
+      ? activeProduct.priceTable.careTypes
+      : [{ type: "visit" as const }, { type: "self" as const }];
+    if (!visibleCareTypes(list, selfOn).some((c: { type: CareType }) => c.type === selectedCareType)) {
+      setSelectedCareType(defaultCareType(list, selfOn));
+    }
+  }, [activeProduct, selfOn, selectedCareType]);
 
   const { getProductImageOnError } = useProductImageFallback();
   if (!isOpen) return null;

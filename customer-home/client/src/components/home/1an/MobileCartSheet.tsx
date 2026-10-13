@@ -2,6 +2,8 @@ import React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, PhoneCall, FileText, Image as ImageIcon, Share2, RotateCcw, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useFlag } from "@/contexts/FlagContext";
+import { QUOTE_FLAG_TEXT } from "@/lib/quoteFlagText";
 import { Product } from "../types";
 import { CartProductList } from "./CartProductList";
 import { CartBenefitCalculator } from "./CartBenefitCalculator";
@@ -37,6 +39,7 @@ export function MobileCartSheet({
   onOpenShareDialog,
 }: MobileCartSheetProps) {
   const { t } = useI18n();
+  const quoteOn = useFlag("online_quote");
   const { data: pricingRules = DEFAULT_PRICING_RULES } = trpc.pricingRules.get.useQuery(undefined, { staleTime: 60_000 });
   if (!isOpen) return null;
 
@@ -103,6 +106,7 @@ export function MobileCartSheet({
           {/* 3. 하단 액션 바 (이미지 저장 / PDF / 공유 / 간편 상담) */}
           {selectedProducts.length > 0 ? (
             <footer className="cart-sheet-footer">
+              {quoteOn ? (
               <div className="footer-sub-actions-row-3">
                 <button type="button" className="footer-action-chip" onClick={handleSaveImage}>
                   <ImageIcon size={14} />
@@ -117,6 +121,9 @@ export function MobileCartSheet({
                   <span>{t("showroom.cart.shareKakao")}</span>
                 </button>
               </div>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">{QUOTE_FLAG_TEXT.quoteOff}</p>
+              )}
 
               <button
                 type="button"

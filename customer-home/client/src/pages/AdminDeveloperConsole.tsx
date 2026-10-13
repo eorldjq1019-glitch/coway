@@ -15,6 +15,7 @@ import { FLAG_WIRING_LABEL, flagWiringOf, type FlagWiring } from "../../../share
 const WIRING_COLOR: Record<FlagWiring, string> = {
   server: "var(--admin-success-text)",
   menu: "var(--admin-warning-text)",
+  client: "var(--admin-accent-text)",
   none: "var(--admin-text-muted)",
 };
 

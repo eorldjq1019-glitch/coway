@@ -138,6 +138,7 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 import { useReferralAttribution } from "./hooks/useReferralAttribution";
+import { FlagProvider } from "./contexts/FlagContext";
 
 function App() {
   useReferralAttribution();
@@ -157,7 +158,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <FlagProvider><Router /></FlagProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

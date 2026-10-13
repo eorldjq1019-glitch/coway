@@ -1,5 +1,7 @@
 import React from "react";
 import { formatWon } from "@/lib/formatMoney";
+import { useFlag } from "@/contexts/FlagContext";
+import { visibleCareTypes, careLabel } from "@/lib/careTypeVisibility";
 import type { PriceTable, TermMonths, CareType } from "../../../../../shared/pricing";
 
 interface Props {
@@ -23,12 +25,14 @@ export function RentalTermPicker({
     ? priceTable.terms
     : [36, 60, 72, 84];
 
-  const careTypes = priceTable?.careTypes && priceTable.careTypes.length > 0
+  const allCareTypes = priceTable?.careTypes && priceTable.careTypes.length > 0
     ? priceTable.careTypes
     : [
         { type: "visit" as const, cycleMonths: 4, label: "방문관리" },
         { type: "self" as const, cycleMonths: 6, label: "셀프관리" },
       ];
+  const selfOn = useFlag("filter_autodelivery");
+  const careTypes = visibleCareTypes(allCareTypes, selfOn);
 
   const getCellFee = (term: TermMonths, careType: CareType): number | null => {
     if (!priceTable?.cells) return null;
@@ -100,7 +104,7 @@ export function RentalTermPicker({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span>{care.label}</span>
+                  <span>{careLabel(care.type, care.label, selfOn)}</span>
                   <span className="text-[11px] font-normal text-muted-foreground">
                     {care.cycleMonths}개월 주기
                   </span>

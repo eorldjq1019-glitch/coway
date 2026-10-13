@@ -3,6 +3,7 @@ import { PhoneCall, MessageSquare, FileSpreadsheet, ShieldCheck } from "lucide-r
 import { track } from "@/lib/track";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { Button } from "@/components/ui/button";
+import { useFlag } from "@/contexts/FlagContext";
 
 interface ConsultEntryChooserProps {
   onSelectCall: () => void;
@@ -18,6 +19,7 @@ export function ConsultEntryChooser({
   className = "",
 }: ConsultEntryChooserProps) {
   const { t } = useI18n();
+  const quoteOn = useFlag("online_quote");
 
   const handleChoice = (mode: "call" | "no-call" | "self") => {
     track("cta_click", "entry_choice", { mode });
@@ -29,7 +31,7 @@ export function ConsultEntryChooser({
   return (
     <div className={`space-y-3 ${className}`}>
       {/* 3가지 상담 방식 선택 카드 */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className={`grid grid-cols-1 ${quoteOn ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-2.5`}>
         {/* 1. 전화 상담 받기 */}
         <button
           type="button"
@@ -61,6 +63,7 @@ export function ConsultEntryChooser({
         </button>
 
         {/* 3. 연락 없이 견적만 받기 */}
+        {quoteOn && (
         <button
           type="button"
           onClick={() => handleChoice("self")}
@@ -74,6 +77,7 @@ export function ConsultEntryChooser({
             {t("entry.selfQuoteDesc")}
           </p>
         </button>
+        )}
       </div>
 
       {/* 안심 약속 고지 문구 */}
