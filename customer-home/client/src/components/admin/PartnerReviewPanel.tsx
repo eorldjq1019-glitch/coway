@@ -1,3 +1,4 @@
+import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 import React, { useState } from "react";
 import { ShieldCheck, FileCheck, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -122,7 +123,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           className="flex items-center gap-1.5 rounded-xl border border-[var(--admin-danger-border)] bg-[var(--admin-danger-soft)] px-3 py-2 text-[var(--admin-danger-text)] hover:opacity-90 font-semibold"
         >
           <XCircle className="h-4 w-4" />
-          <span>심사 거절 / 보류</span>
+          <span>{PARTNER_LEADS_TEXT.reviewHold}</span>
         </button>
         <button
           type="button"
@@ -131,7 +132,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-2 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span>세컨드잡 정식 승인</span>
+          <span>{PARTNER_LEADS_TEXT.reviewApprove}</span>
         </button>
       </div>
     </div>

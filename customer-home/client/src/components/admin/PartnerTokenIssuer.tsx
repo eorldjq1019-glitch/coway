@@ -1,3 +1,4 @@
+import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 import React, { useState } from "react";
 import { Copy, Check, ExternalLink, ShieldCheck, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -123,7 +124,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
             className="flex items-center gap-1 rounded-lg bg-[var(--admin-accent)] px-2.5 py-1 font-semibold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
           >
             {copied ? <Check className="h-3 w-3 text-[var(--admin-success-text)]" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? t("partnerPortal.copied", { defaultValue: "복사됨" }) : t("partnerPortal.copyLink", { defaultValue: "링크 복사" })}</span>
+            <span>{copied ? t("partnerPortal.copied", { defaultValue: "복사됨" }) : PARTNER_LEADS_TEXT.issueAndCopy}</span>
           </button>
         </div>
       </div>

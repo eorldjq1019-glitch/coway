@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { calculateNextStep } from "@/lib/partnerOnboardingQuestCalc";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 
 interface QuestConfig {
   q1Reward: string;
@@ -33,7 +34,7 @@ export function PartnerOnboardingQuestWidget() {
   }
 
   const handleClaim = (step: number) => {
-    toast.success(`[${step}단계 퀘스트 달성] 보상이 지급되었습니다!`);
+    toast.info(PARTNER_LEADS_TEXT.questInfo(step));
     if (step < 3) setCurrentStep((prev) => calculateNextStep(prev));
   };
 

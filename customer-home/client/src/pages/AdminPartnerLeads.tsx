@@ -14,6 +14,7 @@ import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
 import { ApplicantKanban, type KanbanApplicant } from "@/components/admin/ApplicantKanban";
 import { PartnerReviewPanel } from "@/components/admin/PartnerReviewPanel";
 import { ComplianceFlags } from "@/components/admin/ComplianceFlags";
+import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
@@ -49,6 +50,7 @@ function PartnerLeadsContent() {
     onError: (e) => toast.error(e.message),
   });
 
+  const partnerCode = (detail.data as any)?.lead?.issuedReferralCode || (detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode;
   const items = (leadInbox.leads ?? []) as unknown as PartnerLeadItem[];
   const counts = useMemo(() => ({
     all: items.length, new: items.filter((i) => i.status === "new").length,
@@ -131,7 +133,9 @@ function PartnerLeadsContent() {
               )}
             </div>
           ))}
-          {!filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 세컨드잡 지원자가 없습니다.</p></div>}
+          {leadInbox.isLoading && <div className="partner-empty-state"><p>{PARTNER_LEADS_TEXT.loading}</p></div>}
+          {leadInbox.isError && <div className="partner-empty-state"><p>{PARTNER_LEADS_TEXT.loadError}</p><button className="partner-refresh" onClick={refresh}>새로고침</button></div>}
+          {!leadInbox.isLoading && !leadInbox.isError && !filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 세컨드잡 지원자가 없습니다.</p></div>}
         </div>
 
         <PartnerLeadDetailPanel
@@ -171,15 +175,15 @@ function PartnerLeadsContent() {
               partnerName={(detail.data as any)?.lead?.name}
               onReviewed={refresh}
             />
-            <PartnerTokenIssuer
+            {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : <PartnerTokenIssuer
               partnerId={selectedId}
               consultationId={selectedId}
               initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt}
               onSentChanged={refresh}
               branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
-              code={(detail.data as any)?.lead?.issuedReferralCode || (detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode || "COWAY-PARTNER"}
+              code={partnerCode}
               partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
-            />
+            />}
           </div>
         )}
       </div>
