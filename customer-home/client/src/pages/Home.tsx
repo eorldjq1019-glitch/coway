@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { ShowroomListMode } from "@/components/home/ShowroomListMode";
 import { useHomePlan } from "@/hooks/useHomePlan";
 import { useSharedPlan } from "@/hooks/useSharedPlan";
 import { useHomeNavigation } from "@/hooks/useHomeNavigation";
@@ -37,6 +39,7 @@ export default function Home() {
   const utils = trpc.useUtils();
   const publicConfigs = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 300_000 });
   const { products, status, refetch } = useHomeProducts();
+  const { isEnabled: isFlagOn, isLoading: flagsLoading } = useFeatureFlags();
 
   React.useEffect(() => {
     if (typeof window !== "undefined") {
@@ -100,6 +103,17 @@ export default function Home() {
   const hasAnyDialogOpen = dlg.shareOpen || dlg.bookingOpen || dlg.bookingManageOpen || dlg.bookingCancelConfirmOpen || dlg.mobileGuideOpen || dlg.roomSheetOpen || dlg.consultOpen || dlg.recommendedPlanOpen || dlg.expiredShareOpen;
   const isSheetOpen = Boolean(isCartOpen || isCompareOpen || isQuizOpen || isTourOpen || hasAnyDialogOpen);
   const { snapContainerRef, footerRef, scrollToFooter } = useShowroomSnapEffect(isSheetOpen);
+
+  const dialogHub = hasAnyDialogOpen ? (<React.Suspense fallback={null}><HomeDialogHub dlg={dlg} plan={plan} nav={nav} products={products} summaryTabs={summaryTabs} summaryProducts={summaryProducts} bookingDateLabel={bookingDateLabel} onBackToCart={() => { dlg.setBookingOpen(false); setIsCartOpen(true); }} /></React.Suspense>) : null;
+
+  if (!flagsLoading && !isFlagOn("showroom_3d")) return (
+    <>
+      <ReferralBanner />
+      <ShowroomListMode products={products} status={status} onRetry={() => refetch()} selectedIds={plan.selectedIds} onToggleProduct={handleToggleProduct} onConsult={() => dlg.setConsultOpen(true)} />
+      {dialogHub}
+      <SiteFooter configs={publicConfigs.data} />
+    </>
+  );
 
   // 1단계: 주거 형태 3종 선택 진입
   if (!selectedHousingType) {
@@ -173,11 +187,7 @@ export default function Home() {
         )}
 
         {/* 4단계: 상시 연결 다이얼로그 허브 */}
-        {hasAnyDialogOpen && (
-          <React.Suspense fallback={null}>
-            <HomeDialogHub dlg={dlg} plan={plan} nav={nav} products={products} summaryTabs={summaryTabs} summaryProducts={summaryProducts} bookingDateLabel={bookingDateLabel} onBackToCart={() => { dlg.setBookingOpen(false); setIsCartOpen(true); }} />
-          </React.Suspense>
-        )}
+        {dialogHub}
       </main>
 
       <section className="showroom-snap-footer" ref={footerRef}>
