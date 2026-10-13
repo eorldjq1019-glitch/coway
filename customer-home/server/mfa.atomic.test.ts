@@ -36,6 +36,7 @@ const createMockTx = () => {
   };
 };
 
+vi.mock("./db/admin.users.js", async (orig) => ({ ...(await orig<any>()), bumpSessionVersion: vi.fn(async () => {}) }));
 vi.mock("./_core/firestore.js", () => {
   const makeDocRef = (id: string) => ({ id, path: `users/${id}`, _docId: id });
   return {
