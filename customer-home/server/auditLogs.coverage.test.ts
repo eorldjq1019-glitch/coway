@@ -202,12 +202,12 @@ describe("auditLogs.coverage — 5개 프로시저 감사로그 1회 호출 검�
     );
   });
 
-  it("6. consultationLocks.unlockConsultation → action='consultation.force_unlock' 1회 호출", async () => {
+  it("6. consultationLocks.unlockConsultation → action='consultation.unlock' 1회 호출", async () => {
     const caller = consultationLocksRouter.createCaller(agentCtx);
     await caller.unlockConsultation({ consultationId: "cons-1" });
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockAuditLog).toHaveBeenCalledWith(
-      expect.objectContaining({ action: "consultation.force_unlock", entityId: "cons-1" })
+      expect.objectContaining({ action: "consultation.unlock", entityId: "cons-1" })
     );
   });
 });

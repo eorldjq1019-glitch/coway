@@ -47,6 +47,7 @@ export const ACTION_OPTIONS = [
   { value: "partner.approve", label: "파트너 승인 (partner.approve)" },
   { value: "partner.reject", label: "파트너 거절 (partner.reject)" },
   { value: "consultation.force_unlock", label: "락 강제 해제 (consultation.force_unlock)" },
+  { value: "consultation.unlock", label: "락 해제 (consultation.unlock)" },
   { value: "product.upsert", label: "제품 등록/수정 (product.upsert)" },
 ];
 

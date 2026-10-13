@@ -100,7 +100,7 @@ export const consultationLocksRouter = router({
       try {
         await createAuditLog({
           actorId, actorEmail: ctx.user?.email ?? null,
-          action: "consultation.force_unlock", entityType: "consultation", entityId: input.consultationId,
+          action: "consultation.unlock", entityType: "consultation", entityId: input.consultationId,
           entityLabel: maskedLabel,
           afterJson: { unlockedAt: new Date().toISOString() },
         });

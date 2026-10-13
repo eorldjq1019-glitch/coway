@@ -11,6 +11,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "consultation.cancel_confirmed": "상담 취소 확정",
   "consultation.deletion_completed": "상담 데이터 파기 완료",
   "consultation.force_unlock": "상담 락 강제 해제",
+  "consultation.unlock": "상담 락 해제(본인)",
   "consultation.manual_create": "상담 수기 등록",
   "consultation.quote_saved": "견적 저장",
   "consultation.unmask_phone": "전화번호 원문 열람",

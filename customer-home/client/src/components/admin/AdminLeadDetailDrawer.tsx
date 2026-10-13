@@ -40,6 +40,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   usePiiVisibilityGuard({ onHidden: () => setUnmaskedPhone(null) });
 
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
+  const refreshLeads = () => { utils.leadInbox.list.invalidate(); utils.adminOps.consultationRequests.invalidate(); utils.consultations.invalidate(); };
   const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 60000, refetchIntervalInBackground: false }) : { data: null };
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res), onError: (err) => { if ((err as any)?.data?.code === "CONFLICT") setLockInfo({ isLocked: true, lockedBy: { name: (err.message.match(/\(([^)]+)\)/)?.[1]) } }); else toast.error(err.message); } });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
@@ -71,8 +72,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const unmaskMutation = trpc.adminOps.unmaskConsultationPhone.useMutation({ onSuccess: (res) => { setUnmaskedPhone(res.phone); toast.success("전화번호를 표시했습니다 (열람 기록 남음)"); }, onError: (err) => toast.error(err.message || "마스킹 해제 실패.") });
   const addActivity = trpc.crmActivities.add.useMutation({ onSuccess: () => { setNote(""); setCallSeconds(0); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success("상담 이력이 등록되었습니다."); }, onError: (err) => toast.error(err.message || "이력 등록 실패.") });
-  const updateLead = trpc.adminOps.updateConsultationRequest.useMutation({ onSuccess: () => { utils.adminOps.consultationRequests.invalidate(); toast.success("상담원이 배정되었습니다."); }, onError: (err) => toast.error(err.message || "배정 실패.") });
-  const autoAssignMut = trpc.crmDispatcher.autoAssign.useMutation({ onSuccess: (res) => { setSelectedAssignee(res.assignedToUserId); utils.adminOps.consultationRequests.invalidate(); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success(`출근 상담원 [${res.assigneeName}]에게 자동 배정되었습니다.`); }, onError: (err) => toast.error(err.message || "자동 배정 실패.") });
+  const updateLead = trpc.adminOps.updateConsultationRequest.useMutation({ onSuccess: () => { refreshLeads(); toast.success("상담원이 배정되었습니다."); }, onError: (err) => toast.error(err.message || "배정 실패.") });
+  const autoAssignMut = trpc.crmDispatcher.autoAssign.useMutation({ onSuccess: (res) => { setSelectedAssignee(res.assignedToUserId); refreshLeads(); utils.crmActivities.list.invalidate({ consultationId: consultation.id }); toast.success(`출근 상담원 [${res.assigneeName}]에게 자동 배정되었습니다.`); }, onError: (err) => toast.error(err.message || "자동 배정 실패.") });
   const sendSmsMut = trpc.crmDispatcher.prepareSmsTemplate.useMutation({
     onSuccess: (res) => {
       if (typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(res.text).catch(() => {});
@@ -131,7 +132,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               />
 
               <section className="admin-drawer-section"><LeadStageControl consultationId={consultation.id} currentStage={(consultation as any).leadStage} /></section>
-              <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={() => utils.consultations.invalidate()} /></section>
+              <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={refreshLeads} /></section>
 
               <section className="admin-drawer-section">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
@@ -173,8 +174,8 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
           {activeTab === "estimate" && (
             <div className="space-y-4">
-              <section className="admin-drawer-section"><LeadQuoteSimulator lead={consultation} onQuoteSaved={() => utils.consultations.invalidate()} /></section>
-              <section className="admin-drawer-section"><EstimateEditor consultationId={consultation.id} initialMonthlyTotal={estimateInitFrom(consultation).monthly} initialTerm={estimateInitFrom(consultation).term} onSaved={() => utils.consultations.invalidate()} /></section>
+              <section className="admin-drawer-section"><LeadQuoteSimulator lead={consultation} onQuoteSaved={refreshLeads} /></section>
+              <section className="admin-drawer-section"><EstimateEditor consultationId={consultation.id} initialMonthlyTotal={estimateInitFrom(consultation).monthly} initialTerm={estimateInitFrom(consultation).term} onSaved={refreshLeads} /></section>
             </div>
           )}
 

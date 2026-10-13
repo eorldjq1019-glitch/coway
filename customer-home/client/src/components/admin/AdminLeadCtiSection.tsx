@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
 import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
 import { AdminLeadCallControls, CallResultType } from "./AdminLeadCallControls";
+import { LEAD_DRAWER_TEXT } from "@/lib/leadDrawerText";
 import { CallbackScheduler } from "./CallbackScheduler";
 
 interface AdminLeadCtiSectionProps {
@@ -82,30 +83,30 @@ export function AdminLeadCtiSection({
           variant="outline"
           onClick={() => onSendSms("quote_schedule")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-bg)", color: "var(--admin-accent-text)", background: "var(--admin-bg)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-bg)", color: "var(--admin-accent-text)", background: "var(--admin-bg)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
-          📅 {t("commTemplates.quote", { defaultValue: "견적안내" })}
+          📋 {t("commTemplates.quote", { defaultValue: "견적안내" })} {LEAD_DRAWER_TEXT.copySuffix}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => onSendSms("missed_call")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
-          📞 {t("commTemplates.missed", { defaultValue: "부재중" })}
+          📋 {t("commTemplates.missed", { defaultValue: "부재중" })} {LEAD_DRAWER_TEXT.copySuffix}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => onSendSms("showroom_link")}
           disabled={isSmsPending || isLockedByOther}
-          style={{ height: "24px", fontSize: "10px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
+          style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", background: "var(--admin-warning-soft)", fontWeight: 700 }}
           title={t("commTemplates.sms")}
         >
-          📱 3D쇼룸
+          📋 {LEAD_DRAWER_TEXT.showroom} {LEAD_DRAWER_TEXT.copySuffix}
         </Button>
         <Button
           size="sm"

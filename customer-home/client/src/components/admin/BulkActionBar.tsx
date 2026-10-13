@@ -51,6 +51,8 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
         invalidate: [
           () => utils.consultations.invalidate(),
           () => utils.leadSearch.invalidate(),
+          () => utils.adminOps.consultationRequests.invalidate(),
+          () => utils.leadInbox.list.invalidate(),
         ],
         onSuccess: () => {
           setTargetAssignee("");
