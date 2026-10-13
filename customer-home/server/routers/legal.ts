@@ -12,6 +12,10 @@ export const legalRouter = router({
       return getEffectiveLegalDoc(input.docId);
     }),
 
+  getForAdmin: presidentProcedure
+    .input(z.object({ docId: DocIdSchema }))
+    .query(async ({ input }) => getLegalDoc(input.docId)),
+
   update: presidentProcedure
     .input(
       z.object({

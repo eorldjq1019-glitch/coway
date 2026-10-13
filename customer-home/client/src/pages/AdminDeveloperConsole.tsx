@@ -10,7 +10,7 @@ import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminDeveloperConsole.css";
-import { FLAG_WIRING_LABEL, flagWiringOf, type FlagWiring } from "../../../shared/featureFlagWiring";
+import { FLAG_WIRING_LABEL, flagWiringOf, isEmergencyExempt, type FlagWiring } from "../../../shared/featureFlagWiring";
 
 const WIRING_COLOR: Record<FlagWiring, string> = {
   server: "var(--admin-success-text)",
@@ -94,7 +94,7 @@ export default function AdminDeveloperConsole() {
 
         <div className="dev-features-grid">
           {flags.filter((f) => f.key !== "emergency_killswitch").map((flag) => {
-            const isEffectiveOn = isEmergencyActive ? false : flag.isEnabled;
+            const isEffectiveOn = isEmergencyActive && !isEmergencyExempt(flag.key) ? false : flag.isEnabled;
             return (
               <div key={flag.key} className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
                 <div className="card-top-row">

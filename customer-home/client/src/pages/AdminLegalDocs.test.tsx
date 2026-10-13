@@ -98,6 +98,13 @@ vi.mock("../lib/trpc.js", () => ({
           refetch: vi.fn(),
         }),
       },
+      getForAdmin: {
+        useQuery: () => ({
+          data: mockDoc,
+          isLoading: false,
+          refetch: vi.fn(),
+        }),
+      },
       listVersions: {
         useQuery: () => ({
           data: [],

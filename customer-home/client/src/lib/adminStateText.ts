@@ -90,7 +90,7 @@ export const ADMIN_STATE_TEXT = {
   aligoTestModeLabel: "시험 모드",
   aligoTestModeNotice: "시험 모드: 실제 문자·요금 없이 연결만 확인합니다",
   smsSentTestModeToast: "시험 모드로 보냈습니다. 실제 문자는 나가지 않았습니다.",
-  legalFutureWarn: "고객 약관 페이지는 저장 즉시 새 내용으로 바뀌고, 시행일만 미래 날짜로 표시됩니다. 시행일 전에 고객에게 보이면 안 되는 내용이면 시행일에 저장하세요.",
+  legalFutureWarn: "시행일 전까지 고객 약관 페이지에는 지금 시행 중인 약관이 계속 보이고, 새 내용은 '개정 예정' 안내로 함께 공지됩니다. 시행일이 되면 자동으로 새 약관으로 바뀝니다.",
   legalLoadVersion: "이 버전 내용 불러오기",
   legalLoadedHint: "불러왔습니다. 저장하면 새 버전으로 개정됩니다.",
   smsProviderNoKey: "이 업체의 API 키가 저장돼 있지 않아 전환할 수 없습니다. 먼저 키를 저장하세요.",

@@ -15,7 +15,7 @@ type DocType = "privacy_policy" | "terms_of_service";
 
 export function AdminLegalDocs() {
   const [activeDoc, setActiveDoc] = useState<DocType>("privacy_policy");
-  const docQuery = trpc.legal.get.useQuery({ docId: activeDoc });
+  const docQuery = trpc.legal.getForAdmin.useQuery({ docId: activeDoc });
   const [contentMd, setContentMd] = useState(docQuery.data?.contentMd || "");
   const [effectiveDate, setEffectiveDate] = useState(docQuery.data?.effectiveDate || "");
   const [showConfirm, setShowConfirm] = useState(false);
