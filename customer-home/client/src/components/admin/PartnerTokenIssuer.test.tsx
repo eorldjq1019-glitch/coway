@@ -83,7 +83,7 @@ describe("PartnerTokenIssuer Component (M55-C / HOTFIX5)", () => {
       <PartnerTokenIssuer partnerId="partner_test_1" code="CODE_TEST" partnerName="김파트너" />
     );
 
-    const issueBtn = getByText("링크 복사").closest("button");
+    const issueBtn = getByText("새 포털 링크 만들어 복사").closest("button");
     expect(issueBtn).toBeDefined();
     fireEvent.click(issueBtn!);
 

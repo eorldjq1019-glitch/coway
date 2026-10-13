@@ -157,7 +157,7 @@ function CatalogContent() {
                 selectedProductId={selectedProduct?.id ?? null}
                 onSelectProduct={handleSelectProduct}
                 onAddNew={handleAddNew}
-                onDeleteProduct={handleDeleteProduct}
+                onDeleteProduct={canDelete ? handleDeleteProduct : undefined}
                 isDeleting={deleteMutation.isPending}
               />
             )}

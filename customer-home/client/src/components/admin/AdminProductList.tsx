@@ -16,7 +16,7 @@ interface Props {
   selectedProductId: string | null;
   onSelectProduct: (product: DbCatalogProduct) => void;
   onAddNew: () => void;
-  onDeleteProduct: (productId: string, name: string) => void;
+  onDeleteProduct?: (productId: string, name: string) => void;
   isDeleting: boolean;
 }
 
@@ -177,7 +177,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                   <td>
                     <div className="table-actions">
                       <Button size="sm" variant="outline" onClick={() => onSelectProduct(product)}><Edit2 size={13} /> 수정</Button>
-                      <Button size="sm" variant="destructive" disabled={isDeleting} onClick={() => onDeleteProduct(product.id, product.name)}><Trash2 size={13} /></Button>
+                      {onDeleteProduct && (<Button size="sm" variant="destructive" disabled={isDeleting} onClick={() => onDeleteProduct(product.id, product.name)}><Trash2 size={13} /></Button>)}
                     </div>
                   </td>
                 </tr>
