@@ -48,9 +48,9 @@ export async function getPartnerAnalytics(since: Date) {
 
   return memo(cacheKey, 60000, async () => {
     const [eventsSnap, consultationsSnap, usagesSnap] = await Promise.all([
-      safeLimit(firestore.collection("trackingEvents").where("createdAt", ">=", sinceTs), 5000).get(),
-      safeLimit(firestore.collection(CONSULTATIONS).where("createdAt", ">=", sinceTs), 5000).get(),
-      safeLimit(firestore.collection("referralUsages").where("createdAt", ">=", sinceTs), 5000).get().catch(() => ({ docs: [] } as any)),
+      safeLimit(firestore.collection("trackingEvents").where("createdAt", ">=", sinceTs).orderBy("createdAt", "desc"), 5000).get(),
+      safeLimit(firestore.collection(CONSULTATIONS).where("createdAt", ">=", sinceTs).orderBy("createdAt", "desc"), 5000).get(),
+      safeLimit(firestore.collection("referralUsages").where("createdAt", ">=", sinceTs).orderBy("createdAt", "desc"), 5000).get().catch(() => ({ docs: [] } as any)),
     ]);
 
     const events = new Map<string, number>();
@@ -110,9 +110,9 @@ export async function getPartnerAdvancedAnalytics() {
   return memo("partnerAnalytics:advanced", 60000, async () => {
     const ninetyDaysAgo = Timestamp.fromDate(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000));
     const [consultationsSnap, campaignsSnap, trackingSnap] = await Promise.all([
-      firestore.collection(CONSULTATIONS).where("createdAt", ">=", ninetyDaysAgo).limit(5000).get(),
+      firestore.collection(CONSULTATIONS).where("createdAt", ">=", ninetyDaysAgo).orderBy("createdAt", "desc").limit(5000).get(),
       firestore.collection("campaigns").limit(500).get(),
-      firestore.collection("trackingEvents").where("createdAt", ">=", ninetyDaysAgo).limit(5000).get(),
+      firestore.collection("trackingEvents").where("createdAt", ">=", ninetyDaysAgo).orderBy("createdAt", "desc").limit(5000).get(),
     ]);
     const statusMap = new Map<string, number>();
     const channelMap = new Map<string, number>();

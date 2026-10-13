@@ -40,7 +40,7 @@ export const leadReportsRouter = router({
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    const snap = await query.limit(300).get();
+    const snap = await query.orderBy("createdAt", "desc").limit(300).get();
     let weeklyNew = 0;
     let weeklyWon = 0;
     let slaViolations = 0;

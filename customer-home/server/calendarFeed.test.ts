@@ -42,6 +42,7 @@ vi.mock("./_core/firestore.js", () => {
       }
       return queryObj;
     }),
+    orderBy: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     get: vi.fn(async () => {
       let filtered = mockAppointments;

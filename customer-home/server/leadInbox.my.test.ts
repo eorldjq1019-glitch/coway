@@ -33,7 +33,7 @@ const mk = (id: string, ms: number, extra: any = {}) => ({ id, data: () => ({ up
 describe("leadInbox.list scope my — 직접 조회", () => {
   beforeEach(() => { calls.length = 0; dataByField.assigneeId = []; dataByField.assignedToUserId = []; branchDocs = []; });
 
-  it("내 건 질의는 orderBy 0회, 최근 300건 밖 건도 반환, 중복은 1건", async () => {
+  it("내 건 질의는 orderBy 1회, 최근 300건 밖 건도 반환, 중복은 1건", async () => {
     const { leadInboxRouter } = await import("./routers/leadInbox.js");
     dataByField.assigneeId = [mk("old", 1), mk("dup", 5)];
     dataByField.assignedToUserId = [mk("legacy", 2), mk("dup", 5)];
@@ -41,7 +41,7 @@ describe("leadInbox.list scope my — 직접 조회", () => {
     const res: any = await caller.list({ scope: "my" });
     const ids = (res.items ?? res).map((r: any) => r.id);
     expect(ids.sort()).toEqual(["dup", "legacy", "old"]);
-    expect(calls.every((c) => c.orderBy === 0)).toBe(true);
+    expect(calls.filter((c) => c.orderBy === 1).length).toBe(2); // 내 담당 목록 질의 2개만 정렬, 건수 질의는 정렬 없음
   });
 
   it("scope branch 는 기존 경로(orderBy updatedAt)", async () => {

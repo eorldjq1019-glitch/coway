@@ -160,7 +160,7 @@ export async function getReportsAnalytics(params: { branchId?: string; from?: Da
   }
 
   const [leadsSnap, usersSnap] = await Promise.all([
-    query.limit(500).get(),
+    query.orderBy("createdAt", "desc").limit(500).get(),
     firestore.collection("users").limit(100).get(),
   ]);
 

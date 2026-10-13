@@ -45,7 +45,7 @@ export const marketingConsentsRouter = router({
     .query(async ({ input, ctx }) => {
       const snap = await firestore
         .collection(CONSULTATIONS)
-        .where("marketingConsentAt", "!=", null).orderBy("marketingConsentAt", "desc")
+        .where("marketingConsentAt", "!=", null).orderBy("marketingConsentAt", input.needsRenewal === true ? "asc" : "desc")
         .limit(input.limit * 3)
         .get();
 

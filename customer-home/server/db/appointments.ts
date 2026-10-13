@@ -134,7 +134,7 @@ export async function listAppointments(params: {
   } else {
     let query = firestore.collection("appointments") as FirebaseFirestore.Query;
     if (params.agentId) query = query.where("agentId", "==", params.agentId);
-    const snap = await query.limit(200).get();
+    const snap = await query.where("startAt", ">=", from).where("startAt", "<=", to).orderBy("startAt", "asc").limit(500).get();
     docs = snap.docs;
   }
 

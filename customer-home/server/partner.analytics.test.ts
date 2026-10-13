@@ -36,6 +36,7 @@ describe("파트너스 리크루팅 퍼널 집계 정합성 테스트 (D2/R19)",
     vi.spyOn(firestore, "collection").mockImplementation((collectionName: string) => {
       const queryObj = {
         where: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
         get: vi.fn().mockImplementation(async () => {
           if (collectionName === "trackingEvents") {
             return { docs: mockEventsDocs, size: mockEventsDocs.length };

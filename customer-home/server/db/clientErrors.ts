@@ -141,7 +141,7 @@ export async function getClientErrorsSummary(): Promise<{
   };
 }> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const snap = await firestore.collection("clientErrors").limit(100).get();
+  const snap = await firestore.collection("clientErrors").orderBy("lastSeenAt", "desc").limit(100).get();
 
   let totalCount24h = 0;
   const devices = { desktop: 0, mobile: 0, tablet: 0 };

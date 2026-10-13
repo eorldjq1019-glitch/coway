@@ -36,6 +36,7 @@ export async function listMyLeadDocs(openId: string, branchId: string | undefine
   const mk = (field: string) => {
     let q: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where(field, "==", openId);
     if (branchId) q = q.where("branchId", "==", branchId);
+    q = field === "assigneeId" ? q.orderBy("createdAt", "desc") : q.orderBy("updatedAt", "desc");
     return q.limit(300).get();
   };
   const [s1, s2] = await Promise.all([mk("assigneeId"), mk("assignedToUserId")]);
