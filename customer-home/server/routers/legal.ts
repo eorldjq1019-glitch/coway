@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, publicProcedure, presidentProcedure } from "../_core/trpc.js";
 import { getLegalDoc, updateLegalDoc, listLegalDocHistory } from "../db/legalDocs.js";
+import { createAuditLog } from "../db.js";
 
 const DocIdSchema = z.enum(["privacy_policy", "terms_of_service"]);
 
@@ -22,6 +23,14 @@ export const legalRouter = router({
     .mutation(async ({ ctx, input }) => {
       const updatedBy = ctx.user?.name || ctx.user?.openId || "admin";
       const doc = await updateLegalDoc(input.docId, input.contentMd, input.effectiveDate, updatedBy);
+      await createAuditLog({
+        action: "legal_doc.update",
+        actorId: ctx.user?.openId ?? "president",
+        actorEmail: ctx.user?.email ?? null,
+        entityType: "legal_doc",
+        entityId: input.docId,
+        afterJson: { effectiveDate: input.effectiveDate, length: input.contentMd.length, version: (doc as any)?.version ?? null },
+      });
       return { success: true, doc };
     }),
 

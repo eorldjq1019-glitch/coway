@@ -11,10 +11,18 @@ interface Props {
   branchId?: string;
 }
 
-export function AdminHandoverNotes({ branchId }: Props) {
+export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
   const [noteText, setNoteText] = useState("");
   const [priority, setPriority] = useState<"urgent" | "important" | "normal">("normal");
   const [onlyUnacked, setOnlyUnacked] = useState(false);
+  const [pickedBranch, setPickedBranch] = useState("");
+
+  const meQuery = trpc.admin.me.useQuery(undefined, { enabled: !branchIdProp });
+  const me = meQuery.data as { role?: string; branchId?: string } | undefined;
+  const isMaster = !branchIdProp && (me?.role === "president" || me?.role === "super_admin");
+  const unitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isMaster });
+  const branches = (unitsQuery.data ?? []).filter((u) => u.active === 1 || (u.active as unknown) === true);
+  const branchId = branchIdProp || pickedBranch || me?.branchId || (isMaster ? branches[0]?.id : undefined);
 
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
@@ -55,6 +63,11 @@ export function AdminHandoverNotes({ branchId }: Props) {
           <small style={{ color: "var(--admin-text-muted)" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          {isMaster && branches.length > 0 && (
+            <select value={branchId ?? ""} onChange={(e) => setPickedBranch(e.target.value)} style={{ fontSize: "11px", color: "var(--admin-text-main)", background: "var(--admin-bg-card)", border: "1px solid var(--admin-border)" }}>
+              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          )}
           <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-accent-text)", fontWeight: 600, cursor: "pointer" }}>
             <input type="checkbox" checked={onlyUnacked} onChange={(e) => setOnlyUnacked(e.target.checked)} />
             확인 대기 건만 보기

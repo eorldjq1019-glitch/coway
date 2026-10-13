@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
+import { reassignLeads } from "./userMergeLeads.js";
 export { createAuditLog, listAuditLogs, type AuditLog, type InsertAuditLog } from "./auditLogs.js";
 
 export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent" | "manager" | "branch_manager" | "president" | "super_admin";
@@ -186,14 +187,7 @@ export async function mergeDuplicateUsers(keepOpenId: string, dropOpenId: string
     await Promise.all(kRefs.map((r) => r.update(patch)));
   }
 
-  const leadsSnap = await firestore.collection("consultationRequests").where("assigneeId", "==", dropOpenId).limit(500).get();
-  if (!leadsSnap.empty) {
-    const batch = firestore.batch();
-    for (const doc of leadsSnap.docs) {
-      batch.update(doc.ref, { assigneeId: keepOpenId, updatedAt: Timestamp.fromDate(new Date()) });
-    }
-    await batch.commit();
-  }
+  await reassignLeads(dropOpenId, keepOpenId);
   await purgeUser(dropOpenId, "hard_delete");
   clearCache();
 }

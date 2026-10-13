@@ -4,6 +4,8 @@ import * as adminDb from "./db/admin.js";
 import type { TrpcContext } from "./_core/context.js";
 import type { User } from "./db.js";
 
+vi.mock("./db/auditLogs.js", async (importOriginal) => ({ ...(await importOriginal<any>()), createAuditLog: vi.fn().mockResolvedValue(undefined) }));
+
 vi.mock("./firebaseToken.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken.js")>();
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
