@@ -49,6 +49,7 @@ export const ALLOWED_UNSCOPED = {
   "portalMessages.listByConsultationId": "상담 ID 기준 포털 메시지 조회",
   "sharePlan.resolve": "공유 견적서 토큰 단건 조회",
   "sharePlan.getVotes": "공유 견적 투표 현황 단건 조회",
+  "growthRules.public": "공개 프로모션 안내·결합 추천(이름·문구·제품 ID만, 지점·개인정보 무관)",
   "pricingRules.get": "공개 렌탈 가격 정책 마스터",
   "pricingRules.validateSpecialCode": "프로모션 코드 단건 검증",
   "pricingRules.specialCodeStats": "프로모션 코드 전사 통계",

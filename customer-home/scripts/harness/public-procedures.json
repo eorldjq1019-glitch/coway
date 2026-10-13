@@ -12,6 +12,7 @@
   "consultationPortal.reschedule",
   "consultations.create",
   "featureFlags.publicFlags",
+  "growthRules.public",
   "intake.getPacket",
   "intake.storeSensitive",
   "intake.updatePacket",
