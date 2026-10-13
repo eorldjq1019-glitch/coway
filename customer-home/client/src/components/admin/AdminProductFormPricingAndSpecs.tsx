@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import type { ProductFormData } from "./AdminProductFormTypes";
 import { hasPriceCells } from "@/lib/productFormFee";
 import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
+import { AdminProductTagPicker } from "./AdminProductTagPicker";
 
 interface Props {
   formData: ProductFormData;
@@ -81,8 +82,8 @@ export function AdminProductFormPricingAndSpecs({ formData, update }: Props) {
           </label>
         </div>
         <label>
-          <span>운영 태그 (쉼표로 구분)</span>
-          <Input value={formData.tags} onChange={(e) => update("tags", e.target.value)} placeholder="예: 슬림, 초고온수, 패밀리, 신혼" />
+          <span>운영 태그</span>
+          <AdminProductTagPicker value={formData.tags} onChange={(v) => update("tags", v)} />
         </label>
         <label>
           <span>상세 설명</span>

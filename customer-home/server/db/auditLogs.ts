@@ -44,3 +44,31 @@ export async function listAuditLogs(filters: { actorId?: string; actorEmail?: st
   const snapshot = await query.limit(filters.limit ?? 100).get();
   return snapshot.docs.map((doc) => fromFirestoreDoc<AuditLog>(doc));
 }
+
+export async function listAuditLogsSince(
+  since: Date,
+  limit = 2000
+): Promise<Array<{ actorId: string; actorEmail: string | null; action: string; createdAt: Date }>> {
+  const snapshot = await firestore
+    .collection("auditLogs")
+    .where("createdAt", ">=", since)
+    .orderBy("createdAt", "desc")
+    .limit(limit)
+    .get();
+  return snapshot.docs.map((doc) => {
+    const data = doc.data();
+    const raw = data.createdAt;
+    const createdAt =
+      raw && typeof raw.toDate === "function"
+        ? raw.toDate()
+        : raw instanceof Date
+          ? raw
+          : new Date(raw ?? 0);
+    return {
+      actorId: String(data.actorId ?? ""),
+      actorEmail: (data.actorEmail as string | null | undefined) ?? null,
+      action: String(data.action ?? ""),
+      createdAt,
+    };
+  });
+}

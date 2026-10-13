@@ -2,9 +2,11 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { presidentProcedure, superAdminProcedure, router } from "../_core/trpc.js";
 import { listAuditLogs } from "../db/admin.js";
+import { listAuditLogsSince } from "../db/auditLogs.js";
 import { createAuditLog } from "../db.js";
 import { ymdKst } from "../../shared/kst.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
+import { summarizeSecurity } from "../../shared/securityAlerts.js";
 
 export const auditLogsRouter = router({
   list: presidentProcedure
@@ -130,4 +132,10 @@ export const auditLogsRouter = router({
         rowCount: rows.length,
       };
     }),
+
+  securityAlerts: presidentProcedure.query(async () => {
+    const limit = 2000;
+    const logs = await listAuditLogsSince(new Date(Date.now() - 24 * 3600 * 1000), limit);
+    return summarizeSecurity(logs, limit);
+  }),
 });
