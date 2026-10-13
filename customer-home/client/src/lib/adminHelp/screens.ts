@@ -1,13 +1,25 @@
 import type { ScreenHelp } from "./types";
-import { ADMIN_BASE } from "../adminPath";
+import { TODAY_HELP } from "./screens/today";
+import { MARKETING_HELP } from "./screens/marketing";
+import { SHOWROOM_HELP } from "./screens/showroom";
+import { PARTNERS_HELP } from "./screens/partners";
+import { OPERATIONS_HELP } from "./screens/operations";
+import { DEV_HELP } from "./screens/dev";
 
 /**
  * 화면별 도움말 원장.
  * 키는 ADMIN_BASE 를 뺀 뒷부분 ("/" 또는 "/products" 등 메뉴 경로 인자 그대로).
  */
-export const SCREEN_HELP: Record<string, ScreenHelp> = {};
+export const SCREEN_HELP: Record<string, ScreenHelp> = {
+  ...TODAY_HELP,
+  ...MARKETING_HELP,
+  ...SHOWROOM_HELP,
+  ...PARTNERS_HELP,
+  ...OPERATIONS_HELP,
+  ...DEV_HELP,
+};
 
-export const HELP_COMPLETE = false;
+export const HELP_COMPLETE = true;
 
 export const HELP_UI = {
   buttonLabel: "이 화면 도움말",
