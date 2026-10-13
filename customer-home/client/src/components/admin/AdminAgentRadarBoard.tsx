@@ -69,7 +69,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
               </div>
 
               <div style={{ fontSize: "10px", color: "var(--admin-text-muted)", display: "flex", justifyContent: "space-between" }}>
-                <span>월간: {(agent.monthlyRevenueWon ?? 0).toLocaleString()}원</span>
+                <span>이번 달 계약 렌탈료: {(agent.monthlyRevenueWon ?? 0).toLocaleString()}원</span>
                 <span>{agent.lastCheckInTime ? `출근: ${agent.lastCheckInTime}` : "출근 기록 없음"}</span>
               </div>
             </div>

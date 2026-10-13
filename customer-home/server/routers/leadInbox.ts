@@ -112,7 +112,7 @@ export const leadInboxRouter = router({
       const prevStage = lead.leadStage || "new";
       assertTransition(prevStage, input.stage);
       const now = new Date();
-      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now) });
+      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now), ...(input.stage === "won" ? { wonAt: Timestamp.fromDate(now) } : {}) });
       try { await markFirstContact(input.id, now); } catch (e) { console.error("leadInbox.markFirstContact", e); }
       try {
         await createAuditLog({

@@ -7,6 +7,7 @@ import { consultationDoc } from "../db/collections.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { markFirstContact } from "../db/firstContact.js";
+import { incrementTodayCalls } from "../db/agentDailyStats.js";
 
 /**
  * [W1 논문 기반 상담 락 및 CRM 활동 라우터]
@@ -42,6 +43,10 @@ export const crmActivitiesRouter = router({
         note: input.note.trim(),
         metadata: input.metadata ?? null,
       });
+
+      if (input.type === "call") {
+        try { await incrementTodayCalls(actorId); } catch (e) { captureServerError(e, { stage: "crmActivities.incrementTodayCalls" }); }
+      }
 
       if ((lead as any)?.lockedBy?.openId === actorId) {
         await consultationDoc(input.consultationId).update({

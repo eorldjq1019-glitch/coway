@@ -2,6 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { upsertUser } from "./admin.users.js";
 import { ymdKst } from "../../shared/kst.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { getTodayCallCounts, getMonthlyWonRevenue } from "./agentDailyStats.js";
 
 export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
 
@@ -109,16 +110,22 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
     const key = data.openId || doc.id;
     if (!byOpenId.has(key) || doc.id === key) byOpenId.set(key, doc);
   }
+  const openIds = Array.from(byOpenId.values()).map((doc) => doc.data().openId || doc.id);
+  const [calls, revenue] = await Promise.all([
+    getTodayCallCounts(openIds).catch(() => new Map<string, number>()),
+    getMonthlyWonRevenue().catch(() => new Map<string, number>()),
+  ]);
   return Array.from(byOpenId.values()).map((doc) => {
     const data = doc.data();
     const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
+    const openId = data.openId || doc.id;
     return {
-      openId: data.openId || doc.id,
+      openId,
       name: data.name || data.email?.split("@")[0] || "상담원",
       workStatus: (data.workStatus as WorkStatus) || "off_duty",
       activeLeads: data.activeLeads || 0,
-      todayCallCount: data.todayCallCount || data.dailyCallsCompleted || 0,
-      monthlyRevenueWon: data.monthlyRevenueWon || 0,
+      todayCallCount: calls.get(openId) ?? 0,
+      monthlyRevenueWon: revenue.get(openId) ?? 0,
       lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
     };
   });
