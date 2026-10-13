@@ -4,6 +4,8 @@ import { Plus, Trash2, CheckSquare, Square, Layers, Search } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminBulkTagManager.css";
 
 interface Props {
@@ -16,6 +18,7 @@ export function AdminBulkTagManager({ tags }: Props) {
   const [selectedTag, setSelectedTag] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const [pendingMode, setPendingMode] = useState<"add" | "remove" | null>(null);
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
@@ -48,7 +51,7 @@ export function AdminBulkTagManager({ tags }: Props) {
 
   const handleApply = (mode: "add" | "remove") => {
     if (!selectedTag || !selectedIds.length) return;
-    bulkMutation.mutate({ productIds: selectedIds, tagSlug: selectedTag, mode });
+    setPendingMode(mode);
   };
 
   const activeTags = tags.filter((t) => t.active !== 0);
@@ -128,6 +131,17 @@ export function AdminBulkTagManager({ tags }: Props) {
           );
         })}
       </div>
+      <ConfirmActionDialog
+        open={!!pendingMode}
+        onOpenChange={(o) => !o && setPendingMode(null)}
+        {...CONFIRM_TEXT.bulkTag(pendingMode ?? "add", selectedIds.length, tags.find((t) => t.slug === selectedTag)?.label ?? selectedTag)}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={bulkMutation.isPending}
+        onConfirm={() => {
+          if (pendingMode) bulkMutation.mutate({ productIds: selectedIds, tagSlug: selectedTag, mode: pendingMode });
+          setPendingMode(null);
+        }}
+      />
     </section>
   );
 }

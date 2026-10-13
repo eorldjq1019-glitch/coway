@@ -9,6 +9,8 @@ import { HOUSING_IDS } from "@shared/sceneAnchorTypes";
 import { mergeCategories, hasBackground, type SceneCategory } from "@shared/sceneCategoryTypes";
 import { VALID_ROOM_KEYS } from "@/components/home/1an/realsceneTypes";
 import { HOUSING_LABELS, SLUG_LABELS, useSceneAnchorSlugs } from "./sceneAnchorEditorData";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 export interface AdminSceneCategoryListProps {
   housing: string;
@@ -34,6 +36,7 @@ export function AdminSceneCategoryList({
   const [formSlug, setFormSlug] = useState("");
   const [formLabel, setFormLabel] = useState("");
   const [formOrder, setFormOrder] = useState(10);
+  const [pendingDelete, setPendingDelete] = useState<{ slug: string; label: string } | null>(null);
 
   const categories = useMemo(
     () => mergeCategories(codeSlugs, dbCategories.data ?? [], SLUG_LABELS),
@@ -85,7 +88,7 @@ export function AdminSceneCategoryList({
 
   const handleDelete = (slug: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm(`카테고리 "${slug}"를 삭제하시겠습니까?`)) deleteMutation.mutate({ slug });
+    setPendingDelete({ slug, label: categories.find((c) => c.slug === slug)?.label ?? slug });
   };
 
   const formHasBg = formSlug.trim() ? hasBackground(housing, formSlug.trim(), VALID_ROOM_KEYS) : true;
@@ -165,6 +168,17 @@ export function AdminSceneCategoryList({
           </div>
         </div>
       )}
+      <ConfirmActionDialog
+        open={!!pendingDelete}
+        onOpenChange={(o) => !o && setPendingDelete(null)}
+        {...CONFIRM_TEXT.sceneCategoryDelete(pendingDelete?.label ?? "")}
+        cancelLabel={CONFIRM_TEXT.cancel}
+        pending={deleteMutation.isPending}
+        onConfirm={() => {
+          if (pendingDelete) deleteMutation.mutate({ slug: pendingDelete.slug });
+          setPendingDelete(null);
+        }}
+      />
     </aside>
   );
 }

@@ -5,6 +5,7 @@ import { sceneCategorySchema } from "../../shared/sceneCategoryTypes.js";
 import { listSceneAnchors, saveSceneAnchor } from "../db/sceneAnchors.js";
 import { listSceneCategories, upsertSceneCategory, deleteSceneCategory } from "../db/sceneCategories.js";
 import { createAuditLog } from "../db.js";
+import { invalidateCatalogCache } from "../db/catalog.js";
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 
@@ -18,6 +19,7 @@ export const sceneAnchorsRouter = router({
   }),
 
   save: managerProcedure.input(sceneAnchorSaveSchema).mutation(async ({ input, ctx }) => {
+    const prev = (await listSceneAnchors()).find((a) => a.key === input.key);
     await saveSceneAnchor(input.key, input.anchor, ctx.user?.openId ?? null);
     await createAuditLog({
       actorId: ctx.user?.openId ?? "admin-system",
@@ -25,7 +27,7 @@ export const sceneAnchorsRouter = router({
       action: "scene_anchor.save",
       entityType: "sceneAnchor",
       entityId: input.key,
-      beforeJson: null,
+      beforeJson: prev ? { bottomY: prev.bottomY, centerX: prev.centerX, widthPct: prev.widthPct } : null,
       afterJson: input.anchor,
     });
     return { success: true };
@@ -86,6 +88,7 @@ export const sceneAnchorsRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      const prevSnap = await firestore.collection("products").doc(input.productId).get();
       await firestore.collection("products").doc(input.productId).set(
         {
           sizeScale: input.sizeScale,
@@ -99,9 +102,10 @@ export const sceneAnchorsRouter = router({
         action: "product.size_scale.save",
         entityType: "product",
         entityId: input.productId,
-        beforeJson: null,
+        beforeJson: { sizeScale: prevSnap.exists ? (prevSnap.data()?.sizeScale ?? null) : null },
         afterJson: { sizeScale: input.sizeScale },
       });
+      await invalidateCatalogCache();
       return { success: true };
     }),
 });

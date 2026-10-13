@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
-import { initialCatalog, getStoredCatalog } from "@/lib/adminCatalog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminTagManager.css";
 
 export function TagManagerContent({ withoutShell = false }: { withoutShell?: boolean } = {}) {
@@ -36,7 +36,7 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
   });
 
   // 태그별 제품 사용 개수 계산
-  const allProducts = productsQuery.data ?? (getStoredCatalog()?.products || initialCatalog.products);
+  const allProducts = productsQuery.data ?? [];
   const tagCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const p of allProducts) {
@@ -75,6 +75,9 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
       </section>
 
       <section className="admin-tags-list">
+        {(tags.isError || productsQuery.isError) && (
+          <p style={{ fontSize: "11px", color: "var(--admin-danger-text)" }}>{CONFIRM_TEXT.tagLoadFail}</p>
+        )}
         {tags.data?.length ? (
           tags.data.map((tag) => {
             const count = tagCounts[tag.slug] || tagCounts[tag.label] || 0;
@@ -94,9 +97,9 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
               </div>
             );
           })
-        ) : (
+        ) : !tags.isLoading && !tags.isError ? (
           <div className="admin-tags-empty">등록된 태그가 없습니다. 새 운영 태그를 등록해 보세요.</div>
-        )}
+        ) : null}
       </section>
     </section>
   );

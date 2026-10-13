@@ -130,7 +130,7 @@ export const productsRouter = router({
     return { success: true };
   }),
   bulkUpdateTags: firebaseAdminProcedure
-    .input(z.object({ productIds: z.array(z.string().min(1)), tagSlug: z.string().min(1), mode: z.enum(["add", "remove"]) }))
+    .input(z.object({ productIds: z.array(z.string().min(1)).max(500), tagSlug: z.string().min(1), mode: z.enum(["add", "remove"]) }))
     .mutation(async ({ input, ctx }) => {
       const batch = firestore.batch();
       for (const productId of input.productIds) {

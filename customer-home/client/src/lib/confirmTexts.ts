@@ -99,6 +99,17 @@ export const CONFIRM_TEXT = {
     description: "요금제·위치 정보까지 함께 지워지고 고객 화면에서 바로 사라집니다. 되돌릴 수 없습니다. 잠시 숨기려면 수정 화면에서 노출을 끄세요.",
     confirmLabel: "영구 삭제",
   }),
+  sceneCategoryDelete: (label: string) => ({
+    title: `"${label}" 장면 분류를 삭제할까요?`,
+    description: "이 분류에 저장된 제품 배치가 있으면 삭제 대신 '비활성'으로 바뀌고, 고객 쇼룸에서 이 장면의 배치가 보이지 않게 됩니다. 배치가 없으면 완전히 지워집니다.",
+    confirmLabel: "삭제",
+  }),
+  bulkTag: (mode: "add" | "remove", count: number, tag: string) => ({
+    title: mode === "add" ? `제품 ${count}개에 "${tag}" 태그를 붙일까요?` : `제품 ${count}개에서 "${tag}" 태그를 뗄까요?`,
+    description: "선택한 제품에 바로 적용되고, 되돌리려면 같은 제품을 골라 반대로 다시 적용해야 합니다.",
+    confirmLabel: mode === "add" ? "태그 붙이기" : "태그 떼기",
+  }),
+  tagLoadFail: "태그·제품 목록을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.",
 } as const;
 
 export interface PartnerSettlementRow {
