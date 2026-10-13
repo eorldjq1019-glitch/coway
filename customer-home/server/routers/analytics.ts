@@ -40,7 +40,7 @@ export const analyticsRouter = router({
       // 1. 일별 방문 & 고유 세션
       const dailyMap = new Map<string, { views: number; sids: Set<string> }>();
       const allSids = new Set<string>();
-      const sidFrequency = new Map<string, number>();
+      const sidDays = new Map<string, Set<string>>();
 
       // 2. 퍼널 집계 (단계별 고유 sid 수)
       const funnelCounts: Record<string, Set<string>> = {
@@ -75,7 +75,8 @@ export const analyticsRouter = router({
         day.sids.add(e.sid);
 
         allSids.add(e.sid);
-        sidFrequency.set(e.sid, (sidFrequency.get(e.sid) ?? 0) + 1);
+        if (!sidDays.has(e.sid)) sidDays.set(e.sid, new Set());
+        sidDays.get(e.sid)?.add(dateStr);
 
         // Funnel mapping
         if (funnelCounts[e.name]) {
@@ -112,10 +113,10 @@ export const analyticsRouter = router({
         languages[lang] = (languages[lang] ?? 0) + 1;
       }
 
-      // Revisit rate (sids with > 1 event session)
+      // Revisit rate (서로 다른 날짜 2개 이상에 방문한 sid / 전체 sid)
       let repeatVisitors = 0;
-      for (const count of Array.from(sidFrequency.values())) {
-        if (count > 2) repeatVisitors++;
+      for (const days of Array.from(sidDays.values())) {
+        if (days.size >= 2) repeatVisitors++;
       }
       const revisitRate = allSids.size > 0 ? Math.round((repeatVisitors / allSids.size) * 100) : 0;
 

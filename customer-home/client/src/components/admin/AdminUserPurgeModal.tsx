@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { ShieldAlert, Trash2, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { STAFF_TEXT } from "@/lib/staffText";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 interface Props {
@@ -62,7 +64,7 @@ export function AdminUserPurgeModal({ user, isOpen, currentUserRole: _role, onCl
               <div style={{ color: "#38bdf8" }}>
                 <p>⚠️ 상담 이력 <strong>{preview.activityCount}건</strong>이 확인되었습니다.</p>
                 <p style={{ marginTop: "4px", color: "var(--admin-text-muted, #94a3b8)", fontSize: "12px" }}>
-                  과거 상담 담당자 데이터 보존을 위해 계정을 하드 삭제하지 않고, <strong>개인정보(이름/연락처/이메일)를 익명화한 뒤 퇴사 처리</strong>하여 목록에서 숨깁니다.
+                  {STAFF_TEXT.anonymizeNote}
                 </p>
               </div>
             )}
@@ -77,12 +79,15 @@ export function AdminUserPurgeModal({ user, isOpen, currentUserRole: _role, onCl
           </div>
         ) : null}
 
+        {previewQuery.isError && (
+          <p style={{ fontSize: "11px", color: "var(--admin-danger-text)", margin: "8px 0 0", textAlign: "right" }}>{ADMIN_STATE_TEXT.loadFailTitle}</p>
+        )}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
           <Button variant="ghost" size="sm" onClick={onClose} disabled={purgeMut.isPending}>취소</Button>
           <Button
             size="sm"
             className="btn-action-danger"
-            disabled={previewQuery.isLoading || isBlocked || purgeMut.isPending}
+            disabled={previewQuery.isLoading || isBlocked || purgeMut.isPending || previewQuery.isError || !preview}
             onClick={() => purgeMut.mutate({ openId: user.openId || user.id })}
           >
             {purgeMut.isPending ? "처리 중..." : isAnonymize ? "개인정보 익명화 처리" : "영구 삭제 확정"}

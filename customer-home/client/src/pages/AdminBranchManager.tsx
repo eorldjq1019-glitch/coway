@@ -5,6 +5,9 @@ import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import { BRANCH_TIERS, TIER_LABELS, toBranch, buildBranchTree, isValidParent, type Branch, type BranchTier, type BranchTreeNode } from "@shared/branchTypes";
 import "./AdminBranchManager.css";
+import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { STAFF_TEXT } from "@/lib/staffText";
+const EMPTY_STYLE = { textAlign: "center", padding: "24px", color: "var(--admin-text-muted)", fontSize: "var(--admin-fs-xs)" } as const;
 
 function flattenTree(nodes: BranchTreeNode[], depth = 0): Array<{ branch: Branch; depth: number }> {
   const result: Array<{ branch: Branch; depth: number }> = [];
@@ -177,8 +180,10 @@ export function AdminBranchManager() {
                   )}
                 </div>
               ))}
-              {!flatTree.length && (
-                <div style={{ textAlign: "center", padding: "24px", color: "var(--admin-text-muted)", fontSize: "var(--admin-fs-xs)" }}>
+              {unitsQuery.isLoading && <div style={EMPTY_STYLE}>{STAFF_TEXT.loading}</div>}
+              {unitsQuery.isError && <div style={EMPTY_STYLE}>{ADMIN_STATE_TEXT.loadFailTitle} <button className="branch-btn-subtle" onClick={() => unitsQuery.refetch()}>{ADMIN_STATE_TEXT.retry}</button></div>}
+              {!unitsQuery.isLoading && !unitsQuery.isError && !flatTree.length && (
+                <div style={EMPTY_STYLE}>
                   등록된 조직이 없습니다. 왼쪽에서 새 조직을 추가하세요.
                 </div>
               )}

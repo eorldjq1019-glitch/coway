@@ -95,11 +95,12 @@ export async function listUsers(includeHiddenDev = false, skipCache = false): Pr
   let users: PublicUser[] = [];
   try {
     const snapshot = await firestore.collection("users")
-      .where("role", "in", ["agent", "manager", "branch_manager", "president", "super_admin", "pending", "rejected", "revoked", "resigned"]).limit(200).get();
+      .where("role", "in", ["agent", "manager", "branch_manager", "president", "super_admin", "pending", "rejected", "revoked", "resigned"]).limit(1000).get();
     users = snapshot.docs.map((doc) => toPublicUser(doc));
   } catch {
-    users = (await firestore.collection("users").limit(200).get()).docs.map((doc) => toPublicUser(doc));
+    users = (await firestore.collection("users").limit(1000).get()).docs.map((doc) => toPublicUser(doc));
   }
+  if (users.length >= 1000) console.warn("[listUsers] 1000명 상한 도달 — 일부 직원이 목록에서 빠질 수 있음");
   const emailCounts = new Map<string, number>();
   for (const u of users) {
     const em = u.email?.trim().toLowerCase();

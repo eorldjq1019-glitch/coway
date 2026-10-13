@@ -14,6 +14,7 @@ import { AdminUserBranchPicker } from "@/components/admin/AdminUserBranchPicker"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { canForceLogout } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { STAFF_TEXT } from "@/lib/staffText";
 import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
@@ -121,7 +122,7 @@ export default function AdminUserApproval() {
             <Search size={14} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
             <Input placeholder="이름 또는 이메일 검색..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ paddingLeft: "32px", height: "34px", fontSize: "12px", background: "var(--admin-card)" }} />
           </div>
-          <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>총 {filtered.length}명 / 전체 {users.length}명</span>
+          <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>{usersQuery.isLoading ? STAFF_TEXT.loading : usersQuery.isError ? <>{ADMIN_STATE_TEXT.loadFailTitle} <Button size="sm" variant="outline" onClick={() => usersQuery.refetch()} style={{ height: "24px", fontSize: "11px" }}>{ADMIN_STATE_TEXT.retry}</Button></> : `총 ${filtered.length}명 / 전체 ${users.length}명`}</span>
         </div>
 
         <section className="admin-approval-section">
@@ -132,7 +133,7 @@ export default function AdminUserApproval() {
           {openPending && (
             <div className="admin-user-list">
               {pendingUsers.map(renderUserCard)}
-              {pendingUsers.length === 0 && <div className="admin-empty-state">대기 중인 신규 가입자가 없습니다.</div>}
+              {!usersQuery.isLoading && !usersQuery.isError && pendingUsers.length === 0 && <div className="admin-empty-state">대기 중인 신규 가입자가 없습니다.</div>}
             </div>
           )}
         </section>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { visitorRange } from "@/lib/visitorRange";
+import { STAFF_TEXT } from "@/lib/staffText";
 
 export function AdminVisitorAnalytics() {
   const [app, setApp] = useState<"customer" | "partners">("customer");
@@ -72,25 +73,25 @@ export function AdminVisitorAnalytics() {
           <>
             {/* 핵심 KPI 4종 카드 */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "16px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>총 이벤트 건수</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-text-main)", margin: "6px 0 0" }}>
               {(data?.totalEvents || 0).toLocaleString()}건
             </p>
           </div>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "16px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>순 방문자 수 (Unique SID)</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-accent-text)", margin: "6px 0 0" }}>
               {(data?.uniqueVisitors || 0).toLocaleString()}명
             </p>
           </div>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>재방문율 (Revisit)</span>
+          <div style={{ background: "var(--admin-card)", padding: "16px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
+            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{STAFF_TEXT.revisitLabel}</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-success-text)", margin: "6px 0 0" }}>
               {data?.revisitRate || 0}%
             </p>
           </div>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "16px", borderRadius: "10px", border: "1px solid var(--admin-card-border)" }}>
             <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>최종 전환율</span>
             <p style={{ fontSize: "24px", fontWeight: 800, color: "var(--admin-warning-text)", margin: "6px 0 0" }}>
               {data?.funnel?.[data.funnel.length - 1]?.conversionRate || 0}%
@@ -100,14 +101,14 @@ export function AdminVisitorAnalytics() {
 
         {/* 차트 2열 (방문 트렌드 & 전환 퍼널) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "12px", border: "1px solid var(--admin-card-border)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
               <BarChart3 size={16} color="var(--admin-accent-text)" /> 일별 순 방문자 트렌드
             </h3>
             <BarChart data={dailyBarData} height={200} barColor="var(--admin-accent-text)" />
           </div>
 
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "12px", border: "1px solid var(--admin-card-border)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
               <Filter size={16} color="var(--admin-success)" /> 고객 여정 전환 퍼널
             </h3>
@@ -117,7 +118,7 @@ export function AdminVisitorAnalytics() {
 
         {/* 씬/섹션 체류 상위 10 & 기기/유입 요약 */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "12px", border: "1px solid var(--admin-card-border)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px" }}>
               인기 씬/섹션 체류 상위
             </h3>
@@ -135,7 +136,7 @@ export function AdminVisitorAnalytics() {
             </div>
           </div>
 
-          <div style={{ background: "rgba(15, 23, 42, 0.8)", padding: "20px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "12px", border: "1px solid var(--admin-card-border)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px" }}>
               유입 및 기기 통계
             </h3>

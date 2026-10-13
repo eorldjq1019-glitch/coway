@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { visitorRange } from "@/lib/visitorRange";
+import { STAFF_TEXT } from "@/lib/staffText";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminProtected } from "./AdminAuth";
@@ -17,11 +19,13 @@ function ReportsContent() {
   const me = trpc.admin.me.useQuery();
   const [range, setRange] = useState<"7d" | "30d" | "all">("30d");
 
-  const fromDate = range === "7d"
-    ? new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString()
-    : range === "30d"
-    ? new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()
-    : undefined;
+  const { fromDate, visitWin } = useMemo(() => {
+    const days = range === "7d" ? 7 : range === "30d" ? 30 : 365;
+    return {
+      fromDate: range === "all" ? undefined : new Date(Date.now() - days * 24 * 3600 * 1000).toISOString(),
+      visitWin: visitorRange(days, Date.now()),
+    };
+  }, [range]);
 
   const reportsQuery = trpc.leadReports.getReports.useQuery(
     fromDate ? { from: fromDate } : undefined,
@@ -33,7 +37,7 @@ function ReportsContent() {
     refetchIntervalInBackground: false,
   });
 
-  const analyticsQuery = trpc.analytics.summary.useQuery({ app: "customer" });
+  const analyticsQuery = trpc.analytics.summary.useQuery({ app: "customer", from: visitWin.from, to: visitWin.to });
 
   const reportsData = reportsQuery.data;
   const trend = trendQuery.data;
@@ -98,6 +102,7 @@ function ReportsContent() {
         ) : (
           <>
             {/* 주간 4대 KPI 요약 카드 */}
+            <p style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{STAFF_TEXT.weeklyFixed}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-4">
             <div className="flex items-center justify-between text-[var(--admin-text-muted)]">
