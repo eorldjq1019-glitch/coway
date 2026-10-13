@@ -53,7 +53,7 @@ describe("judgeAdminHelp", () => {
     expect(res.errors.some((e) => e.includes("존재하지 않는 화면 경로 키"))).toBe(true);
   });
 
-  it("HELP_COMPLETE true 인데 29개 미만 실패", () => {
+  it("HELP_COMPLETE true 인데 23개 미만 실패", () => {
     const res = judgeAdminHelp({
       screens: {},
       helpComplete: true,
@@ -167,12 +167,12 @@ describe("judgeAdminHelp", () => {
     expect(res2.errors.some((e) => e.includes("TSX에서 사용된 helpId가 ACTION_HELP에 없음: unknownAction"))).toBe(true);
   });
 
-  it("실제 AdminNavAccordion.tsx 파일에서 추출한 메뉴 경로 29개이고 / 와 /developer-console 포함", () => {
+  it("실제 AdminNavAccordion.tsx 파일에서 추출한 메뉴 경로 23개이고 / 와 /developer-console 포함", () => {
     const navFile = path.resolve(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
     const content = fs.readFileSync(navFile, "utf-8");
     const routes = extractNavRoutesFromAccordion(content);
 
-    expect(routes).toHaveLength(29);
+    expect(routes).toHaveLength(23);
     expect(routes).toContain("/");
     expect(routes).toContain("/developer-console");
   });

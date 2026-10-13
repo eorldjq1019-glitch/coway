@@ -32,14 +32,20 @@ export async function claimLeadWithLock(
   };
 }
 
+async function myLeadsByAssignee(openId: string, branchId: string | undefined) {
+  let q: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("assigneeId", "==", openId);
+  if (branchId) q = q.where("branchId", "==", branchId);
+  return q.orderBy("createdAt", "desc").limit(300).get();
+}
+
+async function myLeadsByAssignedTo(openId: string, branchId: string | undefined) {
+  let q: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("assignedToUserId", "==", openId);
+  if (branchId) q = q.where("branchId", "==", branchId);
+  return q.orderBy("updatedAt", "desc").limit(300).get();
+}
+
 export async function listMyLeadDocs(openId: string, branchId: string | undefined, updatedAfter?: string): Promise<any[]> {
-  const mk = (field: string) => {
-    let q: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where(field, "==", openId);
-    if (branchId) q = q.where("branchId", "==", branchId);
-    q = field === "assigneeId" ? q.orderBy("createdAt", "desc") : q.orderBy("updatedAt", "desc");
-    return q.limit(300).get();
-  };
-  const [s1, s2] = await Promise.all([mk("assigneeId"), mk("assignedToUserId")]);
+  const [s1, s2] = await Promise.all([myLeadsByAssignee(openId, branchId), myLeadsByAssignedTo(openId, branchId)]);
   const seen = new Set<string>();
   let docs: any[] = [];
   for (const d of [...s1.docs, ...s2.docs]) if (!seen.has(d.id)) { seen.add(d.id); docs.push(d); }
