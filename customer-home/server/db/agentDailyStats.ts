@@ -27,6 +27,7 @@ export async function getMonthlyWonRevenue(): Promise<Map<string, number>> {
   const snap = await firestore
     .collection("consultationRequests")
     .where("wonAt", ">=", Timestamp.fromDate(monthStart))
+    .limit(5000) // ponytail: 월 5000건 상한, 넘으면 페이지 나눠 합산
     .get();
   const out = new Map<string, number>();
   for (const doc of snap.docs) {

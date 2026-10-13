@@ -62,6 +62,8 @@ vi.mock("./db.js", () => ({
   recordReferralUsage: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("./db/slaConfig.js", () => ({ getSlaMinutes: async () => 240, slaMinutesFrom: () => 240 }));
+
 vi.mock("./_core/supabase.js", () => ({
   isSupabaseConfigured: () => false,
   getSupabaseClient: () => ({}),

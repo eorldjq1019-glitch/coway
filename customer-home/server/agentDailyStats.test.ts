@@ -19,7 +19,10 @@ vi.mock("./_core/firestore.js", () => ({
           return { exists: !!d, data: () => d };
         },
       }),
-      where: () => ({ get: async () => ({ docs: wonDocs.map((d) => ({ data: () => d })) }) }),
+      where: () => {
+        const q = { limit: () => q, get: async () => ({ docs: wonDocs.map((d) => ({ data: () => d })) }) };
+        return q;
+      },
     }),
   },
 }));

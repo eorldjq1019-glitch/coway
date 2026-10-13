@@ -11,6 +11,8 @@ vi.mock("./firebaseToken", async (importOriginal) => {
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
 
+vi.mock("./db/slaConfig.js", () => ({ getSlaMinutes: async () => 240, slaMinutesFrom: () => 240 }));
+
 function makeContext(token: string): TrpcContext {
   return {
     user: null,
