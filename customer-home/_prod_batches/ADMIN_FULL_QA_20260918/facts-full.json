@@ -2,8 +2,8 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "f4b939c4-f0ae-4a29-92be-254c1f21e825",
-    "startedAt": "2026-10-12T16:52:08.578Z"
+    "nonce": "9db76788-84b8-43f1-93ab-1385598ab04d",
+    "startedAt": "2026-10-13T16:41:01.225Z"
   },
   "routes": {
     "/admin/login": {
@@ -193,8 +193,8 @@
       "pass": true
     },
     "/admin/partner-messages": {
-      "heading": "자동 발송 준비",
-      "expectHeading": "자동 발송 준비",
+      "heading": "발송 준비 목록 (자동 발송 없음)",
+      "expectHeading": "발송 준비 목록",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-messages.png",
@@ -459,7 +459,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:821d6be276e8bfd7d144391b:6111a6f2a9943416b3fbc9786dd69d86:fa40ebacb9fe3aef14bf22c82b7d8828",
+        "actual": "enc:v1:0dc2131031dca268d9bb7cc7:efb0b3e93a6d9e69eaf45ac22590ce86:fa832d9dd52a382efb6ae68d38589edc",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -834,12 +834,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1791823857,
-          "_nanoseconds": 649000000
+          "_seconds": 1791909590,
+          "_nanoseconds": 223000000
         },
         "expected": {
-          "_seconds": 1791823857,
-          "_nanoseconds": 649000000
+          "_seconds": 1791909590,
+          "_nanoseconds": 223000000
         }
       },
       "consoleErrors": [],
@@ -1177,8 +1177,8 @@
       "ui": "예약 배포 즉시 실행 완료",
       "doc": {
         "pass": true,
-        "actual": "running",
-        "expected": "running"
+        "actual": "completed",
+        "expected": "completed"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1684,8 +1684,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1791823919958",
-        "expected": "qa_cfg_1791823919958"
+        "actual": "qa_cfg_1791909657839",
+        "expected": "qa_cfg_1791909657839"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2017,12 +2017,12 @@
       "pc:light:/partner-leads#거절됨",
       "pc:light:/partner-referrals",
       "pc:light:/partner-hub",
-      "pc:light:/partner-hub#유입 분석",
-      "pc:light:/partner-hub#콘텐츠 관리",
-      "pc:light:/partner-hub#프론트 편집",
-      "pc:light:/partner-hub#캠페인",
-      "pc:light:/partner-hub#자동 발송",
-      "pc:light:/partner-hub#채널 설정",
+      "pc:light:/partner-hub#운영 분석",
+      "pc:light:/partner-hub#콘텐츠 스튜디오",
+      "pc:light:/partner-hub#세컨드잡 홈 화면",
+      "pc:light:/partner-hub#추천 캠페인",
+      "pc:light:/partner-hub#발송 준비 목록",
+      "pc:light:/partner-hub#사이트 설정",
       "pc:light:/partner-content",
       "pc:light:/partner-content#교육",
       "pc:light:/partner-content#자료",
@@ -2113,12 +2113,12 @@
       "pc:green:/partner-leads#거절됨",
       "pc:green:/partner-referrals",
       "pc:green:/partner-hub",
-      "pc:green:/partner-hub#유입 분석",
-      "pc:green:/partner-hub#콘텐츠 관리",
-      "pc:green:/partner-hub#프론트 편집",
-      "pc:green:/partner-hub#캠페인",
-      "pc:green:/partner-hub#자동 발송",
-      "pc:green:/partner-hub#채널 설정",
+      "pc:green:/partner-hub#운영 분석",
+      "pc:green:/partner-hub#콘텐츠 스튜디오",
+      "pc:green:/partner-hub#세컨드잡 홈 화면",
+      "pc:green:/partner-hub#추천 캠페인",
+      "pc:green:/partner-hub#발송 준비 목록",
+      "pc:green:/partner-hub#사이트 설정",
       "pc:green:/partner-content",
       "pc:green:/partner-content#교육",
       "pc:green:/partner-content#자료",
@@ -2209,12 +2209,12 @@
       "pc:dark:/partner-leads#거절됨",
       "pc:dark:/partner-referrals",
       "pc:dark:/partner-hub",
-      "pc:dark:/partner-hub#유입 분석",
-      "pc:dark:/partner-hub#콘텐츠 관리",
-      "pc:dark:/partner-hub#프론트 편집",
-      "pc:dark:/partner-hub#캠페인",
-      "pc:dark:/partner-hub#자동 발송",
-      "pc:dark:/partner-hub#채널 설정",
+      "pc:dark:/partner-hub#운영 분석",
+      "pc:dark:/partner-hub#콘텐츠 스튜디오",
+      "pc:dark:/partner-hub#세컨드잡 홈 화면",
+      "pc:dark:/partner-hub#추천 캠페인",
+      "pc:dark:/partner-hub#발송 준비 목록",
+      "pc:dark:/partner-hub#사이트 설정",
       "pc:dark:/partner-content",
       "pc:dark:/partner-content#교육",
       "pc:dark:/partner-content#자료",
@@ -2305,12 +2305,12 @@
       "m375:light:/partner-leads#거절됨",
       "m375:light:/partner-referrals",
       "m375:light:/partner-hub",
-      "m375:light:/partner-hub#유입 분석",
-      "m375:light:/partner-hub#콘텐츠 관리",
-      "m375:light:/partner-hub#프론트 편집",
-      "m375:light:/partner-hub#캠페인",
-      "m375:light:/partner-hub#자동 발송",
-      "m375:light:/partner-hub#채널 설정",
+      "m375:light:/partner-hub#운영 분석",
+      "m375:light:/partner-hub#콘텐츠 스튜디오",
+      "m375:light:/partner-hub#세컨드잡 홈 화면",
+      "m375:light:/partner-hub#추천 캠페인",
+      "m375:light:/partner-hub#발송 준비 목록",
+      "m375:light:/partner-hub#사이트 설정",
       "m375:light:/partner-content",
       "m375:light:/partner-content#교육",
       "m375:light:/partner-content#자료",
@@ -2401,12 +2401,12 @@
       "m375:green:/partner-leads#거절됨",
       "m375:green:/partner-referrals",
       "m375:green:/partner-hub",
-      "m375:green:/partner-hub#유입 분석",
-      "m375:green:/partner-hub#콘텐츠 관리",
-      "m375:green:/partner-hub#프론트 편집",
-      "m375:green:/partner-hub#캠페인",
-      "m375:green:/partner-hub#자동 발송",
-      "m375:green:/partner-hub#채널 설정",
+      "m375:green:/partner-hub#운영 분석",
+      "m375:green:/partner-hub#콘텐츠 스튜디오",
+      "m375:green:/partner-hub#세컨드잡 홈 화면",
+      "m375:green:/partner-hub#추천 캠페인",
+      "m375:green:/partner-hub#발송 준비 목록",
+      "m375:green:/partner-hub#사이트 설정",
       "m375:green:/partner-content",
       "m375:green:/partner-content#교육",
       "m375:green:/partner-content#자료",
@@ -2497,12 +2497,12 @@
       "m375:dark:/partner-leads#거절됨",
       "m375:dark:/partner-referrals",
       "m375:dark:/partner-hub",
-      "m375:dark:/partner-hub#유입 분석",
-      "m375:dark:/partner-hub#콘텐츠 관리",
-      "m375:dark:/partner-hub#프론트 편집",
-      "m375:dark:/partner-hub#캠페인",
-      "m375:dark:/partner-hub#자동 발송",
-      "m375:dark:/partner-hub#채널 설정",
+      "m375:dark:/partner-hub#운영 분석",
+      "m375:dark:/partner-hub#콘텐츠 스튜디오",
+      "m375:dark:/partner-hub#세컨드잡 홈 화면",
+      "m375:dark:/partner-hub#추천 캠페인",
+      "m375:dark:/partner-hub#발송 준비 목록",
+      "m375:dark:/partner-hub#사이트 설정",
       "m375:dark:/partner-content",
       "m375:dark:/partner-content#교육",
       "m375:dark:/partner-content#자료",
