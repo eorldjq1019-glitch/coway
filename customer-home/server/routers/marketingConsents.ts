@@ -45,7 +45,7 @@ export const marketingConsentsRouter = router({
     .query(async ({ input, ctx }) => {
       const snap = await firestore
         .collection(CONSULTATIONS)
-        .where("marketingConsentAt", "!=", null)
+        .where("marketingConsentAt", "!=", null).orderBy("marketingConsentAt", "desc")
         .limit(input.limit * 3)
         .get();
 
@@ -104,7 +104,7 @@ export const marketingConsentsRouter = router({
       await assertRateLimit(`export:marketing:${ctx.user?.openId ?? actorId}`, { maxRequests: 10, windowMs: 60 * 60 * 1000 });
       const snap = await firestore
         .collection(CONSULTATIONS)
-        .where("marketingConsentAt", "!=", null)
+        .where("marketingConsentAt", "!=", null).orderBy("marketingConsentAt", "desc")
         .limit(1000)
         .get();
 

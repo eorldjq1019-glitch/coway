@@ -12,6 +12,7 @@ import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadList
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { sourceMatches } from "../leadSourceMatch.js";
 import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
+import { listMyLeadDocs } from "../db/leadInbox.js";
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
@@ -46,6 +47,8 @@ export const leadInboxRouter = router({
           return parseT(b) - parseT(a);
         });
         if (rawDocs.length > 300) rawDocs = rawDocs.slice(0, 300);
+      } else if (input?.scope === "my" && ctx.user?.openId) {
+        rawDocs = await listMyLeadDocs(ctx.user.openId, scope.kind === "only" ? scope.branchId : undefined, input?.updatedAfter);
       } else {
         let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
         if (scope.kind === "only") query = query.where("branchId", "==", scope.branchId);
@@ -53,12 +56,6 @@ export const leadInboxRouter = router({
         rawDocs = snap.docs;
       }
       rawDocs = rawDocs.filter((d: any) => d.data()?.isPurged !== true);
-      if (input?.scope === "my" && ctx.user?.openId) {
-        rawDocs = rawDocs.filter((d: any) => {
-          const data = d.data();
-          return data?.assigneeId === ctx.user?.openId || data?.assignedToUserId === ctx.user?.openId;
-        });
-      }
       if (input?.status) {
         rawDocs = rawDocs.filter((d: any) => {
           const data = d.data();

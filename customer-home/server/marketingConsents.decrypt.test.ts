@@ -7,7 +7,7 @@ let mockConsultations: any[] = [];
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => ({
-      where: vi.fn(() => ({
+      where: vi.fn(() => ((o: any) => ({ ...o, orderBy: vi.fn(() => o) }))({
         limit: vi.fn(() => ({
           get: vi.fn(async () => ({
             docs: mockConsultations.map((doc) => ({ id: doc.id, data: () => doc })),

@@ -2,6 +2,7 @@ import React from "react";
 import { trpc } from "../../lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
+import { OPS_MONITOR_TEXT } from "@/lib/opsMonitorText";
 import { Database, AlertOctagon, Server, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 
 export const SystemStatusWidget: React.FC = () => {
@@ -16,6 +17,7 @@ export const SystemStatusWidget: React.FC = () => {
   });
 
   const data = statusQuery.data;
+  const loadFailed = statusQuery.isError || healthQuery.isError || !!(data as any)?.statusError;
   const healthChecks = healthQuery.data?.checks;
   const hasR2 = healthChecks ? healthChecks.r2 === "configured" : !!data?.health?.hasR2;
   const hasRedis = healthChecks ? healthChecks.redis === "configured" : !!data?.health?.hasRedis;
@@ -74,12 +76,16 @@ export const SystemStatusWidget: React.FC = () => {
           </div>
           <div className="my-2">
             <div className="text-2xl font-bold text-[var(--admin-text-main)]">
-              {data?.syncFailuresCount ?? 0}
+              {loadFailed ? "-" : (data?.syncFailuresCount ?? 0)}
               <span className="text-xs font-normal text-[var(--admin-text-muted)] ml-1">{t("systemStatus.cases")}</span>
             </div>
-            <p className="text-[11px] text-[var(--admin-text-muted)]">
-              {(data?.syncFailuresCount ?? 0) === 0 ? t("systemStatus.allSynced") : t("systemStatus.hasFailures")}
-            </p>
+            {loadFailed ? (
+              <p className="text-[11px] text-[var(--admin-danger-text)]">{OPS_MONITOR_TEXT.statusLoadFail}</p>
+            ) : (
+              <p className="text-[11px] text-[var(--admin-text-muted)]">
+                {(data?.syncFailuresCount ?? 0) === 0 ? t("systemStatus.allSynced") : t("systemStatus.hasFailures")}
+              </p>
+            )}
           </div>
         </div>
 
@@ -121,7 +127,7 @@ export const SystemStatusWidget: React.FC = () => {
           <div className="space-y-1">
             {(data?.recentSyncFailures || []).map((fail: any) => (
               <div key={fail.id} className="flex items-center justify-between text-[11px] text-[var(--admin-text-muted)]">
-                <span>{fail.channel || "Sync Job"}: {fail.error || "Unknown Error"}</span>
+                <span>{fail.stage || OPS_MONITOR_TEXT.syncJob}: {fail.reason || OPS_MONITOR_TEXT.unknownError}</span>
                 <span className="text-[var(--admin-text-muted)]">{fail.failedAt ? fmtRelativeKst(fail.failedAt) : ""}</span>
               </div>
             ))}

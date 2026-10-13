@@ -106,12 +106,13 @@ export const leadSearchRouter = router({
     }),
 
   systemStatus: agentProcedure.query(async () => {
-    let backupData: any = null, syncFailures: any[] = [];
+    let backupData: any = null, syncFailures: any[] = [], syncCount: number | null = 0, statusError = false;
     try {
-      const [backupDoc, syncFailuresSnap] = await Promise.all([firestore.collection("system_meta").doc("backups").get(), firestore.collection("sync_failures").limit(5).get()]);
+      const [backupDoc, syncFailuresSnap, countSnap] = await Promise.all([firestore.collection("system_meta").doc("backups").get(), firestore.collection("sync_failures").orderBy("createdAt", "desc").limit(5).get(), firestore.collection("sync_failures").count().get()]);
       backupData = backupDoc.exists ? backupDoc.data() : null;
-      syncFailures = syncFailuresSnap.docs.map((d) => { const data = d.data(); return { id: d.id, stage: String(data?.stage ?? ""), reason: String(data?.reason ?? data?.errorMessage ?? ""), failedAt: data?.failedAt?.toDate ? data.failedAt.toDate().toISOString() : String(data?.failedAt ?? ""), retryCount: Number(data?.retryCount ?? 0) }; });
-    } catch (e) { captureServerError(e, { stage: "leadSearch.systemStatus" }); }
-    return { lastBackupAt: backupData?.lastBackupAt ? (backupData.lastBackupAt.toDate?.() || new Date(backupData.lastBackupAt)).toISOString() : null, backupStatus: backupData?.status || null, syncFailuresCount: syncFailures.length, recentSyncFailures: syncFailures, health: { status: "ok", hasR2: !!(ENV.r2AccountId && ENV.r2BucketName), hasRedis: !!(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken) } };
+      syncCount = countSnap.data().count;
+      syncFailures = syncFailuresSnap.docs.map((d) => { const data = d.data(); const at = data?.createdAt ?? data?.failedAt; return { id: d.id, stage: String(data?.stage ?? ""), reason: String(data?.message ?? data?.reason ?? data?.errorMessage ?? ""), failedAt: at?.toDate ? at.toDate().toISOString() : String(at ?? ""), retryCount: Number(data?.attempts ?? data?.retryCount ?? 0) }; });
+    } catch (e) { captureServerError(e, { stage: "leadSearch.systemStatus" }); statusError = true; syncCount = null; }
+    return { ...(statusError ? { statusError: true } : {}), lastBackupAt: backupData?.lastBackupAt ? (backupData.lastBackupAt.toDate?.() || new Date(backupData.lastBackupAt)).toISOString() : null, backupStatus: backupData?.status || null, syncFailuresCount: syncCount, recentSyncFailures: syncFailures, health: { status: "ok", hasR2: !!(ENV.r2AccountId && ENV.r2BucketName), hasRedis: !!(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken) } };
   }),
 });

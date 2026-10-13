@@ -17,7 +17,7 @@ vi.mock("./_core/firestore.js", () => {
           };
         }
         return {
-          where: vi.fn((field: string, op: string, val: any) => ({
+          where: vi.fn((field: string, op: string, val: any) => ((o: any) => ({ ...o, orderBy: vi.fn(() => o) }))({
             limit: vi.fn(() => ({
               get: vi.fn(async () => {
                 let filtered = [...mockConsultations];

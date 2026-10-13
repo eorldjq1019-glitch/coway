@@ -4,6 +4,7 @@ import { AlertTriangle, Monitor, Smartphone, Tablet, RefreshCw } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
+import { OPS_MONITOR_TEXT } from "@/lib/opsMonitorText";
 
 interface ClientErrorItem {
   id: string; message: string; count: number; lastSeenAt: string; url: string; buildId: string;
@@ -31,13 +32,14 @@ export const ClientErrorsPanel: React.FC = () => {
   const [data, setData] = useState<SummaryData | null>(null);
   const [loading, setLoading] = useState(false);
   const [hasAccessError, setHasAccessError] = useState(false);
+  const [fetchFailed, setFetchFailed] = useState(false);
 
   const opsTrpc = (trpc as any).operations;
   const alertsQuery = opsTrpc?.scaleAlerts?.list?.useQuery ? opsTrpc.scaleAlerts.list.useQuery() : { data: [] };
   const alertHistory = alertsQuery.data || [];
 
   const fetchSummary = useCallback(async () => {
-    setLoading(true); setHasAccessError(false);
+    setLoading(true); setHasAccessError(false); setFetchFailed(false);
     try {
       let authHeader: Record<string, string> = {};
       try {
@@ -47,10 +49,10 @@ export const ClientErrorsPanel: React.FC = () => {
         if (token) authHeader = { Authorization: `Bearer ${token}` };
       } catch {}
       const res = await fetch("/api/client-errors", { credentials: "include", headers: { ...authHeader } });
-      if (!res.ok) { if (res.status === 403) setHasAccessError(true); return; }
+      if (!res.ok) { if (res.status === 403) setHasAccessError(true); else setFetchFailed(true); return; }
       const json = await res.json();
       if (json.ok && json.summary) setData(json.summary);
-    } catch {} finally { setLoading(false); }
+    } catch { setFetchFailed(true); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchSummary(); }, [fetchSummary]);
@@ -94,6 +96,7 @@ export const ClientErrorsPanel: React.FC = () => {
         </div>
       </div>
 
+      {fetchFailed && <p className="text-[11px] text-[var(--admin-danger-text)]">{OPS_MONITOR_TEXT.clientErrorsLoadFail}</p>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <div className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_50%,transparent)] p-3.5"><span className="text-xs text-[var(--admin-text-muted)]">{t("clientErrors.recent24h")}</span><div className="mt-2 text-2xl font-bold text-[var(--admin-danger)]">{data?.totalCount24h ?? 0}<span className="ml-1 text-xs font-normal text-[var(--admin-text-muted)]">{t("clientErrors.cases")}</span></div></div>
         {[{ label: t("clientErrors.desktop"), count: devices.desktop, icon: Monitor, color: "text-[var(--admin-accent-text)]" },
