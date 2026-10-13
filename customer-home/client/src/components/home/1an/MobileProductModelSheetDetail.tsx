@@ -16,6 +16,7 @@ import { getCardDiscount } from "@/lib/cardDiscount";
 import { Button } from "@/components/ui/button";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { ProductBenefitStrip } from "./ProductBenefitStrip";
 
 interface Props {
   product: any;
@@ -70,6 +71,7 @@ export function MobileProductModelSheetDetail({
 
   return (
     <div className="space-y-3.5 pt-2 border-t mt-3">
+      <ProductBenefitStrip productId={product?.id ?? ""} />
       {product?.variants && product.variants.length > 0 && (
         <VariantColorChips variants={product.variants} selectedVariantId={selectedVariantId} onSelectVariant={onSelectVariant} />
       )}

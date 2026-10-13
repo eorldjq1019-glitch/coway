@@ -43,7 +43,10 @@ vi.mock("@radix-ui/react-dialog", async () => {
   return { ...actual, Portal: ({ children }: any) => <div data-testid="portal">{children}</div> };
 });
 vi.mock("@/lib/trpc", () => ({
-  trpc: { pricingRules: { get: { useQuery: () => ({ data: { cards: [] }, isLoading: false }) } } },
+  trpc: {
+    pricingRules: { get: { useQuery: () => ({ data: { cards: [] }, isLoading: false }) } },
+    growthRules: { public: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) } },
+  },
 }));
 
 import { ShowroomRealsceneView } from "./ShowroomRealsceneView";

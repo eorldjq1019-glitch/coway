@@ -44,6 +44,7 @@ vi.mock("@/lib/trpc", () => ({
         useQuery: () => ({ data: { cards: [] }, isLoading: false }),
       },
     },
+    growthRules: { public: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) } },
   },
 }));
 

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import "./AdminGrowthStudio.css";
+import { GROWTH_TEXT } from "@/lib/growthText";
 
 export default function AdminGrowthStudio() {
   const [active, setActive] = useState<"promotion" | "compatibility">("promotion");
@@ -50,24 +51,48 @@ export default function AdminGrowthStudio() {
 function PromotionPanel({ data, onRefetch }: { data: any[]; onRefetch: () => void }) {
   const [name, setName] = useState("");
   const [benefit, setBenefit] = useState("동시 렌탈 시 월 10% 추가 할인");
+  const [selected, setSelected] = useState<string[]>([]);
+  const allProducts = trpc.products.adminList.useQuery(undefined, { retry: false }).data ?? [];
+  const setProducts = trpc.growthRules.setPromotionProducts.useMutation({ onSuccess: () => onRefetch() });
+  const setStatus = trpc.growthRules.setPromotionStatus.useMutation({
+    onSuccess: () => onRefetch(),
+    onError: (err) => toast.error(err.message || "변경 실패."),
+  });
   const create = trpc.adminOps.createPromotionRule.useMutation({
-    onSuccess: () => { setName(""); onRefetch(); toast.success("프로모션 룰이 등록되었습니다."); },
+    onSuccess: async (res) => {
+      if (selected.length > 0) await setProducts.mutateAsync({ id: res.id, productIds: selected }).catch(() => toast.error("대상 제품 저장 실패."));
+      setName(""); setSelected([]); onRefetch(); toast.success("프로모션 룰이 등록되었습니다.");
+    },
     onError: (err) => toast.error(err.message || "등록 실패."),
   });
 
   return (
     <section className="growth-grid">
       <form className="growth-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate({ name: name.trim(), conditionsJson: { minProductCount: 2 }, benefitJson: { message: benefit, type: "benefit_message" } }); }}>
-        <div><strong>새 묶음 프로모션 등록</strong><small>2대 이상 결합 시 적용될 혜택 문구를 입력하세요.</small></div>
+        <div><strong>새 묶음 프로모션 등록</strong><small>{GROWTH_TEXT.promoDesc}</small></div>
         <label>프로모션명<Input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 우리집 케어 번들 10% 할인" /></label>
         <label>고객 혜택 안내 문구<Input value={benefit} onChange={(e) => setBenefit(e.target.value)} /></label>
+        <div style={{ margin: "8px 0" }}>
+          <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-muted)" }}>{GROWTH_TEXT.promoProducts} ({selected.length}개)</span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" }}>
+            {allProducts.map((p) => {
+              const on = selected.includes(p.id);
+              return (
+                <button type="button" key={p.id} onClick={() => setSelected((prev) => on ? prev.filter((x) => x !== p.id) : [...prev, p.id])} style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, border: on ? "1px solid var(--admin-accent-text)" : "1px solid var(--admin-card-border)", background: on ? "var(--admin-accent-text)" : "var(--admin-card)", color: on ? "#fff" : "var(--admin-text-main)", cursor: "pointer" }}>{p.name}</button>
+              );
+            })}
+          </div>
+        </div>
         <Button type="submit" disabled={create.isPending}><Plus size={14} className="mr-1" /> 프로모션 생성</Button>
       </form>
       <div className="growth-list">
         {data.map((item) => (
           <article key={item.id}>
             <div><Tag size={15} /><span><b>{item.name}</b><small>{item.benefitJson?.message || "혜택 적용 중"}</small></span></div>
-            <em className={`status-${item.status}`}>{item.status}</em>
+            <span>
+              <em className={`status-${item.status}`}>{GROWTH_TEXT.status[item.status] ?? item.status}</em>
+              <Button type="button" size="sm" variant="outline" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: item.id, status: item.status === "active" ? "paused" : "active" })}>{item.status === "active" ? GROWTH_TEXT.turnOff : GROWTH_TEXT.turnOn}</Button>
+            </span>
           </article>
         ))}
       </div>
@@ -81,6 +106,11 @@ function CompatibilityPanel({ data, onRefetch }: { data: any[]; onRefetch: () =>
   const [message, setMessage] = useState("함께 설치하면 공간 케어 효과가 극대화됩니다.");
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
   const allProducts = productsQuery.data ?? [];
+  const nameOf = (id: string) => allProducts.find((p) => p.id === id)?.name ?? id;
+  const toggle = trpc.growthRules.setCompatibilityActive.useMutation({
+    onSuccess: () => onRefetch(),
+    onError: (err) => toast.error(err.message || "변경 실패."),
+  });
 
   const create = trpc.adminOps.createCompatibilityRule.useMutation({
     onSuccess: () => { setName(""); setSelectedProductIds([]); onRefetch(); toast.success("결합 추천 룰이 생성되었습니다."); },
@@ -115,8 +145,8 @@ function CompatibilityPanel({ data, onRefetch }: { data: any[]; onRefetch: () =>
       <div className="growth-list">
         {data.map((item) => (
           <article key={item.id}>
-            <div><Layers3 size={15} /><span><b>{item.name}</b><small>{item.productIds?.join(" + ")}</small><small>{item.message}</small></span></div>
-            <em className="type-recommended">추천 조합</em>
+            <div><Layers3 size={15} /><span><b>{item.name}</b><small>{item.productIds?.map(nameOf).join(" + ")}</small><small>{item.message}</small></span></div>
+            <Button type="button" size="sm" variant="outline" disabled={toggle.isPending} onClick={() => toggle.mutate({ id: item.id, active: !item.active })}>{item.active ? GROWTH_TEXT.turnOff : GROWTH_TEXT.turnOn}</Button>
           </article>
         ))}
       </div>

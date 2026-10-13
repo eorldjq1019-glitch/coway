@@ -172,7 +172,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   });
 
   // tRPC API
-  const PUBLIC_CACHEABLE = new Set(["products.published", "systemConfigs.public", "legal.get", "featureFlags.publicFlags", "pricingRules.get"]);
+  const PUBLIC_CACHEABLE = new Set(["products.published", "systemConfigs.public", "legal.get", "featureFlags.publicFlags", "pricingRules.get", "growthRules.public"]);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
