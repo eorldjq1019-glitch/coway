@@ -16,7 +16,7 @@ import { storagePut } from "../storage.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
-import { maskName } from "../../shared/pii.js";
+import { maskName } from "../../shared/pii.js"; import { ROLE_RANK } from "../../shared/roles.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { generateReferralCode } from "../db/referralCodeGenerator.js"; import { flagGuard } from "../_core/flagGuard.js";
 
@@ -102,7 +102,7 @@ export const partnerAdminRouter = router({
       const meta = codeLookup.get(codeKey);
       const itemUsages = usagesByCode.get(codeKey) ?? [];
       const totalMonthly = itemUsages.reduce((sum, u) => sum + (Number(u.monthlyTotal) || 0), 0);
-      return { code: codeKey, label: meta?.label ?? codeKey, ownerName: meta?.ownerName ?? null, enabled: meta?.enabled ?? true, usageCount: itemUsages.length, totalMonthly, recentUsages: itemUsages.slice(0, 5), createdAt: meta?.createdAt ?? null };
+      return { code: codeKey, label: meta?.label ?? codeKey, ownerName: meta?.ownerName ?? null, enabled: meta?.enabled ?? true, usageCount: itemUsages.length, totalMonthly, recentUsages: itemUsages.slice(0, 5).map((u) => (ROLE_RANK[ctx.user?.role ?? ""] ?? 0) < ROLE_RANK.manager ? { ...u, customerName: maskName(u.customerName) } : u), createdAt: meta?.createdAt ?? null };
     }).sort((a, b) => b.usageCount - a.usageCount || b.totalMonthly - a.totalMonthly);
   }),
   templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
@@ -111,7 +111,7 @@ export const partnerAdminRouter = router({
   updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
   analytics: firebaseAdminProcedure.input(analyticsDaysInputSchema).query(({ input }) => getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))),
   advancedAnalytics: firebaseAdminProcedure.query(() => getPartnerAdvancedAnalytics()),
-  notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((ctx.user?.role === "super_admin" ? "admin" : (ctx.user?.role ?? "agent")) as "agent" | "manager" | "admin")),
+  notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((({ president: ["agent", "manager", "admin"], super_admin: ["agent", "manager", "admin"], manager: ["agent", "manager"], branch_manager: ["agent", "manager"] } as Record<string, Array<"agent" | "manager" | "admin">>)[ctx.user?.role ?? ""]) ?? ["agent"])),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
   settings: presidentProcedure.query(async () => {
     const base = await getPartnerSiteSettings(), rawQuest = await partnerGetSetting("questRewards");

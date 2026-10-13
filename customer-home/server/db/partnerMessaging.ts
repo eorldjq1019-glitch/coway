@@ -122,6 +122,8 @@ export async function updateMessageJobStatus(
   const docRef = firestore.collection("messageJobs").doc(jobId);
   const docSnap = await docRef.get();
   if (!docSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메시지 작업을 찾을 수 없습니다." });
+  const cur = docSnap.data()?.status;
+  if ((cur === "sent" || cur === "cancelled") && status !== cur || cur === "sending" && status === "ready") throw new TRPCError({ code: "CONFLICT", message: "이미 발송했거나 취소된 작업은 상태를 바꿀 수 없습니다." });
   const updateData: Record<string, unknown> = {
     status,
     lastError: error ?? null,

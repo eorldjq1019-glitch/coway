@@ -172,9 +172,9 @@ export async function getPartnerAdvancedAnalytics() {
   });
 }
 
-export async function listPartnerAppNotifications(role: "agent" | "manager" | "admin" = "agent"): Promise<AppNotification[]> {
-  const snap = await firestore.collection("appNotifications").where("targetRole", "==", role).where("isRead", "==", false).orderBy("createdAt", "desc").limit(50).get();
-  return snap.docs.map((doc) => fromFirestoreDoc<AppNotification>(doc));
+export async function listPartnerAppNotifications(role: "agent" | "manager" | "admin" | Array<"agent" | "manager" | "admin"> = "agent"): Promise<AppNotification[]> {
+  const one = async (r: string) => (await firestore.collection("appNotifications").where("targetRole", "==", r).where("isRead", "==", false).orderBy("createdAt", "desc").limit(50).get()).docs.map((doc) => fromFirestoreDoc<AppNotification>(doc));
+  return (await Promise.all((Array.isArray(role) ? role : [role]).map(one))).flat().sort((a, b) => new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime());
 }
 
 export async function createPartnerAppNotification(input: { targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null }): Promise<void> {

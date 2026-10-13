@@ -1,6 +1,7 @@
 import React from "react";
 import { Trophy, Award, UserX, Clock, ArrowUpRight, ShieldAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { PARTNER_OPS_TEXT } from "@/lib/partnerOpsText";
 
 export interface TopPartner {
   rank: number;
@@ -82,7 +83,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
                 <div className="text-xs font-extrabold text-[var(--admin-success-text)]">
                   {item.amount.toLocaleString()}원
                 </div>
-                <div className="text-[11px] text-[var(--admin-text-muted)]">당월 발생 수수료</div>
+                <div className="text-[11px] text-[var(--admin-text-muted)]">{PARTNER_OPS_TEXT.paidNet}</div>
               </div>
             </div>
           )))
@@ -122,12 +123,6 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
                   <span className="rounded bg-[var(--admin-danger-soft)] px-2 py-0.5 text-[11px] text-[var(--admin-danger-text)] border border-[var(--admin-danger-border)]">
                     {p.inactiveDays ?? 30}일 미유입
                   </span>
-                  <button
-                    type="button"
-                    className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2 py-1 text-[11px] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"
-                  >
-                    재활성
-                  </button>
                 </div>
               </div>
             ))

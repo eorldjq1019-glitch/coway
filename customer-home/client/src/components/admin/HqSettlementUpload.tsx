@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { adminPath } from "@/lib/adminPath";
+import { toast } from "sonner";
+import { PARTNER_OPS_TEXT } from "@/lib/partnerOpsText";
+import { parseHqCsv } from "./hqCsvParse";
 
 interface HqSettlementUploadProps {
   yearMonth: string;
@@ -20,26 +23,17 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
 
   const handleParseAndUpload = () => {
     if (!csvText.trim()) return;
-    const lines = csvText.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
-    if (lines.length < 2) return;
-
-    // Header & data parsing
-    const rows = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
-      if (cols.length < 3) continue;
-      const [sellerCode, orderDate, amountStr, modelName, status] = cols;
-      const settlementAmount = parseInt(amountStr, 10) || 0;
-      rows.push({
-        id: `hq-${yearMonth}-${i}`,
-        sellerCode: sellerCode || "",
-        orderDate: orderDate || "",
-        modelName: modelName || "",
-        status: status || "완료",
-        settlementAmount,
-      });
-    }
-
+    const { rows: parsed, skipped } = parseHqCsv(csvText);
+    if (skipped > 0) toast.error(PARTNER_OPS_TEXT.hqSkipped(skipped));
+    if (parsed.length === 0) return;
+    const rows = parsed.map((r, i) => ({
+      id: `hq-${yearMonth}-${i + 1}`,
+      sellerCode: r.sellerCode,
+      orderDate: r.receivedAt,
+      modelName: r.modelName,
+      status: r.status || "완료",
+      settlementAmount: r.amount,
+    }));
     matchHqMutation.mutate(
       { yearMonth, rows },
       withFeedback(undefined, {

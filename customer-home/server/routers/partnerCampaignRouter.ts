@@ -4,6 +4,7 @@ import { router, managerProcedure } from "../_core/trpc.js";
 import { listPartnerCampaigns, createPartnerCampaign } from "../db/partnerCampaigns.js";
 import { getInactivePartners } from "../db/partnerAnalytics.js";
 import { listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
+import { listReferralUsages } from "../db/partnerReferrals.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
@@ -80,6 +81,11 @@ export const partnerCampaignRouter = router({
     const currentYearMonth = monthKeyKst();
     const branchId = scope.kind === "only" ? scope.branchId : undefined;
     const monthlyList = await listPartnerSettlementsForMonth(currentYearMonth, branchId);
+    const leadCount = new Map<string, number>();
+    for (const u of await listReferralUsages()) {
+      if (!u.createdAt || monthKeyKst(new Date(u.createdAt)) !== currentYearMonth) continue;
+      leadCount.set(u.referralCode, (leadCount.get(u.referralCode) ?? 0) + 1);
+    }
 
     const topPartners = monthlyList
       .filter((p) => Boolean(p.confirmedAt) || p.hqAmount > 0)
@@ -89,7 +95,7 @@ export const partnerCampaignRouter = router({
         rank: idx + 1,
         name: p.name,
         code: p.cowaySellerCode || p.partnerId,
-        leads: 0,
+        leads: leadCount.get(p.partnerId) ?? 0,
         closed: p.contracts ?? 0,
         amount: p.hqAmount || 0,
       }));

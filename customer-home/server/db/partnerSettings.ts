@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { CommissionConfig, PartnerSiteSettingsInput } from "../partnerSchemas.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { toKstDateString } from "../../shared/kst.js";
+import { toKstDateString, monthKeyKst } from "../../shared/kst.js";
 import { OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
 import { normalizeCommissionTable, resolveCommissionTier, type CommissionTierRow, COMMISSION_TRACKS } from "../../shared/commissionTiers.js";
 
@@ -48,7 +48,7 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
   const recruitingClaimsData = {
     supportMaxAmount: input.recruitingClaims?.supportMaxAmount ?? null,
     supportCondition: input.recruitingClaims?.supportCondition ?? "",
-    asOf: input.recruitingClaims?.asOf || input.commission?.asOf || "2026-09",
+    asOf: input.recruitingClaims?.asOf || input.commission?.asOf || monthKeyKst(),
     evidenceNote: input.recruitingClaims?.evidenceNote ?? input.evidenceNote ?? "",
     selfRentalAllowed: input.selfRentalAllowed ?? true,
   };

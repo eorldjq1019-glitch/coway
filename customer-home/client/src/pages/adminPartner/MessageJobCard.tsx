@@ -50,7 +50,7 @@ export function MessageJobCard({
           >
             <RotateCcw size={14} /> 재시도
           </button>
-        ) : (
+        ) : ["draft", "scheduled"].includes(job.status) ? (
           <button
             type="button"
             className="partner-btn-outline"
@@ -59,7 +59,7 @@ export function MessageJobCard({
           >
             <CheckCircle2 size={14} /> 준비 완료
           </button>
-        )}
+        ) : null}
         {!["sent", "cancelled"].includes(job.status) ? (
           <button
             type="button"

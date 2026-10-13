@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { currentYearMonthKst, settlementStatusLabel, canConfirmAll, canMarkPaid, type SettlementStatus } from "../../../../shared/settlementStatus";
-import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import { ConfirmActionDialog } from "./ConfirmActionDialog"; import { PARTNER_OPS_TEXT } from "@/lib/partnerOpsText";
 import { CONFIRM_TEXT, calculateSettlementSummary, getSettlementDialogProps, getSettlementSummaryCards, normalizePartners, type PartnerSettlementRow, type PendingSettlementAction } from "@/lib/confirmTexts";
 
 export { type PartnerSettlementRow };
@@ -140,7 +140,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-[var(--admin-text-muted)]">{p.contracts}건</span>
-                  <span className="font-mono text-[var(--admin-success-text)] font-bold">{p.net.toLocaleString()}원</span>
+                  <span className="font-mono text-[var(--admin-success-text)] font-bold">{!p.confirmedAt && !p.net ? PARTNER_OPS_TEXT.beforeConfirm : `${p.net.toLocaleString()}원`}</span>
                   <button
                     type="button"
                     onClick={() => setPendingAction({ kind: "confirmOne", partnerId: p.partnerId })}
