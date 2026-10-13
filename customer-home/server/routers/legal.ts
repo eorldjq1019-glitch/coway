@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { router, publicProcedure, presidentProcedure } from "../_core/trpc.js";
-import { getLegalDoc, updateLegalDoc, listLegalDocHistory } from "../db/legalDocs.js";
+import { getLegalDoc, getEffectiveLegalDoc, updateLegalDoc, listLegalDocHistory } from "../db/legalDocs.js";
 import { createAuditLog } from "../db.js";
 
 const DocIdSchema = z.enum(["privacy_policy", "terms_of_service"]);
@@ -9,7 +9,7 @@ export const legalRouter = router({
   get: publicProcedure
     .input(z.object({ docId: DocIdSchema }))
     .query(async ({ input }) => {
-      return getLegalDoc(input.docId);
+      return getEffectiveLegalDoc(input.docId);
     }),
 
   update: presidentProcedure

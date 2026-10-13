@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
 import { assertRateLimit } from "../rateLimit.js"; import { firestore } from "../_core/firestore.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
-import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getLegalDoc } from "../db/legalDocs.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getEffectiveLegalDoc } from "../db/legalDocs.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { openLeadToken } from "../db/leadTokenSeal.js"; import { hashLeadToken } from "../../shared/tokenHash.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js"; import { hashIp } from "../db/partnerCompliance.js"; import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
@@ -60,7 +60,7 @@ export async function createConsultationCore(input: any) {
   let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
   let consentVersion: string | null = null, consentTextHash: string | null = null;
   try {
-    const doc = await getLegalDoc("privacy_policy");
+    const doc = await getEffectiveLegalDoc("privacy_policy");
     if (doc?.version != null) consentVersion = String(doc.version);
     if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
   } catch (e) { console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e); }

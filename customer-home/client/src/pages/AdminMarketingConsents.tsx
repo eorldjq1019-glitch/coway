@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
+import { useUndoableAction } from "@/hooks/useUndoableAction";
+import { P3_TEXT } from "@/lib/p3Text";
 import { ShieldAlert, Download, UserX } from "lucide-react";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminMarketingConsents.css";
@@ -22,6 +24,7 @@ export default function AdminMarketingConsents() {
   const me = trpc.admin.me.useQuery();
   const isPresident = ["president", "super_admin"].includes(me.data?.role ?? "");
   const utils = trpc.useUtils();
+  const { schedule } = useUndoableAction();
 
   const listQuery = trpc.marketingConsents.list.useQuery({
     source,
@@ -176,7 +179,7 @@ export default function AdminMarketingConsents() {
               <input type="text" className="w-full border border-[var(--admin-card-border)] bg-[var(--admin-bg)] text-[var(--admin-text-main)] rounded p-2 text-sm mb-4" placeholder="철회 사유 (예: 유선 요청)" value={optOutReason} onChange={(e) => setOptOutReason(e.target.value)} />
               <div className="flex justify-end gap-2">
                 <button type="button" className="px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]" onClick={() => setOptOutTarget(null)}>취소</button>
-                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-danger)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={optOutReason.trim().length < 2 || optOutMutation.isPending} onClick={() => optOutMutation.mutate({ id: optOutTarget.id, reason: optOutReason.trim() })}>수신거부 확정</button>
+                <button type="button" className="px-3 py-1.5 text-xs bg-[var(--admin-danger)] text-[var(--admin-on-accent)] rounded disabled:opacity-50" disabled={optOutReason.trim().length < 2 || optOutMutation.isPending} onClick={() => { const { id, name } = optOutTarget, reason = optOutReason.trim(); setOptOutTarget(null); setOptOutReason(""); schedule(() => optOutMutation.mutate({ id, reason }), { message: P3_TEXT.optOutPending(name), undoLabel: P3_TEXT.undo }); }}>수신거부 확정</button>
               </div>
             </div>
           </div>

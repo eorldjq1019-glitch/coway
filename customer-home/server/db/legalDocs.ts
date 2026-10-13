@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { ymdKst } from "../../shared/kst.js";
 
 export interface LegalDoc {
   docId: string;
@@ -93,8 +94,26 @@ export async function listLegalDocHistory(
   docId: "privacy_policy" | "terms_of_service"
 ): Promise<LegalDocHistoryItem[]> {
   const docRef = firestore.collection("legal_docs").doc(docId);
-  const snap = await docRef.collection("history").orderBy("version", "desc").get();
+  const snap = await docRef.collection("history").orderBy("version", "desc").limit(50).get();
   return snap.docs.map((d) => d.data() as LegalDocHistoryItem);
+}
+
+export async function getEffectiveLegalDoc(
+  docId: "privacy_policy" | "terms_of_service",
+  today: string = ymdKst()
+): Promise<LegalDoc & { upcoming: { version: number; effectiveDate: string; contentMd: string } | null }> {
+  const latest = await getLegalDoc(docId);
+  if (latest.effectiveDate <= today) return { ...latest, upcoming: null };
+  const history = await listLegalDocHistory(docId);
+  const h = history.filter((x) => x.effectiveDate <= today).sort((a, b) => b.version - a.version)[0];
+  if (!h) return { ...latest, upcoming: null };
+  return {
+    ...latest,
+    version: h.version,
+    contentMd: h.contentMd,
+    effectiveDate: h.effectiveDate,
+    upcoming: { version: latest.version, effectiveDate: latest.effectiveDate, contentMd: latest.contentMd },
+  };
 }
 
 export const legalDocs = {

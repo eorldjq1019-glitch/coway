@@ -10,6 +10,8 @@ import { AdminLeadSummaryCard, formatPreferredTime } from "@/components/admin/Ad
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { UnmaskReasonPicker } from "@/components/admin/UnmaskReasonPicker";
+import { P3_TEXT } from "@/lib/p3Text";
 import { useI18n } from "@/lib/i18n/useI18n"; import { canForceUnlock as canForceUnlockRole } from "@/lib/adminUiPerms";
 import "./AdminLeadDetailDrawer.css";
 
@@ -30,6 +32,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [note, setNote] = useState(""), [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
   const [isCalling, setIsCalling] = useState(false), [callSeconds, setCallSeconds] = useState(0), [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy?: any }>({ isLocked: false });
   const [showPurgeModal, setShowPurgeModal] = useState(false);
+  const [reasonOpen, setReasonOpen] = useState(false);
 
   useEffect(() => {
     if (lead.assigneeId !== undefined) {
@@ -127,7 +130,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
                 canForceUnlock={canForceUnlock}
                 isPurgePending={purgeLeadPii.isPending}
                 isUnmaskPending={unmaskMutation.isPending}
-                onToggleUnmask={() => (unmaskedPhone ? setUnmaskedPhone(null) : unmaskMutation.mutate({ consultationId: consultation.id }))}
+                onToggleUnmask={() => (unmaskedPhone ? setUnmaskedPhone(null) : setReasonOpen(true))}
                 onRequestPurge={() => setShowPurgeModal(true)}
               />
 
@@ -156,7 +159,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
               <AdminLeadCtiSection
                 consultation={consultation} lead={lead} unmaskedPhone={unmaskedPhone}
-                onUnmaskPhone={() => unmaskMutation.mutateAsync({ consultationId: consultation.id })}
+                onUnmaskPhone={() => unmaskMutation.mutateAsync({ consultationId: consultation.id, reason: P3_TEXT.reasons[0] })}
                 isManagerOverride={canForceUnlock}
                 isLockedByOther={isLockedByOther} isCalling={isCalling} setIsCalling={setIsCalling}
                 callSeconds={callSeconds} setCallSeconds={setCallSeconds} note={note} setNote={setNote}
@@ -188,6 +191,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           onClose={() => setShowPurgeModal(false)}
           onConfirm={(reason) => purgeLeadPii.mutate({ consultationId: consultation.id, reason })}
         />
+        <UnmaskReasonPicker open={reasonOpen} pending={unmaskMutation.isPending} onCancel={() => setReasonOpen(false)} onPick={(reason) => { setReasonOpen(false); unmaskMutation.mutate({ consultationId: consultation.id, reason }); }} />
       </aside>
     </div>
   );

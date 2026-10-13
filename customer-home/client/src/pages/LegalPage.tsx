@@ -5,6 +5,7 @@ import { miniMarkdown } from "../lib/miniMarkdown.js";
 import { Printer, ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { P3_TEXT } from "@/lib/p3Text";
 import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
 export { hasLegalDocPlaceholders };
 
@@ -19,6 +20,7 @@ export function LegalPage() {
     { staleTime: 60000 }
   );
 
+  const [showUpcoming, setShowUpcoming] = React.useState(false);
   const isPendingDoc = Boolean(doc && hasLegalDocPlaceholders(doc.contentMd));
 
   React.useEffect(() => {
@@ -98,6 +100,13 @@ export function LegalPage() {
                   </span>
                   <span>시행일자: {doc.effectiveDate}</span>
                 </div>
+                {doc.upcoming && (
+                  <div className="mt-3 text-sm text-muted-foreground">
+                    <p>{P3_TEXT.upcomingNotice(doc.upcoming.effectiveDate)}</p>
+                    <button type="button" className="underline text-primary" onClick={() => setShowUpcoming((v) => !v)}>{P3_TEXT.upcomingToggle}</button>
+                    {showUpcoming && <div className="mt-2" dangerouslySetInnerHTML={{ __html: miniMarkdown(doc.upcoming.contentMd) }} />}
+                  </div>
+                )}
               </div>
 
               {/* 본문 렌더링 (안전한 miniMarkdown 사용) */}

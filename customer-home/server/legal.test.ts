@@ -38,14 +38,15 @@ vi.mock("./_core/firestore.js", () => ({
                   mockHistories.set(docId, list);
                 },
               }),
-              orderBy: () => ({
-                get: async () => {
+              orderBy: () => {
+                const get = async () => {
                   const list = mockHistories.get(docId) || [];
                   return {
                     docs: list.map((d) => ({ data: () => d })),
                   };
-                },
-              }),
+                };
+                return { get, limit: () => ({ get }) };
+              },
             };
           },
         }),
