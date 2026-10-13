@@ -71,8 +71,8 @@ vi.mock("./db/autoAssign.js", () => ({
   }),
 }));
 
-vi.mock("./db/legalDocs.js", () => ({
-  getLegalDoc: vi.fn(async (docId: string) => ({
+vi.mock("./db/legalDocs.js", () => {
+  const doc = (docId: string) => ({
     docId,
     title: "개인정보처리방침",
     version: 3,
@@ -80,8 +80,12 @@ vi.mock("./db/legalDocs.js", () => ({
     effectiveDate: "2026-09-01",
     updatedAt: "2026-09-01T00:00:00.000Z",
     updatedBy: "admin",
-  })),
-}));
+  });
+  return {
+    getLegalDoc: vi.fn(async (docId: string) => doc(docId)),
+    getEffectiveLegalDoc: vi.fn(async (docId: string) => ({ ...doc(docId), upcoming: null })),
+  };
+});
 
 vi.mock("./_core/supabase.js", () => ({
   isSupabaseConfigured: () => false,
