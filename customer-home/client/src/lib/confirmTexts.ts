@@ -79,6 +79,11 @@ export const CONFIRM_TEXT = {
     description: "설치 완료 건으로 집계됩니다.",
     confirmLabel: "설치 완료로 변경",
   },
+  productDelete: (name: string) => ({
+    title: `"${name}" 제품을 삭제할까요?`,
+    description: "요금제·위치 정보까지 함께 지워지고 고객 화면에서 바로 사라집니다. 되돌릴 수 없습니다. 잠시 숨기려면 수정 화면에서 노출을 끄세요.",
+    confirmLabel: "영구 삭제",
+  }),
 } as const;
 
 export interface PartnerSettlementRow {

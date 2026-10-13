@@ -123,7 +123,7 @@ export const productsRouter = router({
       await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.reorder", entityType: "product", entityId: "catalog", afterJson: { count: input.items.length } });
       return { success: true };
     }),
-  delete: firebaseAdminProcedure.input(z.object({ id: z.string().min(1).max(96) })).mutation(async ({ input, ctx }) => {
+  delete: presidentProcedure.input(z.object({ id: z.string().min(1).max(96) })).mutation(async ({ input, ctx }) => {
     await deleteProductCatalogItem(input.id);
     const actorId = ctx.user?.openId ?? "firebase-admin";
     await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.delete", entityType: "product", entityId: input.id });

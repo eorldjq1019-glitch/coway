@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Users, Filter, BarChart3, Globe, Smartphone, ArrowUpRight, Sparkles } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { trpc } from "@/lib/trpc";
@@ -7,13 +7,13 @@ import { FunnelBars } from "@/components/admin/charts/FunnelBars";
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { visitorRange } from "@/lib/visitorRange";
 
 export function AdminVisitorAnalytics() {
   const [app, setApp] = useState<"customer" | "partners">("customer");
   const [days, setDays] = useState<number>(7);
 
-  const from = Date.now() - days * 24 * 60 * 60 * 1000;
-  const to = Date.now();
+  const { from, to } = useMemo(() => visitorRange(days, Date.now()), [days]);
 
   const summaryQuery = trpc.analytics.summary.useQuery({ app, from, to });
   const data = summaryQuery.data;

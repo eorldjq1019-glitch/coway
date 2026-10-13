@@ -5,6 +5,8 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { AdminProductList } from "@/components/admin/AdminProductList";
@@ -20,6 +22,10 @@ function CatalogContent() {
   const [selectedProduct, setSelectedProduct] = useState<DbCatalogProduct | null>(null);
   const [showForm, setShowForm] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
+
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
+  const canDelete = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
@@ -55,9 +61,8 @@ function CatalogContent() {
   };
 
   const handleDeleteProduct = (productId: string, productName: string) => {
-    if (window.confirm(`정말 "${productName}" (ID: ${productId}) 제품을 삭제하시겠습니까?`)) {
-      deleteMutation.mutate({ id: productId });
-    }
+    if (!canDelete) return;
+    setDeleteTarget({ id: productId, name: productName });
   };
 
   const handleFormSuccess = () => {
@@ -159,6 +164,17 @@ function CatalogContent() {
           </>
         )}
       </div>
+      {deleteTarget && (
+        <ConfirmActionDialog
+          open
+          onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}
+          {...CONFIRM_TEXT.productDelete(deleteTarget.name)}
+          cancelLabel={CONFIRM_TEXT.cancel}
+          danger
+          pending={deleteMutation.isPending}
+          onConfirm={() => { deleteMutation.mutate({ id: deleteTarget.id }); setDeleteTarget(null); }}
+        />
+      )}
     </AdminShell>
   );
 }
