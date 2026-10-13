@@ -28,6 +28,9 @@ vi.mock("@/lib/trpc", () => ({
       approvePartner: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       rejectPartner: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
+    adminOps: {
+      unmaskConsultationPhone: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
   },
 }));
 
