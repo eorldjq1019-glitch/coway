@@ -11,7 +11,7 @@ import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getLegalDoc } from "../db/legalDocs.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { openLeadToken } from "../db/leadTokenSeal.js"; import { hashLeadToken } from "../../shared/tokenHash.js";
-import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
+import { maskPhoneNumber, maskEmail } from "../../shared/pii.js"; import { hashIp } from "../db/partnerCompliance.js"; import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -88,6 +88,7 @@ export async function createConsultationCore(input: any) {
       consentTextHash,
       now,
     });
+    if (atomicResult.isDuplicate) await onDuplicateConsultation({ existingId: atomicResult.id, newCode: effectiveReferralCode ?? input.referralCode ?? null });
     if (atomicResult.isDuplicate) return { id: atomicResult.id, isDuplicate: true } as any;
     id = atomicResult.id;
     portalToken = atomicResult.portalToken || "";
@@ -142,7 +143,7 @@ export async function createConsultationCore(input: any) {
 
   if (effectiveReferralCode && isReferralValid) {
     try {
-      await recordReferralUsage({ referralCode: effectiveReferralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson?.monthlyTotal || 0, productIds: input.planJson?.productIds || [] });
+      await recordReferralUsage({ referralCode: effectiveReferralCode, consultationId: id, customerName: input.name, monthlyTotal: input.planJson?.monthlyTotal || 0, productIds: input.planJson?.productIds || [] }); await onReferralConsultation({ code: effectiveReferralCode, ipHash: input.ipHash ?? null });
     } catch (e) { await handleFailure("referral", id, e); }
   }
 
@@ -193,6 +194,6 @@ export const consultationsRouter = router({
       }
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      return createConsultationCore(input as any);
+      return createConsultationCore({ ...(input as any), ipHash: hashIp(ip) });
     }),
 });

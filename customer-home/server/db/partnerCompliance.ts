@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
+import { ENV } from "../_core/env.js";
 
 export interface PrivacyConsentRecord {
   id: string;
@@ -27,7 +28,8 @@ function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 100): T {
 }
 
 export function hashIp(ip: string): string {
-  return crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16);
+  const h = ENV.ipHashSecret ? crypto.createHmac("sha256", ENV.ipHashSecret).update(ip) : crypto.createHash("sha256").update(ip);
+  return h.digest("hex").slice(0, 16);
 }
 
 export async function recordPrivacyConsent(params: {
@@ -55,8 +57,12 @@ export async function checkReferralAbuse(params: {
   ip?: string;
   threshold?: number;
 }): Promise<{ isAbuse: boolean; count: number; flagId?: string }> {
-  const threshold = params.threshold ?? 5;
-  const ipHash = hashIp(params.ip || "127.0.0.1");
+  return checkReferralAbuseByHash(params.code, hashIp(params.ip || "127.0.0.1"), params.threshold);
+}
+
+export async function checkReferralAbuseByHash(code: string, ipHash: string, thresholdArg?: number): Promise<{ isAbuse: boolean; count: number; flagId?: string }> {
+  const params = { code };
+  const threshold = thresholdArg ?? 5;
   const past24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   try {
