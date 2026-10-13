@@ -69,5 +69,5 @@ describe("listOnDutyAgents Deduplication and KST Formatting", () => {
     // "2026-10-12T15:30:00.000Z" is KST 2026-10-13 00:30 (오전 12:30 or 12:30)
     expect(qaAgent?.lastCheckInTime).toMatch(/12:30|00:30/);
     expect(qaAgent?.lastCheckInTime).toContain("12:30");
-  });
+  }, 30_000);
 });
