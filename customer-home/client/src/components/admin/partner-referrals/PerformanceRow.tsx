@@ -1,6 +1,7 @@
 import React from "react";
 import { ChevronDown, ChevronUp, Copy } from "lucide-react";
 import { fmtKst } from "@/lib/adminDate";
+import { PartnerRewardHistory } from "../PartnerRewardHistory";
 
 export type PerformanceItem = {
   code: string;
@@ -76,34 +77,37 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
             <small>합산 월 렌탈료</small>
             <strong className="highlight">{item.totalMonthly.toLocaleString()}원</strong>
           </div>
-          {item.recentUsages.length > 0 && (
-            <button
-              type="button"
-              className="p-1 text-slate-400 hover:text-slate-600 rounded"
-              onClick={onToggleExpand}
-              aria-label={isExpanded ? "상세 접기" : "상세 펼치기"}
-            >
-              {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </button>
-          )}
+          <button
+            type="button"
+            className="p-1 text-slate-400 hover:text-slate-600 rounded"
+            onClick={onToggleExpand}
+            aria-label={isExpanded ? "상세 접기" : "상세 펼치기"}
+          >
+            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+          </button>
         </div>
       </div>
 
-      {isExpanded && item.recentUsages.length > 0 && (
+      {isExpanded && (
         <div className="performance-usages-preview">
-          <p>최근 유입 상담 내역 ({item.recentUsages.length}건)</p>
-          {item.recentUsages.map((usage) => (
-            <div className="performance-usage-item" key={usage.id}>
-              <span>{usage.customerName || "고객"}</span>
-              <strong>월 {Number(usage.monthlyTotal || 0).toLocaleString()}원</strong>
-              <time>
-                {fmtKst(usage.createdAt, {
-                  dateStyle: "short",
-                  timeStyle: "short",
-                })}
-              </time>
-            </div>
-          ))}
+          <PartnerRewardHistory partnerId={item.code} />
+          {item.recentUsages.length > 0 && (
+            <>
+              <p>최근 유입 상담 내역 ({item.recentUsages.length}건)</p>
+              {item.recentUsages.map((usage) => (
+                <div className="performance-usage-item" key={usage.id}>
+                  <span>{usage.customerName || "고객"}</span>
+                  <strong>월 {Number(usage.monthlyTotal || 0).toLocaleString()}원</strong>
+                  <time>
+                    {fmtKst(usage.createdAt, {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       )}
     </article>

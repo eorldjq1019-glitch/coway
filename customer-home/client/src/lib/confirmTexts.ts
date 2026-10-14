@@ -124,8 +124,12 @@ export const CONFIRM_TEXT = {
 
 export interface PartnerSettlementRow {
   partnerId: string; name: string; code: string; contracts: number;
+  referrals: number;
   gross: number; net: number; unmapped?: boolean;
   confirmedAt?: string | Date | null;
+  paidAt?: string | Date | null;
+  rewardStatus?: "approved" | "confirmed" | "paid";
+  lostStageCount?: number;
 }
 
 export type PendingSettlementAction =
@@ -136,10 +140,12 @@ export type PendingSettlementAction =
 
 export function calculateSettlementSummary(partners: PartnerSettlementRow[]) {
   const contracts = partners.reduce((s, p) => s + p.contracts, 0);
+  const referrals = partners.reduce((s, p) => s + (p.referrals ?? 0), 0);
   const gross = partners.reduce((s, p) => s + p.gross, 0);
   return {
     partners: partners.length,
     contracts,
+    referrals,
     gross,
     tax: Math.floor(gross * 0.033),
     net: partners.reduce((s, p) => s + p.net, 0),
@@ -148,7 +154,7 @@ export function calculateSettlementSummary(partners: PartnerSettlementRow[]) {
 
 export function getSettlementSummaryCards(t: (k: string) => string, s: ReturnType<typeof calculateSettlementSummary>) {
   return [
-    { label: t("settlement.totalContracts"), val: `${s.contracts}건 (${s.partners}명)`, color: "text-[var(--admin-text-main)]" },
+    { label: t("settlement.totalContracts"), val: `계약 ${s.contracts} · 소개 ${s.referrals} (${s.partners}명)`, color: "text-[var(--admin-text-main)]" },
     { label: t("settlement.grossAmount"), val: `${s.gross.toLocaleString()}원`, color: "text-[var(--admin-text-main)]" },
     { label: `${t("settlement.withholdingTax")} (3.3%)`, val: `-${s.tax.toLocaleString()}원`, color: "text-[var(--admin-danger-text)]" },
     { label: t("settlement.netAmount"), val: `${s.net.toLocaleString()}원`, color: "text-[var(--admin-success-text)] font-bold" },
@@ -168,16 +174,20 @@ export function normalizePartners(rawData: any[]): PartnerSettlementRow[] {
     name: p.name || "파트너",
     code: p.cowaySellerCode || p.code || "CW0000",
     contracts: p.contracts ?? 0,
+    referrals: p.referrals ?? 0,
     gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0,
     net: p.net ?? p.netAmount ?? p.hqAmount ?? 0,
     unmapped: p.unmapped ?? false,
     confirmedAt: p.confirmedAt ?? null,
+    paidAt: p.paidAt ?? null,
+    rewardStatus: (p.rewardStatus ?? (p.confirmedAt ? "confirmed" : "approved")) as "approved" | "confirmed" | "paid",
+    lostStageCount: p.lostStageCount ?? 0,
   }));
   return mapped.sort((a, b) => {
-    if (a.unmapped !== b.unmapped) return a.unmapped ? -1 : 1;
     const unconfA = !a.confirmedAt;
     const unconfB = !b.confirmedAt;
     if (unconfA !== unconfB) return unconfA ? -1 : 1;
     return (a.name || "").localeCompare(b.name || "", "ko");
   });
 }
+

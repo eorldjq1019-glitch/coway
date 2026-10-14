@@ -150,7 +150,7 @@ describe("SettlementBoard Confirm Flow", () => {
     };
     render(<SettlementBoard initialYearMonth="2026-08" />);
 
-    const markPaidBtn = screen.getByRole("button", { name: "settlement.markPaidBtn" });
+    const markPaidBtn = screen.getByRole("button", { name: "남은 회원 모두 지급 완료" });
     fireEvent.click(markPaidBtn);
     expect(mockMarkPaidMutate).toHaveBeenCalledTimes(0);
 
@@ -181,7 +181,7 @@ describe("SettlementBoard Confirm Flow", () => {
     expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, { yearMonth: "2026-08" });
   });
 
-  it("(e) 미매핑 1명 남음 → 월 확정 호출 0회", async () => {
+  it("(e) 미매핑이어도 전체 확정 진행(본사 실적은 참고용) → 파트너별 2회 + 월 1회", async () => {
     mockQueryData = {
       status: "closed",
       items: [
@@ -194,6 +194,11 @@ describe("SettlementBoard Confirm Flow", () => {
     const confirmAllBtn = screen.getByRole("button", { name: "전체 확정" });
     fireEvent.click(confirmAllBtn);
 
-    expect(mockConfirmMutateAsync).toHaveBeenCalledTimes(0);
+    await waitFor(() => {
+      expect(mockConfirmMutateAsync).toHaveBeenCalledTimes(3);
+    });
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(1, { yearMonth: "2026-08", partnerId: "p1" });
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(2, { yearMonth: "2026-08", partnerId: "p2" });
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, { yearMonth: "2026-08" });
   });
 });
