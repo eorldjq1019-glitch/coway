@@ -56,7 +56,7 @@ export async function setPartnerPaid(params: {
     const confirmedCount = Number(mData.confirmedPartners) || 0;
     const isAllPaid = nextPaid === confirmedCount;
     const nextMStatus = isAllPaid ? "paid" : "confirmed";
-    tx.update(mRef, { paidPartners: nextPaid, status: nextMStatus, paidAt: isAllPaid ? now : FieldValue.delete(), updatedAt: now });
+    tx.update(mRef, { paidPartners: nextPaid, status: nextMStatus, paidStatus: isAllPaid ? "paid" : FieldValue.delete(), paidAt: isAllPaid ? now : FieldValue.delete(), updatedAt: now });
 
     return { status: targetStatus, monthStatus: nextMStatus, paidPartners: nextPaid };
   });
@@ -64,8 +64,15 @@ export async function setPartnerPaid(params: {
 
 export async function payAllRemaining(params: {
   yearMonth: string; actorId: string;
-}): Promise<{ paidCount: number; failed: Array<{ partnerCode: string; message: string }> }> {
+}): Promise<{ paidCount: number; failed: Array<{ partnerCode: string; message: string }>; monthStatus: string }> {
   const { yearMonth, actorId } = params;
+  const mRef = firestore.collection("settlements").doc(yearMonth);
+  const mSnap = await mRef.get();
+  const mData = mSnap.data() || {};
+  if (!mSnap.exists || (mData.status !== "confirmed" && mData.status !== "paid")) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정된 달만 지급 처리할 수 있습니다" });
+  }
+
   const snap = await firestore.collection("partnerSettlements").where("yearMonth", "==", yearMonth).limit(500).get();
   let paidCount = 0;
   const failed: Array<{ partnerCode: string; message: string }> = [];
@@ -82,7 +89,22 @@ export async function payAllRemaining(params: {
       }
     }
   }
-  return { paidCount, failed };
+
+  const monthStatus = await firestore.runTransaction(async (tx) => {
+    const s = await tx.get(mRef);
+    const d = s.data() || {};
+    if (!s.exists || (d.status !== "confirmed" && d.status !== "paid")) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정된 달만 지급 처리할 수 있습니다" });
+    }
+    if (d.status === "confirmed" && (d.paidPartners ?? 0) >= (d.confirmedPartners ?? 0)) {
+      const now = new Date().toISOString();
+      tx.update(mRef, { status: "paid", paidStatus: "paid", paidAt: now, updatedAt: now });
+      return "paid";
+    }
+    return (d.status as string) || "confirmed";
+  });
+
+  return { paidCount, failed, monthStatus };
 }
 
 export async function cancelConfirmedReward(params: {
