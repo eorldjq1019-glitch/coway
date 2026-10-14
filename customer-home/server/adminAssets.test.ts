@@ -140,4 +140,28 @@ describe("adminAssetsRouter AI background removal caching (COST1)", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("3. store 업로드 → 경로 admin-assets/store/<entityId>/…, removeBackground true 여도 배경 제거 호출 0회", async () => {
+    const caller = adminAssetsRouter.createCaller(adminCtx);
+    const result = await caller.upload({
+      assetType: "store",
+      entityId: "banner-100",
+      fileName: "banner.png",
+      mimeType: "image/png",
+      byteSize: samplePngBuffer.byteLength,
+      base64: sampleBase64,
+      removeBackground: true,
+    });
+
+    expect(mockStoragePut).toHaveBeenCalledTimes(1);
+    expect(mockStoragePut).toHaveBeenCalledWith(
+      expect.stringMatching(/^admin-assets\/store\/banner-100\/banner\.png$/),
+      expect.any(Buffer),
+      "image/png"
+    );
+    expect(mockGenerateImage).not.toHaveBeenCalled();
+    expect(mockFindMediaAssetByHash).not.toHaveBeenCalled();
+    expect(result.original).toBeDefined();
+    expect(result.processed).toBeNull();
+  });
 });

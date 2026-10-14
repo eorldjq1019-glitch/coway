@@ -23,6 +23,13 @@ export const ALLOWED_UNSCOPED = {
   "products.variantDetail": "제품 옵션 상세 단건 조회",
   "sceneAnchors.list": "3D 쇼룸 앵커 공통 배치 마스터",
   "adminAssets.list": "쇼룸 미디어 에셋 공통 목록",
+  "storeAdmin.categoryList": "전사 고객 사이트 설정 — 지점 무관",
+  "storeAdmin.bannerList": "전사 고객 사이트 설정 — 지점 무관",
+  "storeAdmin.reviewList": "전사 고객 사이트 설정 — 지점 무관",
+  "store.categories": "공개 메뉴 카탈로그 마스터 데이터 — 지점 무관",
+  "store.banners": "공개 배너 마스터 데이터 — 지점 무관",
+  "store.reviews": "공개 리뷰 마스터 데이터 — 지점 무관",
+  "store.product": "공개 제품 상세 마스터 데이터 — 지점 무관",
 
   // 전사 시스템 설정 / 헬스체크 / 약관
   "systemConfigs.health": "인프라 및 서비스 헬스체크",

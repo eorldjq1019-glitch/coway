@@ -40,6 +40,10 @@
   "sharePlan.getVotes",
   "sharePlan.resolve",
   "sharePlan.vote",
+  "store.banners",
+  "store.categories",
+  "store.product",
+  "store.reviews",
   "systemConfigs.intakeSchema",
   "systemConfigs.portalIntakeSchema",
   "systemConfigs.public"

@@ -1,0 +1,73 @@
+import { firestore } from "../_core/firestore.js";
+import type { StoreReview } from "../../shared/storeTypes.js";
+
+// ponytail: 공개 리뷰 300건 상한 — 300건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
+
+function toIsoString(val: any): string {
+  if (!val) return new Date(0).toISOString();
+  if (typeof val.toDate === "function") return val.toDate().toISOString();
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === "string") return new Date(val).toISOString();
+  return new Date(val).toISOString();
+}
+
+export async function listPublicReviews(opts?: {
+  category?: string;
+  cursor?: { createdAt: string; id: string };
+}): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
+  const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(300).get();
+
+  let list = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() } as StoreReview))
+    .filter((r) => r.isSample === false && r.visible === true);
+
+  if (opts?.category) {
+    list = list.filter((r) => r.productCategory === opts.category);
+  }
+
+  list.sort((a, b) => {
+    const timeA = toIsoString(a.createdAt);
+    const timeB = toIsoString(b.createdAt);
+    const diff = timeB.localeCompare(timeA);
+    if (diff !== 0) return diff;
+    return b.id.localeCompare(a.id);
+  });
+
+  const cursor = opts?.cursor;
+  let remaining = list;
+  if (cursor) {
+    const cursorTime = toIsoString(cursor.createdAt);
+    remaining = list.filter((r) => {
+      const rTime = toIsoString(r.createdAt);
+      if (rTime < cursorTime) return true;
+      if (rTime === cursorTime && r.id < cursor.id) return true;
+      return false;
+    });
+  }
+
+  const items = remaining.slice(0, 12);
+  const nextCursor =
+    remaining.length > 12 && items.length === 12
+      ? { createdAt: toIsoString(items[items.length - 1].createdAt), id: items[items.length - 1].id }
+      : null;
+
+  return { items, nextCursor };
+}
+
+export async function listAdminReviews(): Promise<StoreReview[]> {
+  const snap = await firestore.collection("storeReviews").limit(300).get();
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as StoreReview));
+  list.sort((a, b) => {
+    const timeA = toIsoString(a.createdAt);
+    const timeB = toIsoString(b.createdAt);
+    const diff = timeB.localeCompare(timeA);
+    if (diff !== 0) return diff;
+    return b.id.localeCompare(a.id);
+  });
+  return list;
+}
+
+export async function deleteReview(id: string): Promise<{ success: true }> {
+  await firestore.collection("storeReviews").doc(id).delete();
+  return { success: true };
+}

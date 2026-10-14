@@ -64,7 +64,11 @@ vi.mock("./_core/firestore.js", () => ({
         set: vi.fn((docRef: any, data: any, opts?: any) => {
           setCalls.push({ ref: docRef, data, opts });
           const path = docRef.path || `products/${docRef.id}`;
-          docStore.set(path, data);
+          if (opts?.merge && docStore.has(path)) {
+            docStore.set(path, { ...docStore.get(path), ...data });
+          } else {
+            docStore.set(path, data);
+          }
         }),
         update: vi.fn(),
         delete: vi.fn(),
@@ -174,5 +178,52 @@ describe("products.upsert Firestore undefined 방지 및 정상 저장 검증", 
       ([, v]) => v === undefined
     );
     expect(undefinedEntries).toHaveLength(0);
+  });
+
+  it("기존 문서에 detailImages·specsTable 이 있을 때 productsRouter.upsert 후에도 두 필드 그대로 보존된다", async () => {
+    const existingDoc = {
+      id: "prod-existing-detail",
+      version: 1,
+      name: "기존 정수기",
+      detailImages: ["https://example.com/detail1.png", "https://example.com/detail2.png"],
+      specsTable: [
+        { label: "정수 방식", value: "나노트랩" },
+        { label: "탱크 용량", value: "냉수 2.5L / 온수 1.5L" },
+      ],
+    };
+    docStore.set("products/prod-existing-detail", existingDoc);
+
+    const caller = productsRouter.createCaller(adminCtx);
+    const res = await caller.upsert({
+      id: "prod-existing-detail",
+      sceneId: "kitchen",
+      name: "수정된 정수기",
+      category: "정수기",
+      model: "CHP-7200N",
+      image: "https://example.com/chp7200.jpg",
+      specs: ["나노트랩", "직수"] as [string, string],
+      monthlyFee: 31900,
+      status: "active" as const,
+      priceTable: {
+        terms: [36],
+        careTypes: [{ type: "visit" as const, cycleMonths: 4, label: "방문관리" }],
+        cells: { "general:36:visit": { monthlyFee: 31900 } },
+        autoDebitIncluded: false,
+        version: 1,
+      },
+    });
+
+    expect(res.success).toBe(true);
+    const updated = docStore.get("products/prod-existing-detail");
+    expect(updated).toBeDefined();
+    expect(updated.name).toBe("수정된 정수기");
+    expect(updated.detailImages).toEqual([
+      "https://example.com/detail1.png",
+      "https://example.com/detail2.png",
+    ]);
+    expect(updated.specsTable).toEqual([
+      { label: "정수 방식", value: "나노트랩" },
+      { label: "탱크 용량", value: "냉수 2.5L / 온수 1.5L" },
+    ]);
   });
 });

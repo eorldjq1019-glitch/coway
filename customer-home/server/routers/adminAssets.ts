@@ -14,7 +14,7 @@ export const adminAssetsRouter = router({
   upload: firebaseAdminProcedure
     .input(
       z.object({
-        assetType: z.enum(["product", "scene"]),
+        assetType: z.enum(["product", "scene", "store"]),
         entityId: z
           .string()
           .min(1)

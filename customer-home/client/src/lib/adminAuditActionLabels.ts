@@ -135,9 +135,19 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "growth.promotion_status": "성장 운영 프로모션 켜기/끄기",
   "growth.promotion_products": "성장 운영 프로모션 대상 제품",
   "growth.compat_toggle": "성장 운영 결합 추천 켜기/끄기",
+  "store.category_upsert": "메뉴 카테고리 저장",
+  "store.category_delete": "메뉴 카테고리 삭제",
+  "store.category_reorder": "메뉴 카테고리 순서 변경",
+  "store.banner_upsert": "배너 저장",
+  "store.banner_delete": "배너 삭제",
+  "store.banner_reorder": "배너 순서 변경",
+  "store.review_delete": "리뷰 삭제",
 };
 
 export const AUDIT_ENTITY_MAP: Record<string, string> = {
+  storeCategory: "메뉴 카테고리",
+  storeBanner: "배너",
+  storeReview: "리뷰",
   consultation: "상담",
   consultation_request: "상담 신청",
   user: "직원",

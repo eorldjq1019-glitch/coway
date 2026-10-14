@@ -1,6 +1,6 @@
 import type { PriceTable, Promotion, Variant, SceneImages } from "../../shared/pricing.js";
 
-export type MediaAssetType = "product" | "scene";
+export type MediaAssetType = "product" | "scene" | "store";
 
 export type InsertMediaAsset = {
   id?: string; assetType: MediaAssetType; entityId: string; fileKey: string; url: string;
@@ -51,6 +51,8 @@ export type InsertProduct = {
   promotions?: Promotion[];
   variants?: Variant[];
   sceneImages?: SceneImages;
+  detailImages?: string[];
+  specsTable?: { label: string; value: string }[];
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt?: Date;
   updatedAt?: Date;
@@ -82,6 +84,8 @@ export type Product = {
   promotions?: Promotion[];
   variants?: Variant[];
   sceneImages?: SceneImages;
+  detailImages?: string[];
+  specsTable?: { label: string; value: string }[];
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt: Date;
   updatedAt: Date;

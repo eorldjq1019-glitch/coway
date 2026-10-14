@@ -45,6 +45,8 @@ import { hqReportExportRouter } from "./routers/hqReportExport.js";
 import { marketingConsentsRouter } from "./routers/marketingConsents.js";
 import { operationsRouter } from "./routers/operations.js";
 import { smsSendRouter } from "./routers/smsSend.js";
+import { storeRouter } from "./routers/storeRouter.js";
+import { storeAdminRouter } from "./routers/storeAdminRouter.js";
 
 export const appRouter = router({
   smsSend: smsSendRouter,
@@ -93,6 +95,8 @@ export const appRouter = router({
   growthRules: growthRulesRouter,
   sceneAnchors: sceneAnchorsRouter,
   operations: operationsRouter,
+  store: storeRouter,
+  storeAdmin: storeAdminRouter,
 });
 
 export type AppRouter = typeof appRouter;
