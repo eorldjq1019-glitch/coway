@@ -7,6 +7,7 @@ import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar"; im
 import { LeadIntakePanel } from "@/components/admin/LeadIntakePanel"; import { LeadStageControl } from "@/components/admin/LeadStageControl"; import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminUserPurgeLeadModal } from "@/components/admin/AdminUserPurgeLeadModal"; import { estimateInitFrom } from "@/components/admin/estimateInit";
 import { AdminLeadSummaryCard, formatPreferredTime } from "@/components/admin/AdminLeadSummaryCard";
+import { LeadRewardPanel } from "@/components/admin/LeadRewardPanel";
 import { usePiiVisibilityGuard } from "./usePiiVisibilityGuard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -135,6 +136,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               />
 
               <section className="admin-drawer-section"><LeadStageControl consultationId={consultation.id} currentStage={(consultation as any).leadStage} /></section>
+              <section className="admin-drawer-section"><LeadRewardPanel consultationId={consultation.id} /></section>
               <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={refreshLeads} /></section>
 
               <section className="admin-drawer-section">

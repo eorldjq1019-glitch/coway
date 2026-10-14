@@ -6,7 +6,7 @@ import { ROLE_RANK } from "@shared/roles";
 import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
-import { SettlementBoard } from "@/components/admin/SettlementBoard";
+import { SettlementSection } from "@/components/admin/SettlementSection";
 import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTableCard";
 import { AdminPartnerCodeIssuer } from "@/components/admin/AdminPartnerCodeIssuer";
 import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
@@ -81,7 +81,7 @@ function PerformanceContent() {
           <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
           <AdminCommissionTableCard />
           <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
-          <SettlementBoard />
+          <SettlementSection />
           <AttributionDisputes />
         </>
       )}

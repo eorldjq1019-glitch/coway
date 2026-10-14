@@ -1,0 +1,52 @@
+export const REWARD_TEXT = {
+  title: "세컨드잡 보상",
+  contractNo: "계약번호",
+  contractDate: "계약일",
+  payableMonth: "정산 달",
+  voidReason: "반려 사유",
+  reason: "사유",
+
+  statusLabel: {
+    requested: "승인 대기",
+    approved: "승인됨(정산 대기)",
+    confirmed: "정산 확정",
+    paid: "지급 완료",
+    void: "취소·반려",
+  },
+
+  trackLabel: {
+    contract: "계약 보상",
+    referral: "소개 보상",
+  },
+
+  request: "보상 신청",
+  approve: "승인",
+  reject: "반려",
+  cancel: "지급 전 취소",
+  dialogCancel: "취소",
+  dialogConfirm: "확인",
+
+  noticeEligibleStage: "계약 완료 이후 단계에서 신청할 수 있습니다",
+  noticeContractNoRule: "계약번호는 영문·숫자 6~30자입니다",
+
+  confirmRequestTitle: "보상 신청",
+  confirmRequestDesc: "이 계약번호로 보상을 신청할까요? 같은 계약번호는 다시 쓸 수 없습니다.",
+  confirmApproveTitle: "보상 승인",
+  confirmApproveDesc: "승인하면 정산 대상이 됩니다. 신청한 사람은 승인할 수 없습니다.",
+  confirmRejectTitle: "보상 반려",
+  confirmCancelTitle: "지급 전 취소",
+  confirmVoidDesc: "사유를 남기고 처리합니다.",
+
+  pendingApprovalTitle: "승인 대기 보상",
+  emptyPending: "대기 중인 보상이 없습니다",
+  customerName: "고객명",
+  track: "트랙",
+  partnerCode: "파트너 코드",
+  requestedAt: "신청 시각",
+  actions: "관리",
+
+  requestSuccess: "보상 신청이 접수되었습니다.",
+  approveSuccess: "보상이 승인되었습니다.",
+  rejectSuccess: "보상이 반려되었습니다.",
+  cancelSuccess: "보상이 취소되었습니다.",
+} as const;
