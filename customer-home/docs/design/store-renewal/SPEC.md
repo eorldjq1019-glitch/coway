@@ -53,6 +53,8 @@
 - `scripts/seed-store-categories.mjs`·`scripts/seed-store-sample-reviews.mjs`: 기존 시드의 `assertSeedTarget`(scripts/seed-catalog-from-manifest.mjs) 재사용 — `--project` 명시, 운영은 `--allow-prod` 없으면 거부, 기본 dry-run, **결정적 문서 ID**(카테고리 = slug, 리뷰 = `sample-01..20`), create-only(이미 있으면 그 문서 건너뜀·덮어쓰기 금지), 적용 전 해당 컬렉션 JSON 백업 파일, 적용 후 재조회 건수 출력.
 - 실행은 클로드가: 에뮬레이터 → 운영 dry-run → 운영 apply → 재조회(사장님 10-15 "완성되면 바로 교체" 승인 범위).
 
+- 시드 slug(10-15 계약 ST2 확정): 대분류 water-care·air-care·body-care·sleep-care·kitchen-life, 소분류 = shared/categoryLabels.ts CATEGORY_LABELS 15개 키(의류관리기는 별칭 해소로 style 에 포함). 공개 리뷰는 visible === true 만, 복합 커서 {createdAt,id}. 서버 메모리 캐시 없음.
+
 ## 3. 추천 링크 (V5, 2차 중대)
 - 저장소는 `useReferralAttribution.ts` 하나(쿠키 `cw_ref_code`·localStorage `cw_referral_code`). 이 파일에 `saveReferralCode(code)`·`clearReferralCode()` 를 노출.
 - 전역 훅은 경로가 `/m/` 로 시작하면 **아무것도 하지 않는다**(경합 방지). `/m/:code` 화면이 `products.validateReferralCode` 결과로 save/clear(네트워크 실패는 그대로). `?ref`/`?rc` 는 지금처럼 전역 훅(서버가 접수 때 fail-closed 로 다시 검증).
