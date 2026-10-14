@@ -22,6 +22,7 @@ export const REWARD_TEXT = {
   intakeIntentLabel: {
     consult: "상담 신청",
     apply: "바로 렌탈 신청",
+    purchase: "구매 상담 문의",
     none: "기록 없음",
   },
 

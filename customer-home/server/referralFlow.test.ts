@@ -305,7 +305,7 @@ describe("referralFlow integration tests (FX-REF1)", () => {
   });
 
   // (g) 무효 코드 -> referralUsage 0회, 입력값 저장
-  it("(g) 무효 코드 입력 시 referralUsage 기록 0회, 원본 입력값 저장", async () => {
+  it("(g) 무효 코드 입력 시 referralUsage 기록 0회, 추천 코드 저장 안 함", async () => {
     const spyUsage = vi.spyOn(dbMod, "recordReferralUsage").mockResolvedValue({ id: "use-1" } as any);
 
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
@@ -324,7 +324,7 @@ describe("referralFlow integration tests (FX-REF1)", () => {
 
     expect(mockCreateRequest).toHaveBeenCalled();
     const savedInput = mockCreateRequest.mock.calls[0][0];
-    expect(savedInput.referralCode).toBe("invalid_code_xyz");
+    expect(savedInput.referralCode).toBeUndefined();
     expect(spyUsage).not.toHaveBeenCalled();
   });
 });

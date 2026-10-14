@@ -5,14 +5,14 @@ export type PreferredChannel = "kakao" | "sms" | "email" | "phone";
 
 export type ConsultationRequest = {
   id: string; name: string; phone: string; email?: string | null; preferredAt: Date; timezone: string;
-  planJson: { productIds: string[]; monthlyTotal: number; term?: string; budget?: string };
+  planJson: { productIds: string[]; monthlyTotal: number; term?: string; budget?: string; interestCategories?: string[] };
   sourceToken?: string | null; portalToken?: string | null; portalTokenHash?: string | null; confirmationTokenHash?: string | null; completionTokenHash?: string | null; customerTokenHash?: string | null; newPortalTokenHash?: string | null; portalExpiresAt?: Date | null; portalLastAccessAt?: Date | null;
   consentAt: Date; status: ConsultationStatus; leadStage: ConsultationLeadStage; priority: ConsultationPriority;
   assigneeId?: string | null; assigneeName?: string | null; nextActionAt?: Date | null; slaDueAt?: Date | null;
   lastContactedAt?: Date | null; preferredChannel: PreferredChannel; marketingConsentAt?: Date | null;
   origin: string; contractReadiness: "not_ready" | "consultation" | "quote_ready" | "future_contract";
   operatorNote?: string | null; idempotencyKey?: string | null; createdAt: Date; updatedAt: Date;
-  branchId?: string | null;
+  branchId?: string | null; intakeIntent?: "consult" | "apply" | "purchase" | null;
 };
 export type InsertConsultationRequest = Partial<Omit<ConsultationRequest, "id">> & {
   name: string; phone: string; preferredAt: Date; planJson: ConsultationRequest["planJson"]; consentAt: Date;

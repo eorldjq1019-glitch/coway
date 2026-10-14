@@ -48,11 +48,7 @@ export function RewardApproveDialog({ open, onOpenChange, item, onDone }: Reward
 
   const isBusy = approveMut.isPending;
 
-  const buttonText = item?.intakeIntent === "consult"
-    ? REWARD_TEXT.intakeIntentLabel.consult
-    : item?.intakeIntent === "apply"
-      ? REWARD_TEXT.intakeIntentLabel.apply
-      : REWARD_TEXT.intakeIntentLabel.none;
+  const buttonText = (item?.intakeIntent && (REWARD_TEXT.intakeIntentLabel as Record<string, string>)[item.intakeIntent]) ?? REWARD_TEXT.intakeIntentLabel.none;
 
   const reqTrackText = item?.rewardTrackRequested === "contract"
     ? REWARD_TEXT.trackLabel.contract

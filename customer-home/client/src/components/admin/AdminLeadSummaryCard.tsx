@@ -5,7 +5,7 @@ import { openEstimatePdfWindow } from "@/lib/pdfEstimateUtils";
 import { canMakePhoneCall, getContactPreferenceBadge } from "@/lib/contactGuard";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { fmtKst } from "@/lib/adminDate";
-import { formatWon } from "@/lib/formatMoney";
+import { formatWon } from "@/lib/formatMoney"; import { LeadIntakeInfo } from "./LeadIntakeInfo";
 
 export function formatPreferredTime(t: unknown): string {
   if (!t) return "상시 가능";
@@ -147,6 +147,7 @@ export function AdminLeadSummaryCard({
             <small style={{ color: "var(--admin-accent-text)" }}>설치 환경 점검:</small> <strong>{lead.planJson.installCheck.status === "ok" ? "✅ 적합" : "⚠️ 사전 조치 필요"}</strong>
           </div>
         )}
+        <LeadIntakeInfo lead={lead} />
         <div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}>
           <div>
             <small style={{ color: "var(--admin-text-muted)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small>

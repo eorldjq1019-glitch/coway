@@ -94,7 +94,7 @@ export async function createConsultationAtomic(input: any): Promise<{
       slaDueAt, status: initialStatus, leadStage: "new", priority: input.priority ?? "normal",
       source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
       partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
-      referralCode: input.referralCode ?? null, issuedReferralCode: null, ipHash: input.ipHash ?? null,
+      referralCode: input.referralCode ?? null, issuedReferralCode: null, ipHash: input.ipHash ?? null, intakeIntent: input.intakeIntent ?? null,
       utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
       assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0,
       consentAgreedAt: now, consentAt: now, consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null,

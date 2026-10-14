@@ -8,7 +8,7 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { AdminLeadDetailDrawer } from "./AdminLeadDetailDrawer";
 import { useI18n } from "@/lib/i18n/useI18n";
 
-import { STAGE_LABEL_MAP } from "@/lib/adminCategoryLabels";
+import { STAGE_LABEL_MAP } from "@/lib/adminCategoryLabels"; import { LEAD_INTAKE_TEXTS } from "@/lib/leadIntakeTexts";
 
 const STAGE_COLORS: Record<string, string> = {
   new: "var(--admin-accent-text)",
@@ -167,7 +167,7 @@ export function AdminCustomerTable({
                       <td style={{ padding: "10px 14px", width: "40px" }} onClick={(e) => e.stopPropagation()}>
                         <input type="checkbox" checked={selectedIds.includes(lead.id)} onChange={(e) => onToggleSelect?.(lead.id, e.target.checked)} aria-label={displayName(lead) || "select lead"} />
                       </td>
-                      <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{displayName(lead)}</td>
+                      <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--admin-text-main)" }}>{displayName(lead)}{lead.intakeIntent && LEAD_INTAKE_TEXTS.intentLabels[lead.intakeIntent as keyof typeof LEAD_INTAKE_TEXTS.intentLabels] && <span style={{ marginLeft: "6px", display: "inline-block", padding: "1px 6px", borderRadius: "10px", fontSize: "11px", fontWeight: 600, color: "var(--admin-accent-text)", backgroundColor: "color-mix(in srgb, var(--admin-accent-text) 12%, var(--admin-card))", border: "1px solid color-mix(in srgb, var(--admin-accent-text) 30%, var(--admin-card))" }}>{LEAD_INTAKE_TEXTS.intentLabels[lead.intakeIntent as keyof typeof LEAD_INTAKE_TEXTS.intentLabels]}</span>}</td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>{maskPhone(displayPhone(lead))}</td>
                       <td style={{ padding: "10px 14px" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: stage.color, backgroundColor: `color-mix(in srgb, ${stage.color} 14%, var(--admin-card))`, border: `1px solid color-mix(in srgb, ${stage.color} 35%, var(--admin-card))` }}>{stage.label}</span></td>
                       <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><UserCheck size={12} style={{ color: lead.assigneeName ? "var(--admin-accent-text)" : "var(--admin-text-muted)" }} />{lead.assigneeName || "미배정"}</span></td>
