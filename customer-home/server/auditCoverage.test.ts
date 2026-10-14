@@ -35,6 +35,11 @@ vi.mock("./db/partnerSettlements.js", () => ({
   confirmSettlement: vi.fn(async () => ({ success: true })),
   markPaid: vi.fn(async () => ({ success: true })),
 }));
+vi.mock("./db/rewardSettlement.js", () => ({
+  closeMonthRewards: vi.fn(async () => ({ success: true })),
+  confirmPartnerRewards: vi.fn(async () => ({ isIdempotent: true })),
+  confirmMonthRewards: vi.fn(async () => ({ success: true })),
+}));
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => ({

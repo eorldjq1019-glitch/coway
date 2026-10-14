@@ -3,7 +3,9 @@ import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
 import { flagGuard } from "../_core/flagGuard.js";
-import { closeMonth, confirmSettlement, markPaid, getMonthlySettlement, listPartnerSettlementsForMonth } from "../db/partnerSettlements.js";
+import { getMonthlySettlement } from "../db/partnerSettlements.js";
+import { closeMonthRewards, confirmPartnerRewards, confirmMonthRewards } from "../db/rewardSettlement.js";
+import { payAllRemaining } from "../db/rewardPayout.js"; import { listBoardRows } from "../db/rewardHistory.js";
 import { listAttributionDisputes, resolveAttributionDispute, listReferralUsages, listReferralCodes, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
 import { commissionTableSchema } from "../../shared/commissionTiers.js";
@@ -21,7 +23,7 @@ export const partnerSettlementRouter = router({
       const scope = resolveBranchScope(ctx.user);
       const branchId = scope.kind === "only" ? scope.branchId : undefined;
       const [items, monthly] = await Promise.all([
-        listPartnerSettlementsForMonth(input.yearMonth, branchId),
+        listBoardRows(input.yearMonth, branchId).then((r) => r.items),
         getMonthlySettlement(input.yearMonth),
       ]);
       return {
@@ -45,7 +47,7 @@ export const partnerSettlementRouter = router({
     .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const res = await closeMonth(input.yearMonth, ctx.user.openId, undefined, input.idempotencyKey);
+      const res = await closeMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       await createAuditLog({
         action: "settlement.close", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
         entityType: "settlement", entityId: input.yearMonth,
@@ -58,7 +60,7 @@ export const partnerSettlementRouter = router({
     .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const result = await confirmSettlement(input.yearMonth, ctx.user.openId, input.idempotencyKey, { partnerId: input.partnerId });
+      const result: any = input.partnerId ? await confirmPartnerRewards(input.yearMonth, input.partnerId, ctx.user.openId, input.idempotencyKey) : await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       if (!result?.isIdempotent) {
         await createAuditLog({
           action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
@@ -74,12 +76,13 @@ export const partnerSettlementRouter = router({
     .use(payoutGuard)
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await markPaid(input.yearMonth, ctx.user.openId, input.idempotencyKey);
+      const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });
       await createAuditLog({
         action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth, status: "paid" },
+        entityType: "settlement", entityId: input.yearMonth,
+        afterJson: { yearMonth: input.yearMonth, status: "paid", paidCount: r.paidCount, failedCount: r.failed.length },
       });
-      return { success: true };
+      return { success: r.failed.length === 0, paidCount: r.paidCount, failed: r.failed };
     }),
 
   listDisputes: agentProcedure.query(async () => listAttributionDisputes()),
@@ -170,7 +173,7 @@ export const partnerSettlementRouter = router({
   confirmHq: presidentProcedure
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      const result = await confirmSettlement(input.yearMonth, ctx.user.openId, input.idempotencyKey);
+      const result: any = await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       if (!result?.isIdempotent) {
         await createAuditLog({
           action: "settlement.confirm_hq", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,

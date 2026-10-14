@@ -5,9 +5,11 @@ import {
   closeMonthRewards,
   confirmPartnerRewards,
   confirmMonthRewards,
+} from "./db/rewardSettlement.js";
+import {
   listMonthRewardRows,
   partnerRewardHistory,
-} from "./db/rewardSettlement.js";
+} from "./db/rewardHistory.js";
 
 const { store, state, StrictMockTx, makeDoc, makeQuery, mockFirestore } = vi.hoisted(() => {
   const store: Record<string, Record<string, any>> = {};
@@ -305,5 +307,66 @@ describe("rewardSettlement", () => {
       tx.set(makeDoc("test", "t1"), { hello: "world" });
       await expect(tx.get(makeDoc("test", "t1"))).rejects.toThrow("StrictTxViolation: Read after write is forbidden in transaction");
     });
+  });
+
+  it("(j) 차감 반영: 차감 -200000 있는 회원 확정 → gross 감소 및 조정 applied, 차감이 더 커서 음수면 PRECONDITION_FAILED 및 쓰기 0회, snapshot.usageCount", async () => {
+    store.settlements = {
+      "2026-11": { status: "closed", totalPartners: 1, confirmedPartners: 0 },
+    };
+    store.consultationRequests = {
+      c_adj_1: {
+        rewardPayableMonth: "2026-11",
+        referralCode: "P_ADJ",
+        rewardTrack: "contract",
+        rewardStatus: "approved",
+        rewardContractNo: "NO_ADJ_1",
+        rewardContractDate: "2026-11-01",
+        leadStage: "won",
+      },
+    };
+    store.rewardAdjustments = {
+      adj_1: {
+        consultationId: "adj_1",
+        partnerCode: "P_ADJ",
+        amount: -50000,
+        applyMonth: "2026-11",
+        status: "approved",
+        sourceSettlementId: "2026-10_P_ADJ",
+      },
+    };
+
+    const res = await confirmPartnerRewards("2026-11", "P_ADJ", "admin_1");
+    expect(res.snapshot.grossAmount).toBe(150000);
+    expect(res.snapshot.usageCount).toBe(1);
+    expect(res.snapshot.adjustments).toEqual([
+      { consultationId: "adj_1", amount: -50000, sourceSettlementId: "2026-10_P_ADJ" },
+    ]);
+    expect(store.rewardAdjustments.adj_1.status).toBe("applied");
+    expect(store.rewardAdjustments.adj_1.appliedSettlementId).toBe("2026-11_P_ADJ");
+
+    store.settlements["2026-12"] = { status: "closed", totalPartners: 1, confirmedPartners: 0 };
+    store.consultationRequests["c_adj_2"] = {
+      rewardPayableMonth: "2026-12",
+      referralCode: "P_NEG",
+      rewardTrack: "contract",
+      rewardStatus: "approved",
+      rewardContractNo: "NO_ADJ_2",
+      rewardContractDate: "2026-12-01",
+      leadStage: "won",
+    };
+    store.rewardAdjustments["adj_neg"] = {
+      consultationId: "adj_neg",
+      partnerCode: "P_NEG",
+      amount: -300000,
+      applyMonth: "2026-12",
+      status: "approved",
+      sourceSettlementId: "2026-11_P_NEG",
+    };
+
+    const writeCountBefore = state.writeCount;
+    await expect(confirmPartnerRewards("2026-12", "P_NEG", "admin_1")).rejects.toThrow(
+      "차감액이 지급액보다 큽니다 — 차감 후보를 면제하거나 다음 달로 미루세요"
+    );
+    expect(state.writeCount).toBe(writeCountBefore);
   });
 });

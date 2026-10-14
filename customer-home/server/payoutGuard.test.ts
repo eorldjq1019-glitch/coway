@@ -5,6 +5,10 @@ const m = vi.hoisted(() => ({
   closeMonth: vi.fn(),
   confirmSettlement: vi.fn(),
   markPaid: vi.fn(),
+  closeMonthRewards: vi.fn(),
+  confirmMonthRewards: vi.fn(),
+  confirmPartnerRewards: vi.fn(),
+  payAllRemaining: vi.fn(),
   exportCsv: vi.fn(),
 }));
 
@@ -14,6 +18,14 @@ vi.mock("./db/partnerSettlements.js", async (orig) => ({
   closeMonth: m.closeMonth,
   confirmSettlement: m.confirmSettlement,
   markPaid: m.markPaid,
+}));
+vi.mock("./db/rewardSettlement.js", () => ({
+  closeMonthRewards: m.closeMonthRewards,
+  confirmMonthRewards: m.confirmMonthRewards,
+  confirmPartnerRewards: m.confirmPartnerRewards,
+}));
+vi.mock("./db/rewardPayout.js", () => ({
+  payAllRemaining: m.payAllRemaining,
 }));
 vi.mock("./db/partnerSettlementExport.js", async (orig) => ({
   ...(await orig<any>()),
@@ -33,7 +45,7 @@ const calls = {
   markPaid: () => partnerSettlementRouter.createCaller(ctx).markPaid({ yearMonth: "2026-09" }),
   exportSettlementCsv: () => partnerAdminRouter.createCaller(ctx).exportSettlementCsv({ year: 2026, month: 9 }),
 };
-const spies = { close: m.closeMonth, confirm: m.confirmSettlement, markPaid: m.markPaid, exportSettlementCsv: m.exportCsv };
+const spies = { close: m.closeMonthRewards, confirm: m.confirmMonthRewards, markPaid: m.payAllRemaining, exportSettlementCsv: m.exportCsv };
 
 describe("payout_settlement 스위치 서버 차단", () => {
   beforeEach(() => {
@@ -41,6 +53,10 @@ describe("payout_settlement 스위치 서버 차단", () => {
     m.closeMonth.mockResolvedValue({});
     m.confirmSettlement.mockResolvedValue({ isIdempotent: true });
     m.markPaid.mockResolvedValue(undefined);
+    m.closeMonthRewards.mockResolvedValue({});
+    m.confirmMonthRewards.mockResolvedValue({ isIdempotent: true });
+    m.confirmPartnerRewards.mockResolvedValue({ isIdempotent: true });
+    m.payAllRemaining.mockResolvedValue({ paidCount: 0, failed: [] });
     m.exportCsv.mockResolvedValue({ csv: "" });
   });
 

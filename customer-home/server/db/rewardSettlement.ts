@@ -3,9 +3,12 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { computeWithholding } from "../../shared/withholding.js";
 import { getCommissionTable } from "./partnerSettings.js";
-import { resolvePartnerOwnerByCode } from "./partnerOwner.js"; import { getPartnerLabel } from "./partnerExportName.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js";
+import { resolvePartnerOwnerByCode } from "./partnerOwner.js";
+import { getPartnerLabel } from "./partnerExportName.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
+import { encryptLeadField } from "./leadCrypto.js";
 import { toRewardItem, computePartnerTotals, summarizeMonth, type RewardItem } from "./rewardCompute.js";
+import { listApprovedAdjustmentsForMonth } from "./rewardAdjustments.js";
 
 export function rewardMonthQuery(ym: string) {
   return firestore.collection("consultationRequests").where("rewardPayableMonth", "==", ym).limit(2000);
@@ -51,7 +54,12 @@ export async function confirmPartnerRewards(
   return firestore.runTransaction(async (tx) => {
     const monthRef = firestore.collection("settlements").doc(ym);
     const partnerRef = firestore.collection("partnerSettlements").doc(`${ym}_${partnerCode}`);
-    const [monthSnap, partnerSnap, items] = await Promise.all([tx.get(monthRef), tx.get(partnerRef), collectRewardItems(ym, tx)]);
+    const [monthSnap, partnerSnap, items, approvedAdjustments] = await Promise.all([
+      tx.get(monthRef),
+      tx.get(partnerRef),
+      collectRewardItems(ym, tx),
+      listApprovedAdjustmentsForMonth(ym, tx),
+    ]);
     const mData = monthSnap.exists ? monthSnap.data() : null;
     if (!mData || mData.status !== "closed") {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "마감된 달만 회원별 확정할 수 있습니다" });
@@ -64,16 +72,35 @@ export async function confirmPartnerRewards(
     const myApproved = items.filter((it) => it.partnerCode === partnerCode && it.status === "approved");
     if (myApproved.length === 0) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정할 보상이 없습니다" });
 
+    const myAdjustments = (approvedAdjustments || [])
+      .filter((a: any) => a.partnerCode === partnerCode)
+      .map((a: any) => ({
+        consultationId: a.consultationId,
+        amount: Number(a.amount) || 0,
+        sourceSettlementId: a.sourceSettlementId || "",
+      }));
+
     const pt = computePartnerTotals(myApproved, table)[0];
-    const withh = computeWithholding(pt.grossAmount);
-    const netPayout = pt.grossAmount - withh.total;
+    const adjSum = myAdjustments.reduce((sum: number, a: any) => sum + (Number(a.amount) || 0), 0);
+    const gross = pt.grossAmount + adjSum;
+    if (gross < 0) {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "차감액이 지급액보다 큽니다 — 차감 후보를 면제하거나 다음 달로 미루세요",
+      });
+    }
+
+    const withh = computeWithholding(gross);
+    const netPayout = gross - withh.total;
     const now = new Date();
     const snapshot = {
       partnerId: partnerCode, code: partnerCode, partnerName: partnerLabel, bankName: bank?.bankName || "계좌 미등록",
       accountNumber: bank?.accountNumber && bank.accountNumber !== "계좌 미등록" ? encryptLeadField(bank.accountNumber) : "계좌 미등록",
       contracts: pt.contracts, referrals: pt.referrals, contractUnitPrice: pt.contractUnitPrice, referralUnitPrice: pt.referralUnitPrice,
-      unitPrice: pt.contractUnitPrice, grossAmount: pt.grossAmount, incomeTax: withh.incomeTax, localIncomeTax: withh.localTax,
+      unitPrice: pt.contractUnitPrice, grossAmount: gross, incomeTax: withh.incomeTax, localIncomeTax: withh.localTax,
       withholding: withh.total, netPayout,
+      usageCount: pt.contracts + pt.referrals,
+      adjustments: myAdjustments,
       items: myApproved.map((it) => ({
         consultationId: it.consultationId, track: it.track, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
         unitPrice: it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice,
@@ -83,12 +110,19 @@ export async function confirmPartnerRewards(
     tx.set(partnerRef, {
       partnerId: partnerCode, yearMonth: ym, status: "confirmed", confirmedBy, confirmedAt: Timestamp.fromDate(now),
       updatedAt: Timestamp.fromDate(now), snapshot, contracts: pt.contracts, referrals: pt.referrals,
-      grossAmount: pt.grossAmount, netAmount: netPayout, ...(idempotencyKey ? { idempotencyKey } : {}),
+      grossAmount: gross, netAmount: netPayout, ...(idempotencyKey ? { idempotencyKey } : {}),
     }, { merge: true });
     for (const it of myApproved) {
       tx.update(firestore.collection("consultationRequests").doc(it.consultationId), {
         rewardStatus: "confirmed", rewardSettlementId: `${ym}_${partnerCode}`,
         rewardUnitPrice: it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice,
+      });
+    }
+    for (const adj of myAdjustments) {
+      tx.update(firestore.collection("rewardAdjustments").doc(adj.consultationId), {
+        status: "applied",
+        appliedSettlementId: `${ym}_${partnerCode}`,
+        appliedAt: Timestamp.fromDate(now),
       });
     }
     tx.update(monthRef, { confirmedPartners: (mData.confirmedPartners ?? 0) + 1, updatedAt: Timestamp.fromDate(now) });
@@ -116,85 +150,4 @@ export async function confirmMonthRewards(ym: string, confirmedBy: string, idemp
     tx.set(docRef, updateData, { merge: true });
     return { ...data, ...updateData };
   });
-}
-
-export async function listMonthRewardRows(ym: string) {
-  const monthSnap = await firestore.collection("settlements").doc(ym).get();
-  const monthStatus = monthSnap.exists ? (monthSnap.data()?.status || "open") : "open";
-  const [items, pSnap] = await Promise.all([
-    collectRewardItems(ym), firestore.collection("partnerSettlements").where("yearMonth", "==", ym).limit(2000).get(),
-  ]);
-  const partnerDocs = new Map<string, any>();
-  for (const d of pSnap.docs || []) {
-    const data = d.data();
-    partnerDocs.set(data.partnerId || data.code || d.id.replace(`${ym}_`, ""), data);
-  }
-  const codes = Array.from(new Set([...items.map((i) => i.partnerCode), ...Array.from(partnerDocs.keys())])).filter(Boolean).sort();
-  let table: unknown = null;
-  const rows = [];
-  for (const code of codes) {
-    const pDoc = partnerDocs.get(code);
-    const myItems = items.filter((it) => it.partnerCode === code);
-    const lostStageCount = myItems.filter((it) => it.leadStage === "lost").length;
-    if (pDoc?.snapshot && (pDoc.status === "confirmed" || pDoc.status === "paid")) {
-      const s = pDoc.snapshot;
-      rows.push({
-        partnerCode: code, contracts: s.contracts ?? pDoc.contracts ?? 0, referrals: s.referrals ?? pDoc.referrals ?? 0,
-        grossAmount: s.grossAmount ?? pDoc.grossAmount ?? 0,
-        netAmount: s.netPayout ?? pDoc.netAmount ?? (s.grossAmount ? s.grossAmount - (s.withholding ?? 0) : 0),
-        status: pDoc.status,
-        confirmedAt: pDoc.confirmedAt?.toDate ? pDoc.confirmedAt.toDate().toISOString() : (pDoc.confirmedAt ?? null),
-        paidAt: pDoc.paidAt?.toDate ? pDoc.paidAt.toDate().toISOString() : (pDoc.paidAt ?? null),
-        lostStageCount,
-      });
-    } else {
-      if (!table) table = await getCommissionTable();
-      const pt = computePartnerTotals(myItems, table)[0];
-      rows.push({
-        partnerCode: code, contracts: pt?.contracts ?? 0, referrals: pt?.referrals ?? 0,
-        grossAmount: pt?.grossAmount ?? 0, netAmount: pt?.netAmount ?? 0,
-        status: "approved" as const, confirmedAt: null, paidAt: null, lostStageCount,
-      });
-    }
-  }
-  return { status: monthStatus, rows };
-}
-
-export async function partnerRewardHistory(partnerCode: string, months: string[]) {
-  if (!Array.isArray(months) || months.length === 0 || months.length > 12) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "months는 1~12개 사이여야 합니다" });
-  }
-  let table: unknown = null;
-  const history = [];
-  for (const ym of months) {
-    const pSnap = await firestore.collection("partnerSettlements").doc(`${ym}_${partnerCode}`).get();
-    const pData = pSnap.data();
-    if (pSnap.exists && pData?.snapshot) {
-      const s = pData.snapshot;
-      history.push({
-        yearMonth: ym, contracts: s.contracts ?? 0, referrals: s.referrals ?? 0, grossAmount: s.grossAmount ?? 0,
-        status: pData.status ?? s.status ?? "confirmed",
-        items: (s.items || []).map((it: any) => ({
-          consultationId: it.consultationId, track: it.track, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
-        })),
-      });
-    } else {
-      const monthItems = await collectRewardItems(ym);
-      const myItems = monthItems.filter((it) => it.partnerCode === partnerCode);
-      if (myItems.length === 0) {
-        history.push({ yearMonth: ym, contracts: 0, referrals: 0, grossAmount: 0, status: "none", items: [] });
-      } else {
-        if (!table) table = await getCommissionTable();
-        const pt = computePartnerTotals(myItems, table)[0];
-        history.push({
-          yearMonth: ym, contracts: pt?.contracts ?? 0, referrals: pt?.referrals ?? 0, grossAmount: pt?.grossAmount ?? 0,
-          status: "approved",
-          items: myItems.map((it) => ({
-            consultationId: it.consultationId, track: it.track, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
-          })),
-        });
-      }
-    }
-  }
-  return history;
 }

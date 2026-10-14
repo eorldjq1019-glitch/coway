@@ -26,6 +26,7 @@ import { leadSearchRouter } from "./routers/leadSearch.js";
 import { leadReportsRouter } from "./routers/leadReports.js";
 import { appointmentsRouter } from "./routers/appointments.js";
 import { partnerSettlementRouter } from "./routers/partnerSettlementRouter.js";
+import { rewardSettlementRouter } from "./routers/rewardSettlementRouter.js";
 import { rewardRouter } from "./routers/rewardRouter.js";
 import { partnerCampaignRouter } from "./routers/partnerCampaignRouter.js";
 import { partnerReviewRouter } from "./routers/partnerReviewRouter.js";
@@ -79,6 +80,7 @@ export const appRouter = router({
   leadReports: leadReportsRouter,
   appointments: appointmentsRouter,
   partnerSettlement: partnerSettlementRouter,
+  rewardSettlement: rewardSettlementRouter,
   reward: rewardRouter,
   partnerCampaign: partnerCampaignRouter,
   partnerReview: partnerReviewRouter,

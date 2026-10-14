@@ -97,6 +97,7 @@ export const ALLOWED_UNSCOPED = {
   "partnerSettlement.getMonthly": "D2 파트너스", "partnerSettlement.listDisputes": "D2 파트너스",
   "partnerSettlement.tiers": "D2 파트너스", "partnerSettlement.commissionTable": "D2 파트너스",
   "partnerSettlement.listHq": "D2 파트너스",
+  "rewardSettlement.listAdjustments": "전사 차감 후보 — 대표·팀장 검토용, 개인정보 없음",
 };
 
 /** 라우터 파일들을 분석하여 지점 스코프 미들웨어 또는 필터가 누락된 조회 프로시저를 검출한다. */
