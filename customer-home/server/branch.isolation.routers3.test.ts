@@ -147,9 +147,10 @@ describe("COWAY-FIX-A1-5 routers3: 규칙6 caller & 화이트리스트 & 레거�
   });
 
   it("5. appointments 레거시 문서: branchId 없는 문서 2건 -> A지점 manager 2건, B지점 manager 0건, president 2건", async () => {
+    const t0 = new Date(Date.now() - 24 * 3600e3);
     queryDocs = [
-      { id: "app-leg-1", consultationId: "c-1", agentId: "op-gn-ag1", customerName: "고객1", status: "scheduled", startAt: new Date("2026-09-14T10:00:00Z"), endAt: new Date("2026-09-14T11:00:00Z") },
-      { id: "app-leg-2", consultationId: "c-2", agentId: "op-gn-ag1", customerName: "고객2", status: "scheduled", startAt: new Date("2026-09-14T12:00:00Z"), endAt: new Date("2026-09-14T13:00:00Z") },
+      { id: "app-leg-1", consultationId: "c-1", agentId: "op-gn-ag1", customerName: "고객1", status: "scheduled", startAt: t0, endAt: new Date(t0.getTime() + 3600e3) },
+      { id: "app-leg-2", consultationId: "c-2", agentId: "op-gn-ag1", customerName: "고객2", status: "scheduled", startAt: new Date(t0.getTime() + 2 * 3600e3), endAt: new Date(t0.getTime() + 3 * 3600e3) },
     ];
 
     const gnList = await callerFor(gnMg).appointments.list();

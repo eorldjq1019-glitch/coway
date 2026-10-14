@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { router, agentProcedure, managerProcedure } from "../_core/trpc.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { createAuditLog } from "../db.js";
 import { assertLeadAccessById, resolveBranchScope } from "../leadAccessHelpers.js";
 import { normalizeContractNo, contractNoLast4 } from "../../shared/rewardContractNo.js";
@@ -47,7 +48,7 @@ export const rewardRouter = router({
           rewardStatus: res.rewardStatus,
           requestedTrack: input.requestedTrack ?? "referral",
         },
-      }).catch(() => {});
+      }).catch((e) => captureServerError(e, { stage: "reward.request.audit" }));
       return res;
     }),
 
@@ -76,7 +77,7 @@ export const rewardRouter = router({
           track: input.track,
           requestedTrack: res.requestedTrack ?? null,
         },
-      }).catch(() => {});
+      }).catch((e) => captureServerError(e, { stage: "reward.approve.audit" }));
       return res;
     }),
 
@@ -99,7 +100,7 @@ export const rewardRouter = router({
         entityType: "consultation",
         entityId: input.consultationId,
         afterJson: { reason: input.reason },
-      }).catch(() => {});
+      }).catch((e) => captureServerError(e, { stage: "reward.reject.audit" }));
       return res;
     }),
 
@@ -122,7 +123,7 @@ export const rewardRouter = router({
         entityType: "consultation",
         entityId: input.consultationId,
         afterJson: { reason: input.reason },
-      }).catch(() => {});
+      }).catch((e) => captureServerError(e, { stage: "reward.cancel.audit" }));
       return res;
     }),
 

@@ -101,11 +101,18 @@ vi.mock("./db/partnerBankAccounts.js", () => ({
 }));
 
 vi.mock("./db/partnerSettings.js", () => ({
-  getCommissionTable: async () => [{ track: "contract", minCount: 0, perUnitKrw: 180000 }],
-  getCommissionTiers: async () => [{ track: "contract", minCount: 0, perUnitKrw: 180000 }],
+  getCommissionTable: async () => [
+    { track: "contract", minCount: 0, perUnitKrw: 180000 },
+    { track: "referral", minCount: 0, perUnitKrw: 50000 },
+  ],
+  getCommissionTiers: async () => [
+    { track: "contract", minCount: 0, perUnitKrw: 180000 },
+    { track: "referral", minCount: 0, perUnitKrw: 50000 },
+  ],
   computeCommission: (_tiers: any, input: { contracts: number; referrals: number }) => ({
     grossAmount: input.contracts * 180000,
     contractPerUnit: 180000,
+    referralPerUnit: 50000,
   }),
 }));
 
@@ -195,11 +202,25 @@ describe("FX-B2: 정산 계좌·추천 손님 이름·만족도 이름/의견 �
   });
 
   it("(c) confirm 응답 snapshot 에 accountNumber 키 없음", async () => {
+    store["referralCodes"] = {
+      p1: { code: "p1", ownerId: "p1", partnerId: "p1", partnerName: "파트너1", enabled: true },
+    };
+    store["settlements"] = {
+      "2026-10": { status: "closed", yearMonth: "2026-10" },
+    };
     store["referralUsages"] = {
       u1: { id: "u1", referralCode: "p1", consultationId: "c1", partnerId: "p1", createdAt: new Date("2026-10-05T00:00:00Z") },
     };
     store["consultationRequests"] = {
-      c1: { leadStage: "won", name: "홍길동" },
+      c1: {
+        leadStage: "won",
+        name: "홍길동",
+        rewardPayableMonth: "2026-10",
+        rewardStatus: "approved",
+        rewardTrack: "contract",
+        referralCode: "p1",
+        rewardContractNo: "AB123456",
+      },
     };
 
     const caller = partnerSettlementRouter.createCaller({

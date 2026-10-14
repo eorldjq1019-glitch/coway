@@ -21,6 +21,11 @@ const mockPerformanceItems = [
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
+    useUtils: () => ({
+      reward: { getForLead: { invalidate: vi.fn() }, listPending: { invalidate: vi.fn() } },
+      rewardSettlement: { partnerHistory: { invalidate: vi.fn() }, listAdjustments: { invalidate: vi.fn() } },
+      partnerSettlement: { listForMonth: { invalidate: vi.fn() } },
+    }),
     admin: {
       me: {
         useQuery: () => ({
@@ -40,6 +45,26 @@ vi.mock("@/lib/trpc", () => ({
       changeReferralCode: {
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
+    },
+    partnerSettlement: {
+      listForMonth: {
+        useQuery: () => ({ data: { items: [], monthly: null }, isLoading: false }),
+      },
+    },
+    reward: {
+      getForLead: { useQuery: () => ({ data: { track: null } }) },
+      listPending: { useQuery: () => ({ data: [] }) },
+      request: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      approve: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      reject: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      cancel: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+    rewardSettlement: {
+      listAdjustments: { useQuery: () => ({ data: [] }) },
+      partnerHistory: { useQuery: () => ({ data: [] }) },
+      setPartnerPaid: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      cancelConfirmed: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      resolveAdjustment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
   },
 }));

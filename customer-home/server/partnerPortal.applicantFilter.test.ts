@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 
 const mockDocs: any[] = [
   { id: "lead-1", referralCode: "REFX", name: "홍길동", phone: "01011112222", status: "new", leadStage: "new", partnerApprovalStatus: null },
-  { id: "lead-2", referralCode: "REFX", name: "김철수", phone: "01033334444", status: "contacted", leadStage: "won" },
+  { id: "lead-2", referralCode: "REFX", name: "김철수", phone: "01033334444", status: "contacted", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract" },
   { id: "app-1", referralCode: "REFX", name: "이영희", phone: "01055556666", status: "new", source: "partner_application", partnerApprovalStatus: "pending", leadStage: "won" },
   { id: "app-2", referralCode: "REFX", name: "박민수", phone: "01077778888", status: "new", source: "partner_application", partnerApprovalStatus: "approved", issuedReferralCode: "CWAAAAAA" },
   { id: "app-3", referralCode: "REFX", name: "최수진", phone: "01099990000", status: "new", issuedReferralCode: "CWBBBBBB" },

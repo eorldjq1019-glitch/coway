@@ -39,7 +39,7 @@ describe("auditActionLabel", () => {
     }
 
     const ignored = new Set([
-      "string", "mock", "apply", "async", "public", "input", "z",
+      "string", "mock", "apply", "waive", "async", "public", "input", "z",
       "a1", "a2", "test", "skip", "all", "convert", "resendSms"
     ]);
 

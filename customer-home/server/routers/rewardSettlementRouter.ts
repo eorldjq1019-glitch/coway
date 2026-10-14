@@ -86,7 +86,7 @@ export const rewardSettlementRouter = router({
         reason: input.reason,
       });
       await createAuditLog({
-        action: `reward.adjustment_${input.action}`,
+        action: input.action === "apply" ? "reward.adjustment_apply" : "reward.adjustment_waive",
         actorId: ctx.user.openId,
         actorEmail: ctx.user?.email ?? null,
         entityType: "consultation",
