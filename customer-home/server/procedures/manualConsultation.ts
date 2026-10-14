@@ -86,6 +86,12 @@ export const createManualConsultation = firebaseAgentProcedure
       if (!check.valid) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "사용할 수 없는 파트너스 추천인 코드입니다." });
       }
+      if (callerRole !== "manager" && callerRole !== "branch_manager" && !isMaster) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "소개 파트너 지정은 팀장 이상만 할 수 있습니다." });
+      }
+      if (!isMaster && check.branchId && check.branchId !== finalBranchId) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "다른 지점 파트너는 소개 파트너로 지정할 수 없습니다." });
+      }
     }
 
     const rawPhone = input.phone.trim();

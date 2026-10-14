@@ -83,6 +83,16 @@ export function canPickLeadBranch(role?: string | null): boolean {
   return r === "president" || r === "super_admin";
 }
 
+export function canPickReferralPartner(role?: string | null): boolean {
+  const r = normalizeRole(role);
+  return (
+    r === "manager" ||
+    r === "branch_manager" ||
+    r === "president" ||
+    r === "super_admin"
+  );
+}
+
 export function canForceLogout(
   viewerRole?: string | null,
   targetRole?: string | null,

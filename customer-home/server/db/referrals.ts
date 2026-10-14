@@ -23,7 +23,7 @@ export type InsertReferralUsage = {
 
 export async function validateReferralCode(
   code: string
-): Promise<{ valid: boolean; code?: string; ownerName?: string }> {
+): Promise<{ valid: boolean; code?: string; ownerName?: string; branchId?: string | null }> {
   const trimmed = code.trim();
   if (!trimmed) {
     return { valid: false };
@@ -49,7 +49,12 @@ export async function validateReferralCode(
       const data = doc.data();
       const officialCode = (data?.code || doc.id) as string;
       const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
-      return { valid: true, code: officialCode, ...(ownerName ? { ownerName } : {}) };
+      return {
+        valid: true,
+        code: officialCode,
+        ...(ownerName ? { ownerName } : {}),
+        branchId: (data?.branchId ?? null) as string | null,
+      };
     }
 
     // 2. Check by doc ID
@@ -59,7 +64,12 @@ export async function validateReferralCode(
       if (data?.enabled === true) {
         const officialCode = (data?.code || docSnap.id) as string;
         const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
-        return { valid: true, code: officialCode, ...(ownerName ? { ownerName } : {}) };
+        return {
+          valid: true,
+          code: officialCode,
+          ...(ownerName ? { ownerName } : {}),
+          branchId: (data?.branchId ?? null) as string | null,
+        };
       }
     }
   }

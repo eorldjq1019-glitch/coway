@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { formatWon } from "@/lib/formatMoney";
 import { formatPhoneInput } from "@/lib/phone";
-import { canPickLeadBranch } from "@/lib/adminUiPerms";
+import { canPickLeadBranch, canPickReferralPartner } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { AdminPartnerPicker, type PickedPartner } from "./AdminPartnerPicker";
@@ -32,6 +32,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
   const canPick = canPickLeadBranch(meQuery.data?.role);
+  const canPickPartner = canPickReferralPartner(meQuery.data?.role);
   const orgUnitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: canPick, retry: false });
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
   const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
@@ -120,7 +121,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       initialNote: note.trim(),
       assigneeId: targetAgent ? (targetAgent.openId || targetAgent.id) : undefined,
       assigneeName: targetAgent?.name || undefined,
-      referralCode: partner?.code,
+      referralCode: canPickPartner ? partner?.code : undefined,
       ...(canPick ? { branchId: selectedBranchId || null } : {}),
     });
   };
@@ -176,7 +177,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
                 {filteredAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.role})</option>))}
               </select>
             </div>
-            <AdminPartnerPicker value={partner} onChange={setPartner} />
+            {canPickPartner && <AdminPartnerPicker value={partner} onChange={setPartner} />}
             <div className="admin-form-group"><label>초기 통화 상담 메모</label><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="통화 내용, 설치 희망 장소 및 고객 요청사항..." /></div>
             <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "var(--admin-text-main)", cursor: "pointer" }}>
               <input type="checkbox" checked={openDrawerAfter} onChange={(e) => setOpenDrawerAfter(e.target.checked)} />등록 완료 후 바로 상세 관리 드로어 열기
