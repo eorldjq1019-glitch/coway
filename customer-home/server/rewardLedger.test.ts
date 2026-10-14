@@ -1,0 +1,350 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
+import {
+  REWARD_ELIGIBLE_STAGES,
+  deriveRewardTrack,
+  resolvePayableMonth,
+  requestReward,
+  approveReward,
+  rejectReward,
+  cancelReward,
+} from "./db/rewardLedger.js";
+import { contractNoKey } from "../shared/rewardContractNo.js";
+import { TRPCError } from "@trpc/server";
+
+const store: Record<string, Record<string, any>> = {};
+let lastTxWrites: Array<{ type: string; path: string; data: any }> = [];
+
+class StrictMockTx {
+  private written = false;
+  writes: Array<{ type: string; path: string; data: any }> = [];
+
+  async get(docRef: any) {
+    if (this.written) {
+      throw new Error("StrictTxViolation: Read after write is forbidden in transaction");
+    }
+    const [col, id] = docRef._path.split("/");
+    const exists = Boolean(store[col]?.[id]);
+    return {
+      exists,
+      id,
+      data: () => (exists ? JSON.parse(JSON.stringify(store[col][id])) : undefined),
+    };
+  }
+
+  set(docRef: any, data: any) {
+    this.written = true;
+    this.writes.push({ type: "set", path: docRef._path, data });
+    lastTxWrites.push({ type: "set", path: docRef._path, data });
+    const [col, id] = docRef._path.split("/");
+    store[col] = store[col] || {};
+    store[col][id] = JSON.parse(JSON.stringify(data));
+  }
+
+  update(docRef: any, data: any) {
+    this.written = true;
+    this.writes.push({ type: "update", path: docRef._path, data });
+    lastTxWrites.push({ type: "update", path: docRef._path, data });
+    const [col, id] = docRef._path.split("/");
+    store[col] = store[col] || {};
+    const existing = store[col][id] || {};
+    const updated = { ...existing };
+    for (const [k, v] of Object.entries(data)) {
+      if (
+        v &&
+        typeof v === "object" &&
+        ((v as any).methodName === "FieldValue.delete" || (v as any).constructor?.name === "DeleteTransform")
+      ) {
+        delete updated[k];
+      } else {
+        updated[k] = v;
+      }
+    }
+    store[col][id] = JSON.parse(JSON.stringify(updated));
+  }
+}
+
+vi.mock("./_core/firestore.js", () => {
+  return {
+    firestore: {
+      collection: (colName: string) => ({
+        doc: (docId: string) => ({
+          _path: `${colName}/${docId}`,
+          get: async () => {
+            const exists = Boolean(store[colName]?.[docId]);
+            return {
+              exists,
+              id: docId,
+              data: () => (exists ? JSON.parse(JSON.stringify(store[colName][docId])) : undefined),
+            };
+          },
+        }),
+      }),
+      runTransaction: async (cb: (tx: StrictMockTx) => Promise<any>) => {
+        const tx = new StrictMockTx();
+        return cb(tx);
+      },
+    },
+  };
+});
+
+describe("rewardLedger", () => {
+  beforeEach(() => {
+    for (const k of Object.keys(store)) delete store[k];
+    lastTxWrites = [];
+  });
+
+  it("(a) 신청 성공 → 계약번호 문서 held·상담 requested·contractMonth", async () => {
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        referralCode: "REF123",
+        customerName: "홍길동",
+      },
+    };
+
+    const res = await requestReward({
+      consultationId: "lead1",
+      contractNoRaw: "AB-123456",
+      contractDate: "2026-10-01",
+      actorId: "agent-1",
+    });
+
+    expect(res.rewardStatus).toBe("requested");
+    const lead = store.consultationRequests.lead1;
+    expect(lead.rewardStatus).toBe("requested");
+    expect(lead.rewardTrack).toBe("contract");
+    expect(lead.rewardContractNo).toBe("AB123456");
+    expect(lead.rewardContractMonth).toBe("2026-10");
+    expect(lead.rewardContractDate).toBe("2026-10-01");
+    expect(lead.rewardRequestedBy).toBe("agent-1");
+
+    const key = contractNoKey("AB123456");
+    const contractDoc = store.rewardContractNos[key];
+    expect(contractDoc).toBeDefined();
+    expect(contractDoc.status).toBe("held");
+    expect(contractDoc.holderConsultationId).toBe("lead1");
+    expect(contractDoc.normalized).toBe("AB123456");
+  });
+
+  it("(b) 같은 번호(하이픈만 다름) 다른 상담 신청 → CONFLICT, 상담 update 0회", async () => {
+    store.consultationRequests = {
+      lead1: { leadStage: "installed", referralCode: "REF1", rewardStatus: "requested" },
+      lead2: { leadStage: "installed", referralCode: "REF2" },
+    };
+    const key = contractNoKey("AB123456");
+    store.rewardContractNos = {
+      [key]: { normalized: "AB123456", holderConsultationId: "lead1", status: "held" },
+    };
+
+    lastTxWrites = [];
+    await expect(
+      requestReward({
+        consultationId: "lead2",
+        contractNoRaw: "AB--123456",
+        contractDate: "2026-10-01",
+        actorId: "agent-2",
+      })
+    ).rejects.toThrow("이미 다른 상담에 쓰인 계약번호입니다");
+
+    expect(lastTxWrites.filter((w) => w.path === "consultationRequests/lead2")).toHaveLength(0);
+  });
+
+  it("(c) 반려 → 상담 void·번호 released → 같은 번호로 다른 상담 신청 성공", async () => {
+    const key = contractNoKey("AB123456");
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        referralCode: "REF1",
+        rewardStatus: "requested",
+        rewardContractNoKey: key,
+      },
+      lead2: {
+        leadStage: "installed",
+        referralCode: "REF2",
+      },
+    };
+    store.rewardContractNos = {
+      [key]: { normalized: "AB123456", holderConsultationId: "lead1", status: "held" },
+    };
+
+    await rejectReward({
+      consultationId: "lead1",
+      actorId: "mgr-1",
+      reason: "잘못된 계약번호입니다.",
+    });
+
+    expect(store.consultationRequests.lead1.rewardStatus).toBe("void");
+    expect(store.consultationRequests.lead1.rewardVoidReason).toBe("잘못된 계약번호입니다.");
+    expect(store.rewardContractNos[key].status).toBe("released");
+
+    const res2 = await requestReward({
+      consultationId: "lead2",
+      contractNoRaw: "AB123456",
+      contractDate: "2026-10-02",
+      actorId: "agent-2",
+    });
+    expect(res2.rewardStatus).toBe("requested");
+    expect(store.consultationRequests.lead2.rewardStatus).toBe("requested");
+    expect(store.rewardContractNos[key].holderConsultationId).toBe("lead2");
+    expect(store.rewardContractNos[key].status).toBe("held");
+  });
+
+  it("(d) 단계 'consulting' → PRECONDITION_FAILED·쓰기 0회", async () => {
+    store.consultationRequests = {
+      lead1: { leadStage: "consulting", referralCode: "REF1" },
+    };
+    lastTxWrites = [];
+    await expect(
+      requestReward({
+        consultationId: "lead1",
+        contractNoRaw: "AB123456",
+        contractDate: "2026-10-01",
+        actorId: "agent-1",
+      })
+    ).rejects.toThrow("계약 완료 이후 단계에서만 신청할 수 있습니다");
+    expect(lastTxWrites).toHaveLength(0);
+  });
+
+  it("(e) 추천 코드 없음 → BAD_REQUEST", async () => {
+    store.consultationRequests = {
+      lead1: { leadStage: "installed" },
+    };
+    await expect(
+      requestReward({
+        consultationId: "lead1",
+        contractNoRaw: "AB123456",
+        contractDate: "2026-10-01",
+        actorId: "agent-1",
+      })
+    ).rejects.toThrow("추천 코드가 없는 상담은 보상 대상이 아닙니다");
+  });
+
+  it("(f) 파트너 지원서 문서(source 'partner_application') → BAD_REQUEST", async () => {
+    store.consultationRequests = {
+      lead1: { leadStage: "installed", referralCode: "REF1", source: "partner_application" },
+    };
+    await expect(
+      requestReward({
+        consultationId: "lead1",
+        contractNoRaw: "AB123456",
+        contractDate: "2026-10-01",
+        actorId: "agent-1",
+      })
+    ).rejects.toThrow("추천 코드가 없는 상담은 보상 대상이 아닙니다");
+  });
+
+  it("(g) 미래 날짜 → BAD_REQUEST", async () => {
+    await expect(
+      requestReward({
+        consultationId: "lead1",
+        contractNoRaw: "AB123456",
+        contractDate: "2099-12-31",
+        actorId: "agent-1",
+      })
+    ).rejects.toThrow("미래 날짜는 계약일로 입력할 수 없습니다.");
+  });
+
+  it("(h) 승인: 신청자 본인(role manager) → FORBIDDEN·쓰기 0회 / 신청자 본인 role president → 성공 / 다른 manager → 성공", async () => {
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        referralCode: "REF1",
+        rewardStatus: "requested",
+        rewardContractMonth: "2026-10",
+        rewardRequestedBy: "mgr-same",
+      },
+    };
+    store.settlements = {
+      "2026-10": { status: "open" },
+    };
+
+    lastTxWrites = [];
+    await expect(
+      approveReward({
+        consultationId: "lead1",
+        actorId: "mgr-same",
+        actorRole: "manager",
+      })
+    ).rejects.toThrow("신청한 사람은 승인할 수 없습니다");
+    expect(lastTxWrites).toHaveLength(0);
+
+    const presRes = await approveReward({
+      consultationId: "lead1",
+      actorId: "mgr-same",
+      actorRole: "president",
+    });
+    expect(presRes.rewardStatus).toBe("approved");
+
+    store.consultationRequests.lead1.rewardStatus = "requested";
+    const otherRes = await approveReward({
+      consultationId: "lead1",
+      actorId: "mgr-other",
+      actorRole: "branch_manager",
+    });
+    expect(otherRes.rewardStatus).toBe("approved");
+  });
+
+  it("(i) resolvePayableMonth: 계약 달 열림 → 계약 달 / 계약 달 closed → 이번 달 / 계약 달·이번 달 confirmed → 다음 달 / 셋 다 마감 → PRECONDITION_FAILED", () => {
+    const cMonth = "2026-08";
+    const nMonth = "2026-10";
+
+    expect(resolvePayableMonth(cMonth, nMonth, { "2026-08": "open" })).toBe("2026-08");
+    expect(resolvePayableMonth(cMonth, nMonth, { "2026-08": "closed", "2026-10": "open" })).toBe("2026-10");
+    expect(
+      resolvePayableMonth(cMonth, nMonth, { "2026-08": "confirmed", "2026-10": "confirmed", "2026-11": "open" })
+    ).toBe("2026-11");
+    expect(() =>
+      resolvePayableMonth(cMonth, nMonth, {
+        "2026-08": "closed",
+        "2026-10": "closed",
+        "2026-11": "closed",
+      })
+    ).toThrow("정산이 열린 달이 없습니다");
+  });
+
+  it("(j) 승인 시 이미 approved → CONFLICT", async () => {
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        rewardStatus: "approved",
+      },
+    };
+    await expect(
+      approveReward({
+        consultationId: "lead1",
+        actorId: "mgr-1",
+        actorRole: "manager",
+      })
+    ).rejects.toThrow("승인 대기 상태가 아닙니다");
+  });
+
+  it("(k) cancelReward 가 confirmed 상태 → CONFLICT·쓰기 0회", async () => {
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        rewardStatus: "confirmed",
+      },
+    };
+    lastTxWrites = [];
+    await expect(
+      cancelReward({
+        consultationId: "lead1",
+        actorId: "mgr-1",
+        reason: "취소 요청 사유",
+      })
+    ).rejects.toThrow("이 상태에서는 처리할 수 없습니다");
+    expect(lastTxWrites).toHaveLength(0);
+  });
+
+  it("(l) 엄격 목 자체 검사: 쓰기 뒤 tx.get 하면 던지는지 1건", async () => {
+    const { firestore } = await import("./_core/firestore.js");
+    await expect(
+      firestore.runTransaction(async (tx) => {
+        const dummyRef = firestore.collection("test").doc("doc1");
+        tx.set(dummyRef as any, { a: 1 });
+        await tx.get(dummyRef as any);
+      })
+    ).rejects.toThrow("StrictTxViolation: Read after write is forbidden in transaction");
+  });
+});

@@ -1,0 +1,132 @@
+import { z } from "zod";
+import { router, agentProcedure, managerProcedure } from "../_core/trpc.js";
+import { createAuditLog } from "../db.js";
+import { assertLeadAccessById, resolveBranchScope } from "../leadAccessHelpers.js";
+import { normalizeContractNo, contractNoLast4 } from "../../shared/rewardContractNo.js";
+import {
+  requestReward,
+  approveReward,
+  rejectReward,
+  cancelReward,
+  listPendingRewards,
+  getRewardForLead,
+} from "../db/rewardLedger.js";
+
+export const rewardRouter = router({
+  request: agentProcedure
+    .input(z.object({
+      consultationId: z.string().min(1),
+      contractNo: z.string().min(1).max(60),
+      contractDate: z.string(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
+      const res = await requestReward({
+        consultationId: input.consultationId,
+        contractNoRaw: input.contractNo,
+        contractDate: input.contractDate,
+        actorId: ctx.user.openId || ctx.user.id,
+      });
+      const normalized = normalizeContractNo(input.contractNo);
+      const last4 = normalized ? contractNoLast4(normalized) : "";
+      createAuditLog({
+        action: "reward.request",
+        actorId: ctx.user.openId || ctx.user.id,
+        actorEmail: ctx.user.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: {
+          contractNoLast4: last4,
+          contractDate: input.contractDate,
+          rewardStatus: res.rewardStatus,
+        },
+      }).catch(() => {});
+      return res;
+    }),
+
+  approve: managerProcedure
+    .input(z.object({
+      consultationId: z.string().min(1),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
+      const res = await approveReward({
+        consultationId: input.consultationId,
+        actorId: ctx.user.openId || ctx.user.id,
+        actorRole: ctx.user.role,
+      });
+      createAuditLog({
+        action: "reward.approve",
+        actorId: ctx.user.openId || ctx.user.id,
+        actorEmail: ctx.user.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: {
+          rewardStatus: res.rewardStatus,
+          rewardPayableMonth: res.rewardPayableMonth,
+        },
+      }).catch(() => {});
+      return res;
+    }),
+
+  reject: managerProcedure
+    .input(z.object({
+      consultationId: z.string().min(1),
+      reason: z.string(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
+      const res = await rejectReward({
+        consultationId: input.consultationId,
+        actorId: ctx.user.openId || ctx.user.id,
+        reason: input.reason,
+      });
+      createAuditLog({
+        action: "reward.reject",
+        actorId: ctx.user.openId || ctx.user.id,
+        actorEmail: ctx.user.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { reason: input.reason },
+      }).catch(() => {});
+      return res;
+    }),
+
+  cancel: managerProcedure
+    .input(z.object({
+      consultationId: z.string().min(1),
+      reason: z.string(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      await assertLeadAccessById(input.consultationId, ctx.user);
+      const res = await cancelReward({
+        consultationId: input.consultationId,
+        actorId: ctx.user.openId || ctx.user.id,
+        reason: input.reason,
+      });
+      createAuditLog({
+        action: "reward.cancel",
+        actorId: ctx.user.openId || ctx.user.id,
+        actorEmail: ctx.user.email ?? null,
+        entityType: "consultation",
+        entityId: input.consultationId,
+        afterJson: { reason: input.reason },
+      }).catch(() => {});
+      return res;
+    }),
+
+  listPending: managerProcedure
+    .query(async ({ ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
+      return listPendingRewards(scope.kind === "only" ? scope.branchId : undefined);
+    }),
+
+  getForLead: agentProcedure
+    .input(z.object({
+      consultationId: z.string().min(1),
+    }))
+    .query(async ({ input, ctx }) => {
+      const lead = await assertLeadAccessById(input.consultationId, ctx.user);
+      return getRewardForLead(lead);
+    }),
+});
