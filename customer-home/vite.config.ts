@@ -30,6 +30,10 @@ export default defineConfig({
         deps.filter((dep) => !/\blocale-(?!ko\b)[a-z]{2}\b/.test(dep)),
     },
     rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, "client", "index.html"),
+        ops: path.resolve(import.meta.dirname, "client", "ops-f4zbc3ay.html"),
+      },
       output: {
         manualChunks,
       },

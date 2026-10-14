@@ -25,4 +25,11 @@ describe("zod jitless mode source inspection", () => {
     expect(lines[1]).toContain("z.config");
     expect(lines[1]).toContain("jitless: true");
   });
+
+  it("client/src/admin-main.tsx imports zodJitless first", () => {
+    const adminMainPath = resolve(__dirname, "../client/src/admin-main.tsx");
+    const adminMainContent = readFileSync(adminMainPath, "utf-8");
+    const adminMainLines = adminMainContent.split(/\r?\n/).map((l) => l.trim());
+    expect(adminMainLines[0]).toBe('import "./zodJitless";');
+  });
 });

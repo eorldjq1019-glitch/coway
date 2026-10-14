@@ -4,7 +4,7 @@ import path from "node:path";
 
 describe("FX-UX8 Admin Loading Screen Verification", () => {
   const rootDir = path.resolve(__dirname, "..");
-  const appPath = path.join(rootDir, "client/src/App.tsx");
+  const appPath = path.join(rootDir, "client/src/AdminApp.tsx");
   const authPath = path.join(rootDir, "client/src/pages/AdminAuth.tsx");
   const loadingScreenPath = path.join(rootDir, "client/src/components/admin/AdminLoadingScreen.tsx");
   const loadingCssPath = path.join(rootDir, "client/src/components/admin/AdminLoadingScreen.css");

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "tsx watch server/_core/index.ts",
     "prebuild": "node scripts/build-scene-assets.mjs",
-    "build": "vite build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=server-dist/server && node copy-dist.cjs && node scripts/build-i18n-shells.mjs && node scripts/build-sitemap.mjs && node scripts/check-public-artifacts.mjs",
+    "build": "vite build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=server-dist/server && node copy-dist.cjs && node scripts/build-i18n-shells.mjs && node scripts/build-sitemap.mjs && node scripts/check-public-artifacts.mjs && node scripts/check-admin-path-leak.mjs",
     "start": "NODE_ENV=production node server-dist/server/index.js",
     "check": "tsc --noEmit",
     "format": "prettier --write .",

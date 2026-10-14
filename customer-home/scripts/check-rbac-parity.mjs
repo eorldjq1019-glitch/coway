@@ -109,7 +109,7 @@ export function extractNavRoutes(navAccordionContent) {
 }
 
 export function checkRbacParity(baseDir = defaultBaseDir) {
-  const appFile = path.join(baseDir, "client/src/App.tsx");
+  const appFile = path.join(baseDir, "client/src/AdminApp.tsx");
   const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
   const violations = [];
 

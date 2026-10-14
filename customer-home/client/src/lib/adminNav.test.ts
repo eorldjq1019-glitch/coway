@@ -6,7 +6,7 @@ import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 
 describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
   it("NAV_GROUPS의 모든 href가 App.tsx 라우트에 존재해야 한다", () => {
-    const appTsxPath = path.resolve(__dirname, "../App.tsx");
+    const appTsxPath = path.resolve(__dirname, "../AdminApp.tsx");
     const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
 
     // Extract all Route paths from App.tsx (e.g. path={"/admin/..."})
@@ -66,7 +66,7 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
     const allHrefs = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href)));
     expect(allHrefs.has(adminPath("/branches")), "NAV_GROUPS must include /admin/branches").toBe(true);
 
-    const appTsxPath = path.resolve(__dirname, "../App.tsx");
+    const appTsxPath = path.resolve(__dirname, "../AdminApp.tsx");
     const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
 
     const routeRegex = /path=\{?(?:adminPath\((?:["']([^"']*)["'])?\)|(ADMIN_BASE))\}?/g;

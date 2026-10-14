@@ -1,0 +1,85 @@
+import { Suspense, useEffect } from "react";
+import { lazyWithReload as lazy } from "./lib/lazyWithReload";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Route, Switch, useLocation } from "wouter";
+import { track } from "./lib/track";
+import { maskTokenPath } from "../../shared/tokenPath";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { useI18n } from "@/lib/i18n/useI18n";
+import { useReferralAttribution } from "./hooks/useReferralAttribution";
+import { FlagProvider } from "./contexts/FlagContext";
+
+const Home = lazy(() => import("./pages/Home"));
+const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
+const PartnerPortal = lazy(() => import("./pages/PartnerPortal"));
+const SharedPlanPage = lazy(() => import("./pages/SharedPlanPage"));
+const Promo = lazy(() => import("./pages/Promo"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const ConfirmIntake = lazy(() => import("./pages/ConfirmIntake"));
+
+function PageLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="flex h-screen w-screen items-center justify-center bg-[#f7f2ea] text-sm text-[#7a6452]">
+      {t("common.loadingScreen")}
+    </div>
+  );
+}
+
+function Router() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Switch>
+        <Route path={"/"} component={Home} />
+        <Route path={"/r/:token"} component={Home} />
+        <Route path={"/plan/:token"} component={SharedPlanPage} />
+        <Route path={"/confirm/:token"} component={ConfirmIntake} />
+        <Route path={"/confirm"} component={ConfirmIntake} />
+        <Route path={"/my-consultation/:token"} component={CustomerPortal} />
+        <Route path={"/partner/p/:token"} component={PartnerPortal} />
+        <Route path={"/privacy"} component={LegalPage} />
+        <Route path={"/terms"} component={LegalPage} />
+        <Route path={"/:lang/privacy"} component={LegalPage} />
+        <Route path={"/:lang/terms"} component={LegalPage} />
+        <Route path={"/promo"} component={Promo} />
+        <Route path={"/:lang/promo"} component={Promo} />
+        <Route path={"/p/:slug"} component={Promo} />
+        <Route path={"/:lang/p/:slug"} component={Promo} />
+        <Route path={"/:lang/r/:token"} component={Home} />
+        <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
+        <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
+        <Route path={"/:lang"} component={Home} />
+        <Route path={"/404"} component={NotFound} />
+        {/* Final fallback route */}
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
+}
+
+function CustomerApp() {
+  useReferralAttribution();
+  const [location] = useLocation();
+
+  useEffect(() => {
+    track("page_view", maskTokenPath(location));
+  }, [location]);
+
+  return (
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="light" switchable>
+        <TooltipProvider>
+          <Toaster />
+          <FlagProvider>
+            <Router />
+          </FlagProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default CustomerApp;

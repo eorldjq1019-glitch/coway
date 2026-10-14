@@ -66,9 +66,43 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/ops-f4zbc3ay.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/public/ops-f4zbc3ay.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/ops-f4zbc3ay",
+      "destination": "/ops-f4zbc3ay.html"
+    },
+    {
+      "source": "/ops-f4zbc3ay/(.*)",
+      "destination": "/ops-f4zbc3ay.html"
+    },
     {
       "source": "/api/(.*)",
       "destination": "/api/index.ts"
