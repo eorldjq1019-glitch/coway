@@ -1,8 +1,25 @@
 #!/usr/bin/env node
-import fs from "node:fs";
+import { register } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const loaderCode = `
+export async function resolve(specifier, context, nextResolve) {
+  try { return await nextResolve(specifier, context); }
+  catch (err) {
+    if (specifier.endsWith(".js")) {
+      try { return await nextResolve(specifier.slice(0, -3) + ".ts", context); } catch {}
+    }
+    throw err;
+  }
+}
+`;
+register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64")}`, import.meta.url);
+
+import fs from "node:fs";
 import { S3Client, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-import { planProduct, processImage, applyProduct, validateR2Config } from "../server/db/storeDetailsApply.ts";
+
+const { planProduct, processImage, applyProduct, validateR2Config } = await import("../server/db/storeDetailsApply.ts");
 
 const args = process.argv.slice(2);
 
