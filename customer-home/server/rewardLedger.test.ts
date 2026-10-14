@@ -113,7 +113,7 @@ describe("rewardLedger", () => {
     expect(res.rewardStatus).toBe("requested");
     const lead = store.consultationRequests.lead1;
     expect(lead.rewardStatus).toBe("requested");
-    expect(lead.rewardTrack).toBe("contract");
+    expect(lead.rewardTrack).toBe("referral");
     expect(lead.rewardContractNo).toBe("AB123456");
     expect(lead.rewardContractMonth).toBe("2026-10");
     expect(lead.rewardContractDate).toBe("2026-10-01");

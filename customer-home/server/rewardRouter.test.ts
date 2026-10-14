@@ -114,7 +114,7 @@ describe("rewardRouter", () => {
       user: { id: "a1", openId: "a1", role: "agent", email: "agent@coway.test" },
     } as any);
 
-    await expect(agentCaller.approve({ consultationId: "lead1" })).rejects.toThrow();
+    await expect(agentCaller.approve({ consultationId: "lead1", track: "referral" })).rejects.toThrow();
   });
 
   it("listPending 이 지점 관리자에게 자기 지점만 반환하며 응답에 전화·원문 계약번호가 없음(문자열 검색)", async () => {

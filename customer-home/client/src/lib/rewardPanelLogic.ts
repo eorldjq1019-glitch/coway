@@ -15,6 +15,9 @@ export interface RewardLeadInfo {
   rewardRequestedBy?: string | null;
   rewardApprovedBy?: string | null;
   rewardVoidReason?: string | null;
+  rewardTrackRequested?: "contract" | "referral" | null;
+  rewardTrackReason?: string | null;
+  intakeIntent?: string | null;
 }
 
 export function isContractNoInputValid(raw?: string | null): boolean {
@@ -27,6 +30,17 @@ export function isReasonValid(r?: string | null): boolean {
   if (typeof r !== "string") return false;
   const trimmed = r.trim();
   return trimmed.length >= 2 && trimmed.length <= 200;
+}
+
+export function isTrackReasonValid(requestedTrack?: string | null, reason?: string | null): boolean {
+  if (requestedTrack !== "contract") return true;
+  if (typeof reason !== "string") return false;
+  const trimmed = reason.trim();
+  return trimmed.length >= 5 && trimmed.length <= 200;
+}
+
+export function defaultApproveTrack(item?: { rewardTrackRequested?: string | null } | null): "contract" | "referral" {
+  return item?.rewardTrackRequested === "contract" ? "contract" : "referral";
 }
 
 export function panelMode(

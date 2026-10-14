@@ -8,9 +8,11 @@ import {
   approveReward,
   rejectReward,
   cancelReward,
+} from "../db/rewardLedger.js";
+import {
   listPendingRewards,
   getRewardForLead,
-} from "../db/rewardLedger.js";
+} from "../db/rewardLedgerRead.js";
 
 export const rewardRouter = router({
   request: agentProcedure
@@ -18,6 +20,8 @@ export const rewardRouter = router({
       consultationId: z.string().min(1),
       contractNo: z.string().min(1).max(60),
       contractDate: z.string(),
+      requestedTrack: z.enum(["contract", "referral"]).optional(),
+      trackReason: z.string().optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       await assertLeadAccessById(input.consultationId, ctx.user);
@@ -26,6 +30,8 @@ export const rewardRouter = router({
         contractNoRaw: input.contractNo,
         contractDate: input.contractDate,
         actorId: ctx.user.openId || ctx.user.id,
+        requestedTrack: input.requestedTrack,
+        trackReason: input.trackReason,
       });
       const normalized = normalizeContractNo(input.contractNo);
       const last4 = normalized ? contractNoLast4(normalized) : "";
@@ -39,6 +45,7 @@ export const rewardRouter = router({
           contractNoLast4: last4,
           contractDate: input.contractDate,
           rewardStatus: res.rewardStatus,
+          requestedTrack: input.requestedTrack ?? "referral",
         },
       }).catch(() => {});
       return res;
@@ -47,6 +54,7 @@ export const rewardRouter = router({
   approve: managerProcedure
     .input(z.object({
       consultationId: z.string().min(1),
+      track: z.enum(["contract", "referral"]),
     }))
     .mutation(async ({ input, ctx }) => {
       await assertLeadAccessById(input.consultationId, ctx.user);
@@ -54,6 +62,7 @@ export const rewardRouter = router({
         consultationId: input.consultationId,
         actorId: ctx.user.openId || ctx.user.id,
         actorRole: ctx.user.role,
+        track: input.track,
       });
       createAuditLog({
         action: "reward.approve",
@@ -64,6 +73,8 @@ export const rewardRouter = router({
         afterJson: {
           rewardStatus: res.rewardStatus,
           rewardPayableMonth: res.rewardPayableMonth,
+          track: input.track,
+          requestedTrack: res.requestedTrack ?? null,
         },
       }).catch(() => {});
       return res;

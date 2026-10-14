@@ -3,17 +3,15 @@ import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { normalizeRole } from "../_core/roles.js";
 import { monthKeyKst, ymdKst } from "../../shared/kst.js";
-import { normalizeContractNo, contractNoKey, contractNoLast4 } from "../../shared/rewardContractNo.js";
-import { decryptLeadContact, maskDisplayName } from "./leadCrypto.js";
+import { normalizeContractNo, contractNoKey } from "../../shared/rewardContractNo.js";
 import { isPartnerApplicantDoc } from "./partnerPortal.js";
 
 export const REWARD_ELIGIBLE_STAGES = ["won", "contract-sent", "install-scheduled", "installed"] as const;
 
 export function deriveRewardTrack(d: any): "contract" | "referral" | null {
   if (!d || isPartnerApplicantDoc(d)) return null;
-  if (d.rewardTrack === "contract" || d.rewardTrack === "referral") return d.rewardTrack;
   if (!d.referralCode) return null;
-  return d.referralTrack === "referral" ? "referral" : "contract";
+  return "referral";
 }
 
 export function resolvePayableMonth(contractMonth: string, nowMonth: string, statuses: Record<string, string | undefined>): string {
@@ -34,10 +32,21 @@ function checkContractDate(dateStr: string) {
   if (dateStr > ymdKst()) throw new TRPCError({ code: "BAD_REQUEST", message: "미래 날짜는 계약일로 입력할 수 없습니다." });
 }
 
-export async function requestReward(params: { consultationId: string; contractNoRaw: string; contractDate: string; actorId: string }) {
+export async function requestReward(params: {
+  consultationId: string; contractNoRaw: string; contractDate: string; actorId: string;
+  requestedTrack?: "contract" | "referral"; trackReason?: string;
+}) {
   const normalized = normalizeContractNo(params.contractNoRaw);
   if (!normalized) throw new TRPCError({ code: "BAD_REQUEST", message: "계약번호는 영문·숫자 6~30자로 입력하세요" });
   checkContractDate(params.contractDate);
+
+  const requestedTrack = params.requestedTrack ?? "referral";
+  const trimmedReason = params.trackReason?.trim();
+  if (requestedTrack === "contract") {
+    if (!trimmedReason || trimmedReason.length < 5 || trimmedReason.length > 200) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "계약 보상을 요청하려면 이유를 5자 이상 적어 주세요" });
+    }
+  }
 
   const key = contractNoKey(normalized);
   const leadRef = firestore.collection("consultationRequests").doc(params.consultationId);
@@ -59,10 +68,12 @@ export async function requestReward(params: { consultationId: string; contractNo
       throw new TRPCError({ code: "CONFLICT", message: "이미 다른 상담에 쓰인 계약번호입니다" });
     }
 
+    const finalReason = trimmedReason ? trimmedReason : undefined;
     tx.set(contractRef, { normalized, holderConsultationId: params.consultationId, status: "held", updatedAt: new Date() });
     tx.update(leadRef, {
-      rewardTrack: track, rewardStatus: "requested",
-      rewardContractNo: normalized, rewardContractNoKey: key,
+      rewardTrack: "referral", rewardTrackRequested: requestedTrack,
+      rewardTrackReason: finalReason ?? FieldValue.delete(), rewardTrackDecidedBy: FieldValue.delete(),
+      rewardStatus: "requested", rewardContractNo: normalized, rewardContractNoKey: key,
       rewardContractDate: params.contractDate, rewardContractMonth: params.contractDate.slice(0, 7),
       rewardRequestedBy: params.actorId, rewardRequestedAt: new Date().toISOString(),
       rewardVoidReason: FieldValue.delete(), rewardVoidedBy: FieldValue.delete(), rewardVoidedAt: FieldValue.delete(),
@@ -73,12 +84,16 @@ export async function requestReward(params: { consultationId: string; contractNo
   return { rewardStatus: "requested" as const };
 }
 
-export async function approveReward(params: { consultationId: string; actorId: string; actorRole?: string | null }) {
+export async function approveReward(params: {
+  consultationId: string; actorId: string; actorRole?: string | null; track?: "contract" | "referral";
+}) {
   const leadRef = firestore.collection("consultationRequests").doc(params.consultationId);
   const nowMonth = monthKeyKst();
   const [y, m] = nowMonth.split("-").map(Number);
   const nextMonth = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}`;
   let finalPayableMonth = "";
+  let finalTrack: "contract" | "referral" = "referral";
+  let requestedTrack: string | null = null;
 
   await firestore.runTransaction(async (tx) => {
     const leadSnap = await tx.get(leadRef);
@@ -100,18 +115,21 @@ export async function approveReward(params: { consultationId: string; actorId: s
       throw new TRPCError({ code: "FORBIDDEN", message: "신청한 사람은 승인할 수 없습니다" });
     }
 
+    finalTrack = params.track ?? (lead.rewardTrackRequested === "contract" ? "contract" : "referral");
+    requestedTrack = lead.rewardTrackRequested ?? null;
+
     const statuses: Record<string, string | undefined> = {
       [contractMonth]: cSnap.data()?.status, [nowMonth]: nSnap.data()?.status, [nextMonth]: xSnap.data()?.status,
     };
     finalPayableMonth = resolvePayableMonth(contractMonth, nowMonth, statuses);
 
     tx.update(leadRef, {
-      rewardStatus: "approved", rewardPayableMonth: finalPayableMonth,
-      rewardApprovedBy: params.actorId, rewardApprovedAt: new Date().toISOString(),
+      rewardStatus: "approved", rewardTrack: finalTrack, rewardTrackDecidedBy: params.actorId,
+      rewardPayableMonth: finalPayableMonth, rewardApprovedBy: params.actorId, rewardApprovedAt: new Date().toISOString(),
     });
   });
 
-  return { rewardStatus: "approved" as const, rewardPayableMonth: finalPayableMonth };
+  return { rewardStatus: "approved" as const, rewardPayableMonth: finalPayableMonth, track: finalTrack, requestedTrack };
 }
 
 export async function voidReward(params: { consultationId: string; actorId: string; reason: string; allowed: ("requested" | "approved")[] }) {
@@ -159,37 +177,4 @@ export async function cancelReward(params: { consultationId: string; actorId: st
   return voidReward({ ...params, reason: checkReason(params.reason), allowed: ["requested", "approved"] });
 }
 
-export async function listPendingRewards(branchId?: string) {
-  const snap = await firestore.collection("consultationRequests").where("rewardStatus", "==", "requested").limit(300).get();
-  const items = snap.docs
-    .map((doc) => ({ id: doc.id, data: doc.data() || {} }))
-    .filter(({ data }) => (branchId ? data.branchId === branchId : true))
-    .map(({ id, data }) => {
-      const contact = decryptLeadContact(data, false);
-      const reqAt = data.rewardRequestedAt;
-      const requestedAt = typeof reqAt === "string" ? reqAt : reqAt?.toDate?.()?.toISOString() ?? (reqAt ? new Date(reqAt).toISOString() : "");
-      return {
-        consultationId: id, customerName: maskDisplayName(contact.name || ""),
-        referralCode: data.referralCode ?? null, rewardTrack: data.rewardTrack,
-        contractNoLast4: data.rewardContractNo ? contractNoLast4(data.rewardContractNo) : "",
-        rewardContractDate: data.rewardContractDate ?? null, rewardRequestedBy: data.rewardRequestedBy ?? null,
-        rewardRequestedAt: requestedAt, leadStage: data.leadStage ?? null, branchId: data.branchId ?? null,
-      };
-    });
-
-  items.sort((a, b) => (a.rewardRequestedAt || "").localeCompare(b.rewardRequestedAt || ""));
-  return items;
-}
-
-export function getRewardForLead(lead: any) {
-  const stage = lead?.leadStage;
-  return {
-    track: deriveRewardTrack(lead),
-    eligibleStage: Boolean(stage && (REWARD_ELIGIBLE_STAGES as readonly string[]).includes(stage)),
-    rewardStatus: lead?.rewardStatus ?? null,
-    contractNoLast4: lead?.rewardContractNo ? contractNoLast4(lead.rewardContractNo) : null,
-    rewardContractDate: lead?.rewardContractDate ?? null, rewardContractMonth: lead?.rewardContractMonth ?? null,
-    rewardPayableMonth: lead?.rewardPayableMonth ?? null, rewardRequestedBy: lead?.rewardRequestedBy ?? null,
-    rewardApprovedBy: lead?.rewardApprovedBy ?? null, rewardVoidReason: lead?.rewardVoidReason ?? null,
-  };
-}
+export { listPendingRewards, getRewardForLead } from "./rewardLedgerRead.js";

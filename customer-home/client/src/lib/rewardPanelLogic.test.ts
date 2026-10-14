@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isContractNoInputValid, isReasonValid, panelMode } from "./rewardPanelLogic";
+import { isContractNoInputValid, isReasonValid, isTrackReasonValid, defaultApproveTrack, panelMode } from "./rewardPanelLogic";
 
 describe("rewardPanelLogic", () => {
   describe("isContractNoInputValid", () => {
@@ -105,4 +105,42 @@ describe("rewardPanelLogic", () => {
       expect(isReasonValid("취소 사유")).toBe(true);
     });
   });
+
+  describe("isTrackReasonValid", () => {
+    it("returns true for referral track regardless of reason", () => {
+      expect(isTrackReasonValid("referral", "")).toBe(true);
+      expect(isTrackReasonValid("referral", undefined)).toBe(true);
+    });
+
+    it("returns false for contract track when reason is missing or not a string", () => {
+      expect(isTrackReasonValid("contract", "")).toBe(false);
+      expect(isTrackReasonValid("contract", null)).toBe(false);
+      expect(isTrackReasonValid("contract", undefined)).toBe(false);
+    });
+
+    it("returns false for contract track when trimmed length is under 5 characters", () => {
+      expect(isTrackReasonValid("contract", "  abcd  ")).toBe(false);
+      expect(isTrackReasonValid("contract", "1234")).toBe(false);
+    });
+
+    it("returns true for contract track when trimmed length is between 5 and 200 characters", () => {
+      expect(isTrackReasonValid("contract", "12345")).toBe(true);
+      expect(isTrackReasonValid("contract", "회원이 직접 계약 완료함")).toBe(true);
+      expect(isTrackReasonValid("contract", "a".repeat(200))).toBe(true);
+      expect(isTrackReasonValid("contract", "a".repeat(201))).toBe(false);
+    });
+  });
+
+  describe("defaultApproveTrack", () => {
+    it("returns contract when rewardTrackRequested is contract", () => {
+      expect(defaultApproveTrack({ rewardTrackRequested: "contract" })).toBe("contract");
+    });
+
+    it("returns referral when rewardTrackRequested is referral or missing", () => {
+      expect(defaultApproveTrack({ rewardTrackRequested: "referral" })).toBe("referral");
+      expect(defaultApproveTrack({ rewardTrackRequested: null })).toBe("referral");
+      expect(defaultApproveTrack(null)).toBe("referral");
+    });
+  });
 });
+

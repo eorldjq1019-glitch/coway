@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { ConfirmActionDialog } from "./ConfirmActionDialog";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { REWARD_TEXT } from "@/lib/rewardTexts";
-import { panelMode, isContractNoInputValid, isReasonValid } from "@/lib/rewardPanelLogic";
-import { ymdKst } from "@shared/kst";
+import { panelMode, isReasonValid } from "@/lib/rewardPanelLogic";
+import { RewardRequestForm } from "./RewardRequestForm";
+import { RewardApproveDialog } from "./RewardApproveDialog";
 
 export interface LeadRewardPanelProps {
   consultationId: string;
@@ -17,10 +17,7 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
   const leadQuery = trpc.reward.getForLead.useQuery({ consultationId });
   const meQuery = trpc.admin.me.useQuery();
 
-  const [contractNo, setContractNo] = useState("");
-  const [contractDate, setContractDate] = useState(() => ymdKst());
   const [reason, setReason] = useState("");
-  const [requestConfirmOpen, setRequestConfirmOpen] = useState(false);
   const [approveConfirmOpen, setApproveConfirmOpen] = useState(false);
   const [voidDialogOpen, setVoidDialogOpen] = useState<"reject" | "cancel" | null>(null);
 
@@ -29,14 +26,6 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
     utils.reward.listPending.invalidate();
   };
 
-  const requestMut = trpc.reward.request.useMutation({
-    onSuccess: () => { toast.success(REWARD_TEXT.requestSuccess); invalidate(); setContractNo(""); },
-    onError: (err) => toast.error(err.message),
-  });
-  const approveMut = trpc.reward.approve.useMutation({
-    onSuccess: () => { toast.success(REWARD_TEXT.approveSuccess); invalidate(); },
-    onError: (err) => toast.error(err.message),
-  });
   const rejectMut = trpc.reward.reject.useMutation({
     onSuccess: () => { toast.success(REWARD_TEXT.rejectSuccess); invalidate(); setReason(""); setVoidDialogOpen(null); },
     onError: (err) => toast.error(err.message),
@@ -46,7 +35,7 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
     onError: (err) => toast.error(err.message),
   });
 
-  const isBusy = requestMut.isPending || approveMut.isPending || rejectMut.isPending || cancelMut.isPending;
+  const isBusy = rejectMut.isPending || cancelMut.isPending;
   const info = leadQuery.data;
   const role = meQuery.data?.role;
   const myOpenId = meQuery.data?.openId ?? (meQuery.data as any)?.id;
@@ -54,7 +43,8 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
 
   if (mode === "hidden" || !info) return null;
 
-  const trackLabel = info.track ? REWARD_TEXT.trackLabel[info.track] : null;
+  const trackKey = info.track as keyof typeof REWARD_TEXT.trackLabel | undefined;
+  const trackLabel = trackKey && trackKey in REWARD_TEXT.trackLabel ? REWARD_TEXT.trackLabel[trackKey] : null;
   const statusKey = info.rewardStatus as keyof typeof REWARD_TEXT.statusLabel | undefined;
   const statusLabel = statusKey ? REWARD_TEXT.statusLabel[statusKey] : null;
 
@@ -85,33 +75,7 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
       )}
 
       {mode === "requestForm" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <input
-              type="text"
-              maxLength={60}
-              placeholder={REWARD_TEXT.contractNo}
-              value={contractNo}
-              onChange={(e) => setContractNo(e.target.value)}
-              disabled={isBusy}
-              style={{ flex: 1, padding: "5px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", color: "var(--admin-text-main)", fontSize: "12px" }}
-            />
-            <input
-              type="date"
-              max={ymdKst()}
-              value={contractDate}
-              onChange={(e) => setContractDate(e.target.value)}
-              disabled={isBusy}
-              style={{ padding: "5px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", color: "var(--admin-text-main)", fontSize: "12px" }}
-            />
-            <Button size="sm" onClick={() => setRequestConfirmOpen(true)} disabled={isBusy || !isContractNoInputValid(contractNo)} style={{ height: "30px", fontSize: "11px", fontWeight: 700 }}>
-              {REWARD_TEXT.request}
-            </Button>
-          </div>
-          {contractNo.length > 0 && !isContractNoInputValid(contractNo) && (
-            <span style={{ fontSize: "11px", color: "var(--admin-danger-text)" }}>{REWARD_TEXT.noticeContractNoRule}</span>
-          )}
-        </div>
+        <RewardRequestForm consultationId={consultationId} onDone={invalidate} />
       )}
 
       {mode === "approveActions" && (
@@ -137,18 +101,16 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
         <div style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{REWARD_TEXT.noticeEligibleStage}</div>
       )}
 
-      <ConfirmActionDialog
-        open={requestConfirmOpen} onOpenChange={setRequestConfirmOpen}
-        title={REWARD_TEXT.confirmRequestTitle} description={REWARD_TEXT.confirmRequestDesc}
-        confirmLabel={REWARD_TEXT.request} cancelLabel={REWARD_TEXT.dialogCancel} pending={isBusy}
-        onConfirm={() => { setRequestConfirmOpen(false); requestMut.mutate({ consultationId, contractNo, contractDate }); }}
-      />
-
-      <ConfirmActionDialog
-        open={approveConfirmOpen} onOpenChange={setApproveConfirmOpen}
-        title={REWARD_TEXT.confirmApproveTitle} description={REWARD_TEXT.confirmApproveDesc}
-        confirmLabel={REWARD_TEXT.approve} cancelLabel={REWARD_TEXT.dialogCancel} pending={isBusy}
-        onConfirm={() => { setApproveConfirmOpen(false); approveMut.mutate({ consultationId }); }}
+      <RewardApproveDialog
+        open={approveConfirmOpen}
+        onOpenChange={setApproveConfirmOpen}
+        item={{
+          consultationId,
+          rewardTrackRequested: info.rewardTrackRequested,
+          rewardTrackReason: info.rewardTrackReason,
+          intakeIntent: info.intakeIntent,
+        }}
+        onDone={invalidate}
       />
 
       <AlertDialog open={Boolean(voidDialogOpen)} onOpenChange={(o) => { if (!o) { setVoidDialogOpen(null); setReason(""); } }}>

@@ -19,6 +19,15 @@ export const REWARD_TEXT = {
     referral: "소개 보상",
   },
 
+  intakeIntentLabel: {
+    consult: "상담 신청",
+    apply: "바로 렌탈 신청",
+    none: "기록 없음",
+  },
+
+  customerButton: "고객이 누른 버튼",
+  noneRecord: "기록 없음",
+
   request: "보상 신청",
   approve: "승인",
   reject: "반려",
@@ -49,4 +58,14 @@ export const REWARD_TEXT = {
   approveSuccess: "보상이 승인되었습니다.",
   rejectSuccess: "보상이 반려되었습니다.",
   cancelSuccess: "보상이 취소되었습니다.",
+
+  requestContractCheckbox: "회원이 직접 설명·계약까지 함 → 계약 보상 요청",
+  requestedTrack: "요청 갈래",
+  requestedTrackBadge: "계약 보상 요청",
+  trackReason: "요청 사유",
+  trackReasonPlaceholder: "계약 보상 요청 이유를 5자 이상 적어 주세요 (5~200자)",
+  trackReasonRule: "계약 보상을 요청하려면 이유를 5자 이상 200자 이하로 적어 주세요",
+
+  selectTrack: "보상 갈래 선택",
+  decidedTrack: "최종 결정 갈래",
 } as const;
