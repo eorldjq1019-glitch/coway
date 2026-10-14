@@ -85,7 +85,7 @@ export async function resolvePartnerBranchId(id: string, consultationOnly = fals
 
 export interface PartnerPortalSummary {
   partnerId: string; code: string; branchId: string;
-  stats: { visitors: number; leads: number; contracts: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string };
+  stats: { visitors: number; leads: number; contracts: number; referrals: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string };
   monthlySettlements: Array<{
     month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
     status: "paid" | "scheduled" | "review"; estimated?: number; hqAmount?: number;
@@ -123,10 +123,12 @@ export async function getPartnerPortalSummary(
   const leadDocs = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data()));
   const leadsCount = leadDocs.length;
   let contractsCount = 0;
+  let referralsCount = 0;
   leadDocs.forEach((d) => {
-    const stage = d.data()?.leadStage;
-    if (stage === "won" || stage === "installed") {
-      contractsCount++;
+    const data = d.data(), st = data?.rewardStatus;
+    if (st === "approved" || st === "confirmed" || st === "paid") {
+      if (data?.rewardTrack === "contract") contractsCount++;
+      else if (data?.rewardTrack === "referral") referralsCount++;
     }
   });
 
@@ -163,12 +165,12 @@ export async function getPartnerPortalSummary(
   }
 
   const rawTiers = await getCommissionTiers();
-  const commission = computeCommission(rawTiers, { contracts: contractsCount, referrals: 0 });
+  const commission = computeCommission(rawTiers, { contracts: contractsCount, referrals: referralsCount });
   const commissionTotal = commission.grossAmount;
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
 
   return {
-    partnerId, code, branchId: branchId || cd.branchId || "main", stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, commissionTotal, pendingCommission, confirmedAt },
+    partnerId, code, branchId: branchId || cd.branchId || "main", stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, referrals: referralsCount, commissionTotal, pendingCommission, confirmedAt },
     monthlySettlements,
   };
 }

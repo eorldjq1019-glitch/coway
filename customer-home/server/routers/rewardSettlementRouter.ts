@@ -7,7 +7,7 @@ import { firestore } from "../_core/firestore.js";
 import { resolveBranchScope, assertLeadAccessById } from "../leadAccessHelpers.js";
 import { setPartnerPaid, cancelConfirmedReward } from "../db/rewardPayout.js";
 import { listAdjustments, resolveAdjustment } from "../db/rewardAdjustments.js";
-import { partnerRewardHistory } from "../db/rewardHistory.js";
+import { partnerRewardHistory, monthRewardSummary } from "../db/rewardHistory.js";
 
 const payoutGuard = flagGuard("payout_settlement");
 
@@ -117,5 +117,15 @@ export const rewardSettlementRouter = router({
         throw new TRPCError({ code: "FORBIDDEN", message: "다른 지점 회원의 실적은 조회할 수 없습니다." });
       }
       return partnerRewardHistory(input.partnerId, input.months);
+    }),
+
+  monthSummary: managerProcedure
+    .input(z.object({
+      yearMonth: z.string().regex(/^\d{4}-\d{2}$/),
+    }))
+    .query(async ({ input, ctx }) => {
+      const scope = resolveBranchScope(ctx.user);
+      const branchId = scope.kind === "only" ? scope.branchId : undefined;
+      return monthRewardSummary(input.yearMonth, branchId);
     }),
 });

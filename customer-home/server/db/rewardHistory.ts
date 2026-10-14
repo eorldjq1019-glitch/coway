@@ -130,3 +130,59 @@ export async function listBoardRows(ym: string, branchId?: string) {
 
   return { status: monthRes.status, items };
 }
+
+export const rewardHistoryOps = {
+  listBoardRows,
+};
+
+export async function monthRewardSummary(ym: string, branchId?: string) {
+  try {
+    const { items } = await rewardHistoryOps.listBoardRows(ym, branchId);
+    let totalContracts = 0;
+    let totalReferrals = 0;
+    let totalGrossAmount = 0;
+    let totalNetAmount = 0;
+    const records = [];
+    for (const it of items) {
+      const deals = (it.contracts ?? 0) + (it.referrals ?? 0);
+      totalContracts += it.contracts ?? 0;
+      totalReferrals += it.referrals ?? 0;
+      totalGrossAmount += it.estimated ?? 0;
+      totalNetAmount += it.hqAmount ?? 0;
+      if (deals > 0) {
+        const est = it.estimated ?? 0;
+        records.push({
+          code: it.partnerId,
+          partnerName: it.name,
+          bankName: "—",
+          accountNumber: "—",
+          usageCount: deals,
+          contracts: it.contracts ?? 0,
+          referrals: it.referrals ?? 0,
+          grossAmount: est,
+          incomeTax: Math.floor(est * 0.03),
+          localIncomeTax: Math.floor(est * 0.003),
+          netPayout: it.hqAmount ?? 0,
+          rewardStatus: it.rewardStatus,
+        });
+      }
+    }
+    return {
+      configured: true as const,
+      yearMonth: ym,
+      totalDeals: totalContracts + totalReferrals,
+      totalContracts,
+      totalReferrals,
+      totalGrossAmount,
+      totalTaxAmount: totalGrossAmount - totalNetAmount,
+      totalNetAmount,
+      records,
+    };
+  } catch (err: any) {
+    if (err?.name === "CommissionNotConfiguredError" || err?.isCommissionUnset || err?.message?.includes("수수료 CMS 미설정")) {
+      return { configured: false as const };
+    }
+    throw err;
+  }
+}
+

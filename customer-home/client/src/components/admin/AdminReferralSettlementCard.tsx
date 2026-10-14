@@ -21,15 +21,16 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
   const [editingCodes, setEditingCodes] = useState<Record<string, string>>({});
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const query = trpc.partnerAdmin.settlementSummary.useQuery({ yearMonth });
+  const query = trpc.rewardSettlement.monthSummary.useQuery({ yearMonth });
   const codesQuery = trpc.partnerAdmin.referralCodes.useQuery();
   const exportCsv = trpc.partnerAdmin.exportSettlementCsv.useMutation();
   const updateCodeMutation = trpc.partnerSettlement.updatePartnerCowaySellerCode.useMutation();
 
   const codeMap = new Map((codesQuery.data ?? []).map((c: any) => [c.code, c]));
   const data = query.data;
-  const isUnconfigured = data && "configured" in data && data.configured === false;
-  const records = !isUnconfigured && data && "records" in data ? data.records ?? [] : [];
+  const isUnconfigured = Boolean(data && "configured" in data && data.configured === false);
+  const summary = data && "configured" in data && data.configured ? data : null;
+  const records = summary?.records ?? [];
 
   const handleDownloadCsv = () => {
     const [year, month] = yearMonth.split("-").map(Number);
@@ -105,19 +106,19 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #f2e1d7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>총 실적 건수</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalDeals' in data ? data.totalDeals : 0)}건</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-accent-text)", marginTop: "2px" }}>{(summary?.totalDeals ?? 0)}건</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", fontWeight: 600 }}>총 지급액 (세전)</span>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalGrossAmount' in data ? data.totalGrossAmount : 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-text-main)", marginTop: "2px" }}>{(summary?.totalGrossAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-danger-soft)", border: "1px solid var(--admin-danger-soft)", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-danger-text)", fontWeight: 600 }}>원천징수세액 (3.3%)</span>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalTaxAmount' in data ? data.totalTaxAmount : 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--admin-danger-text)", marginTop: "2px" }}>{(summary?.totalTaxAmount ?? 0).toLocaleString()}원</div>
         </div>
         <div style={{ background: "var(--admin-bg)", border: "1px solid #dcfce7", borderRadius: "8px", padding: "12px 16px" }}>
           <span style={{ fontSize: "11px", color: "var(--admin-success-text)", fontWeight: 600 }}>실수령 합계 (96.7%)</span>
-          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success-text)", marginTop: "2px" }}>{(!isUnconfigured && data && 'totalNetAmount' in data ? data.totalNetAmount : 0).toLocaleString()}원</div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: "var(--admin-success-text)", marginTop: "2px" }}>{(summary?.totalNetAmount ?? 0).toLocaleString()}원</div>
         </div>
       </div>
 

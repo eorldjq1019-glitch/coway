@@ -134,7 +134,7 @@ describe("M43: getPartnerPortalSummary & getPartnerPortalInbox integrity", () =>
 
   it("2. 정상 조회 시 인위적 4배 방문자 곱셈 없이 실제 리드 수 반영", async () => {
     mockConsultations = [
-      { name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won" },
+      { name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract" },
       { name: "김철수", phone: "01098765432", status: "consulting", leadStage: "consulting" },
     ];
     const summary = await getPartnerPortalSummary("partner-1", "CODE-999");

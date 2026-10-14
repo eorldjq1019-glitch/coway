@@ -62,7 +62,7 @@ export async function exportPartnerSettlementCsv(params: {
     records.push({
       code: snap.code || c.code, partnerName: resolvedPartnerName,
       bankName, accountNumber,
-      usageCount: snap.usageCount ?? snap.contracts ?? 0, grossAmount: snap.grossAmount,
+      usageCount: snap.usageCount ?? ((snap.contracts ?? 0) + (snap.referrals ?? 0)), grossAmount: snap.grossAmount,
       incomeTax: snap.incomeTax ?? 0, localIncomeTax: snap.localIncomeTax ?? 0, netPayout: snap.netPayout,
       payoutStatus,
     });

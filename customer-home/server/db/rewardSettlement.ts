@@ -49,14 +49,19 @@ export async function confirmPartnerRewards(
   ym: string, partnerCode: string, confirmedBy: string, idempotencyKey?: string
 ): Promise<{ snapshot: any; isIdempotent: boolean }> {
   const [ownerId, partnerLabel] = await Promise.all([resolvePartnerOwnerByCode(partnerCode), getPartnerLabel(partnerCode)]);
-  const [bank, table] = await Promise.all([getDecryptedBankAccountForExport(ownerId ?? partnerCode), getCommissionTable()]);
+  const bank = await getDecryptedBankAccountForExport(ownerId ?? partnerCode);
 
   return firestore.runTransaction(async (tx) => {
-    const monthRef = firestore.collection("settlements").doc(ym);
     const partnerRef = firestore.collection("partnerSettlements").doc(`${ym}_${partnerCode}`);
-    const [monthSnap, partnerSnap, items, approvedAdjustments] = await Promise.all([
+    const partnerSnap = await tx.get(partnerRef);
+    const pData = partnerSnap.exists ? partnerSnap.data() : null;
+    if (pData?.snapshot) {
+      if (idempotencyKey && pData.idempotencyKey === idempotencyKey) return { snapshot: pData.snapshot, isIdempotent: true };
+      throw new TRPCError({ code: "CONFLICT", message: "이미 확정된 회원입니다" });
+    }
+    const monthRef = firestore.collection("settlements").doc(ym);
+    const [monthSnap, items, approvedAdjustments] = await Promise.all([
       tx.get(monthRef),
-      tx.get(partnerRef),
       collectRewardItems(ym, tx),
       listApprovedAdjustmentsForMonth(ym, tx),
     ]);
@@ -64,13 +69,10 @@ export async function confirmPartnerRewards(
     if (!mData || mData.status !== "closed") {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "마감된 달만 회원별 확정할 수 있습니다" });
     }
-    const pData = partnerSnap.exists ? partnerSnap.data() : null;
-    if (pData?.snapshot) {
-      if (idempotencyKey && pData.idempotencyKey === idempotencyKey) return { snapshot: pData.snapshot, isIdempotent: true };
-      throw new TRPCError({ code: "CONFLICT", message: "이미 확정된 회원입니다" });
-    }
     const myApproved = items.filter((it) => it.partnerCode === partnerCode && it.status === "approved");
     if (myApproved.length === 0) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정할 보상이 없습니다" });
+
+    const table = await getCommissionTable();
 
     const myAdjustments = (approvedAdjustments || [])
       .filter((a: any) => a.partnerCode === partnerCode)
