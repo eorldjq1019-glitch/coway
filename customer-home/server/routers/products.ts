@@ -63,14 +63,17 @@ export const productsRouter = router({
         if (ai !== -1 && bi !== -1) return ai - bi || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
         return ai !== -1 ? -1 : bi !== -1 ? 1 : (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
       });
-      return sorted.map((p) => ({
-        ...p,
-        category: resolveCategoryAlias(p.category),
-        monthlyFee: (p as any).monthlyFee === null ? null : ((p as any).monthlyFee ?? null),
-        variants: (((p as any).variants || []) as any[]).map((v: any) => ({
-          id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "", imageUrl: v.imageUrl || "",
-        })),
-      }));
+      return sorted.map((p) => {
+        const { detailImages: _d, specsTable: _s, sceneImages: _sc, ...rest } = p as any;
+        return {
+          ...rest,
+          category: resolveCategoryAlias(p.category),
+          monthlyFee: (p as any).monthlyFee === null ? null : ((p as any).monthlyFee ?? null),
+          variants: (((p as any).variants || []) as any[]).map((v: any) => ({
+            id: v.id, modelCode: v.modelCode, colorName: v.colorName, thumbUrl: v.thumbUrl || v.productImage || "", imageUrl: v.imageUrl || "",
+          })),
+        };
+      });
     } catch (err) {
       if (err instanceof CatalogUnavailableError) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "CATALOG_UNAVAILABLE", cause: err });
       throw err;

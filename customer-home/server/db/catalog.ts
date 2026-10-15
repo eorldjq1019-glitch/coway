@@ -64,6 +64,12 @@ function mapDocToCatalogProduct(
     sortOrder: p.sortOrder ?? 0, positions, version: (p.version as number) ?? 0,
     variants: p.variants || [],
     source: p.source,
+    ...(p.priceTable && typeof p.priceTable === "object" ? { priceTable: p.priceTable } : {}),
+    ...(Array.isArray(p.promotions) ? { promotions: p.promotions } : {}),
+    ...(Array.isArray(p.detailImages) ? { detailImages: p.detailImages } : {}),
+    ...(Array.isArray(p.specsTable) ? { specsTable: p.specsTable } : {}),
+    ...(p.sceneImages && typeof p.sceneImages === "object" ? { sceneImages: p.sceneImages } : {}),
+    ...(p.dimensions && typeof p.dimensions === "object" ? { dimensions: p.dimensions } : {}),
   } as CatalogProductWithVersion;
 }
 
