@@ -1,5 +1,5 @@
 // C:/tmp/of1/customer-home/scripts/officialPriceParse.test.mjs
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
   parsePriceText,
