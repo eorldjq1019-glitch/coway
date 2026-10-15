@@ -391,7 +391,7 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
       errs = [];
     };
 
-    for (const theme of ["light", "green", "dark"]) {
+    for (const theme of ["light", "dark"]) {
       await pg.goto(`${base}/admin`, { waitUntil: "domcontentloaded" }).catch(() => {});
       await pg.evaluate((t) => localStorage.setItem("admin-theme", t), theme).catch(() => {});
 

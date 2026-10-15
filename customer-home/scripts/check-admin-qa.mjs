@@ -64,7 +64,7 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
 
     const detailKeys = [];
     for (const vp of ["pc", "m375"]) {
-      for (const th of ["light", "green", "dark"]) {
+      for (const th of ["light", "dark"]) {
         for (const tab of ["인테이크", "견적", "예약"]) {
           detailKeys.push(`${vp}:${th}:[상세-${tab}]`);
         }
@@ -72,7 +72,7 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
     }
     const tabDialogKeys = [];
     for (const vp of ["pc", "m375"]) {
-      for (const th of ["light", "green", "dark"]) {
+      for (const th of ["light", "dark"]) {
         for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
           const name = rPath.replace("/admin", "") || "/";
           for (const tab of tabs) {
@@ -191,7 +191,7 @@ export function createValidMockFacts(expected) {
   const skippedCount = Object.values(scenarios).filter((s) => s.skipped).length;
   const detailItems = [];
   for (const vp of ["pc", "m375"]) {
-    for (const th of ["light", "green", "dark"]) {
+    for (const th of ["light", "dark"]) {
       for (const tab of ["인테이크", "견적", "예약"]) {
         detailItems.push({
           key: `${vp}:${th}:[상세-${tab}]`,
@@ -208,7 +208,7 @@ export function createValidMockFacts(expected) {
   }
   const allMeasuredKeys = detailItems.map((it) => it.key);
   for (const vp of ["pc", "m375"]) {
-    for (const th of ["light", "green", "dark"]) {
+    for (const th of ["light", "dark"]) {
       for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
         const name = rPath.replace("/admin", "") || "/";
         for (const tab of tabs) {

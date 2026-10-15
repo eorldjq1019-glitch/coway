@@ -34,7 +34,7 @@ function buildValidMockFacts(exp) {
   const intCount = exp?.groups?.integration?.length || 18;
   const tabDialogKeys = [];
   for (const vp of ["pc", "m375"]) {
-    for (const th of ["light", "green", "dark"]) {
+    for (const th of ["light", "dark"]) {
       for (const [rPath, tabs] of Object.entries(TAB_TARGETS)) {
         const name = rPath.replace("/admin", "") || "/";
         for (const tab of tabs) {
@@ -86,7 +86,7 @@ function buildValidMockFacts(exp) {
       navFail: 0,
       items: [
         ...(["pc", "m375"].flatMap((vp) =>
-          ["light", "green", "dark"].flatMap((th) =>
+          ["light", "dark"].flatMap((th) =>
             ["인테이크", "견적", "예약"].map((tab) => ({
               key: `${vp}:${th}:[상세-${tab}]`,
               contrast: 0,
@@ -102,7 +102,7 @@ function buildValidMockFacts(exp) {
       ],
       measuredKeys: [
         ...(["pc", "m375"].flatMap((vp) =>
-          ["light", "green", "dark"].flatMap((th) =>
+          ["light", "dark"].flatMap((th) =>
             ["인테이크", "견적", "예약"].map((tab) => `${vp}:${th}:[상세-${tab}]`)
           )
         )),
@@ -203,7 +203,7 @@ describe("check-admin-qa gate", () => {
   });
 
   describe("FX-UXG3 — 상담 관리 창 측정 검증", () => {
-    it("① 18키 다 있음 → 통과", () => {
+    it("① 12키 다 있음 → 통과", () => {
       const now = Date.now();
       const facts = buildValidMockFacts(expected);
       const res = judgeGate(facts, now, expected);
@@ -232,10 +232,10 @@ describe("check-admin-qa gate", () => {
   });
 
   describe("FX-UX11 — measuredKeys 기반 측정 누락 판정", () => {
-    it("items 엔 상세 키가 없고 measuredKeys 에 18키 다 있으면 통과", () => {
+    it("items 엔 상세 키가 없고 measuredKeys 에 12키 다 있으면 통과", () => {
       const now = Date.now();
       const facts = buildValidMockFacts(expected);
-      // items에 상세 키가 전혀 없더라도 measuredKeys에 18키가 있으면 통과
+      // items에 상세 키가 전혀 없더라도 measuredKeys에 12키가 있으면 통과
       facts.ux.items = facts.ux.items.filter((it) => !it.key.includes("[상세-"));
       expect(facts.ux.items.length).toBe(0);
       const res = judgeGate(facts, now, expected);

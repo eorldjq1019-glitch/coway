@@ -57,17 +57,17 @@ export function StoreSearch() {
     <StoreLayout>
       <div className="py-4 md:py-8 max-w-4xl mx-auto">
         <form onSubmit={handleSearchSubmit} className="mb-8">
-          <div className="relative flex items-center">
+          <div className="flex items-center w-full min-h-[50px] bg-background border-2 border-border rounded-xl focus-within:border-primary shadow-sm">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={STORE_TEXT.searchPlaceholder}
-              className="w-full px-4 py-3.5 pr-12 text-sm bg-background border-2 border-border rounded-xl focus:outline-none focus:border-primary min-h-[50px] shadow-sm"
+              className="flex-1 px-4 py-3.5 bg-transparent text-sm focus:outline-none"
             />
             <button
               type="submit"
-              className="absolute right-3 p-2 text-muted-foreground hover:text-primary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="mr-1 p-2 text-muted-foreground hover:text-primary transition-colors min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center"
               aria-label={STORE_TEXT.search}
             >
               <Search className="w-5 h-5" />

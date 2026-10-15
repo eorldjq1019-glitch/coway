@@ -53,7 +53,7 @@ export default [
         title: "QA테스트배너",
         imageUrl: "https://cdn.coway.com/qa-hero.jpg",
         linkUrl: "/store",
-        visible: true,
+        visible: false,
       });
       const bannerId = res?.result?.data?.id;
       return {
@@ -94,8 +94,11 @@ export default [
         visible: true,
         createdAt: new Date(),
       });
-      const res = await trpcCall(page, "store.reviews", {});
-      const items = res?.result?.data?.items || [];
+      const json = await page.evaluate(async () => {
+        const r = await fetch("/api/trpc/store.reviews?input=" + encodeURIComponent(JSON.stringify({ json: {} })));
+        return r.json();
+      });
+      const items = json?.result?.data?.json?.items || json?.result?.data?.items || [];
       const hasSample = items.some((r) => r.isSample === true || r.id === sampleReviewId);
       if (hasSample) {
         throw new Error("store.reviews returned sample review document");

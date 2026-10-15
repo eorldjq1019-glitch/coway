@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { useReferralAttribution } from "./hooks/useReferralAttribution";
 import { FlagProvider } from "./contexts/FlagContext";
 import { LEGACY_SHOWROOM_PATH } from "./store/legacyPath";
+import { LANGUAGES } from "./lib/i18n/languages";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
@@ -36,6 +37,15 @@ function PageLoading() {
       {t("common.loadingScreen")}
     </div>
   );
+}
+
+const VALID_LANG_CODES = new Set<string>(LANGUAGES.map((l) => l.code));
+
+function StoreLangHome({ params }: { params: { lang?: string } }) {
+  if (params?.lang && VALID_LANG_CODES.has(params.lang)) {
+    return <StoreHome />;
+  }
+  return <NotFound />;
 }
 
 function Router() {
@@ -69,9 +79,9 @@ function Router() {
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
-        {/* 언어 작업 전까지 새 홈(한국어). 검색 제외는 vercel.json */}
-        <Route path={"/:lang"} component={StoreHome} />
         <Route path={"/404"} component={NotFound} />
+        {/* 언어 작업 전까지 새 홈(한국어). 검색 제외는 vercel.json */}
+        <Route path={"/:lang"} component={StoreLangHome} />
         {/* Final fallback route */}
         <Route component={NotFound} />
       </Switch>

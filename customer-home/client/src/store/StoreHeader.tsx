@@ -65,21 +65,23 @@ export function StoreHeader() {
         </div>
 
         {/* PC 검색창 */}
-        <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-md mx-6 relative">
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={STORE_TEXT.searchPlaceholder}
-            className="w-full h-10 pl-4 pr-10 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#d46f3a]"
-          />
-          <button
-            type="submit"
-            className="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
-            aria-label={STORE_TEXT.search}
-          >
-            <Search className="w-4 h-4" />
-          </button>
+        <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-md mx-6">
+          <div className="flex items-center w-full h-10 rounded-lg border border-border bg-background focus-within:ring-2 focus-within:ring-[#d46f3a]">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={STORE_TEXT.searchPlaceholder}
+              className="flex-1 h-full pl-4 bg-transparent text-sm text-foreground focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="h-10 w-10 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground"
+              aria-label={STORE_TEXT.search}
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </div>
         </form>
 
         {/* 우측 전화 및 장바구니 */}
@@ -121,22 +123,24 @@ export function StoreHeader() {
       {/* 모바일 검색창 토글 */}
       {mobileSearchOpen && (
         <div className="md:hidden px-4 pb-3">
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={STORE_TEXT.searchPlaceholder}
-              autoFocus
-              className="w-full h-11 pl-4 pr-10 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#d46f3a]"
-            />
-            <button
-              type="submit"
-              className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-muted-foreground"
-              aria-label={STORE_TEXT.search}
-            >
-              <Search className="w-4 h-4" />
-            </button>
+          <form onSubmit={handleSearchSubmit}>
+            <div className="flex items-center w-full h-11 rounded-lg border border-border bg-background focus-within:ring-2 focus-within:ring-[#d46f3a]">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={STORE_TEXT.searchPlaceholder}
+                autoFocus
+                className="flex-1 h-full pl-4 bg-transparent text-sm text-foreground focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="h-11 w-11 shrink-0 flex items-center justify-center text-muted-foreground"
+                aria-label={STORE_TEXT.search}
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </div>
           </form>
         </div>
       )}

@@ -80,7 +80,7 @@ describe("ux-sweep pure logic", () => {
     it("0건 정상 결과 집계", () => {
       const mockRaw = {
         "pc:light:/": { contrast: 0, low: [], clip: [], timeOnly: [], eng: [], consoleErrors: [] },
-        "pc:green:/": { contrast: 0, low: [], clip: [], timeOnly: [], eng: [], consoleErrors: [] },
+        "pc:dark:/": { contrast: 0, low: [], clip: [], timeOnly: [], eng: [], consoleErrors: [] },
       };
       const res = summarizeUxSweep(mockRaw);
       expect(res.total).toBe(2);
@@ -264,11 +264,11 @@ describe("ux-sweep pure logic", () => {
       }
     });
 
-    it("DIALOG_TARGETS 4개 정의 확인", async () => {
+    it("DIALOG_TARGETS 3개 정의 확인", async () => {
       const { DIALOG_TARGETS } = await import("./uxTabTargets.mjs");
-      expect(DIALOG_TARGETS).toHaveLength(4);
+      expect(DIALOG_TARGETS).toHaveLength(3);
       const keys = DIALOG_TARGETS.map((d) => d.key);
-      expect(keys).toEqual(["알림창", "내세션", "카테고리추가", "새제품"]);
+      expect(keys).toEqual(["알림창", "내세션", "새제품"]);
     });
 
     it("ux-sweep.mjs 에 pageerror 와 page.on(\"dialog\" 가 있음", () => {

@@ -19,6 +19,5 @@ export const TAB_TARGETS = {
 export const DIALOG_TARGETS = [
   { path: "*", open: "button[aria-label='운영 알림 열기']", key: "알림창" },
   { path: "*", open: "button[title='내 세션 관리']", key: "내세션" },
-  { path: "/admin/scenes", open: "button:has-text('카테고리 추가')", key: "카테고리추가" },
-  { path: "/admin/products", open: "button:has-text('새 제품 등록')", key: "새제품", inline: true, tabs: ["기본 정보", "색상", "쇼룸 씬 이미지", "가격표", "프로모션"] },
+  { path: "/admin/products", open: "button:has-text('새 제품 등록')", key: "새제품", inline: true, tabs: ["기본 정보", "색상", "상세 정보", "가격표", "프로모션"] },
 ];

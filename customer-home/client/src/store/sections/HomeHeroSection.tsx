@@ -48,7 +48,7 @@ export function HomeHeroSection() {
   const current = banners[currentIndex];
 
   return (
-    <section className="relative w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] rounded-xl overflow-hidden mb-8 border border-border/60 bg-muted/20">
+    <section className="relative w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] rounded-xl overflow-hidden mb-8 border border-border/60 bg-neutral-900">
       <a href={current.linkUrl} className="block w-full h-full relative group">
         <picture>
           {current.mobileImageUrl && (
