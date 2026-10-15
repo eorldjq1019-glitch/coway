@@ -103,7 +103,7 @@ export function AdminPricingHistory() {
                   {item.createdAt ? fmtKst(item.createdAt) : ""}
                 </div>
               </div>
-              <ShieldCheck size={16} className="text-emerald-500" />
+              <ShieldCheck size={16} style={{ color: "var(--admin-accent-text)" }} />
             </div>
           ))}
         </div>

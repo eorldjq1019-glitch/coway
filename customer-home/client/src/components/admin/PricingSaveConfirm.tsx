@@ -62,7 +62,7 @@ export function PricingSaveConfirm({
                   <td className="p-2 font-mono" style={{ color: "var(--admin-text-muted)" }}>
                     {item.before}
                   </td>
-                  <td className="p-2 font-mono font-semibold" style={{ color: "var(--admin-accent-text, #10b981)" }}>
+                  <td className="p-2 font-mono font-semibold" style={{ color: "var(--admin-accent-text)" }}>
                     {item.after}
                   </td>
                 </tr>

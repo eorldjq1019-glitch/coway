@@ -1,4 +1,4 @@
-import { Bell, Leaf, LogOut, Menu, Moon, Settings2, ShieldCheck, Sun, X } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Settings2, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { firebaseAuth } from "@/lib/firebase";
@@ -13,6 +13,7 @@ import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminHelpButton } from "@/components/admin/AdminHelpButton";
 import { adminPath } from "@/lib/adminPath";
+import { resolveAdminTheme, nextAdminTheme, AdminTheme } from "./adminTheme.logic";
 import "./adminTokens.css";
 import "./AdminShell.css";
 import "./AdminButtons.css";
@@ -27,10 +28,8 @@ export default function AdminShell({
   eyebrow?: string;
 }) {
   const [location, setLocation] = useLocation();
-  // 화이트 → 그린 → 블랙 순으로 도는 3단 테마(사장님 결정 2026-09-08).
-  const [theme, setTheme] = useState<"light" | "green" | "dark">(() => {
-    const saved = window.localStorage.getItem("admin-theme");
-    return saved === "dark" || saved === "green" ? saved : "light";
+  const [theme, setTheme] = useState<AdminTheme>(() => {
+    return resolveAdminTheme(window.localStorage.getItem("admin-theme"));
   });
   const darkMode = theme === "dark";
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -59,9 +58,7 @@ export default function AdminShell({
     <div
       className={cn(
         "admin-shell",
-        // 그린도 어두운 화면이라 다크 대응 규칙을 함께 쓴다. 색 변수만 그린이 덮어쓴다.
-        (theme === "dark" || theme === "green") && "admin-shell-dark",
-        theme === "green" && "admin-shell-green",
+        theme === "dark" && "admin-shell-dark",
       )}
       style={{ color: "var(--admin-text-main)" }}
     >
@@ -120,14 +117,12 @@ export default function AdminShell({
             <AdminBranchSelector userRole={userRole} />
             <NotificationBell />
             <button
-              aria-label={
-                theme === "light" ? "그린 테마로 전환" : theme === "green" ? "블랙 테마로 전환" : "화이트 테마로 전환"
-              }
-              title={theme === "light" ? "화이트" : theme === "green" ? "그린" : "블랙"}
+              aria-label={theme === "light" ? "블랙 테마로 전환" : "화이트 테마로 전환"}
+              title={theme === "light" ? "화이트" : "블랙"}
               className="admin-theme-toggle"
-              onClick={() => setTheme((v) => (v === "light" ? "green" : v === "green" ? "dark" : "light"))}
+              onClick={() => setTheme((v) => nextAdminTheme(v))}
             >
-              {theme === "light" ? <Sun size={16} /> : theme === "green" ? <Leaf size={16} /> : <Moon size={16} />}
+              {theme === "light" ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>
         </header>

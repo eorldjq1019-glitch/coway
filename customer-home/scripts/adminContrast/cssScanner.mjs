@@ -70,6 +70,7 @@ export function evaluateCssContent(cssContent, filePath, themes) {
     let targetThemes = ["light", "dark", "green"];
     if (rule.selector.includes(".admin-shell-green")) targetThemes = ["green"];
     else if (rule.selector.includes(".admin-shell-dark")) targetThemes = ["dark", "green"];
+    targetThemes = targetThemes.filter((t) => themes && themes[t]);
 
     for (const theme of targetThemes) {
       let activeRule = rule;

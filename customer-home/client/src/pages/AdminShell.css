@@ -1,13 +1,9 @@
 /* [COWAY ADMIN SHELL] 프리미엄 듀얼 테마 (Light 기본, Dark 전환) */
 .admin-shell {
-  min-height: 100vh; display: flex; background: var(--admin-bg, #f6f7f5);
-  color: var(--admin-text-main, #1c2a22);
+  min-height: 100vh; display: flex; background: var(--admin-bg, #f6f6f6);
+  color: var(--admin-text-main, #111111);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
   overflow-x: clip;
-  --admin-accent-text: #047857;
-  --admin-danger-text: #b91c1c;
-  --admin-warning-text: #92400e;
-  --admin-success-text: #047857;
   --admin-on-amber: #1c1917;
   --admin-info-text: #1e40af;
   --background: var(--admin-card);
@@ -41,67 +37,17 @@
   --btn-secondary-fg: var(--admin-accent-text);
   --btn-secondary-hover: var(--admin-card-border);
 }
-/* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다.
-   그린 테마도 이 클래스를 함께 달아 기존 다크 대응 규칙 184개를 그대로 쓰고,
-   색 변수만 아래에서 덮어쓴다. */
+/* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다. */
 .admin-shell.admin-shell-dark {
-  --admin-bg: #0b0d0c; --admin-card: #171a19; --admin-card-border: rgba(255, 255, 255, 0.12);
-  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.18);
-  --admin-text-main: #eceeed; --admin-text-muted: #a6adaa;
-  /* #6ee7b7 는 #0b0d0c에서 10.6:1 (WCAG AA ✓) */
-  --admin-accent-text: #6ee7b7;
-  /* accent 배경 위 고대비 텍스트 (7.69:1 on #10b981) */
-  --admin-on-accent: #0b0d0c;
+  --admin-bg: #0b0b0b; --admin-card: #171717; --admin-card-border: rgba(255, 255, 255, 0.12);
+  --admin-accent: #f5f5f5; --admin-accent-glow: rgba(245, 245, 245, 0.12);
+  --admin-text-main: #f0f0f0; --admin-text-muted: #a6a6a6;
+  --admin-accent-text: #f5f5f5;
+  --admin-on-accent: #0b0b0b;
   /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
   --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
-  --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
-  --admin-on-amber: #1c1917;
-  --admin-info-text: #93c5fd;
-  --background: var(--admin-card);
-  --foreground: var(--admin-text-main);
-  --card: var(--admin-card);
-  --card-foreground: var(--admin-text-main);
-  --popover: var(--admin-card);
-  --popover-foreground: var(--admin-text-main);
-  --primary: var(--admin-accent);
-  --primary-foreground: var(--admin-on-accent);
-  --secondary: var(--admin-bg);
-  --secondary-foreground: var(--admin-text-main);
-  --muted: var(--admin-bg);
-  --muted-foreground: var(--admin-text-muted);
-  --accent: var(--admin-card-border);
-  --accent-foreground: var(--admin-text-main);
-  --destructive: var(--admin-danger);
-  --border: var(--admin-card-border);
-  --input: var(--admin-card-border);
-  --ring: var(--admin-accent);
-  --btn-default-bg: var(--admin-accent);
-  --btn-default-fg: var(--admin-on-accent);
-  --btn-default-hover: var(--admin-accent);
-  --btn-outline-bg: var(--admin-card);
-  --btn-outline-border: var(--admin-card-border);
-  --btn-outline-fg: var(--admin-text-main);
-  --btn-outline-hover: var(--admin-card-border);
-  --btn-outline-hover-fg: var(--admin-text-main);
-  --btn-secondary-bg: var(--admin-card);
-  --btn-secondary-border: var(--admin-accent);
-  --btn-secondary-fg: var(--admin-accent-text);
-  --btn-secondary-hover: var(--admin-card-border);
-}
-/* 그린: 짙은 초록 톤(예전 "다크"가 사실 이 색이었다). 브랜드 색을 살린 어두운 화면. */
-.admin-shell.admin-shell-green {
-  --admin-bg: #04150f; --admin-card: #071f18; --admin-card-border: rgba(52, 211, 153, 0.12);
-  --admin-accent: #10b981; --admin-accent-glow: rgba(16, 185, 129, 0.2);
-  --admin-text-main: #f0fdf4; --admin-text-muted: #94a3b8;
-  /* #6ee7b7 는 #04150f에서 9.5:1 (WCAG AA ✓) */
-  --admin-accent-text: #6ee7b7;
-  /* accent 배경 위 고대비 텍스트 (7.40:1 on #10b981) */
-  --admin-on-accent: #04150f;
-  /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
-  --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
-  --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
-  --admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);
+  --admin-success: #f5f5f5; --admin-success-text: #e5e5e5; --admin-success-soft: rgba(255,255,255,0.08); --admin-success-border: rgba(255,255,255,0.25);
   --admin-on-amber: #1c1917;
   --admin-info-text: #93c5fd;
   --background: var(--admin-card);
@@ -141,62 +87,62 @@
 }
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
-  background: #071f18; border-right: 1px solid rgba(52, 211, 153, 0.12);
-  color: #d1fae5; padding: 20px 14px; box-sizing: border-box;
+  background: #111111; border-right: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f5f5f5; padding: 20px 14px; box-sizing: border-box;
   /* 본문을 내려도 메뉴가 따라오도록 화면에 고정하고, 메뉴가 길면 사이드바 안에서만 스크롤한다. */
   position: sticky; top: 0; align-self: flex-start;
   height: 100vh; max-height: 100vh; overflow-y: auto; overscroll-behavior: contain;
 }
 .admin-shell-logo {
   display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px;
-  border-bottom: 1px solid rgba(52, 211, 153, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .admin-shell-logo > span {
   display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
-  background: rgba(5, 150, 105, 0.2); border: 1px solid rgba(52, 211, 153, 0.5);
-  color: #34d399; font-weight: 800; font-size: 11px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f5f5f5; font-weight: 800; font-size: 11px;
 }
 .admin-shell-logo strong {
   display: block; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.05em;
 }
-.admin-shell-logo small { display: block; margin-top: 2px; color: #a7f3d0; font-size: 11px; }
+.admin-shell-logo small { display: block; margin-top: 2px; color: #a6a6a6; font-size: 11px; }
 .admin-shell-sidebar-footer {
   display: grid; gap: 12px; margin-top: auto; padding: 16px 8px 4px;
-  border-top: 1px solid rgba(52, 211, 153, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .admin-health-dot {
-  display: flex; align-items: center; gap: 7px; color: #34d399; font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; gap: 7px; color: #f5f5f5; font-size: 11px; font-weight: 600;
 }
 .admin-health-dot > span {
-  width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+  width: 7px; height: 7px; border-radius: 50%; background: #f5f5f5;
   box-shadow: none;
 }
 .admin-shell-sidebar-footer button {
   display: flex; align-items: center; gap: 8px; border: 0; background: none;
-  color: #a7f3d0; font-size: 11px; cursor: pointer; padding: 6px 8px; border-radius: 6px;
+  color: #a6a6a6; font-size: 11px; cursor: pointer; padding: 6px 8px; border-radius: 6px;
   transition: all 0.15s ease;
 }
-.admin-shell-sidebar-footer button:hover { background: rgba(52, 211, 153, 0.1); color: #ffffff; }
+.admin-shell-sidebar-footer button:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
 .admin-shell-main {
-  min-width: 0; flex: 1; background: var(--admin-bg, #f6f7f5);
-  color: var(--admin-text-main, #1c2a22); display: flex; flex-direction: column;
+  min-width: 0; flex: 1; background: var(--admin-bg, #f6f6f6);
+  color: var(--admin-text-main, #111111); display: flex; flex-direction: column;
 }
 .admin-shell-topbar {
   height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 28px;
-  border-bottom: 1px solid var(--admin-card-border, #e3e6e2);
+  border-bottom: 1px solid var(--admin-card-border, #e5e5e5);
   background: var(--admin-card, #ffffff);
-  position: sticky; top: 0; z-index: 20; color: var(--admin-text-main, #1c2a22);
+  position: sticky; top: 0; z-index: 20; color: var(--admin-text-main, #111111);
 }
 .admin-shell.admin-shell-dark .admin-shell-topbar {
-  border-bottom: 1px solid var(--admin-card-border, rgba(52, 211, 153, 0.12));
-  background: rgba(7, 31, 24, 0.85); color: var(--admin-text-main, #f0fdf4);
+  border-bottom: 1px solid var(--admin-card-border, rgba(255, 255, 255, 0.12));
+  background: rgba(23, 23, 23, 0.85); color: var(--admin-text-main, #f0f0f0);
 }
 .admin-theme-toggle {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
-  border: 1px solid var(--admin-card-border, #e3e6e2); background: var(--admin-card, #ffffff);
-  color: var(--admin-text-main, #1c2a22); cursor: pointer; transition: all 0.15s ease;
+  border: 1px solid var(--admin-card-border, #e5e5e5); background: var(--admin-card, #ffffff);
+  color: var(--admin-text-main, #111111); cursor: pointer; transition: all 0.15s ease;
 }
-.admin-theme-toggle:hover { background: rgba(16, 185, 129, 0.1); color: var(--admin-accent, #10b981); }
+.admin-theme-toggle:hover { background: var(--admin-accent-glow, rgba(17, 17, 17, 0.12)); color: var(--admin-accent, #111111); }
 .admin-shell-mobile-brand { display: none; }
 .admin-shell-content {
   min-width: 0;
@@ -205,25 +151,25 @@
 }
 .admin-breadcrumb {
   display: flex; align-items: center; gap: 8px; margin-bottom: 20px;
-  color: var(--admin-text-muted, #5b6b60); font-size: 11px; font-weight: 700;
+  color: var(--admin-text-muted, #5f5f5f); font-size: 11px; font-weight: 700;
 }
-/* --admin-accent-text: 라이트=#047857(7:1), 다크=#6ee7b7(9.5:1) */
-.admin-breadcrumb b { color: var(--admin-accent-text, #047857); }
-.admin-breadcrumb strong { color: var(--admin-text-main, #1c2a22); }
-.admin-shell.admin-shell-dark .admin-breadcrumb { color: #6ee7b7; }
+/* --admin-accent-text: 라이트=#111111, 다크=#f5f5f5 */
+.admin-breadcrumb b { color: var(--admin-accent-text, #111111); }
+.admin-breadcrumb strong { color: var(--admin-text-main, #111111); }
+.admin-shell.admin-shell-dark .admin-breadcrumb { color: #f5f5f5; }
 .admin-shell.admin-shell-dark .admin-breadcrumb strong { color: #ffffff; }
 .admin-live-context {
   display: flex; align-items: center; gap: 5px; margin-left: auto;
-  color: var(--admin-accent-text, #047857); font-size: 11px;
+  color: var(--admin-accent-text, #111111); font-size: 11px;
 }
-.admin-shell.admin-shell-dark .admin-live-context { color: #34d399; }
+.admin-shell.admin-shell-dark .admin-live-context { color: #f5f5f5; }
 .admin-shell-menu-toggle { display: none; border: 0; background: transparent; color: inherit; }
 .admin-shell-backdrop {
   position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.7);
 }
 @media (max-width: 900px) {
   .admin-shell-menu-toggle { display: grid; place-items: center; width: 40px; height: 40px; }
-  .admin-shell-mobile-brand { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--admin-text-main, #1c2a22); }
+  .admin-shell-mobile-brand { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--admin-text-main, #111111); }
   .admin-shell.admin-shell-dark .admin-shell-mobile-brand { color: #fff; }
   .admin-shell-sidebar {
     position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: 84vw; max-width: 280px;
@@ -281,8 +227,8 @@
   color: var(--admin-warning-text, #92400e);
 }
 .admin-chip-success {
-  background: var(--admin-success-soft, #ecfdf5);
-  color: var(--admin-success-text, #047857);
+  background: var(--admin-success-soft, #f2f2f2);
+  color: var(--admin-success-text, #111111);
 }
 .admin-new-lead-toast {
   background: var(--admin-card);
@@ -326,4 +272,3 @@
   border-color: var(--admin-accent);
   color: var(--admin-on-accent, #fff);
 }
-

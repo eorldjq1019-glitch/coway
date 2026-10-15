@@ -75,39 +75,39 @@
 .admin-shell-dark .admin-user-card,
 .admin-shell.admin-shell-dark .admin-no-access-card,
 .admin-shell-dark .admin-no-access-card {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.12));
-  color: var(--admin-text-main, #f0fdf4);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 .admin-shell.admin-shell-dark .admin-user-name,
 .admin-shell-dark .admin-user-name,
 .admin-shell.admin-shell-dark .admin-approval-hero h1,
 .admin-shell-dark .admin-approval-hero h1,
 .admin-shell.admin-shell-dark .admin-approval-accordion-head h2,
-.admin-shell-dark .admin-approval-accordion-head h2 { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-approval-accordion-head h2 { color: var(--admin-text-main); }
 .admin-shell.admin-shell-dark .admin-role-select,
 .admin-shell-dark .admin-role-select {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.2));
-  color: var(--admin-text-main, #f0fdf4);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 .admin-shell.admin-shell-dark .btn-action-outline,
 .admin-shell-dark .admin-shell.admin-shell-dark .admin-empty-state,
 .admin-shell-dark .admin-empty-state {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.2));
-  color: var(--admin-text-muted, #94a3b8);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-muted);
 }
 .admin-shell.admin-shell-dark .admin-user-branch-picker,
 .admin-shell-dark .admin-user-branch-picker {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.12));
-  color: var(--admin-text-main, #f0fdf4);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 .admin-shell.admin-shell-dark .admin-user-branch-name,
 .admin-shell-dark .admin-user-branch-name,
 .admin-shell.admin-shell-dark .admin-user-branch-info,
-.admin-shell-dark .admin-user-branch-info { color: var(--admin-text-main, #f0fdf4); }
+.admin-shell-dark .admin-user-branch-info { color: var(--admin-text-main); }
 .admin-shell.admin-shell-dark .admin-user-branch-unassigned,
 .admin-shell-dark .admin-user-branch-unassigned {
   background: rgba(185, 28, 28, 0.25); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);

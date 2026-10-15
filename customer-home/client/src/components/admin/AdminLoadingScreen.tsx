@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { resolveAdminTheme, AdminTheme } from "@/pages/adminTheme.logic";
 import "./AdminLoadingScreen.css";
 
 export function AdminLoadingScreen() {
   const { t } = useI18n();
-  const [theme] = useState<"light" | "green" | "dark">(() => {
+  const [theme] = useState<AdminTheme>(() => {
     try {
-      const saved = window.localStorage.getItem("admin-theme");
-      return saved === "dark" || saved === "green" ? saved : "light";
+      return resolveAdminTheme(window.localStorage.getItem("admin-theme"));
     } catch {
       return "light";
     }
@@ -19,8 +19,7 @@ export function AdminLoadingScreen() {
     <main
       className={cn(
         "admin-shell",
-        theme !== "light" && "admin-shell-dark",
-        theme === "green" && "admin-shell-green",
+        theme === "dark" && "admin-shell-dark",
         "admin-loading-screen",
       )}
       role="status"

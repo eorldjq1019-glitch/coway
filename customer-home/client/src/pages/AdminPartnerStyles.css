@@ -76,37 +76,34 @@
 .admin-shell-dark .metric-card,
 .admin-shell.admin-shell-dark .experience-state,
 .admin-shell-dark .experience-state {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.12));
-  color: var(--admin-text-main, #f0fdf4);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 .admin-shell.admin-shell-dark .partner-heading p,
 .admin-shell-dark .partner-heading p {
-  /* #d4a07a on #04150f = ~8.1:1 (WCAG AA ✓) */
   color: #d4a07a;
 }
 .admin-shell.admin-shell-dark .partner-btn-outline,
 .admin-shell-dark .partner-btn-outline {
-  background: var(--admin-card, #071f18);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.3));
-  /* 다크에서 #f0fdf4 on #071f18 = ~13.5:1 (WCAG AA ✓) */
-  color: var(--admin-text-main, #f0fdf4);
+  background: var(--admin-card);
+  border-color: var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 /* partner-btn-outline hover 시 보류 버튼 (outline 스타일, 빨간 테두리) 색 보정 */
 .admin-shell.admin-shell-dark .partner-btn-outline[style*="153,27,27"],
 .admin-shell-dark .partner-btn-outline[style*="153,27,27"] { color: #fca5a5; }
-/* partner-btn-danger 다크 모드: #fca5a5 on #071f18 = ~8.7:1 (WCAG AA ✓) */
+/* partner-btn-danger 다크 모드 */
 .admin-shell.admin-shell-dark .partner-btn-danger,
 .admin-shell-dark .partner-btn-danger { color: #fca5a5; }
 .admin-shell.admin-shell-dark .template-card textarea,
 .admin-shell-dark .template-card textarea {
-  background: var(--admin-card, #071f18);
-  color: var(--admin-text-main, #f0fdf4);
-  border-color: var(--admin-card-border, rgba(52, 211, 153, 0.2));
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  border-color: var(--admin-card-border);
 }
 .admin-shell.admin-shell-dark a[style*="8a644c"],
 .admin-shell-dark a[style*="8a644c"] {
-  /* 채널 확인 링크: #d4a07a on #04150f = ~8.1:1 (WCAG AA ✓) */
   color: #d4a07a !important;
 }
 

@@ -89,11 +89,12 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     expect(content).toContain("data-user-content");
   });
 
-  it("AdminShell.css contains --foreground: var(--admin-text-main) in all three theme blocks (3 times)", () => {
+  it("AdminShell.css contains --foreground: var(--admin-text-main) in both theme blocks (2 times)", () => {
     const file = path.join(rootDir, "client/src/pages/AdminShell.css");
     const content = fs.readFileSync(file, "utf-8");
     const matches = content.match(/--foreground:\s*var\(--admin-text-main\)/g) || [];
-    expect(matches.length).toBe(3);
+    expect(matches.length).toBe(2);
+    expect(content).not.toContain(".admin-shell-green");
   });
 
   it("AdminButtons.css contains 0 occurrences of color: #ffffff", () => {

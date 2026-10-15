@@ -107,9 +107,9 @@ export function AdminSpecialCodeStats() {
                 <td className="p-2.5 font-sans font-medium text-foreground">{row.label}</td>
                 <td className="p-2.5 text-right text-muted-foreground">{row.inflowCount.toLocaleString()}건</td>
                 <td className="p-2.5 text-right font-medium text-foreground">{row.consultationCount.toLocaleString()}건</td>
-                <td className="p-2.5 text-right font-bold text-emerald-600">{row.contractCount.toLocaleString()}건</td>
+                <td className="p-2.5 text-right font-bold" style={{ color: "var(--admin-accent-text)" }}>{row.contractCount.toLocaleString()}건</td>
                 <td className="p-2.5 text-right font-semibold" style={{ color: "var(--admin-accent-text)" }}>{row.consultationRate}%</td>
-                <td className="p-2.5 text-right font-semibold text-emerald-600">{row.contractRate}%</td>
+                <td className="p-2.5 text-right font-semibold" style={{ color: "var(--admin-accent-text)" }}>{row.contractRate}%</td>
               </tr>
             ))}
           </tbody>

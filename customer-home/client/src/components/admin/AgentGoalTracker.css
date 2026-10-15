@@ -2,10 +2,11 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #fff;
+  background: var(--admin-card);
   padding: 8px 16px;
   border-radius: 8px;
-  border: 1px solid #ebdcd0;
+  border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-main);
 }
 .agent-goal-item {
   display: flex;
@@ -15,7 +16,7 @@
 .agent-goal-label {
   font-size: 11px;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--admin-text-muted);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -23,7 +24,7 @@
 .agent-goal-bar-bg {
   width: 120px;
   height: 6px;
-  background: #f3f4f6;
+  background: var(--admin-bg);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -34,11 +35,9 @@
   transition: width 0.3s ease;
 }
 .agent-goal-bar-fill.success {
-  background: #10b981;
+  background: var(--admin-accent);
 }
 
-.agent-goal-tracker { color: var(--admin-text-main); }
-.admin-shell-dark .agent-goal-tracker { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
-.admin-shell-dark .agent-goal-label { color: var(--admin-text-muted, #8ba396); }
-.admin-shell-dark .agent-goal-bar-bg { background: #061811; }
-
+.admin-shell-dark .agent-goal-tracker { background: var(--admin-card); border-color: var(--admin-card-border); color: var(--admin-text-main); }
+.admin-shell-dark .agent-goal-label { color: var(--admin-text-muted); }
+.admin-shell-dark .agent-goal-bar-bg { background: var(--admin-bg); }

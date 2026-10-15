@@ -30,8 +30,8 @@
 .form-row input:focus,
 .form-row textarea:focus {
   outline: none;
-  border-color: var(--admin-accent, #059669);
-  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 2px var(--admin-accent-glow);
 }
 
 .form-grid-2 {

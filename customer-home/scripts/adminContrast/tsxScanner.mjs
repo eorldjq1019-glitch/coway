@@ -59,7 +59,7 @@ export function evaluateTsxContent(tsxContent, filePath, themes) {
 
     const reqRatio = getRequiredRatio(fontSize, fontWeight);
 
-    for (const theme of ["light", "dark", "green"]) {
+    for (const theme of ["light", "dark", "green"].filter((t) => themes && themes[t])) {
       const tVars = themes[theme] || {};
       const fgRes = resolveColor(color, tVars);
       const bgRes = resolveColor(background, tVars);

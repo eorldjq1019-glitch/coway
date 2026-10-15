@@ -82,8 +82,8 @@
 }
 .admin-btn-outline:hover:not(:disabled),
 .btn-action-outline:hover:not(:disabled) {
-  border-color: var(--admin-accent, #10b981);
-  color: var(--admin-accent-text, #047857);
+  border-color: var(--admin-accent);
+  color: var(--admin-accent-text);
 }
 
 /* 정의가 없어 브라우저 기본 버튼으로 렌더되던 것들의 최소 형태 보정 */

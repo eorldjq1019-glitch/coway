@@ -2,53 +2,54 @@
 
 > 원본: 고객용 홈투어 쇼룸 및 관리자(Admin) 콘솔 실제 구현 코드 (`client/src/index.css`, `client/src/pages/AdminShell.css` 등).
 > 적용 대상: 코웨이 고객용 렌탈 홈투어 쇼룸 및 지점 관리자 콘솔 (`customer-home`)
-> 화면군 구성: 2개의 독립된 디자인 토큰 체계 — (A) 지점 관리자 콘솔 테마 (그린 3모드), (B) 고객용 홈투어 테마 (웜 에디토리얼 & 페이퍼 텍스처).
+> 화면군 구성: 2개의 독립된 디자인 토큰 체계 — (A) 지점 관리자 콘솔 테마 (흑백 2모드), (B) 고객용 홈투어 테마 (웜 에디토리얼 & 페이퍼 텍스처).
 
 ---
 
 ## 1. Tokens (디자인 토큰)
 
 ### 1.A 관리자(Admin) 테마 (`client/src/pages/AdminShell.css`)
-3가지 모드: 라이트(기본) / 다크(뉴트럴) / 다크(에메랄드, `.admin-shell.admin-shell-green` 및 `.admin-shell-dark` 변형). 공통 accent는 그린 계열 `#10b981`.
+2가지 모드: 라이트(흰 바탕·검정 강조) / 다크(검정 바탕·흰 강조, `.admin-shell.admin-shell-dark`). 공통 accent는 흑백 `#111111` / `#f5f5f5`.
 
 #### 1.A.1 라이트 모드 (기본)
 - **배경 / 카드 / 보더**:
-  - `--admin-bg`: `#f6f7f5`
+  - `--admin-bg`: `#f6f6f6`
   - `--admin-card`: `#ffffff`
-  - `--admin-card-border`: `#e3e6e2`
+  - `--admin-card-border`: `#e5e5e5`
 - **악센트 (Accent)**:
-  - `--admin-accent`: `#10b981`
-  - `--admin-accent-glow`: `rgba(16, 185, 129, 0.2)`
-  - `--admin-accent-text`: `#047857` (white bg에서 7.0:1, #f6f7f5에서 6.6:1, WCAG AA ✓)
-  - `--admin-on-accent`: `#071f18` (accent 배경 위 고대비 텍스트, 6.80:1 on #10b981)
+  - `--admin-accent`: `#111111`
+  - `--admin-accent-glow`: `rgba(17, 17, 17, 0.12)`
+  - `--admin-accent-text`: `#111111`
+  - `--admin-on-accent`: `#ffffff`
 - **텍스트 (Text)**:
-  - `--admin-text-main`: `#1c2a22`
-  - `--admin-text-muted`: `#5b6b60`
+  - `--admin-text-main`: `#111111`
+  - `--admin-text-muted`: `#5f5f5f`
 - **상태 색상 (Status Colors)**:
-  - Danger: `--admin-danger: #dc2626; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fecaca;`
-  - Warning: `--admin-warning: #d97706; --admin-warning-text: #92400e; --admin-warning-soft: #fffbeb; --admin-warning-border: #fde68a;`
-  - Success: `--admin-success: #059669; --admin-success-text: #047857; --admin-success-soft: #ecfdf5; --admin-success-border: #a7f3d0;`
+  - Danger: `--admin-danger: #ef4444; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fca5a5;`
+  - Warning: `--admin-warning: #f59e0b; --admin-warning-text: #92400e; --admin-warning-soft: #fffbeb; --admin-warning-border: #fcd34d;`
+  - Success: `--admin-success: #111111; --admin-success-text: #111111; --admin-success-soft: #f2f2f2; --admin-success-border: #d4d4d4;`
 
-#### 1.A.2 다크 모드 (뉴트럴, `.admin-shell.admin-shell-dark`)
-초록기 없는 중성 검정(표·로그를 오래 볼 때 눈의 피로도 최소화).
+#### 1.A.2 다크 모드 (`.admin-shell.admin-shell-dark`)
+초록기 없는 중성 검정 바탕에 흰색 강조.
 - **배경 / 카드 / 보더**:
-  - `--admin-bg`: `#0b0d0c`
-  - `--admin-card`: `#171a19`
+  - `--admin-bg`: `#0b0b0b`
+  - `--admin-card`: `#171717`
   - `--admin-card-border`: `rgba(255, 255, 255, 0.12)`
 - **악센트 (Accent)**:
-  - `--admin-accent`: `#10b981`
-  - `--admin-accent-glow`: `rgba(16, 185, 129, 0.18)`
-  - `--admin-accent-text`: `#6ee7b7` (#0b0d0c에서 10.6:1, WCAG AA ✓)
-  - `--admin-on-accent`: `#0b0d0c` (7.69:1 on #10b981)
+  - `--admin-accent`: `#f5f5f5`
+  - `--admin-accent-glow`: `rgba(245, 245, 245, 0.12)`
+  - `--admin-accent-text`: `#f5f5f5`
+  - `--admin-on-accent`: `#0b0b0b`
 - **텍스트 (Text)**:
-  - `--admin-text-main`: `#eceeed`
-  - `--admin-text-muted`: `#a6adaa`
+  - `--admin-text-main`: `#f0f0f0`
+  - `--admin-text-muted`: `#a6a6a6`
 - **상태 색상 (Status Colors)**:
   - Danger: `--admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);`
   - Warning: `--admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);`
-  - Success: `--admin-success: #34d399; --admin-success-text: #6ee7b7; --admin-success-soft: rgba(52,211,153,0.12); --admin-success-border: rgba(52,211,153,0.35);`
+  - Success: `--admin-success: #f5f5f5; --admin-success-text: #e5e5e5; --admin-success-soft: rgba(255,255,255,0.08); --admin-success-border: rgba(255,255,255,0.25);`
 
 #### 1.A.3 다크 모드 (에메랄드/그린, `.admin-shell.admin-shell-green`)
+> status: 폐기 — 2026-10-15 사장님 지시로 관리자 흑백 전환(초록 없음)
 브랜드 색을 살린 짙은 초록 톤.
 - **배경 / 카드 / 보더**:
   - `--admin-bg`: `#04150f`

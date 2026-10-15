@@ -78,12 +78,12 @@
   margin-top: 8px;
   font-size: clamp(22px, 2.5vw, 30px);
   font-weight: 800;
-  color: var(--admin-accent-text, #047857);
+  color: var(--admin-accent-text);
 }
 
 .admin-stat-primary {
   background: var(--admin-card);
-  border-color: rgba(5, 150, 105, 0.35);
+  border-color: var(--admin-card-border);
 }
 
 /* MetricCard 컨테이너: 테마 변수를 따르되 다크에서는 기존 톤을 유지한다. */
@@ -144,7 +144,7 @@
 .admin-section-label {
   font-size: 11px;
   font-weight: 800;
-  color: var(--admin-accent-text, #047857);
+  color: var(--admin-accent-text);
   letter-spacing: 0.1em;
   margin-bottom: 2px;
 }

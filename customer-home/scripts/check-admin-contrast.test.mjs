@@ -4,6 +4,8 @@ import {
   evaluateContrast,
   parseThemeVars,
 } from "./check-admin-contrast.mjs";
+import { evaluateCssContent } from "./adminContrast/cssScanner.mjs";
+import { evaluateTsxContent } from "./adminContrast/tsxScanner.mjs";
 
 describe("check-admin-contrast 게이트 단위 테스트", () => {
   const standardThemes = {
@@ -188,5 +190,41 @@ describe("check-admin-contrast 게이트 단위 테스트", () => {
     expect(themes.light["--admin-text-main"]).toBe("#eeeeee");
     expect(themes.dark["--admin-bg"]).toBe("#000000");
     expect(themes.dark["--admin-text-main"]).toBe("#eeeeee");
+  });
+
+  it("green 블록 없는 CSS -> 반환 키가 정확히 light·dark", () => {
+    const sampleCss = `
+      .admin-shell { --admin-bg: #f6f6f6; }
+      .admin-shell.admin-shell-dark { --admin-bg: #0b0b0b; }
+    `;
+    const themes = parseThemeVars(sampleCss);
+    expect(Object.keys(themes)).toEqual(["light", "dark"]);
+  });
+
+  it("themes에 light·dark만 넘기면 위반 목록에 theme 'green'이 0건 (evaluateCssContent와 evaluateTsxContent 둘 다)", () => {
+    const twoThemes = {
+      light: {
+        "--admin-bg": "#ffffff",
+        "--admin-card": "#ffffff",
+        "--admin-text-main": "#111111",
+      },
+      dark: {
+        "--admin-bg": "#000000",
+        "--admin-card": "#171717",
+        "--admin-text-main": "#f0f0f0",
+      },
+    };
+    const css = `
+      .bad-box { color: #ffff00; background: #ffffff; }
+      .admin-shell-green .green-box { color: #ffff00; background: #ffffff; }
+    `;
+    const cssRes = evaluateCssContent(css, "mock/test.css", twoThemes);
+    const cssGreenViolations = cssRes.violations.filter((v) => v.theme === "green");
+    expect(cssGreenViolations.length).toBe(0);
+
+    const tsx = `<div style={{ color: "#ffff00", background: "#ffffff" }}>신규 위반</div>`;
+    const tsxRes = evaluateTsxContent(tsx, "mock/test.tsx", twoThemes);
+    const tsxGreenViolations = tsxRes.violations.filter((v) => v.theme === "green");
+    expect(tsxGreenViolations.length).toBe(0);
   });
 });

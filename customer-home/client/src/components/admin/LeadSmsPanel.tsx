@@ -80,7 +80,7 @@ export function LeadSmsPanel({ consultationId }: LeadSmsPanelProps) {
       )}
 
       {selectedTemplateKey && (
-        <button onClick={() => setShowConfirm(true)} disabled={!canSend} style={{ width: "100%", padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, background: canSend ? "var(--admin-accent, #10b981)" : "var(--admin-card-border, #e5e7eb)", color: canSend ? "var(--admin-on-accent, #ffffff)" : "var(--admin-text-muted, #6b7280)", border: "none", cursor: canSend ? "pointer" : "not-allowed", opacity: canSend ? 1 : 0.6 }}>
+        <button onClick={() => setShowConfirm(true)} disabled={!canSend} style={{ width: "100%", padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, background: canSend ? "var(--admin-accent)" : "var(--admin-card-border, #e5e7eb)", color: canSend ? "var(--admin-on-accent)" : "var(--admin-text-muted, #6b7280)", border: "none", cursor: canSend ? "pointer" : "not-allowed", opacity: canSend ? 1 : 0.6 }}>
           {ADMIN_STATE_TEXT.smsSendBtn}
         </button>
       )}

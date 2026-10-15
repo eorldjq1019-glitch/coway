@@ -115,7 +115,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
           <h3 style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <Users size={16} color="var(--admin-info-text, #1e40af)" /> 실시간 출근 & 상담 가동 현황
           </h3>
-          <span style={{ fontSize: "12px", color: "var(--admin-accent-text, #047857)", fontWeight: 700 }}>
+          <span style={{ fontSize: "12px", color: "var(--admin-accent-text)", fontWeight: 700 }}>
             실출근 {onDutyCount}명 / 총 {agents.length}명
           </span>
         </div>
@@ -124,11 +124,11 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
             <div className="admin-feed-item" key={agent.id}>
               <div className="admin-feed-left">
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: agent.workStatus === "on_duty" ? "#10b981" : agent.workStatus === "break" ? "var(--admin-warning)" : "var(--admin-text-muted)" }} />
+                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: agent.workStatus === "on_duty" ? "var(--admin-accent)" : agent.workStatus === "break" ? "var(--admin-warning)" : "var(--admin-text-muted)" }} />
                   <strong>{agent.name} <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--admin-text-muted)" }}>({agent.role})</span></strong>
                   <span style={{ fontSize: "10px", color: "var(--admin-text-muted, #5b6b60)" }}>{agent.statusInfo.label}</span>
                 </div>
-                <span>누적 완료: <b style={{ color: "var(--admin-accent-text, #047857)" }}>{agent.completed}건</b></span>
+                <span>누적 완료: <b style={{ color: "var(--admin-accent-text)" }}>{agent.completed}건</b></span>
               </div>
               <div>
                 <span style={{ fontSize: "12px", fontWeight: 700, color: agent.inProgress > 5 ? "var(--admin-danger)" : "var(--admin-info-text, #1e40af)", background: "var(--admin-bg)", padding: "4px 10px", borderRadius: "12px" }}>

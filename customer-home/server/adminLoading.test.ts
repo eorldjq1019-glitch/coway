@@ -28,12 +28,12 @@ describe("FX-UX8 Admin Loading Screen Verification", () => {
     expect(authContent).toContain("preloadAdminPages");
   });
 
-  // ③ AdminLoadingScreen.tsx 에 admin-theme·admin-shell-dark·admin-shell-green·role="status"
-  it("AdminLoadingScreen.tsx contains admin-theme, admin-shell-dark, admin-shell-green, and role status", () => {
+  // ③ AdminLoadingScreen.tsx 에 admin-theme·admin-shell-dark·role="status"
+  it("AdminLoadingScreen.tsx contains admin-theme, admin-shell-dark, and role status", () => {
     const screenContent = fs.readFileSync(loadingScreenPath, "utf-8");
     expect(screenContent).toContain("admin-theme");
     expect(screenContent).toContain("admin-shell-dark");
-    expect(screenContent).toContain("admin-shell-green");
+    expect(screenContent).not.toContain("admin-shell-green");
     expect(screenContent).toContain('role="status"');
   });
 

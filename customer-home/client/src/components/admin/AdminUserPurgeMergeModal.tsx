@@ -77,7 +77,7 @@ export function AdminUserPurgeMergeModal({ user, allUsers, isOpen, onClose, onSu
 
         <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
           <div>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#10b981", display: "block", marginBottom: "4px" }}>
+            <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-accent-text)", display: "block", marginBottom: "4px" }}>
               ✅ 유지할 계정 (Keep)
             </label>
             <select

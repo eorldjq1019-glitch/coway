@@ -27,10 +27,10 @@ export function AdminNavSearchNotice({ hasEmail, onClear }: Props) {
         style={{
           padding: "4px 10px",
           fontSize: "11px",
-          background: "rgba(5, 150, 105, 0.12)",
-          border: "1px solid rgba(5, 150, 105, 0.35)",
+          background: "var(--admin-accent-glow, rgba(17, 17, 17, 0.12))",
+          border: "1px solid var(--admin-card-border, #e5e5e5)",
           borderRadius: "4px",
-          color: "var(--admin-accent-text, #047857)",
+          color: "var(--admin-accent-text)",
           cursor: "pointer",
         }}
       >

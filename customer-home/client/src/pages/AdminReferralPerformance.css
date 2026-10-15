@@ -9,7 +9,7 @@
 .performance-row-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .performance-code-info { display: flex; align-items: center; gap: 12px; }
 .referral-state { border-radius: 20px; padding: 5px 8px; font-size: 11px; font-weight: 800; }
-.referral-state.on { background: #e9f8f0; color: #047857; }
+.referral-state.on { background: var(--admin-success-soft); color: var(--admin-success-text); }
 .referral-state.off { background: var(--admin-card-border, #e3e6e2); color: var(--admin-text-muted, #5b6b60); }
 
 .performance-stats { display: flex; align-items: center; gap: 24px; min-width: 0; }
@@ -43,15 +43,13 @@
 }
 
 .performance-metric-card, .performance-row { color: var(--admin-text-main); }
-.admin-shell-dark .performance-metric-card { background: #061811; border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
-.admin-shell-dark .performance-metric-card small { color: var(--admin-text-muted, #8ba396); }
-.admin-shell-dark .performance-metric-card strong { color: #38bdf8; }
-.admin-shell-dark .performance-row { background: var(--admin-card, #0a2218); border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
-.admin-shell-dark .performance-stat-item strong { color: var(--admin-text-main, #f0fdf4); }
-.admin-shell-dark .performance-stat-item small { color: var(--admin-text-muted, #8ba396); }
-.admin-shell-dark .performance-usages-preview { border-top-color: var(--admin-card-border, #143527); }
-.admin-shell-dark .performance-usages-preview p { color: var(--admin-text-muted, #8ba396); }
-.admin-shell-dark .performance-usage-item { background: #061811; }
-.admin-shell-dark .performance-usage-item span { color: var(--admin-text-main, #f0fdf4); }
-
-
+.admin-shell-dark .performance-metric-card { background: var(--admin-card); border-color: var(--admin-card-border); color: var(--admin-text-main); }
+.admin-shell-dark .performance-metric-card small { color: var(--admin-text-muted); }
+.admin-shell-dark .performance-metric-card strong { color: var(--admin-accent-text); }
+.admin-shell-dark .performance-row { background: var(--admin-card); border-color: var(--admin-card-border); color: var(--admin-text-main); }
+.admin-shell-dark .performance-stat-item strong { color: var(--admin-text-main); }
+.admin-shell-dark .performance-stat-item small { color: var(--admin-text-muted); }
+.admin-shell-dark .performance-usages-preview { border-top-color: var(--admin-card-border); }
+.admin-shell-dark .performance-usages-preview p { color: var(--admin-text-muted); }
+.admin-shell-dark .performance-usage-item { background: var(--admin-bg); }
+.admin-shell-dark .performance-usage-item span { color: var(--admin-text-main); }

@@ -32,8 +32,11 @@ export function parseThemeVars(cssContent) {
   const shellVars = parseBlock(lightMatch ? lightMatch[1] : "");
   const lightVars = Object.assign({}, rootVars, shellVars);
   const darkVars = Object.assign({}, lightVars, parseBlock(darkMatch ? darkMatch[1] : ""));
-  const greenVars = Object.assign({}, darkVars, parseBlock(greenMatch ? greenMatch[1] : ""));
-  return { light: lightVars, dark: darkVars, green: greenVars };
+  const result = { light: lightVars, dark: darkVars };
+  if (greenMatch) {
+    result.green = Object.assign({}, darkVars, parseBlock(greenMatch[1]));
+  }
+  return result;
 }
 
 export function evaluateContrast(themes, baselineViolations = [], options = {}) {

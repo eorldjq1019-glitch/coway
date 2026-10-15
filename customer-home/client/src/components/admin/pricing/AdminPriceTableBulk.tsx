@@ -84,7 +84,7 @@ export function AdminPriceTableBulk() {
       <div className="p-4 bg-muted/30 rounded-lg border flex items-center justify-between">
         <div>
           <h4 className="text-sm font-bold flex items-center gap-1.5 text-foreground">
-            <FileSpreadsheet size={16} className="text-emerald-600" />
+            <FileSpreadsheet size={16} style={{ color: "var(--admin-accent-text)" }} />
             전체 제품 가격표 엑셀/CSV 다운로드
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -125,7 +125,7 @@ export function AdminPriceTableBulk() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold flex items-center gap-1.5">
                 {previewResult.invalidRows.length === 0 ? (
-                  <CheckCircle2 size={15} className="text-emerald-500" />
+                  <CheckCircle2 size={15} style={{ color: "var(--admin-success-text)" }} />
                 ) : (
                   <AlertTriangle size={15} className="text-amber-500" />
                 )}

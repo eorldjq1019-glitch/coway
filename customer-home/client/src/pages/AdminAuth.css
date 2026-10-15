@@ -1,4 +1,4 @@
-/* [COWAY ADMIN AUTH] 포레스트 딥 에메랄드 로그인 테마 */
+/* [COWAY ADMIN AUTH] 관리자 로그인 테마 */
 .admin-auth-page {
   min-height: 100vh;
   display: grid;
@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--admin-accent-text, #34d399);
+  color: var(--admin-accent-text);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -38,7 +38,7 @@
 
 .admin-auth-card p {
   margin: 0 0 20px;
-  color: var(--admin-text-muted, #a7f3d0);
+  color: var(--admin-text-muted);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -60,7 +60,7 @@
   padding: 9px 12px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--admin-text-muted, #a7f3d0);
+  color: var(--admin-text-muted);
   border-radius: 7px;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -80,7 +80,7 @@
 .admin-auth-card label {
   display: grid;
   gap: 6px;
-  color: var(--admin-text-main, #d1fae5);
+  color: var(--admin-text-main);
   font-size: 12px;
   font-weight: 600;
 }
@@ -97,7 +97,7 @@
 }
 
 .admin-auth-card input:focus {
-  border-color: var(--admin-accent-text, #34d399);
+  border-color: var(--admin-accent);
   box-shadow: 0 0 0 2px var(--admin-accent-glow);
 }
 
@@ -147,14 +147,14 @@
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid var(--admin-card-border);
-  color: var(--admin-accent-text, #6ee7b7);
+  color: var(--admin-accent-text);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .admin-auth-loading {
   padding: 24px;
-  color: var(--admin-text-muted, #a7f3d0);
+  color: var(--admin-text-muted);
   font-size: 13px;
 }
 
