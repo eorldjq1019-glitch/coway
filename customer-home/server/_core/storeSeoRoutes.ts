@@ -1,0 +1,89 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { Express, Request, Response, NextFunction } from "express";
+import { getStoreSeoData } from "../seo/storeSeoData.js";
+import { renderStorePage } from "../seo/storeSeoRender.js";
+import { generateStoreSitemap } from "../seo/storeSitemap.js";
+import { captureServerError } from "./monitoring.js";
+import { getProcessEnv } from "./env.js";
+
+const MINIMAL_HTML = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>코웨이</title></head><body><div id="root"></div></body></html>';
+
+export function resolveSiteUrl(env: NodeJS.ProcessEnv = getProcessEnv()): string {
+  const raw = env.SITE_URL?.trim() || env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (!raw) return "";
+  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return withProto.replace(/\/+$/, "");
+}
+
+let testTemplateOverride: (() => string | null) | null = null;
+export function setTemplateOverrideForTest(fn: (() => string | null) | null) {
+  testTemplateOverride = fn;
+}
+
+export function loadIndexTemplate(baseDir: string = process.cwd()): string | null {
+  if (testTemplateOverride) return testTemplateOverride();
+  const p1 = path.resolve(baseDir, "dist/index.html");
+  if (fs.existsSync(p1)) return fs.readFileSync(p1, "utf8");
+  const p2 = path.resolve(baseDir, "dist/public/index.html");
+  if (fs.existsSync(p2)) return fs.readFileSync(p2, "utf8");
+  return null;
+}
+
+async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
+  if (getProcessEnv().NODE_ENV !== "production") {
+    return next();
+  }
+  let template: string | null = null;
+  try {
+    template = loadIndexTemplate();
+    if (!template) {
+      await captureServerError(new Error("Index template not found"), { path: req.path, stage: "storeSeoRoutes" });
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).type("html").send(MINIMAL_HTML);
+    }
+
+    const data = await getStoreSeoData(req.path, req.params);
+    if (!data || data.notFound) {
+      res.setHeader("Cache-Control", "public, s-maxage=60");
+      return res.status(404).type("html").send(template);
+    }
+
+    const siteUrl = resolveSiteUrl() || "https://coway.com";
+    const rendered = renderStorePage(template, data, { siteUrl });
+    if (rendered === null) {
+      await captureServerError(new Error("Store marker missing"), { path: req.path, stage: "storeSeoRoutes" });
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).type("html").send(template);
+    }
+
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+    return res.status(200).type("html").send(rendered);
+  } catch (err) {
+    await captureServerError(err, { path: req.path, stage: "storeSeoRoutes" });
+    const fallback = template || loadIndexTemplate() || MINIMAL_HTML;
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).type("html").send(fallback);
+  }
+}
+
+export function registerStoreSeoRoutes(app: Express) {
+  const routes = ["/c/:slug", "/product/:id", "/benefits", "/benefits/:tab", "/reviews"];
+  for (const route of routes) {
+    app.get(route, handleSeoPage);
+  }
+
+  app.get("/sitemap-store.xml", async (_req, res) => {
+    try {
+      const siteUrl = resolveSiteUrl() || "https://coway.com";
+      const xml = await generateStoreSitemap(siteUrl);
+      res.setHeader("Content-Type", "application/xml; charset=utf-8");
+      res.setHeader("Cache-Control", "public, s-maxage=3600");
+      return res.status(200).send(xml);
+    } catch (err) {
+      await captureServerError(err, { stage: "storeSitemapRoute" });
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(500).type("text/plain").send("Internal Server Error");
+    }
+  });
+}

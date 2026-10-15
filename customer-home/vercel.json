@@ -7,7 +7,8 @@
   "functions": {
     "api/**/*.ts": {
       "maxDuration": 30,
-      "memory": 1024
+      "memory": 1024,
+      "includeFiles": "dist/index.html"
     }
   },
 
@@ -102,6 +103,30 @@
     {
       "source": "/ops-f4zbc3ay/(.*)",
       "destination": "/ops-f4zbc3ay.html"
+    },
+    {
+      "source": "/sitemap-store.xml",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/c/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/product/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/benefits",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/benefits/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/reviews",
+      "destination": "/api/index.ts"
     },
     {
       "source": "/api/(.*)",

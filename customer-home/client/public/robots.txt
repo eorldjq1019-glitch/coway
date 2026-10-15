@@ -29,4 +29,5 @@ Disallow: /partner/p/
 Disallow: /plan/
 Disallow: /confirm/
 
-Sitemap: /sitemap.xml
+Sitemap: /sitemap.xml
+Sitemap: /sitemap-store.xml

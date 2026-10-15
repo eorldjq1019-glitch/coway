@@ -8,6 +8,7 @@ import { createContext } from "./context.js";
 import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
+import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
 import { registerClientErrorRoute } from "./clientErrorRoute.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
@@ -19,9 +20,7 @@ import { assertRateLimit } from "../rateLimit.js";
 import { jsonErrorHandler } from "./errorHandler.js";
 import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 
-interface HelmetCspOptions {
-  contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> };
-}
+interface HelmetCspOptions { contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> }; }
 
 export function helmet(options?: HelmetCspOptions) {
   return (_req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -141,6 +140,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   registerOAuthRoutes(app);
   registerCronRoutes(app);
   registerAgentIntakeRoutes(app);
+  registerStoreSeoRoutes(app);
   app.post("/api/track", handleTrackRequest);
 
   // iCalendar Feed for Appointments (Scoped & Signed via CALENDAR_FEED_SECRET)

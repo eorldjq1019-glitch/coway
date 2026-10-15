@@ -1,0 +1,150 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import express from "express";
+import http from "http";
+import type { AddressInfo } from "net";
+import { registerStoreSeoRoutes, setTemplateOverrideForTest } from "./_core/storeSeoRoutes.js";
+import * as seoDataMod from "./seo/storeSeoData.js";
+import * as monitoringMod from "./_core/monitoring.js";
+import * as sitemapMod from "./seo/storeSitemap.js";
+
+const VALID_TEMPLATE = `<!DOCTYPE html><html><head><title>기존</title></head><body><!--store-root:start--><h1>셸</h1><!--store-root:end--></body></html>`;
+const NO_MARKER_TEMPLATE = `<!DOCTYPE html><html><head><title>마커없음</title></head><body>내용</body></html>`;
+
+describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
+  let app: express.Express;
+  let server: http.Server;
+  let baseUrl: string;
+  const originalEnv = process.env.NODE_ENV;
+
+  beforeEach(async () => {
+    process.env.NODE_ENV = "production";
+    vi.restoreAllMocks();
+    setTemplateOverrideForTest(() => VALID_TEMPLATE);
+
+    app = express();
+    registerStoreSeoRoutes(app);
+    // Dev 모드 테스트 시 next() 감지용 fallback 라우트
+    app.use((_req, res) => {
+      res.status(200).send("NEXT_PASSED");
+    });
+
+    server = app.listen(0);
+    const port = (server.address() as AddressInfo).port;
+    baseUrl = `http://127.0.0.1:${port}`;
+  });
+
+  afterEach(async () => {
+    process.env.NODE_ENV = originalEnv;
+    setTemplateOverrideForTest(null);
+    if (server) {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("정상 페이지 요청: 200 및 캐시 헤더 (public, s-maxage=600, stale-while-revalidate=3600)", async () => {
+    vi.spyOn(seoDataMod, "getStoreSeoData").mockResolvedValue({
+      type: "product",
+      title: "정수기2 | 코웨이",
+      description: "설명",
+      canonicalPath: "/product/icon2",
+      product: {
+        id: "icon2",
+        name: "정수기2",
+        lowestMonthlyFee: 29900,
+        specsTable: [],
+        terms: [36],
+        careTypes: ["방문"],
+      },
+      categories: [{ name: "정수기", slug: "water", path: "/c/water" }],
+    });
+
+    const res = await fetch(`${baseUrl}/product/icon2`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=3600");
+    const text = await res.text();
+    expect(text).toContain("정수기2");
+  });
+
+  it("없는 제품/카테고리: 404 및 템플릿 그대로 응답 (s-maxage=60)", async () => {
+    vi.spyOn(seoDataMod, "getStoreSeoData").mockResolvedValue({ notFound: true });
+
+    const res = await fetch(`${baseUrl}/product/unknown-prod`);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toBe("public, s-maxage=60");
+    const text = await res.text();
+    expect(text).toBe(VALID_TEMPLATE);
+  });
+
+  it("템플릿 읽기 실패: 사이트 유지 200 및 no-store 헤더, captureServerError 1회", async () => {
+    setTemplateOverrideForTest(() => null);
+    const captureSpy = vi.spyOn(monitoringMod, "captureServerError").mockResolvedValue(undefined);
+
+    const res = await fetch(`${baseUrl}/product/icon2`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const text = await res.text();
+    expect(text).toContain("<!DOCTYPE html>");
+    expect(captureSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("마커 누락 템플릿: 200 및 no-store 헤더, 원본 템플릿 응답, captureServerError 1회", async () => {
+    setTemplateOverrideForTest(() => NO_MARKER_TEMPLATE);
+    const captureSpy = vi.spyOn(monitoringMod, "captureServerError").mockResolvedValue(undefined);
+    vi.spyOn(seoDataMod, "getStoreSeoData").mockResolvedValue({
+      type: "product",
+      title: "정수기",
+      description: "설명",
+      canonicalPath: "/product/p1",
+      product: { id: "p1", name: "정수기", lowestMonthlyFee: null, specsTable: [], terms: [], careTypes: [] },
+      categories: [],
+    });
+
+    const res = await fetch(`${baseUrl}/product/p1`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const text = await res.text();
+    expect(text).toBe(NO_MARKER_TEMPLATE);
+    expect(captureSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("데이터 조회 중 예외 발생: 200 및 no-store, 원본 템플릿 유지, captureServerError 1회", async () => {
+    vi.spyOn(seoDataMod, "getStoreSeoData").mockRejectedValue(new Error("Firestore connection error"));
+    const captureSpy = vi.spyOn(monitoringMod, "captureServerError").mockResolvedValue(undefined);
+
+    const res = await fetch(`${baseUrl}/product/p1`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const text = await res.text();
+    expect(text).toBe(VALID_TEMPLATE);
+    expect(captureSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("개발 모드(NODE_ENV !== 'production'): SEO 라우트가 next() 를 호출하여 개발 서버로 전달", async () => {
+    process.env.NODE_ENV = "development";
+
+    const res = await fetch(`${baseUrl}/c/water`);
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toBe("NEXT_PASSED");
+  });
+
+  it("/sitemap-store.xml: XML 응답에 공개 제품 및 카테고리 주소 포함, s-maxage=3600", async () => {
+    const mockXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://coway.com/</loc></url>
+  <url><loc>https://coway.com/c/water</loc></url>
+  <url><loc>https://coway.com/product/icon2</loc></url>
+</urlset>`;
+
+    vi.spyOn(sitemapMod, "generateStoreSitemap").mockResolvedValue(mockXml);
+
+    const res = await fetch(`${baseUrl}/sitemap-store.xml`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/xml");
+    expect(res.headers.get("cache-control")).toBe("public, s-maxage=3600");
+    const text = await res.text();
+    expect(text).toContain("<loc>https://coway.com/c/water</loc>");
+    expect(text).toContain("<loc>https://coway.com/product/icon2</loc>");
+    expect(text).not.toContain("hidden");
+  });
+});

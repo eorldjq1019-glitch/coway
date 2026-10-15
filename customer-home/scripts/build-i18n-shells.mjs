@@ -59,7 +59,7 @@ function buildStaticShellHtml(lang, meta, dict, snapshot) {
   const orgPhone = snapshot?.organization?.phone ? escapeHtml(snapshot.organization.phone) : "";
   const biz = orgName ? `<footer class="static-biz"><span>${orgName}</span>${orgPhone ? ` · ${orgPhone}` : ""}</footer>` : "";
 
-  return `<div id="root"><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p><ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul><div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section></div>`;
+  return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p><ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul><div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section><!--store-root:end--></div>`;
 }
 
 function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
@@ -81,8 +81,8 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
     description: meta.description,
   };
   const scripts = [
-    `<script type="application/ld+json">${JSON.stringify(org).replace(/</g, "\\u003c")}</script>`,
-    `<script type="application/ld+json">${JSON.stringify(website).replace(/</g, "\\u003c")}</script>`,
+    `<script type="application/ld+json" data-seo="static">${JSON.stringify(org).replace(/</g, "\\u003c")}</script>`,
+    `<script type="application/ld+json" data-seo="static">${JSON.stringify(website).replace(/</g, "\\u003c")}</script>`,
   ];
   if (snapshot?.faq && Array.isArray(snapshot.faq) && snapshot.faq.length > 0) {
     const faqPage = {
@@ -94,7 +94,7 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
         acceptedAnswer: { "@type": "Answer", text: f.answer },
       })),
     };
-    scripts.push(`<script type="application/ld+json">${JSON.stringify(faqPage).replace(/</g, "\\u003c")}</script>`);
+    scripts.push(`<script type="application/ld+json" data-seo="static">${JSON.stringify(faqPage).replace(/</g, "\\u003c")}</script>`);
   }
   if (snapshot?.priceRanges && Array.isArray(snapshot.priceRanges) && snapshot.priceRanges.length > 0) {
     const productsGraph = {
