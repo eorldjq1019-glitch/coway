@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { AlertCircle, Home } from "lucide-react";
 import { STORE_TEXT } from "./storeTexts";
 
-export const STORE_HOME_PATH = "/store";
+export const STORE_HOME_PATH = "/";
 
 export function StoreNotFound() {
   return (

@@ -145,7 +145,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
           type="button"
           disabled={!lead.issuedReferralCode}
           onClick={() => {
-            const shareUrl = `${window.location.origin}/?rc=${lead.issuedReferralCode}`;
+            const shareUrl = `${window.location.origin}/m/${encodeURIComponent(lead.issuedReferralCode ?? "")}`;
             const fullText = `${shareUrl}\n[공정위 지침 준수: 본 추천 링크를 통해 렌탈 계약 체결 시 작성자에게 소정의 수수료가 지급될 수 있습니다]`;
             navigator.clipboard.writeText(fullText);
             toast.success("공정위 고지 문구가 자동 결합된 추천 링크가 복사되었습니다.");

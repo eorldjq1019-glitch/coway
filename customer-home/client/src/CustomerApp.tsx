@@ -2,7 +2,7 @@ import { Suspense, useEffect } from "react";
 import { lazyWithReload as lazy } from "./lib/lazyWithReload";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch, useLocation } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import { track } from "./lib/track";
 import { maskTokenPath } from "../../shared/tokenPath";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -10,6 +10,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useReferralAttribution } from "./hooks/useReferralAttribution";
 import { FlagProvider } from "./contexts/FlagContext";
+import { LEGACY_SHOWROOM_PATH } from "./store/legacyPath";
 
 const Home = lazy(() => import("./pages/Home"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
@@ -41,7 +42,7 @@ function Router() {
   return (
     <Suspense fallback={<PageLoading />}>
       <Switch>
-        <Route path={"/"} component={Home} />
+        <Route path={"/"} component={StoreHome} />
         <Route path={"/r/:token"} component={Home} />
         <Route path={"/plan/:token"} component={SharedPlanPage} />
         <Route path={"/confirm/:token"} component={ConfirmIntake} />
@@ -50,7 +51,7 @@ function Router() {
         <Route path={"/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/privacy"} component={LegalPage} />
         <Route path={"/terms"} component={LegalPage} />
-        <Route path={"/store"} component={StoreHome} />
+        <Route path={"/store"}>{() => <Redirect to="/" />}</Route>
         <Route path={"/c/:slug"} component={StoreCategory} />
         <Route path={"/product/:id"} component={StoreProduct} />
         <Route path={"/benefits/:tab"} component={StoreBenefits} />
@@ -58,6 +59,7 @@ function Router() {
         <Route path={"/reviews"} component={StoreReviews} />
         <Route path={"/search"} component={StoreSearch} />
         <Route path={"/m/:code"} component={StoreMemberLanding} />
+        <Route path={LEGACY_SHOWROOM_PATH} component={Home} />
         <Route path={"/:lang/privacy"} component={LegalPage} />
         <Route path={"/:lang/terms"} component={LegalPage} />
         <Route path={"/promo"} component={Promo} />
@@ -67,7 +69,8 @@ function Router() {
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
-        <Route path={"/:lang"} component={Home} />
+        {/* 언어 작업 전까지 새 홈(한국어). 검색 제외는 vercel.json */}
+        <Route path={"/:lang"} component={StoreHome} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />

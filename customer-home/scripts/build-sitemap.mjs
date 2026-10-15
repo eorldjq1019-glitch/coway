@@ -8,7 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-const LANGUAGES = ["ko", "en", "ms", "th", "id", "vi", "zh", "ja"];
+// 언어 작업 전까지 한국어 홈만. 되살릴 때 8개 + index.html hreflang + vercel.json noindex 3줄 같이
+const LANGUAGES = ["ko"];
 async function main() {
   const distTargets = [
     path.join(rootDir, "dist"),

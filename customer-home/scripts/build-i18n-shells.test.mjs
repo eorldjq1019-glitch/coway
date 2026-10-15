@@ -189,7 +189,7 @@ test("(f) /promo shell has promo metadata and does not alter root index.html tit
   expect(promoHtml.includes(`<title>${koDict["promo.docTitle"]}</title>`)).toBe(true);
   expect(promoHtml.includes(`content="${koDict["promo.docTitle"]}"`)).toBe(true);
   expect(/<link rel="canonical" href="[^"]*\/promo"/.test(promoHtml)).toBe(true);
-  expect(rootHtml.includes("<title>Original Home</title>") || rootHtml.includes("<title>우리집 렌탈 가이드")).toBe(true);
+  expect(rootHtml.includes("<title>Original Home</title>") || rootHtml.includes("<title>코웨이 공식대리점 온라인 쇼룸")).toBe(true);
   expect(rootHtml.includes(`<title>${koDict["promo.docTitle"]}</title>`)).toBe(false);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });

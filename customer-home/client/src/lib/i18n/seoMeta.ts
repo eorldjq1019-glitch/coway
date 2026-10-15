@@ -7,8 +7,8 @@ export interface SeoMetaItem {
 
 export const SEO_META: Record<LanguageCode, SeoMetaItem> = {
   ko: {
-    title: "우리집 렌탈 가이드 | 공간을 거닐며 고르는 가전",
-    description: "3D 공간에서 코웨이 대표 가전을 미리 배치해보고 렌탈 결합 할인 혜택을 확인하세요.",
+    title: "코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담",
+    description: "코웨이 공식대리점 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.",
   },
   en: {
     title: "My Home Rental Guide | Choose Home Appliances in 3D Space",

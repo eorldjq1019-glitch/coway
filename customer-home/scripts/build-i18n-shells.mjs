@@ -58,8 +58,9 @@ function buildStaticShellHtml(lang, meta, dict, snapshot) {
   const orgName = snapshot?.organization?.name ? escapeHtml(snapshot.organization.name) : "";
   const orgPhone = snapshot?.organization?.phone ? escapeHtml(snapshot.organization.phone) : "";
   const biz = orgName ? `<footer class="static-biz"><span>${orgName}</span>${orgPhone ? ` · ${orgPhone}` : ""}</footer>` : "";
+  const steps = lang === "ko" ? "" : `<ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul>`;
 
-  return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p><ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul><div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section><!--store-root:end--></div>`;
+  return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p>${steps}<div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section><!--store-root:end--></div>`;
 }
 
 function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
@@ -172,7 +173,7 @@ export async function buildI18nShells(options = {}) {
     const promoTitle = koDict["promo.docTitle"] || "";
     const heroRaw = koDict["promo.hero.title"] || "";
     const promoDesc = heroRaw ? `${heroRaw.replace(/\n/g, " ")} — 코웨이 공식대리점 상담 신청` : "";
-    const cleanSite = (siteUrl || "https://coway.com").replace(/\/+$/, "");
+    const cleanSite = (siteUrl || "https://coway.cowaygoodlife.kr").replace(/\/+$/, "");
     const promoUrl = `${cleanSite}/promo`;
 
     let promoHtml = baseHtml;

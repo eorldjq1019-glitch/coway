@@ -7,7 +7,6 @@ describe("storeRoutes in CustomerApp.tsx", () => {
   const content = fs.readFileSync(appPath, "utf8");
 
   const requiredRoutes = [
-    "/store",
     "/c/:slug",
     "/product/:id",
     "/benefits",
@@ -17,13 +16,13 @@ describe("storeRoutes in CustomerApp.tsx", () => {
     "/m/:code",
   ];
 
-  it("8개 새 스토어 경로가 모두 CustomerApp.tsx에 선언되어 있음", () => {
+  it("7개 새 스토어 경로가 모두 CustomerApp.tsx에 선언되어 있음", () => {
     for (const route of requiredRoutes) {
       expect(content).toContain(`path={"${route}"}`);
     }
   });
 
-  it("8개 새 스토어 경로가 모두 /:lang 경로보다 앞에 위치함", () => {
+  it("7개 새 스토어 경로가 모두 /:lang 경로보다 앞에 위치함", () => {
     const langIndex = content.indexOf(`path={"/:lang"}`);
     expect(langIndex).toBeGreaterThan(0);
 
@@ -37,5 +36,16 @@ describe("storeRoutes in CustomerApp.tsx", () => {
   it("/ 및 /r/:token 경로는 유지되고 있음", () => {
     expect(content).toContain(`path={"/"}`);
     expect(content).toContain(`path={"/r/:token"}`);
+  });
+
+  it("루트 및 /:lang이 StoreHome으로 교체되고 /store 리다이렉트와 LEGACY_SHOWROOM_PATH가 등록됨", () => {
+    expect(content).toContain(`path={"/"} component={StoreHome}`);
+    expect(content).toContain(`path={LEGACY_SHOWROOM_PATH} component={Home}`);
+    expect(content).toContain(`path={"/:lang"} component={StoreHome}`);
+    expect(content).toContain(`<Route path={"/store"}>{() => <Redirect to="/" />}</Route>`);
+    const legacyIndex = content.indexOf("LEGACY_SHOWROOM_PATH");
+    const langIndex = content.indexOf(`path={"/:lang"}`);
+    expect(legacyIndex).toBeGreaterThan(0);
+    expect(langIndex).toBeGreaterThan(legacyIndex);
   });
 });

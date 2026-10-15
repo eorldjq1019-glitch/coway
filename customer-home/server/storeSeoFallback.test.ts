@@ -17,7 +17,7 @@ describe("renderFallbackPage - 실제 client/index.html", () => {
     const out = renderFallbackPage(originalHtml, { notFound: false });
     expect(out).not.toMatch(/<link\s+[^>]*rel=["']canonical["'][^>]*>/i);
     expect(out).not.toMatch(/<meta\s+[^>]*property=["']og:url["'][^>]*>/i);
-    expect(out).toContain("<title>우리집 렌탈 가이드 | 공간을 거닐며 고르는 가전</title>");
+    expect(out).toContain("<title>코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담</title>");
     const diff = originalHtml.length - out.length;
     expect(diff).toBeGreaterThan(0);
     expect(diff).toBeLessThan(250);

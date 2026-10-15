@@ -34,7 +34,7 @@ function PerformanceContent() {
   };
 
   const copyLink = async (code: string) => {
-    await navigator.clipboard.writeText(`${window.location.origin}/?ref=${code}`);
+    await navigator.clipboard.writeText(`${window.location.origin}/m/${encodeURIComponent(code)}`);
     toast.success("공정위 고지 포함 세컨드잡 추천 링크를 복사했습니다.");
   };
 
