@@ -3,13 +3,9 @@ import type { StoreSeoPageData } from "./storeSeoData.js";
 const START_MARKER = "<!--store-root:start-->";
 const END_MARKER = "<!--store-root:end-->";
 
+const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return str.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 }
 
 function truncate(str: string, max: number): string {
@@ -178,4 +174,24 @@ export function renderStorePage(
 
   const markerRegex = new RegExp(`${START_MARKER}[\\s\\S]*?${END_MARKER}`);
   return html.replace(markerRegex, replacement);
+}
+
+export function renderFallbackPage(template: string, opts: { notFound: boolean }): string {
+  let html = template
+    .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, "")
+    .replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>\s*/gi, "");
+
+  if (!opts.notFound || !/<\/head>/i.test(html)) {
+    return html;
+  }
+
+  const notFoundTitle = "<title>페이지를 찾을 수 없습니다 | 코웨이</title>";
+  if (/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)) {
+    html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, notFoundTitle);
+  } else {
+    html = html.replace(/<\/head>/i, `  ${notFoundTitle}\n</head>`);
+  }
+
+  html = html.replace(/<meta\s+[^>]*name=["']robots["'][^>]*>\s*/gi, "");
+  return html.replace(/<\/head>/i, '  <meta name="robots" content="noindex">\n</head>');
 }

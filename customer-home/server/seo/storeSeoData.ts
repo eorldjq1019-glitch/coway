@@ -5,6 +5,9 @@ import { listBanners } from "../db/storeBanners.js";
 import { listPublicReviews } from "../db/storeReviews.js";
 import type { StoreCategoryNode } from "../../shared/storeTypes.js";
 
+export const BENEFIT_TABS = ["promotion", "card", "gift"] as const;
+export type BenefitTab = (typeof BENEFIT_TABS)[number];
+
 export interface StoreSeoPageData {
   type: "home" | "category" | "product" | "benefits" | "reviews";
   title: string;
@@ -141,7 +144,11 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     };
   }
 
-  if (normalized === "/benefits" || normalized.startsWith("/benefits/")) {
+  const isAllowedBenefit =
+    normalized === "/benefits" ||
+    BENEFIT_TABS.some((tab) => normalized === `/benefits/${tab}`);
+
+  if (isAllowedBenefit) {
     const banners = await listBanners({ includeHidden: false });
     const items = banners
       .filter((b) => b.kind === "benefit" || b.kind === "gift")

@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Express, Request, Response, NextFunction } from "express";
-import { getStoreSeoData } from "../seo/storeSeoData.js";
-import { renderStorePage } from "../seo/storeSeoRender.js";
+import { getStoreSeoData, BENEFIT_TABS } from "../seo/storeSeoData.js";
+import { renderStorePage, renderFallbackPage } from "../seo/storeSeoRender.js";
 import { generateStoreSitemap } from "../seo/storeSitemap.js";
 import { captureServerError } from "./monitoring.js";
 import { getProcessEnv } from "./env.js";
 
 const MINIMAL_HTML = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>코웨이</title></head><body><div id="root"></div></body></html>';
+const DEFAULT_SITE_URL = "https://coway.cowaygoodlife.kr";
 
 export function resolveSiteUrl(env: NodeJS.ProcessEnv = getProcessEnv()): string {
   const raw = env.SITE_URL?.trim() || env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
@@ -34,6 +35,9 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
   if (getProcessEnv().NODE_ENV !== "production") {
     return next();
   }
+  if (req.params.tab && !(BENEFIT_TABS as readonly string[]).includes(req.params.tab)) {
+    return res.redirect(301, "/benefits");
+  }
   let template: string | null = null;
   try {
     template = loadIndexTemplate();
@@ -46,15 +50,15 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
     const data = await getStoreSeoData(req.path, req.params);
     if (!data || data.notFound) {
       res.setHeader("Cache-Control", "public, s-maxage=60");
-      return res.status(404).type("html").send(template);
+      return res.status(404).type("html").send(renderFallbackPage(template, { notFound: true }));
     }
 
-    const siteUrl = resolveSiteUrl() || "https://coway.com";
+    const siteUrl = resolveSiteUrl() || DEFAULT_SITE_URL;
     const rendered = renderStorePage(template, data, { siteUrl });
     if (rendered === null) {
       await captureServerError(new Error("Store marker missing"), { path: req.path, stage: "storeSeoRoutes" });
       res.setHeader("Cache-Control", "no-store");
-      return res.status(200).type("html").send(template);
+      return res.status(200).type("html").send(renderFallbackPage(template, { notFound: false }));
     }
 
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
@@ -63,7 +67,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
     await captureServerError(err, { path: req.path, stage: "storeSeoRoutes" });
     const fallback = template || loadIndexTemplate() || MINIMAL_HTML;
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).type("html").send(fallback);
+    return res.status(200).type("html").send(renderFallbackPage(fallback, { notFound: false }));
   }
 }
 
@@ -75,7 +79,7 @@ export function registerStoreSeoRoutes(app: Express) {
 
   app.get("/sitemap-store.xml", async (_req, res) => {
     try {
-      const siteUrl = resolveSiteUrl() || "https://coway.com";
+      const siteUrl = resolveSiteUrl() || DEFAULT_SITE_URL;
       const xml = await generateStoreSitemap(siteUrl);
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       res.setHeader("Cache-Control", "public, s-maxage=3600");

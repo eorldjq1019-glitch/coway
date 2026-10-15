@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { resolveSiteUrl } from "../vite/siteUrlPlugin.ts";
+import { rewriteRobotsSitemaps } from "./robotsSitemap.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,12 +40,7 @@ async function main() {
       const robotsPath = path.join(distDir, "robots.txt");
       if (fs.existsSync(robotsPath)) {
         const content = fs.readFileSync(robotsPath, "utf8");
-        const cleaned = content
-          .split(/\r?\n/)
-          .filter((line) => !line.trim().toLowerCase().startsWith("sitemap:"))
-          .join("\n")
-          .trimEnd();
-        fs.writeFileSync(robotsPath, cleaned + "\n", "utf8");
+        fs.writeFileSync(robotsPath, rewriteRobotsSitemaps(content, ""), "utf8");
       }
     }
     return;
@@ -78,26 +74,21 @@ async function main() {
     fs.writeFileSync(sitemapPath, sitemapXml, "utf8");
     console.log(`[build-sitemap] Generated ${path.relative(rootDir, sitemapPath)}`);
 
-    // 2. Append Sitemap to robots.txt
+    // 2. Update Sitemap in robots.txt
     const robotsPath = path.join(distDir, "robots.txt");
     let robotsContent = "";
     if (fs.existsSync(robotsPath)) {
-      robotsContent = fs.readFileSync(robotsPath, "utf8").trimEnd();
+      robotsContent = fs.readFileSync(robotsPath, "utf8");
     } else {
       const srcRobots = path.join(rootDir, "client", "public", "robots.txt");
       if (fs.existsSync(srcRobots)) {
-        robotsContent = fs.readFileSync(srcRobots, "utf8").trimEnd();
+        robotsContent = fs.readFileSync(srcRobots, "utf8");
       }
     }
-
-    const sitemapDirective = `Sitemap: ${siteUrl}/sitemap.xml`;
-    if (!robotsContent.includes(sitemapDirective)) {
-      robotsContent = `${robotsContent}\n${sitemapDirective}\n`;
-      fs.writeFileSync(robotsPath, robotsContent, "utf8");
-      console.log(
-        `[build-sitemap] Updated ${path.relative(rootDir, robotsPath)} with Sitemap directive`
-      );
-    }
+    fs.writeFileSync(robotsPath, rewriteRobotsSitemaps(robotsContent, siteUrl), "utf8");
+    console.log(
+      `[build-sitemap] Updated ${path.relative(rootDir, robotsPath)} with Sitemap directive`
+    );
 
     // Verify written file
     const written = fs.readFileSync(sitemapPath, "utf8");
