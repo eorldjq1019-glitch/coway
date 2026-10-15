@@ -1,7 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
 
-// ponytail: 공개 리뷰 300건 상한 — 300건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
+// ponytail: 공개 리뷰 1000건 상한 — 1000건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
 
 export function toIsoString(val: any): string {
   if (!val) return new Date(0).toISOString();
@@ -45,7 +45,7 @@ export async function listPublicReviews(opts?: {
   productId?: string;
   cursor?: { createdAt: string; id: string };
 }): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
-  const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(300).get();
+  const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(1000).get();
 
   let list = snap.docs
     .map((d) => {
@@ -99,7 +99,7 @@ export async function listPublicReviews(opts?: {
 }
 
 export async function listAdminReviews(): Promise<StoreReview[]> {
-  const snap = await firestore.collection("storeReviews").limit(300).get();
+  const snap = await firestore.collection("storeReviews").limit(1000).get();
   const list = snap.docs.map((d) => {
     const data = d.data();
     return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;

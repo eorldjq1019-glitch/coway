@@ -161,5 +161,29 @@ export const STORE_TEXT = {
   notFoundTitle: "페이지를 찾을 수 없습니다",
   notFoundDesc: "존재하지 않거나 삭제된 페이지입니다.",
   goHome: "홈으로 이동",
+
+  // 후기 작성
+  writeReviewBtn: "후기 쓰기",
+  reviewFormTitle: "후기 작성",
+  reviewRatingLabel: "별점",
+  reviewRatingAria: (n: number) => `별점 ${n}점`,
+  reviewAuthorLabel: "이름",
+  reviewAuthorPlaceholder: "이름을 입력해주세요 (최대 20자)",
+  reviewTitleLabel: "제목 (선택)",
+  reviewTitlePlaceholder: "제목을 입력해주세요 (최대 40자)",
+  reviewBodyLabel: "내용",
+  reviewBodyPlaceholder: "제품 사용 후기를 20자 이상 1,000자 이하로 작성해주세요.",
+  reviewOptionLabel: "선택 옵션 (선택)",
+  reviewOptionPlaceholder: "예: 화이트 / 자가관리 (최대 60자)",
+  reviewConsentText: "관리자 확인 후 게시되며 이름 일부는 가려집니다",
+  reviewSubmitBtn: "후기 등록",
+  reviewSubmittingBtn: "등록 중...",
+  reviewSubmitSuccess: "후기가 접수되었습니다. 관리자 확인 후 게시됩니다.",
+  reviewRatingRequired: "별점을 선택해주세요.",
+  reviewAuthorRequired: "이름을 입력해주세요.",
+  reviewBodyMinLength: "후기 내용은 최소 20자 이상 작성해주세요.",
+  reviewBodyMaxLength: "후기 내용은 최대 1,000자까지 작성할 수 있습니다.",
+  reviewConsentRequired: "안내 사항 확인 및 동의가 필요합니다.",
 } as const;
+
 

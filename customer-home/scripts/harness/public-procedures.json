@@ -44,6 +44,7 @@
   "store.categories",
   "store.product",
   "store.reviews",
+  "store.submitReview",
   "systemConfigs.intakeSchema",
   "systemConfigs.portalIntakeSchema",
   "systemConfigs.public"

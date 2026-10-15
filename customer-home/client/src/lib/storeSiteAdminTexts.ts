@@ -70,6 +70,19 @@ export const STORE_SITE_TEXT = {
   reviewCategory: "분류",
   reviewDate: "등록일",
 
+  // 리뷰 심사 및 필터
+  reviewStatusBadgePending: "확인 대기",
+  reviewStatusBadgeApproved: "공개",
+  reviewStatusBadgeHidden: "숨김",
+  reviewFilterAll: "전체",
+  reviewFilterPending: "확인 대기",
+  reviewFilterApproved: "공개",
+  reviewFilterHidden: "숨김",
+  reviewActionApprove: "승인",
+  reviewActionHide: "숨기기",
+  reviewActionShow: "다시 공개",
+  reviewModerateSuccess: "처리되었습니다.",
+
   // 알림 및 상태
   savedSuccess: "저장되었습니다.",
   deletedSuccess: "삭제되었습니다.",

@@ -67,6 +67,7 @@ export type StoreReview = {
   sourceUrl?: string | null;
   title?: string | null;
   option?: string | null;
+  moderation?: "pending" | "approved" | "hidden";
 };
 
 export const categorySlugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -142,4 +143,20 @@ export const reviewQuerySchema = z.object({
       id: z.string(),
     })
     .optional(),
+});
+
+export const reviewSubmitSchema = z.object({
+  productId: z.string().min(1).max(96),
+  rating: z.number().int().min(1).max(5),
+  authorName: z.string().trim().min(1).max(20),
+  title: z.string().trim().max(40).optional(),
+  body: z.string().trim().min(20).max(1000),
+  option: z.string().trim().max(60).optional(),
+  consent: z.literal(true),
+  website: z.string().optional(),
+});
+
+export const reviewModerateSchema = z.object({
+  id: z.string().min(1).max(128),
+  action: z.enum(["approve", "hide", "show"]),
 });

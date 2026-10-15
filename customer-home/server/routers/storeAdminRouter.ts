@@ -15,11 +15,13 @@ import {
   reorderBanners,
 } from "../db/storeBanners.js";
 import { listAdminReviews, deleteReview } from "../db/storeReviews.js";
+import { moderateReview } from "../db/storeReviewSubmit.js";
 import {
   categoryUpsertSchema,
   categoryReorderSchema,
   bannerUpsertSchema,
   bannerReorderSchema,
+  reviewModerateSchema,
 } from "../../shared/storeTypes.js";
 
 async function logAudit(
@@ -115,6 +117,16 @@ export const storeAdminRouter = router({
     .mutation(async ({ input, ctx }) => {
       const res = await deleteReview(input.id);
       await logAudit("store.review_delete", ctx.user, "storeReview", input.id);
+      return res;
+    }),
+
+  reviewModerate: managerProcedure
+    .input(reviewModerateSchema)
+    .mutation(async ({ input, ctx }) => {
+      const res = await moderateReview(input.id, input.action);
+      await logAudit("store.review_moderate", ctx.user, "storeReview", input.id, {
+        action: input.action,
+      });
       return res;
     }),
 });
