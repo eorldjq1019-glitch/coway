@@ -7,6 +7,12 @@ import { useStoreUi } from "../StoreUiContext";
 import { useStoreTitle } from "../useStoreTitle";
 import { displayQuote, ctaPayload } from "../storePageLogic";
 import { availableTerms, availableCareTypes, promotionBadges } from "../storePrice";
+import {
+  typeOptionsOf,
+  activePriceTable,
+  variantsForType,
+  cellExtras,
+} from "../storeTypeOptions";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreNotFound } from "../StoreNotFound";
 import { StoreSkeleton } from "../StoreSkeleton";
@@ -14,6 +20,7 @@ import { ProductGallery } from "../product/ProductGallery";
 import { ProductOptions } from "../product/ProductOptions";
 import { ProductPriceBox } from "../product/ProductPriceBox";
 import { ProductTabs } from "../product/ProductTabs";
+import { ProductManuals } from "../product/ProductManuals";
 import { ProductReviews } from "../product/ProductReviews";
 import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
@@ -34,7 +41,13 @@ export function StoreProductBody() {
       : STORE_NOT_FOUND_TITLE;
   useStoreTitle(title);
 
-  const terms = useMemo(() => availableTerms(product?.priceTable), [product]);
+  const [selectedTypeIndex, setSelectedTypeIndex] = useState<number>(0);
+  const typeOptions = useMemo(() => typeOptionsOf(product), [product]);
+  const activeTypeOption = typeOptions[selectedTypeIndex] || null;
+  const pt = useMemo(() => activePriceTable(product, selectedTypeIndex), [product, selectedTypeIndex]);
+  const productWithPt = useMemo(() => (product ? { ...product, priceTable: pt } : null), [product, pt]);
+
+  const terms = useMemo(() => availableTerms(pt), [pt]);
   const defaultTerm = terms.length > 0 ? terms[terms.length - 1] : (60 as TermMonths);
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
@@ -42,25 +55,40 @@ export function StoreProductBody() {
   const [selectedCareType, setSelectedCareType] = useState<CareType>("visit");
   const [selectedCardIssuer, setSelectedCardIssuer] = useState<string>("");
 
+  const variantsForColor = useMemo(
+    () => variantsForType(product?.variants, activeTypeOption),
+    [product?.variants, activeTypeOption]
+  );
+
   useEffect(() => {
-    if (product?.variants?.length && !selectedVariantId) setSelectedVariantId(product.variants[0].id);
-  }, [product, selectedVariantId]);
+    if (variantsForColor.length > 0) {
+      const exists = variantsForColor.some((v: any) => v.id === selectedVariantId);
+      if (!exists) {
+        setSelectedVariantId(variantsForColor[0].id);
+      }
+    }
+  }, [variantsForColor, selectedVariantId]);
 
   useEffect(() => {
     if (terms.length > 0 && !terms.includes(selectedTerm)) setSelectedTerm(terms[terms.length - 1]);
   }, [terms, selectedTerm]);
 
-  const careTypes = useMemo(() => availableCareTypes(product?.priceTable, selectedTerm), [product, selectedTerm]);
+  const careTypes = useMemo(() => availableCareTypes(pt, selectedTerm), [pt, selectedTerm]);
 
   useEffect(() => {
     if (careTypes.length > 0 && !careTypes.includes(selectedCareType)) setSelectedCareType(careTypes[0]);
   }, [careTypes, selectedCareType]);
 
   const quote = useMemo(() => {
-    if (!product) return null;
-    return displayQuote(product, pricingRules, { term: selectedTerm, careType: selectedCareType, cardIssuer: selectedCardIssuer || undefined });
-  }, [product, pricingRules, selectedTerm, selectedCareType, selectedCardIssuer]);
+    if (!productWithPt) return null;
+    return displayQuote(productWithPt, pricingRules, {
+      term: selectedTerm,
+      careType: selectedCareType,
+      cardIssuer: selectedCardIssuer || undefined,
+    });
+  }, [productWithPt, pricingRules, selectedTerm, selectedCareType, selectedCardIssuer]);
 
+  const extras = useMemo(() => cellExtras(pt, selectedTerm, selectedCareType), [pt, selectedTerm, selectedCareType]);
   const badges = useMemo(() => promotionBadges(product?.promotions, { term: selectedTerm, channel: "general" }), [product, selectedTerm]);
 
   if (isProdLoading) {
@@ -78,10 +106,15 @@ export function StoreProductBody() {
 
   if (!product) return <StoreNotFound />;
 
+  const displayName = activeTypeOption?.typeLabel
+    ? `${product.name} (${activeTypeOption.typeLabel})`
+    : product.name;
+  const productForCta = { ...product, name: displayName };
+
   const selection = { variantId: selectedVariantId, term: selectedTerm, careType: selectedCareType };
   const handleAddToCart = () => { addToCart({ productId: product.id, ...selection }); openCart(); };
-  const handleConsult = () => openConsult(ctaPayload("consult", product, selection, quote) as any);
-  const handleApply = () => openConsult(ctaPayload("apply", product, selection, quote) as any);
+  const handleConsult = () => openConsult(ctaPayload("consult", productForCta, selection, quote) as any);
+  const handleApply = () => openConsult(ctaPayload("apply", productForCta, selection, quote) as any);
 
   return (
     <div className="py-4 md:py-8">
@@ -101,7 +134,12 @@ export function StoreProductBody() {
             )}
           </div>
 
-          <ProductPriceBox quote={quote} selectedCardIssuer={selectedCardIssuer} />
+          <ProductPriceBox
+            quote={quote}
+            selectedCardIssuer={selectedCardIssuer}
+            extras={extras}
+            termMonths={selectedTerm}
+          />
 
           <ProductOptions
             product={product}
@@ -116,6 +154,10 @@ export function StoreProductBody() {
             availableCareList={careTypes}
             selectedCardIssuer={selectedCardIssuer}
             onSelectCardIssuer={setSelectedCardIssuer}
+            typeOptions={typeOptions}
+            selectedTypeIndex={selectedTypeIndex}
+            onSelectType={setSelectedTypeIndex}
+            variantsForColor={variantsForColor}
           />
 
           <div className="hidden md:flex flex-col gap-2.5 pt-2">
@@ -134,7 +176,8 @@ export function StoreProductBody() {
         </div>
       </div>
 
-      <ProductTabs product={product} rules={pricingRules} />
+      <ProductTabs product={productWithPt || product} rules={pricingRules} />
+      <ProductManuals manuals={product.manuals} />
       <ProductReviews productId={product.id} />
       <ProductCombos productId={product.id} />
       <ProductMobileBottomBar onAddToCart={handleAddToCart} onConsult={handleConsult} onApply={handleApply} />

@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "wouter";
-import { galleryImages } from "./storePageLogic";
 import { storeMinMonthly, storeCardBest, promotionBadges, availableTerms } from "./storePrice";
 import { STORE_TEXT } from "./storeTexts";
+import { cardThumb } from "./storeTypeOptions";
 import type { GlobalPricingRules } from "@shared/pricing";
 
 interface StoreProductCardProps {
@@ -13,8 +13,7 @@ interface StoreProductCardProps {
 export function StoreProductCard({ product, rules }: StoreProductCardProps) {
   if (!product) return null;
 
-  const images = galleryImages(product);
-  const thumbUrl = images[0] || "";
+  const thumbUrl = cardThumb(product);
   const minMonthly = storeMinMonthly(product?.priceTable);
 
   const terms = availableTerms(product?.priceTable);
@@ -64,7 +63,9 @@ export function StoreProductCard({ product, rules }: StoreProductCardProps) {
 
               {cardBest && (
                 <p className="text-[11px] text-[#c2410c] font-medium">
-                  {STORE_TEXT.cardDiscountBadge} ~{cardBest.monthlyAfterCard.toLocaleString()}{STORE_TEXT.won}
+                  {cardBest.monthlyAfterCard <= 0
+                    ? STORE_TEXT.cardFullDiscount
+                    : `${STORE_TEXT.cardDiscountBadge} ~${cardBest.monthlyAfterCard.toLocaleString()}${STORE_TEXT.won}`}
                 </p>
               )}
             </div>

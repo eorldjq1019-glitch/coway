@@ -2,6 +2,7 @@ import React from "react";
 import { Star } from "lucide-react";
 import type { StoreReview } from "@shared/storeTypes";
 import { STORE_TEXT } from "./storeTexts";
+import { reviewTitleShown } from "./storeTypeOptions";
 
 interface StoreReviewSectionProps {
   reviews: StoreReview[];
@@ -53,7 +54,7 @@ export function StoreReviewSection({ reviews }: StoreReviewSectionProps) {
               </span>
             )}
 
-            {r.title && (
+            {reviewTitleShown(r.title, r.body) && (
               <h4 className="text-xs font-bold text-foreground line-clamp-1">
                 {r.title}
               </h4>

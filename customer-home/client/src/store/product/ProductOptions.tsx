@@ -2,6 +2,7 @@ import React from "react";
 import type { TermMonths, CareType, GlobalPricingRules } from "@shared/pricing";
 import { STORE_TEXT } from "../storeTexts";
 import { colorChoices } from "../storePageLogic";
+import { showTypeButtons, type TypeOptionItem } from "../storeTypeOptions";
 
 interface ProductOptionsProps {
   product: any;
@@ -16,6 +17,10 @@ interface ProductOptionsProps {
   availableCareList: CareType[];
   selectedCardIssuer: string;
   onSelectCardIssuer: (issuer: string) => void;
+  typeOptions?: TypeOptionItem[];
+  selectedTypeIndex?: number;
+  onSelectType?: (index: number) => void;
+  variantsForColor?: any[];
 }
 
 export function ProductOptions({
@@ -31,13 +36,46 @@ export function ProductOptions({
   availableCareList,
   selectedCardIssuer,
   onSelectCardIssuer,
+  typeOptions,
+  selectedTypeIndex = 0,
+  onSelectType,
+  variantsForColor,
 }: ProductOptionsProps) {
-  const variants = product?.variants || [];
+  const variants = variantsForColor || product?.variants || [];
   const choices = colorChoices(variants);
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
+  const isTypeVisible = showTypeButtons(typeOptions);
 
   return (
     <div className="flex flex-col gap-5 py-4 border-y border-border/60">
+      {/* 타입 선택 */}
+      {isTypeVisible && typeOptions && (
+        <div className="flex flex-col gap-2">
+          <label className="text-xs font-semibold text-foreground">
+            {STORE_TEXT.selectType}
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {typeOptions.map((opt, idx) => {
+              const isSelected = selectedTypeIndex === idx;
+              return (
+                <button
+                  key={`${opt.typeLabel}-${idx}`}
+                  type="button"
+                  onClick={() => onSelectType?.(idx)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors min-h-[38px] ${
+                    isSelected
+                      ? "border-primary bg-primary text-primary-foreground font-semibold"
+                      : "border-border bg-background text-foreground hover:border-primary/60"
+                  }`}
+                >
+                  {opt.typeLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 색상 선택 */}
       {choices.length > 0 && (
         <div className="flex flex-col gap-2">

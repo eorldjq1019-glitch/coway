@@ -125,12 +125,19 @@ export const STORE_TEXT = {
   benefit3Desc: "정품 사은품 및 추가 혜택 제공",
 
   // 제품 상세
+  selectType: "타입",
   selectColor: "색상 선택",
   selectCare: "관리 방식",
   selectTerm: "의무 약정 기간",
   selectCard: "제휴카드 선택",
   noCardSelect: "제휴카드 선택 안 함",
   cardDiscountBadge: "제휴카드 적용 시",
+  cardFullDiscount: "제휴카드 실적 충족 시 전액 할인",
+  promoLine: (months: number, fee: string | null) =>
+    `렌탈료 납부 월부터 ${months}개월간 월 ${fee}원`,
+  promoNote: "행사 기간 이후에는 약정 할인 렌탈료가 청구됩니다",
+  manualsTitle: "사용설명서",
+  manualDefault: "사용설명서 PDF",
   dutyTotalLabel: "의무기간 총 요금",
   transferMonthLabel: (m: number) => `${m}개월 후 소유권 이전`,
   expandDetail: "상세정보 펼쳐보기",
@@ -155,3 +162,4 @@ export const STORE_TEXT = {
   notFoundDesc: "존재하지 않거나 삭제된 페이지입니다.",
   goHome: "홈으로 이동",
 } as const;
+
