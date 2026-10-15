@@ -4,8 +4,10 @@ import { firestore } from "../_core/firestore.js";
 import { maskDisplayName } from "./leadCrypto.js";
 import { resolveCategoryAlias } from "../../shared/categoryLabels.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
+import { invalidatePublicRead } from "./publicReadCache.js";
 
 export const MEDICAL_REVIEW_BLOCKED_CATEGORIES = ["안마베드"];
+
 
 export function cleanReviewText(s: string): string {
   if (!s) return "";
@@ -135,5 +137,7 @@ export async function moderateReview(
   }
 
   await docRef.update(patch);
+  await invalidatePublicRead("reviews");
   return { success: true, id, action };
 }
+

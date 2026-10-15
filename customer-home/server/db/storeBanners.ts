@@ -2,34 +2,53 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { StoreBanner, StoreBannerKind } from "../../shared/storeTypes.js";
 import { toIsoString, toOptionalIsoString } from "./storeReviews.js";
+import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
 
 export async function listBanners(opts?: { includeHidden?: boolean; now?: Date }): Promise<StoreBanner[]> {
-  const snap = await firestore.collection("storeBanners").limit(200).get();
-  let list = snap.docs.map((d) => {
-    const data = d.data();
-    return {
-      ...data,
-      id: d.id,
-      createdAt: toIsoString(data.createdAt),
-      updatedAt: toIsoString(data.updatedAt),
-      startAt: toOptionalIsoString(data.startAt),
-      endAt: toOptionalIsoString(data.endAt),
-    } as StoreBanner;
-  });
+  let list: StoreBanner[];
 
   if (!opts?.includeHidden) {
+    const rawList = await cachedPublicRead("banners:raw", async () => {
+      const snap = await firestore.collection("storeBanners").limit(200).get();
+      return snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...data,
+          id: d.id,
+          createdAt: toIsoString(data.createdAt),
+          updatedAt: toIsoString(data.updatedAt),
+          startAt: toOptionalIsoString(data.startAt),
+          endAt: toOptionalIsoString(data.endAt),
+        } as StoreBanner;
+      });
+    });
+
     const now = opts?.now ?? new Date();
-    list = list.filter((b) => {
+    list = rawList.filter((b) => {
       if (!b.visible) return false;
       if (b.startAt && new Date(b.startAt) > now) return false;
       if (b.endAt && new Date(b.endAt) < now) return false;
       return true;
+    });
+  } else {
+    const snap = await firestore.collection("storeBanners").limit(200).get();
+    list = snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        ...data,
+        id: d.id,
+        createdAt: toIsoString(data.createdAt),
+        updatedAt: toIsoString(data.updatedAt),
+        startAt: toOptionalIsoString(data.startAt),
+        endAt: toOptionalIsoString(data.endAt),
+      } as StoreBanner;
     });
   }
 
   list.sort((a, b) => a.order - b.order || String(a.createdAt).localeCompare(String(b.createdAt)));
   return list;
 }
+
 
 export async function upsertBanner(
   input: {
@@ -70,6 +89,7 @@ export async function upsertBanner(
       updatedAt: new Date(),
     };
     await ref.set(data);
+    await invalidatePublicRead("banners");
     return { id: ref.id };
   }
 
@@ -94,11 +114,13 @@ export async function upsertBanner(
   };
 
   await ref.set(updateData, { merge: true });
+  await invalidatePublicRead("banners");
   return { id: input.id };
 }
 
 export async function deleteBanner(id: string): Promise<{ success: true }> {
   await firestore.collection("storeBanners").doc(id).delete();
+  await invalidatePublicRead("banners");
   return { success: true };
 }
 
@@ -118,5 +140,7 @@ export async function reorderBanners(kind: StoreBannerKind, orderedIds: string[]
       tx.set(ref, { order: i, updatedAt: new Date() }, { merge: true });
     }
   });
+  await invalidatePublicRead("banners");
   return { success: true };
 }
+

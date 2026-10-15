@@ -10,10 +10,13 @@ import type { CatalogProductWithVersion } from "./catalogTypes.js";
  */
 
 export const CATALOG_CACHE_KEY = "catalog:v1";
+export const CATALOG_STALE_KEY = "catalog:v1:stale";
 const MEMORY_CACHE_TTL_MS = 5_000;
 const REDIS_CACHE_TTL_SEC = 300;
+const REDIS_STALE_TTL_SEC = 86400;
 
 let memoryCache: { data: CatalogProductWithVersion[]; timestamp: number } | null = null;
+let memoryStaleCache: CatalogProductWithVersion[] | null = null;
 let redisClient: Redis | null = null;
 
 function getRedis(): Redis | null {
@@ -35,7 +38,22 @@ export function getMemoryCatalogCache(): CatalogProductWithVersion[] | null {
 
 export function setMemoryCatalogCache(data: CatalogProductWithVersion[]): void {
   memoryCache = { data, timestamp: Date.now() };
+  memoryStaleCache = data;
 }
+
+export function getMemoryStaleCatalog(): CatalogProductWithVersion[] | null {
+  return memoryStaleCache;
+}
+
+export function _resetMemoryCatalogCache(): void {
+  memoryCache = null;
+  memoryStaleCache = null;
+}
+
+export function _resetMemoryCatalogCacheForTests(): void {
+  _resetMemoryCatalogCache();
+}
+
 
 export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[] | null> {
   const redis = getRedis();
@@ -50,11 +68,28 @@ export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[
   }
 }
 
+export async function getRedisStaleCatalog(): Promise<CatalogProductWithVersion[] | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  try {
+    const raw = await redis.get<CatalogProductWithVersion[] | string>(CATALOG_STALE_KEY);
+    if (!raw) return null;
+    if (typeof raw === "string") return JSON.parse(raw) as CatalogProductWithVersion[];
+    return raw as CatalogProductWithVersion[];
+  } catch {
+    return null;
+  }
+}
+
 export async function setRedisCatalogCache(data: CatalogProductWithVersion[]): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
   try {
-    await redis.set(CATALOG_CACHE_KEY, JSON.stringify(data), { ex: REDIS_CACHE_TTL_SEC });
+    const serialized = JSON.stringify(data);
+    await Promise.allSettled([
+      redis.set(CATALOG_CACHE_KEY, serialized, { ex: REDIS_CACHE_TTL_SEC }),
+      redis.set(CATALOG_STALE_KEY, serialized, { ex: REDIS_STALE_TTL_SEC }),
+    ]);
   } catch {
     // Non-blocking on Redis error
   }
@@ -88,3 +123,4 @@ export async function invalidateCatalogCache(): Promise<void> {
     }
   }
 }
+

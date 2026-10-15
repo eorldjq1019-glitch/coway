@@ -14,8 +14,14 @@ export type {
 export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
-export { invalidateCatalogCache, CATALOG_CACHE_KEY } from "./catalogCache.js";
-import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache } from "./catalogCache.js";
+export { invalidateCatalogCache, CATALOG_CACHE_KEY, CATALOG_STALE_KEY } from "./catalogCache.js";
+import {
+  getCachedCatalogProducts,
+  setCachedCatalogProducts,
+  invalidateCatalogCache,
+  getMemoryStaleCatalog,
+  getRedisStaleCatalog,
+} from "./catalogCache.js";
 import { normalizeProductImage } from "./productImageFallback.server.js";
 import { buildCatalogMaps } from "./catalogMaps.js";
 
@@ -57,12 +63,13 @@ function mapDocToCatalogProduct(
 }
 
 async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProductWithVersion[]> {
+  const cached = await getCachedCatalogProducts();
+  if (cached) {
+    const result = filterVisible ? cached.filter((p) => p.visible) : cached;
+    return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
   try {
-    const cached = await getCachedCatalogProducts();
-    if (cached) {
-      const result = filterVisible ? cached.filter((p) => p.visible) : cached;
-      return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
-    }
     const [productSnap, planSnap, posSnap] = await Promise.all([
       firestore.collection("products").get(),
       firestore.collection("productRentalPlans").get(),
@@ -76,10 +83,26 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
     const result = filterVisible ? list.filter((p) => p.visible) : list;
     return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (err) {
+    // Stale fallback: 1) Memory stale -> 2) Redis stale
+    const memStale = getMemoryStaleCatalog();
+    if (memStale && memStale.length > 0) {
+      console.warn("[catalog] stale fallback from memory", err instanceof Error ? err.message : String(err));
+      const result = filterVisible ? memStale.filter((p) => p.visible) : memStale;
+      return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
+    }
+
+    const redisStale = await getRedisStaleCatalog();
+    if (redisStale && Array.isArray(redisStale) && redisStale.length > 0) {
+      console.warn("[catalog] stale fallback from redis", err instanceof Error ? err.message : String(err));
+      const result = filterVisible ? redisStale.filter((p) => p.visible) : redisStale;
+      return result.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
+    }
+
     if (err instanceof CatalogUnavailableError) throw err;
     throw new CatalogUnavailableError(err instanceof Error ? err.message : String(err));
   }
 }
+
 
 export async function getPublishedProducts(): Promise<CatalogProductWithVersion[]> { return fetchCatalogProducts(true); }
 export async function listAllAdminProducts(): Promise<CatalogProductWithVersion[]> { return fetchCatalogProducts(false); }

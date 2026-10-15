@@ -1,7 +1,9 @@
 import { firestore } from "../_core/firestore.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
+import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
 
 // ponytail: 공개 리뷰 1000건 상한 — 1000건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
+
 
 export function toIsoString(val: any): string {
   if (!val) return new Date(0).toISOString();
@@ -45,16 +47,18 @@ export async function listPublicReviews(opts?: {
   productId?: string;
   cursor?: { createdAt: string; id: string };
 }): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
-  const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(1000).get();
+  const baseList = await cachedPublicRead("reviews:all", async () => {
+    const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(1000).get();
+    const raw = snap.docs
+      .map((d) => {
+        const data = d.data();
+        return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
+      })
+      .filter((r) => r.isSample === false && r.visible === true);
+    return applyOfficialReplacement(raw);
+  });
 
-  let list = snap.docs
-    .map((d) => {
-      const data = d.data();
-      return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
-    })
-    .filter((r) => r.isSample === false && r.visible === true);
-
-  list = applyOfficialReplacement(list);
+  let list = [...baseList];
 
   if (opts?.productId) {
     list = list.filter((r) => r.productId === opts.productId);
@@ -116,5 +120,7 @@ export async function listAdminReviews(): Promise<StoreReview[]> {
 
 export async function deleteReview(id: string): Promise<{ success: true }> {
   await firestore.collection("storeReviews").doc(id).delete();
+  await invalidatePublicRead("reviews");
   return { success: true };
 }
+

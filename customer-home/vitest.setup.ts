@@ -53,3 +53,16 @@ if (isTest) {
     throw reason;
   });
 }
+
+import { beforeEach } from "vitest";
+
+beforeEach(async () => {
+  const m = await import("./server/db/publicReadCache.js");
+  if (typeof m?._resetMemoryPublicReadCache === "function") {
+    m._resetMemoryPublicReadCache();
+  }
+  const c = await import("./server/db/catalogCache.js");
+  if (c && "_resetMemoryCatalogCacheForTests" in c && typeof (c as any)._resetMemoryCatalogCacheForTests === "function") {
+    (c as any)._resetMemoryCatalogCacheForTests();
+  }
+});

@@ -1,13 +1,29 @@
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { StoreCategory, StoreCategoryNode } from "../../shared/storeTypes.js";
+import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
 
 export async function listCategoryTree(opts?: { includeHidden?: boolean }): Promise<StoreCategoryNode[]> {
-  const snap = await firestore.collection("storeCategories").limit(200).get();
-  let list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as StoreCategory));
   if (!opts?.includeHidden) {
-    list = list.filter((c) => c.visible === true);
+    return cachedPublicRead("categories:public", async () => {
+      const snap = await firestore.collection("storeCategories").limit(200).get();
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() } as StoreCategory))
+        .filter((c) => c.visible === true);
+      list.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+
+      const roots = list.filter((c) => !c.parentId);
+      return roots.map((root) => {
+        const children = list
+          .filter((c) => c.parentId === root.id)
+          .map((c) => ({ ...c, children: [] }));
+        return { ...root, children };
+      });
+    });
   }
+
+  const snap = await firestore.collection("storeCategories").limit(200).get();
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as StoreCategory));
   list.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 
   const roots = list.filter((c) => !c.parentId);
@@ -18,6 +34,7 @@ export async function listCategoryTree(opts?: { includeHidden?: boolean }): Prom
     return { ...root, children };
   });
 }
+
 
 export function resolveCategoryProducts(
   tree: StoreCategoryNode[],
@@ -102,8 +119,10 @@ export async function upsertCategory(
       }
       throw err;
     }
+    await invalidatePublicRead("categories");
     return { id: input.slug, slug: input.slug };
   }
+
 
   await firestore.runTransaction(async (tx) => {
     const docRef = firestore.collection("storeCategories").doc(input.id!);
@@ -131,6 +150,7 @@ export async function upsertCategory(
     tx.set(docRef, updateData, { merge: true });
   });
 
+  await invalidatePublicRead("categories");
   return { id: input.id, slug: input.slug };
 }
 
@@ -140,6 +160,7 @@ export async function deleteCategory(id: string): Promise<{ success: true }> {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "하위 칸을 먼저 옮기거나 지우세요" });
   }
   await firestore.collection("storeCategories").doc(id).delete();
+  await invalidatePublicRead("categories");
   return { success: true };
 }
 
@@ -159,5 +180,7 @@ export async function reorderCategories(parentId: string | null, orderedIds: str
       tx.set(ref, { order: i, updatedAt: new Date() }, { merge: true });
     }
   });
+  await invalidatePublicRead("categories");
   return { success: true };
 }
+
