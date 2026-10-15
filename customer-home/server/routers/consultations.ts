@@ -6,7 +6,7 @@ import { recordSyncFailure } from "../db/syncFailures.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createHash } from "node:crypto";
 import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
-import { assertRateLimit } from "../rateLimit.js"; import { firestore } from "../_core/firestore.js";
+import { assertRateLimit } from "../rateLimit.js"; import { firestore } from "../_core/firestore.js"; import { withDegradedIntake } from "../db/degradedLeads.js";
 import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getEffectiveLegalDoc } from "../db/legalDocs.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
@@ -194,6 +194,6 @@ export const consultationsRouter = router({
       }
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      return createConsultationCore({ ...(input as any), ipHash: hashIp(ip) });
+      return withDegradedIntake(input as any, { ipHash: hashIp(ip) }, () => createConsultationCore({ ...(input as any), ipHash: hashIp(ip) }));
     }),
 });
