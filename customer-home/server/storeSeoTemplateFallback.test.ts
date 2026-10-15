@@ -39,7 +39,7 @@ describe("storeSeoTemplateFallback (정적 템플릿 폴백 검증)", () => {
   beforeEach(() => {
     process.env.NODE_ENV = "production";
     vi.restoreAllMocks();
-    setTemplateOverrideForTest(null);
+    setTemplateOverrideForTest(() => null);
     resetStaticIndexCacheForTest();
 
     app = express();
@@ -231,6 +231,7 @@ describe("storeSeoTemplateFallback (정적 템플릿 폴백 검증)", () => {
   });
 
   it("(f) loadIndexTemplate 가 임시 폴더의 customer-home/dist/index.html 를 찾음", () => {
+    setTemplateOverrideForTest(null);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "coway-test-"));
     try {
       const targetDir = path.join(tmpDir, "customer-home", "dist");
