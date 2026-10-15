@@ -106,9 +106,38 @@ const ALL_STEPS = [
       }
       customerPage = await page.context().newPage();
       await customerPage.goto(`${base}/m/${autoCode}`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await customerPage.waitForTimeout(1000);
+
+      // 5차: 띠 출현 대기 (최대 8초) — 시간 안에 안 나오면 띠 글자 원문을 담아 throw
+      try {
+        await customerPage.waitForFunction(
+          () => /매니저/.test(document.querySelector('aside[aria-label="Referral Banner"]')?.innerText || ""),
+          null,
+          { timeout: 8000 }
+        );
+      } catch {
+        const rawBandText = await customerPage.locator('aside[aria-label="Referral Banner"]').innerText().catch(() => "");
+        throw new Error(`매니저 띠 확인 실패 (타임아웃, 원문: "${rawBandText}")`);
+      }
+
       const bandText = await customerPage.locator('aside[aria-label="Referral Banner"]').innerText().catch(() => "");
-      return { ui: `매니저 띠 확인: ${bandText}`, doc: { collection: "referralCodes", id: autoCode, field: "code", expected: autoCode } };
+
+      // localStorage cw_referral_code 확인
+      const localCode = await customerPage.evaluate(() => localStorage.getItem("cw_referral_code"));
+      if (!localCode || localCode.toUpperCase() !== autoCode.toUpperCase()) {
+        throw new Error(`localStorage cw_referral_code 불일치 또는 누락: expected ${autoCode}, got ${localCode}`);
+      }
+
+      // context cookies 확인 (cw_ref_code)
+      const cookies = await customerPage.context().cookies();
+      const refCookie = cookies.find((c) => c.name === "cw_ref_code");
+      if (!refCookie || refCookie.value.toUpperCase() !== autoCode.toUpperCase()) {
+        throw new Error(`쿠키 cw_ref_code 불일치 또는 누락: expected ${autoCode}, got ${refCookie?.value}`);
+      }
+
+      return {
+        ui: `매니저 띠 확인: ${bandText} (저장 확인)`,
+        doc: { collection: "referralCodes", id: autoCode, field: "code", expected: autoCode },
+      };
     },
   },
   {
@@ -197,12 +226,24 @@ const ALL_STEPS = [
       try {
         const freshPage = await freshContext.newPage();
         await freshPage.goto(`${base}/m/${autoCode}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+
+        // 5차: 꺼진 코드 확인 - 3초 대기 후 글자에 "매니저" 없음 & localStorage 비어 있음
+        await freshPage.waitForTimeout(3000);
+        const disBandText = await freshPage.locator('aside[aria-label="Referral Banner"]').innerText().catch(() => "");
+        if (/매니저/.test(disBandText)) {
+          throw new Error(`비활성화된 코드인데 매니저 띠가 표시됨: "${disBandText}"`);
+        }
+        const disLocalCode = await freshPage.evaluate(() => localStorage.getItem("cw_referral_code"));
+        if (disLocalCode) {
+          throw new Error(`비활성화된 코드인데 localStorage cw_referral_code 저장됨: ${disLocalCode}`);
+        }
+
         const stepStart = new Date();
         const disPhone = uniquePhone("dis-" + Date.now());
         const submitRes = await submitQuickConsult(freshPage, "여정비활성", disPhone);
         const disDoc = await findConsultationByPhone(adminDb, disPhone, 15, stepStart);
         if (disDoc?.referralCode) throw new Error(`꺼진 코드인데 referralCode 적용됨: ${disDoc.referralCode}`);
-        return { ui: `비활성 코드 실적 차단 확인 status:${submitRes?.status}`, doc: { collection: "referralCodes", id: autoCode, field: "enabled", expected: false } };
+        return { ui: `비활성 코드 실적 차단 확인 (띠 미표시 확인) status:${submitRes?.status}`, doc: { collection: "referralCodes", id: autoCode, field: "enabled", expected: false } };
       } finally {
         await freshContext.close();
       }
