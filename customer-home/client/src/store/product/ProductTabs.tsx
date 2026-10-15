@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { productTabs } from "../storePageLogic";
+import { productTabs, specRows } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
 import type { GlobalPricingRules } from "@shared/pricing";
@@ -18,7 +18,7 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
   if (tabs.length === 0) return null;
 
   const detailImages = product?.detailImages || [];
-  const specs = product?.specsTable || product?.specs || {};
+  const specs = specRows(product);
   const priceCells = product?.priceTable?.cells || {};
   const cards = rules?.cards || [];
 
@@ -103,17 +103,17 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
         {tabs.some((t) => t.id === "spec") && (
           <section id="spec" className="scroll-mt-32">
             <h3 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.tabSpec}</h3>
-            {Object.keys(specs).length > 0 ? (
+            {specs.length > 0 ? (
               <div className="border border-border rounded-lg overflow-hidden">
                 <table className="w-full text-xs text-left border-collapse">
                   <tbody>
-                    {Object.entries(specs).map(([k, v], idx) => (
-                      <tr key={k} className={idx % 2 === 0 ? "bg-muted/20" : "bg-card"}>
+                    {specs.map((row, idx) => (
+                      <tr key={`${row.label}-${idx}`} className={idx % 2 === 0 ? "bg-muted/20" : "bg-card"}>
                         <th className="py-2.5 px-4 font-semibold text-muted-foreground w-1/3 border-b border-border/40">
-                          {k}
+                          {row.label}
                         </th>
                         <td className="py-2.5 px-4 text-foreground border-b border-border/40">
-                          {String(v)}
+                          {row.value}
                         </td>
                       </tr>
                     ))}

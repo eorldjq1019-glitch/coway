@@ -152,3 +152,31 @@ export function mergeReviewPages(prev: StoreReview[], page: StoreReview[]): Stor
   }
   return res;
 }
+
+export function specRows(product: any): Array<{ label: string; value: string }> {
+  if (!product) return [];
+  const st = product.specsTable;
+  if (Array.isArray(st)) {
+    const rows: Array<{ label: string; value: string }> = [];
+    for (const item of st) {
+      if (item && typeof item === "object") {
+        const label = String(item.label ?? "").trim();
+        const value = String(item.value ?? "").trim();
+        if (label !== "" && value !== "") rows.push({ label, value });
+      }
+    }
+    return rows;
+  }
+  if (st && typeof st === "object") {
+    const rows: Array<{ label: string; value: string }> = [];
+    for (const [k, v] of Object.entries(st)) {
+      if (v !== null && v !== undefined && typeof v !== "object") {
+        const label = String(k).trim();
+        const value = String(v).trim();
+        if (label !== "" && value !== "") rows.push({ label, value });
+      }
+    }
+    return rows;
+  }
+  return [];
+}
