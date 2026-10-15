@@ -27,6 +27,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "추천 코드나 이름으로 검색하고 행을 펼쳐 최근 6개월 실적(계약·소개 건수, 금액, 지급 상태)과 최근 유입 상담을 확인합니다." },
       { text: "보상 승인 대기에서 상담원이 신청한 보상을 보고 계약 보상·소개 보상 중 하나를 골라 승인하거나, 사유를 적어 반려합니다.", minRole: "manager" },
       { text: "코드 발급하기로 새 코드를 생성하고 코드 변경으로 과거 이력까지 일괄 이관합니다.", minRole: "president" },
+      { text: "링크 복사는 그 회원 전용 주소(사이트 주소 뒤 /m/코드)를 복사합니다. 고객이 이 주소로 들어와 문의하면 그 회원 실적으로 들어갑니다. 예전 ?ref= 링크도 계속 작동합니다." },
       { text: "건당 단가표를 설정 및 저장하여 정산 계산에 반영합니다.", minRole: "president" },
       { text: "월 정산은 마감 → 회원별 확정 → 실제 송금 뒤 회원별 지급 완료 체크 순서로 처리합니다. 남은 회원 모두 지급 완료로 한 번에 처리할 수도 있습니다.", minRole: "president" },
       { text: "지급 뒤 계약이 취소된 건은 차감 후보로 올라옵니다. 적용할 달을 골라 차감하거나 면제합니다.", minRole: "president" },
@@ -40,7 +41,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 개발자 센터에서 정산 스위치가 꺼져 있으면 메뉴 및 정산이 제한됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminReferralPerformance.tsx"],
-    sourceHash: "c3a1c787a968",
+    sourceHash: "ae70da6cb322",
     reviewedAt: "2026-10-15",
   },
   "/partner-hub": {
