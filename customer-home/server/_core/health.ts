@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import crypto from "crypto";
 import { firestore, firestoreEmulatorHost } from "./firestore.js";
-import { isSupabaseConfigured } from "./supabase.js";
+import { isSupabaseConfigured, getSupabaseClient } from "./supabase.js";
 import { getProcessEnv } from "./env.js";
 
 function safeCompareTokens(a: string | undefined, b: string | undefined): boolean {
@@ -10,6 +10,43 @@ function safeCompareTokens(a: string | undefined, b: string | undefined): boolea
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+let cachedSupabaseStatus: { status: "ok" | "unreachable"; timestamp: number } | null = null;
+
+export async function checkSupabaseHealthCached(): Promise<"ok" | "unreachable"> {
+  const now = Date.now();
+  if (cachedSupabaseStatus && now - cachedSupabaseStatus.timestamp < 60_000) {
+    return cachedSupabaseStatus.status;
+  }
+
+  let timer: NodeJS.Timeout | undefined;
+  const timeoutPromise = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), 2000);
+  });
+
+  let isOk = false;
+  try {
+    const checkPromise = (async () => {
+      try {
+        const client = getSupabaseClient();
+        return await client.healthCheck();
+      } catch {
+        return false;
+      }
+    })();
+    isOk = await Promise.race([checkPromise, timeoutPromise]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  const result: "ok" | "unreachable" = isOk ? "ok" : "unreachable";
+  cachedSupabaseStatus = { status: result, timestamp: now };
+  return result;
+}
+
+export function resetSupabaseHealthCacheForTest(): void {
+  cachedSupabaseStatus = null;
 }
 
 export function buildHealthHandler(
@@ -75,6 +112,15 @@ export function buildHealthHandler(
     const isEnvelopeConfigured = Boolean(env.SENSITIVE_ENVELOPE_KEY);
     const warnings: string[] = [];
 
+    let supabaseStatus: "ok" | "disabled" | "unreachable" = "disabled";
+    if (isSupabaseConfigured()) {
+      const probe = await checkSupabaseHealthCached();
+      supabaseStatus = probe;
+      if (probe === "unreachable") {
+        warnings.push("supabase_unreachable");
+      }
+    }
+
     const emulatorHost = (env === getProcessEnv())
       ? (firestoreEmulatorHost || null)
       : (env.FIRESTORE_EMULATOR_HOST !== undefined ? (env.FIRESTORE_EMULATOR_HOST || null) : (firestoreEmulatorHost || null));
@@ -109,7 +155,7 @@ export function buildHealthHandler(
           firestore: firestoreStatus,
           firestoreEmulator: emulatorHost,
           firestoreEmulatorProbe,
-          supabase: isSupabaseConfigured() ? "ok" : "disabled",
+          supabase: supabaseStatus,
           r2: isR2Configured ? "configured" : "missing",
           redis: isRedisConfigured ? "configured" : "missing",
           clientErrors: "active",
