@@ -116,6 +116,14 @@ export function isBannerActive(
   return true;
 }
 
+export function isoToKstLocal(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = typeof (iso as any)?.toDate === "function" ? (iso as any).toDate() : new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().slice(0, 16);
+}
+
 export function validateBannerForm(v: Partial<BannerFormData>): {
   valid: boolean;
   errors: Record<string, string>;

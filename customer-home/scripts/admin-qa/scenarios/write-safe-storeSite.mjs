@@ -51,7 +51,7 @@ export default [
       const res = await trpcCall(page, "storeAdmin.bannerUpsert", {
         kind: "hero",
         title: "QA테스트배너",
-        imageUrl: "https://cdn.coway.com/qa-hero.jpg",
+        imageUrl: "/assets/plan_84a.jpg",
         linkUrl: "/store",
         visible: false,
       });

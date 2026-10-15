@@ -1,10 +1,21 @@
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { StoreBanner, StoreBannerKind } from "../../shared/storeTypes.js";
+import { toIsoString, toOptionalIsoString } from "./storeReviews.js";
 
 export async function listBanners(opts?: { includeHidden?: boolean; now?: Date }): Promise<StoreBanner[]> {
   const snap = await firestore.collection("storeBanners").limit(200).get();
-  let list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as StoreBanner));
+  let list = snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      ...data,
+      id: d.id,
+      createdAt: toIsoString(data.createdAt),
+      updatedAt: toIsoString(data.updatedAt),
+      startAt: toOptionalIsoString(data.startAt),
+      endAt: toOptionalIsoString(data.endAt),
+    } as StoreBanner;
+  });
 
   if (!opts?.includeHidden) {
     const now = opts?.now ?? new Date();

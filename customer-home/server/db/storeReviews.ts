@@ -3,12 +3,21 @@ import type { StoreReview } from "../../shared/storeTypes.js";
 
 // ponytail: 공개 리뷰 300건 상한 — 300건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
 
-function toIsoString(val: any): string {
+export function toIsoString(val: any): string {
   if (!val) return new Date(0).toISOString();
   if (typeof val.toDate === "function") return val.toDate().toISOString();
   if (val instanceof Date) return val.toISOString();
-  if (typeof val === "string") return new Date(val).toISOString();
-  return new Date(val).toISOString();
+  if (typeof val === "string") {
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? val : d.toISOString();
+  }
+  const d = new Date(val);
+  return isNaN(d.getTime()) ? new Date(0).toISOString() : d.toISOString();
+}
+
+export function toOptionalIsoString(val: any): string | null {
+  if (val === null || val === undefined || val === "") return null;
+  return toIsoString(val);
 }
 
 export async function listPublicReviews(opts?: {
@@ -19,7 +28,10 @@ export async function listPublicReviews(opts?: {
   const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(300).get();
 
   let list = snap.docs
-    .map((d) => ({ id: d.id, ...d.data() } as StoreReview))
+    .map((d) => {
+      const data = d.data();
+      return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
+    })
     .filter((r) => r.isSample === false && r.visible === true);
 
   if (opts?.category) {
@@ -62,7 +74,10 @@ export async function listPublicReviews(opts?: {
 
 export async function listAdminReviews(): Promise<StoreReview[]> {
   const snap = await firestore.collection("storeReviews").limit(300).get();
-  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as StoreReview));
+  const list = snap.docs.map((d) => {
+    const data = d.data();
+    return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
+  });
   list.sort((a, b) => {
     const timeA = toIsoString(a.createdAt);
     const timeB = toIsoString(b.createdAt);

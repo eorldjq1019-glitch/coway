@@ -37,7 +37,7 @@ export function BannerList({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-1 border-b pb-2 border-[var(--admin-border)]">
+      <div className="flex flex-wrap gap-1 border-b pb-2 border-[var(--admin-card-border)]">
         {KINDS.map((k) => (
           <button
             key={k}
@@ -45,8 +45,8 @@ export function BannerList({
             onClick={() => onSelectKind(k)}
             className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
               selectedKind === k
-                ? "bg-[var(--admin-primary-soft,#f1f5f9)] text-[var(--admin-text-main)] font-semibold"
-                : "text-[var(--admin-text-muted)] hover:bg-[var(--admin-hover-bg,#f8fafc)]"
+                ? "bg-[var(--admin-success-soft)] text-[var(--admin-text-main)] font-semibold"
+                : "text-[var(--admin-text-muted)] hover:bg-[var(--admin-bg)]"
             }`}
           >
             {k === "all" ? STORE_SITE_TEXT.bannerKindAll : bannerKindLabel(k)}
@@ -65,10 +65,10 @@ export function BannerList({
             return (
               <div
                 key={b.id}
-                className="flex items-center justify-between p-3 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-border)] gap-3 text-xs"
+                className="flex items-center justify-between p-3 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-card-border)] gap-3 text-xs"
               >
                 <div className="flex items-center gap-3 truncate min-w-0">
-                  <div className="w-16 h-10 rounded overflow-hidden shrink-0 bg-muted/30 border border-[var(--admin-border)]">
+                  <div className="w-16 h-10 rounded overflow-hidden shrink-0 bg-muted/30 border border-[var(--admin-card-border)]">
                     <img
                       src={b.imageUrl}
                       alt={b.title}
@@ -111,7 +111,7 @@ export function BannerList({
                     title={STORE_SITE_TEXT.moveUp}
                     disabled={disabled || idx === 0}
                     onClick={() => onMove(b.kind, b.id, "up")}
-                    className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                    className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                   >
                     <ChevronUp className="w-3.5 h-3.5" />
                   </button>
@@ -120,7 +120,7 @@ export function BannerList({
                     title={STORE_SITE_TEXT.moveDown}
                     disabled={disabled || idx === filtered.length - 1}
                     onClick={() => onMove(b.kind, b.id, "down")}
-                    className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                    className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>

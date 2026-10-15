@@ -4,7 +4,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import type { StoreBanner, StoreBannerKind } from "@shared/storeTypes";
-import { moveInOrder, type BannerFormData } from "@/lib/storeSiteAdminLogic";
+import { moveInOrder, isoToKstLocal, type BannerFormData } from "@/lib/storeSiteAdminLogic";
+import { toKstIso } from "@/lib/publicationText";
 import { STORE_SITE_TEXT } from "@/lib/storeSiteAdminTexts";
 import { ConfirmActionDialog } from "../ConfirmActionDialog";
 import { BannerList } from "./BannerList";
@@ -35,8 +36,8 @@ function toFormState(b?: StoreBanner | null): BannerFormData {
     linkUrl: b.linkUrl,
     videoUrl: b.videoUrl ?? "",
     visible: b.visible,
-    startAt: b.startAt ? new Date(b.startAt).toISOString().slice(0, 16) : "",
-    endAt: b.endAt ? new Date(b.endAt).toISOString().slice(0, 16) : "",
+    startAt: isoToKstLocal(b.startAt as any),
+    endAt: isoToKstLocal(b.endAt as any),
   };
 }
 
@@ -107,8 +108,8 @@ export function BannerManagerTab() {
       linkUrl: form.linkUrl,
       videoUrl: form.videoUrl || undefined,
       visible: form.visible,
-      startAt: form.startAt ? new Date(form.startAt).toISOString() : undefined,
-      endAt: form.endAt ? new Date(form.endAt).toISOString() : undefined,
+      startAt: toKstIso(form.startAt) ?? undefined,
+      endAt: toKstIso(form.endAt) ?? undefined,
     });
   };
 

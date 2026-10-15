@@ -65,7 +65,7 @@ export function CategoryForm({
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-border)]">
+    <div className="flex flex-col gap-4 p-4 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-card-border)]">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-[var(--admin-text-main)]">
@@ -105,7 +105,7 @@ export function CategoryForm({
           <select
             value={form.parentId ?? ""}
             onChange={(e) => onChange({ ...form, parentId: e.target.value ? e.target.value : null })}
-            className="h-8 text-xs px-2 border rounded bg-transparent border-[var(--admin-border)] text-[var(--admin-text-main)]"
+            className="h-8 text-xs px-2 border rounded bg-transparent border-[var(--admin-card-border)] text-[var(--admin-text-main)]"
             disabled={isSubmitting}
           >
             <option value="">{STORE_SITE_TEXT.parentNone}</option>
@@ -136,7 +136,7 @@ export function CategoryForm({
         <label className="text-xs font-semibold text-[var(--admin-text-main)]">
           {STORE_SITE_TEXT.productCategories}
         </label>
-        <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 border rounded border-[var(--admin-border)]">
+        <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 border rounded border-[var(--admin-card-border)]">
           {Object.entries(CATEGORY_LABELS).map(([code, label]) => {
             const active = form.productCategories.includes(code);
             return (
@@ -148,7 +148,7 @@ export function CategoryForm({
                 className={`px-2 py-0.5 text-xs rounded border transition-colors ${
                   active
                     ? "bg-[var(--admin-accent,#0284c7)] text-[var(--admin-on-accent,#ffffff)] border-transparent"
-                    : "bg-transparent text-[var(--admin-text-muted)] border-[var(--admin-border)] hover:bg-[var(--admin-hover-bg,#f1f5f9)]"
+                    : "bg-transparent text-[var(--admin-text-muted)] border-[var(--admin-card-border)] hover:bg-[var(--admin-bg)]"
                 }`}
               >
                 {label} ({code})
@@ -171,7 +171,7 @@ export function CategoryForm({
         disabled={isSubmitting}
       />
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--admin-border)]">
+      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--admin-card-border)]">
         {isEditing && (
           <Button
             type="button"

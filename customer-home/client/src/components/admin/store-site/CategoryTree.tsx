@@ -24,7 +24,7 @@ export function CategoryTree({
   disabled = false,
 }: CategoryTreeProps) {
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-border)]">
+    <div className="flex flex-col gap-3 p-4 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-card-border)]">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-[var(--admin-text-main)]">
           {STORE_SITE_TEXT.tabCategories}
@@ -53,8 +53,8 @@ export function CategoryTree({
               <div
                 className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors text-xs ${
                   selectedId === root.id
-                    ? "bg-[var(--admin-primary-soft,#f1f5f9)] font-medium"
-                    : "hover:bg-[var(--admin-hover-bg,#f8fafc)]"
+                    ? "bg-[var(--admin-success-soft)] font-medium"
+                    : "hover:bg-[var(--admin-bg)]"
                 }`}
                 onClick={() => onSelect(root)}
               >
@@ -71,7 +71,7 @@ export function CategoryTree({
                     title={STORE_SITE_TEXT.newSubCategory}
                     disabled={disabled}
                     onClick={() => onNewSub(root)}
-                    className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)]"
+                    className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)]"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                   </button>
@@ -80,7 +80,7 @@ export function CategoryTree({
                     title={STORE_SITE_TEXT.moveUp}
                     disabled={disabled || rootIdx === 0}
                     onClick={() => onMove(null, root.id, "up")}
-                    className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                    className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                   >
                     <ChevronUp className="w-3.5 h-3.5" />
                   </button>
@@ -89,7 +89,7 @@ export function CategoryTree({
                     title={STORE_SITE_TEXT.moveDown}
                     disabled={disabled || rootIdx === tree.length - 1}
                     onClick={() => onMove(null, root.id, "down")}
-                    className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                    className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
@@ -97,14 +97,14 @@ export function CategoryTree({
               </div>
 
               {root.children && root.children.length > 0 && (
-                <div className="pl-5 flex flex-col gap-1 border-l ml-3 border-[var(--admin-border)]">
+                <div className="pl-5 flex flex-col gap-1 border-l ml-3 border-[var(--admin-card-border)]">
                   {root.children.map((child, childIdx) => (
                     <div
                       key={child.id}
                       className={`flex items-center justify-between p-1.5 rounded cursor-pointer transition-colors text-xs ${
                         selectedId === child.id
-                          ? "bg-[var(--admin-primary-soft,#f1f5f9)] font-medium"
-                          : "hover:bg-[var(--admin-hover-bg,#f8fafc)]"
+                          ? "bg-[var(--admin-success-soft)] font-medium"
+                          : "hover:bg-[var(--admin-bg)]"
                       }`}
                       onClick={() => onSelect(child)}
                     >
@@ -120,7 +120,7 @@ export function CategoryTree({
                           title={STORE_SITE_TEXT.moveUp}
                           disabled={disabled || childIdx === 0}
                           onClick={() => onMove(root.id, child.id, "up")}
-                          className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                          className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -129,7 +129,7 @@ export function CategoryTree({
                           title={STORE_SITE_TEXT.moveDown}
                           disabled={disabled || childIdx === root.children.length - 1}
                           onClick={() => onMove(root.id, child.id, "down")}
-                          className="p-1 rounded hover:bg-[var(--admin-hover-bg,#f1f5f9)] text-[var(--admin-text-muted)] disabled:opacity-30"
+                          className="p-1 rounded hover:bg-[var(--admin-bg)] text-[var(--admin-text-muted)] disabled:opacity-30"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>

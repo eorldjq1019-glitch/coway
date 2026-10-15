@@ -80,7 +80,7 @@ export function BannerImageUploader({
           className="h-8 text-xs"
           disabled={disabled}
         />
-        <label className="shrink-0 flex items-center justify-center px-2 py-1 border rounded cursor-pointer hover:bg-muted text-xs border-[var(--admin-border)]">
+        <label className="shrink-0 flex items-center justify-center px-2 py-1 border rounded cursor-pointer hover:bg-muted text-xs border-[var(--admin-card-border)]">
           <Upload className="w-3.5 h-3.5 mr-1" />
           {uploading ? STORE_SITE_TEXT.uploading : "파일"}
           <input

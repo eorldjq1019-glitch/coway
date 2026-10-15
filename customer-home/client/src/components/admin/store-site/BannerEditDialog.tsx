@@ -50,7 +50,7 @@ export function BannerEditDialog({
             <select
               value={form.kind}
               onChange={(e) => onChange({ ...form, kind: e.target.value as StoreBannerKind })}
-              className="h-8 px-2 border rounded bg-transparent border-[var(--admin-border)] text-[var(--admin-text-main)]"
+              className="h-8 px-2 border rounded bg-transparent border-[var(--admin-card-border)] text-[var(--admin-text-main)]"
               disabled={isSubmitting}
             >
               {BANNER_KINDS.map((k) => (

@@ -104,7 +104,7 @@ export function CategoryManagerTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 p-3 text-xs rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-border)] text-[var(--admin-text-muted)]">
+      <div className="flex items-center gap-2 p-3 text-xs rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-card-border)] text-[var(--admin-text-muted)]">
         <Info className="w-4 h-4 shrink-0" />
         <span>{STORE_SITE_TEXT.categoryNotice}</span>
       </div>

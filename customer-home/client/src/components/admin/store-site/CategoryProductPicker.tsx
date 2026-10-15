@@ -47,7 +47,7 @@ export function CategoryProductPicker({
         disabled={disabled}
       />
       {filteredProducts.length > 0 && (
-        <div className="flex flex-col gap-1 p-1 border rounded max-h-32 overflow-y-auto border-[var(--admin-border)]">
+        <div className="flex flex-col gap-1 p-1 border rounded max-h-32 overflow-y-auto border-[var(--admin-card-border)]">
           {filteredProducts.map((p) => (
             <div key={p.id} className="flex items-center justify-between text-xs p-1">
               <span className="truncate">{p.name || p.model || p.id}</span>
@@ -78,7 +78,7 @@ export function CategoryProductPicker({
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 text-xs">
-        <div className="p-2 border rounded border-[var(--admin-border)] flex flex-col gap-1">
+        <div className="p-2 border rounded border-[var(--admin-card-border)] flex flex-col gap-1">
           <span className="font-semibold text-[11px] text-[var(--admin-text-muted)]">
             {STORE_SITE_TEXT.includeProducts} ({includeProductIds.length})
           </span>
@@ -98,7 +98,7 @@ export function CategoryProductPicker({
             ))}
           </div>
         </div>
-        <div className="p-2 border rounded border-[var(--admin-border)] flex flex-col gap-1">
+        <div className="p-2 border rounded border-[var(--admin-card-border)] flex flex-col gap-1">
           <span className="font-semibold text-[11px] text-[var(--admin-text-muted)]">
             {STORE_SITE_TEXT.excludeProducts} ({excludeProductIds.length})
           </span>

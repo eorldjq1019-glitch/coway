@@ -8,6 +8,12 @@ import { StoreReviewSection } from "@/store/StoreReviewSection";
 import { STORE_SITE_TEXT } from "@/lib/storeSiteAdminTexts";
 import { ConfirmActionDialog } from "../ConfirmActionDialog";
 
+function formatReviewDate(val: any): string {
+  if (!val) return "-";
+  const d = new Date(val);
+  return isNaN(d.getTime()) ? "-" : d.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
+}
+
 export function ReviewManagerTab() {
   const utils = trpc.useUtils();
   const reviewQuery = trpc.storeAdmin.reviewList.useQuery(undefined, { retry: false });
@@ -29,7 +35,7 @@ export function ReviewManagerTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between p-3 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-border)] gap-2">
+      <div className="flex items-center justify-between p-3 rounded-lg border bg-[var(--admin-card-bg)] border-[var(--admin-card-border)] gap-2">
         <div className="flex items-center gap-2 text-xs text-[var(--admin-text-muted)]">
           <Info className="w-4 h-4 shrink-0 text-amber-500" />
           <span>{STORE_SITE_TEXT.reviewNotice}</span>
@@ -56,7 +62,7 @@ export function ReviewManagerTab() {
       </div>
 
       {previewOpen && (
-        <div className="p-4 rounded-lg border bg-muted/20 border-[var(--admin-border)] flex flex-col gap-3">
+        <div className="p-4 rounded-lg border bg-muted/20 border-[var(--admin-card-border)] flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-semibold text-[var(--admin-text-main)]">
               {STORE_SITE_TEXT.reviewPreviewTitle}
@@ -71,10 +77,10 @@ export function ReviewManagerTab() {
         </div>
       )}
 
-      <div className="rounded-lg border overflow-hidden bg-[var(--admin-card-bg)] border-[var(--admin-border)]">
+      <div className="rounded-lg border overflow-hidden bg-[var(--admin-card-bg)] border-[var(--admin-card-border)]">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-muted/40 border-b border-[var(--admin-border)] text-[var(--admin-text-muted)]">
+            <thead className="bg-muted/40 border-b border-[var(--admin-card-border)] text-[var(--admin-text-muted)]">
               <tr>
                 <th className="p-2.5 font-medium">{STORE_SITE_TEXT.reviewCategory}</th>
                 <th className="p-2.5 font-medium">{STORE_SITE_TEXT.reviewRating}</th>
@@ -85,7 +91,7 @@ export function ReviewManagerTab() {
                 <th className="p-2.5 font-medium text-right">관리</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--admin-border)] text-[var(--admin-text-main)]">
+            <tbody className="divide-y divide-[var(--admin-card-border)] text-[var(--admin-text-main)]">
               {reviews.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-[var(--admin-text-muted)]">
@@ -120,7 +126,7 @@ export function ReviewManagerTab() {
                       )}
                     </td>
                     <td className="p-2.5 whitespace-nowrap text-[var(--admin-text-muted)]">
-                      {r.createdAt ? new Date(r.createdAt).toLocaleDateString("ko-KR") : "-"}
+                      {formatReviewDate(r.createdAt)}
                     </td>
                     <td className="p-2.5 text-right whitespace-nowrap">
                       <Button

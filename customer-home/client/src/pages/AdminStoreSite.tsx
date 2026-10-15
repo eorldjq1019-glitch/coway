@@ -10,7 +10,7 @@ export function AdminStoreSiteContent() {
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto w-full">
-      <div className="flex flex-col gap-1 border-b pb-4 border-[var(--admin-border)]">
+      <div className="flex flex-col gap-1 border-b pb-4 border-[var(--admin-card-border)]">
         <h1 className="text-xl font-bold tracking-tight text-[var(--admin-text-main)]">
           {STORE_SITE_TEXT.pageHeading}
         </h1>
@@ -19,7 +19,7 @@ export function AdminStoreSiteContent() {
         </p>
       </div>
 
-      <div className="flex border-b border-[var(--admin-border)] gap-2">
+      <div className="flex border-b border-[var(--admin-card-border)] gap-2">
         <button
           type="button"
           onClick={() => setActiveTab("categories")}

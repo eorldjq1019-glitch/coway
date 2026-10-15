@@ -6,7 +6,9 @@ import {
   bannerKindLabel,
   isBannerActive,
   validateBannerForm,
+  isoToKstLocal,
 } from "./storeSiteAdminLogic";
+import { toKstIso } from "./publicationText";
 
 describe("storeSiteAdminLogic", () => {
   it("buildCategoryForm default and with node", () => {
@@ -134,5 +136,15 @@ describe("storeSiteAdminLogic", () => {
         videoUrl: "https://www.youtube.com/watch?v=xyz",
       }).valid
     ).toBe(false);
+  });
+
+  it("isoToKstLocal formats ISO to KST local string and supports roundtrip with toKstIso", () => {
+    expect(isoToKstLocal("2026-10-20T00:30:00.000Z")).toBe("2026-10-20T09:30");
+    expect(isoToKstLocal(null)).toBe("");
+    expect(isoToKstLocal("")).toBe("");
+    expect(isoToKstLocal("abc")).toBe("");
+
+    const x = "2026-10-20T00:30:00.000Z";
+    expect(toKstIso(isoToKstLocal(x))).toBe(x);
   });
 });
