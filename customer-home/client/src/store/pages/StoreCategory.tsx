@@ -1,0 +1,185 @@
+import React, { useState, useMemo } from "react";
+import { useRoute } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { findCategory, productsForCategory, sortProducts, paginate } from "../storePageLogic";
+import { STORE_TEXT } from "../storeTexts";
+import { StoreLayout } from "../StoreLayout";
+import { StoreProductCard } from "../StoreProductCard";
+import { StoreNotFound } from "../StoreNotFound";
+import { StoreSkeleton } from "../StoreSkeleton";
+
+export function StoreCategory() {
+  const [, params] = useRoute("/c/:slug");
+  const slug = params?.slug || "";
+
+  const [selectedSubSlug, setSelectedSubSlug] = useState<string>("");
+  const [sortMode, setSortMode] = useState<"recommend" | "price_asc" | "price_desc">("recommend");
+  const [page, setPage] = useState(1);
+
+  const { data: tree, isLoading: isCatLoading } = trpc.store.categories.useQuery();
+  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
+  const { data: pricingRules } = trpc.pricingRules.get.useQuery();
+
+  const category = useMemo(() => {
+    if (!tree || !slug) return null;
+    return findCategory(tree, slug);
+  }, [tree, slug]);
+
+  const productsById = useMemo(() => {
+    const map: Record<string, any> = {};
+    for (const p of published || []) map[p.id] = p;
+    return map;
+  }, [published]);
+
+  const activeNode = useMemo(() => {
+    if (!category) return null;
+    if (selectedSubSlug && category.children?.length) {
+      return category.children.find((c) => c.slug === selectedSubSlug) || category;
+    }
+    return category;
+  }, [category, selectedSubSlug]);
+
+  const rawProducts = useMemo(() => {
+    if (!activeNode) return [];
+    return productsForCategory(activeNode, productsById);
+  }, [activeNode, productsById]);
+
+  const sortedProducts = useMemo(() => {
+    return sortProducts(rawProducts, sortMode, pricingRules);
+  }, [rawProducts, sortMode, pricingRules]);
+
+  const visibleProducts = useMemo(() => {
+    return paginate(sortedProducts, page, 20);
+  }, [sortedProducts, page]);
+
+  if (isCatLoading || isProdLoading) {
+    return (
+      <StoreLayout>
+        <div className="py-6 space-y-4">
+          <StoreSkeleton className="w-48 h-8 rounded" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <StoreSkeleton key={i} className="aspect-[3/4] rounded-lg" />
+            ))}
+          </div>
+        </div>
+      </StoreLayout>
+    );
+  }
+
+  if (!category) {
+    return (
+      <StoreLayout>
+        <StoreNotFound />
+      </StoreLayout>
+    );
+  }
+
+  const isRoot = !category.parentId;
+  const children = category.children || [];
+  const hasMore = visibleProducts.length < sortedProducts.length;
+
+  return (
+    <StoreLayout>
+      <div className="py-2 md:py-4">
+        {/* 헤더 제목 */}
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
+          {category.name}
+        </h1>
+
+        {/* 대분류일 때 소분류 탭 */}
+        {isRoot && children.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedSubSlug("");
+                setPage(1);
+              }}
+              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] transition-colors ${
+                !selectedSubSlug
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/60 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {STORE_TEXT.viewAll}
+            </button>
+            {children.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => {
+                  setSelectedSubSlug(sub.slug);
+                  setPage(1);
+                }}
+                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] transition-colors ${
+                  selectedSubSlug === sub.slug
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {sub.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* 건수 및 정렬 바 */}
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border/60">
+          <span className="text-xs md:text-sm text-muted-foreground font-medium">
+            {STORE_TEXT.totalCount(sortedProducts.length)}
+          </span>
+
+          <div className="flex items-center gap-1.5 md:gap-2">
+            {[
+              { mode: "recommend" as const, label: STORE_TEXT.sortRecommend },
+              { mode: "price_asc" as const, label: STORE_TEXT.sortPriceAsc },
+              { mode: "price_desc" as const, label: STORE_TEXT.sortPriceDesc },
+            ].map((s) => (
+              <button
+                key={s.mode}
+                type="button"
+                onClick={() => setSortMode(s.mode)}
+                className={`text-xs px-2.5 py-1 rounded min-h-[32px] transition-colors ${
+                  sortMode === s.mode
+                    ? "font-bold text-primary bg-primary/10"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 제품 그리드 또는 빈 상태 */}
+        {sortedProducts.length === 0 ? (
+          <div className="py-20 text-center flex flex-col items-center gap-3">
+            <p className="text-sm text-muted-foreground">{STORE_TEXT.categoryEmpty}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            {visibleProducts.map((p) => (
+              <StoreProductCard key={p.id} product={p} rules={pricingRules} />
+            ))}
+          </div>
+        )}
+
+        {/* 20개씩 더 보기 버튼 */}
+        {hasMore && (
+          <div className="flex justify-center mt-10">
+            <button
+              type="button"
+              onClick={() => setPage((prev) => prev + 1)}
+              className="px-8 py-3 rounded-lg border border-border bg-card text-foreground text-sm font-semibold hover:border-primary min-h-[44px] transition-colors"
+            >
+              {STORE_TEXT.loadMore}
+            </button>
+          </div>
+        )}
+      </div>
+    </StoreLayout>
+  );
+}
+
+export default StoreCategory;

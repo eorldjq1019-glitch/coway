@@ -78,4 +78,76 @@ export const STORE_TEXT = {
   applyAllCart: "한 번에 상담 신청",
   calculating: "계산 중...",
   benefitTitle: "코웨이 공식 판매처 혜택",
+
+  // 탭 라벨
+  tabDetail: "상세 설명",
+  tabSpec: "제품 사양",
+  tabPrice: "가격표",
+  tabCard: "제휴카드 혜택",
+
+  // 정렬 라벨
+  sortRecommend: "추천순",
+  sortPriceAsc: "렌탈료 낮은순",
+  sortPriceDesc: "렌탈료 높은순",
+
+  // 목록 및 검색
+  loadMore: "더 보기",
+  totalCount: (n: number) => `총 ${n}개`,
+  searchResultCount: (q: string, n: number) => `‘${q}’ 검색 결과 ${n}개`,
+  categoryEmpty: "이 분류에는 지금 보여드릴 제품이 없습니다",
+  searchEmpty: "검색 결과가 없습니다",
+  reviewsEmpty: "후기 준비 중입니다",
+  searchGuide: "2자 이상의 검색어를 입력해주세요.",
+
+  // 홈 섹션
+  bestSectionTitle: "베스트 추천",
+  reviewSectionTitle: "고객 리얼 리뷰",
+  recommendSectionTitle: "추천 기획전",
+  videoSectionTitle: "제품 영상",
+  monthlyBenefitTitle: "이달의 혜택",
+  viewMoreReviews: "리뷰 전체보기",
+  quickConsultTitle: "빠른 상담 신청",
+  quickConsultSubtitle: "전문 상담 매니저가 친절하게 맞춤 안내를 도와드립니다.",
+
+  // 혜택 3가지
+  benefit1Num: "01",
+  benefit1Title: "부담 DOWN",
+  benefit1Desc: "초기 등록비·설치비 부담 없이 시작",
+  benefit2Num: "02",
+  benefit2Title: "제휴카드 할인",
+  benefit2Desc: "전월 실적에 따른 매월 청구 할인",
+  benefit3Num: "03",
+  benefit3Title: "공식 특별 사은품",
+  benefit3Desc: "정품 사은품 및 추가 혜택 제공",
+
+  // 제품 상세
+  selectColor: "색상 선택",
+  selectCare: "관리 방식",
+  selectTerm: "의무 약정 기간",
+  selectCard: "제휴카드 선택",
+  noCardSelect: "제휴카드 선택 안 함",
+  cardDiscountBadge: "제휴카드 적용 시",
+  dutyTotalLabel: "의무기간 총 요금",
+  transferMonthLabel: (m: number) => `${m}개월 후 소유권 이전`,
+  expandDetail: "상세정보 펼쳐보기",
+  foldDetail: "상세정보 접기",
+  relatedCombos: "함께 쓰면 좋은 제품",
+  emptyDetailInfo: "상세 정보가 준비 중입니다.",
+  emptySpecInfo: "사양 정보가 준비 중입니다.",
+
+  // 혜택 페이지
+  benefitTabPromo: "프로모션",
+  benefitTabCard: "제휴카드",
+  benefitTabGift: "사은품",
+  cardTableTitle: "제휴카드 할인 안내",
+  cardIssuerCol: "카드사",
+  cardMinSpendCol: "전월 실적",
+  cardDiscountCol: "할인 금액",
+  cardMinSpendDesc: (spend: number) => `${spend.toLocaleString()}원 이상`,
+  cardDiscountDesc: (discount: number) => `${discount.toLocaleString()}원 할인`,
+
+  // 404 및 안내
+  notFoundTitle: "페이지를 찾을 수 없습니다",
+  notFoundDesc: "존재하지 않거나 삭제된 페이지입니다.",
+  goHome: "홈으로 이동",
 } as const;

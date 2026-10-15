@@ -70,6 +70,7 @@ export interface BuildStorePayloadParams {
   monthlyTotal?: number;
   path?: string;
   referralCode?: string;
+  unknownPriceCount?: number;
 }
 
 function generateUuid(): string {
@@ -93,6 +94,7 @@ export function buildStorePayload({
   monthlyTotal = 0,
   path = "/",
   referralCode,
+  unknownPriceCount,
 }: BuildStorePayloadParams) {
   const cleanRef = referralCode ? referralCode.trim().toUpperCase() : undefined;
   const validRef = cleanRef && REFERRAL_REGEX.test(cleanRef) ? cleanRef : undefined;
@@ -108,6 +110,7 @@ export function buildStorePayload({
       monthlyTotal: Math.round(monthlyTotal || 0),
       items,
       interestCategories: values.interestCategories || [],
+      ...(typeof unknownPriceCount === "number" ? { unknownPriceCount } : {}),
     },
     contactPreference: {
       mode: "call",

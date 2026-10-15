@@ -105,4 +105,17 @@ describe("storeConsultLogic", () => {
       STORE_TEXT.generalError
     );
   });
+
+  it("unknownPriceCount가 전달되면 planJson에 포함되고 미전달 시 생략됨", () => {
+    const pWithUnknown = buildStorePayload({
+      values: validValues,
+      unknownPriceCount: 2,
+    });
+    expect(pWithUnknown.planJson.unknownPriceCount).toBe(2);
+
+    const pWithoutUnknown = buildStorePayload({
+      values: validValues,
+    });
+    expect(pWithoutUnknown.planJson.unknownPriceCount).toBeUndefined();
+  });
 });

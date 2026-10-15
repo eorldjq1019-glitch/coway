@@ -160,14 +160,14 @@ export const productsRouter = router({
       });
       return res;
     }),
-  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1).max(64) })).query(async ({ input, ctx }) => {
+  validateReferralCode: publicProcedure.input(z.object({ code: z.string().min(1).max(32) })).query(async ({ input, ctx }) => {
     await assertPublicIpLimit(ctx, "referral-code", 60, 15 * 60 * 1000);
     const trimmed = input.code.trim().toUpperCase();
     const snap = await firestore.collection("referralCodes").where("code", "==", trimmed).limit(1).get();
     if (snap.empty) return { valid: false, reason: "not_found" as const };
     const data = snap.docs[0].data();
     if (data.enabled === false) return { valid: false, reason: "expired" as const };
-    const rawName = data.partnerName || data.ownerName || data.label || "코웨이 파트너";
+    const rawName = data.partnerName || data.ownerName || data.label || "담당 매니저";
     return { valid: true, code: trimmed, partnerName: maskPartnerName(rawName) };
   }),
   sceneOrders: publicProcedure

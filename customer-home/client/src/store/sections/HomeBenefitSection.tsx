@@ -1,0 +1,96 @@
+import React, { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { bannersByKind } from "../storePageLogic";
+import { STORE_TEXT } from "../storeTexts";
+
+export function HomeBenefitSection() {
+  const { data: allBanners } = trpc.store.banners.useQuery();
+  const benefitBanners = bannersByKind(allBanners || [], "benefit");
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const items = [
+    {
+      num: STORE_TEXT.benefit1Num,
+      title: STORE_TEXT.benefit1Title,
+      desc: STORE_TEXT.benefit1Desc,
+    },
+    {
+      num: STORE_TEXT.benefit2Num,
+      title: STORE_TEXT.benefit2Title,
+      desc: STORE_TEXT.benefit2Desc,
+    },
+    {
+      num: STORE_TEXT.benefit3Num,
+      title: STORE_TEXT.benefit3Title,
+      desc: STORE_TEXT.benefit3Desc,
+    },
+  ];
+
+  const currentItem = items[activeIndex];
+  const currentBanner = benefitBanners[activeIndex];
+  const currentImg = currentBanner?.imageUrl || "";
+
+  return (
+    <section className="mb-12">
+      <h2 className="text-xl md:text-2xl font-bold text-foreground mb-6">
+        {STORE_TEXT.benefitTitle}
+      </h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card border border-border rounded-xl p-6 md:p-8 shadow-sm">
+        {/* 왼쪽 01·02·03 항목 목록 */}
+        <div className="flex flex-col justify-center gap-3">
+          {items.map((item, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <div
+                key={idx}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onClick={() => setActiveIndex(idx)}
+                className={`p-4 rounded-lg border transition-all cursor-pointer flex items-start gap-4 select-none ${
+                  isActive
+                    ? "border-primary bg-primary/5 text-foreground"
+                    : "border-border/60 bg-background/50 hover:border-border text-muted-foreground"
+                }`}
+              >
+                <span
+                  className={`text-xl font-bold font-mono ${
+                    isActive ? "text-primary" : "text-muted-foreground/60"
+                  }`}
+                >
+                  {item.num}
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-base font-bold text-foreground">{item.title}</h3>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* 오른쪽 그림·설명 칸 */}
+        <div className="flex flex-col justify-center items-center rounded-lg border border-border/60 bg-muted/20 p-6 text-center overflow-hidden min-h-[220px]">
+          {currentImg ? (
+            <div className="w-full h-44 md:h-52 rounded-md overflow-hidden mb-4 border border-border/40">
+              <img
+                src={currentImg}
+                alt={currentItem.title}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          ) : null}
+          <h4 className="text-base font-bold text-foreground mb-1">
+            {currentItem.title}
+          </h4>
+          <p className="text-xs text-muted-foreground max-w-sm">
+            {currentItem.desc}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default HomeBenefitSection;

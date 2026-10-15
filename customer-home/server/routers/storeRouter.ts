@@ -17,7 +17,13 @@ export const storeRouter = router({
     return listBanners({ includeHidden: false });
   }),
   reviews: publicProcedure
-    .input(reviewQuerySchema.optional())
+    .input(
+      reviewQuerySchema
+        .extend({
+          categories: z.array(z.string()).max(20).optional(),
+        })
+        .optional()
+    )
     .query(async ({ input }) => {
       return listPublicReviews(input);
     }),

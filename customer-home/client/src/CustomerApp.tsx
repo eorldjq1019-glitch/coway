@@ -20,6 +20,14 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const ConfirmIntake = lazy(() => import("./pages/ConfirmIntake"));
 
+const StoreHome = lazy(() => import("./store/pages/StoreHome"));
+const StoreCategory = lazy(() => import("./store/pages/StoreCategory"));
+const StoreProduct = lazy(() => import("./store/pages/StoreProduct"));
+const StoreBenefits = lazy(() => import("./store/pages/StoreBenefits"));
+const StoreReviews = lazy(() => import("./store/pages/StoreReviews"));
+const StoreSearch = lazy(() => import("./store/pages/StoreSearch"));
+const StoreMemberLanding = lazy(() => import("./store/pages/StoreMemberLanding"));
+
 function PageLoading() {
   const { t } = useI18n();
   return (
@@ -42,6 +50,14 @@ function Router() {
         <Route path={"/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/privacy"} component={LegalPage} />
         <Route path={"/terms"} component={LegalPage} />
+        <Route path={"/store"} component={StoreHome} />
+        <Route path={"/c/:slug"} component={StoreCategory} />
+        <Route path={"/product/:id"} component={StoreProduct} />
+        <Route path={"/benefits/:tab"} component={StoreBenefits} />
+        <Route path={"/benefits"} component={StoreBenefits} />
+        <Route path={"/reviews"} component={StoreReviews} />
+        <Route path={"/search"} component={StoreSearch} />
+        <Route path={"/m/:code"} component={StoreMemberLanding} />
         <Route path={"/:lang/privacy"} component={LegalPage} />
         <Route path={"/:lang/terms"} component={LegalPage} />
         <Route path={"/promo"} component={Promo} />

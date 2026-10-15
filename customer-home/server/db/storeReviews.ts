@@ -13,6 +13,7 @@ function toIsoString(val: any): string {
 
 export async function listPublicReviews(opts?: {
   category?: string;
+  categories?: string[];
   cursor?: { createdAt: string; id: string };
 }): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
   const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(300).get();
@@ -23,6 +24,11 @@ export async function listPublicReviews(opts?: {
 
   if (opts?.category) {
     list = list.filter((r) => r.productCategory === opts.category);
+  }
+
+  if (opts?.categories && opts.categories.length > 0) {
+    const catSet = new Set(opts.categories);
+    list = list.filter((r) => r.productCategory && catSet.has(r.productCategory));
   }
 
   list.sort((a, b) => {
