@@ -305,6 +305,33 @@
           "full": "products/massage/p-44fb82d0/MC-R01_bk.full.webp",
           "thumb": "products/massage/p-44fb82d0/MC-R01_bk.thumb.webp",
           "sha1": "6b25a2dd5c81d9dd2085ce073809856eb7896c62"
+        },
+        {
+          "modelCode": "MC-R01M_BG",
+          "colorName": "토프 베이지",
+          "colorCode": null,
+          "prdno": "1207",
+          "full": "products/massage/p-44fb82d0/BEREX-트리플체어_토프-베이지.full.webp",
+          "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_토프-베이지.thumb.webp",
+          "sha1": "f3bad43450dec3d30b4ef1104a359b7d2df584e3"
+        },
+        {
+          "modelCode": "MC-R01M_OR",
+          "colorName": "카멜 브라운",
+          "colorCode": null,
+          "prdno": "1207",
+          "full": "products/massage/p-44fb82d0/BEREX-트리플체어_카멜-브라운.full.webp",
+          "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_카멜-브라운.thumb.webp",
+          "sha1": "d8f3d3e359ac77f64b28f1e35f44c3692e0476bc"
+        },
+        {
+          "modelCode": "MC-R01M_BR",
+          "colorName": "다크 브라운",
+          "colorCode": null,
+          "prdno": "1207",
+          "full": "products/massage/p-44fb82d0/BEREX-트리플체어_다크-브라운.full.webp",
+          "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_다크-브라운.thumb.webp",
+          "sha1": "84bdf234088880a931b02078fe3b3b047e3478a3"
         }
       ]
     }

@@ -2225,6 +2225,33 @@
               "full": "products/massage/p-44fb82d0/MC-R01_bk.full.webp",
               "thumb": "products/massage/p-44fb82d0/MC-R01_bk.thumb.webp",
               "sha1": "6b25a2dd5c81d9dd2085ce073809856eb7896c62"
+            },
+            {
+              "modelCode": "MC-R01M_BG",
+              "colorName": "토프 베이지",
+              "colorCode": null,
+              "prdno": "1207",
+              "full": "products/massage/p-44fb82d0/BEREX-트리플체어_토프-베이지.full.webp",
+              "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_토프-베이지.thumb.webp",
+              "sha1": "f3bad43450dec3d30b4ef1104a359b7d2df584e3"
+            },
+            {
+              "modelCode": "MC-R01M_OR",
+              "colorName": "카멜 브라운",
+              "colorCode": null,
+              "prdno": "1207",
+              "full": "products/massage/p-44fb82d0/BEREX-트리플체어_카멜-브라운.full.webp",
+              "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_카멜-브라운.thumb.webp",
+              "sha1": "d8f3d3e359ac77f64b28f1e35f44c3692e0476bc"
+            },
+            {
+              "modelCode": "MC-R01M_BR",
+              "colorName": "다크 브라운",
+              "colorCode": null,
+              "prdno": "1207",
+              "full": "products/massage/p-44fb82d0/BEREX-트리플체어_다크-브라운.full.webp",
+              "thumb": "products/massage/p-44fb82d0/BEREX-트리플체어_다크-브라운.thumb.webp",
+              "sha1": "84bdf234088880a931b02078fe3b3b047e3478a3"
             }
           ]
         }
@@ -2248,6 +2275,15 @@
               "full": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.full.webp",
               "thumb": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.thumb.webp",
               "sha1": "82473e48ea96d393b5d867e2410a54f442b0674b"
+            },
+            {
+              "modelCode": "ACAH-061AA",
+              "colorName": "화이트",
+              "colorCode": null,
+              "prdno": "1488",
+              "full": "products/aircon/p-42401430/벽걸이에어컨_화이트.full.webp",
+              "thumb": "products/aircon/p-42401430/벽걸이에어컨_화이트.thumb.webp",
+              "sha1": "71c44589954c5fb892a613d440e90d5cb81ebece"
             }
           ]
         }
@@ -3623,6 +3659,15 @@
               "full": "products/purifier/p-b1f7b702/CP-7211N_V2_sl.full.webp",
               "thumb": "products/purifier/p-b1f7b702/CP-7211N_V2_sl.thumb.webp",
               "sha1": "6571cd6c5d781a0b39460242e4c5c415d5172b40"
+            },
+            {
+              "modelCode": "CHP-7211N_RA",
+              "colorName": "스노우 화이트",
+              "colorCode": null,
+              "prdno": "1187",
+              "full": "products/purifier/p-b1f7b702/아이콘-정수기-2_스노우-화이트.full.webp",
+              "thumb": "products/purifier/p-b1f7b702/아이콘-정수기-2_스노우-화이트.thumb.webp",
+              "sha1": "8a2adcc03f890b5f6b947fe3c3ec8acd344b549b"
             }
           ]
         },
@@ -5209,6 +5254,24 @@
               "full": "products/bed-frame/p-d091d367/CFSS-SB01_bg.full.webp",
               "thumb": "products/bed-frame/p-d091d367/CFSS-SB01_bg.thumb.webp",
               "sha1": "98b31a32cbdb6e0c9d3f4e4fb7a46858f82ea89a"
+            },
+            {
+              "modelCode": "CFSS-SB01_PK",
+              "colorName": "파우더 핑크",
+              "colorCode": null,
+              "prdno": "1195",
+              "full": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_파우더-핑크.full.webp",
+              "thumb": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_파우더-핑크.thumb.webp",
+              "sha1": "4e497371fa2f2069ef988268b2b4299ac093eefa"
+            },
+            {
+              "modelCode": "CFSS-SB01_BU",
+              "colorName": "스카이 블루",
+              "colorCode": null,
+              "prdno": "1195",
+              "full": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_스카이-블루.full.webp",
+              "thumb": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_스카이-블루.thumb.webp",
+              "sha1": "46a2ed0bc3147bf420f14ae8460cfc671d5522e0"
             }
           ]
         },

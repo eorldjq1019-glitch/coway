@@ -1073,6 +1073,24 @@
           "full": "products/bed-frame/p-d091d367/CFSS-SB01_bg.full.webp",
           "thumb": "products/bed-frame/p-d091d367/CFSS-SB01_bg.thumb.webp",
           "sha1": "98b31a32cbdb6e0c9d3f4e4fb7a46858f82ea89a"
+        },
+        {
+          "modelCode": "CFSS-SB01_PK",
+          "colorName": "파우더 핑크",
+          "colorCode": null,
+          "prdno": "1195",
+          "full": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_파우더-핑크.full.webp",
+          "thumb": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_파우더-핑크.thumb.webp",
+          "sha1": "4e497371fa2f2069ef988268b2b4299ac093eefa"
+        },
+        {
+          "modelCode": "CFSS-SB01_BU",
+          "colorName": "스카이 블루",
+          "colorCode": null,
+          "prdno": "1195",
+          "full": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_스카이-블루.full.webp",
+          "thumb": "products/bed-frame/p-d091d367/BEREX-수납형-프레임_스카이-블루.thumb.webp",
+          "sha1": "46a2ed0bc3147bf420f14ae8460cfc671d5522e0"
         }
       ]
     },

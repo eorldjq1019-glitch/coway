@@ -16,6 +16,15 @@
           "full": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.full.webp",
           "thumb": "products/aircon/p-42401430/ACAH-065AA_c-7f1d8c.thumb.webp",
           "sha1": "82473e48ea96d393b5d867e2410a54f442b0674b"
+        },
+        {
+          "modelCode": "ACAH-061AA",
+          "colorName": "화이트",
+          "colorCode": null,
+          "prdno": "1488",
+          "full": "products/aircon/p-42401430/벽걸이에어컨_화이트.full.webp",
+          "thumb": "products/aircon/p-42401430/벽걸이에어컨_화이트.thumb.webp",
+          "sha1": "71c44589954c5fb892a613d440e90d5cb81ebece"
         }
       ]
     }

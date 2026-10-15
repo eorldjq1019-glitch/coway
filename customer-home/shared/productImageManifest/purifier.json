@@ -893,6 +893,15 @@
           "full": "products/purifier/p-b1f7b702/CP-7211N_V2_sl.full.webp",
           "thumb": "products/purifier/p-b1f7b702/CP-7211N_V2_sl.thumb.webp",
           "sha1": "6571cd6c5d781a0b39460242e4c5c415d5172b40"
+        },
+        {
+          "modelCode": "CHP-7211N_RA",
+          "colorName": "스노우 화이트",
+          "colorCode": null,
+          "prdno": "1187",
+          "full": "products/purifier/p-b1f7b702/아이콘-정수기-2_스노우-화이트.full.webp",
+          "thumb": "products/purifier/p-b1f7b702/아이콘-정수기-2_스노우-화이트.thumb.webp",
+          "sha1": "8a2adcc03f890b5f6b947fe3c3ec8acd344b549b"
         }
       ]
     },
